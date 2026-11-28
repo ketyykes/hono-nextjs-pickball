@@ -25,9 +25,10 @@
   雙鎖下跑 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball test`（記錄三個 workspace 的檔數／測試數）、三段 typecheck（test-plan C1）、`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball lint`（errors／warnings 數）、
   `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball exec playwright test --list`（各 project 數量）；回填 environment.md Verification 並 commit（`chore:`）
   - 結果：見 environment.md Verification（全綠；`/tmp/lock-fast.sh` 已不存在，依原規則重建為每秒輪詢、共用 `/tmp/heavy-compute.lock`）。
-- [ ] 1.2 對齊 main：以 python difflib 比對 delta spec 的 MODIFIED／REMOVED Requirement 與目前主 spec，除本 change 刻意改寫處外應無差異（**若主 spec 已被其他 change 改動，以主 spec 為底重新套用**）；
+- [x] 1.2 對齊 main：以 python difflib 比對 delta spec 的 MODIFIED／REMOVED Requirement 與目前主 spec，除本 change 刻意改寫處外應無差異（**若主 spec 已被其他 change 改動，以主 spec 為底重新套用**）；
   `grep -rn "中階 3.00\|高階 5.00" /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball /Users/m2_24gb/Desktop/project/nextjs-pickball/openspec/specs --exclude-dir=node_modules --exclude-dir=.next` 只命中 test-plan 檔頭授權的檔案、`PlayerForm.tsx` 與主 spec，無其他漏網；
   `DO_NOT_TRACK=1 openspec validate add-skills-and-levels-guide --strict` 通過後 commit（`docs(openspec):`）；差異記入 design.md Open Questions
+  - 結果（coordinator，2026-11-28）：difflib 比對——「拆檔結構」只差 10→13 個 Section、7→10 個資料檔、HomePage 不含資料的列舉三處；「快速帶入強度分數」只差級別名稱替換、說明段落與新增的一致性 Scenario；REMOVED 的「首頁顯示完整匹克球指南」在主 spec 存在。舊標籤 grep 只命中 `PlayerForm.tsx`、`PlayerForm.test.tsx`（授權 it 內斷言與註解，含第 93 行 it 上方註解）、`player-roster.spec.ts`（第 57 行註解、第 209 行）與主 spec。validate 通過。主 spec 未被其他 change 改動，Open Questions 無新增。
 
 ## 2. Part 03 資料檔
 Depends on: §1
