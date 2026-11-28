@@ -127,6 +127,7 @@ Depends on: §2、§5
   - 紅燈紀錄：commit 6418b41；`Test Files  1 failed (1)`，`Tests  no tests`（無法解析 `./downloadBlob` 與 `./RecordingPanel`）；`tsc` 同為 TS2307
 - [x] 6.2 GREEN（TDD）：新增 `RecordingPanel.tsx`（文案逐字照 design；畫質 radio group 沿用 `lib/scoreboard/radio-navigation.ts`；`touch-action: none`；`z-index` 低於 50；收合／展開；放棄影片的 AlertDialog）、`LeaveConfirmDialog.tsx`、`downloadBlob.ts`（元件層 Blob 下載樣板，比照 `components/matchmaker/downloadTextFile.ts`，記得 `revokeObjectURL`）；單檔綠、`tsc` exit 0；commit（`feat:`）
   - 綠燈：RecordingPanel 7 passed；`tsc` exit 0；eslint 0 errors
+  - 存檔畫面補實際畫質（coordinator 授權改 `session-store.ts`）：store result 保留 actual（RED 95b61eb／GREEN 218b5dd）、面板顯示（RED ed00d60／GREEN fa2a262）；`--project=recording` 重跑 8 passed
 - [x] 6.3 RED（TDD）：`GameOverDialog.test.tsx` 新增 it「錄影中顯示錄影仍在進行中並提供停止錄影並存檔」「按下停止錄影並存檔後呼叫停止並關閉對話框」（既有 it 不改）；單檔紅燈；commit（`test:`）
   - 紅燈紀錄：commit 98c808a；`Test Files  1 failed (1)`、`Tests  2 failed | 4 passed (6)`；GameOverDialog.tsx 在該 commit 前後相同，既有 it 零改動
 - [x] 6.4 GREEN（TDD）：`GameOverDialog.tsx` 新增 optional props（錄影中、停止錄影）；兩種模式都顯示；按下後呼叫停止並關閉；單檔綠（含既有三個 it）、`tsc` exit 0；commit（`feat:`）
