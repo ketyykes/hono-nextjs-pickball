@@ -23,7 +23,7 @@
 
 Next.js 16 App Router + React 19 + TypeScript + Tailwind CSS v4 + shadcn/ui。**已是多路由應用**：
 
-- `/` — 匹克球指南（Hero、TocBar、Part 01/02、Conclusion）
+- `/` — 匹克球指南（Hero、TocBar、Part 01/02/03、Conclusion；Part 03 為擊球術語、好習慣、實力分級，資料在 `data/guide/{shotTerms,playHabits,skillLevels}.ts`。`/matchmaker/players` 新增參賽者表單的「實力分級表」連結指向 `/#levels`，快速帶入按鈕的級別名稱須與 `skillLevels` 同分數的分類名稱一致，由 `PlayerForm.test.tsx` 守住）
 - `/quiz`、`/scoreboard`、`/tour`、`/health` — 測驗、單場 side-out 計分板、導覽動畫、健康檢查。`/scoreboard` **登入時以雲端為準**（經後端 API 同步，見「目錄約定」的 `lib/sync/`）：未綁定場次走計分板雲端同步，綁定場次（`?match=`）走雲端場次分槽（`useRemoteMatchSlotStore`）；訪客仍走 LocalStorage
 - `/matchmaker` — 對戰頁（場次舞台：本輪設定、場地色塊網格、比分輸入與送出、休息名單）。**全站 navbar 的 matchmaker 入口指向這裡**，SHALL NOT 同時掛第二條指向名單頁的連結。
   本頁另提供**匯出 JPG 與列印 PDF**：兩者共用
