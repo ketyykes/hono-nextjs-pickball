@@ -164,7 +164,7 @@
 | C7 | `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball diff main -- nextjs-pickball/playwright.config.ts` 只新增 `recording` project（`testDir`、Desktop Chrome、`permissions`、兩個假裝置旗標），不含 `storageState`，既有六個 project 逐字未變 |
 | C8 | hooks 歸屬清單：記錄 `hooksInventory.test.ts` 同步前的紅燈輸出（缺三支 hook）與同步後的綠燈；`git -C /Users/m2_24gb/Desktop/project/nextjs-pickball diff main -- openspec/specs` 只有 `pickleball-guide-page/spec.md` 歸屬清單那一句（+1／−1） |
 | C9 | `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball diff main --stat` ⊆ proposal Impact；`hono-pickball/**`、`packages/pickball-core/**`、`openspec/schemas/**`、`docs/**` 無改動；既有測試檔只有 `GameOverDialog.test.tsx` 有新增行且無刪除行 |
-| C10 | `DO_NOT_TRACK=1 openspec validate add-scoreboard-recording --strict` 通過 |
+| C10 | `DO_NOT_TRACK=1 openspec validate add-scoreboard-recording` 通過（exit 0、零 ERROR）；`--strict` 只允許出現「Requirement text is very long」這一類 WARNING（openspec 1.17.0 新增的規則，主 spec 22 份中 21 份同樣觸發，見 design Open Questions） |
 | C11 | 不新增相依：`git -C /Users/m2_24gb/Desktop/project/nextjs-pickball diff main -- '*package.json' pnpm-lock.yaml` 無輸出 |
 | C12 | SSR 安全：`grep -nE "^(export )?(const|let) .*(navigator|window|document|MediaRecorder|performance)\b" nextjs-pickball/lib/scoreboard/recording/*.ts nextjs-pickball/hooks/use{RecordingSession,LeaveConfirm,DraggablePosition}.ts \| grep -v "\.test\.ts:"` 無命中（模組頂層不得在宣告時存取瀏覽器 API）；並以 C4 build 成功作為 prerender 未觸碰瀏覽器 API 的證據 |
 

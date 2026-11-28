@@ -233,3 +233,5 @@ nextjs-pickball/
 
 - SRT 是否需要 UTF-8 BOM：預設不加；使用者匯入剪映後若中文亂碼，另開 change 改為加 BOM
 - 上限與碼率（20／15 分鐘、2／4 Mbps）待使用者 iPhone 實測後決定是否調整
+- （tasks 1.2，2026-11-28）對齊 main：兩個 MODIFIED Requirement 與主 spec 的差異只有本 change 刻意新增處（`scoreboard` 加錄影段落、實作位置補述與四個 Scenario；`pickleball-guide-page` 歸屬清單加三支 hook），主 spec 未被其他 change 改動。happy-dom 仍為 20.10.2，`lib/` 內仍無 `MediaRecorder`、`mediaDevices`、`wakeLock`、`share(`。
+- （tasks 1.2）`openspec validate --strict` 以 exit 1 失敗，原因只有 7 則「Requirement text is very long (>500 characters)」WARNING、零 ERROR；同一規則讓主 spec 22 份中 21 份 `--strict` 失敗（`openspec validate --specs --strict`），屬 openspec 1.17.0 新規則下的全專案既有狀態。本 change 不為此改寫 Requirement 內文（會偏離已定稿的 spec 與 test-plan 錨點），C10 改以非 strict 通過且 strict 只有此類 WARNING 為準；是否全專案拆短 Requirement 另開 change 決定。
