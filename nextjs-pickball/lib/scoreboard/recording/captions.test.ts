@@ -66,6 +66,22 @@ describe("captions", () => {
 			{ startMs: 5000, endMs: 9000, text: "C" },
 			{ startMs: 9000, endMs: 12000, text: "D" },
 		]);
+
+		// atMs 來自 performance.now()，會帶小數；SRT 只有毫秒解析度，
+		// 取整後同一毫秒的段落必須視為零長度而略去
+		expect(
+			buildCaptionCues(
+				[
+					{ atMs: 0, text: "A" },
+					{ atMs: 5000.2, text: "B" },
+					{ atMs: 5000.7, text: "C" },
+				],
+				8000.4,
+			),
+		).toEqual([
+			{ startMs: 0, endMs: 5000, text: "A" },
+			{ startMs: 5000, endMs: 8000, text: "C" },
+		]);
 	});
 
 	it("SRT 時間格式為時:分:秒,毫秒且序號從 1 開始", () => {
