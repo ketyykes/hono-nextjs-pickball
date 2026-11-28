@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type {
@@ -178,6 +178,29 @@ describe("RecordingPanel", () => {
 			within(region).getByText("請先存檔或放棄這段影片，才能開始下一段"),
 		).toBeTruthy();
 		expect(within(region).queryByRole("button", { name: "開始錄影" })).toBeNull();
+
+		// iPhone 的分享必須在使用者手勢內直接呼叫：同步點擊後不經 await 就已呼叫 saveVideo
+		fireEvent.click(within(region).getByRole("button", { name: "存影片" }));
+		expect(saveVideo).toHaveBeenCalledTimes(1);
+		await waitFor(() => expect(actions.markVideoSaved).toHaveBeenCalledTimes(1));
+		vi.mocked(saveVideo).mockClear();
+		vi.mocked(actions.markVideoSaved).mockClear();
+
+		// 分享進行中按鈕停用（避免連點讓 navigator.share 丟 InvalidStateError），結束後恢復
+		let finishSharing: (outcome: "saved" | "cancelled") => void = () => {};
+		vi.mocked(saveVideo).mockReturnValueOnce(
+			new Promise((resolve) => {
+				finishSharing = resolve;
+			}),
+		);
+		await user.click(within(region).getByRole("button", { name: "存影片" }));
+		expect((within(region).getByRole("button", { name: "存影片" }) as HTMLButtonElement).disabled).toBe(true);
+		await act(async () => {
+			finishSharing("cancelled");
+		});
+		expect((within(region).getByRole("button", { name: "存影片" }) as HTMLButtonElement).disabled).toBe(false);
+		vi.mocked(saveVideo).mockClear();
+		vi.mocked(actions.markVideoSaved).mockClear();
 
 		// 存影片：檔名與型別正確，分享完成才標記已存檔，使用者取消則維持未存檔
 		await user.click(within(region).getByRole("button", { name: "存影片" }));
