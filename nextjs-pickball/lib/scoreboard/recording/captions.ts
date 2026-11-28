@@ -35,7 +35,14 @@ export function describeScoreCaption(state: ScoreboardState): string {
  * 先略去零長度段落、再合併相鄰且文字相同的段落，
  * 這樣被零長度段落隔開的相同文字也會正確合併。
  */
-export function buildCaptionCues(records: readonly CaptionRecord[], durationMs: number): CaptionCue[] {
+export function buildCaptionCues(
+	rawRecords: readonly CaptionRecord[],
+	rawDurationMs: number,
+): CaptionCue[] {
+	// 時間來自 performance.now()，會帶小數；SRT 只有毫秒解析度、輸出時會捨去小數，
+	// 所以先取整再比較，否則 5000.2～5000.7 這種段落會被序列化成零長度而沒被略去
+	const records = rawRecords.map((record) => ({ ...record, atMs: Math.floor(record.atMs) }));
+	const durationMs = Math.floor(rawDurationMs);
 	const cues: CaptionCue[] = [];
 
 	records.forEach((record, index) => {
