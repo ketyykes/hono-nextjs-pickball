@@ -93,6 +93,7 @@ Depends on: §3
 - [x] 4.4 REFACTOR：store 的狀態轉換是否集中、有無重複的軌道停止或計時器清理；無壞味道註記 skipped
   - 結果：狀態寫入集中於 `commit`（beforeunload 同步也在其中）、軌道釋放集中於 `releaseStream`；僅移除 `ActiveRecording` 內未使用的 `tier`／`limitMs` 欄位（refactor commit）
 - [ ] 4.5 Stage 1（sonnet）→ Stage 2（opus）審查：同 3.20；Stage 2 須特別檢查非同步順序（stop 事件前後）、資源釋放（軌道、計時器、listener）與 SSR 安全（C12）
+  - Stage 1（sonnet）：CHANGES_REQUESTED → R1 錄影器自行停止時標記中斷（RED cebc9c8／GREEN 9f48ce8）；R2 spec 與 design 衝突由 coordinator 改 delta spec（c39e345）；建議 1 `recorder.start()` 失敗清理為防禦性修正，無對應 it（9f48ce8）；建議 2、3 為 regression guard，加入即綠（cc92588）
 
 ## 5. hooks 與歸屬清單
 Depends on: §4
