@@ -7,7 +7,7 @@ const MINUTE = 60 * 1000;
 
 // ---- 假媒體軌道、串流與錄影器 ----
 
-type Listener = (event: unknown) => void;
+type Listener = (event: Event) => void;
 
 class FakeTarget {
 	private listeners = new Map<string, Set<Listener>>();
@@ -23,7 +23,7 @@ class FakeTarget {
 	}
 
 	emit(type: string, event: unknown = {}): void {
-		for (const listener of [...(this.listeners.get(type) ?? [])]) listener(event);
+		for (const listener of [...(this.listeners.get(type) ?? [])]) listener(event as Event);
 	}
 
 	listenerCount(type: string): number {
@@ -150,9 +150,9 @@ function createHarness(options: HarnessOptions = {}): Harness {
 		getDate: () => new Date(2026, 10, 28, 9, 5),
 		setTimeout: (callback, ms) => setTimeout(callback, ms),
 		clearTimeout: (handle) => clearTimeout(handle as ReturnType<typeof setTimeout>),
-		addBeforeUnloadListener: (listener) => unloadTarget.addEventListener("beforeunload", listener as Listener),
+		addBeforeUnloadListener: (listener) => unloadTarget.addEventListener("beforeunload", listener),
 		removeBeforeUnloadListener: (listener) =>
-			unloadTarget.removeEventListener("beforeunload", listener as Listener),
+			unloadTarget.removeEventListener("beforeunload", listener),
 	};
 
 	const fireBeforeUnload = (): boolean => {
