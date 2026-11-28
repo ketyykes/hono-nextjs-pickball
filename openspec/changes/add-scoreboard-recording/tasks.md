@@ -183,7 +183,8 @@ Depends on: §7
     - 修正後 `--project=recording` 8 passed（28.5s）；新增 1 個 it、1 個測試檔（C3：前端檔數 +1、測試數 +1）
     - 建議項（不阻擋）處置：1 下載後立即 revoke 與 2 預覽中相機軌道被系統停止 → 列入 §9 真機清單觀察，不改程式碼；3 綁定 key 切換視為離開計分板、4 跨源連結（計分板頁目前無）、6 `canClose` 判斷、7 已存檔後仍顯示「放棄影片」→ 不處理（行為正確或屬措辭偏好，避免擴大範圍）；5 綁定模式對話框疊放 E2E → 由 6.10 截圖複審涵蓋，不新增；8 CLAUDE.md「五個 browser project」為既有文字且仍正確（指瀏覽器 project），不改
     - 必修 1 的修法維持 design「同步提示取代畫面時懸浮框不渲染」；load-failed 期間成果暫時拿不到，不會遺失的路徑是以站內連結離開（現在會出現確認框）再回到計分板讓雲端資料重新載入；load-failed 文案「請重新整理頁面」與未存檔錄影有衝突（重新整理會遺失影片），記入 design Open Questions；複審另補 delta spec Scenario 與 test-plan 對應（複審 APPROVED，程式碼修正無需再改）
-- [ ] 8.9 `/opsx:verify`：critical／warning／suggestion 全部逐項查證並處理（修正 commit 記在本 task 後方），直到報告全清才勾選
+- [x] 8.9 `/opsx:verify`：critical／warning／suggestion 全部逐項查證並處理（修正 commit 記在本 task 後方），直到報告全清才勾選
+  - 2026-11-29 verify：artifacts 8/8 done；10 條 Requirement、74 條 Scenario，72 條驗收錨點的檔案與 it 名稱皆存在（腳本逐條比對），dev-workflow 2 條依設計以 8.5 的 C6／C7 紀錄驗收；兩條 MODIFIED Requirement 未遺失主 spec 既有 Scenario（scoreboard 5→9、pickleball-guide-page 與主 spec 逐字相同）；design 11 條 Decision 抽查皆遵循 → CRITICAL 0、WARNING 0、SUGGESTION 0
 - [ ] 8.10 合併（coordinator）：在 `main` 執行 `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball merge --no-ff change/add-scoreboard-recording`，合併後由 coordinator 執行 archive；**不 push**（push 即觸發正式站部署，由使用者決定）
 
 ## 9. iPhone 真機檢查清單（使用者執行，非 task、不阻擋合併）
