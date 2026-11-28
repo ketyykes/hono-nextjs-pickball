@@ -100,7 +100,8 @@ Depends on: §2、§3
 ## 5. 文件
 Depends on: §3、§4
 
-- [ ] 5.1 設定層（文件）：`nextjs-pickball/CLAUDE.md` 架構總覽中 `/` 的描述由「Hero、TocBar、Part 01/02、Conclusion」改為含 Part 03（擊球術語、好習慣、實力分級）；commit（`docs:`）
+- [x] 5.1 設定層（文件）：`nextjs-pickball/CLAUDE.md` 架構總覽中 `/` 的描述由「Hero、TocBar、Part 01/02、Conclusion」改為含 Part 03（擊球術語、好習慣、實力分級）；commit（`docs:`）
+  - 結果：`ed893a4`；架構總覽 `/` 條目改為 Part 01/02/03，並記錄資料檔位置、`/#levels` 連結與快速帶入名稱一致性的守門測試。
 
 ## 6. 指令驗收與合併前流程
 Depends on: §5
