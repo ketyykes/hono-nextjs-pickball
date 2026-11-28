@@ -174,6 +174,10 @@ Depends on: §7
   - C8：紅綠紀錄見 5.7／5.8，`git diff main --stat -- openspec/specs` 只有 pickleball-guide-page +1／−1；C9：46 檔皆在 proposal Impact 內，hono-pickball／packages／schemas／docs 無改動，既有測試檔只有 `GameOverDialog.test.tsx` +57／−0；C10：validate exit 0，`--strict` 只有 7 則「Requirement text is very long」WARNING
 - [ ] 8.7 驗收（指令）C5，全瀏覽器 gate（coordinator）：自備腳本依序跑七個 project（`NO_COLOR=1`）；六個既有 project 數量＝基線且 0 failed，recording 8 條全 passed；結果寫在本 task 後方
 - [ ] 8.8 Final Code Review（opus，依 execution-plan）：結論與處置寫在本 task 後方；必修項處理並 commit 後才勾選（產品程式碼有改動時重跑 8.7）
+  - Final Code Review（opus）CHANGES_REQUESTED，必修 2 項已處理：
+    - 必修 1（提示畫面取代計分板時離開確認框不渲染）：RED b8995b4（新檔 `components/scoreboard/Scoreboard.test.tsx` 的 it「提示畫面取代計分板時，未存檔的錄影仍會攔下站內連結並顯示離開確認」；紅燈 `Unable to find an accessible element with the role "alertdialog" and name "錄影尚未存檔"`，`Test Files  1 failed (1)`、`Tests  1 failed (1)`）→ GREEN d21ac43（`LeaveConfirmDialog` 存成變數，三個 return 都渲染，提示畫面仍不渲染懸浮框）
+    - 必修 2（懸浮框自身尺寸變化不重新限制位置）：RED 205257f（既有 it「視窗尺寸改變時重新限制位置」內加斷言；紅燈 `expected { x: '140', y: '600' } to deeply equal { x: '140', y: '500' }`，`Tests  1 failed | 1 passed (2)`）→ GREEN 83a7627（`ResizeObserver`，不支援時略過）
+    - 修正後 `--project=recording` 8 passed（28.5s）；新增 1 個 it、1 個測試檔（C3：前端檔數 +1、測試數 +1）
 - [ ] 8.9 `/opsx:verify`：critical／warning／suggestion 全部逐項查證並處理（修正 commit 記在本 task 後方），直到報告全清才勾選
 - [ ] 8.10 合併（coordinator）：在 `main` 執行 `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball merge --no-ff change/add-scoreboard-recording`，合併後由 coordinator 執行 archive；**不 push**（push 即觸發正式站部署，由使用者決定）
 
