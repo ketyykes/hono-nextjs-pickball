@@ -18,7 +18,6 @@ import { useDraggablePosition } from "@/hooks/useDraggablePosition";
 import { nextRadioIndex } from "@/lib/scoreboard/radio-navigation";
 import {
 	RECORDING_QUALITIES,
-	resolveQualityTier,
 	type RecordingQuality,
 } from "@/lib/scoreboard/recording/quality";
 import { saveVideo, type SaveVideoDeps } from "@/lib/scoreboard/recording/save-video";
@@ -110,6 +109,7 @@ export function RecordingPanel({
 	const videoRef = useRef<HTMLVideoElement | null>(null);
 	const radioRefs = useRef<(HTMLButtonElement | null)[]>([]);
 	const [discardOpen, setDiscardOpen] = useState(false);
+	const [saving, setSaving] = useState(false);
 	const { position, dragHandlers } = useDraggablePosition({ boxRef });
 
 	const isLive = phase === "recording" || phase === "stopping";
@@ -134,7 +134,13 @@ export function RecordingPanel({
 	const elapsedMs = isLive ? Math.min(actions.getElapsedMs(), snapshot.limitMs) : 0;
 
 	useEffect(() => {
-		if (videoRef.current) videoRef.current.srcObject = stream;
+		const video = videoRef.current;
+		if (!video) return;
+		video.srcObject = stream;
+		return () => {
+			// 串流換掉或面板卸載時放掉參照，相機軌道停止後 video 不再持有已結束的串流
+			video.srcObject = null;
+		};
 	}, [stream, showsVideo]);
 
 	const selectQuality = (next: RecordingQuality): void => {
@@ -160,9 +166,13 @@ export function RecordingPanel({
 			type: finished.mimeType,
 		});
 		// 前面不可有 await：要讓分享在這次點擊的使用者手勢內發生
-		void saveVideo(file, buildSaveVideoDeps()).then((outcome) => {
-			if (outcome === "saved") actions.markVideoSaved();
-		});
+		// 分享進行中再按一次會讓 navigator.share 丟 InvalidStateError，所以暫時停用按鈕
+		setSaving(true);
+		void saveVideo(file, buildSaveVideoDeps())
+			.then((outcome) => {
+				if (outcome === "saved") actions.markVideoSaved();
+			})
+			.finally(() => setSaving(false));
 	};
 
 	const downloadCaptions = (finished: RecordingResult): void => {
@@ -172,8 +182,7 @@ export function RecordingPanel({
 		);
 	};
 
-	const actualTier = resolveQualityTier(actual, quality);
-	const downgraded = quality === "1080p" && actualTier === "720p";
+	const downgraded = quality === "1080p" && snapshot.tier === "720p";
 
 	return (
 		<section
@@ -186,42 +195,44 @@ export function RecordingPanel({
 				position === null && DEFAULT_PLACEMENT,
 			)}
 		>
-			<div className="flex min-h-8 items-center justify-between gap-1">
-				{isLive ? (
-					<p className="flex items-center gap-1.5 font-medium">
-						<span aria-hidden="true" className="size-2.5 shrink-0 rounded-full bg-red-500" />
-						{`錄影中 ${formatClock(elapsedMs)}／${formatClock(snapshot.limitMs)}`}
-					</p>
-				) : (
-					<span />
-				)}
-				<div className="flex items-center gap-1">
-					{canCollapse && (
-						<Button
-							variant="ghost"
-							size="icon-sm"
-							aria-label={collapsed ? "展開錄影視窗" : "收合錄影視窗"}
-							aria-expanded={!collapsed}
-							onClick={() => actions.setCollapsed(!collapsed)}
-						>
-							{collapsed ? <Maximize2 className="size-4" /> : <Minus className="size-4" />}
-						</Button>
+			{(isLive || canCollapse || canClose) && (
+				<div className="flex min-h-8 items-center justify-between gap-1">
+					{isLive ? (
+						<p className="flex items-center gap-1.5 font-medium">
+							<span aria-hidden="true" className="size-2.5 shrink-0 rounded-full bg-red-500" />
+							{`錄影中 ${formatClock(elapsedMs)}／${formatClock(snapshot.limitMs)}`}
+						</p>
+					) : (
+						<span />
 					)}
-					{canClose && (
-						<Button
-							variant="ghost"
-							size="icon-sm"
-							aria-label="關閉相機"
-							onClick={() => actions.closeCamera()}
-						>
-							<X className="size-4" />
-						</Button>
-					)}
+					<div className="flex items-center gap-1">
+						{canCollapse && (
+							<Button
+								variant="ghost"
+								size="icon-sm"
+								aria-label={collapsed ? "展開錄影視窗" : "收合錄影視窗"}
+								aria-expanded={!collapsed}
+								onClick={() => actions.setCollapsed(!collapsed)}
+							>
+								{collapsed ? <Maximize2 className="size-4" /> : <Minus className="size-4" />}
+							</Button>
+						)}
+						{canClose && (
+							<Button
+								variant="ghost"
+								size="icon-sm"
+								aria-label="關閉相機"
+								onClick={() => actions.closeCamera()}
+							>
+								<X className="size-4" />
+							</Button>
+						)}
+					</div>
 				</div>
-			</div>
+			)}
 
 			{isLive && snapshot.warned && (
-				<p className="text-xs font-medium text-red-500">錄影將在 2 分鐘後自動停止</p>
+				<p className="text-xs font-medium text-destructive">錄影將在 2 分鐘後自動停止</p>
 			)}
 
 			{showsVideo && (
@@ -321,7 +332,7 @@ export function RecordingPanel({
 					{result.actual && (
 						<p className="text-xs text-muted-foreground">{`實際畫質 ${result.actual.width}×${result.actual.height}`}</p>
 					)}
-					<Button size="sm" onClick={() => saveResultVideo(result)}>
+					<Button size="sm" disabled={saving} onClick={() => saveResultVideo(result)}>
 						存影片
 					</Button>
 					<Button size="sm" variant="outline" onClick={() => downloadCaptions(result)}>
