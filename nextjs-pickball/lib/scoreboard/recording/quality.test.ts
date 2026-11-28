@@ -14,6 +14,7 @@ describe("resolveQualityTier", () => {
 		expect(resolveQualityTier({ width: 1280, height: 720 }, "1080p")).toBe("720p");
 		// 讀不到寬高時沿用所選畫質
 		expect(resolveQualityTier({}, "1080p")).toBe("1080p");
+		expect(resolveQualityTier({ width: 1920 }, "720p")).toBe("720p");
 		expect(resolveQualityTier(null, "720p")).toBe("720p");
 
 		// 級距常數是碼率與上限的唯一來源，鎖定規格表的數字

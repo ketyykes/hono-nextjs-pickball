@@ -18,6 +18,8 @@ describe("shouldConfirmLeave", () => {
 
 		expect(shouldConfirmLeave(baseClick, current)).toBe(true);
 		expect(shouldConfirmLeave({ ...baseClick, href: "https://example.com/" }, current)).toBe(true);
+		// 同一頁但 query 不同（換場次）也算離開
+		expect(shouldConfirmLeave({ ...baseClick, href: "/scoreboard?match=m2" }, current)).toBe(true);
 	});
 
 	it("新分頁、下載、按住修飾鍵或只改錨點的連結不攔截", () => {
@@ -35,5 +37,7 @@ describe("shouldConfirmLeave", () => {
 		expect(shouldConfirmLeave({ ...baseClick, href: "/scoreboard#top" }, current)).toBe(false);
 		// mailto 等非網頁連結不會離開頁面
 		expect(shouldConfirmLeave({ ...baseClick, href: "mailto:a@example.com" }, current)).toBe(false);
+		// 無法解析的網址不攔截，避免卡住使用者
+		expect(shouldConfirmLeave({ ...baseClick, href: "http://[" }, current)).toBe(false);
 	});
 });

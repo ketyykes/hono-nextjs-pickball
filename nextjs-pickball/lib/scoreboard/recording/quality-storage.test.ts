@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, vi } from "vitest";
 import { readRecordingQuality, writeRecordingQuality } from "./quality-storage";
 
 describe("recording quality storage", () => {
@@ -18,5 +18,22 @@ describe("recording quality storage", () => {
 
 		expect(readRecordingQuality()).toBe("1080p");
 		expect(localStorage.getItem("scoreboard:recording-quality:v1")).not.toBeNull();
+
+		// 私密模式或配額已滿時讀寫會丟例外：讀回預設、寫入不拋錯
+		// （happy-dom 的 localStorage 不走 Storage.prototype，改以替身整個取代）
+		vi.stubGlobal("localStorage", {
+			getItem: () => {
+				throw new Error("denied");
+			},
+			setItem: () => {
+				throw new Error("quota");
+			},
+		});
+		try {
+			expect(readRecordingQuality()).toBe("720p");
+			expect(() => writeRecordingQuality("1080p")).not.toThrow();
+		} finally {
+			vi.unstubAllGlobals();
+		}
 	});
 });
