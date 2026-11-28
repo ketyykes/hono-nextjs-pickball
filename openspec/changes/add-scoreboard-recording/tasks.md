@@ -1,0 +1,143 @@
+# Tasks: add-scoreboard-recording
+
+> **TDD 三步**（root `CLAUDE.md`）：RED（先寫失敗測試，以單檔指令在 shell 實際看到紅燈並貼出輸出）→ GREEN（最小實作至綠）→ REFACTOR（無壞味道註記 skipped）。
+> 單檔 vitest（免鎖）：`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball test --run <path>`
+> （**`--run` 前不可加 `--`**；**不要用 `pnpm --dir <root> --filter ./<ws>`**，cwd 不在 root 時會 "No projects matched" 且 exit 0）。
+> 單檔 E2E（雙鎖）：`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball exec playwright test --workers=1 --project=<p> <spec 路徑> [-g <test 名稱>]`。
+>
+> **重負載雙鎖**（E2E、eslint 全套、全套 vitest、build）：先 `/tmp/lock-fast.sh nextjspickball "<說明>"` →
+> `python3 /Users/m2_24gb/Desktop/project/mini4wd/app/scripts/heavy.py --label nextjspickball -- <指令>` → `/tmp/heavy-lock.sh release nextjspickball`；不得在 heavy.py 內再包 heavy.py；單檔 vitest 免鎖。
+>
+> **紅燈要是真的**：加入即綠者 MUST 誠實標註 regression guard，**SHALL NOT 用「改斷言看紅再改回」偽造紅燈**。
+> 紅燈宣稱一律以 `git show <RED commit>^:<path>` 機械複驗（新模組在 RED 前不存在；修改既有元件時產品檔在 RED 前後內容相同）。
+>
+> **Stop hook**：新模組的 RED 是型別錯誤（import 尚不存在的模組），主 repo 的 Stop hook 會擋。RED 與對應 GREEN MUST 在同一個 subagent 任務內連續完成。
+>
+> **標註**：`TDD`；`E2E 驗收`（真實相機、錄影、下載與版面，以 Playwright 先紅後綠）；`regression guard`；`既有守衛轉紅`；`例外層`（`browser-deps.ts`，理由見 design「測試分層與例外層」）；`設定層`（文件、Playwright 設定）；`驗收（指令）`（test-plan C1～C12）。
+>
+> **範圍**：見 proposal Impact。**不新增相依、無 migration、禁止任何遠端 CF 操作、不 push**。介面文案以 design.md「介面文案」為準，逐字相同；字幕格式以 spec「比分字幕檔」為準。
+>
+> **授權改寫的既有測試**：無（`GameOverDialog.test.tsx` 只新增 it）。**授權改動的主 spec**：僅 5.8 指定的那一句。
+
+## 1. 對齊與基線（不寫產品程式碼）
+
+- [ ] 1.1 確認分支 `change/add-scoreboard-recording`、工作樹除本 change artifact 外乾淨；`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball install` 後 lockfile 零變動；
+  雙鎖下跑 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball test`（記錄三個 workspace 的檔數／測試數）、三段 typecheck（test-plan C1）、`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball lint`（errors／warnings 數）、
+  `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball exec playwright test --list`（各 project 數量）；回填 environment.md Verification 並 commit（`chore:`）
+- [ ] 1.2 對齊 main：以 python difflib 比對 delta spec 的兩個 MODIFIED Requirement（`scoreboard`「比賽結束對話框的動作」、`pickleball-guide-page`「互動行為由三支 hooks 提供且各有 smoke test」）與目前主 spec，除本 change 刻意新增處外應無差異（**若主 spec 已被其他 change 改動，以主 spec 為底重新套用**）；
+  確認 happy-dom 版本仍為 20.10.2 且仍無 `MediaRecorder`、`mediaDevices`、`wakeLock`、`share`（`grep -rl` 於 happy-dom `lib/`）；`DO_NOT_TRACK=1 openspec validate add-scoreboard-recording --strict` 通過後 commit（`docs(openspec):`）；差異記入 design.md Open Questions
+
+## 2. E2E 驗收先行（RED）
+Depends on: §1
+
+- [ ] 2.1 設定層：`nextjs-pickball/playwright.config.ts` 新增第七個 project `recording`（`testDir: "./tests/e2e/recording"`、`use: { ...devices["Desktop Chrome"], permissions: ["camera", "microphone"], launchOptions: { args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"] } }`，不設 `storageState`），既有六個 project 逐字不動；
+  `playwright test --list` 確認其餘 project 數量＝基線；commit（`test:`）
+- [ ] 2.2 RED（E2E 驗收）：新增 `nextjs-pickball/tests/e2e/recording/scoreboard-recording.spec.ts`，八個 test 名稱逐字照 test-plan：
+  「一般模式與專注模式都能由 ActionBar 開啟錄影懸浮框」「開啟錄影後懸浮框預設不遮住兩顆贏這球按鈕」「懸浮框可拖曳、收合，且不會被拖出畫面」「錄影、計分、停止後可下載影片與 SRT 字幕且字幕依序記錄比分」
+  「錄影中點站內連結會先確認，選擇留在此頁則繼續錄影」「錄影中確認離開後回到計分板仍可存檔」「錄影中關閉分頁會觸發 beforeunload 確認」「比賽結束時錄影不自動停止，可由對話框停止錄影並存檔」；
+  以 role 與可及名稱定位（名稱見 design「介面文案」；贏球鈕以 `/^我方贏這一球/`、`/^對方贏這一球/`）；等待錄影累積用 `expect(...).toBeVisible()` 等待「錄影中 00:02」之類的文字，**SHALL NOT 用 `waitForTimeout`**；
+  走下載路徑的 test 以 `page.addInitScript` 刪除 `navigator.canShare` 與 `navigator.share`；沿用既有 E2E 檔頭慣例（如 `trackConsoleIssues`）；
+  雙鎖下跑 `--project=recording`，8 條皆紅（找不到「開啟錄影」）並貼出摘要；commit（`test:`）
+
+## 3. 純函式模組
+Depends on: §1
+
+- [ ] 3.1 RED（TDD）：新增 `nextjs-pickball/lib/scoreboard/recording/support.test.ts`，it「非安全連線時判定為不支援並說明需改用 HTTPS」「缺少相機 API 或 MediaRecorder 時判定為瀏覽器不支援」「安全連線且相機 API 與 MediaRecorder 皆可用時判定為支援」；單檔紅燈並貼出；commit（`test:`）
+- [ ] 3.2 GREEN（TDD）：新增 `support.ts`（以參數接收環境，不直接讀全域；匯出判定函式與說明文案）；單檔綠、`tsc` exit 0；commit（`feat:`）
+- [ ] 3.3 RED（TDD）：新增 `quality.test.ts`，it「依實際解析度的短邊判定畫質級距」；單檔紅燈；commit（`test:`）
+- [ ] 3.4 GREEN（TDD）：新增 `quality.ts`（兩種畫質的理想寬高、碼率、上限、提示提前量常數為唯一來源；相機約束產生與級距判定）；單檔綠、`tsc` exit 0；commit（`feat:`）
+- [ ] 3.5 RED（TDD）：新增 `quality-storage.test.ts`，it「未存過或存了無效值時畫質預設為 720p」「寫入的畫質會在下次讀取時取回」；單檔紅燈；commit（`test:`）
+- [ ] 3.6 GREEN（TDD）：`lib/scoreboard/storage-keys.ts` 新增 `RECORDING_QUALITY_KEY = "scoreboard:recording-quality:v1"`（同步更新檔頭註解的 key 數量）；新增 `quality-storage.ts`（沿用 `hasLocalStorage()`，例外時回 720p）；單檔綠、既有 `lib/scoreboard/storage.test.ts`、`match-slots.test.ts` 綠、`tsc` exit 0；commit（`feat:`）
+- [ ] 3.7 RED（TDD）：新增 `mime-type.test.ts`，it「優先選擇 mp4，不支援時依序改用 webm」「副檔名依錄影器實際格式決定」；單檔紅燈；commit（`test:`）
+- [ ] 3.8 GREEN（TDD）：新增 `mime-type.ts`；單檔綠、`tsc` exit 0；commit（`feat:`）
+- [ ] 3.9 RED（TDD）：新增 `captions.test.ts`，it「雙打字幕顯示比分、發球方、發球員編號與發球位置」「單打字幕不顯示發球員編號」「比賽結束的字幕顯示勝方」「連續相同字幕合併、零長度字幕略去，最後一則結束於錄影長度」「SRT 時間格式為時:分:秒,毫秒且序號從 1 開始」；單檔紅燈；commit（`test:`）
+- [ ] 3.10 GREEN（TDD）：新增 `captions.ts`（發球位置一律呼叫 `@pickball/core/scoreboard/rules` 的 `getServeSide`，不自行判斷奇偶）；單檔綠、`tsc` exit 0；commit（`feat:`）
+- [ ] 3.11 RED（TDD）：新增 `file-name.test.ts`，it「檔名以錄影開始的本地時間組成」；單檔紅燈；commit（`test:`）
+- [ ] 3.12 GREEN（TDD）：新增 `file-name.ts`；單檔綠、`tsc` exit 0；commit（`feat:`）
+- [ ] 3.13 RED（TDD）：新增 `save-video.test.ts`，it「可分享檔案時以 Web Share 分享並標記已存檔」「使用者取消分享時維持未存檔且不改為下載」「無法分享或分享失敗時改為下載」；單檔紅燈；commit（`test:`）
+- [ ] 3.14 GREEN（TDD）：新增 `save-video.ts`（`canShare`、`share`、`download` 皆由參數注入）；單檔綠、`tsc` exit 0；commit（`feat:`）
+- [ ] 3.15 RED（TDD）：新增 `navigation-guard.test.ts`，it「站內不同頁面的連結需要確認」「新分頁、下載、按住修飾鍵或只改錨點的連結不攔截」；單檔紅燈；commit（`test:`）
+- [ ] 3.16 GREEN（TDD）：新增 `navigation-guard.ts`（以參數接收按鍵、修飾鍵、`href`、`target`、`download` 與目前網址）；單檔綠、`tsc` exit 0；commit（`feat:`）
+- [ ] 3.17 RED（TDD）：新增 `drag-bounds.test.ts`，it「拖曳位置限制在視窗內」；單檔紅燈；commit（`test:`）
+- [ ] 3.18 GREEN（TDD）：新增 `drag-bounds.ts`；單檔綠、`tsc` exit 0；commit（`feat:`）
+- [ ] 3.19 REFACTOR：九個模組檢視重複、命名與常數集中；無壞味道註記 skipped
+- [ ] 3.20 Stage 1（sonnet）→ Stage 2（opus）審查：依 execution-plan 的 checklist，結論與處置寫在本 task 後方；Stage 2 須獨立 mutation
+
+## 4. 錄影工作階段 store
+Depends on: §3
+
+- [ ] 4.1 RED（TDD）：新增 `nextjs-pickball/lib/scoreboard/recording/session-store.test.ts`（以假的 `getUserMedia`、`MediaRecorder`、媒體軌道、`now`、計時器與事件目標注入 `createRecordingSession(deps)`；計時用 `vi.useFakeTimers()`），it 名稱逐字照 test-plan 共 12 則：
+  「開啟相機時以後鏡頭與所選畫質要求影像並同時要求聲音」「相機權限被拒時回報 permission-denied 且不建立錄影」「關閉相機時停止所有媒體軌道」「預覽中切換畫質會以新畫質重新開啟相機，錄影中不可切換」
+  「720p 錄到 18 分鐘時發出即將停止提示，20 分鐘時自動停止並保留成果」「1080p 的上限為 15 分鐘」「建立 MediaRecorder 時依實際畫質級距設定碼率」「停止錄影後成果含影片、字幕與檔名」
+  「影片未存檔前不能開始下一段錄影」「放棄影片後清除成果」「錄影中或影片未存檔時註冊 beforeunload，存檔或放棄後移除」「相機軌道被系統結束時停止錄影並標記為中斷」；單檔紅燈並貼出；commit（`test:`）
+- [ ] 4.2 GREEN（TDD）：新增 `session-store.ts`（`createRecordingSession(deps)`、`subscribe`／`getSnapshot` 與 design「store 對外介面」所列動作；快照為不可變物件、內容未變時回傳同一參考；`stop` 等 `stop` 事件後才組成果並停止軌道；計時器、listener 在不再需要時清除）；單檔綠、`tsc` exit 0；commit（`feat:`）
+- [ ] 4.3 例外層（無單元 RED；以 §2.2 的 E2E 為驗收，§6 接線後轉綠）：新增 `browser-deps.ts`（把真實 `navigator.mediaDevices.getUserMedia`、`MediaRecorder`、`window` 事件、`performance.now`、`Date`、計時器與支援判定包成 `deps`；全部在函式內存取）與 `getRecordingSession()`（第一次呼叫時才建立單一實例）；檔頭比照 `lib/matchmaker/scene-canvas.ts` 寫明例外理由；`tsc` exit 0；commit（`feat:`）
+- [ ] 4.4 REFACTOR：store 的狀態轉換是否集中、有無重複的軌道停止或計時器清理；無壞味道註記 skipped
+- [ ] 4.5 Stage 1（sonnet）→ Stage 2（opus）審查：同 3.20；Stage 2 須特別檢查非同步順序（stop 事件前後）、資源釋放（軌道、計時器、listener）與 SSR 安全（C12）
+
+## 5. hooks 與歸屬清單
+Depends on: §4
+
+- [ ] 5.1 RED（TDD）：新增 `nextjs-pickball/hooks/useRecordingSession.test.tsx`（以假 store 或注入假 deps 的 store、`vi.stubGlobal` 提供 `navigator.wakeLock`、stub `document.visibilityState`），it「中途開始錄影時第一則字幕為開始當下的比分」「未錄影時計分狀態改變不記錄字幕」「頁面切到背景時停止錄影並標記為中斷」「元件卸載時停止錄影並保留成果」「開啟相機且頁面可見時申請螢幕常亮，關閉後釋放」；單檔紅燈；commit（`test:`）
+- [ ] 5.2 GREEN（TDD）：新增 `useRecordingSession.ts`（`useSyncExternalStore` 訂閱，server snapshot 為穩定的初始快照；錄影中 `state` 參考變化才記錄字幕；visibility、Wake Lock、卸載處理）；單檔綠、`tsc` exit 0；commit（`feat:`）
+- [ ] 5.3 RED（TDD）：新增 `useLeaveConfirm.test.tsx`，it「啟用時攔截站內連結並在確認後才導航」「未啟用時不攔截連結」；單檔紅燈；commit（`test:`）
+- [ ] 5.4 GREEN（TDD）：新增 `useLeaveConfirm.ts`（`document` capture 階段的 `click` listener，判定交給 `navigation-guard.ts`；`active` 變 false 或卸載時移除 listener；導航以參數注入）；單檔綠、`tsc` exit 0；commit（`feat:`）
+- [ ] 5.5 RED（TDD）：新增 `useDraggablePosition.test.tsx`，it「按住空白處拖曳會移動懸浮框，按在按鈕上不會開始拖曳」「視窗尺寸改變時重新限制位置」；單檔紅燈；commit（`test:`）
+- [ ] 5.6 GREEN（TDD）：新增 `useDraggablePosition.ts`（邊界交給 `drag-bounds.ts`；監聽 `resize` 與 `orientationchange`，卸載時移除）；單檔綠、`tsc` exit 0；commit（`feat:`）
+- [ ] 5.7 RED（既有守衛轉紅）：跑 `nextjs-pickball/hooks/hooksInventory.test.ts`，確認因三支新 hook 未列入主 spec 而**真的轉紅**，貼出輸出（缺 `useRecordingSession`、`useLeaveConfirm`、`useDraggablePosition`）；
+  佐證：`git show HEAD:openspec/specs/pickleball-guide-page/spec.md | grep -c useRecordingSession` 為 0
+- [ ] 5.8 GREEN（授權的主 spec 同步）：**本 task 明文授權**把 delta `specs/pickleball-guide-page/spec.md` 已定稿的歸屬清單句子原樣搬進主 spec 的對應句，只動這一句（前例 commit `f46b053`）；
+  commit 訊息 `docs(openspec): 主 spec 歸屬清單同步錄影三支 hook`；重跑 5.7 轉綠；archive 時此段 MODIFIED 應為 no-op
+- [ ] 5.9 REFACTOR：三支 hook 檢視重複與命名；無壞味道註記 skipped
+- [ ] 5.10 Stage 1（sonnet）→ Stage 2（opus）審查：同 3.20；Stage 2 須檢查 listener 與 Wake Lock 的釋放、Strict Mode 雙掛載不會誤停錄影或誤關相機
+
+## 6. 元件與接線
+Depends on: §2、§5
+
+- [ ] 6.1 RED（TDD）：新增 `nextjs-pickball/components/scoreboard/recording/RecordingPanel.test.tsx`（以快照與動作 props 驅動，`downloadBlob` 與 `save-video` 以 `vi.mock` 替換），it「不支援錄影時懸浮框說明原因且不提供開始錄影」「所選畫質高於實際畫質時顯示已改用的實際解析度」「錄影中畫質選項停用」「錄影中顯示經過時間與上限，接近上限時顯示提示」「存檔畫面提供存影片、下載字幕與放棄影片，未存檔時不能開始下一段」「中斷或離開後的存檔畫面說明停止原因」「預覽中提示勿切換 App 或鎖定螢幕」；單檔紅燈；commit（`test:`）
+- [ ] 6.2 GREEN（TDD）：新增 `RecordingPanel.tsx`（文案逐字照 design；畫質 radio group 沿用 `lib/scoreboard/radio-navigation.ts`；`touch-action: none`；`z-index` 低於 50；收合／展開；放棄影片的 AlertDialog）、`LeaveConfirmDialog.tsx`、`downloadBlob.ts`（元件層 Blob 下載樣板，比照 `components/matchmaker/downloadTextFile.ts`，記得 `revokeObjectURL`）；單檔綠、`tsc` exit 0；commit（`feat:`）
+- [ ] 6.3 RED（TDD）：`GameOverDialog.test.tsx` 新增 it「錄影中顯示錄影仍在進行中並提供停止錄影並存檔」「按下停止錄影並存檔後呼叫停止並關閉對話框」（既有 it 不改）；單檔紅燈；commit（`test:`）
+- [ ] 6.4 GREEN（TDD）：`GameOverDialog.tsx` 新增 optional props（錄影中、停止錄影）；兩種模式都顯示；按下後呼叫停止並關閉；單檔綠（含既有三個 it）、`tsc` exit 0；commit（`feat:`）
+- [ ] 6.5 regression guard：`GameOverDialog.test.tsx` 新增 it「未錄影時不顯示錄影提示」；加入即綠，誠實標註；commit（`test:`）
+- [ ] 6.6 RED（E2E 驗收，接線前複驗）：雙鎖下重跑 `--project=recording`，確認 8 條在元件已存在、尚未接線時仍紅，貼出摘要（不 commit）
+- [ ] 6.7 GREEN（E2E 驗收：§2 的 8 條）：`ActionBar.tsx` 在 Undo、重置之後加「錄影」按鈕（新 optional props，既有按鈕的 role、name、`disabled` 行為不變）；`Scoreboard.tsx` 接線：
+  `useRecordingSession(state)` 與 `useLeaveConfirm` 在所有早退之前呼叫；懸浮框於非早退畫面渲染；`LeaveConfirmDialog` 依錄影中與未存檔顯示對應說明；同源導航用 `useRouter().push`、跨源用 `location.assign`；比賽結束對話框收到錄影中與停止動作；
+  雙鎖下跑 `--project=recording` 8 條全綠並貼出摘要；commit（`feat:`）
+- [ ] 6.8 regression（E2E）：雙鎖下跑 `tests/e2e/specs/scoreboard.spec.ts`、`scoreboard-binding.spec.ts`、`scoreboard-local-mode.spec.ts` 於 `chromium`、`mobile-chrome`、`mobile-safari` 三個 project，皆 0 failed（特別是多 viewport 零捲動與按鈕不重疊）；結果寫在本 task 後方。失敗不得自行判定為雜訊，證據上報
+- [ ] 6.9 REFACTOR：元件與接線檢視重複、文案是否只有一個來源；無壞味道註記 skipped
+- [ ] 6.10 Stage 1（sonnet）→ Stage 2（opus）審查：同 3.20；Stage 2 須以 390×844 與 1280×720 截圖檢視懸浮框、ActionBar 與對話框疊放，並檢查 a11y（region 名稱、`aria-expanded`、radio 方向鍵、對話框焦點）
+
+## 7. 守門與文件
+Depends on: §6
+
+- [ ] 7.1 regression guard：新增 `nextjs-pickball/lib/scoreboard/recording/network-free.test.ts`，it「錄影相關模組不發出任何網路請求」（掃描錄影 lib、`components/scoreboard/recording/` 與三支 hook 的非測試原始碼；斷言掃描檔數 > 0）；加入即綠，誠實標註；commit（`test:`）
+- [ ] 7.2 設定層（文件）：`nextjs-pickball/CLAUDE.md`：架構總覽 `/scoreboard` 加入錄影（入口、模組層級 store、SRT、離開保護）；測試架構加入第七個 project `recording`；`hooks/` 歸屬加入 scoreboard-recording 三支；目錄約定加入 `lib/scoreboard/recording/` 與 `components/scoreboard/recording/`；TDD 例外清單加入 `lib/scoreboard/recording/browser-deps.ts` 與理由；commit（`docs:`）
+
+## 8. 指令驗收與合併前流程
+Depends on: §7
+
+- [ ] 8.1 驗收（指令）C1：三段 typecheck 皆 exit 0
+- [ ] 8.2 驗收（指令）C2：lint（雙鎖）0 errors、warning 不多於基線
+- [ ] 8.3 驗收（指令）C3：全套 test（雙鎖）三組皆綠；前端檔數＝基線＋15、測試數＝基線＋52；後端與核心＝基線
+- [ ] 8.4 驗收（指令）C4：build（雙鎖）exit 0；建置後 `git status --porcelain` 為空
+- [ ] 8.5 驗收（指令）C6、C7、C11、C12：`--list` 隔離、`playwright.config.ts` diff、無新相依、模組頂層不碰瀏覽器 API
+- [ ] 8.6 驗收（指令）C8、C9、C10：歸屬清單紅綠紀錄與主 spec diff 只有一句；`git diff main --stat` ⊆ proposal Impact；validate 通過
+- [ ] 8.7 驗收（指令）C5，全瀏覽器 gate（coordinator）：自備腳本依序跑七個 project（`NO_COLOR=1`）；六個既有 project 數量＝基線且 0 failed，recording 8 條全 passed；結果寫在本 task 後方
+- [ ] 8.8 Final Code Review（opus，依 execution-plan）：結論與處置寫在本 task 後方；必修項處理並 commit 後才勾選（產品程式碼有改動時重跑 8.7）
+- [ ] 8.9 `/opsx:verify`：critical／warning／suggestion 全部逐項查證並處理（修正 commit 記在本 task 後方），直到報告全清才勾選
+- [ ] 8.10 合併（coordinator）：在 `main` 執行 `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball merge --no-ff change/add-scoreboard-recording`，合併後由 coordinator 執行 archive；**不 push**（push 即觸發正式站部署，由使用者決定）
+
+## 9. iPhone 真機檢查清單（使用者執行，非 task、不阻擋合併）
+
+> 刻意不用 checkbox：這些項目由使用者在真機上確認，不由 apply 追蹤。相機需要 HTTPS，可在正式站或本機 `next dev --experimental-https` 測試（後者會下載 mkcert 並在 Mac 與 iPhone 安裝信任憑證）。結果與調整需求回報後另開 change。
+
+- 首次開啟錄影時，iPhone 詢問相機與麥克風權限；拒絕後顯示說明，至設定允許後按「重試」可開啟
+- 預設為後鏡頭；預覽在頁面內播放，不會自動跳成全螢幕
+- 錄出的檔案為 mp4，「存影片」的分享選單有「儲存影片」，存到「照片」後可播放與拖動進度
+- 下載的 SRT 匯入剪映（CapCut）後中文正常、時間與畫面中的得分對得上（差距在 1 秒內）
+- 錄影中螢幕不會自動鎖定（Wake Lock）；不支援時有提示
+- 錄影中切到其他 App 再回來，顯示錄影已中斷，已錄部分可存檔
+- 錄影中用邊緣返回手勢離開，再回到計分板，可存檔
+- 720p 錄滿 20 分鐘會自動停止，過程不當掉；1080p 錄滿 15 分鐘亦同（若當掉，記下大約在幾分鐘）
+- 錄影中旋轉手機，錄出的影片方向是否正常
+- 懸浮框可用手指拖曳、不會帶動頁面捲動或下拉重新整理，收合後不遮擋計分按鈕
