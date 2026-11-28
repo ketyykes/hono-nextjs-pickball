@@ -24,4 +24,27 @@ describe("tocItems", () => {
 
 		expect(missing).toEqual([]);
 	});
+
+	it("TOC 依序列出 Part 01、Part 02、Part 03 共 13 個錨點", () => {
+		expect(tocItems.map((item) => item.id)).toEqual([
+			"court",
+			"serve",
+			"scoring",
+			"fouls",
+			"kitchen",
+			"materials",
+			"specs",
+			"brands",
+			"tw-market",
+			"starter",
+			"shots",
+			"habits",
+			"levels",
+		]);
+		expect(tocItems.slice(-3).map((item) => item.label)).toEqual([
+			"擊球術語",
+			"好習慣",
+			"實力分級",
+		]);
+	});
 });

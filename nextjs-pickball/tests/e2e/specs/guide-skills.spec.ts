@@ -86,4 +86,14 @@ test.describe("首頁 Part 03 技術與實力進階", () => {
 		}));
 		expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.clientWidth);
 	});
+
+	test("TocBar 列出 13 個錨點且 Part 03 三項位於最後", async ({ page }) => {
+		await page.goto("/");
+
+		const links = page.getByRole("navigation").filter({ hasText: "目錄" }).getByRole("link");
+		await expect(links).toHaveCount(13);
+		await expect(links.nth(10)).toHaveAttribute("href", "#shots");
+		await expect(links.nth(11)).toHaveAttribute("href", "#habits");
+		await expect(links.nth(12)).toHaveAttribute("href", "#levels");
+	});
 });
