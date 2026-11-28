@@ -108,9 +108,11 @@ Depends on: §4
 - [x] 5.5 RED（TDD）：新增 `useDraggablePosition.test.tsx`，it「按住空白處拖曳會移動懸浮框，按在按鈕上不會開始拖曳」「視窗尺寸改變時重新限制位置」；單檔紅燈；commit（`test:`）
   - 紅燈：`Failed to resolve import "./useDraggablePosition"`，`Test Files  1 failed (1)`、`Tests  no tests`（RED commit 之前該模組不存在）
 - [x] 5.6 GREEN（TDD）：新增 `useDraggablePosition.ts`（邊界交給 `drag-bounds.ts`；監聽 `resize` 與 `orientationchange`，卸載時移除）；單檔綠、`tsc` exit 0；commit（`feat:`）
-- [ ] 5.7 RED（既有守衛轉紅）：跑 `nextjs-pickball/hooks/hooksInventory.test.ts`，確認因三支新 hook 未列入主 spec 而**真的轉紅**，貼出輸出（缺 `useRecordingSession`、`useLeaveConfirm`、`useDraggablePosition`）；
+- [x] 5.7 RED（既有守衛轉紅）：跑 `nextjs-pickball/hooks/hooksInventory.test.ts`，確認因三支新 hook 未列入主 spec 而**真的轉紅**，貼出輸出（缺 `useRecordingSession`、`useLeaveConfirm`、`useDraggablePosition`）；
+  - 轉紅：`hooksInventory.test.ts` 第一個 it 失敗，`missing` 為 `useDraggablePosition`、`useLeaveConfirm`、`useRecordingSession`，`Test Files  1 failed (1)`、`Tests  1 failed | 1 passed (2)`；`git show HEAD:openspec/specs/pickleball-guide-page/spec.md | grep -c useRecordingSession` 為 0
   佐證：`git show HEAD:openspec/specs/pickleball-guide-page/spec.md | grep -c useRecordingSession` 為 0
-- [ ] 5.8 GREEN（授權的主 spec 同步）：**本 task 明文授權**把 delta `specs/pickleball-guide-page/spec.md` 已定稿的歸屬清單句子原樣搬進主 spec 的對應句，只動這一句（前例 commit `f46b053`）；
+- [x] 5.8 GREEN（授權的主 spec 同步）：**本 task 明文授權**把 delta `specs/pickleball-guide-page/spec.md` 已定稿的歸屬清單句子原樣搬進主 spec 的對應句，只動這一句（前例 commit `f46b053`）；
+  - 同步後 `hooksInventory.test.ts` `Tests  2 passed (2)`；`git diff` 主 spec 為 +1／−1
   commit 訊息 `docs(openspec): 主 spec 歸屬清單同步錄影三支 hook`；重跑 5.7 轉綠；archive 時此段 MODIFIED 應為 no-op
 - [ ] 5.9 REFACTOR：三支 hook 檢視重複與命名；無壞味道註記 skipped
 - [ ] 5.10 Stage 1（sonnet）→ Stage 2（opus）審查：同 3.20；Stage 2 須檢查 listener 與 Wake Lock 的釋放、Strict Mode 雙掛載不會誤停錄影或誤關相機
