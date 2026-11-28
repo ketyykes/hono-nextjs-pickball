@@ -88,5 +88,13 @@ describe("useDraggablePosition", () => {
 		});
 
 		expect(readPosition()).toEqual({ x: "100", y: "100" });
+
+		// 轉向事件同樣要重新限制
+		setViewport(180, 150);
+		act(() => {
+			window.dispatchEvent(new Event("orientationchange"));
+		});
+
+		expect(readPosition()).toEqual({ x: "0", y: "50" });
 	});
 });

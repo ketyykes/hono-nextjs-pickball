@@ -246,6 +246,7 @@ describe("useRecordingSession", () => {
 		const saved = session.getSnapshot().result;
 		expect(saved?.stopReason).toBe("left-page");
 		expect(streams[0].video.stop).toHaveBeenCalled();
+		expect(streams[0].audio.stop).toHaveBeenCalled();
 
 		const again = renderHook(() => useRecordingSession(playingState(0, 0), session));
 		expect(again.result.current.snapshot.result).toBe(saved);
@@ -282,5 +283,17 @@ describe("useRecordingSession", () => {
 
 		expect(result.current.wakeLockUnavailable).toBe(true);
 		expect(session.getSnapshot().phase).toBe("preview");
+
+		// 關閉再重開相機時，上一輪的失敗不可殘留到新一輪申請有結果之前
+		await act(async () => {
+			session.closeCamera();
+		});
+		request.mockReturnValueOnce(new Promise<FakeSentinel>(() => {}));
+		await act(async () => {
+			await session.openPanel();
+		});
+		await flush();
+
+		expect(result.current.wakeLockUnavailable).toBe(false);
 	});
 });
