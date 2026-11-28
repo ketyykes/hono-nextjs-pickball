@@ -33,15 +33,26 @@
 ## 2. Part 03 資料檔
 Depends on: §1
 
-- [ ] 2.1 RED（TDD）：新增 `nextjs-pickball/data/guide/shotTerms.test.ts`，it「擊球術語恰為 10 則且依指定順序，每則含中文名稱與說明」；單檔 vitest 紅燈（模組不存在）並貼出輸出；commit（`test:`）
-- [ ] 2.2 GREEN（TDD）：新增 `nextjs-pickball/data/guide/shotTerms.ts`（`ShotTerm` 介面＋`shotTerms` 常數，內容逐字照 design「內容稿」）；單檔綠、`tsc` exit 0；commit（`feat:`）
-- [ ] 2.3 RED（TDD）：新增 `nextjs-pickball/data/guide/playHabits.test.ts`，it「該做與不該做各恰 10 條且組內不重複」；單檔紅燈並貼出；commit（`test:`）
-- [ ] 2.4 GREEN（TDD）：新增 `nextjs-pickball/data/guide/playHabits.ts`（`PlayHabits` 介面＋`playHabits` 常數）；單檔綠、`tsc` exit 0；commit（`feat:`）
-- [ ] 2.5 RED（TDD）：新增 `nextjs-pickball/data/guide/skillLevels.test.ts`，it「實力分級恰為 10 級，級別由低到高且分類名稱符合規格」；單檔紅燈並貼出；commit（`test:`）
-- [ ] 2.6 GREEN（TDD）：新增 `nextjs-pickball/data/guide/skillLevels.ts`（`SkillLevel` 介面＋`skillLevels` 常數，`level` 為字串）；單檔綠、`tsc` exit 0；commit（`feat:`）
-- [ ] 2.7 regression guard：於 `shotTerms.test.ts` 新增 it「Part 03 資料檔中的 Kitchen 皆以廚房（Kitchen）呈現」（掃描三個資料檔所有字串）；加入即綠，誠實標註；另跑 `app/emojiFree.test.ts` 單檔綠；commit（`test:`）
-- [ ] 2.8 REFACTOR：三個資料檔與測試檢視重複與命名；無壞味道註記 skipped
-- [ ] 2.9 Stage 1（sonnet）→ Stage 2（opus）審查：依 execution-plan 的 checklist，結論與處置寫在本 task 後方；Stage 2 須獨立 mutation
+- [x] 2.1 RED（TDD）：新增 `nextjs-pickball/data/guide/shotTerms.test.ts`，it「擊球術語恰為 10 則且依指定順序，每則含中文名稱與說明」；單檔 vitest 紅燈（模組不存在）並貼出輸出；commit（`test:`）
+  - 結果：`1eeb743`；單檔 vitest `Test Files 1 failed`，無法解析 `./shotTerms`（真紅；`git show 1eeb743^:…/shotTerms.ts` 不存在）。
+- [x] 2.2 GREEN（TDD）：新增 `nextjs-pickball/data/guide/shotTerms.ts`（`ShotTerm` 介面＋`shotTerms` 常數，內容逐字照 design「內容稿」）；單檔綠、`tsc` exit 0；commit（`feat:`）
+  - 結果：`889ba39`；`Tests 1 passed`；tsc exit 0。
+- [x] 2.3 RED（TDD）：新增 `nextjs-pickball/data/guide/playHabits.test.ts`，it「該做與不該做各恰 10 條且組內不重複」；單檔紅燈並貼出；commit（`test:`）
+  - 結果：`3a5e62a`；`Failed to resolve import "./playHabits"`，`Test Files 1 failed`（真紅）。
+- [x] 2.4 GREEN（TDD）：新增 `nextjs-pickball/data/guide/playHabits.ts`（`PlayHabits` 介面＋`playHabits` 常數）；單檔綠、`tsc` exit 0；commit（`feat:`）
+  - 結果：`4054e48`；`Tests 1 passed`；tsc exit 0。
+- [x] 2.5 RED（TDD）：新增 `nextjs-pickball/data/guide/skillLevels.test.ts`，it「實力分級恰為 10 級，級別由低到高且分類名稱符合規格」；單檔紅燈並貼出；commit（`test:`）
+  - 結果：`a371b3c`；`Failed to resolve import "./skillLevels"`，`Test Files 1 failed`（真紅）。
+- [x] 2.6 GREEN（TDD）：新增 `nextjs-pickball/data/guide/skillLevels.ts`（`SkillLevel` 介面＋`skillLevels` 常數，`level` 為字串）；單檔綠、`tsc` exit 0；commit（`feat:`）
+  - 結果：`41322de`；`Tests 1 passed`；tsc exit 0。
+- [x] 2.7 regression guard：於 `shotTerms.test.ts` 新增 it「Part 03 資料檔中的 Kitchen 皆以廚房（Kitchen）呈現」（掃描三個資料檔所有字串）；加入即綠，誠實標註；另跑 `app/emojiFree.test.ts` 單檔綠；commit（`test:`）
+  - 結果：`ed905ca`；regression guard，加入即綠（`shotTerms.test.ts` 2 passed），另加 `kitchenCount > 0` 防空轉；`emojiFree.test.ts` 6 passed。Implementer 自跑 mutation 8 次（三重落地、每次還原）：刪術語、對調順序、「初中階」→「中階」、`5.5+`→`5.5`、該做重複、加未附中文的 Kitchen 共 6 條皆轉紅；對照組（屬性順序、拿掉 `as const`）2 條維持綠。
+- [x] 2.8 REFACTOR：三個資料檔與測試檢視重複與命名；無壞味道註記 skipped
+  - 結果：skipped（無重複或命名壞味道）。
+- [x] 2.9 Stage 1（sonnet）→ Stage 2（opus）審查：依 execution-plan 的 checklist，結論與處置寫在本 task 後方；Stage 2 須獨立 mutation
+  - Stage 1（sonnet）：PASS，無必修、無建議。四個驗收錨點逐字一致；`git cat-file -e <GREEN>^:<產品檔>` 確認三個 RED 為真紅；python 逐字比對內容稿 60 項全部相符；diff 只有六個新檔。
+  - Stage 2（opus）：PASS，無必修。獨立 mutation 17 條＋對照組 3 條：刪術語、對調、改名、`5.5+`→`5.5`、組內重複、加裸 Kitchen（三檔跨檔皆偵測）、空白說明、半形括號皆轉紅（並確認是哪個 it）；對照組（改措辭、原始碼註解含 Kitchen、跨組同字串）皆綠。弱點：小寫／全大寫 kitchen 與缺右括號會漏；`kitchenCount > 0` 會讓「只寫廚房」的合規內容轉紅。
+  - 建議處置（coordinator，`affdbe9`）：① Kitchen 掃描改為不分大小寫並要求完整「廚房（Kitchen）」（含右括號）；② `kitchenCount > 0` 上方補防空轉註解並說明改為只寫廚房時須同步調整；③ 迴圈斷言補定位訊息；④ `playHabits.ts` 補 `as const` 與另兩檔一致。自驗：小寫、缺右括號、全大寫三條變異皆轉紅，對照組（改措辭）維持綠；`data/guide` 5 檔 7 tests 綠、eslint 無輸出、tsc exit 0。測試名稱與斷言範圍未放寬，屬 refactor。
 
 ## 3. 首頁 Part 03 區塊與 TocBar
 Depends on: §2
