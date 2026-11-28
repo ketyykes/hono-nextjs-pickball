@@ -185,7 +185,7 @@ Depends on: §7
     - 必修 1 的修法維持 design「同步提示取代畫面時懸浮框不渲染」；load-failed 期間成果暫時拿不到，不會遺失的路徑是以站內連結離開（現在會出現確認框）再回到計分板讓雲端資料重新載入；load-failed 文案「請重新整理頁面」與未存檔錄影有衝突（重新整理會遺失影片），記入 design Open Questions；複審另補 delta spec Scenario 與 test-plan 對應（複審 APPROVED，程式碼修正無需再改）
 - [x] 8.9 `/opsx:verify`：critical／warning／suggestion 全部逐項查證並處理（修正 commit 記在本 task 後方），直到報告全清才勾選
   - 2026-11-29 verify：artifacts 8/8 done；10 條 Requirement、74 條 Scenario，72 條驗收錨點的檔案與 it 名稱皆存在（腳本逐條比對），dev-workflow 2 條依設計以 8.5 的 C6／C7 紀錄驗收；兩條 MODIFIED Requirement 未遺失主 spec 既有 Scenario（scoreboard 5→9、pickleball-guide-page 與主 spec 逐字相同）；design 11 條 Decision 抽查皆遵循 → CRITICAL 0、WARNING 0、SUGGESTION 0
-- [ ] 8.10 合併（coordinator）：在 `main` 執行 `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball merge --no-ff change/add-scoreboard-recording`，合併後由 coordinator 執行 archive；**不 push**（push 即觸發正式站部署，由使用者決定）
+- [x] 8.10 合併（coordinator）：在 `main` 執行 `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball merge --no-ff change/add-scoreboard-recording`，合併後由 coordinator 執行 archive；**不 push**（push 即觸發正式站部署，由使用者決定）
 
 ## 9. iPhone 真機檢查清單（使用者執行，非 task、不阻擋合併）
 
