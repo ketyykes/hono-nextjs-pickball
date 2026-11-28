@@ -447,6 +447,13 @@
 - **THEN** 點擊事件未被 `preventDefault`，也沒有開啟確認
 - **驗收**：`nextjs-pickball/hooks/useLeaveConfirm.test.tsx`，it 名稱「未啟用時不攔截連結」
 
+#### Scenario: 提示畫面取代計分板時，未存檔的錄影仍會攔下站內連結並顯示離開確認
+
+- **GIVEN** 有一段影片未存檔的錄影成果，計分板被場次失效提示或同步提示（如 `loading`）取代
+- **WHEN** 點擊 `href` 為 `/quiz` 的站內連結，再選「仍要離開」
+- **THEN** 點擊後出現「錄影尚未存檔」確認框且尚未導航；選「仍要離開」後才導向 `/quiz`
+- **驗收**：`nextjs-pickball/components/scoreboard/Scoreboard.test.tsx`，it 名稱「提示畫面取代計分板時，未存檔的錄影仍會攔下站內連結並顯示離開確認」
+
 #### Scenario: 錄影中或影片未存檔時註冊 beforeunload，存檔或放棄後移除
 
 - **GIVEN** 相機已開啟

@@ -42,8 +42,8 @@
 | `關閉相機時停止所有媒體軌道`（`session-store.test.ts`） | 關閉相機時停止所有媒體軌道 | 影像軌與聲音軌的 `stop` 各被呼叫一次，`phase: closed` | 相機指示燈不熄是隱私問題 | unit |
 | `拖曳位置限制在視窗內`（`drag-bounds.test.ts`） | 拖曳位置限制在視窗內 | 390×844、200×120：(-50,900)→(0,724)、(300,10)→(190,10)、(100,400)→(100,400) | 邊界數學的字面值鎖定 | unit |
 | `按住空白處拖曳會移動懸浮框，按在按鈕上不會開始拖曳`（`useDraggablePosition.test.tsx`） | 按住空白處拖曳會移動懸浮框，按在按鈕上不會開始拖曳 | 空白處 down＋move(40,30) → 位置位移 (40,30)、`setPointerCapture` 被呼叫；按鈕上 down＋move → 位置不變 | 拖曳與按鈕互相干擾會讓計分誤觸 | unit |
-| `視窗尺寸改變時重新限制位置`（`useDraggablePosition.test.tsx`） | 視窗尺寸改變時重新限制位置 | 縮小 `innerWidth`／`innerHeight` 並 dispatch `resize` → 位置落在新邊界內 | 手機轉向後懸浮框不可跑出畫面 | unit |
-| `提示畫面取代計分板時，未存檔的錄影仍會攔下站內連結並顯示離開確認`（`components/scoreboard/Scoreboard.test.tsx`） | 錄影中或影片未存檔時，點站內連結先確認 | 場次失效（`missing`）與同步 `loading` 兩種提示畫面下點站內連結 → 出現「錄影尚未存檔」alertdialog，按「仍要離開」才導向 | 提示畫面取代計分板時連結被攔下卻無確認框可回應（Final Code Review 追加） | unit |
+| `視窗尺寸改變時重新限制位置`（`useDraggablePosition.test.tsx`） | 視窗尺寸改變時重新限制位置 | 縮小 `innerWidth`／`innerHeight` 並 dispatch `resize` → 位置落在新邊界內；視窗不變而懸浮框自身變高（假 ResizeObserver 觸發 callback）→ 位置同樣被重新限制（Final Code Review 追加） | 手機轉向後懸浮框不可跑出畫面 | unit |
+| `提示畫面取代計分板時，未存檔的錄影仍會攔下站內連結並顯示離開確認`（`components/scoreboard/Scoreboard.test.tsx`） | 提示畫面取代計分板時，未存檔的錄影仍會攔下站內連結並顯示離開確認 | 場次失效（`missing`）與同步 `loading` 兩種提示畫面下點站內連結 → 出現「錄影尚未存檔」alertdialog，按「仍要離開」才導向 | 提示畫面取代計分板時連結被攔下卻無確認框可回應（Final Code Review 追加） | unit |
 | `開啟錄影後懸浮框預設不遮住兩顆贏這球按鈕`（`scoreboard-recording.spec.ts`） | 開啟錄影後懸浮框預設不遮住兩顆贏這球按鈕 | 1280×720 與 390×844 各開一次：懸浮框 boundingBox 與兩顆「贏這一球」按鈕不相交、完整在視窗內；計算後 `z-index` < 50 | 預設位置只能在真實版面驗證；真紅 | e2e |
 | `懸浮框可拖曳、收合，且不會被拖出畫面`（`scoreboard-recording.spec.ts`） | 懸浮框可拖曳、收合，且不會被拖出畫面 | `mouse` 拖到視窗外 → boundingBox 仍在視窗內；收合 → `video` 不可見；展開 → 可見 | 真實 Pointer Events 路徑；真紅 | e2e |
 
