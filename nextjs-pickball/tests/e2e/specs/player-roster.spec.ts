@@ -237,9 +237,10 @@ test.describe("/matchmaker/players 參賽者名單", () => {
 		const url = new URL(newPage.url());
 		expect(url.pathname).toBe("/");
 		expect(url.hash).toBe("#levels");
-		await expect(
-			newPage.getByRole("heading", { name: "實力分級參考（自評用）" }),
-		).toBeVisible();
+		const levelsHeading = newPage.getByRole("heading", { name: "實力分級參考（自評用）" });
+		await expect(levelsHeading).toBeVisible();
+		// toBeVisible 不看是否在視窗內；要確認 hash 真的把頁面捲到分級段落
+		await expect(levelsHeading).toBeInViewport();
 
 		await expect(dialog).toBeVisible();
 		await expect(dialog.getByLabel("姓名")).toHaveValue("小麗");

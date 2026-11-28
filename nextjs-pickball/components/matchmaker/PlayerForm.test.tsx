@@ -197,7 +197,10 @@ describe("PlayerForm", () => {
 		});
 		expect(hint).toBeTruthy();
 
-		const link = screen.getByRole("link", { name: /實力分級表/ });
+		// 完整名稱比對（首尾錨定，容許測試環境在 span 前後插入空白）：另開分頁的告知只存在於視覺隱藏文字，
+		// 部分比對會讓它被刪掉或露出時都不被發現
+		const link = screen.getByRole("link", { name: /^實力分級表\s*（另開分頁）$/ });
+		expect(link.querySelector(".sr-only")?.textContent).toBe("（另開分頁）");
 		expect(link.getAttribute("href")).toBe("/#levels");
 		expect(link.getAttribute("target")).toBe("_blank");
 		expect(link.getAttribute("rel")).toContain("noopener");
