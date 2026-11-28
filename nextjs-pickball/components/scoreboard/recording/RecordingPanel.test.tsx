@@ -1,10 +1,11 @@
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type {
 	RecordingResult,
 	RecordingSnapshot,
 } from "@/lib/scoreboard/recording/session-store";
+import { saveVideo } from "@/lib/scoreboard/recording/save-video";
 import { downloadBlob } from "./downloadBlob";
 import { RecordingPanel, type RecordingPanelActions } from "./RecordingPanel";
 
@@ -72,6 +73,7 @@ function renderPanel(
 
 beforeEach(() => {
 	vi.mocked(downloadBlob).mockClear();
+	vi.mocked(saveVideo).mockClear();
 });
 
 describe("RecordingPanel", () => {
@@ -100,8 +102,31 @@ describe("RecordingPanel", () => {
 		).toBeTruthy();
 	});
 
-	it("錄影中畫質選項停用", () => {
-		renderPanel(buildSnapshot({ phase: "recording", startedAt: 0 }));
+	it("錄影中畫質選項停用", async () => {
+		const user = userEvent.setup();
+		const actions = buildActions();
+		const { rerender } = renderPanel(buildSnapshot({ phase: "preview" }), actions);
+
+		// 選畫質後面板會進入 opening：群組不可卸載，否則鍵盤焦點掉到 body、方向鍵就失效
+		await user.click(screen.getByRole("radio", { name: "1080p" }));
+		expect(actions.setQuality).toHaveBeenCalledWith("1080p");
+		rerender(
+			<RecordingPanel
+				snapshot={buildSnapshot({ phase: "opening", quality: "1080p", actual: null })}
+				actions={actions}
+				onStart={vi.fn()}
+			/>,
+		);
+		expect(screen.getByRole("radiogroup", { name: "畫質" })).toBeTruthy();
+		expect(document.activeElement).toBe(screen.getByRole("radio", { name: "1080p" }));
+
+		rerender(
+			<RecordingPanel
+				snapshot={buildSnapshot({ phase: "recording", startedAt: 0 })}
+				actions={actions}
+				onStart={vi.fn()}
+			/>,
+		);
 
 		const group = screen.getByRole("radiogroup", { name: "畫質" });
 		const radios = within(group).getAllByRole("radio");
@@ -109,6 +134,11 @@ describe("RecordingPanel", () => {
 		for (const radio of radios) {
 			expect((radio as HTMLButtonElement).disabled).toBe(true);
 		}
+		expect(radios[0].getAttribute("aria-checked")).toBe("true");
+		expect(radios[1].getAttribute("aria-checked")).toBe("false");
+		// 錄影中須先停止錄影才能關閉相機
+		const region = screen.getByRole("region", { name: "錄影" });
+		expect(within(region).queryByRole("button", { name: "關閉相機" })).toBeNull();
 	});
 
 	it("錄影中顯示經過時間與上限，接近上限時顯示提示", () => {
