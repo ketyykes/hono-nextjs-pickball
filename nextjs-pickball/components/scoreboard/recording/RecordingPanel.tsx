@@ -248,7 +248,7 @@ export function RecordingPanel({
 				</>
 			)}
 
-			{(phase === "preview" || isLive) && !collapsed && (
+			{(phase === "preview" || phase === "opening" || isLive) && !collapsed && (
 				<>
 					{actual && <p className="text-xs text-muted-foreground">{`實際畫質 ${actual.width}×${actual.height}`}</p>}
 					{downgraded && actual && (
