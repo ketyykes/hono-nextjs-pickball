@@ -263,6 +263,22 @@ export function PlayerForm({
 						</Button>
 					))}
 				</div>
+				{mode === "add" && (
+					// 表單在 Dialog 內，原分頁跳轉會遺失已輸入的內容，所以連結以新分頁開啟。
+					<p className="text-xs text-muted-foreground">
+						第一次不知道填多少？可參考
+						<a
+							href="/#levels"
+							target="_blank"
+							rel="noopener noreferrer"
+							className="font-medium underline underline-offset-4"
+						>
+							實力分級表
+							<span className="sr-only">（另開分頁）</span>
+						</a>
+						估個起點，之後會依比賽勝負自動調整
+					</p>
+				)}
 			</div>
 
 			<div className="flex justify-end gap-2 pt-2">
