@@ -241,6 +241,13 @@ export function createRecordingSession(deps: RecordingSessionDeps): RecordingSes
 	}
 
 	function finalizeRecording(recording: ActiveRecording): void {
+		if (recording.stopReason === null) {
+			// 不是 store 發起的停止（例如所有軌道結束，瀏覽器自行停了錄影器）：
+			// 補上長度並清掉計時器，成果依中斷處理
+			recording.stopReason = "interrupted";
+			recording.durationMs = deps.now() - recording.startedAt;
+			clearTimers(recording);
+		}
 		recording.detachTrackListeners();
 		recording.detachRecorderListeners();
 		const mimeType = recording.recorder.mimeType || recording.fallbackMimeType;
@@ -254,7 +261,7 @@ export function createRecordingSession(deps: RecordingSessionDeps): RecordingSes
 			durationMs: recording.durationMs,
 			sizeBytes: blob.size,
 			srt: serializeSrt(cues),
-			stopReason: recording.stopReason ?? "manual",
+			stopReason: recording.stopReason,
 			videoSaved: false,
 		};
 
@@ -360,6 +367,16 @@ export function createRecordingSession(deps: RecordingSessionDeps): RecordingSes
 			recorder.removeEventListener("error", onRecorderError);
 		};
 
+		try {
+			recorder.start(RECORDER_TIMESLICE_MS);
+		} catch {
+			recording.detachTrackListeners();
+			recording.detachRecorderListeners();
+			releaseStream();
+			commit({ phase: "error", errorKind: "unknown", stream: null, actual: null });
+			return;
+		}
+
 		recording.warnTimer = deps.setTimeout(() => {
 			commit({ warned: true });
 		}, Math.max(0, preset.limitMs - RECORDING_WARN_LEAD_MS));
@@ -368,7 +385,6 @@ export function createRecordingSession(deps: RecordingSessionDeps): RecordingSes
 		}, preset.limitMs);
 
 		active = recording;
-		recorder.start(RECORDER_TIMESLICE_MS);
 		commit({
 			phase: "recording",
 			tier,
