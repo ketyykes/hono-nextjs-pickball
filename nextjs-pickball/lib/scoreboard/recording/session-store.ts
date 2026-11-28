@@ -120,8 +120,6 @@ interface ActiveRecording {
 	startedAt: number;
 	baseName: string;
 	fallbackMimeType: string;
-	tier: RecordingQuality;
-	limitMs: number;
 	stopReason: RecordingStopReason | null;
 	durationMs: number;
 	warnTimer: unknown;
@@ -325,8 +323,6 @@ export function createRecordingSession(deps: RecordingSessionDeps): RecordingSes
 			startedAt,
 			baseName: buildRecordingBaseName(deps.getDate()),
 			fallbackMimeType: mimeType ?? "",
-			tier,
-			limitMs: preset.limitMs,
 			stopReason: null,
 			durationMs: 0,
 			warnTimer: null,
