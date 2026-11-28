@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { RecordingQuality } from "./quality";
-import { createRecordingSession } from "./session-store";
+import { STOP_EVENT_TIMEOUT_MS, createRecordingSession } from "./session-store";
 import type { RecordingSessionDeps } from "./session-store";
 
 const MINUTE = 60 * 1000;
@@ -71,6 +71,7 @@ class FakeStream {
 class FakeRecorder extends FakeTarget {
 	readonly mimeType = "video/webm";
 	started = false;
+	timeslice: number | undefined;
 	stopCalls = 0;
 
 	constructor(
@@ -81,8 +82,9 @@ class FakeRecorder extends FakeTarget {
 		super();
 	}
 
-	start(): void {
+	start(timeslice?: number): void {
 		this.started = true;
+		this.timeslice = timeslice;
 	}
 
 	stop(): void {
@@ -235,6 +237,19 @@ describe("session-store", () => {
 		expect(snapshot.phase).toBe("error");
 		expect(snapshot.errorKind).toBe("permission-denied");
 		expect(harness.recorders).toHaveLength(0);
+
+		// 晚到的失敗不可把已關閉的面板改成錯誤
+		harness.session.closeCamera();
+		let rejectLate!: (error: unknown) => void;
+		harness.getUserMedia.mockImplementationOnce(
+			() => new Promise<MediaStream>((_resolve, reject) => (rejectLate = reject)),
+		);
+		const opening = harness.session.openPanel();
+		harness.session.closeCamera();
+		rejectLate(Object.assign(new Error("denied"), { name: "NotAllowedError" }));
+		await opening;
+		expect(harness.session.getSnapshot().phase).toBe("closed");
+		expect(harness.session.getSnapshot().errorKind).toBeNull();
 	});
 
 	it("關閉相機時停止所有媒體軌道", async () => {
@@ -258,6 +273,21 @@ describe("session-store", () => {
 		harness.session.setCollapsed(false);
 		expect(listener).toHaveBeenCalledTimes(notified);
 		expect(harness.session.getSnapshot()).toBe(snapshot);
+
+		// 開啟中就關閉：晚到的串流不可留著相機開啟
+		let resolveLate!: (stream: MediaStream) => void;
+		harness.getUserMedia.mockImplementationOnce(
+			() => new Promise<MediaStream>((resolve) => (resolveLate = resolve)),
+		);
+		const opening = harness.session.openPanel();
+		harness.session.closeCamera();
+		const lateStream = new FakeStream({ width: 1280, height: 720 }, harness.callLog);
+		resolveLate(lateStream as unknown as MediaStream);
+		await opening;
+		expect(lateStream.video.stop).toHaveBeenCalledTimes(1);
+		expect(lateStream.audio.stop).toHaveBeenCalledTimes(1);
+		expect(harness.session.getSnapshot().phase).toBe("closed");
+		expect(harness.session.getSnapshot().stream).toBeNull();
 	});
 
 	it("預覽中切換畫質會以新畫質重新開啟相機，錄影中不可切換", async () => {
@@ -302,11 +332,23 @@ describe("session-store", () => {
 
 		vi.advanceTimersByTime(2 * MINUTE);
 		expect(recorder.stopCalls).toBe(1);
+
+		// 停止中再要求停止：不重複停止錄影器，也不改寫原因，並等成果組好才完成
+		let secondStopDone = false;
+		const secondStop = harness.session.stop("manual").then(() => {
+			secondStopDone = true;
+		});
+		await Promise.resolve();
+		expect(secondStopDone).toBe(false);
+		expect(recorder.stopCalls).toBe(1);
 		recorder.finishStop();
+		await secondStop;
+		expect(secondStopDone).toBe(true);
 
 		const snapshot = harness.session.getSnapshot();
 		expect(snapshot.phase).toBe("result");
 		expect(snapshot.result?.stopReason).toBe("limit");
+		expect(snapshot.warned).toBe(false);
 		// 停止後不應殘留任何計時器
 		expect(vi.getTimerCount()).toBe(0);
 	});
@@ -354,6 +396,8 @@ describe("session-store", () => {
 		recorder.emitData(5);
 		vi.advanceTimersByTime(5000);
 
+		expect(recorder.timeslice).toBe(1000);
+		harness.session.setCollapsed(true);
 		const stopped = harness.session.stop("manual");
 
 		// 要等 stop 事件之後才組成果、停軌道；先停軌道會讓最後一段資料遺失
@@ -365,6 +409,8 @@ describe("session-store", () => {
 		await stopped;
 
 		expect(harness.callLog).toEqual(["recorder.stop", "track.stop", "track.stop"]);
+		expect(recorder.listenerCount("dataavailable")).toBe(0);
+		expect(recorder.listenerCount("stop")).toBe(0);
 		const snapshot = harness.session.getSnapshot();
 		expect(snapshot.phase).toBe("result");
 		expect(snapshot.stream).toBeNull();
@@ -428,8 +474,17 @@ describe("session-store", () => {
 
 		await harness.session.start("我方 0 : 0 對方");
 		expect(harness.fireBeforeUnload()).toBe(true);
+		// 錄影中不可關閉相機
+		harness.session.closeCamera();
+		expect(harness.session.getSnapshot().phase).toBe("recording");
+		expect(harness.streams[0].video.stop).not.toHaveBeenCalled();
 
 		await stopAndFinish(harness);
+		expect(harness.fireBeforeUnload()).toBe(true);
+		// 影片未存檔也不可關閉相機（會連成果一起清掉）
+		const unsaved = harness.session.getSnapshot().result;
+		harness.session.closeCamera();
+		expect(harness.session.getSnapshot().result).toBe(unsaved);
 		expect(harness.fireBeforeUnload()).toBe(true);
 		// 狀態多次變動也不可重複註冊
 		harness.session.setCollapsed(true);
@@ -479,6 +534,23 @@ describe("session-store", () => {
 		expect(selfStoppedResult?.stopReason).toBe("interrupted");
 		expect(selfStoppedResult?.durationMs).toBe(5000);
 		expect(selfStoppedResult?.srt).toContain("我方 2 : 0 對方");
+		expect(vi.getTimerCount()).toBe(0);
+
+		// 停止請求後錄影器遲遲不送 stop 事件：逾時就以現有片段結案並釋放相機
+		harness.session.markVideoSaved();
+		await harness.session.start("我方 3 : 0 對方");
+		const silent = harness.recorders[harness.recorders.length - 1];
+		const silentStream = harness.streams[harness.streams.length - 1];
+		silentStream.video.emit("ended");
+		expect(harness.session.getSnapshot().phase).toBe("stopping");
+		vi.advanceTimersByTime(STOP_EVENT_TIMEOUT_MS);
+
+		const timedOut = harness.session.getSnapshot();
+		expect(timedOut.phase).toBe("result");
+		expect(timedOut.result?.stopReason).toBe("interrupted");
+		expect(silentStream.video.stop).toHaveBeenCalledTimes(1);
+		expect(silentStream.audio.stop).toHaveBeenCalledTimes(1);
+		expect(silent.listenerCount("stop")).toBe(0);
 		expect(vi.getTimerCount()).toBe(0);
 	});
 });
