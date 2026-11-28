@@ -19,8 +19,8 @@ afterEach(() => {
 	link.remove();
 });
 
-function clickLink(): MouseEvent {
-	const event = new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 });
+function clickLink(init: MouseEventInit = {}): MouseEvent {
+	const event = new MouseEvent("click", { bubbles: true, cancelable: true, button: 0, ...init });
 	link.dispatchEvent(event);
 	return event;
 }
@@ -28,7 +28,10 @@ function clickLink(): MouseEvent {
 describe("useLeaveConfirm", () => {
 	it("啟用時攔截站內連結並在確認後才導航", () => {
 		const onNavigate = vi.fn();
-		const { result } = renderHook(() => useLeaveConfirm({ active: true, onNavigate }));
+		const { result } = renderHook(() =>
+			// 每次 render 都是新函式：listener 不可因此重新註冊或讀到過期的 onNavigate
+			useLeaveConfirm({ active: true, onNavigate: (url) => onNavigate(url) }),
+		);
 
 		let event!: MouseEvent;
 		act(() => {
@@ -53,12 +56,24 @@ describe("useLeaveConfirm", () => {
 		});
 		expect(onNavigate).toHaveBeenCalledTimes(1);
 		expect(onNavigate).toHaveBeenCalledWith("/quiz");
+
+		// 按住 Meta 是開新分頁，不攔截
+		let metaEvent!: MouseEvent;
+		act(() => {
+			metaEvent = clickLink({ metaKey: true });
+		});
+		expect(metaEvent.defaultPrevented).toBe(false);
 		expect(result.current.pendingHref).toBeNull();
 	});
 
 	it("未啟用時不攔截連結", () => {
 		const onNavigate = vi.fn();
-		const { result } = renderHook(() => useLeaveConfirm({ active: false, onNavigate }));
+		// 先啟用再關閉：關閉後 listener 必須已移除
+		const { result, rerender } = renderHook(
+			({ active }: { active: boolean }) => useLeaveConfirm({ active, onNavigate }),
+			{ initialProps: { active: true } },
+		);
+		rerender({ active: false });
 
 		let event!: MouseEvent;
 		act(() => {

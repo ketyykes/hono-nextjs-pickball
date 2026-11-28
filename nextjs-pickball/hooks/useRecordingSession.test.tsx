@@ -189,9 +189,11 @@ describe("useRecordingSession", () => {
 		rerender({ state: playingState(2, 0) });
 		expect(recordCaption).not.toHaveBeenCalled();
 
+		const start = vi.spyOn(session, "start");
 		await act(async () => {
 			await result.current.start();
 		});
+		expect(start).toHaveBeenCalledWith(describeScoreCaption(playingState(2, 0)));
 		vi.advanceTimersByTime(1000);
 		await act(async () => {
 			const stopped = session.stop("manual");
@@ -268,6 +270,20 @@ describe("useRecordingSession", () => {
 		expect(request).toHaveBeenCalledWith("screen");
 		expect(result.current.wakeLockUnavailable).toBe(false);
 
+		// 瀏覽器在背景時自行釋放：背景中不重新申請，回到前景才重新申請
+		const onReleased = sentinel.addEventListener.mock.calls[0][1] as () => void;
+		onReleased();
+		await act(async () => {
+			setVisibility("hidden");
+		});
+		await flush();
+		expect(request).toHaveBeenCalledTimes(1);
+		await act(async () => {
+			setVisibility("visible");
+		});
+		await flush();
+		expect(request).toHaveBeenCalledTimes(2);
+
 		await act(async () => {
 			session.closeCamera();
 		});
@@ -288,12 +304,28 @@ describe("useRecordingSession", () => {
 		await act(async () => {
 			session.closeCamera();
 		});
-		request.mockReturnValueOnce(new Promise<FakeSentinel>(() => {}));
+		let resolveLate!: (value: FakeSentinel) => void;
+		request.mockReturnValueOnce(
+			new Promise<FakeSentinel>((resolve) => {
+				resolveLate = resolve;
+			}),
+		);
 		await act(async () => {
 			await session.openPanel();
 		});
 		await flush();
 
 		expect(result.current.wakeLockUnavailable).toBe(false);
+
+		// 申請還沒回來就關了相機：晚到的 sentinel 必須立刻釋放，不能一直鎖著螢幕
+		await act(async () => {
+			session.closeCamera();
+		});
+		const lateSentinel = createSentinel();
+		await act(async () => {
+			resolveLate(lateSentinel);
+		});
+		await flush();
+		expect(lateSentinel.release).toHaveBeenCalledTimes(1);
 	});
 });

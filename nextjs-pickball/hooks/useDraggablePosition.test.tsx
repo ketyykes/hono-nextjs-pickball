@@ -74,6 +74,20 @@ describe("useDraggablePosition", () => {
 		drag(screen.getByTestId("blank"), 40, 30);
 		expect(readPosition()).toEqual({ x: "140", y: "130" });
 		expect(setPointerCapture).toHaveBeenCalledWith(1);
+
+		// 放開後的移動不再拖曳
+		fireEvent.pointerMove(screen.getByTestId("blank"), { pointerId: 1, clientX: 400, clientY: 400 });
+		expect(readPosition()).toEqual({ x: "140", y: "130" });
+
+		// 非主要按鍵（右鍵）不開始拖曳
+		fireEvent.pointerDown(screen.getByTestId("blank"), {
+			pointerId: 2,
+			button: 2,
+			clientX: 150,
+			clientY: 150,
+		});
+		fireEvent.pointerMove(screen.getByTestId("blank"), { pointerId: 2, clientX: 400, clientY: 400 });
+		expect(readPosition()).toEqual({ x: "140", y: "130" });
 	});
 
 	it("視窗尺寸改變時重新限制位置", () => {
