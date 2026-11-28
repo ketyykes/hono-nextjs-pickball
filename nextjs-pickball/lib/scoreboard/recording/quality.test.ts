@@ -31,7 +31,11 @@ describe("resolveQualityTier", () => {
 		});
 		expect(RECORDING_WARN_LEAD_MS).toBe(2 * 60 * 1000);
 		expect(buildCameraConstraints("1080p")).toEqual({
-			video: { width: { ideal: 1920 }, height: { ideal: 1080 } },
+			video: {
+				facingMode: { ideal: "environment" },
+				width: { ideal: 1920 },
+				height: { ideal: 1080 },
+			},
 			audio: true,
 		});
 	});
