@@ -77,6 +77,8 @@ Depends on: §1
 - [x] 3.20 Stage 1（sonnet）→ Stage 2（opus）審查：依 execution-plan 的 checklist，結論與處置寫在本 task 後方；Stage 2 須獨立 mutation
   - Stage 1（sonnet）：CHANGES_REQUESTED → 補 facingMode（RED b717619／GREEN 3c25635）
   - Stage 2（opus）：CHANGES_REQUESTED → 必修：字幕毫秒取整（RED d103ff1／GREEN 3255fb5）；補強斷言 fa5ba74（regression guard，加入即綠；quality-storage 例外情況改以 vi.stubGlobal 替身，因 happy-dom 的 localStorage 不走 Storage.prototype）
+  - Stage 2 獨立 mutation（審查者自述）：b 列必做 15 次全轉紅；額外 32 次轉紅 24、存活 8（其中 5 次以 fa5ba74 補斷言擋住；合併「相接」條件、小時 `% 24`、勝方 fallback 為等價或防禦分支，不補）；對照組 3 次維持綠
+  - Stage 2 建議留給 D 組：iPhone 的 `share()` 須在使用者手勢內直接呼叫（File 事先建好，不先 await 其他動作），否則會丟 NotAllowedError 而改為下載
 
 ## 4. 錄影工作階段 store
 Depends on: §3
