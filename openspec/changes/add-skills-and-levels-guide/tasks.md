@@ -57,13 +57,18 @@ Depends on: §1
 ## 3. 首頁 Part 03 區塊與 TocBar
 Depends on: §2
 
-- [ ] 3.1 RED（E2E 驗收）：新增 `nextjs-pickball/tests/e2e/specs/guide-skills.spec.ts`，含 test「Part 03 位於 Part 02 之後、Conclusion 之前且三段依序排列」、「該做與不該做各 10 條並以圖示標示」、「實力分級以文字呈現 10 級並附 DUPR 說明」、「375px 寬時實力分級不需水平捲動」；
+- [x] 3.1 RED（E2E 驗收）：新增 `nextjs-pickball/tests/e2e/specs/guide-skills.spec.ts`，含 test「Part 03 位於 Part 02 之後、Conclusion 之前且三段依序排列」、「該做與不該做各 10 條並以圖示標示」、「實力分級以文字呈現 10 級並附 DUPR 說明」、「375px 寬時實力分級不需水平捲動」；
   雙鎖下以 `--project=chromium` 單檔跑，四條皆紅並貼出摘要；commit（`test:`）
-- [ ] 3.2 GREEN（E2E 驗收）：新增 `components/guide/ShotTermsSection.tsx`、`PlayHabitsSection.tsx`、`SkillLevelsSection.tsx`（依 design 的版面 Decision 與段落標題表，標語、DUPR 說明用內容稿原文），`app/page.tsx` 在 `StarterSection` 之後加入 `PartDivider num="03" title="技術與實力進階"` 與三段；
+  - 結果：`fa2e263`；chromium 單檔 4 failed（`#levels` 等元素不存在逾時或斷言 false）；RED 前 spec 檔不存在（真紅）。
+- [x] 3.2 GREEN（E2E 驗收）：新增 `components/guide/ShotTermsSection.tsx`、`PlayHabitsSection.tsx`、`SkillLevelsSection.tsx`（依 design 的版面 Decision 與段落標題表，標語、DUPR 說明用內容稿原文），`app/page.tsx` 在 `StarterSection` 之後加入 `PartDivider num="03" title="技術與實力進階"` 與三段；
   雙鎖下 `--project=chromium` 與 `--project=mobile-chrome` 跑 `guide-skills.spec.ts` 皆綠；`app/emojiFree.test.ts`、`tocItems.test.ts` 單檔綠；`tsc` exit 0；commit（`feat:`）
-- [ ] 3.3 RED（TDD＋E2E 驗收）：`nextjs-pickball/data/guide/tocItems.test.ts` 新增 it「TOC 依序列出 Part 01、Part 02、Part 03 共 13 個錨點」；`guide-skills.spec.ts` 新增 test「TocBar 列出 13 個錨點且 Part 03 三項位於最後」；單檔 vitest 紅燈、chromium 單條 E2E 紅燈，皆貼出；commit（`test:`）
-- [ ] 3.4 GREEN（TDD）：`nextjs-pickball/data/guide/tocItems.ts` 在 `starter` 後加入 `shots`／擊球術語、`habits`／好習慣、`levels`／實力分級；`tocItems.test.ts` 兩個 it 皆綠（含既有 id 耦合 it）；chromium 跑 `guide-skills.spec.ts` 五條皆綠；commit（`feat:`）
-- [ ] 3.5 REFACTOR：三個 section 元件檢視與既有 section 的樣式一致性、重複的 class；無壞味道註記 skipped
+  - 結果：`d7e2b46`；chromium 4/4、mobile-chrome 4/4 綠；`emojiFree` 6/6、`tocItems`、`priceStars` 2/2 綠；eslint exit 0；tsc exit 0。實作選擇：組標題 `h4` 與 `ul` 同層；標語以 `HighlightBox` 呈現（title 為前三句、內文為後兩句）；分級 `<ol>` grid `sm` 以上 4rem／7rem／1fr；Conclusion 無 id，E2E 以其 `h2` 文字定位。
+- [x] 3.3 RED（TDD＋E2E 驗收）：`nextjs-pickball/data/guide/tocItems.test.ts` 新增 it「TOC 依序列出 Part 01、Part 02、Part 03 共 13 個錨點」；`guide-skills.spec.ts` 新增 test「TocBar 列出 13 個錨點且 Part 03 三項位於最後」；單檔 vitest 紅燈、chromium 單條 E2E 紅燈，皆貼出；commit（`test:`）
+  - 結果：`f13aacf`；單元 `Tests 1 failed | 1 passed`（缺 shots、habits、levels）；E2E TocBar 那條 Expected 13、Received 10（真紅）。
+- [x] 3.4 GREEN（TDD）：`nextjs-pickball/data/guide/tocItems.ts` 在 `starter` 後加入 `shots`／擊球術語、`habits`／好習慣、`levels`／實力分級；`tocItems.test.ts` 兩個 it 皆綠（含既有 id 耦合 it）；chromium 跑 `guide-skills.spec.ts` 五條皆綠；commit（`feat:`）
+  - 結果：`1479402`；`tocItems.test.ts` 兩個 it 綠；chromium `guide-skills.spec.ts` 5/5 綠。Implementer 自跑 mutation 6 條＋對照 1 條（三重落地、還原）：拿掉 `id`、Part 03 移到 Part 02 前、`Check` 換 `✓`（emojiFree 與 E2E 皆紅）、`<ol>` 固定 600px、tocItems 漏項、順序對調皆轉紅；對照組（卡片間距）綠。
+- [x] 3.5 REFACTOR：三個 section 元件檢視與既有 section 的樣式一致性、重複的 class；無壞味道註記 skipped
+  - 結果：skipped（樣式與既有 section 一致，無值得抽出的重複 class）。
 - [ ] 3.6 Stage 1（sonnet）→ Stage 2（opus）審查：結論與處置寫在本 task 後方；Stage 2 須在 375px 與桌機寬度各截一張 `#shots`、`#habits`、`#levels` 的圖檢視版面
 
 ## 4. PlayerForm 快速帶入改名與分級表提示
