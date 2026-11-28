@@ -124,4 +124,4 @@ Depends on: §5
   - 結果（opus）：PASS，無必修。三組命名與模式一致；`RATING_PRESETS`、`skillLevels`、spec 三方名稱一致；`/#levels`、`id="levels"`、`tocItems` 一致且有三則測試守住；範圍 ⊆ proposal Impact；測試增量 ＋3 檔／＋8 與實跑吻合。建議兩項皆已處理（`c25f940`）：`shotTerms.test.ts` Kitchen it 上方註明涵蓋三個資料檔；delta spec「窄螢幕閱讀實力分級不需水平捲動」THEN 與 test-plan 該列改寫為實際的逐列量測（validate 通過）。僅改註解與 artifact，未動產品碼，不需重跑 6.7。
 - [x] 6.9 `/opsx:verify`：critical／warning／suggestion 全部逐項查證並處理（修正 commit 記在本 task 後方），直到報告全清才勾選
   - 結果（HEAD `7fb5e47`）：Completeness 33/35（未勾者為本項與 6.10 合併，屬流程後續）；6 條 Requirement、28 個 Scenario。有驗收行的 21 個 Scenario 其測試名稱逐字存在於指定檔；其餘 7 個為沿用主 spec 的 Scenario，主 spec 亦無驗收行，由 C7／C8 指令驗收與既有測試覆蓋。Correctness、Coherence 經 Stage 1／2、Final Code Review 與本次核對無偏離。CRITICAL 0／WARNING 0／SUGGESTION 0（Final 的兩條建議已於 `c25f940` 處理）。
-- [ ] 6.10 合併（coordinator）：在 `main` 執行 `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball merge --no-ff change/add-skills-and-levels-guide`，合併後由 coordinator 執行 archive；**不 push**（push 即觸發正式站部署，由使用者決定）
+- [x] 6.10 合併（coordinator）：在 `main` 執行 `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball merge --no-ff change/add-skills-and-levels-guide`，合併後由 coordinator 執行 archive；**不 push**（push 即觸發正式站部署，由使用者決定）
