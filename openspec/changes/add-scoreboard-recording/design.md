@@ -47,7 +47,7 @@
 
 ### Decision: 錄影工作階段為模組層級 store
 
-**Choice**：`lib/scoreboard/recording/session-store.ts` 匯出 `createRecordingSession(deps)` 工廠與延遲建立的單一實例 `getRecordingSession()`；React 端以 `useSyncExternalStore` 訂閱（`hooks/useRecordingSession.ts`）。store 持有相機串流、`MediaRecorder`、資料片段、字幕時間軸、計時器、成果、`beforeunload` 註冊與懸浮框收合狀態；瀏覽器 API 經 `deps` 注入。
+**Choice**：`lib/scoreboard/recording/session-store.ts` 匯出 `createRecordingSession(deps)` 工廠，延遲建立的單一實例 `getRecordingSession()` 放在 `browser-deps.ts`（它需要真實 deps，放在 store 會讓純邏輯檔依賴例外層）；React 端以 `useSyncExternalStore` 訂閱（`hooks/useRecordingSession.ts`）。store 持有相機串流、`MediaRecorder`、資料片段、字幕時間軸、計時器、成果、`beforeunload` 註冊與懸浮框收合狀態；瀏覽器 API 經 `deps` 注入。
 
 **Rationale**：
 - 返回手勢與站內導航會卸載計分板，若狀態放在元件裡，影片會跟著消失；模組層級的物件在站內導航時仍存在，回到 `/scoreboard` 就能存檔
@@ -195,8 +195,8 @@ nextjs-pickball/
     save-video.ts         saveVideo(file, deps)
     navigation-guard.ts   shouldConfirmLeave(click, currentHref)
     drag-bounds.ts        clampPosition(position, box, viewport)
-    session-store.ts      createRecordingSession(deps) / getRecordingSession()
-    browser-deps.ts       真實瀏覽器 deps（例外層）
+    session-store.ts      createRecordingSession(deps)
+    browser-deps.ts       真實瀏覽器 deps（例外層）/ getRecordingSession()
     network-free.test.ts  守門：不發網路請求
   hooks/useRecordingSession.ts   訂閱 store、記錄字幕、visibility、Wake Lock、卸載處理
   hooks/useLeaveConfirm.ts       站內連結攔截
