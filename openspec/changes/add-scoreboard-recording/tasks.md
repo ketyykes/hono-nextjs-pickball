@@ -117,6 +117,7 @@ Depends on: §4
 - [x] 5.9 REFACTOR：三支 hook 檢視重複與命名；無壞味道註記 skipped
   - skipped：三支 hook 無重複邏輯（listener 註冊與釋放各自的條件不同）、命名與 `useFullscreen`／`useFocusMode` 一致，無壞味道
 - [ ] 5.10 Stage 1（sonnet）→ Stage 2（opus）審查：同 3.20；Stage 2 須檢查 listener 與 Wake Lock 的釋放、Strict Mode 雙掛載不會誤停錄影或誤關相機
+  - Stage 1（sonnet）：CHANGES_REQUESTED → 音軌停止斷言、orientationchange 斷言（regression guard）、wakeLockFailed 重置（2860382）
 
 ## 6. 元件與接線
 Depends on: §2、§5
