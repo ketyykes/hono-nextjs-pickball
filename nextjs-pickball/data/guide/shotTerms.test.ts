@@ -32,8 +32,8 @@ describe("shotTerms", () => {
 			"Backspin",
 		]);
 		for (const term of shotTerms) {
-			expect(term.chinese.trim()).not.toBe("");
-			expect(term.description.trim()).not.toBe("");
+			expect(term.chinese.trim(), `${term.english} 的中文名稱`).not.toBe("");
+			expect(term.description.trim(), `${term.english} 的說明`).not.toBe("");
 		}
 	});
 
@@ -42,13 +42,18 @@ describe("shotTerms", () => {
 		const allStrings = collectStrings([shotTerms, playHabits, skillLevels]);
 		let kitchenCount = 0;
 		for (const text of allStrings) {
-			let index = text.indexOf("Kitchen");
-			while (index !== -1) {
+			// 不分大小寫：說明裡本來就夾著 dink、drive 等小寫英文，小寫 kitchen 是實際可能寫出的形式
+			for (const match of text.matchAll(/kitchen/gi)) {
 				kitchenCount += 1;
-				expect(text.slice(Math.max(0, index - 3), index)).toBe("廚房（");
-				index = text.indexOf("Kitchen", index + 1);
+				const start = match.index;
+				const end = start + match[0].length;
+				expect(text.slice(Math.max(0, start - 3), end + 1), `「${text}」中的 ${match[0]}`).toBe(
+					"廚房（Kitchen）",
+				);
 			}
 		}
+		// 防空轉：一筆都沒掃到代表 collectStrings 或匯入失效；
+		// 若日後內容改為只寫「廚房」（spec 允許），需同步調整此斷言
 		expect(kitchenCount).toBeGreaterThan(0);
 	});
 });

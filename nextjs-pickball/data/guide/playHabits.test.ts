@@ -6,7 +6,7 @@ describe("playHabits", () => {
 		expect(playHabits.dos.length).toBe(10);
 		expect(playHabits.donts.length).toBe(10);
 		for (const habit of [...playHabits.dos, ...playHabits.donts]) {
-			expect(habit.trim()).not.toBe("");
+			expect(habit.trim(), `條目「${habit}」`).not.toBe("");
 		}
 		expect(new Set(playHabits.dos).size).toBe(10);
 		expect(new Set(playHabits.donts).size).toBe(10);

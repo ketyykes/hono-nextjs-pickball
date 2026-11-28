@@ -28,4 +28,4 @@ export const playHabits: PlayHabits = {
 		"不要忽略腳步與站位的重要性",
 		"不要讓擊球點在身體後方",
 	],
-};
+} as const;

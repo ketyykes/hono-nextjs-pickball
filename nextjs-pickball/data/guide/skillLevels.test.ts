@@ -28,7 +28,7 @@ describe("skillLevels", () => {
 			"職業選手",
 		]);
 		for (const skill of skillLevels) {
-			expect(skill.description.trim()).not.toBe("");
+			expect(skill.description.trim(), `${skill.level} 的說明`).not.toBe("");
 		}
 	});
 });
