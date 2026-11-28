@@ -79,13 +79,19 @@ Depends on: §2
 ## 4. PlayerForm 快速帶入改名與分級表提示
 Depends on: §2、§3
 
-- [ ] 4.1 RED（TDD、改寫既有 it）：`nextjs-pickball/components/matchmaker/PlayerForm.test.tsx` 新增 it「快速帶入的級別名稱與實力分級表同分數的分類名稱一致」，並依 test-plan 檔頭改寫五個既有 it（一個改名、四個只換標籤）；
+- [x] 4.1 RED（TDD、改寫既有 it）：`nextjs-pickball/components/matchmaker/PlayerForm.test.tsx` 新增 it「快速帶入的級別名稱與實力分級表同分數的分類名稱一致」，並依 test-plan 檔頭改寫五個既有 it（一個改名、四個只換標籤）；
   `tests/e2e/specs/player-roster.spec.ts` 依檔頭改寫 test「以快速分數新增的參賽者，卡片顯示對應強度」的標籤與上方註解；單檔 vitest 紅燈（6 個 it 紅）並貼出；commit（`test:`）
-- [ ] 4.2 GREEN（TDD）：`PlayerForm.tsx` 的 `RATING_PRESETS` 標籤改為「新手 1.00」「初中階 3.00」「半職業 5.00」（數值不變），同步更新常數上方註解；單檔 vitest 綠；chromium 跑 `player-roster.spec.ts -g "以快速分數新增的參賽者"` 綠；`tsc` exit 0；commit（`feat:`）
-- [ ] 4.3 RED（TDD＋E2E 驗收）：`PlayerForm.test.tsx` 新增 it「新增模式在強度分數下方提示參考實力分級表並另開分頁」；`player-roster.spec.ts` 新增 test「新增參賽者時點實力分級表連結，於新分頁開啟首頁分級段落且表單保留」；單檔 vitest 紅燈、chromium 單條 E2E 紅燈，皆貼出；commit（`test:`）
-- [ ] 4.4 GREEN（TDD）：`PlayerForm.tsx` 在 `mode === "add"` 時於快速帶入按鈕下方顯示提示（文案逐字照 spec，原生 `<a href="/#levels" target="_blank" rel="noopener noreferrer">`，內含視覺隱藏「（另開分頁）」）；單檔 vitest 綠；chromium 跑該條 E2E 綠；`tsc` exit 0；commit（`feat:`）
-- [ ] 4.5 regression guard：`PlayerForm.test.tsx` 新增 it「編輯模式不顯示實力分級表提示」；加入即綠，誠實標註；commit（`test:`）
-- [ ] 4.6 REFACTOR：檢視提示 markup 與表單既有排版的一致性；無壞味道註記 skipped
+  - 結果：`0e68c7b`；單檔 vitest `Tests 6 failed | 1 passed (7)`（改名三顆按鈕、一致性、點擊填入、不觸發送出、超出範圍不夾值、編輯模式）；coordinator 複驗 `0e68c7b:PlayerForm.tsx` 仍為舊標籤（真紅）；刪除行只在授權 it 與註解內。
+- [x] 4.2 GREEN（TDD）：`PlayerForm.tsx` 的 `RATING_PRESETS` 標籤改為「新手 1.00」「初中階 3.00」「半職業 5.00」（數值不變），同步更新常數上方註解；單檔 vitest 綠；chromium 跑 `player-roster.spec.ts -g "以快速分數新增的參賽者"` 綠；`tsc` exit 0；commit（`feat:`）
+  - 結果：`53d9959`；vitest 7/7；chromium「以快速分數新增的參賽者」1 passed；tsc exit 0。
+- [x] 4.3 RED（TDD＋E2E 驗收）：`PlayerForm.test.tsx` 新增 it「新增模式在強度分數下方提示參考實力分級表並另開分頁」；`player-roster.spec.ts` 新增 test「新增參賽者時點實力分級表連結，於新分頁開啟首頁分級段落且表單保留」；單檔 vitest 紅燈、chromium 單條 E2E 紅燈，皆貼出；commit（`test:`）
+  - 結果：`501390f`；vitest `1 failed | 7 passed`（找不到提示文案）；chromium E2E 等待連結逾時紅燈；coordinator 複驗 `501390f:PlayerForm.tsx` 無提示（真紅）。提示 it 以 `<p>` 整段 `textContent` 比對（連結把句子切成多個文字節點）。
+- [x] 4.4 GREEN（TDD）：`PlayerForm.tsx` 在 `mode === "add"` 時於快速帶入按鈕下方顯示提示（文案逐字照 spec，原生 `<a href="/#levels" target="_blank" rel="noopener noreferrer">`，內含視覺隱藏「（另開分頁）」）；單檔 vitest 綠；chromium 跑該條 E2E 綠；`tsc` exit 0；commit（`feat:`）
+  - 結果：`1f9e18d`；vitest 8/8；chromium E2E 1 passed；tsc exit 0；eslint 0。採原生 `<a>`（eslint 未擋，未改用 `next/link`）。
+- [x] 4.5 regression guard：`PlayerForm.test.tsx` 新增 it「編輯模式不顯示實力分級表提示」；加入即綠，誠實標註；commit（`test:`）
+  - 結果：`577b756`；regression guard，加入即綠（9/9），測試上方註解標明。Implementer 自跑 mutation 5 條＋對照 1 條：兩種模式都顯示、拿掉 `target`、`href` 改 `/levels`、標籤改回「中階 3.00」、`skillLevels` 3.0 名稱改字皆轉紅；提示包一層 `<span>` 對照組綠。mobile-chrome `player-roster.spec.ts` 全檔 6 passed；C6 grep 無輸出。
+- [x] 4.6 REFACTOR：檢視提示 markup 與表單既有排版的一致性；無壞味道註記 skipped
+  - 結果：skipped（提示沿用欄位容器 `flex-col gap-2`，`text-xs text-muted-foreground`，連結樣式比照 `LocalImportNotice`）。
 - [ ] 4.7 Stage 1（sonnet）→ Stage 2（opus）審查：結論與處置寫在本 task 後方；Stage 2 須獨立 mutation（含：提示改為兩種模式都顯示、`target` 拿掉、`href` 改 `/levels`、任一預設標籤改回舊名）
 
 ## 5. 文件
