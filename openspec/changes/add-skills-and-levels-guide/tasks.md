@@ -1,0 +1,86 @@
+# Tasks: add-skills-and-levels-guide
+
+> **TDD 三步**（root `CLAUDE.md`）：RED（先寫失敗測試，以單檔指令在 shell 實際看到紅燈並貼出輸出）→ GREEN（最小實作至綠）→ REFACTOR（無壞味道註記 skipped）。
+> 單檔 vitest（免鎖）：`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball test --run <path>`
+> （**`--run` 前不可加 `--`**；**不要用 `pnpm --dir <root> --filter ./<ws>`**，cwd 不在 root 時會 "No projects matched" 且 exit 0）。
+> 單檔 E2E（雙鎖）：`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball exec playwright test --workers=1 --project=<p> <spec 路徑> [-g <test 名稱>]`。
+>
+> **重負載雙鎖**（E2E、eslint 全套、全套 vitest、build）：先 `/tmp/lock-fast.sh nextjspickball "<說明>"` →
+> `python3 /Users/m2_24gb/Desktop/project/mini4wd/app/scripts/heavy.py --label nextjspickball -- <指令>` → `/tmp/heavy-lock.sh release nextjspickball`；不得在 heavy.py 內再包 heavy.py；單檔 vitest 免鎖。
+>
+> **紅燈要是真的**：加入即綠者 MUST 誠實標註 regression guard，**SHALL NOT 用「改斷言看紅再改回」偽造紅燈**。
+> 紅燈宣稱一律以 `git show <RED commit>^:<path>` 機械複驗（產品檔在 RED 前後內容相同）。
+>
+> **Stop hook**：資料檔的 RED 是型別錯誤（import 尚不存在的模組），主 repo 的 Stop hook 會擋。RED 與對應 GREEN MUST 在同一個 subagent 任務內連續完成。
+>
+> **標註**：`TDD`；`E2E 驗收`（純呈現元件，依前端 CLAUDE.md 不強制單元 TDD，以 Playwright 先紅後綠）；`regression guard`；`改寫既有 it`；`設定層`（文件）；`驗收（指令）`（test-plan C1～C10）。
+>
+> **範圍**：見 proposal Impact。**不新增相依、無 migration、禁止任何遠端 CF 操作、不 push**。內容文字以 design.md「內容稿」為準，逐字相同；SHALL NOT 新增內容稿以外的條目。
+>
+> **授權改寫的既有測試**：僅限 test-plan.md 檔頭所列（`PlayerForm.test.tsx` 五個 it、`player-roster.spec.ts` 一個 test 與其上方註解）；其餘既有 it／test 的名稱、斷言與 setup 一律不得修改。
+
+## 1. 對齊與基線（不寫產品程式碼）
+
+- [x] 1.1 確認分支 `change/add-skills-and-levels-guide`、工作樹除本 change artifact 外乾淨；`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball install` 後 lockfile 零變動；
+  雙鎖下跑 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball test`（記錄三個 workspace 的檔數／測試數）、三段 typecheck（test-plan C1）、`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball lint`（errors／warnings 數）、
+  `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball exec playwright test --list`（各 project 數量）；回填 environment.md Verification 並 commit（`chore:`）
+  - 結果：見 environment.md Verification（全綠；`/tmp/lock-fast.sh` 已不存在，依原規則重建為每秒輪詢、共用 `/tmp/heavy-compute.lock`）。
+- [ ] 1.2 對齊 main：以 python difflib 比對 delta spec 的 MODIFIED／REMOVED Requirement 與目前主 spec，除本 change 刻意改寫處外應無差異（**若主 spec 已被其他 change 改動，以主 spec 為底重新套用**）；
+  `grep -rn "中階 3.00\|高階 5.00" /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball /Users/m2_24gb/Desktop/project/nextjs-pickball/openspec/specs --exclude-dir=node_modules --exclude-dir=.next` 只命中 test-plan 檔頭授權的檔案、`PlayerForm.tsx` 與主 spec，無其他漏網；
+  `DO_NOT_TRACK=1 openspec validate add-skills-and-levels-guide --strict` 通過後 commit（`docs(openspec):`）；差異記入 design.md Open Questions
+
+## 2. Part 03 資料檔
+Depends on: §1
+
+- [ ] 2.1 RED（TDD）：新增 `nextjs-pickball/data/guide/shotTerms.test.ts`，it「擊球術語恰為 10 則且依指定順序，每則含中文名稱與說明」；單檔 vitest 紅燈（模組不存在）並貼出輸出；commit（`test:`）
+- [ ] 2.2 GREEN（TDD）：新增 `nextjs-pickball/data/guide/shotTerms.ts`（`ShotTerm` 介面＋`shotTerms` 常數，內容逐字照 design「內容稿」）；單檔綠、`tsc` exit 0；commit（`feat:`）
+- [ ] 2.3 RED（TDD）：新增 `nextjs-pickball/data/guide/playHabits.test.ts`，it「該做與不該做各恰 10 條且組內不重複」；單檔紅燈並貼出；commit（`test:`）
+- [ ] 2.4 GREEN（TDD）：新增 `nextjs-pickball/data/guide/playHabits.ts`（`PlayHabits` 介面＋`playHabits` 常數）；單檔綠、`tsc` exit 0；commit（`feat:`）
+- [ ] 2.5 RED（TDD）：新增 `nextjs-pickball/data/guide/skillLevels.test.ts`，it「實力分級恰為 10 級，級別由低到高且分類名稱符合規格」；單檔紅燈並貼出；commit（`test:`）
+- [ ] 2.6 GREEN（TDD）：新增 `nextjs-pickball/data/guide/skillLevels.ts`（`SkillLevel` 介面＋`skillLevels` 常數，`level` 為字串）；單檔綠、`tsc` exit 0；commit（`feat:`）
+- [ ] 2.7 regression guard：於 `shotTerms.test.ts` 新增 it「Part 03 資料檔中的 Kitchen 皆以廚房（Kitchen）呈現」（掃描三個資料檔所有字串）；加入即綠，誠實標註；另跑 `app/emojiFree.test.ts` 單檔綠；commit（`test:`）
+- [ ] 2.8 REFACTOR：三個資料檔與測試檢視重複與命名；無壞味道註記 skipped
+- [ ] 2.9 Stage 1（sonnet）→ Stage 2（opus）審查：依 execution-plan 的 checklist，結論與處置寫在本 task 後方；Stage 2 須獨立 mutation
+
+## 3. 首頁 Part 03 區塊與 TocBar
+Depends on: §2
+
+- [ ] 3.1 RED（E2E 驗收）：新增 `nextjs-pickball/tests/e2e/specs/guide-skills.spec.ts`，含 test「Part 03 位於 Part 02 之後、Conclusion 之前且三段依序排列」、「該做與不該做各 10 條並以圖示標示」、「實力分級以文字呈現 10 級並附 DUPR 說明」、「375px 寬時實力分級不需水平捲動」；
+  雙鎖下以 `--project=chromium` 單檔跑，四條皆紅並貼出摘要；commit（`test:`）
+- [ ] 3.2 GREEN（E2E 驗收）：新增 `components/guide/ShotTermsSection.tsx`、`PlayHabitsSection.tsx`、`SkillLevelsSection.tsx`（依 design 的版面 Decision 與段落標題表，標語、DUPR 說明用內容稿原文），`app/page.tsx` 在 `StarterSection` 之後加入 `PartDivider num="03" title="技術與實力進階"` 與三段；
+  雙鎖下 `--project=chromium` 與 `--project=mobile-chrome` 跑 `guide-skills.spec.ts` 皆綠；`app/emojiFree.test.ts`、`tocItems.test.ts` 單檔綠；`tsc` exit 0；commit（`feat:`）
+- [ ] 3.3 RED（TDD＋E2E 驗收）：`nextjs-pickball/data/guide/tocItems.test.ts` 新增 it「TOC 依序列出 Part 01、Part 02、Part 03 共 13 個錨點」；`guide-skills.spec.ts` 新增 test「TocBar 列出 13 個錨點且 Part 03 三項位於最後」；單檔 vitest 紅燈、chromium 單條 E2E 紅燈，皆貼出；commit（`test:`）
+- [ ] 3.4 GREEN（TDD）：`nextjs-pickball/data/guide/tocItems.ts` 在 `starter` 後加入 `shots`／擊球術語、`habits`／好習慣、`levels`／實力分級；`tocItems.test.ts` 兩個 it 皆綠（含既有 id 耦合 it）；chromium 跑 `guide-skills.spec.ts` 五條皆綠；commit（`feat:`）
+- [ ] 3.5 REFACTOR：三個 section 元件檢視與既有 section 的樣式一致性、重複的 class；無壞味道註記 skipped
+- [ ] 3.6 Stage 1（sonnet）→ Stage 2（opus）審查：結論與處置寫在本 task 後方；Stage 2 須在 375px 與桌機寬度各截一張 `#shots`、`#habits`、`#levels` 的圖檢視版面
+
+## 4. PlayerForm 快速帶入改名與分級表提示
+Depends on: §2、§3
+
+- [ ] 4.1 RED（TDD、改寫既有 it）：`nextjs-pickball/components/matchmaker/PlayerForm.test.tsx` 新增 it「快速帶入的級別名稱與實力分級表同分數的分類名稱一致」，並依 test-plan 檔頭改寫五個既有 it（一個改名、四個只換標籤）；
+  `tests/e2e/specs/player-roster.spec.ts` 依檔頭改寫 test「以快速分數新增的參賽者，卡片顯示對應強度」的標籤與上方註解；單檔 vitest 紅燈（6 個 it 紅）並貼出；commit（`test:`）
+- [ ] 4.2 GREEN（TDD）：`PlayerForm.tsx` 的 `RATING_PRESETS` 標籤改為「新手 1.00」「初中階 3.00」「半職業 5.00」（數值不變），同步更新常數上方註解；單檔 vitest 綠；chromium 跑 `player-roster.spec.ts -g "以快速分數新增的參賽者"` 綠；`tsc` exit 0；commit（`feat:`）
+- [ ] 4.3 RED（TDD＋E2E 驗收）：`PlayerForm.test.tsx` 新增 it「新增模式在強度分數下方提示參考實力分級表並另開分頁」；`player-roster.spec.ts` 新增 test「新增參賽者時點實力分級表連結，於新分頁開啟首頁分級段落且表單保留」；單檔 vitest 紅燈、chromium 單條 E2E 紅燈，皆貼出；commit（`test:`）
+- [ ] 4.4 GREEN（TDD）：`PlayerForm.tsx` 在 `mode === "add"` 時於快速帶入按鈕下方顯示提示（文案逐字照 spec，原生 `<a href="/#levels" target="_blank" rel="noopener noreferrer">`，內含視覺隱藏「（另開分頁）」）；單檔 vitest 綠；chromium 跑該條 E2E 綠；`tsc` exit 0；commit（`feat:`）
+- [ ] 4.5 regression guard：`PlayerForm.test.tsx` 新增 it「編輯模式不顯示實力分級表提示」；加入即綠，誠實標註；commit（`test:`）
+- [ ] 4.6 REFACTOR：檢視提示 markup 與表單既有排版的一致性；無壞味道註記 skipped
+- [ ] 4.7 Stage 1（sonnet）→ Stage 2（opus）審查：結論與處置寫在本 task 後方；Stage 2 須獨立 mutation（含：提示改為兩種模式都顯示、`target` 拿掉、`href` 改 `/levels`、任一預設標籤改回舊名）
+
+## 5. 文件
+Depends on: §3、§4
+
+- [ ] 5.1 設定層（文件）：`nextjs-pickball/CLAUDE.md` 架構總覽中 `/` 的描述由「Hero、TocBar、Part 01/02、Conclusion」改為含 Part 03（擊球術語、好習慣、實力分級）；commit（`docs:`）
+
+## 6. 指令驗收與合併前流程
+Depends on: §5
+
+- [ ] 6.1 驗收（指令）C1：三段 typecheck 皆 exit 0
+- [ ] 6.2 驗收（指令）C2：lint（雙鎖）0 errors、warning 不多於基線
+- [ ] 6.3 驗收（指令）C3：全套 test（雙鎖）三組皆綠；前端檔數＝基線＋3、測試數＝基線＋8
+- [ ] 6.4 驗收（指令）C4：build（雙鎖）exit 0；建置後 `git status --porcelain` 為空
+- [ ] 6.5 驗收（指令）C6、C7、C8：舊標籤清除、`page.tsx` 不含資料、六個新檔存在且資料檔具型別 named export
+- [ ] 6.6 驗收（指令）C9、C10：`git diff main --stat` 範圍 ⊆ proposal Impact、既有測試只動授權處、主 spec／schemas／`docs/prd.md` 未動；validate 通過
+- [ ] 6.7 驗收（指令）C5，全瀏覽器 gate（coordinator）：`/tmp/cgate-add-skills-and-levels-guide.e2e` 由 coordinator 準備後執行 `/tmp/cgate2.sh add-skills-and-levels-guide`；各 project 數量＝基線＋6 且 0 failed，結果寫在本 task 後方
+- [ ] 6.8 Final Code Review（opus，依 execution-plan）：結論與處置寫在本 task 後方；必修項處理並 commit 後才勾選（產品程式碼有改動時重跑 6.7）
+- [ ] 6.9 `/opsx:verify`：critical／warning／suggestion 全部逐項查證並處理（修正 commit 記在本 task 後方），直到報告全清才勾選
+- [ ] 6.10 合併（coordinator）：在 `main` 執行 `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball merge --no-ff change/add-skills-and-levels-guide`，合併後由 coordinator 執行 archive；**不 push**（push 即觸發正式站部署，由使用者決定）
