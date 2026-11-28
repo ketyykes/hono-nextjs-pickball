@@ -1,5 +1,4 @@
-import { StrictMode, type ReactNode } from "react";
-import { act, renderHook } from "@testing-library/react";
+import { act, configure, renderHook } from "@testing-library/react";
 import { createInitialState } from "@pickball/core/scoreboard/reducer";
 import type { ScoreboardState } from "@pickball/core/scoreboard/types";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -133,6 +132,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+	configure({ reactStrictMode: false });
 	vi.useRealTimers();
 	vi.unstubAllGlobals();
 	Reflect.deleteProperty(document, "visibilityState");
@@ -229,11 +229,9 @@ describe("useRecordingSession", () => {
 		const { session, streams, recorders } = createHarness();
 		await session.openPanel();
 		await session.start(describeScoreCaption(playingState(0, 0)));
-		// Strict Mode 會立刻卸載再掛載一次，這不是真的離開頁面
-		const wrapper = ({ children }: { children: ReactNode }) => <StrictMode>{children}</StrictMode>;
-		const { unmount } = renderHook(() => useRecordingSession(playingState(0, 0), session), {
-			wrapper,
-		});
+		// Strict Mode 會在掛載後立刻卸載再掛載一次，這不是真的離開頁面
+		configure({ reactStrictMode: true });
+		const { unmount } = renderHook(() => useRecordingSession(playingState(0, 0), session));
 		await flush();
 		expect(recorders[0].stopCalls).toBe(0);
 		expect(session.getSnapshot().phase).toBe("recording");

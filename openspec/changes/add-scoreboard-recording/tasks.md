@@ -114,7 +114,8 @@ Depends on: §4
 - [x] 5.8 GREEN（授權的主 spec 同步）：**本 task 明文授權**把 delta `specs/pickleball-guide-page/spec.md` 已定稿的歸屬清單句子原樣搬進主 spec 的對應句，只動這一句（前例 commit `f46b053`）；
   - 同步後 `hooksInventory.test.ts` `Tests  2 passed (2)`；`git diff` 主 spec 為 +1／−1
   commit 訊息 `docs(openspec): 主 spec 歸屬清單同步錄影三支 hook`；重跑 5.7 轉綠；archive 時此段 MODIFIED 應為 no-op
-- [ ] 5.9 REFACTOR：三支 hook 檢視重複與命名；無壞味道註記 skipped
+- [x] 5.9 REFACTOR：三支 hook 檢視重複與命名；無壞味道註記 skipped
+  - skipped：三支 hook 無重複邏輯（listener 註冊與釋放各自的條件不同）、命名與 `useFullscreen`／`useFocusMode` 一致，無壞味道
 - [ ] 5.10 Stage 1（sonnet）→ Stage 2（opus）審查：同 3.20；Stage 2 須檢查 listener 與 Wake Lock 的釋放、Strict Mode 雙掛載不會誤停錄影或誤關相機
 
 ## 6. 元件與接線
