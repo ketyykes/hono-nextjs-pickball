@@ -21,7 +21,7 @@
 
 ## 1. 對齊與基線（不寫產品程式碼）
 
-- [ ] 1.1 確認分支 `change/add-scoreboard-recording`、工作樹除本 change artifact 外乾淨；`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball install` 後 lockfile 零變動；
+- [x] 1.1 確認分支 `change/add-scoreboard-recording`、工作樹除本 change artifact 外乾淨；`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball install` 後 lockfile 零變動；
   雙鎖下跑 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball test`（記錄三個 workspace 的檔數／測試數）、三段 typecheck（test-plan C1）、`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball lint`（errors／warnings 數）、
   `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball exec playwright test --list`（各 project 數量）；回填 environment.md Verification 並 commit（`chore:`）
 - [ ] 1.2 對齊 main：以 python difflib 比對 delta spec 的兩個 MODIFIED Requirement（`scoreboard`「比賽結束對話框的動作」、`pickleball-guide-page`「互動行為由三支 hooks 提供且各有 smoke test」）與目前主 spec，除本 change 刻意新增處外應無差異（**若主 spec 已被其他 change 改動，以主 spec 為底重新套用**）；
