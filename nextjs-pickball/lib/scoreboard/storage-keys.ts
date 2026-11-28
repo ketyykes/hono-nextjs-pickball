@@ -1,5 +1,5 @@
 /**
- * scoreboard 兩個 LocalStorage key 與 hasLocalStorage() 的單一來源。
+ * scoreboard 三個 LocalStorage key 與 hasLocalStorage() 的單一來源。
  *
  * 獨立成檔而非放在 storage.ts：storage.ts 需要 import match-slots.ts
  * 的 writeMatchSlot（分派入口）。若 hasLocalStorage() 留在 storage.ts、
@@ -11,6 +11,7 @@
 
 export const STORAGE_KEY = "scoreboard:current:v1";
 export const MATCH_SLOTS_KEY = "scoreboard:matches:v1";
+export const RECORDING_QUALITY_KEY = "scoreboard:recording-quality:v1";
 
 /** 確認 localStorage 可用（SSR / 私密模式下可能不存在）。由 storage.ts 原樣搬移，行為不變。 */
 export function hasLocalStorage(): boolean {

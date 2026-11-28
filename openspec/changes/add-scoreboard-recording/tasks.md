@@ -52,7 +52,7 @@ Depends on: §1
 - [x] 3.4 GREEN（TDD）：新增 `quality.ts`（兩種畫質的理想寬高、碼率、上限、提示提前量常數為唯一來源；相機約束產生與級距判定）；單檔綠、`tsc` exit 0；commit（`feat:`）
 - [x] 3.5 RED（TDD）：新增 `quality-storage.test.ts`，it「未存過或存了無效值時畫質預設為 720p」「寫入的畫質會在下次讀取時取回」；單檔紅燈；commit（`test:`）
   - 紅燈：`Failed to resolve import "./quality-storage"`；Test Files  1 failed (1)、Tests  no tests
-- [ ] 3.6 GREEN（TDD）：`lib/scoreboard/storage-keys.ts` 新增 `RECORDING_QUALITY_KEY = "scoreboard:recording-quality:v1"`（同步更新檔頭註解的 key 數量）；新增 `quality-storage.ts`（沿用 `hasLocalStorage()`，例外時回 720p）；單檔綠、既有 `lib/scoreboard/storage.test.ts`、`match-slots.test.ts` 綠、`tsc` exit 0；commit（`feat:`）
+- [x] 3.6 GREEN（TDD）：`lib/scoreboard/storage-keys.ts` 新增 `RECORDING_QUALITY_KEY = "scoreboard:recording-quality:v1"`（同步更新檔頭註解的 key 數量）；新增 `quality-storage.ts`（沿用 `hasLocalStorage()`，例外時回 720p）；單檔綠、既有 `lib/scoreboard/storage.test.ts`、`match-slots.test.ts` 綠、`tsc` exit 0；commit（`feat:`）
 - [ ] 3.7 RED（TDD）：新增 `mime-type.test.ts`，it「優先選擇 mp4，不支援時依序改用 webm」「副檔名依錄影器實際格式決定」；單檔紅燈；commit（`test:`）
 - [ ] 3.8 GREEN（TDD）：新增 `mime-type.ts`；單檔綠、`tsc` exit 0；commit（`feat:`）
 - [ ] 3.9 RED（TDD）：新增 `captions.test.ts`，it「雙打字幕顯示比分、發球方、發球員編號與發球位置」「單打字幕不顯示發球員編號」「比賽結束的字幕顯示勝方」「連續相同字幕合併、零長度字幕略去，最後一則結束於錄影長度」「SRT 時間格式為時:分:秒,毫秒且序號從 1 開始」；單檔紅燈；commit（`test:`）
