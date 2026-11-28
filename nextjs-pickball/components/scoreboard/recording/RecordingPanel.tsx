@@ -57,9 +57,14 @@ interface RecordingPanelProps {
 
 // 預設版位：「贏這球 +」按鈕落在各自面板的水平中線。橫向時兩顆在左右半場中央，
 // 懸浮框貼右下角就不會相交；直向時兩顆按鈕佔住中央整條欄位、兩側放不下，
-// 只有 navbar 與上面按鈕之間的區段夠高，所以改貼右上角並把整體壓矮（影片固定高度）。
+// 只有 navbar 與上面那顆按鈕之間的空檔夠高（專注模式約 250px），所以改成貼上緣的
+// 近全寬精簡版面（影片在左、控制在右，見下方 portrait: 樣式）。
 // z-30 低於 ActionBar 浮動膠囊（z-40）與所有 portal 對話框（z-50）
-const DEFAULT_PLACEMENT = "right-2 bottom-24 portrait:top-16 portrait:bottom-auto";
+const DEFAULT_PLACEMENT = "right-2 bottom-24 portrait:top-16 portrait:right-auto portrait:left-2 portrait:bottom-auto";
+
+// 直向的提示整列排在最後（order-last），縮小字級與行距以壓低高度
+const PORTRAIT_HINT_CLASS =
+	"text-xs text-muted-foreground portrait:order-last portrait:col-span-2 portrait:text-[11px] portrait:leading-[14px]";
 
 const ELAPSED_REFRESH_MS = 1000;
 const BYTES_PER_MB = 1_000_000;
@@ -191,12 +196,12 @@ export function RecordingPanel({
 			{...dragHandlers}
 			style={position ? { left: position.x, top: position.y } : undefined}
 			className={cn(
-				"fixed z-30 flex w-52 touch-none flex-col gap-2 rounded-lg border border-border bg-background p-2 text-sm shadow-lg select-none",
+				"fixed z-30 flex w-52 touch-none flex-col gap-2 rounded-lg border border-border bg-background p-2 text-sm shadow-lg select-none portrait:w-[calc(100vw-1rem)] portrait:max-w-sm portrait:gap-1 portrait:p-1.5",
 				position === null && DEFAULT_PLACEMENT,
 			)}
 		>
 			{(isLive || canCollapse || canClose) && (
-				<div className="flex min-h-8 items-center justify-between gap-1">
+				<div className="flex min-h-8 items-center justify-between gap-1 portrait:min-h-7">
 					{isLive ? (
 						<p className="flex items-center gap-1.5 font-medium">
 							<span aria-hidden="true" className="size-2.5 shrink-0 rounded-full bg-red-500" />
@@ -210,6 +215,7 @@ export function RecordingPanel({
 							<Button
 								variant="ghost"
 								size="icon-sm"
+								className="portrait:size-6"
 								aria-label={collapsed ? "展開錄影視窗" : "收合錄影視窗"}
 								aria-expanded={!collapsed}
 								onClick={() => actions.setCollapsed(!collapsed)}
@@ -221,6 +227,7 @@ export function RecordingPanel({
 							<Button
 								variant="ghost"
 								size="icon-sm"
+								className="portrait:size-6"
 								aria-label="關閉相機"
 								onClick={() => actions.closeCamera()}
 							>
@@ -235,17 +242,6 @@ export function RecordingPanel({
 				<p className="text-xs font-medium text-destructive">錄影將在 2 分鐘後自動停止</p>
 			)}
 
-			{showsVideo && (
-				<video
-					ref={videoRef}
-					autoPlay
-					playsInline
-					muted
-					className={cn("h-24 w-full rounded-md bg-black object-cover", collapsed && "hidden")}
-				/>
-			)}
-			{phase === "opening" && <div className="h-24 w-full rounded-md bg-muted" />}
-
 			{phase === "unsupported" && snapshot.support !== null && snapshot.support !== "supported" && (
 				<p>{RECORDING_SUPPORT_MESSAGES[snapshot.support]}</p>
 			)}
@@ -259,70 +255,102 @@ export function RecordingPanel({
 				</>
 			)}
 
-			{(phase === "preview" || phase === "opening" || isLive) && !collapsed && (
-				<>
-					{actual && <p className="text-xs text-muted-foreground">{`實際畫質 ${actual.width}×${actual.height}`}</p>}
-					{downgraded && actual && (
-						<p className="text-xs text-muted-foreground">{`相機不支援 1080p，已改用 ${actual.width}×${actual.height}`}</p>
+			{(phase === "preview" || phase === "opening" || isLive) && (
+				// 橫向：display: contents，子項直接排進懸浮框的直向堆疊。
+				// 直向：影片在左、畫質與開始／停止鈕在右，提示文字整列排在最下面，
+				// 把高度壓到能放進兩顆贏球鈕之間的空檔（直向時兩顆贏球鈕佔住中央整條欄位）
+				<div
+					className={cn(
+						"contents",
+						collapsed
+							? "portrait:flex portrait:flex-col"
+							: "portrait:grid portrait:grid-cols-[9rem_1fr] portrait:gap-x-2 portrait:gap-y-1",
 					)}
-					<div
-						role="radiogroup"
-						aria-label="畫質"
-						className="flex items-center gap-1 self-start rounded-md border border-input p-1"
-						onKeyDown={handleQualityKeyDown}
-					>
-						{RECORDING_QUALITIES.map((option, index) => (
-							<Button
-								key={option}
-								ref={(element) => {
-									radioRefs.current[index] = element;
-								}}
-								type="button"
-								role="radio"
-								aria-checked={quality === option}
-								tabIndex={quality === option ? 0 : -1}
-								disabled={isLive}
-								variant={quality === option ? "default" : "ghost"}
-								size="sm"
-								onClick={() => selectQuality(option)}
-							>
-								{option}
-							</Button>
-						))}
-					</div>
-					{quality === "1080p" && (
-						<p className="text-xs text-muted-foreground">
-							1080p 檔案約為 720p 的兩倍，長時間錄影較容易因記憶體不足而中斷
-						</p>
-					)}
-					{wakeLockUnavailable && (
-						<p className="text-xs text-muted-foreground">
-							無法保持螢幕常亮，請暫時關閉手機的自動鎖定
-						</p>
-					)}
-				</>
-			)}
-
-			{phase === "preview" && !collapsed && (
-				<>
-					<p className="text-xs text-muted-foreground">
-						錄影中請勿切換 App 或鎖定螢幕，否則錄影會中斷
-					</p>
-					<Button size="sm" onClick={onStart}>
-						開始錄影
-					</Button>
-				</>
-			)}
-
-			{isLive && (
-				<Button
-					size="sm"
-					variant="destructive"
-					disabled={phase === "stopping"}
-					onClick={() => void actions.stop("manual")}
 				>
-					停止錄影
-				</Button>
+					{showsVideo && (
+						<video
+							ref={videoRef}
+							autoPlay
+							playsInline
+							muted
+							className={cn(
+								"h-24 w-full rounded-md bg-black object-cover portrait:col-start-1 portrait:row-span-3 portrait:row-start-1 portrait:h-20",
+								collapsed && "hidden",
+							)}
+						/>
+					)}
+					{phase === "opening" && (
+						<div className="h-24 w-full rounded-md bg-muted portrait:col-start-1 portrait:row-span-3 portrait:row-start-1 portrait:h-20" />
+					)}
+
+					{!collapsed && (
+						<>
+							{actual && (
+								<p className="text-xs text-muted-foreground portrait:col-start-2 portrait:leading-tight">{`實際畫質 ${actual.width}×${actual.height}`}</p>
+							)}
+							{downgraded && actual && (
+								<p className="text-xs text-muted-foreground portrait:col-start-2 portrait:leading-tight">{`相機不支援 1080p，已改用 ${actual.width}×${actual.height}`}</p>
+							)}
+							<div
+								role="radiogroup"
+								aria-label="畫質"
+								className="flex items-center gap-1 self-start rounded-md border border-input p-1 portrait:col-start-2 portrait:p-0.5"
+								onKeyDown={handleQualityKeyDown}
+							>
+								{RECORDING_QUALITIES.map((option, index) => (
+									<Button
+										key={option}
+										ref={(element) => {
+											radioRefs.current[index] = element;
+										}}
+										type="button"
+										role="radio"
+										aria-checked={quality === option}
+										tabIndex={quality === option ? 0 : -1}
+										disabled={isLive}
+										variant={quality === option ? "default" : "ghost"}
+										size="sm"
+										className="portrait:h-7"
+										onClick={() => selectQuality(option)}
+									>
+										{option}
+									</Button>
+								))}
+							</div>
+							{quality === "1080p" && (
+								<p className={PORTRAIT_HINT_CLASS}>
+									1080p 檔案約為 720p 的兩倍，長時間錄影較容易因記憶體不足而中斷
+								</p>
+							)}
+							{wakeLockUnavailable && (
+								<p className={PORTRAIT_HINT_CLASS}>無法保持螢幕常亮，請暫時關閉手機的自動鎖定</p>
+							)}
+							{phase === "preview" && (
+								<p className={PORTRAIT_HINT_CLASS}>
+									錄影中請勿切換 App 或鎖定螢幕，否則錄影會中斷
+								</p>
+							)}
+						</>
+					)}
+
+					{phase === "preview" && !collapsed && (
+						<Button size="sm" className="portrait:col-start-2 portrait:h-7" onClick={onStart}>
+							開始錄影
+						</Button>
+					)}
+
+					{isLive && (
+						<Button
+							size="sm"
+							variant="destructive"
+							className="portrait:col-start-2 portrait:h-7"
+							disabled={phase === "stopping"}
+							onClick={() => void actions.stop("manual")}
+						>
+							停止錄影
+						</Button>
+					)}
+				</div>
 			)}
 
 			{phase === "result" && result && (
