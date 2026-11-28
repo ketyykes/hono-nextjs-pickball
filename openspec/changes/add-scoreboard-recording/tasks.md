@@ -155,7 +155,7 @@ Depends on: §6
 
 - [x] 7.1 regression guard：新增 `nextjs-pickball/lib/scoreboard/recording/network-free.test.ts`，it「錄影相關模組不發出任何網路請求」（掃描錄影 lib、`components/scoreboard/recording/` 與三支 hook 的非測試原始碼；斷言掃描檔數 > 0）；加入即綠，誠實標註；commit（`test:`）
   - 加入即綠（regression guard，非 TDD 紅燈）；掃描 lib 與元件目錄的非測試原始碼加三支 hook，並斷言三支 hook 都在掃描清單內；健全性確認：暫時在 `useLeaveConfirm.ts` 末尾加 `// fetch(` 註解即轉紅，已還原
-- [ ] 7.2 設定層（文件）：`nextjs-pickball/CLAUDE.md`：架構總覽 `/scoreboard` 加入錄影（入口、模組層級 store、SRT、離開保護）；測試架構加入第七個 project `recording`；`hooks/` 歸屬加入 scoreboard-recording 三支；目錄約定加入 `lib/scoreboard/recording/` 與 `components/scoreboard/recording/`；TDD 例外清單加入 `lib/scoreboard/recording/browser-deps.ts` 與理由；commit（`docs:`）
+- [x] 7.2 設定層（文件）：`nextjs-pickball/CLAUDE.md`：架構總覽 `/scoreboard` 加入錄影（入口、模組層級 store、SRT、離開保護）；測試架構加入第七個 project `recording`；`hooks/` 歸屬加入 scoreboard-recording 三支；目錄約定加入 `lib/scoreboard/recording/` 與 `components/scoreboard/recording/`；TDD 例外清單加入 `lib/scoreboard/recording/browser-deps.ts` 與理由；commit（`docs:`）
 
 ## 8. 指令驗收與合併前流程
 Depends on: §7
