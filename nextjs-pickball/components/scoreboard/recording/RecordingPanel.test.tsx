@@ -40,6 +40,7 @@ function buildResult(patch: Partial<RecordingResult> = {}): RecordingResult {
 		baseName: "pickleball-20260305-0907",
 		durationMs: 123_000,
 		sizeBytes: 12_400_000,
+		actual: null,
 		srt: "1\n00:00:00,000 --> 00:00:01,000\n我方 0 : 0 對方\n",
 		stopReason: "manual",
 		videoSaved: false,

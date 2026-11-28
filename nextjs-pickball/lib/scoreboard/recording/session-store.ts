@@ -45,6 +45,8 @@ export interface RecordingResult {
 	baseName: string;
 	durationMs: number;
 	sizeBytes: number;
+	/** 錄影時影像軌的實際解析度；讀不到為 null。停止後快照的 actual 會清掉，所以成果自己留一份 */
+	actual: { width: number; height: number } | null;
 	srt: string;
 	stopReason: RecordingStopReason;
 	videoSaved: boolean;
@@ -269,6 +271,7 @@ export function createRecordingSession(deps: RecordingSessionDeps): RecordingSes
 			baseName: recording.baseName,
 			durationMs: recording.durationMs,
 			sizeBytes: blob.size,
+			actual: snapshot.actual,
 			srt: serializeSrt(cues),
 			stopReason: recording.stopReason,
 			videoSaved: false,
