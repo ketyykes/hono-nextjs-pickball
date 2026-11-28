@@ -18,6 +18,12 @@ import type { RecordingSupport } from "./support";
 /** 每秒切一次片段：中斷時已錄的部分不會全在最後一刻才產生。 */
 const RECORDER_TIMESLICE_MS = 1000;
 
+/**
+ * 停止請求後等 stop 事件的上限。事件若始終不來（錄影器卡住），
+ * 離開計分板時相機仍必須釋放，所以逾時就以現有片段結案。
+ */
+export const STOP_EVENT_TIMEOUT_MS = 5000;
+
 export type RecordingPhase =
 	| "closed"
 	| "unsupported"
@@ -124,6 +130,7 @@ interface ActiveRecording {
 	durationMs: number;
 	warnTimer: unknown;
 	limitTimer: unknown;
+	stopTimer: unknown;
 	detachTrackListeners: () => void;
 	detachRecorderListeners: () => void;
 	stopWaiters: Array<() => void>;
@@ -213,11 +220,12 @@ export function createRecordingSession(deps: RecordingSessionDeps): RecordingSes
 		deps.clearTimeout(recording.limitTimer);
 	}
 
-	async function openCamera(): Promise<void> {
+	async function openCamera(extraPatch: Partial<RecordingSnapshot> = {}): Promise<void> {
 		cameraGeneration += 1;
 		const generation = cameraGeneration;
 		releaseStream();
-		commit({ phase: "opening", errorKind: null, stream: null, actual: null });
+		// extraPatch 與進入 opening 合成一次寫入，避免出現 phase 為 result 但 result 為 null 的中間態
+		commit({ ...extraPatch, phase: "opening", errorKind: null, stream: null, actual: null });
 
 		try {
 			const stream = await deps.getUserMedia(buildCameraConstraints(snapshot.quality));
@@ -241,6 +249,7 @@ export function createRecordingSession(deps: RecordingSessionDeps): RecordingSes
 	}
 
 	function finalizeRecording(recording: ActiveRecording): void {
+		deps.clearTimeout(recording.stopTimer);
 		if (recording.stopReason === null) {
 			// 不是 store 發起的停止（例如所有軌道結束，瀏覽器自行停了錄影器）：
 			// 補上長度並清掉計時器，成果依中斷處理
@@ -265,7 +274,6 @@ export function createRecordingSession(deps: RecordingSessionDeps): RecordingSes
 			videoSaved: false,
 		};
 
-		// 成果組好才停軌道：先停軌道會讓錄影器少吐最後一段資料
 		releaseStream();
 		active = null;
 		commit({
@@ -282,7 +290,14 @@ export function createRecordingSession(deps: RecordingSessionDeps): RecordingSes
 
 	function stop(reason: RecordingStopReason): Promise<void> {
 		const recording = active;
-		if (!recording || snapshot.phase !== "recording") return Promise.resolve();
+		if (!recording) return Promise.resolve();
+		if (snapshot.phase === "stopping") {
+			// 已在停止：不重複停止錄影器、不改寫原因，只等成果組好
+			return new Promise<void>((resolve) => {
+				recording.stopWaiters.push(resolve);
+			});
+		}
+		if (snapshot.phase !== "recording") return Promise.resolve();
 
 		recording.stopReason = reason;
 		recording.durationMs = deps.now() - recording.startedAt;
@@ -293,7 +308,10 @@ export function createRecordingSession(deps: RecordingSessionDeps): RecordingSes
 
 		return new Promise<void>((resolve) => {
 			recording.stopWaiters.push(resolve);
+			recording.stopTimer = deps.setTimeout(() => finalizeRecording(recording), STOP_EVENT_TIMEOUT_MS);
 			try {
+				// 這裡不釋放串流：要等錄影器吐完最後一段資料（stop 事件）、成果組好才停軌道，
+				// 先停軌道會讓最後一段資料遺失
 				recording.recorder.stop();
 			} catch {
 				// 錄影器已不在可停止的狀態：沒有 stop 事件可等，直接以現有片段結案
@@ -334,6 +352,7 @@ export function createRecordingSession(deps: RecordingSessionDeps): RecordingSes
 			durationMs: 0,
 			warnTimer: null,
 			limitTimer: null,
+			stopTimer: null,
 			detachTrackListeners: () => {},
 			detachRecorderListeners: () => {},
 			stopWaiters: [],
@@ -410,8 +429,7 @@ export function createRecordingSession(deps: RecordingSessionDeps): RecordingSes
 	}
 
 	async function clearResultAndReopen(): Promise<void> {
-		commit({ result: null });
-		await openCamera();
+		await openCamera({ result: null });
 	}
 
 	return {
@@ -462,8 +480,7 @@ export function createRecordingSession(deps: RecordingSessionDeps): RecordingSes
 			if (snapshot.result && !snapshot.result.videoSaved) return;
 
 			if (snapshot.phase === "result") {
-				commit({ result: null });
-				await openCamera();
+				await openCamera({ result: null });
 			}
 			if (snapshot.phase !== "preview") return;
 			beginRecording(caption);

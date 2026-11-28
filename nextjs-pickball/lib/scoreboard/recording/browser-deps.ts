@@ -2,7 +2,7 @@
 //
 // 【例外層】本檔是本 workspace TDD 規則的例外層，不走「先紅燈單元測試」——原因：
 // 本檔只是把真實的 navigator.mediaDevices、MediaRecorder、window 事件、performance.now 與
-// 計時器逐一轉接成 session-store 的 deps，沒有任何分支邏輯（狀態轉換與時間上限都在
+// 計時器逐一轉接成 session-store 的 deps，沒有網域分支（僅 getRecordingSession 的延遲單例判斷；狀態轉換與時間上限都在
 // session-store.ts，已用假 deps 以單元測試覆蓋）。happy-dom 沒有 MediaRecorder 與
 // mediaDevices，硬測只會驗證「我呼叫了我自己寫的呼叫」，沒有意義。
 // 改以 E2E 驗收（Chromium 假攝影機的錄影 spec），確認真的錄得出非空影片。
