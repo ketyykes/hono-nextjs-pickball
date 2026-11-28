@@ -118,47 +118,76 @@ test.describe("/scoreboard 錄影", () => {
 			{ width: 1280, height: 720 },
 			{ width: 390, height: 844 },
 		];
+		// 預設位置要在各種開啟條件下都不遮住贏球鈕：專注模式（沒有設定列、ActionBar 變浮動膠囊）
+		// 與 1080p（預覽多一段檔案大小提示，懸浮框更高）都曾讓直向的版位出問題
+		const scenarios = [
+			{ name: "一般模式 720p", focus: false, quality: null },
+			{ name: "專注模式 720p", focus: true, quality: null },
+			{ name: "一般模式 1080p", focus: false, quality: "1080p" },
+			{ name: "專注模式 1080p", focus: true, quality: "1080p" },
+		];
 		for (const vp of viewports) {
-			await page.setViewportSize(vp);
-			await page.goto("/scoreboard");
-			await openRecording(page);
+			for (const scenario of scenarios) {
+				await page.evaluate(() => window.localStorage.clear());
+				const tag = `${vp.width}x${vp.height} ${scenario.name}`;
+				await page.setViewportSize(vp);
+				await page.goto("/scoreboard");
+				if (scenario.quality) {
+					// 畫質偏好在開啟懸浮框時讀取，所以寫入後重新載入再開啟
+					await page.evaluate((quality) => {
+						window.localStorage.setItem("scoreboard:recording-quality:v1", quality);
+					}, scenario.quality);
+					await page.goto("/scoreboard");
+				}
+				if (scenario.focus) {
+					await page.getByRole("button", { name: "進入專注模式" }).click();
+					await expect(page.getByRole("button", { name: "退出專注模式" })).toBeVisible();
+				}
+				await openRecording(page);
 
-			const region = recordingRegion(page);
-			const regionBox = await region.boundingBox();
-			expect(regionBox, `${vp.width}x${vp.height} 懸浮框應可見`).not.toBeNull();
-			if (!regionBox) continue;
+				const region = recordingRegion(page);
+				const regionBox = await region.boundingBox();
+				expect(regionBox, `${tag} 懸浮框應可見`).not.toBeNull();
+				if (!regionBox) continue;
 
-			// 完整在視窗內
-			expect(regionBox.x).toBeGreaterThanOrEqual(0);
-			expect(regionBox.y).toBeGreaterThanOrEqual(0);
-			expect(regionBox.x + regionBox.width).toBeLessThanOrEqual(vp.width);
-			expect(regionBox.y + regionBox.height).toBeLessThanOrEqual(vp.height);
+				// 完整在視窗內
+				expect(regionBox.x).toBeGreaterThanOrEqual(0);
+				expect(regionBox.y).toBeGreaterThanOrEqual(0);
+				expect(regionBox.x + regionBox.width).toBeLessThanOrEqual(vp.width);
+				expect(regionBox.y + regionBox.height).toBeLessThanOrEqual(vp.height);
 
-			// 與兩顆贏這球按鈕皆不相交
-			for (const name of [/^我方贏這一球/, /^對方贏這一球/]) {
-				const buttonBox = await page.getByRole("button", { name }).boundingBox();
-				expect(buttonBox, `${vp.width}x${vp.height} 贏球鈕應可見`).not.toBeNull();
-				if (buttonBox) {
-					expect(
-						intersects(regionBox, buttonBox),
-						`${vp.width}x${vp.height} 懸浮框不應遮住 ${String(name)}`,
-					).toBe(false);
+				// 與兩顆贏這球按鈕皆不相交
+				for (const name of [/^我方贏這一球/, /^對方贏這一球/]) {
+					const buttonBox = await page.getByRole("button", { name }).boundingBox();
+					expect(buttonBox, `${tag} 贏球鈕應可見`).not.toBeNull();
+					if (buttonBox) {
+						expect(
+							intersects(regionBox, buttonBox),
+							`${tag} 懸浮框不應遮住 ${String(name)}`,
+						).toBe(false);
+					}
+				}
+
+				// 走到根取最外層非 auto 的 z-index（外層的值才決定對 body 層級的疊放），
+				// MUST 低於對話框的 z-50
+				const zIndex = await region.evaluate((element) => {
+					let outermost = 0;
+					let node: HTMLElement | null = element as HTMLElement;
+					while (node) {
+						const value = getComputedStyle(node).zIndex;
+						if (value !== "auto") outermost = Number(value);
+						node = node.parentElement;
+					}
+					return outermost;
+				});
+				expect(zIndex).toBeLessThan(50);
+
+				if (scenario.focus) {
+					// 專注模式會附帶全螢幕，不退出就無法在下一輪調整視窗大小
+					await page.getByRole("button", { name: "退出專注模式" }).click();
+					await expect(page.getByRole("button", { name: "進入專注模式" })).toBeVisible();
 				}
 			}
-
-			// 走到根取最外層非 auto 的 z-index（外層的值才決定對 body 層級的疊放），
-			// MUST 低於對話框的 z-50
-			const zIndex = await region.evaluate((element) => {
-				let outermost = 0;
-				let node: HTMLElement | null = element as HTMLElement;
-				while (node) {
-					const value = getComputedStyle(node).zIndex;
-					if (value !== "auto") outermost = Number(value);
-					node = node.parentElement;
-				}
-				return outermost;
-			});
-			expect(zIndex).toBeLessThan(50);
 		}
 	});
 
