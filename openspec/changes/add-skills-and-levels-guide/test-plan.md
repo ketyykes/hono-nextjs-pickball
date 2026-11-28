@@ -70,9 +70,9 @@
 
 | Test name | Scenario | Assertion | Why first | Tier |
 |-----------|----------|-----------|-----------|------|
-| `新增模式在強度分數下方提示參考實力分級表並另開分頁`（`PlayerForm.test.tsx`，新增） | 新增模式顯示提示與另開分頁的分級表連結 | `mode="add"`：可見完整文案（可及文字比對，連結內的視覺隱藏文字不影響可見文案判定）；`getByRole("link", { name: /實力分級表/ })` 的 `href` 為 `/#levels`、`target` 為 `_blank`、`rel` 含 `noopener` | 真紅（提示不存在）；golden path | unit |
+| `新增模式在強度分數下方提示參考實力分級表並另開分頁`（`PlayerForm.test.tsx`，新增） | 新增模式顯示提示與另開分頁的分級表連結 | `mode="add"`：可見完整文案（可及文字比對，連結內的視覺隱藏文字不影響可見文案判定）；連結可及名稱完整比對為「實力分級表（另開分頁）」（首尾錨定）且視覺隱藏元素文字為「（另開分頁）」；`href` 為 `/#levels`、`target` 為 `_blank`、`rel` 含 `noopener` | 真紅（提示不存在）；golden path | unit |
 | `編輯模式不顯示實力分級表提示`（`PlayerForm.test.tsx`，新增） | 編輯模式不顯示分級表提示 | `mode="edit"`＋既有球員：`queryByRole("link", { name: /實力分級表/ })` 為 null，且無「第一次不知道填多少？」文字 | **regression guard**（目前即綠）；守住提示不得進入編輯模式 | unit |
-| `新增參賽者時點實力分級表連結，於新分頁開啟首頁分級段落且表單保留`（`player-roster.spec.ts`，新增） | 由名單頁點連結於新分頁抵達首頁實力分級段落 | 開新增 Dialog、填姓名；`context.waitForEvent("page")` 搭配點擊連結；新分頁 URL 的 pathname 為 `/`、hash 為 `#levels`，heading「實力分級參考（自評用）」可見；原分頁 Dialog 仍開啟、姓名欄位值不變 | 真紅（連結不存在）；需 §3 首頁段落已存在 | e2e |
+| `新增參賽者時點實力分級表連結，於新分頁開啟首頁分級段落且表單保留`（`player-roster.spec.ts`，新增） | 由名單頁點連結於新分頁抵達首頁實力分級段落 | 開新增 Dialog、填姓名；`context.waitForEvent("page")` 搭配點擊連結；新分頁 URL 的 pathname 為 `/`、hash 為 `#levels`，heading「實力分級參考（自評用）」可見且在視窗內（`toBeInViewport`）；原分頁 Dialog 仍開啟、姓名欄位值不變 | 真紅（連結不存在）；需 §3 首頁段落已存在 | e2e |
 
 ## 指令驗收
 

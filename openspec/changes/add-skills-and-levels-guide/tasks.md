@@ -92,7 +92,10 @@ Depends on: §2、§3
   - 結果：`577b756`；regression guard，加入即綠（9/9），測試上方註解標明。Implementer 自跑 mutation 5 條＋對照 1 條：兩種模式都顯示、拿掉 `target`、`href` 改 `/levels`、標籤改回「中階 3.00」、`skillLevels` 3.0 名稱改字皆轉紅；提示包一層 `<span>` 對照組綠。mobile-chrome `player-roster.spec.ts` 全檔 6 passed；C6 grep 無輸出。
 - [x] 4.6 REFACTOR：檢視提示 markup 與表單既有排版的一致性；無壞味道註記 skipped
   - 結果：skipped（提示沿用欄位容器 `flex-col gap-2`，`text-xs text-muted-foreground`，連結樣式比照 `LocalImportNotice`）。
-- [ ] 4.7 Stage 1（sonnet）→ Stage 2（opus）審查：結論與處置寫在本 task 後方；Stage 2 須獨立 mutation（含：提示改為兩種模式都顯示、`target` 拿掉、`href` 改 `/levels`、任一預設標籤改回舊名）
+- [x] 4.7 Stage 1（sonnet）→ Stage 2（opus）審查：結論與處置寫在本 task 後方；Stage 2 須獨立 mutation（含：提示改為兩種模式都顯示、`target` 拿掉、`href` 改 `/levels`、任一預設標籤改回舊名）
+  - Stage 1（sonnet）：PASS，無必修。七個 it 與兩條 E2E 名稱逐字一致；`0e68c7b`、`501390f` 時產品檔為舊標籤／無提示（真紅）；文案逐字、未宣稱等同等級或 DUPR；刪除行只在授權處；C6 grep 無輸出。建議：一致性 it 以空白拆名稱，名稱含空白時會失效（現況無，不處理）。
+  - Stage 2（opus）：FAIL，必修 1——spec 要求「以視覺隱藏文字告知另開分頁」無測試守門：連結以部分比對 `/實力分級表/` 查詢，刪除 sr-only 文字或拿掉 `sr-only` class 皆綠。獨立 mutation：兩模式都顯示、拿掉 target、rel 只剩 noreferrer、href 改 `/levels`、文案改字、標籤改回舊名、`skillLevels` 改名、`value` 改 4 皆紅；等價條件、rel 只剩 noopener、拿掉底線三條對照組綠；E2E 拿掉 target 紅。建議：新分頁 E2E 的 `toBeVisible` 不驗 hash 捲動（首頁 `id` 改名仍綠）→ 加 `toBeInViewport`；提示可加 `aria-describedby`、鍵盤焦點框待手動確認（非 spec 要求，記錄不做）。跨引擎：chromium、webkit、mobile-safari 各 3 次、加 firefox 的試驗版各 2 次全綠。375px 截圖：提示折兩行、不擠壓、連結可辨識。
+  - 修正（coordinator，`f815aba`）：連結改以首尾錨定的完整可及名稱 `/^實力分級表\s*（另開分頁）$/` 查詢（happy-dom 計算名稱時會在 span 前後插入空白），並斷言 `.sr-only` 文字為「（另開分頁）」；新分頁 E2E 加 `toBeInViewport`；test-plan 對應兩列同步補上。自驗：刪除 sr-only 文字、拿掉 `sr-only` class、連結內多一段文字三條變異皆紅（單元 9 → 1 failed）；E2E 首頁 `id="levels"` 改名轉紅；新分頁 test 於 chromium、firefox、webkit、mobile-safari、mobile-chrome 各 2 次全綠；`player-roster.spec.ts` chromium 全檔 6 passed。
 
 ## 5. 文件
 Depends on: §3、§4
