@@ -70,7 +70,7 @@ Depends on: §1
 - [x] 3.16 GREEN（TDD）：新增 `navigation-guard.ts`（以參數接收按鍵、修飾鍵、`href`、`target`、`download` 與目前網址）；單檔綠、`tsc` exit 0；commit（`feat:`）
 - [x] 3.17 RED（TDD）：新增 `drag-bounds.test.ts`，it「拖曳位置限制在視窗內」；單檔紅燈；commit（`test:`）
   - 紅燈：`Failed to resolve import "./drag-bounds"`；Test Files  1 failed (1)、Tests  no tests
-- [ ] 3.18 GREEN（TDD）：新增 `drag-bounds.ts`；單檔綠、`tsc` exit 0；commit（`feat:`）
+- [x] 3.18 GREEN（TDD）：新增 `drag-bounds.ts`；單檔綠、`tsc` exit 0；commit（`feat:`）
 - [ ] 3.19 REFACTOR：九個模組檢視重複、命名與常數集中；無壞味道註記 skipped
 - [ ] 3.20 Stage 1（sonnet）→ Stage 2（opus）審查：依 execution-plan 的 checklist，結論與處置寫在本 task 後方；Stage 2 須獨立 mutation
 
