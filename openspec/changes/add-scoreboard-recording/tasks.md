@@ -62,7 +62,8 @@ Depends on: §1
 - [x] 3.11 RED（TDD）：新增 `file-name.test.ts`，it「檔名以錄影開始的本地時間組成」；單檔紅燈；commit（`test:`）
   - 紅燈：`Failed to resolve import "./file-name"`；Test Files  1 failed (1)、Tests  no tests
 - [x] 3.12 GREEN（TDD）：新增 `file-name.ts`；單檔綠、`tsc` exit 0；commit（`feat:`）
-- [ ] 3.13 RED（TDD）：新增 `save-video.test.ts`，it「可分享檔案時以 Web Share 分享並標記已存檔」「使用者取消分享時維持未存檔且不改為下載」「無法分享或分享失敗時改為下載」；單檔紅燈；commit（`test:`）
+- [x] 3.13 RED（TDD）：新增 `save-video.test.ts`，it「可分享檔案時以 Web Share 分享並標記已存檔」「使用者取消分享時維持未存檔且不改為下載」「無法分享或分享失敗時改為下載」；單檔紅燈；commit（`test:`）
+  - 紅燈：`Failed to resolve import "./save-video"`；Test Files  1 failed (1)、Tests  no tests
 - [ ] 3.14 GREEN（TDD）：新增 `save-video.ts`（`canShare`、`share`、`download` 皆由參數注入）；單檔綠、`tsc` exit 0；commit（`feat:`）
 - [ ] 3.15 RED（TDD）：新增 `navigation-guard.test.ts`，it「站內不同頁面的連結需要確認」「新分頁、下載、按住修飾鍵或只改錨點的連結不攔截」；單檔紅燈；commit（`test:`）
 - [ ] 3.16 GREEN（TDD）：新增 `navigation-guard.ts`（以參數接收按鍵、修飾鍵、`href`、`target`、`download` 與目前網址）；單檔綠、`tsc` exit 0；commit（`feat:`）
