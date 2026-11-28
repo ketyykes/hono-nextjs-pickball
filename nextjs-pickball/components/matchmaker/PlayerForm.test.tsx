@@ -181,4 +181,25 @@ describe("PlayerForm", () => {
 		await user.click(intermediateBtn);
 		expect(ratingInput.value).toBe("3.00");
 	});
+
+	it("新增模式在強度分數下方提示參考實力分級表並另開分頁", () => {
+		render(<PlayerForm {...createDefaultProps()} />);
+
+		// 連結把句子切成多個文字節點，改以整段段落的 textContent 比對完整文案
+		// （連結內含視覺隱藏的「（另開分頁）」，故中間容許額外文字）。
+		const hint = screen.getByText((_, element) => {
+			return (
+				element?.tagName === "P" &&
+				/^第一次不知道填多少？可參考實力分級表.*估個起點，之後會依比賽勝負自動調整$/.test(
+					element.textContent ?? "",
+				)
+			);
+		});
+		expect(hint).toBeTruthy();
+
+		const link = screen.getByRole("link", { name: /實力分級表/ });
+		expect(link.getAttribute("href")).toBe("/#levels");
+		expect(link.getAttribute("target")).toBe("_blank");
+		expect(link.getAttribute("rel")).toContain("noopener");
+	});
 });

@@ -216,4 +216,32 @@ test.describe("/matchmaker/players 參賽者名單", () => {
 			`不應有 console error/warning：\n${consoleIssues.join("\n")}`,
 		).toEqual([]);
 	});
+
+	// 6. 新增 Dialog 內的實力分級表連結於新分頁開啟，原分頁表單不丟失
+	test("新增參賽者時點實力分級表連結，於新分頁開啟首頁分級段落且表單保留", async ({
+		page,
+		context,
+	}) => {
+		await page.goto(PLAYERS_PAGE);
+		await page.getByRole("button", { name: "新增參賽者", exact: true }).click();
+		const dialog = page.getByRole("dialog", { name: "新增參賽者" });
+		await expect(dialog).toBeVisible();
+		await dialog.getByLabel("姓名").fill("小麗");
+
+		const [newPage] = await Promise.all([
+			context.waitForEvent("page"),
+			dialog.getByRole("link", { name: /實力分級表/ }).click(),
+		]);
+		await newPage.waitForLoadState();
+
+		const url = new URL(newPage.url());
+		expect(url.pathname).toBe("/");
+		expect(url.hash).toBe("#levels");
+		await expect(
+			newPage.getByRole("heading", { name: "實力分級參考（自評用）" }),
+		).toBeVisible();
+
+		await expect(dialog).toBeVisible();
+		await expect(dialog.getByLabel("姓名")).toHaveValue("小麗");
+	});
 });
