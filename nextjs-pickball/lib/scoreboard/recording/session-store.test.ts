@@ -283,6 +283,7 @@ describe("session-store", () => {
 		await harness.session.setQuality("720p");
 
 		expect(harness.session.getSnapshot().quality).toBe("1080p");
+		expect(harness.deps.writeQuality).toHaveBeenCalledTimes(1);
 		expect(harness.getUserMedia).toHaveBeenCalledTimes(2);
 		expect(harness.streams[1].video.stop).not.toHaveBeenCalled();
 	});
@@ -392,9 +393,10 @@ describe("session-store", () => {
 		await stopAndFinish(harness);
 		expect(harness.recorders).toHaveLength(1);
 
+		const unsavedResult = harness.session.getSnapshot().result;
 		await harness.session.start("我方 0 : 0 對方");
 		expect(harness.recorders).toHaveLength(1);
-		expect(harness.session.getSnapshot().result).not.toBeNull();
+		expect(harness.session.getSnapshot().result).toBe(unsavedResult);
 
 		harness.session.markVideoSaved();
 		await harness.session.start("我方 0 : 0 對方");
