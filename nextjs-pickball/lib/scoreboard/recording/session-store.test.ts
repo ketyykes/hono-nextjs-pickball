@@ -464,5 +464,19 @@ describe("session-store", () => {
 		expect(snapshot.result?.stopReason).toBe("interrupted");
 		// 停止後軌道上不應殘留 ended 監聽
 		expect(harness.streams[0].video.listenerCount("ended")).toBe(0);
+
+		// 瀏覽器因所有軌道結束而自行停止錄影器：沒經過 stop()、也沒有 ended 事件
+		harness.session.markVideoSaved();
+		await harness.session.start("我方 2 : 0 對方");
+		const selfStopped = harness.recorders[harness.recorders.length - 1];
+		vi.advanceTimersByTime(5000);
+		selfStopped.finishStop();
+
+		const selfStoppedResult = harness.session.getSnapshot().result;
+		expect(harness.session.getSnapshot().phase).toBe("result");
+		expect(selfStoppedResult?.stopReason).toBe("interrupted");
+		expect(selfStoppedResult?.durationMs).toBe(5000);
+		expect(selfStoppedResult?.srt).toContain("我方 2 : 0 對方");
+		expect(vi.getTimerCount()).toBe(0);
 	});
 });
