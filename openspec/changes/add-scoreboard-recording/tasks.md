@@ -89,7 +89,7 @@ Depends on: §3
   「影片未存檔前不能開始下一段錄影」「放棄影片後清除成果」「錄影中或影片未存檔時註冊 beforeunload，存檔或放棄後移除」「相機軌道被系統結束時停止錄影並標記為中斷」；單檔紅燈並貼出；commit（`test:`）
   - 紅燈：`session-store` 無法解析 import，`Test Files  1 failed (1)`、`Tests  no tests`（commit 97ee528；`git show 97ee528^:nextjs-pickball/lib/scoreboard/recording/session-store.ts` 不存在）
 - [x] 4.2 GREEN（TDD）：新增 `session-store.ts`（`createRecordingSession(deps)`、`subscribe`／`getSnapshot` 與 design「store 對外介面」所列動作；快照為不可變物件、內容未變時回傳同一參考；`stop` 等 `stop` 事件後才組成果並停止軌道；計時器、listener 在不再需要時清除）；單檔綠、`tsc` exit 0；commit（`feat:`）
-- [ ] 4.3 例外層（無單元 RED；以 §2.2 的 E2E 為驗收，§6 接線後轉綠）：新增 `browser-deps.ts`（把真實 `navigator.mediaDevices.getUserMedia`、`MediaRecorder`、`window` 事件、`performance.now`、`Date`、計時器與支援判定包成 `deps`；全部在函式內存取）與 `getRecordingSession()`（第一次呼叫時才建立單一實例）；檔頭比照 `lib/matchmaker/scene-canvas.ts` 寫明例外理由；`tsc` exit 0；commit（`feat:`）
+- [x] 4.3 例外層（無單元 RED；以 §2.2 的 E2E 為驗收，§6 接線後轉綠）：新增 `browser-deps.ts`（把真實 `navigator.mediaDevices.getUserMedia`、`MediaRecorder`、`window` 事件、`performance.now`、`Date`、計時器與支援判定包成 `deps`；全部在函式內存取）與 `getRecordingSession()`（第一次呼叫時才建立單一實例）；檔頭比照 `lib/matchmaker/scene-canvas.ts` 寫明例外理由；`tsc` exit 0；commit（`feat:`）
 - [ ] 4.4 REFACTOR：store 的狀態轉換是否集中、有無重複的軌道停止或計時器清理；無壞味道註記 skipped
 - [ ] 4.5 Stage 1（sonnet）→ Stage 2（opus）審查：同 3.20；Stage 2 須特別檢查非同步順序（stop 事件前後）、資源釋放（軌道、計時器、listener）與 SSR 安全（C12）
 
