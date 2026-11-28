@@ -108,6 +108,8 @@ export function useRecordingSession(
 			sentinel?.removeEventListener("release", onSentinelReleased);
 			void sentinel?.release();
 			sentinel = null;
+			// 相機關閉時清掉失敗旗標，上一輪的失敗不可帶到下一輪
+			setWakeLockFailed(false);
 		};
 	}, [cameraOn]);
 
