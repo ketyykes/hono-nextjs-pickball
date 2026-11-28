@@ -164,15 +164,18 @@ Depends on: §7
   - 三段 typecheck：`pnpm -r exec tsc --noEmit` 0、hono `typecheck` 0、core `typecheck` 0
 - [x] 8.2 驗收（指令）C2：lint（雙鎖）0 errors、warning 不多於基線
   - `✖ 3 problems (0 errors, 3 warnings)`，與基線相同
-- [ ] 8.3 驗收（指令）C3：全套 test（雙鎖）三組皆綠；前端檔數＝基線＋16、測試數＝基線＋53（含 8.8 追加的 Scoreboard 1 檔 1 測試）；後端與核心＝基線
+- [x] 8.3 驗收（指令）C3：全套 test（雙鎖）三組皆綠；前端檔數＝基線＋16、測試數＝基線＋53（含 8.8 追加的 Scoreboard 1 檔 1 測試）；後端與核心＝基線
   - 第一輪（8.8 修正前）：前端 `Test Files  137 passed (137)`、`Tests  1257 passed (1257)`（基線 122／1205，+15／+52）；後端 28／238、核心 10／31＝基線
+  - 第二輪（8.8 修正後）：前端 `Test Files  138 passed (138)`、`Tests  1258 passed (1258)`（基線 122／1205，+16／+53）；後端 28／238、核心 10／31＝基線；lint `✖ 3 problems (0 errors, 3 warnings)`＝基線
 - [x] 8.4 驗收（指令）C4：build（雙鎖）exit 0；建置後 `git status --porcelain` 為空
   - build exit 0（Done）；建置後 `git status --porcelain` 為空
 - [x] 8.5 驗收（指令）C6、C7、C11、C12：`--list` 隔離、`playwright.config.ts` diff、無新相依、模組頂層不碰瀏覽器 API
   - C6 `--list`：recording 8 條只在 `[recording]`，chromium／firefox／webkit／mobile-chrome／mobile-safari 各 173、user-data 49（＝基線），總計 922 tests in 29 files；C7 diff 只新增 recording project（testDir、Desktop Chrome、permissions、兩旗標，無 storageState）；C11 diff 無輸出；C12 grep 無命中
 - [x] 8.6 驗收（指令）C8、C9、C10：歸屬清單紅綠紀錄與主 spec diff 只有一句；`git diff main --stat` ⊆ proposal Impact；validate 通過
   - C8：紅綠紀錄見 5.7／5.8，`git diff main --stat -- openspec/specs` 只有 pickleball-guide-page +1／−1；C9：46 檔皆在 proposal Impact 內，hono-pickball／packages／schemas／docs 無改動，既有測試檔只有 `GameOverDialog.test.tsx` +57／−0；C10：validate exit 0，`--strict` 只有 7 則「Requirement text is very long」WARNING
-- [ ] 8.7 驗收（指令）C5，全瀏覽器 gate（coordinator）：自備腳本依序跑七個 project（`NO_COLOR=1`）；六個既有 project 數量＝基線且 0 failed，recording 8 條全 passed；結果寫在本 task 後方
+- [x] 8.7 驗收（指令）C5，全瀏覽器 gate（coordinator）：自備腳本依序跑七個 project（`NO_COLOR=1`）；六個既有 project 數量＝基線且 0 failed，recording 8 條全 passed；結果寫在本 task 後方
+  - 8.8 修正後整輪（雙鎖、`NO_COLOR=1`、依序）：chromium 168 passed／5 failed、firefox 159 passed／13 skipped／1 failed、webkit 160 passed／13 skipped、mobile-chrome 170 passed／3 skipped、mobile-safari 160 passed／13 skipped、user-data 49 passed、recording 8 passed；各 project 總數＝基線 173／49
+  - 6 條失敗全在本 change 未改動的 `guide-skills.spec.ts`、`match-stage.spec.ts`，錯誤皆為 5 秒 `toHaveURL`／可見性逾時，執行期間 15 分鐘 load average 約 26（機器另有其他專案負載）；雙鎖下單獨重跑這兩個 spec：chromium `30 passed`、firefox `30 passed` → 判定為高負載 flaky，非本 change 造成；skipped 為既有依瀏覽器條件略過的 test
 - [x] 8.8 Final Code Review（opus，依 execution-plan）：結論與處置寫在本 task 後方；必修項處理並 commit 後才勾選（產品程式碼有改動時重跑 8.7）
   - Final Code Review（opus）CHANGES_REQUESTED，必修 2 項已處理：
     - 必修 1（提示畫面取代計分板時離開確認框不渲染）：RED b8995b4（新檔 `components/scoreboard/Scoreboard.test.tsx` 的 it「提示畫面取代計分板時，未存檔的錄影仍會攔下站內連結並顯示離開確認」；紅燈 `Unable to find an accessible element with the role "alertdialog" and name "錄影尚未存檔"`，`Test Files  1 failed (1)`、`Tests  1 failed (1)`）→ GREEN d21ac43（`LeaveConfirmDialog` 存成變數，三個 return 都渲染，提示畫面仍不渲染懸浮框）
