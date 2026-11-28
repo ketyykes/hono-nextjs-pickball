@@ -39,6 +39,7 @@ Depends on: §1
   走下載路徑的 test 以 `page.addInitScript` 刪除 `navigator.canShare` 與 `navigator.share`；沿用既有 E2E 檔頭慣例（如 `trackConsoleIssues`）；
   雙鎖下跑 `--project=recording`，8 條皆紅（找不到「開啟錄影」）並貼出摘要；commit（`test:`）
   - 紅燈紀錄：`--project=recording` 8 failed，皆為 `locator.click: Test timeout of 15000ms exceeded. waiting for getByRole('button', { name: '開啟錄影' })`（ActionBar 尚無錄影按鈕）；`--list` 確認 chromium／firefox／webkit／mobile-chrome／mobile-safari 各 173、user-data 49、recording 8
+  - 審查：Stage 1 APPROVED；Stage 2 必修 3 項＋建議 5 項已修（見本 commit），重跑仍 8 failed（找不到開啟錄影）
 
 ## 3. 純函式模組
 Depends on: §1

@@ -28,21 +28,17 @@ function trackConsoleIssues(page: Page): string[] {
 
 // 移除 Web Share：桌面 Chrome 在部分平台會自行支援分享檔案，
 // 為了讓「存影片」固定走下載路徑，MUST 在頁面任何 script 執行前刪除。
+// 這兩個屬性定義在 Navigator.prototype 上，刪除後 `"canShare" in navigator` 為 false。
 async function removeWebShare(page: Page): Promise<void> {
 	await page.addInitScript(() => {
-		const nav = navigator as unknown as Record<string, unknown>;
-		delete nav.canShare;
-		delete nav.share;
-		Object.defineProperty(Navigator.prototype, "canShare", {
-			value: undefined,
-			configurable: true,
-		});
-		Object.defineProperty(Navigator.prototype, "share", {
-			value: undefined,
-			configurable: true,
-		});
+		const proto = Navigator.prototype as unknown as Record<string, unknown>;
+		delete proto.canShare;
+		delete proto.share;
 	});
 }
+
+// 「錄影中 mm:ss／mm:ss」；預覽提示「錄影中請勿切換 App…」不含計時，不會被誤比中
+const RECORDING_TIMER = /錄影中 \d{2}:\d{2}／\d{2}:\d{2}/;
 
 function recordingRegion(page: Page): Locator {
 	return page.getByRole("region", { name: "錄影" });
@@ -50,7 +46,12 @@ function recordingRegion(page: Page): Locator {
 
 async function openRecording(page: Page): Promise<void> {
 	await page.getByRole("button", { name: "開啟錄影" }).click();
-	await expect(recordingRegion(page).locator("video")).toBeVisible();
+	const video = recordingRegion(page).locator("video");
+	await expect(video).toBeVisible();
+	// 預覽確實拿到假攝影機的影像，而不只是元素存在
+	await expect
+		.poll(() => video.evaluate((element) => (element as HTMLVideoElement).videoWidth))
+		.toBeGreaterThan(0);
 }
 
 // 以「錄影中 00:0N／」出現作為錄影確實累積時間的訊號，不使用固定等待。
@@ -98,6 +99,7 @@ test.describe("/scoreboard 錄影", () => {
 
 		await recordingRegion(page).getByRole("button", { name: "關閉相機" }).click();
 		await expect(recordingRegion(page)).toBeHidden();
+		await expect(openButton).toHaveAttribute("aria-expanded", "false");
 
 		await page.getByRole("button", { name: "進入專注模式" }).click();
 		await expect(page.getByRole("button", { name: "退出專注模式" })).toBeVisible();
@@ -144,15 +146,17 @@ test.describe("/scoreboard 錄影", () => {
 				}
 			}
 
-			// z-index 取自懸浮框或其最近一個設有 z-index 的祖先，MUST 低於對話框的 z-50
+			// 走到根取最外層非 auto 的 z-index（外層的值才決定對 body 層級的疊放），
+			// MUST 低於對話框的 z-50
 			const zIndex = await region.evaluate((element) => {
+				let outermost = 0;
 				let node: HTMLElement | null = element as HTMLElement;
 				while (node) {
 					const value = getComputedStyle(node).zIndex;
-					if (value !== "auto") return Number(value);
+					if (value !== "auto") outermost = Number(value);
 					node = node.parentElement;
 				}
-				return 0;
+				return outermost;
 			});
 			expect(zIndex).toBeLessThan(50);
 		}
@@ -167,26 +171,42 @@ test.describe("/scoreboard 錄影", () => {
 		if (!viewport) return;
 
 		const region = recordingRegion(page);
-		const before = await region.boundingBox();
-		expect(before).not.toBeNull();
-		if (!before) return;
+		const video = region.locator("video");
 
-		// 從懸浮框左上角內側的邊緣抓取（避開按鈕與影像），拖到視窗外
-		await page.mouse.move(before.x + 3, before.y + 3);
-		await page.mouse.down();
-		await page.mouse.move(viewport.width + 300, viewport.height + 300, { steps: 10 });
-		await page.mouse.up();
-
-		const after = await region.boundingBox();
-		expect(after).not.toBeNull();
-		if (after) {
-			expect(after.x).toBeGreaterThanOrEqual(0);
-			expect(after.y).toBeGreaterThanOrEqual(0);
-			expect(after.x + after.width).toBeLessThanOrEqual(viewport.width);
-			expect(after.y + after.height).toBeLessThanOrEqual(viewport.height);
-			// 確實有被拖動，而不是原地不動就通過
-			expect(after.x !== before.x || after.y !== before.y).toBe(true);
+		async function expectRegionInsideViewport(label: string): Promise<{ x: number; y: number }> {
+			const box = await region.boundingBox();
+			expect(box, `${label} 懸浮框應可見`).not.toBeNull();
+			if (!box) return { x: 0, y: 0 };
+			expect(box.x, label).toBeGreaterThanOrEqual(0);
+			expect(box.y, label).toBeGreaterThanOrEqual(0);
+			expect(box.x + box.width, label).toBeLessThanOrEqual(viewport!.width);
+			expect(box.y + box.height, label).toBeLessThanOrEqual(viewport!.height);
+			return { x: box.x, y: box.y };
 		}
+
+		// 從預覽影像中心抓取：框的圓角與固定在上方的 navbar 都不會吃掉這個點。
+		// 放開的位置一律在視窗內；拖兩次（先往左、再往右下）讓兩側邊界都被限制，
+		// 且不論預設位置在哪都一定會移動。
+		async function dragVideoTo(target: { x: number; y: number }): Promise<void> {
+			const videoBox = await video.boundingBox();
+			expect(videoBox).not.toBeNull();
+			if (!videoBox) return;
+			await page.mouse.move(
+				videoBox.x + videoBox.width / 2,
+				videoBox.y + videoBox.height / 2,
+			);
+			await page.mouse.down();
+			await page.mouse.move(target.x, target.y, { steps: 10 });
+			await page.mouse.up();
+		}
+
+		await dragVideoTo({ x: 1, y: viewport.height / 2 });
+		const afterLeft = await expectRegionInsideViewport("往左拖曳後");
+
+		await dragVideoTo({ x: viewport.width - 1, y: viewport.height - 1 });
+		const afterRight = await expectRegionInsideViewport("往右下拖曳後");
+
+		expect(afterRight.x).not.toBe(afterLeft.x);
 
 		await region.getByRole("button", { name: "收合錄影視窗" }).click();
 		await expect(region.locator("video")).toBeHidden();
@@ -255,7 +275,8 @@ test.describe("/scoreboard 錄影", () => {
 		await alert.getByRole("button", { name: "留在此頁" }).click();
 		await expect(alert).toBeHidden();
 		await expect(page).toHaveURL(/\/scoreboard$/);
-		await expect(recordingRegion(page).getByText(/錄影中/)).toBeVisible();
+		// 計時再前進一次，確認錄影真的還在進行
+		await expect(recordingRegion(page).getByText(/錄影中 00:0[3-9]／/)).toBeVisible();
 	});
 
 	test("錄影中確認離開後回到計分板仍可存檔", async ({ page }) => {
@@ -287,18 +308,14 @@ test.describe("/scoreboard 錄影", () => {
 		await page.goto("/scoreboard");
 		await startRecording(page);
 
-		// dialog 監聽 MUST 在關閉分頁前註冊；dismiss 代表使用者選擇留在頁面
-		const dialogType = new Promise<string>((resolve) => {
-			page.once("dialog", async (dialog) => {
-				resolve(dialog.type());
-				await dialog.dismiss();
-			});
-		});
-
+		// 監聽 MUST 在關閉分頁前建立；dismiss 代表使用者選擇留在頁面
+		const dialogPromise = page.waitForEvent("dialog");
 		await page.close({ runBeforeUnload: true });
-		expect(await dialogType).toBe("beforeunload");
+		const dialog = await dialogPromise;
+		expect(dialog.type()).toBe("beforeunload");
+		await dialog.dismiss();
 
-		await expect(recordingRegion(page).getByText(/錄影中/)).toBeVisible();
+		await expect(recordingRegion(page).getByText(RECORDING_TIMER)).toBeVisible();
 		expect(page.isClosed()).toBe(false);
 	});
 
@@ -315,7 +332,7 @@ test.describe("/scoreboard 錄影", () => {
 		await expect(dialog).toBeVisible();
 		await expect(dialog.getByText("錄影仍在進行中")).toBeVisible();
 		// 對話框開啟時其他區域會被標為 aria-hidden，role 查詢找不到懸浮框，改用屬性選擇器
-		await expect(page.locator('[aria-label="錄影"]').getByText(/錄影中/)).toBeVisible();
+		await expect(page.locator('[aria-label="錄影"]').getByText(RECORDING_TIMER)).toBeVisible();
 
 		await dialog.getByRole("button", { name: "停止錄影並存檔" }).click();
 		await expect(dialog).toBeHidden();
