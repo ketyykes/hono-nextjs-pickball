@@ -4,7 +4,7 @@
   "private": true,
   "packageManager": "pnpm@10.17.0",
   "engines": {
-    "node": "22.22.1"
+    "node": "22.22.2"
   },
   "scripts": {
     "dev": "pnpm --parallel --filter ./nextjs-pickball --filter ./hono-pickball dev",

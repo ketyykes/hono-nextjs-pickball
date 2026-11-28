@@ -21,7 +21,7 @@ hono-nextjs-pickball/
 
 ## 環境
 
-- Node `22.22.1`（見 `.node-version`）
+- Node `22.22.2`（見 `.node-version`）
 - pnpm `10.17.0`
 
 ## 常用指令（在 root 執行）

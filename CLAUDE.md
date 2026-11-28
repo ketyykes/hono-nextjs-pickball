@@ -54,7 +54,7 @@ environment 等 artifact，apply 階段強制 git worktree 隔離與 subagent �
 
 ## 環境
 
-- Node `22.22.1`：root 與 workspace 各有 `.node-version`，**以 root 為準**
+- Node `22.22.2`：root 與 workspace 各有 `.node-version`，**以 root 為準**
 - pnpm `10.17.0`（root `package.json` 的 `packageManager`）
 - `pnpm-workspace.yaml` 的 `onlyBuiltDependencies: esbuild, workerd` 不可移除，否則 wrangler dev 與 OpenNext build 會失敗
 

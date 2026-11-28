@@ -6,7 +6,7 @@
 
 ## 環境
 
-- Node 版本固定為 `.node-version` 的 `22.22.1`；repo root 與本 workspace 各有一份，**以 root 為準**
+- Node 版本固定為 `.node-version` 的 `22.22.2`；repo root 與本 workspace 各有一份，**以 root 為準**
 - 套件管理工具為 pnpm；lockfile 只在 repo root（本 workspace 沒有自己的 `pnpm-lock.yaml`）
 
 ## 常用指令
