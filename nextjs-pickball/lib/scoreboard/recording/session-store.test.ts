@@ -425,6 +425,8 @@ describe("session-store", () => {
 		expect(result?.durationMs).toBe(70_000);
 		expect(result?.sizeBytes).toBe(8);
 		expect(result?.baseName).toBe("pickleball-20261128-0905");
+		// 存檔畫面要顯示實際畫質，而停止後快照的 actual 會清掉
+		expect(result?.actual).toEqual({ width: 1280, height: 720 });
 		expect(result?.srt).toBe(
 			[
 				"1\n00:00:00,000 --> 00:01:05,000\n我方 0 : 0 對方\n",
