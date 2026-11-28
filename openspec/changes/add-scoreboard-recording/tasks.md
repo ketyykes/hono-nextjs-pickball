@@ -145,6 +145,8 @@ Depends on: §2、§5
 - [x] 6.9 REFACTOR：元件與接線檢視重複、文案是否只有一個來源；無壞味道註記 skipped
   - skipped：文案各只有一處來源（不支援文案沿用 `RECORDING_SUPPORT_MESSAGES`，離開確認說明只在 `LeaveConfirmDialog`），無壞味道
 - [ ] 6.10 Stage 1（sonnet）→ Stage 2（opus）審查：同 3.20；Stage 2 須以 390×844 與 1280×720 截圖檢視懸浮框、ActionBar 與對話框疊放，並檢查 a11y（region 名稱、`aria-expanded`、radio 方向鍵、對話框焦點）
+  - Stage 1 APPROVED；Stage 2 CHANGES_REQUESTED：M2（RED 4c5807e／GREEN bf79b02）、M3（refactor 1e209f2，`isProtectedPhase` 加 export）、M4（regression guard acadcc3，加入即綠；錄影中 aria-checked 與無關閉相機斷言併入 RED 4c5807e，同樣為即綠的守衛）與 S4／S5／S8／S9／S10（c9188f1）、S11（97a99d5）已修；M1（直向預設位置遮住設定列與分數）待使用者裁定，預設位置與版面未動
+  - 修正後 `--project=recording` 8 passed（27.6s）；既有計分板三個 spec × 三 project 123 passed
 
 ## 7. 守門與文件
 Depends on: §6
