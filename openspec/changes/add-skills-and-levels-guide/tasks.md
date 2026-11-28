@@ -117,7 +117,7 @@ Depends on: §5
 - [x] 6.5 驗收（指令）C6、C7、C8：舊標籤清除、`page.tsx` 不含資料、六個新檔存在且資料檔具型別 named export
   - 結果：C6 grep 無輸出（exit 1）；C7 `page.tsx` 不含三個資料識別字，diff 只有 3 個 import 與 Part 03 JSX 組合；C8 六檔存在，三個資料檔皆 `export const` 具型別標註。
 - [x] 6.6 驗收（指令）C9、C10：`git diff main --stat` 範圍 ⊆ proposal Impact、既有測試只動授權處、主 spec／schemas／`docs/prd.md` 未動；validate 通過
-  - 結果：C9 `git diff main --stat` 共 27 檔——產品 7（三個 section、`page.tsx`、`PlayerForm.tsx`、`tocItems.ts`、三個資料檔中含於前述）、測試 7、`nextjs-pickball/CLAUDE.md` 與本 change artifact；`openspec/specs`、`openspec/schemas`、`docs/` 無改動；既有測試刪除行 17 行，全在 test-plan 授權的 PlayerForm 五個 it（含其註解）與 player-roster 一個 test 及其上方註解內。C10 validate 通過。
+  - 結果：C9 `git diff main --stat` 共 27 檔——產品 9（三個 section、三個資料檔、`page.tsx`、`PlayerForm.tsx`、`tocItems.ts`）、測試 7（三個資料檔測試、`tocItems.test.ts`、`PlayerForm.test.tsx`、兩個 E2E spec）、`nextjs-pickball/CLAUDE.md` 與本 change artifact；`openspec/specs`、`openspec/schemas`、`docs/` 無改動；既有測試刪除行 17 行，全在 test-plan 授權的 PlayerForm 五個 it（含其註解）與 player-roster 一個 test 及其上方註解內。C10 validate 通過。
 - [ ] 6.7 驗收（指令）C5，全瀏覽器 gate（coordinator）：`/tmp/cgate-add-skills-and-levels-guide.e2e` 由 coordinator 準備後執行 `/tmp/cgate2.sh add-skills-and-levels-guide`；各 project 數量＝基線＋6 且 0 failed，結果寫在本 task 後方
 - [ ] 6.8 Final Code Review（opus，依 execution-plan）：結論與處置寫在本 task 後方；必修項處理並 commit 後才勾選（產品程式碼有改動時重跑 6.7）
 - [ ] 6.9 `/opsx:verify`：critical／warning／suggestion 全部逐項查證並處理（修正 commit 記在本 task 後方），直到報告全清才勾選
