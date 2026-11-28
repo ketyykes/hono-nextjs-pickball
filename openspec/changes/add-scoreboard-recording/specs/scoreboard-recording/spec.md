@@ -375,9 +375,9 @@
 
 #### Scenario: 放棄影片後清除成果
 
-- **GIVEN** 已停止錄影、影片未存檔、相機仍開啟
+- **GIVEN** 已停止錄影、影片未存檔（停止時已依「停止錄影」釋放相機）
 - **WHEN** 放棄影片
-- **THEN** 成果被清除，狀態回到預覽中
+- **THEN** 成果被清除，相機以所選畫質重新開啟，狀態回到預覽中
 - **驗收**：`nextjs-pickball/lib/scoreboard/recording/session-store.test.ts`，it 名稱「放棄影片後清除成果」
 
 #### Scenario: 存檔畫面提供存影片、下載字幕與放棄影片，未存檔時不能開始下一段

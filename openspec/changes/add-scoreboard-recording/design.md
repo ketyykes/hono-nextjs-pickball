@@ -235,3 +235,4 @@ nextjs-pickball/
 - 上限與碼率（20／15 分鐘、2／4 Mbps）待使用者 iPhone 實測後決定是否調整
 - （tasks 1.2，2026-11-28）對齊 main：兩個 MODIFIED Requirement 與主 spec 的差異只有本 change 刻意新增處（`scoreboard` 加錄影段落、實作位置補述與四個 Scenario；`pickleball-guide-page` 歸屬清單加三支 hook），主 spec 未被其他 change 改動。happy-dom 仍為 20.10.2，`lib/` 內仍無 `MediaRecorder`、`mediaDevices`、`wakeLock`、`share(`。
 - （tasks 1.2）`openspec validate --strict` 以 exit 1 失敗，原因只有 7 則「Requirement text is very long (>500 characters)」WARNING、零 ERROR；同一規則讓主 spec 22 份中 21 份 `--strict` 失敗（`openspec validate --specs --strict`），屬 openspec 1.17.0 新規則下的全專案既有狀態。本 change 不為此改寫 Requirement 內文（會偏離已定稿的 spec 與 test-plan 錨點），C10 改以非 strict 通過且 strict 只有此類 WARNING 為準；是否全專案拆短 Requirement 另開 change 決定。
+- （tasks 4.5 Stage 1）spec「放棄影片後清除成果」原 GIVEN 寫「相機仍開啟」，與 design「組好成果後才停止軌道」矛盾；coordinator 裁定保留停止即釋放相機（隱私、耗電、與「離開計分板釋放相機」一致），GIVEN／THEN 改為停止時已釋放、放棄後重新開啟相機回到預覽。iPhone 是否因此重複詢問權限列入 §9。
