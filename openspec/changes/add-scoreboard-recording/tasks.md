@@ -91,8 +91,9 @@ Depends on: §3
 - [x] 4.2 GREEN（TDD）：新增 `session-store.ts`（`createRecordingSession(deps)`、`subscribe`／`getSnapshot` 與 design「store 對外介面」所列動作；快照為不可變物件、內容未變時回傳同一參考；`stop` 等 `stop` 事件後才組成果並停止軌道；計時器、listener 在不再需要時清除）；單檔綠、`tsc` exit 0；commit（`feat:`）
 - [x] 4.3 例外層（無單元 RED；以 §2.2 的 E2E 為驗收，§6 接線後轉綠）：新增 `browser-deps.ts`（把真實 `navigator.mediaDevices.getUserMedia`、`MediaRecorder`、`window` 事件、`performance.now`、`Date`、計時器與支援判定包成 `deps`；全部在函式內存取）與 `getRecordingSession()`（第一次呼叫時才建立單一實例）；檔頭比照 `lib/matchmaker/scene-canvas.ts` 寫明例外理由；`tsc` exit 0；commit（`feat:`）
 - [x] 4.4 REFACTOR：store 的狀態轉換是否集中、有無重複的軌道停止或計時器清理；無壞味道註記 skipped
-  - 結果：狀態寫入集中於 `commit`（beforeunload 同步也在其中）、軌道釋放集中於 `releaseStream`；僅移除 `ActiveRecording` 內未使用的 `tier`／`limitMs` 欄位（refactor commit）
-- [ ] 4.5 Stage 1（sonnet）→ Stage 2（opus）審查：同 3.20；Stage 2 須特別檢查非同步順序（stop 事件前後）、資源釋放（軌道、計時器、listener）與 SSR 安全（C12）
+  - 結果：狀態寫入集中於 `commit`（beforeunload 同步也在其中）、軌道釋放集中於 `releaseStream`；僅移除 `ActiveRecording` 內未使用的 `tier`／`limitMs` 欄位（refactor commit）；Stage 2 後再把重開相機時的 `result: null` 併入 `openCamera` 的單次 commit（維持「phase 為 result 時 result 不為 null」，f5aaa16），並把「不在 stop() 釋放串流」的註解移到 stop()
+- [x] 4.5 Stage 1（sonnet）→ Stage 2（opus）審查：同 3.20；Stage 2 須特別檢查非同步順序（stop 事件前後）、資源釋放（軌道、計時器、listener）與 SSR 安全（C12）
+  - Stage 2（opus）：CHANGES_REQUESTED，產品程式碼無誤，主要補測試守門 → 必做 6 項變異全紅；額外 22 項中 9 項存活，已補斷言 7 項，其餘為等價或防禦性路徑；對照組綠。處置：既有 it 內補斷言（錄影中與未存檔時 closeCamera 被忽略、晚到的 getUserMedia 成功與失敗、collapsed、timeslice、結案後 listener 清除、停止後 warned）屬 regression guard，加入即綠；「停止中再呼叫 stop」與「錄影器不送 stop 事件的逾時結案（`STOP_EVENT_TIMEOUT_MS`）」先紅（RED 801c5ca）後綠（GREEN f5aaa16）；`browser-deps.ts` 檔頭補註延遲單例判斷（f5aaa16）
   - Stage 1（sonnet）：CHANGES_REQUESTED → R1 錄影器自行停止時標記中斷（RED cebc9c8／GREEN 9f48ce8）；R2 spec 與 design 衝突由 coordinator 改 delta spec（c39e345）；建議 1 `recorder.start()` 失敗清理為防禦性修正，無對應 it（9f48ce8）；建議 2、3 為 regression guard，加入即綠（cc92588）
 
 ## 5. hooks 與歸屬清單
