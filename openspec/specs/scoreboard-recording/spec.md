@@ -1,0 +1,534 @@
+# scoreboard-recording Specification
+
+## Purpose
+TBD - created by archiving change add-scoreboard-recording. Update Purpose after archive.
+
+## Requirements
+
+### Requirement: 錄影入口與支援偵測
+
+`/scoreboard` 的 ActionBar（`nextjs-pickball/components/scoreboard/ActionBar.tsx`）SHALL 在 Undo、重置之後提供可見文字為「錄影」、`aria-label` 為「開啟錄影」的按鈕，一般模式與專注模式（ActionBar 收為浮動縮小版時）MUST 都渲染。入口 SHALL NOT 放在設定列：專注模式不渲染設定列（見 `scoreboard` capability「專注模式」），入口會在最需要的時候消失。按鈕 MUST 以 `aria-expanded` 反映錄影懸浮框是否開啟；按下時若懸浮框未開啟則開啟，若已開啟但收合則展開。
+
+是否支援錄影 MUST 由純函式依下列順序判定（`nextjs-pickball/lib/scoreboard/recording/support.ts`）：
+
+1. 非安全連線（`isSecureContext === false`）→ `insecure-context`
+2. 缺少 `navigator.mediaDevices.getUserMedia` 或 `MediaRecorder` → `unsupported-browser`
+3. 其餘 → `supported`
+
+不支援時，「錄影」按鈕 MUST 照常可按（SHALL NOT 改為停用：ActionBar 只有一列，放不下停用說明）；按下後懸浮框 MUST 顯示原因與下一步，且 SHALL NOT 要求相機權限、SHALL NOT 提供「開始錄影」。文案：
+- `insecure-context`：「錄影需要安全連線（https），請改用正式網址開啟」
+- `unsupported-browser`：「此瀏覽器不支援錄影，請改用 Safari 或 Chrome 開啟」
+
+判定只能在瀏覽器端進行；伺服器端與 hydration 前 MUST 視為「尚未判定」，此時 SHALL NOT 顯示不支援的說明，避免支援的瀏覽器在 hydration 時閃現錯誤說明。
+
+#### Scenario: 非安全連線時判定為不支援並說明需改用 HTTPS
+
+- **GIVEN** 環境的 `isSecureContext` 為 `false`，即使相機 API 與 MediaRecorder 都存在
+- **WHEN** 判定是否支援錄影
+- **THEN** 結果為 `insecure-context`，對應說明文字為「錄影需要安全連線（https），請改用正式網址開啟」
+- **驗收**：`nextjs-pickball/lib/scoreboard/recording/support.test.ts`，it 名稱「非安全連線時判定為不支援並說明需改用 HTTPS」
+
+#### Scenario: 缺少相機 API 或 MediaRecorder 時判定為瀏覽器不支援
+
+- **GIVEN** 安全連線，但缺少 `navigator.mediaDevices.getUserMedia`，或缺少 `MediaRecorder`（兩種情況各判定一次）
+- **WHEN** 判定是否支援錄影
+- **THEN** 兩次結果皆為 `unsupported-browser`
+- **驗收**：`nextjs-pickball/lib/scoreboard/recording/support.test.ts`，it 名稱「缺少相機 API 或 MediaRecorder 時判定為瀏覽器不支援」
+
+#### Scenario: 安全連線且相機 API 與 MediaRecorder 皆可用時判定為支援
+
+- **WHEN** 以安全連線、具備 `getUserMedia` 與 `MediaRecorder` 的環境判定
+- **THEN** 結果為 `supported`
+- **驗收**：`nextjs-pickball/lib/scoreboard/recording/support.test.ts`，it 名稱「安全連線且相機 API 與 MediaRecorder 皆可用時判定為支援」
+
+#### Scenario: 不支援錄影時懸浮框說明原因且不提供開始錄影
+
+- **GIVEN** 支援判定為 `unsupported-browser`
+- **WHEN** 渲染錄影懸浮框
+- **THEN** 畫面出現「此瀏覽器不支援錄影，請改用 Safari 或 Chrome 開啟」，不存在名稱為「開始錄影」的按鈕，也沒有發出相機權限請求
+- **驗收**：`nextjs-pickball/components/scoreboard/recording/RecordingPanel.test.tsx`，it 名稱「不支援錄影時懸浮框說明原因且不提供開始錄影」
+
+#### Scenario: 一般模式與專注模式都能由 ActionBar 開啟錄影懸浮框
+
+- **GIVEN** 以支援錄影的瀏覽器開啟 `/scoreboard`
+- **WHEN** 在一般模式按下「開啟錄影」；關閉相機後進入專注模式，再按一次「開啟錄影」
+- **THEN** 兩次都出現名稱為「錄影」的懸浮框區塊並顯示相機預覽，按鈕的 `aria-expanded` 為 `true`
+- **驗收**：`nextjs-pickball/tests/e2e/recording/scoreboard-recording.spec.ts`，test 名稱「一般模式與專注模式都能由 ActionBar 開啟錄影懸浮框」
+
+---
+
+### Requirement: 相機預覽懸浮框
+
+錄影懸浮框（`nextjs-pickball/components/scoreboard/recording/RecordingPanel.tsx`）SHALL 是疊在計分板之上的非強制回應區塊（`aria-label` 為「錄影」），計分板版面與計分操作 MUST 維持原樣，SHALL NOT 因懸浮框開啟而改變鎖高版面的高度分配。
+
+**開啟相機**：MUST 以 `getUserMedia` 要求影像與聲音：影像為 `facingMode: { ideal: "environment" }`（SHALL NOT 用 `exact`，沒有後鏡頭的裝置會直接失敗）、寬高為所選畫質的 `ideal` 值，`audio: true`。預覽 `<video>` MUST 帶 `autoPlay`、`playsInline`、`muted`（防止 iPhone Safari 自動全螢幕播放，且避免麥克風回授），以 `srcObject` 接上取得的串流。
+
+**權限與錯誤**：取得失敗時 SHALL NOT 進入錄影，懸浮框 MUST 顯示原因與「重試」按鈕：
+- 權限被拒（`NotAllowedError`）：「無法使用相機或麥克風：請在瀏覽器的網站設定允許相機與麥克風後重試」
+- 找不到裝置（`NotFoundError`）：「找不到可用的相機」
+- 其他：「無法開啟相機，請重試」
+
+**拖曳**：以 Pointer Events 實作，`pointerdown` 時 MUST 呼叫 `setPointerCapture`，懸浮框 MUST 設 `touch-action: none` 避免拖曳時頁面捲動或下拉重新整理。按在按鈕、選項等互動元素上 SHALL NOT 開始拖曳。位置 MUST 限制在視窗內（懸浮框完整可見），視窗尺寸或方向改變時 MUST 重新限制。
+
+**預設位置**：開啟時的預設位置 SHALL NOT 與兩顆「贏這球 +」按鈕重疊，於 1280×720（橫向）與 390×844（直向）兩種視窗皆須成立。
+
+**收合**：懸浮框 MUST 可收合為膠囊列（只保留錄影狀態、經過時間與停止錄影），並可再展開。停止錄影後 MUST 自動展開以顯示存檔畫面。
+
+**疊放順序**：懸浮框的 `z-index` MUST 低於 50，使重置確認、比賽結束對話框與離開確認框（皆為 portal 至 `body` 的 z-50）顯示在懸浮框之上。
+
+**關閉相機**：「關閉相機」MUST 停止串流的所有軌道並關閉懸浮框；錄影中 SHALL NOT 提供「關閉相機」，須先停止錄影。
+
+#### Scenario: 開啟相機時以後鏡頭與所選畫質要求影像並同時要求聲音
+
+- **GIVEN** 畫質為 720p
+- **WHEN** 錄影工作階段開啟相機
+- **THEN** `getUserMedia` 恰被呼叫一次，參數的 `video.facingMode` 為 `{ ideal: "environment" }`、`video.width` 為 `{ ideal: 1280 }`、`video.height` 為 `{ ideal: 720 }`，`audio` 為 `true`；成功後狀態為預覽中
+- **驗收**：`nextjs-pickball/lib/scoreboard/recording/session-store.test.ts`，it 名稱「開啟相機時以後鏡頭與所選畫質要求影像並同時要求聲音」
+
+#### Scenario: 相機權限被拒時回報 permission-denied 且不建立錄影
+
+- **GIVEN** `getUserMedia` 以名稱為 `NotAllowedError` 的錯誤拒絕
+- **WHEN** 錄影工作階段開啟相機
+- **THEN** 狀態為錯誤、錯誤種類為 `permission-denied`，`MediaRecorder` 未被建立
+- **驗收**：`nextjs-pickball/lib/scoreboard/recording/session-store.test.ts`，it 名稱「相機權限被拒時回報 permission-denied 且不建立錄影」
+
+#### Scenario: 關閉相機時停止所有媒體軌道
+
+- **GIVEN** 相機已開啟（預覽中），串流含一條影像軌與一條聲音軌
+- **WHEN** 關閉相機
+- **THEN** 兩條軌道的 `stop()` 皆被呼叫，狀態回到未開啟
+- **驗收**：`nextjs-pickball/lib/scoreboard/recording/session-store.test.ts`，it 名稱「關閉相機時停止所有媒體軌道」
+
+#### Scenario: 拖曳位置限制在視窗內
+
+- **GIVEN** 視窗 390×844、懸浮框 200×120
+- **WHEN** 以 (-50, 900)、(300, 10)、(100, 400) 三個目標位置計算
+- **THEN** 結果依序為 (0, 724)、(190, 10)、(100, 400)
+- **驗收**：`nextjs-pickball/lib/scoreboard/recording/drag-bounds.test.ts`，it 名稱「拖曳位置限制在視窗內」
+
+#### Scenario: 按住空白處拖曳會移動懸浮框，按在按鈕上不會開始拖曳
+
+- **GIVEN** 使用拖曳 hook 的懸浮框，其中含一顆按鈕
+- **WHEN** 在懸浮框空白處 `pointerdown` 後 `pointermove` 位移 (40, 30)；另在按鈕上 `pointerdown` 後同樣位移
+- **THEN** 第一次位置位移 (40, 30) 且 `setPointerCapture` 被呼叫；第二次位置不變
+- **驗收**：`nextjs-pickball/hooks/useDraggablePosition.test.tsx`，it 名稱「按住空白處拖曳會移動懸浮框，按在按鈕上不會開始拖曳」
+
+#### Scenario: 視窗尺寸改變時重新限制位置
+
+- **GIVEN** 懸浮框位於視窗右下角附近
+- **WHEN** 視窗縮小並 dispatch `resize`
+- **THEN** 位置被重新限制，懸浮框仍完整位於視窗內
+- **驗收**：`nextjs-pickball/hooks/useDraggablePosition.test.tsx`，it 名稱「視窗尺寸改變時重新限制位置」
+
+#### Scenario: 開啟錄影後懸浮框預設不遮住兩顆贏這球按鈕
+
+- **GIVEN** 視窗分別為 1280×720 與 390×844
+- **WHEN** 開啟 `/scoreboard` 並按下「開啟錄影」
+- **THEN** 懸浮框的 bounding box 與「我方贏這一球」「對方贏這一球」兩顆按鈕的 bounding box 皆不相交，且懸浮框完整位於視窗內；懸浮框的計算後 `z-index` 小於 50
+- **驗收**：`nextjs-pickball/tests/e2e/recording/scoreboard-recording.spec.ts`，test 名稱「開啟錄影後懸浮框預設不遮住兩顆贏這球按鈕」
+
+#### Scenario: 懸浮框可拖曳、收合，且不會被拖出畫面
+
+- **GIVEN** 懸浮框已開啟
+- **WHEN** 以滑鼠拖曳懸浮框到視窗外；再按「收合錄影視窗」與「展開錄影視窗」
+- **THEN** 拖曳後懸浮框仍完整位於視窗內；收合後預覽影像不可見，展開後恢復可見
+- **驗收**：`nextjs-pickball/tests/e2e/recording/scoreboard-recording.spec.ts`，test 名稱「懸浮框可拖曳、收合，且不會被拖出畫面」
+
+---
+
+### Requirement: 錄影畫質選擇
+
+懸浮框 SHALL 提供「畫質」單選群組，選項為「720p」與「1080p」（WAI-ARIA radio group，方向鍵導覽沿用 `nextjs-pickball/lib/scoreboard/radio-navigation.ts`）。
+
+- 預設 MUST 為 720p；選擇 MUST 寫入 localStorage key `scoreboard:recording-quality:v1`，下次開啟時沿用。讀到不存在或無效的值時 MUST 視為 720p。此 key 只存畫質偏好，SHALL NOT 納入資料匯出入與雲端同步
+- 預覽中切換畫質 MUST 停止目前串流並以新畫質重新開啟相機；錄影中畫質群組 MUST 停用，工作階段 SHALL NOT 接受畫質變更
+- 相機實際給出的解析度 MUST 以影像軌的 `getSettings()` 讀取並顯示為「實際畫質 {寬}×{高}」。**畫質級距以實際解析度的短邊判定**：短邊 ≥ 1080 為 1080p，其餘為 720p；讀不到寬高時沿用所選畫質。所選畫質為 1080p 但實際級距為 720p 時，MUST 顯示「相機不支援 1080p，已改用 {寬}×{高}」
+- 選擇 1080p 時 MUST 顯示「1080p 檔案約為 720p 的兩倍，長時間錄影較容易因記憶體不足而中斷」
+
+錄影的碼率與時間上限 MUST 依**實際級距**而非所選畫質決定（見「錄影時間上限」）。
+
+#### Scenario: 未存過或存了無效值時畫質預設為 720p
+
+- **GIVEN** localStorage 沒有 `scoreboard:recording-quality:v1`；另一次該 key 的值為 `"4k"`
+- **WHEN** 讀取畫質偏好
+- **THEN** 兩次皆回傳 `720p`
+- **驗收**：`nextjs-pickball/lib/scoreboard/recording/quality-storage.test.ts`，it 名稱「未存過或存了無效值時畫質預設為 720p」
+
+#### Scenario: 寫入的畫質會在下次讀取時取回
+
+- **WHEN** 寫入 `1080p` 後再讀取
+- **THEN** 回傳 `1080p`，且 localStorage 的 `scoreboard:recording-quality:v1` 有值
+- **驗收**：`nextjs-pickball/lib/scoreboard/recording/quality-storage.test.ts`，it 名稱「寫入的畫質會在下次讀取時取回」
+
+#### Scenario: 依實際解析度的短邊判定畫質級距
+
+- **WHEN** 以 1920×1080、1080×1920（直向）、1280×720、寬高皆缺（所選為 1080p）四組判定
+- **THEN** 依序為 `1080p`、`1080p`、`720p`、`1080p`
+- **驗收**：`nextjs-pickball/lib/scoreboard/recording/quality.test.ts`，it 名稱「依實際解析度的短邊判定畫質級距」
+
+#### Scenario: 預覽中切換畫質會以新畫質重新開啟相機，錄影中不可切換
+
+- **GIVEN** 以 720p 開啟相機（預覽中）
+- **WHEN** 切換為 1080p；之後開始錄影並再嘗試切回 720p
+- **THEN** 切換後舊串流的軌道皆被停止，`getUserMedia` 以 `width: { ideal: 1920 }`、`height: { ideal: 1080 }` 再呼叫一次；錄影中的切換被忽略，所選畫質仍為 1080p 且 `getUserMedia` 總共只被呼叫兩次
+- **驗收**：`nextjs-pickball/lib/scoreboard/recording/session-store.test.ts`，it 名稱「預覽中切換畫質會以新畫質重新開啟相機，錄影中不可切換」
+
+#### Scenario: 所選畫質高於實際畫質時顯示已改用的實際解析度
+
+- **GIVEN** 所選畫質為 1080p，實際解析度為 1280×720
+- **WHEN** 渲染預覽中的懸浮框
+- **THEN** 畫面出現「實際畫質 1280×720」與「相機不支援 1080p，已改用 1280×720」，並出現 1080p 的檔案大小提示
+- **驗收**：`nextjs-pickball/components/scoreboard/recording/RecordingPanel.test.tsx`，it 名稱「所選畫質高於實際畫質時顯示已改用的實際解析度」
+
+#### Scenario: 錄影中畫質選項停用
+
+- **GIVEN** 工作階段為錄影中
+- **WHEN** 渲染懸浮框（展開狀態）
+- **THEN** 「720p」「1080p」兩個 radio 皆為 disabled
+- **驗收**：`nextjs-pickball/components/scoreboard/recording/RecordingPanel.test.tsx`，it 名稱「錄影中畫質選項停用」
+
+---
+
+### Requirement: 錄影時間上限
+
+每段錄影 MUST 依實際畫質級距套用時間上限與碼率（`nextjs-pickball/lib/scoreboard/recording/quality.ts` 的常數為唯一來源，iPhone 實測後可調整）：
+
+| 級距 | `videoBitsPerSecond` | 時間上限 | 提示時間點 |
+|---|---|---|---|
+| 720p | 2,000,000 | 20 分鐘 | 第 18 分鐘 |
+| 1080p | 4,000,000 | 15 分鐘 | 第 13 分鐘 |
+
+- 錄影中懸浮框（展開與收合皆同）MUST 顯示「錄影中 {經過}／{上限}」，格式為 `mm:ss`
+- 到上限前 2 分鐘 MUST 顯示「錄影將在 2 分鐘後自動停止」，直到停止
+- 到上限時 MUST 自動停止，進入與手動停止相同的存檔畫面，並顯示「已達錄影時間上限，已自動停止」
+- 上限計時 MUST 由錄影工作階段持有，SHALL NOT 依賴懸浮框是否渲染（懸浮框被同步提示取代或收合時仍須準時停止）
+
+#### Scenario: 720p 錄到 18 分鐘時發出即將停止提示，20 分鐘時自動停止並保留成果
+
+- **GIVEN** 實際級距為 720p 且開始錄影（假計時器）
+- **WHEN** 時間推進到 17 分 59 秒、18 分鐘、20 分鐘
+- **THEN** 17 分 59 秒時尚未提示；18 分鐘時提示旗標為 true；20 分鐘時錄影已停止，成果存在且停止原因為 `limit`
+- **驗收**：`nextjs-pickball/lib/scoreboard/recording/session-store.test.ts`，it 名稱「720p 錄到 18 分鐘時發出即將停止提示，20 分鐘時自動停止並保留成果」
+
+#### Scenario: 1080p 的上限為 15 分鐘
+
+- **GIVEN** 實際級距為 1080p 且開始錄影（假計時器）
+- **WHEN** 時間推進到 13 分鐘與 15 分鐘
+- **THEN** 13 分鐘時提示旗標為 true；15 分鐘時錄影已停止且停止原因為 `limit`
+- **驗收**：`nextjs-pickball/lib/scoreboard/recording/session-store.test.ts`，it 名稱「1080p 的上限為 15 分鐘」
+
+#### Scenario: 建立 MediaRecorder 時依實際畫質級距設定碼率
+
+- **GIVEN** 所選畫質為 1080p，但影像軌實際為 1280×720
+- **WHEN** 開始錄影
+- **THEN** `MediaRecorder` 的選項 `videoBitsPerSecond` 為 2000000，錄影上限為 20 分鐘
+- **驗收**：`nextjs-pickball/lib/scoreboard/recording/session-store.test.ts`，it 名稱「建立 MediaRecorder 時依實際畫質級距設定碼率」
+
+#### Scenario: 錄影中顯示經過時間與上限，接近上限時顯示提示
+
+- **GIVEN** 工作階段為錄影中、經過 18 分 5 秒、上限 20 分鐘、提示旗標為 true
+- **WHEN** 分別以展開與收合狀態渲染懸浮框
+- **THEN** 兩種狀態都出現「錄影中 18:05／20:00」與「錄影將在 2 分鐘後自動停止」
+- **驗收**：`nextjs-pickball/components/scoreboard/recording/RecordingPanel.test.tsx`，it 名稱「錄影中顯示經過時間與上限，接近上限時顯示提示」
+
+---
+
+### Requirement: 比分字幕檔
+
+錄影期間 SHALL 記錄計分狀態的字幕時間軸，停止後產生 SRT 字幕檔（`nextjs-pickball/lib/scoreboard/recording/captions.ts`）。計分規則、reducer 與 `ScoreboardState` SHALL NOT 為此修改；時間軸由錄影層監看計分板傳入的狀態，自行記錄「錄影開始後的毫秒數」與字幕文字，SHALL NOT 在 `ScoreEvent` 加時間戳。
+
+**記錄時機**：開始錄影時 MUST 以當下的計分狀態記錄第一則（位於 0 毫秒，中途開始錄影亦同）；錄影中每次計分狀態改變（得分、換發、Undo、重置、比賽結束）MUST 再記錄一則；未錄影時 SHALL NOT 記錄。
+
+**字幕文字**（兩行，以「我方」「對方」稱呼，SHALL NOT 帶球員姓名）：
+- 第一行：「我方 {我方分數} : {對方分數} 對方」
+- 第二行：
+  - 比賽未結束且為雙打：「{我方|對方}發球 #{發球員編號} · {右場|左場}」
+  - 比賽未結束且為單打：「{我方|對方}發球 · {右場|左場}」
+  - 比賽結束：「比賽結束 · {我方|對方}獲勝」
+- 發球位置沿用核心 `getServeSide`（發球方分數偶數為右場、奇數為左場）
+
+**字幕段落**：每則從記錄時間開始，到下一則的記錄時間結束；最後一則結束於錄影長度。相鄰且文字相同的記錄 MUST 合併（保留較早的開始時間）；開始與結束時間相同的段落 MUST 略去。
+
+**SRT 格式**：序號從 1 起算；時間為 `HH:MM:SS,mmm --> HH:MM:SS,mmm`；段落間空一行；換行為 LF；以 UTF-8 編碼、不加 BOM。檔名與影片相同、副檔名為 `.srt`。
+
+#### Scenario: 雙打字幕顯示比分、發球方、發球員編號與發球位置
+
+- **GIVEN** 雙打、我方 7 分、對方 5 分、對方發球、發球員 #2、比賽進行中
+- **WHEN** 產生字幕文字
+- **THEN** 結果為「我方 7 : 5 對方」換行「對方發球 #2 · 左場」
+- **驗收**：`nextjs-pickball/lib/scoreboard/recording/captions.test.ts`，it 名稱「雙打字幕顯示比分、發球方、發球員編號與發球位置」
+
+#### Scenario: 單打字幕不顯示發球員編號
+
+- **GIVEN** 單打、我方 4 分、對方 3 分、我方發球、比賽進行中
+- **WHEN** 產生字幕文字
+- **THEN** 結果為「我方 4 : 3 對方」換行「我方發球 · 右場」
+- **驗收**：`nextjs-pickball/lib/scoreboard/recording/captions.test.ts`，it 名稱「單打字幕不顯示發球員編號」
+
+#### Scenario: 比賽結束的字幕顯示勝方
+
+- **GIVEN** 比賽結束、我方 11 分、對方 9 分、勝方為我方
+- **WHEN** 產生字幕文字
+- **THEN** 結果為「我方 11 : 9 對方」換行「比賽結束 · 我方獲勝」
+- **驗收**：`nextjs-pickball/lib/scoreboard/recording/captions.test.ts`，it 名稱「比賽結束的字幕顯示勝方」
+
+#### Scenario: 連續相同字幕合併、零長度字幕略去，最後一則結束於錄影長度
+
+- **GIVEN** 記錄為 (0, A)、(3000, A)、(5000, B)、(5000, C)、(9000, D)，錄影長度 12000 毫秒
+- **WHEN** 產生字幕段落
+- **THEN** 段落依序為 A：0～5000、C：5000～9000、D：9000～12000
+- **驗收**：`nextjs-pickball/lib/scoreboard/recording/captions.test.ts`，it 名稱「連續相同字幕合併、零長度字幕略去，最後一則結束於錄影長度」
+
+#### Scenario: SRT 時間格式為時:分:秒,毫秒且序號從 1 開始
+
+- **GIVEN** 兩段字幕：0～65,432 毫秒與 65,432～3,723,004 毫秒
+- **WHEN** 序列化為 SRT
+- **THEN** 內容為「1」、「00:00:00,000 --> 00:01:05,432」、第一段文字、空行、「2」、「00:01:05,432 --> 01:02:03,004」、第二段文字，換行皆為 LF 且不含 CR，開頭不含 BOM
+- **驗收**：`nextjs-pickball/lib/scoreboard/recording/captions.test.ts`，it 名稱「SRT 時間格式為時:分:秒,毫秒且序號從 1 開始」
+
+#### Scenario: 中途開始錄影時第一則字幕為開始當下的比分
+
+- **GIVEN** 計分板已是我方 3 : 2 對方
+- **WHEN** 開始錄影後，我方再得一分，接著停止錄影
+- **THEN** 時間軸第一則位於 0 毫秒且為 3 : 2 的字幕，第二則為 4 : 2 的字幕；成果的 SRT 含兩段
+- **驗收**：`nextjs-pickball/hooks/useRecordingSession.test.tsx`，it 名稱「中途開始錄影時第一則字幕為開始當下的比分」
+
+#### Scenario: 未錄影時計分狀態改變不記錄字幕
+
+- **GIVEN** 相機已開啟但尚未開始錄影
+- **WHEN** 計分狀態改變兩次後才開始錄影
+- **THEN** 時間軸只有開始錄影當下的一則
+- **驗收**：`nextjs-pickball/hooks/useRecordingSession.test.tsx`，it 名稱「未錄影時計分狀態改變不記錄字幕」
+
+---
+
+### Requirement: 停止後存檔
+
+停止錄影（手動、達上限、中斷或離開計分板）後，懸浮框 SHALL 顯示存檔畫面：錄影長度與約略檔案大小（「錄影長度 {mm:ss} · 約 {N} MB」）、實際畫質，以及「存影片」「下載字幕檔（SRT）」「放棄影片」三顆按鈕；停止原因不是手動時 MUST 另顯示對應說明（達上限見「錄影時間上限」；中斷與離開見「防止跳離與中斷處理」）。
+
+**錄影格式**：MUST 依序以 `MediaRecorder.isTypeSupported` 嘗試 `video/mp4;codecs=avc1,mp4a.40.2`、`video/mp4`、`video/webm;codecs=vp9,opus`、`video/webm;codecs=vp8,opus`、`video/webm`，採用第一個支援的；全不支援時不指定 `mimeType`。副檔名 MUST 依錄影器實際的 `mimeType` 決定：含 `mp4` 為 `mp4`，其餘為 `webm`。
+
+**檔名**：`pickleball-{YYYYMMDD}-{HHmm}`，取錄影開始時的本地時間；影片與字幕共用此檔名。
+
+**存影片**（`nextjs-pickball/lib/scoreboard/recording/save-video.ts`）：
+- `navigator.canShare?.({ files: [影片檔] })` 為 true 時 MUST 以 `navigator.share({ files: [影片檔] })` 分享（iPhone 可由分享選單存到「照片」）；分享完成即視為已存檔
+- 使用者取消分享（`AbortError`）MUST 維持未存檔，SHALL NOT 自動改為下載
+- 無法分享，或分享以 `AbortError` 以外的錯誤失敗時，MUST 改以 `<a download>` 下載並視為已存檔
+- 已存檔後顯示「影片已存檔」，並提供「完成」以結束這段成果
+
+**下載字幕檔**：MUST 一律以 `<a download>` 下載 `.srt`，不經分享；字幕未下載不影響「已存檔」判定。
+
+**放棄影片**：MUST 先以 AlertDialog 確認（標題「確定要放棄這段影片？」、說明「影片與字幕都會刪除，無法復原。」、按鈕「取消」與「放棄影片」）；確認後清除成果。
+
+**一次一段**：影片尚未存檔且未放棄時，SHALL NOT 開始下一段錄影，懸浮框 MUST 顯示「請先存檔或放棄這段影片，才能開始下一段」。影片已存檔後開始下一段錄影 MUST 清除前一段成果。
+
+#### Scenario: 優先選擇 mp4，不支援時依序改用 webm
+
+- **WHEN** 以「只支援 `video/webm;codecs=vp8,opus` 與 `video/webm`」、「支援 `video/mp4`」、「全部不支援」三種 `isTypeSupported` 選擇格式
+- **THEN** 依序為 `video/webm;codecs=vp8,opus`、`video/mp4`、未指定
+- **驗收**：`nextjs-pickball/lib/scoreboard/recording/mime-type.test.ts`，it 名稱「優先選擇 mp4，不支援時依序改用 webm」
+
+#### Scenario: 副檔名依錄影器實際格式決定
+
+- **WHEN** 以 `video/mp4;codecs=avc1`、`video/webm;codecs=vp9`、空字串三種實際格式決定副檔名
+- **THEN** 依序為 `mp4`、`webm`、`webm`
+- **驗收**：`nextjs-pickball/lib/scoreboard/recording/mime-type.test.ts`，it 名稱「副檔名依錄影器實際格式決定」
+
+#### Scenario: 檔名以錄影開始的本地時間組成
+
+- **GIVEN** 錄影開始於本地時間 2026 年 3 月 5 日 09:07
+- **WHEN** 產生檔名
+- **THEN** 結果為 `pickleball-20260305-0907`
+- **驗收**：`nextjs-pickball/lib/scoreboard/recording/file-name.test.ts`，it 名稱「檔名以錄影開始的本地時間組成」
+
+#### Scenario: 可分享檔案時以 Web Share 分享並標記已存檔
+
+- **GIVEN** `canShare` 回傳 true、`share` 成功
+- **WHEN** 存影片
+- **THEN** `share` 以只含該影片檔的 `files` 被呼叫一次，結果為已存檔，未觸發下載
+- **驗收**：`nextjs-pickball/lib/scoreboard/recording/save-video.test.ts`，it 名稱「可分享檔案時以 Web Share 分享並標記已存檔」
+
+#### Scenario: 使用者取消分享時維持未存檔且不改為下載
+
+- **GIVEN** `canShare` 回傳 true、`share` 以 `AbortError` 拒絕
+- **WHEN** 存影片
+- **THEN** 結果為未存檔，未觸發下載
+- **驗收**：`nextjs-pickball/lib/scoreboard/recording/save-video.test.ts`，it 名稱「使用者取消分享時維持未存檔且不改為下載」
+
+#### Scenario: 無法分享或分享失敗時改為下載
+
+- **GIVEN** 一次為 `canShare` 不存在；另一次 `share` 以 `NotAllowedError` 拒絕
+- **WHEN** 存影片
+- **THEN** 兩次都以影片檔名觸發一次下載，結果皆為已存檔
+- **驗收**：`nextjs-pickball/lib/scoreboard/recording/save-video.test.ts`，it 名稱「無法分享或分享失敗時改為下載」
+
+#### Scenario: 停止錄影後成果含影片、字幕與檔名
+
+- **GIVEN** 錄影中，錄影器已送出兩段資料
+- **WHEN** 手動停止錄影
+- **THEN** 成果的影片 Blob 由兩段資料組成、型別為錄影器的 `mimeType`，停止原因為 `manual`，影片標記為未存檔，並含 SRT 文字與檔名
+- **驗收**：`nextjs-pickball/lib/scoreboard/recording/session-store.test.ts`，it 名稱「停止錄影後成果含影片、字幕與檔名」
+
+#### Scenario: 影片未存檔前不能開始下一段錄影
+
+- **GIVEN** 已停止錄影、影片未存檔
+- **WHEN** 要求開始錄影
+- **THEN** 不建立新的 `MediaRecorder`，成果維持不變；標記影片已存檔後再要求開始，則建立新的錄影並清除前一段成果
+- **驗收**：`nextjs-pickball/lib/scoreboard/recording/session-store.test.ts`，it 名稱「影片未存檔前不能開始下一段錄影」
+
+#### Scenario: 放棄影片後清除成果
+
+- **GIVEN** 已停止錄影、影片未存檔（停止時已依「停止錄影」釋放相機）
+- **WHEN** 放棄影片
+- **THEN** 成果被清除，相機以所選畫質重新開啟，狀態回到預覽中
+- **驗收**：`nextjs-pickball/lib/scoreboard/recording/session-store.test.ts`，it 名稱「放棄影片後清除成果」
+
+#### Scenario: 存檔畫面提供存影片、下載字幕與放棄影片，未存檔時不能開始下一段
+
+- **GIVEN** 工作階段有一段未存檔的成果（長度 2 分 3 秒）
+- **WHEN** 渲染懸浮框
+- **THEN** 出現「錄影長度 02:03」、「存影片」「下載字幕檔（SRT）」「放棄影片」三顆按鈕，以及「請先存檔或放棄這段影片，才能開始下一段」；不存在可按的「開始錄影」
+- **驗收**：`nextjs-pickball/components/scoreboard/recording/RecordingPanel.test.tsx`，it 名稱「存檔畫面提供存影片、下載字幕與放棄影片，未存檔時不能開始下一段」
+
+#### Scenario: 錄影、計分、停止後可下載影片與 SRT 字幕且字幕依序記錄比分
+
+- **GIVEN** 以 Desktop Chrome 與假攝影機開啟 `/scoreboard`，`navigator.canShare` 被移除（走下載）
+- **WHEN** 開啟錄影、按「開始錄影」，按「我方贏這一球」兩次，按「停止錄影」，再按「存影片」與「下載字幕檔（SRT）」
+- **THEN** 兩次下載的檔名同為 `pickleball-` 開頭的同一個檔名，副檔名分別為 `mp4` 或 `webm` 與 `srt`；影片檔大小大於 0；SRT 內容依序含「我方 0 : 0 對方」「我方 1 : 0 對方」「我方 2 : 0 對方」；畫面出現「影片已存檔」
+- **驗收**：`nextjs-pickball/tests/e2e/recording/scoreboard-recording.spec.ts`，test 名稱「錄影、計分、停止後可下載影片與 SRT 字幕且字幕依序記錄比分」
+
+---
+
+### Requirement: 防止跳離與中斷處理
+
+錄影工作階段（`nextjs-pickball/lib/scoreboard/recording/session-store.ts`）SHALL 為模組層級的單一實例，SHALL NOT 隨計分板元件卸載而遺失；計分板以 `useSyncExternalStore` 訂閱（`nextjs-pickball/hooks/useRecordingSession.ts`）。所有瀏覽器 API 的呼叫 MUST 只在函式內觸發，模組層級零觸碰（SSR 與 OpenNext prerender 在 workerd 內執行）。
+
+**「需要保護」的定義**：錄影中，或已停止但影片未存檔也未放棄。
+
+**錄影前提示**：預覽中（尚未開始錄影）MUST 顯示「錄影中請勿切換 App 或鎖定螢幕，否則錄影會中斷」。
+
+**螢幕常亮**：相機開啟且頁面可見時 MUST 以 `navigator.wakeLock.request("screen")` 申請；頁面回到可見時若相機仍開啟 MUST 重新申請；關閉相機或離開計分板時 MUST 釋放。不支援或申請失敗時 MUST 顯示「無法保持螢幕常亮，請暫時關閉手機的自動鎖定」，SHALL NOT 阻擋錄影。
+
+**站內連結確認**：需要保護時，計分板頁面上的站內連結點擊 MUST 先被攔截並開啟確認框（AlertDialog，`nextjs-pickball/hooks/useLeaveConfirm.ts`）：
+- 攔截條件：主要按鍵、未按 Ctrl／Meta／Shift／Alt、連結未設 `target="_blank"` 與 `download`、目的地與目前網址不同（忽略 hash）
+- 標題「錄影尚未存檔」；說明在錄影中為「離開後錄影會停止。影片會暫時保留，回到計分板就能存檔；重新整理或關閉分頁則會遺失。」，在已停止未存檔時為「影片會暫時保留，回到計分板就能存檔；重新整理或關閉分頁則會遺失。」
+- 按鈕「留在此頁」（不導航，錄影照常進行）與「仍要離開」（導航到原連結）
+
+**重新整理與關閉分頁**：需要保護期間 MUST 註冊 `beforeunload` 並呼叫 `preventDefault()`；不再需要保護時 MUST 移除。此註冊由工作階段持有，離開計分板頁面後仍有效。iPhone Safari 不保證顯示提示，屬已知限制。
+
+**站內導航離開計分板**（含返回手勢等無法攔截的情況）：計分板卸載時若正在錄影，MUST 停止錄影並保留成果（停止原因 `left-page`），並釋放相機；回到 `/scoreboard` 時懸浮框 MUST 自動開啟並顯示存檔畫面與「離開計分板時錄影已自動停止，已錄到的部分仍可存檔」。
+
+**中斷**：錄影中頁面變為不可見（`visibilitychange` 且 `document.visibilityState === "hidden"`），或影像軌觸發 `ended`，MUST 停止錄影並保留成果（停止原因 `interrupted`）；存檔畫面 MUST 顯示「錄影已中斷（離開了此頁面或相機被系統停止），已錄到的部分仍可存檔」。
+
+**不外傳**：影片與字幕 SHALL 只存在使用者裝置；錄影相關模組 SHALL NOT 發出任何網路請求。錄影 SHALL NOT 改變計分狀態、儲存模式或雲端同步行為，訪客與登入、獨立與綁定場次皆可使用。
+
+#### Scenario: 站內不同頁面的連結需要確認
+
+- **GIVEN** 目前網址為 `http://localhost:3005/scoreboard?match=m1`
+- **WHEN** 以主要按鍵、無修飾鍵點擊 `href` 為 `/matchmaker` 的連結，以及 `href` 為 `https://example.com/` 的連結
+- **THEN** 兩者皆判定需要確認
+- **驗收**：`nextjs-pickball/lib/scoreboard/recording/navigation-guard.test.ts`，it 名稱「站內不同頁面的連結需要確認」
+
+#### Scenario: 新分頁、下載、按住修飾鍵或只改錨點的連結不攔截
+
+- **GIVEN** 目前網址為 `http://localhost:3005/scoreboard`
+- **WHEN** 分別判定 `target="_blank"` 的連結、帶 `download` 的連結、按住 Meta 點擊、按中鍵點擊、`href` 為 `#top` 的連結
+- **THEN** 皆判定不需要確認
+- **驗收**：`nextjs-pickball/lib/scoreboard/recording/navigation-guard.test.ts`，it 名稱「新分頁、下載、按住修飾鍵或只改錨點的連結不攔截」
+
+#### Scenario: 啟用時攔截站內連結並在確認後才導航
+
+- **GIVEN** 以啟用狀態掛載確認 hook，頁面上有 `href` 為 `/quiz` 的連結
+- **WHEN** 點擊該連結；先選「留在此頁」，再點一次並選「仍要離開」
+- **THEN** 第一次點擊的預設行為被阻止且未導航；選「仍要離開」後以 `/quiz` 呼叫導航函式恰一次
+- **驗收**：`nextjs-pickball/hooks/useLeaveConfirm.test.tsx`，it 名稱「啟用時攔截站內連結並在確認後才導航」
+
+#### Scenario: 未啟用時不攔截連結
+
+- **GIVEN** 以未啟用狀態掛載確認 hook
+- **WHEN** 點擊 `href` 為 `/quiz` 的連結
+- **THEN** 點擊事件未被 `preventDefault`，也沒有開啟確認
+- **驗收**：`nextjs-pickball/hooks/useLeaveConfirm.test.tsx`，it 名稱「未啟用時不攔截連結」
+
+#### Scenario: 提示畫面取代計分板時，未存檔的錄影仍會攔下站內連結並顯示離開確認
+
+- **GIVEN** 有一段影片未存檔的錄影成果，計分板被場次失效提示或同步提示（如 `loading`）取代
+- **WHEN** 點擊 `href` 為 `/quiz` 的站內連結，再選「仍要離開」
+- **THEN** 點擊後出現「錄影尚未存檔」確認框且尚未導航；選「仍要離開」後才導向 `/quiz`
+- **驗收**：`nextjs-pickball/components/scoreboard/Scoreboard.test.tsx`，it 名稱「提示畫面取代計分板時，未存檔的錄影仍會攔下站內連結並顯示離開確認」
+
+#### Scenario: 錄影中或影片未存檔時註冊 beforeunload，存檔或放棄後移除
+
+- **GIVEN** 相機已開啟
+- **WHEN** 開始錄影；停止錄影；標記影片已存檔。另一輪則在停止後放棄影片
+- **THEN** 開始錄影後 dispatch `beforeunload` 會被 `preventDefault`；停止後仍會；標記已存檔或放棄後不再被 `preventDefault`
+- **驗收**：`nextjs-pickball/lib/scoreboard/recording/session-store.test.ts`，it 名稱「錄影中或影片未存檔時註冊 beforeunload，存檔或放棄後移除」
+
+#### Scenario: 相機軌道被系統結束時停止錄影並標記為中斷
+
+- **GIVEN** 錄影中
+- **WHEN** 影像軌觸發 `ended`
+- **THEN** 錄影已停止，成果存在且停止原因為 `interrupted`
+- **驗收**：`nextjs-pickball/lib/scoreboard/recording/session-store.test.ts`，it 名稱「相機軌道被系統結束時停止錄影並標記為中斷」
+
+#### Scenario: 頁面切到背景時停止錄影並標記為中斷
+
+- **GIVEN** 掛載 `useRecordingSession` 且錄影中
+- **WHEN** `document.visibilityState` 變為 `hidden` 並 dispatch `visibilitychange`
+- **THEN** 錄影已停止，停止原因為 `interrupted`
+- **驗收**：`nextjs-pickball/hooks/useRecordingSession.test.tsx`，it 名稱「頁面切到背景時停止錄影並標記為中斷」
+
+#### Scenario: 元件卸載時停止錄影並保留成果
+
+- **GIVEN** 掛載 `useRecordingSession` 且錄影中
+- **WHEN** 卸載元件後再重新掛載
+- **THEN** 卸載後錄影已停止、停止原因為 `left-page`、所有媒體軌道已停止；重新掛載後取得的成果與卸載前相同
+- **驗收**：`nextjs-pickball/hooks/useRecordingSession.test.tsx`，it 名稱「元件卸載時停止錄影並保留成果」
+
+#### Scenario: 開啟相機且頁面可見時申請螢幕常亮，關閉後釋放
+
+- **GIVEN** `navigator.wakeLock.request` 可用
+- **WHEN** 開啟相機；關閉相機。另一輪 `request` 以錯誤拒絕
+- **THEN** 開啟後以 `"screen"` 申請一次，關閉後釋放該 sentinel；申請失敗時回報螢幕常亮不可用，且相機仍為預覽中
+- **驗收**：`nextjs-pickball/hooks/useRecordingSession.test.tsx`，it 名稱「開啟相機且頁面可見時申請螢幕常亮，關閉後釋放」
+
+#### Scenario: 中斷或離開後的存檔畫面說明停止原因
+
+- **GIVEN** 成果的停止原因分別為 `interrupted` 與 `left-page`
+- **WHEN** 渲染懸浮框
+- **THEN** 依序出現「錄影已中斷（離開了此頁面或相機被系統停止），已錄到的部分仍可存檔」與「離開計分板時錄影已自動停止，已錄到的部分仍可存檔」
+- **驗收**：`nextjs-pickball/components/scoreboard/recording/RecordingPanel.test.tsx`，it 名稱「中斷或離開後的存檔畫面說明停止原因」
+
+#### Scenario: 預覽中提示勿切換 App 或鎖定螢幕
+
+- **GIVEN** 工作階段為預覽中、尚未開始錄影
+- **WHEN** 渲染懸浮框
+- **THEN** 出現「錄影中請勿切換 App 或鎖定螢幕，否則錄影會中斷」與可按的「開始錄影」
+- **驗收**：`nextjs-pickball/components/scoreboard/recording/RecordingPanel.test.tsx`，it 名稱「預覽中提示勿切換 App 或鎖定螢幕」
+
+#### Scenario: 錄影相關模組不發出任何網路請求
+
+- **WHEN** 掃描 `nextjs-pickball/lib/scoreboard/recording/`、`nextjs-pickball/components/scoreboard/recording/` 與三支錄影 hook 的非測試原始碼
+- **THEN** 不含 `fetch(`、`XMLHttpRequest`、`sendBeacon`、`WebSocket`、`EventSource`，也不匯入 `@/lib/sync/`
+- **驗收**：`nextjs-pickball/lib/scoreboard/recording/network-free.test.ts`，it 名稱「錄影相關模組不發出任何網路請求」
+
+#### Scenario: 錄影中點站內連結會先確認，選擇留在此頁則繼續錄影
+
+- **GIVEN** 以 Desktop Chrome 與假攝影機在 `/scoreboard` 開始錄影
+- **WHEN** 點 navbar 的「測驗」連結，在確認框選「留在此頁」
+- **THEN** 出現標題為「錄影尚未存檔」的 alertdialog；選擇後網址仍為 `/scoreboard`，懸浮框仍顯示「錄影中」
+- **驗收**：`nextjs-pickball/tests/e2e/recording/scoreboard-recording.spec.ts`，test 名稱「錄影中點站內連結會先確認，選擇留在此頁則繼續錄影」
+
+#### Scenario: 錄影中確認離開後回到計分板仍可存檔
+
+- **GIVEN** 同上，錄影中，`navigator.canShare` 被移除
+- **WHEN** 點 navbar 的「測驗」連結並選「仍要離開」，抵達 `/quiz` 後點 navbar 的「計分板」連結
+- **THEN** 回到 `/scoreboard` 時懸浮框自動顯示存檔畫面與「離開計分板時錄影已自動停止，已錄到的部分仍可存檔」；按「存影片」會下載大小大於 0 的影片
+- **驗收**：`nextjs-pickball/tests/e2e/recording/scoreboard-recording.spec.ts`，test 名稱「錄影中確認離開後回到計分板仍可存檔」
+
+#### Scenario: 錄影中關閉分頁會觸發 beforeunload 確認
+
+- **GIVEN** 同上，錄影中
+- **WHEN** 以 `page.close({ runBeforeUnload: true })` 關閉分頁
+- **THEN** 觸發型別為 `beforeunload` 的 dialog；dismiss 後分頁未關閉
+- **驗收**：`nextjs-pickball/tests/e2e/recording/scoreboard-recording.spec.ts`，test 名稱「錄影中關閉分頁會觸發 beforeunload 確認」

@@ -836,9 +836,11 @@ UNDO 同樣 MUST 保留 `targetScore` 與 `matchId`：`UNDO` 以「重建初始 
 
 **專注模式**：對話框為 portal 至 `body` 的元素，不受專注模式隱藏設定列影響，上述兩種模式的動作在專注模式下 MUST 相同。綁定模式在專注模式下，比賽結束對話框的「返回對戰」即為不退出專注模式而回到對戰頁的入口；「對戰場次綁定與失效處理」所述設定列返回入口在專注模式下隱藏的規則不變。
 
+**錄影中**：計分板 MUST 把錄影工作階段是否「錄影中」傳給對話框（見 `scoreboard-recording` capability）。錄影中時，對話框 MUST 在終局比分下方顯示「錄影仍在進行中」，並在動作區提供「停止錄影並存檔」按鈕；獨立模式、綁定模式與專注模式皆同。按下後 MUST 停止錄影並關閉對話框，讓錄影懸浮框顯示存檔畫面。未錄影時 SHALL NOT 顯示這段文字與按鈕。比賽結束 SHALL NOT 自動停止錄影：獨立模式按「再來一局」時照常 RESET，錄影與字幕記錄繼續；綁定模式按「返回對戰」時，依 `scoreboard-recording`「防止跳離與中斷處理」先開啟離開確認。
+
 **場次失效**：綁定狀態為 `missing` 時計分板以失效說明取代整個畫面（「對戰場次綁定與失效處理」），不渲染比賽結束對話框；本 Requirement 不為失效狀態另設對話框分支。
 
-實作位於 `nextjs-pickball/components/scoreboard/GameOverDialog.tsx` 與 `nextjs-pickball/components/scoreboard/Scoreboard.tsx`（把 `matchId` prop 傳給對話框）。
+實作位於 `nextjs-pickball/components/scoreboard/GameOverDialog.tsx` 與 `nextjs-pickball/components/scoreboard/Scoreboard.tsx`（把 `matchId` prop 與錄影中狀態、停止錄影的動作傳給對話框）。
 
 #### Scenario: 綁定模式的比賽結束對話框提供返回對戰且不提供再來一局
 
@@ -874,3 +876,31 @@ UNDO 同樣 MUST 保留 `targetScore` 與 `matchId`：`UNDO` 以「重建初始 
 - **WHEN** 我方連贏 11 球使比賽結束，使用者在比賽結束對話框按下「返回對戰」
 - **THEN** 回到 `/matchmaker`，該場比分顯示 `11:0` 且第一隊為勝方
 - **驗收**：`nextjs-pickball/tests/e2e/specs/scoreboard-binding.spec.ts`，test 名稱「專注模式下綁定場次比賽結束後可由對話框返回對戰」
+
+#### Scenario: 錄影中顯示錄影仍在進行中並提供停止錄影並存檔
+
+- **GIVEN** `status === "finished"` 的計分狀態，對話框收到錄影中為 `true`；分別以 `matchId = null` 與 `matchId = "m1"` 渲染
+- **WHEN** 渲染比賽結束對話框
+- **THEN** 兩種模式的對話框皆出現「錄影仍在進行中」與名稱為「停止錄影並存檔」的按鈕；獨立模式仍有「再來一局」，綁定模式仍有「返回對戰」
+- **驗收**：`nextjs-pickball/components/scoreboard/GameOverDialog.test.tsx`，it 名稱「錄影中顯示錄影仍在進行中並提供停止錄影並存檔」
+
+#### Scenario: 按下停止錄影並存檔後呼叫停止並關閉對話框
+
+- **GIVEN** 同上，獨立模式且錄影中
+- **WHEN** 按下「停止錄影並存檔」
+- **THEN** 停止錄影的 callback 恰被呼叫一次，對話框關閉，`onPlayAgain` 未被呼叫
+- **驗收**：`nextjs-pickball/components/scoreboard/GameOverDialog.test.tsx`，it 名稱「按下停止錄影並存檔後呼叫停止並關閉對話框」
+
+#### Scenario: 未錄影時不顯示錄影提示
+
+- **GIVEN** `status === "finished"` 的計分狀態，對話框收到錄影中為 `false`（或未傳入）
+- **WHEN** 渲染比賽結束對話框
+- **THEN** 不出現「錄影仍在進行中」，也沒有「停止錄影並存檔」按鈕
+- **驗收**：`nextjs-pickball/components/scoreboard/GameOverDialog.test.tsx`，it 名稱「未錄影時不顯示錄影提示」
+
+#### Scenario: 比賽結束時錄影不自動停止，可由對話框停止錄影並存檔
+
+- **GIVEN** 以 Desktop Chrome 與假攝影機開啟獨立計分板、目標分數 11 分，開始錄影
+- **WHEN** 我方連贏 11 球使比賽結束；確認錄影仍在進行後，在對話框按「停止錄影並存檔」
+- **THEN** 比賽結束對話框出現「錄影仍在進行中」且懸浮框仍顯示「錄影中」；按下後對話框關閉，懸浮框顯示「存影片」按鈕
+- **驗收**：`nextjs-pickball/tests/e2e/recording/scoreboard-recording.spec.ts`，test 名稱「比賽結束時錄影不自動停止，可由對話框停止錄影並存檔」
