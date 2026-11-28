@@ -50,6 +50,7 @@ Depends on: §1
 - [x] 3.3 RED（TDD）：新增 `quality.test.ts`，it「依實際解析度的短邊判定畫質級距」；單檔紅燈；commit（`test:`）
   - 紅燈：`Failed to resolve import "./quality"`；Test Files  1 failed (1)、Tests  no tests
 - [x] 3.4 GREEN（TDD）：新增 `quality.ts`（兩種畫質的理想寬高、碼率、上限、提示提前量常數為唯一來源；相機約束產生與級距判定）；單檔綠、`tsc` exit 0；commit（`feat:`）
+  - 審查 Stage 1：補 facingMode（RED b717619 → GREEN 見下一個 fix commit）
 - [x] 3.5 RED（TDD）：新增 `quality-storage.test.ts`，it「未存過或存了無效值時畫質預設為 720p」「寫入的畫質會在下次讀取時取回」；單檔紅燈；commit（`test:`）
   - 紅燈：`Failed to resolve import "./quality-storage"`；Test Files  1 failed (1)、Tests  no tests
 - [x] 3.6 GREEN（TDD）：`lib/scoreboard/storage-keys.ts` 新增 `RECORDING_QUALITY_KEY = "scoreboard:recording-quality:v1"`（同步更新檔頭註解的 key 數量）；新增 `quality-storage.ts`（沿用 `hasLocalStorage()`，例外時回 720p）；單檔綠、既有 `lib/scoreboard/storage.test.ts`、`match-slots.test.ts` 綠、`tsc` exit 0；commit（`feat:`）

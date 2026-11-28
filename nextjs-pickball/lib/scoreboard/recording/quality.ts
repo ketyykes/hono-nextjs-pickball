@@ -41,7 +41,12 @@ const TIER_1080P_MIN_SHORT_SIDE = 1080;
 export function buildCameraConstraints(quality: RecordingQuality): MediaStreamConstraints {
 	const preset = QUALITY_PRESETS[quality];
 	return {
-		video: { width: { ideal: preset.width }, height: { ideal: preset.height } },
+		video: {
+			// 用 ideal 而非 exact：沒有後鏡頭的裝置（桌機）仍要能開啟相機
+			facingMode: { ideal: "environment" },
+			width: { ideal: preset.width },
+			height: { ideal: preset.height },
+		},
 		audio: true,
 	};
 }
