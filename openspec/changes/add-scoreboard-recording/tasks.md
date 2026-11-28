@@ -164,8 +164,8 @@ Depends on: §7
   - 三段 typecheck：`pnpm -r exec tsc --noEmit` 0、hono `typecheck` 0、core `typecheck` 0
 - [x] 8.2 驗收（指令）C2：lint（雙鎖）0 errors、warning 不多於基線
   - `✖ 3 problems (0 errors, 3 warnings)`，與基線相同
-- [x] 8.3 驗收（指令）C3：全套 test（雙鎖）三組皆綠；前端檔數＝基線＋15、測試數＝基線＋52；後端與核心＝基線
-  - 前端 `Test Files  137 passed (137)`、`Tests  1257 passed (1257)`（基線 122／1205，+15／+52）；後端 28／238、核心 10／31＝基線
+- [ ] 8.3 驗收（指令）C3：全套 test（雙鎖）三組皆綠；前端檔數＝基線＋16、測試數＝基線＋53（含 8.8 追加的 Scoreboard 1 檔 1 測試）；後端與核心＝基線
+  - 第一輪（8.8 修正前）：前端 `Test Files  137 passed (137)`、`Tests  1257 passed (1257)`（基線 122／1205，+15／+52）；後端 28／238、核心 10／31＝基線
 - [x] 8.4 驗收（指令）C4：build（雙鎖）exit 0；建置後 `git status --porcelain` 為空
   - build exit 0（Done）；建置後 `git status --porcelain` 為空
 - [x] 8.5 驗收（指令）C6、C7、C11、C12：`--list` 隔離、`playwright.config.ts` diff、無新相依、模組頂層不碰瀏覽器 API
@@ -178,6 +178,8 @@ Depends on: §7
     - 必修 1（提示畫面取代計分板時離開確認框不渲染）：RED b8995b4（新檔 `components/scoreboard/Scoreboard.test.tsx` 的 it「提示畫面取代計分板時，未存檔的錄影仍會攔下站內連結並顯示離開確認」；紅燈 `Unable to find an accessible element with the role "alertdialog" and name "錄影尚未存檔"`，`Test Files  1 failed (1)`、`Tests  1 failed (1)`）→ GREEN d21ac43（`LeaveConfirmDialog` 存成變數，三個 return 都渲染，提示畫面仍不渲染懸浮框）
     - 必修 2（懸浮框自身尺寸變化不重新限制位置）：RED 205257f（既有 it「視窗尺寸改變時重新限制位置」內加斷言；紅燈 `expected { x: '140', y: '600' } to deeply equal { x: '140', y: '500' }`，`Tests  1 failed | 1 passed (2)`）→ GREEN 83a7627（`ResizeObserver`，不支援時略過）
     - 修正後 `--project=recording` 8 passed（28.5s）；新增 1 個 it、1 個測試檔（C3：前端檔數 +1、測試數 +1）
+    - 建議項（不阻擋）處置：1 下載後立即 revoke 與 2 預覽中相機軌道被系統停止 → 列入 §9 真機清單觀察，不改程式碼；3 綁定 key 切換視為離開計分板、4 跨源連結（計分板頁目前無）、6 `canClose` 判斷、7 已存檔後仍顯示「放棄影片」→ 不處理（行為正確或屬措辭偏好，避免擴大範圍）；5 綁定模式對話框疊放 E2E → 由 6.10 截圖複審涵蓋，不新增；8 CLAUDE.md「五個 browser project」為既有文字且仍正確（指瀏覽器 project），不改
+    - 必修 1 的修法維持 design「同步提示取代畫面時懸浮框不渲染」；load-failed 期間成果暫時拿不到，但不會遺失（重試載入後回到計分板即可存檔）
 - [ ] 8.9 `/opsx:verify`：critical／warning／suggestion 全部逐項查證並處理（修正 commit 記在本 task 後方），直到報告全清才勾選
 - [ ] 8.10 合併（coordinator）：在 `main` 執行 `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball merge --no-ff change/add-scoreboard-recording`，合併後由 coordinator 執行 archive；**不 push**（push 即觸發正式站部署，由使用者決定）
 
@@ -197,3 +199,5 @@ Depends on: §7
 - 懸浮框可用手指拖曳、不會帶動頁面捲動或下拉重新整理，收合後不遮擋計分按鈕
 - 存檔或放棄影片後回到預覽時（相機會重新開啟），iPhone 是否再次詢問相機權限；若每次都問，記下來另開 change 評估改為停止後保留相機
 - 相機不支援 1080p 而改用較低解析度時（多出降級提示），直向專注模式的懸浮框仍不遮住我方贏球鈕；下載備援路徑（無分享選單時）影片檔完整、未被截斷
+- 下載影片（分享失敗或無分享選單時的備援）與下載 SRT 字幕：檔案完整可開啟（下載後立即釋放 object URL，Safari 若非同步處理下載可能失敗）
+- 預覽中（尚未開始錄影）切到別的 App 再回來：預覽是否變黑；此時按「開始錄影」是否能正常錄影或出現可重試的錯誤

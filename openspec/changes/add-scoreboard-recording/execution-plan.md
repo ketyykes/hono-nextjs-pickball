@@ -136,7 +136,7 @@ o. 派出 subagent 之後不可結束回合；脈絡將盡就在派下一組**�
   - [ ] store 動作名稱、快照欄位在 store、hook、元件三層一致；沒有重複的判定邏輯（例如元件自行判斷級距或保護範圍）
   - [ ] 文案在元件與 E2E 之間一致，只有一個來源
   - [ ] `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball diff main --stat` ⊆ proposal Impact；主 spec 只有一句、schemas 與 `docs/` 無改動
-  - [ ] C1～C12 的結果與 test-plan 一致；前端測試數與檔數＝基線＋52／＋15
+  - [ ] C1～C12 的結果與 test-plan 一致；前端測試數與檔數＝基線＋53／＋16（Final Code Review 追加 Scoreboard 1 檔 1 測試）
 - **SHALL NOT**：重審單一 task 細節。
 
 ## Escalation
