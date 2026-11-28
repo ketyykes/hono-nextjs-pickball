@@ -69,7 +69,12 @@ Depends on: §2
   - 結果：`1479402`；`tocItems.test.ts` 兩個 it 綠；chromium `guide-skills.spec.ts` 5/5 綠。Implementer 自跑 mutation 6 條＋對照 1 條（三重落地、還原）：拿掉 `id`、Part 03 移到 Part 02 前、`Check` 換 `✓`（emojiFree 與 E2E 皆紅）、`<ol>` 固定 600px、tocItems 漏項、順序對調皆轉紅；對照組（卡片間距）綠。
 - [x] 3.5 REFACTOR：三個 section 元件檢視與既有 section 的樣式一致性、重複的 class；無壞味道註記 skipped
   - 結果：skipped（樣式與既有 section 一致，無值得抽出的重複 class）。
-- [ ] 3.6 Stage 1（sonnet）→ Stage 2（opus）審查：結論與處置寫在本 task 後方；Stage 2 須在 375px 與桌機寬度各截一張 `#shots`、`#habits`、`#levels` 的圖檢視版面
+- [x] 3.6 Stage 1（sonnet）→ Stage 2（opus）審查：結論與處置寫在本 task 後方；Stage 2 須在 375px 與桌機寬度各截一張 `#shots`、`#habits`、`#levels` 的圖檢視版面
+  - Stage 1（sonnet）：PASS，無必修。七檔範圍正確；RED 前 spec 檔不存在、`f13aacf` 時 tocItems 仍 10 項（真紅）；標題、tag、TOC 標籤、標語、DUPR 說明與內容稿逐字一致；無圖片、無出處、未改共用元件。
+  - Stage 2（opus）第一輪：FAIL，必修 1——375px 測試只比 `#levels` 的 scrollWidth，`<ol>` 有 `overflow-hidden` 會遮蔽溢出（`min-w-[480px]`、固定三欄皆綠）。建議：術語卡數未驗、該做／不該做圖示未區分、順序 evaluate 失敗訊息不明、1280px 基線差約 4px（其餘：兩欄 JSX 可抽陣列、`role="list"` 宜全站一起做、改語意化 region 選擇器、Section tag 無守門 → 記錄不做）。截圖：375／1280 三段版面可讀、無橫捲。
+  - 修正（Implementer sonnet，`0bce3bb` test、`082d60d` style）：375px 改逐列量測（li 與子元素右緣、說明在第二行且占滿寬、documentElement 不橫捲）；svg class 分驗 `lucide-check`／`lucide-x`；順序 evaluate 回傳第一個失敗步驟；`#shots` 10 張與抽查 Third Shot Drop／第三拍放短（放在「Part 03 位於…」test 尾端，test 數仍 5）；`li` 加 `sm:items-baseline`。屬強化守門，非 TDD 紅燈。自驗 `min-w`、固定三欄、不該做改 Check、術語只渲染 5 張皆轉紅，對照組綠；chromium、mobile-chrome 5/5。
+  - Stage 2（opus）複審：PASS。獨立 mutation a、b、c、d、拿掉說明 `col-span-2` 皆紅，說明包一層 div 與色票對照組綠；webkit、mobile-safari 各 3 次、firefox、mobile-chrome 皆 5/5。建議：說明 `whitespace-nowrap` 被裁切仍綠、分類掉到第二行仍綠。
+  - 建議處置（coordinator，`af4346e`）：逐列迴圈對子元素加 `scrollWidth <= clientWidth + 1`；第一行改為同時要求分類名稱與級別同行。自驗（雙鎖）：nowrap、分類換行兩條變異皆轉紅；chromium、webkit、mobile-safari、firefox、mobile-chrome 皆 5/5。
 
 ## 4. PlayerForm 快速帶入改名與分級表提示
 Depends on: §2、§3
