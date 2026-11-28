@@ -138,7 +138,7 @@ interface ActiveRecording {
 	stopWaiters: Array<() => void>;
 }
 
-function isProtectedPhase(snapshot: RecordingSnapshot): boolean {
+export function isProtectedPhase(snapshot: RecordingSnapshot): boolean {
 	if (snapshot.phase === "recording" || snapshot.phase === "stopping") return true;
 	return snapshot.result !== null && !snapshot.result.videoSaved;
 }

@@ -9,6 +9,7 @@ import { useFullscreen } from "@/hooks/useFullscreen";
 import { useFocusMode } from "@/hooks/useFocusMode";
 import { useRecordingSession } from "@/hooks/useRecordingSession";
 import { useLeaveConfirm } from "@/hooks/useLeaveConfirm";
+import { isProtectedPhase } from "@/lib/scoreboard/recording/session-store";
 import { Button } from "@/components/ui/button";
 import { Minimize } from "lucide-react";
 import { ScoreboardSetup } from "@/components/scoreboard/ScoreboardSetup";
@@ -74,10 +75,7 @@ export function Scoreboard({ matchId = null }: ScoreboardProps) {
 	const { snapshot: recordingSnapshot, session: recordingSession } = recording;
 	const isRecording = recordingSnapshot.phase === "recording";
 	// 需要保護：錄影中（含停止中），或已停止但影片未存檔也未放棄
-	const leaveProtected =
-		isRecording ||
-		recordingSnapshot.phase === "stopping" ||
-		(recordingSnapshot.result !== null && !recordingSnapshot.result.videoSaved);
+	const leaveProtected = isProtectedPhase(recordingSnapshot);
 	const leaveConfirm = useLeaveConfirm({
 		active: leaveProtected,
 		onNavigate: (url) => {
