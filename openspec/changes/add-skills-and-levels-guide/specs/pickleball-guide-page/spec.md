@@ -165,5 +165,5 @@
 
 - **GIVEN** 視窗寬度為 375px
 - **WHEN** 捲動至 `#levels`
-- **THEN** `#levels` 的 `scrollWidth` 不大於其 `clientWidth`
+- **THEN** `#levels` 內每一列的級別、分類與說明都不超出列表右緣、也不在自身範圍內被裁切，分類與級別同一行、說明位於兩者下方並撐滿列寬，且整頁不需水平捲動
 - **驗收**：`nextjs-pickball/tests/e2e/specs/guide-skills.spec.ts`，test 名稱「375px 寬時實力分級不需水平捲動」

@@ -38,6 +38,7 @@ describe("shotTerms", () => {
 	});
 
 	// regression guard：三個資料檔建立後才補上，加入時即為綠燈
+	// 本 it 同時掃描 shotTerms、playHabits、skillLevels 三個資料檔，改任一檔的 Kitchen 用詞都會由這裡把關
 	it("Part 03 資料檔中的 Kitchen 皆以廚房（Kitchen）呈現", () => {
 		const allStrings = collectStrings([shotTerms, playHabits, skillLevels]);
 		let kitchenCount = 0;

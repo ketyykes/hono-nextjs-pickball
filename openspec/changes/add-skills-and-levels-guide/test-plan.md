@@ -49,7 +49,7 @@
 | `該做與不該做各 10 條並以圖示標示`（`guide-skills.spec.ts`，新增） | 該做與不該做以圖示呈現且不含 emoji | `#habits` 內「該做」「不該做」兩組各 10 個 `li`，每個 `li` 含一個 `svg[aria-hidden="true"]`；標語文字可見 | 真紅（區塊不存在） | e2e |
 | `app/emojiFree.test.ts`（既有不改） | 該做與不該做以圖示呈現且不含 emoji | 新增的 components 與 data 檔無 emoji／✓／✕ | regression guard | unit |
 | `實力分級以文字呈現 10 級並附 DUPR 說明`（`guide-skills.spec.ts`，新增） | 實力分級以文字呈現且附 DUPR 說明 | `#levels` 內 heading「實力分級參考（自評用）」可見；10 個級別文字與其分類名稱可見；含「DUPR」的說明可見；`#levels img` 數量為 0 | 真紅（區塊不存在） | e2e |
-| `375px 寬時實力分級不需水平捲動`（`guide-skills.spec.ts`，新增） | 窄螢幕閱讀實力分級不需水平捲動 | `setViewportSize({ width: 375, ... })` 後，`#levels` 的 `scrollWidth <= clientWidth` | 真紅（區塊不存在）；鎖住 design「單一 grid 列表」的 RWD 承諾 | e2e |
+| `375px 寬時實力分級不需水平捲動`（`guide-skills.spec.ts`，新增） | 窄螢幕閱讀實力分級不需水平捲動 | `setViewportSize({ width: 375, ... })` 後逐列量測：每個子元素右緣不超出列表且 `scrollWidth <= clientWidth + 1`；分類與級別同一行、說明在兩者下方且撐滿列寬；`document` 不需水平捲動（`#levels` 有 `overflow-hidden`，只比區塊 scrollWidth 會漏掉溢出） | 真紅（區塊不存在）；鎖住 design「單一 grid 列表」的 RWD 承諾 | e2e |
 
 ## player-roster
 
