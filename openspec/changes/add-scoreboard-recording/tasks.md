@@ -56,7 +56,8 @@ Depends on: §1
 - [x] 3.7 RED（TDD）：新增 `mime-type.test.ts`，it「優先選擇 mp4，不支援時依序改用 webm」「副檔名依錄影器實際格式決定」；單檔紅燈；commit（`test:`）
   - 紅燈：`Failed to resolve import "./mime-type"`；Test Files  1 failed (1)、Tests  no tests
 - [x] 3.8 GREEN（TDD）：新增 `mime-type.ts`；單檔綠、`tsc` exit 0；commit（`feat:`）
-- [ ] 3.9 RED（TDD）：新增 `captions.test.ts`，it「雙打字幕顯示比分、發球方、發球員編號與發球位置」「單打字幕不顯示發球員編號」「比賽結束的字幕顯示勝方」「連續相同字幕合併、零長度字幕略去，最後一則結束於錄影長度」「SRT 時間格式為時:分:秒,毫秒且序號從 1 開始」；單檔紅燈；commit（`test:`）
+- [x] 3.9 RED（TDD）：新增 `captions.test.ts`，it「雙打字幕顯示比分、發球方、發球員編號與發球位置」「單打字幕不顯示發球員編號」「比賽結束的字幕顯示勝方」「連續相同字幕合併、零長度字幕略去，最後一則結束於錄影長度」「SRT 時間格式為時:分:秒,毫秒且序號從 1 開始」；單檔紅燈；commit（`test:`）
+  - 紅燈：`Failed to resolve import "./captions"`；Test Files  1 failed (1)、Tests  no tests
 - [ ] 3.10 GREEN（TDD）：新增 `captions.ts`（發球位置一律呼叫 `@pickball/core/scoreboard/rules` 的 `getServeSide`，不自行判斷奇偶）；單檔綠、`tsc` exit 0；commit（`feat:`）
 - [ ] 3.11 RED（TDD）：新增 `file-name.test.ts`，it「檔名以錄影開始的本地時間組成」；單檔紅燈；commit（`test:`）
 - [ ] 3.12 GREEN（TDD）：新增 `file-name.ts`；單檔綠、`tsc` exit 0；commit（`feat:`）
