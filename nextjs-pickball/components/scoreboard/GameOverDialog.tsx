@@ -20,6 +20,9 @@ interface GameOverDialogProps {
 	state: ScoreboardState;
 	onPlayAgain: () => void;
 	matchId?: string | null;
+	// 錄影中：比賽結束不會自動停止錄影，由對話框提供停止的出口
+	recording?: boolean;
+	onStopRecording?: () => void;
 }
 
 // 比賽結束時自動開啟。
@@ -29,7 +32,13 @@ interface GameOverDialogProps {
 // 綁定與否用頁面傳入的 matchId prop 判斷，與設定列同一來源。
 // 「關閉」用 dismissed 本地狀態暫時隱藏 dialog（仍保留 finished status 讓使用者檢視終局分數）。
 // status 變動時用 React 認可的「previous render」pattern in-render reset dismissed，無需 useEffect。
-export function GameOverDialog({ state, onPlayAgain, matchId = null }: GameOverDialogProps) {
+export function GameOverDialog({
+	state,
+	onPlayAgain,
+	matchId = null,
+	recording = false,
+	onStopRecording,
+}: GameOverDialogProps) {
 	const [dismissed, setDismissed] = useState(false);
 	const [prevStatus, setPrevStatus] = useState(state.status);
 
@@ -60,8 +69,20 @@ export function GameOverDialog({ state, onPlayAgain, matchId = null }: GameOverD
 					<DialogDescription>
 						{state.scores.us} – {state.scores.them}
 					</DialogDescription>
+					{recording && <p className="text-sm font-medium">錄影仍在進行中</p>}
 				</DialogHeader>
 				<DialogFooter>
+					{recording && (
+						<Button
+							variant="outline"
+							onClick={() => {
+								onStopRecording?.();
+								setDismissed(true);
+							}}
+						>
+							停止錄影並存檔
+						</Button>
+					)}
 					<Button variant="outline" onClick={() => setDismissed(true)}>
 						關閉
 					</Button>
