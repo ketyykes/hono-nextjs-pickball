@@ -123,17 +123,26 @@ Depends on: §4
 ## 6. 元件與接線
 Depends on: §2、§5
 
-- [ ] 6.1 RED（TDD）：新增 `nextjs-pickball/components/scoreboard/recording/RecordingPanel.test.tsx`（以快照與動作 props 驅動，`downloadBlob` 與 `save-video` 以 `vi.mock` 替換），it「不支援錄影時懸浮框說明原因且不提供開始錄影」「所選畫質高於實際畫質時顯示已改用的實際解析度」「錄影中畫質選項停用」「錄影中顯示經過時間與上限，接近上限時顯示提示」「存檔畫面提供存影片、下載字幕與放棄影片，未存檔時不能開始下一段」「中斷或離開後的存檔畫面說明停止原因」「預覽中提示勿切換 App 或鎖定螢幕」；單檔紅燈；commit（`test:`）
-- [ ] 6.2 GREEN（TDD）：新增 `RecordingPanel.tsx`（文案逐字照 design；畫質 radio group 沿用 `lib/scoreboard/radio-navigation.ts`；`touch-action: none`；`z-index` 低於 50；收合／展開；放棄影片的 AlertDialog）、`LeaveConfirmDialog.tsx`、`downloadBlob.ts`（元件層 Blob 下載樣板，比照 `components/matchmaker/downloadTextFile.ts`，記得 `revokeObjectURL`）；單檔綠、`tsc` exit 0；commit（`feat:`）
-- [ ] 6.3 RED（TDD）：`GameOverDialog.test.tsx` 新增 it「錄影中顯示錄影仍在進行中並提供停止錄影並存檔」「按下停止錄影並存檔後呼叫停止並關閉對話框」（既有 it 不改）；單檔紅燈；commit（`test:`）
-- [ ] 6.4 GREEN（TDD）：`GameOverDialog.tsx` 新增 optional props（錄影中、停止錄影）；兩種模式都顯示；按下後呼叫停止並關閉；單檔綠（含既有三個 it）、`tsc` exit 0；commit（`feat:`）
-- [ ] 6.5 regression guard：`GameOverDialog.test.tsx` 新增 it「未錄影時不顯示錄影提示」；加入即綠，誠實標註；commit（`test:`）
-- [ ] 6.6 RED（E2E 驗收，接線前複驗）：雙鎖下重跑 `--project=recording`，確認 8 條在元件已存在、尚未接線時仍紅，貼出摘要（不 commit）
-- [ ] 6.7 GREEN（E2E 驗收：§2 的 8 條）：`ActionBar.tsx` 在 Undo、重置之後加「錄影」按鈕（新 optional props，既有按鈕的 role、name、`disabled` 行為不變）；`Scoreboard.tsx` 接線：
+- [x] 6.1 RED（TDD）：新增 `nextjs-pickball/components/scoreboard/recording/RecordingPanel.test.tsx`（以快照與動作 props 驅動，`downloadBlob` 與 `save-video` 以 `vi.mock` 替換），it「不支援錄影時懸浮框說明原因且不提供開始錄影」「所選畫質高於實際畫質時顯示已改用的實際解析度」「錄影中畫質選項停用」「錄影中顯示經過時間與上限，接近上限時顯示提示」「存檔畫面提供存影片、下載字幕與放棄影片，未存檔時不能開始下一段」「中斷或離開後的存檔畫面說明停止原因」「預覽中提示勿切換 App 或鎖定螢幕」；單檔紅燈；commit（`test:`）
+  - 紅燈紀錄：commit 6418b41；`Test Files  1 failed (1)`，`Tests  no tests`（無法解析 `./downloadBlob` 與 `./RecordingPanel`）；`tsc` 同為 TS2307
+- [x] 6.2 GREEN（TDD）：新增 `RecordingPanel.tsx`（文案逐字照 design；畫質 radio group 沿用 `lib/scoreboard/radio-navigation.ts`；`touch-action: none`；`z-index` 低於 50；收合／展開；放棄影片的 AlertDialog）、`LeaveConfirmDialog.tsx`、`downloadBlob.ts`（元件層 Blob 下載樣板，比照 `components/matchmaker/downloadTextFile.ts`，記得 `revokeObjectURL`）；單檔綠、`tsc` exit 0；commit（`feat:`）
+  - 綠燈：RecordingPanel 7 passed；`tsc` exit 0；eslint 0 errors
+- [x] 6.3 RED（TDD）：`GameOverDialog.test.tsx` 新增 it「錄影中顯示錄影仍在進行中並提供停止錄影並存檔」「按下停止錄影並存檔後呼叫停止並關閉對話框」（既有 it 不改）；單檔紅燈；commit（`test:`）
+  - 紅燈紀錄：commit 98c808a；`Test Files  1 failed (1)`、`Tests  2 failed | 4 passed (6)`；GameOverDialog.tsx 在該 commit 前後相同，既有 it 零改動
+- [x] 6.4 GREEN（TDD）：`GameOverDialog.tsx` 新增 optional props（錄影中、停止錄影）；兩種模式都顯示；按下後呼叫停止並關閉；單檔綠（含既有三個 it）、`tsc` exit 0；commit（`feat:`）
+  - 綠燈：GameOverDialog 6 passed（含既有 4 個 it）；`tsc` exit 0
+- [x] 6.5 regression guard：`GameOverDialog.test.tsx` 新增 it「未錄影時不顯示錄影提示」；加入即綠，誠實標註；commit（`test:`）
+  - 加入即綠（regression guard，非 TDD 紅燈）：7 passed
+- [x] 6.6 RED（E2E 驗收，接線前複驗）：雙鎖下重跑 `--project=recording`，確認 8 條在元件已存在、尚未接線時仍紅，貼出摘要（不 commit）
+  - 元件已存在、尚未接線：`--project=recording` 8 failed，皆為 `waiting for getByRole('button', { name: '開啟錄影' })`（逾時 30000ms）
+- [x] 6.7 GREEN（E2E 驗收：§2 的 8 條）：`ActionBar.tsx` 在 Undo、重置之後加「錄影」按鈕（新 optional props，既有按鈕的 role、name、`disabled` 行為不變）；`Scoreboard.tsx` 接線：
   `useRecordingSession(state)` 與 `useLeaveConfirm` 在所有早退之前呼叫；懸浮框於非早退畫面渲染；`LeaveConfirmDialog` 依錄影中與未存檔顯示對應說明；同源導航用 `useRouter().push`、跨源用 `location.assign`；比賽結束對話框收到錄影中與停止動作；
   雙鎖下跑 `--project=recording` 8 條全綠並貼出摘要；commit（`feat:`）
-- [ ] 6.8 regression（E2E）：雙鎖下跑 `tests/e2e/specs/scoreboard.spec.ts`、`scoreboard-binding.spec.ts`、`scoreboard-local-mode.spec.ts` 於 `chromium`、`mobile-chrome`、`mobile-safari` 三個 project，皆 0 failed（特別是多 viewport 零捲動與按鈕不重疊）；結果寫在本 task 後方。失敗不得自行判定為雜訊，證據上報
-- [ ] 6.9 REFACTOR：元件與接線檢視重複、文案是否只有一個來源；無壞味道註記 skipped
+  - 第一次接線後 7 passed／1 failed（直向 390x844 懸浮框與贏球鈕相交）；預設版位改為直向貼右上、影片固定高度後 `8 passed (25.2s)`
+- [x] 6.8 regression（E2E）：雙鎖下跑 `tests/e2e/specs/scoreboard.spec.ts`、`scoreboard-binding.spec.ts`、`scoreboard-local-mode.spec.ts` 於 `chromium`、`mobile-chrome`、`mobile-safari` 三個 project，皆 0 failed（特別是多 viewport 零捲動與按鈕不重疊）；結果寫在本 task 後方。失敗不得自行判定為雜訊，證據上報
+  - `--project=chromium --project=mobile-chrome --project=mobile-safari` 三個 spec：`123 passed (2.8m)`，0 failed
+- [x] 6.9 REFACTOR：元件與接線檢視重複、文案是否只有一個來源；無壞味道註記 skipped
+  - skipped：文案各只有一處來源（不支援文案沿用 `RECORDING_SUPPORT_MESSAGES`，離開確認說明只在 `LeaveConfirmDialog`），無壞味道
 - [ ] 6.10 Stage 1（sonnet）→ Stage 2（opus）審查：同 3.20；Stage 2 須以 390×844 與 1280×720 截圖檢視懸浮框、ActionBar 與對話框疊放，並檢查 a11y（region 名稱、`aria-expanded`、radio 方向鍵、對話框焦點）
 
 ## 7. 守門與文件
