@@ -130,10 +130,17 @@ describe("RecordingPanel", () => {
 	it("存檔畫面提供存影片、下載字幕與放棄影片，未存檔時不能開始下一段", async () => {
 		const user = userEvent.setup();
 		const actions = buildActions();
-		renderPanel(buildSnapshot({ phase: "result", result: buildResult() }), actions);
+		renderPanel(
+			buildSnapshot({
+				phase: "result",
+				result: buildResult({ actual: { width: 1280, height: 720 } }),
+			}),
+			actions,
+		);
 
 		const region = screen.getByRole("region", { name: "錄影" });
 		expect(within(region).getByText("錄影長度 02:03 · 約 12 MB")).toBeTruthy();
+		expect(within(region).getByText("實際畫質 1280×720")).toBeTruthy();
 		expect(within(region).getByRole("button", { name: "存影片" })).toBeTruthy();
 		expect(within(region).getByRole("button", { name: "下載字幕檔（SRT）" })).toBeTruthy();
 		expect(within(region).getByRole("button", { name: "放棄影片" })).toBeTruthy();
