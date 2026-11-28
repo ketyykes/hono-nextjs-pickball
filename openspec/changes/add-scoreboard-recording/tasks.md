@@ -147,6 +147,7 @@ Depends on: §2、§5
 - [ ] 6.10 Stage 1（sonnet）→ Stage 2（opus）審查：同 3.20；Stage 2 須以 390×844 與 1280×720 截圖檢視懸浮框、ActionBar 與對話框疊放，並檢查 a11y（region 名稱、`aria-expanded`、radio 方向鍵、對話框焦點）
   - Stage 1 APPROVED；Stage 2 CHANGES_REQUESTED：M2（RED 4c5807e／GREEN bf79b02）、M3（refactor 1e209f2，`isProtectedPhase` 加 export）、M4（regression guard acadcc3，加入即綠；錄影中 aria-checked 與無關閉相機斷言併入 RED 4c5807e，同樣為即綠的守衛）與 S4／S5／S8／S9／S10（c9188f1）、S11（97a99d5）已修；M1（直向預設位置遮住設定列與分數）待使用者裁定，預設位置與版面未動
   - 修正後 `--project=recording` 8 passed（27.6s）；既有計分板三個 spec × 三 project 123 passed
+  - M1 使用者裁定直向精簡版面：E2E 補測專注模式與 1080p（RED dbd16c1，紅燈摘要：`Error: 390x844 專注模式 720p 懸浮框不應遮住 /^我方贏這一球/`，Expected false／Received true，`1 failed`）→ 版面（GREEN 447c3c5）；recording 8 passed（27.2s）、regression 123 passed（chromium／mobile-chrome／mobile-safari × 三個 spec）；mutation：還原原版面後同一 test 轉紅，對照組直向內距 p-1.5→p-2 維持綠
 
 ## 7. 守門與文件
 Depends on: §6
