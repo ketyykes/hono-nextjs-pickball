@@ -59,11 +59,12 @@ const GENDER_OPTIONS: { value: Gender; label: string }[] = [
 	{ value: "other", label: "其他" },
 ];
 
-// 強度分數快速帶入，對應 prd.md 的三個常見級距。
+// 強度分數快速帶入的三個常見級距。級別名稱刻意對齊首頁「實力分級參考」
+// 同分數的分類名稱，讓使用者在表單與分級表看到同一套說法。
 const RATING_PRESETS: { label: string; value: number }[] = [
 	{ label: "新手 1.00", value: 1 },
-	{ label: "中階 3.00", value: 3 },
-	{ label: "高階 5.00", value: 5 },
+	{ label: "初中階 3.00", value: 3 },
+	{ label: "半職業 5.00", value: 5 },
 ];
 
 const DEFAULT_COLOR_FROM = "#0E6B63";
@@ -262,6 +263,22 @@ export function PlayerForm({
 						</Button>
 					))}
 				</div>
+				{mode === "add" && (
+					// 表單在 Dialog 內，原分頁跳轉會遺失已輸入的內容，所以連結以新分頁開啟。
+					<p className="text-xs text-muted-foreground">
+						第一次不知道填多少？可參考
+						<a
+							href="/#levels"
+							target="_blank"
+							rel="noopener noreferrer"
+							className="font-medium underline underline-offset-4"
+						>
+							實力分級表
+							<span className="sr-only">（另開分頁）</span>
+						</a>
+						估個起點，之後會依比賽勝負自動調整
+					</p>
+				)}
 			</div>
 
 			<div className="flex justify-end gap-2 pt-2">

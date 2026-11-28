@@ -54,7 +54,7 @@ function trackConsoleIssues(page: Page): string[] {
 // fill 行為差異），其餘欄位（性別、雙色漸層）留用預設值後送出。
 //
 // presetLabel：選填參數，指定強度分數按鈕文字。預設值為「新手 1.00」，與既有
-// 呼叫端無異；若要快速測試非預設強度，可傳入「中階 3.00」等其他預設值。
+// 呼叫端無異；若要快速測試非預設強度，可傳入「初中階 3.00」等其他預設值。
 //
 // 用 exact: true 且限定在頁首範圍外的按鈕文字精確比對「新增參賽者」——EmptyRoster
 // 的入口按鈕文字是「新增第一位參賽者」，不會誤中；Dialog 內的送出鈕文字同樣是
@@ -206,7 +206,7 @@ test.describe("/matchmaker/players 參賽者名單", () => {
 		const consoleIssues = trackConsoleIssues(page);
 
 		await page.goto(PLAYERS_PAGE);
-		await addPlayerViaDialog(page, "小強", "中階 3.00");
+		await addPlayerViaDialog(page, "小強", "初中階 3.00");
 
 		await expect(page.getByText("小強", { exact: true })).toBeVisible();
 		await expect(page.getByText("強度 3.00")).toBeVisible();
@@ -215,5 +215,34 @@ test.describe("/matchmaker/players 參賽者名單", () => {
 			consoleIssues,
 			`不應有 console error/warning：\n${consoleIssues.join("\n")}`,
 		).toEqual([]);
+	});
+
+	// 6. 新增 Dialog 內的實力分級表連結於新分頁開啟，原分頁表單不丟失
+	test("新增參賽者時點實力分級表連結，於新分頁開啟首頁分級段落且表單保留", async ({
+		page,
+		context,
+	}) => {
+		await page.goto(PLAYERS_PAGE);
+		await page.getByRole("button", { name: "新增參賽者", exact: true }).click();
+		const dialog = page.getByRole("dialog", { name: "新增參賽者" });
+		await expect(dialog).toBeVisible();
+		await dialog.getByLabel("姓名").fill("小麗");
+
+		const [newPage] = await Promise.all([
+			context.waitForEvent("page"),
+			dialog.getByRole("link", { name: /實力分級表/ }).click(),
+		]);
+		await newPage.waitForLoadState();
+
+		const url = new URL(newPage.url());
+		expect(url.pathname).toBe("/");
+		expect(url.hash).toBe("#levels");
+		const levelsHeading = newPage.getByRole("heading", { name: "實力分級參考（自評用）" });
+		await expect(levelsHeading).toBeVisible();
+		// toBeVisible 不看是否在視窗內；要確認 hash 真的把頁面捲到分級段落
+		await expect(levelsHeading).toBeInViewport();
+
+		await expect(dialog).toBeVisible();
+		await expect(dialog.getByLabel("姓名")).toHaveValue("小麗");
 	});
 });

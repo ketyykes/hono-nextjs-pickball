@@ -7,8 +7,11 @@ import { Hero } from "@/components/guide/Hero";
 import { KitchenSection } from "@/components/guide/KitchenSection";
 import { MaterialsSection } from "@/components/guide/MaterialsSection";
 import { PartDivider } from "@/components/guide/PartDivider";
+import { PlayHabitsSection } from "@/components/guide/PlayHabitsSection";
 import { ScoringSection } from "@/components/guide/ScoringSection";
 import { ServeSection } from "@/components/guide/ServeSection";
+import { ShotTermsSection } from "@/components/guide/ShotTermsSection";
+import { SkillLevelsSection } from "@/components/guide/SkillLevelsSection";
 import { SpecsSection } from "@/components/guide/SpecsSection";
 import { StarterSection } from "@/components/guide/StarterSection";
 import { TocBar } from "@/components/guide/TocBar";
@@ -46,6 +49,16 @@ export default function HomePage() {
         <TwMarketSection />
         <Separator />
         <StarterSection />
+      </div>
+
+      <PartDivider num="03" title="技術與實力進階" />
+
+      <div className="mx-auto max-w-[860px] px-8">
+        <ShotTermsSection />
+        <Separator />
+        <PlayHabitsSection />
+        <Separator />
+        <SkillLevelsSection />
       </div>
 
       <Conclusion />

@@ -14,4 +14,7 @@ export const tocItems: readonly TocItem[] = [
 	{ id: "brands", label: "品牌" },
 	{ id: "tw-market", label: "台灣市場" },
 	{ id: "starter", label: "入門套組" },
+	{ id: "shots", label: "擊球術語" },
+	{ id: "habits", label: "好習慣" },
+	{ id: "levels", label: "實力分級" },
 ] as const;
