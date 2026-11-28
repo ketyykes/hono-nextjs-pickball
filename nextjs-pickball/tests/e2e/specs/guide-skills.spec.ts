@@ -117,10 +117,16 @@ test.describe("首頁 Part 03 技術與實力進階", () => {
 				const targets = [row, ...Array.from(row.children)];
 				for (const target of targets) {
 					if (target.getBoundingClientRect().right > listRight + tolerance) overflowCount++;
+					// 子元素框沒越界、但文字不換行時仍會撐出自身框外並被列表裁掉，需另比自身的捲動寬度
+					if (target.scrollWidth > target.clientWidth + 1) overflowCount++;
 				}
 				const level = row.children[0].getBoundingClientRect();
+				const name = row.children[1].getBoundingClientRect();
 				const description = row.children[2].getBoundingClientRect();
-				if (description.top < level.bottom) notSecondLineCount++;
+				// 級別與分類名稱須同在第一行，說明在其下
+				if (name.top >= level.bottom || description.top < Math.max(level.bottom, name.bottom)) {
+					notSecondLineCount++;
+				}
 				// 說明需占滿列的內容寬度，而非被塞進前兩欄
 				const contentRight =
 					row.getBoundingClientRect().right - parseFloat(getComputedStyle(row).paddingRight);
