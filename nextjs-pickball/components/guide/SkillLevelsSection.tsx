@@ -15,7 +15,7 @@ export function SkillLevelsSection() {
 				{skillLevels.map((item) => (
 					<li
 						key={item.level}
-						className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 px-5 py-4 sm:grid-cols-[4rem_7rem_1fr] sm:gap-y-0"
+						className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 px-5 py-4 sm:grid-cols-[4rem_7rem_1fr] sm:items-baseline sm:gap-y-0"
 					>
 						<span className="font-outfit font-bold text-foreground">
 							{item.level}
