@@ -2,10 +2,13 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { useScoreboardStore } from "@/hooks/useScoreboardStore";
 import { useOrientation } from "@/hooks/useOrientation";
 import { useFullscreen } from "@/hooks/useFullscreen";
 import { useFocusMode } from "@/hooks/useFocusMode";
+import { useRecordingSession } from "@/hooks/useRecordingSession";
+import { useLeaveConfirm } from "@/hooks/useLeaveConfirm";
 import { Button } from "@/components/ui/button";
 import { Minimize } from "lucide-react";
 import { ScoreboardSetup } from "@/components/scoreboard/ScoreboardSetup";
@@ -14,6 +17,8 @@ import { ActionBar } from "@/components/scoreboard/ActionBar";
 import { OrientationHint } from "@/components/scoreboard/OrientationHint";
 import { GameOverDialog } from "@/components/scoreboard/GameOverDialog";
 import { MatchBindingNotice } from "@/components/scoreboard/MatchBindingNotice";
+import { RecordingPanel } from "@/components/scoreboard/recording/RecordingPanel";
+import { LeaveConfirmDialog } from "@/components/scoreboard/recording/LeaveConfirmDialog";
 import { SyncStatusNotice } from "@/components/sync/SyncStatusNotice";
 import { isContentBlocked } from "@/lib/sync/sync-status";
 import { cn } from "@/lib/utils";
@@ -61,6 +66,29 @@ export function Scoreboard({ matchId = null }: ScoreboardProps) {
 	const orientation = useOrientation();
 	const { isSupported, isFullscreen, toggle } = useFullscreen();
 	const { focusMode, toggleFocusMode } = useFocusMode({ isFullscreen });
+
+	// 錄影工作階段與離開確認同樣須排在所有早退之前：工作階段是模組層級單一實例，
+	// 同步提示取代畫面時錄影與計時仍照常，hook 呼叫順序不可因早退而改變
+	const router = useRouter();
+	const recording = useRecordingSession(state);
+	const { snapshot: recordingSnapshot, session: recordingSession } = recording;
+	const isRecording = recordingSnapshot.phase === "recording";
+	// 需要保護：錄影中（含停止中），或已停止但影片未存檔也未放棄
+	const leaveProtected =
+		isRecording ||
+		recordingSnapshot.phase === "stopping" ||
+		(recordingSnapshot.result !== null && !recordingSnapshot.result.videoSaved);
+	const leaveConfirm = useLeaveConfirm({
+		active: leaveProtected,
+		onNavigate: (url) => {
+			// 同源為以 / 開頭的路徑，交給 router；跨源為完整網址
+			if (url.startsWith("/")) {
+				router.push(url);
+			} else {
+				window.location.assign(url);
+			}
+		},
+	});
 
 	// 專注模式切換：版面永遠切；瀏覽器支援 Fullscreen API 時附帶全螢幕
 	// 作 progressive enhancement（iPhone Safari 不支援時只切版面）。
@@ -204,11 +232,29 @@ export function Scoreboard({ matchId = null }: ScoreboardProps) {
 				onUndo={() => dispatch({ type: "UNDO" })}
 				onReset={() => dispatch({ type: "RESET" })}
 				focusMode={focusMode}
+				onOpenRecording={() => void recordingSession.openPanel()}
+				recordingOpen={recordingSnapshot.phase !== "closed"}
+			/>
+			{recordingSnapshot.phase !== "closed" && (
+				<RecordingPanel
+					snapshot={recordingSnapshot}
+					actions={recordingSession}
+					onStart={() => void recording.start()}
+					wakeLockUnavailable={recording.wakeLockUnavailable}
+				/>
+			)}
+			<LeaveConfirmDialog
+				open={leaveConfirm.pendingHref !== null}
+				recording={isRecording || recordingSnapshot.phase === "stopping"}
+				onStay={leaveConfirm.stay}
+				onLeave={leaveConfirm.leave}
 			/>
 			<GameOverDialog
 				state={state}
 				onPlayAgain={() => dispatch({ type: "RESET" })}
 				matchId={matchId}
+				recording={isRecording}
+				onStopRecording={() => void recordingSession.stop("manual")}
 			/>
 			{feedback && (
 				<div

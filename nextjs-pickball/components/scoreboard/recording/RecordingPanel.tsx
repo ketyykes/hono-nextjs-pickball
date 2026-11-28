@@ -56,10 +56,11 @@ interface RecordingPanelProps {
 	wakeLockUnavailable?: boolean;
 }
 
-// 預設版位：貼右下角、在 ActionBar 之上。「贏這球 +」按鈕落在各自面板的水平中線，
-// 懸浮框只佔最外側的一個角落，不會與它們相交；z-30 低於 ActionBar 浮動膠囊（z-40）
-// 與所有 portal 對話框（z-50）
-const DEFAULT_PLACEMENT = "right-2 bottom-24";
+// 預設版位：「贏這球 +」按鈕落在各自面板的水平中線。橫向時兩顆在左右半場中央，
+// 懸浮框貼右下角就不會相交；直向時兩顆按鈕佔住中央整條欄位、兩側放不下，
+// 只有 navbar 與上面按鈕之間的區段夠高，所以改貼右上角並把整體壓矮（影片固定高度）。
+// z-30 低於 ActionBar 浮動膠囊（z-40）與所有 portal 對話框（z-50）
+const DEFAULT_PLACEMENT = "right-2 bottom-24 portrait:top-16 portrait:bottom-auto";
 
 const ELAPSED_REFRESH_MS = 1000;
 const BYTES_PER_MB = 1_000_000;
@@ -181,7 +182,7 @@ export function RecordingPanel({
 			{...dragHandlers}
 			style={position ? { left: position.x, top: position.y } : undefined}
 			className={cn(
-				"fixed z-30 flex w-56 touch-none flex-col gap-2 rounded-lg border border-border bg-background p-2 text-sm shadow-lg select-none",
+				"fixed z-30 flex w-52 touch-none flex-col gap-2 rounded-lg border border-border bg-background p-2 text-sm shadow-lg select-none",
 				position === null && DEFAULT_PLACEMENT,
 			)}
 		>
@@ -229,10 +230,10 @@ export function RecordingPanel({
 					autoPlay
 					playsInline
 					muted
-					className={cn("aspect-video w-full rounded-md bg-black object-cover", collapsed && "hidden")}
+					className={cn("h-24 w-full rounded-md bg-black object-cover", collapsed && "hidden")}
 				/>
 			)}
-			{phase === "opening" && <div className="aspect-video w-full rounded-md bg-muted" />}
+			{phase === "opening" && <div className="h-24 w-full rounded-md bg-muted" />}
 
 			{phase === "unsupported" && snapshot.support !== null && snapshot.support !== "supported" && (
 				<p>{RECORDING_SUPPORT_MESSAGES[snapshot.support]}</p>
