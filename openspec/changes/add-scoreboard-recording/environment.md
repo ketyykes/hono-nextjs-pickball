@@ -32,8 +32,13 @@ python3 /Users/m2_24gb/Desktop/project/mini4wd/app/scripts/heavy.py --label next
 
 ## Verification
 
-- **Baseline tests**：待 tasks 1.1 回填（三個 workspace 的檔數／測試數、三段 typecheck、lint errors／warnings、`playwright test --list` 各 project 數量）。
-- **Initial commit hash**：待 tasks 1.1 回填（`change/add-scoreboard-recording` 分出時的 `main` HEAD，預計 `eab4e19`）。
+- **Baseline tests**（2026-11-28，tasks 1.1，雙鎖下實跑）：
+  - 前端 Vitest：122 files／1205 tests passed；後端：28 files／238 tests passed；核心：10 files／31 tests passed
+  - typecheck：`pnpm -r exec tsc --noEmit`、`hono-pickball typecheck`、`pickball-core typecheck` 皆 exit 0
+  - lint：0 errors、3 warnings
+  - `playwright test --list`：chromium／firefox／webkit／mobile-chrome／mobile-safari 各 173、user-data 49，Total 914 tests in 28 files
+  - `pnpm install` 後 lockfile 零變動
+- **Initial commit hash**：`cd5bfa9`（`chore: 升級 Node 版本至 22.22.2`；artifact 規劃時預計的 `eab4e19` 之後 main 又多了 artifact commit `374f6d8` 與此 commit）。
 - **Worktree path** (absolute): `/Users/m2_24gb/Desktop/project/nextjs-pickball`（主 repo，非 linked worktree）
 
 ## Teardown

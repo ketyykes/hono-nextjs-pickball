@@ -375,9 +375,9 @@
 
 #### Scenario: 放棄影片後清除成果
 
-- **GIVEN** 已停止錄影、影片未存檔、相機仍開啟
+- **GIVEN** 已停止錄影、影片未存檔（停止時已依「停止錄影」釋放相機）
 - **WHEN** 放棄影片
-- **THEN** 成果被清除，狀態回到預覽中
+- **THEN** 成果被清除，相機以所選畫質重新開啟，狀態回到預覽中
 - **驗收**：`nextjs-pickball/lib/scoreboard/recording/session-store.test.ts`，it 名稱「放棄影片後清除成果」
 
 #### Scenario: 存檔畫面提供存影片、下載字幕與放棄影片，未存檔時不能開始下一段
@@ -446,6 +446,13 @@
 - **WHEN** 點擊 `href` 為 `/quiz` 的連結
 - **THEN** 點擊事件未被 `preventDefault`，也沒有開啟確認
 - **驗收**：`nextjs-pickball/hooks/useLeaveConfirm.test.tsx`，it 名稱「未啟用時不攔截連結」
+
+#### Scenario: 提示畫面取代計分板時，未存檔的錄影仍會攔下站內連結並顯示離開確認
+
+- **GIVEN** 有一段影片未存檔的錄影成果，計分板被場次失效提示或同步提示（如 `loading`）取代
+- **WHEN** 點擊 `href` 為 `/quiz` 的站內連結，再選「仍要離開」
+- **THEN** 點擊後出現「錄影尚未存檔」確認框且尚未導航；選「仍要離開」後才導向 `/quiz`
+- **驗收**：`nextjs-pickball/components/scoreboard/Scoreboard.test.tsx`，it 名稱「提示畫面取代計分板時，未存檔的錄影仍會攔下站內連結並顯示離開確認」
 
 #### Scenario: 錄影中或影片未存檔時註冊 beforeunload，存檔或放棄後移除
 

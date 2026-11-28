@@ -25,6 +25,7 @@ Next.js 16 App Router + React 19 + TypeScript + Tailwind CSS v4 + shadcn/ui。**
 
 - `/` — 匹克球指南（Hero、TocBar、Part 01/02/03、Conclusion；Part 03 為擊球術語、好習慣、實力分級，資料在 `data/guide/{shotTerms,playHabits,skillLevels}.ts`。`/matchmaker/players` 新增參賽者表單的「實力分級表」連結指向 `/#levels`，快速帶入按鈕的級別名稱須與 `skillLevels` 同分數的分類名稱一致，由 `PlayerForm.test.tsx` 守住）
 - `/quiz`、`/scoreboard`、`/tour`、`/health` — 測驗、單場 side-out 計分板、導覽動畫、健康檢查。`/scoreboard` **登入時以雲端為準**（經後端 API 同步，見「目錄約定」的 `lib/sync/`）：未綁定場次走計分板雲端同步，綁定場次（`?match=`）走雲端場次分槽（`useRemoteMatchSlotStore`）；訪客仍走 LocalStorage
+  - `/scoreboard` **錄影**（scoreboard-recording capability）：ActionBar 的「錄影」開啟可拖曳、可收合的相機預覽懸浮框（`components/scoreboard/recording/RecordingPanel.tsx`），一般與專注模式皆可用。錄影狀態放在模組層級 store（`lib/scoreboard/recording/session-store.ts`，單一實例由 `browser-deps.ts` 的 `getRecordingSession()` 延遲建立），離開計分板不會遺失；影片與比分字幕（SRT，由 `captions.ts` 依比分時間軸產生）**只存在使用者裝置**，不上傳、不經雲端同步（`network-free.test.ts` 守住）。離開保護：錄影中或影片未存檔時，站內連結經 `useLeaveConfirm` 先確認、`beforeunload` 由 store 註冊，離開計分板或切到背景則停止錄影並保留成果
 - `/matchmaker` — 對戰頁（場次舞台：本輪設定、場地色塊網格、比分輸入與送出、休息名單）。**全站 navbar 的 matchmaker 入口指向這裡**，SHALL NOT 同時掛第二條指向名單頁的連結。
   本頁另提供**匯出 JPG 與列印 PDF**：兩者共用
   `lib/matchmaker/export-scene.ts` 的同一份 `ExportScene`，JPG 走 `lib/matchmaker/scene-canvas.ts`
@@ -90,19 +91,21 @@ matchmaker 的儲存依登入態分流（引擎的分配、評分等純邏輯仍
     - 缺 `hono-pickball/.dev.vars` 的 `TEST_ACCOUNT_*` 或 `ENVIRONMENT=development` 時，globalSetup 會刪除舊 state 並 warn，auth spec 整檔 skip
     - state 路徑與 skip 原因的單一來源是 `tests/e2e/helpers/storage-state.ts`
   - **`user-data` project**（第六個，Desktop Chrome、`testDir` 為 `tests/e2e/user-data/`、單 worker）：使用者資料（雲端同步）spec 只放 `tests/e2e/user-data/`，既有五個 project 維持訪客且不設 `storageState`；spec 以 `test.use({ storageState })` 取用登入態，`beforeEach` 呼叫 `tests/e2e/helpers/user-data.ts` 的 `clearTestAccountUserData()` 清空測試帳號的雲端資料（依 `USER_DATA_TABLES` 逐表刪除，含第二帳號）。spec 直接打 API 時用同檔的 `expectedUserHeaders()` 帶預期帳號標頭；換帳號 spec 為 `tests/e2e/user-data/account-switch.spec.ts`，使用 seed 衍生的第二帳號。驗收迴圈要多跑一次 `--project=user-data`（名單同步 spec 為 `tests/e2e/user-data/roster-sync.spec.ts`，回合與分槽同步 spec 為 `tests/e2e/user-data/round-sync.spec.ts`；訪客守護為 `tests/e2e/specs/matchmaker-local-mode.spec.ts`）
+  - **`recording` project**（第七個，Desktop Chrome、`testDir` 為 `tests/e2e/recording/`、Chromium 假攝影機與麥克風旗標、不設 `storageState`）：錄影 E2E 只放這裡，假裝置旗標不能帶進其他瀏覽器；驗收迴圈要多跑一次 `--project=recording`
 
 ### 目錄約定
 
 以下路徑皆相對 `nextjs-pickball/`：
 
 - `app/` — 各路由進入點（見「架構總覽」）＋ `layout.tsx`、`globals.css`
-- `components/` — 依功能分子目錄：`ui/`（shadcn）、`auth/`（`LoginForm`）、`guide/`（指南區塊，共用小元件在 `guide/shared/`）、`layout/`（`SiteNavbar`、`AccountEntry`、`navItemStyles`——SiteNavbar 連結與 AccountEntry 共用內距與配色）、`matchmaker/`（歷史與統計的雲端／本機分支元件：`HistoryModeSwitch`、`RemoteHistoryView`、`RemoteStatsContent`、`LocalStatsContent`）、`quiz/`、`scoreboard/`、`sync/`（`SyncStatusNotice`，同步狀態單行提示；`unavailable` 時另附「先用這台裝置的資料」按鈕，按鈕在 `role="status"` 之外；`LocalFallbackBanner`，本機備援期間常駐的固定定位提示，掛在 `app/layout.tsx`）、`tour/`
+- `components/` — 依功能分子目錄：`ui/`（shadcn）、`auth/`（`LoginForm`）、`guide/`（指南區塊，共用小元件在 `guide/shared/`）、`layout/`（`SiteNavbar`、`AccountEntry`、`navItemStyles`——SiteNavbar 連結與 AccountEntry 共用內距與配色）、`matchmaker/`（歷史與統計的雲端／本機分支元件：`HistoryModeSwitch`、`RemoteHistoryView`、`RemoteStatsContent`、`LocalStatsContent`）、`quiz/`、`scoreboard/`（`scoreboard/recording/` 為錄影懸浮框、離開確認框與 Blob 下載樣板 `downloadBlob.ts`）、`sync/`（`SyncStatusNotice`，同步狀態單行提示；`unavailable` 時另附「先用這台裝置的資料」按鈕，按鈕在 `role="status"` 之外；`LocalFallbackBanner`，本機備援期間常駐的固定定位提示，掛在 `app/layout.tsx`）、`tour/`
   - `guide/HeroTourCta` 是 **server component 例外**（其餘 guide 元件皆標 `"use client"`）；其行為由 **tour-experience** capability 規範，不屬 pickleball-guide-page
 - `hooks/` — 依 capability 分組。跨 capability 歸屬清單的**單一來源**是 `openspec/specs/pickleball-guide-page/spec.md` 的「互動行為由三支 hooks 提供且各有 smoke test」Requirement——**任何** capability 新增 hook 時，其 change 須一併更新該清單（歷史上曾漏更新導致規格失真）：
   - pickleball-guide-page：`useScrollShadow`、`useScrollSpy`、`useScrolledPast`
   - quiz：`useQuiz`；player-roster：`useRosterStore`；round-lifecycle：`useRoundStore`、`useRoundTimer`
   - scoreboard：`useScoreboardStore`、`useFullscreen`、`useOrientation`、`useFocusMode`
   - tour-experience：`useEnterAnimationProgress`、`useReducedMotion`
+  - scoreboard-recording：`useRecordingSession`（訂閱錄影 store、錄影中依比分變化記錄字幕、切到背景停止、螢幕常亮、卸載時以微任務確認真的卸載才停止，避開 Strict Mode 雙掛載）、`useLeaveConfirm`（document 捕獲階段攔截站內連結，判定交給 `lib/scoreboard/recording/navigation-guard.ts`）、`useDraggablePosition`（Pointer Events 拖曳，邊界交給 `drag-bounds.ts`）
   - auth：`useSession`（回傳含 `hydrated`：伺服器快照為 false、hydration 後為 true，供 `resolveStorageMode` 判斷）
   - matchmaker 歷史雲端讀取：`useRemoteHistory`（歸 match-history 清單；唯讀，收 `enabled`、`userId`、`range`、`onUnauthorized`，依 `rangeBounds` 算界線並帶 `expectedUserId` 請求，換帳號即換世代、以擁有者標記擋前一帳號的資料；回傳 `items`、`total`、`droppedCount`、`syncStatus`）。使用端為 `RemoteHistoryView`、`RemoteStatsContent`；`HistoryModeSwitch` 與統計頁入口負責本機與雲端擇一
   - scoreboard 雲端同步：`useRemoteScoreboardStore`（歸 scoreboard 清單；由 `useScoreboardStore` 這個**選擇器 hook** 依 `resolveStorageMode` 在本機與雲端實作間切換，本機 hook 不改動；新增雲端 feature 比照此慣例，並同步更新上述主 spec 清單）
@@ -115,7 +118,7 @@ matchmaker 的儲存依登入態分流（引擎的分配、評分等純邏輯仍
   - matchmaker 名單雲端同步：`useRemoteRosterStore`（歸 player-roster 清單；由 `useRosterStore` 選擇器切換，本機實作 `useLocalRosterStore`）
     - 雲端 hook 實作要點：每位參賽者一個最新優先佇列、任一 409 整份重載、401 交給 session refresh；loading、load-failed、重載中、重置中都不送出也不改名單
     - 對戰、參賽者、統計三頁在 `isContentBlocked(status)`（`pending`、`unavailable`、`loading`、`load-failed`）時以 `SyncStatusNotice` 取代內容，`data-sync-status` 只在非 local 時輸出
-- `lib/` — `utils.ts`（cn）、`health.ts`、`navHeight.ts`、`navActive.ts`（navbar 連結 active 判定）；`auth/`（session-client：`fetchSession` 請求失敗（非 200、形狀不符、網路錯誤）回 `null`，不再當成 auth 停用；session-store：依提示把 `null` 轉為無法確認或 auth 停用的 ready，並提供 `chooseLocalFallback`（只在無法確認時有效，切為本機備援）；session-hint：只存布林的「上次確認為已登入」提示）、`matchmaker/`（名單、儲存、匯出入、計時等留在前端的模組，如 roster、storage、round-storage、round-timer、csv、scene-canvas）、`scoreboard/`（storage、storage-keys、match-slots、radio-navigation）、`sync/`（雲端同步共用基礎：`storage-mode` 的 `resolveStorageMode`（回傳 `local`／`remote`／`pending` 三態）與 `pendingDataStatus`（儲存模式 `pending` 時回 `pending` 或 `unavailable`）、`api-client` 的 `requestJson`、`latest-wins-saver` 的 `createLatestWinsSaver`、`sync-status` 的 `SyncStatus`、`DataStatus`（`SyncStatus` 加 `pending`、`unavailable`）、`localDataStatus`（本機資料讀入前為 `pending`）、`isContentBlocked`、`DATA_PENDING_MESSAGE`、`LOCAL_FALLBACK_ACTION_LABEL`、`LOCAL_FALLBACK_NOTICE`）
+- `lib/` — `utils.ts`（cn）、`health.ts`、`navHeight.ts`、`navActive.ts`（navbar 連結 active 判定）；`auth/`（session-client：`fetchSession` 請求失敗（非 200、形狀不符、網路錯誤）回 `null`，不再當成 auth 停用；session-store：依提示把 `null` 轉為無法確認或 auth 停用的 ready，並提供 `chooseLocalFallback`（只在無法確認時有效，切為本機備援）；session-hint：只存布林的「上次確認為已登入」提示）、`matchmaker/`（名單、儲存、匯出入、計時等留在前端的模組，如 roster、storage、round-storage、round-timer、csv、scene-canvas）、`scoreboard/`（storage、storage-keys、match-slots、radio-navigation；`recording/` 為錄影模組：support、quality、quality-storage、mime-type、captions、file-name、save-video、navigation-guard、drag-bounds 等純函式，session-store，以及例外層 browser-deps）、`sync/`（雲端同步共用基礎：`storage-mode` 的 `resolveStorageMode`（回傳 `local`／`remote`／`pending` 三態）與 `pendingDataStatus`（儲存模式 `pending` 時回 `pending` 或 `unavailable`）、`api-client` 的 `requestJson`、`latest-wins-saver` 的 `createLatestWinsSaver`、`sync-status` 的 `SyncStatus`、`DataStatus`（`SyncStatus` 加 `pending`、`unavailable`）、`localDataStatus`（本機資料讀入前為 `pending`）、`isContentBlocked`、`DATA_PENDING_MESSAGE`、`LOCAL_FALLBACK_ACTION_LABEL`、`LOCAL_FALLBACK_NOTICE`）
   - `lib/sync/api-client.ts` 的 `requestJson`：**必填 `expectedUserId`**，每個請求帶 `X-Expected-User-Id`；只用呼叫端給的值、不讀 session store，401（含 `ACCOUNT_MISMATCH`）分類為 `unauthorized`。API 包裝（`roster-api`、`round-api`、`remote-transfer`）一律以 `expectedUserId` 為第一參數
   - `lib/sync/roster-api.ts`：名單 API 薄包裝，一律經 `requestJson`
   - `lib/sync/round-api.ts`：回合、場次分槽、送出比分的路徑字串與回應 schema 的唯一來源，一律經 `requestJson`，hook 不自行拼路徑
@@ -132,7 +135,7 @@ matchmaker 的儲存依登入態分流（引擎的分配、評分等純邏輯仍
 `openspec/` 在 repo root，openspec CLI 一律從 repo root 執行；規格內引用本 workspace 的檔案路徑須帶 `nextjs-pickball/` 前綴。本 workspace 的 TDD 適用範圍與例外層（原 `openspec/config.yaml` 所載；該檔現在只放 `schema` 與 `context` 兩項設定，不含規則內文）：
 
 - `app/**`、`components/**`、`hooks/**`、`lib/**`、`data/**` 下的行為邏輯模組採 TDD：先寫失敗測試 → 實作至綠 → refactor（三步規則與紅燈要求見 root CLAUDE.md）
-- 例外（不強制 TDD，鼓勵補 smoke / E2E）：純樣式檔（`*.css`）、型別檔（`*.d.ts`）、入口與配置（`app/**/page.tsx`、`app/**/layout.tsx`、`app/not-found.tsx`、各種 `*.config.*`、`wrangler.jsonc`、`components.json`、`tsconfig.json`）、API proxy route、Playwright E2E 與測試基礎建設（`tests/**`）、`lib/matchmaker/scene-canvas.ts`（canvas 繪製與下載：所有決策都已在 `ExportScene` 內定死，本檔零分支、happy-dom 無 2D context，改以 `tests/e2e/specs/visual-export.spec.ts` 驗收，理由見該檔檔頭）
+- 例外（不強制 TDD，鼓勵補 smoke / E2E）：純樣式檔（`*.css`）、型別檔（`*.d.ts`）、入口與配置（`app/**/page.tsx`、`app/**/layout.tsx`、`app/not-found.tsx`、各種 `*.config.*`、`wrangler.jsonc`、`components.json`、`tsconfig.json`）、API proxy route、Playwright E2E 與測試基礎建設（`tests/**`）、`lib/matchmaker/scene-canvas.ts`（canvas 繪製與下載：所有決策都已在 `ExportScene` 內定死，本檔零分支、happy-dom 無 2D context，改以 `tests/e2e/specs/visual-export.spec.ts` 驗收，理由見該檔檔頭）、`lib/scoreboard/recording/browser-deps.ts`（把真實 `getUserMedia`、`MediaRecorder`、`window` 事件、`performance.now`、計時器包成 store 的 deps；happy-dom 沒有這些 API，邏輯都在以假 deps 做 TDD 的 `session-store.ts`，本檔只做轉接，以 `tests/e2e/recording/` 驗收，理由見該檔檔頭）
 - **純呈現型元件不強制單元 TDD**（以 Playwright E2E 驗收）；行為邏輯下放 `hooks/`、`lib/` 再對其做 TDD
 - 規格情境用 Given/When/Then 撰寫，行為邏輯情境須可直接對應到 Vitest test case
 

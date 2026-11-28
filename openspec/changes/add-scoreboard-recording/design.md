@@ -47,7 +47,7 @@
 
 ### Decision: 錄影工作階段為模組層級 store
 
-**Choice**：`lib/scoreboard/recording/session-store.ts` 匯出 `createRecordingSession(deps)` 工廠與延遲建立的單一實例 `getRecordingSession()`；React 端以 `useSyncExternalStore` 訂閱（`hooks/useRecordingSession.ts`）。store 持有相機串流、`MediaRecorder`、資料片段、字幕時間軸、計時器、成果、`beforeunload` 註冊與懸浮框收合狀態；瀏覽器 API 經 `deps` 注入。
+**Choice**：`lib/scoreboard/recording/session-store.ts` 匯出 `createRecordingSession(deps)` 工廠，延遲建立的單一實例 `getRecordingSession()` 放在 `browser-deps.ts`（它需要真實 deps，放在 store 會讓純邏輯檔依賴例外層）；React 端以 `useSyncExternalStore` 訂閱（`hooks/useRecordingSession.ts`）。store 持有相機串流、`MediaRecorder`、資料片段、字幕時間軸、計時器、成果、`beforeunload` 註冊與懸浮框收合狀態；瀏覽器 API 經 `deps` 注入。
 
 **Rationale**：
 - 返回手勢與站內導航會卸載計分板，若狀態放在元件裡，影片會跟著消失；模組層級的物件在站內導航時仍存在，回到 `/scoreboard` 就能存檔
@@ -195,8 +195,8 @@ nextjs-pickball/
     save-video.ts         saveVideo(file, deps)
     navigation-guard.ts   shouldConfirmLeave(click, currentHref)
     drag-bounds.ts        clampPosition(position, box, viewport)
-    session-store.ts      createRecordingSession(deps) / getRecordingSession()
-    browser-deps.ts       真實瀏覽器 deps（例外層）
+    session-store.ts      createRecordingSession(deps)
+    browser-deps.ts       真實瀏覽器 deps（例外層）/ getRecordingSession()
     network-free.test.ts  守門：不發網路請求
   hooks/useRecordingSession.ts   訂閱 store、記錄字幕、visibility、Wake Lock、卸載處理
   hooks/useLeaveConfirm.ts       站內連結攔截
@@ -233,3 +233,8 @@ nextjs-pickball/
 
 - SRT 是否需要 UTF-8 BOM：預設不加；使用者匯入剪映後若中文亂碼，另開 change 改為加 BOM
 - 上限與碼率（20／15 分鐘、2／4 Mbps）待使用者 iPhone 實測後決定是否調整
+- （tasks 1.2，2026-11-28）對齊 main：兩個 MODIFIED Requirement 與主 spec 的差異只有本 change 刻意新增處（`scoreboard` 加錄影段落、實作位置補述與四個 Scenario；`pickleball-guide-page` 歸屬清單加三支 hook），主 spec 未被其他 change 改動。happy-dom 仍為 20.10.2，`lib/` 內仍無 `MediaRecorder`、`mediaDevices`、`wakeLock`、`share(`。
+- （tasks 1.2）`openspec validate --strict` 以 exit 1 失敗，原因只有 7 則「Requirement text is very long (>500 characters)」WARNING、零 ERROR；同一規則讓主 spec 22 份中 21 份 `--strict` 失敗（`openspec validate --specs --strict`），屬 openspec 1.17.0 新規則下的全專案既有狀態。本 change 不為此改寫 Requirement 內文（會偏離已定稿的 spec 與 test-plan 錨點），C10 改以非 strict 通過且 strict 只有此類 WARNING 為準；是否全專案拆短 Requirement 另開 change 決定。
+- （tasks 4.5 Stage 1）spec「放棄影片後清除成果」原 GIVEN 寫「相機仍開啟」，與 design「組好成果後才停止軌道」矛盾；coordinator 裁定保留停止即釋放相機（隱私、耗電、與「離開計分板釋放相機」一致），GIVEN／THEN 改為停止時已釋放、放棄後重新開啟相機回到預覽。iPhone 是否因此重複詢問權限列入 §9。
+- （tasks 6.10 Stage 2，2026-11-29 使用者裁定）直向 390×844 的懸浮框預設位置在專注模式與畫質 1080p 時會遮住我方贏球鈕，違反 spec「預設位置不與兩顆贏這球按鈕重疊」；原 E2E 只測一般模式加 720p 而未擋下。使用者選擇「直向改精簡版面」（影片壓矮、畫質與開始鈕同列、提示精簡），並授權在既有 E2E「開啟錄影後懸浮框預設不遮住兩顆贏這球按鈕」內補測專注模式與 1080p（不新增 test 名稱、驗收不放寬）。
+- （tasks 8.8 Final Code Review）同步 `load-failed` 提示文案為「無法載入雲端資料，請重新整理頁面」，若此時有未存檔的錄影，照做會遺失影片（只有 `beforeunload` 提示，iPhone 不保證顯示）。本 change 不改同步提示文案（屬既有 capability，擴大範圍）；不遺失的路徑是以站內連結離開（會出現離開確認）再回到計分板重新載入。若真機或使用回報顯示此情境常見，另開 change 評估在提示畫面也渲染懸浮框或調整文案。

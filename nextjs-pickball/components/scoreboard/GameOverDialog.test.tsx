@@ -66,4 +66,61 @@ describe("GameOverDialog", () => {
 		expect(onPlayAgain).toHaveBeenCalledTimes(1);
 		expect(screen.queryByRole("alertdialog")).toBeNull();
 	});
+	it("錄影中顯示錄影仍在進行中並提供停止錄影並存檔", () => {
+		for (const matchId of [null, "m1"]) {
+			const { unmount } = render(
+				<GameOverDialog
+					state={finishedState}
+					onPlayAgain={vi.fn()}
+					matchId={matchId}
+					recording={true}
+					onStopRecording={vi.fn()}
+				/>,
+			);
+
+			const dialog = screen.getByRole("dialog");
+			expect(within(dialog).getByText("錄影仍在進行中")).toBeTruthy();
+			expect(within(dialog).getByRole("button", { name: "停止錄影並存檔" })).toBeTruthy();
+			if (matchId === null) {
+				expect(within(dialog).getByRole("button", { name: "再來一局" })).toBeTruthy();
+			} else {
+				expect(within(dialog).getByRole("link", { name: "返回對戰" })).toBeTruthy();
+			}
+			unmount();
+		}
+	});
+
+	it("按下停止錄影並存檔後呼叫停止並關閉對話框", async () => {
+		const user = userEvent.setup();
+		const onStopRecording = vi.fn();
+		const onPlayAgain = vi.fn();
+		render(
+			<GameOverDialog
+				state={finishedState}
+				onPlayAgain={onPlayAgain}
+				recording={true}
+				onStopRecording={onStopRecording}
+			/>,
+		);
+
+		const dialog = screen.getByRole("dialog");
+		await user.click(within(dialog).getByRole("button", { name: "停止錄影並存檔" }));
+
+		expect(onStopRecording).toHaveBeenCalledTimes(1);
+		expect(screen.queryByRole("dialog")).toBeNull();
+		expect(onPlayAgain).toHaveBeenCalledTimes(0);
+	});
+
+	it("未錄影時不顯示錄影提示", () => {
+		for (const props of [{ recording: false }, {}]) {
+			const { unmount } = render(
+				<GameOverDialog state={finishedState} onPlayAgain={vi.fn()} {...props} />,
+			);
+
+			const dialog = screen.getByRole("dialog");
+			expect(within(dialog).queryByText("錄影仍在進行中")).toBeNull();
+			expect(within(dialog).queryByRole("button", { name: "停止錄影並存檔" })).toBeNull();
+			unmount();
+		}
+	});
 });

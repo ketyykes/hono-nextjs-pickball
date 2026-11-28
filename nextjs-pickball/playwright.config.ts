@@ -36,6 +36,22 @@ export default defineConfig({
       fullyParallel: false,
       use: { ...devices["Desktop Chrome"] },
     },
+    // 錄影 spec 需要假攝影機與麥克風，這些 Chromium 旗標不能帶進其他瀏覽器，
+    // 因此獨立成一個 project；同樣不設 storageState，維持訪客狀態
+    {
+      name: "recording",
+      testDir: "./tests/e2e/recording",
+      use: {
+        ...devices["Desktop Chrome"],
+        permissions: ["camera", "microphone"],
+        launchOptions: {
+          args: [
+            "--use-fake-device-for-media-stream",
+            "--use-fake-ui-for-media-stream",
+          ],
+        },
+      },
+    },
   ],
   webServer: [
     {

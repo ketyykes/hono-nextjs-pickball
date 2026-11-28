@@ -42,7 +42,8 @@
 | `關閉相機時停止所有媒體軌道`（`session-store.test.ts`） | 關閉相機時停止所有媒體軌道 | 影像軌與聲音軌的 `stop` 各被呼叫一次，`phase: closed` | 相機指示燈不熄是隱私問題 | unit |
 | `拖曳位置限制在視窗內`（`drag-bounds.test.ts`） | 拖曳位置限制在視窗內 | 390×844、200×120：(-50,900)→(0,724)、(300,10)→(190,10)、(100,400)→(100,400) | 邊界數學的字面值鎖定 | unit |
 | `按住空白處拖曳會移動懸浮框，按在按鈕上不會開始拖曳`（`useDraggablePosition.test.tsx`） | 按住空白處拖曳會移動懸浮框，按在按鈕上不會開始拖曳 | 空白處 down＋move(40,30) → 位置位移 (40,30)、`setPointerCapture` 被呼叫；按鈕上 down＋move → 位置不變 | 拖曳與按鈕互相干擾會讓計分誤觸 | unit |
-| `視窗尺寸改變時重新限制位置`（`useDraggablePosition.test.tsx`） | 視窗尺寸改變時重新限制位置 | 縮小 `innerWidth`／`innerHeight` 並 dispatch `resize` → 位置落在新邊界內 | 手機轉向後懸浮框不可跑出畫面 | unit |
+| `視窗尺寸改變時重新限制位置`（`useDraggablePosition.test.tsx`） | 視窗尺寸改變時重新限制位置 | 縮小 `innerWidth`／`innerHeight` 並 dispatch `resize` → 位置落在新邊界內；視窗不變而懸浮框自身變高（假 ResizeObserver 觸發 callback）→ 位置同樣被重新限制（Final Code Review 追加） | 手機轉向後懸浮框不可跑出畫面 | unit |
+| `提示畫面取代計分板時，未存檔的錄影仍會攔下站內連結並顯示離開確認`（`components/scoreboard/Scoreboard.test.tsx`） | 提示畫面取代計分板時，未存檔的錄影仍會攔下站內連結並顯示離開確認 | 場次失效（`missing`）與同步 `loading` 兩種提示畫面下點站內連結 → 出現「錄影尚未存檔」alertdialog，按「仍要離開」才導向 | 提示畫面取代計分板時連結被攔下卻無確認框可回應（Final Code Review 追加） | unit |
 | `開啟錄影後懸浮框預設不遮住兩顆贏這球按鈕`（`scoreboard-recording.spec.ts`） | 開啟錄影後懸浮框預設不遮住兩顆贏這球按鈕 | 1280×720 與 390×844 各開一次：懸浮框 boundingBox 與兩顆「贏這一球」按鈕不相交、完整在視窗內；計算後 `z-index` < 50 | 預設位置只能在真實版面驗證；真紅 | e2e |
 | `懸浮框可拖曳、收合，且不會被拖出畫面`（`scoreboard-recording.spec.ts`） | 懸浮框可拖曳、收合，且不會被拖出畫面 | `mouse` 拖到視窗外 → boundingBox 仍在視窗內；收合 → `video` 不可見；展開 → 可見 | 真實 Pointer Events 路徑；真紅 | e2e |
 
@@ -157,14 +158,14 @@
 |------|-----------|
 | C1 | 三段 typecheck：`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball -r exec tsc --noEmit`、後端與核心的 `typecheck` 皆 exit 0 |
 | C2 | `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball lint`（雙鎖）0 errors、warning 不多於基線 |
-| C3 | `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball test`（雙鎖）三組皆綠；前端檔數＝基線＋15（lib 11、hook 3、`RecordingPanel` 1）、測試數＝基線＋52（support 3、quality 1、quality-storage 2、mime-type 2、captions 5、file-name 1、save-video 3、navigation-guard 2、drag-bounds 1、session-store 12、network-free 1、useRecordingSession 5、useLeaveConfirm 2、useDraggablePosition 2、RecordingPanel 7、GameOverDialog 3）；後端與核心＝基線 |
+| C3 | `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball test`（雙鎖）三組皆綠；前端檔數＝基線＋16（lib 11、hook 3、`RecordingPanel` 1、`Scoreboard` 1）、測試數＝基線＋53（support 3、quality 1、quality-storage 2、mime-type 2、captions 5、file-name 1、save-video 3、navigation-guard 2、drag-bounds 1、session-store 12、network-free 1、useRecordingSession 5、useLeaveConfirm 2、useDraggablePosition 2、RecordingPanel 7、GameOverDialog 3、Scoreboard 1）；Scoreboard 的 +1 檔＋1 測試為 Final Code Review（tasks 8.8）必修 1 追加；後端與核心＝基線 |
 | C4 | `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball build`（雙鎖）exit 0；建置後 `git status --porcelain` 為空 |
 | C5 | 全瀏覽器 gate（coordinator，七個 project，`NO_COLOR=1`）：chromium、firefox、webkit、mobile-chrome、mobile-safari、user-data 的數量＝基線且 0 failed；recording 8 條全 passed |
 | C6 | `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball exec playwright test --list`：`tests/e2e/recording/` 的 8 條只出現在 `[recording]`，其餘 project 數量＝基線 |
 | C7 | `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball diff main -- nextjs-pickball/playwright.config.ts` 只新增 `recording` project（`testDir`、Desktop Chrome、`permissions`、兩個假裝置旗標），不含 `storageState`，既有六個 project 逐字未變 |
 | C8 | hooks 歸屬清單：記錄 `hooksInventory.test.ts` 同步前的紅燈輸出（缺三支 hook）與同步後的綠燈；`git -C /Users/m2_24gb/Desktop/project/nextjs-pickball diff main -- openspec/specs` 只有 `pickleball-guide-page/spec.md` 歸屬清單那一句（+1／−1） |
 | C9 | `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball diff main --stat` ⊆ proposal Impact；`hono-pickball/**`、`packages/pickball-core/**`、`openspec/schemas/**`、`docs/**` 無改動；既有測試檔只有 `GameOverDialog.test.tsx` 有新增行且無刪除行 |
-| C10 | `DO_NOT_TRACK=1 openspec validate add-scoreboard-recording --strict` 通過 |
+| C10 | `DO_NOT_TRACK=1 openspec validate add-scoreboard-recording` 通過（exit 0、零 ERROR）；`--strict` 只允許出現「Requirement text is very long」這一類 WARNING（openspec 1.17.0 新增的規則，主 spec 22 份中 21 份同樣觸發，見 design Open Questions） |
 | C11 | 不新增相依：`git -C /Users/m2_24gb/Desktop/project/nextjs-pickball diff main -- '*package.json' pnpm-lock.yaml` 無輸出 |
 | C12 | SSR 安全：`grep -nE "^(export )?(const|let) .*(navigator|window|document|MediaRecorder|performance)\b" nextjs-pickball/lib/scoreboard/recording/*.ts nextjs-pickball/hooks/use{RecordingSession,LeaveConfirm,DraggablePosition}.ts \| grep -v "\.test\.ts:"` 無命中（模組頂層不得在宣告時存取瀏覽器 API）；並以 C4 build 成功作為 prerender 未觸碰瀏覽器 API 的證據 |
 

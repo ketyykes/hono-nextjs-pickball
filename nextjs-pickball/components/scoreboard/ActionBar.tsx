@@ -12,7 +12,7 @@ import {
 	AlertDialogHeader,
 	AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Undo2, RotateCcw } from "lucide-react";
+import { Undo2, RotateCcw, Video } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface ActionBarProps {
@@ -20,6 +20,9 @@ interface ActionBarProps {
 	onUndo: () => void;
 	onReset: () => void;
 	focusMode?: boolean;
+	// 錄影入口：兩種模式都渲染；不支援錄影時照常可按，由懸浮框說明原因
+	onOpenRecording?: () => void;
+	recordingOpen?: boolean;
 }
 
 export function ActionBar({
@@ -27,6 +30,8 @@ export function ActionBar({
 	onUndo,
 	onReset,
 	focusMode = false,
+	onOpenRecording,
+	recordingOpen = false,
 }: ActionBarProps) {
 	const [confirmOpen, setConfirmOpen] = useState(false);
 	return (
@@ -49,6 +54,17 @@ export function ActionBar({
 				<RotateCcw className="mr-2 size-4" />
 				重置
 			</Button>
+			{onOpenRecording && (
+				<Button
+					variant="outline"
+					onClick={onOpenRecording}
+					aria-label="開啟錄影"
+					aria-expanded={recordingOpen}
+				>
+					<Video className="mr-2 size-4" />
+					錄影
+				</Button>
+			)}
 			<AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
 				<AlertDialogContent>
 					<AlertDialogHeader>
