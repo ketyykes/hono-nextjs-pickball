@@ -30,14 +30,15 @@
 ## 2. E2E 驗收先行（RED）
 Depends on: §1
 
-- [ ] 2.1 設定層：`nextjs-pickball/playwright.config.ts` 新增第七個 project `recording`（`testDir: "./tests/e2e/recording"`、`use: { ...devices["Desktop Chrome"], permissions: ["camera", "microphone"], launchOptions: { args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"] } }`，不設 `storageState`），既有六個 project 逐字不動；
+- [x] 2.1 設定層：`nextjs-pickball/playwright.config.ts` 新增第七個 project `recording`（`testDir: "./tests/e2e/recording"`、`use: { ...devices["Desktop Chrome"], permissions: ["camera", "microphone"], launchOptions: { args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"] } }`，不設 `storageState`），既有六個 project 逐字不動；
   `playwright test --list` 確認其餘 project 數量＝基線；commit（`test:`）
-- [ ] 2.2 RED（E2E 驗收）：新增 `nextjs-pickball/tests/e2e/recording/scoreboard-recording.spec.ts`，八個 test 名稱逐字照 test-plan：
+- [x] 2.2 RED（E2E 驗收）：新增 `nextjs-pickball/tests/e2e/recording/scoreboard-recording.spec.ts`，八個 test 名稱逐字照 test-plan：
   「一般模式與專注模式都能由 ActionBar 開啟錄影懸浮框」「開啟錄影後懸浮框預設不遮住兩顆贏這球按鈕」「懸浮框可拖曳、收合，且不會被拖出畫面」「錄影、計分、停止後可下載影片與 SRT 字幕且字幕依序記錄比分」
   「錄影中點站內連結會先確認，選擇留在此頁則繼續錄影」「錄影中確認離開後回到計分板仍可存檔」「錄影中關閉分頁會觸發 beforeunload 確認」「比賽結束時錄影不自動停止，可由對話框停止錄影並存檔」；
   以 role 與可及名稱定位（名稱見 design「介面文案」；贏球鈕以 `/^我方贏這一球/`、`/^對方贏這一球/`）；等待錄影累積用 `expect(...).toBeVisible()` 等待「錄影中 00:02」之類的文字，**SHALL NOT 用 `waitForTimeout`**；
   走下載路徑的 test 以 `page.addInitScript` 刪除 `navigator.canShare` 與 `navigator.share`；沿用既有 E2E 檔頭慣例（如 `trackConsoleIssues`）；
   雙鎖下跑 `--project=recording`，8 條皆紅（找不到「開啟錄影」）並貼出摘要；commit（`test:`）
+  - 紅燈紀錄：`--project=recording` 8 failed，皆為 `locator.click: Test timeout of 15000ms exceeded. waiting for getByRole('button', { name: '開啟錄影' })`（ActionBar 尚無錄影按鈕）；`--list` 確認 chromium／firefox／webkit／mobile-chrome／mobile-safari 各 173、user-data 49、recording 8
 
 ## 3. 純函式模組
 Depends on: §1
