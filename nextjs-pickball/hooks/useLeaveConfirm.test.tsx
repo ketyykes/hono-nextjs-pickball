@@ -1,9 +1,9 @@
 import { act, renderHook } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import { useLeaveConfirm } from "./useLeaveConfirm";
 
 let link: HTMLAnchorElement;
-let linkListener: ReturnType<typeof vi.fn>;
+let linkListener: Mock<(event: Event) => void>;
 
 beforeEach(() => {
 	link = document.createElement("a");
@@ -11,7 +11,7 @@ beforeEach(() => {
 	document.body.appendChild(link);
 	// 模擬 React 掛在 root 的 bubble 階段 listener（例如 Next Link 的 onClick）：
 	// 確認 hook 在它之前攔下、且不讓事件傳過去
-	linkListener = vi.fn();
+	linkListener = vi.fn<(event: Event) => void>();
 	link.addEventListener("click", linkListener);
 });
 

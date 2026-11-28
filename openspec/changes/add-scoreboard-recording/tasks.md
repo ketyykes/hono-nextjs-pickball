@@ -99,10 +99,12 @@ Depends on: §3
 ## 5. hooks 與歸屬清單
 Depends on: §4
 
-- [ ] 5.1 RED（TDD）：新增 `nextjs-pickball/hooks/useRecordingSession.test.tsx`（以假 store 或注入假 deps 的 store、`vi.stubGlobal` 提供 `navigator.wakeLock`、stub `document.visibilityState`），it「中途開始錄影時第一則字幕為開始當下的比分」「未錄影時計分狀態改變不記錄字幕」「頁面切到背景時停止錄影並標記為中斷」「元件卸載時停止錄影並保留成果」「開啟相機且頁面可見時申請螢幕常亮，關閉後釋放」；單檔紅燈；commit（`test:`）
-- [ ] 5.2 GREEN（TDD）：新增 `useRecordingSession.ts`（`useSyncExternalStore` 訂閱，server snapshot 為穩定的初始快照；錄影中 `state` 參考變化才記錄字幕；visibility、Wake Lock、卸載處理）；單檔綠、`tsc` exit 0；commit（`feat:`）
-- [ ] 5.3 RED（TDD）：新增 `useLeaveConfirm.test.tsx`，it「啟用時攔截站內連結並在確認後才導航」「未啟用時不攔截連結」；單檔紅燈；commit（`test:`）
-- [ ] 5.4 GREEN（TDD）：新增 `useLeaveConfirm.ts`（`document` capture 階段的 `click` listener，判定交給 `navigation-guard.ts`；`active` 變 false 或卸載時移除 listener；導航以參數注入）；單檔綠、`tsc` exit 0；commit（`feat:`）
+- [x] 5.1 RED（TDD）：新增 `nextjs-pickball/hooks/useRecordingSession.test.tsx`（以假 store 或注入假 deps 的 store、`vi.stubGlobal` 提供 `navigator.wakeLock`、stub `document.visibilityState`），it「中途開始錄影時第一則字幕為開始當下的比分」「未錄影時計分狀態改變不記錄字幕」「頁面切到背景時停止錄影並標記為中斷」「元件卸載時停止錄影並保留成果」「開啟相機且頁面可見時申請螢幕常亮，關閉後釋放」；單檔紅燈；commit（`test:`）
+  - 紅燈：`Failed to resolve import "./useRecordingSession"`，`Test Files  1 failed (1)`、`Tests  no tests`（RED commit 之前該模組不存在）
+- [x] 5.2 GREEN（TDD）：新增 `useRecordingSession.ts`（`useSyncExternalStore` 訂閱，server snapshot 為穩定的初始快照；錄影中 `state` 參考變化才記錄字幕；visibility、Wake Lock、卸載處理）；單檔綠、`tsc` exit 0；commit（`feat:`）
+- [x] 5.3 RED（TDD）：新增 `useLeaveConfirm.test.tsx`，it「啟用時攔截站內連結並在確認後才導航」「未啟用時不攔截連結」；單檔紅燈；commit（`test:`）
+  - 紅燈：`Failed to resolve import "./useLeaveConfirm"`，`Test Files  1 failed (1)`、`Tests  no tests`（RED commit 之前該模組不存在）
+- [x] 5.4 GREEN（TDD）：新增 `useLeaveConfirm.ts`（`document` capture 階段的 `click` listener，判定交給 `navigation-guard.ts`；`active` 變 false 或卸載時移除 listener；導航以參數注入）；單檔綠、`tsc` exit 0；commit（`feat:`）
 - [ ] 5.5 RED（TDD）：新增 `useDraggablePosition.test.tsx`，it「按住空白處拖曳會移動懸浮框，按在按鈕上不會開始拖曳」「視窗尺寸改變時重新限制位置」；單檔紅燈；commit（`test:`）
 - [ ] 5.6 GREEN（TDD）：新增 `useDraggablePosition.ts`（邊界交給 `drag-bounds.ts`；監聽 `resize` 與 `orientationchange`，卸載時移除）；單檔綠、`tsc` exit 0；commit（`feat:`）
 - [ ] 5.7 RED（既有守衛轉紅）：跑 `nextjs-pickball/hooks/hooksInventory.test.ts`，確認因三支新 hook 未列入主 spec 而**真的轉紅**，貼出輸出（缺 `useRecordingSession`、`useLeaveConfirm`、`useDraggablePosition`）；
