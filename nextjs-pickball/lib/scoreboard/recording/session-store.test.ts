@@ -443,9 +443,12 @@ describe("session-store", () => {
 		await stopAndFinish(harness);
 		expect(harness.fireBeforeUnload()).toBe(true);
 
-		await harness.session.discard();
+		// 放棄後重開相機要等 getUserMedia，保護必須在等待之前就解除
+		const discarding = harness.session.discard();
 		expect(harness.fireBeforeUnload()).toBe(false);
 		expect(harness.unloadTarget.listenerCount("beforeunload")).toBe(0);
+		await discarding;
+		expect(harness.fireBeforeUnload()).toBe(false);
 	});
 
 	it("相機軌道被系統結束時停止錄影並標記為中斷", async () => {
