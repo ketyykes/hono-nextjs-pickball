@@ -68,8 +68,8 @@ export function GameOverDialog({
 					</DialogTitle>
 					<DialogDescription>
 						{state.scores.us} – {state.scores.them}
+						{recording && <span className="mt-1 block font-medium">錄影仍在進行中</span>}
 					</DialogDescription>
-					{recording && <p className="text-sm font-medium">錄影仍在進行中</p>}
 				</DialogHeader>
 				<DialogFooter>
 					{recording && (
