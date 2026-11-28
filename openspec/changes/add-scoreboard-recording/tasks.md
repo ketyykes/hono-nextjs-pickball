@@ -116,8 +116,9 @@ Depends on: §4
   commit 訊息 `docs(openspec): 主 spec 歸屬清單同步錄影三支 hook`；重跑 5.7 轉綠；archive 時此段 MODIFIED 應為 no-op
 - [x] 5.9 REFACTOR：三支 hook 檢視重複與命名；無壞味道註記 skipped
   - skipped：三支 hook 無重複邏輯（listener 註冊與釋放各自的條件不同）、命名與 `useFullscreen`／`useFocusMode` 一致，無壞味道
-- [ ] 5.10 Stage 1（sonnet）→ Stage 2（opus）審查：同 3.20；Stage 2 須檢查 listener 與 Wake Lock 的釋放、Strict Mode 雙掛載不會誤停錄影或誤關相機
+- [x] 5.10 Stage 1（sonnet）→ Stage 2（opus）審查：同 3.20；Stage 2 須檢查 listener 與 Wake Lock 的釋放、Strict Mode 雙掛載不會誤停錄影或誤關相機
   - Stage 1（sonnet）：CHANGES_REQUESTED → 音軌停止斷言、orientationchange 斷言（regression guard）、wakeLockFailed 重置（2860382）
+  - Stage 2（opus）：CHANGES_REQUESTED → 實作無誤，補測試斷言（皆 regression guard，加入即綠，非紅燈）：Wake Lock 背景釋放後回前景重新申請、晚到 sentinel 立即釋放、`onNavigate` 每次新函式、拖曳放開後與右鍵不拖曳、停用後 listener 已移除、`start` 帶當下比分、Meta 點擊不攔截（e0c37d4）。mutation：b 列必做 8 個全紅；額外 26 個中 15 個存活，已補斷言殺掉其中可由 unit 守住者，其餘為冗餘防護或交由其他層守住；對照組 3 個為綠
 
 ## 6. 元件與接線
 Depends on: §2、§5
