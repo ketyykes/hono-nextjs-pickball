@@ -54,7 +54,7 @@ function trackConsoleIssues(page: Page): string[] {
 // fill 行為差異），其餘欄位（性別、雙色漸層）留用預設值後送出。
 //
 // presetLabel：選填參數，指定強度分數按鈕文字。預設值為「新手 1.00」，與既有
-// 呼叫端無異；若要快速測試非預設強度，可傳入「中階 3.00」等其他預設值。
+// 呼叫端無異；若要快速測試非預設強度，可傳入「初中階 3.00」等其他預設值。
 //
 // 用 exact: true 且限定在頁首範圍外的按鈕文字精確比對「新增參賽者」——EmptyRoster
 // 的入口按鈕文字是「新增第一位參賽者」，不會誤中；Dialog 內的送出鈕文字同樣是
@@ -206,7 +206,7 @@ test.describe("/matchmaker/players 參賽者名單", () => {
 		const consoleIssues = trackConsoleIssues(page);
 
 		await page.goto(PLAYERS_PAGE);
-		await addPlayerViaDialog(page, "小強", "中階 3.00");
+		await addPlayerViaDialog(page, "小強", "初中階 3.00");
 
 		await expect(page.getByText("小強", { exact: true })).toBeVisible();
 		await expect(page.getByText("強度 3.00")).toBeVisible();
