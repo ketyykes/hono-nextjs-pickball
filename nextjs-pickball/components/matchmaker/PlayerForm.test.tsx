@@ -202,4 +202,27 @@ describe("PlayerForm", () => {
 		expect(link.getAttribute("target")).toBe("_blank");
 		expect(link.getAttribute("rel")).toContain("noopener");
 	});
+
+	// regression guard：編輯既有球員不需要「第一次填分數」的引導，此測試加入時即為綠燈。
+	it("編輯模式不顯示實力分級表提示", () => {
+		const initialPlayer: Player = {
+			id: "test-id",
+			name: "王小明",
+			gender: "male",
+			colorFrom: "#0E6B63",
+			colorTo: "#134E4A",
+			rating: 4.37,
+			restCount: 0,
+			gamesPlayed: 10,
+			isActive: true,
+			createdAt: "2026-08-15T00:00:00.000Z",
+		};
+
+		render(
+			<PlayerForm {...createDefaultProps()} mode="edit" initialPlayer={initialPlayer} />,
+		);
+
+		expect(screen.queryByRole("link", { name: /實力分級表/ })).toBeNull();
+		expect(screen.queryByText(/第一次不知道填多少？/)).toBeNull();
+	});
 });
