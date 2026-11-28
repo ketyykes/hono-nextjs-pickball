@@ -49,21 +49,34 @@ export function useDraggablePosition({ boxRef }: UseDraggablePositionOptions): U
 	const [position, setPosition] = useState<Point | null>(null);
 	const dragRef = useRef<DragSession | null>(null);
 
+	const reclamp = useCallback((): void => {
+		const box = boxRef.current;
+		if (!box) return;
+		const { size } = measureBox(box);
+		setPosition((current) => (current ? clampPosition(current, size, readViewport()) : current));
+	}, [boxRef]);
+
 	// 視窗縮小或手機轉向後，原本合法的位置可能已在畫面外
 	useEffect(() => {
-		const reclamp = (): void => {
-			const box = boxRef.current;
-			if (!box) return;
-			const { size } = measureBox(box);
-			setPosition((current) => (current ? clampPosition(current, size, readViewport()) : current));
-		};
 		window.addEventListener("resize", reclamp);
 		window.addEventListener("orientationchange", reclamp);
 		return () => {
 			window.removeEventListener("resize", reclamp);
 			window.removeEventListener("orientationchange", reclamp);
 		};
-	}, [boxRef]);
+	}, [reclamp]);
+
+	// 視窗沒變、只有框自己變高也會超出畫面（收合後拖到底部再展開，或停止錄影換成存檔畫面）。
+	// 不支援 ResizeObserver 的環境就略過，行為退回只看視窗尺寸
+	useEffect(() => {
+		const box = boxRef.current;
+		if (!box || typeof ResizeObserver === "undefined") return;
+		const observer = new ResizeObserver(reclamp);
+		observer.observe(box);
+		return () => {
+			observer.disconnect();
+		};
+	}, [boxRef, reclamp]);
 
 	const onPointerDown = useCallback(
 		(event: ReactPointerEvent<HTMLElement>) => {
