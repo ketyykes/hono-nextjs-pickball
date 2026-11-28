@@ -318,6 +318,9 @@ export function RecordingPanel({
 				<>
 					{result.stopReason !== "manual" && <p>{STOP_REASON_MESSAGES[result.stopReason]}</p>}
 					<p>{`錄影長度 ${formatClock(result.durationMs)} · 約 ${Math.round(result.sizeBytes / BYTES_PER_MB)} MB`}</p>
+					{result.actual && (
+						<p className="text-xs text-muted-foreground">{`實際畫質 ${result.actual.width}×${result.actual.height}`}</p>
+					)}
 					<Button size="sm" onClick={() => saveResultVideo(result)}>
 						存影片
 					</Button>
