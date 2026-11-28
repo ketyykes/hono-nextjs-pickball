@@ -10,7 +10,7 @@ test.describe("首頁 Part 03 技術與實力進階", () => {
 		await expect(partHeading).toBeAttached();
 
 		// 以文件順序斷言：#starter → Part 03 標題 → #shots → #habits → #levels → Conclusion
-		const orderedOk = await page.evaluate(() => {
+		const firstBrokenStep = await page.evaluate(() => {
 			const starter = document.querySelector("#starter");
 			const part = Array.from(document.querySelectorAll("h2")).find(
 				(el) => el.textContent?.trim() === "技術與實力進階",
@@ -21,15 +21,33 @@ test.describe("首頁 Part 03 技術與實力進階", () => {
 			const conclusion = Array.from(document.querySelectorAll("h2")).find((el) =>
 				el.textContent?.includes("結論：從規則到裝備的關鍵決策"),
 			);
-			const chain = [starter, part, shots, habits, levels, conclusion];
-			if (chain.some((el) => el == null)) return false;
-			for (let i = 0; i < chain.length - 1; i++) {
-				const position = chain[i]!.compareDocumentPosition(chain[i + 1]!);
-				if (!(position & Node.DOCUMENT_POSITION_FOLLOWING)) return false;
+			const chain = [
+				["#starter", starter],
+				["Part 03 標題", part],
+				["#shots", shots],
+				["#habits", habits],
+				["#levels", levels],
+				["Conclusion", conclusion],
+			] as const;
+			for (const [name, el] of chain) {
+				if (el == null) return `找不到 ${name}`;
 			}
-			return true;
+			for (let i = 0; i < chain.length - 1; i++) {
+				const position = chain[i][1]!.compareDocumentPosition(chain[i + 1][1]!);
+				if (!(position & Node.DOCUMENT_POSITION_FOLLOWING)) {
+					return `${chain[i + 1][0]} 未位於 ${chain[i][0]} 之後`;
+				}
+			}
+			return null;
 		});
-		expect(orderedOk).toBe(true);
+		expect(firstBrokenStep).toBeNull();
+
+		// 擊球術語段需有 10 張卡片，並抽查一組英中術語可見
+		const shotsSection = page.locator("#shots");
+		await shotsSection.scrollIntoViewIfNeeded();
+		await expect(shotsSection.locator("ul > li")).toHaveCount(10);
+		await expect(shotsSection.getByText("Third Shot Drop", { exact: true })).toBeVisible();
+		await expect(shotsSection.getByText("第三拍放短", { exact: true })).toBeVisible();
 	});
 
 	test("該做與不該做各 10 條並以圖示標示", async ({ page }) => {
@@ -40,13 +58,18 @@ test.describe("首頁 Part 03 技術與實力進階", () => {
 		await expect(habits.getByText("聰明打球。正確打球。掌握比賽。")).toBeVisible();
 		await expect(habits.getByText("好習慣贏得分數。好態度贏得尊重。")).toBeVisible();
 
-		for (const groupTitle of ["該做", "不該做"]) {
+		for (const [groupTitle, iconClass] of [
+			["該做", "lucide-check"],
+			["不該做", "lucide-x"],
+		] as const) {
 			const heading = habits.getByRole("heading", { name: groupTitle, exact: true });
 			await expect(heading).toBeVisible();
 			const items = heading.locator("xpath=following-sibling::ul[1]/li");
 			await expect(items).toHaveCount(10);
 			for (let i = 0; i < 10; i++) {
-				await expect(items.nth(i).locator('svg[aria-hidden="true"]')).toHaveCount(1);
+				const icon = items.nth(i).locator('svg[aria-hidden="true"]');
+				await expect(icon).toHaveCount(1);
+				await expect(icon).toHaveClass(new RegExp(`\\b${iconClass}\\b`));
 			}
 		}
 	});
@@ -80,11 +103,41 @@ test.describe("首頁 Part 03 技術與實力進階", () => {
 		await levels.scrollIntoViewIfNeeded();
 		await expect(levels).toBeVisible();
 
-		const overflow = await levels.evaluate((el) => ({
-			scrollWidth: el.scrollWidth,
-			clientWidth: el.clientWidth,
+		// 不能只比 #levels 的 scrollWidth：列表容器有 overflow-hidden，內容超出會被裁掉而不影響 scrollWidth，
+		// 所以改逐一量測每列與其子元素是否越過列表右緣。
+		const layout = await levels.evaluate((el) => {
+			const list = el.querySelector("ol")!;
+			const listRight = list.getBoundingClientRect().right;
+			const tolerance = 0.5;
+			let overflowCount = 0;
+			let notSecondLineCount = 0;
+			let notFullWidthCount = 0;
+			const rows = Array.from(list.querySelectorAll(":scope > li"));
+			for (const row of rows) {
+				const targets = [row, ...Array.from(row.children)];
+				for (const target of targets) {
+					if (target.getBoundingClientRect().right > listRight + tolerance) overflowCount++;
+				}
+				const level = row.children[0].getBoundingClientRect();
+				const description = row.children[2].getBoundingClientRect();
+				if (description.top < level.bottom) notSecondLineCount++;
+				// 說明需占滿列的內容寬度，而非被塞進前兩欄
+				const contentRight =
+					row.getBoundingClientRect().right - parseFloat(getComputedStyle(row).paddingRight);
+				if (description.right < contentRight - tolerance) notFullWidthCount++;
+			}
+			return { rowCount: rows.length, overflowCount, notSecondLineCount, notFullWidthCount };
+		});
+		expect(layout.rowCount).toBe(10);
+		expect(layout.overflowCount).toBe(0);
+		expect(layout.notSecondLineCount).toBe(0);
+		expect(layout.notFullWidthCount).toBe(0);
+
+		const pageOverflow = await page.evaluate(() => ({
+			scrollWidth: document.documentElement.scrollWidth,
+			clientWidth: document.documentElement.clientWidth,
 		}));
-		expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.clientWidth);
+		expect(pageOverflow.scrollWidth).toBeLessThanOrEqual(pageOverflow.clientWidth);
 	});
 
 	test("TocBar 列出 13 個錨點且 Part 03 三項位於最後", async ({ page }) => {
