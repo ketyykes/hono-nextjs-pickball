@@ -110,4 +110,17 @@ describe("GameOverDialog", () => {
 		expect(screen.queryByRole("dialog")).toBeNull();
 		expect(onPlayAgain).toHaveBeenCalledTimes(0);
 	});
+
+	it("未錄影時不顯示錄影提示", () => {
+		for (const props of [{ recording: false }, {}]) {
+			const { unmount } = render(
+				<GameOverDialog state={finishedState} onPlayAgain={vi.fn()} {...props} />,
+			);
+
+			const dialog = screen.getByRole("dialog");
+			expect(within(dialog).queryByText("錄影仍在進行中")).toBeNull();
+			expect(within(dialog).queryByRole("button", { name: "停止錄影並存檔" })).toBeNull();
+			unmount();
+		}
+	});
 });
