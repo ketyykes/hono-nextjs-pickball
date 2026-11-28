@@ -53,6 +53,7 @@ beforeEach(() => {
 
 afterEach(() => {
 	vi.restoreAllMocks();
+	vi.unstubAllGlobals();
 	Reflect.deleteProperty(HTMLElement.prototype, "setPointerCapture");
 });
 
@@ -91,6 +92,18 @@ describe("useDraggablePosition", () => {
 	});
 
 	it("視窗尺寸改變時重新限制位置", () => {
+		// 收合後拖到視窗底部，再展開或停止錄影換成更高的存檔畫面：視窗沒變，只有框的尺寸變了
+		const resizeCallbacks: Array<() => void> = [];
+		vi.stubGlobal(
+			"ResizeObserver",
+			class {
+				constructor(callback: () => void) {
+					resizeCallbacks.push(callback);
+				}
+				observe(): void {}
+				disconnect(): void {}
+			},
+		);
 		render(<DraggableBox />);
 		drag(screen.getByTestId("blank"), 40, 30);
 		expect(readPosition()).toEqual({ x: "140", y: "130" });
@@ -110,5 +123,31 @@ describe("useDraggablePosition", () => {
 		});
 
 		expect(readPosition()).toEqual({ x: "0", y: "50" });
+
+		// 視窗沒變、只有框自己變高（收合後拖到底部再展開，或停止錄影換成存檔畫面）
+		setViewport(1000, 800);
+		drag(screen.getByTestId("blank"), 40, 500);
+		expect(readPosition()).toEqual({ x: "140", y: "600" });
+
+		vi.mocked(HTMLElement.prototype.getBoundingClientRect).mockImplementation(
+			() =>
+				({
+					left: 140,
+					top: 600,
+					x: 140,
+					y: 600,
+					width: 200,
+					height: 300,
+					right: 340,
+					bottom: 900,
+					toJSON: () => ({}),
+				}) as DOMRect,
+		);
+		act(() => {
+			for (const callback of resizeCallbacks) callback();
+		});
+
+		expect(readPosition()).toEqual({ x: "140", y: "500" });
 	});
+
 });
