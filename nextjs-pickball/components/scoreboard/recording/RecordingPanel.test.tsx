@@ -179,6 +179,20 @@ describe("RecordingPanel", () => {
 		).toBeTruthy();
 		expect(within(region).queryByRole("button", { name: "開始錄影" })).toBeNull();
 
+		// 存影片：檔名與型別正確，分享完成才標記已存檔，使用者取消則維持未存檔
+		await user.click(within(region).getByRole("button", { name: "存影片" }));
+		expect(saveVideo).toHaveBeenCalledTimes(1);
+		const [savedFile] = vi.mocked(saveVideo).mock.calls[0];
+		expect(savedFile.name).toBe("pickleball-20260305-0907.webm");
+		expect(savedFile.type).toBe("video/webm");
+		await waitFor(() => expect(actions.markVideoSaved).toHaveBeenCalledTimes(1));
+
+		vi.mocked(saveVideo).mockResolvedValueOnce("cancelled");
+		await user.click(within(region).getByRole("button", { name: "存影片" }));
+		await waitFor(() => expect(saveVideo).toHaveBeenCalledTimes(2));
+		await act(async () => {});
+		expect(actions.markVideoSaved).toHaveBeenCalledTimes(1);
+
 		await user.click(within(region).getByRole("button", { name: "下載字幕檔（SRT）" }));
 		expect(downloadBlob).toHaveBeenCalledTimes(1);
 		expect(vi.mocked(downloadBlob).mock.calls[0][1]).toBe("pickleball-20260305-0907.srt");
