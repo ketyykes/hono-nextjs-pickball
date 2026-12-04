@@ -80,7 +80,7 @@
 | `只保留指定的 namespace，未列出的不會出現在結果`（`i18n/pick-messages.test.ts`） | pickMessages 只保留指定的 namespace | 輸入三個 namespace，挑 `["notFound"]` → `Object.keys` 恰為 `["notFound"]`，值 `toBe` 原物件 | 每頁 HTML 大小的根本保證；真紅（模組不存在） | unit |
 | `未指定任何 namespace 時回傳空物件`（同檔） | pickMessages 只保留指定的 namespace | `pickMessages(messages, [])` → `{}` | L1 的 `shell` 為空陣列 | unit |
 | `client namespace 登記表列出的 namespace 都存在於翻譯檔`（`messages/messages.test.ts`） | 登記表的 namespace 都存在 | 走訪 `CLIENT_NAMESPACES` 的每個值，每個 namespace 都是兩檔的頂層 key | 打錯字時 provider 會靜默少傳；真紅 | unit |
-| `頁面 HTML 不含其他路由的翻譯文案`（`tests/e2e/i18n/routing.spec.ts`） | 頁面 HTML 不含其他路由的翻譯 | `request.get("/")`、`request.get("/en")` 的 body 不含「API 連線狀態」「API connection status」「找不到這個頁面」與 `notFound.description` 的英文值 | S0 量到全量序列化；真紅（`main` 的 `/en` 不存在，回應的是含「找不到這個頁面」的中文 404 HTML；4.3 路由與 `pickMessages` 到位後轉綠）。注意：轉綠後它守的是「server 專用 namespace 不進 client」，不是 `/en` 存在與否 | e2e |
+| `頁面 HTML 不含其他路由的翻譯文案`（`tests/e2e/i18n/routing.spec.ts`） | 頁面 HTML 不含其他路由的翻譯 | `request.get("/")`、`request.get("/en")` 的 body 不含「API 連線狀態」「API connection status」（`notFound` 文案不檢查：layout 的 not-found boundary 會內嵌於每頁 RSC payload，apply 期 C 組實測，見 design Open Questions） | S0 量到全量序列化；真紅（`main` 的 `/en` 不存在，回應的是 404 HTML 而非首頁；4.3 路由與 `pickMessages` 到位後轉綠）。注意：轉綠後它守的是「server 專用 namespace 不進 client」，不是 `/en` 存在與否 | e2e |
 
 ### Requirement: 站內導覽保留目前語系
 

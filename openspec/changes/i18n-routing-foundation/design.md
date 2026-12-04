@@ -463,3 +463,12 @@ apply 時以 `pnpm --filter ./nextjs-pickball exec eslint --print-config compone
 - `createFormatter({ locale })` 未帶 `timeZone`：日期格式依執行機器時區且會印 ENVIRONMENT_FALLBACK；L2 起元件用 `useFormatter` 時，替身與 `i18n/request.ts` 應共用同一個 `timeZone` 來源。
 - `useNow`、`useTimeZone` 等未被替換的 hook 在透明 provider 下會因找不到 context 而丟錯；替身忽略 `NextIntlClientProvider` 收到的 `locale`／`messages`。
 - 缺 key 時回傳 key 路徑並 `console.error` MISSING_MESSAGE（與真實預設一致）。
+
+### C 組實作紀錄（4.2～4.5，leader 整理）
+
+- **`i18n/routing.ts` 追加 `localeCookie: false`**：next-intl middleware 預設在 `/` 寫入 `NEXT_LOCALE` cookie，違反 `i18n`「語系路由 SHALL NOT 寫入任何 cookie」；由 E2E「語系路由不寫入 cookie」守住。（S0 未觀察到 `Set-Cookie`，推測與當時的請求路徑有關，以本次實測為準。）
+- **「英文版頁面帶 noindex…」RED 時誤綠**：Next 對 404 回應自動加 `noindex`，`main` 的 `/en*` 為 404 因而通過；test 內英文迴圈補 `expect(response.status()).toBe(200)` 後為真紅（補強斷言，不是放寬）。
+- **「頁面 HTML 不含其他路由的翻譯文案」的 `notFound` 部分與實況矛盾（spec 內部矛盾，leader 依 runbook 教訓 5 同步 delta）**：`[locale]/layout.tsx` 的 not-found boundary 被 Next 預先渲染並內嵌於每頁 RSC payload，`/` 與 `/en` 的 HTML 必然含 404 文案（`main` 的 root `not-found.tsx` 下同樣如此）。delta spec 與 test-plan 改為只檢查 `health` namespace 的值；此檢查仍能抓到「provider 序列化全部 messages」的退化。
+- **`/_not-found`**：build 路由表以 `ƒ /_not-found` 列出 global-not-found。
+- **`setRequestLocale` 的 mutation（拿掉 `quiz/page.tsx` 的呼叫）build 後仍為 ●**：該頁尚未使用任何 next-intl server API，漏寫目前不會退化；L2 起各頁使用 `getTranslations` 後，C4 才守得住。
+- **既有 E2E 新紅**：`tests/e2e/specs/site-not-found.spec.ts`「404 頁點擊回首頁後導回首頁」在 chromium dev 下穩定失敗（網址變 `/`、`/?_rsc=` 回 200，但畫面停在 404 內容）——從 global-not-found 的文件樹 soft navigation 到 `[locale]` 樹沒有換掉畫面。處置見後續紀錄。

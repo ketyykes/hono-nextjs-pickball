@@ -141,7 +141,7 @@
 
 - **GIVEN** 前後端 dev server 皆已啟動
 - **WHEN** 以 HTTP 請求取得 `/` 與 `/en` 的 HTML
-- **THEN** 兩者都不含 `health` 與 `notFound` namespace 中的值（例如「API 連線狀態」「API connection status」「找不到這個頁面」與 `notFound.description` 的英文值）
+- **THEN** 兩者都不含 `health` namespace 中的值（例如「API 連線狀態」「API connection status」）。`notFound` 的文案不列入此檢查：`app/[locale]/layout.tsx` 的 not-found boundary 由 Next 預先渲染並內嵌在每一頁的 RSC payload（`main` 的 root `not-found.tsx` 即如此），那是框架輸出的元件內容，不是 `NextIntlClientProvider` 序列化的 messages
 - **驗收**：`nextjs-pickball/tests/e2e/i18n/routing.spec.ts`，test 名稱「頁面 HTML 不含其他路由的翻譯文案」
 
 ### Requirement: 站內導覽保留目前語系
