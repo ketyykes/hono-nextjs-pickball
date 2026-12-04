@@ -46,6 +46,7 @@
 - 內容區 MUST 以 `--site-nav-h` 避開固定 navbar（Tailwind `pt-(--site-nav-h)`），SHALL NOT 硬寫 navbar 高度數值（見「全域 navbar 高度以 CSS variable 暴露」）。
 - 介面文字 SHALL NOT 含 emoji（`emoji-free-ui`「介面文字不含 emoji，國旗除外」，由既有守門測試掃描 `app/` 與翻譯檔涵蓋）。
 - 伺服器回應的 HTML MUST 已含正確的 `lang`、`<title>` 與 `<h1>`，SHALL NOT 為錯誤外殼（`<html id="__next_error__">`）。
+- `nextjs-pickball/app/[locale]/layout.tsx` MUST 匯出 `dynamicParams = false`。理由：中間件 matcher 排除帶副檔名的路徑（見 `i18n`「語系路由排除 API、Next 內部路徑與靜態檔」），`/foo.txt`、`/favicon.ico` 這類網址不經語系路由，會以 `foo.txt` 這類值直接成為 `[locale]` 參數；不在 `generateStaticParams` 內的語系值 MUST 在路由層即判為未匹配、交由 `global-not-found` 渲染完整的中文 404，SHALL NOT 進入 layout 後才 `notFound()`（root layout 之上沒有 not-found boundary，伺服器輸出會退化為錯誤外殼）。
 
 狀態碼：造訪未匹配路由時 HTTP 回應狀態 MUST 為 `404`。SHALL NOT 在 `app/[locale]/` 的 root segment 新增 `loading.tsx`（root segment 有 `loading.tsx` 時回應會先以 200 串流，狀態碼即無法再改為 404）。
 
@@ -80,6 +81,13 @@
 - **WHEN** 以 HTTP 請求（不執行 JavaScript）取得 `/no-such-page` 與 `/matchmaker/xyz`
 - **THEN** 兩者狀態皆為 404；回應 HTML 含 `<html lang="zh-Hant"`、`<title>找不到頁面 | 匹克球指南</title>` 與內容為「找不到這個頁面」的 `<h1>`；不含 `id="__next_error__"`
 - **驗收**：`nextjs-pickball/tests/e2e/i18n/routing.spec.ts`，test 名稱「中文未知路徑回 404，SSR HTML 帶 lang zh-Hant、中文 h1 與中文標題」
+
+#### Scenario: 不經語系路由的非法語系網址回應完整 404
+
+- **GIVEN** 前後端 dev server 皆已啟動
+- **WHEN** 以 HTTP 請求（不執行 JavaScript）取得 `/foo.txt`（帶副檔名，中間件不處理，`foo.txt` 會成為 `[locale]` 參數）
+- **THEN** 狀態為 404；回應 HTML 含 `<html lang="zh-Hant"`、`<title>找不到頁面 | 匹克球指南</title>` 與內容為「找不到這個頁面」的 `<h1>`；不含 `id="__next_error__"`
+- **驗收**：`nextjs-pickball/tests/e2e/i18n/routing.spec.ts`，test 名稱「不經語系路由的非法語系網址回 404，SSR HTML 為完整中文 404 頁」
 
 #### Scenario: 從 404 頁點擊回首頁
 
