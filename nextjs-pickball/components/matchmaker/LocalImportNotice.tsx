@@ -1,7 +1,7 @@
 // components/matchmaker/LocalImportNotice.tsx
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { useEffect, useReducer } from "react";
 import { LOCAL_IMPORT_HREF } from "@/components/matchmaker/local-import-view";
 import { hasImportableLocalData } from "@/lib/sync/local-import";

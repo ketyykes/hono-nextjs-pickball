@@ -2,7 +2,9 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useLocale } from "next-intl";
+import { useRouter } from "@/i18n/navigation";
+import { splitLocalePrefix } from "@/i18n/locale-path";
 import { useScoreboardStore } from "@/hooks/useScoreboardStore";
 import { useOrientation } from "@/hooks/useOrientation";
 import { useFullscreen } from "@/hooks/useFullscreen";
@@ -71,6 +73,7 @@ export function Scoreboard({ matchId = null }: ScoreboardProps) {
 	// 錄影工作階段與離開確認同樣須排在所有早退之前：工作階段是模組層級單一實例，
 	// 同步提示取代畫面時錄影與計時仍照常，hook 呼叫順序不可因早退而改變
 	const router = useRouter();
+	const locale = useLocale();
 	const recording = useRecordingSession(state);
 	const { snapshot: recordingSnapshot, session: recordingSession } = recording;
 	const isRecording = recordingSnapshot.phase === "recording";
@@ -80,10 +83,17 @@ export function Scoreboard({ matchId = null }: ScoreboardProps) {
 		active: leaveProtected,
 		onNavigate: (url) => {
 			// 同源為以 / 開頭的路徑，交給 router；跨源為完整網址
-			if (url.startsWith("/")) {
-				router.push(url);
-			} else {
+			if (!url.startsWith("/")) {
 				window.location.assign(url);
+				return;
+			}
+			// url 取自 <a href>，已帶語系前綴；直接 push 會被 i18n router 再加一次前綴，
+			// 所以先拆出語系。同語系只傳路徑，i18n router 會補上目前語系前綴。
+			const target = splitLocalePrefix(url);
+			if (target.locale === locale) {
+				router.push(target.href);
+			} else {
+				router.push(target.href, { locale: target.locale });
 			}
 		},
 	});

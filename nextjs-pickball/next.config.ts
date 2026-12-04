@@ -1,5 +1,6 @@
 import path from "node:path";
 import type { NextConfig } from "next";
+import createNextIntlPlugin from "next-intl/plugin";
 import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
 
 // monorepo workspace root（hono-nextjs-pickball/）。
@@ -22,10 +23,14 @@ const nextConfig: NextConfig = {
     // 啟用 React 19 <ViewTransition> 與 Next.js App Router 的整合，
     // 讓 router.push / <Link transitionTypes> 在路由切換時觸發 view transition。
     viewTransition: true,
+    // 語系在動態 segment 底下，未匹配的網址交由 app/global-not-found.tsx 渲染完整文件。
+    globalNotFound: true,
   },
 };
 
-export default nextConfig;
+const withNextIntl = createNextIntlPlugin("./i18n/request.ts");
+
+export default withNextIntl(nextConfig);
 
 // 讓 `next dev` 期間能以 getCloudflareContext() 存取 wrangler.jsonc 宣告的
 // bindings（例如 HONO_API service binding，搭配另一個終端機的 wrangler dev）。

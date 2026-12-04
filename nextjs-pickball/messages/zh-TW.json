@@ -1,0 +1,22 @@
+{
+  "site": {
+    "metaTitle": "匹克球新手完全入門：規則與球拍選購一次搞懂",
+    "metaDescription": "規則與球拍選購一次搞懂的匹克球新手完整指南"
+  },
+  "notFound": {
+    "metaTitle": "找不到頁面 | 匹克球指南",
+    "title": "找不到這個頁面",
+    "description": "你要找的網址不存在，可能是連結已失效或網址輸入有誤。",
+    "backHome": "回首頁",
+    "goMatchmaker": "前往對戰分配"
+  },
+  "health": {
+    "metaTitle": "API 連線狀態 | 匹克球指南",
+    "title": "API 連線狀態",
+    "service": "service：{service}",
+    "timestamp": "timestamp：{timestamp}",
+    "requestUrl": "requestUrl：{requestUrl}",
+    "latency": "latency：{latencyMs} ms",
+    "error": "error：{error}"
+  }
+}

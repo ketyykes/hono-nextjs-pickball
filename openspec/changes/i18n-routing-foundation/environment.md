@@ -35,8 +35,10 @@ python3 /Users/m2_24gb/Desktop/project/mini4wd/app/scripts/heavy.py --label next
 
 ## Verification
 
-- **Baseline tests**：（tasks 1.1 實跑後回填；預期與 runbook「`main` 品質基線」相同：前端 138 檔／1258 測試、後端 28／238、核心 10／31；tsc 三段 exit 0；lint 0 errors／3 warnings；`--list` 922 tests：五個瀏覽器 project 各 173、user-data 49、recording 8；HTML gzip `/` 20,851 B、`/matchmaker` 3,596 B）
-- **Initial commit hash**：（tasks 1.1 回填分支起點的 SHA）
+- **Baseline tests**（2026-12-04 tasks 1.1 於 `5a9554a` 雙鎖實測）：前端 138 檔／1258 測試、後端 28／238、核心 10／31 全綠；tsc 三段（`-r exec tsc`、hono typecheck、core typecheck）皆 exit 0；lint 0 errors／3 warnings；`playwright test --list` 922 tests in 29 files（chromium／firefox／webkit／mobile-chrome／mobile-safari 各 173、user-data 49、recording 8）。
+  build 路由表：○ `/`、`/_not-found`、`/login`、`/matchmaker`（含 data／history／players／stats）、`/quiz`、`/tour`；ƒ `/api/[[...route]]`、`/health`、`/scoreboard`。
+  HTML gzip（`gzip -9 -c <檔> | wc -c`）：`index.html` 20,749 B、`matchmaker.html` 3,592 B（runbook 基線的 20,851／3,596 為不同壓縮參數，C14 以本行為比較基準）。
+- **Initial commit hash**：`5a9554a`
 - **Worktree path** (absolute): `/Users/m2_24gb/Desktop/project/nextjs-pickball`（主 repo，非 linked worktree）
 
 ## Teardown
@@ -56,7 +58,7 @@ git -C /Users/m2_24gb/Desktop/project/nextjs-pickball branch -d change/i18n-rout
 - 單檔測試（免鎖）：`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball test --run <path>`（**`--run` 前不可加 `--`**；不要用 `pnpm --dir <root> --filter ./<ws>`）。
 - 型別：`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball -r exec tsc --noEmit`（Stop hook 同款）；以 exit code 為準，編輯器診斷不可信。
 - **Stop hook 會擋主 worktree 的 tsc 紅燈**：新模組的 RED 屬型別錯誤，RED 與對應 GREEN MUST 在同一個 subagent 任務內連續完成。
-- 重負載（E2E、eslint 全套、全套 vitest、build）一律雙鎖：`/tmp/lock-fast.sh nextjspickball "<說明>"` → `uptime` 確認 load < 20 → `python3 /Users/m2_24gb/Desktop/project/mini4wd/app/scripts/heavy.py --label nextjspickball -- <指令>` → `/tmp/heavy-lock.sh release nextjspickball`。`/tmp/lock-fast.sh` 在 2026-12-04 不存在，開工前依 runbook 重建。
+- 重負載（E2E、eslint 全套、全套 vitest、build）一律雙鎖：`/tmp/lock-fast.sh nextjspickball "<說明>"` → `uptime` 確認 load < 20 → `python3 /Users/m2_24gb/Desktop/project/mini4wd/app/scripts/heavy.py --label nextjspickball -- <指令>` → `/tmp/heavy-lock.sh release nextjspickball`。`/tmp/lock-fast.sh` 已存在（tasks 1.4 於 2026-12-04 確認），無需重建。
 - E2E 前後 MUST 清殘留 process，只 kill 路徑含 `Desktop/project/nextjs-pickball` 的 PID，禁止 `pkill -f`。英文 E2E 只在 `--project=i18n` 執行；錄影情境在 `--project=recording`。
 - Next 16 每次 dev／build 會印 `middleware` 棄用警告，為 D1 ② 的預期代價，不需處理。
 - **禁止任何遠端 CF 操作**（deploy、d1 create、`--remote`、secret put）；只允許 `--local`、`--dry-run`。

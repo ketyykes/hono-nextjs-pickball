@@ -3,7 +3,7 @@
 
 import { useRef, useState } from "react";
 import type { MouseEvent } from "react";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";

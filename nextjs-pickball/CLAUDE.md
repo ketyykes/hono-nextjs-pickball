@@ -15,15 +15,15 @@
 - `pnpm build` / `pnpm start` — 正式建置／執行建置產物
 - `pnpm lint` — ESLint（編輯檔案時 root hook 也會逐檔自動跑，見 root CLAUDE.md「Hooks」）
 - `pnpm test` — Vitest watch 模式；`pnpm test:ui` 開 UI 介面、`pnpm test:coverage` 產生 v8 覆蓋率
-- `pnpm test:e2e` — Playwright E2E（五個 browser project）
+- `pnpm test:e2e` — Playwright E2E（八個 project，見「測試架構」）
 - 執行單一測試檔：`pnpm test --run hooks/useScrollSpy.test.ts`（**`--run` 前不可加 `--`**，否則 vitest 收不到路徑會跑完整套）
 - 以關鍵字過濾測試：`pnpm test -t "應回傳目前可視 section 的 id"`
 
 ## 架構總覽
 
-Next.js 16 App Router + React 19 + TypeScript + Tailwind CSS v4 + shadcn/ui。**已是多路由應用**：
+Next.js 16 App Router + React 19 + TypeScript + Tailwind CSS v4 + shadcn/ui。**已是多路由、雙語系應用**（中文網址不帶前綴、英文帶 `/en`，見「多語系（i18n）」）。以下路由的檔案皆在 `app/[locale]/` 下（例如 `/matchmaker` 對應 `app/[locale]/matchmaker/page.tsx`）：
 
-- `/` — 匹克球指南（Hero、TocBar、Part 01/02/03、Conclusion；Part 03 為擊球術語、好習慣、實力分級，資料在 `data/guide/{shotTerms,playHabits,skillLevels}.ts`。`/matchmaker/players` 新增參賽者表單的「實力分級表」連結指向 `/#levels`，快速帶入按鈕的級別名稱須與 `skillLevels` 同分數的分類名稱一致，由 `PlayerForm.test.tsx` 守住）
+- `/` — 匹克球指南（Hero、TocBar、Part 01/02/03、Conclusion；Part 03 為擊球術語、好習慣、實力分級，資料在 `data/guide/{shotTerms,playHabits,skillLevels}.ts`。`/matchmaker/players` 新增參賽者表單的「實力分級表」連結指向 `/#levels`（英文語系為 `/en#levels`，經 `@/i18n/navigation` 的 `Link` 補前綴），快速帶入按鈕的級別名稱須與 `skillLevels` 同分數的分類名稱一致，由 `PlayerForm.test.tsx` 守住）
 - `/quiz`、`/scoreboard`、`/tour`、`/health` — 測驗、單場 side-out 計分板、導覽動畫、健康檢查。`/scoreboard` **登入時以雲端為準**（經後端 API 同步，見「目錄約定」的 `lib/sync/`）：未綁定場次走計分板雲端同步，綁定場次（`?match=`）走雲端場次分槽（`useRemoteMatchSlotStore`）；訪客仍走 LocalStorage
   - `/scoreboard` **錄影**（scoreboard-recording capability）：ActionBar 的「錄影」開啟可拖曳、可收合的相機預覽懸浮框（`components/scoreboard/recording/RecordingPanel.tsx`），一般與專注模式皆可用。錄影狀態放在模組層級 store（`lib/scoreboard/recording/session-store.ts`，單一實例由 `browser-deps.ts` 的 `getRecordingSession()` 延遲建立），離開計分板不會遺失；影片與比分字幕（SRT，由 `captions.ts` 依比分時間軸產生）**只存在使用者裝置**，不上傳、不經雲端同步（`network-free.test.ts` 守住）。離開保護：錄影中或影片未存檔時，站內連結經 `useLeaveConfirm` 先確認、`beforeunload` 由 store 註冊，離開計分板或切到背景則停止錄影並保留成果
 - `/matchmaker` — 對戰頁（場次舞台：本輪設定、場地色塊網格、比分輸入與送出、休息名單）。**全站 navbar 的 matchmaker 入口指向這裡**，SHALL NOT 同時掛第二條指向名單頁的連結。
@@ -34,7 +34,7 @@ Next.js 16 App Router + React 19 + TypeScript + Tailwind CSS v4 + shadcn/ui。**
   各場地色塊的「進入計分板」入口導向 `/scoreboard?match=<matchId>` 時，兩隊名稱行會顯示該隊球員姓名與雙色漸層色塊；獨立開啟 `/scoreboard`（無 `match` 參數）維持「我方」／「對方」純文字
 - `/matchmaker/players` — 參賽者名單。**不在全站 navbar**，由 matchmaker 區段導覽抵達。navbar 的「對戰分配」在 `/matchmaker/*` 子頁亦標示 active（`aria-current="page"`），判定在 `lib/navActive.ts`
 - `/matchmaker/history`、`/matchmaker/data` — 歷史賽果與資料匯入匯出，同樣不在全站 navbar
-  - `/matchmaker/history` 登入態：`app/matchmaker/history/page.tsx` 為 server component，由 client 小元件 `HistoryModeSwitch` 依 `resolveStorageMode` 擇一渲染；remote 掛 `RemoteHistoryView`（經 `useRemoteHistory` 讀雲端），其餘為 `HistoryView`（本機）；例外是儲存模式 `pending`（session 尚未確認）時只渲染等待中容器（`data-sync-status` 為 `pending`，session 無法確認時為 `unavailable` 並顯示失敗提示與「先用這台裝置的資料」按鈕），兩個歷史元件都不掛載。區間界線由前端以核心 `rangeBounds` 計算後傳給後端，後端不推算區間。雲端歷史 loading／load-failed 時保留區間篩選，只把紀錄區塊換成 `SyncStatusNotice`（且不顯示損毀提示），篩選器不卸載、焦點不遺失；失敗後改選區間即重新載入
+  - `/matchmaker/history` 登入態：`app/[locale]/matchmaker/history/page.tsx` 為 server component，由 client 小元件 `HistoryModeSwitch` 依 `resolveStorageMode` 擇一渲染；remote 掛 `RemoteHistoryView`（經 `useRemoteHistory` 讀雲端），其餘為 `HistoryView`（本機）；例外是儲存模式 `pending`（session 尚未確認）時只渲染等待中容器（`data-sync-status` 為 `pending`，session 無法確認時為 `unavailable` 並顯示失敗提示與「先用這台裝置的資料」按鈕），兩個歷史元件都不掛載。區間界線由前端以核心 `rangeBounds` 計算後傳給後端，後端不推算區間。雲端歷史 loading／load-failed 時保留區間篩選，只把紀錄區塊換成 `SyncStatusNotice`（且不顯示損毀提示），篩選器不卸載、焦點不遺失；失敗後改選區間即重新載入
   - `/matchmaker/data` 登入態差異：JSON 匯出的 players 與 currentRound 取自雲端（`GET /api/matchmaker/round`），history 取自雲端（`GET /api/matchmaker/history?order=asc`）；JSON 還原改為「從 JSON 備份匯入到雲端」（見下方「本機資料匯入雲端」），本機覆寫式還原只在訪客時渲染；參賽者 CSV 匯入以雲端名單計算後一次 `POST` import；歷史 CSV 登入時改讀雲端（`buildRemoteHistoryCsv`）；清除本機資料兩種模式相同（只清本機）
   - **本機資料匯入雲端**：登入後把訪客時期留在本機的五個 key（名單、回合、歷史、`scoreboard:matches:v1` 中屬於回合未完成場次的分槽、`scoreboard:current:v1`）一次 `POST /api/import`。
     - 入口：資料頁的 `LocalDataImportSection`（錨點 `#local-import`；本機無資料顯示「本機沒有可匯入的資料」且無按鈕、超過單次上限顯示 oversize 說明）；參賽者頁在名單 `synced` 且為空、本機有可匯入資料時顯示 `LocalImportNotice`（連到該錨點）；兩者只在雲端模式渲染，訪客 DOM 不變
@@ -44,7 +44,7 @@ Next.js 16 App Router + React 19 + TypeScript + Tailwind CSS v4 + shadcn/ui。**
     - 一次性雲端操作：以點擊當下 `useSession()` 的 user id 呼叫、`null` 時不送出，`unauthorized` 時 `refresh()`；兩個入口的文案與結果轉換集中在 `components/matchmaker/local-import-view.ts`（`LOCAL_IMPORT_MESSAGES`、`describeImportOutcome`），結果呈現共用 `LocalImportResultMessage`
   - `/matchmaker/players` 的「重置名單」在登入時呼叫 `POST /api/matchmaker/reset`，成功後不清除任何本機 key（本機資料是訪客時期的資料，留作匯入來源）；雲端的名單、回合、分槽與歷史由後端 reset batch 一併刪除
 - `/matchmaker/stats` — 球員統計與排行榜，同樣不在全站 navbar。
-  統計頁入口：`app/matchmaker/stats/page.tsx` 依 `resolveStorageMode` 擇一渲染，登入時為 `RemoteStatsContent`（經 `useRemoteHistory` 讀雲端歷史），訪客與 session 載入中為 `LocalStatsContent`（本機內容；`pending` 時同樣掛它，由它依選擇器回報的顯示狀態顯示等待中提示；`pending` 有兩種來源：儲存模式未定〔等 session 確認，選擇器不交出本機資料；其中 session 無法確認時顯示狀態為 `unavailable`，見儲存三態條目〕與本機資料讀入前）；兩者共用下列計算與呈現元件。雲端歷史 loading／load-failed 時保留標題與區間篩選，只把排行榜區塊換成 `SyncStatusNotice`，焦點不遺失；失敗後改選區間即重新載入。名單 loading／load-failed 時仍整段以提示取代（不顯示標題與篩選器）。
+  統計頁入口：`app/[locale]/matchmaker/stats/page.tsx` 依 `resolveStorageMode` 擇一渲染，登入時為 `RemoteStatsContent`（經 `useRemoteHistory` 讀雲端歷史），訪客與 session 載入中為 `LocalStatsContent`（本機內容；`pending` 時同樣掛它，由它依選擇器回報的顯示狀態顯示等待中提示；`pending` 有兩種來源：儲存模式未定〔等 session 確認，選擇器不交出本機資料；其中 session 無法確認時顯示狀態為 `unavailable`，見儲存三態條目〕與本機資料讀入前）；兩者共用下列計算與呈現元件。雲端歷史 loading／load-failed 時保留標題與區間篩選，只把排行榜區塊換成 `SyncStatusNotice`，焦點不遺失；失敗後改選區間即重新載入。名單 loading／load-failed 時仍整段以提示取代（不顯示標題與篩選器）。
   統計計算為 `lib/matchmaker/player-stats.ts` 的純函式 `computePlayerStats(history, players)`
   （球員範圍為「目前名單」與「歷史紀錄」的**聯集**，回傳已排序完成），呈現層為
   `components/matchmaker/PlayerStatsTable.tsx`（九欄）。區間篩選與空狀態**重用歷史頁的既有元件**
@@ -52,10 +52,10 @@ Next.js 16 App Router + React 19 + TypeScript + Tailwind CSS v4 + shadcn/ui。**
   ⚠️ 本頁比照對戰頁形態直接持有 `useRosterStore`／`useRoundStore`，因此**載入時會經由兩個 store
   的 write effect 把三個 storage key 重新序列化回寫**（兩個 store 既有的 hydration pattern，非本頁引入）；
   頁面本身零 store setter 呼叫
-- 上述**五頁**共用 `app/matchmaker/layout.tsx` 的區段導覽（「對戰／參賽者／歷史／資料／統計」；分頁清單與 active 判定在 `lib/matchmaker/section-nav.ts`，不寫在元件內）。
+- 上述**五頁**共用 `app/[locale]/matchmaker/layout.tsx` 的區段導覽（「對戰／參賽者／歷史／資料／統計」；分頁清單與 active 判定在 `lib/matchmaker/section-nav.ts`，不寫在元件內）。
   **列印時整條區段導覽會被 `@media print` 隱藏**，新增分頁不需要另加 CSS 規則
-- `/login` — 登入頁（`LoginForm`；已登入時顯示「登出」按鈕）。**顯示哪種登入方式只看 `/api/session` 的 `signInMethods`**：`google` 為真顯示「使用 Google 登入」按鈕、`emailPassword` 為真顯示測試帳號表單，兩者皆真時按鈕在上、表單在下，兩者皆假顯示「此環境未開放登入」；快照不含 `signInMethods`（舊後端）時視為 `{ google: false, emailPassword: true }`。正式站只有 Google，本機預設只有測試帳號（`.dev.vars` 填了 Google 才多出按鈕）。Google 登入由 `lib/auth/session-client.ts` 的 `startGoogleSignIn()` 發起：POST `/api/auth/sign-in/social`（`provider: "google"`、`callbackURL: "/"`、`errorCallbackURL: "/login"`），**只接受 `https:` 的回應 `url`** 才整頁導向（防止回應被竄改成 `javascript:` 等協定），絕不 throw、失敗回 `{ ok: false }`；`navigate` 參數只為單元測試替換導向。登入入口（navbar 的 `AccountEntry`）是否出現仍只看 `authEnabled`。**不在 navbar 的 `NAV_LINKS`**，由 navbar 的帳號圖示（`AccountEntry`）進入。帳號入口在所有寬度顯示（窄螢幕的空間由 `NAV_ITEM_BASE` 的連結內距與 navbar 容器間距讓出），載入中與 auth 停用時以隱形佔位元素保留寬度，回應前後導航連結位置不變
-- 未匹配路由 — 由 `app/not-found.tsx`（Server Component）顯示中文 404 頁，HTTP 404、含「回首頁」「前往對戰分配」；`/api/*` 不經此頁（仍由 proxy 轉發後端）
+- `/login` — 登入頁（`LoginForm`；已登入時顯示「登出」按鈕）。**顯示哪種登入方式只看 `/api/session` 的 `signInMethods`**：`google` 為真顯示「使用 Google 登入」按鈕、`emailPassword` 為真顯示測試帳號表單，兩者皆真時按鈕在上、表單在下，兩者皆假顯示「此環境未開放登入」；快照不含 `signInMethods`（舊後端）時視為 `{ google: false, emailPassword: true }`。正式站只有 Google，本機預設只有測試帳號（`.dev.vars` 填了 Google 才多出按鈕）。Google 登入由 `lib/auth/session-client.ts` 的 `startGoogleSignIn(navigate?, redirects?)` 發起：POST `/api/auth/sign-in/social`（`provider: "google"`、`callbackURL`、`errorCallbackURL`；`redirects` 省略時預設 `/`、`/login`）。導回網址由呼叫端依語系計算——`LoginForm` 以 `useLocale()`＋`getPathname` 算出（英文為 `/en`、`/en/login`）後傳入，`lib/` 不讀語系；**只接受 `https:` 的回應 `url`** 才整頁導向（防止回應被竄改成 `javascript:` 等協定），絕不 throw、失敗回 `{ ok: false }`；`navigate` 參數只為單元測試替換導向。登入入口（navbar 的 `AccountEntry`）是否出現仍只看 `authEnabled`。**不在 navbar 的 `NAV_LINKS`**，由 navbar 的帳號圖示（`AccountEntry`）進入。帳號入口在所有寬度顯示（窄螢幕的空間由 `NAV_ITEM_BASE` 的連結內距與 navbar 容器間距讓出），載入中與 auth 停用時以隱形佔位元素保留寬度，回應前後導航連結位置不變
+- 未匹配路由 — 由 `app/global-not-found.tsx`（`experimental.globalNotFound`）依語系渲染 `app/[locale]/not-found.tsx` 的內容，HTTP 404、含「回首頁」「前往對戰分配」（英文語系為英文）；`/api/*` 不經此頁（仍由 proxy 轉發後端）
 - `app/api/[[...route]]/route.ts` — service binding proxy，把 `/api/*` 原樣轉發給 hono-pickball（瀏覽器視角 same-origin）。**不要在前端另寫 API route，後端邏輯一律放 hono-pickball**。轉發時 **`redirect: "manual"` 為必要**：binding 的 `fetch(url, init)` 預設跟隨轉址，後端的 3xx（OAuth callback 的轉址）會在 proxy 內被吞掉，瀏覽器收不到轉址與 callback 回應上的 `Set-Cookie`，登入就不會成立。實測 `next dev` 下 miniflare 的 service binding 同樣會跟隨轉址（加之前 GET `/api/auth/callback/google` 得 200 而非 3xx），所以本機與正式環境都需要這個設定
 
 matchmaker 的儲存依登入態分流（引擎的分配、評分等純邏輯仍在前端或核心套件，是刻意決策，不是待搬的後端邏輯）：
@@ -83,7 +83,7 @@ matchmaker 的儲存依登入態分流（引擎的分配、評分等純邏輯仍
 - **單元測試（Vitest + happy-dom）**，鄰近程式碼以 `*.test.ts(x)` 放置，使用 `@testing-library/react`
   - `globals: true` **只在執行期成立**：`tsconfig.json` 的 `types` 為 `["react/canary"]`，**不含 `vitest/globals`**，因此 `describe`／`it`／`expect`／`vi`／`beforeEach` 一律**必須顯式 `import ... from "vitest"`**（既有測試檔全數如此）。省略 import 時 vitest 跑得過但 `tsc --noEmit` 會失敗，root Stop hook 會擋下
   - 全域 setup `tests/setup.ts` 每個測試後自動 `cleanup()`；include `**/*.{test,spec}.{ts,tsx}`，排除 `**/e2e/**`、`.next`
-- **E2E（Playwright，`tests/e2e/specs/`）**：Chromium、Firefox、WebKit、Mobile Chrome、Mobile Safari 五個 project
+- **E2E（Playwright，`tests/e2e/specs/`）**：Chromium、Firefox、WebKit、Mobile Chrome、Mobile Safari 五個 project，另有 `user-data`、`recording`、`i18n` 三個專用 project（見下）
   - `webServer` 有**兩組**：先起 hono-pickball（:8787），再起 Next.js（:3005）。service binding 需前後端同時運行，缺一則 `/api/*` 相關 E2E 必失敗
   - `baseURL: http://localhost:3005`、`testIdAttribute: data-testid`
   - **E2E 登入夾具**：`playwright.config.ts` 的 `globalSetup`（`tests/e2e/global-setup.ts`）在 webServer 啟動後執行 migrate＋seed，再以 API 登入並存成 `tests/e2e/.auth/test-account.json`（已 gitignore）。**seed 只在 globalSetup 做，spec 不得自行 seed**：seed 會刪除同 email 的 user 並 cascade 刪除 session，使已存的 storage state 失效
@@ -92,13 +92,14 @@ matchmaker 的儲存依登入態分流（引擎的分配、評分等純邏輯仍
     - state 路徑與 skip 原因的單一來源是 `tests/e2e/helpers/storage-state.ts`
   - **`user-data` project**（第六個，Desktop Chrome、`testDir` 為 `tests/e2e/user-data/`、單 worker）：使用者資料（雲端同步）spec 只放 `tests/e2e/user-data/`，既有五個 project 維持訪客且不設 `storageState`；spec 以 `test.use({ storageState })` 取用登入態，`beforeEach` 呼叫 `tests/e2e/helpers/user-data.ts` 的 `clearTestAccountUserData()` 清空測試帳號的雲端資料（依 `USER_DATA_TABLES` 逐表刪除，含第二帳號）。spec 直接打 API 時用同檔的 `expectedUserHeaders()` 帶預期帳號標頭；換帳號 spec 為 `tests/e2e/user-data/account-switch.spec.ts`，使用 seed 衍生的第二帳號。驗收迴圈要多跑一次 `--project=user-data`（名單同步 spec 為 `tests/e2e/user-data/roster-sync.spec.ts`，回合與分槽同步 spec 為 `tests/e2e/user-data/round-sync.spec.ts`；訪客守護為 `tests/e2e/specs/matchmaker-local-mode.spec.ts`）
   - **`recording` project**（第七個，Desktop Chrome、`testDir` 為 `tests/e2e/recording/`、Chromium 假攝影機與麥克風旗標、不設 `storageState`）：錄影 E2E 只放這裡，假裝置旗標不能帶進其他瀏覽器；驗收迴圈要多跑一次 `--project=recording`
+  - **`i18n` project**（第八個，Desktop Chrome、`testDir` 為 `tests/e2e/i18n/`、不設 `storageState`）：語系路由與英文介面的 E2E 只放這裡，既有五個瀏覽器 project 維持中文；驗收迴圈要多跑一次 `--project=i18n`
 
 ### 目錄約定
 
 以下路徑皆相對 `nextjs-pickball/`：
 
-- `app/` — 各路由進入點（見「架構總覽」）＋ `layout.tsx`、`globals.css`
-- `components/` — 依功能分子目錄：`ui/`（shadcn）、`auth/`（`LoginForm`）、`guide/`（指南區塊，共用小元件在 `guide/shared/`）、`layout/`（`SiteNavbar`、`AccountEntry`、`navItemStyles`——SiteNavbar 連結與 AccountEntry 共用內距與配色）、`matchmaker/`（歷史與統計的雲端／本機分支元件：`HistoryModeSwitch`、`RemoteHistoryView`、`RemoteStatsContent`、`LocalStatsContent`）、`quiz/`、`scoreboard/`（`scoreboard/recording/` 為錄影懸浮框、離開確認框與 Blob 下載樣板 `downloadBlob.ts`）、`sync/`（`SyncStatusNotice`，同步狀態單行提示；`unavailable` 時另附「先用這台裝置的資料」按鈕，按鈕在 `role="status"` 之外；`LocalFallbackBanner`，本機備援期間常駐的固定定位提示，掛在 `app/layout.tsx`）、`tour/`
+- `app/` — `[locale]/`（各路由進入點與 `layout.tsx`，見「架構總覽」）、`site-document.tsx`、`global-not-found.tsx`、`fonts.ts`、`globals.css`、`api/`（不在 `[locale]` 下）
+- `components/` — 依功能分子目錄：`ui/`（shadcn）、`auth/`（`LoginForm`）、`guide/`（指南區塊，共用小元件在 `guide/shared/`）、`layout/`（`SiteNavbar`、`AccountEntry`、`navItemStyles`——SiteNavbar 連結與 AccountEntry 共用內距與配色）、`matchmaker/`（歷史與統計的雲端／本機分支元件：`HistoryModeSwitch`、`RemoteHistoryView`、`RemoteStatsContent`、`LocalStatsContent`）、`quiz/`、`scoreboard/`（`scoreboard/recording/` 為錄影懸浮框、離開確認框與 Blob 下載樣板 `downloadBlob.ts`）、`sync/`（`SyncStatusNotice`，同步狀態單行提示；`unavailable` 時另附「先用這台裝置的資料」按鈕，按鈕在 `role="status"` 之外；`LocalFallbackBanner`，本機備援期間常駐的固定定位提示，掛在 `app/site-document.tsx`）、`tour/`
   - `guide/HeroTourCta` 是 **server component 例外**（其餘 guide 元件皆標 `"use client"`）；其行為由 **tour-experience** capability 規範，不屬 pickleball-guide-page
 - `hooks/` — 依 capability 分組。跨 capability 歸屬清單的**單一來源**是 `openspec/specs/pickleball-guide-page/spec.md` 的「互動行為由三支 hooks 提供且各有 smoke test」Requirement——**任何** capability 新增 hook 時，其 change 須一併更新該清單（歷史上曾漏更新導致規格失真）：
   - pickleball-guide-page：`useScrollShadow`、`useScrollSpy`、`useScrolledPast`
@@ -130,12 +131,28 @@ matchmaker 的儲存依登入態分流（引擎的分配、評分等純邏輯仍
   - **瀏覽器 I/O 擺放慣例**（repo 級慣例）：`localStorage` 讀寫放 `lib/`（如 `matchmaker/round-storage.ts`、`scoreboard/storage.ts`）；`Blob`／`<a download>`／`File.text()` 等下載與選檔樣板放**元件層**（如 `components/matchmaker/downloadTextFile.ts`、`FileTextPicker.tsx`）。唯一例外：`lib/matchmaker/scene-canvas.ts`——canvas 繪製與 Blob 下載不可分割，理由見下方 TDD 例外清單與該檔檔頭
 - `data/` — `guide/`、`quiz/`、`tour/` 純 TS 資料檔
 
+### 多語系（i18n）
+
+使用 next-intl（`middleware.ts` 的 `createMiddleware(routing)`）。語系設定的**唯一來源**是 `i18n/routing.ts`：`zh-TW`（預設、網址不帶前綴，`/zh-TW/*` 轉址到無前綴）與 `en`（`/en/*`）；不依瀏覽器語言轉址、不寫語系 cookie（`localeDetection: false`、`localeCookie: false`）。matcher 排除 `api`、`_next`、`_vercel` 與帶副檔名的路徑。
+
+- **目錄**：`i18n/`（`routing`、`request`〔不讀 cookie／header，否則頁面退化為動態〕、`navigation`、`html-lang`、`seo`、`locale-path`、`pick-messages`、`client-namespaces`、`icu-arguments`、`hardcoded-han-allowlist`）；`messages/{zh-TW,en}.json`，`zh-TW.json` 是 key 的唯一定義（`global.d.ts` 以 `AppConfig` 宣告型別），頂層 key 為 namespace、各層 camelCase、深度 ≤ 3，兩檔 key 集合與 ICU 參數須一致（`messages/messages.test.ts` 守住）。中文值搬進翻譯檔時須與原字面量逐字相同
+- **文件外殼**：`app/site-document.tsx` 是 `<html lang>`、`<body>`、`SiteNavbar`、`LocalFallbackBanner`、`ViewTransition`、`NextIntlClientProvider` 的唯一外殼；`app/[locale]/layout.tsx`（`generateStaticParams`、`dynamicParams = false`、`hasLocale`、`setRequestLocale`、依語系的 `metadata` 與 `/en` 的 noindex；`dynamicParams = false` **不可移除**：帶副檔名的網址如 `/foo.txt` 不經中間件、會以 `foo.txt` 成為 `[locale]`，沒有它就進 layout 才 `notFound()`，root layout 之上沒有 not-found boundary，SSR 會退化成 `__next_error__` 錯誤外殼）與 `app/global-not-found.tsx`（未匹配路由的 404，以 `getLocale()` 取語系）都只是包它的薄層。`global-not-found.tsx` 另掛 `components/layout/ReloadOnPathnameChange`：Next 16.2.9 從 global-not-found 做 soft navigation 時畫面會停在 404（新樹沿用舊 404 樹的 root layout 標記而不觸發整頁載入），它在 pathname 改變時整頁重新載入，**不是多餘元件，不可移除**（根因見 change `i18n-routing-foundation` 的 design）
+- **靜態產出**：`app/[locale]/` 下每個 server page／layout 都要接 `params` 並呼叫 `setRequestLocale(locale)`。漏寫在 build 路由表**可能看不出來**（layout 與 page 共用 next-intl 的 request cache 而互相遮蔽；L1 實測於不使用 next-intl server API 的頁面），只能逐檔審查
+- **client namespace**：client 元件只收到所需的 namespace——在 `i18n/client-namespaces.ts` 的 `CLIENT_NAMESPACES` 登記範圍，由 server 端以 `pickMessages(messages, CLIENT_NAMESPACES.<範圍>)` 傳給 `NextIntlClientProvider`；只在 server 用的 namespace（`site`、`notFound`、`health`）不登記。頁面的 client 部分需要翻譯時，由該頁的 server `page.tsx`／區段 `layout.tsx` 以巢狀 `NextIntlClientProvider` 包住；巢狀 provider 的 `messages` 是**整包取代、不合併**上層，所以範圍陣列必須列出該範圍 client 元件用到的**所有** namespace（含共用的），漏列時 console 會報 `MISSING_MESSAGE`
+- **key 命名與 metadata**：頁面 `<title>` 一律用 key `metaTitle`、description 用 `metaDescription`。頁面 metadata 照 `app/[locale]/layout.tsx` 的 `generateMetadata`＋`getTranslations({ locale, namespace })` 寫；`not-found.tsx`、`health/page.tsx` 以 `import zhTW from "@/messages/zh-TW.json"` 取靜態 `metadata` 是過渡寫法（英文頁標題仍為中文），**不得照抄**，尤其不得出現在 client component（會把整份翻譯檔打進前端）。同步 server component 用 `useTranslations`，async 用 `getTranslations`
+- **非 React 模組不碰 next-intl**：`lib/**`、`hooks/**` 的純函式與 `@pickball/core` 不得匯入 next-intl，回傳 key／code＋參數，由元件層翻譯
+- **導覽**：`Link`、`useRouter`、`usePathname`、`redirect`、`permanentRedirect`、`getPathname` 一律從 `@/i18n/navigation` 匯入（會保留目前語系）；直接匯入 `next/link` 或 `next/navigation` 的這些 API 會被 ESLint `no-restricted-imports` 擋下（測試檔與 `tests/**` 除外；`notFound` 等其他 API 不限）。從 DOM 取得的站內網址先以 `i18n/locale-path.ts` 的 `splitLocalePrefix` 拆出語系再導覽，不自行處理 `/en` 前綴；寫死站內路徑的原生 `<a>` 改用 `Link`
+- **server component 內不要用 `Button asChild` 包 `@/i18n/navigation` 的 `Link`**，要把按鈕抽成 client 元件（範例 `components/layout/NotFoundActions.tsx`，文字由 server 端取翻譯後以 props 傳入）：server 端的 next-intl `Link` 取語系時會 suspend，被 Radix Slot 包住時，頁面文件載入後的 hydration 偶發 `Slot failed to slot onto its children`（404 頁修正前實測直接開啟 6/12、站內導覽 5/12；站內導覽到 global-not-found 一律整頁載入，沒有 soft navigation）；client 端 `Link` 以 `useLocale` 同步取語系，不會 suspend
+- **單元測試替身**：`tests/setup.ts` 全域 mock `next-intl`（以真實翻譯檔渲染，預設 `zh-TW`）與 `@/i18n/navigation`（轉接回 `next/link`／`next/navigation`，既有對 `next/navigation` 的 mock 仍有效）；要測英文用 `tests/i18n-mock.ts` 的 `setTestLocale("en")`，每個測試後自動還原。`tests/i18n-mock.ts` **不得匯入 `"next-intl"`**（會循環）。替身的已知落差：`setTestLocale("en")` 下替身的 `Link`／`useRouter().push` **不會補 `/en` 前綴**（只有 `getPathname` 依語系計算），要驗證前綴須在檔內 `vi.unmock("@/i18n/navigation")`（範例 `i18n/navigation.test.tsx`）或改用 E2E。`vitest.config.ts` 的 `server.deps.inline: ["next-intl"]` 不可移除
+- **寫死漢字守門**：`i18n/hardcodedHan.test.ts` 掃描產品原始碼的字串、樣板字串、JSX 文字與屬性（註解不算）；尚未翻譯的檔案列在 `i18n/hardcoded-han-allowlist.ts`，**清單只減不增**——翻譯某目錄時先把它從清單移除（紅燈）再搬字串（綠燈），清單內已無漢字的項目會被判為過期。清單內的 `reason` 用英文（`i18n/` 本身也在掃描範圍）
+- **`.next` 清除**：搬移或新增路由檔後、切換到路由結構不同的分支後（例如 `app/[locale]/` 搬移前後）、每次 build／preview 前，先停 dev server 再 `rm -rf .next`；dev server panic（`AppPageLoaderTree no longer exists`）或 E2E 大量「waiting for navigation」逾時，先懷疑漏清
+
 ### TDD（spec-driven）
 
 `openspec/` 在 repo root，openspec CLI 一律從 repo root 執行；規格內引用本 workspace 的檔案路徑須帶 `nextjs-pickball/` 前綴。本 workspace 的 TDD 適用範圍與例外層（原 `openspec/config.yaml` 所載；該檔現在只放 `schema` 與 `context` 兩項設定，不含規則內文）：
 
 - `app/**`、`components/**`、`hooks/**`、`lib/**`、`data/**` 下的行為邏輯模組採 TDD：先寫失敗測試 → 實作至綠 → refactor（三步規則與紅燈要求見 root CLAUDE.md）
-- 例外（不強制 TDD，鼓勵補 smoke / E2E）：純樣式檔（`*.css`）、型別檔（`*.d.ts`）、入口與配置（`app/**/page.tsx`、`app/**/layout.tsx`、`app/not-found.tsx`、各種 `*.config.*`、`wrangler.jsonc`、`components.json`、`tsconfig.json`）、API proxy route、Playwright E2E 與測試基礎建設（`tests/**`）、`lib/matchmaker/scene-canvas.ts`（canvas 繪製與下載：所有決策都已在 `ExportScene` 內定死，本檔零分支、happy-dom 無 2D context，改以 `tests/e2e/specs/visual-export.spec.ts` 驗收，理由見該檔檔頭）、`lib/scoreboard/recording/browser-deps.ts`（把真實 `getUserMedia`、`MediaRecorder`、`window` 事件、`performance.now`、計時器包成 store 的 deps；happy-dom 沒有這些 API，邏輯都在以假 deps 做 TDD 的 `session-store.ts`，本檔只做轉接，以 `tests/e2e/recording/` 驗收，理由見該檔檔頭）
+- 例外（不強制 TDD，鼓勵補 smoke / E2E）：純樣式檔（`*.css`）、型別檔（`*.d.ts`）、入口與配置（`app/**/page.tsx`、`app/**/layout.tsx`、`app/[locale]/not-found.tsx`、`app/global-not-found.tsx`、`app/site-document.tsx`、`middleware.ts`、各種 `*.config.*`、`wrangler.jsonc`、`components.json`、`tsconfig.json`）、API proxy route、Playwright E2E 與測試基礎建設（`tests/**`）、`lib/matchmaker/scene-canvas.ts`（canvas 繪製與下載：所有決策都已在 `ExportScene` 內定死，本檔零分支、happy-dom 無 2D context，改以 `tests/e2e/specs/visual-export.spec.ts` 驗收，理由見該檔檔頭）、`lib/scoreboard/recording/browser-deps.ts`（把真實 `getUserMedia`、`MediaRecorder`、`window` 事件、`performance.now`、計時器包成 store 的 deps；happy-dom 沒有這些 API，邏輯都在以假 deps 做 TDD 的 `session-store.ts`，本檔只做轉接，以 `tests/e2e/recording/` 驗收，理由見該檔檔頭）
 - **純呈現型元件不強制單元 TDD**（以 Playwright E2E 驗收）；行為邏輯下放 `hooks/`、`lib/` 再對其做 TDD
 - 規格情境用 Given/When/Then 撰寫，行為邏輯情境須可直接對應到 Vitest test case
 
@@ -155,4 +172,4 @@ matchmaker 的儲存依登入態分流（引擎的分配、評分等純邏輯仍
 - 所有註解與說明使用繁體中文（台灣用語）；程式碼命名使用英文
 - TypeScript `strict`、`verbatimModuleSyntax` 皆開啟——匯入純型別時需使用 `import type`
 - 使用 window / IntersectionObserver / useState 的元件務必標 `"use client"`；純靜態內容可留在 server component
-- 新增字型時於 `app/layout.tsx` 透過 `next/font/google` 載入，並在 `app/globals.css` 的 `@theme inline` 註冊對應 `--font-*` 變數才能被 Tailwind `font-*` utility class 取用
+- 新增字型時於 `app/fonts.ts` 透過 `next/font/google` 載入，並在 `app/globals.css` 的 `@theme inline` 註冊對應 `--font-*` 變數才能被 Tailwind `font-*` utility class 取用

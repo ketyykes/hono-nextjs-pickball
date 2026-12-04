@@ -52,6 +52,12 @@ export default defineConfig({
         },
       },
     },
+    // 語系路由與英文介面的 spec；不設 storageState，維持訪客狀態
+    {
+      name: "i18n",
+      testDir: "./tests/e2e/i18n",
+      use: { ...devices["Desktop Chrome"] },
+    },
   ],
   webServer: [
     {

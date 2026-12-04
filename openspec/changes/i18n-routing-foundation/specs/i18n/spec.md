@@ -6,7 +6,7 @@
 
 前端 SHALL 支援 `zh-TW`（預設）與 `en` 兩個語系，語系只由網址決定：中文網址不帶前綴且與變更前完全相同；英文網址以 `/en` 開頭；帶 `/zh-TW` 前綴的網址 MUST 轉址到不帶前綴的同一路徑（保留查詢字串）。SHALL NOT 依 `Accept-Language` 或 cookie 自動導向，語系路由 SHALL NOT 寫入任何 cookie。
 
-設定的唯一來源為 `nextjs-pickball/i18n/routing.ts`（`defineRouting`：`locales: ["zh-TW", "en"]`、`defaultLocale: "zh-TW"`、`localePrefix: "as-needed"`、`localeDetection: false`）；請求攔截為 `nextjs-pickball/middleware.ts`（next-intl `createMiddleware(routing)`）。所有頁面與 layout 位於 `nextjs-pickball/app/[locale]/` 之下。
+設定的唯一來源為 `nextjs-pickball/i18n/routing.ts`（`defineRouting` 除兩個語系外另設 `localePrefix: "as-needed"`、`localeDetection: false`、`localeCookie: false`）；請求攔截為 `nextjs-pickball/middleware.ts`。所有頁面與 layout 位於 `nextjs-pickball/app/[locale]/` 之下。
 
 #### Scenario: 兩個語系的首頁
 
@@ -141,12 +141,12 @@
 
 - **GIVEN** 前後端 dev server 皆已啟動
 - **WHEN** 以 HTTP 請求取得 `/` 與 `/en` 的 HTML
-- **THEN** 兩者都不含 `health` 與 `notFound` namespace 中的值（例如「API 連線狀態」「API connection status」「找不到這個頁面」與 `notFound.description` 的英文值）
+- **THEN** 兩者都不含 `health` namespace 中的值（例如「API 連線狀態」「API connection status」）。`notFound` 的文案不列入此檢查：`app/[locale]/layout.tsx` 的 not-found boundary 由 Next 預先渲染並內嵌在每一頁的 RSC payload（`main` 的 root `not-found.tsx` 即如此），那是框架輸出的元件內容，不是 `NextIntlClientProvider` 序列化的 messages
 - **驗收**：`nextjs-pickball/tests/e2e/i18n/routing.spec.ts`，test 名稱「頁面 HTML 不含其他路由的翻譯文案」
 
 ### Requirement: 站內導覽保留目前語系
 
-站內連結與程式導覽 SHALL 保留目前語系（在 `/en/...` 導覽後仍在 `/en/...`，中文頁與變更前相同），一律使用 `nextjs-pickball/i18n/navigation.ts` 由 `createNavigation(routing)` 產生的 `Link`、`useRouter`、`usePathname`、`redirect`、`getPathname`。`Link` 與 `router.push`／`router.replace` MUST 原樣轉傳 `transitionTypes` 等選項。`usePathname` 回傳去除語系前綴的路徑，`lib/navActive.ts` 與 `lib/matchmaker/section-nav.ts` 的 active 判定因此不需修改。
+站內連結與程式導覽 SHALL 保留目前語系（在 `/en/...` 導覽後仍在 `/en/...`，中文頁與變更前相同），一律使用 `nextjs-pickball/i18n/navigation.ts` 由 `createNavigation(routing)` 產生的 `Link`、`useRouter`、`usePathname`、`redirect`、`permanentRedirect`、`getPathname`。`Link` 與 `router.push`／`router.replace` MUST 原樣轉傳 `transitionTypes` 等選項。`usePathname` 回傳去除語系前綴的路徑，`lib/navActive.ts` 與 `lib/matchmaker/section-nav.ts` 的 active 判定因此不需修改。
 
 #### Scenario: Link 與 router 帶語系前綴並轉傳過場類型
 
@@ -226,9 +226,9 @@
 
 #### Scenario: 字串、樣板字串、JSX 文字與 JSX 屬性中的漢字會被找出
 
-- **GIVEN** 一段原始碼片段，第 1 行字串常值、第 2 行樣板字串、第 3 行 JSX 文字、第 4 行 JSX 屬性字串各含漢字，第 5 行只有英文字串
+- **GIVEN** 一段原始碼片段，第 1 行字串常值、第 2 行樣板字串、第 3 行 JSX 文字、第 4 行 JSX 屬性字串各含漢字，第 5 行只有英文字串，第 6～8 行為漢字只在樣板字串中段、只在尾段、無插值的樣板字串
 - **WHEN** 以掃描函式檢查該片段
-- **THEN** 命中清單恰為第 1～4 行
+- **THEN** 命中清單恰為第 1～4、6～8 行
 - **驗收**：`nextjs-pickball/i18n/hardcodedHan.test.ts`，it 名稱「字串、樣板字串、JSX 文字與 JSX 屬性中的漢字會被找出」
 
 #### Scenario: 寫死的漢字都在允許清單內

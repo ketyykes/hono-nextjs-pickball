@@ -80,7 +80,7 @@
 | `只保留指定的 namespace，未列出的不會出現在結果`（`i18n/pick-messages.test.ts`） | pickMessages 只保留指定的 namespace | 輸入三個 namespace，挑 `["notFound"]` → `Object.keys` 恰為 `["notFound"]`，值 `toBe` 原物件 | 每頁 HTML 大小的根本保證；真紅（模組不存在） | unit |
 | `未指定任何 namespace 時回傳空物件`（同檔） | pickMessages 只保留指定的 namespace | `pickMessages(messages, [])` → `{}` | L1 的 `shell` 為空陣列 | unit |
 | `client namespace 登記表列出的 namespace 都存在於翻譯檔`（`messages/messages.test.ts`） | 登記表的 namespace 都存在 | 走訪 `CLIENT_NAMESPACES` 的每個值，每個 namespace 都是兩檔的頂層 key | 打錯字時 provider 會靜默少傳；真紅 | unit |
-| `頁面 HTML 不含其他路由的翻譯文案`（`tests/e2e/i18n/routing.spec.ts`） | 頁面 HTML 不含其他路由的翻譯 | `request.get("/")`、`request.get("/en")` 的 body 不含「API 連線狀態」「API connection status」「找不到這個頁面」與 `notFound.description` 的英文值 | S0 量到全量序列化；真紅（`main` 的 `/en` 不存在，回應的是含「找不到這個頁面」的中文 404 HTML；4.3 路由與 `pickMessages` 到位後轉綠）。注意：轉綠後它守的是「server 專用 namespace 不進 client」，不是 `/en` 存在與否 | e2e |
+| `頁面 HTML 不含其他路由的翻譯文案`（`tests/e2e/i18n/routing.spec.ts`） | 頁面 HTML 不含其他路由的翻譯 | `request.get("/")`、`request.get("/en")` 的 body 不含「API 連線狀態」「API connection status」（`notFound` 文案不檢查：layout 的 not-found boundary 會內嵌於每頁 RSC payload，apply 期 C 組實測，見 design Open Questions） | S0 量到全量序列化；真紅（`main` 的 `/en` 不存在，回應的是 404 HTML 而非首頁；4.3 路由與 `pickMessages` 到位後轉綠）。注意：轉綠後它守的是「server 專用 namespace 不進 client」，不是 `/en` 存在與否 | e2e |
 
 ### Requirement: 站內導覽保留目前語系
 
@@ -88,7 +88,7 @@
 |-----------|----------|-----------|-----------|------|
 | `Link 在英文語系帶 /en 前綴並原樣轉傳 transitionTypes`（`i18n/navigation.test.tsx`） | Link 與 router 帶語系前綴並轉傳過場類型 | `vi.unmock` 兩個全域替身；`vi.mock("next/link")` 捕捉 props；在 `locale="en"` 的真實 provider 內渲染 → 捕捉到 `href === "/en/tour"`、`transitionTypes` 等於 `["nav-forward"]` | View Transition 的可自動化部分；真紅（`i18n/navigation.ts` 不存在） | unit |
 | `useRouter().push 在英文語系帶 /en 前綴並原樣轉傳 transitionTypes`（同檔） | Link 與 router 帶語系前綴並轉傳過場類型 | `vi.mock("next/navigation")` 的 `useRouter` 回傳假 `push`；呼叫 next-intl 的 `push("/", { transitionTypes: ["nav-back"] })` → 假 `push` 收到 `"/en"` 與含 `transitionTypes: ["nav-back"]` 的物件 | 同上 | unit |
-| `英文語系下 navbar 導覽維持 /en 前綴且 active 判定正確`（`tests/e2e/i18n/routing.spec.ts`） | 英文語系下 navbar 導覽 | `/en` 點 navbar 計分板連結 → `toHaveURL(/\/en\/scoreboard$/)`、`lang="en"`；`/en/matchmaker/players` 的對戰分配連結 `aria-current="page"`、`href="/en/matchmaker"` | 18 個匯入替換的整合驗收；真紅（替換前 `next/link` 導向 `/scoreboard`） | e2e |
+| `英文語系下 navbar 導覽維持 /en 前綴且 active 判定正確`（`tests/e2e/i18n/routing.spec.ts`） | 英文語系下 navbar 導覽 | `/en` 點 navbar 計分板連結（以 `href` 定位，navbar 文案在 L1 仍為中文）→ `toHaveURL(/\/en\/scoreboard$/)`、`lang="en"`；`/en/matchmaker/players` 的對戰分配連結 `aria-current="page"`、`href="/en/matchmaker"` | 18 個匯入替換的整合驗收；真紅（替換前 `next/link` 導向 `/scoreboard`） | e2e |
 
 ### Requirement: 從 DOM 取得的站內網址拆出語系再導覽
 
@@ -96,7 +96,7 @@
 |-----------|----------|-----------|-----------|------|
 | `帶 /en 前綴的站內路徑拆出 en 語系與去前綴路徑`（`i18n/locale-path.test.ts`） | 拆解帶語系前綴的站內路徑 | 三組輸入依序 `toEqual` spec 的三個物件 | 錄影離開確認的修正核心；真紅（模組不存在） | unit |
 | `不帶前綴的路徑視為預設語系且路徑不變`（同檔） | 不帶前綴的路徑視為預設語系 | `/matchmaker`、`/english`、`/` → `zh-TW` 且 `href` 不變 | `/english` 是前綴相似的陷阱 | unit |
-| `英文語系下錄影中確認離開後導向帶 /en 前綴的頁面`（`tests/e2e/recording/i18n-leave.spec.ts`） | 英文語系下錄影離開確認後保留語系 | `/en/scoreboard` 開錄影並開始 → 點 navbar 對戰分配 → 確認框按「仍要離開」→ `toHaveURL(/\/en\/matchmaker$/)`、看不到「找不到這個頁面」 | 匯入替換後 next-intl 的 `push` 會重複加前綴；真紅（5.2 替換後、5.6 修正前得到 `/en/en/matchmaker`） | e2e |
+| `英文語系下錄影中確認離開後導向帶 /en 前綴的頁面`（`tests/e2e/recording/i18n-leave.spec.ts`） | 英文語系下錄影離開確認後保留語系 | `/en/scoreboard` 開錄影並開始 → 點 navbar 對戰分配 → 確認框按「仍要離開」→ 網址 pathname 恰為 `/en/matchmaker`（正規式未錨定開頭會讓 `/en/en/matchmaker` 誤通過）、對戰頁的 `data-testid="match-stage-region"` 可見（正面確認到達），且「Page not found」與「找不到這個頁面」皆 0 筆（排除中英 404） | 匯入替換後 next-intl 的 `push` 會重複加前綴；真紅（5.2 替換後、5.6 修正前得到 `/en/en/matchmaker`） | e2e |
 
 ### Requirement: 寫死站內路徑的原生連結改用 Link
 
@@ -116,8 +116,8 @@
 
 | Test name | Scenario | Assertion | Why first | Tier |
 |-----------|----------|-----------|-----------|------|
-| `註解中的漢字不列入`（`i18n/hardcodedHan.test.ts`） | 註解中的漢字不列入 | 片段只在三種註解含漢字 → 命中 `[]` | 掃描器的負向邊界；真紅（測試檔與掃描器同 commit，允許清單模組不存在） | unit |
-| `字串、樣板字串、JSX 文字與 JSX 屬性中的漢字會被找出`（同檔） | 字串、樣板字串、JSX 文字與 JSX 屬性中的漢字會被找出 | 五行片段 → 命中 `[1, 2, 3, 4]` | 掃描器的正向邊界 | unit |
+| `註解中的漢字不列入`（`i18n/hardcodedHan.test.ts`） | 註解中的漢字不列入 | 片段只在三種註解（含字串前的前導區塊註解）含漢字 → 命中 `[]` | 掃描器的負向邊界；真紅（測試檔與掃描器同 commit，允許清單模組不存在） | unit |
+| `字串、樣板字串、JSX 文字與 JSX 屬性中的漢字會被找出`（同檔） | 字串、樣板字串、JSX 文字與 JSX 屬性中的漢字會被找出 | 八行片段（含樣板字串只在中段、只在尾段、無插值三種）→ 命中 `[1, 2, 3, 4, 6, 7, 8]` | 掃描器的正向邊界 | unit |
 | `原始碼中寫死的漢字都在允許清單內`（同檔） | 寫死的漢字都在允許清單內；本 change 已翻譯的檔案不在清單內 | 全範圍掃描，未被涵蓋的 `檔案:行號` 為 `[]`；掃描檔數 > 0 | 整批完成判準 3；真紅（6.5 時允許清單模組 `i18n/hardcoded-han-allowlist.ts` 不存在，無法解析 import；`not-found.tsx`、`health/page.tsx` 已於 6.2、6.4 翻譯，不是紅燈來源） | unit |
 
 ### Requirement: 寫死漢字的允許清單只減不增
@@ -135,7 +135,7 @@
 | Test name | Scenario | Assertion | Why first | Tier |
 |-----------|----------|-----------|-----------|------|
 | `英文語系的 404 頁顯示英文標題、說明與兩個導回連結`（`app/[locale]/not-found.en.test.tsx`） | 英文語系的 404 元件以英文呈現 | `setTestLocale("en")` 後渲染 `NotFound`：`h1`「Page not found」；`main` 內段落不含中日韓字元；連結「Back to home」「Go to Matchmaker」皆 `data-slot="button"` | 試點翻譯的元件層；真紅（`not-found.tsx` 仍為中文字面量） | unit |
-| `英文未知路徑回 404，SSR HTML 帶 lang en、英文 h1 與英文標題`（`tests/e2e/i18n/routing.spec.ts`） | 英文未知路徑的 SSR HTML 完整 | `request.get("/en/no-such-page")`、`("/en/matchmaker/xyz")`：status 404；body 含 `<html lang="en"`、`<title>Page Not Found \| Pickleball Guide</title>`、`>Page not found</h1>`；不含 `__next_error__` | S0 的 SSR 外殼退化；真紅（4.2 時 `/en/*` 不存在；4.3 後到 6.2 前 h1 仍為中文） | e2e |
+| `英文未知路徑回 404，SSR HTML 帶 lang en、英文 h1 與英文標題`（`tests/e2e/i18n/routing.spec.ts`） | 英文未知路徑的 SSR HTML 完整 | `request.get("/en/no-such-page")`、`("/en/matchmaker/xyz")`：status 404；body 含 `<html lang="en"`、`<title>Page Not Found \| Pickleball Guide</title>`、`>Page not found</h1>`；不含 `__next_error__`；body 的 `<main>` 區段內含 `href="/en/matchmaker"` 與 `href="/en"`（限定 main，navbar 也有同 href）；`page.goto` 同路徑後 `main` 的 `innerText` 不含中日韓字元 | S0 的 SSR 外殼退化；真紅（4.2 時 `/en/*` 不存在；4.3 後到 6.2 前 h1 仍為中文） | e2e |
 | `英文 404 頁的導回連結帶 /en 前綴`（同檔） | 英文 404 頁的導回連結保留語系 | `/en/no-such-page` 點 `main` 的「Back to home」→ `toHaveURL(/\/en$/)`、`lang="en"` | 404 頁的 `Link` 替換；真紅 | e2e |
 
 ### Requirement: 全站未匹配路由顯示中文 404 頁
@@ -146,7 +146,10 @@
 | `404 頁顯示中文標題、說明與回首頁、前往對戰分配兩個連結`（同檔，既有） | 404 頁顯示中文標題、說明與兩個導回連結 | 不變；改用 `useTranslations` 後在全域替身下仍綠 | regression guard；中文逐字不變的證據 | unit |
 | `造訪不存在的路徑回應 404 並顯示中文說明與導回連結`（`tests/e2e/specs/site-not-found.spec.ts`，既有） | 造訪不存在的路徑回應 404 並顯示中文 404 頁 | 不變（`<title>` 由 `global-not-found` 的 `generateMetadata` 提供） | regression guard；S0 在此 spec 第 9 行踩到標題被 layout 蓋掉 | e2e |
 | `中文未知路徑回 404，SSR HTML 帶 lang zh-Hant、中文 h1 與中文標題`（`tests/e2e/i18n/routing.spec.ts`） | 中文未知路徑的 SSR HTML 完整 | `request.get("/no-such-page")`、`("/matchmaker/xyz")`：404；含 `<html lang="zh-Hant"`、`<title>找不到頁面 \| 匹克球指南</title>`、`>找不到這個頁面</h1>`；不含 `__next_error__` | S0 的 SSR 外殼退化；regression guard（`main` 即成立，4.2 寫下時為綠），守 4.3 搬移後不得退化 | e2e |
+| `不經語系路由的非法語系網址回 404，SSR HTML 為完整中文 404 頁`（`tests/e2e/i18n/routing.spec.ts`） | 不經語系路由的非法語系網址回應完整 404 | `request.get("/foo.txt")`：404；含 `<html lang="zh-Hant"`、`<title>找不到頁面 \| 匹克球指南</title>`、`>找不到這個頁面</h1>`；不含 `__next_error__` | E2E 驗收（合併前 gate）；實作期間不跑 E2E，未觀察紅燈；leader 以 curl 在 dev 與 build+start 實測修正前為 `__next_error__` | e2e |
 | `404 頁點擊回首頁後導回首頁`（既有） | 從 404 頁點擊回首頁 | 不變 | regression guard | e2e |
+| `直接開啟或站內導覽進入 404 頁時正常渲染且不出現 Slot 錯誤`（`tests/e2e/i18n/routing.spec.ts`，verify 第 2 輪 S3 追加，合併前 gate 失敗後改寫） | 直接開啟或站內導覽進入 404 頁 | 收集 `pageerror` 與 console error；`/nope`、`/en/nope` 各直接開啟三次，另分別自 `/`、`/en` 等 `window.history.state.__NA` 為 `true`（app router 已 commit）後以 `page.evaluate` 呼叫 `window.next.router.push` 導覽一次 → 每次網址 pathname 為該路徑、`main` 內 h1「找不到這個頁面」／「Page not found」可見；最後含 `Slot failed` 的訊息為 `[]` | E2E 驗收（合併前 gate）。Slot 錯誤發生在 404 文件載入後的 hydration，站內導覽在 Next 16.2.9 一律退回整頁載入，故以文件載入次數守門；修正前實測直接開啟 6/12、站內導覽 5/12 出錯（見 design「合併前 gate 失敗處置」），每語系四次、共八次載入，依修正前實測出錯率（約 46%）估算退化漏抓機率約 1%（Stage 2 指出此估算偏樂觀；實測偵測力以 mutation 為準：換回 `091e6aa^` 的 `not-found.tsx` 跑 `--repeat-each=5` 為 5/5 紅，見 design「合併前 gate 失敗處置」） | e2e |
+| `初次渲染不重新載入頁面`、`pathname 未改變的重新渲染不重新載入頁面`、`pathname 改變後以整頁重新載入取得新網址的文件`、`不輸出任何 DOM`（`components/layout/ReloadOnPathnameChange.test.tsx`，apply 期追加） | 從 404 頁點擊回首頁（單元層補強） | mock `usePathname` 與 `window.location.reload`：初次渲染與 pathname 不變時不呼叫 `reload`；pathname 改變後呼叫一次；`container` 為空 | 繞過 Next 16.2.9 從 global-not-found soft navigation 停在 404 的迴歸；RED 與 GREEN 同 commit（見 design），無法機械複驗 | unit |
 | `app、components、data、lib、hooks 的介面文字不含 emoji 或 emoji 類符號`（`app/emojiFree.test.ts`，既有） | 404 頁文案不含 emoji | 不變（掃描 `app/` 遞迴，涵蓋 `[locale]/` 與 `global-not-found.tsx`） | regression guard | unit |
 
 ## api-connectivity
@@ -155,8 +158,8 @@
 
 | Test name | Scenario | Assertion | Why first | Tier |
 |-----------|----------|-----------|-----------|------|
-| `英文 health 頁主內容為英文且不含中日韓字元`（`tests/e2e/i18n/routing.spec.ts`） | 英文 health 頁主內容為英文 | `/en/health`：200、`lang="en"`、`[data-testid=health-status]` 的 `data-status="ok"`、卡片標題「API connection status」、`main` 的 `innerText` 不命中中日韓 pattern | 試點翻譯（async server page 的 `getTranslations` 路徑）；真紅 | e2e |
-| `中文 health 頁的標題與欄位標籤維持原文`（同檔） | 中文 health 頁文字不變 | `/health`：卡片標題「API 連線狀態」；`main` 文字含 `service：` | 中文逐字不變；regression guard（`main` 即成立） | e2e |
+| `英文 health 頁主內容為英文且不含中日韓字元`（`tests/e2e/i18n/routing.spec.ts`） | 英文 health 頁主內容為英文 | `/en/health`：200、`lang="en"`、`[data-testid=health-status]` 的 `data-status="ok"`、卡片標題「API connection status」、`main` 的 `innerText` 不命中中日韓 pattern，也不含 `health.` 開頭的 key 路徑（ICU 參數名稱不符時的退回顯示） | 試點翻譯（async server page 的 `getTranslations` 路徑）；真紅 | e2e |
+| `中文 health 頁的標題與欄位標籤維持原文`（同檔） | 中文 health 頁文字不變 | `/health`：卡片標題「API 連線狀態」；`main` 文字含 `service：`、不含 `health.` 開頭的 key 路徑 | 中文逐字不變；regression guard（`main` 即成立） | e2e |
 
 ### Requirement: `/health` 為內部診斷路由
 
@@ -267,13 +270,13 @@
 |------|-----------|
 | C1 | 三段 typecheck：`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball -r exec tsc --noEmit`、`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball --filter ./hono-pickball typecheck`、`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball --filter ./packages/pickball-core typecheck` 皆 exit 0 |
 | C2 | `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball lint`（雙鎖）0 errors、warning 數不多於基線（3） |
-| C3 | `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball test`（雙鎖）三組皆綠；前端檔數＝基線＋12（`i18n/` 7、`messages/` 1、`tests/i18n-mock.test.tsx` 1、`not-found.en` 1、`session-client.redirects` 1、`LoginForm.locale` 1）、測試數＝基線＋32（html-lang 1、locale-path 2、seo 2、pick-messages 2、icu-arguments 3、messages 6、navigation 2、i18n-mock 4、hardcodedHan 5、not-found.en 1、session-client.redirects 1、LoginForm.locale 2、emojiFree 新增 1）；後端與核心＝基線 |
+| C3 | `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball test`（雙鎖）三組皆綠；前端檔數＝基線＋13（`i18n/` 7、`messages/` 1、`tests/i18n-mock.test.tsx` 1、`not-found.en` 1、`session-client.redirects` 1、`LoginForm.locale` 1、`components/layout/ReloadOnPathnameChange.test.tsx` 1〔apply 期追加，見 design「404 頁 soft navigation 迴歸」〕）、測試數＝基線＋36（html-lang 1、locale-path 2、seo 2、pick-messages 2、icu-arguments 3、messages 6、navigation 2、i18n-mock 4、hardcodedHan 5、not-found.en 1、session-client.redirects 1、LoginForm.locale 2、emojiFree 新增 1、ReloadOnPathnameChange 4）；後端與核心＝基線 |
 | C4 | `rm -rf /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball/.next` 後 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball build`（雙鎖）exit 0；前端路由表：`/[locale]`、`/[locale]/{login,matchmaker,matchmaker/data,matchmaker/history,matchmaker/players,matchmaker/stats,quiz,tour}` 為 ●，預產路徑含 `/zh-TW…` 與 `/en…`；ƒ 只有 `/[locale]/health`、`/[locale]/scoreboard`、`/_not-found`（若路由表以其他名稱列出 global-not-found 的項目，視為同一項並記錄實際名稱）、`/api/[[...route]]`、`Proxy (Middleware)`；建置後 `git status --porcelain` 為空 |
-| C5 | 全瀏覽器 gate（coordinator，八個 project，`NO_COLOR=1`，先清 `.next`）：chromium、firefox、webkit、mobile-chrome、mobile-safari 各 173、user-data 49 皆 0 failed；recording 9 passed；i18n 15 passed |
-| C6 | `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball exec playwright test --list`：`[i18n]` 恰 15 條且都來自 `tests/e2e/i18n/`；`[recording]` 9 條；其餘六個 project 數量＝基線 |
-| C7 | `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball diff main -- nextjs-pickball/playwright.config.ts` 只新增 `i18n` project（`name`、`testDir`、Desktop Chrome），不含 `storageState`，既有七個 project 與 `webServer` 逐字未變 |
-| C8 | 相依：`git -C /Users/m2_24gb/Desktop/project/nextjs-pickball diff main -- '*package.json' pnpm-lock.yaml`：`package.json` 只有 `nextjs-pickball/package.json` 的 `dependencies` 新增 `"next-intl": "^4.16.3"`；lockfile 的新增套件皆為 next-intl 或其遞移相依；`next`、`@opennextjs/cloudflare`、`wrangler`、`react` 的解析版本不變 |
-| C9 | `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball diff main --stat` ⊆ proposal Impact；`hono-pickball/**`、`packages/pickball-core/**`、`openspec/specs/**`、`openspec/schemas/**`、`docs/**` 無改動；`git diff main -M --stat -- '*.test.ts' '*.test.tsx' 'nextjs-pickball/tests/**'` 只出現 design「既有測試檔變動清單」的 7 項：5 個 rename 為 `100%` 相似度（0 行變動）、`app/emojiFree.test.ts` 只有新增行、`tests/setup.ts`；其餘皆為新檔 |
+| C5 | 全瀏覽器 gate（coordinator，八個 project，`NO_COLOR=1`，先清 `.next`）：chromium、firefox、webkit、mobile-chrome、mobile-safari 各 173、user-data 49 皆 0 failed；recording 9 passed；i18n 17 passed（原 15 條；verify 第 1 輪 S1 新增 `/foo.txt` 非法語系 404、第 2 輪 S3 新增 404 Slot 錯誤守門（合併前 gate 後改寫為直接開啟或站內導覽）各一條） |
+| C6 | `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball exec playwright test --list`：`[i18n]` 恰 17 條（原 15 條，verify 第 1 輪 S1、第 2 輪 S3 各新增一條）且都來自 `tests/e2e/i18n/`；`[recording]` 9 條；其餘六個 project 數量＝基線 |
+| C7 | `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball diff main...HEAD -- nextjs-pickball/playwright.config.ts` 只新增 `i18n` project（`name`、`testDir`、Desktop Chrome），不含 `storageState`，既有七個 project 與 `webServer` 逐字未變 |
+| C8 | 相依：`git -C /Users/m2_24gb/Desktop/project/nextjs-pickball diff main...HEAD -- '*package.json' pnpm-lock.yaml`：`package.json` 只有 `nextjs-pickball/package.json` 的 `dependencies` 新增 `"next-intl": "^4.16.3"`；lockfile 的新增套件皆為 next-intl 或其遞移相依；`next`、`@opennextjs/cloudflare`、`wrangler`、`react` 的解析版本不變 |
+| C9 | `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball diff main...HEAD --stat` ⊆ proposal Impact（三點 diff 以分岐點為基準，不把 `main` 之後的 runbook 改動算進本 change；verify 第 2 輪 S2）；`hono-pickball/**`、`packages/pickball-core/**`、`openspec/specs/**`、`openspec/schemas/**`、`docs/**` 無改動；`git diff main...HEAD -M --stat -- '*.test.ts' '*.test.tsx' 'nextjs-pickball/tests/**'` 只出現 design「既有測試檔變動清單」的 7 項：5 個 rename 為 `100%` 相似度（0 行變動）、`app/emojiFree.test.ts` 只有新增行、`tests/setup.ts`；其餘皆為新檔 |
 | C10 | `DO_NOT_TRACK=1 openspec validate i18n-routing-foundation --strict` exit 0 |
 | C11 | `preview`（workerd；先清 `.next`、雙鎖、後端另起 :8787）以 curl 驗證：`/`、`/matchmaker`、`/quiz`、`/scoreboard?match=m1` → 200、`lang="zh-Hant"`；`/en`、`/en/matchmaker`、`/en/scoreboard`、`/en/tour`、`/en/health` → 200、`lang="en"`；`/zh-TW`、`/zh-TW/matchmaker` → 307 至 `/`、`/matchmaker`；`/no-such-page`、`/en/no-such-page`、`/en/matchmaker/xyz` → 404，HTML 含對應語系的 `lang`、`<title>`、`<h1>`，不含 `__next_error__`；`/api/health` → 200 由 Hono 回應；`/icon.svg` → 200；`/` 帶 `Accept-Language: en-US` → 200 中文不轉址；所有回應無 `Set-Cookie`；`/en` 的 HTML 含 `noindex` |
 | C12 | ESLint probe：`printf 'import Link from "next/link";\nexport const x = Link;\n' \| pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball exec eslint --stdin --stdin-filename components/Probe.tsx` → 1 個 `no-restricted-imports` error 且訊息含 `@/i18n/navigation`（規則加入前為 0 error，作為 RED）；`import { notFound } from "next/navigation"` → 0 error；`grep -rnE "from \"next/link\"\|import \{[^}]*\b(useRouter\|usePathname\|redirect)\b[^}]*\} from \"next/navigation\"" nextjs-pickball/{app,components,hooks,lib} --include=*.ts --include=*.tsx \| grep -v "\.test\."` 無命中 |

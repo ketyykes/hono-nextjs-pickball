@@ -7,7 +7,7 @@ import {
 	useTransform,
 	type MotionValue,
 } from "motion/react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { TourStage } from "@/components/tour/TourStage";
 import { useStageProgress } from "@/components/tour/shared/ScrollTimelineProvider";
 import { Button } from "@/components/ui/button";

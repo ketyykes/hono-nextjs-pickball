@@ -45,9 +45,9 @@ S0 spike 已在 workerd 實證 `middleware.ts`＋next-intl 可行，並找出 40
 
 - **相依**：**只新增 `next-intl@^4.16.3`**（`nextjs-pickball/package.json` 的 `dependencies`；`pnpm-lock.yaml` 只能出現 next-intl 及其遞移相依）。**不升級** `@opennextjs/cloudflare`（1.19.11）、`next`（16.2.9）、`wrangler`（4.99）；不新增 lodash 等其他套件（`pickMessages` 自寫）
 - **前端產品程式碼**：
-  - 新增 `nextjs-pickball/{middleware.ts,global.d.ts}`、`nextjs-pickball/i18n/**`、`nextjs-pickball/messages/{zh-TW,en}.json`、`nextjs-pickball/app/{fonts.ts,site-document.tsx,global-not-found.tsx}`
+  - 新增 `nextjs-pickball/{middleware.ts,global.d.ts}`、`nextjs-pickball/components/layout/ReloadOnPathnameChange.tsx`（apply 期追加，見 design Open Questions「404 頁 soft navigation 迴歸」）、`nextjs-pickball/components/layout/NotFoundActions.tsx`（verify 第 1 輪 W2 追加，見 design「Verify 處置紀錄」）、`nextjs-pickball/i18n/**`、`nextjs-pickball/messages/{zh-TW,en}.json`、`nextjs-pickball/app/{fonts.ts,site-document.tsx,global-not-found.tsx}`
   - 搬移 `nextjs-pickball/app/{layout.tsx,page.tsx,not-found.tsx,health,login,matchmaker,quiz,scoreboard,tour}` 至 `app/[locale]/`
-  - 修改 `nextjs-pickball/next.config.ts`、`eslint.config.mjs`、`playwright.config.ts`、`package.json`，以及 18 個匯入 `next/link`／`next/navigation` 的檔案（清單見 design）、`components/matchmaker/PlayerForm.tsx`、`lib/auth/session-client.ts`
+  - 修改 `nextjs-pickball/next.config.ts`、`eslint.config.mjs`、`playwright.config.ts`、`vitest.config.ts`（apply 期追加 `server.deps.inline: ["next-intl"]`，理由見 design Open Questions「B 組實作紀錄」）、`package.json`，以及 18 個匯入 `next/link`／`next/navigation` 的檔案（清單見 design）、`components/matchmaker/PlayerForm.tsx`、`lib/auth/session-client.ts`
 - **測試**：新增 i18n 純函式、翻譯檔、守門、替身 smoke、英文渲染等單元測試；新增 `tests/e2e/i18n/`、`tests/e2e/recording/i18n-leave.spec.ts`；`tests/setup.ts` 加全域 mock；既有測試檔的變動只有 5 個隨頁面搬移的檔（內容零修改）與 `app/emojiFree.test.ts` 新增一個 it（逐檔理由見 design「既有測試檔變動清單」）
 - **文件**：`nextjs-pickball/CLAUDE.md`（路由路徑、`i18n/` 與 `messages/` 目錄、測試替身、`i18n` project、ESLint 規則、`.next` 清除規則）
 - **不改**：`hono-pickball/**`、`packages/pickball-core/**`、雲端同步、資料格式、`openspec/schemas/**`、`docs/**`；無 migration

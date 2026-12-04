@@ -1,7 +1,7 @@
 // components/matchmaker/EmptyStage.tsx
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 
 const NO_PLAYERS_TITLE = "目前沒有可出場的參賽者";

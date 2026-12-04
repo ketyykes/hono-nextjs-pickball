@@ -1,0 +1,22 @@
+{
+  "site": {
+    "metaTitle": "Pickleball for Beginners: Rules and Paddle Buying Guide",
+    "metaDescription": "A complete beginner's guide to pickleball rules and choosing a paddle"
+  },
+  "notFound": {
+    "metaTitle": "Page Not Found | Pickleball Guide",
+    "title": "Page not found",
+    "description": "The page you are looking for does not exist. The link may be broken or the URL may be mistyped.",
+    "backHome": "Back to home",
+    "goMatchmaker": "Go to Matchmaker"
+  },
+  "health": {
+    "metaTitle": "API Connection Status | Pickleball Guide",
+    "title": "API connection status",
+    "service": "service: {service}",
+    "timestamp": "timestamp: {timestamp}",
+    "requestUrl": "requestUrl: {requestUrl}",
+    "latency": "latency: {latencyMs} ms",
+    "error": "error: {error}"
+  }
+}

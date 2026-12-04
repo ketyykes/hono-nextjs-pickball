@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useLocale } from "next-intl";
+import { Link, getPathname, useRouter } from "@/i18n/navigation";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -28,6 +28,7 @@ const LEGACY_SIGN_IN_METHODS: SignInMethods = {
 export function LoginForm() {
 	const session = useSession();
 	const router = useRouter();
+	const locale = useLocale();
 	const [email, setEmail] = useState("");
 	const [password, setPassword] = useState("");
 	const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -90,7 +91,11 @@ export function LoginForm() {
 	async function handleGoogleSignIn() {
 		setGooglePending(true);
 		setErrorMessage(null);
-		const result = await startGoogleSignIn();
+		// 導回網址由這裡依目前語系算好，session-client 不讀語系
+		const result = await startGoogleSignIn(undefined, {
+			callbackURL: getPathname({ href: "/", locale }),
+			errorCallbackURL: getPathname({ href: "/login", locale }),
+		});
 		// ok 時頁面即將導向 Google，按鈕維持 disabled，避免重複送出。
 		if (!result.ok) {
 			setErrorMessage(MESSAGE_GOOGLE_FAILED);

@@ -113,6 +113,17 @@ export async function signOut(): Promise<boolean> {
 
 export type GoogleSignInResult = { ok: true } | { ok: false };
 
+export interface GoogleSignInRedirects {
+	callbackURL: string;
+	errorCallbackURL: string;
+}
+
+// 本模組不讀語系（非 React 模組），帶語系前綴的網址由呼叫端算好傳入。
+const DEFAULT_GOOGLE_REDIRECTS: GoogleSignInRedirects = {
+	callbackURL: "/",
+	errorCallbackURL: "/login",
+};
+
 // 只接受 https：後端回應被竄改或替身回傳 javascript: 等協定時，前端不能照導。
 function isHttpsUrl(value: unknown): value is string {
 	if (typeof value !== "string") return false;
@@ -126,6 +137,7 @@ function isHttpsUrl(value: unknown): value is string {
 // navigate 參數只為讓單元測試替換導向（happy-dom 的 location.assign 無法可靠 spy）。
 export async function startGoogleSignIn(
 	navigate: (url: string) => void = (url) => window.location.assign(url),
+	redirects: GoogleSignInRedirects = DEFAULT_GOOGLE_REDIRECTS,
 ): Promise<GoogleSignInResult> {
 	try {
 		const res = await fetch("/api/auth/sign-in/social", {
@@ -133,8 +145,8 @@ export async function startGoogleSignIn(
 			headers: { "Content-Type": "application/json" },
 			body: JSON.stringify({
 				provider: "google",
-				callbackURL: "/",
-				errorCallbackURL: "/login",
+				callbackURL: redirects.callbackURL,
+				errorCallbackURL: redirects.errorCallbackURL,
 			}),
 		});
 		if (res.status !== 200) return { ok: false };

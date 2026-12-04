@@ -29,6 +29,9 @@ export default defineConfig({
       ],
     },
     globals: true,
+    // next-intl 的 ESM 以無副檔名的 "next/navigation" 匯入，Node 原生解析會失敗，
+    // 需交由 vite 處理才能載入真實的 next-intl/navigation
+    server: { deps: { inline: ["next-intl"] } },
   },
   resolve: {
     alias: {

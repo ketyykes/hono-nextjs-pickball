@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 
 // Hero 末段的 CTA：用 <Link transitionTypes> 走 Next.js 16 推薦的 view transition 路徑——

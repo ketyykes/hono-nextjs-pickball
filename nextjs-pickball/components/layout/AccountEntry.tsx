@@ -1,7 +1,7 @@
 "use client";
 
 import { LogIn, LogOut } from "lucide-react";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { NAV_ITEM_BASE, navItemTone } from "@/components/layout/navItemStyles";
 import { useSession } from "@/hooks/useSession";
 import { signOut } from "@/lib/auth/session-client";
