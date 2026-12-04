@@ -78,7 +78,7 @@ Depends on: §3
 - [x] 4.2 GREEN（TDD）：`messages/*.json` 新增 `navbar`、`account`；`i18n/client-namespaces.ts` 的 `shell` 改為 `["navbar", "account"]`；`SiteNavbar` 的 `NAV_LINKS` 改存 `href`＋key、品牌與連結用 `useTranslations("navbar")`、英文時連結加 `max-sm:text-xs max-sm:tracking-tight`（`useLocale()` 判斷）；`AccountEntry` 用 `useTranslations("account")`（`signedInAs` 帶 `{ name }`）；
   新測試、既有 `SiteNavbar.test.tsx`、`AccountEntry` 既有測試、`hardcodedHan.test.ts`、`messages.test.ts` 單檔綠；tsc exit 0；commit（`feat:`）
 - [x] 4.3 REFACTOR：`components/layout/SiteNavbar.tsx` 與 `components/matchmaker/MatchmakerTabs.tsx` 的兩行 `@/i18n/navigation` 匯入合併為一行（`MatchmakerTabs.tsx` 只動這一行）；兩檔既有測試單檔綠；commit（`refactor:`）
-- [ ] 4.4 E2E 驗收（合併前 gate）：新增 `nextjs-pickball/tests/e2e/i18n/navbar.spec.ts`，test「英文語系的 navbar 與帳號入口為英文且不含中日韓字元」「英文語系的 navbar 在 320px、375px、390px 皆單行且完整落在視口內」（`/api/session` 以 `page.route` 回固定快照，寫法參考既有 `tests/e2e/specs/navbar-account-entry.spec.ts`；量測前等 `document.fonts.ready`；斷言用 `toBeInViewport({ ratio: 1 })`）；
+- [x] 4.4 E2E 驗收（合併前 gate）：新增 `nextjs-pickball/tests/e2e/i18n/navbar.spec.ts`，test「英文語系的 navbar 與帳號入口為英文且不含中日韓字元」「英文語系的 navbar 在 320px、375px、390px 皆單行且完整落在視口內」（`/api/session` 以 `page.route` 回固定快照，寫法參考既有 `tests/e2e/specs/navbar-account-entry.spec.ts`；量測前等 `document.fonts.ready`；斷言用 `toBeInViewport({ ratio: 1 })`）；
   tsc exit 0；`--list --project=i18n` 出現兩條；**不執行**；commit（`test:`）
 
 ## 5. 登入頁
