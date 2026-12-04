@@ -9,7 +9,7 @@
 > **每完成一棒（合併、刪分支、或中斷）就把狀態寫回本檔並 commit**（使用者硬性要求；
 > 跨 session 唯一的狀態來源就是本檔）。全部完成後依「歸檔不刪除」慣例搬到 `docs/` 並於頁首標註。
 
-## 狀態快照（最後更新 2026-12-05，**L1 完成；L2 apply 進行中（之後 L3）**）
+## 狀態快照（最後更新 2026-12-05，**L1、L2 完成；L3 apply 進行中**）
 
 | 項目 | 值 |
 |---|---|
@@ -19,8 +19,8 @@
 | 開工 | 使用者 2026-12-04 指示「先做 S0 即可」；同日稍晚以 `/goal` 指示「完成這份手冊」＝**明示開工，L1～L9、S1 一路執行** |
 | S0 spike | **完成（2026-12-04）**，結果見「S0 結果」；`spike/i18n-routing` 分支已刪除 |
 | propose | Wave 1（L1）完成；Wave 2（L2、L3）propose 完成（`b9a79d2`，各兩輪審查）；Wave 3（L4～L9）待 L3 封存後 |
-| apply | L1 完成（合併 `cecb1d8`、封存 `f918806`，2026-12-05）；**L2 進行中**（分支 `change/i18n-site-shell`）。⚠️ `main` 目前含 L1 迴歸（OpenNext 下 SSG 頁 404），修正在 L2，**L2 合併前 `main` 不可 push** |
-| `main` 品質基線 | 2026-12-05 L1 合併後實測，見「`main` 品質基線」 |
+| apply | L1 完成（`cecb1d8`／`f918806`）；L2 完成（合併 `487d4fb`、封存見各棒紀錄，2026-12-05，含 L1 的 OpenNext 迴歸修正，`main` 已無此迴歸）；**L3 進行中**（分支 `change/core-error-codes`） |
+| `main` 品質基線 | 2026-12-05 L2 合併後實測，見「`main` 品質基線」 |
 | push | 本批全程不 push（D3）；由使用者決定何時 push |
 | 終點 | 使用者 2026-12-04 指示：**做到 push 前為止**；**S1 由 coordinator 代驗**（含英文文案審查），不等使用者瀏覽 `/en` |
 | E2E 時機 | 使用者 2026-12-05 指示：**E2E 只在合併前跑一次全瀏覽器 gate**，實作期間不跑（原因：整個過程太慢）。細則見「verify 規則」3、4 與「標準流程」5a。L1 的 leader 當時已在執行，實作階段沿用舊規則；自 L1 的 coordinator 驗證階段起適用 |
@@ -390,7 +390,7 @@ hreflang 與 `og:locale`；`hardcodedHan` 允許清單收斂到最終狀態；`i
 2. `pnpm --filter ./nextjs-pickball preview`（workerd）下，兩個語系各走一遍：首頁、互動體驗、測驗、計分板（含錄影入口）、
    對戰分配四個分頁、登入、404；切換語系後資料仍在。
 3. ~~請使用者瀏覽 `/en` 全站審英文文案~~ → **由 coordinator 代驗**（使用者 2026-12-04 指示）：以術語表逐頁審 `/en` 文案，意見記入本檔「後續候選」。
-4. 使用者決定 push（**本批終點在此之前**；push 與正式站 curl 驗證留給使用者）。push 後以 curl 驗證正式站 `/`、`/en`、`/en/matchmaker` 回 200，`/api/health` 正常。
+4. 使用者決定 push（**本批終點在此之前**；push 與正式站 curl 驗證留給使用者）。push 後另查 CF Dashboard 上 `nextjs-pickball` 的 deploy log 有「Populating Workers static assets...」（OpenNext 靜態資源快取，L2 起；沒填入時所有預產頁 404）。push 後以 curl 驗證正式站 `/`、`/en`、`/en/matchmaker` 回 200，`/api/health` 正常。
 5. 本檔搬到 `docs/` 並於頁首標註歸檔；更新 root `CLAUDE.md` 結構圖中的 `docs/` 說明。
 
 ## verify 規則（使用者硬性要求）
@@ -679,6 +679,9 @@ change/<change-id> 分支上，依 /opsx:apply 流程與該 change 的 execution
 > 每棒合併後重量一次，數字只能增加不能減少（skipped 數不變）。
 
 ```
+（2026-12-05 L2 合併後於 main@487d4fb：前端 161 檔／1313 測試、後端 28／238、核心 10／31；E2E 947 tests（i18n 24），全瀏覽器 gate 全綠；
+ validate --all --strict 23 份主 spec 失敗皆 warning，與 L1 後相同；重複標題仍只有基線兩組）
+
 （2026-12-05 L1 合併後於 main@cecb1d8 實測，雙鎖下執行）
 前端單元   151 檔 / 1294 測試
 後端單元   28 檔 / 238 測試
@@ -710,6 +713,18 @@ spec       validate --all --strict：1 passed／23 failed（皆 warning；基線
 - 測試替身沒有 `permanentRedirect`；第一個使用者出現時補。
 - 新增 namespace 時記得 `hardcodedHan` 允許清單只減不增、`messages.test.ts` 會檢查兩語系 key／ICU 參數一致。
 
+**L2 留給後續各棒（2026-12-05）**
+- **propose 盤點既有測試檔變動時，grep 所有 `setTestLocale("en")` 的既有測試**：裡面若以中文文案查元素，翻譯該元件時必紅（L2 因此 BLOCKED）。
+- **巢狀 provider 漏列 namespace 只有 E2E 抓得到**：L4～L6 每加一層 provider，補一條關掉 JS 的 SSR 檢查（範例 `tests/e2e/i18n/sync.spec.ts`）；matchmaker 底下的子 provider 必須包含 `sync`（L3 起再加 `errors`）。
+- key 範式照抄 `lib/sync/sync-status.ts`、`tests/zh-text/sync-status.ts` 與 AST 守門 `lib/sync/sync-status.keys.test.ts`；第二個使用者出現時可抽成共用 helper。
+- 新增頁面除加進 `PageNamespace` 聯集，也要加進 `metadata.test.ts` 的 `PAGE_CASES`（漏 `metaTitle` 時 tsc 不報錯）。
+- ICU 參數 tsc 不檢查，只有替身 `onError` 會擋：英文測試要實際渲染帶參數的路徑。`MessageDescriptor` 由第一個需要的棒建在 `i18n/message-descriptor.ts`。
+- `pageMetadata` 的 locale 型別必須是 `Locale`；各頁 `params` 型別用 `Promise<{ locale: Locale }>`。
+- reviewer 做 mutation 可能被權限分類器拒絕：派工單預先註明在 /tmp 副本做，或由 Implementer 負責。
+- `CLIENT_NAMESPACES.scoreboard` 與 `scoreboard` namespace 同名，L4 加入範圍時 `metaTitle`／`metaDescription` 會一起送到前端（量小，刻意接受）。
+- **L9**：README「部署前手動檢查清單」第 7 步補「preview 下 `/`、`/en` 皆 200」、第 8 步補「push 後 `nextjs-pickball` deploy log 有 Populating Workers static assets...、正式站 `/`、`/en` 200」；
+  `tests/e2e/i18n/routing.spec.ts:127` 過時註解（navbar 在 L1 仍為中文）順手更正。
+
 **Wave 2 交叉檢查與裁定（2026-12-05，coordinator）**
 - **順序：L2 先、L3 後**。L3 apply 以 L2 合併後的 `main` 為底，i18n delta（MODIFIED「寫死漢字的允許清單只減不增」）以 L2 封存後的主 spec 原文重寫。
 - **matchmaker namespace**：最終形狀 `CLIENT_NAMESPACES.matchmaker = ["sync", "errors"]`。L2 建 `app/[locale]/matchmaker/layout.tsx` 的巢狀 provider 並定 `["sync"]`；L3 只追加 `"errors"`、不建 `SHELL` 常數。`scoreboard: ["sync"]` 由 L2 建立。
@@ -720,11 +735,22 @@ spec       validate --all --strict：1 passed／23 failed（皆 warning；基線
 - **labels.ts**：內容不改、成為 zh-TW 參考值並轉為允許清單永久逐檔項目；顯示標籤由消費端以列舉值向翻譯檔取字——**L5** 處理 CourtCard／RoundControls／RoundTimerBanner，**L6** 處理其餘 5 個消費者。不加「前端不得匯入 labels」守門，由 L9 的 `/en` 無中日韓字元 E2E 兜底。
 - **匯入匯出錯誤（transfer.*）的前端接線全部留給 L6**（L3 只在核心配碼）。
 - **允許清單檢查**：自 L3 起「相對 main 只減不增」改以**涵蓋範圍**判定（目錄項目可收窄為多個逐檔永久項目，項目數可增加）。
-- 既有測試檔變動核可：L2 共 15 項（it 名稱與斷言不變）、L3 一項（`hono-pickball/test/matchmaker-score.test.ts` 期望值加 `code`）。
+- 既有測試檔變動核可：L2 共 16 項（it 名稱與斷言不變；第 16 項 `LoginForm.locale.test.tsx` 為 apply 期追加）、L3 一項（`hono-pickball/test/matchmaker-score.test.ts` 期望值加 `code`）。
 
 ## 各棒紀錄
 
 （每棒完成後追加：合併與封存的 commit、tasks 數、測試數、verify 各輪數字、遺留事項。）
+
+### L2 i18n-site-shell（2026-12-05 完成）
+
+- propose `b9a79d2`（與 L3 同波，各兩輪審查）；apply 由 opus leader 執行，A～E 五組加 F 組（OpenNext 修正）皆 Stage 1 sonnet／Stage 2 opus APPROVED，Final 退回一次（兩項必修已修）。
+- apply 中途 BLOCKED 一次：L1 寫的 `LoginForm.locale.test.tsx` 以中文按鈕名稱查元素，翻譯後必紅；coordinator 核可第 16 項既有測試變動。
+- **發現並修正 L1 迴歸**：OpenNext preview 下所有 SSG 頁 404（`dynamicParams = false` × 未設 incrementalCache）。
+  修法：`open-next.config.ts` 設 `staticAssetsIncrementalCache`＋`enableCacheInterception`（唯讀、讀既有 `ASSETS` binding，部署設定不需變更）；preview curl 矩陣在最終 HEAD 全符合。
+- 合併 `487d4fb`；archive 為 `openspec/changes/archive/2026-12-05-i18n-site-shell/`；tasks 全勾。
+- 測試：前端 151／1294 → 161／1313；E2E 940 → 947（i18n 17 → 24）。
+- **verify 兩輪：0／2／3 → 0／0／4**（全為文件）；全瀏覽器 gate 一次全綠。
+- 定下的範式：非 React 模組回傳翻譯 key（`lib/sync/sync-status.ts`）、`tests/zh-text/<模組名>.ts` 提供既有測試的中文比對值、`i18n/page-metadata.ts` 與各頁 `generateMetadata`、server 端測試替身（`tests/i18n-mock.ts`，含 `onError` 缺參數即失敗）。
 
 ### L1 i18n-routing-foundation（2026-12-05 完成）
 
@@ -755,6 +781,8 @@ spec       validate --all --strict：1 passed／23 failed（皆 warning；基線
   主 spec 有三個方向性過場 Scenario 與實際不符，需另開 change 修正（非本批範圍）。
 - **既有 spec 品質**：22 份主 spec 在 `validate --strict` 下有 warning（超長 Requirement、Purpose 佔位）；
   `backend-database`「user_id 必須參照既有使用者」、`player-roster`「刪除參賽者」各有重複 Scenario 標題。
+- `I18nChangeId` 聯集與 `hardcodedHan.test.ts` 的 `VALID_REMOVE_IN` 裡已封存的 change id（如 `i18n-site-shell`）可一併清除（需動既有測試，L2 未做）。
+- OpenNext 靜態資源快取為唯讀：日後若加 revalidate／ISR 頁面，需改用 R2（要建遠端資源，另開 change）。
 - sitemap、robots、Open Graph 圖片與 `metadataBase`。
 - 第三種語系（架構已可容納，只需新增 `messages/<locale>.json` 與資料模組）。
 - 依瀏覽器語言自動導向（若 D2 採建議值而日後想開）。
