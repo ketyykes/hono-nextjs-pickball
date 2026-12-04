@@ -69,6 +69,10 @@ Depends on: §2
 - [x] 3.2 GREEN（TDD）：`hono-pickball/src/matchmaker/score-repository.ts` 的 `SubmitScoreOutcome` 改為 `{ kind: "invalid"; code?: CoreErrorCode } | { kind: "conflict"; code?: CoreErrorCode } | …`（`code` 可選，見 design「後端回應的 `code`」），核心失敗時帶 `result.errorCode`；回合不存在、版本不符、整批守衛、主鍵衝突不帶；`hono-pickball/src/routes/matchmaker.ts` 依 outcome 回 `{ error, code }` 或 `{ error }`，型別標為 `ApiErrorBody`；400／409 判斷不變；3.1 綠、`matchmaker-score.test.ts` 全檔綠；commit（`test:` 3.1、`feat:` 3.2 各一）
 - [x] 3.3 驗收（指令）：`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/hono-pickball typecheck`（含 `test/` 型別）exit 0；雙鎖跑 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/hono-pickball test` 全綠（28→29 檔）；`grep -rnP '[\x{4e00}-\x{9fff}]' hono-pickball/src` 的結果與 `main` 相同（未新增中文）
 
+
+> **B 組紀錄（leader）**：Implementer（sonnet）`9b8ce4f`（3.1 RED：既有 `matchmaker-score.test.ts` 一處 `toEqual`＋新檔；「評分失敗」與既有 it 為真紅，「不帶 code」為 regression guard）、`ff665fd`（3.2 GREEN）、`6c97d3a`（3.3）。後端全套 29 檔／240 測試綠；三段型別檢查 exit 0。
+> 3.3 的中文 grep：`hono-pickball/src` 含漢字行 201 → 203，`git diff main -- hono-pickball/src` 新增的含漢字行全為註解（3 行，取代 1 行舊註解），沒有中文進入回應、throw 或 log；leader 以「未新增會進入回應或 log 的中文」判定符合（註解依規定須為繁中）。
+> Stage 1（sonnet）APPROVED（RED 在 archive 副本實跑為真紅；既有測試只動授權的一處）。Stage 2（opus）APPROVED（獨立 mutation 17 項；`code: undefined` 經 `c.json` 序列化後對外不可觀測，已實證）。可選建議未採（留給 Final／verify 判斷）：「回合不存在」與「整批守衛／主鍵衝突」不帶 `code` 只有狀態碼或 `kind` 斷言（M2b、M3 存活，test-plan 未要求）；route 兩段三元式可簡化；`score-repository.ts` 註解列舉不帶 code 的情況漏了「回合不存在」。REFACTOR：skipped。
 ## 4. errors 翻譯與單一入口（i18n）
 
 Depends on: §2
