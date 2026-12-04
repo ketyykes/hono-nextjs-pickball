@@ -676,6 +676,9 @@ HTML gzip  / 20,851 B、/matchmaker 3,596 B、/quiz 3,255 B、/tour 7,611 B（/s
 - **框架升級後改用 `proxy.ts`**：Next 升到 16.4.5 以上、wrangler 升到 4.148 以上、OpenNext 升到 1.20.19 以上，再把
   `middleware.ts` 改名 `proxy.ts`（S0 發現；目前每次 dev／build 都有棄用警告）。建議 L9 之後另開 change。
 
+- **L1 殘留的 404 邊角**（verify 第 1 輪 S1 實測，coordinator 裁定不在 L1 修）：`/foo.txt/health`、`/foo.txt/scoreboard`
+  這類「非法語系值＋ƒ 子路由」在 build 下 SSR 仍是 `__next_error__` 外殼（`main` 上原為完整 404，屬小迴歸）；
+  `/en/foo.html` 這類帶副檔名的 `/en` 路徑不經 middleware，404 以中文渲染。兩者都要刻意構造網址才會碰到。
 - sitemap、robots、Open Graph 圖片與 `metadataBase`。
 - 第三種語系（架構已可容納，只需新增 `messages/<locale>.json` 與資料模組）。
 - 依瀏覽器語言自動導向（若 D2 採建議值而日後想開）。
