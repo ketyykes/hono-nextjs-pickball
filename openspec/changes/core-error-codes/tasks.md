@@ -36,7 +36,7 @@
   ② 依 design「與 L2 重疊的檔案」表逐列核對 `nextjs-pickball/i18n/client-namespaces.ts`（`matchmaker` 應為 `["sync"]`）、`app/[locale]/matchmaker/layout.tsx`（應已有傳 `CLIENT_NAMESPACES.matchmaker` 的巢狀 provider，包住 `MatchmakerTabs` 與 `children`）、`messages/*.json`、`i18n/hardcoded-han-allowlist.ts`、`nextjs-pickball/CLAUDE.md` 多語系段；與表不符處先改 delta 與 design，與 coordinator 裁定（`matchmaker = ["sync", "errors"]`、本棒不建 provider）衝突時停下回報；
   ③ 以 python 重算 design 盤點表的行號（`grep -n` 每個訊息常數），行號漂移只更新表格、訊息字面量必須相同；
   `DO_NOT_TRACK=1 openspec validate core-error-codes --strict` exit 0 後 commit（`docs(openspec):`），對齊結果記入 design.md Open Questions 第 6 點
-- [ ] 1.3 驗收（指令）：Context7 查證 next-intl 4.16.3（`resolve-library-id` → `query-docs`），結論記入 design.md Open Questions 第 5 點：
+- [x] 1.3 驗收（指令）：Context7 查證 next-intl 4.16.3（`resolve-library-id` → `query-docs`），結論記入 design.md Open Questions 第 5 點：
   ① `t.has(key)` 與 `t(key, values)` 在 `useTranslations("errors")` 與 `createTranslator({ locale, messages, namespace: "errors" })` 下的型別；寫一個不 commit 的暫存 `.ts` 以 `tsc --noEmit` 確認 `ErrorsTranslator` 的寫法能同時接受兩者，且以 `CoreErrorCode` 聯集為 key 時編譯通過；
   ② ICU `{format, select, singles {…} doubles {…} other {{format}}}` 與 `{required, plural, one {# player} other {# players}}` 在 `createTranslator` 下的渲染；
   ③ `createTranslator` 查不到 key 時的 `onError`／`getMessageFallback` 行為（`describeError` 以 `t.has` 先判斷，不依賴 fallback）。
