@@ -52,6 +52,9 @@ Depends on: §1
 - [x] 2.13 GREEN（TDD）：新增 `messages/zh-TW.json`、`messages/en.json`（`site`、`notFound`、`health` 三個 namespace，文案逐字照 design 表）與 `i18n/client-namespaces.ts`（`CLIENT_NAMESPACES = { shell: [] }`）；單檔綠、tsc exit 0；commit（`feat:`）
 - [x] 2.14 regression guard：`app/emojiFree.test.ts` **只新增** it「messages 的中英文案不含 emoji 或 emoji 類符號」（沿用同檔 `hasEmoji`；斷言掃描檔數 > 0）；加入即綠，誠實標註；`git diff` 確認既有行 0 變動；commit（`test:`）
 
+  - **A 組審查紀錄**：Stage 1（sonnet）APPROVED（RED 以 `git cat-file -e <RED>^:<模組>` 複驗皆真紅；zh-TW 14 值與 `main` 字面量逐字相同；C8 判定 lockfile 中 eslint 相關套件的 peer 快照鍵重算與 `deprecated` 註記變動屬 pnpm metadata、解析版本不變，不構成違規）。
+    Stage 2（opus）第一輪 CHANGES_REQUESTED（必修：`tests/cjk.ts` 註解稱跳脫寫法但實為字面字元）；另補 select／selectordinal／offset／`''` 斷言與空 namespace 檢查（皆 regression guard，於既有 it 內補斷言，不增 it）、`Locale` 改由 `routing.ts` 匯出（c20bb19、89bcfb5、6bcbbeb、8910ce3）。複審 APPROVED；剩餘存活變異（跳脫區段內 `''`、樣式區段略過等）屬實作正確的 ICU 邊緣細節，不影響 L1。
+
 ## 3. 路由設定、導覽模組與測試替身
 Depends on: §2
 
