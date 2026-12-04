@@ -68,7 +68,7 @@ Depends on: §2
 ## 4. 路由搬移與文件外殼
 Depends on: §3
 
-- [ ] 4.1 設定層：`nextjs-pickball/playwright.config.ts` 在 `projects` 末尾新增 `i18n` project（`name: "i18n"`、`testDir: "./tests/e2e/i18n"`、`use: { ...devices["Desktop Chrome"] }`，無 `storageState`），既有七個 project 與 `webServer` 逐字不動；`playwright test --list` 確認其餘 project 數量＝基線（C6、C7）；commit（`test:`）
+- [x] 4.1 設定層：`nextjs-pickball/playwright.config.ts` 在 `projects` 末尾新增 `i18n` project（`name: "i18n"`、`testDir: "./tests/e2e/i18n"`、`use: { ...devices["Desktop Chrome"] }`，無 `storageState`），既有七個 project 與 `webServer` 逐字不動；`playwright test --list` 確認其餘 project 數量＝基線（C6、C7）；commit（`test:`）
 - [ ] 4.2 RED（E2E 驗收）：新增 `nextjs-pickball/tests/e2e/i18n/routing.spec.ts`，15 個 test 名稱逐字照 test-plan（SSR 檢查用 `request.get()`、轉址用 `maxRedirects: 0`、瀏覽器語言情境 `test.use({ locale: "en-US" })`；中日韓 pattern 匯入 `tests/cjk.ts`；**SHALL NOT 用 `waitForTimeout`**）；
   雙鎖下跑 `--project=i18n`，貼出每條結果：預期 5 條綠（regression guard：瀏覽器語言、cookie、API 與靜態檔、中文 health、中文 404 SSR）、10 條紅且紅燈原因為「`/en` 系列回 404 或內容不符」（「頁面 HTML 不含其他路由的翻譯文案」此時紅，因 `main` 的 `/en` 回的是含「找不到這個頁面」的 404 HTML）；不符預期者上報；commit（`test:`）
 - [ ] 4.3 GREEN（設定層＋E2E 驗收）：
