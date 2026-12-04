@@ -341,7 +341,7 @@ apply 時以 `pnpm --filter ./nextjs-pickball exec eslint --print-config compone
 
 ### Decision: Playwright `i18n` project
 
-**Choice**: 在 `projects` 陣列末尾新增 `{ name: "i18n", testDir: "./tests/e2e/i18n", use: { ...devices["Desktop Chrome"] } }`，不設 `storageState`、不改 `webServer`。L1 的 15 條 test 都在 `tests/e2e/i18n/routing.spec.ts`；錄影離開確認的英文情境放 `tests/e2e/recording/i18n-leave.spec.ts`（`recording` project 有假攝影機）。SSR HTML 的檢查用 `request.get()`（不執行 JavaScript），轉址檢查用 `maxRedirects: 0`。
+**Choice**: 在 `projects` 陣列末尾新增 `{ name: "i18n", testDir: "./tests/e2e/i18n", use: { ...devices["Desktop Chrome"] } }`，不設 `storageState`、不改 `webServer`。L1 的 17 條 test 都在 `tests/e2e/i18n/routing.spec.ts`（propose 時 15 條；verify 第 1 輪 S1 新增 `/foo.txt` 非法語系 404、第 2 輪 S3 新增 soft navigation 進 404 各一條）；錄影離開確認的英文情境放 `tests/e2e/recording/i18n-leave.spec.ts`（`recording` project 有假攝影機）。SSR HTML 的檢查用 `request.get()`（不執行 JavaScript），轉址檢查用 `maxRedirects: 0`。
 
 **Rationale**: 比照 `user-data`、`recording` 的隔離慣例；Playwright 的 Desktop Chrome 預設 `locale` 就是 `en-US`，所以「瀏覽器語言為英文仍顯示中文」的情境不需額外設定（spec 檔內仍明確寫 `test.use({ locale: "en-US" })` 以表意）。
 
