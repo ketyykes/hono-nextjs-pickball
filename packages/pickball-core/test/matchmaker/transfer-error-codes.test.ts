@@ -16,6 +16,16 @@ describe("匯入匯出錯誤碼", () => {
       expect(code.startsWith("transfer."), `${key} 的錯誤碼 ${code} 領域不是 transfer`).toBe(true);
     }
 
+    // 鍵與錯誤碼的對應以字面量鎖住：避免值被換成目錄內另一個 transfer 碼而仍通過上述檢查。
+    expect(TRANSFER_ERROR_CODE).toEqual({
+      invalidJson: "transfer.invalidJson",
+      unsupportedVersion: "transfer.unsupportedVersion",
+      invalidStructure: "transfer.invalidStructure",
+      localStorageUnavailable: "transfer.localStorageUnavailable",
+      quotaExceeded: "transfer.quotaExceeded",
+      missingRosterCsvHeaders: "transfer.missingRosterCsvHeaders",
+    });
+
     // 中文訊息逐字不變：以字面量鎖住，錯誤碼只是附加資訊。
     expect(TRANSFER_MESSAGES.invalidJson).toBe(
       "備份檔案的內容不是合法的 JSON 格式。檔案可能已損毀或遭手動修改，資料未被匯入。請確認檔案未損毀，或重新匯出一份備份後再試一次。",
