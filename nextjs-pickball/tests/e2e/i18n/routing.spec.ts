@@ -148,7 +148,7 @@ test.describe("英文語系的站內導覽", () => {
 });
 
 test.describe("404 頁", () => {
-	test("英文未知路徑回 404，SSR HTML 帶 lang en、英文 h1 與英文標題", async ({ request }) => {
+	test("英文未知路徑回 404，SSR HTML 帶 lang en、英文 h1 與英文標題", async ({ request, page }) => {
 		for (const path of ["/en/no-such-page", "/en/matchmaker/xyz"]) {
 			const response = await request.get(path);
 			expect(response.status(), `${path} 狀態碼`).toBe(404);
@@ -157,6 +157,12 @@ test.describe("404 頁", () => {
 			expect(html).toContain("<title>Page Not Found | Pickleball Guide</title>");
 			expect(html).toMatch(/<h1[^>]*>Page not found<\/h1>/);
 			expect(html).not.toContain("__next_error__");
+			// 導回連結的語系前綴已在 SSR 輸出
+			expect(html).toContain('href="/en/matchmaker"');
+
+			// 回應 404 是預期；主內容不得殘留中日韓字元
+			await page.goto(path);
+			expect(await page.getByRole("main").innerText(), `${path} main 文字`).not.toMatch(CJK_PATTERN);
 		}
 	});
 

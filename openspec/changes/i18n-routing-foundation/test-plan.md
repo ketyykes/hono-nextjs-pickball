@@ -135,7 +135,7 @@
 | Test name | Scenario | Assertion | Why first | Tier |
 |-----------|----------|-----------|-----------|------|
 | `英文語系的 404 頁顯示英文標題、說明與兩個導回連結`（`app/[locale]/not-found.en.test.tsx`） | 英文語系的 404 元件以英文呈現 | `setTestLocale("en")` 後渲染 `NotFound`：`h1`「Page not found」；`main` 內段落不含中日韓字元；連結「Back to home」「Go to Matchmaker」皆 `data-slot="button"` | 試點翻譯的元件層；真紅（`not-found.tsx` 仍為中文字面量） | unit |
-| `英文未知路徑回 404，SSR HTML 帶 lang en、英文 h1 與英文標題`（`tests/e2e/i18n/routing.spec.ts`） | 英文未知路徑的 SSR HTML 完整 | `request.get("/en/no-such-page")`、`("/en/matchmaker/xyz")`：status 404；body 含 `<html lang="en"`、`<title>Page Not Found \| Pickleball Guide</title>`、`>Page not found</h1>`；不含 `__next_error__` | S0 的 SSR 外殼退化；真紅（4.2 時 `/en/*` 不存在；4.3 後到 6.2 前 h1 仍為中文） | e2e |
+| `英文未知路徑回 404，SSR HTML 帶 lang en、英文 h1 與英文標題`（`tests/e2e/i18n/routing.spec.ts`） | 英文未知路徑的 SSR HTML 完整 | `request.get("/en/no-such-page")`、`("/en/matchmaker/xyz")`：status 404；body 含 `<html lang="en"`、`<title>Page Not Found \| Pickleball Guide</title>`、`>Page not found</h1>`；不含 `__next_error__`；body 含 `href="/en/matchmaker"`；`page.goto` 同路徑後 `main` 的 `innerText` 不含中日韓字元 | S0 的 SSR 外殼退化；真紅（4.2 時 `/en/*` 不存在；4.3 後到 6.2 前 h1 仍為中文） | e2e |
 | `英文 404 頁的導回連結帶 /en 前綴`（同檔） | 英文 404 頁的導回連結保留語系 | `/en/no-such-page` 點 `main` 的「Back to home」→ `toHaveURL(/\/en$/)`、`lang="en"` | 404 頁的 `Link` 替換；真紅 | e2e |
 
 ### Requirement: 全站未匹配路由顯示中文 404 頁
