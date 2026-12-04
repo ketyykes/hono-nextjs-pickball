@@ -116,7 +116,8 @@ Depends on: §4
   - 紀錄：兩個測試檔共 12 條綠（含既有 `session-client.test.ts`）；tsc exit 0。
 - [x] 5.9 RED（TDD）：新增 `nextjs-pickball/components/auth/LoginForm.locale.test.tsx`，it「中文語系下 Google 登入的導回網址為 / 與 /login」「英文語系下 Google 登入的導回網址帶 /en 前綴」；單檔紅燈；commit（`test:`）
   - 紀錄：單檔紅燈 2 條，兩條皆為 `startGoogleSignIn` 第二個參數收到 `undefined`（現行呼叫不帶參數）。
-- [ ] 5.10 GREEN（TDD）：`components/auth/LoginForm.tsx` 以 `useLocale()`＋`getPathname` 算出導回網址傳入；單檔綠、既有 `LoginForm.test.tsx` 綠；tsc exit 0；commit（`feat:`）
+- [x] 5.10 GREEN（TDD）：`components/auth/LoginForm.tsx` 以 `useLocale()`＋`getPathname` 算出導回網址傳入；單檔綠、既有 `LoginForm.test.tsx` 綠；tsc exit 0；commit（`feat:`）
+  - 紀錄：`LoginForm.locale.test.tsx` 2 條與既有 `LoginForm.test.tsx` 合計 18 條綠；tsc exit 0。
 
 ## 6. 試點翻譯與寫死漢字守門
 Depends on: §5
