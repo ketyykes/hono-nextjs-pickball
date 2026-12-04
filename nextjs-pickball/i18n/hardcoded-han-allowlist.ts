@@ -56,11 +56,6 @@ export const HARDCODED_HAN_ALLOWLIST: readonly HardcodedHanAllowance[] = [
 		reason: "Auth component copy is not translated yet",
 	},
 	{
-		path: "nextjs-pickball/components/layout/",
-		removeIn: "i18n-site-shell",
-		reason: "Navbar and layout component copy is not translated yet",
-	},
-	{
 		path: "nextjs-pickball/lib/sync/",
 		removeIn: "i18n-site-shell",
 		reason: "Sync user messages are not yet converted to keys and params",

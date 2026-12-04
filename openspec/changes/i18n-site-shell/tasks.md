@@ -73,7 +73,7 @@ Depends on: §2
 ## 4. navbar 與帳號入口
 Depends on: §3
 
-- [ ] 4.1 RED（TDD）：新增 `nextjs-pickball/components/layout/SiteNavbar.en.test.tsx`（it「英文語系的 navbar 顯示英文品牌與五個英文連結」「中文語系的導航連結不套用英文專用的窄螢幕字級」）與 `components/layout/AccountEntry.en.test.tsx`（it「英文語系的登入連結與登出按鈕可及名稱為英文且 title 含使用者名稱」）；mock 寫法沿用既有 `SiteNavbar.test.tsx`／`AccountEntry` 測試；
+- [x] 4.1 RED（TDD）：新增 `nextjs-pickball/components/layout/SiteNavbar.en.test.tsx`（it「英文語系的 navbar 顯示英文品牌與五個英文連結」「中文語系的導航連結不套用英文專用的窄螢幕字級」）與 `components/layout/AccountEntry.en.test.tsx`（it「英文語系的登入連結與登出按鈕可及名稱為英文且 title 含使用者名稱」）；mock 寫法沿用既有 `SiteNavbar.test.tsx`／`AccountEntry` 測試；
   `i18n/hardcoded-han-allowlist.ts` 刪除 `components/layout/`；單檔紅燈並貼出（英文兩條紅；「中文語系…」為 regression guard，加入即綠、誠實標註；`hardcodedHan` 紅）；commit（`test:`）
 - [ ] 4.2 GREEN（TDD）：`messages/*.json` 新增 `navbar`、`account`；`i18n/client-namespaces.ts` 的 `shell` 改為 `["navbar", "account"]`；`SiteNavbar` 的 `NAV_LINKS` 改存 `href`＋key、品牌與連結用 `useTranslations("navbar")`、英文時連結加 `max-sm:text-xs max-sm:tracking-tight`（`useLocale()` 判斷）；`AccountEntry` 用 `useTranslations("account")`（`signedInAs` 帶 `{ name }`）；
   新測試、既有 `SiteNavbar.test.tsx`、`AccountEntry` 既有測試、`hardcodedHan.test.ts`、`messages.test.ts` 單檔綠；tsc exit 0；commit（`feat:`）
