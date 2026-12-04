@@ -83,7 +83,7 @@ Depends on: §2
   ① 新增 `nextjs-pickball/i18n/describe-error.ts`：`DescribableError`、`ErrorsTranslator`（寫法依 1.3 結論）、`describeError(t, error)`（有 `errorCode` 且 `t.has(errorCode)` → `t(errorCode, errorParams)`；否則 `message`），檔頭繁中註解說明「為什麼退回 message」；
   ② `messages/zh-TW.json` 與 `messages/en.json` 新增 `errors` namespace（28 個 key，依 round／score／swap／transfer 分組）：`zh-TW` 值為核心訊息逐字搬移（`round.insufficientPlayers` 依 design 改寫為 ICU `select`，渲染後須與原句逐字相同）、`en` 值照 design「英文文案」表逐字；
   4.1 兩檔綠、既有 `messages/messages.test.ts`（key 一致、ICU 參數一致、en 無中日韓字元）綠；tsc exit 0；commit（`test:` 4.1、`feat:` 4.2 各一）
-- [ ] 4.3 REFACTOR：檢查 `describe-error.ts` 與兩支測試有無重複的翻譯函式建立邏輯；無壞味道註記 skipped
+- [x] 4.3 REFACTOR：檢查 `describe-error.ts` 與兩支測試有無重複的翻譯函式建立邏輯；無壞味道註記 skipped（skipped：`describe-error.ts` 不建立翻譯函式；兩支測試的 `createTranslator` 各一行且語系與訊息來源不同，抽 helper 反而更難讀）
 
 ## 5. 對戰頁接線與 client namespace（round-lifecycle、i18n）
 
