@@ -462,7 +462,7 @@ export default defineCloudflareConfig({
   - 5.2 的產品改動已完成但**未 commit**，存於 `git stash`：`stash@{0}`「L2 D 5.2 WIP（LoginForm 改讀翻譯檔；待 coordinator 核可 LoginForm.locale.test.tsx）」（備份 patch：`/tmp/i18n-l2-dispatch/D-5.2-wip.patch`，215 行）。內容：`messages/{zh-TW,en}.json` 的 `login` 補齊 9 個 key（文案依 design 表）、`LoginForm.tsx` 刪四個錯誤常數並改用 `useTranslations("login")`／`useTranslations("account")`、`client-namespaces.ts` 新增 `login: ["account", "login"]`、`app/[locale]/login/page.tsx` 以 `getMessages()`＋`pickMessages` 包巢狀 provider（metadata 未動）。Implementer 實測此狀態下 6 個相關測試檔 5 綠 1 紅（只有上述 it）、tsc exit 0、eslint 0 errors。**尚未經 Stage 1／2 審查。**
   - 續做順序：coordinator 核可 → `git stash pop` → 依核可修改 `LoginForm.locale.test.tsx` 第 37 行並同步 artifact 項數 → 5.2 單檔六檔綠、tsc → commit 5.2（`feat:`，勾 5.2）→ 5.3 E2E（只寫不跑）→ D 組 mutation、Stage 1（sonnet）、Stage 2（opus）→ E 組 → §7 → §8.1～8.7。A、B、C 三組已完成並經兩階段審查（紀錄見 tasks.md 各組紀錄）。
 
-### 合併前發現：OpenNext preview 下所有 SSG 頁回 404（L1 既有問題，非本 change 引入；leader，2026-12-05）
+### 合併前發現：OpenNext preview 下所有 SSG 頁回 404（L1 既有問題，非本 change 引入；leader，2026-12-05；**已於 §9 修正**）
 
 - **現象**：8.6 清 `.next` 後跑 preview，`/`、`/en`、`/login`、`/tour`、`/quiz`、`/matchmaker`（含子頁）與對應 `/en/*` 全部 404，回傳的是 not-found 頁（`x-opennext: 1`）。只有動態路由 `/scoreboard`、`/health`、`/api/*` 回 200。`next build` 的路由表正常，`.open-next/cache/<buildId>/` 也有各頁的 `.cache`。
 - **不是 L2 引入**：把 `main`（`38f5256`）以 `git archive` 匯出到 `/tmp`（不建 worktree、不切分支），同樣 build＋preview，結果相同，SSG 頁全部 404。
@@ -474,3 +474,8 @@ export default defineCloudflareConfig({
   - ③ 其他做法。
   無論選哪一種，都要另開 change，並以 preview 的 curl 矩陣驗收。
 - **8.6 C13 的驗法**：本 change 的 C13 改在 `/tmp` 的 HEAD 匯出副本上驗。副本套用同一個「拿掉 `dynamicParams`」的探針修改，只用來驗證 L2 內容；探針不進 repo。結果見 tasks 8.6。
+- **裁定（coordinator，2026-12-05）**：採方向 ②，保留 `dynamicParams = false`（它讓 `/foo.txt` 回完整 404，見 L1 封存 design verify 第 1 輪 S1），修正**併入本 change** 為 tasks §9，不另開 change。
+- **查證結果**：見 Decision「OpenNext 預產頁改由靜態資源快取回應」。要點：`@opennextjs/cloudflare` 1.19.11 提供 `overrides/incremental-cache/static-assets-incremental-cache`，是官方對 SSG 網站的建議設定；用既有 `ASSETS` binding，不需 R2／KV／D1 或 `wrangler.jsonc` 變更；快取在 `opennextjs-cloudflare preview／deploy／upload` 時填入，`wrangler deploy`（4.99.0）也會轉呼叫 OpenNext deploy，所以 Workers Builds 的 build／deploy command 不需變更；ƒ 路由與 `/api/*` 不受影響。
+- **修法與 commit**：`00b7e33`（RED：`open-next.config.test.ts`）、`2f91874`（GREEN：`open-next.config.ts` 改用靜態資源快取＋`enableCacheInterception: true`）、`58c7ab5`（`nextjs-pickball/CLAUDE.md`）、`5a659b0`（縮排）。Stage 1、Stage 2 皆 APPROVED。
+- **驗收（C15，repo 內、HEAD `5a659b0`）**：所有預產頁 200 且 `x-opennext-cache: HIT`、語系與 `<title>` 正確；ƒ 頁 200；`/zh-TW*` 307；`/no-such-page`、`/en/no-such-page`、`/en/matchmaker/xyz`、`/foo.txt` 皆 404 且為完整 404 頁（無 `__next_error__`）；`/api/health`、`/icon.svg` 200；無 `Set-Cookie`。逐項表格見 tasks 9.6；C13 在同一個 preview 上重驗通過（tasks 8.6）。
+- **仍存風險**：CF Dashboard 的 deploy command 不在 repo 內，無法在本機驗證。push 後須確認 `nextjs-pickball` 的 deploy log 有「Populating Workers static assets...」，並 curl 正式站 `/`、`/en` 為 200（見 Risks）。

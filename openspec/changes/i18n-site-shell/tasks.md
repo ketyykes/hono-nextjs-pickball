@@ -137,8 +137,9 @@ Depends on: §7
   - gzip -9（基線 → 現在）：`zh-TW.html` 21341 → 21674（＋333）、`en.html` 21440 → 21780（＋340）、`zh-TW/matchmaker.html` 4157 → 4612（＋455）、`en/matchmaker.html` 4147 → 4536（＋389）、`zh-TW/login.html` 3631 → 4128（＋497）、`en/login.html` 3571 → 3946（＋375），皆在數百 bytes 內。
 - [x] 8.5 驗收（指令）C6、C7、C8、C9、C10、C11：`--list` 條數、實作期間未執行 E2E、相依 diff 為空、`git diff main...HEAD --stat` 與既有測試檔變動、validate、允許清單
   - 結果：C6 `--list` 總計 947（基線 940＋7）／36 檔，`--project=i18n` 24 條／6 檔。C7：實作期間未執行任何 `playwright test`。C8：相依 diff 0 行。C9：`git diff main...HEAD --stat` 58 檔，皆在 Impact 內（含本 change artifact）；禁區路徑 diff 0；既有測試檔 M 恰為清單 16 項；10 個只改 import 的檔中 8 個無輸出，`sync-status.test.ts` 與 `data-pending.spec.ts` 只列出多行 import 的成員行與 `} from` 行（人工判讀屬 import 區段）。C10：`openspec validate i18n-site-shell --strict` 有效。C11：`removeIn: "i18n-site-shell"` 項目 0、diff 新增行 0、quiz 項目在第 29 行、聯集內的 `"i18n-site-shell"` 保留。
-- [ ] 8.6 驗收（指令）C13：清 `.next` 後 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball --filter ./nextjs-pickball preview`（雙鎖、後端另起 :8787）以 curl 驗證各頁 `<title>` 與 HTML 內容；結果寫在本 task 後方
+- [x] 8.6 驗收（指令）C13：清 `.next` 後 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball --filter ./nextjs-pickball preview`（雙鎖、後端另起 :8787）以 curl 驗證各頁 `<title>` 與 HTML 內容；結果寫在本 task 後方
   - **coordinator 2026-12-05 裁定**：採方向 ②（OpenNext incrementalCache），併入本 change 為 §9；§9 完成後在最終 HEAD、repo 內以同一個 preview 重驗 C13，結果補在本 task 後方再勾選。
+  - **重驗結果（§9 之後，HEAD `5a659b0`，repo 內，與 9.6 同一個 preview）**：C13 全部符合——五個中文頁與五個英文頁的 `<title>` 同下方原紀錄（逐字相同）；`/en` 含「Pickleball Guide」「Matchmaker」、不含「Loading cloud data…」、含 noindex；`/en/scoreboard`、`/en/matchmaker` 含「Loading data…」，中文 `/scoreboard`、`/matchmaker`（及 `/matchmaker/history`）含「正在載入資料…」；login、health 兩語系皆 noindex，中文 `/`、`/tour`、`/quiz`、`/scoreboard`、`/matchmaker` 無 noindex。
   - **原紀錄（裁定前）**：在 repo 內以字面指令跑 preview（:8788，後端 :8787，binding connected）時，所有 SSG 頁回 404，只有 `/scoreboard`、`/health` 回 200。`main` 匯出副本的結果相同，根因是 L1 `06fd522` 的 `dynamicParams = false` 與 OpenNext 未設 incrementalCache 的組合，非本 change 引入，詳見 design「合併前發現：OpenNext preview 下所有 SSG 頁回 404」。
   - 本 change 內容的驗證：在 `/tmp` 的 HEAD 匯出副本只套用「拿掉 `dynamicParams`」的探針修改後跑 preview（:8790，雙鎖），C13 全部符合：
     - 中文 `/login`「登入 \| 匹克球指南」、`/scoreboard`「計分板 \| 匹克球指南」、`/tour`「匹克球新手完全入門 · 互動體驗 \| 匹克球指南」、`/quiz`「規則隨堂測驗 \| 匹克球指南」、`/health`「API 連線狀態 \| 匹克球指南」，與 `main` 原始碼逐字相同。
@@ -160,9 +161,35 @@ Depends on: 8.7（coordinator 2026-12-05 裁定併入本 change；8.6 依賴本�
 > 決策與查證見 design「OpenNext 預產頁改由靜態資源快取回應」。範圍只有 `nextjs-pickball/open-next.config.ts`、新檔 `nextjs-pickball/open-next.config.test.ts`、`nextjs-pickball/CLAUDE.md` 的 OpenNext 段；**SHALL NOT** 改 `app/[locale]/layout.tsx`（`dynamicParams = false` 保留）、`wrangler.jsonc`、相依，不建立任何遠端資源。
 
 - [x] 9.1 查證（leader）：Context7 與 `@opennextjs/cloudflare` 1.19.11 原始碼確認匯入路徑、不需新 binding／遠端資源、快取在 preview／deploy 時填入、Workers Builds 設定不需變更、ƒ 路由不受影響；結果寫在 design 該 Decision
-- [ ] 9.2 `TDD` RED：新增 `nextjs-pickball/open-next.config.test.ts`，it「預產頁使用 Workers 靜態資源快取並啟用快取攔截」（斷言見 test-plan）；單檔指令實際看到紅燈並貼出輸出；commit `test:`
-- [ ] 9.3 GREEN：`nextjs-pickball/open-next.config.ts` 改為 design 該 Decision 的設定，檔頭註解改寫（說明為何需要、唯讀不支援 revalidate、`dynamicParams = false` 依賴它）；單檔綠、`tsc` exit 0；commit `fix:`
-- [ ] 9.4 `設定層` 文件：`nextjs-pickball/CLAUDE.md`「Cloudflare Workers 部署（OpenNext）」段的 `open-next.config.ts` 說明改為現行設定與限制（唯讀、快取在 preview／deploy 時填入、`dynamicParams = false` 依賴它）；commit `docs:`
-- [ ] 9.5 Stage 1（sonnet）→ Stage 2（opus），結論記在本 task 後方
-- [ ] 9.6 驗收（指令）C15：preview curl 矩陣（最終 HEAD、repo 內、雙鎖）；結果寫在本 task 後方，並據此重驗 8.6
-- [ ] 9.7 驗收（指令）重跑 C1（tsc 三段）、C2（lint）、C3（全套 test，前端＝基線＋10／＋19）、C4（清 `.next` 後 build，路由表不變、工作樹乾淨）、C10（validate）；結果寫在本 task 後方
+- [x] 9.2 `TDD` RED：新增 `nextjs-pickball/open-next.config.test.ts`，it「預產頁使用 Workers 靜態資源快取並啟用快取攔截」（斷言見 test-plan）；單檔指令實際看到紅燈並貼出輸出；commit `test:`
+  - 結果：`00b7e33`。RED 前後 `open-next.config.ts` 相同（`git show 00b7e33^:` 與 `00b7e33:` 一致）。單檔紅燈為斷言失敗：`AssertionError: expected 'string' to be 'function'`（`typeof config.default.override?.incrementalCache`，未設定時為 `"dummy"`），Tests 1 failed。
+- [x] 9.3 GREEN：`nextjs-pickball/open-next.config.ts` 改為 design 該 Decision 的設定，檔頭註解改寫（說明為何需要、唯讀不支援 revalidate、`dynamicParams = false` 依賴它）；單檔綠、`tsc` exit 0；commit `fix:`
+  - 結果：`2f91874`。單檔 1 passed；`tsc` 首跑因 `config.middleware` 為聯集型別（只有 external 變體有 `override`）而 exit 1，測試檔加窄化 helper 後 exit 0，斷言不變（併入同一 commit）。Stage 2 建議後以 `5a659b0` 把設定檔縮排改為 2 空格（與同目錄設定檔一致，內容不變）。
+- [x] 9.4 `設定層` 文件：`nextjs-pickball/CLAUDE.md`「Cloudflare Workers 部署（OpenNext）」段的 `open-next.config.ts` 說明改為現行設定與限制（唯讀、快取在 preview／deploy 時填入、`dynamicParams = false` 依賴它）；commit `docs:`
+  - 結果：`58c7ab5`。
+- [x] 9.5 Stage 1（sonnet）→ Stage 2（opus），結論記在本 task 後方
+  - Stage 1（sonnet）APPROVED，無必修：it 名稱與錨點逐字一致、紅燈為真、範圍只有三檔、註解與 CLAUDE.md 陳述與 design 查證一致。
+  - Stage 2（opus）APPROVED，無必修；逐一讀 `@opennextjs/aws` 4.0.2 原始碼確認：ƒ 路由不在 `routes`／`dynamicRoutes`、攔截在中間件 rewrite 之後且命中時合併中間件標頭、未知網址經 `handleFallbackFalse` 改寫為 `/404` 後讀不到快取而交回 Next server、RSC 與 segment prefetch 由快取回應、dummy tag cache 不會誤判過期。建議 ① 設定檔縮排與同目錄一致 → 採納（`5a659b0`）；② 測試 helper 可再精簡 → 不改（現寫法正確）；③ C15 加驗 `x-opennext-cache: HIT` → 採納，見 9.6。
+- [x] 9.6 驗收（指令）C15：preview curl 矩陣（最終 HEAD、repo 內、雙鎖）；結果寫在本 task 後方，並據此重驗 8.6
+  - 結果（產品程式碼的最終 HEAD `5a659b0`；之後只有 openspec 文件 commit）：先確認 :3005／:8787／:8790 無程序，清 `.next`、`.open-next` 後雙鎖 `opennextjs-cloudflare build` exit 0；`pnpm dev:api`（:8787）＋雙鎖 `opennextjs-cloudflare preview --port 8790`，log 有「Populating Workers static assets...」、`env.HONO_API (hono-pickball) … [connected]`。curl（不跟隨轉址）：
+
+    | 路徑 | 狀態 | lang | x-opennext-cache | `<title>`／Location |
+    |---|---|---|---|---|
+    | `/` | 200 | zh-Hant | HIT | 匹克球新手完全入門：規則與球拍選購一次搞懂 |
+    | `/en` | 200 | en | HIT | Pickleball for Beginners: Rules and Paddle Buying Guide |
+    | `/login`／`/en/login` | 200／200 | zh-Hant／en | HIT | 登入 \| 匹克球指南／Sign In \| Pickleball Guide |
+    | `/tour`／`/en/tour` | 200／200 | zh-Hant／en | HIT | 匹克球新手完全入門 · 互動體驗 \| 匹克球指南／Pickleball for Beginners · Interactive Tour \| Pickleball Guide |
+    | `/quiz` | 200 | zh-Hant | HIT | 規則隨堂測驗 \| 匹克球指南 |
+    | `/matchmaker`／`/en/matchmaker` | 200／200 | zh-Hant／en | HIT | 全站預設標題（該頁無自有 metadata） |
+    | `/matchmaker/history`／`/en/matchmaker/stats` | 200／200 | zh-Hant／en | HIT | 同上 |
+    | `/scoreboard?match=m1`／`/en/scoreboard` | 200／200 | zh-Hant／en | （無，ƒ） | 計分板 \| 匹克球指南／Scoreboard \| Pickleball Guide |
+    | `/health`／`/en/health` | 200／200 | zh-Hant／en | （無，ƒ） | API 連線狀態 \| 匹克球指南／API Connection Status \| Pickleball Guide |
+    | `/zh-TW`／`/zh-TW/matchmaker` | 307／307 | — | — | `/`／`/matchmaker` |
+    | `/no-such-page`／`/foo.txt` | 404／404 | zh-Hant | — | 找不到頁面 \| 匹克球指南 |
+    | `/en/no-such-page`／`/en/matchmaker/xyz` | 404／404 | en | — | Page Not Found \| Pickleball Guide |
+    | `/api/health` | 200 | — | — | JSON `service: "hono-pickball"`（service binding） |
+    | `/icon.svg` | 200 | — | — | `Content-Type: image/svg+xml` |
+
+    四個 404 的 HTML 皆不含 `__next_error__`，為完整 404 頁；所有回應 `Set-Cookie` 0 個。另以 `RSC: 1` 請求 `/en/tour`、`/matchmaker/history`：200、`text/x-component`、`x-opennext-cache: HIT`。結束後只停本次啟動的 heavy.py／pnpm 程序群組，三個埠皆釋放、鎖已釋放
+- [x] 9.7 驗收（指令）重跑 C1（tsc 三段）、C2（lint）、C3（全套 test，前端＝基線＋10／＋19）、C4（清 `.next` 後 build，路由表不變、工作樹乾淨）、C10（validate）；結果寫在本 task 後方
+  - 結果（HEAD `5a659b0`）：C1 三段 tsc 皆 exit 0；C2 雙鎖 `pnpm lint` exit 0，0 errors／3 warnings（與基線相同）；C3 雙鎖 `pnpm test` 全綠：前端 161 檔／1313（基線 151／1294，＋10／＋19）、後端 28／238、核心 10／31；C4 清 `.next` 後雙鎖 `pnpm build` exit 0，路由表與 8.4 相同（● `/[locale]`、login、matchmaker＋data／history／players／stats、quiz、tour；ƒ `/_not-found`、`/[locale]/health`、`/[locale]/scoreboard`、`/api/[[...route]]`、Proxy），`git status --porcelain` 為空；C10 見本 commit 前的 `openspec validate --strict`
