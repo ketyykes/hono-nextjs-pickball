@@ -1,0 +1,122 @@
+# Tasks: i18n-site-shell
+
+> **TDD 三步**（root `CLAUDE.md`）：RED（先寫失敗測試，以單檔指令在 shell 實際看到紅燈並貼出輸出）→ GREEN（最小實作至綠）→ REFACTOR（無壞味道註記 skipped）。
+> 單檔 vitest（免鎖）：`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball test --run <path>`
+> （**`--run` 前不可加 `--`**；**不要用 `pnpm --dir <root> --filter ./<ws>`**，cwd 不在 root 時會 "No projects matched" 且 exit 0）。
+>
+> **E2E 驗收（合併前 gate）**：本 change 的 E2E（`tests/e2e/i18n/{metadata,navbar,login,sync,namespaces}.spec.ts`）在實作期間**只寫不跑**：
+> 每組只以 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball -r exec tsc --noEmit` 與
+> `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball exec playwright test --list --project=i18n` 確認可被收集、名稱逐字正確。
+> **實作期間 SHALL NOT 執行 `playwright test`（含單檔、單條、任何 project）**；實際執行在 8.9 由 coordinator 統一跑。E2E 因此沒有實作前的紅燈證據，標註「E2E 驗收（合併前 gate）」，不偽造紅燈。
+>
+> **重負載雙鎖**（eslint 全套、全套 vitest、build、preview）：先 `/tmp/lock-fast.sh nextjspickball "<說明>"` →
+> `python3 /Users/m2_24gb/Desktop/project/mini4wd/app/scripts/heavy.py --label nextjspickball -- <指令>` → `/tmp/heavy-lock.sh release nextjspickball`；取鎖後 `uptime` 確認 load < 20；不得在 heavy.py 內再包 heavy.py；單檔 vitest 與 `playwright test --list` 免鎖。
+>
+> **`.next` 清除**：每次 build／preview／全瀏覽器 gate 前，先停掉本 repo 的 dev server（`lsof -i :3005 -i :8787`，只 kill 路徑含 `Desktop/project/nextjs-pickball` 的 PID，禁止 `pkill -f`），再 `rm -rf /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball/.next`。
+>
+> **紅燈要是真的**：加入即綠者 MUST 誠實標註 regression guard，**SHALL NOT 用「改斷言看紅再改回」偽造紅燈**。
+> 紅燈宣稱一律以 `git show <RED commit>^:<path>` 機械複驗（新模組在 RED 前不存在；修改既有檔時產品檔在 RED 前後內容相同）。
+> 新模組或新匯出的 RED 是型別錯誤，主 repo 的 Stop hook 會擋：**RED 與對應 GREEN MUST 在同一個 subagent 任務內連續完成**，組結束時 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball -r exec tsc --noEmit` MUST exit 0。
+>
+> **允許清單**：每組在 RED commit 刪除該組負責的 `removeIn: "i18n-site-shell"` 項目（`hardcodedHan` 轉紅），GREEN 搬完字串後轉綠。刪項目與搬字串 MUST 在同一組完成（只搬不刪會讓「允許清單的每一項都還涵蓋含漢字的原始碼」轉紅）。`app/[locale]/quiz/page.tsx` 的項目（`removeIn: "i18n-quiz"`）SHALL NOT 刪除。
+>
+> **標註**：`TDD`；`E2E 驗收（合併前 gate）`；`regression guard`；`設定層`（設定、入口檔、文件；TDD 例外層，以指令驗收）；`驗收（指令）`（test-plan C1～C14）。
+>
+> **範圍**：見 proposal Impact。**不新增、不升級任何相依**、無 migration、禁止任何遠端 CF 操作、**不 push**。文案以 design「namespace 與 key」表逐字為準，`zh-TW` 值與搬移前逐字相同。
+>
+> **授權改動的既有測試**：只有 design「既有測試檔變動清單」的 15 項（coordinator 2026-12-05 核可）。**既有 it／test 的名稱與斷言一律不得修改**（3 個 metadata 測試只改「取得 metadata 的方式」並改為 `async`；10 個只改 import 來源）。**授權改動的主 spec**：無。
+
+## 1. 對齊與基線（leader，不寫產品程式碼）
+
+- [ ] 1.1 確認分支 `change/i18n-site-shell`、工作樹除本 change artifact 外乾淨；`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball install` 後 lockfile 零變動；
+  雙鎖下跑 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball test`（三組檔數／測試數）、三段 typecheck（C1）、lint（errors／warnings）、`playwright test --list`（各 project 數量）；
+  清 `.next` 後雙鎖 build，記錄路由表與 C14 的 HTML gzip 基線（`/`、`/en`、`/matchmaker`、`/en/matchmaker` 的預產 HTML，`gzip -9 -c <檔> | wc -c`）；與 runbook「`main` 品質基線」（L1 合併後：前端 151／1294、後端 28／238、核心 10／31、lint 0／3、`--list` 940）比對，回填 environment.md Verification 並 commit（`chore:`）
+- [ ] 1.2 對齊 main：以 python difflib 逐條比對 delta spec 的每個 MODIFIED Requirement（`i18n` 1、`auth` 1、`user-data-sync` 3、`api-connectivity` 1、`site-not-found` 2、`quiz` 1、`scoreboard` 1）與目前主 spec，除本 change 刻意修改處外應無差異；
+  coordinator 已裁定 L2 先於 L3 合併，預期主 spec 與 propose 時（`9b992d7`）相同；若仍被其他 change 改動，以主 spec 為底重新套用；`DO_NOT_TRACK=1 openspec validate i18n-site-shell --strict` 通過後 commit（`docs(openspec):`）；差異記入 design.md Open Questions
+- [ ] 1.3 查證並把結論記入 design.md Open Questions（Context7 `resolve-library-id` → `query-docs`；查無結果以 `node_modules` 內的型別與原始碼為準）：
+  ① `createTranslator` 的 `onError` 丟出的錯誤是否傳到呼叫端（`node_modules/use-intl` 原始碼）；② `t.has` 是否觸發 `onError`；
+  ③ Next 16.2.9 對 `app/[locale]/not-found.tsx` 的 `generateMetadata` 是否傳入 `params`（`node_modules/next/dist/lib/metadata/resolve-metadata.js`）；
+  ④ `next-intl/server` 在 vitest（happy-dom）下以 `importOriginal` 載入是否成功；
+  ⑤ `getTranslations({ locale, namespace })` 的 `namespace` 為 `PageNamespace` 聯集時，`t("metaTitle")` 與 `t.has("metaDescription")` 能否通過 `tsc`（不能則依 design「各頁 metadata 經 `i18n/page-metadata.ts` 依語系產生」的型別風險備案）；
+  與 design 衝突者回報 coordinator，不自行改 design 的 Decision；commit（`docs(openspec):`）
+- [ ] 1.4 確認 `/tmp/lock-fast.sh` 存在；確認 `main` 上 L3（`core-error-codes`）尚未合併（coordinator 裁定 L2 先合併，L3 之後只在 `CLIENT_NAMESPACES.matchmaker` 追加 `"errors"`）；若發現 L3 已先合併，停止並回報 coordinator（不自行合併兩邊的 `client-namespaces.ts`、允許清單或主 spec）；結論記入 design.md Open Questions
+
+## 2. 測試基礎建設
+Depends on: §1
+
+- [ ] 2.1 RED（TDD）：新增 `nextjs-pickball/tests/i18n-server-mock.test.ts`，it「server 替身的 getTranslations 依指定語系回傳翻譯」「server 替身的 getLocale 回傳目前的測試語系」「替身的翻譯函式在缺少 key 或 ICU 參數時丟出錯誤」（顯式匯入 `describe`／`it`／`expect`）；單檔紅燈並貼出（前兩條因 `next-intl/server` 未被替換而失敗、第三條因 L1 替身缺 key 不丟錯而失敗）；commit（`test:`）
+- [ ] 2.2 GREEN（TDD）：`tests/i18n-mock.ts` 新增 `createNextIntlServerMock`、`createNextIntlMock` 的 `useTranslations` 加 `onError`（**不得匯入 `"next-intl"`**）；`tests/setup.ts` 新增 `vi.mock("next-intl/server", …)`（寫法見 design「server 端翻譯替身與 `onError`」；1.3 ①④ 不符時用 design 的備案並記錄）；
+  單檔綠；**雙鎖下全套前端 vitest 綠，且 `tests/setup.ts`、`tests/i18n-mock.ts` 以外的既有測試檔 0 變動**（若因 `onError` 出現既有缺 key，回報 leader，不改測試）；tsc exit 0；commit（`feat:`）
+- [ ] 2.3 RED（TDD）：新增 `nextjs-pickball/i18n/page-metadata.test.ts`，it「依語系回傳 namespace 的 metaTitle 與 metaDescription」「namespace 沒有 metaDescription 時不輸出 description，額外欄位原樣併入」；單檔紅燈（模組不存在）；commit（`test:`）
+- [ ] 2.4 GREEN（TDD）：新增 `i18n/page-metadata.ts`（`pageMetadata`，`PageNamespace` 聯集見 design；1.3 ⑤ 不符時用 design 的型別備案）；`messages/zh-TW.json`、`en.json` 新增 `login.metaTitle`、`scoreboard.metaTitle`／`metaDescription`、`tour.metaTitle`／`metaDescription`、`quiz.metaTitle`／`metaDescription`（聯集內的 namespace 必須存在才能通過 `tsc`；值逐字照 design 表；頁面的字面值 §3 才移除）；單檔綠、`messages/messages.test.ts` 綠、tsc exit 0；commit（`feat:`）
+
+## 3. 各頁 metadata 依語系產生
+Depends on: §2
+
+- [ ] 3.1 RED（TDD）：新增 `nextjs-pickball/app/[locale]/metadata.test.ts`，it「各頁 generateMetadata 在中文語系回傳原有的標題與描述」「各頁 generateMetadata 在英文語系回傳英文標題與描述」「公開內容頁的 generateMetadata 不設定 robots」（中文期望值寫死為變更前字面值；中日韓判定匯入 `tests/cjk.ts`）；
+  既有 `app/[locale]/{not-found.test.tsx,health/page.test.ts,login/page.test.ts}` 依 design「既有測試檔變動清單」改為呼叫 `generateMetadata`（it 名稱與斷言不變）；
+  `i18n/hardcoded-han-allowlist.ts` 刪除 `app/[locale]/login/page.tsx`、`app/[locale]/scoreboard/page.tsx`、`app/[locale]/tour/page.tsx` 三項；
+  單檔紅燈並貼出（四個測試檔：`generateMetadata` 不存在；`hardcodedHan.test.ts`：三個頁面的漢字未在清單內）；commit（`test:`）
+- [ ] 3.2 GREEN（TDD）：`login`、`scoreboard`、`tour`、`quiz`、`health` 的 `page.tsx` 與 `not-found.tsx` 改為 `generateMetadata`（經 `pageMetadata`；`login`、`health` 帶 `robots: { index: false, follow: false }`；`scoreboard`、`tour`、`quiz` 不帶）；
+  `not-found.tsx`、`health/page.tsx` 刪除 `import zhTW`；not-found 依 1.3 ③ 的結論取語系（`params` 或 `getLocale()`）；`quiz/page.tsx` 只動 metadata，頁面本文的中文不動；
+  四個測試檔與 `hardcodedHan.test.ts`、`messages.test.ts` 單檔綠；tsc exit 0；commit（`feat:`）
+- [ ] 3.3 E2E 驗收（合併前 gate）：新增 `nextjs-pickball/tests/e2e/i18n/metadata.spec.ts`，test「英文各頁的標題為英文且不含中日韓字元，中文各頁維持原文」（英文期望值以 `import en from "@/messages/en.json"` 取得；中文期望值寫死；中日韓 pattern 匯入 `tests/cjk.ts`；**SHALL NOT 用 `waitForTimeout`**）；
+  tsc exit 0；`playwright test --list --project=i18n` 出現該條；**不執行**；commit（`test:`）
+
+## 4. navbar 與帳號入口
+Depends on: §3
+
+- [ ] 4.1 RED（TDD）：新增 `nextjs-pickball/components/layout/SiteNavbar.en.test.tsx`（it「英文語系的 navbar 顯示英文品牌與五個英文連結」「中文語系的導航連結不套用英文專用的窄螢幕字級」）與 `components/layout/AccountEntry.en.test.tsx`（it「英文語系的登入連結與登出按鈕可及名稱為英文且 title 含使用者名稱」）；mock 寫法沿用既有 `SiteNavbar.test.tsx`／`AccountEntry` 測試；
+  `i18n/hardcoded-han-allowlist.ts` 刪除 `components/layout/`；單檔紅燈並貼出（英文兩條紅；「中文語系…」為 regression guard，加入即綠、誠實標註；`hardcodedHan` 紅）；commit（`test:`）
+- [ ] 4.2 GREEN（TDD）：`messages/*.json` 新增 `navbar`、`account`；`i18n/client-namespaces.ts` 的 `shell` 改為 `["navbar", "account"]`；`SiteNavbar` 的 `NAV_LINKS` 改存 `href`＋key、品牌與連結用 `useTranslations("navbar")`、英文時連結加 `max-sm:text-xs max-sm:tracking-tight`（`useLocale()` 判斷）；`AccountEntry` 用 `useTranslations("account")`（`signedInAs` 帶 `{ name }`）；
+  新測試、既有 `SiteNavbar.test.tsx`、`AccountEntry` 既有測試、`hardcodedHan.test.ts`、`messages.test.ts` 單檔綠；tsc exit 0；commit（`feat:`）
+- [ ] 4.3 REFACTOR：`components/layout/SiteNavbar.tsx` 與 `components/matchmaker/MatchmakerTabs.tsx` 的兩行 `@/i18n/navigation` 匯入合併為一行（`MatchmakerTabs.tsx` 只動這一行）；兩檔既有測試單檔綠；commit（`refactor:`）
+- [ ] 4.4 E2E 驗收（合併前 gate）：新增 `nextjs-pickball/tests/e2e/i18n/navbar.spec.ts`，test「英文語系的 navbar 與帳號入口為英文且不含中日韓字元」「英文語系的 navbar 在 320px、375px、390px 皆單行且完整落在視口內」（`/api/session` 以 `page.route` 回固定快照，寫法參考既有 `tests/e2e/specs/navbar-account-entry.spec.ts`；量測前等 `document.fonts.ready`；斷言用 `toBeInViewport({ ratio: 1 })`）；
+  tsc exit 0；`--list --project=i18n` 出現兩條；**不執行**；commit（`test:`）
+
+## 5. 登入頁
+Depends on: §4
+
+- [ ] 5.1 RED（TDD）：新增 `nextjs-pickball/components/auth/LoginForm.en.test.tsx`，it「英文語系的登入表單欄位與按鈕為英文」「英文語系的錯誤訊息為英文」「英文語系的未開放與已登入狀態為英文」（mock 寫法沿用既有 `LoginForm.test.tsx`）；
+  `i18n/hardcoded-han-allowlist.ts` 刪除 `components/auth/`；單檔紅燈並貼出；commit（`test:`）
+- [ ] 5.2 GREEN（TDD）：`messages/*.json` 的 `login` 補齊其餘 key；`LoginForm` 刪除四個錯誤訊息常數，全部文案改用 `useTranslations("login")` 與 `useTranslations("account")`；`i18n/client-namespaces.ts` 新增 `login: ["account", "login"]`；
+  `app/[locale]/login/page.tsx` 以 `getMessages()`＋`pickMessages(messages, CLIENT_NAMESPACES.login)` 包巢狀 `NextIntlClientProvider`；
+  新測試、既有 `LoginForm.test.tsx`、`LoginForm.locale.test.tsx`、`login/page.test.ts`、`hardcodedHan.test.ts`、`messages.test.ts` 單檔綠；tsc exit 0；commit（`feat:`）
+- [ ] 5.3 E2E 驗收（合併前 gate）：新增 `nextjs-pickball/tests/e2e/i18n/login.spec.ts`，test「英文登入頁的標題、表單與按鈕為英文且不含中日韓字元」（`/api/session` 以 `page.route` 回啟用、未登入、兩種登入方式皆開）；tsc exit 0；`--list --project=i18n` 出現該條；**不執行**；commit（`test:`）
+
+## 6. 同步提示與 key 範式
+Depends on: §5
+
+- [ ] 6.1 RED（TDD）：新增 `nextjs-pickball/lib/sync/sync-status.keys.test.ts`，it「syncStatusMessageKey 對需要提示的狀態回傳 sync namespace 的 key，其餘回傳 null」「sync-status 只以型別匯入翻譯檔且不匯入 next-intl」；單檔紅燈並貼出（第一條：函式不存在；第二條為 regression guard，誠實標註）；commit（`test:`）
+- [ ] 6.2 GREEN（TDD）：`messages/*.json` 新增 `sync`（七個 key）與 `localFallback`（`notice`）；`lib/sync/sync-status.ts` 新增 `SyncMessageKey` 型別（`import type zhTW`）、`STATUS_KEYS` 與 `syncStatusMessageKey`（既有匯出本 task 暫不刪，6.4 才刪）；
+  新測試、`messages.test.ts` 單檔綠；tsc exit 0；commit（`feat:`）
+- [ ] 6.3 RED（TDD）：新增 `nextjs-pickball/components/sync/SyncStatusNotice.en.test.tsx`（it「英文語系的同步提示與先用這台裝置的資料按鈕為英文」）與 `components/sync/LocalFallbackBanner.en.test.tsx`（it「英文語系的本機備援提示為英文」）；
+  `i18n/hardcoded-han-allowlist.ts` 刪除 `lib/sync/`；單檔紅燈並貼出；commit（`test:`）
+- [ ] 6.4 GREEN（TDD）：
+  - `SyncStatusNotice` 改用 `useTranslations("sync")`＋`syncStatusMessageKey`；`LocalFallbackBanner` 改用 `useTranslations("localFallback")`
+  - `lib/sync/sync-status.ts` 刪除 `syncStatusMessage`、`MESSAGES`、`DATA_PENDING_MESSAGE`、`LOCAL_FALLBACK_ACTION_LABEL`、`LOCAL_FALLBACK_NOTICE`
+  - 新增 `nextjs-pickball/tests/zh-text/sync-status.ts`（寫法見 design「既有測試以 `tests/zh-text/...` 取得中文比對值」）；design「既有測試檔變動清單」的 10 個檔案**只改這四個名稱的 import 來源**（前後皆綠，regression guard，不宣稱紅燈）
+  - `i18n/client-namespaces.ts`：`shell` 加 `localFallback`，新增 `matchmaker: ["sync"]`、`scoreboard: ["sync"]`（**不建立 `SHELL` 常數、不展開 `shell`**；L3 之後只追加 `"errors"`）；既有的 `app/[locale]/matchmaker/layout.tsx` 與 `app/[locale]/scoreboard/page.tsx` 以 `getMessages()`＋`pickMessages` 包巢狀 `NextIntlClientProvider` 傳對應範圍（matchmaker 包住 `MatchmakerTabs` 與 `children`）
+  - 新測試與 10 個既有測試檔、`hardcodedHan.test.ts`、`messages.test.ts` 單檔綠；**雙鎖下全套前端 vitest 綠**；tsc exit 0；10 個既有檔的 `git diff` 只有 import 行；commit（`feat:`）
+- [ ] 6.5 E2E 驗收（合併前 gate）：新增 `nextjs-pickball/tests/e2e/i18n/sync.spec.ts`（test「英文語系在 JavaScript 載入前的等待中提示為英文」「英文語系在 session 無法確認時的提示、按鈕與本機備援提示為英文」；停用 JS 用 `test.use({ javaScriptEnabled: false })`；session 失敗情境寫法參考既有 `tests/e2e/specs/data-pending.spec.ts`）與 `tests/e2e/i18n/namespaces.spec.ts`（test「首頁 HTML 不含登入頁與同步提示的翻譯文案，登入頁含登入文案」；用 `request.get()`）；
+  tsc exit 0；`--list --project=i18n` 出現三條、`--list` 全部 project 確認既有 `data-pending.spec.ts`、`roster-sync.spec.ts` 仍可收集且條數＝基線；**不執行**；commit（`test:`）
+
+## 7. 文件
+Depends on: §6
+
+- [ ] 7.1 設定層（文件）：`nextjs-pickball/CLAUDE.md` 多語系段補上：非 React 模組回傳 key＋參數的範式（指向 `lib/sync/sync-status.ts`）、`i18n/page-metadata.ts` 與 `metaTitle` 慣例、`next-intl/server` 替身與 `onError`、`tests/zh-text/` 的用法、巢狀 provider 範圍 MUST 含 `sync` 的跨棒提醒；
+  該檔其他提到被移除匯出（`syncStatusMessage`、`DATA_PENDING_MESSAGE`、`LOCAL_FALLBACK_ACTION_LABEL`、`LOCAL_FALLBACK_NOTICE`）之處——matchmaker 儲存三態段（等待中、session 無法確認、本機備援）與目錄約定的 `lib/`——改為 `sync.*`／`localFallback.notice` key 的說法；完成後 `grep -nE "syncStatusMessage\b|DATA_PENDING_MESSAGE|LOCAL_FALLBACK_(ACTION_LABEL|NOTICE)" nextjs-pickball/CLAUDE.md` 只剩說明 `tests/zh-text/` 的句子；commit（`docs:`）
+
+## 8. 指令驗收與合併前流程
+Depends on: §7
+
+- [ ] 8.1 驗收（指令）C1：三段 typecheck 皆 exit 0
+- [ ] 8.2 驗收（指令）C2、C12：lint（雙鎖）0 errors、warning 不多於基線；三組 grep 結果
+- [ ] 8.3 驗收（指令）C3：全套 test（雙鎖）三組皆綠；前端檔數＝基線＋9、測試數＝基線＋18；後端與核心＝基線
+- [ ] 8.4 驗收（指令）C4、C14：清 `.next` 後 build（雙鎖）exit 0、路由表與 L1 相同、`git status --porcelain` 為空；HTML gzip 與 1.1 基線比較並記錄
+- [ ] 8.5 驗收（指令）C6、C7、C8、C9、C10、C11：`--list` 條數、實作期間未執行 E2E、相依 diff 為空、`git diff main...HEAD --stat` 與既有測試檔變動、validate、允許清單
+- [ ] 8.6 驗收（指令）C13：清 `.next` 後 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball --filter ./nextjs-pickball preview`（雙鎖、後端另起 :8787）以 curl 驗證各頁 `<title>` 與 HTML 內容；結果寫在本 task 後方
+- [ ] 8.7 Final Code Review（opus，依 execution-plan）：結論與處置寫在本 task 後方；必修項處理並 commit 後才勾選（產品程式碼有改動時重跑 8.3）
+- [ ] 8.8 `/opsx:verify`：critical／warning／suggestion 全部逐項查證並處理（修正 commit 記在本 task 後方），直到報告全清才勾選
+- [ ] 8.9 驗收（指令）C5，全瀏覽器 gate（coordinator）：清 `.next` 後依序跑八個 project（`NO_COLOR=1`）；本 change 新增的 7 條 E2E 在此首次執行；結果寫在本 task 後方。失敗不得自行判定為雜訊，須雙鎖單獨重跑並附證據；英文 navbar 窄螢幕失敗時依 design「navbar 英文連結的窄螢幕字級」的 ①② 處置
+- [ ] 8.10 合併（coordinator）：在 `main` 執行 `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball merge --no-ff change/i18n-site-shell` → 清 `.next` → archive；**不 push**
