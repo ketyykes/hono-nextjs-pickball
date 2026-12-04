@@ -87,7 +87,7 @@ Depends on: §3
 ## 5. 登入頁
 Depends on: §4
 
-- [ ] 5.1 RED（TDD）：新增 `nextjs-pickball/components/auth/LoginForm.en.test.tsx`，it「英文語系的登入表單欄位與按鈕為英文」「英文語系的錯誤訊息為英文」「英文語系的未開放與已登入狀態為英文」（mock 寫法沿用既有 `LoginForm.test.tsx`）；
+- [x] 5.1 RED（TDD）：新增 `nextjs-pickball/components/auth/LoginForm.en.test.tsx`，it「英文語系的登入表單欄位與按鈕為英文」「英文語系的錯誤訊息為英文」「英文語系的未開放與已登入狀態為英文」（mock 寫法沿用既有 `LoginForm.test.tsx`）；
   `i18n/hardcoded-han-allowlist.ts` 刪除 `components/auth/`；單檔紅燈並貼出；commit（`test:`）
 - [ ] 5.2 GREEN（TDD）：`messages/*.json` 的 `login` 補齊其餘 key；`LoginForm` 刪除四個錯誤訊息常數，全部文案改用 `useTranslations("login")` 與 `useTranslations("account")`；`i18n/client-namespaces.ts` 新增 `login: ["account", "login"]`；
   `app/[locale]/login/page.tsx` 以 `getMessages()`＋`pickMessages(messages, CLIENT_NAMESPACES.login)` 包巢狀 `NextIntlClientProvider`；
