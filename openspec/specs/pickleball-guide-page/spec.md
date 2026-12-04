@@ -61,20 +61,6 @@
 - **WHEN** 檢查 `nextjs-pickball/app/globals.css` 的 `@theme inline` 區塊
 - **THEN** 不存在 `--color-pickle-green`、`--color-court-blue`、`--color-court-surface`、`--color-accent-coral`、`--color-accent-yellow` 任何一條
 
-### Requirement: 字型保留三套並由 nextjs-pickball/app/layout.tsx 以 next/font/google 載入
-
-系統 SHALL 在 `nextjs-pickball/app/layout.tsx` 使用 `next/font/google` 匯入 Noto Sans TC、Bebas Neue、Outfit 三家族，並以 CSS variable（`--font-noto-sans-tc`、`--font-bebas-neue`、`--font-outfit`）掛載到 `<html>`。元件 SHALL 透過 Tailwind utility class（如 `font-bebas`、`font-outfit`）套用。
-
-#### Scenario: nextjs-pickball/app/layout.tsx 使用 next/font/google 載入三家族
-- **GIVEN** 完成實作
-- **WHEN** 檢查 `nextjs-pickball/app/layout.tsx`
-- **THEN** 檔案匯入 `Noto_Sans_TC`、`Bebas_Neue`、`Outfit`，各自指定 `variable` 並附加到 `<html>` 的 `className`
-
-#### Scenario: HTML lang 與 metadata title 已設定
-- **GIVEN** 完成實作
-- **WHEN** 檢查 `nextjs-pickball/app/layout.tsx`
-- **THEN** `<html>` 的 `lang` 屬性為 `zh-Hant`，`metadata.title` 內含「匹克球新手完全入門」
-
 ### Requirement: keyframes 與對應 utility 寫在 nextjs-pickball/app/globals.css
 
 系統 SHALL 在 `nextjs-pickball/app/globals.css` 只定義**實際被使用**的 `@keyframes` 與對應 `animate-*` utility class，SHALL NOT 保留零使用的動畫定義。
@@ -185,7 +171,7 @@ section 的捲入淡入不再由 hook 提供，改由 motion `whileInView` 負�
 
 系統 SHALL 將實作拆成下列檔案結構：
 
-- `nextjs-pickball/app/page.tsx`：純組合，不含資料宣告
+- `nextjs-pickball/app/[locale]/page.tsx`：純組合，不含資料宣告
 - `nextjs-pickball/components/guide/`：頂層至少包含 13 個 `*Section`（`CourtSection`、`ServeSection`、`ScoringSection`、`FoulsSection`、`KitchenSection`、`MaterialsSection`、`SpecsSection`、`BrandsSection`、`TwMarketSection`、`StarterSection`、`ShotTermsSection`、`PlayHabitsSection`、`SkillLevelsSection`）與 `Hero`、`TocBar`、`PartDivider`、`Conclusion`、`CourtDiagram`；另有 `HeroTourCta`，其行為由 tour-experience capability 規範
 - `nextjs-pickball/components/guide/shared/`：7 個共用元件（`BrandCard`、`TipCard`、`HighlightBox`、`MythRow`、`Section`、`ComparisonTable`、`PriceStars`）
 - `nextjs-pickball/data/guide/`：10 個資料檔（tocItems、courtComparison、paddleMaterials、paddleWeights、brands、twMarketPrices、kitchenMyths、shotTerms、playHabits、skillLevels）
@@ -196,7 +182,7 @@ section 的捲入淡入不再由 hook 提供，改由 motion `whileInView` 負�
 #### Scenario: HomePage 不含資料宣告
 
 - **GIVEN** 完成實作
-- **WHEN** 檢查 `nextjs-pickball/app/page.tsx`
+- **WHEN** 檢查 `nextjs-pickball/app/[locale]/page.tsx`
 - **THEN** 檔案不含品牌資料、表格資料、myth/fact 資料、擊球術語、該做／不該做條目或實力分級的 inline 陣列；所有 list-driven 內容由對應 `nextjs-pickball/data/guide/*.ts` 匯入
 
 #### Scenario: 每個 data 檔以 named export 提供常數
@@ -235,11 +221,11 @@ section 的捲入淡入不再由 hook 提供，改由 motion `whileInView` 負�
 
 ### Requirement: HomePage 移除 starter 樣板內容
 
-系統 SHALL 從 `nextjs-pickball/app/page.tsx` 移除既有的 starter Card / Button import 與「React + Express Template」歡迎內容。
+系統 SHALL 從 `nextjs-pickball/app/[locale]/page.tsx` 移除既有的 starter Card / Button import 與「React + Express Template」歡迎內容。
 
 #### Scenario: HomePage 不再 import starter 用 Card / Button
 - **GIVEN** 完成實作
-- **WHEN** 檢查 `nextjs-pickball/app/page.tsx`
+- **WHEN** 檢查 `nextjs-pickball/app/[locale]/page.tsx`
 - **THEN** 不存在 `import ... from "@/components/ui/card"` 或 `import ... from "@/components/ui/button"` 用於展示「React + Express Template」歡迎卡片之用法
 
 ### Requirement: section 捲入視窗時以 motion whileInView 淡入
@@ -280,7 +266,7 @@ section 的捲入淡入不再由 hook 提供，改由 motion `whileInView` 負�
 
 金額字樣的守門範圍 SHALL 涵蓋 `nextjs-pickball/data/guide/`、`nextjs-pickball/components/guide/`、`nextjs-pickball/components/guide/shared/` 與 `nextjs-pickball/app/`（各目錄下的 `.ts` / `.tsx`，不含 `*.test.*`），比對 pattern SHALL 為 `/NT\$|US\$|NTD|TWD|USD/`。
 
-> ⚠️ `nextjs-pickball/app/` **不屬本 capability 的專屬領地**（`app/layout.tsx`、`app/tour/`、`app/quiz/` 等歸其他 capability）。其他 capability 於該目錄寫入金額字樣同樣會使本守門測試轉紅 —— 這是刻意的跨檔耦合，與 `data/guide/tocItems.ts` 的 id 守衛同一性質，故在此明寫，避免對方看到一個沒頭沒尾的失敗。
+> ⚠️ `nextjs-pickball/app/` **不屬本 capability 的專屬領地**（`app/[locale]/layout.tsx`、`app/[locale]/tour/`、`app/[locale]/quiz/`、`app/global-not-found.tsx` 等歸其他 capability；守門範圍為 `app/` 整棵目錄，頁面搬進 `app/[locale]/` 後仍涵蓋）。其他 capability 於該目錄寫入金額字樣同樣會使本守門測試轉紅 —— 這是刻意的跨檔耦合，與 `data/guide/tocItems.ts` 的 id 守衛同一性質，故在此明寫，避免對方看到一個沒頭沒尾的失敗。
 
 #### Scenario: PriceStars 以 aria-label 表達星級語意
 
@@ -443,3 +429,18 @@ section 的捲入淡入不再由 hook 提供，改由 motion `whileInView` 負�
 - **WHEN** 捲動至 `#levels`
 - **THEN** `#levels` 內每一列的級別、分類與說明都不超出列表右緣、也不在自身範圍內被裁切，分類與級別同一行、說明位於兩者下方並撐滿列寬，且整頁不需水平捲動
 - **驗收**：`nextjs-pickball/tests/e2e/specs/guide-skills.spec.ts`，test 名稱「375px 寬時實力分級不需水平捲動」
+
+### Requirement: 字型保留三套並由 nextjs-pickball/app/fonts.ts 以 next/font/google 載入
+
+系統 SHALL 在 `nextjs-pickball/app/fonts.ts` 使用 `next/font/google` 匯入 Noto Sans TC、Bebas Neue、Outfit 三家族（`variable` 依序為 `--font-noto-sans-tc`、`--font-bebas-neue`、`--font-outfit`），由 `nextjs-pickball/app/site-document.tsx`（`app/[locale]/layout.tsx` 與 `app/global-not-found.tsx` 共用的文件外殼）附加到 `<html>` 的 `className`。元件 SHALL 透過 Tailwind utility class（如 `font-bebas`、`font-outfit`）套用。`<html lang>` 依語系決定（中文為 `zh-Hant`，見 `i18n`）；全站預設 metadata 由 `app/[locale]/layout.tsx` 的 `generateMetadata` 產生，中文值與變更前逐字相同。
+
+#### Scenario: nextjs-pickball/app/fonts.ts 使用 next/font/google 載入三家族
+- **GIVEN** 完成實作
+- **WHEN** 檢查 `nextjs-pickball/app/fonts.ts` 與 `nextjs-pickball/app/site-document.tsx`
+- **THEN** `fonts.ts` 匯入 `Noto_Sans_TC`、`Bebas_Neue`、`Outfit`，各自指定 `variable`；`site-document.tsx` 把三者的 `variable` 附加到 `<html>` 的 `className`
+
+#### Scenario: HTML lang 與 metadata title 已設定
+- **GIVEN** 前後端 dev server 皆已啟動
+- **WHEN** 開啟 `/`
+- **THEN** `<html>` 的 `lang` 屬性為 `zh-Hant`，文件 `<title>` 為「匹克球新手完全入門：規則與球拍選購一次搞懂」（內含「匹克球新手完全入門」）
+- **驗收**：`nextjs-pickball/tests/e2e/i18n/routing.spec.ts`，test 名稱「英文首頁回應 200 且 html lang 為 en，中文首頁維持 zh-Hant」與「英文首頁的標題與描述為英文，中文首頁維持原文」

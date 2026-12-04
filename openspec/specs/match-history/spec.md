@@ -404,7 +404,7 @@ C3 = min(上月 1 日 00:00, C2)
 
 `/matchmaker/history` MUST 可被直接開啟：路由不得相依於任何前一個畫面留下的記憶體狀態。
 
-實作位於 `nextjs-pickball/app/matchmaker/history/page.tsx` 與 matchmaker 區段的既有導覽。
+實作位於 `nextjs-pickball/app/[locale]/matchmaker/history/page.tsx` 與 matchmaker 區段的既有導覽。
 
 #### Scenario: 可由 matchmaker 區段的連結進入歷史頁
 
@@ -432,7 +432,7 @@ C3 = min(上月 1 日 00:00, C2)
 
 LocalStorage 不可用（私密模式）或無資料時，讀取完成後 SHALL 顯示空狀態，SHALL NOT 拋出例外中斷畫面（伺服器端沒有 LocalStorage，輸出依上一段為等待中提示）。
 
-實作位於 `nextjs-pickball/components/matchmaker/HistoryView.tsx`（本機）與 `nextjs-pickball/components/matchmaker/RemoteHistoryView.tsx`（雲端）；`nextjs-pickball/app/matchmaker/history/page.tsx` 依儲存模式擇一渲染。
+實作位於 `nextjs-pickball/components/matchmaker/HistoryView.tsx`（本機）與 `nextjs-pickball/components/matchmaker/RemoteHistoryView.tsx`（雲端）；`nextjs-pickball/app/[locale]/matchmaker/history/page.tsx` 依儲存模式擇一渲染。
 
 #### Scenario: 瀏覽與切換區間不改動持久化資料
 
@@ -469,7 +469,7 @@ LocalStorage 不可用（私密模式）或無資料時，讀取完成後 SHALL 
 
 `droppedCount` MUST 直接取自 `readHistory()` 既有的回傳欄位，SHALL NOT 於本 capability 重複解析 LocalStorage 或另行計算——該欄位在回合與歷史的持久化與損壞降級機制中已存在（`round-storage.ts` 的逐筆降級：外層合法但個別紀錄不合法時保留合法者、捨棄不合法者並回報丟棄筆數），只是此前尚無任何畫面消費它。
 
-提示樣式與文字語彙 MUST 與 `player-roster` capability 既有的損毀提示一致（`nextjs-pickball/app/matchmaker/players/page.tsx` 的 `droppedCount > 0` 區塊）：帶 `role="alert"`，內容為「有 N 筆損毀的歷史紀錄已略過，其餘歷史紀錄不受影響。」，SHALL NOT 另創第二種樣式或語彙——全站對「本機資料損毀」使用同一套視覺與文案，使用者不必重新學習第二種提示的意思。
+提示樣式與文字語彙 MUST 與 `player-roster` capability 既有的損毀提示一致（`nextjs-pickball/app/[locale]/matchmaker/players/page.tsx` 的 `droppedCount > 0` 區塊）：帶 `role="alert"`，內容為「有 N 筆損毀的歷史紀錄已略過，其餘歷史紀錄不受影響。」，SHALL NOT 另創第二種樣式或語彙——全站對「本機資料損毀」使用同一套視覺與文案，使用者不必重新學習第二種提示的意思。
 
 `droppedCount` 為 0 時 SHALL NOT 顯示任何損毀提示。
 

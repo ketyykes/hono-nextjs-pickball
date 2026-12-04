@@ -1051,7 +1051,7 @@ batch 本身拋出的其他錯誤（非整批守衛違規）MUST 照常回 500�
 
 - 參賽者頁、對戰頁、`LocalStatsContent`、`RemoteStatsContent`（名單）與 `Scoreboard` 在 `isContentBlocked(syncStatus)` 時以 `SyncStatusNotice` 取代主要內容，根元素帶 `data-sync-status={syncStatus}`（等待中為 `"pending"`、無法確認為 `"unavailable"`）；`local` 時照舊不輸出任何同步元素或屬性。
 - 歷史頁：`HistoryModeSwitch` 在儲存模式為 `"pending"` 時 MUST 渲染帶 `data-sync-status={pendingDataStatus(session)}` 的容器與同一狀態的 `SyncStatusNotice`，SHALL NOT 掛載 `HistoryView` 或 `RemoteHistoryView`；`HistoryView` 在本機歷史讀入前 MUST 渲染同一個等待中容器，SHALL NOT 渲染區間篩選與空狀態。
-- 統計頁入口 `nextjs-pickball/app/matchmaker/stats/page.tsx`：`"pending"` 時 MUST 渲染 `LocalStatsContent`（由選擇器的 `pending` 顯示提示），SHALL NOT 掛載 `RemoteStatsContent`——雲端內容只在 `"remote"` 時掛載。
+- 統計頁入口 `nextjs-pickball/app/[locale]/matchmaker/stats/page.tsx`：`"pending"` 時 MUST 渲染 `LocalStatsContent`（由選擇器的 `pending` 顯示提示），SHALL NOT 掛載 `RemoteStatsContent`——雲端內容只在 `"remote"` 時掛載。
 - 資料頁：`JsonBackupSection`、`HistoryCsvSection`、`RosterCsvImportSection` 在 `"pending"` 時保留區塊標題與說明，操作區（帶 `data-sync-status={pendingDataStatus(session)}` 的 `CardContent`）MUST 只渲染同一狀態的 `SyncStatusNotice`——「匯出 JSON」「匯出 CSV」「確認匯入」按鈕與三種選檔（`json-backup-import-input`、`json-backup-cloud-import-input`、`roster-csv-import-input`）皆不渲染；
   `LocalDataImportSection` 在 `"pending"` 時不渲染（與本機模式相同）；`ClearLocalDataSection` 兩種模式語意相同（只清本機 key），不受儲存模式影響。
 
@@ -1146,7 +1146,7 @@ batch 本身拋出的其他錯誤（非整批守衛違規）MUST 照常回 500�
 - **GIVEN** mock `useSession` 為 `{ status: "loading", signedInHint: true, hydrated: true }`
 - **WHEN** 渲染 `app/matchmaker/stats/page.tsx` 的頁面元件
 - **THEN** `role="status"` 的文字為「正在載入資料…」、`main` 帶 `data-sync-status="pending"`；heading「球員統計」不存在；`RemoteStatsContent` 未掛載；沒有任何 `fetch`
-- **驗收**：`nextjs-pickball/app/matchmaker/stats/page.test.tsx`，it 名稱「session 等待中時統計頁顯示等待中提示且不掛載雲端統計內容」
+- **驗收**：`nextjs-pickball/app/[locale]/matchmaker/stats/page.test.tsx`，it 名稱「session 等待中時統計頁顯示等待中提示且不掛載雲端統計內容」
 
 #### Scenario: 等待中：JSON 備份區塊不提供匯出與還原
 
@@ -1246,7 +1246,7 @@ batch 本身拋出的其他錯誤（非整批守衛違規）MUST 照常回 500�
 **本機備援**：
 
 - 按下按鈕後快照為 `{ status: "loading", localFallback: true }`，儲存模式為 `"local"`：各頁依本機模式顯示本機資料（本機讀入規則不變），使用者的修改只寫入本機；本次頁面期間不會被晚到的 session 回應切回雲端。
-- `nextjs-pickball/components/sync/LocalFallbackBanner.tsx`（client 元件，掛在 `nextjs-pickball/app/layout.tsx` 的 `<body>` 內）MUST 只在本機備援快照時渲染 `role="status"` 的提示，文字為 `LOCAL_FALLBACK_NOTICE`；
+- `nextjs-pickball/components/sync/LocalFallbackBanner.tsx`（client 元件，掛在 `nextjs-pickball/app/site-document.tsx` 的 `<body>` 內；該檔由 `nextjs-pickball/app/[locale]/layout.tsx` 與 `nextjs-pickball/app/global-not-found.tsx` 共用，因此兩個語系與 404 頁都有此提示）MUST 只在本機備援快照時渲染 `role="status"` 的提示，文字為 `LOCAL_FALLBACK_NOTICE`；
   它 MUST 以固定定位呈現、不佔版面（計分板 `h-dvh` 的零垂直捲動版面不受影響）、不攔截指標事件（不擋住下方操作）、列印時隱藏，且層級 MUST 低於計分板專注模式操作列（`z-40`）與對話框遮罩（`z-50`）——不得蓋住計分操作列或浮在對話框之上；計分板專注模式（`html` 帶 `sb-focus`）時 MUST 移到浮動操作列上方，文字不被操作列遮住。其他快照（含伺服器輸出與 hydration 那次 render）SHALL NOT 渲染任何元素，因此不影響 hydration。
 - 已知取捨：navbar `AccountEntry` 與登入頁 `LoginForm` 只看 `status === "loading"`，在無法確認與本機備援時仍顯示載入中佔位（沒有登入或登出入口）；重新整理頁面即重新確認 session。
 
@@ -1331,7 +1331,7 @@ batch 本身拋出的其他錯誤（非整批守衛違規）MUST 照常回 500�
 - **GIVEN** 本機名單有兩位可出場的參賽者；mock `useSession` 為無法確認快照
 - **WHEN** 渲染 `app/matchmaker/page.tsx` 的頁面元件
 - **THEN** `main` 帶 `data-sync-status="unavailable"`；`role="status"` 的文字為「無法載入雲端資料，請重新整理頁面」、按鈕「先用這台裝置的資料」存在；「目前沒有可出場的參賽者」與「尚未產生任何回合」皆不存在；沒有任何 `fetch`
-- **驗收**：`nextjs-pickball/app/matchmaker/page.test.tsx`，it 名稱「session 無法確認時對戰頁以無法載入提示與按鈕取代場次舞台」
+- **驗收**：`nextjs-pickball/app/[locale]/matchmaker/page.test.tsx`，it 名稱「session 無法確認時對戰頁以無法載入提示與按鈕取代場次舞台」
 
 #### Scenario: 本機提示只在本機備援時出現
 

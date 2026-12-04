@@ -185,4 +185,5 @@ Depends on: §7
     參考站（正式站，部署 `main`）：操作 1～3 **皆無 view transition 動畫**、`document.activeViewTransition` 始終為 null（Chrome 158 headless／headed、Chromium 148 三種設定相同）。
     本分支 `pnpm dev`（清 `.next`）：操作 1～6 皆無 view transition 動畫；導覽後網址 `/tour`、`/#court`、`/`、`/en/tour`、`/en#court`、`/en`，英文版保留語系前綴。
     判定：**與參考站一致，L1 無退化**。方向性過場在 `main` 上本來就不會觸發（推測：layout 的 `<ViewTransition>` 只對應 enter／exit 並設 `default="none"`，換頁屬 update 而被關閉），屬既有問題，已列入 runbook「後續候選」，不在 L1 修。
-- [ ] 8.11 合併（coordinator）：在 `main` 執行 `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball merge --no-ff change/i18n-routing-foundation`，合併後 `rm -rf /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball/.next`，再由 coordinator 執行 archive；**不 push**（D3：整批完成前不 push）
+- [x] 8.11 合併（coordinator）：在 `main` 執行 `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball merge --no-ff change/i18n-routing-foundation`，合併後 `rm -rf /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball/.next`，再由 coordinator 執行 archive；**不 push**（D3：整批完成前不 push）
+  - 結果：2026-12-05 合併為 `cecb1d8`；合併後 `pnpm install --frozen-lockfile`、tsc exit 0、`pnpm test` 前端 151／1294、後端 28／238、核心 10／31 全綠。

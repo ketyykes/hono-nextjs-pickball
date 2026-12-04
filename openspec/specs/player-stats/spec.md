@@ -187,7 +187,7 @@ SHALL NOT 依紀錄出現順序或其他不穩定依據決定。該球員從未�
 
 **雲端模式**（`user-data-sync`「前端依 session 選擇儲存模式」）下，篩選後的歷史 MUST 取自 `useRemoteHistory({ range })`（後端依 `rangeBounds` 的界線篩選，見 `match-history`「登入時歷史以雲端為準」），
 名單取自 `useRosterStore`（雲端名單），統計 MUST 以同一個 `computePlayerStats` 計算——SHALL NOT 另寫一套區間或統計邏輯；平局計為和局（`2026-09-14-matchmaker-draw-followups`）在雲端模式同樣成立。
-實作位於 `nextjs-pickball/components/matchmaker/RemoteStatsContent.tsx`，`nextjs-pickball/app/matchmaker/stats/page.tsx` 依儲存模式擇一渲染本機或雲端內容。
+實作位於 `nextjs-pickball/components/matchmaker/RemoteStatsContent.tsx`，`nextjs-pickball/app/[locale]/matchmaker/stats/page.tsx` 依儲存模式擇一渲染本機或雲端內容。
 
 **雲端模式的載入中與載入失敗**：名單可用（名單 `syncStatus` 不是 `loading`／`load-failed`）而歷史為 `loading`／`load-failed` 時，`RemoteStatsContent` MUST 保留標題與 `HistoryRangeFilter`，只把排行榜區塊換成 `SyncStatusNotice`。
 篩選器在歷史 `loading`、`load-failed`、`synced` 之間轉換時 MUST 是同一個持續掛載的元素，SHALL NOT 卸載重建；焦點已在某個區間選項上時（例如以鍵盤選取區間），焦點 MUST 留在該選項上；歷史載入失敗後改選其他區間 MUST 以新區間重新載入（`match-history`「登入時歷史以雲端為準」）。
@@ -249,7 +249,7 @@ SHALL NOT 依紀錄出現順序或其他不穩定依據決定。該球員從未�
 ### Requirement: 統計頁的路由與呈現
 
 系統 SHALL 於 `/matchmaker/stats` 提供球員統計與排行榜頁，實作入口為
-`nextjs-pickball/app/matchmaker/stats/page.tsx`，掛載
+`nextjs-pickball/app/[locale]/matchmaker/stats/page.tsx`，掛載
 `nextjs-pickball/components/matchmaker/PlayerStatsTable.tsx` 呈現排行榜。頁面 MUST 可被
 直接開啟，不相依任何前一畫面留下的記憶體狀態（比照 `match-history` 的「歷史頁的導覽入口」
 既有先例）。
@@ -259,7 +259,7 @@ SHALL NOT 依紀錄出現順序或其他不穩定依據決定。該球員從未�
 （`colorFrom`／`colorTo`）與 `nextjs-pickball/lib/matchmaker/colors.ts` 的 `pickTextColor`
 決定前景色，SHALL NOT 另寫一套亮度判斷。已不在名單的球員 MUST 於姓名旁顯示可讀的文字標示
 （不得只以顏色或樣式區分），標示文字取自
-`nextjs-pickball/lib/matchmaker/labels.ts` 的具名常數，SHALL NOT 在元件內寫死字面量。
+`packages/pickball-core/src/matchmaker/labels.ts` 的具名常數，SHALL NOT 在元件內寫死字面量。
 
 勝負和欄 MUST 依序顯示勝場、敗場與和局三個數字，三者 MUST 恆常顯示（值為 0 時顯示 `0`），
 SHALL NOT 在和局為 0 時隱藏第三個數字——同一欄在不同列有不同數量的數字會讓讀者無法判斷

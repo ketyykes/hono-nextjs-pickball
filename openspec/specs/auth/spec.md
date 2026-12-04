@@ -505,7 +505,7 @@ hydration 完成後 React 依 client 快照重新 render，此時才反映提示
 
 ### Requirement: 本機測試帳號登入頁
 
-`/login` SHALL 由 `nextjs-pickball/app/login/page.tsx` 提供，匯出 `metadata` 且 `robots.index` 為 `false`（登入頁不進搜尋索引），
+`/login` SHALL 由 `nextjs-pickball/app/[locale]/login/page.tsx` 提供，匯出 `metadata` 且 `robots.index` 為 `false`（登入頁不進搜尋索引），
 不列入 `SiteNavbar` 的 `NAV_LINKS`。頁面內容由 `nextjs-pickball/components/auth/LoginForm.tsx` 依 `useSession` 呈現：
 
 - `loading`：不顯示表單（避免閃現）。
@@ -514,10 +514,10 @@ hydration 完成後 React 依 client 快照重新 render，此時才反映提示
   （navbar 的帳號入口於所有寬度皆提供登出，見 `site-navbar`「navbar 帳號入口於各寬度可見且預留固定寬度」；本頁的「登出」按鈕保留為第二個入口）。
 - 啟用且未登入：可用的登入方式取自快照的 `signInMethods`；快照不含 `signInMethods` 時（G1 之前的後端）視為 `{ google: false, emailPassword: true }`。
   - `signInMethods.google` 為 `true` 時顯示 `type="button"`、名稱為「使用 Google 登入」的按鈕，位於測試帳號表單之前；為 `false` 時 SHALL NOT 顯示。
-    點擊後按鈕 MUST 為 disabled 並呼叫 `startGoogleSignIn()`（見「前端 Google 登入的請求契約」）：結果為 `{ ok: true }` 時按鈕維持 disabled（頁面即將導向 Google）；
+    點擊後按鈕 MUST 為 disabled 並呼叫 `startGoogleSignIn`，導回網址帶目前語系（見「前端 Google 登入的請求契約」）：結果為 `{ ok: true }` 時按鈕維持 disabled（頁面即將導向 Google）；
     結果為 `{ ok: false }` 時以 `role="alert"` 顯示「Google 登入失敗，請稍後再試」並恢復按鈕。
   - `signInMethods.emailPassword` 為 `true` 時顯示「電子郵件」「密碼」兩個欄位與「登入」按鈕；為 `false` 時 SHALL NOT 顯示任何輸入欄位。送出期間按鈕 MUST 為 disabled。
-    - 成功 → 呼叫 store 的 `refresh()` 後以 `router.replace("/")` 導向首頁；
+    - 成功 → 呼叫 store 的 `refresh()` 後以 `@/i18n/navigation` 之 `useRouter()` 的 `router.replace("/")` 導向目前語系的首頁（中文 `/`、英文 `/en`）；
     - `invalid-credentials` → 顯示「帳號或密碼錯誤」，保留 email、清空密碼；
     - `unavailable` → 顯示「此環境未開放登入」；
     - `failed` → 顯示「登入失敗，請稍後再試」。
@@ -529,7 +529,7 @@ hydration 完成後 React 依 client 快照重新 render，此時才反映提示
 
 - **WHEN** 檢查 `app/login/page.tsx` 的匯出
 - **THEN** `metadata.robots` 含 `index: false`，`metadata.title` 為非空字串
-- **驗收**：`nextjs-pickball/app/login/page.test.ts`，it 名稱「/login 匯出 metadata 且 robots.index 為 false」
+- **驗收**：`nextjs-pickball/app/[locale]/login/page.test.ts`，it 名稱「/login 匯出 metadata 且 robots.index 為 false」
 
 #### Scenario: 載入中不顯示表單也不顯示未開放訊息
 
@@ -738,13 +738,15 @@ Google 首次登入會建立 `user` 與 `account`（better-auth 預設的社群�
 
 ### Requirement: 前端 Google 登入的請求契約
 
-`nextjs-pickball/lib/auth/session-client.ts` SHALL 提供 `startGoogleSignIn(navigate?)`，`navigate` 預設為 `(url) => window.location.assign(url)`（參數只為讓單元測試替換導向）：
+`nextjs-pickball/lib/auth/session-client.ts` SHALL 提供 `startGoogleSignIn(navigate?, redirects?)`，`navigate` 預設為 `(url) => window.location.assign(url)`（參數只為讓單元測試替換導向）；`redirects` 為 `{ callbackURL: string; errorCallbackURL: string }`，預設為 `{ callbackURL: "/", errorCallbackURL: "/login" }`。本模組為非 React 模組，SHALL NOT 讀取語系；語系由呼叫端決定：
 
-- 以 `POST /api/auth/sign-in/social`、`Content-Type: application/json`、body `{ provider: "google", callbackURL: "/", errorCallbackURL: "/login" }` 送出（same-origin，瀏覽器自動帶 `Origin`）；
+- 以 `POST /api/auth/sign-in/social`、`Content-Type: application/json`、body `{ provider: "google", callbackURL, errorCallbackURL }`（取自 `redirects`，未傳時為 `"/"`、`"/login"`）送出（same-origin，瀏覽器自動帶 `Origin`）；
 - 回應為 200 且 JSON 的 `url` 為可解析、協定為 `https:` 的網址時，以該網址呼叫 `navigate` 一次並回傳 `{ ok: true }`；
 - 其他情況（非 200、JSON 解析失敗、缺 `url`、`url` 不是 `https:`、`fetch` 拋出例外）MUST 回傳 `{ ok: false }` 且 SHALL NOT 呼叫 `navigate`、SHALL NOT throw。
 
-Google 授權完成後由 better-auth 的 callback 設定 session cookie 並導向 `callbackURL`（`/`）；授權失敗或使用者取消時導向 `errorCallbackURL`（`/login`），本 change 不顯示失敗原因。
+`nextjs-pickball/components/auth/LoginForm.tsx` 呼叫時 MUST 以 `useLocale()` 取得目前語系，並以 `@/i18n/navigation` 的 `getPathname` 算出 `/` 與 `/login` 在該語系的網址作為 `redirects`（中文為 `/`、`/login`，英文為 `/en`、`/en/login`），SHALL NOT 自行拼接語系前綴。
+
+Google 授權完成後由 better-auth 的 callback 設定 session cookie 並導向 `callbackURL`；授權失敗或使用者取消時導向 `errorCallbackURL`，不顯示失敗原因。後端不需變更：兩者皆為同源相對路徑。
 頁面導回後 session store 於該次載入第一次被訂閱時重新取得 session，不需另行 `refresh()`。
 
 #### Scenario: startGoogleSignIn 送出 social sign-in 並導向回傳的網址
@@ -759,6 +761,20 @@ Google 授權完成後由 better-auth 的 callback 設定 session cookie 並導�
 - **WHEN** 後端分別回 500、回 200 但 body 不是 JSON、回 200 但缺 `url`、回 200 但 `url` 為 `"javascript:alert(1)"`、回 200 但 `url` 為 `"http://accounts.google.com/"`，以及 `fetch` 拋出例外
 - **THEN** 六種情況皆回傳 `{ ok: false }`，`navigate` 未被呼叫，且不 throw
 - **驗收**：`nextjs-pickball/lib/auth/session-client.test.ts`，it 名稱「startGoogleSignIn 於非 200、缺少網址、非 https 或網路錯誤時回傳失敗且不導向」
+
+#### Scenario: startGoogleSignIn 以指定的導回網址送出
+
+- **GIVEN** `fetch` 回 200 與 `{ "url": "https://accounts.google.com/o/oauth2/v2/auth?client_id=x", "redirect": true }`
+- **WHEN** 以假的 `navigate` 與 `{ callbackURL: "/en", errorCallbackURL: "/en/login" }` 呼叫 `startGoogleSignIn`
+- **THEN** body 解析後等於 `{ provider: "google", callbackURL: "/en", errorCallbackURL: "/en/login" }`；`navigate` 以回傳的 `url` 被呼叫一次；回傳 `{ ok: true }`
+- **驗收**：`nextjs-pickball/lib/auth/session-client.redirects.test.ts`，it 名稱「startGoogleSignIn 以指定的 callbackURL 與 errorCallbackURL 送出」
+
+#### Scenario: 登入頁依目前語系帶入導回網址
+
+- **GIVEN** 快照為啟用、未登入、`signInMethods.google` 為 `true`
+- **WHEN** 分別在中文與英文語系渲染 `LoginForm` 並點擊 Google 按鈕
+- **THEN** 中文語系呼叫 `startGoogleSignIn` 時第二個參數為 `{ callbackURL: "/", errorCallbackURL: "/login" }`；英文語系為 `{ callbackURL: "/en", errorCallbackURL: "/en/login" }`
+- **驗收**：`nextjs-pickball/components/auth/LoginForm.locale.test.tsx`，it 名稱「中文語系下 Google 登入的導回網址為 / 與 /login」與「英文語系下 Google 登入的導回網址帶 /en 前綴」
 
 ### Requirement: 上次登入提示的儲存與清除
 

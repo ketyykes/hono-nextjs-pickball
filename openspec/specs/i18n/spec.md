@@ -1,0 +1,263 @@
+# i18n Specification
+
+## Purpose
+TBD - created by archiving change i18n-routing-foundation. Update Purpose after archive.
+
+## Requirements
+
+### Requirement: 網址分語系
+
+前端 SHALL 支援 `zh-TW`（預設）與 `en` 兩個語系，語系只由網址決定：中文網址不帶前綴且與變更前完全相同；英文網址以 `/en` 開頭；帶 `/zh-TW` 前綴的網址 MUST 轉址到不帶前綴的同一路徑（保留查詢字串）。SHALL NOT 依 `Accept-Language` 或 cookie 自動導向，語系路由 SHALL NOT 寫入任何 cookie。
+
+設定的唯一來源為 `nextjs-pickball/i18n/routing.ts`（`defineRouting` 除兩個語系外另設 `localePrefix: "as-needed"`、`localeDetection: false`、`localeCookie: false`）；請求攔截為 `nextjs-pickball/middleware.ts`。所有頁面與 layout 位於 `nextjs-pickball/app/[locale]/` 之下。
+
+#### Scenario: 兩個語系的首頁
+
+- **GIVEN** 前後端 dev server 皆已啟動
+- **WHEN** 分別開啟 `/` 與 `/en`
+- **THEN** 兩者皆回應 200；`/` 的 `<html lang>` 為 `zh-Hant`、`/en` 為 `en`；`/` 首頁的中文標題文字與變更前相同
+- **驗收**：`nextjs-pickball/tests/e2e/i18n/routing.spec.ts`，test 名稱「英文首頁回應 200 且 html lang 為 en，中文首頁維持 zh-Hant」
+
+#### Scenario: 帶預設語系前綴的網址轉址
+
+- **WHEN** 以不跟隨轉址的 HTTP 請求取得 `/zh-TW` 與 `/zh-TW/matchmaker?tab=x`
+- **THEN** 回應為 3xx，`Location` 的路徑與查詢字串分別為 `/` 與 `/matchmaker?tab=x`（可為絕對網址）
+- **驗收**：`nextjs-pickball/tests/e2e/i18n/routing.spec.ts`，test 名稱「/zh-TW 前綴的網址轉址到不帶前綴的中文網址」
+
+#### Scenario: 不依瀏覽器語言自動導向
+
+- **GIVEN** 瀏覽器 context 的語言設為 `en-US`（請求帶 `Accept-Language: en-US`）
+- **WHEN** 開啟 `/`
+- **THEN** 回應 200、未發生轉址，`<html lang>` 為 `zh-Hant`
+- **驗收**：`nextjs-pickball/tests/e2e/i18n/routing.spec.ts`，test 名稱「瀏覽器語言為英文時造訪 / 仍顯示中文且不轉址」
+
+#### Scenario: 語系路由不寫入 cookie
+
+- **WHEN** 以 HTTP 請求取得 `/`、`/en`、`/en/matchmaker`
+- **THEN** 三個回應皆不含 `Set-Cookie` 標頭
+- **驗收**：`nextjs-pickball/tests/e2e/i18n/routing.spec.ts`，test 名稱「語系路由不寫入 cookie」
+
+### Requirement: 語系路由排除 API、Next 內部路徑與靜態檔
+
+`nextjs-pickball/middleware.ts` 的 `config.matcher` MUST 為 `"/((?!api|_next|_vercel|.*\\..*).*)"`，排除 `/api`、`/_next`、`/_vercel` 開頭與帶副檔名的路徑。理由：`/api/*`（含 better-auth 的 OAuth callback）由 `app/api/[[...route]]/route.ts` 經 service binding 原樣轉發給後端，被改寫或轉址會讓登入與 API 失效。`app/api/[[...route]]/route.ts` SHALL 留在原位，不提供 `/en/api/*`。
+
+#### Scenario: API 與靜態檔不經語系路由
+
+- **GIVEN** 前後端 dev server 皆已啟動
+- **WHEN** 以 HTTP 請求取得 `/api/health` 與 `/icon.svg`
+- **THEN** `/api/health` 回應 200 且 JSON 的 `service` 為後端名稱（與變更前相同）；`/icon.svg` 回應 200 且 `Content-Type` 含 `image/svg+xml`；兩者皆未轉址
+- **驗收**：`nextjs-pickball/tests/e2e/i18n/routing.spec.ts`，test 名稱「API 與靜態檔不經語系路由」
+
+### Requirement: `<html lang>` 依語系
+
+`<html>` 的 `lang` 屬性 SHALL 由語系對照而來：`zh-TW` → `zh-Hant`（沿用既有值）、`en` → `en`。對照 MUST 集中在 `nextjs-pickball/i18n/html-lang.ts` 的純函式 `htmlLangOf(locale)`，`app/site-document.tsx` 一律經由它取得，SHALL NOT 直接把 locale 字串當作 `lang`。
+
+#### Scenario: 語系對照 html lang
+
+- **WHEN** 分別以 `zh-TW` 與 `en` 呼叫 `htmlLangOf`
+- **THEN** 依序回傳 `zh-Hant` 與 `en`
+- **驗收**：`nextjs-pickball/i18n/html-lang.test.ts`，it 名稱「zh-TW 對應 html lang zh-Hant，en 對應 en」
+
+### Requirement: 全站預設 metadata 依語系產生
+
+`nextjs-pickball/app/[locale]/layout.tsx` SHALL 以 `generateMetadata` 依語系產生全站預設的 `title` 與 `description`（翻譯檔的 `site.metaTitle`、`site.metaDescription`），並保留 `icons.icon` 為 `/icon.svg`。中文值 MUST 與變更前逐字相同。各頁自有的 `metadata` 照常覆蓋 `title`。
+
+#### Scenario: 首頁標題與描述依語系
+
+- **GIVEN** 前後端 dev server 皆已啟動
+- **WHEN** 分別開啟 `/` 與 `/en`
+- **THEN** `/` 的 `<title>` 為「匹克球新手完全入門：規則與球拍選購一次搞懂」、`meta[name="description"]` 為「規則與球拍選購一次搞懂的匹克球新手完整指南」；`/en` 的兩者為 `messages/en.json` 的 `site.metaTitle`、`site.metaDescription`，且不含中日韓字元
+- **驗收**：`nextjs-pickball/tests/e2e/i18n/routing.spec.ts`，test 名稱「英文首頁的標題與描述為英文，中文首頁維持原文」
+
+### Requirement: 頁面維持靜態產出
+
+語系化 SHALL NOT 讓既有的靜態頁面變成每次請求渲染：`app/[locale]/layout.tsx` MUST 匯出回傳 `routing.locales` 每個語系的 `generateStaticParams`；`app/[locale]/` 下每個 server component 的 `layout.tsx`、`page.tsx` MUST 在呼叫任何 next-intl API 前以 `setRequestLocale(locale)` 設定語系；`nextjs-pickball/i18n/request.ts` 的 `getRequestConfig` SHALL NOT 讀取 cookie 或 header，語系一律取自 `requestLocale`，不屬於 `routing.locales` 時退回預設語系。
+
+#### Scenario: build 路由表的兩個語系皆為靜態
+
+- **WHEN** 清除 `nextjs-pickball/.next` 後執行 `pnpm --filter ./nextjs-pickball build`
+- **THEN** 路由表中 `/[locale]` 以及 `/[locale]/{login,matchmaker,matchmaker/data,matchmaker/history,matchmaker/players,matchmaker/stats,quiz,tour}` 皆標示 ●，且預產路徑同時含 zh-TW 與 en；ƒ 只有 `/[locale]/health`、`/[locale]/scoreboard`（變更前即為 ƒ）、`/_not-found`（未知網址依請求的語系渲染；路由表若以其他名稱列出 global-not-found 的項目，視為同一項並記錄實際名稱）、`/api/[[...route]]` 與 `Proxy (Middleware)`
+- **驗收**：tasks.md 指令驗收 C4 紀錄
+
+### Requirement: 翻譯檔的命名與型別
+
+翻譯檔為 `nextjs-pickball/messages/zh-TW.json` 與 `en.json`，`zh-TW.json` 是 key 的唯一定義：`nextjs-pickball/global.d.ts` MUST 以 next-intl 的 `AppConfig` 宣告 `Locale` 與 `Messages`（`typeof` 該檔），讓 namespace 與 key 受型別檢查。頂層 key 為 namespace，以使用該文案的路由（`notFound`、`health`）或共用區塊（`site`，後續如 `navbar`、`errors`）命名；各層 key 一律 camelCase，深度不超過 3 層。中文值 MUST 與搬移前的字面量逐字相同（含全形標點與空白）。
+
+#### Scenario: key 命名與深度
+
+- **WHEN** 走訪 `zh-TW.json` 的每一層 key
+- **THEN** 每個 key 皆符合 `/^[a-z][a-zA-Z0-9]*$/`，且最深不超過 3 層
+- **驗收**：`nextjs-pickball/messages/messages.test.ts`，it 名稱「namespace 與各層 key 皆為 camelCase 且深度不超過 3 層」
+
+### Requirement: 中英翻譯一致
+
+兩個翻譯檔 SHALL 有完全相同的 key 集合，且同一 key 的 ICU 參數名稱集合 MUST 相同；英文值 SHALL NOT 含中日韓字元（漢字、假名、諺文、CJK 標點與全形符號）；兩個語系的值皆 SHALL NOT 為空字串或含 `TODO`。英文單複數用 ICU `plural`，SHALL NOT 以字串相加拼句子。ICU 參數名稱由 `nextjs-pickball/i18n/icu-arguments.ts` 的純函式 `icuArgumentNames(message)` 取出（不新增相依）。
+
+#### Scenario: 中英 key 集合相同
+
+- **WHEN** 把兩個翻譯檔各自攤平成以 `.` 連接的 key 路徑集合
+- **THEN** 兩個集合完全相同；不相同時失敗訊息列出各自多出的 key
+- **驗收**：`nextjs-pickball/messages/messages.test.ts`，it 名稱「zh-TW 與 en 的 key 集合完全相同」
+
+#### Scenario: 中英 ICU 參數名稱相同
+
+- **WHEN** 對每個 key 以 `icuArgumentNames` 分別取出兩個語系的參數名稱集合
+- **THEN** 每個 key 的兩個集合相同
+- **驗收**：`nextjs-pickball/messages/messages.test.ts`，it 名稱「每個 key 在兩個語系的 ICU 參數名稱相同」
+
+#### Scenario: ICU 參數抽取
+
+- **WHEN** 以 `"service：{service}"`、`"{count, plural, one {# player} other {# players on {court}}}"`、`"'{literal}' {name}"` 呼叫 `icuArgumentNames`
+- **THEN** 依序回傳 `{service}`、`{count, court}`、`{name}`（`plural`／`select`／`selectordinal` 子訊息內的參數也取出，`#` 與單引號跳脫的大括號不是參數）
+- **驗收**：`nextjs-pickball/i18n/icu-arguments.test.ts`，it 名稱「取出簡單參數名稱」「plural 子訊息內的參數也會取出且 # 不視為參數」「單引號跳脫的大括號不視為參數」
+
+#### Scenario: 英文翻譯不含中日韓字元
+
+- **WHEN** 走訪 `en.json` 的每個字串值
+- **THEN** 沒有任何值命中中日韓字元 pattern
+- **驗收**：`nextjs-pickball/messages/messages.test.ts`，it 名稱「en 翻譯不含中日韓字元」
+
+#### Scenario: 值非空且無佔位字串
+
+- **WHEN** 走訪兩個翻譯檔的每個值
+- **THEN** 每個值都是非空字串，且不含 `TODO`
+- **驗收**：`nextjs-pickball/messages/messages.test.ts`，it 名稱「每個值都是非空字串且不含 TODO」
+
+### Requirement: client 元件只收到所需的 namespace
+
+`NextIntlClientProvider` SHALL NOT 把全部翻譯序列化進每一頁。需要在 client component 使用翻譯的範圍，在 `nextjs-pickball/i18n/client-namespaces.ts` 的 `CLIENT_NAMESPACES` 登記其 namespace 陣列（`shell` 為文件外殼，本 change 為空陣列）。`app/site-document.tsx` 的 provider MUST 傳 `pickMessages(messages, CLIENT_NAMESPACES.shell)`；頁面的 client 部分需要翻譯時，由該頁或該區段的 server 檔以巢狀 provider 傳 `pickMessages(messages, CLIENT_NAMESPACES.<範圍>)`。只在 server 端使用的 namespace SHALL NOT 列入任何範圍。
+
+#### Scenario: pickMessages 只保留指定的 namespace
+
+- **GIVEN** messages 為 `{ site: {...}, notFound: {...}, health: {...} }`
+- **WHEN** 以 `["notFound"]` 呼叫 `nextjs-pickball/i18n/pick-messages.ts` 的 `pickMessages`；再以空陣列呼叫
+- **THEN** 第一次回傳的物件只有 `notFound` 一個 key 且值與輸入相同；第二次回傳空物件
+- **驗收**：`nextjs-pickball/i18n/pick-messages.test.ts`，it 名稱「只保留指定的 namespace，未列出的不會出現在結果」與「未指定任何 namespace 時回傳空物件」
+
+#### Scenario: 登記表的 namespace 都存在
+
+- **WHEN** 走訪 `CLIENT_NAMESPACES` 的每個範圍與每個 namespace
+- **THEN** 每個 namespace 都是兩個翻譯檔的頂層 key
+- **驗收**：`nextjs-pickball/messages/messages.test.ts`，it 名稱「client namespace 登記表列出的 namespace 都存在於翻譯檔」
+
+#### Scenario: 頁面 HTML 不含其他路由的翻譯
+
+- **GIVEN** 前後端 dev server 皆已啟動
+- **WHEN** 以 HTTP 請求取得 `/` 與 `/en` 的 HTML
+- **THEN** 兩者都不含 `health` namespace 中的值（例如「API 連線狀態」「API connection status」）。`notFound` 的文案不列入此檢查：`app/[locale]/layout.tsx` 的 not-found boundary 由 Next 預先渲染並內嵌在每一頁的 RSC payload（`main` 的 root `not-found.tsx` 即如此），那是框架輸出的元件內容，不是 `NextIntlClientProvider` 序列化的 messages
+- **驗收**：`nextjs-pickball/tests/e2e/i18n/routing.spec.ts`，test 名稱「頁面 HTML 不含其他路由的翻譯文案」
+
+### Requirement: 站內導覽保留目前語系
+
+站內連結與程式導覽 SHALL 保留目前語系（在 `/en/...` 導覽後仍在 `/en/...`，中文頁與變更前相同），一律使用 `nextjs-pickball/i18n/navigation.ts` 由 `createNavigation(routing)` 產生的 `Link`、`useRouter`、`usePathname`、`redirect`、`permanentRedirect`、`getPathname`。`Link` 與 `router.push`／`router.replace` MUST 原樣轉傳 `transitionTypes` 等選項。`usePathname` 回傳去除語系前綴的路徑，`lib/navActive.ts` 與 `lib/matchmaker/section-nav.ts` 的 active 判定因此不需修改。
+
+#### Scenario: Link 與 router 帶語系前綴並轉傳過場類型
+
+- **GIVEN** 解除測試替身、以真實 next-intl 在 `en` 語系渲染
+- **WHEN** 渲染 `<Link href="/tour" transitionTypes={["nav-forward"]}>`；另以 `useRouter().push("/", { transitionTypes: ["nav-back"] })` 導覽
+- **THEN** 交給 `next/link` 的 `href` 為 `/en/tour` 且 `transitionTypes` 為 `["nav-forward"]`；交給 `next/navigation` router 的 `push` 收到 `/en` 與含 `transitionTypes: ["nav-back"]` 的選項
+- **驗收**：`nextjs-pickball/i18n/navigation.test.tsx`，it 名稱「Link 在英文語系帶 /en 前綴並原樣轉傳 transitionTypes」與「useRouter().push 在英文語系帶 /en 前綴並原樣轉傳 transitionTypes」
+
+#### Scenario: 英文語系下 navbar 導覽
+
+- **GIVEN** 前後端 dev server 皆已啟動，已開啟 `/en`
+- **WHEN** 點 navbar 的計分板連結；再開啟 `/en/matchmaker/players`
+- **THEN** 網址變為 `/en/scoreboard`、`<html lang>` 維持 `en`；在 `/en/matchmaker/players` 時 navbar 的對戰分配連結帶 `aria-current="page"`，其 `href` 為 `/en/matchmaker`
+- **驗收**：`nextjs-pickball/tests/e2e/i18n/routing.spec.ts`，test 名稱「英文語系下 navbar 導覽維持 /en 前綴且 active 判定正確」
+
+### Requirement: 從 DOM 取得的站內網址拆出語系再導覽
+
+從 DOM 取得的站內網址（已帶語系前綴，例如錄影離開確認攔下的 `<a href>`）SHALL NOT 直接交給 `@/i18n/navigation` 的 `router.push`（會重複加前綴）；MUST 先以 `nextjs-pickball/i18n/locale-path.ts` 的純函式 `splitLocalePrefix(path)` 拆成 `{ locale, href }` 再導覽：`locale` 等於目前語系時以 `router.push(href)` 導覽（只傳一個參數，next-intl 會補上目前語系前綴；既有 `Scoreboard.test.tsx` 斷言 `push` 只收到路徑），不同時以 `router.push(href, { locale })` 導覽。`splitLocalePrefix` 只辨識非預設語系的完整路徑段（`/en`、`/en/…`、`/en?…`、`/en#…`），前綴相似的路徑（`/english`）視為預設語系。`hooks/useLeaveConfirm.ts` 不需修改。
+
+#### Scenario: 拆解帶語系前綴的站內路徑
+
+- **WHEN** 以 `/en/matchmaker?x=1#a`、`/en`、`/en?x=1` 呼叫 `splitLocalePrefix`
+- **THEN** 依序回傳 `{ locale: "en", href: "/matchmaker?x=1#a" }`、`{ locale: "en", href: "/" }`、`{ locale: "en", href: "/?x=1" }`
+- **驗收**：`nextjs-pickball/i18n/locale-path.test.ts`，it 名稱「帶 /en 前綴的站內路徑拆出 en 語系與去前綴路徑」
+
+#### Scenario: 不帶前綴的路徑視為預設語系
+
+- **WHEN** 以 `/matchmaker`、`/english`、`/` 呼叫 `splitLocalePrefix`
+- **THEN** 依序回傳 `{ locale: "zh-TW", href: "/matchmaker" }`、`{ locale: "zh-TW", href: "/english" }`、`{ locale: "zh-TW", href: "/" }`
+- **驗收**：`nextjs-pickball/i18n/locale-path.test.ts`，it 名稱「不帶前綴的路徑視為預設語系且路徑不變」
+
+#### Scenario: 英文語系下錄影離開確認後保留語系
+
+- **GIVEN** 已開啟 `/en/scoreboard`，開啟錄影並開始錄影
+- **WHEN** 點 navbar 的對戰分配連結，在離開確認框按「仍要離開」
+- **THEN** 網址變為 `/en/matchmaker`（不是 `/en/en/matchmaker`），頁面不是 404
+- **驗收**：`nextjs-pickball/tests/e2e/recording/i18n-leave.spec.ts`，test 名稱「英文語系下錄影中確認離開後導向帶 /en 前綴的頁面」
+
+### Requirement: 寫死站內路徑的原生連結改用 Link
+
+以原生 `<a>` 寫死站內路徑的連結 SHALL 改用 `@/i18n/navigation` 的 `Link`，讓網址帶目前語系前綴。本 change 盤點到的唯一一處為 `components/matchmaker/PlayerForm.tsx` 的「實力分級表」（`/#levels`，新分頁開啟），MUST 保留 `target="_blank"`、`rel="noopener noreferrer"` 與既有文字；中文語系的 `href` 維持 `/#levels`。
+
+#### Scenario: 英文語系的實力分級表連結
+
+- **GIVEN** 已開啟 `/en/matchmaker/players` 並打開新增參賽者表單
+- **WHEN** 讀取「實力分級表」連結
+- **THEN** `href` 為 `/en#levels` 或 `/en/#levels`，且 `target="_blank"`
+- **驗收**：`nextjs-pickball/tests/e2e/i18n/routing.spec.ts`，test 名稱「英文語系的實力分級表連結帶 /en 前綴」
+
+### Requirement: 英文版上線前不進搜尋索引
+
+英文版開放入口之前，`/en` 下所有頁面 SHALL 帶 `robots: { index: false, follow: false }`；中文頁 SHALL NOT 因語系化而多出 robots 設定。判定 MUST 集中在 `nextjs-pickball/i18n/seo.ts` 的純函式 `robotsForLocale(locale)`，由 `app/[locale]/layout.tsx` 的 `generateMetadata` 使用；頁面自有的 `robots`（`/health`、`/login`）照常覆蓋。
+
+#### Scenario: robots 依語系
+
+- **WHEN** 分別以 `en` 與 `zh-TW` 呼叫 `robotsForLocale`
+- **THEN** `en` 回傳 `{ index: false, follow: false }`；`zh-TW` 回傳 `undefined`
+- **驗收**：`nextjs-pickball/i18n/seo.test.ts`，it 名稱「英文語系在上線前回傳 noindex 與 nofollow」與「預設語系不設定 robots」
+
+#### Scenario: 英文頁帶 noindex，中文公開頁不帶
+
+- **GIVEN** 前後端 dev server 皆已啟動
+- **WHEN** 開啟 `/en`、`/en/quiz`、`/en/tour`、`/en/scoreboard`、`/en/matchmaker`；再開啟 `/`、`/quiz`、`/tour`、`/scoreboard`、`/matchmaker`
+- **THEN** 前五頁的 `meta[name="robots"]` 皆含 `noindex`；後五頁皆不存在含 `noindex` 的 `meta[name="robots"]`
+- **驗收**：`nextjs-pickball/tests/e2e/i18n/routing.spec.ts`，test 名稱「英文版頁面帶 noindex，中文版公開頁不帶」
+
+### Requirement: 原始碼寫死漢字的守門
+
+前端原始碼中會出現在介面上的文字 SHALL NOT 含寫死的漢字，允許清單內的路徑除外；守門測試為 `nextjs-pickball/i18n/hardcodedHan.test.ts`。掃描範圍：`nextjs-pickball/` 的 `app`、`components`、`data`、`lib`、`hooks`、`i18n` 與 `middleware.ts`，以及 `packages/pickball-core/src` 的非測試 `.ts`／`.tsx`（不含 `*.d.ts`）；後端不掃描（內部錯誤與 log 不翻譯）。判定比照 `emoji-free-ui`：以 TypeScript 編譯器 API 走訪字串常值、樣板字串各段與 JSX 文字，註解不列入，pattern 為 `\p{Script=Han}`。
+
+#### Scenario: 註解中的漢字不列入
+
+- **GIVEN** 一段原始碼片段，漢字只出現在 `//`、`/* */` 與 JSX 的 `{/* */}` 註解中
+- **WHEN** 以掃描函式檢查該片段
+- **THEN** 命中清單為空陣列
+- **驗收**：`nextjs-pickball/i18n/hardcodedHan.test.ts`，it 名稱「註解中的漢字不列入」
+
+#### Scenario: 字串、樣板字串、JSX 文字與 JSX 屬性中的漢字會被找出
+
+- **GIVEN** 一段原始碼片段，第 1 行字串常值、第 2 行樣板字串、第 3 行 JSX 文字、第 4 行 JSX 屬性字串各含漢字，第 5 行只有英文字串，第 6～8 行為漢字只在樣板字串中段、只在尾段、無插值的樣板字串
+- **WHEN** 以掃描函式檢查該片段
+- **THEN** 命中清單恰為第 1～4、6～8 行
+- **驗收**：`nextjs-pickball/i18n/hardcodedHan.test.ts`，it 名稱「字串、樣板字串、JSX 文字與 JSX 屬性中的漢字會被找出」
+
+#### Scenario: 寫死的漢字都在允許清單內
+
+- **WHEN** 掃描全部範圍
+- **THEN** 每個命中檔案都落在某個允許項目的路徑內；不在者以 `檔案:行號` 列出並失敗；掃描檔案數大於 0
+- **驗收**：`nextjs-pickball/i18n/hardcodedHan.test.ts`，it 名稱「原始碼中寫死的漢字都在允許清單內」
+
+### Requirement: 寫死漢字的允許清單只減不增
+
+允許清單為 `nextjs-pickball/i18n/hardcoded-han-allowlist.ts` 匯出的陣列，每項為 `{ path, removeIn, reason }`：`path` 為 repo root 相對路徑（以 `/` 結尾為目錄前綴，否則為單一檔案）；`removeIn` 為負責移除的後續 change id，永久保留者為 `null`；`reason` 非空。初始清單為本 change 開始時所有含漢字介面文字的路徑（`app/` 以檔案為單位，其餘以第二層目錄或單一檔案為單位），本 change 已翻譯的三個檔 SHALL NOT 列入。清單 SHALL 只減不增：不得新增項目，也不得放寬既有項目。
+
+#### Scenario: 允許清單沒有過期項目
+
+- **WHEN** 檢查允許清單的每一項
+- **THEN** 每一項都至少涵蓋一個仍含漢字介面文字的檔案；不涵蓋者列出並失敗
+- **驗收**：`nextjs-pickball/i18n/hardcodedHan.test.ts`，it 名稱「允許清單的每一項都還涵蓋含漢字的原始碼」
+
+#### Scenario: 路徑不重複且永久項目寫明理由
+
+- **WHEN** 檢查允許清單
+- **THEN** `path` 不重複；每項 `reason` 為非空字串；`removeIn` 為 `null` 或 `i18n-site-shell`、`core-error-codes`、`i18n-scoreboard`、`i18n-matchmaker-play`、`i18n-matchmaker-data`、`i18n-guide-tour`、`i18n-quiz`、`i18n-launch` 之一
+- **驗收**：`nextjs-pickball/i18n/hardcodedHan.test.ts`，it 名稱「允許清單的路徑不重複且永久項目寫明理由」
+
+#### Scenario: 本 change 已翻譯的檔案不在清單內
+
+- **WHEN** 讀取允許清單
+- **THEN** 沒有任何項目涵蓋 `nextjs-pickball/app/[locale]/layout.tsx`、`nextjs-pickball/app/[locale]/not-found.tsx`、`nextjs-pickball/app/[locale]/health/page.tsx`
+- **驗收**：`nextjs-pickball/i18n/hardcodedHan.test.ts`，it 名稱「原始碼中寫死的漢字都在允許清單內」（三個檔含漢字時即失敗）與 tasks.md 指令驗收 C13 的允許清單閱讀紀錄

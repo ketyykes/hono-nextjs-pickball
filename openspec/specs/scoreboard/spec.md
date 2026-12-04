@@ -422,13 +422,13 @@ UNDO 同樣 MUST 保留 `targetScore` 與 `matchId`：`UNDO` 以「重建初始 
 
 ### Requirement: `/scoreboard` 之 metadata
 
-系統 SHALL 為 `nextjs-pickball/app/scoreboard/page.tsx` 提供獨立 metadata：title 為「計分板 | 匹克球指南」、description 為「支援單打與雙打的匹克球 Traditional 計分器」。
+系統 SHALL 為 `nextjs-pickball/app/[locale]/scoreboard/page.tsx` 提供獨立 metadata：title 為「計分板 | 匹克球指南」、description 為「支援單打與雙打的匹克球 Traditional 計分器」。
 
 `/scoreboard` 為公開內容頁，SHALL 對搜尋引擎開放索引，SHALL NOT 設定 `robots.index: false` —— noindex 只適用於 `/health` 這類內部診斷路由（見 `api-connectivity` capability）。
 
 #### Scenario: `/scoreboard` 匯出 metadata 且開放索引
 
-- **WHEN** 檢查 `nextjs-pickball/app/scoreboard/page.tsx` 的模組匯出
+- **WHEN** 檢查 `nextjs-pickball/app/[locale]/scoreboard/page.tsx` 的模組匯出
 - **THEN** 存在 `export const metadata`，title 與 description 如上；未設定 `robots.index: false`
 
 ### Requirement: 對戰場次綁定與失效處理
@@ -451,7 +451,7 @@ UNDO 同樣 MUST 保留 `targetScore` 與 `matchId`：`UNDO` 以「重建初始 
 
 綁定模式 SHALL NOT 改變 Undo、全螢幕、專注模式與計分規則的任何行為。
 
-實作位於 `nextjs-pickball/app/scoreboard/page.tsx`（讀 `searchParams`）、`nextjs-pickball/components/scoreboard/Scoreboard.tsx`、`nextjs-pickball/components/scoreboard/MatchBindingNotice.tsx` 與 `nextjs-pickball/hooks/useScoreboardStore.ts`。
+實作位於 `nextjs-pickball/app/[locale]/scoreboard/page.tsx`（讀 `searchParams`）、`nextjs-pickball/components/scoreboard/Scoreboard.tsx`、`nextjs-pickball/components/scoreboard/MatchBindingNotice.tsx` 與 `nextjs-pickball/hooks/useScoreboardStore.ts`。
 
 #### Scenario: 綁定模式讀寫對應場次的槽
 

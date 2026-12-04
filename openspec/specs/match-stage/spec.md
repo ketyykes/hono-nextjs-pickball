@@ -8,10 +8,10 @@ TBD - created by archiving change matchmaker-match-stage-ui. Update Purpose afte
 ### Requirement: 對戰頁路由與 matchmaker 區段動線
 
 系統 SHALL 於 `/matchmaker` 提供對戰頁（場次舞台），實作入口為
-`nextjs-pickball/app/matchmaker/page.tsx`。
+`nextjs-pickball/app/[locale]/matchmaker/page.tsx`。
 
 matchmaker 區段（`/matchmaker` 與 `/matchmaker/players`）SHALL 共用同一個區段外框
-`nextjs-pickball/app/matchmaker/layout.tsx`，其中 MUST 包含區段導覽，使兩頁能互相切換，
+`nextjs-pickball/app/[locale]/matchmaker/layout.tsx`，其中 MUST 包含區段導覽，使兩頁能互相切換，
 並以 `aria-current="page"` 標示目前所在頁。SHALL NOT 只在對戰頁提供單向連結——
 使用者建立名單後要回頭排對戰、排完對戰要回頭改名單，兩個方向都是常態動線。
 
@@ -773,7 +773,7 @@ MUST 有文字隊伍標籤（例如「第一隊」／「第二隊」），球員
 
 對戰頁 SHALL 提供「開始計時」操作入口與倒數顯示，實作為新元件
 `nextjs-pickball/components/matchmaker/RoundTimerBanner.tsx`，由
-`nextjs-pickball/app/matchmaker/page.tsx` 掛載並傳入 `round?.timer ?? null`。
+`nextjs-pickball/app/[locale]/matchmaker/page.tsx` 掛載並傳入 `round?.timer ?? null`。
 掛載 SHALL NOT 外包一層「目前回合是否存在」的條件式——該元件自行處理 `timer` 為 `null`
 （不計時）與 `startedAt` 為 `null`（尚未開始）兩種早退並回傳 `null`，畫面結果相同；
 而外包條件式會在回合有無之間製造 unmount／remount，把「同一次到期只播一次」所倚賴的
@@ -796,7 +796,7 @@ MUST 有文字隊伍標籤（例如「第一隊」／「第二隊」），球員
 
 倒數期間的畫面更新 SHALL NOT 使用 `aria-live`——每秒宣讀一次剩餘秒數對螢幕報讀器使用者是
 干擾而非幫助。時間到（剩餘秒數為 `0`）時 MUST 改為顯示大字「時間到」與繁體中文提示文案
-「時間到：領先者勝，同分可直接送出平手」（`nextjs-pickball/lib/matchmaker/labels.ts` 的具名
+「時間到：領先者勝，同分可直接送出平手」（`packages/pickball-core/src/matchmaker/labels.ts` 的具名
 常數 `ROUND_TIMER_EXPIRED_MESSAGE`），並 MUST 以 `role="alert"` 呈現使讀屏能即時播報。
 
 該提示文案 MUST 與 `round-lifecycle` 目前實際接受的送出行為一致：計時回合的同分**可以直接

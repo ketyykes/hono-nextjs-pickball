@@ -1,7 +1,9 @@
 ## Purpose
 
 定義 `/quiz` 匹克球規則測驗功能的規格，涵蓋題庫資料結構、抽題與洗牌邏輯、`useQuiz` 作答狀態機、計分與重玩流程、測驗 UI 呈現，以及避免 hydration mismatch 的 client-only 渲染策略。
+
 ## Requirements
+
 ### Requirement: 題庫資料結構
 
 系統 SHALL 提供位於 `nextjs-pickball/data/quiz/questions.ts` 的 readonly 題庫，以 named export `QUESTION_BANK` 匯出，包含至少 25 題、混合 `multiple-choice` 與 `true-false` 兩種題型。每題 MUST 具備唯一 `id`、非空 `text`（題目文字）、非空 `explanation`（解說），並依題型提供 `options`+`correctIndex`（單選）或 `correct`（是非）。
@@ -144,12 +146,11 @@
 
 ### Requirement: `/quiz` 之 metadata
 
-系統 SHALL 為 `nextjs-pickball/app/quiz/page.tsx` 提供獨立 metadata：title 為「規則隨堂測驗 | 匹克球指南」、description 為「從 25 道題庫中隨機抽 10 題，測驗你對匹克球規則的掌握程度」。
+系統 SHALL 為 `nextjs-pickball/app/[locale]/quiz/page.tsx` 提供獨立 metadata：title 為「規則隨堂測驗 | 匹克球指南」、description 為「從 25 道題庫中隨機抽 10 題，測驗你對匹克球規則的掌握程度」。
 
 `/quiz` 為公開內容頁，SHALL 對搜尋引擎開放索引，SHALL NOT 設定 `robots.index: false` —— noindex 只適用於 `/health` 這類內部診斷路由（見 `api-connectivity` capability）。
 
 #### Scenario: `/quiz` 匯出 metadata 且開放索引
 
-- **WHEN** 檢查 `nextjs-pickball/app/quiz/page.tsx` 的模組匯出
+- **WHEN** 檢查 `nextjs-pickball/app/[locale]/quiz/page.tsx` 的模組匯出
 - **THEN** 存在 `export const metadata`，title 與 description 如上；未設定 `robots.index: false`
-

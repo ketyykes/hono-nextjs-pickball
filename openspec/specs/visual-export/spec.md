@@ -9,7 +9,7 @@ TBD - created by archiving change matchmaker-visual-export. Update Purpose after
 
 對戰頁（`/matchmaker`）SHALL 提供「匯出 JPG」與「列印 PDF」兩個匯出入口，實作為
 `nextjs-pickball/components/matchmaker/ExportActions.tsx`，掛載於
-`nextjs-pickball/app/matchmaker/page.tsx`（`prd.md` 9.4、9.5、第 2 節「資料可攜」）。
+`nextjs-pickball/app/[locale]/matchmaker/page.tsx`（`prd.md` 9.4、9.5、第 2 節「資料可攜」）。
 
 本 Requirement 以本 capability 自身描述入口的存在，**SHALL NOT 修改 `match-stage`
 capability 的任何既有 Requirement**——M6～M9 為並行 worktree，同時改寫同一條規格文字會造成

@@ -18,7 +18,7 @@ TBD - created by archiving change matchmaker-data-transfer. Update Purpose after
 JSON」（`prd.md` 9.3 前言）。此說明 MUST 出現在畫面上，SHALL NOT 只寫在程式碼註解——
 使用者若誤以為 CSV 可完整備份，會在清除本機資料後才發現回合與歷史無法還原。
 
-實作位於 `nextjs-pickball/app/matchmaker/data/page.tsx`。
+實作位於 `nextjs-pickball/app/[locale]/matchmaker/data/page.tsx`。
 
 #### Scenario: 從 matchmaker 區段導覽抵達資料頁
 

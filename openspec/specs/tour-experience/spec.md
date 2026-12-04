@@ -5,7 +5,9 @@
 定義 `/tour` 互動體驗路由：6 段 100vh stage 的 scroll-snap 沉浸式介紹，每段在使用者進入 viewport 時觸發一次性進場動畫，搭配 `/` ↔ `/tour` 之 React 19 `<ViewTransition>` 方向性過場。本 capability 也包含 `/` 首頁的「進入完整體驗 →」CTA、`prefers-reduced-motion` 全域降級，以及配合 stage 動畫所需的 helper hook 與資料模組。
 
 > **實作注意**：原始 design doc（`docs/superpowers/specs/2026-05-08-scroll-driven-tour-design.md`，位於 repo root）規劃為「CSS scroll-timeline + motion useScroll fallback」雙路徑、Hero scroll-driven 升級。實作期間因 hydration mismatch、snap-mandatory 下無捲動進度中間態等實際限制，已調整為「IntersectionObserver 進場動畫」單一路徑、Hero 改為 staggerChildren 直接全部載入。詳見 design doc 末尾 Implementation Changelog。
+
 ## Requirements
+
 ### Requirement: `/tour` 路由提供 6 段 scroll-snap 體驗
 
 系統 SHALL 在 `/tour` 路由依序渲染 6 個 stage：CourtSize、PlayerGrowth、TwoBounce、KitchenViolation、MaterialsSpectrum、Closing。外層 `<main>` element SHALL 套用 `scroll-snap-type: y mandatory`、`overflow-y-scroll`，作為內部 scroll container，且其高度 SHALL 為 `calc(100dvh - var(--site-nav-h))`、`margin-top: var(--site-nav-h)`，使可視 snap 區完全位於 `SiteNavbar` 下方、避免 stage 標題與主圖被 fixed navbar 遮擋。height 與 margin-top SHALL 以 inline `style` 形式套用（而非 Tailwind arbitrary value），確保 `var()` 與 `calc()` 在 build pipeline 上被瀏覽器正確處理。每個 stage SHALL 為 `h-full`（即 main 可視高度）的 scroll container，並套用 `scroll-snap-align: start` 強制停靠；stage 內以 `flex items-center justify-center` 維持垂直置中。
@@ -133,11 +135,11 @@
 
 ### Requirement: 首頁 CTA 串接並觸發方向性過場
 
-系統 SHALL 於 `nextjs-pickball/components/guide/Hero.tsx` 內部主內容區塊末段（三項統計之後）渲染「進入完整體驗 →」按鈕（`HeroTourCta` 元件）。`HeroTourCta` SHALL 使用 Next.js `<Link href="/tour" transitionTypes={["nav-forward"]}>` 配 shadcn `Button asChild` 形式，享受 prefetch 與 no-JS fallback；Next.js 16 router 內部會於 view transition 期間呼叫 React 的 `addTransitionType`。
+系統 SHALL 於 `nextjs-pickball/components/guide/Hero.tsx` 內部主內容區塊末段（三項統計之後）渲染「進入完整體驗 →」按鈕（`HeroTourCta` 元件）。`HeroTourCta` SHALL 使用 `@/i18n/navigation` 的 `<Link href="/tour" transitionTypes={["nav-forward"]}>`（next-intl 包裝 `next/link`，依目前語系補上網址前綴並原樣轉傳 `transitionTypes`，見 `i18n`「站內導覽保留目前語系」）配 shadcn `Button asChild` 形式，享受 prefetch 與 no-JS fallback；Next.js 16 router 內部會於 view transition 期間呼叫 React 的 `addTransitionType`。
 
-`/tour` 內之 ClosingStage「回到完整指南」按鈕與 `TourSkipButton` 點擊 SHALL 呼叫 `router.push(href, { transitionTypes: ['nav-back'] })` 並導航回 `/`（Skip 目標為 `/#court`，額外 scroll 至 `#court`）。這兩個入口為 imperative，因為它們在點擊瞬間即離開頁面，prefetch 收益低。
+`/tour` 內之 ClosingStage「回到完整指南」按鈕與 `TourSkipButton` 點擊 SHALL 呼叫 `@/i18n/navigation` 之 `useRouter()` 的 `router.push(href, { transitionTypes: ['nav-back'] })` 並導航回 `/`（Skip 目標為 `/#court`，額外 scroll 至 `#court`）。這兩個入口為 imperative，因為它們在點擊瞬間即離開頁面，prefetch 收益低。
 
-`nextjs-pickball/app/layout.tsx` 之主內容 SHALL 由 React 19 `<ViewTransition>` 包覆，透過 CSS 對 `nav-forward` 與 `nav-back` 兩 transition type 套用不同方向滑入動畫。專案 SHALL 於 `nextjs-pickball/next.config.ts` 啟用 `experimental.viewTransition: true`。
+`nextjs-pickball/app/site-document.tsx`（由 `nextjs-pickball/app/[locale]/layout.tsx` 與 `nextjs-pickball/app/global-not-found.tsx` 共用的文件外殼）之主內容 SHALL 由 React 19 `<ViewTransition>` 包覆，透過 CSS 對 `nav-forward` 與 `nav-back` 兩 transition type 套用不同方向滑入動畫。專案 SHALL 於 `nextjs-pickball/next.config.ts` 啟用 `experimental.viewTransition: true`。
 
 #### Scenario: 首頁 CTA 點擊後導向 `/tour`
 
@@ -157,9 +159,16 @@
 - **WHEN** 使用者點擊右下角「跳過 →」按鈕
 - **THEN** URL 變為 `/#court`，且頁面捲動位置位於 court section
 
+#### Scenario: 英文語系下的入口同樣帶方向性過場
+
+- **GIVEN** 使用者位於 `/en`
+- **WHEN** 使用者點擊首頁 CTA；之後在 `/en/tour` 點擊「跳過 →」
+- **THEN** 網址依序變為 `/en/tour`、`/en/#court`（或等價的 `/en#court`），過場方向與中文版相同（由右滑入、由左滑入）
+- **驗收**：`nextjs-pickball/i18n/navigation.test.tsx`，it 名稱「Link 在英文語系帶 /en 前綴並原樣轉傳 transitionTypes」與「useRouter().push 在英文語系帶 /en 前綴並原樣轉傳 transitionTypes」（轉傳契約）；動畫本身以 tasks.md 的 View Transition 手動驗收紀錄為準（自動化探針在未改動的 `main` 上同樣量不到動畫，不可用來判定退化）
+
 ### Requirement: `/tour` 之 metadata
 
-系統 SHALL 為 `nextjs-pickball/app/tour/page.tsx` 提供獨立 metadata：title 為「匹克球新手完全入門 · 互動體驗 | 匹克球指南」、description 為「用捲動的方式快速看完匹克球規則與器材重點，6 個互動場景帶你 5 分鐘上手」。`/tour` 為公開內容頁，SHALL 對搜尋引擎開放索引，SHALL NOT 設定 `robots.index: false`。
+系統 SHALL 為 `nextjs-pickball/app/[locale]/tour/page.tsx` 提供獨立 metadata：title 為「匹克球新手完全入門 · 互動體驗 | 匹克球指南」、description 為「用捲動的方式快速看完匹克球規則與器材重點，6 個互動場景帶你 5 分鐘上手」。`/tour` 為公開內容頁，SHALL 對搜尋引擎開放索引，SHALL NOT 設定 `robots.index: false`（指中文版；`/en/tour` 在英文版上線前依 `i18n`「英文版上線前不進搜尋索引」帶 noindex，那是語系層的設定，本頁 SHALL NOT 自行設定 robots）。
 
 本站目前不提供 `sitemap.xml`（`nextjs-pickball/app/` 下無 `sitemap.ts` 亦無 `robots.ts`）。若日後新增，`/tour` 不給高 priority。
 
@@ -187,4 +196,3 @@
 - **WHEN** 執行對應 Vitest
 - **THEN** 匯出之常數為 readonly array、長度 ≥ 6、年份從 2020 起遞增不重複、`players` 數值遞增
 - **TEST** `nextjs-pickball/data/tour/playerGrowth.test.ts` 中 `it('提供至少 6 筆年度資料且年份與人數均遞增')`
-
