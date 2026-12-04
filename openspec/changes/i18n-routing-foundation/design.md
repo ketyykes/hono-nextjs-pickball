@@ -518,7 +518,7 @@ apply 時以 `pnpm --filter ./nextjs-pickball exec eslint --print-config compone
   Context7（`/vercel/next.js` v16）：`dynamicParams = false` 時不在 `generateStaticParams` 內的動態 segment 回 404；`global-not-found` 處理「完全未匹配任何路由」的網址。文件未直接說明兩者互動，以實測為準。
   處置：修正。`app/[locale]/layout.tsx` 加 `export const dynamicParams = false`（`06fd522`）；delta spec `site-not-found` 補要求與 Scenario「不經語系路由的非法語系網址回應完整 404」（`34ac4ee`）；`tests/e2e/i18n/routing.spec.ts` 新增「不經語系路由的非法語系網址回 404，SSR HTML 為完整中文 404 頁」（`552d4df`，E2E 驗收（合併前 gate）；E2E 不用 `/favicon.ico`，因 `next dev` 對它回空 body 的 404）。
   實測（修正後，最終 build＋`next start`）：`/favicon.ico`、`/foo.txt` → 404、`lang="zh-Hant"`、`<title>找不到頁面 | 匹克球指南</title>`、h1「找不到這個頁面」、無 `__next_error__`；`/no-such-page`、`/en/no-such-page`、`/en/matchmaker/xyz` 不變；`/en/health`、`/scoreboard?match=m1` 仍 200。fresh `next dev` 的 `/foo.txt` 同樣為完整中文 404。build 路由表不變（除 `/_not-found`、`/[locale]/health`、`/[locale]/scoreboard`、`/api/[[...route]]` 外兩語系皆 ●）。
-  殘留邊角（不在本輪修）：`/foo.txt/health`、`/foo.txt/scoreboard`（非法語系值＋ƒ 子路由）在 build＋start 下仍為 `__next_error__`，ƒ 子路由不受 layout 的 `dynamicParams` 約束；`/en/foo.html` 回中文 404。兩者都需要刻意構造的網址，交 coordinator 裁定是否列入後續候選。
+  殘留邊角（不在本輪修）：`/foo.txt/health`、`/foo.txt/scoreboard`（非法語系值＋ƒ 子路由）在 build＋start 下仍為 `__next_error__`，ƒ 子路由不受 layout 的 `dynamicParams` 約束；`/en/foo.html` 回中文 404。coordinator 裁定（verify 第 2 輪 W2）：列入整批後續候選，不在本 change 修（需刻意構造網址才會碰到）；delta spec `site-not-found` 已補範圍界線，把兩者列為已知例外。
 - **S2（suggestion）`i18n/navigation.ts` 未匯出 `permanentRedirect`，與 ESLint 訊息不一致**：
   處置：修正。解構加入 `permanentRedirect`（`8a6c4ed`）。`tests/i18n-mock.ts` 替身未同步：目前無人使用，Stage 2 實測缺少時存取會丟出明確的 vitest 錯誤（非 undefined），待第一個使用者出現時比照 `redirect` 補上。
 - **S3（suggestion）英文 404 SSR 測試未檢查導回連結前綴與主內容語言**：
