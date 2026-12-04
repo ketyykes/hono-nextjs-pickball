@@ -533,3 +533,24 @@ apply 時以 `pnpm --filter ./nextjs-pickball exec eslint --print-config compone
   處置：不改。`main` 上的 `7cba2fd`（docs: runbook 改為 E2E 只在合併前跑一次）只改 `i18n-runbook-l1-l9.md`，本分支未動該檔，`git merge-tree --write-tree HEAD main` 確認合併無衝突。C9 的「分支改動範圍」檢查改以 `git diff main...HEAD`（三點，以分岐點為基準）執行，避免把 `main` 的 runbook 改動誤算進本 change。
 
 收尾驗收（verify 第 1 輪修正後，HEAD 為本紀錄的 commit 之前的 `a0e9d98`）：雙鎖 `pnpm test` exit 0（前端 151 檔／1294、後端 28／238、核心 10／31，與 8.3 相同：本輪未新增單元測試）；雙鎖 lint 0 errors／3 warnings（同基線）；清 `.next` 後雙鎖 `pnpm build` exit 0、路由表同 8.4；tsc 三段 exit 0。
+
+### 第 2 輪（0／2／4）
+
+coordinator 裁定全部修正。W1、W2、S1、S2、S4 為文件，由 leader 直接修改；S3 為測試，依 execution-plan 派工：Implementer（sonnet）→ Stage 1 Spec Reviewer（sonnet，APPROVED）→ Stage 2 Code-Quality（opus，第一次 CHANGES REQUESTED 一項，修正後複審 APPROVED）。本輪沒有改產品程式碼；E2E 只做 tsc＋`playwright test --list` 載入檢查，標「E2E 驗收（合併前 gate）」，**不宣稱看過紅燈**。
+
+- **W1（warning，文件）i18n E2E 條數過時**：第 1 輪 S1 新增 `/foo.txt` 一條後已為 16 條，test-plan C5、C6 與本檔「Playwright `i18n` project」仍寫 15。
+  處置：修正。三處改為最終數字 **17**，並註明增加來源（第 1 輪 S1、第 2 輪 S3 各一條）；tasks 8.5 的歷史結果不改。commit `3a20054`。
+- **W2（warning，文件）`site-not-found` 的 MUST 與第 1 輪 S1 的殘留邊角矛盾**：spec 要求 SSR 完整與 `/en/` 底下英文渲染，但 `/foo.txt/health`、`/foo.txt/scoreboard` 仍為錯誤外殼、`/en/foo.html` 回中文 404。
+  處置：修正。delta spec 補範圍界線：MODIFIED「全站未匹配路由顯示中文 404 頁」新增「已知例外」段，列出非法語系值接 ƒ 子路由與 `/en/<帶副檔名路徑>` 兩類、註明列入整批後續候選；ADDED「英文語系的 404 頁」補一句指向該例外（第一次寫入時 Requirement 超過 500 字，`validate --strict` 警告，改為只留指標）。第 1 輪 S1 的殘留邊角紀錄改記 coordinator 裁定。`openspec validate --strict` 通過。commit `f5c9524`。
+- **S1（suggestion，文件）proposal Impact 缺 `NotFoundActions.tsx`**：
+  處置：修正。proposal「前端產品程式碼」新增項補 `nextjs-pickball/components/layout/NotFoundActions.tsx`（註明 verify 第 1 輪 W2 追加）。commit `21d43a0`。
+- **S2（suggestion，文件）test-plan C9 仍用 `git diff main --stat`**：與第 1 輪 S6 的結論（以分岐點為基準）不一致。
+  處置：修正。C9 範圍檢查改為 `git diff main...HEAD --stat`。commit `be86f5f`。
+- **S3（suggestion，測試）soft navigation 進 404 的 Slot 錯誤沒有自動化守門**：拿掉 `NotFoundActions` 的 `"use client"` 時單元測試與 tsc 都抓不到。
+  處置：修正。先讀 Next 16.2.9 原始碼確認 `window.next.router` 存在（`client/components/app-router-instance.js` 第 387–389 行掛上 `publicAppRouterInstance`，`push(href, options)` 在第 343 行；dev 與 production 皆有）。`tests/e2e/i18n/routing.spec.ts` 新增「從站內 soft navigation 進入 404 頁時正常渲染且不出現 Slot 錯誤」：收集 pageerror 與 console error，分別自 `/`、`/en` 等 router 掛上後以 `page.evaluate` 呼叫 `window.next.router.push("/nope")`／`("/en/nope")`，斷言 pathname、`main` 內 h1 可見、含 `Slot failed` 的訊息為 `[]`（commit `f2cd7f3`、`780caa2`）。delta spec 補條文與 Scenario「從站內 soft navigation 進入 404 頁」（`f5c9524`），test-plan 補對應列、本檔 Open Questions 的守門缺口改為「由此 E2E 守門」（`be86f5f`）。i18n project 由 16 條變 17 條。E2E 驗收（合併前 gate）；錯誤為機率性，單次執行不保證抓到退化（Stage 2 估計每次導覽約 1/3，兩次導覽約 56%）。
+  Stage 2 必修（已修，`780caa2`）：`waitForFunction` 只證明 router 模組已求值，網址與 h1 斷言在整頁載入下同樣成立；Next 16.2.9 `router-reducer/ppr-navigations.js` 有「導向 global Not Found 應整頁導覽」的退回路徑，整頁載入不會觸發 Slot 錯誤，test 會在沒測到的情況下誤綠。改為 push 前在 `window` 寫入標記、h1 可見後讀回須仍為 `true`（整頁載入會換掉 `window`）；delta spec 同步補 THEN、test-plan 同步（`9297839`）。同 commit 處理兩項非必修：poll 失敗訊息帶上已收集的錯誤（router dispatch 尚未就緒的 E668 誤紅時可辨識）、更正註解因果。
+  合併前 gate 須知：若「為 client 導覽」斷言轉紅，代表 Next 對該導覽退回整頁載入，是要帶回本檔的新事實，不是 test 寫錯，SHALL NOT 當雜訊或放寬斷言。
+- **S4（suggestion，文件）永久規則與匯出清單未同步**：
+  處置：修正。`nextjs-pickball/CLAUDE.md` 的 `[locale]/layout.tsx` 職責補 `dynamicParams = false` 與不可移除的理由；多語系段「導覽」補 `permanentRedirect`，並新增規則「server component 內不要用 `Button asChild` 包 `@/i18n/navigation` 的 `Link`，要抽成 client 元件（例：`NotFoundActions`）」；本檔目錄配置與 `specs/i18n/spec.md`「站內導覽保留目前語系」的 navigation 匯出清單補 `permanentRedirect`；「測試替身的已知落差」補替身缺 `permanentRedirect`；tasks 8.8 留給後續的暫時性說明改為指向該永久規則。commit `b12ebce`。
+
+收尾驗收（verify 第 2 輪修正後）：tsc 三段 exit 0；`playwright test --list` 共 940 條，`[i18n]` 17 條皆來自 `tests/e2e/i18n/routing.spec.ts`，五個瀏覽器 project 各 173、user-data 49、recording 9；`openspec validate --strict` 通過。本輪沒有改產品程式碼，未重跑全套測試與 build。合併前全瀏覽器 gate（8.7）的 i18n project 預期 17 passed。
