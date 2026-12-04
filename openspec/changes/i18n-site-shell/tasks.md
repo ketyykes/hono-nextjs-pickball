@@ -94,6 +94,9 @@ Depends on: §4
   新測試、既有 `LoginForm.test.tsx`、`LoginForm.locale.test.tsx`、`login/page.test.ts`、`hardcodedHan.test.ts`、`messages.test.ts` 單檔綠；tsc exit 0；commit（`feat:`）
 - [x] 5.3 E2E 驗收（合併前 gate）：新增 `nextjs-pickball/tests/e2e/i18n/login.spec.ts`，test「英文登入頁的標題、表單與按鈕為英文且不含中日韓字元」（`/api/session` 以 `page.route` 回啟用、未登入、兩種登入方式皆開）；tsc exit 0；`--list --project=i18n` 出現該條；**不執行**；commit（`test:`）
 
+  > **D 組紀錄（leader）**：commits `b3ddceb`（5.1 RED）、`d6f454b`（5.2）、`7225500`（5.3，E2E 只寫不跑）；中間 `9b8d98c`、`70ea68d` 為受阻紀錄與核可。5.2 第一次實作後，既有 `LoginForm.locale.test.tsx` 的英文 it 以中文按鈕名稱查詢而必紅 → leader 停止回報（Escalation）→ coordinator 核可為「既有測試檔變動清單」第 16 項，只改第 37 行為 `{ name: /Google/ }`；第二位 Implementer 接續 stash 完成 5.2。Stage 1 以 `git archive b3ddceb` 實跑複驗：三條英文 it 為 `TestingLibraryElementError`、`hardcodedHan` 紅，5 個產品檔在 RED 前後相同。`CLIENT_NAMESPACES.login` 為 `["account","login"]`。`--list --project=i18n` 21 條。
+  > 審查：Stage 1（sonnet）APPROVED，無發現。Stage 2（opus）APPROVED，獨立 mutation 必做 2 項＋自選 2 項轉紅、對照組綠；**已知缺口（誠實記錄）**：「`CLIENT_NAMESPACES.login` 拿掉 `account`」「登入頁 provider 改傳 `shell`」單元測試與 tsc 都抓不到（替身不經 provider），唯一守門是合併前 gate 的 `login.spec.ts`；`signedInAs` 缺 `name` 時 tsc 抓不到，由替身 `onError` 擋下。
+
 ## 6. 同步提示與 key 範式
 Depends on: §5
 
