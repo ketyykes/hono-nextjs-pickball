@@ -28,7 +28,7 @@
 
 ## 1. 對齊與查證（leader，不寫產品程式碼）
 
-- [ ] 1.1 驗收（指令）：確認分支為 `change/core-error-codes`、工作樹除本 change artifact 外乾淨；`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball install` 後 lockfile 零變動；
+- [x] 1.1 驗收（指令）：確認分支為 `change/core-error-codes`、工作樹除本 change artifact 外乾淨；`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball install` 後 lockfile 零變動；
   雙鎖跑 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball test`（記錄三組檔數／測試數）、三段型別檢查、`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball lint`（errors／warnings）、`playwright test --list`（各 project 數量）；
   清 `.next` 後雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball build`，記錄前端路由表；回填 environment.md Verification 並 commit（`chore:`）
 - [ ] 1.2 驗收（指令）：對齊 L2 合併後的 `main`（coordinator 裁定 L2 先合併；若 `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball log main --oneline` 找不到 L2 的合併與封存 commit，停下回報 coordinator，不得開工）：
