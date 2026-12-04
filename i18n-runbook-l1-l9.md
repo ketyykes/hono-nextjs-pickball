@@ -9,18 +9,18 @@
 > **每完成一棒（合併、刪分支、或中斷）就把狀態寫回本檔並 commit**（使用者硬性要求；
 > 跨 session 唯一的狀態來源就是本檔）。全部完成後依「歸檔不刪除」慣例搬到 `docs/` 並於頁首標註。
 
-## 狀態快照（最後更新 2026-12-04，**尚未開工；決策已齊，等使用者明示開工才進 S0**）
+## 狀態快照（最後更新 2026-12-04，**S0 完成；D1 定案為 ② `middleware.ts`；L1 propose 尚未開始**）
 
 | 項目 | 值 |
 |---|---|
-| `main` HEAD | `4a20eab`（封存 add-scoreboard-recording），與 `origin/main` 同步、工作樹乾淨 |
+| `main` HEAD | 本檔 S0 結果的 commit（前一個為 `54563c8` 新增本手冊）；未 push |
 | 已定案決策 | 見「使用者已定案（2026-12-04）」 |
-| 待裁決 | 無：D2、D3、D4 使用者已於 2026-12-04 確認採建議值；D1 由 S0 實證決定；D5～D7 由 coordinator 採建議值 |
-| 開工 | **使用者 2026-12-04 指示先不要開工，下次明示才開始**；在那之前不量基線、不跑 S0、不 propose |
-| S0 spike | 未開始 |
+| 待裁決 | 無：D1 經 S0 定案為 ②；D2～D4 使用者確認採建議值；D5～D7 由 coordinator 採建議值 |
+| 開工 | 使用者 2026-12-04 指示「先做 S0 即可」；**L1 propose 須等使用者再次明示** |
+| S0 spike | **完成（2026-12-04）**，結果見「S0 結果」；`spike/i18n-routing` 分支已刪除 |
 | propose | 未開始（三波：Wave 1＝L1；Wave 2＝L2、L3；Wave 3＝L4～L9） |
 | apply | 未開始 |
-| `main` 品質基線 | 未實測（S0 開始前由 coordinator 實測填入「`main` 品質基線」） |
+| `main` 品質基線 | 2026-12-04 於 `54563c8` 實測，見「`main` 品質基線」 |
 | push | 本批全程不 push（D3）；由使用者決定何時 push |
 
 ## 使用者已定案（2026-12-04）
@@ -40,9 +40,12 @@
 >
 > **裁決（2026-12-04）**：使用者確認 **D2、D3、D4 全部採下列建議值**
 > （D2 不依瀏覽器語言自動導向；D3 全程不 push、`/en` 先 `noindex`、語系切換鈕放 L9；
-> D4 CSV 匯出跟著語系、匯入同時接受中英標題）。D5～D7 由 coordinator 採建議值；D1 待 S0 實證。
+> D4 CSV 匯出跟著語系、匯入同時接受中英標題）。D5～D7 由 coordinator 採建議值；D1 已由 S0 定案為 ②（見下）。
 
 **D1. 語系路由用哪一種機制接上 workerd？**（由 S0 實證決定，不需使用者裁決）
+**定案（2026-12-04，S0）：② `middleware.ts`**，維持 `@opennextjs/cloudflare` 1.19.11。① 未試：所有支援 `proxy.ts` 的 OpenNext 版本
+（1.20.3～1.20.19）都要求 `next >= 16.3.3`（1.20.19 為 `>= 16.4.5`）與 `wrangler >= 4.125.0`（1.20.10 起 `>= 4.148.0`），
+本專案是 Next 16.2.9、wrangler 4.99，等於先做一次框架升級，不屬本批範圍（已列入「後續候選」）。② 在 workerd 全部通過，未往下試 ③。
 依序驗證，前一項在 `preview`（workerd）通過就採用、不再往下試：
 - ① `proxy.ts`（Next 16 正規寫法）＋升級 `@opennextjs/cloudflare`（目前 1.19.11；`proxy.ts` 自 1.20.3 起為**實驗性支援**，npm 現行 1.20.19）。
 - ② `middleware.ts`（Next 16 已標示棄用但仍可用、edge runtime，OpenNext 穩定支援，不必升級）。
@@ -86,7 +89,7 @@
 其他會影響設計的事實：
 
 - **測試大量錨定中文**：測試檔含中文約 4,400 行（前端 171 檔）；E2E 有 681 個中文選擇器。
-- **目前所有頁面都是靜態產出**，只有 `/health` 是 `force-dynamic`；沒有任何 `middleware.ts`／`proxy.ts`。
+- **除 `/health`（`force-dynamic`）與 `/scoreboard`（本來就是 ƒ）外，所有頁面都是靜態產出**；沒有任何 `middleware.ts`／`proxy.ts`。
 - 107 個元件中 103 個是 client component。
 - 直接 import `next/link` 的非測試檔 14 個、`next/navigation` 7 個；mock 這兩者的測試檔 5 個。
 - 寫死路徑的跳轉：`components/scoreboard/Scoreboard.tsx:86`（`window.location.assign`）、
@@ -106,7 +109,7 @@
 3. **原始碼沒有寫死的使用者可見中文**：`hardcodedHan` 守門測試的允許清單只剩有正當理由的項目
    （中文版資料模組、core 保留的 `message`、後端內部錯誤）。
 4. **中英 key 一致**：`messages/zh-TW.json` 與 `messages/en.json` 的 key 集合與 ICU 參數名稱完全相同。
-5. **靜態產出不退化**：`next build` 的路由表中，除 `/health` 外每個頁面的兩個語系都是靜態產出。
+5. **靜態產出不退化**：`next build` 的路由表中，除 `/health`、`/scoreboard`（基線即為 ƒ）與 404 用的 catch-all 外，每個頁面的兩個語系都是靜態產出（●）。
 6. `DO_NOT_TRACK=1 openspec validate --all --strict` 全過；主 spec 零重複標題（root `CLAUDE.md` 的 python 計數法）。
 7. 每個 change 的 verify 各輪數字留有紀錄；最終回合沒有未解的 critical，未解的 warning／suggestion 皆已寫入處置紀錄與「後續候選」。
 
@@ -124,10 +127,13 @@ nextjs-pickball/
 ├─ i18n/request.ts       ← getRequestConfig：依 locale 載入 messages
 ├─ messages/zh-TW.json   ← 型別來源（key 的唯一定義）；值 MUST 與現有字面量逐字相同
 ├─ messages/en.json
-├─ proxy.ts 或 middleware.ts（依 D1）
+├─ middleware.ts        ← D1 定案；Next 16 每次 dev／build 會印棄用警告，屬預期
+├─ tests/i18n-mock.ts   ← 測試用全域 mock（見「測試策略」）
 └─ app/
    ├─ [locale]/…         ← 所有頁面與 layout 搬入；layout 內 generateStaticParams＋setRequestLocale
-   └─ api/[[...route]]/  ← 留在原位，不經語系路由
+   ├─ [locale]/[...rest]/page.tsx ← 呼叫 notFound()＋generateMetadata 提供 404 標題（見 S0 結果 6）
+   ├─ api/[[...route]]/  ← 留在原位，不經語系路由
+   └─ globals.css、emojiFree.test.ts、globals.print.test.ts ← 留在原位
 ```
 
 **規則**
@@ -148,9 +154,14 @@ nextjs-pickball/
 
 **測試策略**
 
-- **既有元件測試不改檔**：在 `tests/setup.ts` 以全域 mock 讓 `useTranslations`／`useLocale`／`useFormatter`
-  改由 `createTranslator`／`createFormatter` 搭配**真實的** `messages/zh-TW.json` 實作，既有斷言照樣比對真正的中文文案。
-  另提供 `setTestLocale("en")`（`afterEach` 自動還原）給英文測試用。可行性由 S0 驗證。
+- **既有元件測試不改檔**（S0 已驗證可行）：在 `tests/setup.ts` 以全域 `vi.mock("next-intl", importOriginal)` 讓
+  `useTranslations`／`useLocale`／`useFormatter` 改由 `createTranslator`／`createFormatter` 搭配**真實的** `messages/zh-TW.json` 實作，
+  `NextIntlClientProvider` 換成透明外框；另以全域 `vi.mock("@/i18n/navigation")` 把 `Link`／`usePathname`／`useRouter` 轉接回
+  `next/link`／`next/navigation`，既有測試對 `next/navigation` 的 `vi.mock` 因此照樣生效。
+  另提供 `setTestLocale("en")`（`afterEach` 自動還原）給英文測試用。
+  ⚠️ **放 hook 實作的 `tests/i18n-mock.ts` 不得 import `"next-intl"`**：在被 mock 的模組的 factory 裡再載入它會循環等待，
+  vitest 整批卡住、worker CPU 0%、沒有任何輸出（S0 實際踩到）。`createTranslator` 由 factory 從 `importOriginal()` 取得後傳入。
+  不需要 next-intl 文件提到的 `server.deps.inline`。
 - **真紅燈的來源**（每棒都有，不需偽造）：① 英文語系下的渲染／回傳值斷言（實作前必紅）；
   ② `hardcodedHan` 守門測試——先把本棒目錄從允許清單移除（紅）再搬字串（綠）；③ 中英 key 一致性測試。
 - **既有中文測試直接綠燈者一律誠實標為 regression guard**（root `CLAUDE.md`「紅燈要是真的」）。
@@ -213,7 +224,59 @@ L2 與 L3 互不相依，順序可對調。
 
 ### S0 結果
 
-（未執行）
+> 2026-12-04 由 coordinator（Opus 5.5）在 `spike/i18n-routing` 分支直接執行（使用者當時已把 session 切到 Opus），
+> 分支結果記錄於此後刪除。spike 改動規模：48 檔（其中 15 檔為純搬移），新增 `next-intl@^4.16.3`（lockfile +450 行）。
+
+1. **D1 路由機制：② `middleware.ts` 在 workerd 全數通過**（`opennextjs-cloudflare build` 後 `preview --port 8790`，後端另起於 :8787）：
+
+   | 請求 | 結果 |
+   |---|---|
+   | `/`、`/matchmaker`、`/quiz`、`/scoreboard?match=m1` | 200，`lang="zh-Hant"`，中文 |
+   | `/en`、`/en/matchmaker`、`/en/scoreboard`、`/en/tour`、`/en/health` | 200，`lang="en"`，navbar 為英文 |
+   | `/zh-TW`、`/zh-TW/matchmaker` | 307 轉到 `/`、`/matchmaker` |
+   | `/no-such-page`、`/en/no-such-page`、`/en/matchmaker/xyz` | 404，瀏覽器內顯示對應語系的 404 頁（見 6） |
+   | `/api/health` | 200，原樣轉發到 Hono（service binding 正常） |
+   | `/icon.svg` | 200，不經語系路由 |
+   | `/` 帶 `Accept-Language: en-US` | 200 中文、不轉址（D2 生效） |
+   | 回應標頭 | **沒有 `Set-Cookie`**；自動帶 `Link: …hreflang="zh-TW"…hreflang="en"…hreflang="x-default"`（hreflang 已由 middleware 提供，L9 只需補 `og:locale`） |
+
+   瀏覽器實測：`/en` 點 navbar 的 Scoreboard、Matchmaker 後網址為 `/en/scoreboard`、`/en/matchmaker`，`lang` 維持 `en`。
+2. **靜態產出維持**：路由表與基線一致——兩個語系的頁面皆為 ●（SSG），`/health`、`/scoreboard` 維持 ƒ（基線即如此），
+   新增的 `[locale]/[...rest]` 為 ƒ。多一行 `ƒ Proxy (Middleware)`。
+3. **`createNextIntlPlugin("./i18n/request.ts")` 與現有 `next.config.ts` 相容**：Turbopack `root`、`outputFileTracingRoot`、
+   `transpilePackages`、`initOpenNextCloudflareForDev()` 並存，`dev`、`next build`、`opennextjs-cloudflare build` 皆正常。
+4. **既有測試零修改可行**：`SiteNavbar`、`not-found` 改用 `useTranslations`，16 個 `next/link`／`next/navigation` 匯入改走
+   `@/i18n/navigation` 後，前端單元 **138 檔／1258 測試全綠，與基線相同**；5 個 `vi.mock("next/navigation")` 的測試照樣有效。
+   測試檔的 diff 只有 `not-found.test.tsx` 等 5 檔隨頁面搬進 `app/[locale]/`（內容 0 行變動）。做法與陷阱見「測試策略」。
+5. **View Transition：無法以自動化判定，列為 L1 手動驗收項**。用 `startViewTransition` 攔截與 `::view-transition` 動畫偵測兩種探針，
+   **在未改動的 `main` 上同樣量到 0 次**，探針本身不可靠，不能據此判定退化。已讀原始碼確認 next-intl 的 `Link` 以 `...rest`
+   原樣轉傳 `transitionTypes` 給 `next/link`，`useRouter().push(href, options)` 也把 `locale` 以外的選項原樣轉傳。
+6. **404 頁：瀏覽器內正確，但 SSR 的 HTML 有退化，L1 design 必須處理**。
+   - 頁面搬進 `[locale]` 後需要 `[locale]/[...rest]/page.tsx`（呼叫 `notFound()`）才能讓未知路徑顯示語系化的 404。
+   - **`not-found.tsx` 的 `metadata` 在這條路徑不生效**，標題會被 layout 蓋掉——既有 E2E `site-not-found.spec.ts:9` 因此失敗
+     （期望「找不到頁面 | 匹克球指南」）。在 catch-all 加 `generateMetadata` 後，該 spec 2/2 通過。
+   - **SSR 的 HTML 是錯誤外殼**（`<html id="__next_error__">`，沒有 `lang`、沒有 `<h1>`，`/en/...` 的 `<title>` 還是中文），
+     要等 JS 載入後才顯示正確內容。`main` 停用 JS 時有完整的中文 404（`lang="zh-Hant"`、有 `<h1>`）。
+     對使用者影響小（status 仍是 404、JS 載入後正確），但屬於行為退化。L1 propose 時查證 Next 16 的 `global-not-found`
+     或其他寫法，並在 design 定案；若無解，記入 design 的取捨並告知使用者。
+7. **傳輸量**：`/` 的 HTML gzip 20,851 → 21,663 B（+812），`/matchmaker` 3,596 → 4,371 B（+775）。
+   增量來自 `NextIntlClientProvider` 預設把**全部** messages 序列化進每一頁；spike 只有約 20 個 key。
+   **L1 design MUST 定義每個路由只傳該頁需要的 namespace**，否則九棒做完後每頁都會帶整份雙語文案。
+8. **其他發現**
+   - **路由搬移後必須 `rm -rf nextjs-pickball/.next`**：Turbopack 的開發快取記著舊的路由樹，dev server 會 panic
+     （`Failed to write app endpoint /page … AppPageLoaderTree no longer exists`），瀏覽器表現為頁面無限重新整理，
+     E2E 大量「waiting for navigation to finish」逾時。**L1 合併後，在 L1 之前與之後的分支間切換也要清一次。**
+     派工單與 coordinator 驗證步驟都要寫入。
+   - E2E（測試檔零修改）：chromium **173/173**（首輪 172＋404 一條，補 catch-all metadata 後該 spec 重跑 2/2 通過）、
+     user-data **49/49**。firefox／webkit／mobile 未跑（S0 範圍只要求 chromium＋user-data）。
+   - `tests/setup.ts` 加上 next-intl mock 後，單檔測試照常可跑；跑不起來時先懷疑循環 import，不是 vitest 設定問題。
+   - Next 16 每次 dev／build 都會印「`middleware` file convention is deprecated」警告，屬 D1 ② 的預期代價。
+
+**S0 對 L1 的影響**（L1 propose 時寫進 proposal／design）：
+- 相依只新增 `next-intl`，**不升級** OpenNext、Next、wrangler。
+- design 必須定案：404 的 SSR 外殼（6）、每個路由的 namespace 範圍（7）、`.next` 清除規則（8）、View Transition 的手動驗收方式（5）。
+- `not-found.test.tsx` 的 `metadata.title` 斷言：404 標題改由 catch-all 的 `generateMetadata` 提供後，該斷言仍讀 `not-found.tsx` 的
+  靜態 `metadata`——L1 決定保留（中文靜態值）或改寫測試，改寫時逐檔列入 design。
 
 ## 各 change 清單
 
@@ -417,7 +480,7 @@ hreflang 與 `og:locale`；`hardcodedHan` 允許清單收斂到最終狀態；`i
    pnpm --filter ./packages/pickball-core typecheck # exit 0（含 test/ 型別）
    pnpm --filter ./nextjs-pickball lint             # 0 errors，warning 數不得多於基線
    pnpm test                         # 三個 workspace 全綠，檔數／測試數 ≥ 前一棒
-   pnpm build                        # 並檢查前端路由表：除 /health 外兩個語系皆為靜態
+   rm -rf nextjs-pickball/.next && pnpm build   # 並檢查前端路由表：除 /health、/scoreboard、catch-all 外兩個語系皆為 ●
    DO_NOT_TRACK=1 openspec validate <change-id> --strict
    # E2E：依 project 分開跑；webkit／mobile-safari 各分 3 份（每份不得超過 64 條，超過改 4 份）
    for p in chromium firefox mobile-chrome user-data recording i18n; do pnpm --filter ./nextjs-pickball exec playwright test --workers=1 --project=$p; done
@@ -562,20 +625,22 @@ change/<change-id> 分支上，依 /opsx:apply 流程與該 change 的 execution
 
 ## `main` 品質基線
 
-> S0 開始前由 coordinator 在 `main` 實測填入；之後每棒合併後重量一次，數字只能增加不能減少（skipped 數不變）。
-> 下列為 2026-11-28 `add-scoreboard-recording` Step 0 的數字，**僅供對照，不可當作基線**。
+> 每棒合併後重量一次，數字只能增加不能減少（skipped 數不變）。
 
 ```
-（2026-11-28 參考值，非本批基線）
-前端單元   122 檔 / 1205 測試
+（2026-12-04 於 main@54563c8 實測，雙鎖下執行）
+前端單元   138 檔 / 1258 測試
 後端單元   28 檔 / 238 測試
 核心單元   10 檔 / 31 測試
-tsc／兩個 workspace 的 typecheck   皆 exit 0
+tsc        pnpm -r exec tsc --noEmit → exit 0
+typecheck  hono-pickball、pickball-core 兩段皆 exit 0
 lint       0 errors / 3 warnings
-E2E        playwright test --list：914 tests in 28 files
+E2E 清單   922 tests in 29 files：chromium／firefox／webkit／mobile-chrome／mobile-safari 各 173、user-data 49、recording 8
+E2E 實跑   chromium 173 passed（2.5m）、user-data 49 passed（1.5m）；其他 project 未實跑
+build      ○ /、/_not-found、/login、/matchmaker（含 data／history／players／stats）、/quiz、/tour；
+           ƒ /api/[[...route]]、/health、/scoreboard
+HTML gzip  / 20,851 B、/matchmaker 3,596 B、/quiz 3,255 B、/tour 7,611 B（/scoreboard 為 ƒ，無預產 HTML）
 ```
-
-另需記錄的本批專屬基線：`next build` 路由表（各頁靜態／動態）、`/` 與 `/scoreboard` 的 HTML 大小（gzip）。
 
 ## 跨 change 對齊提醒
 
@@ -586,6 +651,9 @@ E2E        playwright test --list：914 tests in 28 files
 （每棒完成後追加：合併與封存的 commit、tasks 數、測試數、verify 各輪數字、遺留事項。）
 
 ## 後續候選（不在本批範圍）
+
+- **框架升級後改用 `proxy.ts`**：Next 升到 16.4.5 以上、wrangler 升到 4.148 以上、OpenNext 升到 1.20.19 以上，再把
+  `middleware.ts` 改名 `proxy.ts`（S0 發現；目前每次 dev／build 都有棄用警告）。建議 L9 之後另開 change。
 
 - sitemap、robots、Open Graph 圖片與 `metadataBase`。
 - 第三種語系（架構已可容納，只需新增 `messages/<locale>.json` 與資料模組）。
