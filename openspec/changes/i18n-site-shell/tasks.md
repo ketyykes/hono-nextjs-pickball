@@ -126,13 +126,29 @@ Depends on: §6
 ## 8. 指令驗收與合併前流程
 Depends on: §7
 
-- [ ] 8.1 驗收（指令）C1：三段 typecheck 皆 exit 0
-- [ ] 8.2 驗收（指令）C2、C12：lint（雙鎖）0 errors、warning 不多於基線；三組 grep 結果
-- [ ] 8.3 驗收（指令）C3：全套 test（雙鎖）三組皆綠；前端檔數＝基線＋9、測試數＝基線＋18；後端與核心＝基線
-- [ ] 8.4 驗收（指令）C4、C14：清 `.next` 後 build（雙鎖）exit 0、路由表與 L1 相同、`git status --porcelain` 為空；HTML gzip 與 1.1 基線比較並記錄
-- [ ] 8.5 驗收（指令）C6、C7、C8、C9、C10、C11：`--list` 條數、實作期間未執行 E2E、相依 diff 為空、`git diff main...HEAD --stat` 與既有測試檔變動、validate、允許清單
+- [x] 8.1 驗收（指令）C1：三段 typecheck 皆 exit 0
+  - 結果（HEAD `161bd5c`）：`pnpm -r exec tsc --noEmit`、`pnpm --filter ./hono-pickball typecheck`、`pnpm --filter ./packages/pickball-core typecheck` 三段皆 exit 0。
+- [x] 8.2 驗收（指令）C2、C12：lint（雙鎖）0 errors、warning 不多於基線；三組 grep 結果
+  - 結果：雙鎖 `pnpm lint` exit 0，0 errors、3 warnings（`useQuiz.ts`、`useRosterStore.ts`、`useScoreboardStore.ts` 的 unused vars，與基線相同）。C12 三條 grep（第三條已補 `| grep -v "\.test\."`）皆無命中；第三條不排除測試檔時命中 8 個既有測試檔，皆為 `tests/zh-text` 的匯入。
+- [x] 8.3 驗收（指令）C3：全套 test（雙鎖）三組皆綠；前端檔數＝基線＋9、測試數＝基線＋18；後端與核心＝基線
+  - 結果（Final Review 修正後於 `161bd5c` 重跑，雙鎖）：前端 160 檔／1312（基線 151／1294，＋9／＋18）、後端 28／238、核心 10／31，全綠。
+- [x] 8.4 驗收（指令）C4、C14：清 `.next` 後 build（雙鎖）exit 0、路由表與 L1 相同、`git status --porcelain` 為空；HTML gzip 與 1.1 基線比較並記錄
+  - 結果：清 `.next` 後雙鎖 `pnpm build` exit 0；路由表與 L1 相同（● `/[locale]`、login、matchmaker＋data／history／players／stats、quiz、tour；ƒ `/_not-found`、`/[locale]/health`、`/[locale]/scoreboard`、`/api/[[...route]]`、Proxy）；`git status --porcelain` 為空。
+  - gzip -9（基線 → 現在）：`zh-TW.html` 21341 → 21674（＋333）、`en.html` 21440 → 21780（＋340）、`zh-TW/matchmaker.html` 4157 → 4612（＋455）、`en/matchmaker.html` 4147 → 4536（＋389）、`zh-TW/login.html` 3631 → 4128（＋497）、`en/login.html` 3571 → 3946（＋375），皆在數百 bytes 內。
+- [x] 8.5 驗收（指令）C6、C7、C8、C9、C10、C11：`--list` 條數、實作期間未執行 E2E、相依 diff 為空、`git diff main...HEAD --stat` 與既有測試檔變動、validate、允許清單
+  - 結果：C6 `--list` 總計 947（基線 940＋7）／36 檔，`--project=i18n` 24 條／6 檔。C7：實作期間未執行任何 `playwright test`。C8：相依 diff 0 行。C9：`git diff main...HEAD --stat` 58 檔，皆在 Impact 內（含本 change artifact）；禁區路徑 diff 0；既有測試檔 M 恰為清單 16 項；10 個只改 import 的檔中 8 個無輸出，`sync-status.test.ts` 與 `data-pending.spec.ts` 只列出多行 import 的成員行與 `} from` 行（人工判讀屬 import 區段）。C10：`openspec validate i18n-site-shell --strict` 有效。C11：`removeIn: "i18n-site-shell"` 項目 0、diff 新增行 0、quiz 項目在第 29 行、聯集內的 `"i18n-site-shell"` 保留。
 - [ ] 8.6 驗收（指令）C13：清 `.next` 後 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball --filter ./nextjs-pickball preview`（雙鎖、後端另起 :8787）以 curl 驗證各頁 `<title>` 與 HTML 內容；結果寫在本 task 後方
-- [ ] 8.7 Final Code Review（opus，依 execution-plan）：結論與處置寫在本 task 後方；必修項處理並 commit 後才勾選（產品程式碼有改動時重跑 8.3）
+  - **未勾選，待 coordinator 裁定**：在 repo 內以字面指令跑 preview（:8788，後端 :8787，binding connected）時，所有 SSG 頁回 404，只有 `/scoreboard`、`/health` 回 200。`main` 匯出副本的結果相同，根因是 L1 `06fd522` 的 `dynamicParams = false` 與 OpenNext 未設 incrementalCache 的組合，非本 change 引入，詳見 design「合併前發現：OpenNext preview 下所有 SSG 頁回 404」。
+  - 本 change 內容的驗證：在 `/tmp` 的 HEAD 匯出副本只套用「拿掉 `dynamicParams`」的探針修改後跑 preview（:8790，雙鎖），C13 全部符合：
+    - 中文 `/login`「登入 \| 匹克球指南」、`/scoreboard`「計分板 \| 匹克球指南」、`/tour`「匹克球新手完全入門 · 互動體驗 \| 匹克球指南」、`/quiz`「規則隨堂測驗 \| 匹克球指南」、`/health`「API 連線狀態 \| 匹克球指南」，與 `main` 原始碼逐字相同。
+    - 英文 `/en/login`「Sign In \| Pickleball Guide」、`/en/scoreboard`「Scoreboard \| Pickleball Guide」、`/en/tour`「Pickleball for Beginners · Interactive Tour \| Pickleball Guide」、`/en/quiz`「Rules Quiz \| Pickleball Guide」、`/en/health`「API Connection Status \| Pickleball Guide」。
+    - `/en` 含「Pickleball Guide」「Matchmaker」，不含「Loading cloud data…」，且含 noindex。
+    - `/en/scoreboard`、`/en/matchmaker` 含「Loading data…」，中文版同兩頁含「正在載入資料…」。
+    - login、health 兩語系皆 noindex，中文公開頁無 noindex。
+  - 結束後只停本次啟動的 wrangler／workerd，埠全部釋放，`/tmp` 副本已刪除。
+- [x] 8.7 Final Code Review（opus，依 execution-plan）：結論與處置寫在本 task 後方；必修項處理並 commit 後才勾選（產品程式碼有改動時重跑 8.3）
+  - 結論：Final Code Reviewer（opus）首輪 CHANGES REQUESTED，產品邏輯無缺陷。必修 2 項（delta spec 的 `tests/zh-text` 路徑規則前後矛盾；`sync-status.keys` 守門逐行比對可被多行匯入與 `export from` 繞過），連同裁定「合併前修」的 1、3、5（SiteNavbar 多一個 tab）、8、9、10（C12）與新發現 N1、N2，由修正 Implementer（sonnet）完成：`164e64e`（守門改以 TypeScript AST 檢查，變異 M1～M4 皆轉紅）、`975ee8c`（只動註解與縮排）、`161bd5c`（文件）。裁定不修：2（只有 2 處 `as TestLocale`，屬替身內部風格）、4（六頁參數型別已一致）、6（樣板字面型別已受 tsc 檢查；timeout 照抄既有 spec）、C9 指令（改為人工判讀）。
+  - 複審：Stage 1（sonnet）APPROVED；Final 複審兼 Stage 2（opus）APPROVED，無剩餘必修。複審者改檔變異被權限分類器拒絕，改以 `/tmp` 邏輯模擬驗證 AST 守門。`require(...)` 與 `import x = require(...)` 由 ESLint `no-require-imports` 與 tsc TS1202 擋下；字串拼接的動態 import 三層都抓不到，屬刻意規避，留待之後抽共用 helper 時處理。修正動到產品檔，已依規定重跑 8.3。
 - [ ] 8.8 `/opsx:verify`：critical／warning／suggestion 全部逐項查證並處理（修正 commit 記在本 task 後方），直到報告全清才勾選
 - [ ] 8.9 驗收（指令）C5，全瀏覽器 gate（coordinator）：清 `.next` 後依序跑八個 project（`NO_COLOR=1`）；本 change 新增的 7 條 E2E 在此首次執行；結果寫在本 task 後方。失敗不得自行判定為雜訊，須雙鎖單獨重跑並附證據；英文 navbar 窄螢幕失敗時依 design「navbar 英文連結的窄螢幕字級」的 ①② 處置
 - [ ] 8.10 合併（coordinator）：在 `main` 執行 `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball merge --no-ff change/i18n-site-shell` → 清 `.next` → archive；**不 push**

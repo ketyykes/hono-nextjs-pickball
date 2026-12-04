@@ -427,3 +427,16 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: L
   - HEAD 為 5.1 RED commit `b3ddceb`（新增 `LoginForm.en.test.tsx`、刪除允許清單 `components/auth/`、勾 5.1）。此狀態下 `pnpm -r exec tsc --noEmit` exit 0；前端 vitest 預期紅：`LoginForm.en.test.tsx` 3 條、`hardcodedHan`「原始碼中寫死的漢字都在允許清單內」（LoginForm.tsx 第 17～20、57、59、63、127、143、155、168 行）。
   - 5.2 的產品改動已完成但**未 commit**，存於 `git stash`：`stash@{0}`「L2 D 5.2 WIP（LoginForm 改讀翻譯檔；待 coordinator 核可 LoginForm.locale.test.tsx）」（備份 patch：`/tmp/i18n-l2-dispatch/D-5.2-wip.patch`，215 行）。內容：`messages/{zh-TW,en}.json` 的 `login` 補齊 9 個 key（文案依 design 表）、`LoginForm.tsx` 刪四個錯誤常數並改用 `useTranslations("login")`／`useTranslations("account")`、`client-namespaces.ts` 新增 `login: ["account", "login"]`、`app/[locale]/login/page.tsx` 以 `getMessages()`＋`pickMessages` 包巢狀 provider（metadata 未動）。Implementer 實測此狀態下 6 個相關測試檔 5 綠 1 紅（只有上述 it）、tsc exit 0、eslint 0 errors。**尚未經 Stage 1／2 審查。**
   - 續做順序：coordinator 核可 → `git stash pop` → 依核可修改 `LoginForm.locale.test.tsx` 第 37 行並同步 artifact 項數 → 5.2 單檔六檔綠、tsc → commit 5.2（`feat:`，勾 5.2）→ 5.3 E2E（只寫不跑）→ D 組 mutation、Stage 1（sonnet）、Stage 2（opus）→ E 組 → §7 → §8.1～8.7。A、B、C 三組已完成並經兩階段審查（紀錄見 tasks.md 各組紀錄）。
+
+### 合併前發現：OpenNext preview 下所有 SSG 頁回 404（L1 既有問題，非本 change 引入；leader，2026-12-05）
+
+- **現象**：8.6 清 `.next` 後跑 preview，`/`、`/en`、`/login`、`/tour`、`/quiz`、`/matchmaker`（含子頁）與對應 `/en/*` 全部 404，回傳的是 not-found 頁（`x-opennext: 1`）。只有動態路由 `/scoreboard`、`/health`、`/api/*` 回 200。`next build` 的路由表正常，`.open-next/cache/<buildId>/` 也有各頁的 `.cache`。
+- **不是 L2 引入**：把 `main`（`38f5256`）以 `git archive` 匯出到 `/tmp`（不建 worktree、不切分支），同樣 build＋preview，結果相同，SSG 頁全部 404。
+- **根因（已實證）**：L1 的 `06fd522` 在 `app/[locale]/layout.tsx` 加了 `export const dynamicParams = false`。專案的 `open-next.config.ts` 沒有設定 incrementalCache，SSG 頁在 worker 內會改走即時渲染，再被 `dynamicParams = false` 判為未匹配。L1 的 8.6 preview 是在這個 commit 之前跑的，所以當時看到 200。在 `/tmp` 的 `main` 副本只把這一行註解掉後重 build，SSG 頁全部回 200；`/no-such-page`、`/foo.txt`、`/en/no-such` 仍回 404。`/foo.txt` 是否仍由 global-not-found 回完整 404 未逐項驗證。
+- **影響**：正式站以 OpenNext 部署。若 `main` 現狀被 push，所有靜態頁在正式站很可能 404。E2E 跑的是 dev server，抓不到這個問題，只有 preview 抓得到。
+- **本 change 不修**：`app/[locale]/layout.tsx` 不在 proposal Impact 內，修法也牽涉 L1 的 404 設計（帶副檔名網址的完整 404）。交 coordinator 裁定，可能的方向：
+  - ① 拿掉 `dynamicParams = false`，帶副檔名網址改在 middleware 或 layout 處理；
+  - ② 在 `open-next.config.ts` 設定 incrementalCache，讓預產頁從快取讀取；
+  - ③ 其他做法。
+  無論選哪一種，都要另開 change，並以 preview 的 curl 矩陣驗收。
+- **8.6 C13 的驗法**：本 change 的 C13 改在 `/tmp` 的 HEAD 匯出副本上驗。副本套用同一個「拿掉 `dynamicParams`」的探針修改，只用來驗證 L2 內容；探針不進 repo。結果見 tasks 8.6。
