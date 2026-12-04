@@ -502,7 +502,7 @@ apply 時以 `pnpm --filter ./nextjs-pickball exec eslint --print-config compone
 - **允許清單與 design 初始清單的差異**：路徑、`removeIn` 與各項含漢字行數（逐項核對，共 25 項、122 個檔）與 design 初始清單完全一致，沒有新增、刪除或放寬。
 - **`reason` 一律以英文書寫**：`i18n/` 本身在 `hardcodedHan` 掃描範圍內，`reason` 若寫中文會被當成寫死的漢字而使「都在允許清單內」失敗；因此允許清單檔內的字串值只用英文，說明性註解仍為中文（註解不列入掃描）。
 - **`useTranslations` 在 server component 的取用**：`not-found.tsx` 為同步 server component，直接用 `useTranslations("notFound")`；單元測試由 `tests/setup.ts` 的全域替身提供，既有 `not-found.test.tsx` 零修改全綠。
-- **404 Slot 偶發錯誤**：E 組只依 design 翻譯文案，未改 `Button asChild` 包 `Link` 的結構；本組驗收的 E2E 沒有「soft navigation 到 404」的情境，因此未實測該錯誤，仍待 §8.6 裁決。
+- **404 Slot 偶發錯誤**：E 組只依 design 翻譯文案，未改 `Button asChild` 包 `Link` 的結構；本組驗收的 E2E 沒有「soft navigation 到 404」的情境，因此未實測該錯誤，仍待 §8.6 裁決。（更正：soft navigation 到 404 不存在，錯誤出在 404 文件載入後的 hydration，見「合併前 gate 失敗處置」F1。）
 
 ## Verify 處置紀錄
 
@@ -581,5 +581,9 @@ verify 第 3 輪後剩下的每一條都已在本處置紀錄內，依 runbook�
     - 暫時還原修正前的 `not-found.tsx`（`091e6aa^`，`Button asChild` 包 server `Link`）：直接開啟 12 次中 **6 次**、commit 後 push（整頁載入）12 次中 **5 次** pageerror `Slot failed to slot onto its children`，畫面為「This page couldn’t load」、`main` 無 h1。
     - 目前修正版：直接開啟 **0/24**、commit 後 push **0/12**。
   - 修法（只改 test 與文件，產品程式碼未動）：test 改名並改寫為「直接開啟或站內導覽進入 404 頁時正常渲染且不出現 Slot 錯誤」：每語系直接開啟 404 三次，再自 `/`、`/en` 等 `history.state.__NA` 後 `router.push` 一次，每次斷言 pathname 與 `main` 內 h1，最後斷言無 `Slot failed`；移除「為 client 導覽」標記斷言（前提已被證偽，不是放寬）。delta spec `site-not-found` 的條文與 Scenario 改為「直接開啟或站內導覽進入 404 頁」、test-plan 對應列同步（`501e681`）；test `5703864`。
-  - 驗收：Implementer mutation（`not-found.tsx` 換回 `091e6aa^`）1 次即轉紅（第 2 次直接開啟 `/nope` 時 `main` 無 h1）；Stage 1（sonnet）第一次 CHANGES REQUESTED 一項（test-plan 引用本節時本節尚未寫入），補本節後處理。
+  - 派工與審查：Implementer（sonnet）→ Stage 1（sonnet）第一次 CHANGES REQUESTED 一項（test-plan 引用本節時本節尚未寫入；`a0aee71` 補本節後複審 APPROVED）→ Stage 2（opus）第一次 CHANGES REQUESTED 一項（`components/layout/NotFoundActions.tsx` 第 9 行註解仍寫「soft navigation 到 404 時偶發」，`5631c1f` 改為「404 文件載入後的 hydration 會偶發」，純註解；複審 APPROVED）。Stage 2 讀原始碼確認 `__NA` 訊號可靠：SSR 無法預設 history.state、test 的每次 `goto(start)` 前一頁網址不同而新 entry state 為 null、沒用到 bfcache／reload，Next 改寫的 `pushState` 複製 `__NA` 的邏輯也是 commit 後才裝上。
+  - mutation：Implementer 把 `not-found.tsx` 換回 `091e6aa^` 跑 1 次即轉紅（第 2 次直接開啟 `/nope` 時 `main` 無 h1）；Stage 2 獨立重做，換回 `091e6aa^` 為 `--repeat-each=5` 5/5 紅（WebServer log 有 `Uncaught Error: Slot failed to slot onto its children`），拿掉 `NotFoundActions` 的 `"use client"` 為已記錄的 4 次 4/4 紅（第 5 次輸出被截斷未記到；dev 與型別檢查都不報錯）。
+  - Stage 2 觀察（non-blocking，未處理）：① 失敗訊息內的 errors 是建立斷言當下的快照，Slot 錯誤常晚於快照出現，紅燈訊息不一定看得到 Slot 字樣，需看 WebServer log 或截圖；② 每次 404 載入只等 SSR 的 h1 就往下，沒等該文件 hydration 完成，晚到的錯誤可能隨下一次 `goto` 消失（實測偵測力已足夠；若改等 `__NA`，出錯時會變成逾時紅燈）；③ 修正前版本在每個 test 的第 1 次直接開啟都沒出錯，八次載入約 1% 漏抓的估算偏樂觀，實測偵測力足夠。
+  - 最終驗收（`5631c1f` 之上，雙鎖，load 2.49）：`playwright test --workers=1 --project=i18n tests/e2e/i18n/routing.spec.ts:181 --repeat-each=5` **5 passed**（每次 2.1～2.6 秒）。
+  - 因 `5631c1f` 動到產品檔（純註解），另以雙鎖跑全套：`pnpm test` exit 0（前端 151 檔／1294、後端 28／238、核心 10／31，與 tasks 8.3 相同）、`pnpm lint` exit 0（0 errors、3 warnings）、清 `.next` 後 `pnpm build` exit 0（`ƒ /_not-found` 不變）；tsc 三段（`pnpm -r exec tsc --noEmit`、後端與核心套件的 `typecheck`）exit 0。產品行為未變，coordinator 須在最新 HEAD 重跑的 gate project 為 `i18n`（本條 test 改寫）；其餘 project 的 spec 未動。
 - **F2 mobile-safari `tests/e2e/specs/tour.spec.ts:31`「首頁有 CTA 並能導向 /tour」在 gate 中失敗一次**（點 CTA 後網址仍為 `/`）。coordinator 隔離重跑 `--repeat-each=5` 5/5 通過（當時 load 約 9），判定為 webkit 偶發的 hydration 競態，未修改。
