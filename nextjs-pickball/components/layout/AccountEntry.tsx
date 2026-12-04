@@ -1,6 +1,7 @@
 "use client";
 
 import { LogIn, LogOut } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { NAV_ITEM_BASE, navItemTone } from "@/components/layout/navItemStyles";
 import { useSession } from "@/hooks/useSession";
@@ -25,6 +26,7 @@ function entryLayoutClass(solid: boolean): string {
 }
 
 export function AccountEntry({ solid }: AccountEntryProps) {
+	const t = useTranslations("account");
 	const session = useSession();
 	const className = entryLayoutClass(solid);
 
@@ -47,7 +49,7 @@ export function AccountEntry({ solid }: AccountEntryProps) {
 			<Link
 				href="/login"
 				transitionTypes={["nav-forward"]}
-				aria-label="登入"
+				aria-label={t("signIn")}
 				className={className}
 			>
 				<LogIn className="size-4" aria-hidden="true" />
@@ -63,8 +65,8 @@ export function AccountEntry({ solid }: AccountEntryProps) {
 	return (
 		<button
 			type="button"
-			aria-label="登出"
-			title={`已登入：${session.user.name}`}
+			aria-label={t("signOut")}
+			title={t("signedInAs", { name: session.user.name })}
 			className={className}
 			onClick={handleSignOut}
 		>

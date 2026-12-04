@@ -33,5 +33,20 @@
   "quiz": {
     "metaTitle": "規則隨堂測驗 | 匹克球指南",
     "metaDescription": "從 25 道題庫中隨機抽 10 題，測驗你對匹克球規則的掌握程度"
+  },
+  "navbar": {
+    "brand": "匹克球指南",
+    "links": {
+      "home": "首頁",
+      "tour": "完整體驗",
+      "scoreboard": "計分板",
+      "quiz": "測驗",
+      "matchmaker": "對戰分配"
+    }
+  },
+  "account": {
+    "signIn": "登入",
+    "signOut": "登出",
+    "signedInAs": "已登入：{name}"
   }
 }

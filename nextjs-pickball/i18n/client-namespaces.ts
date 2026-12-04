@@ -9,5 +9,5 @@ type Namespace = keyof typeof zhTW;
  */
 export const CLIENT_NAMESPACES = {
 	// 文件外殼內的 client 元件
-	shell: [],
+	shell: ["navbar", "account"],
 } as const satisfies Record<string, readonly Namespace[]>;

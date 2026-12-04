@@ -33,5 +33,20 @@
   "quiz": {
     "metaTitle": "Rules Quiz | Pickleball Guide",
     "metaDescription": "Test your knowledge of pickleball rules with 10 random questions from a bank of 25"
+  },
+  "navbar": {
+    "brand": "Pickleball Guide",
+    "links": {
+      "home": "Home",
+      "tour": "Tour",
+      "scoreboard": "Scoreboard",
+      "quiz": "Quiz",
+      "matchmaker": "Matchmaker"
+    }
+  },
+  "account": {
+    "signIn": "Sign in",
+    "signOut": "Sign out",
+    "signedInAs": "Signed in as {name}"
   }
 }
