@@ -18,9 +18,10 @@ subagents and assign models.
 | C | §4 | navbar 與帳號入口、合併重複匯入、navbar E2E（只寫） |
 | D | §5 | 登入頁、登入頁巢狀 provider、login E2E（只寫） |
 | E | §6 | `syncStatusMessageKey`、`tests/zh-text/sync-status.ts`、10 個既有測試改 import、matchmaker／scoreboard 巢狀 provider、sync 與 namespaces E2E（只寫） |
+| F | §9 | OpenNext 預產頁快取（L1 迴歸修正，coordinator 2026-12-05 裁定追加）：`open-next.config.ts`、`open-next.config.test.ts`、`nextjs-pickball/CLAUDE.md` 的 OpenNext 段 |
 
 每組完成後跑 Stage 1 → Stage 2；五組都完成後，再由 Final Code Review 一次看完整個 diff。§1、§7、§8 由 leader 自己執行（8.9、8.10 由 coordinator）。
-**不用 git worktree**：在主 repo 的 `change/i18n-site-shell` 分支上依序進行，**不可並行**（五組都會改 `messages/*.json`、`i18n/client-namespaces.ts` 或允許清單，且共用同一個工作樹）。順序為 A → B → C → D → E。
+**不用 git worktree**：在主 repo 的 `change/i18n-site-shell` 分支上依序進行，**不可並行**（五組都會改 `messages/*.json`、`i18n/client-namespaces.ts` 或允許清單，且共用同一個工作樹）。順序為 A → B → C → D → E（F 於 8.7 之後追加，同樣在主 repo 分支上進行）。
 新模組或新匯出的 RED 是型別錯誤；同一組內 RED → GREEN MUST 連續完成，組結束時 `tsc` 必須 exit 0（Stop hook 會擋主 worktree）。
 **E2E 只寫不跑**：各組的 E2E task 只以 `tsc` 與 `playwright test --list` 驗收；Implementer、Reviewer、leader 在 §8.9 之前皆 SHALL NOT 執行 `playwright test`。
 
@@ -137,7 +138,7 @@ p. 派出 subagent 之後不可結束回合；脈絡將盡就在派下一組**�
   - [ ] namespace／key 命名、`metaTitle` 慣例、`CLIENT_NAMESPACES` 用法在各檔一致；`sync-status.ts` 與 `tests/zh-text/sync-status.ts` 可直接作為範本
   - [ ] 沒有跨組重複的語系判定或翻譯取用（例如元件自行依語系挑字串而不用 `useTranslations`）
   - [ ] `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball diff main...HEAD --stat` ⊆ proposal Impact；主 spec、schemas、`docs/`、lockfile 無改動
-  - [ ] C1～C14 的結果與 test-plan 一致；前端測試數與檔數＝基線＋18／＋9
+  - [ ] C1～C15 的結果與 test-plan 一致；前端測試數與檔數＝基線＋18／＋9（§9 之後為＋19／＋10）
 - **SHALL NOT**：重審單一 task 細節。
 
 ## Escalation

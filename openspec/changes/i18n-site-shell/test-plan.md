@@ -78,6 +78,13 @@
 | `頁面 HTML 不含其他路由的翻譯文案`（`tests/e2e/i18n/routing.spec.ts`，既有） | 頁面 HTML 不含其他路由的翻譯 | 不變 | regression guard | e2e |
 | `首頁 HTML 不含登入頁與同步提示的翻譯文案，登入頁含登入文案`（`tests/e2e/i18n/namespaces.spec.ts`） | 首頁不含登入頁與同步提示的翻譯 | `request.get("/")`、`("/en")` 的 HTML 不含 `login.googleSignIn`、`sync.loading` 兩語系的值；`/en/login` 的 HTML 含「Sign in with Google」 | 守 `sync` 不進 `shell`；E2E 驗收（合併前 gate） | e2e |
 
+### Requirement: 預產頁在 workerd 下由靜態資源快取回應
+
+| Test name | Scenario | Assertion | Why first | Tier |
+|-----------|----------|-----------|-----------|------|
+| `預產頁使用 Workers 靜態資源快取並啟用快取攔截`（`open-next.config.test.ts`，新檔） | OpenNext 設定使用靜態資源快取 | 預設匯出的 `default.override.incrementalCache` 與 `middleware.override.incrementalCache` 皆為函式，解析出的實作 `name` 為 `cf-static-assets-incremental-cache`；`dangerous.enableCacheInterception` 為 `true` | 真紅（修改前 incrementalCache 為 `"dummy"`、攔截為 `false`）；設定屬例外層，守的是設定不被誤刪 | unit |
+| C15（指令驗收） | preview 下預產頁回 200、未知網址回完整 404 | 見下方「指令驗收」C15 | 行為只有 workerd preview 驗得到；dev server 與 E2E 抓不到 | integration |
+
 ## site-navbar
 
 ### Requirement: 英文語系的 navbar 與帳號入口
@@ -195,7 +202,7 @@
 |------|-----------|
 | C1 | 三段 typecheck：`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball -r exec tsc --noEmit`、`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball --filter ./hono-pickball typecheck`、`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball --filter ./packages/pickball-core typecheck` 皆 exit 0 |
 | C2 | `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball lint`（雙鎖）0 errors、warning 數不多於基線（3） |
-| C3 | `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball test`（雙鎖）三組皆綠；前端檔數＝基線＋9（`tests/i18n-server-mock.test.ts`、`i18n/page-metadata.test.ts`、`app/[locale]/metadata.test.ts`、`lib/sync/sync-status.keys.test.ts`、`SiteNavbar.en`、`AccountEntry.en`、`LoginForm.en`、`SyncStatusNotice.en`、`LocalFallbackBanner.en`）、測試數＝基線＋18（server-mock 3、page-metadata 2、metadata 3、sync-status.keys 2、SiteNavbar.en 2、AccountEntry.en 1、LoginForm.en 3、SyncStatusNotice.en 1、LocalFallbackBanner.en 1；實際數字記入 tasks，與本表不符時說明差異）；後端與核心＝基線 |
+| C3 | `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball test`（雙鎖）三組皆綠；前端檔數＝基線＋9（`tests/i18n-server-mock.test.ts`、`i18n/page-metadata.test.ts`、`app/[locale]/metadata.test.ts`、`lib/sync/sync-status.keys.test.ts`、`SiteNavbar.en`、`AccountEntry.en`、`LoginForm.en`、`SyncStatusNotice.en`、`LocalFallbackBanner.en`）、測試數＝基線＋18（server-mock 3、page-metadata 2、metadata 3、sync-status.keys 2、SiteNavbar.en 2、AccountEntry.en 1、LoginForm.en 3、SyncStatusNotice.en 1、LocalFallbackBanner.en 1；實際數字記入 tasks，與本表不符時說明差異）；後端與核心＝基線。tasks §9 追加 `open-next.config.test.ts`（1 檔 1 測試）後為＋10／＋19 |
 | C4 | `rm -rf /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball/.next` 後 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball build`（雙鎖）exit 0；前端路由表與 L1 相同（ƒ 只有 `/[locale]/health`、`/[locale]/scoreboard`、`/_not-found`、`/api/[[...route]]`、`Proxy (Middleware)`；其餘兩語系皆 ●）；建置後 `git status --porcelain` 為空 |
 | C5 | 全瀏覽器 gate（協調者，八個 project，`NO_COLOR=1`，先清 `.next`）：五個瀏覽器 project 各 173、`user-data` 49 皆 0 failed；`recording` 9 passed；`i18n` 17＋本棒新增條數 passed |
 | C6 | `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball exec playwright test --list`：`[i18n]` ＝ 17＋本棒新增（metadata 1、navbar 2、login 1、sync 2、namespaces 1，共 7 → 24 條），新增者都來自 `tests/e2e/i18n/`；其餘七個 project 數量＝基線 |
@@ -207,6 +214,8 @@
 | C12 | `grep -rn "tests/zh-text" nextjs-pickball/{app,components,hooks,lib,i18n,data} \| grep -v "\.test\."` 無命中；`grep -rn "import zhTW\|from \"@/messages/" nextjs-pickball/app` 只剩 `import type`（或無命中）；`grep -rnE "syncStatusMessage\b\|DATA_PENDING_MESSAGE\|LOCAL_FALLBACK_(ACTION_LABEL\|NOTICE)" nextjs-pickball/{app,components,hooks,lib} \| grep -v "\.test\."` 無命中 |
 | C13 | `preview`（workerd；先清 `.next`、雙鎖、後端另起 :8787）以 curl 驗證：`/login`、`/scoreboard`、`/tour`、`/quiz`、`/health` 的 `<title>` 與變更前相同；`/en/login`、`/en/scoreboard`、`/en/tour`、`/en/quiz`、`/en/health` 的 `<title>` 為英文；`/en` 的 HTML 含「Pickleball Guide」「Matchmaker」，不含「Loading cloud data…」；`/en/scoreboard` 與 `/en/matchmaker` 的 HTML 含「Loading data…」（巢狀 provider 在 SSR 送出 `sync` 的證據）；`/en` 仍含 `noindex` |
 | C14 | HTML 大小：C4 之後以 `gzip -9 -c <檔> \| wc -c` 量 `/` 與 `/matchmaker` 兩語系的預產 HTML，與 §1.1 基線比較並記錄；中文 `/` 的增量來自 `navbar`、`account`、`localFallback` 三個 namespace，預期數百 bytes 內 |
+
+| C15 | OpenNext preview curl 矩陣（tasks §9；在最終 HEAD、repo 內，先停 dev server、清 `.next`、雙鎖）：後端 `pnpm dev:api`（:8787）；前端 `pnpm --filter ./nextjs-pickball exec opennextjs-cloudflare build` 後 `exec opennextjs-cloudflare preview --port 8790`。不跟隨轉址取得：`/`、`/en`、`/login`、`/en/login`、`/tour`、`/en/tour`、`/quiz`、`/matchmaker`、`/en/matchmaker`、`/matchmaker/history`、`/en/matchmaker/stats` 皆 200、`<html lang>` 與 `<title>` 符合語系；`/scoreboard?match=m1`、`/en/scoreboard`、`/health`、`/en/health` 200；`/zh-TW`、`/zh-TW/matchmaker` 307；`/no-such-page`、`/en/no-such-page`、`/en/matchmaker/xyz`、`/foo.txt` 404 且 HTML 不含 `__next_error__`；`/api/health` 200（service binding）；`/icon.svg` 200；所有回應無 `Set-Cookie`。結果記入 tasks 9.6 |
 
 ---
 

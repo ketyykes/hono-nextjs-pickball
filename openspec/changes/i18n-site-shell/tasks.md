@@ -20,7 +20,7 @@
 >
 > **允許清單**：每組在 RED commit 刪除該組負責的 `removeIn: "i18n-site-shell"` 項目（`hardcodedHan` 轉紅），GREEN 搬完字串後轉綠。刪項目與搬字串 MUST 在同一組完成（只搬不刪會讓「允許清單的每一項都還涵蓋含漢字的原始碼」轉紅）。`app/[locale]/quiz/page.tsx` 的項目（`removeIn: "i18n-quiz"`）SHALL NOT 刪除。
 >
-> **標註**：`TDD`；`E2E 驗收（合併前 gate）`；`regression guard`；`設定層`（設定、入口檔、文件；TDD 例外層，以指令驗收）；`驗收（指令）`（test-plan C1～C14）。
+> **標註**：`TDD`；`E2E 驗收（合併前 gate）`；`regression guard`；`設定層`（設定、入口檔、文件；TDD 例外層，以指令驗收）；`驗收（指令）`（test-plan C1～C15）。
 >
 > **範圍**：見 proposal Impact。**不新增、不升級任何相依**、無 migration、禁止任何遠端 CF 操作、**不 push**。文案以 design「namespace 與 key」表逐字為準，`zh-TW` 值與搬移前逐字相同。
 >
@@ -138,7 +138,8 @@ Depends on: §7
 - [x] 8.5 驗收（指令）C6、C7、C8、C9、C10、C11：`--list` 條數、實作期間未執行 E2E、相依 diff 為空、`git diff main...HEAD --stat` 與既有測試檔變動、validate、允許清單
   - 結果：C6 `--list` 總計 947（基線 940＋7）／36 檔，`--project=i18n` 24 條／6 檔。C7：實作期間未執行任何 `playwright test`。C8：相依 diff 0 行。C9：`git diff main...HEAD --stat` 58 檔，皆在 Impact 內（含本 change artifact）；禁區路徑 diff 0；既有測試檔 M 恰為清單 16 項；10 個只改 import 的檔中 8 個無輸出，`sync-status.test.ts` 與 `data-pending.spec.ts` 只列出多行 import 的成員行與 `} from` 行（人工判讀屬 import 區段）。C10：`openspec validate i18n-site-shell --strict` 有效。C11：`removeIn: "i18n-site-shell"` 項目 0、diff 新增行 0、quiz 項目在第 29 行、聯集內的 `"i18n-site-shell"` 保留。
 - [ ] 8.6 驗收（指令）C13：清 `.next` 後 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball --filter ./nextjs-pickball preview`（雙鎖、後端另起 :8787）以 curl 驗證各頁 `<title>` 與 HTML 內容；結果寫在本 task 後方
-  - **未勾選，待 coordinator 裁定**：在 repo 內以字面指令跑 preview（:8788，後端 :8787，binding connected）時，所有 SSG 頁回 404，只有 `/scoreboard`、`/health` 回 200。`main` 匯出副本的結果相同，根因是 L1 `06fd522` 的 `dynamicParams = false` 與 OpenNext 未設 incrementalCache 的組合，非本 change 引入，詳見 design「合併前發現：OpenNext preview 下所有 SSG 頁回 404」。
+  - **coordinator 2026-12-05 裁定**：採方向 ②（OpenNext incrementalCache），併入本 change 為 §9；§9 完成後在最終 HEAD、repo 內以同一個 preview 重驗 C13，結果補在本 task 後方再勾選。
+  - **原紀錄（裁定前）**：在 repo 內以字面指令跑 preview（:8788，後端 :8787，binding connected）時，所有 SSG 頁回 404，只有 `/scoreboard`、`/health` 回 200。`main` 匯出副本的結果相同，根因是 L1 `06fd522` 的 `dynamicParams = false` 與 OpenNext 未設 incrementalCache 的組合，非本 change 引入，詳見 design「合併前發現：OpenNext preview 下所有 SSG 頁回 404」。
   - 本 change 內容的驗證：在 `/tmp` 的 HEAD 匯出副本只套用「拿掉 `dynamicParams`」的探針修改後跑 preview（:8790，雙鎖），C13 全部符合：
     - 中文 `/login`「登入 \| 匹克球指南」、`/scoreboard`「計分板 \| 匹克球指南」、`/tour`「匹克球新手完全入門 · 互動體驗 \| 匹克球指南」、`/quiz`「規則隨堂測驗 \| 匹克球指南」、`/health`「API 連線狀態 \| 匹克球指南」，與 `main` 原始碼逐字相同。
     - 英文 `/en/login`「Sign In \| Pickleball Guide」、`/en/scoreboard`「Scoreboard \| Pickleball Guide」、`/en/tour`「Pickleball for Beginners · Interactive Tour \| Pickleball Guide」、`/en/quiz`「Rules Quiz \| Pickleball Guide」、`/en/health`「API Connection Status \| Pickleball Guide」。
@@ -152,3 +153,16 @@ Depends on: §7
 - [ ] 8.8 `/opsx:verify`：critical／warning／suggestion 全部逐項查證並處理（修正 commit 記在本 task 後方），直到報告全清才勾選
 - [ ] 8.9 驗收（指令）C5，全瀏覽器 gate（coordinator）：清 `.next` 後依序跑八個 project（`NO_COLOR=1`）；本 change 新增的 7 條 E2E 在此首次執行；結果寫在本 task 後方。失敗不得自行判定為雜訊，須雙鎖單獨重跑並附證據；英文 navbar 窄螢幕失敗時依 design「navbar 英文連結的窄螢幕字級」的 ①② 處置
 - [ ] 8.10 合併（coordinator）：在 `main` 執行 `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball merge --no-ff change/i18n-site-shell` → 清 `.next` → archive；**不 push**
+
+## 9. OpenNext 預產頁快取（L1 迴歸修正）
+Depends on: 8.7（coordinator 2026-12-05 裁定併入本 change；8.6 依賴本節）
+
+> 決策與查證見 design「OpenNext 預產頁改由靜態資源快取回應」。範圍只有 `nextjs-pickball/open-next.config.ts`、新檔 `nextjs-pickball/open-next.config.test.ts`、`nextjs-pickball/CLAUDE.md` 的 OpenNext 段；**SHALL NOT** 改 `app/[locale]/layout.tsx`（`dynamicParams = false` 保留）、`wrangler.jsonc`、相依，不建立任何遠端資源。
+
+- [x] 9.1 查證（leader）：Context7 與 `@opennextjs/cloudflare` 1.19.11 原始碼確認匯入路徑、不需新 binding／遠端資源、快取在 preview／deploy 時填入、Workers Builds 設定不需變更、ƒ 路由不受影響；結果寫在 design 該 Decision
+- [ ] 9.2 `TDD` RED：新增 `nextjs-pickball/open-next.config.test.ts`，it「預產頁使用 Workers 靜態資源快取並啟用快取攔截」（斷言見 test-plan）；單檔指令實際看到紅燈並貼出輸出；commit `test:`
+- [ ] 9.3 GREEN：`nextjs-pickball/open-next.config.ts` 改為 design 該 Decision 的設定，檔頭註解改寫（說明為何需要、唯讀不支援 revalidate、`dynamicParams = false` 依賴它）；單檔綠、`tsc` exit 0；commit `fix:`
+- [ ] 9.4 `設定層` 文件：`nextjs-pickball/CLAUDE.md`「Cloudflare Workers 部署（OpenNext）」段的 `open-next.config.ts` 說明改為現行設定與限制（唯讀、快取在 preview／deploy 時填入、`dynamicParams = false` 依賴它）；commit `docs:`
+- [ ] 9.5 Stage 1（sonnet）→ Stage 2（opus），結論記在本 task 後方
+- [ ] 9.6 驗收（指令）C15：preview curl 矩陣（最終 HEAD、repo 內、雙鎖）；結果寫在本 task 後方，並據此重驗 8.6
+- [ ] 9.7 驗收（指令）重跑 C1（tsc 三段）、C2（lint）、C3（全套 test，前端＝基線＋10／＋19）、C4（清 `.next` 後 build，路由表不變、工作樹乾淨）、C10（validate）；結果寫在本 task 後方

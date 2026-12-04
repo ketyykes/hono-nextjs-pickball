@@ -48,6 +48,23 @@
 - **THEN** 允許清單沒有涵蓋 `nextjs-pickball/lib/sync/` 的項目，且掃描不到該目錄的漢字
 - **驗收**：`nextjs-pickball/i18n/hardcodedHan.test.ts`，it 名稱「原始碼中寫死的漢字都在允許清單內」
 
+### Requirement: 預產頁在 workerd 下由靜態資源快取回應
+
+`nextjs-pickball/open-next.config.ts` MUST 以 `@opennextjs/cloudflare/overrides/incremental-cache/static-assets-incremental-cache` 作為 `incrementalCache`，並設定 `enableCacheInterception: true`，讓 build 預產的頁面在 OpenNext（workerd）下由 Workers 靜態資源內的快取直接回應。`nextjs-pickball/app/[locale]/layout.tsx` 的 `dynamicParams = false` SHALL 保留（帶副檔名的未知網址靠它回完整 404）。此快取為唯讀，SHALL NOT 搭配 revalidate／ISR；本設定不需 R2、KV、D1 等遠端資源，也不改 `wrangler.jsonc`。
+
+#### Scenario: OpenNext 設定使用靜態資源快取
+
+- **WHEN** 匯入 `nextjs-pickball/open-next.config.ts` 的預設匯出
+- **THEN** `default.override.incrementalCache` 解析出的快取實作 `name` 為 `cf-static-assets-incremental-cache`，`middleware.override.incrementalCache` 亦同；`dangerous.enableCacheInterception` 為 `true`
+- **驗收**：`nextjs-pickball/open-next.config.test.ts`，it 名稱「預產頁使用 Workers 靜態資源快取並啟用快取攔截」
+
+#### Scenario: preview 下預產頁回 200、未知網址回完整 404
+
+- **GIVEN** 清除 `nextjs-pickball/.next` 後執行 `opennextjs-cloudflare build`，後端 wrangler dev 已在 :8787 啟動，再執行 `opennextjs-cloudflare preview`
+- **WHEN** 以不跟隨轉址的 HTTP 請求取得預產頁（`/`、`/en`、`/login`、`/en/login`、`/tour`、`/en/tour`、`/quiz`、`/matchmaker`、`/en/matchmaker`、`/matchmaker/history`、`/en/matchmaker/stats`）、動態頁（`/scoreboard?match=m1`、`/en/scoreboard`、`/health`、`/en/health`）、`/zh-TW` 與 `/zh-TW/matchmaker`、未知網址（`/no-such-page`、`/en/no-such-page`、`/en/matchmaker/xyz`、`/foo.txt`）、`/api/health` 與 `/icon.svg`
+- **THEN** 預產頁與動態頁皆 200，`<html lang>` 與 `<title>` 符合該網址的語系；`/zh-TW` 開頭的兩者為 307；未知網址皆 404，且 HTML 為完整的 404 頁（不含 `__next_error__`）；`/api/health` 與 `/icon.svg` 為 200；所有回應皆不含 `Set-Cookie`
+- **驗收**：tasks.md 指令驗收 C15 紀錄
+
 ## MODIFIED Requirements
 
 ### Requirement: client 元件只收到所需的 namespace

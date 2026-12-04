@@ -357,6 +357,38 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: L
 - 中日韓字元判定共用 `tests/cjk.ts` 的 `CJK_PATTERN`（`…` U+2026 不在範圍內，英文 `Loading cloud data…` 可通過）
 - 既有 `tests/e2e/specs/data-pending.spec.ts` 與 `tests/e2e/user-data/roster-sync.spec.ts` 只改 import 來源（見下表），預期在 gate 照常綠
 
+### Decision: OpenNext 預產頁改由靜態資源快取回應（L1 迴歸修正，tasks §9）
+
+**Choice**：`nextjs-pickball/open-next.config.ts` 改為
+
+```ts
+import { defineCloudflareConfig } from "@opennextjs/cloudflare";
+import staticAssetsIncrementalCache from "@opennextjs/cloudflare/overrides/incremental-cache/static-assets-incremental-cache";
+
+export default defineCloudflareConfig({
+  incrementalCache: staticAssetsIncrementalCache,
+  enableCacheInterception: true,
+});
+```
+
+`app/[locale]/layout.tsx` 的 `dynamicParams = false` 保留。coordinator 2026-12-05 裁定採「合併前發現」的方向 ②，併入本 change。
+
+**查證**（leader，2026-12-05；Context7 `/websites/opennext_js` 的 Caching 指南「SSG site」一節，與 `node_modules/@opennextjs/cloudflare` 1.19.11 原始碼）：
+
+- 官方對純 SSG 網站的建議設定即上方兩行：唯讀的 Workers Static Assets 快取＋快取攔截，不需要 Queue 與 Tag Cache；限制是不支援 revalidate。本站沒有任何 `revalidate`／ISR 頁面
+- 匯入路徑：套件 `exports` 的 `"./*"` 對應 `dist/api/*.js`，`dist/api/overrides/incremental-cache/static-assets-incremental-cache.js` 存在，預設匯出的 `name` 為 `cf-static-assets-incremental-cache`。它以既有的 `ASSETS` binding 讀 `cdn-cgi/_next_cache/<buildId>/<key>.cache`（`cdn-cgi/` 下的資源只有 worker 讀得到，不會對外公開），`set`／`delete` 只記錯誤
+- **不需要新 binding、遠端資源或 `wrangler.jsonc` 變更**：`ASSETS` binding 與 `.open-next/assets` 已存在
+- **快取在 preview／deploy／upload 時填入，不在 build**：`populate-cache.js` 對這種快取只做 `cp .open-next/cache → .open-next/assets/cdn-cgi/_next_cache`；`opennextjs-cloudflare preview`、`deploy`、`upload` 都會先呼叫它。`next build`（`pnpm build`）不受影響
+- **Workers Builds 部署設定不需變更**：Dashboard 的 deploy command 不在 repo 內，但三種可能都會填入快取——`opennextjs-cloudflare deploy`／`pnpm run deploy` 直接呼叫；`wrangler deploy`（本 repo 鎖定 4.99.0）偵測到 `next.config.*`＋`open-next.config.*`＋已安裝 `@opennextjs/cloudflare` 時會改呼叫 `opennextjs-cloudflare deploy`（`wrangler-dist/cli.js` 的 `maybeDelegateToOpenNextDeployCommand`）。上線後可在 deploy log 看到「Populating Workers static assets...」確認
+- **對 ƒ 路由沒有影響**：快取攔截（`@opennextjs/aws` 的 `cacheInterceptor`）只處理 prerender manifest 的 `routes` 或 `dynamicRoutes` 正規式命中的路徑；即使命中，快取讀不到（ƒ 頁沒有 `.cache`）就交回 Next server，行為與現在相同。`/api/*` 不經語系中間件、也不在預產清單內
+- **與 `dynamicParams = false`、`global-not-found` 的互動**：預產頁在攔截階段就由快取回應，不再進到 Next server 的即時渲染，所以不會被 `dynamicParams = false` 判為未匹配；未知網址（含 `/foo.txt`）讀不到快取，照舊交給 Next server，由 `dynamicParams = false`／`global-not-found` 回完整 404。以 C15 的 preview curl 矩陣驗收
+
+**Why**：方向 ① 要移除 `dynamicParams = false`，會讓 `/foo.txt` 退化成 `__next_error__` 外殼（L1 verify 第 1 輪 S1）；方向 ② 只改一個設定檔，且是官方對 SSG 網站的建議設定，預產頁還省掉每次請求的渲染。
+
+**Alternatives**：R2／KV 快取需要新建遠端資源，且本站不需要 revalidate，排除。
+
+**TDD**：設定屬例外層；仍以 `nextjs-pickball/open-next.config.test.ts` 斷言預設匯出的 incrementalCache `name` 與 `enableCacheInterception`（修改前為 `"dummy"` 與 `false`，真紅）。實際行為只有 preview 驗得到，以 C15 為準。
+
 ## 既有測試檔變動清單
 
 **coordinator 2026-12-05 核可**下列 16 項（第 16 項為 apply 期追加）（it／test 名稱與斷言不變；runbook「Wave 2 交叉檢查與裁定」）。除此之外，既有測試檔（`*.test.ts(x)`、`tests/**`、`tests/e2e/**`）SHALL NOT 有任何 diff。
@@ -391,6 +423,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: L
 - [巢狀 provider 漏列 namespace] → next-intl 會在 console 報 `MISSING_MESSAGE`；E2E 的 console 監看與 `/en/matchmaker`、`/en/scoreboard` 的 sync E2E 會抓到
 - [`login.metaTitle` 隨 `login` 範圍送到 client] → 多約 30 bytes；為了一個 key 拆 namespace 不划算，接受
 - [`/en/scoreboard` 的 HTML 多帶 `sync` 七個字串] → 該頁本來就會顯示同步提示，屬必要
+- [Workers Builds 的 deploy command 若不經 OpenNext（例如舊版 wrangler 或自訂指令）] → 快取不會被填入，預產頁回到即時渲染、在正式站 404；repo 內無法驗證 Dashboard 設定，push 後檢查 deploy log 有「Populating Workers static assets...」，並 curl 正式站 `/` 與 `/en`
+- [之後加入 revalidate／ISR 頁面] → 靜態資源快取為唯讀，需改用 R2 快取（要建遠端資源），屆時另開 change
 - [與 L3 的重疊檔案：`messages/*.json`、`client-namespaces.ts`、允許清單、`tests/i18n-mock.ts`、`app/[locale]/matchmaker/layout.tsx`、主 spec `i18n`] → coordinator 裁定 L2 先合併、L3 以 L2 合併後的 `main` 為底開分支，本棒不需 rebase；L3 在 `matchmaker` 陣列追加 `"errors"`（見「client namespace 範圍與巢狀 provider」）
 
 ## Migration Plan
