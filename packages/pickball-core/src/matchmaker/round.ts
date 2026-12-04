@@ -11,6 +11,7 @@ import { roundRating } from "./rating-math";
 import { updateRatings } from "./rating";
 import { DEFAULT_TARGET_SCORE } from "./round-types";
 import { FORMAT_LABEL } from "./labels";
+import type { CoreErrorCode, CoreErrorParams } from "../api/errors";
 import type { Match, MatchFormat, RoundAllocation, SignatureIndex, Team } from "./allocation-types";
 import type { MatchHistoryEntry } from "./history";
 import type { RatingChange, RatingPlayerInput, RatingUpdateResult } from "./rating-types";
@@ -89,6 +90,8 @@ export interface CreateRoundFailure {
 	readonly ok: false;
 	readonly code: RoundFailureCode;
 	readonly message: string;
+	readonly errorCode?: CoreErrorCode;
+	readonly errorParams?: CoreErrorParams;
 }
 
 export type CreateRoundResult = CreateRoundSuccess | CreateRoundFailure;
@@ -279,12 +282,12 @@ export function createRound(input: CreateRoundInput): CreateRoundResult {
 	// 先分辨「完全沒有名單」與「名單非空但全員暫停」（兩者的可用人數同為 0，但修正方式不同、
 	// 訊息 MUST 不同），最後才是「可用人數非 0 但不足以組成任何一場」。
 	if (players.length === 0) {
-		return { ok: false, code: ROUND_FAILURE_CODE.EMPTY_ROSTER, message: EMPTY_ROSTER_MESSAGE };
+		return { ok: false, code: ROUND_FAILURE_CODE.EMPTY_ROSTER, message: EMPTY_ROSTER_MESSAGE, errorCode: "round.emptyRoster" };
 	}
 
 	const activePlayers = players.filter((p) => p.isActive);
 	if (activePlayers.length === 0) {
-		return { ok: false, code: ROUND_FAILURE_CODE.ALL_PAUSED, message: ALL_PAUSED_MESSAGE };
+		return { ok: false, code: ROUND_FAILURE_CODE.ALL_PAUSED, message: ALL_PAUSED_MESSAGE, errorCode: "round.allPaused" };
 	}
 
 	if (activePlayers.length < PLAYERS_PER_MATCH[format]) {
@@ -292,6 +295,9 @@ export function createRound(input: CreateRoundInput): CreateRoundResult {
 			ok: false,
 			code: ROUND_FAILURE_CODE.INSUFFICIENT_PLAYERS,
 			message: insufficientPlayersMessage(format),
+			errorCode: "round.insufficientPlayers",
+			// 參數只放對戰方式與人數，文字由呼叫端依語系組出，不放已翻譯的標籤。
+			errorParams: { format, required: PLAYERS_PER_MATCH[format] },
 		};
 	}
 
@@ -309,7 +315,12 @@ export function createRound(input: CreateRoundInput): CreateRoundResult {
 		// 名單相關的邊界已在上方擋下，執行到這裡時 allocateRound 唯一可能拋出的原因是
 		// 場地數不合法（allocation.ts 的 assertValidCourtCount）。本函式是唯一呼叫端，MUST 接住這個
 		// Error 轉為同一種可判讀的失敗結果，SHALL NOT 讓例外穿透到 UI 層。
-		return { ok: false, code: ROUND_FAILURE_CODE.INVALID_COURT_COUNT, message: INVALID_COURT_COUNT_MESSAGE };
+		return {
+			ok: false,
+			code: ROUND_FAILURE_CODE.INVALID_COURT_COUNT,
+			message: INVALID_COURT_COUNT_MESSAGE,
+			errorCode: "round.invalidCourtCount",
+		};
 	}
 
 	const matches = allocation.matches.map((match) => toRoundMatch(match, newMatchId(), match.courtNumber));
@@ -360,6 +371,8 @@ export interface SetTargetScoreFailure {
 	readonly ok: false;
 	readonly code: SetTargetScoreFailureCode;
 	readonly message: string;
+	readonly errorCode?: CoreErrorCode;
+	readonly errorParams?: CoreErrorParams;
 }
 
 export type SetTargetScoreResult = SetTargetScoreSuccess | SetTargetScoreFailure;
@@ -374,7 +387,7 @@ export type SetTargetScoreResult = SetTargetScoreSuccess | SetTargetScoreFailure
  */
 export function setTargetScore(round: Round, targetScore: RoundTargetScore): SetTargetScoreResult {
 	if (round.matches.some((match) => match.status !== "pending")) {
-		return { ok: false, code: SET_TARGET_SCORE_FAILURE_CODE.SCORING_STARTED, message: SCORING_STARTED_MESSAGE };
+		return { ok: false, code: SET_TARGET_SCORE_FAILURE_CODE.SCORING_STARTED, message: SCORING_STARTED_MESSAGE, errorCode: "round.targetScoreLocked" };
 	}
 
 	return { ok: true, round: { ...round, targetScore } };
@@ -403,6 +416,8 @@ export interface SetTimerDurationFailure {
 	readonly ok: false;
 	readonly code: SetTimerDurationFailureCode;
 	readonly message: string;
+	readonly errorCode?: CoreErrorCode;
+	readonly errorParams?: CoreErrorParams;
 }
 
 export type SetTimerDurationResult = SetTimerDurationSuccess | SetTimerDurationFailure;
@@ -420,7 +435,7 @@ export type SetTimerDurationResult = SetTimerDurationSuccess | SetTimerDurationF
  */
 export function setTimerDuration(round: Round, durationMinutes: RoundTimerDurationMinutes | null): SetTimerDurationResult {
 	if (round.matches.some((match) => match.status !== "pending")) {
-		return { ok: false, code: SET_TIMER_DURATION_FAILURE_CODE.SCORING_STARTED, message: TIMER_SCORING_STARTED_MESSAGE };
+		return { ok: false, code: SET_TIMER_DURATION_FAILURE_CODE.SCORING_STARTED, message: TIMER_SCORING_STARTED_MESSAGE, errorCode: "round.timerLocked" };
 	}
 
 	if (durationMinutes === null) {
@@ -456,6 +471,8 @@ export interface StartTimerFailure {
 	readonly ok: false;
 	readonly code: StartTimerFailureCode;
 	readonly message: string;
+	readonly errorCode?: CoreErrorCode;
+	readonly errorParams?: CoreErrorParams;
 }
 
 export type StartTimerResult = StartTimerSuccess | StartTimerFailure;
@@ -470,10 +487,10 @@ export type StartTimerResult = StartTimerSuccess | StartTimerFailure;
  */
 export function startTimer(round: Round, now: string): StartTimerResult {
 	if (round.timer === null) {
-		return { ok: false, code: START_TIMER_FAILURE_CODE.NOT_CONFIGURED, message: TIMER_NOT_CONFIGURED_MESSAGE };
+		return { ok: false, code: START_TIMER_FAILURE_CODE.NOT_CONFIGURED, message: TIMER_NOT_CONFIGURED_MESSAGE, errorCode: "round.timerNotConfigured" };
 	}
 	if (round.timer.startedAt !== null) {
-		return { ok: false, code: START_TIMER_FAILURE_CODE.ALREADY_STARTED, message: TIMER_ALREADY_STARTED_MESSAGE };
+		return { ok: false, code: START_TIMER_FAILURE_CODE.ALREADY_STARTED, message: TIMER_ALREADY_STARTED_MESSAGE, errorCode: "round.timerAlreadyStarted" };
 	}
 
 	return { ok: true, round: { ...round, timer: { ...round.timer, startedAt: now } } };
@@ -522,6 +539,8 @@ export interface ResetIncompleteMatchesFailure {
 	readonly ok: false;
 	readonly code: ResetIncompleteMatchesFailureCode;
 	readonly message: string;
+	readonly errorCode?: CoreErrorCode;
+	readonly errorParams?: CoreErrorParams;
 }
 
 export type ResetIncompleteMatchesResult = ResetIncompleteMatchesSuccess | ResetIncompleteMatchesFailure;
@@ -566,7 +585,7 @@ export function resetIncompleteMatches(
 	ids: ResetIncompleteMatchesIds,
 ): ResetIncompleteMatchesResult {
 	if (round === null) {
-		return { ok: false, code: RESET_INCOMPLETE_MATCHES_FAILURE_CODE.NO_ROUND, message: NO_ROUND_MESSAGE };
+		return { ok: false, code: RESET_INCOMPLETE_MATCHES_FAILURE_CODE.NO_ROUND, message: NO_ROUND_MESSAGE, errorCode: "round.noRoundToReset" };
 	}
 
 	// 保留 pending 以外的全部場次：completed 是已發生的事實，scoring 則是「已經開始計分」，
@@ -579,6 +598,7 @@ export function resetIncompleteMatches(
 			ok: false,
 			code: RESET_INCOMPLETE_MATCHES_FAILURE_CODE.NO_PENDING_MATCH,
 			message: NO_PENDING_MATCH_MESSAGE,
+			errorCode: "round.noPendingMatch",
 		};
 	}
 
@@ -629,6 +649,7 @@ export function resetIncompleteMatches(
 			ok: false,
 			code: RESET_INCOMPLETE_MATCHES_FAILURE_CODE.INVALID_COURT_COUNT,
 			message: INVALID_COURT_COUNT_MESSAGE,
+			errorCode: "round.invalidCourtCount",
 		};
 	}
 
@@ -700,6 +721,8 @@ export interface ValidateScoreFailure {
 	readonly ok: false;
 	readonly code: ValidateScoreFailureCode;
 	readonly message: string;
+	readonly errorCode?: CoreErrorCode;
+	readonly errorParams?: CoreErrorParams;
 }
 
 export type ValidateScoreResult = ValidateScoreSuccess | ValidateScoreFailure;
@@ -774,26 +797,26 @@ export function validateScoreInput(
 	// 場次已完成是最優先的門檻：一旦成立，比分欄位本身合不合法已經無關緊要——已完成的
 	// 場次不該再被任何欄位內容說服而重新計分。
 	if (match.status === "completed") {
-		return { ok: false, code: VALIDATE_SCORE_FAILURE_CODE.ALREADY_COMPLETED, message: ALREADY_COMPLETED_MESSAGE };
+		return { ok: false, code: VALIDATE_SCORE_FAILURE_CODE.ALREADY_COMPLETED, message: ALREADY_COMPLETED_MESSAGE, errorCode: "score.alreadyCompleted" };
 	}
 
 	const scoreA = parseScoreField(rawScoreA);
 	const scoreB = parseScoreField(rawScoreB);
 
 	if (scoreA === "empty" || scoreB === "empty") {
-		return { ok: false, code: VALIDATE_SCORE_FAILURE_CODE.EMPTY_FIELD, message: EMPTY_FIELD_MESSAGE };
+		return { ok: false, code: VALIDATE_SCORE_FAILURE_CODE.EMPTY_FIELD, message: EMPTY_FIELD_MESSAGE, errorCode: "score.emptyField" };
 	}
 	if (scoreA === "invalid" || scoreB === "invalid") {
-		return { ok: false, code: VALIDATE_SCORE_FAILURE_CODE.INVALID_NUMBER, message: INVALID_NUMBER_MESSAGE };
+		return { ok: false, code: VALIDATE_SCORE_FAILURE_CODE.INVALID_NUMBER, message: INVALID_NUMBER_MESSAGE, errorCode: "score.invalidNumber" };
 	}
 	if (scoreA === "negative" || scoreB === "negative") {
-		return { ok: false, code: VALIDATE_SCORE_FAILURE_CODE.NEGATIVE_SCORE, message: NEGATIVE_SCORE_MESSAGE };
+		return { ok: false, code: VALIDATE_SCORE_FAILURE_CODE.NEGATIVE_SCORE, message: NEGATIVE_SCORE_MESSAGE, errorCode: "score.negativeScore" };
 	}
 
 	// 至此 scoreA、scoreB 皆已排除 "empty"／"invalid"／"negative" 三種字面量，TS 將
 	// ScoreFieldParseResult 收斂為 number，不需要斷言。
 	if (scoreA === scoreB && !isTimedRound) {
-		return { ok: false, code: VALIDATE_SCORE_FAILURE_CODE.TIE, message: TIE_MESSAGE };
+		return { ok: false, code: VALIDATE_SCORE_FAILURE_CODE.TIE, message: TIE_MESSAGE, errorCode: "score.tie" };
 	}
 
 	return { ok: true, scoreA, scoreB };
@@ -863,6 +886,8 @@ export interface SubmitScoreFailure {
 	readonly ok: false;
 	readonly code: SubmitScoreFailureCode;
 	readonly message: string;
+	readonly errorCode?: CoreErrorCode;
+	readonly errorParams?: CoreErrorParams;
 }
 
 export type SubmitScoreResult = SubmitScoreSuccess | SubmitScoreFailure;
@@ -963,7 +988,7 @@ export function submitScore(input: SubmitScoreInput): SubmitScoreResult {
 
 	const match = round.matches.find((m) => m.id === matchId);
 	if (match === undefined) {
-		return { ok: false, code: SUBMIT_SCORE_FAILURE_CODE.MATCH_NOT_FOUND, message: MATCH_NOT_FOUND_MESSAGE };
+		return { ok: false, code: SUBMIT_SCORE_FAILURE_CODE.MATCH_NOT_FOUND, message: MATCH_NOT_FOUND_MESSAGE, errorCode: "score.matchNotFound" };
 	}
 
 	// 「本輪是否為計時制」只看 timer 是否存在，與倒數是否已開始（startedAt）或是否已到期
@@ -1005,7 +1030,7 @@ export function submitScore(input: SubmitScoreInput): SubmitScoreResult {
 			winnerIndex: winner === "draw" ? "draw" : winner === "teamA" ? 0 : 1,
 		});
 	} catch {
-		return { ok: false, code: SUBMIT_SCORE_FAILURE_CODE.SCORING_FAILED, message: SCORING_FAILED_MESSAGE };
+		return { ok: false, code: SUBMIT_SCORE_FAILURE_CODE.SCORING_FAILED, message: SCORING_FAILED_MESSAGE, errorCode: "score.scoringFailed" };
 	}
 
 	// changes 的順序是「隊伍 A 全員 → 隊伍 B 全員」（該保證記載於 rating.ts 的迴圈註解——
@@ -1086,6 +1111,8 @@ export interface SwapMatchPlayerFailure {
 	readonly ok: false;
 	readonly code: SwapMatchPlayerFailureCode;
 	readonly message: string;
+	readonly errorCode?: CoreErrorCode;
+	readonly errorParams?: CoreErrorParams;
 }
 
 export type SwapMatchPlayerResult = SwapMatchPlayerSuccess | SwapMatchPlayerFailure;
@@ -1130,12 +1157,12 @@ export function swapMatchPlayer(
 ): SwapMatchPlayerResult {
 	const matchIndex = round.matches.findIndex((m) => m.id === matchId);
 	if (matchIndex === -1) {
-		return { ok: false, code: SWAP_MATCH_PLAYER_FAILURE_CODE.MATCH_NOT_FOUND, message: SWAP_MATCH_NOT_FOUND_MESSAGE };
+		return { ok: false, code: SWAP_MATCH_PLAYER_FAILURE_CODE.MATCH_NOT_FOUND, message: SWAP_MATCH_NOT_FOUND_MESSAGE, errorCode: "swap.matchNotFound" };
 	}
 	const match = round.matches[matchIndex];
 
 	if (match.status !== "pending") {
-		return { ok: false, code: SWAP_MATCH_PLAYER_FAILURE_CODE.MATCH_NOT_PENDING, message: SWAP_MATCH_NOT_PENDING_MESSAGE };
+		return { ok: false, code: SWAP_MATCH_PLAYER_FAILURE_CODE.MATCH_NOT_PENDING, message: SWAP_MATCH_NOT_PENDING_MESSAGE, errorCode: "swap.matchNotPending" };
 	}
 
 	const teamIndex = match.teams.findIndex((team) => team.playerIds.includes(outPlayerId));
@@ -1144,6 +1171,7 @@ export function swapMatchPlayer(
 			ok: false,
 			code: SWAP_MATCH_PLAYER_FAILURE_CODE.OUT_PLAYER_NOT_IN_MATCH,
 			message: SWAP_OUT_PLAYER_NOT_IN_MATCH_MESSAGE,
+			errorCode: "swap.outPlayerNotInMatch",
 		};
 	}
 
@@ -1152,12 +1180,13 @@ export function swapMatchPlayer(
 			ok: false,
 			code: SWAP_MATCH_PLAYER_FAILURE_CODE.IN_PLAYER_NOT_RESTING,
 			message: SWAP_IN_PLAYER_NOT_RESTING_MESSAGE,
+			errorCode: "swap.inPlayerNotResting",
 		};
 	}
 
 	const inPlayer = players.find((p) => p.id === inPlayerId);
 	if (inPlayer === undefined || !inPlayer.isActive) {
-		return { ok: false, code: SWAP_MATCH_PLAYER_FAILURE_CODE.IN_PLAYER_NOT_ACTIVE, message: SWAP_IN_PLAYER_NOT_ACTIVE_MESSAGE };
+		return { ok: false, code: SWAP_MATCH_PLAYER_FAILURE_CODE.IN_PLAYER_NOT_ACTIVE, message: SWAP_IN_PLAYER_NOT_ACTIVE_MESSAGE, errorCode: "swap.inPlayerNotActive" };
 	}
 
 	const team = match.teams[teamIndex];
