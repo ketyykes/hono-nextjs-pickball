@@ -36,6 +36,7 @@ export function SyncStatusNotice({ status, className }: SyncStatusNoticeProps) {
 		);
 	}
 
+	// 等待中文案不指涉本機或雲端，因為伺服器輸出對訪客與登入者相同。
 	if (status === "pending") {
 		return (
 			<div role="status" className={cn(NOTICE_CLASS, className)}>

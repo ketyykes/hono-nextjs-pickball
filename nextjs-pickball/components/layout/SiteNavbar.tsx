@@ -81,7 +81,7 @@ export function SiteNavbar() {
 									NAV_ITEM_BASE,
 									navItemTone(solid),
 									active && (solid ? "text-slate-900" : "text-white"),
-										locale === "en" && EN_NARROW_LINK_CLASS,
+									locale === "en" && EN_NARROW_LINK_CLASS,
 								)}
 							>
 								{t(`links.${link.key}`)}

@@ -8,7 +8,8 @@ type PageNamespace = "login" | "scoreboard" | "tour" | "quiz" | "health" | "notF
 /**
  * 依語系產生頁面 metadata。
  * 沒有值的欄位不能以 undefined 出現：Next 的 metadata 是淺層合併，
- * undefined 會蓋掉 layout 依語系給的 robots。
+ * undefined 會蓋掉 layout 依語系給的 robots，
+ * description: undefined 也會把 layout 的 description 蓋成空值。
  */
 export async function pageMetadata(
 	locale: Locale,
