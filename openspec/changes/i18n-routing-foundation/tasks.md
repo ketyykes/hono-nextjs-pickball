@@ -63,6 +63,8 @@ Depends on: §2
 - [x] 3.2 GREEN（TDD）：新增 `i18n/navigation.ts`（`createNavigation(routing)`）、`tests/i18n-mock.ts`（**不得匯入 `"next-intl"`**）；`tests/setup.ts` 加兩個全域 `vi.mock` 與 `afterEach` 還原（寫法見 design「單元測試替身」）；
   若 `importOriginal("@/i18n/navigation")` 循環或失敗，改用 design 的備案寫法並記入 Open Questions；兩檔單檔綠；**雙鎖下全套前端 vitest 綠且既有測試檔 0 變動**（vitest 無輸出卡住時先查循環 import）；tsc exit 0；commit（`feat:`）
 
+  - **B 組審查紀錄**：Stage 1（sonnet）APPROVED（三項偏離：`vitest.config.ts` 的 `server.deps.inline` 由 leader 裁定接受並補列 proposal Impact〔347a657〕；改採替身備案與 `navigation.test.tsx` 的 mock 寫法皆可接受）。Stage 2（opus）APPROVED：獨立 mutation 7 次（預設語系、afterEach 還原、getPathname 前綴、push 多傳參數皆轉紅；`Link` 替身丟 `transitionTypes` 在 D 組改匯入後由既有 `AccountEntry.test.tsx` 抓到）；以暫存方式把 18 個元件改匯入 `@/i18n/navigation` 後全套 146 檔／1281 測試零修改全綠（已還原）。
+
 ## 4. 路由搬移與文件外殼
 Depends on: §3
 

@@ -455,3 +455,11 @@ apply 時以 `pnpm --filter ./nextjs-pickball exec eslint --print-config compone
 - **替身的 `next/link`、`next/navigation` 改由 factory 動態 import 傳入**：setup 先於測試檔執行，若 `tests/i18n-mock.ts` 靜態匯入它們，測試檔稍後的 `vi.mock("next/navigation")` 就蓋不到替身內部；`createNavigationMock` 因此接收 `{ NextLink, nextNavigation }` 參數，且 `next/navigation` 的匯出只在呼叫時才取用。
 - **`vitest.config.ts` 新增 `test.server.deps.inline: ["next-intl"]`**：真實 `next-intl/navigation`（`i18n/navigation.test.tsx`）的 ESM 以無副檔名的 `"next/navigation"` 匯入，Node 原生解析會 `ERR_MODULE_NOT_FOUND`。這與 Risks 所述「不需要 `server.deps.inline`」不符（S0 的全域 mock 從未載入真實導覽模組）；這是設定檔，非既有測試檔。
 
+
+### 測試替身的已知落差（B 組 Stage 2 審查，供 L2 起參考）
+
+- `setTestLocale("en")` 下替身的 `Link`／`router.push` **不會**補 `/en` 前綴、`usePathname` 也不會去前綴；要驗證前綴行為必須 `vi.unmock("@/i18n/navigation")`（如 `i18n/navigation.test.tsx`）。
+- 替身 `getPathname` 只處理字串 `href`（物件 href 會得到錯誤字串）；`redirect({ href, locale })` 原樣轉給 `next/navigation` 的 `redirect`。
+- `createFormatter({ locale })` 未帶 `timeZone`：日期格式依執行機器時區且會印 ENVIRONMENT_FALLBACK；L2 起元件用 `useFormatter` 時，替身與 `i18n/request.ts` 應共用同一個 `timeZone` 來源。
+- `useNow`、`useTimeZone` 等未被替換的 hook 在透明 provider 下會因找不到 context 而丟錯；替身忽略 `NextIntlClientProvider` 收到的 `locale`／`messages`。
+- 缺 key 時回傳 key 路徑並 `console.error` MISSING_MESSAGE（與真實預設一致）。
