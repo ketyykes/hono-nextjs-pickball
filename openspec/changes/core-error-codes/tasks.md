@@ -67,7 +67,7 @@ Depends on: §2
   ② 新增 `hono-pickball/test/matchmaker-score-error-code.test.ts`，it「評分失敗時 409 回應帶 score.scoringFailed」與「版本不符與 schema 不符的錯誤回應不帶 code」（從 `test/helpers/{matchmaker-fixtures,session}.ts` 匯入既有匯出：`seedAndSignIn`、`makeMatch`、`makeRound`、`seedRound`、`request`、`rowsOf`、`userIdOf`；`makePlayer`、`seedPlayers`、`snapshot` 是 `matchmaker-score.test.ts` 的私有函式，需要時在新檔內寫最小版本，**不得**為了共用而改動 `test/helpers/**` 或 `matchmaker-score.test.ts` 的其他部分）；
   兩檔單檔執行：①與「評分失敗」貼出紅燈（body 沒有 `code`）；「不帶 code」為 **regression guard**（實作前即綠，誠實標註）
 - [x] 3.2 GREEN（TDD）：`hono-pickball/src/matchmaker/score-repository.ts` 的 `SubmitScoreOutcome` 改為 `{ kind: "invalid"; code?: CoreErrorCode } | { kind: "conflict"; code?: CoreErrorCode } | …`（`code` 可選，見 design「後端回應的 `code`」），核心失敗時帶 `result.errorCode`；回合不存在、版本不符、整批守衛、主鍵衝突不帶；`hono-pickball/src/routes/matchmaker.ts` 依 outcome 回 `{ error, code }` 或 `{ error }`，型別標為 `ApiErrorBody`；400／409 判斷不變；3.1 綠、`matchmaker-score.test.ts` 全檔綠；commit（`test:` 3.1、`feat:` 3.2 各一）
-- [ ] 3.3 驗收（指令）：`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/hono-pickball typecheck`（含 `test/` 型別）exit 0；雙鎖跑 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/hono-pickball test` 全綠（28→29 檔）；`grep -rnP '[\x{4e00}-\x{9fff}]' hono-pickball/src` 的結果與 `main` 相同（未新增中文）
+- [x] 3.3 驗收（指令）：`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/hono-pickball typecheck`（含 `test/` 型別）exit 0；雙鎖跑 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/hono-pickball test` 全綠（28→29 檔）；`grep -rnP '[\x{4e00}-\x{9fff}]' hono-pickball/src` 的結果與 `main` 相同（未新增中文）
 
 ## 4. errors 翻譯與單一入口（i18n）
 
