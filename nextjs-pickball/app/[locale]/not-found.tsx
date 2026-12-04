@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { useTranslations } from "next-intl";
-import { Link } from "@/i18n/navigation";
 
-import { Button } from "@/components/ui/button";
+import { NotFoundActions } from "@/components/layout/NotFoundActions";
 import zhTW from "@/messages/zh-TW.json";
 
 export const metadata: Metadata = {
@@ -24,18 +23,10 @@ export default function NotFound() {
 				<p className="mt-2 text-muted-foreground">
 					{t("description")}
 				</p>
-				<div className="mt-8 flex flex-wrap gap-3">
-					<Button asChild>
-						<Link href="/" transitionTypes={["nav-back"]}>
-							{t("backHome")}
-						</Link>
-					</Button>
-					<Button asChild variant="outline">
-						<Link href="/matchmaker" transitionTypes={["nav-forward"]}>
-							{t("goMatchmaker")}
-						</Link>
-					</Button>
-				</div>
+				<NotFoundActions
+					backHomeLabel={t("backHome")}
+					goMatchmakerLabel={t("goMatchmaker")}
+				/>
 			</div>
 		</main>
 	);
