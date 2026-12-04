@@ -81,6 +81,9 @@ Depends on: §3
 - [x] 4.4 E2E 驗收（合併前 gate）：新增 `nextjs-pickball/tests/e2e/i18n/navbar.spec.ts`，test「英文語系的 navbar 與帳號入口為英文且不含中日韓字元」「英文語系的 navbar 在 320px、375px、390px 皆單行且完整落在視口內」（`/api/session` 以 `page.route` 回固定快照，寫法參考既有 `tests/e2e/specs/navbar-account-entry.spec.ts`；量測前等 `document.fonts.ready`；斷言用 `toBeInViewport({ ratio: 1 })`）；
   tsc exit 0；`--list --project=i18n` 出現兩條；**不執行**；commit（`test:`）
 
+  > **C 組紀錄（leader）**：commits `13add33`（4.1 RED）、`cd9b5ad`（4.2）、`b2f8f41`（4.3 refactor）、`c7887bd`（4.4，E2E 只寫不跑）。4.1 Stage 1 以 `git archive 13add33` 實跑複驗：英文 navbar 與 AccountEntry 兩條紅（實際為中文）、`hardcodedHan` 列 AccountEntry.tsx:50,66,67 與 SiteNavbar.tsx:19-23,63；「中文語系的導航連結不套用英文專用的窄螢幕字級」為 regression guard（加入即綠，已註明）。`shell` 此時為 `["navbar","account"]`。`MatchmakerTabs.tsx` 沒有單元測試檔，4.3 只合併匯入綁定，由 tsc 與合併前 gate 的既有 matchmaker E2E 覆蓋。`--list --project=i18n` 20 條。
+  > 審查：Stage 1（sonnet）APPROVED，無發現。Stage 2（opus）APPROVED，獨立 mutation 必做 4 項＋自選 3 項全轉紅、對照組綠（「英文 class 對中文也套用」只有新 guard 抓得到）；建議：① `SiteNavbar.tsx:84` 多一個 tab 縮排（純格式，留 Final Review 一併修）；② `NAV_LINKS` 的 key 聯集手寫（`t()` 已受型別檢查，可不改）；③ `navbar.spec.ts` 的 `test.setTimeout(90_000)` 在全部失敗時可能列不完 390px（照抄既有 spec，可不改）。
+
 ## 5. 登入頁
 Depends on: §4
 
