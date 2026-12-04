@@ -106,7 +106,8 @@ Depends on: §4
 - [x] 5.3 RED（E2E 驗收）：雙鎖重跑 4.2 的「英文語系的實力分級表連結帶 /en 前綴」，貼出紅燈（`href` 為 `/#levels`）；紀錄寫在本 task 後方（無 commit，RED 測試已於 4.2 commit）
   - 紀錄：雙鎖 `--project=i18n -g 實力分級表` 紅燈，`toHaveAttribute` 預期 `/^\/en\/?#levels$/`、收到 `"/#levels"`（原因為連結不帶語系前綴，符合預期）。無 commit，RED 測試已於 4.2 commit。
 - [x] 5.4 GREEN（E2E 驗收）：`components/matchmaker/PlayerForm.tsx` 的原生 `<a href="/#levels">` 改為 `@/i18n/navigation` 的 `Link`（保留 `target`、`rel`、文字與 `sr-only`）；既有 `PlayerForm.test.tsx` 綠（中文 `href` 仍為 `/#levels`）；該 E2E 轉綠；tsc exit 0；commit（`feat:`）
-- [ ] 5.5 RED（E2E 驗收）：新增 `nextjs-pickball/tests/e2e/recording/i18n-leave.spec.ts`，test「英文語系下錄影中確認離開後導向帶 /en 前綴的頁面」（沿用同目錄既有 spec 的開錄影寫法）；雙鎖 `--project=recording` 該檔紅燈，原因須為網址成為 `/en/en/matchmaker` 或 404；commit（`test:`）
+- [x] 5.5 RED（E2E 驗收）：新增 `nextjs-pickball/tests/e2e/recording/i18n-leave.spec.ts`，test「英文語系下錄影中確認離開後導向帶 /en 前綴的頁面」（沿用同目錄既有 spec 的開錄影寫法）；雙鎖 `--project=recording` 該檔紅燈，原因須為網址成為 `/en/en/matchmaker` 或 404；commit（`test:`）
+  - 紀錄：雙鎖 `--project=recording` 該檔紅燈，網址收到 `http://localhost:3005/en/en/matchmaker`（頁面為 404）。注意 test-plan 寫的 `toHaveURL(/\/en\/matchmaker$/)` 因正規式未錨定開頭，`/en/en/matchmaker` 也會符合；首次以該正規式實跑時 URL 斷言誤通過、僅靠「看不到找不到這個頁面」那行轉紅，故改為 `url.pathname === "/en/matchmaker"` 精確比對（斷言意圖不變、只是更嚴格）。
 - [ ] 5.6 GREEN（E2E 驗收）：`components/scoreboard/Scoreboard.tsx` 的 `onNavigate` 依 design 改用 `splitLocalePrefix`（同語系只傳一個參數）；該 E2E 綠、既有 `scoreboard-recording.spec.ts` 與 `Scoreboard.test.tsx` 綠；tsc exit 0；commit（`feat:`）
 - [ ] 5.7 RED（TDD）：新增 `nextjs-pickball/lib/auth/session-client.redirects.test.ts`，it「startGoogleSignIn 以指定的 callbackURL 與 errorCallbackURL 送出」；單檔紅燈（body 仍為 `/`）並以 `git show` 確認 RED 前後 `session-client.ts` 相同；commit（`test:`）
 - [ ] 5.8 GREEN（TDD）：`lib/auth/session-client.ts` 的 `startGoogleSignIn(navigate?, redirects?)`，預設值維持 `/`、`/login`；單檔綠、既有 `session-client.test.ts` 綠；tsc exit 0；commit（`feat:`）
