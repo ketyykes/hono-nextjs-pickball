@@ -472,3 +472,11 @@ apply 時以 `pnpm --filter ./nextjs-pickball exec eslint --print-config compone
 - **`/_not-found`**：build 路由表以 `ƒ /_not-found` 列出 global-not-found。
 - **`setRequestLocale` 的 mutation（拿掉 `quiz/page.tsx` 的呼叫）build 後仍為 ●**：該頁尚未使用任何 next-intl server API，漏寫目前不會退化；L2 起各頁使用 `getTranslations` 後，C4 才守得住。
 - **既有 E2E 新紅**：`tests/e2e/specs/site-not-found.spec.ts`「404 頁點擊回首頁後導回首頁」在 chromium dev 下穩定失敗（網址變 `/`、`/?_rsc=` 回 200，但畫面停在 404 內容）——從 global-not-found 的文件樹 soft navigation 到 `[locale]` 樹沒有換掉畫面。處置見後續紀錄。
+
+### 404 頁 soft navigation 迴歸（C 組升級 opus 處理，78e4bdb）
+
+- **根因**（Next 16.2.9，非 dev 限定）：global-not-found 文件 hydrate 後，router state 根節點帶 `IsRootLayout` 提示；點連結且目標頁在請求當下渲染（`next dev` 的所有頁、正式環境的 ƒ 頁如 `/scoreboard`、`/health`）時，`segment-cache/navigation.js` 的 `convertServerPatchToFullTreeImpl` 把舊 404 樹根節點的提示抄進新樹，`ppr-navigations.js` 的 `updateCacheNodeOnNavigation` 因而略過 `isNavigatingToNewRootLayout`，改做 soft navigation 並重用不渲染子路由的 404 根節點——網址變了、畫面停在 404。`build+start` 下導向已預先抓取的 ● 頁正常，導向 ƒ 頁同樣失敗。
+- **修法**：新增 client 元件 `components/layout/ReloadOnPathnameChange.tsx`（只掛在 `app/global-not-found.tsx`），以 `@/i18n/navigation` 的 `usePathname` 記住初始路徑，一改變即 `window.location.reload()`。涵蓋 404 文件內所有 soft navigation 來源（兩個導回按鈕、navbar、`router.push`），不改 `not-found.tsx` 的 `Button asChild`＋`Link` 結構。代價：只在 404 頁多一次 RSC 請求。
+- **測試**：`components/layout/ReloadOnPathnameChange.test.tsx` 4 條。RED 與 GREEN 合在同一個 `fix:` commit（升級派工時 leader 只要求一個 fix commit），紅燈（模組不存在）由 Implementer 實跑觀察，**無法以 `git show <RED>^` 機械複驗**，誠實記錄於此。
+- **對 C3 的影響**：前端檔數／測試數的預期由「基線＋12／＋32」改為「基線＋13／＋36」。
+- 既有 E2E `site-not-found.spec.ts` 兩條在 chromium 恢復綠；`build+start` 下 4.4 curl 關卡與 4.5 路由表皆未退化。
