@@ -158,4 +158,31 @@ describe("emoji-free 守門", () => {
 			expect(brand.origin).toMatch(/^[\u{1F1E6}-\u{1F1FF}]{2} (美國|德國|奧地利|台灣)/u);
 		}
 	});
+
+	it("messages 的中英文案不含 emoji 或 emoji 類符號", () => {
+		const messagesDir = join(WORKSPACE_ROOT, "messages");
+		const jsonFiles = readdirSync(messagesDir).filter((name) => name.endsWith(".json"));
+		const hits: string[] = [];
+
+		// JSON 沒有註解，每個字串值都是介面文字；key 名稱不檢查
+		function collectHits(node: unknown, path: string[], fileName: string): void {
+			if (typeof node === "string") {
+				if (hasEmoji(node)) {
+					hits.push(`messages/${fileName}:${path.join(".")}`);
+				}
+				return;
+			}
+			if (typeof node === "object" && node !== null) {
+				for (const [key, child] of Object.entries(node)) {
+					collectHits(child, [...path, key], fileName);
+				}
+			}
+		}
+
+		for (const fileName of jsonFiles) {
+			collectHits(JSON.parse(readFileSync(join(messagesDir, fileName), "utf-8")), [], fileName);
+		}
+		expect(jsonFiles.length).toBeGreaterThan(0);
+		expect(hits).toEqual([]);
+	});
 });
