@@ -114,7 +114,7 @@
 
 **Choice**：`round.ts` 的八個失敗結果介面各自新增 `readonly errorCode?: CoreErrorCode` 與 `readonly errorParams?: CoreErrorParams`；核心的每條失敗路徑都填 `errorCode`，只有 `round.insufficientPlayers` 填 `errorParams`。既有 `code`（kebab-case 判別值）、`message` 與各 `*_FAILURE_CODE` 常數不變。`transfer-types.ts` 不改 `TRANSFER_MESSAGES`，另匯出 `TRANSFER_ERROR_CODE`（與 `TRANSFER_MESSAGES` 同 key 的錯誤碼表）與 `missingRosterCsvHeadersParams(missing)`（回傳 `{ headers: missing.join("、") }`），由 L6 組進 `lib/matchmaker` 的失敗結果。
 
-**Rationale**：附加欄位不破壞任何既有測試（`round.test.ts`、兩支 round store 的測試只讀 `code`／`message`，沒有對失敗結果做完整 `toEqual`，已逐檔確認）；後端 `INVALID_BODY_CODES` 的判斷繼續用 `code`。
+**Rationale**：附加欄位幾乎不破壞既有測試（兩支 round store 的測試只讀 `code`／`message`，沒有對失敗結果做完整 `toEqual`）；例外是 `round.test.ts` 第 1791 行以 `Object.keys(result).sort()` 完整比對 `score.tie` 失敗結果的鍵集合，propose 時漏看，apply 期經 coordinator 核可改期望值（「既有測試檔變動清單」第 2 項）；後端 `INVALID_BODY_CODES` 的判斷繼續用 `code`。
 
 **`errorCode` 為什麼在型別上可選**：hooks 自己組失敗結果時用的是同一批介面（`CreateRoundResult` 等），若設為必填，本棒就得為 hooks 的「資料尚未載入」等訊息發明錯誤碼並翻譯——那是 L5 的範圍，而且不是核心錯誤。可選欄位讓 hooks 的失敗自然退回 `message`。「核心每條路徑都有填」改由 `packages/pickball-core/test/matchmaker/round-error-codes.test.ts` 逐路徑斷言（23 條路徑），漏填就紅。
 
@@ -317,7 +317,9 @@ export function describeError(t: ErrorsTranslator, error: DescribableError): str
 |---|---|---|
 | `hono-pickball/test/matchmaker-score.test.ts`（**coordinator 2026-12-05 核可**） | 只改 it「送出比分的格式錯誤回 400、場次不存在或已完成回 409，且皆不寫入」的 `expect(bodies).toEqual(…)` 一處（現約第 442 行）：期望物件由 `{ error }` 改為 `{ error, code }`，六種情境的 `code` 依序為 `score.emptyField`、`score.invalidNumber`、`score.negativeScore`、`score.tie`、`score.matchNotFound`、`score.alreadyCompleted`；`it` 名稱、其他斷言與其他 it 不動 | 這行以 `toEqual` 完整比對回應 body，後端依本棒規格附加 `code` 後必然失敗；改成新期望值同時就是後端 RED（實作前此斷言為紅）。另開新檔重複同一組請求只會留下一條必紅、無法修正的舊斷言 |
 
-其餘既有測試檔零修改（已逐檔確認不受影響）：`lib/matchmaker/round.test.ts`、`hooks/useRoundStore.test.tsx`、`hooks/useRemoteRoundStore.test.tsx`（只讀 `code`／`message`）、`lib/matchmaker/{backup,transfer-storage,roster-csv,allocation,rating}.test.ts`（本棒不改其受測模組的回傳值）、`packages/pickball-core/test/{module-boundary,api/errors}.test.ts`（不新增模組、`API_ERROR_CODES` 不變）、`app/[locale]/matchmaker/page.test.tsx`（中文語系下 `describeError` 回傳值等於 `message`）、`hono-pickball/test/matchmaker-score.test.ts` 其餘 it（只斷言 `kind`、狀態碼，或版本不符時恰為 `{ error: "VERSION_CONFLICT" }`——本棒刻意不在非核心錯誤帶 `code`）、`i18n/hardcodedHan.test.ts`（收窄後的 9 個項目各自仍涵蓋含漢字的檔案）。
+| `nextjs-pickball/lib/matchmaker/round.test.ts`（**coordinator 2026-12-05 核可，apply 期追加**） | 只改 it「送出失敗時回合、名單與歷史皆不變」第 1791 行的 `expect(Object.keys(result).sort()).toEqual(…)` 期望值：`["code", "message", "ok"]` → `["code", "errorCode", "message", "ok"]`；it 名稱、註解、其他斷言不動 | 該行以完整鍵集合比對 `score.tie` 的失敗結果，spec 要求每條核心失敗帶 `errorCode` 後必然失敗；propose 時漏看此鍵集合比對（見 Open Questions「BLOCKED：A 組 2.4」）。`score.tie` 無 `errorParams`，故不含該鍵；該 it 守住「失敗結果沒有可誤用的寫入欄位」的原意不變 |
+
+其餘既有測試檔零修改（已逐檔確認不受影響）：`lib/matchmaker/round.test.ts` 的其他斷言、`hooks/useRoundStore.test.tsx`、`hooks/useRemoteRoundStore.test.tsx`（只讀 `code`／`message`）、`lib/matchmaker/{backup,transfer-storage,roster-csv,allocation,rating}.test.ts`（本棒不改其受測模組的回傳值）、`packages/pickball-core/test/{module-boundary,api/errors}.test.ts`（不新增模組、`API_ERROR_CODES` 不變）、`app/[locale]/matchmaker/page.test.tsx`（中文語系下 `describeError` 回傳值等於 `message`）、`hono-pickball/test/matchmaker-score.test.ts` 其餘 it（只斷言 `kind`、狀態碼，或版本不符時恰為 `{ error: "VERSION_CONFLICT" }`——本棒刻意不在非核心錯誤帶 `code`）、`i18n/hardcodedHan.test.ts`（收窄後的 9 個項目各自仍涵蓋含漢字的檔案）。
 
 ## 與 L2（`i18n-site-shell`）重疊的檔案
 
@@ -368,12 +370,12 @@ L2 先合併（coordinator 2026-12-05 裁定），下表為本棒 apply 時以 L
    - L2 合併 `487d4fb`、封存 `b94c575` 皆在 `main`；`git diff 9b992d7 HEAD -- packages/pickball-core hono-pickball/src` 無輸出（盤點基準後核心與後端未變）。
    - ① 以 python difflib 比對兩條 MODIFIED 與 L2 封存後主 spec `openspec/specs/i18n/spec.md`：
      「client 元件只收到所需的 namespace」本文唯一差異為 `matchmaker`（`sync`）→（`sync`、`errors`），L2 的四個 Scenario 逐字相同，其後為本棒兩個 Scenario；**本文 498 字**（主 spec 現為 489 字，propose 時估的 494／503 已因 L2 封存前的措辭調整而不同），未超過 500，不需 coordinator 裁定。
-     「寫死漢字的允許清單只減不增」本文差異為：涵蓋範圍判定、`packages/pickball-core/src` 逐檔兩處增修，**另有一處 propose 時即存在的措辭**——主 spec 的「初始清單為本 change 開始時…本 change 已翻譯的三個檔」在 delta 寫成「change `i18n-routing-foundation` 開始時…該 change 已翻譯的三個檔」。理由：這段文字出現在本棒的 delta 裡，「本 change」會被讀成 core-error-codes，屬事實錯誤；改寫只把指涉寫明、語意不變。leader 判斷保留，**請 coordinator 在 verify 時確認**（若要求逐字，改回主 spec 原文即可，不影響任何測試）。三個 Scenario 逐字相同，其後為本棒一個 Scenario；本文 470 字。兩條 delta 未再改動。
+     「寫死漢字的允許清單只減不增」本文差異為：涵蓋範圍判定、`packages/pickball-core/src` 逐檔兩處增修，**另有一處 propose 時即存在的措辭**——主 spec 的「初始清單為本 change 開始時…本 change 已翻譯的三個檔」在 delta 寫成「change `i18n-routing-foundation` 開始時…該 change 已翻譯的三個檔」。理由：這段文字出現在本棒的 delta 裡，「本 change」會被讀成 core-error-codes，屬事實錯誤；改寫只把指涉寫明、語意不變。leader 判斷保留；**coordinator 2026-12-05 核可保留**（在 L3 delta 裡寫「本 change」會指錯對象）。三個 Scenario 逐字相同，其後為本棒一個 Scenario；本文 470 字。兩條 delta 未再改動。
    - ② `nextjs-pickball/i18n/client-namespaces.ts` 的 `matchmaker` 為 `["sync"]`（`as const satisfies Record<string, readonly Namespace[]>`）；`app/[locale]/matchmaker/layout.tsx` 已有 `NextIntlClientProvider messages={pickMessages(messages, CLIENT_NAMESPACES.matchmaker)}` 包住 `MatchmakerTabs` 與 `children`，並呼叫 `setRequestLocale`；兩個翻譯檔的頂層 namespace 為 `site`、`notFound`、`health`、`login`、`scoreboard`、`tour`、`quiz`、`navbar`、`account`、`sync`、`localFallback`（無 `errors`）；允許清單共 20 項，核心為兩個 `removeIn: "core-error-codes"` 的目錄項目（`packages/pickball-core/src/api/`、`src/matchmaker/`），收窄後應為 27 項；`nextjs-pickball/CLAUDE.md` 多語系段已寫「matchmaker 子頁若再包一層 provider，範圍陣列 MUST 含 `sync`（以及之後加入的 `errors`）」。與「與 L2 重疊的檔案」表全部相符，與 coordinator 裁定無衝突。
    - ③ 盤點表行號以 python 重算：`round.ts` 22 個訊息常數與 `transfer-types.ts` 6 則訊息的行號與表格相同（表中 `insufficientPlayersMessage` 為訊息字串所在的第 50 行、`TRANSFER_MESSAGES` 各則為值所在行），無漂移。
    - `DO_NOT_TRACK=1 openspec validate core-error-codes --strict` exit 0。
 
-### BLOCKED：A 組 2.4 需要改動清單外的既有測試檔（leader，2026-12-05；待 coordinator 裁定）
+### BLOCKED：A 組 2.4 需要改動清單外的既有測試檔（leader，2026-12-05；**已解除**：coordinator 同日核可為清單第 2 項，只改第 1791 行期望值；`57d2283` test、`b790150` feat）
 
 - **現象**：2.4 GREEN（`round.ts` 八個失敗介面加 `errorCode?`／`errorParams?`、23 條路徑填碼）完成後，前端既有測試 `nextjs-pickball/lib/matchmaker/round.test.ts` 的 it「送出失敗時回合、名單與歷史皆不變」（第 1791 行）轉紅：
   `expect(Object.keys(result).sort()).toEqual(["code", "message", "ok"])`——該 it 以平局送出觸發 `score.tie`，失敗結果多了 `errorCode` 鍵後為 `["code", "errorCode", "message", "ok"]`。該行的註解說明它用「完整鍵集合比對」守住「失敗結果沒有 historyEntry／playerPatches／boundaryHits 可讓呼叫端誤用」。

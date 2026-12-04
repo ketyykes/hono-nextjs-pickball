@@ -23,7 +23,7 @@
 > **範圍**：見 proposal Impact。**不新增或升級任何相依**、無 migration、禁止任何遠端 CF 操作、**不 push**。
 > 中文訊息逐字不變：核心 `message`、`TRANSFER_MESSAGES` 與 `zh-TW.json` 的 `errors.*` 值以 `git show main:<原檔>` 的字面量為準。英文值以 design「英文文案」表逐字為準。
 >
-> **授權改動的既有測試**：只有 design「既有測試檔變動清單」的 1 項（`hono-pickball/test/matchmaker-score.test.ts` 的一個 `toEqual` 期望值）。**其他既有測試檔零修改，既有 it／test 的名稱一律不得修改**。
+> **授權改動的既有測試**：只有 design「既有測試檔變動清單」的 2 項（`hono-pickball/test/matchmaker-score.test.ts` 的一個 `toEqual` 期望值；`nextjs-pickball/lib/matchmaker/round.test.ts`（coordinator 2026-12-05 核可，apply 期追加）的第 1791 行鍵集合比對期望值）。**其他既有測試檔零修改，既有 it／test 的名稱一律不得修改**。
 > **授權改動的主 spec**：無（delta 在 archive 時同步）。
 
 ## 1. 對齊與查證（leader，不寫產品程式碼）
@@ -59,7 +59,7 @@ Depends on: §1
 Depends on: §2
 
 - [ ] 3.1 RED（TDD）：（可派 `hono-test-writer`，MUST 帶 `model: "sonnet"`）
-  ① 修改既有 `hono-pickball/test/matchmaker-score.test.ts` it「送出比分的格式錯誤回 400、場次不存在或已完成回 409，且皆不寫入」的 `expect(bodies).toEqual(…)` **一處**為 `{ error, code }`（六個 `code` 依序照 `user-data-sync` delta）——這是 design「既有測試檔變動清單」唯一授權項（coordinator 2026-12-05 核可），it 名稱、其他斷言、其他 it 不得改動；
+  ① 修改既有 `hono-pickball/test/matchmaker-score.test.ts` it「送出比分的格式錯誤回 400、場次不存在或已完成回 409，且皆不寫入」的 `expect(bodies).toEqual(…)` **一處**為 `{ error, code }`（六個 `code` 依序照 `user-data-sync` delta）——這是 design「既有測試檔變動清單」第 1 項（coordinator 2026-12-05 核可；第 2 項 `round.test.ts` 屬 A 組，已完成），it 名稱、其他斷言、其他 it 不得改動；
   ② 新增 `hono-pickball/test/matchmaker-score-error-code.test.ts`，it「評分失敗時 409 回應帶 score.scoringFailed」與「版本不符與 schema 不符的錯誤回應不帶 code」（從 `test/helpers/{matchmaker-fixtures,session}.ts` 匯入既有匯出：`seedAndSignIn`、`makeMatch`、`makeRound`、`seedRound`、`request`、`rowsOf`、`userIdOf`；`makePlayer`、`seedPlayers`、`snapshot` 是 `matchmaker-score.test.ts` 的私有函式，需要時在新檔內寫最小版本，**不得**為了共用而改動 `test/helpers/**` 或 `matchmaker-score.test.ts` 的其他部分）；
   兩檔單檔執行：①與「評分失敗」貼出紅燈（body 沒有 `code`）；「不帶 code」為 **regression guard**（實作前即綠，誠實標註）
 - [ ] 3.2 GREEN（TDD）：`hono-pickball/src/matchmaker/score-repository.ts` 的 `SubmitScoreOutcome` 改為 `{ kind: "invalid"; code?: CoreErrorCode } | { kind: "conflict"; code?: CoreErrorCode } | …`（`code` 可選，見 design「後端回應的 `code`」），核心失敗時帶 `result.errorCode`；回合不存在、版本不符、整批守衛、主鍵衝突不帶；`hono-pickball/src/routes/matchmaker.ts` 依 outcome 回 `{ error, code }` 或 `{ error }`，型別標為 `ApiErrorBody`；400／409 判斷不變；3.1 綠、`matchmaker-score.test.ts` 全檔綠；commit（`test:` 3.1、`feat:` 3.2 各一）
@@ -115,6 +115,6 @@ Depends on: §2～§7
 - [ ] 8.1 驗收（指令）：`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball -r exec tsc --noEmit`、`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/hono-pickball typecheck`、`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/packages/pickball-core typecheck` 皆 exit 0；雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball lint` 0 errors、warning 不多於 1.1 基線
 - [ ] 8.2 驗收（指令）：雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball test` 三個 workspace 全綠；檔數＝1.1 基線＋前端 5、後端 1、核心 3
 - [ ] 8.3 驗收（指令）：清 `.next` 後雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball build`；前端路由表 `/[locale]/matchmaker`（含 data／history／players／stats）兩個語系仍為 ●（與 1.1 相同；`errors` 進入 L2 的 provider 後不得退化）；後端 `wrangler deploy --dry-run` 成功
-- [ ] 8.4 驗收（指令）：`git -C /Users/m2_24gb/Desktop/project/nextjs-pickball diff main --stat -- '*.test.ts' '*.test.tsx' 'nextjs-pickball/tests/**'` 的既有檔只有 `hono-pickball/test/matchmaker-score.test.ts`，且其 diff 只有一個 `toEqual` 期望值；`git diff main --stat -- pnpm-lock.yaml '**/package.json'` 無輸出；`git diff main -- openspec/specs openspec/schemas docs i18n-runbook-l1-l9.md` 無輸出；`messages/en.json` 不含中日韓字元
+- [ ] 8.4 驗收（指令）：`git -C /Users/m2_24gb/Desktop/project/nextjs-pickball diff main --stat -- '*.test.ts' '*.test.tsx' 'nextjs-pickball/tests/**'` 的既有檔只有 `hono-pickball/test/matchmaker-score.test.ts`（diff 只有一個 `toEqual` 期望值）與 `nextjs-pickball/lib/matchmaker/round.test.ts`（diff 只有第 1791 行的鍵集合期望值）；`git diff main --stat -- pnpm-lock.yaml '**/package.json'` 無輸出；`git diff main -- openspec/specs openspec/schemas docs i18n-runbook-l1-l9.md` 無輸出；`messages/en.json` 不含中日韓字元
 - [ ] 8.5 驗收（指令）：`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball exec playwright test --list tests/e2e/i18n/core-errors.spec.ts` 列出 2 條；`DO_NOT_TRACK=1 openspec validate core-error-codes --strict` 通過；本檔勾選數與 `git log main..HEAD` 對得上；commit 本檔（`chore:`）
 - [ ] 8.6 E2E 驗收（合併前 gate）：coordinator 在 verify 收斂後的最新 HEAD 雙鎖跑全瀏覽器 gate（runbook「標準流程」5a），`i18n` project 必須含 `core-errors.spec.ts` 兩條全綠；結果記於本 task 後方

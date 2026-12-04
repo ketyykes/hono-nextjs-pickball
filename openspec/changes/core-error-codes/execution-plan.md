@@ -78,7 +78,7 @@ h. **`.next` 清除**：每次 build 前先停 dev server 再 `rm -rf /Users/m2_
 i. 編輯器診斷不可信，以 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball -r exec tsc --noEmit` 的 exit code 為準；核心與後端的 `test/` 型別另以各自的 `typecheck` 確認。測試一律顯式匯入 `describe`／`it`／`expect`／`vi`（`beforeEach`／`afterEach` 亦同）。
 j. **禁止任何遠端 CF 操作**（deploy、d1 create、`--remote`、secret put）；只允許 `--local`、`--dry-run`。**測試帳密禁止寫進任何會被 commit 的檔案或 commit 訊息**。
 k. **SHALL NOT 新增或升級任何相依**；SHALL NOT 改動 `openspec/specs/**`、`openspec/schemas/**`、`openspec/changes/i18n-site-shell/**`、`docs/**`、`i18n-runbook-l1-l9.md`、`packages/pickball-core/src/matchmaker/labels.ts`、`packages/pickball-core/test/module-boundary.test.ts`、`hooks/**`、`lib/**`、`components/**`、`app/[locale]/matchmaker/layout.tsx`（provider 由 L2 建立；D 組只改 `page.tsx`，元件一律不改）。需要時回報 `BLOCKED`。
-l. **既有 it／test 的名稱一律不得修改**；既有測試檔只允許 design「既有測試檔變動清單」的 1 項（B 組 3.1）。核心 `message`、`TRANSFER_MESSAGES` 逐字不變；`zh-TW.json` 的 `errors.*` 渲染後與核心訊息逐字相同；英文以 design「英文文案」表逐字為準。介面文字不得含 emoji。
+l. **既有 it／test 的名稱一律不得修改**；既有測試檔只允許 design「既有測試檔變動清單」的 2 項（B 組 3.1 的 `matchmaker-score.test.ts`；A 組 2.4 已完成的 `round.test.ts` 第 1791 行，coordinator 2026-12-05 apply 期核可）。核心 `message`、`TRANSFER_MESSAGES` 逐字不變；`zh-TW.json` 的 `errors.*` 渲染後與核心訊息逐字相同；英文以 design「英文文案」表逐字為準。介面文字不得含 emoji。
 m. next-intl 只能在 React 元件與 `i18n/` 基礎建設內使用；`lib/**`、`hooks/**`、`@pickball/core` 不得匯入 next-intl。`tests/i18n-mock.ts` 不得匯入 `"next-intl"`。
 n. Commit：Conventional Commits、繁體中文；**commit 訊息不得加任何 attribution／footer 行**（不加 Claude-Session、Generated、Co-Authored-By）。註解只寫「為什麼」，用繁體中文（台灣用語），不寫 change 名稱、task 編號或審查流程。
 o. **本批（雙語系）硬規則與術語表**：runbook「本批（雙語系）硬規則——原樣寫進每一張派工單」十條與「術語表」整段，由 leader 逐字貼進每一張派工單（Implementer 與兩階段 Reviewer 皆同）；表內沒有的新術語回報 leader 補表，不得自行定譯名（design「英文文案」的術語表新增建議若未經 coordinator 收錄，以 coordinator 裁決為準）。
@@ -113,7 +113,7 @@ p. 派出 subagent 之後不可結束回合；脈絡將盡就在派下一組**�
   - [ ] 每個 Scenario 都有對應測試，it／test 名稱與 spec 驗收錨點逐字一致
   - [ ] RED 對應正確 Scenario 且為真紅（依 e 機械複驗）；regression guard 有標註
   - [ ] 沒有做 spec 沒要求的事：翻譯 hooks 自組的訊息、改 `labels.ts`、接線匯入匯出錯誤、改元件、改 `matchmaker/layout.tsx` 或另建 provider、抽 `SHELL` 常數、前端讀後端 `code`、給開發者訊息配碼、在非核心錯誤帶 `code`
-  - [ ] 「不改」清單中的檔案未改動；既有測試檔變動 ⊆ 授權的 1 項
+  - [ ] 「不改」清單中的檔案未改動；既有測試檔變動 ⊆ 授權的 2 項
   - [ ] 英文譯文與 design「英文文案」表、術語表一致；`en` 與 `zh-TW` 的 key 集合與 ICU 參數一致；`zh-TW` 渲染後與核心訊息逐字相同（以 `git show main:<原檔>` 比對）
 - **SHALL NOT**：評論命名與結構。
 
