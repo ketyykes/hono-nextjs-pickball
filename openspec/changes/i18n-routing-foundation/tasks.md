@@ -145,12 +145,24 @@ Depends on: §6
 ## 8. 指令驗收與合併前流程
 Depends on: §7
 
-- [ ] 8.1 驗收（指令）C1：三段 typecheck 皆 exit 0
-- [ ] 8.2 驗收（指令）C2、C12：lint（雙鎖）0 errors、warning 不多於基線；probe 與 grep 結果
-- [ ] 8.3 驗收（指令）C3：全套 test（雙鎖）三組皆綠；前端檔數＝基線＋12、測試數＝基線＋32；後端與核心＝基線
-- [ ] 8.4 驗收（指令）C4、C14：清 `.next` 後 build（雙鎖）exit 0、路由表符合、`git status --porcelain` 為空；HTML gzip 與 1.1 基線比較
-- [ ] 8.5 驗收（指令）C6、C7、C8、C9、C10、C13、C15：`--list` 隔離、config diff、相依 diff、`git diff main --stat` 與既有測試檔變動（`-M`）、validate、允許清單閱讀、字型與外殼檔案閱讀
-- [ ] 8.6 驗收（指令）C11：清 `.next` 後 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball --filter ./nextjs-pickball preview`（雙鎖，後端另起 :8787）以 curl 跑 C11 矩陣並貼出結果；不符即停止回報（特別是 404 的 SSR 內容）
+- [x] 8.1 驗收（指令）C1：三段 typecheck 皆 exit 0
+  - 結果（HEAD `e9d9471`）：`-r exec tsc --noEmit`、hono `typecheck`、core `typecheck` 皆 exit 0。
+- [x] 8.2 驗收（指令）C2、C12：lint（雙鎖）0 errors、warning 不多於基線；probe 與 grep 結果
+  - 結果：雙鎖 `pnpm lint` exit 0，0 errors／3 warnings（`_correctIndex`、兩處 `_arg`，同基線）。probe：`next/link` → 1 個 `no-restricted-imports` error，訊息「請改用 @/i18n/navigation 的 Link：它會依目前語系補上網址前綴。」；`notFound` probe exit 0、無輸出；C12 grep（bash）無命中。
+- [x] 8.3 驗收（指令）C3：全套 test（雙鎖）三組皆綠；前端檔數＝基線＋12、測試數＝基線＋32；後端與核心＝基線
+  - 結果：雙鎖 `pnpm test` exit 0。前端 151 檔／1294 測試（基線 138／1258，＋13／＋36：C3 原列＋12／＋32，另加 C 組追加的 `ReloadOnPathnameChange.test.tsx` 1 檔 4 測試，見 design「404 頁 soft navigation 迴歸」）；後端 28／238、核心 10／31＝基線。
+- [x] 8.4 驗收（指令）C4、C14：清 `.next` 後 build（雙鎖）exit 0、路由表符合、`git status --porcelain` 為空；HTML gzip 與 1.1 基線比較
+  - 結果：清 `.next` 後雙鎖 `pnpm build` exit 0（三個 workspace）。路由表：`ƒ /_not-found`（global-not-found）、`● /[locale]` 與 `/[locale]/{login,matchmaker,matchmaker/data,matchmaker/history,matchmaker/players,matchmaker/stats,quiz,tour}`（預產 `/zh-TW…`、`/en…`）、`ƒ /[locale]/health`、`ƒ /[locale]/scoreboard`、`ƒ /api/[[...route]]`、`ƒ Proxy (Middleware)`；建置後 `git status --porcelain` 為空。
+    C14（`gzip -9 -c | wc -c`）：`zh-TW.html` 21,430 B（基線 20,749，＋681 < 812）、`en.html` 21,528 B；`zh-TW/matchmaker.html` 4,250 B（基線 3,592，＋658 < 775）、`en/matchmaker.html` 4,236 B。
+- [x] 8.5 驗收（指令）C6、C7、C8、C9、C10、C13、C15：`--list` 隔離、config diff、相依 diff、`git diff main --stat` 與既有測試檔變動（`-M`）、validate、允許清單閱讀、字型與外殼檔案閱讀
+  - 結果：C6 `--list` 938 tests in 31 files：五個瀏覽器 project 各 173、user-data 49、recording 9、i18n 15（皆來自 `tests/e2e/i18n/`）。C7 config diff 只新增 `i18n` project（無 `storageState`）。C8 `package.json` 只新增 `next-intl ^4.16.3`；lockfile 新增項為 next-intl 遞移相依，`next`／`react`／`wrangler`／`@opennextjs/cloudflare` 無刪除列（版本不變）。
+    C9：90 檔，`hono-pickball`／`packages/pickball-core`／`openspec/specs`／`openspec/schemas`／`docs` 無改動；`-M` 下既有測試檔只有 5 個 R100、`emojiFree.test.ts` 純新增 27 行、`tests/setup.ts`；其餘皆新檔；全部檔案落在 proposal Impact（含 18 檔清單）內。C10 `openspec validate --strict` 通過。C13 由 E 組兩階段審查逐項確認。C15：`fonts.ts` 三字型各自 `variable`；`site-document.tsx` 以 `htmlLangOf(locale)` 設 `lang`、`className` 含三個 `variable`；`[locale]/layout.tsx` 與 `global-not-found.tsx` 皆經 `SiteDocument` 輸出。
+- [x] 8.6 驗收（指令）C11：清 `.next` 後 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball --filter ./nextjs-pickball preview`（雙鎖，後端另起 :8787）以 curl 跑 C11 矩陣並貼出結果；不符即停止回報（特別是 404 的 SSR 內容）
+  - 結果：清 `.next` 後雙鎖 `opennextjs-cloudflare build` exit 0；後端 `pnpm --dir hono-pickball dev` 於 :8787，`opennextjs-cloudflare preview --port 8790`（避開後端埠；service binding 顯示 connected）。curl 矩陣：
+    `/`、`/matchmaker`、`/quiz`、`/scoreboard?match=m1` → 200、`lang="zh-Hant"`、無 noindex；`/en`、`/en/matchmaker`、`/en/scoreboard`、`/en/tour`、`/en/health` → 200、`lang="en"`、含 noindex；`/zh-TW` → 307 `/`、`/zh-TW/matchmaker` → 307 `/matchmaker`；
+    `/no-such-page` → 404、`zh-Hant`、`<title>找不到頁面 | 匹克球指南</title>`、h1「找不到這個頁面」；`/en/no-such-page`、`/en/matchmaker/xyz` → 404、`en`、`<title>Page Not Found | Pickleball Guide</title>`、h1「Page not found」；三者皆無 `__next_error__`；
+    `/api/health` → 200（Hono JSON，`service: hono-pickball`）；`/icon.svg` → 200；`/` 帶 `Accept-Language: en-US` → 200 中文不轉址；全部回應 `Set-Cookie` 0 個。結束後只 kill 本 repo 的 wrangler／workerd PID，埠已釋放。
+    觀察（符合 design，非缺陷）：`/en/health`、`/en/tour`、`/en/scoreboard` 的 `<title>` 仍為中文（頁面靜態 metadata 取自 `zh-TW.json` 或尚未翻譯，屬後續 change）；404 頁 soft navigation 的 Slot 偶發錯誤未在本項以瀏覽器重現，留待 coordinator 裁決（design Open Questions）。
 - [ ] 8.7 驗收（指令）C5，全瀏覽器 gate（coordinator）：清 `.next` 後自備腳本依序跑八個 project（`NO_COLOR=1`）；結果寫在本 task 後方。失敗不得自行判定為雜訊，須雙鎖單獨重跑並附 load average
 - [ ] 8.8 Final Code Review（opus，依 execution-plan）：結論與處置寫在本 task 後方；必修項處理並 commit 後才勾選（產品程式碼有改動時重跑 8.3 與受影響的 E2E）
 - [ ] 8.9 `/opsx:verify`：critical／warning／suggestion 全部逐項查證並處理（修正 commit 記在本 task 後方），直到報告全清才勾選
