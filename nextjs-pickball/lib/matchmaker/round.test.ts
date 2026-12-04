@@ -1788,7 +1788,7 @@ describe("submitScore", () => {
 		// 原子性由「失敗時不回傳任何可寫入的東西」保證：失敗結果沒有
 		// historyEntry／playerPatches／boundaryHits 欄位可讓呼叫端誤用來產生部分更新——
 		// 用完整鍵集合比對取代逐一檢查每個欄位不存在。
-		expect(Object.keys(result).sort()).toEqual(["code", "message", "ok"]);
+		expect(Object.keys(result).sort()).toEqual(["code", "errorCode", "message", "ok"]);
 
 		// MATCH_NOT_FOUND 與防禦性 catch 兩條失敗路徑，於此零成本覆蓋。
 		const notFoundResult = submitScore({ round, players, matchId: "not-exist", rawScoreA: "11", rawScoreB: "7", now: FIXED_NOW });
