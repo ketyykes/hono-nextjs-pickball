@@ -137,7 +137,7 @@ Depends on: §5
 ## 7. 文件
 Depends on: §6
 
-- [ ] 7.1 設定層（文件）：`nextjs-pickball/CLAUDE.md`：路由改為 `app/[locale]/`；新增 `i18n/`、`messages/` 目錄約定；`site-document.tsx`／`global-not-found.tsx` 的分工；測試替身（`setTestLocale`、`tests/i18n-mock.ts` 不得匯入 `"next-intl"`）；第八個 Playwright project `i18n`；ESLint `no-restricted-imports`；`.next` 清除規則；
+- [x] 7.1 設定層（文件）：`nextjs-pickball/CLAUDE.md`：路由改為 `app/[locale]/`；新增 `i18n/`、`messages/` 目錄約定；`site-document.tsx`／`global-not-found.tsx` 的分工；測試替身（`setTestLocale`、`tests/i18n-mock.ts` 不得匯入 `"next-intl"`）；第八個 Playwright project `i18n`；ESLint `no-restricted-imports`；`.next` 清除規則；
   寫死漢字允許清單只減不增；`CLIENT_NAMESPACES` 的用法；commit（`docs:`）
 
 ## 8. 指令驗收與合併前流程
