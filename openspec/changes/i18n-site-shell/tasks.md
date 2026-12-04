@@ -120,7 +120,7 @@ Depends on: §5
 ## 7. 文件
 Depends on: §6
 
-- [ ] 7.1 設定層（文件）：`nextjs-pickball/CLAUDE.md` 多語系段補上：非 React 模組回傳 key＋參數的範式（指向 `lib/sync/sync-status.ts`）、`i18n/page-metadata.ts` 與 `metaTitle` 慣例、`next-intl/server` 替身與 `onError`、`tests/zh-text/` 的用法、巢狀 provider 範圍 MUST 含 `sync` 的跨棒提醒；
+- [x] 7.1 設定層（文件）：`nextjs-pickball/CLAUDE.md` 多語系段補上：非 React 模組回傳 key＋參數的範式（指向 `lib/sync/sync-status.ts`）、`i18n/page-metadata.ts` 與 `metaTitle` 慣例、`next-intl/server` 替身與 `onError`、`tests/zh-text/` 的用法、巢狀 provider 範圍 MUST 含 `sync` 的跨棒提醒；
   該檔其他提到被移除匯出（`syncStatusMessage`、`DATA_PENDING_MESSAGE`、`LOCAL_FALLBACK_ACTION_LABEL`、`LOCAL_FALLBACK_NOTICE`）之處——matchmaker 儲存三態段（等待中、session 無法確認、本機備援）與目錄約定的 `lib/`——改為 `sync.*`／`localFallback.notice` key 的說法；完成後 `grep -nE "syncStatusMessage\b|DATA_PENDING_MESSAGE|LOCAL_FALLBACK_(ACTION_LABEL|NOTICE)" nextjs-pickball/CLAUDE.md` 只剩說明 `tests/zh-text/` 的句子；commit（`docs:`）
 
 ## 8. 指令驗收與合併前流程
