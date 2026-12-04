@@ -103,7 +103,7 @@ Depends on: §5
 - [x] 6.1 RED（TDD）：新增 `nextjs-pickball/lib/sync/sync-status.keys.test.ts`，it「syncStatusMessageKey 對需要提示的狀態回傳 sync namespace 的 key，其餘回傳 null」「sync-status 只以型別匯入翻譯檔且不匯入 next-intl」；單檔紅燈並貼出（第一條：函式不存在；第二條為 regression guard，誠實標註）；commit（`test:`）
 - [x] 6.2 GREEN（TDD）：`messages/*.json` 新增 `sync`（七個 key）與 `localFallback`（`notice`）；`lib/sync/sync-status.ts` 新增 `SyncMessageKey` 型別（`import type zhTW`）、`STATUS_KEYS` 與 `syncStatusMessageKey`（既有匯出本 task 暫不刪，6.4 才刪）；
   新測試、`messages.test.ts` 單檔綠；tsc exit 0；commit（`feat:`）
-- [ ] 6.3 RED（TDD）：新增 `nextjs-pickball/components/sync/SyncStatusNotice.en.test.tsx`（it「英文語系的同步提示與先用這台裝置的資料按鈕為英文」）與 `components/sync/LocalFallbackBanner.en.test.tsx`（it「英文語系的本機備援提示為英文」）；
+- [x] 6.3 RED（TDD）：新增 `nextjs-pickball/components/sync/SyncStatusNotice.en.test.tsx`（it「英文語系的同步提示與先用這台裝置的資料按鈕為英文」）與 `components/sync/LocalFallbackBanner.en.test.tsx`（it「英文語系的本機備援提示為英文」）；
   `i18n/hardcoded-han-allowlist.ts` 刪除 `lib/sync/`；單檔紅燈並貼出；commit（`test:`）
 - [ ] 6.4 GREEN（TDD）：
   - `SyncStatusNotice` 改用 `useTranslations("sync")`＋`syncStatusMessageKey`；`LocalFallbackBanner` 改用 `useTranslations("localFallback")`

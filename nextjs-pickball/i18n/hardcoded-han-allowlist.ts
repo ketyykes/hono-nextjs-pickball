@@ -51,11 +51,6 @@ export const HARDCODED_HAN_ALLOWLIST: readonly HardcodedHanAllowance[] = [
 		reason: "Data page copy is not translated yet",
 	},
 	{
-		path: "nextjs-pickball/lib/sync/",
-		removeIn: "i18n-site-shell",
-		reason: "Sync user messages are not yet converted to keys and params",
-	},
-	{
 		path: "nextjs-pickball/components/scoreboard/",
 		removeIn: "i18n-scoreboard",
 		reason: "Scoreboard component copy is not translated yet",
