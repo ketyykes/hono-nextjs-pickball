@@ -93,7 +93,7 @@ Depends on: §2
 Depends on: §4
 
 - [x] 5.1 RED（TDD）：新增 `nextjs-pickball/i18n/client-namespaces.test.ts`，it「matchmaker 範圍恰為 sync 與 errors，其他範圍不含 errors」（`CLIENT_NAMESPACES.matchmaker` `toEqual(["sync", "errors"])`；走訪其餘範圍皆不含 `"errors"`）；單檔執行貼出紅燈（L2 合併後 `matchmaker` 為 `["sync"]`，斷言失敗而非型別錯誤）
-- [ ] 5.2 GREEN（TDD）：`nextjs-pickball/i18n/client-namespaces.ts` 的 `matchmaker` 由 `["sync"]` 改為 `["sync", "errors"]`（維持 `as const satisfies Record<string, readonly Namespace[]>`；不抽常數、不改其他範圍）；`app/[locale]/matchmaker/layout.tsx` **不改**（L2 的巢狀 provider 已傳 `CLIENT_NAMESPACES.matchmaker`）；5.1 綠、既有 `i18n/pick-messages.test.ts` 與 `messages/messages.test.ts`（登記表 namespace 存在）綠；tsc exit 0；commit（`test:`、`feat:`）
+- [x] 5.2 GREEN（TDD）：`nextjs-pickball/i18n/client-namespaces.ts` 的 `matchmaker` 由 `["sync"]` 改為 `["sync", "errors"]`（維持 `as const satisfies Record<string, readonly Namespace[]>`；不抽常數、不改其他範圍）；`app/[locale]/matchmaker/layout.tsx` **不改**（L2 的巢狀 provider 已傳 `CLIENT_NAMESPACES.matchmaker`）；5.1 綠、既有 `i18n/pick-messages.test.ts` 與 `messages/messages.test.ts`（登記表 namespace 存在）綠；tsc exit 0；commit（`test:`、`feat:`）
 - [ ] 5.3 RED（TDD）：新增 `nextjs-pickball/app/[locale]/matchmaker/page.errors.test.tsx`，四個 it 照 test-plan：
   `vi.mock("@/hooks/useRoundStore")` 回傳以真實核心函式產生的失敗結果；`RoundControls`／`EmptyStage`／`MatchStage` 以 `vi.mock` 換成只呼叫 `onGenerate`／`onReset`／`onSubmitScore`／`onSwapPlayer` 並把 `submitError.message`、`swapError.message` 輸出到 `data-testid` 元素的替身（替身按鈕以 `data-testid` 定位，**不依賴中文按鈕文字**）；其餘依賴的 mock 方式沿用既有 `page.test.tsx`（以 L2 合併後的版本為準）；英文 it 呼叫 `setTestLocale("en")`；
   單檔執行：兩個英文 it 貼出紅燈（顯示中文）；「中文語系下四種失敗訊息…」「沒有錯誤碼的失敗…」為 **regression guard**（實作前即綠，誠實標註）

@@ -12,7 +12,8 @@ export const CLIENT_NAMESPACES = {
 	shell: ["navbar", "account", "localFallback"],
 	// 登入頁：巢狀 provider 整包取代上層，account 必須再列一次
 	login: ["account", "login"],
-	// 同步提示只出現在 matchmaker 區段與計分板；巢狀 provider 整包取代上層，範圍內用到的 namespace 要逐項列出
-	matchmaker: ["sync"],
+	// matchmaker 區段：同步提示用 sync，對戰頁的核心錯誤訊息用 errors；巢狀 provider 整包取代上層，範圍內用到的 namespace 要逐項列出
+	matchmaker: ["sync", "errors"],
+	// 計分板：只有同步提示
 	scoreboard: ["sync"],
 } as const satisfies Record<string, readonly Namespace[]>;
