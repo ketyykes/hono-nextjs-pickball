@@ -2,7 +2,7 @@
 "use client";
 
 import { useEffect, useMemo, useReducer, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { EmptyStage } from "@/components/matchmaker/EmptyStage";
 import { ExportActions } from "@/components/matchmaker/ExportActions";
 import { MatchStage } from "@/components/matchmaker/MatchStage";

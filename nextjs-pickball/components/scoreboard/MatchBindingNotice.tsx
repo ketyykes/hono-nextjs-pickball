@@ -1,7 +1,7 @@
 // components/scoreboard/MatchBindingNotice.tsx
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { MATCHMAKER_ROUTE } from "@/lib/matchmaker/section-nav";
 

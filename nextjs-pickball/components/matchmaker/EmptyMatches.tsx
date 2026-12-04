@@ -1,7 +1,7 @@
 // components/matchmaker/EmptyMatches.tsx
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 
 const EMPTY_MATCHES_TITLE = "本輪目前沒有任何場次";

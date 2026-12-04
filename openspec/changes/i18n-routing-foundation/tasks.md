@@ -97,9 +97,12 @@ Depends on: §3
 ## 5. 導覽替換與保留語系的觸點
 Depends on: §4
 
-- [ ] 5.1 RED（設定層，C12）：以 `printf 'import Link from "next/link";\nexport const x = Link;\n' | pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball exec eslint --stdin --stdin-filename components/Probe.tsx` 探測，貼出 0 個 `no-restricted-imports` error 的輸出；以 `eslint --print-config components/layout/SiteNavbar.tsx` 確認既有設定是否已有 `no-restricted-imports`；紀錄寫在本 task 後方（無 commit）
+- [x] 5.1 RED（設定層，C12）：以 `printf 'import Link from "next/link";\nexport const x = Link;\n' | pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball exec eslint --stdin --stdin-filename components/Probe.tsx` 探測，貼出 0 個 `no-restricted-imports` error 的輸出；以 `eslint --print-config components/layout/SiteNavbar.tsx` 確認既有設定是否已有 `no-restricted-imports`；紀錄寫在本 task 後方（無 commit）
+  - 紀錄：`next/link` probe 的 eslint 輸出為空、exit 0（0 個 `no-restricted-imports` error，RED 成立）；`notFound` probe 同為 0 error。`eslint --print-config components/layout/SiteNavbar.tsx` 以 grep 搜尋 `no-restricted-imports` 無命中，既有設定沒有此規則，不需合併 `paths`。
 - [ ] 5.2 GREEN（設定層＋E2E 驗收）：`eslint.config.mjs` 加入 design 的 `no-restricted-imports` 區塊（既有規則存在時合併 `paths`）；design「寫死路徑的觸點」表列的 18 個檔改為匯入 `@/i18n/navigation`（只改匯入，呼叫方式不變）；
   probe 回報 1 error 且訊息含 `@/i18n/navigation`、`notFound` probe 0 error；雙鎖全套 lint 0 errors；雙鎖全套前端 vitest 綠且既有測試檔 0 變動；雙鎖 `--project=i18n -g "navbar"` 轉綠；tsc exit 0；commit（`feat:`）
+  - 紀錄（未達標項目，待 leader 裁示）：probe 回報 1 error 且訊息含 `@/i18n/navigation`、`notFound` probe 0 error；全套 lint 0 errors、3 warnings；全套前端 vitest 147 檔 1285 測試全綠；tsc exit 0；產品原始碼 grep 僅剩 `app/[locale]/layout.tsx` 的 `notFound`（不在限制內）。
+  **「`--project=i18n -g navbar` 轉綠」未達成**：該測試以英文名稱「Scoreboard」「Matchmaker」找 navbar 連結，但 navbar 文案（`SiteNavbar.tsx` 的 `NAV_LINKS` 為中文字面量）尚未翻譯，逾時卡在 `getByRole("link", { name: "Scoreboard" })`；失敗頁面快照顯示 navbar 各連結 `href` 已為 `/en`、`/en/tour`、`/en/scoreboard`、`/en/quiz`、`/en/matchmaker`（前綴已正確），紅燈原因由「無前綴」轉為「文案仍為中文」。要轉綠需翻譯 navbar 文案，超出本組授權。
 - [ ] 5.3 RED（E2E 驗收）：雙鎖重跑 4.2 的「英文語系的實力分級表連結帶 /en 前綴」，貼出紅燈（`href` 為 `/#levels`）；紀錄寫在本 task 後方（無 commit，RED 測試已於 4.2 commit）
 - [ ] 5.4 GREEN（E2E 驗收）：`components/matchmaker/PlayerForm.tsx` 的原生 `<a href="/#levels">` 改為 `@/i18n/navigation` 的 `Link`（保留 `target`、`rel`、文字與 `sr-only`）；既有 `PlayerForm.test.tsx` 綠（中文 `href` 仍為 `/#levels`）；該 E2E 轉綠；tsc exit 0；commit（`feat:`）
 - [ ] 5.5 RED（E2E 驗收）：新增 `nextjs-pickball/tests/e2e/recording/i18n-leave.spec.ts`，test「英文語系下錄影中確認離開後導向帶 /en 前綴的頁面」（沿用同目錄既有 spec 的開錄影寫法）；雙鎖 `--project=recording` 該檔紅燈，原因須為網址成為 `/en/en/matchmaker` 或 404；commit（`test:`）
