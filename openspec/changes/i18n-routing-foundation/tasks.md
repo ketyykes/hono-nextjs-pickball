@@ -125,7 +125,7 @@ Depends on: §4
 ## 6. 試點翻譯與寫死漢字守門
 Depends on: §5
 
-- [ ] 6.1 RED（TDD）：新增 `nextjs-pickball/app/[locale]/not-found.en.test.tsx`，it「英文語系的 404 頁顯示英文標題、說明與兩個導回連結」；單檔紅燈（仍為中文）；commit（`test:`）
+- [x] 6.1 RED（TDD）：新增 `nextjs-pickball/app/[locale]/not-found.en.test.tsx`，it「英文語系的 404 頁顯示英文標題、說明與兩個導回連結」；單檔紅燈（仍為中文）；commit（`test:`）
 - [ ] 6.2 GREEN（TDD）：`app/[locale]/not-found.tsx` 改用 `useTranslations("notFound")`，`metadata.title` 改取 `zh-TW.json` 的 `notFound.metaTitle`（`app/global-not-found.tsx` 已於 4.3 完成，本 task 不改它）；
   單檔綠、搬移後的 `not-found.test.tsx` 綠（內容 0 變動）；雙鎖 `--project=i18n -g "404"` 兩條英文 404 轉綠、`--project=chromium tests/e2e/specs/site-not-found.spec.ts` 綠；tsc exit 0；commit（`feat:`）
 - [ ] 6.3 RED（E2E 驗收）：雙鎖重跑 4.2 的「英文 health 頁主內容為英文且不含中日韓字元」，貼出紅燈（卡片標題仍為中文）；紀錄寫在本 task 後方（無 commit）
