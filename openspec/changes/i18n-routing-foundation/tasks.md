@@ -78,9 +78,19 @@ Depends on: §3
   - design「靜態產出與 `setRequestLocale`」列出的每個 server page／layout 加 `params` 與 `setRequestLocale`
   - 清 `.next` 後雙鎖跑 `--project=i18n`：預期新增轉綠「英文首頁…」「/zh-TW 前綴…」「英文首頁的標題與描述…」「英文版頁面帶 noindex…」「頁面 HTML 不含其他路由的翻譯文案」，其餘 regression guard 維持綠；仍紅者（navbar、分級表、英文 404 兩條、英文 health）原因須為「導覽無前綴」或「內容仍為中文」；
     雙鎖下全套前端 vitest 綠、`--project=chromium tests/e2e/specs/site-not-found.spec.ts` 綠；tsc exit 0；commit（`feat:`）
-- [ ] 4.4 驗收（指令）`global-not-found` 關卡（design 對應 Decision）：dev server 下以 curl 取 `/no-such-page`、`/matchmaker/xyz`、`/en/no-such-page`、`/en/matchmaker/xyz`，貼出狀態碼與 `lang`、`<title>`、`<h1>`、`__next_error__` 的 grep 結果。通過條件：四者皆 404、`lang` 依語系（`zh-Hant`／`en`）、`<title>` 依語系（中文「找不到頁面 | 匹克球指南」、英文「Page Not Found | Pickleball Guide」）、SSR HTML 含 `<h1>`（英文 `h1` 文字在 6.2 前仍為中文，屬預期）、不含 `__next_error__`；
+- [x] 4.4 驗收（指令）`global-not-found` 關卡（design 對應 Decision）：dev server 下以 curl 取 `/no-such-page`、`/matchmaker/xyz`、`/en/no-such-page`、`/en/matchmaker/xyz`，貼出狀態碼與 `lang`、`<title>`、`<h1>`、`__next_error__` 的 grep 結果。通過條件：四者皆 404、`lang` 依語系（`zh-Hant`／`en`）、`<title>` 依語系（中文「找不到頁面 | 匹克球指南」、英文「Page Not Found | Pickleball Guide」）、SSR HTML 含 `<h1>`（英文 `h1` 文字在 6.2 前仍為中文，屬預期）、不含 `__next_error__`；
+  結果（dev server，已含 `localeCookie: false`）：四者皆通過關卡，沒有 `BLOCKED`。
+  | URL | 狀態碼 | `lang` | `<title>` | `<h1>` | `__next_error__` |
+  |---|---|---|---|---|---|
+  | `/no-such-page` | 404 | `zh-Hant` | 找不到頁面 \| 匹克球指南 | 找不到這個頁面 | 0 |
+  | `/matchmaker/xyz` | 404 | `zh-Hant` | 找不到頁面 \| 匹克球指南 | 找不到這個頁面 | 0 |
+  | `/en/no-such-page` | 404 | `en` | Page Not Found \| Pickleball Guide | 找不到這個頁面（6.2 前仍為中文，屬預期） | 0 |
+  | `/en/matchmaker/xyz` | 404 | `en` | Page Not Found \| Pickleball Guide | 找不到這個頁面（同上） | 0 |
+  附帶觀察：`/` 與 `/en` 的 HTML 各含一次「找不到這個頁面」，位置在 RSC payload（`[locale]` layout 的 not-found boundary 元素被序列化），見 4.3 之後回報。
   **任一項不符即停止並回報 `BLOCKED`（附輸出），SHALL NOT 自行改走 catch-all**
-- [ ] 4.5 驗收（指令）C4 預檢：清 `.next` 後雙鎖 build，貼出路由表；每個頁面兩個語系皆 ●、ƒ 只有 design 列出者；建置後 `git status --porcelain` 為空；不符即停止回報
+- [x] 4.5 驗收（指令）C4 預檢：清 `.next` 後雙鎖 build，貼出路由表；每個頁面兩個語系皆 ●、ƒ 只有 design 列出者；建置後 `git status --porcelain` 為空；不符即停止回報
+  結果：`rm -rf .next` 後 `pnpm --dir <repo>/nextjs-pickball build`（即 `next build`，只建前端）exit 0，建置後 `git status --porcelain` 為空。
+  路由表：`ƒ /_not-found`（global-not-found 以此名稱列出）、`● /[locale]` 與 `/[locale]/{login,matchmaker,matchmaker/data,matchmaker/history,matchmaker/players,matchmaker/stats,quiz,tour}` 皆 ●（預產 `/zh-TW…` 與 `/en…`）、`ƒ /[locale]/health`、`ƒ /[locale]/scoreboard`、`ƒ /api/[[...route]]`、`ƒ Proxy (Middleware)`。ƒ 只有 design 列出者。
 
 ## 5. 導覽替換與保留語系的觸點
 Depends on: §4
