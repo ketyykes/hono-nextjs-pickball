@@ -1,0 +1,598 @@
+# 中英雙語系 L1～L9 執行手冊（runbook）
+
+> 給接手的 coordinator agent。目標：讓**整個專案**同時支援繁體中文（預設）與英文兩種語系，
+> 以 openspec change 流程（schema `tdd-subagent-worktree`）分九棒序列完成。
+>
+> 本檔沿用 `docs/backend-scoring-runbook-b1-b9.md` 與 `docs/matchmaker-runbook-m10-m15.md` 的流程與教訓；
+> 凡本檔各段落與「狀態快照」牴觸者，一律以「狀態快照」為準。
+>
+> **每完成一棒（合併、刪分支、或中斷）就把狀態寫回本檔並 commit**（使用者硬性要求；
+> 跨 session 唯一的狀態來源就是本檔）。全部完成後依「歸檔不刪除」慣例搬到 `docs/` 並於頁首標註。
+
+## 狀態快照（最後更新 2026-12-04，**尚未開工；決策已齊，等使用者明示開工才進 S0**）
+
+| 項目 | 值 |
+|---|---|
+| `main` HEAD | `4a20eab`（封存 add-scoreboard-recording），與 `origin/main` 同步、工作樹乾淨 |
+| 已定案決策 | 見「使用者已定案（2026-12-04）」 |
+| 待裁決 | 無：D2、D3、D4 使用者已於 2026-12-04 確認採建議值；D1 由 S0 實證決定；D5～D7 由 coordinator 採建議值 |
+| 開工 | **使用者 2026-12-04 指示先不要開工，下次明示才開始**；在那之前不量基線、不跑 S0、不 propose |
+| S0 spike | 未開始 |
+| propose | 未開始（三波：Wave 1＝L1；Wave 2＝L2、L3；Wave 3＝L4～L9） |
+| apply | 未開始 |
+| `main` 品質基線 | 未實測（S0 開始前由 coordinator 實測填入「`main` 品質基線」） |
+| push | 本批全程不 push（D3）；由使用者決定何時 push |
+
+## 使用者已定案（2026-12-04）
+
+1. **網址分語系**：`/` 維持繁體中文、`/en/...` 為英文（next-intl 的 i18n routing）。不採 cookie 記語系
+   （會讓全站由靜態變成每次請求都渲染，且英文版沒有獨立網址）。
+2. **全站都翻譯**，包含指南、互動體驗、測驗題庫，以及**台灣市場價格這類在地內容**；
+   在地內容的英文版 **MUST 明確標示是台灣的價格**（例如標題寫 Taiwan market prices、幣別寫 NT$），不得讓讀者誤以為是當地行情。
+3. **`/opsx:verify` 回報的 critical、warning、suggestion 三種等級全部都要處理**，處理完才能封存；
+   **重跑有上限，跑不乾淨就留下紀錄，不要無窮迴圈**（細則見「verify 規則」）。
+4. 技術選型：**next-intl**（npm 現行 4.16.3，peer 支援 Next 16／React 19）。
+   其他方案（Paraglide JS、react-i18next、Lingui、自寫字典）已於討論階段評估後排除。
+
+## 開工前待裁決
+
+> 每條附 coordinator 建議。裁決結果寫回本節（標註日期）。
+>
+> **裁決（2026-12-04）**：使用者確認 **D2、D3、D4 全部採下列建議值**
+> （D2 不依瀏覽器語言自動導向；D3 全程不 push、`/en` 先 `noindex`、語系切換鈕放 L9；
+> D4 CSV 匯出跟著語系、匯入同時接受中英標題）。D5～D7 由 coordinator 採建議值；D1 待 S0 實證。
+
+**D1. 語系路由用哪一種機制接上 workerd？**（由 S0 實證決定，不需使用者裁決）
+依序驗證，前一項在 `preview`（workerd）通過就採用、不再往下試：
+- ① `proxy.ts`（Next 16 正規寫法）＋升級 `@opennextjs/cloudflare`（目前 1.19.11；`proxy.ts` 自 1.20.3 起為**實驗性支援**，npm 現行 1.20.19）。
+- ② `middleware.ts`（Next 16 已標示棄用但仍可用、edge runtime，OpenNext 穩定支援，不必升級）。
+- ③ 不用 middleware：`next.config.ts` 的 `rewrites`（`/:path*` → `/zh-TW/:path*`）＋ `redirects`（`/zh-TW/:path*` → `/:path*`），
+  每個 layout／page 自行 `setRequestLocale`。
+
+**D2. 要不要依瀏覽器語言自動導向？** 建議**不要**（`localeDetection: false`）：`/` 永遠是中文，英文只從 `/en` 或語系切換鈕進入。
+理由：同一個連結每個人看到的內容一致；既有 E2E（Playwright 預設語言是 en-US）不必改任何設定就維持零迴歸；不需要語系 cookie。
+代價：英文使用者第一次進站要自己按切換鈕。
+
+**D3. 本批期間 push 策略。** 本 repo push 即自動部署正式站。建議**全程不 push**，L9 完成、S1 驗收後由使用者一次 push。
+並加兩道保險，讓中途不得不 push（例如修正式站其他 bug）時也安全：`/en` 全部頁面在 L9 之前帶 `robots: noindex`；
+**語系切換鈕放在最後一棒 L9**，在那之前 `/en` 只能手動輸入網址進入，一般使用者看不到翻到一半的英文版。
+
+**D4. CSV 的標題列語言。** 名單 CSV（`lib/matchmaker/roster-csv.ts`，標題「名稱」「強度分數」等五欄）與歷史 CSV
+（`lib/matchmaker/history-csv.ts`，11 欄）目前標題列是中文。建議：**匯出跟著目前語系；匯入同時接受中英兩套標題**，
+這樣英文介面匯出的檔案在中文介面也能匯入，反之亦然。JSON 備份的 key 本來就是英文，不受影響。
+
+**D5. `@pickball/core` 的中文錯誤訊息怎麼處理？** 建議**每個錯誤加上穩定的 `code`（必要時帶 `params`），既有中文 `message` 原樣保留**；
+前端依 `code` 取當前語系文案，查不到 code 時退回 `message`。API 因此語言中立（`/` 與 `/en` 打的是同一支 API）。
+保留 `message` 是為了讓 core 既有測試與 log 不必更動。
+
+**D6. 英文文案由誰把關？** 建議：每棒由 opus reviewer 依「術語表」逐條審譯文，**不逐棒停下來等使用者**；
+使用者在 S1 一次瀏覽 `/en` 全站，意見以後續小 change 修正。
+
+**D7. 語系代碼。** 建議 next-intl 的 locale 為 `zh-TW`（預設、網址不帶前綴）與 `en`（前綴 `/en`）。
+`<html lang>` 中文維持 **`zh-Hant`**（主 spec `pickleball-guide-page` 第 76 行有此錨點），英文為 `en`；由 locale → lang 對照表轉換。
+
+## 現況盤點（2026-12-04 於 `main@4a20eab` 實測）
+
+| 位置 | 非註解含中文的檔數／行數 | 說明 |
+|---|---|---|
+| `nextjs-pickball/components` | 76／460 | matchmaker 191、guide 131、scoreboard 120、tour 36、layout 15、auth 11、quiz 10 |
+| `nextjs-pickball/data` | 11／235 | 指南資料、測驗題庫（`questions.ts` 302 行）、tour 資料 |
+| `nextjs-pickball/lib` | 15／83 | CSV 標題、匯出圖文字、SRT 字幕、同步狀態、儲存錯誤訊息——**都不是 React 模組** |
+| `nextjs-pickball/app` | 12／37 | 多為各頁 `metadata` |
+| `nextjs-pickball/hooks` | 2／9 | `useRoundStore`、`useRemoteRoundStore` |
+| `packages/pickball-core/src` | 9／64 | 錯誤訊息與 `labels.ts`，前後端共用 |
+| `hono-pickball/src` | 3／4 | 全是內部錯誤與 log，**不需翻譯** |
+
+其他會影響設計的事實：
+
+- **測試大量錨定中文**：測試檔含中文約 4,400 行（前端 171 檔）；E2E 有 681 個中文選擇器。
+- **目前所有頁面都是靜態產出**，只有 `/health` 是 `force-dynamic`；沒有任何 `middleware.ts`／`proxy.ts`。
+- 107 個元件中 103 個是 client component。
+- 直接 import `next/link` 的非測試檔 14 個、`next/navigation` 7 個；mock 這兩者的測試檔 5 個。
+- 寫死路徑的跳轉：`components/scoreboard/Scoreboard.tsx:86`（`window.location.assign`）、
+  `lib/auth/session-client.ts:136`（`callbackURL: "/"`）、`hooks/useLeaveConfirm.ts`（解析 anchor `href`）。
+- `app/` 下與頁面同層的測試檔：`emojiFree.test.ts`、`globals.print.test.ts`、`not-found.test.tsx`、`health/page.test.ts`、
+  `login/page.test.ts`、`matchmaker/page.test.tsx`、`matchmaker/stats/page.test.tsx`、`api/[[...route]]/route.test.ts`。
+- 沒有 sitemap、robots、`metadataBase`。
+
+## 整批完成判準
+
+全部可機械驗證；任何一條不成立都不算完成。
+
+1. **既有中文行為零迴歸**：`/` 下所有頁面的中文文案逐字不變；既有單元測試與 E2E 原樣通過，
+   既有測試檔的 diff 僅限各 change `design.md` 逐檔列出並說明理由者（預期只有因頁面搬進 `app/[locale]/` 而移動路徑的檔）。
+2. **英文版沒有殘留中文**：E2E 逐一開啟 `/en` 下每個路由，斷言可見文字不含中日韓字元
+   （允許清單只有語系切換鈕上的「繁體中文」與使用者自己輸入的資料）。
+3. **原始碼沒有寫死的使用者可見中文**：`hardcodedHan` 守門測試的允許清單只剩有正當理由的項目
+   （中文版資料模組、core 保留的 `message`、後端內部錯誤）。
+4. **中英 key 一致**：`messages/zh-TW.json` 與 `messages/en.json` 的 key 集合與 ICU 參數名稱完全相同。
+5. **靜態產出不退化**：`next build` 的路由表中，除 `/health` 外每個頁面的兩個語系都是靜態產出。
+6. `DO_NOT_TRACK=1 openspec validate --all --strict` 全過；主 spec 零重複標題（root `CLAUDE.md` 的 python 計數法）。
+7. 每個 change 的 verify 各輪數字留有紀錄；最終回合沒有未解的 critical，未解的 warning／suggestion 皆已寫入處置紀錄與「後續候選」。
+
+## 技術設計基線（跨 change 慣例）
+
+> 這是 coordinator 的設計提案，L1 的 `design.md` 以 S0 的實證為準定案；定案後若與本節不同，回頭更新本節。
+> **實作細節一律以 Context7 查 next-intl 現行版本文件為準，不憑記憶**（root 規則 `rules/context7.md`）。
+
+**檔案配置**
+
+```
+nextjs-pickball/
+├─ i18n/routing.ts       ← defineRouting：locales、defaultLocale、localePrefix: "as-needed"、localeDetection
+├─ i18n/navigation.ts    ← createNavigation(routing)：Link、useRouter、usePathname、redirect、getPathname
+├─ i18n/request.ts       ← getRequestConfig：依 locale 載入 messages
+├─ messages/zh-TW.json   ← 型別來源（key 的唯一定義）；值 MUST 與現有字面量逐字相同
+├─ messages/en.json
+├─ proxy.ts 或 middleware.ts（依 D1）
+└─ app/
+   ├─ [locale]/…         ← 所有頁面與 layout 搬入；layout 內 generateStaticParams＋setRequestLocale
+   └─ api/[[...route]]/  ← 留在原位，不經語系路由
+```
+
+**規則**
+
+- **中文文案逐字不變**（含全形標點與空白）。搬進 `messages/zh-TW.json` 時是搬移，不是改寫。
+- **非 React 模組不得 import next-intl 的 hook**。`lib/**`、`hooks/**` 的純函式與 `@pickball/core` 改成回傳 key／code＋參數，
+  由元件層翻譯；必要時由呼叫端把 `t` 當參數傳入。
+- **L1 之後禁止直接 import `next/link` 與 `next/navigation` 的 `useRouter`／`usePathname`／`redirect`**，
+  一律走 `@/i18n/navigation`；以 ESLint `no-restricted-imports` 擋（`notFound`、`useSearchParams` 等與語系無關者不在此限）。
+- **長篇內容與 UI 字串分開放**：UI 字串與元件內的散文進 `messages/*.json`；`data/**` 的結構化內容
+  （測驗題庫、指南資料表）採「每語系一個資料模組」，由 server component 依 locale 選好再以 props 傳給 client component，
+  避免兩種語系的長文同時打進 client bundle。兩個語系的資料模組以結構一致性測試綁住（同樣的 id、筆數、答案索引）。
+- **英文單複數用 ICU**（`{count, plural, one {# player} other {# players}}`），不得用字串相加拼句子。
+- **日期與數字格式化**一律帶 locale（目前有 8 處 `toLocale*`／`Intl`）。
+- **`/api/*`、`/_next/*` 與帶副檔名的靜態檔 MUST 被語系路由的 matcher 排除**，否則 better-auth 的登入回呼與 service binding 轉發會壞。
+- **語系切換不影響資料**：兩個語系同 origin，LocalStorage 與雲端資料共用。但切換會重新掛載 `[locale]` 以下整棵樹，
+  記憶體內的狀態（例如未存檔的錄影）會消失——語系切換 MUST 接上既有的離開保護（`useLeaveConfirm`）。
+
+**測試策略**
+
+- **既有元件測試不改檔**：在 `tests/setup.ts` 以全域 mock 讓 `useTranslations`／`useLocale`／`useFormatter`
+  改由 `createTranslator`／`createFormatter` 搭配**真實的** `messages/zh-TW.json` 實作，既有斷言照樣比對真正的中文文案。
+  另提供 `setTestLocale("en")`（`afterEach` 自動還原）給英文測試用。可行性由 S0 驗證。
+- **真紅燈的來源**（每棒都有，不需偽造）：① 英文語系下的渲染／回傳值斷言（實作前必紅）；
+  ② `hardcodedHan` 守門測試——先把本棒目錄從允許清單移除（紅）再搬字串（綠）；③ 中英 key 一致性測試。
+- **既有中文測試直接綠燈者一律誠實標為 regression guard**（root `CLAUDE.md`「紅燈要是真的」）。
+- **英文 E2E 放在獨立的 Playwright project `i18n`（只跑 chromium）**，比照既有的 `user-data`、`recording`，
+  不讓測試數乘以五個瀏覽器。跨瀏覽器的版面風險由既有五個 project 的中文測試涵蓋；
+  英文字串較長造成的溢出，在 L4～L6 各補少量 mobile 視窗的斷言。
+- **純呈現型元件不強制單元 TDD**（`nextjs-pickball/CLAUDE.md`）：以 `i18n` project 的 E2E＋`hardcodedHan` 驗收。
+
+## Pipeline 總覽
+
+```
+main@4a20eab
+  → S0 路由與測試策略 spike（throwaway 分支，不合併；非 change）
+  ── Wave 1 ─────────────────────────────────────────────
+  → L1 i18n-routing-foundation ──merge──> main
+  ── Wave 2（L1 archive 後才 propose）──────────────────────
+  → L2 i18n-site-shell ──merge──> main
+  → L3 core-error-codes ──merge──> main
+  ── Wave 3（L3 archive 後才 propose）──────────────────────
+  → L4 i18n-scoreboard ──merge──> main
+  → L5 i18n-matchmaker-play ──merge──> main
+  → L6 i18n-matchmaker-data ──merge──> main
+  → L7 i18n-guide-tour ──merge──> main
+  → L8 i18n-quiz ──merge──> main
+  → L9 i18n-launch ──merge──> main
+  → S1 全站雙語驗收（coordinator 主導＋使用者審英文文案；非 change）
+```
+
+**為什麼分三波 propose**：L1 會首次引入 next-intl、`[locale]` 路由與測試用的全域 mock，實際寫法要 apply 過才確定；
+L3 定下的錯誤碼形狀又決定 L4～L6 怎麼顯示錯誤。先把後面的 design／tasks 寫好，apply 時會整段重寫。
+
+**全程嚴格序列，同一時間只存在一條 `change/*` 分支。**
+
+硬相依：L2～L9 都需要 L1；L4～L6 需要 L3；L9 需要 L2～L8 全部完成（它清空 `hardcodedHan` 允許清單並開放入口）。
+L2 與 L3 互不相依，順序可對調。
+
+## S0 路由與測試策略 spike（非 change）
+
+由 coordinator 派 **opus** agent 在 throwaway 分支 `spike/i18n-routing` 執行；**結果只寫回本檔，分支不合併、做完即刪**
+（刪除後在 `main` 重跑 `pnpm install` 還原 `node_modules`）。開始前 coordinator 先實測並填入「`main` 品質基線」。
+
+要回答的問題與證據：
+
+1. **D1 路由機制**：依 ①→②→③ 順序，在 `pnpm --filter ./nextjs-pickball preview`（workerd）下以 curl 驗證：
+   `/` 回 200 且為中文；`/en` 回 200；`/zh-TW/matchmaker` 轉址到 `/matchmaker`；`/en/<不存在>` 回 404；
+   `/api/health` 原樣轉發到 Hono；`/icon.svg` 不經語系路由。採 ① 時另確認 OpenNext 升級後 `preview` 與既有行為無異。
+2. **靜態產出**：`next build` 路由表中，兩個語系的頁面皆為靜態（`/health` 除外）。
+3. **`createNextIntlPlugin` 與現有 `next.config.ts` 相容**：Turbopack `root`、`outputFileTracingRoot`、
+   `transpilePackages`、`initOpenNextCloudflareForDev()` 並存時 `dev` 與 `build` 皆正常。
+4. **既有測試不改檔的全域 mock 是否可行**：挑三個既有元件測試（建議 `SiteNavbar`、`not-found`、任一 matchmaker 元件），
+   把對應元件改用 `useTranslations` 後，測試檔零修改仍綠；`@/i18n/navigation` 的 `Link` 在 happy-dom 下可渲染，
+   且 5 個既有 `vi.mock("next/navigation")` 的測試仍有效。
+5. **View Transition**：`Link` 的 `transitionTypes` 與 `router.push` 的 transition 在兩個語系下都還會觸發。
+6. **既有 E2E 零修改**：路由搬進 `[locale]` 後，chromium 全套與 `user-data`（含登入）原樣通過。
+7. **傳輸量**：記錄 `/` 與 `/scoreboard` 的 HTML 大小（gzip）前後差，作為 L1 決定是否依路由裁切 namespace 的依據。
+8. **hreflang**：確認 next-intl 的 middleware 是否如文件所述自動帶 `Link` 回應標頭（`alternateLinks`）；
+   若 D1 落在 ③，L9 需另以 `metadata.alternates` 處理並需要 `metadataBase`（屆時回報使用者決定正式站網址是否寫進 repo）。
+
+交付：把 D1 的結論、採用的測試策略、每個意外發現寫進本檔「S0 結果」，更新「技術設計基線」，commit 後才開 L1 propose。
+
+### S0 結果
+
+（未執行）
+
+## 各 change 清單
+
+> 「範圍」的檔案清單是 propose 的起點，不是界線；每棒 propose 時以盤點腳本重新量測並把「檔案 → 行數 → namespace」對照表放進 `design.md`。
+> 各棒共同要求：既有測試檔零修改（例外逐檔列入 design）、`next build` 靜態產出不退化、`hardcodedHan` 允許清單只減不增。
+
+### L1 i18n-routing-foundation
+
+**目標**：語系路由與所有基礎建設到位；`/en` 可進入但內容幾乎仍是中文。
+**範圍**：
+- 新增相依 `next-intl`（採 D1 ① 時另升級 `@opennextjs/cloudflare`）；`i18n/{routing,navigation,request}.ts`；`proxy.ts` 或 `middleware.ts`。
+- `app/` 下所有頁面與 layout 搬進 `app/[locale]/`（`app/api` 留在原位）；`[locale]/layout.tsx` 設 `<html lang>`（D7）、
+  `NextIntlClientProvider`、`generateStaticParams`、`setRequestLocale`；不存在路徑的 404 兩個語系都要正確。
+- 14 個 `next/link`、7 個 `next/navigation` 的 import 改走 `@/i18n/navigation`；加 ESLint `no-restricted-imports`。
+- 寫死路徑的觸點改成帶語系：`lib/navActive.ts`、`hooks/useLeaveConfirm.ts`、`Scoreboard.tsx:86`、`session-client.ts` 的 `callbackURL`。
+- 測試基礎建設：`tests/setup.ts` 全域 mock 與 `setTestLocale`；`messagesParity` 測試；`hardcodedHan` 守門測試
+  （初始允許清單＝目前所有含中文的目錄）；`emojiFree.test.ts` 掃描範圍加入 `messages/*.json`；Playwright project `i18n`。
+- `/en` 全部頁面 `robots: noindex`（D3）。
+- 試點翻譯（證明整條管線通）：`not-found`、`/health`、root layout 的 `metadata`。
+
+**會動到的 spec**：新 capability `i18n`；`site-not-found`、`pickleball-guide-page`（`lang` 情境與以測試檔路徑定位的錨點）、
+`api-connectivity`（health 頁）、`dev-workflow`（lint 規則與測試基礎建設）。
+**注意**：
+- 頁面搬移會改變同層測試檔的路徑。propose 時 `grep -rn "nextjs-pickball/app/" openspec/specs` 找出所有以路徑定位的錨點，逐一以 delta 更新。
+- `hooksInventory.test.ts` 直接讀主 spec；若新增 `hooks/use*.ts`，照 delta 同步 hooks 歸屬清單。
+- 這一棒的相依變動 MUST 在 proposal 宣告；coordinator 驗證時 `pnpm-lock.yaml` 只能出現宣告過的變動。
+
+**驗收重點**：S0 的 curl 矩陣在 `preview` 全過；既有 E2E 全套零修改全綠；`/en/health` 與 `/en/<不存在>` 顯示英文。
+
+### L2 i18n-site-shell
+
+**目標**：所有頁面共用的外殼變成雙語。
+**範圍**：`components/layout/**`（navbar 連結文字）、`components/auth/**`、`components/sync/**`、登入頁、
+`lib/sync/sync-status.ts`、`app/[locale]/**` 各頁的 `metadata` 全部改為依語系產生（`generateMetadata`）。
+**會動到的 spec**：`site-navbar`、`auth`、`user-data-sync`、各頁 metadata 所屬的 capability。
+**注意**：本棒定下「非 React 模組回傳 key＋參數」的實際寫法（`sync-status.ts` 是第一個案例），後面各棒照抄。
+**不含**語系切換鈕（L9）。
+
+### L3 core-error-codes
+
+**目標**：`@pickball/core` 與 API 的錯誤語言中立（D5）。
+**範圍**：`packages/pickball-core/src/matchmaker/{round,labels,rating,transfer-types,round-types,allocation}.ts`、
+`src/api/{import,history,players}.ts`；後端把 `code` 帶進錯誤回應；前端新增 `errors` namespace 與依 code 取文案的單一入口，
+既有顯示錯誤的元件改用它。
+**會動到的 spec**：`pickball-core`，以及錯誤文案所屬的 `round-lifecycle`、`data-transfer`、`match-rating`、`user-data-sync` 等。
+**注意**：
+- 被搬入 core 的模組，其既有單元測試刻意留在 `nextjs-pickball/lib/{scoreboard,matchmaker}/*.test.ts`（root `CLAUDE.md`），不是漏搬，不要搬。
+- propose 時先盤點哪些 `message` 真的會顯示給使用者（zod schema 內的開發者訊息未必需要 code）。
+- 後端每個受影響端點的測試都要涵蓋回應帶 `code`；跑 `pnpm --filter ./hono-pickball typecheck`（Stop hook 查不到 `test/` 型別）。
+- 同步更新 `packages/pickball-core/CLAUDE.md` 與 `hono-pickball/CLAUDE.md` 的錯誤慣例。
+
+### L4 i18n-scoreboard
+
+**範圍**：`components/scoreboard/**`、`lib/scoreboard/{match-slots,storage}.ts`、
+`lib/scoreboard/recording/{captions,support}.ts`、`lib/matchmaker/scoreboard-binding.ts`、計分板頁。
+**會動到的 spec**：`scoreboard`、`scoreboard-recording`。
+**注意**：SRT 字幕文字以**開始錄影當下的語系**產生；英文字串較長，直向精簡版面與專注模式要補 mobile 視窗的不溢出斷言；
+盤點隊名等預設文字是否被存進 LocalStorage／D1（存進去的字串事後無法翻譯，若有需在 design 定義處理方式）。
+
+### L5 i18n-matchmaker-play
+
+**範圍**：對戰頁與參賽者頁——`MatchStage`、`CourtCard`、`RoundControls`、`RoundTimerBanner`、`RestingPanel`、`ScoreEntry`、
+`MatchmakerTabs`、`Empty*`、`PlayerForm`、`PlayerList`、`PlayerCard`、`ResetRosterDialog` 等；
+`hooks/useRoundStore.ts`、`hooks/useRemoteRoundStore.ts`；`lib/matchmaker/{round-storage,storage,section-nav}.ts`。
+**會動到的 spec**：`player-roster`、`round-lifecycle`、`match-allocation`、`match-stage`、`match-rating`。
+**注意**：參賽者頁的「快速帶入」與 `data/guide/skillLevels.ts` 以測試綁在一起。`skillLevels` 的雙語資料模組在本棒建立，L7 沿用，
+Wave 3 propose 時把這條歸屬寫進「跨 change 對齊提醒」。
+
+### L6 i18n-matchmaker-data
+
+**範圍**：歷史、統計、資料頁——`HistoryView`、`RemoteHistoryView`、`PlayerStatsTable`、各 `*Section`、`LocalImport*`、
+`ClearLocalData*`、`ExportActions`、`PrintSheet`；`lib/matchmaker/{history-csv,roster-csv,remote-transfer,export-scene,scene-canvas,print-guard}.ts`。
+**會動到的 spec**：`match-history`、`player-stats`、`data-transfer`、`visual-export`。
+**注意**：CSV 依 D4；匯出圖（canvas）的文字跟著語系，英文字寬不同要重新確認版面；列印頁同理。
+`scene-canvas.ts` 是 TDD 例外層，以 `visual-export.spec.ts` 驗收。
+
+### L7 i18n-guide-tour
+
+**範圍**：`components/guide/**`、`data/guide/**`、首頁；`components/tour/**`、`data/tour/**`、互動體驗頁。
+**會動到的 spec**：`pickleball-guide-page`、`tour-experience`。
+**注意**：**台灣市場價格（`data/guide/twMarketPrices.ts`）的英文版 MUST 標示為台灣價格、幣別 NT$**（使用者定案 2）；
+品牌名稱保留原文；`shotTerms`、`skillLevels`、`tocItems`、`priceStars` 各有既有測試綁住，雙語模組要通過結構一致性測試。
+
+### L8 i18n-quiz
+
+**範圍**：`components/quiz/**`、測驗頁與 `QuizClient.tsx`、`data/quiz/questions.ts`。
+**會動到的 spec**：`quiz`。
+**注意**：題庫採每語系一個資料模組，由 server 端的 `page.tsx` 選好傳入；結構一致性測試比對題目 id、選項數與正解索引。
+測驗既有的無障礙問題（換題後焦點遺失等）不在本批範圍。
+
+### L9 i18n-launch
+
+**目標**：開放入口並收尾。
+**範圍**：navbar 的語系切換鈕（桌機與手機版面；保留目前路徑、query 與 hash；接上離開保護）；移除 `/en` 的 `noindex`；
+hreflang 與 `og:locale`；`hardcodedHan` 允許清單收斂到最終狀態；`i18n` project 加上「`/en` 每個路由可見文字不含中日韓字元」的 E2E；
+文件更新——root `CLAUDE.md`（結構圖、新增文案的流程）、`nextjs-pickball/CLAUDE.md`（目錄約定、測試架構）、
+`README.md`「部署前手動檢查清單」（preview 步驟加上 `/en` 的檢查）。
+**會動到的 spec**：`i18n`、`site-navbar`、`dev-workflow`。
+**注意**：navbar 在 webkit 有既有的寬度競態（B 批次留下的候選），多一顆按鈕會改變版面，五個瀏覽器的 navbar 相關 E2E 全部要過。
+
+### S1 全站雙語驗收（非 change，coordinator 主導）
+
+1. 「整批完成判準」七條逐條實測並把輸出摘要寫回本檔。
+2. `pnpm --filter ./nextjs-pickball preview`（workerd）下，兩個語系各走一遍：首頁、互動體驗、測驗、計分板（含錄影入口）、
+   對戰分配四個分頁、登入、404；切換語系後資料仍在。
+3. 請使用者瀏覽 `/en` 全站審英文文案；意見記入本檔「後續候選」，以小 change 修正。
+4. 使用者決定 push。push 後以 curl 驗證正式站 `/`、`/en`、`/en/matchmaker` 回 200，`/api/health` 正常。
+5. 本檔搬到 `docs/` 並於頁首標註歸檔；更新 root `CLAUDE.md` 結構圖中的 `docs/` 說明。
+
+## verify 規則（使用者硬性要求）
+
+每個 change **封存前**必須跑 `/opsx:verify`，並且：
+
+1. **critical、warning、suggestion 三種等級每一條都要處理**，不接受只修 critical。處理方式只有兩種：
+   - **修正**：照常走 TDD 與派工規則（Implementer → Stage 1 → Stage 2），不因為是「小建議」就直接改。
+   - **不改，並寫明理由**：在該 change 的 `design.md` 新增（或續寫）`## Verify 處置紀錄`，逐條寫出原文摘要、等級、不改的理由。
+     屬於本 change 範圍外的建議，同時記入本檔「後續候選」。
+2. **修正後重跑 verify，最多四輪**（使用者 2026-12-04 指示：跑不乾淨就留紀錄，不要無窮迴圈）。
+   每一輪的三個數字記進該棒紀錄（例：「verify 四輪：3／5／4 → 0／2／3 → 0／0／1 → 0／0／0」）。
+   提前收斂（0／0／0，或剩下的每一條都已在處置紀錄內）就停。**第四輪後仍有未解項目時不再重跑**：
+   - 剩下的 **warning、suggestion**：逐條寫進 `design.md` 的 `## Verify 處置紀錄`（原文摘要、等級、已試過的修法、為何未解），
+     同時記入本檔「後續候選」，然後照常合併封存。
+   - 剩下的 **critical**：同樣留紀錄，但**不合併**，停下來回報使用者裁定（critical 代表實作與 spec 不符）。
+   - 同一條項目連續兩輪修了又原樣出現，視為修不掉，直接走上述留紀錄的路徑，不必等到第四輪。
+3. **verify 在 `change/<id>` 分支上、合併之前跑**。verify 期間只要改了程式碼，合併前 MUST 在**最新 HEAD** 重跑全瀏覽器 gate。
+4. 順序固定：apply 完成 → coordinator 獨立驗證（含全瀏覽器 gate）→ verify → 修正並重跑（至乾淨或達四輪上限）→ 最新 HEAD gate 全綠 → `merge --no-ff` → archive。
+
+## 風險
+
+- **R1 語系路由在 workerd 上的行為**：`proxy.ts` 在 OpenNext 是實驗性支援。由 S0 處理，三個備案依序驗證。
+- **R2 靜態產出退化為動態**：任何一個 layout／page 漏掉 `setRequestLocale`，或在 request config 讀 cookie／header，
+  都會讓頁面變成每次請求渲染。每棒驗收都看 `next build` 路由表。
+- **R3 既有測試相容性**：元件改用 `useTranslations` 後沒有 provider 就會丟錯。由 S0 驗證全域 mock；
+  不可行時回報使用者，不要自行改寫上百個測試檔。
+- **R4 以路徑定位的 spec 錨點**：頁面搬進 `[locale]` 會讓主 spec 內引用的測試檔路徑失效，L1 以 delta 更新。
+- **R5 WebKit 單一 browser 超過 64 個 context 會卡住**：`webkit`／`mobile-safari` 目前各約 173 條、分三份跑。
+  新增測試後每份若超過 64 條，改分四份。
+- **R6 切換語系會清掉記憶體內狀態**：錄影中切換會遺失未存檔的影片，L9 MUST 接上離開保護並補 E2E。
+- **R7 自動部署**：push 即部署正式站，由 D3 的三道措施處理。
+- **R8 譯名漂移**：九棒由不同 agent 翻譯。「術語表」是唯一來源，每張派工單貼完整原文；Stage 1 Reviewer 逐條核對。
+- **R9 持久化的 UI 文字**：存進 LocalStorage／D1 的預設文字無法事後翻譯。L4、L5 propose 時各盤點一次。
+- **R10 Stop hook 會擋主 worktree 的 tsc 紅燈**：RED（import 尚不存在的模組）與對應 GREEN MUST 在同一個 subagent 任務內連續完成，
+  不得停在 RED 狀態結束 session。
+- **R11 OpenNext 升級的副作用**（僅 D1 ①）：升級後 `preview`、`build`、既有 E2E 全部重驗；CF Dashboard 的 build command 不需變更，
+  但要確認 Workers Builds 仍解析得到 workspace 相依。
+
+## 模型規定（使用者硬性要求，沿用 M10～M15、B1～B9）
+
+- 每個 change 由**一個 opus leader**（`Agent` tool、`subagent_type: general-purpose`、`model: 'opus'`）執行。
+- leader 派工依 `execution-plan.md` 的 Roles：Implementer `sonnet`、Spec Reviewer `sonnet`、
+  Code-Quality／Final Reviewer `opus`，升級照 Escalation 規則。
+- **每次 Agent 呼叫都必須明確帶 `model` 參數；任何情況不得使用 `fable` 做實作**（fable 只當 coordinator）。S0 的 spike 同樣派 opus。
+- 後端測試可派 project subagent `hono-test-writer`，仍須明確帶 `model`。
+- 備案（2026-11-08 教訓）：巢狀 leader 若連續兩次被 harness 提前交回，改由 coordinator 依 `execution-plan.md`
+  直接派 Implementer／Reviewer，模型規定不變。**leader 執行中不要傳訊息給它。**
+
+## 執行模式
+
+- **不用 git worktree**（沿用 2026-09-03 使用者指示）。所有 apply 在主 repo 切 `change/<change-id>` 分支；
+  各 change 的 `environment.md` 宣告主 repo 路徑，寫法照 `openspec/changes/archive/2026-11-29-add-scoreboard-recording/environment.md`。
+  代價：leader 執行期間 coordinator 不得改動 repo 內任何檔案（含本檔）。
+- **逐組制**：派工單位是 tasks.md 的 `§` 群組；組內逐 task 真紅燈 TDD、逐 task commit（`test:`、`feat:` 各一）；
+  Stage 1／Stage 2 整組審；群組間序列。
+- **重負載一律雙鎖**（E2E、全套 eslint、全套 vitest、build；單檔測試除外），順序固定：
+  ```bash
+  /tmp/lock-fast.sh nextjspickball "<說明>"
+  python3 /Users/m2_24gb/Desktop/project/mini4wd/app/scripts/heavy.py --label nextjspickball -- <指令>
+  /tmp/heavy-lock.sh release nextjspickball
+  ```
+  取鎖後仍要 `uptime` 確認 load < 20；不得在 `heavy.py` 內再包 `heavy.py`。
+  `/tmp` 重開機會清空：2026-12-04 時 `/tmp/heavy-lock.sh` 存在、**`/tmp/lock-fast.sh` 不存在，開工前需重建**
+  （與 `heavy-lock.sh` 同一把 mkdir 鎖 `/tmp/heavy-compute.lock`，改為每秒輪詢）。
+
+## 每開一個新 change 的標準流程
+
+**一次只開一個。前一個合併、封存並刪分支之後才開下一個。**
+
+0. **propose**（每波開頭）：`/opsx:propose` 逐一產出該波的 change（八份 artifact），每份過兩輪審查，
+   最後做跨 change 交叉檢查（檔案重疊矩陣、Requirement 重疊、矛盾、namespace 命名衝突），結果寫入本檔「跨 change 對齊提醒」，
+   `DO_NOT_TRACK=1 openspec validate --strict` 全過後 commit 進 `main`。
+   delta spec 以 **ADDED Requirement 為主**（「英文語系呈現」類情境），盡量不改既有中文 Requirement 的內文。
+1. 開工前查殘留 process（兩個指令都要跑），只 kill 路徑含 `Desktop/project/nextjs-pickball` 的 PID，禁止 `pkill -f`：
+   ```bash
+   lsof -i :3005 -i :8787
+   ps aux | grep -E "next-server|wrangler|workerd|playwright" | grep -v grep
+   ```
+2. 開分支：
+   ```bash
+   git status --porcelain      # 必須為空
+   git switch -c change/<change-id> main
+   ```
+3. 用「Leader prompt 模板」啟動 opus leader。**派出後不結束回合、不改動 repo**；停擺偵測門檻 3 小時。
+4. leader 回報完成後，**coordinator 獨立驗證**（不採信回報；重負載指令照「執行模式」雙鎖）：
+   ```bash
+   git branch --show-current         # change/<change-id>
+   git status --porcelain            # 必須為空
+   git diff main --stat -- pnpm-lock.yaml '**/package.json'   # 只能出現 proposal 宣告的相依變動
+   git diff main --stat -- '*.test.ts' '*.test.tsx' 'nextjs-pickball/tests/**'   # 既有測試檔的變動 MUST 都列在 design.md
+   pnpm -r exec tsc --noEmit         # exit 0
+   pnpm --filter ./hono-pickball typecheck          # exit 0（含 test/ 型別）
+   pnpm --filter ./packages/pickball-core typecheck # exit 0（含 test/ 型別）
+   pnpm --filter ./nextjs-pickball lint             # 0 errors，warning 數不得多於基線
+   pnpm test                         # 三個 workspace 全綠，檔數／測試數 ≥ 前一棒
+   pnpm build                        # 並檢查前端路由表：除 /health 外兩個語系皆為靜態
+   DO_NOT_TRACK=1 openspec validate <change-id> --strict
+   # E2E：依 project 分開跑；webkit／mobile-safari 各分 3 份（每份不得超過 64 條，超過改 4 份）
+   for p in chromium firefox mobile-chrome user-data recording i18n; do pnpm --filter ./nextjs-pickball exec playwright test --workers=1 --project=$p; done
+   for p in webkit mobile-safari; do for i in 1 2 3; do pnpm --filter ./nextjs-pickball exec playwright test --workers=1 --project=$p --shard=$i/3; done; done
+   ```
+   另外：tasks.md 勾選數與 `git log main..HEAD` 對得上；抽 2～3 個 RED commit 用 `git show <commit>^:<path>` 複驗；
+   `hardcodedHan` 允許清單相對 `main` 只減不增；`messages/en.json` 內不含中日韓字元（允許清單除外）。
+5. **verify**：在 change 分支上跑 `/opsx:verify`，依「verify 規則」處理（最多四輪，未解項目留紀錄）；期間改過程式碼就在最新 HEAD 重跑步驟 4 的 E2E。
+6. 合併回本機 `main`（**不 push**；commit 訊息不加任何 attribution／footer 行）：
+   ```bash
+   git switch main
+   git merge --no-ff change/<change-id> -m "feat(i18n): 合併<一句話說明>（<Ln>）"
+   ```
+   合併後複驗 `pnpm -r exec tsc --noEmit` 與 `pnpm test`，無迴歸才算完成。
+7. `/opsx:archive`（逐棒封存，下一波 propose 以已封存的主 spec 為基準）。封存後
+   `DO_NOT_TRACK=1 openspec validate --all --strict`，並以 root `CLAUDE.md` 的 python 計數法確認主 spec 零重複標題
+   （**不要用 `sort | uniq -d`**）。
+8. 刪分支：`git branch -d change/<change-id>`。
+9. 更新本檔「狀態快照」「各棒紀錄」「`main` 品質基線」並 commit（`docs: runbook 記錄 <Ln> 完成`）。
+10. 下一棒。
+
+測試不綠就**不合併**，回報使用者。E2E 失敗不得自行判定為雜訊：先隔離重跑並看 `uptime`，證據留存。
+
+## Leader prompt 模板
+
+> 佔位符：`<change-id>`、`<Ln>`。「術語表」一節要整段貼在模板後面。
+
+```
+你是 openspec change `<change-id>`（<Ln>）的 apply 階段 leader。你的工作：在主 repo 的
+change/<change-id> 分支上，依 /opsx:apply 流程與該 change 的 execution-plan 把全部 task 做完
+（TDD、依 execution-plan 逐組派 subagent、兩階段審查、Final Code Review），全部 commit
+在 change 分支上，最後回報。
+
+## 環境（已就緒，不要重建）
+- 工作位置：主 repo /Users/m2_24gb/Desktop/project/nextjs-pickball，已切到分支
+  change/<change-id>（用 git branch --show-current 確認）。本批不用 git worktree：
+  禁止 git worktree add、禁止切換分支、禁止 git merge、禁止 git push。
+- environment.md 宣告的路徑就是主 repo，apply Step 0 的 cwd 檢查直接通過。
+- 禁止改動 i18n-runbook-l1-l9.md 與 openspec/changes/ 下其他 change 的目錄；禁止手改 openspec/specs/ 主 spec。
+- 前端 dev server :3005、後端 :8787。禁止把任何密碼、secret 寫進會被 commit 的檔案或 commit 訊息。
+- 禁止對遠端 CF 資源執行任何操作（deploy、d1 create、--remote、secret put）；只允許 --local 與 --dry-run。
+
+## 流程
+1. 讀 .claude/commands/opsx/apply.md，照它的步驟執行，change 名稱固定為 <change-id>。
+   openspec CLI 在 repo root 執行並帶 DO_NOT_TRACK=1。
+2. Step 0：git status --porcelain 乾淨、分支正確；pnpm install（之後 git status 仍須乾淨，
+   除非本 change 的 proposal 宣告新增相依）；跑完整 pnpm test 取得 baseline，回填 environment.md
+   的 Verification 並 commit。後端測試若噴 listen EPERM 127.0.0.1 是沙箱擋 localhost，放行重跑再判定。
+3. 完整讀取 change 的所有 artifact。tasks §1 的「對齊 main」與「Context7 查證」每一項都要實際做
+   （next-intl 的 API 一律以 Context7 查到的現行文件為準，不憑記憶）；查證結果與 design 假設不同時，
+   記進 design.md Open Questions 並 commit，再開始 §2。
+4. 嚴格照 execution-plan.md 執行逐組派工、兩階段審查、Escalation 與 Final Code Review；
+   派工時要求的內容全部貼完整原文給 subagent，不可只給路徑。群組之間序列，禁止平行派 Implementer。
+5. 派出 subagent 之後不可以結束回合。等長指令時留在同一回合輪詢，不可丟給背景 process 後結束回合。
+   脈絡將盡就在派下一組之前乾淨停止：把狀態寫進 design.md 的 ## Open Questions 並 commit 後回報。
+
+## 模型規定（使用者硬性要求）
+- 你自己跑在 opus。每次呼叫 Agent tool 必須明確帶 model 參數，值依 execution-plan 的 Roles
+  （Implementer sonnet、Spec Reviewer sonnet、Code-Quality／Final opus，升級照 Escalation）。
+  任何情況不得使用 fable，也不得省略 model 參數。
+
+## 本批（雙語系）硬規則——原樣寫進每一張派工單
+- 中文文案逐字不變（含全形標點與空白）：搬進 messages/zh-TW.json 是搬移，不是改寫。
+- 既有測試檔不得修改；確有必要時先停下來回報，經 leader 確認並逐檔記入 design.md 才可改。
+- messages/en.json 不得殘留中文、不得留 TODO 或佔位字串；譯名一律依下方「術語表」，表內沒有的新術語回報 leader 補表。
+- 英文單複數用 ICU plural，不得用字串相加拼句子；日期數字格式化一律帶 locale。
+- 非 React 模組（lib/**、hooks/** 的純函式、@pickball/core）不得 import next-intl 的 hook：
+  回傳 key／code＋參數，由元件層翻譯。
+- 禁止直接 import next/link 與 next/navigation 的 useRouter／usePathname／redirect，一律用 @/i18n/navigation。
+- 每個 layout／page 都要維持靜態產出：不得在 request config 讀 cookie／header；改完跑 build 看路由表。
+- hardcodedHan 允許清單只減不增；本組負責的目錄先從允許清單移除（紅燈）再搬字串（綠燈）。
+- 台灣在地內容（市場價格等）的英文版必須明確標示為台灣價格、幣別 NT$。
+
+## 派工單必帶（每張都要）
+- 指令裡禁止 cd，一律用絕對路徑。
+- 單檔測試：pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/<workspace> test --run <路徑>
+  （--run 前不可加 --；不要用 pnpm --dir <root> --filter，cwd 不在 root 時會 No projects matched 且 exit 0）。
+- RED 與對應 GREEN 在同一個任務內連續完成，不得停在 RED 狀態結束（Stop hook 會擋主 worktree 的 tsc 紅燈）。
+- Implementer 交件前自跑 mutation 並列出「幾次／改什麼／是否轉紅」；Stage 2 Reviewer 獨立再做，
+  逐分支逐欄位機械盤點，不採信 Implementer 自述。mutation harness 三重落地檢查：
+  src.count(old) == 1、替換後 new != old、git --no-pager diff --stat -- <file> 有輸出。
+- 紅燈宣稱一律用 git show <commit>^:<path> 機械複驗；查核不過改標 regression guard。嚴禁改斷言偽造紅燈。
+- Stage 1 Reviewer 額外逐條核對：英文譯文與術語表一致、en 與 zh-TW 的 key 與 ICU 參數一致、中文值與搬移前的字面量相同。
+- 逐 task commit：test: 一個、feat: 一個。註解只寫「為什麼」，用繁體中文（台灣用語）。commit 訊息不加任何 footer。
+- 編輯器診斷不可信，一律以 tsc exit code 為準。
+- 重負載（E2E、全套 eslint、全套 vitest、build）雙鎖：/tmp/lock-fast.sh nextjspickball "<說明>" →
+  python3 /Users/m2_24gb/Desktop/project/mini4wd/app/scripts/heavy.py --label nextjspickball -- <指令> →
+  /tmp/heavy-lock.sh release nextjspickball；取鎖後 uptime load < 20 才跑。
+- 跑 E2E 前後用 lsof＋ps 清殘留，只 kill 路徑含本 repo 的 PID，禁止 pkill -f。
+  E2E 指令：pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball exec playwright test --workers=1 [--project=…] [樣式…]
+- E2E 失敗不得自行判定為雜訊，證據上報 coordinator 裁定。
+
+## 專案硬規則
+- TDD 三步與「紅燈要是真的」見 root CLAUDE.md；前端例外層見 nextjs-pickball/CLAUDE.md；
+  後端測試慣例見 hono-pickball/CLAUDE.md；核心套件見 packages/pickball-core/CLAUDE.md。
+- 新增 hooks/use*.ts 時照 delta 同步 pickleball-guide-page 的 hooks 歸屬清單（hooksInventory.test.ts 會擋）。
+- tasks.md checkbox 完成一個勾一個。Commit 用 Conventional Commits、繁體中文。
+```
+
+## 術語表（初稿，L1、L2 propose 時以實際文案校正；之後只增不改，改動需記入各棒紀錄）
+
+| 中文 | 英文 | 備註 |
+|---|---|---|
+| 匹克球 | pickleball | 小寫，句首才大寫 |
+| 首頁／完整體驗／計分板／測驗／對戰分配 | Home／Tour／Scoreboard／Quiz／Matchmaker | navbar 五個項目 |
+| 參賽者 | player | |
+| 名單 | roster | |
+| 回合、本輪 | round | |
+| 場地 | court | |
+| 場次 | match | |
+| 強度分數 | rating | |
+| 暫停出場 | sitting out | |
+| 單打／雙打 | singles／doubles | |
+| 目標分數 | target score | 例：Play to 11 |
+| 計時回合 | timed round | |
+| 歷史紀錄／統計／資料 | History／Stats／Data | 對戰分配分頁名稱 |
+| 匯入／匯出／備份 | import／export／backup | |
+| 本機資料／雲端 | data on this device／cloud | |
+| 訪客 | guest | |
+| 廚房（非截擊區） | the Kitchen (Non-Volley Zone) | 首次出現寫全稱 |
+| 兩跳規則 | Two-Bounce Rule | 依 USA Pickleball 規則書用語 |
+| 發球／接發球 | serve／return | |
+| 台灣市場價格 | Taiwan market prices (NT$) | 使用者定案：必須標示台灣 |
+| 語系切換鈕上的語言名稱 | 繁體中文／English | 各自以該語言書寫，不翻譯 |
+
+規則用語一律對照 USA Pickleball 官方規則書的英文說法，不自行直譯。
+
+## 教訓（沿用，細節見兩份歸檔手冊的「教訓」節）
+
+1. 兩個 leader 同時在同一個工作樹會互相污染：派新 leader 前確認前一個已停、`ps` 無殘留。
+2. 判斷 subagent 卡住只能看 transcript 最後一筆是「發出指令後再無後續」且 process 已消失；tsc／lint／E2E 本來就會長時間無輸出。
+3. tasks.md 勾選數常落後於實際 commit：續跑前以 `git log main..HEAD` 為準補勾。
+4. Implementer 自述的 mutation 結果不可採信。
+5. spec 自身的內部矛盾要到 apply 才現形：Stage 1 Reviewer 授權裁決，leader 同步回 delta spec。
+6. E2E 一律 `pnpm --filter ./nextjs-pickball exec playwright test --workers=1`；`test:e2e -- --workers=1` 旗標會失效。
+7. 清 process 禁止 `pkill -f`；指令裡的 `cd` 會觸發權限提示讓背景 agent 卡死。
+8. service binding 失敗先找重複的 dev server（root `CLAUDE.md`）。
+9. WebKit 單一 browser 超過 64 個 context 會卡住；load average > 20 就等。
+10. 審查者只跑指定 spec 檔時抓不到跨頁回歸：**合併前全瀏覽器 gate 不可省**。
+11. 擷取 Playwright 摘要時加 `NO_COLOR=1`，否則 ANSI 碼會吃掉摘要行。
+12. 主 spec 不可直接編輯；稽核重複標題不要用 `sort | uniq -d`。
+
+## `main` 品質基線
+
+> S0 開始前由 coordinator 在 `main` 實測填入；之後每棒合併後重量一次，數字只能增加不能減少（skipped 數不變）。
+> 下列為 2026-11-28 `add-scoreboard-recording` Step 0 的數字，**僅供對照，不可當作基線**。
+
+```
+（2026-11-28 參考值，非本批基線）
+前端單元   122 檔 / 1205 測試
+後端單元   28 檔 / 238 測試
+核心單元   10 檔 / 31 測試
+tsc／兩個 workspace 的 typecheck   皆 exit 0
+lint       0 errors / 3 warnings
+E2E        playwright test --list：914 tests in 28 files
+```
+
+另需記錄的本批專屬基線：`next build` 路由表（各頁靜態／動態）、`/` 與 `/scoreboard` 的 HTML 大小（gzip）。
+
+## 跨 change 對齊提醒
+
+（各波 propose 的交叉檢查結果寫在這裡。）
+
+## 各棒紀錄
+
+（每棒完成後追加：合併與封存的 commit、tasks 數、測試數、verify 各輪數字、遺留事項。）
+
+## 後續候選（不在本批範圍）
+
+- sitemap、robots、Open Graph 圖片與 `metadataBase`。
+- 第三種語系（架構已可容納，只需新增 `messages/<locale>.json` 與資料模組）。
+- 依瀏覽器語言自動導向（若 D2 採建議值而日後想開）。
+
+## 非目標
+
+- 不翻譯使用者自己輸入的資料（參賽者名稱等）。
+- 不翻譯後端的內部錯誤與 log、程式碼註解、`openspec/`、`docs/` 與各 `CLAUDE.md`（維持繁體中文）。
+- 不為英文版另設網域，也不做右到左語系支援。
