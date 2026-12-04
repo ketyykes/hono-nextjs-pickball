@@ -1,3 +1,4 @@
+import type { CoreErrorCode } from "@pickball/core/api/errors";
 import type { SubmitScoreResponse } from "@pickball/core/api/round";
 import { submitScore, VALIDATE_SCORE_FAILURE_CODE } from "@pickball/core/matchmaker/round";
 import type { Player } from "@pickball/core/matchmaker/types";
@@ -20,11 +21,14 @@ export interface SubmitScoreForUserInput {
 	roundVersion: number;
 }
 
-/** invalid 對應 400（比分格式錯誤），conflict 對應 409（版本、場次狀態或歷史主鍵衝突）。 */
+/**
+ * invalid 對應 400（比分格式錯誤），conflict 對應 409（版本、場次狀態或歷史主鍵衝突）。
+ * code 只在失敗源自核心時才有；版本不符、整批守衛與主鍵衝突不是核心造成，一律省略該鍵。
+ */
 export type SubmitScoreOutcome =
 	| { kind: "ok"; value: SubmitScoreResponse }
-	| { kind: "invalid" }
-	| { kind: "conflict" };
+	| { kind: "invalid"; code?: CoreErrorCode }
+	| { kind: "conflict"; code?: CoreErrorCode };
 
 /** 只供測試：afterRead 在「讀取並計算完成、batch 送出前」執行，用來模擬另一個請求插隊。 */
 export interface SubmitScoreOptions {
@@ -71,7 +75,9 @@ export async function submitScoreForUser(
 		now: now.toISOString(),
 	});
 	if (!result.ok) {
-		return INVALID_BODY_CODES.includes(result.code) ? { kind: "invalid" } : { kind: "conflict" };
+		const kind = INVALID_BODY_CODES.includes(result.code) ? "invalid" : "conflict";
+		// errorCode 在型別上可選；缺值時省略鍵，不帶 code: undefined
+		return result.errorCode === undefined ? { kind } : { kind, code: result.errorCode };
 	}
 
 	await options.afterRead?.();

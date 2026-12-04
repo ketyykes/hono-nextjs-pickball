@@ -1,4 +1,4 @@
-import { API_ERROR_CODES } from "@pickball/core/api/errors";
+import { API_ERROR_CODES, type ApiErrorBody } from "@pickball/core/api/errors";
 import { HistoryQuerySchema } from "@pickball/core/api/history";
 import { MAX_PLAYERS_PER_IMPORT, PLAYER_IMPORT_BODY_LIMIT_BYTES, PlayerImportRequestSchema } from "@pickball/core/api/players";
 import { MatchSlotPutRequestSchema, RoundPutRequestSchema, SubmitScoreRequestSchema } from "@pickball/core/api/round";
@@ -121,10 +121,18 @@ export const matchmakerRoutes = new Hono<SessionAppEnv>()
 				roundVersion,
 			});
 			if (outcome.kind === "invalid") {
-				return c.json({ error: API_ERROR_CODES.INVALID_BODY }, 400);
+				const body: ApiErrorBody =
+					outcome.code === undefined
+						? { error: API_ERROR_CODES.INVALID_BODY }
+						: { error: API_ERROR_CODES.INVALID_BODY, code: outcome.code };
+				return c.json(body, 400);
 			}
 			if (outcome.kind === "conflict") {
-				return c.json({ error: API_ERROR_CODES.VERSION_CONFLICT }, 409);
+				const body: ApiErrorBody =
+					outcome.code === undefined
+						? { error: API_ERROR_CODES.VERSION_CONFLICT }
+						: { error: API_ERROR_CODES.VERSION_CONFLICT, code: outcome.code };
+				return c.json(body, 409);
 			}
 			return c.json(outcome.value);
 		},
