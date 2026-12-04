@@ -35,8 +35,10 @@ python3 /Users/m2_24gb/Desktop/project/mini4wd/app/scripts/heavy.py --label next
 
 ## Verification
 
-- **Baseline tests**：（tasks 1.1 實跑後回填；預期與 runbook「`main` 品質基線」相同：前端 138 檔／1258 測試、後端 28／238、核心 10／31；tsc 三段 exit 0；lint 0 errors／3 warnings；`--list` 922 tests：五個瀏覽器 project 各 173、user-data 49、recording 8；HTML gzip `/` 20,851 B、`/matchmaker` 3,596 B）
-- **Initial commit hash**：（tasks 1.1 回填分支起點的 SHA）
+- **Baseline tests**（2026-12-04 tasks 1.1 於 `5a9554a` 雙鎖實測）：前端 138 檔／1258 測試、後端 28／238、核心 10／31 全綠；tsc 三段（`-r exec tsc`、hono typecheck、core typecheck）皆 exit 0；lint 0 errors／3 warnings；`playwright test --list` 922 tests in 29 files（chromium／firefox／webkit／mobile-chrome／mobile-safari 各 173、user-data 49、recording 8）。
+  build 路由表：○ `/`、`/_not-found`、`/login`、`/matchmaker`（含 data／history／players／stats）、`/quiz`、`/tour`；ƒ `/api/[[...route]]`、`/health`、`/scoreboard`。
+  HTML gzip（`gzip -9 -c <檔> | wc -c`）：`index.html` 20,749 B、`matchmaker.html` 3,592 B（runbook 基線的 20,851／3,596 為不同壓縮參數，C14 以本行為比較基準）。
+- **Initial commit hash**：`5a9554a`
 - **Worktree path** (absolute): `/Users/m2_24gb/Desktop/project/nextjs-pickball`（主 repo，非 linked worktree）
 
 ## Teardown
