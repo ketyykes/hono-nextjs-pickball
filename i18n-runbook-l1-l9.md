@@ -19,7 +19,7 @@
 | 開工 | 使用者 2026-12-04 指示「先做 S0 即可」；同日稍晚以 `/goal` 指示「完成這份手冊」＝**明示開工，L1～L9、S1 一路執行** |
 | S0 spike | **完成（2026-12-04）**，結果見「S0 結果」；`spike/i18n-routing` 分支已刪除 |
 | propose | Wave 1（L1）完成；Wave 2（L2、L3）propose 完成（`b9a79d2`，各兩輪審查）；Wave 3（L4～L9）待 L3 封存後 |
-| apply | L1 完成（合併 `cecb1d8`、封存 `f918806`，2026-12-05）；**L2 進行中**（分支 `change/i18n-site-shell`） |
+| apply | L1 完成（合併 `cecb1d8`、封存 `f918806`，2026-12-05）；**L2 進行中**（分支 `change/i18n-site-shell`）。⚠️ `main` 目前含 L1 迴歸（OpenNext 下 SSG 頁 404），修正在 L2，**L2 合併前 `main` 不可 push** |
 | `main` 品質基線 | 2026-12-05 L1 合併後實測，見「`main` 品質基線」 |
 | push | 本批全程不 push（D3）；由使用者決定何時 push |
 | 終點 | 使用者 2026-12-04 指示：**做到 push 前為止**；**S1 由 coordinator 代驗**（含英文文案審查），不等使用者瀏覽 `/en` |
@@ -496,6 +496,10 @@ hreflang 與 `og:locale`；`hardcodedHan` 允許清單收斂到最終狀態；`i
    pnpm test                         # 三個 workspace 全綠，檔數／測試數 ≥ 前一棒
    rm -rf nextjs-pickball/.next && pnpm build   # 並檢查前端路由表：除 /health、/scoreboard、404 外兩個語系皆為 ●
    DO_NOT_TRACK=1 openspec validate <change-id> --strict
+   # preview（workerd）curl 矩陣：MUST 在最終 HEAD 跑（verify／gate 期間改過程式碼就在新 HEAD 重跑）。
+   # 後端 pnpm dev:api（:8787）；前端 opennextjs-cloudflare build && preview --port 8790；
+   # 兩語系各頁 200 且 lang／title 正確、/zh-TW 307、未知路徑與 /foo.txt 為完整 404、/api/health 200、無 Set-Cookie。
+   # （L1 教訓：preview 驗收早於最後一個程式碼 commit，合併後才發現 SSG 頁在 workerd 全部 404；E2E 用 dev server 抓不到）
    ```
    另外：tasks.md 勾選數與 `git log main..HEAD` 對得上；抽 2～3 個 RED commit 用 `git show <commit>^:<path>` 複驗；
    `hardcodedHan` 允許清單相對 `main` 只減不增（自 L3 起以涵蓋範圍判定）；`messages/en.json` 內不含中日韓字元（允許清單除外）。
@@ -667,6 +671,8 @@ change/<change-id> 分支上，依 /opsx:apply 流程與該 change 的 execution
 10. 審查者只跑指定 spec 檔時抓不到跨頁回歸：**合併前全瀏覽器 gate 不可省**。
 11. 擷取 Playwright 摘要時加 `NO_COLOR=1`，否則 ANSI 碼會吃掉摘要行。
 12. 主 spec 不可直接編輯；稽核重複標題不要用 `sort | uniq -d`。
+13. **preview（workerd）驗收必須在最終 HEAD 重跑**：L1 verify 第 1 輪加的 `dynamicParams = false` 在 `next start` 與 E2E（dev server）下都正常，
+    但 OpenNext 未設 incrementalCache 時讓所有 SSG 頁回 404；L2 leader 跑 preview 才發現（`main` 當時含此迴歸，未 push）。
 
 ## `main` 品質基線
 
@@ -733,6 +739,8 @@ spec       validate --all --strict：1 passed／23 failed（皆 warning；基線
   404 按鈕抽成 client 元件 `NotFoundActions`（server component 內 `Button asChild` 包 next-intl `Link` 會在 hydration 偶發 Slot 錯誤）；
   `ReloadOnPathnameChange` 處理從 404 離開時畫面停留的問題；每頁只傳該頁 namespace（`i18n/client-namespaces.ts`＋`pickMessages`）。
 - 規則調整：2026-12-05 起 E2E 只在合併前跑一次（使用者指示）；L1 的 apply 階段仍照舊規則跑了部分 E2E。
+- **合併後發現的迴歸（L2 apply 期間）**：verify 第 1 輪 S1 加的 `dynamicParams = false`（`06fd522`）使 OpenNext preview 下所有 SSG 頁回 404；
+  coordinator 的獨立驗證與 gate 都沒在最終 HEAD 跑 preview 而漏掉。裁定：在 OpenNext 設定 incrementalCache（保留 `dynamicParams = false`），修正併入 L2（tasks §9）。
 
 ## 後續候選（不在本批範圍）
 
