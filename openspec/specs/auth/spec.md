@@ -505,7 +505,7 @@ hydration 完成後 React 依 client 快照重新 render，此時才反映提示
 
 ### Requirement: 本機測試帳號登入頁
 
-`/login` SHALL 由 `nextjs-pickball/app/[locale]/login/page.tsx` 提供，匯出 `metadata` 且 `robots.index` 為 `false`（登入頁不進搜尋索引），
+`/login` SHALL 由 `nextjs-pickball/app/[locale]/login/page.tsx` 提供，匯出依語系的 `generateMetadata`（`title` 取翻譯檔 `login.metaTitle`，中文為「登入 | 匹克球指南」），回傳的 `robots.index` 為 `false`（登入頁兩個語系皆不進搜尋索引），
 不列入 `SiteNavbar` 的 `NAV_LINKS`。頁面內容由 `nextjs-pickball/components/auth/LoginForm.tsx` 依 `useSession` 呈現：
 
 - `loading`：不顯示表單（避免閃現）。
@@ -524,11 +524,12 @@ hydration 完成後 React 依 client 快照重新 render，此時才反映提示
   - 兩者皆為 `false` 時顯示「此環境未開放登入」。
 
 錯誤訊息 MUST 以 `role="alert"` 呈現。UI 文案 SHALL NOT 含 emoji。
+上列中文文案 MUST 取自翻譯檔（`login` namespace；「登入」「登出」「已登入：<name>」與 navbar 帳號入口共用 `account` namespace），原始碼 SHALL NOT 寫死，中文值與變更前逐字相同；`app/[locale]/login/page.tsx` 以巢狀 `NextIntlClientProvider` 傳 `CLIENT_NAMESPACES.login`。英文版見「英文語系的登入頁」。
 
 #### Scenario: 登入頁不進搜尋索引
 
-- **WHEN** 檢查 `app/login/page.tsx` 的匯出
-- **THEN** `metadata.robots` 含 `index: false`，`metadata.title` 為非空字串
+- **WHEN** 以 `params` 為 `{ locale: "zh-TW" }` 呼叫 `nextjs-pickball/app/[locale]/login/page.tsx` 匯出的 `generateMetadata`
+- **THEN** 回傳值的 `robots` 含 `index: false`，`title` 為非空字串
 - **驗收**：`nextjs-pickball/app/[locale]/login/page.test.ts`，it 名稱「/login 匯出 metadata 且 robots.index 為 false」
 
 #### Scenario: 載入中不顯示表單也不顯示未開放訊息
@@ -827,3 +828,28 @@ Google 授權完成後由 better-auth 的 callback 設定 session cookie 並導�
 - **WHEN** `signOut()` 的請求分別回 200 與 500
 - **THEN** 回 200 時提示被清除；回 500 時提示仍在
 - **驗收**：`nextjs-pickball/lib/auth/session-client.test.ts`，it 名稱「signOut 成功時清除上次登入提示，失敗時保留」
+
+### Requirement: 英文語系的登入頁
+
+`/en/login` SHALL 與 `/login` 使用同一個頁面檔與 `LoginForm`，行為（登入方式的顯示規則、送出、錯誤分類、Google 導回網址）完全相同，只有文案依語系：`<title>`「Sign In | Pickleball Guide」；未開放「Sign-in is not available in this environment」；帳密錯誤「Incorrect email or password」；其他失敗「Sign-in failed. Please try again later.」；Google 失敗「Google sign-in failed. Please try again later.」；按鈕「Sign in with Google」「Sign in」「Sign out」；欄位「Email」「Password」；已登入「Signed in as <name>」與連結「Back to home」（`/en`）。`main` 內可見文字 SHALL NOT 含中日韓字元。
+
+#### Scenario: 英文語系的登入表單
+
+- **GIVEN** 測試語系設為 `en`；`useSession` 回傳啟用且未登入，`signInMethods` 為 `{ google: true, emailPassword: true }`
+- **WHEN** 渲染 `LoginForm`
+- **THEN** 存在名稱為「Sign in with Google」與「Sign in」的按鈕、label 為「Email」「Password」的欄位；`container.textContent` 不含中日韓字元
+- **驗收**：`nextjs-pickball/components/auth/LoginForm.en.test.tsx`，it 名稱「英文語系的登入表單欄位與按鈕為英文」
+
+#### Scenario: 英文語系的錯誤與狀態訊息
+
+- **GIVEN** 測試語系設為 `en`
+- **WHEN** 依序以 `signInWithEmail` 回 `invalid-credentials`、`unavailable`、`failed` 送出表單；`startGoogleSignIn` 回 `{ ok: false }` 時點擊 Google 按鈕；`useSession` 回 `authEnabled: false`；`useSession` 回已登入（`name` 為「Tester」）
+- **THEN** `role="alert"` 依序為「Incorrect email or password」「Sign-in is not available in this environment」「Sign-in failed. Please try again later.」「Google sign-in failed. Please try again later.」；未啟用時顯示「Sign-in is not available in this environment」；已登入時顯示「Signed in as Tester」、名稱為「Back to home」的連結與「Sign out」按鈕
+- **驗收**：`nextjs-pickball/components/auth/LoginForm.en.test.tsx`，it 名稱「英文語系的錯誤訊息為英文」與「英文語系的未開放與已登入狀態為英文」
+
+#### Scenario: 英文登入頁端到端
+
+- **GIVEN** 前後端 dev server 皆已啟動；以 `page.route` 讓 `/api/session` 回啟用且未登入、`signInMethods` 為 `{ google: true, emailPassword: true }`
+- **WHEN** 開啟 `/en/login`
+- **THEN** `<html lang="en">`、`<title>` 為「Sign In | Pickleball Guide」；`main` 內可見「Sign in with Google」按鈕與「Email」欄位；`main` 的 `innerText` 不含中日韓字元
+- **驗收**：`nextjs-pickball/tests/e2e/i18n/login.spec.ts`，test 名稱「英文登入頁的標題、表單與按鈕為英文且不含中日韓字元」

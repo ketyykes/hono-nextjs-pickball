@@ -16,7 +16,7 @@ TBD - created by archiving change site-not-found-and-nav-active. Update Purpose 
 
 內容要求：
 
-- `not-found.tsx` MUST 匯出 `metadata`，其 `title` 為「找不到頁面 | 匹克球指南」（與其他頁 `<頁名> | 匹克球指南` 的格式一致），值取自 `nextjs-pickball/messages/zh-TW.json` 的 `notFound.metaTitle`。實際回應的文件 `<title>` 由 `global-not-found.tsx` 的 `generateMetadata` 依語系產生，中文版 MUST 為同一字串。
+- `not-found.tsx` MUST 匯出依語系的 `generateMetadata`（經 `nextjs-pickball/i18n/page-metadata.ts`），`title` 取自翻譯檔的 `notFound.metaTitle`，中文為「找不到頁面 | 匹克球指南」（與其他頁 `<頁名> | 匹克球指南` 的格式一致）；SHALL NOT 以匯入整份翻譯檔的方式取靜態值。實際回應的文件 `<title>` 由 `global-not-found.tsx` 的 `generateMetadata` 依語系產生，中文版 MUST 為同一字串。
 - MUST 以 `<main>` 包住內容，內含恰一個 `h1`「找不到這個頁面」與一段中文說明（說明網址不存在或連結已失效）。
 - MUST 提供至少兩個導回連結：「回首頁」指向 `/`、「前往對戰分配」指向 `/matchmaker`（英文語系分別為 `/en`、`/en/matchmaker`）。兩者 MUST 以 `nextjs-pickball/components/ui/button.tsx` 的 `Button asChild` 包 `@/i18n/navigation` 的 `Link` 呈現（沿用站內既有按鈕元件，SHALL NOT 另寫按鈕樣式；`Link` 依目前語系補前綴，見 `i18n`「站內導覽保留目前語系」）。
 - 直接開啟或從站內導覽進入 404 頁時 MUST 正常渲染（`h1` 可見），SHALL NOT 出現 `Slot failed to slot onto its children` 執行期錯誤。因此兩顆導回按鈕 MUST 放在 client 元件 `nextjs-pickball/components/layout/NotFoundActions.tsx`（按鈕文字由 `not-found.tsx` 取自翻譯檔後以 props 傳入）：server component 內的 `@/i18n/navigation` `Link` 取語系時會 suspend，被 `Button asChild` 包住時，404 文件載入後的 hydration 偶發上述錯誤。站內導覽到未匹配路徑時 Next 一律改為整頁載入（不存在 soft navigation），因此兩種進入方式走的是同一條文件載入路徑。
@@ -36,8 +36,8 @@ TBD - created by archiving change site-not-found-and-nav-active. Update Purpose 
 
 #### Scenario: 404 頁匯出中文 metadata 標題
 
-- **WHEN** 匯入 `nextjs-pickball/app/[locale]/not-found.tsx` 的 `metadata`
-- **THEN** `metadata.title` 為字串「找不到頁面 | 匹克球指南」
+- **WHEN** 以 `params` 為 `{ locale: "zh-TW" }` 呼叫 `nextjs-pickball/app/[locale]/not-found.tsx` 匯出的 `generateMetadata`
+- **THEN** 回傳值的 `title` 為字串「找不到頁面 | 匹克球指南」
 - **驗收**：`nextjs-pickball/app/[locale]/not-found.test.tsx`，it 名稱「404 頁匯出中文 metadata 標題」
 
 #### Scenario: 404 頁顯示中文標題、說明與兩個導回連結
@@ -94,7 +94,7 @@ TBD - created by archiving change site-not-found-and-nav-active. Update Purpose 
 
 ### Requirement: 英文語系的 404 頁
 
-`/en/` 底下的未匹配路徑（例如 `/en/no-such-page`、`/en/matchmaker/xyz`）SHALL 由 `nextjs-pickball/app/global-not-found.tsx` 以英文渲染 404 頁：HTTP 狀態 `404`、`<html lang="en">`、`<title>` 為「Page Not Found | Pickleball Guide」、`main` 內恰一個 `h1`「Page not found」、一段英文說明，以及導回連結「Back to home」（`/en`）與「Go to Matchmaker」（`/en/matchmaker`）。這些內容 MUST 在伺服器回應的 HTML 內即完整存在，SHALL NOT 為錯誤外殼（`<html id="__next_error__">`）；`main` 內可見文字 SHALL NOT 含中日韓字元。navbar 照常顯示（其英文化屬後續 change）。 `/en/<帶副檔名路徑>` 不在此列（已知例外，見「全站未匹配路由顯示中文 404 頁」）。
+`/en/` 底下的未匹配路徑（例如 `/en/no-such-page`、`/en/matchmaker/xyz`）SHALL 由 `nextjs-pickball/app/global-not-found.tsx` 以英文渲染 404 頁：HTTP 狀態 `404`、`<html lang="en">`、`<title>` 為「Page Not Found | Pickleball Guide」、`main` 內恰一個 `h1`「Page not found」、一段英文說明，以及導回連結「Back to home」（`/en`）與「Go to Matchmaker」（`/en/matchmaker`）。這些內容 MUST 在伺服器回應的 HTML 內即完整存在，SHALL NOT 為錯誤外殼（`<html id="__next_error__">`）；`main` 內可見文字 SHALL NOT 含中日韓字元。navbar 照常顯示（文案依語系，見 `site-navbar`）。 `/en/<帶副檔名路徑>` 不在此列（已知例外，見「全站未匹配路由顯示中文 404 頁」）。
 
 #### Scenario: 英文語系的 404 元件以英文呈現
 

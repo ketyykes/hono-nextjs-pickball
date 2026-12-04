@@ -155,7 +155,8 @@ Depends on: §7
   - 收斂：兩輪 0／2／3 → 0／0／4，全部修正或寫明處置（design「Verify 處置紀錄」）；無未解 critical。
 - [x] 8.9 驗收（指令）C5，全瀏覽器 gate（coordinator）：清 `.next` 後依序跑八個 project（`NO_COLOR=1`）；本 change 新增的 7 條 E2E 在此首次執行；結果寫在本 task 後方。失敗不得自行判定為雜訊，須雙鎖單獨重跑並附證據；英文 navbar 窄螢幕失敗時依 design「navbar 英文連結的窄螢幕字級」的 ①② 處置
   - 結果（coordinator，2026-12-05，雙鎖，HEAD `0106439`，之後只有文件 commit）：chromium 173、firefox 160＋13 skipped、mobile-chrome 170＋3 skipped、user-data 49、recording 9、i18n 24、webkit 三份 53／50／57（skipped 5／8／0）、mobile-safari 三份 53／50／57（skipped 5／8／0），全部 0 failed。
-- [ ] 8.10 合併（coordinator）：在 `main` 執行 `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball merge --no-ff change/i18n-site-shell` → 清 `.next` → archive；**不 push**
+- [x] 8.10 合併（coordinator）：在 `main` 執行 `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball merge --no-ff change/i18n-site-shell` → 清 `.next` → archive；**不 push**
+  - 結果：2026-12-05 合併為 `487d4fb`；合併後 install、tsc exit 0，`pnpm test` 前端 161／1313、後端 28／238、核心 10／31 全綠。
 
 ## 9. OpenNext 預產頁快取（L1 迴歸修正）
 Depends on: 8.7（coordinator 2026-12-05 裁定併入本 change；8.6 依賴本節）

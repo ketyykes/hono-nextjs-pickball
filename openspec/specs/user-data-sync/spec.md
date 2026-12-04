@@ -309,18 +309,18 @@ MUST NOT throw，回傳以下其一：
 雲端 hook SHALL 對外回報 `SyncStatus`（`nextjs-pickball/lib/sync/sync-status.ts`）：
 `local`（本機模式）、`loading`（雲端載入中）、`synced`（已與雲端一致）、`saving`（儲存中）、`retrying`（儲存失敗、等待重試）、
 `conflict`（版本衝突，已重新載入）、`load-failed`（載入失敗）、`rejected`（雲端拒絕儲存）。
-同檔 SHALL 匯出 `syncStatusMessage(status): string | null`，文案固定如下（MUST 逐字）：
+同檔 SHALL 匯出 `syncStatusMessageKey(status)`，回傳翻譯檔 `sync` namespace 的 key（型別以 `import type` 自 `nextjs-pickball/messages/zh-TW.json` 推導）或 `null`，SHALL NOT 回傳文案本身（見 `i18n`「非 React 模組以翻譯 key 回傳使用者文案」）。中文文案在 `messages/zh-TW.json`，固定如下（MUST 逐字）；英文見「英文語系的同步提示與本機備援提示」：
 
-| 狀態 | 文案 |
-|---|---|
-| `local`、`synced`、`saving` | `null`（不顯示） |
-| `loading` | 正在載入雲端資料… |
-| `retrying` | 尚未儲存到雲端，將自動重試 |
-| `conflict` | 資料已在其他裝置更新，已重新載入最新資料 |
-| `load-failed` | 無法載入雲端資料，請重新整理頁面 |
-| `rejected` | 雲端拒絕儲存，請重新整理頁面 |
+| 狀態 | key | 中文文案 |
+|---|---|---|
+| `local`、`synced`、`saving` | `null` | （不顯示） |
+| `loading` | `loading` | 正在載入雲端資料… |
+| `retrying` | `retrying` | 尚未儲存到雲端，將自動重試 |
+| `conflict` | `conflict` | 資料已在其他裝置更新，已重新載入最新資料 |
+| `load-failed` | `loadFailed` | 無法載入雲端資料，請重新整理頁面 |
+| `rejected` | `rejected` | 雲端拒絕儲存，請重新整理頁面 |
 
-`nextjs-pickball/components/sync/SyncStatusNotice.tsx` SHALL 以 `role="status"` 呈現非 `null` 的文案，文案為 `null` 時不渲染任何元素。
+`nextjs-pickball/components/sync/SyncStatusNotice.tsx` SHALL 以 `useTranslations("sync")` 取得 key 對應的文案並以 `role="status"` 呈現，key 為 `null` 時不渲染任何元素。
 本機模式（`local`）下頁面 SHALL NOT 渲染任何同步相關元素或屬性（含 `data-sync-status`），使訪客的 DOM 與本 change 前相同。
 唯一例外是本機備援時 root layout 的本機提示（`LocalFallbackBanner`，見「session 無法確認時的阻擋畫面與本機備援」）：它不帶 `data-sync-status`，只在使用者明確選擇先用這台裝置的資料之後出現；
 訪客（未登入、auth 停用、沒有上次登入提示）SHALL NOT 看到它。
@@ -330,7 +330,7 @@ MUST NOT throw，回傳以下其一：
 
 #### Scenario: 只有需要使用者注意的狀態才有文案
 
-- **WHEN** 對八種狀態逐一呼叫 `syncStatusMessage`
+- **WHEN** 對八種狀態逐一呼叫 `nextjs-pickball/tests/zh-text/sync-status.ts` 的 `syncStatusMessage`（以 `syncStatusMessageKey` 取 key 後讀 `messages/zh-TW.json` 的 `sync` namespace）
 - **THEN** `local`、`synced`、`saving` 回 `null`，其餘五種回上表文案（逐字比對）
 - **驗收**：`nextjs-pickball/lib/sync/sync-status.test.ts`，it 名稱「local、synced、saving 不顯示提示，其餘狀態各有固定文案」
 
@@ -1032,9 +1032,9 @@ batch 本身拋出的其他錯誤（非整批守衛違規）MUST 照常回 500�
 **顯示狀態與判斷**（`nextjs-pickball/lib/sync/sync-status.ts`）：
 
 - `type DataStatus = SyncStatus | "pending" | "unavailable"`（`unavailable` 見「session 無法確認時的阻擋畫面與本機備援」）；`SyncStatus` 的 8 個值與其固定文案不變。
-- `DATA_PENDING_MESSAGE` 為「正在載入資料…」，是等待中唯一的文案（不指涉本機或雲端：伺服器輸出對訪客與登入者相同）。
+- 等待中的文案為翻譯檔的 `sync.dataPending`（中文「正在載入資料…」），是等待中唯一的文案（不指涉本機或雲端：伺服器輸出對訪客與登入者相同）；`sync-status.ts` SHALL NOT 匯出該字串，測試比對中文時經 `nextjs-pickball/tests/zh-text/sync-status.ts` 的 `DATA_PENDING_MESSAGE` 取得（值讀自 `messages/zh-TW.json`）。
 - `isContentBlocked(status: DataStatus): boolean`：`pending`、`unavailable`、`loading`、`load-failed` 為 true，其餘為 false。所有「以提示取代主要內容」的判斷 MUST 使用它，SHALL NOT 各自內聯比較。唯一例外是 `components/matchmaker/RemoteHistoryView.tsx` 內雲端歷史專屬的那一處（`syncStatus === "loading" || syncStatus === "load-failed"`，test-plan C7 已豁免）：該元件只在雲端模式掛載，狀態來自 `useRemoteHistory`，型別為 `SyncStatus` 而不含 `pending`，不可能出現等待中；本 change 不改該檔（Impact「不改」清單），改用 `isContentBlocked` 也不會改變任何行為。
-- `nextjs-pickball/components/sync/SyncStatusNotice.tsx` 的 `status` 型別為 `DataStatus`；`pending` 時以既有 `role="status"` 外觀顯示 `DATA_PENDING_MESSAGE`；`unavailable` 的呈現見「session 無法確認時的阻擋畫面與本機備援」。
+- `nextjs-pickball/components/sync/SyncStatusNotice.tsx` 的 `status` 型別為 `DataStatus`；`pending` 時以既有 `role="status"` 外觀顯示 `sync.dataPending` 的文案；`unavailable` 的呈現見「session 無法確認時的阻擋畫面與本機備援」。
 
 **選擇器的等待中結果**：
 
@@ -1059,7 +1059,7 @@ batch 本身拋出的其他錯誤（非整批守衛違規）MUST 照常回 500�
 
 #### Scenario: pending 與 loading、load-failed 同樣取代內容且有獨立文案
 
-- **WHEN** 以 `SyncStatus` 的八個值與 `pending` 分別呼叫 `isContentBlocked`，並讀取 `DATA_PENDING_MESSAGE`（`unavailable` 見「session 無法確認時的阻擋畫面與本機備援」）
+- **WHEN** 以 `SyncStatus` 的八個值與 `pending` 分別呼叫 `isContentBlocked`，並讀取 `tests/zh-text/sync-status.ts` 的 `DATA_PENDING_MESSAGE`（`unavailable` 見「session 無法確認時的阻擋畫面與本機備援」）
 - **THEN** 只有 `pending`、`loading`、`load-failed` 為 true；`DATA_PENDING_MESSAGE` 為「正在載入資料…」，與 `loading` 的固定文案不同
 - **驗收**：`nextjs-pickball/lib/sync/sync-status.test.ts`，it 名稱「pending、loading、load-failed 取代內容，pending 的文案為正在載入資料」
 
@@ -1224,15 +1224,15 @@ batch 本身拋出的其他錯誤（非整批守衛違規）MUST 照常回 500�
 前端 MUST 先擋住資料畫面，SHALL NOT 自動改用本機資料、SHALL NOT 交出本機資料、SHALL NOT 發出任何使用者資料請求；只有使用者按下按鈕「先用這台裝置的資料」才進入本機備援。
 沒有上次登入提示時 session 請求失敗仍 fail-closed 為 auth 停用（訪客），直接顯示本機資料，SHALL NOT 出現本 Requirement 的提示、按鈕或本機提示。
 
-**顯示狀態與文案**（`nextjs-pickball/lib/sync/sync-status.ts`）：
+**顯示狀態與文案**（`nextjs-pickball/lib/sync/sync-status.ts` 與翻譯檔）：
 
 - `unavailable` 是 `DataStatus` 的值（不是 `SyncStatus`：雲端 hook 不會回報它），`isContentBlocked("unavailable")` 為 true。
-- 同檔 SHALL 匯出 `LOCAL_FALLBACK_ACTION_LABEL`（「先用這台裝置的資料」）與 `LOCAL_FALLBACK_NOTICE`（「目前連不上雲端，修改只會存在這台裝置。重新整理會再次連線雲端，請先到「資料」頁匯出 JSON 備份，連線後再選擇備份檔匯入雲端」），是本 Requirement 唯一新增的兩個文案；
-  無法確認時的提示文字 MUST 沿用既有 `syncStatusMessage("load-failed")`（「無法載入雲端資料，請重新整理頁面」），不另立文案。E2E MUST 匯入常數，不抄字面值。
-  `LOCAL_FALLBACK_NOTICE` 同時是備援期間的備份提醒：重新整理並連上雲端後，資料頁「匯出 JSON」匯出的是雲端資料、本機資料沒有任何匯出入口，且「匯入本機資料到雲端」在雲端已有資料時會被拒絕，
+- 按鈕文字為翻譯檔的 `sync.localFallbackAction`（中文「先用這台裝置的資料」），本機提示為 `localFallback.notice`（中文「目前連不上雲端，修改只會存在這台裝置。重新整理會再次連線雲端，請先到「資料」頁匯出 JSON 備份，連線後再選擇備份檔匯入雲端」），是本 Requirement 唯一新增的兩個文案；`sync-status.ts` SHALL NOT 匯出這兩個字串，測試比對中文時經 `nextjs-pickball/tests/zh-text/sync-status.ts` 的 `LOCAL_FALLBACK_ACTION_LABEL`、`LOCAL_FALLBACK_NOTICE` 取得；
+  無法確認時的提示文字 MUST 沿用既有 `load-failed` 的 key（`sync.loadFailed`，「無法載入雲端資料，請重新整理頁面」），不另立文案。E2E MUST 自 `tests/zh-text/sync-status.ts` 匯入常數，不抄字面值。
+  本機提示同時是備援期間的備份提醒：重新整理並連上雲端後，資料頁「匯出 JSON」匯出的是雲端資料、本機資料沒有任何匯出入口，且「匯入本機資料到雲端」在雲端已有資料時會被拒絕，
   所以文案 MUST 提醒使用者在重新整理**之前**先到「資料」頁（導覽名稱，見 `lib/matchmaker/section-nav.ts`）匯出 JSON 備份，連線後再於同頁「JSON 完整備份」區塊選擇備份檔匯入雲端（雲端已有資料時走附加流程）。
   本機備援期間儲存模式為 `"local"`，「匯出 JSON」匯出本機資料；提示只改文字，SHALL NOT 加連結或按鈕。
-- `SyncStatusNotice` 在 `unavailable` 時以既有 `role="status"` 外觀顯示上述 load-failed 文案，並在該 `role="status"` 元素**之外**渲染一顆 `<button type="button">`，文字為 `LOCAL_FALLBACK_ACTION_LABEL`，按下 MUST 呼叫 `chooseLocalFallback()`。
+- `SyncStatusNotice` 在 `unavailable` 時以既有 `role="status"` 外觀顯示上述 load-failed 文案，並在該 `role="status"` 元素**之外**渲染一顆 `<button type="button">`，文字為 `sync.localFallbackAction` 的文案，按下 MUST 呼叫 `chooseLocalFallback()`。
   按鈕 SHALL NOT 放在 `role="status"` 元素內（live region 內的互動元素會隨內容更新被重複朗讀）。其他狀態 SHALL NOT 渲染此按鈕。
 
 **使用端**：
@@ -1246,13 +1246,13 @@ batch 本身拋出的其他錯誤（非整批守衛違規）MUST 照常回 500�
 **本機備援**：
 
 - 按下按鈕後快照為 `{ status: "loading", localFallback: true }`，儲存模式為 `"local"`：各頁依本機模式顯示本機資料（本機讀入規則不變），使用者的修改只寫入本機；本次頁面期間不會被晚到的 session 回應切回雲端。
-- `nextjs-pickball/components/sync/LocalFallbackBanner.tsx`（client 元件，掛在 `nextjs-pickball/app/site-document.tsx` 的 `<body>` 內；該檔由 `nextjs-pickball/app/[locale]/layout.tsx` 與 `nextjs-pickball/app/global-not-found.tsx` 共用，因此兩個語系與 404 頁都有此提示）MUST 只在本機備援快照時渲染 `role="status"` 的提示，文字為 `LOCAL_FALLBACK_NOTICE`；
+- `nextjs-pickball/components/sync/LocalFallbackBanner.tsx`（client 元件，掛在 `nextjs-pickball/app/site-document.tsx` 的 `<body>` 內；該檔由 `nextjs-pickball/app/[locale]/layout.tsx` 與 `nextjs-pickball/app/global-not-found.tsx` 共用，因此兩個語系與 404 頁都有此提示）MUST 只在本機備援快照時渲染 `role="status"` 的提示，文字為 `localFallback.notice` 的文案；
   它 MUST 以固定定位呈現、不佔版面（計分板 `h-dvh` 的零垂直捲動版面不受影響）、不攔截指標事件（不擋住下方操作）、列印時隱藏，且層級 MUST 低於計分板專注模式操作列（`z-40`）與對話框遮罩（`z-50`）——不得蓋住計分操作列或浮在對話框之上；計分板專注模式（`html` 帶 `sb-focus`）時 MUST 移到浮動操作列上方，文字不被操作列遮住。其他快照（含伺服器輸出與 hydration 那次 render）SHALL NOT 渲染任何元素，因此不影響 hydration。
 - 已知取捨：navbar `AccountEntry` 與登入頁 `LoginForm` 只看 `status === "loading"`，在無法確認與本機備援時仍顯示載入中佔位（沒有登入或登出入口）；重新整理頁面即重新確認 session。
 
 #### Scenario: 無法確認的顯示狀態取代內容且新文案為固定值
 
-- **WHEN** 呼叫 `isContentBlocked("unavailable")`，並讀取 `LOCAL_FALLBACK_ACTION_LABEL`、`LOCAL_FALLBACK_NOTICE` 與 `syncStatusMessage("load-failed")`
+- **WHEN** 呼叫 `isContentBlocked("unavailable")`，並讀取 `tests/zh-text/sync-status.ts` 的 `LOCAL_FALLBACK_ACTION_LABEL`、`LOCAL_FALLBACK_NOTICE` 與 `syncStatusMessage("load-failed")`
 - **THEN** `isContentBlocked` 為 true；兩個常數依序為「先用這台裝置的資料」與「目前連不上雲端，修改只會存在這台裝置。重新整理會再次連線雲端，請先到「資料」頁匯出 JSON 備份，連線後再選擇備份檔匯入雲端」；load-failed 文案仍為「無法載入雲端資料，請重新整理頁面」
 - **驗收**：`nextjs-pickball/lib/sync/sync-status.test.ts`，it 名稱「unavailable 取代內容，按鈕與本機提示文案為固定值」
 
@@ -1545,3 +1545,35 @@ AppendImportRequestSchema = { players: PlayerWriteSchema[], history: MatchHistor
 - **WHEN** 以 `checkAppendLimits` 判定：參賽者段、參賽者對照段、歷史段各自恰為 1,900,000 位元組與各自多 1 位元組；參賽者恰 500 位與 501 位（其中有同名，去重後少於 500 位）；參賽者段與歷史段各約 1,200,000 位元組（加總超過上限）
 - **THEN** 恰為上限、500 位與各段各自未超過者 `ok` 為 true 且 `segments` 等於 `serializeAppendSegments` 的輸出；任一段多 1 位元組或 501 位者 `ok` 為 false
 - **驗收**：`packages/pickball-core/test/api/import-limits.test.ts`，it 名稱「checkAppendLimits 三段各自恰為上限時通過，多一位元組或超過 500 位參賽者即不通過」
+
+### Requirement: 英文語系的同步提示與本機備援提示
+
+英文語系下，`SyncStatusNotice` 與 `LocalFallbackBanner` SHALL 以 `messages/en.json` 的同一組 key（`sync`、`localFallback` namespace）呈現英文文案，可見文字 SHALL NOT 含中日韓字元。`sync` 登記於 `CLIENT_NAMESPACES.matchmaker` 與 `scoreboard`，`localFallback` 登記於 `shell`。顯示規則、`role`、按鈕位置與 `data-sync-status` 與中文版相同。英文值：`loading`「Loading cloud data…」、`loadFailed`「Couldn't load cloud data. Please refresh the page.」、`dataPending`「Loading data…」、`localFallbackAction`「Use data on this device for now」，其餘依 `messages/en.json`。
+
+#### Scenario: 英文語系的同步提示與按鈕
+
+- **GIVEN** 測試語系設為 `en`，`chooseLocalFallback` 被替換為假函式
+- **WHEN** 依序以 `loading`、`pending`、`unavailable` 渲染 `SyncStatusNotice`
+- **THEN** `role="status"` 依序為「Loading cloud data…」「Loading data…」「Couldn't load cloud data. Please refresh the page.」；`unavailable` 時存在名稱為「Use data on this device for now」的按鈕
+- **驗收**：`nextjs-pickball/components/sync/SyncStatusNotice.en.test.tsx`，it 名稱「英文語系的同步提示與先用這台裝置的資料按鈕為英文」
+
+#### Scenario: 英文語系的本機備援提示
+
+- **GIVEN** 測試語系設為 `en`；`useSession` 回傳本機備援快照
+- **WHEN** 渲染 `LocalFallbackBanner`
+- **THEN** `role="status"` 的文字等於 `messages/en.json` 的 `localFallback.notice`，且不含中日韓字元
+- **驗收**：`nextjs-pickball/components/sync/LocalFallbackBanner.en.test.tsx`，it 名稱「英文語系的本機備援提示為英文」
+
+#### Scenario: 英文語系在 JavaScript 載入前的等待中提示
+
+- **GIVEN** 前後端 dev server 皆已啟動，停用 JavaScript
+- **WHEN** 開啟 `/en/matchmaker` 與 `/en/scoreboard`
+- **THEN** 兩頁都有 `[data-sync-status="pending"]` 元素，且可見文字「Loading data…」
+- **驗收**：`nextjs-pickball/tests/e2e/i18n/sync.spec.ts`，test 名稱「英文語系在 JavaScript 載入前的等待中提示為英文」
+
+#### Scenario: 英文語系在 session 無法確認時的提示與本機備援
+
+- **GIVEN** 訪客；以 `addInitScript` 寫入上次登入提示；`/api/session` 一律回 500
+- **WHEN** 開啟 `/en/matchmaker/players`，等到提示出現後按下「Use data on this device for now」
+- **THEN** 按下前 `main[data-sync-status="unavailable"]` 內 `role="status"` 為「Couldn't load cloud data. Please refresh the page.」；按下後頁面可見 `localFallback.notice` 的英文文案
+- **驗收**：`nextjs-pickball/tests/e2e/i18n/sync.spec.ts`，test 名稱「英文語系在 session 無法確認時的提示、按鈕與本機備援提示為英文」

@@ -197,9 +197,9 @@ root path（`GET /`）SHALL 回傳 404，且此為**刻意行為**。文件與�
 
 `/health` SHALL 於每次 request 即時經 `HONO_API` binding 檢查通路，MUST 宣告 `export const dynamic = "force-dynamic"`，SHALL NOT 於 build 期預渲染（屆時無 binding 的 runtime context）。
 
-`/health` MUST 匯出 `metadata` 且 `robots.index` MUST 為 `false` —— 這是內部診斷頁，不應進搜尋索引。此 noindex 要求**只對 `/health` 成立**，`/quiz`、`/scoreboard`、`/tour` 是公開內容頁不得比照（英文版上線前的語系層 noindex 見 `i18n`，與此無關）。
+`/health` MUST 匯出依語系的 `generateMetadata`，回傳的 `robots.index` MUST 為 `false` —— 這是內部診斷頁，不應進搜尋索引。此 noindex 要求**只對 `/health` 成立**，`/quiz`、`/scoreboard`、`/tour` 是公開內容頁不得比照（英文版上線前的語系層 noindex 見 `i18n`，與此無關）。
 
-`metadata.title` 在英文版上線前為預設語系（zh-TW）的靜態值，取自 `nextjs-pickball/messages/zh-TW.json` 的 `health.metaTitle`，原始碼 SHALL NOT 寫死該中文字串；改為依語系產生的 `generateMetadata` 屬後續 change。
+`title` 依語系取自翻譯檔的 `health.metaTitle`（中文「API 連線狀態 | 匹克球指南」、英文「API Connection Status | Pickleball Guide」，經 `nextjs-pickball/i18n/page-metadata.ts`），原始碼 SHALL NOT 寫死，也 SHALL NOT 以匯入整份翻譯檔的方式取靜態值。
 
 `/health` SHALL NOT 列入 `SiteNavbar` 的 `NAV_LINKS`。
 
@@ -207,8 +207,8 @@ root path（`GET /`）SHALL 回傳 404，且此為**刻意行為**。文件與�
 
 #### Scenario: 匯出 noindex metadata
 
-- **WHEN** 檢查 `/health` 模組的匯出
-- **THEN** `metadata.robots.index === false`，且 `metadata.title` 為非空字串
+- **WHEN** 以 `params` 為 `{ locale: "zh-TW" }` 呼叫 `/health` 模組匯出的 `generateMetadata`
+- **THEN** 回傳值的 `robots.index === false`，且 `title` 為非空字串
 - **驗收**：`nextjs-pickball/app/[locale]/health/page.test.ts`，it 名稱「/health 匯出 metadata 且 robots.index 為 false」與「/health metadata 具備可辨識的 title」
 
 #### Scenario: 不於 build 期預渲染
