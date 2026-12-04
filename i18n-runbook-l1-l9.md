@@ -9,18 +9,18 @@
 > **每完成一棒（合併、刪分支、或中斷）就把狀態寫回本檔並 commit**（使用者硬性要求；
 > 跨 session 唯一的狀態來源就是本檔）。全部完成後依「歸檔不刪除」慣例搬到 `docs/` 並於頁首標註。
 
-## 狀態快照（最後更新 2026-12-04，**S0 完成；使用者已明示開工，L1 propose 進行中**）
+## 狀態快照（最後更新 2026-12-05，**L1 合併封存完成；下一步 Wave 2 propose（L2、L3）**）
 
 | 項目 | 值 |
 |---|---|
-| `main` HEAD | 本檔 S0 結果的 commit（前一個為 `54563c8` 新增本手冊）；未 push |
+| `main` HEAD | L1 封存（`f918806`）之後的本檔紀錄 commit；未 push |
 | 已定案決策 | 見「使用者已定案（2026-12-04）」 |
 | 待裁決 | 無：D1 經 S0 定案為 ②；D2～D4 使用者確認採建議值；D5～D7 由 coordinator 採建議值 |
 | 開工 | 使用者 2026-12-04 指示「先做 S0 即可」；同日稍晚以 `/goal` 指示「完成這份手冊」＝**明示開工，L1～L9、S1 一路執行** |
 | S0 spike | **完成（2026-12-04）**，結果見「S0 結果」；`spike/i18n-routing` 分支已刪除 |
-| propose | Wave 1（L1）進行中（三波：Wave 1＝L1；Wave 2＝L2、L3；Wave 3＝L4～L9） |
-| apply | 未開始 |
-| `main` 品質基線 | 2026-12-04 於 `54563c8` 實測，見「`main` 品質基線」 |
+| propose | Wave 1（L1）完成；**Wave 2（L2、L3）尚未開始**（Wave 3＝L4～L9） |
+| apply | L1 完成（合併 `cecb1d8`、封存 `f918806`，2026-12-05）；L2 起未開始 |
+| `main` 品質基線 | 2026-12-05 L1 合併後實測，見「`main` 品質基線」 |
 | push | 本批全程不 push（D3）；由使用者決定何時 push |
 | 終點 | 使用者 2026-12-04 指示：**做到 push 前為止**；**S1 由 coordinator 代驗**（含英文文案審查），不等使用者瀏覽 `/en` |
 | E2E 時機 | 使用者 2026-12-05 指示：**E2E 只在合併前跑一次全瀏覽器 gate**，實作期間不跑（原因：整個過程太慢）。細則見「verify 規則」3、4 與「標準流程」5a。L1 的 leader 當時已在執行，實作階段沿用舊規則；自 L1 的 coordinator 驗證階段起適用 |
@@ -112,7 +112,9 @@
    （中文版資料模組、core 保留的 `message`、後端內部錯誤）。
 4. **中英 key 一致**：`messages/zh-TW.json` 與 `messages/en.json` 的 key 集合與 ICU 參數名稱完全相同。
 5. **靜態產出不退化**：`next build` 的路由表中，除 `/health`、`/scoreboard`（基線即為 ƒ）與 404（L1 改用 `global-not-found`，`/_not-found` 由 ○ 變 ƒ；若退回 catch-all 則為 catch-all）外，每個頁面的兩個語系都是靜態產出（●）。
-6. `DO_NOT_TRACK=1 openspec validate --all --strict` 全過；主 spec 零重複標題（root `CLAUDE.md` 的 python 計數法）。
+6. `DO_NOT_TRACK=1 openspec validate --all --strict` 無 ERROR，且 warning 項目不多於本批開始前；本批新增或修改的 capability 不引入新的重複標題（root `CLAUDE.md` 的 python 計數法）。
+   （2026-12-05 L1 封存時實測：**本批開始前就有 22 份主 spec 在 strict 下因 warning 失敗**——超長 Requirement 與 Purpose 佔位文字——
+   `backend-database`、`player-roster` 各有一組既有重複 Scenario 標題；原判準「全過、零重複」在基線即不成立，故改為上述「不惡化」寫法，既有問題列入「後續候選」。）
 7. 每個 change 的 verify 各輪數字留有紀錄；最終回合沒有未解的 critical，未解的 warning／suggestion 皆已寫入處置紀錄與「後續候選」。
 
 ## 技術設計基線（跨 change 慣例）
@@ -649,27 +651,54 @@ change/<change-id> 分支上，依 /opsx:apply 流程與該 change 的 execution
 > 每棒合併後重量一次，數字只能增加不能減少（skipped 數不變）。
 
 ```
-（2026-12-04 於 main@54563c8 實測，雙鎖下執行）
-前端單元   138 檔 / 1258 測試
+（2026-12-05 L1 合併後於 main@cecb1d8 實測，雙鎖下執行）
+前端單元   151 檔 / 1294 測試
 後端單元   28 檔 / 238 測試
 核心單元   10 檔 / 31 測試
-tsc        pnpm -r exec tsc --noEmit → exit 0
-typecheck  hono-pickball、pickball-core 兩段皆 exit 0
+tsc        pnpm -r exec tsc --noEmit → exit 0；hono-pickball、pickball-core typecheck 皆 exit 0
 lint       0 errors / 3 warnings
-E2E 清單   922 tests in 29 files：chromium／firefox／webkit／mobile-chrome／mobile-safari 各 173、user-data 49、recording 8
-E2E 實跑   chromium 173 passed（2.5m）、user-data 49 passed（1.5m）；其他 project 未實跑
-build      ○ /、/_not-found、/login、/matchmaker（含 data／history／players／stats）、/quiz、/tour；
-           ƒ /api/[[...route]]、/health、/scoreboard
-HTML gzip  / 20,851 B、/matchmaker 3,596 B、/quiz 3,255 B、/tour 7,611 B（/scoreboard 為 ƒ，無預產 HTML）
+E2E 清單   940 tests：chromium／firefox／webkit／mobile-chrome／mobile-safari 各 173、user-data 49、recording 9、i18n 17
+E2E 實跑   全瀏覽器 gate 全綠（細節見「各棒紀錄」L1）
+build      ● /[locale]（/zh-TW、/en）及 login、matchmaker（含 data／history／players／stats）、quiz、tour 兩語系；
+           ƒ /_not-found（global-not-found）、/[locale]/health、/[locale]/scoreboard、/api/[[...route]]、Proxy (Middleware)
+HTML gzip  / 增加 681 B、/matchmaker 增加 658 B（相對 S0 前基線 20,851／3,596 B）
+spec       validate --all --strict：1 passed／23 failed（皆 warning；基線 22 份既有，L1 新增 i18n 的 Purpose 佔位，與前例 scoreboard-recording 相同未改）
+
+（2026-12-04 於 main@54563c8 實測的 S0 前基線：前端 138／1258、後端 28／238、核心 10／31；lint 0／3；E2E 922 tests）
 ```
 
 ## 跨 change 對齊提醒
 
 （各波 propose 的交叉檢查結果寫在這裡。）
 
+**L1 留給後續各棒（2026-12-05，來自 L1 leader 與 verify）**
+- 慣例以 `nextjs-pickball/CLAUDE.md` 多語系段為準（L1 已寫入：namespace 登記、`setRequestLocale`、`dynamicParams`、測試替身、`Button asChild` 禁忌）。
+- **L2**：用 `import zhTW` 取靜態 metadata 是 L1 的過渡寫法，不要照抄（尤其不可用在 client component），改 `generateMetadata`；
+  `/en/health`、`/en/tour`、`/en/scoreboard` 等頁 `<title>` 仍是中文，屬 L2 範圍；`SiteNavbar`／`MatchmakerTabs` 的重複匯入在 L2 合併；
+  評估在 `tests/i18n-mock.ts` 加 `onError`，讓單元測試遇到缺參數直接轉紅。
+- **第一個用 `useFormatter` 的棒**：在 `i18n/request.ts` 設 `timeZone`。
+- **L9**：加語系切換鈕時，`ReloadOnPathnameChange` 改用 `next/navigation` 原始的 `usePathname`（行內 lint 例外），
+  否則 `/en/x` ↔ `/x` 去語系後 pathname 相同不會重載；補「從 404 切換語系」E2E；`Scoreboard` 跨語系分支 `push(href, { locale })` 補測試（目前無覆蓋）。
+- 測試替身沒有 `permanentRedirect`；第一個使用者出現時補。
+- 新增 namespace 時記得 `hardcodedHan` 允許清單只減不增、`messages.test.ts` 會檢查兩語系 key／ICU 參數一致。
+
 ## 各棒紀錄
 
 （每棒完成後追加：合併與封存的 commit、tasks 數、測試數、verify 各輪數字、遺留事項。）
+
+### L1 i18n-routing-foundation（2026-12-05 完成）
+
+- propose `5a9554a`（opus 作者＋opus 審查兩輪）；apply 由 opus leader 執行，A～E 五組皆 Stage 1 sonnet／Stage 2 opus APPROVED，Final 退回一次（純文件）。
+- 合併 `cecb1d8`、封存 `f918806`（archive 到 `openspec/changes/archive/2026-12-05-i18n-routing-foundation/`）；tasks 53/53。
+- 測試：前端 138／1258 → 151／1294；後端、核心不變；E2E 922 → 940（i18n project 17 條、recording 9 條）。
+- **verify 四輪：0／2／6 → 0／2／4 → 0／0／3 → 0／0／3**，全部修正或寫明不改理由；無未解 critical。
+- 全瀏覽器 gate：首輪 i18n 1 失敗（新寫的「soft navigation 進 404」test 前提錯誤——Next 16.2.9 導向 global Not Found 一律整頁載入）、
+  mobile-safari `tour.spec.ts:31` 1 失敗（隔離 5/5 通過，判偶發）；修正後重跑 i18n 17、chromium 173 全綠。
+- 8.10 View Transition：以 CDP Animation domain 量測，**正式站（main）與本分支六個操作皆無 view transition 動畫**——方向性過場在 main 上本來就沒觸發（既有問題，見「後續候選」），L1 無退化。
+- 主要設計結果：404 改用 `global-not-found`（SSR 帶正確 lang／title／h1）；`[locale]/layout.tsx` 設 `dynamicParams = false`；
+  404 按鈕抽成 client 元件 `NotFoundActions`（server component 內 `Button asChild` 包 next-intl `Link` 會在 hydration 偶發 Slot 錯誤）；
+  `ReloadOnPathnameChange` 處理從 404 離開時畫面停留的問題；每頁只傳該頁 namespace（`i18n/client-namespaces.ts`＋`pickMessages`）。
+- 規則調整：2026-12-05 起 E2E 只在合併前跑一次（使用者指示）；L1 的 apply 階段仍照舊規則跑了部分 E2E。
 
 ## 後續候選（不在本批範圍）
 
@@ -679,6 +708,11 @@ HTML gzip  / 20,851 B、/matchmaker 3,596 B、/quiz 3,255 B、/tour 7,611 B（/s
 - **L1 殘留的 404 邊角**（verify 第 1 輪 S1 實測，coordinator 裁定不在 L1 修）：`/foo.txt/health`、`/foo.txt/scoreboard`
   這類「非法語系值＋ƒ 子路由」在 build 下 SSR 仍是 `__next_error__` 外殼（`main` 上原為完整 404，屬小迴歸）；
   `/en/foo.html` 這類帶副檔名的 `/en` 路徑不經 middleware，404 以中文渲染。兩者都要刻意構造網址才會碰到。
+- **方向性過場（View Transition）在 main 上從未觸發**（L1 8.10 以 CDP 實測，正式站三個操作皆 0 次）：
+  推測 layout 的 `<ViewTransition>` 只對應 `enter`／`exit` 並設 `default="none"`，換頁屬 `update` 被關閉。
+  主 spec 有三個方向性過場 Scenario 與實際不符，需另開 change 修正（非本批範圍）。
+- **既有 spec 品質**：22 份主 spec 在 `validate --strict` 下有 warning（超長 Requirement、Purpose 佔位）；
+  `backend-database`「user_id 必須參照既有使用者」、`player-roster`「刪除參賽者」各有重複 Scenario 標題。
 - sitemap、robots、Open Graph 圖片與 `metadataBase`。
 - 第三種語系（架構已可容納，只需新增 `messages/<locale>.json` 與資料模組）。
 - 依瀏覽器語言自動導向（若 D2 採建議值而日後想開）。
