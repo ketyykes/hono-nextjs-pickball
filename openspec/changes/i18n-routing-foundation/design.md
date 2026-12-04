@@ -493,7 +493,7 @@ apply 時以 `pnpm --filter ./nextjs-pickball exec eslint --print-config compone
   - 根因：next-intl 4.16.3 react-server 版 `createNavigation` 以 async 的 `getServerLocale()`（`await getConfig()`）取語系，`shared/createSharedNavigationFns.js` 第 41–42 行對 Promise 呼叫 `use(...)`，因此 server component 內的 `Link` 會 suspend；被 `Button asChild`（Radix Slot）包住時，Slot 收到的 children 不保證是可直接合併的單一 element，soft navigation 到 404 時偶發失敗。client 版 `Link` 以 `useLocale()` 同步取語系，不會 suspend。（Radix Slot 1.2.5 本身有處理 lazy children，原始碼推論無法完整解釋失敗機制；修正有效的證據是下列實測。）
   - 修法：兩顆按鈕抽成 client 元件 `components/layout/NotFoundActions.tsx`（`Button asChild` 包 client `@/i18n/navigation` 的 `Link`，`href`／`transitionTypes`／`variant` 不變）；文字由 server 的 `not-found.tsx` 以 `t("backHome")`、`t("goMatchmaker")` 取得後用 props 傳入，`notFound` namespace 不進 client provider（`CLIENT_NAMESPACES.shell` 仍為空）。`not-found.tsx` 仍為 server component、仍匯出 `metadata`，翻譯檔與既有兩個 not-found 單元測試 0 變動。
   - 實測（`next dev` :3005，已清 `.next`；一次性 Playwright 腳本自 `/`、`/en` 以 `window.next.router.push` 交替到 `/nope`、`/en/nope`，收集 pageerror）：修正前 18 次中 **6 次** `Slot failed to slot onto its children`（h1 未渲染）；修正後 **40 次 0 次** Slot 錯誤（其中 1 次為 dev 的 global-not-found chunk 載入 `ERR_CONTENT_LENGTH_MISMATCH`，下一輪 20 次未重現，與 Slot 無關）。其餘 console 錯誤皆為後端未啟動的 503 與 404 頁本身的 404 回應。
-  - 守門缺口：拿掉 `NotFoundActions` 的 `"use client"` 時單元測試與 tsc 都抓不到（Stage 2 mutation），只能靠執行期；合併前全瀏覽器 gate 留意 404 相關 test 的 console 是否出現 Slot 錯誤。
+  - 守門：拿掉 `NotFoundActions` 的 `"use client"` 時單元測試與 tsc 都抓不到（Stage 2 mutation），由此 E2E 守門——`tests/e2e/i18n/routing.spec.ts`「從站內 soft navigation 進入 404 頁時正常渲染且不出現 Slot 錯誤」（verify 第 2 輪 S3 新增，合併前全瀏覽器 gate 執行）。錯誤為機率性（修正前約 1/3），該 test 兩個語系各導覽一次，單次執行不保證抓到退化。
 
 ### E 組實作紀錄（6.1～6.6）
 
