@@ -178,6 +178,17 @@ test.describe("404 頁", () => {
 			expect(html).not.toContain("__next_error__");
 		}
 	});
+
+	test("不經語系路由的非法語系網址回 404，SSR HTML 為完整中文 404 頁", async ({ request }) => {
+		// 帶副檔名的網址不經中間件，foo.txt 會直接成為 [locale] 參數
+		const response = await request.get("/foo.txt");
+		expect(response.status()).toBe(404);
+		const html = await response.text();
+		expect(html).toMatch(ZH_LANG_PATTERN);
+		expect(html).toContain("<title>找不到頁面 | 匹克球指南</title>");
+		expect(html).toMatch(/<h1[^>]*>找不到這個頁面<\/h1>/);
+		expect(html).not.toContain("__next_error__");
+	});
 });
 
 test.describe("health 頁", () => {
