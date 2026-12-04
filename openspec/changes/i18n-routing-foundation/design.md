@@ -435,3 +435,16 @@ apply 時以 `pnpm --filter ./nextjs-pickball exec eslint --print-config compone
 - §1.3 Context7 查證 next-intl 4.16.3 的 `createNavigation` 對 `"/#levels"`、`"/#court"` 這類帶 hash 的 `href` 在 `en` 的輸出是 `/en#levels` 還是 `/en/#levels`（spec 兩者皆接受）；`getLocale()` 在 `global-not-found` 的取得方式；`AppConfig` 的宣告位置。
 - §1.4 OpenNext 1.19.11 對 `global-not-found` 的處理（原始碼搜尋結果）。
 - Next 的型別檢查是否接受非 root `not-found.tsx` 匯出 `metadata`（`main` 的 root `not-found.tsx` 可以；搬進 `[locale]` 後若 `next build` 型別檢查拒絕，停下回報，因為牽動既有測試的斷言）。
+
+### apply 階段查證結果（leader，2026-12-04）
+
+- **1.2 對齊 main**：以 python difflib 逐條比對 15 個既有 capability 的 MODIFIED／REMOVED Requirement 與主 spec（主 spec 最後變動為 `4a20eab`，早於本 change propose）。所有差異皆為本 change 刻意修改：路徑插入 `[locale]/`、`site-not-found`／`auth`／`tour-experience`／`user-data-sync`／`api-connectivity` 新增的句子與 Scenario；`pickleball-guide-page` 的 REMOVED 標題在主 spec 存在。無需重新套用。`openspec validate --strict` 通過。
+- **1.3 Context7（`/amannn/next-intl`；Context7 沒有 4.16.3 版本索引，提供的是現行文件）**：
+  ① `AppConfig` 以 `declare module "next-intl" { interface AppConfig { Locale: (typeof routing.locales)[number]; Messages: typeof messages } }` 宣告，文件放在 workspace 根的 `global.ts`／`global.d.ts`，與 design 一致。
+  ② `getPathname({ locale, href })` 依 `localePrefix` 自動補前綴（不得手動加），文件未載明 `"/#levels"` 在 `en` 的輸出是 `/en#levels` 或 `/en/#levels`；spec 兩者皆接受，以 2.1 安裝後的實際輸出為準（由 B 組 `navigation.test.tsx`／E2E 驗證）。`href: "/"` 在 `en` 為 `/en`。
+  ③ `router.push(href, { locale })`、`router.replace("/about", { locale: "de" })`：第二參數物件含 `locale`，其餘選項轉傳 Next router——與 design 一致。
+  ④ 文件建議以 `global-not-found` 處理「中間件未匹配、沒有語系」的請求；async 元件取語系用 `await getLocale()`（由 `i18n/request.ts` 解析）。文件沒有 `global-not-found` 內呼叫 `setRequestLocale` 的範例；design 的寫法（`getLocale()` 後 `setRequestLocale`）以 4.4 關卡實測為準。
+  ⑤ 巢狀 `NextIntlClientProvider` 的 props 為 atomic，`messages` 整包取代、不合併（design 已記載，無變化）。
+  ⑥ `createTranslator({ locale, messages })`、`createFormatter({ locale })` 可在非 React 環境使用（`use-intl/core`；next-intl 主入口亦匯出），與測試替身 Decision 一致。
+  結論：與 design 無衝突。
+- **1.4 OpenNext／Next 對 `global-not-found`**：`@opennextjs/cloudflare` 1.19.11 依賴 `@opennextjs/aws` 4.0.2；兩者原始碼皆無 `global-not-found`／`globalNotFound` 字樣，唯一相關處是 `aws/dist/build/copyTracedFiles.js` 以 `app/_not-found/page` 複製 `_not-found` 路由的追蹤檔。Next 16.2.9 的 `experimental.globalNotFound` 由 `next-app-loader` 與 `config-schema` 處理，把 `app/global-not-found` 編進 `/_not-found` 這個 app 路由；因此 OpenNext 視之為一般的 `_not-found` 頁面（啟用後為 ƒ，由 server function 渲染）。無特別支援也無排除，是否正確以 4.4（dev）與 8.6（preview／workerd）實測為準。`/tmp/lock-fast.sh` 已存在，無需重建。

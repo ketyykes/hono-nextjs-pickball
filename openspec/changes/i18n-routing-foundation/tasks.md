@@ -22,16 +22,16 @@
 
 ## 1. 對齊與基線（leader，不寫產品程式碼）
 
-- [ ] 1.1 確認分支 `change/i18n-routing-foundation`、工作樹除本 change artifact 外乾淨；`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball install` 後 lockfile 零變動；
+- [x] 1.1 確認分支 `change/i18n-routing-foundation`、工作樹除本 change artifact 外乾淨；`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball install` 後 lockfile 零變動；
   雙鎖下跑 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball test`（三組檔數／測試數）、三段 typecheck（C1）、lint（errors／warnings）、`playwright test --list`（各 project 數量）；
   清 `.next` 後雙鎖 build，記錄路由表與 C14 的 HTML gzip 基線（`find .next/server/app -name '*.html'` 找出 `/`、`/matchmaker` 的實際檔名，以 `gzip -9 -c <檔> | wc -c` 量）；與 runbook「`main` 品質基線」比對，回填 environment.md Verification 並 commit（`chore:`）
-- [ ] 1.2 對齊 main：以 python difflib 逐條比對 delta spec 的每個 MODIFIED Requirement 與目前主 spec，除本 change 刻意修改處（路徑插入 `[locale]/`、本 change 新增的句子與 Scenario）外應無差異；若主 spec 已被其他 change 改動，以主 spec 為底重新套用；
+- [x] 1.2 對齊 main：以 python difflib 逐條比對 delta spec 的每個 MODIFIED Requirement 與目前主 spec，除本 change 刻意修改處（路徑插入 `[locale]/`、本 change 新增的句子與 Scenario）外應無差異；若主 spec 已被其他 change 改動，以主 spec 為底重新套用；
   `DO_NOT_TRACK=1 openspec validate i18n-routing-foundation --strict` 通過後 commit（`docs(openspec):`）；差異記入 design.md Open Questions
-- [ ] 1.3 Context7 查證 next-intl 4.16.3（`resolve-library-id` → `query-docs`）並把結論記入 design.md Open Questions：
+- [x] 1.3 Context7 查證 next-intl 4.16.3（`resolve-library-id` → `query-docs`）並把結論記入 design.md Open Questions：
   ① `AppConfig` 的 `Locale`／`Messages` 宣告寫法與檔案位置；② `createNavigation` 的 `Link`／`getPathname` 對 `"/#levels"`、`"/#court"`、`"/"` 在 `en` 的輸出；③ `router.push(href, { locale })` 的參數形狀；
   ④ `getLocale()`／`setRequestLocale` 在 `global-not-found` 的用法與限制；⑤ `NextIntlClientProvider` 巢狀時 `messages` 是否整包取代；⑥ `createTranslator`／`createFormatter` 在非 React 環境的簽名（測試替身用）；
   查無結果或與 design 不符時，以 `node_modules` 內的型別與原始碼為準並記錄；與 design 衝突者回報 coordinator，不自行改 design 的 Decision
-- [ ] 1.4 查證 OpenNext 1.19.11 與 Next 16.2.9 對 `global-not-found` 的處理：在 `node_modules/@opennextjs/cloudflare`、`node_modules/@opennextjs/aws` 與 `node_modules/next/dist` 以 `grep -rn "global-not-found\|globalNotFound"` 搜尋並摘要；
+- [x] 1.4 查證 OpenNext 1.19.11 與 Next 16.2.9 對 `global-not-found` 的處理：在 `node_modules/@opennextjs/cloudflare`、`node_modules/@opennextjs/aws` 與 `node_modules/next/dist` 以 `grep -rn "global-not-found\|globalNotFound"` 搜尋並摘要；
   確認 `/tmp/lock-fast.sh` 存在（不存在則依 runbook「執行模式」重建）；結論記入 design.md Open Questions 並 commit（`docs(openspec):`）
 
 ## 2. 純函式與翻譯檔
