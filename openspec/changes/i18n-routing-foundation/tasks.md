@@ -128,8 +128,9 @@ Depends on: §5
 - [x] 6.1 RED（TDD）：新增 `nextjs-pickball/app/[locale]/not-found.en.test.tsx`，it「英文語系的 404 頁顯示英文標題、說明與兩個導回連結」；單檔紅燈（仍為中文）；commit（`test:`）
 - [x] 6.2 GREEN（TDD）：`app/[locale]/not-found.tsx` 改用 `useTranslations("notFound")`，`metadata.title` 改取 `zh-TW.json` 的 `notFound.metaTitle`（`app/global-not-found.tsx` 已於 4.3 完成，本 task 不改它）；
   單檔綠、搬移後的 `not-found.test.tsx` 綠（內容 0 變動）；雙鎖 `--project=i18n -g "404"` 兩條英文 404 轉綠、`--project=chromium tests/e2e/specs/site-not-found.spec.ts` 綠；tsc exit 0；commit（`feat:`）
-- [ ] 6.3 RED（E2E 驗收）：雙鎖重跑 4.2 的「英文 health 頁主內容為英文且不含中日韓字元」，貼出紅燈（卡片標題仍為中文）；紀錄寫在本 task 後方（無 commit）
-- [ ] 6.4 GREEN（E2E 驗收）：`app/[locale]/health/page.tsx` 改用 `getTranslations({ locale, namespace: "health" })`（ICU 參數名稱照 design），`metadata.title` 改取 `zh-TW.json` 的 `health.metaTitle`；搬移後的 `health/page.test.ts` 綠（內容 0 變動）；該 E2E 與「中文 health 頁…」皆綠；tsc exit 0；commit（`feat:`）
+- [x] 6.3 RED（E2E 驗收）：雙鎖重跑 4.2 的「英文 health 頁主內容為英文且不含中日韓字元」，貼出紅燈（卡片標題仍為中文）；紀錄寫在本 task 後方（無 commit）
+  - 紅燈紀錄（2026-12-05，`--project=i18n tests/e2e/i18n/routing.spec.ts -g health`，已清 `.next`）：「英文 health 頁主內容為英文且不含中日韓字元」失敗，`toContainText("API connection status")` 實得「API 連線狀態okservice：hono-pickball…」，原因是卡片標題與欄位標籤仍為中文，行為不存在；「中文 health 頁的標題與欄位標籤維持原文」為綠（regression guard）。
+- [x] 6.4 GREEN（E2E 驗收）：`app/[locale]/health/page.tsx` 改用 `getTranslations({ locale, namespace: "health" })`（ICU 參數名稱照 design），`metadata.title` 改取 `zh-TW.json` 的 `health.metaTitle`；搬移後的 `health/page.test.ts` 綠（內容 0 變動）；該 E2E 與「中文 health 頁…」皆綠；tsc exit 0；commit（`feat:`）
 - [ ] 6.5 RED（TDD）：新增 `nextjs-pickball/i18n/hardcodedHan.test.ts`（五個 it，名稱逐字照 test-plan；掃描範圍與 AST 規則見 design）；單檔紅燈（允許清單模組不存在）；commit（`test:`）
 - [ ] 6.6 GREEN（TDD）：新增 `i18n/hardcoded-han-allowlist.ts`，項目依 design 初始清單（以掃描結果為準，差異記入 design Open Questions）；不得涵蓋 C13 列出的檔案；單檔綠；tsc exit 0；commit（`feat:`）
 
