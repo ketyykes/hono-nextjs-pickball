@@ -178,6 +178,42 @@ test.describe("404 頁", () => {
 		await expect(page.locator("html")).toHaveAttribute("lang", "en");
 	});
 
+	test("從站內 soft navigation 進入 404 頁時正常渲染且不出現 Slot 錯誤", async ({ page }) => {
+		// 直接開 404 網址（硬載入）不會觸發 Slot 錯誤，必須從已 hydration 的頁面做 client 端導覽；
+		// 該錯誤是機率性的，所以只斷言訊息內容，不對其他 console error（503、404 回應）斷言
+		const errors: string[] = [];
+		page.on("pageerror", (error) => errors.push(error.message));
+		page.on("console", (message) => {
+			if (message.type() === "error") {
+				errors.push(message.text());
+			}
+		});
+
+		const cases = [
+			{ start: "/", target: "/nope", heading: "找不到這個頁面" },
+			{ start: "/en", target: "/en/nope", heading: en.notFound.title },
+		];
+		for (const { start, target, heading } of cases) {
+			await page.goto(start);
+			await page.waitForFunction(() => {
+				const nextWindow = window as unknown as { next?: { router?: { push?: unknown } } };
+				return typeof nextWindow.next?.router?.push === "function";
+			});
+			await page.evaluate((href) => {
+				const nextWindow = window as unknown as { next: { router: { push(href: string): void } } };
+				nextWindow.next.router.push(href);
+			}, target);
+
+			await expect.poll(() => new URL(page.url()).pathname, `${start} 導覽後網址`).toBe(target);
+			await expect(
+				page.getByRole("main").getByRole("heading", { level: 1, name: heading, exact: true }),
+				`${target} h1`,
+			).toBeVisible();
+		}
+
+		expect(errors.filter((message) => message.includes("Slot failed"))).toEqual([]);
+	});
+
 	test("中文未知路徑回 404，SSR HTML 帶 lang zh-Hant、中文 h1 與中文標題", async ({ request }) => {
 		for (const path of ["/no-such-page", "/matchmaker/xyz"]) {
 			const response = await request.get(path);
