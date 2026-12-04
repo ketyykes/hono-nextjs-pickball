@@ -28,7 +28,7 @@
 
 ### Requirement: 非 React 模組以翻譯 key 回傳使用者文案
 
-`nextjs-pickball/lib/**` 與 `hooks/**` 的非 React 模組 SHALL NOT 匯出或回傳使用者可見的文案字串，也 SHALL NOT 匯入 `next-intl`（含型別）或以值匯入翻譯檔；改為回傳翻譯檔的 key，key 的型別以 `import type` 自 `nextjs-pickball/messages/zh-TW.json` 推導（編譯後消失，不進 bundle），需要參數時回傳 `{ key, params }`。由元件層以 `useTranslations(<namespace>)` 呈現。本 change 的案例為 `nextjs-pickball/lib/sync/sync-status.ts` 的 `syncStatusMessageKey`。
+不在 `i18n/hardcoded-han-allowlist.ts` 內的 `nextjs-pickball/lib/**` 與 `hooks/**` 非 React 模組 SHALL NOT 匯出或回傳使用者可見的文案字串，也 SHALL NOT 匯入 `next-intl`（含型別）或以值匯入翻譯檔；改為回傳翻譯檔的 key，key 的型別以 `import type` 自 `nextjs-pickball/messages/zh-TW.json` 推導（編譯後消失，不進 bundle），需要參數時回傳 `{ key, params }`。由元件層以 `useTranslations(<namespace>)` 呈現。仍在允許清單者由負責移除該項的 change 依此改寫。本 change 的案例為 `lib/sync/sync-status.ts` 的 `syncStatusMessageKey`。
 
 #### Scenario: 同步狀態回傳 key 而非文案
 

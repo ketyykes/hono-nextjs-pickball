@@ -165,6 +165,7 @@ matchmaker 的儲存依登入態分流（引擎的分配、評分等純邏輯仍
   - 快取由 `preview` / `deploy` / `upload` 填入，`next build` 不會填；不支援 revalidate / ISR（需要時改用 R2）
   - `app/[locale]/layout.tsx` 的 `dynamicParams = false` 依賴此設定：拿掉它，OpenNext 下所有預產頁都會 404
   - 只有 `pnpm preview`（workerd）驗得到；dev server 與 E2E 抓不到這類問題
+  - push 後必查：CF Dashboard 上 `nextjs-pickball` 的 deploy log 須出現「Populating Workers static assets...」，且正式站 `/`、`/en` 皆回 200（沒填入快取時所有預產頁會 404）
 - `wrangler.jsonc` — `main` 指向 `.open-next/worker.js`，宣告 service binding `HONO_API → hono-pickball`
 - `cloudflare-env.d.ts` — `cf-typegen` 產物（`CloudflareEnv` 介面）；改 `wrangler.jsonc` 後 root hook 會自動重跑，不必手動
 - `types/cloudflare-fetcher.d.ts` — 最小 `Fetcher` 宣告；`cf-typegen` 以 `--include-runtime=false` 產生，因 workers runtime 型別會與 DOM lib 衝突（HTMLRewriter 的 `Element` 會污染全域）

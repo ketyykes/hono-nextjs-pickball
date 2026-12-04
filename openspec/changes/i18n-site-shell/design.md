@@ -479,3 +479,20 @@ export default defineCloudflareConfig({
 - **修法與 commit**：`00b7e33`（RED：`open-next.config.test.ts`）、`2f91874`（GREEN：`open-next.config.ts` 改用靜態資源快取＋`enableCacheInterception: true`）、`58c7ab5`（`nextjs-pickball/CLAUDE.md`）、`5a659b0`（縮排）。Stage 1、Stage 2 皆 APPROVED。
 - **驗收（C15，repo 內、HEAD `5a659b0`）**：所有預產頁 200 且 `x-opennext-cache: HIT`、語系與 `<title>` 正確；ƒ 頁 200；`/zh-TW*` 307；`/no-such-page`、`/en/no-such-page`、`/en/matchmaker/xyz`、`/foo.txt` 皆 404 且為完整 404 頁（無 `__next_error__`）；`/api/health`、`/icon.svg` 200；無 `Set-Cookie`。逐項表格見 tasks 9.6；C13 在同一個 preview 上重驗通過（tasks 8.6）。
 - **仍存風險**：CF Dashboard 的 deploy command 不在 repo 內，無法在本機驗證。push 後須確認 `nextjs-pickball` 的 deploy log 有「Populating Workers static assets...」，並 curl 正式站 `/`、`/en` 為 200（見 Risks）。
+
+## Verify 處置紀錄
+
+### 第 1 輪（0／2／3）
+
+全部只改文件，由 coordinator 直接修正。
+
+- **W1（warning，文件）**「非 React 模組以翻譯 key 回傳使用者文案」寫成全面性條文，但仍在允許清單的 `lib/scoreboard/`、`lib/matchmaker/`、`hooks/useRoundStore.ts`、`hooks/useRemoteRoundStore.ts` 還回傳中文，封存後主 spec 會描述不成立的現況。
+  處置：修正。條文限定為「不在 `i18n/hardcoded-han-allowlist.ts` 內」的模組，並註明仍在清單者由負責移除該項的 change 依此改寫。
+- **W2（warning，文件）**「push 後確認 OpenNext 快取已填入」只寫在會被封存的 design。
+  處置：修正。`nextjs-pickball/CLAUDE.md` 的 OpenNext 段補「push 後必查」：deploy log 須出現「Populating Workers static assets...」、正式站 `/`、`/en` 皆 200；coordinator 另寫進 runbook S1 的 push 步驟。
+- **S1（suggestion，文件）** test-plan 守門 it 的斷言描述仍是逐行比對、C9 未註明多行 import 需人工判讀。
+  處置：修正（test-plan 兩處）。
+- **S2（suggestion，文件）** runbook「Wave 2 交叉檢查與裁定」仍寫 L2 核可 15 項。
+  處置：修正（coordinator 於 runbook 改為 16 項，第 16 項為 `LoginForm.locale.test.tsx`）。
+- **S3（suggestion，文件）** `tests/e2e/i18n/routing.spec.ts:127` 註解「navbar 文案在 L1 仍為中文」已過時；該檔不在核可清單，本棒不改。
+  處置：不改，記入 runbook「後續候選」，由之後動到該檔的棒（預期 L9）順手更正；測試以 href 定位，行為不受影響。
