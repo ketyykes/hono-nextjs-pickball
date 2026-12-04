@@ -139,7 +139,7 @@ p. 派出 subagent 之後不可結束回合；脈絡將盡就在派下一組**�
   - [ ] 錯誤碼命名、`errorCode`／`errorParams` 欄位名、`describeError` 用法在核心、後端、前端與三份 `CLAUDE.md` 一致，可直接作為 L4～L6 範本
   - [ ] 沒有跨組重複的錯誤碼清單或翻譯邏輯（例如後端另列一份 `score.*` 常數）
   - [ ] `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball diff main...HEAD --stat` ⊆ proposal Impact；主 spec、schemas、`docs/`、lockfile 無改動
-  - [ ] 測試檔數＝基線＋前端 5、後端 1、核心 3；既有測試檔只動 1 處
+  - [ ] 測試檔數＝基線＋前端 5、後端 1、核心 3；既有測試檔只動 2 處（各 1 檔 1 處）
 - **SHALL NOT**：重審單一 task 細節。
 
 ## Escalation
