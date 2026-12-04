@@ -163,17 +163,26 @@ Depends on: §7
     `/no-such-page` → 404、`zh-Hant`、`<title>找不到頁面 | 匹克球指南</title>`、h1「找不到這個頁面」；`/en/no-such-page`、`/en/matchmaker/xyz` → 404、`en`、`<title>Page Not Found | Pickleball Guide</title>`、h1「Page not found」；三者皆無 `__next_error__`；
     `/api/health` → 200（Hono JSON，`service: hono-pickball`）；`/icon.svg` → 200；`/` 帶 `Accept-Language: en-US` → 200 中文不轉址；全部回應 `Set-Cookie` 0 個。結束後只 kill 本 repo 的 wrangler／workerd PID，埠已釋放。
     觀察（符合 design，非缺陷）：`/en/health`、`/en/tour`、`/en/scoreboard` 的 `<title>` 仍為中文（頁面靜態 metadata 取自 `zh-TW.json` 或尚未翻譯，屬後續 change）；404 頁 soft navigation 的 Slot 偶發錯誤未在本項以瀏覽器重現，留待 coordinator 裁決（design Open Questions）。
-- [ ] 8.7 驗收（指令）C5，全瀏覽器 gate（coordinator）：清 `.next` 後自備腳本依序跑八個 project（`NO_COLOR=1`）；結果寫在本 task 後方。失敗不得自行判定為雜訊，須雙鎖單獨重跑並附 load average
+- [x] 8.7 驗收（指令）C5，全瀏覽器 gate（coordinator）：清 `.next` 後自備腳本依序跑八個 project（`NO_COLOR=1`）；結果寫在本 task 後方。失敗不得自行判定為雜訊，須雙鎖單獨重跑並附 load average
+  - 結果（coordinator，2026-12-05，雙鎖）：首輪於 `d0e83fb`：chromium 173、firefox 160＋13 skipped、mobile-chrome 170＋3 skipped、user-data 49、recording 9、webkit 三份 53／50／57（skipped 5／8／0）、mobile-safari 三份 53／50／56＋1 failed、i18n 16＋1 failed。
+    失敗兩條處置見 design「合併前 gate 失敗處置」：F1 i18n soft navigation 404（改寫 test 與 spec，`3ca121b`）；F2 mobile-safari `tour.spec.ts:31` 隔離 `--repeat-each=5` 5/5 通過，判定偶發。
+    F1 後依 runbook「verify 規則」3 在 `3ca121b` 重跑失敗 project＋chromium：chromium 173 passed；i18n 首次因清 `.next` 後冷編譯超過 webServer 120 秒逾時（未執行任何 test），單獨重跑 17 passed。之後只有文件 commit。
 - [x] 8.8 Final Code Review（opus，依 execution-plan）：結論與處置寫在本 task 後方；必修項處理並 commit 後才勾選（產品程式碼有改動時重跑 8.3 與受影響的 E2E）
   - 結論：Final Code Reviewer（opus）CHANGES REQUESTED，必修 3 項皆為文件，已處理（產品程式碼未改，不需重跑 8.3 與 E2E）：
     ① test-plan C3 與 8.3 敘述改為＋13／＋36，並在 site-not-found 段補 `ReloadOnPathnameChange.test.tsx` 四個 it 的列；② `nextjs-pickball/CLAUDE.md` 的 `/login` 段改寫為 `startGoogleSignIn(navigate?, redirects?)` 與「導回網址由呼叫端依語系計算」，實力分級表連結補英文 `/en#levels`；③ 多語系段補 `global-not-found` 掛 `ReloadOnPathnameChange` 的理由（不可移除）、巢狀 provider `messages` 整包取代須列全 namespace。
     一併處理的非必修：delta spec hardcodedHan Scenario 同步為 8 行 fixture；dev-workflow spec 註明 L1 採替身備案；design「靜態產出與 setRequestLocale」Rationale／Alternatives 加註實測結論、修正 B 組紀錄誤引 Risks；CLAUDE.md 的 setRequestLocale 措辭改為「可能看不出來」並補 `metaTitle`／`metaDescription` 命名、靜態 metadata 取 `zh-TW.json` 不得照抄、`lib/**` 不得匯入 next-intl、替身不補 `/en` 前綴的已知落差。
     留給後續（請 coordinator 寫入 runbook）：L9 加語系切換鈕時 `ReloadOnPathnameChange` 改用 `next/navigation` 原始 `usePathname`（行內 lint 例外）並補「從 404 切換語系」E2E、Scoreboard 跨語系分支補測試；「server component 內不要用 `Button asChild` 包 `@/i18n/navigation` 的 `Link`」已定為永久規則（`nextjs-pickball/CLAUDE.md` 多語系段「導覽」下一條，verify 第 2 輪 S4）；第一個用 `useFormatter` 的棒在 `i18n/request.ts` 設 `timeZone`；`SiteNavbar`／`MatchmakerTabs` 的重複匯入於 L2 合併。
-- [ ] 8.9 `/opsx:verify`：critical／warning／suggestion 全部逐項查證並處理（修正 commit 記在本 task 後方），直到報告全清才勾選
+- [x] 8.9 `/opsx:verify`：critical／warning／suggestion 全部逐項查證並處理（修正 commit 記在本 task 後方），直到報告全清才勾選
+  - 收斂：四輪 0／2／6 → 0／2／4 → 0／0／3 → 0／0／3，每一條皆已修正或寫明不改理由（design「Verify 處置紀錄」）；無未解 critical。
   - 第 1 輪（0／2／6）：W1、W2、S1～S5 修正，S6 不改；逐條處置與 commit 見 design.md「Verify 處置紀錄」。產品程式碼有改動，合併前須在最新 HEAD 重跑全瀏覽器 gate（8.7），並重跑 verify。
   - 第 2 輪（0／2／4）：W1、W2、S1～S4 全部修正（S3 新增 E2E，i18n project 變 17 條；其餘為文件），本輪未改產品程式碼；逐條處置與 commit 見 design.md「Verify 處置紀錄」第 2 輪。合併前全瀏覽器 gate 須涵蓋新 E2E，並重跑 verify。
   - 第 3 輪（0／0／3）：三條文件建議由 coordinator 修正（`2c04f5c`）。
   - 合併前 gate 失敗處置 F1（`501e681`、`5703864`、`a0aee71`、`5631c1f`、`3ca121b`）、F2（偶發，未修改）：見 design.md「合併前 gate 失敗處置」。
   - 第 4 輪（0／0／3，最後一輪）：三條文件建議由 coordinator 修正；見 design.md「Verify 處置紀錄」第 4 輪。
-- [ ] 8.10 驗收（手動）C16，View Transition（coordinator 或使用者）：清 `.next` 後在桌面 Chrome 依 design「View Transition 改手動驗收」做六個操作，參考站與本分支各一次，逐項結果寫在本 task 後方；與參考站不一致者上報，不得視為通過
+- [x] 8.10 驗收（手動）C16，View Transition（coordinator 或使用者）：清 `.next` 後在桌面 Chrome 依 design「View Transition 改手動驗收」做六個操作，參考站與本分支各一次，逐項結果寫在本 task 後方；與參考站不一致者上報，不得視為通過
+  - 結果（coordinator，2026-12-05）：沒有人眼，改用 DevTools Animations 面板的同一資料來源——CDP `Animation` domain（`Animation.animationStarted`，播放速度 0.1，1280×800，`prefers-reduced-motion: no-preference`，等 `history.state.__NA` 後點擊；腳本 `/tmp/l1-vt/vt-check.cjs`）。
+    陽性對照：在參考站手動呼叫 `document.startViewTransition` 立即量到 `-ua-view-transition-*` 動畫，方法有效。
+    參考站（正式站，部署 `main`）：操作 1～3 **皆無 view transition 動畫**、`document.activeViewTransition` 始終為 null（Chrome 158 headless／headed、Chromium 148 三種設定相同）。
+    本分支 `pnpm dev`（清 `.next`）：操作 1～6 皆無 view transition 動畫；導覽後網址 `/tour`、`/#court`、`/`、`/en/tour`、`/en#court`、`/en`，英文版保留語系前綴。
+    判定：**與參考站一致，L1 無退化**。方向性過場在 `main` 上本來就不會觸發（推測：layout 的 `<ViewTransition>` 只對應 enter／exit 並設 `default="none"`，換頁屬 update 而被關閉），屬既有問題，已列入 runbook「後續候選」，不在 L1 修。
 - [ ] 8.11 合併（coordinator）：在 `main` 執行 `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball merge --no-ff change/i18n-routing-foundation`，合併後 `rm -rf /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball/.next`，再由 coordinator 執行 archive；**不 push**（D3：整批完成前不 push）
