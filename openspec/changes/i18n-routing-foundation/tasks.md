@@ -103,8 +103,9 @@ Depends on: §4
   probe 回報 1 error 且訊息含 `@/i18n/navigation`、`notFound` probe 0 error；雙鎖全套 lint 0 errors；雙鎖全套前端 vitest 綠且既有測試檔 0 變動；雙鎖 `--project=i18n -g "navbar"` 轉綠；tsc exit 0；commit（`feat:`）
   - 紀錄（未達標項目，待 leader 裁示）：probe 回報 1 error 且訊息含 `@/i18n/navigation`、`notFound` probe 0 error；全套 lint 0 errors、3 warnings；全套前端 vitest 147 檔 1285 測試全綠；tsc exit 0；產品原始碼 grep 僅剩 `app/[locale]/layout.tsx` 的 `notFound`（不在限制內）。
   **「`--project=i18n -g navbar` 轉綠」未達成**：該測試以英文名稱「Scoreboard」「Matchmaker」找 navbar 連結，但 navbar 文案（`SiteNavbar.tsx` 的 `NAV_LINKS` 為中文字面量）尚未翻譯，逾時卡在 `getByRole("link", { name: "Scoreboard" })`；失敗頁面快照顯示 navbar 各連結 `href` 已為 `/en`、`/en/tour`、`/en/scoreboard`、`/en/quiz`、`/en/matchmaker`（前綴已正確），紅燈原因由「無前綴」轉為「文案仍為中文」。要轉綠需翻譯 navbar 文案，超出本組授權。
-- [ ] 5.3 RED（E2E 驗收）：雙鎖重跑 4.2 的「英文語系的實力分級表連結帶 /en 前綴」，貼出紅燈（`href` 為 `/#levels`）；紀錄寫在本 task 後方（無 commit，RED 測試已於 4.2 commit）
-- [ ] 5.4 GREEN（E2E 驗收）：`components/matchmaker/PlayerForm.tsx` 的原生 `<a href="/#levels">` 改為 `@/i18n/navigation` 的 `Link`（保留 `target`、`rel`、文字與 `sr-only`）；既有 `PlayerForm.test.tsx` 綠（中文 `href` 仍為 `/#levels`）；該 E2E 轉綠；tsc exit 0；commit（`feat:`）
+- [x] 5.3 RED（E2E 驗收）：雙鎖重跑 4.2 的「英文語系的實力分級表連結帶 /en 前綴」，貼出紅燈（`href` 為 `/#levels`）；紀錄寫在本 task 後方（無 commit，RED 測試已於 4.2 commit）
+  - 紀錄：雙鎖 `--project=i18n -g 實力分級表` 紅燈，`toHaveAttribute` 預期 `/^\/en\/?#levels$/`、收到 `"/#levels"`（原因為連結不帶語系前綴，符合預期）。無 commit，RED 測試已於 4.2 commit。
+- [x] 5.4 GREEN（E2E 驗收）：`components/matchmaker/PlayerForm.tsx` 的原生 `<a href="/#levels">` 改為 `@/i18n/navigation` 的 `Link`（保留 `target`、`rel`、文字與 `sr-only`）；既有 `PlayerForm.test.tsx` 綠（中文 `href` 仍為 `/#levels`）；該 E2E 轉綠；tsc exit 0；commit（`feat:`）
 - [ ] 5.5 RED（E2E 驗收）：新增 `nextjs-pickball/tests/e2e/recording/i18n-leave.spec.ts`，test「英文語系下錄影中確認離開後導向帶 /en 前綴的頁面」（沿用同目錄既有 spec 的開錄影寫法）；雙鎖 `--project=recording` 該檔紅燈，原因須為網址成為 `/en/en/matchmaker` 或 404；commit（`test:`）
 - [ ] 5.6 GREEN（E2E 驗收）：`components/scoreboard/Scoreboard.tsx` 的 `onNavigate` 依 design 改用 `splitLocalePrefix`（同語系只傳一個參數）；該 E2E 綠、既有 `scoreboard-recording.spec.ts` 與 `Scoreboard.test.tsx` 綠；tsc exit 0；commit（`feat:`）
 - [ ] 5.7 RED（TDD）：新增 `nextjs-pickball/lib/auth/session-client.redirects.test.ts`，it「startGoogleSignIn 以指定的 callbackURL 與 errorCallbackURL 送出」；單檔紅燈（body 仍為 `/`）並以 `git show` 確認 RED 前後 `session-client.ts` 相同；commit（`test:`）
