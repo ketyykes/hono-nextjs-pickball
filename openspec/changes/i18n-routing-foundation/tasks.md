@@ -170,5 +170,6 @@ Depends on: §7
     一併處理的非必修：delta spec hardcodedHan Scenario 同步為 8 行 fixture；dev-workflow spec 註明 L1 採替身備案；design「靜態產出與 setRequestLocale」Rationale／Alternatives 加註實測結論、修正 B 組紀錄誤引 Risks；CLAUDE.md 的 setRequestLocale 措辭改為「可能看不出來」並補 `metaTitle`／`metaDescription` 命名、靜態 metadata 取 `zh-TW.json` 不得照抄、`lib/**` 不得匯入 next-intl、替身不補 `/en` 前綴的已知落差。
     留給後續（請 coordinator 寫入 runbook）：L9 加語系切換鈕時 `ReloadOnPathnameChange` 改用 `next/navigation` 原始 `usePathname`（行內 lint 例外）並補「從 404 切換語系」E2E、Scoreboard 跨語系分支補測試；404 Slot 偶發錯誤裁決前 L2 不宜新增「server component 內 `Button asChild` 包 `Link`」寫法；第一個用 `useFormatter` 的棒在 `i18n/request.ts` 設 `timeZone`；`SiteNavbar`／`MatchmakerTabs` 的重複匯入於 L2 合併。
 - [ ] 8.9 `/opsx:verify`：critical／warning／suggestion 全部逐項查證並處理（修正 commit 記在本 task 後方），直到報告全清才勾選
+  - 第 1 輪（0／2／6）：W1、W2、S1～S5 修正，S6 不改；逐條處置與 commit 見 design.md「Verify 處置紀錄」。產品程式碼有改動，合併前須在最新 HEAD 重跑全瀏覽器 gate（8.7），並重跑 verify。
 - [ ] 8.10 驗收（手動）C16，View Transition（coordinator 或使用者）：清 `.next` 後在桌面 Chrome 依 design「View Transition 改手動驗收」做六個操作，參考站與本分支各一次，逐項結果寫在本 task 後方；與參考站不一致者上報，不得視為通過
 - [ ] 8.11 合併（coordinator）：在 `main` 執行 `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball merge --no-ff change/i18n-routing-foundation`，合併後 `rm -rf /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball/.next`，再由 coordinator 執行 archive；**不 push**（D3：整批完成前不 push）

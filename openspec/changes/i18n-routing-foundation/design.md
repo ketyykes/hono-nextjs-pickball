@@ -489,6 +489,11 @@ apply 時以 `pnpm --filter ./nextjs-pickball exec eslint --print-config compone
 - 現象：`next dev` 下開 `/` 後以 `router.push("/nope")` soft navigation 到 404，1/3 次頁面變成「This page couldn't load」，pageerror 為 `Slot failed to slot onto its children`（`components/ui/button.tsx` 的 Radix Slot，堆疊指向 `app/[locale]/not-found.tsx`）；把 `not-found.tsx` 暫改回 `next/link` 時 1 次未重現；直接開 `/nope`、`/en/nope` 無錯誤。
 - 推測：next-intl 4.16.3 server 端 `Link` 內部 `use(getLocale())` 可能 suspend，RSC 序列化時 `Button asChild` 拿到尚未 resolve 的子節點。`HeroTourCta` 同寫法，但首頁為靜態產出，未重現。
 - 處置：不在 L1 spec 範圍、只在 dev 證實且偶發；E 組翻譯 `not-found.tsx` 時留意，§8.6 preview 實測 soft navigation 到 404 後由 coordinator 裁決是否另開 change（可行修法：404 的按鈕改為 client 小元件，以 client `Link` 取語系不會 suspend）。
+- **結案（verify 第 1 輪，coordinator 裁定現在修；commit `091e6aa`、`a0e9d98`）**：
+  - 根因：next-intl 4.16.3 react-server 版 `createNavigation` 以 async 的 `getServerLocale()`（`await getConfig()`）取語系，`shared/createSharedNavigationFns.js` 第 41–42 行對 Promise 呼叫 `use(...)`，因此 server component 內的 `Link` 會 suspend；被 `Button asChild`（Radix Slot）包住時，Slot 收到的 children 不保證是可直接合併的單一 element，soft navigation 到 404 時偶發失敗。client 版 `Link` 以 `useLocale()` 同步取語系，不會 suspend。（Radix Slot 1.2.5 本身有處理 lazy children，原始碼推論無法完整解釋失敗機制；修正有效的證據是下列實測。）
+  - 修法：兩顆按鈕抽成 client 元件 `components/layout/NotFoundActions.tsx`（`Button asChild` 包 client `@/i18n/navigation` 的 `Link`，`href`／`transitionTypes`／`variant` 不變）；文字由 server 的 `not-found.tsx` 以 `t("backHome")`、`t("goMatchmaker")` 取得後用 props 傳入，`notFound` namespace 不進 client provider（`CLIENT_NAMESPACES.shell` 仍為空）。`not-found.tsx` 仍為 server component、仍匯出 `metadata`，翻譯檔與既有兩個 not-found 單元測試 0 變動。
+  - 實測（`next dev` :3005，已清 `.next`；一次性 Playwright 腳本自 `/`、`/en` 以 `window.next.router.push` 交替到 `/nope`、`/en/nope`，收集 pageerror）：修正前 18 次中 **6 次** `Slot failed to slot onto its children`（h1 未渲染）；修正後 **40 次 0 次** Slot 錯誤（其中 1 次為 dev 的 global-not-found chunk 載入 `ERR_CONTENT_LENGTH_MISMATCH`，下一輪 20 次未重現，與 Slot 無關）。其餘 console 錯誤皆為後端未啟動的 503 與 404 頁本身的 404 回應。
+  - 守門缺口：拿掉 `NotFoundActions` 的 `"use client"` 時單元測試與 tsc 都抓不到（Stage 2 mutation），只能靠執行期；合併前全瀏覽器 gate 留意 404 相關 test 的 console 是否出現 Slot 錯誤。
 
 ### E 組實作紀錄（6.1～6.6）
 
@@ -496,3 +501,34 @@ apply 時以 `pnpm --filter ./nextjs-pickball exec eslint --print-config compone
 - **`reason` 一律以英文書寫**：`i18n/` 本身在 `hardcodedHan` 掃描範圍內，`reason` 若寫中文會被當成寫死的漢字而使「都在允許清單內」失敗；因此允許清單檔內的字串值只用英文，說明性註解仍為中文（註解不列入掃描）。
 - **`useTranslations` 在 server component 的取用**：`not-found.tsx` 為同步 server component，直接用 `useTranslations("notFound")`；單元測試由 `tests/setup.ts` 的全域替身提供，既有 `not-found.test.tsx` 零修改全綠。
 - **404 Slot 偶發錯誤**：E 組只依 design 翻譯文案，未改 `Button asChild` 包 `Link` 的結構；本組驗收的 E2E 沒有「soft navigation 到 404」的情境，因此未實測該錯誤，仍待 §8.6 裁決。
+
+## Verify 處置紀錄
+
+### 第 1 輪（0／2／6）
+
+產品程式碼與測試的修正依 execution-plan 派工：Implementer（sonnet）→ Stage 1 Spec Reviewer（sonnet，APPROVED）→ Stage 2 Code-Quality（opus，第一次 CHANGES REQUESTED 兩項，修正後複審 APPROVED）。本輪實作期間不執行 E2E：E2E 項目只做 tsc＋`playwright test --list` 載入檢查，標「E2E 驗收（合併前 gate）」，**不宣稱看過紅燈**。
+
+- **W1（warning）`i18n-leave.spec.ts` 的「不是 404」斷言在 404 翻成英文後失效**：原第 44 行只斷言「找不到這個頁面」為 0，英文 404 顯示「Page not found」時永遠成立。
+  處置：修正。改為正面確認 `getByTestId("match-stage-region")`（`app/[locale]/matchmaker/page.tsx` 主內容區，不在 navbar）可見，並斷言「Page not found」「找不到這個頁面」皆為 0；test-plan 對應列同步。commit `c4f553f`。E2E 驗收（合併前 gate）。
+  （註：`c4f553f` 因 leader 與 Implementer 同時在工作樹編輯，誤含 leader 的 S4 `environment.md` 與 S5 兩份 spec 文件改動；內容即下方 S4／S5 的處置，未另拆 commit。）
+- **W2（warning）404 頁 soft navigation 約 1/3 出現 `Slot failed to slot onto its children`**：
+  處置：修正（coordinator 裁定現在修）。404 兩顆按鈕抽成 client 元件 `components/layout/NotFoundActions.tsx`，文字由 server 端取翻譯後以 props 傳入、中文逐字不變。commit `091e6aa`（修正）、`a0e9d98`（Stage 2 必修：props 改 `interface`、註解措辭）。根因與 `next dev` 實測（修正前 6／18 次、修正後 0／40 次 Slot 錯誤）見 Open Questions「404 頁 soft navigation 偶發 Slot 錯誤」的結案紀錄。
+- **S1（suggestion）帶副檔名的網址繞過中間件，`[locale]` 收到非法值時 SSR 退化**：
+  實測（修正前）：`next build`＋`next start` 與 `next dev` 下 `/favicon.ico`、`/foo.txt` 皆 404 但 HTML 為 `<html id="__next_error__">`（無 lang／title／h1）；`/en/foo.html` 為完整 404 但 `lang="zh-Hant"`（中間件未執行，request config 退回預設語系）。退化成立。
+  Context7（`/vercel/next.js` v16）：`dynamicParams = false` 時不在 `generateStaticParams` 內的動態 segment 回 404；`global-not-found` 處理「完全未匹配任何路由」的網址。文件未直接說明兩者互動，以實測為準。
+  處置：修正。`app/[locale]/layout.tsx` 加 `export const dynamicParams = false`（`06fd522`）；delta spec `site-not-found` 補要求與 Scenario「不經語系路由的非法語系網址回應完整 404」（`34ac4ee`）；`tests/e2e/i18n/routing.spec.ts` 新增「不經語系路由的非法語系網址回 404，SSR HTML 為完整中文 404 頁」（`552d4df`，E2E 驗收（合併前 gate）；E2E 不用 `/favicon.ico`，因 `next dev` 對它回空 body 的 404）。
+  實測（修正後，最終 build＋`next start`）：`/favicon.ico`、`/foo.txt` → 404、`lang="zh-Hant"`、`<title>找不到頁面 | 匹克球指南</title>`、h1「找不到這個頁面」、無 `__next_error__`；`/no-such-page`、`/en/no-such-page`、`/en/matchmaker/xyz` 不變；`/en/health`、`/scoreboard?match=m1` 仍 200。fresh `next dev` 的 `/foo.txt` 同樣為完整中文 404。build 路由表不變（除 `/_not-found`、`/[locale]/health`、`/[locale]/scoreboard`、`/api/[[...route]]` 外兩語系皆 ●）。
+  殘留邊角（不在本輪修）：`/foo.txt/health`、`/foo.txt/scoreboard`（非法語系值＋ƒ 子路由）在 build＋start 下仍為 `__next_error__`，ƒ 子路由不受 layout 的 `dynamicParams` 約束；`/en/foo.html` 回中文 404。兩者都需要刻意構造的網址，交 coordinator 裁定是否列入後續候選。
+- **S2（suggestion）`i18n/navigation.ts` 未匯出 `permanentRedirect`，與 ESLint 訊息不一致**：
+  處置：修正。解構加入 `permanentRedirect`（`8a6c4ed`）。`tests/i18n-mock.ts` 替身未同步：目前無人使用，Stage 2 實測缺少時存取會丟出明確的 vitest 錯誤（非 undefined），待第一個使用者出現時比照 `redirect` 補上。
+- **S3（suggestion）英文 404 SSR 測試未檢查導回連結前綴與主內容語言**：
+  處置：修正。補「HTML 含 `href="/en/matchmaker"`」與「`main` 可見文字不含 `CJK_PATTERN`」（`1705101`）；Stage 2 指出 navbar 也有 `href="/en/matchmaker"`（位於 `<main>` 外），整份 HTML 比對守不住 404 頁本身的連結，改為先切出 `<main>` 再斷言 `href="/en/matchmaker"` 與 `href="/en"`（`17e3d15`）。test-plan 對應列同步。leader 以修正後 dev 存下的 `/en/no-such-page` SSR HTML 確認 main 片段兩個 href 皆存在。E2E 驗收（合併前 gate）。
+  未採納的非必修：`</main>` 不存在時 `mainEnd` 為 -1 會使切片過寬，可補 `expect(mainEnd).toBeGreaterThan(mainStart)`；現行 HTML 必含 `</main>`，且 `mainStart` 已斷言，不改。
+- **S4（suggestion，文件）原始三條 Open Questions 未標結論；environment.md:61 的 `/tmp/lock-fast.sh` 敘述過時**：
+  處置：修正。三條各補結論與出處（`e7f0009`，第三條「非 root `not-found.tsx` 匯出 `metadata`」由 build 通過回答）；environment.md 改為「已存在（tasks 1.4 確認），無需重建」（併入 `c4f553f`，見 W1 註）。
+- **S5（suggestion，文件）delta spec 引用的 `labels.ts` 路徑過時**：
+  處置：修正。確認檔案位於 `packages/pickball-core/src/matchmaker/labels.ts`（`nextjs-pickball/lib/matchmaker/labels.ts` 不存在），`specs/player-stats/spec.md:88`、`specs/match-stage/spec.md:76` 改為新路徑（併入 `c4f553f`，見 W1 註）。主 spec 同樣的舊路徑於 archive 時由 delta 覆蓋。
+- **S6（suggestion）`main` 多一個 change 分支沒有的 commit**：
+  處置：不改。`main` 上的 `7cba2fd`（docs: runbook 改為 E2E 只在合併前跑一次）只改 `i18n-runbook-l1-l9.md`，本分支未動該檔，`git merge-tree --write-tree HEAD main` 確認合併無衝突。C9 的「分支改動範圍」檢查改以 `git diff main...HEAD`（三點，以分岐點為基準）執行，避免把 `main` 的 runbook 改動誤算進本 change。
+
+收尾驗收（verify 第 1 輪修正後，HEAD 為本紀錄的 commit 之前的 `a0e9d98`）：雙鎖 `pnpm test` exit 0（前端 151 檔／1294、後端 28／238、核心 10／31，與 8.3 相同：本輪未新增單元測試）；雙鎖 lint 0 errors／3 warnings（同基線）；清 `.next` 後雙鎖 `pnpm build` exit 0、路由表同 8.4；tsc 三段 exit 0。
