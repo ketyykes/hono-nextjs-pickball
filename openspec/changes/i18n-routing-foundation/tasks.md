@@ -38,7 +38,7 @@
 Depends on: §1
 
 - [x] 2.1 設定層：`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball add next-intl@^4.16.3`；確認 `package.json` 只新增這一個 `dependencies` 項、lockfile 沒有升級 `next`／`@opennextjs/cloudflare`／`wrangler`／`react`（C8）；全套 tsc exit 0；commit（`chore:`）
-- [ ] 2.2 RED（TDD）：新增 `nextjs-pickball/i18n/html-lang.test.ts`，it「zh-TW 對應 html lang zh-Hant，en 對應 en」；單檔紅燈並貼出；commit（`test:`）
+- [x] 2.2 RED（TDD）：新增 `nextjs-pickball/i18n/html-lang.test.ts`，it「zh-TW 對應 html lang zh-Hant，en 對應 en」；單檔紅燈並貼出；commit（`test:`）
 - [ ] 2.3 GREEN（TDD）：新增 `i18n/routing.ts`（設定層：`defineRouting`，設定見 design）與 `i18n/html-lang.ts`（`htmlLangOf(locale)`，`Locale` 型別由 `routing.locales` 推導）；單檔綠、tsc exit 0；commit（`feat:`）
 - [ ] 2.4 RED（TDD）：新增 `i18n/seo.test.ts`，it「英文語系在上線前回傳 noindex 與 nofollow」「預設語系不設定 robots」；單檔紅燈；commit（`test:`）
 - [ ] 2.5 GREEN（TDD）：新增 `i18n/seo.ts`（`robotsForLocale`）；單檔綠、tsc exit 0；commit（`feat:`）
