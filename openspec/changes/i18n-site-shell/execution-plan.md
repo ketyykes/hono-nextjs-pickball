@@ -75,7 +75,7 @@ g. **E2E 只寫不跑**：只允許 `pnpm --dir /Users/m2_24gb/Desktop/project/n
 h. 編輯器診斷不可信，以 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball -r exec tsc --noEmit` 的 exit code 為準。測試一律顯式匯入 `describe`／`it`／`expect`／`vi`（`beforeEach`／`afterEach` 亦同）。
 i. **禁止任何遠端 CF 操作**（deploy、d1 create、`--remote`、secret put）；只允許 `--local`、`--dry-run`。**測試帳密禁止寫進任何會被 commit 的檔案或 commit 訊息**。
 j. **不新增、不升級任何相依**；SHALL NOT 改動 `hono-pickball/**`、`packages/pickball-core/**`、`openspec/specs/**`、`openspec/schemas/**`、`docs/**`、`i18n-runbook-l1-l9.md`、`components/ui/**`、`lib/navActive.ts`、`lib/matchmaker/section-nav.ts`、`middleware.ts`、`i18n/routing.ts`、`i18n/request.ts`、`app/site-document.tsx`、`openspec/changes/core-error-codes/**`。需要時回報 `BLOCKED`。
-k. **既有 it／test 的名稱與斷言一律不得修改**；既有測試檔只允許 design「既有測試檔變動清單」的 15 項（coordinator 2026-12-05 核可）。介面文字不得含 emoji；文案以 design 文案表逐字為準，`zh-TW` 與搬移前逐字相同（以 `git show main:<原檔>` 比對）。
+k. **既有 it／test 的名稱與斷言一律不得修改**；既有測試檔只允許 design「既有測試檔變動清單」的 16 項（coordinator 2026-12-05 核可；第 16 項 apply 期追加）。介面文字不得含 emoji；文案以 design 文案表逐字為準，`zh-TW` 與搬移前逐字相同（以 `git show main:<原檔>` 比對）。
 l. next-intl 的 hook 只能在 React 元件內使用；`lib/**`、`hooks/**` 的非 React 模組 SHALL NOT 匯入 `next-intl`（含型別）、SHALL NOT 以值匯入翻譯檔（只允許 `import type`）。`tests/i18n-mock.ts` 不得匯入 `"next-intl"`。產品程式碼 SHALL NOT 匯入 `tests/zh-text/**`。
 m. 巢狀 `NextIntlClientProvider` 的 `messages` 整包取代上層：範圍陣列 MUST 逐項列出該範圍內 client 元件用到的所有 namespace（不建立 `SHELL` 常數、不展開其他範圍；`matchmaker` 定為 `["sync"]`，L3 之後只追加 `"errors"`）；只在 server 使用的 namespace（各頁 `metaTitle`／`metaDescription` 所在的 `scoreboard`、`tour`、`quiz`）SHALL NOT 列入。
 n. Commit：Conventional Commits、繁體中文；**commit 訊息不得加任何 attribution／footer 行**（不加 Claude-Session、Generated、Co-Authored-By）。註解只寫「為什麼」，不寫 change 名稱、task 編號或審查流程。
@@ -111,7 +111,7 @@ p. 派出 subagent 之後不可結束回合；脈絡將盡就在派下一組**�
   - [ ] 每個 Scenario 都有對應測試，it／test 名稱與 spec 驗收錨點逐字一致
   - [ ] RED 對應正確 Scenario 且為真紅（依 e 機械複驗）；regression guard 有標註；E2E 未被執行（只有 `--list` 輸出）
   - [ ] 沒有做 spec 沒要求的事：語系切換鈕、hreflang、移除 `/en` noindex、翻譯頁面主內容（首頁、quiz 本文、matchmaker、tour、scoreboard 元件）、`errors` namespace、建立 `MessageDescriptor`
-  - [ ] 「不改」清單中的檔案未改動；既有測試檔變動 ⊆ 授權的 15 項，10 個只改 import 的檔案 diff 只有 import 行
+  - [ ] 「不改」清單中的檔案未改動；既有測試檔變動 ⊆ 授權的 16 項，10 個只改 import 的檔案 diff 只有 import 行
   - [ ] 英文譯文與術語表一致；`en` 與 `zh-TW` 的 key 集合與 ICU 參數名稱一致；`zh-TW` 值與搬移前字面值逐字相同（以 `git show main:<原檔>` 比對）
 - **SHALL NOT**：評論命名與結構。
 

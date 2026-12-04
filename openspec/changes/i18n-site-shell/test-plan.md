@@ -14,7 +14,7 @@
 >
 > **E2E 驗收（合併前 gate）**：本檔所有 `e2e` 列在實作期間**只**以 `tsc` 與 `playwright test --list` 確認可被收集、名稱正確；**實作期間不執行 `playwright test`**。實際執行在合併前 gate 由協調者統一跑（tasks §8）。因此 E2E 沒有實作前的紅燈證據，誠實標註為「gate 驗收」，不偽造紅燈。
 >
-> **授權改動的既有測試**：只有 design「既有測試檔變動清單」列出的 15 項（coordinator 2026-12-05 核可）（3 個 metadata 測試改取值方式、10 個只改 import 來源、`tests/setup.ts`、`tests/i18n-mock.ts`）。其他既有測試檔 0 行變動。
+> **授權改動的既有測試**：只有 design「既有測試檔變動清單」列出的 16 項（coordinator 2026-12-05 核可；第 16 項 apply 期追加）（3 個 metadata 測試改取值方式、10 個只改 import 來源、`tests/setup.ts`、`tests/i18n-mock.ts`、`LoginForm.locale.test.tsx` 一行按鈕查詢）。其他既有測試檔 0 行變動。
 >
 > **regression guard（加入即綠，誠實標註，不偽造紅燈）**：
 > - `sync-status 只以型別匯入翻譯檔且不匯入 next-intl`：變更前的 `sync-status.ts` 本來就不匯入兩者，加入即綠；守的是 GREEN 不得以「匯入翻譯檔取字串」走捷徑
@@ -201,7 +201,7 @@
 | C6 | `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball exec playwright test --list`：`[i18n]` ＝ 17＋本棒新增（metadata 1、navbar 2、login 1、sync 2、namespaces 1，共 7 → 24 條），新增者都來自 `tests/e2e/i18n/`；其餘七個 project 數量＝基線 |
 | C7 | 實作期間未執行 `playwright test`（只 `--list`）：各組回報中 E2E 只列 `--list` 輸出 |
 | C8 | 相依：`git -C /Users/m2_24gb/Desktop/project/nextjs-pickball diff main...HEAD -- '*package.json' pnpm-lock.yaml` 為空 |
-| C9 | `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball diff main...HEAD --stat` ⊆ proposal Impact；`hono-pickball/**`、`packages/pickball-core/**`、`openspec/specs/**`、`openspec/schemas/**`、`docs/**`、`app/site-document.tsx`、`middleware.ts`、`i18n/{routing,request}.ts` 無改動；`git diff main...HEAD --stat -- '*.test.ts' '*.test.tsx' 'nextjs-pickball/tests/**'` 中既有檔只出現 design「既有測試檔變動清單」的 15 項；10 個只改 import 的檔案 `git diff` 只有 import 行（`git diff main...HEAD -U0 -- <檔> \| grep '^[+-][^+-]' \| grep -v import` 無輸出） |
+| C9 | `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball diff main...HEAD --stat` ⊆ proposal Impact；`hono-pickball/**`、`packages/pickball-core/**`、`openspec/specs/**`、`openspec/schemas/**`、`docs/**`、`app/site-document.tsx`、`middleware.ts`、`i18n/{routing,request}.ts` 無改動；`git diff main...HEAD --stat -- '*.test.ts' '*.test.tsx' 'nextjs-pickball/tests/**'` 中既有檔只出現 design「既有測試檔變動清單」的 16 項；10 個只改 import 的檔案 `git diff` 只有 import 行（`git diff main...HEAD -U0 -- <檔> \| grep '^[+-][^+-]' \| grep -v import` 無輸出） |
 | C10 | `DO_NOT_TRACK=1 openspec validate i18n-site-shell --strict` exit 0 |
 | C11 | `i18n/hardcoded-han-allowlist.ts`：`removeIn: "i18n-site-shell"` 的項目數為 0；`git diff main...HEAD -- nextjs-pickball/i18n/hardcoded-han-allowlist.ts` 只有刪除行（`removeIn` 型別聯集中的 `"i18n-site-shell"` 保留與否記入 tasks）；`app/[locale]/quiz/page.tsx` 項目仍在 |
 | C12 | `grep -rn "tests/zh-text" nextjs-pickball/{app,components,hooks,lib,i18n,data} \| grep -v "\.test\."` 無命中；`grep -rn "import zhTW\|from \"@/messages/" nextjs-pickball/app` 只剩 `import type`（或無命中）；`grep -rnE "syncStatusMessage\b\|DATA_PENDING_MESSAGE\|LOCAL_FALLBACK_(ACTION_LABEL\|NOTICE)" nextjs-pickball/{app,components,hooks,lib}` 無命中 |

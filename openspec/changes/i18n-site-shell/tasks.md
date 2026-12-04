@@ -24,7 +24,7 @@
 >
 > **範圍**：見 proposal Impact。**不新增、不升級任何相依**、無 migration、禁止任何遠端 CF 操作、**不 push**。文案以 design「namespace 與 key」表逐字為準，`zh-TW` 值與搬移前逐字相同。
 >
-> **授權改動的既有測試**：只有 design「既有測試檔變動清單」的 15 項（coordinator 2026-12-05 核可）。**既有 it／test 的名稱與斷言一律不得修改**（3 個 metadata 測試只改「取得 metadata 的方式」並改為 `async`；10 個只改 import 來源）。**授權改動的主 spec**：無。
+> **授權改動的既有測試**：只有 design「既有測試檔變動清單」的 16 項（coordinator 2026-12-05 核可；第 16 項 `LoginForm.locale.test.tsx` 為 apply 期追加，只改一行按鈕查詢）。**既有 it／test 的名稱與斷言一律不得修改**（3 個 metadata 測試只改「取得 metadata 的方式」並改為 `async`；10 個只改 import 來源）。**授權改動的主 spec**：無。
 
 ## 1. 對齊與基線（leader，不寫產品程式碼）
 

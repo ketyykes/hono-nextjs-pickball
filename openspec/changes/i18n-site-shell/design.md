@@ -358,7 +358,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: L
 
 ## 既有測試檔變動清單
 
-**coordinator 2026-12-05 核可**下列 15 項（it／test 名稱與斷言不變；runbook「Wave 2 交叉檢查與裁定」）。除此之外，既有測試檔（`*.test.ts(x)`、`tests/**`、`tests/e2e/**`）SHALL NOT 有任何 diff。
+**coordinator 2026-12-05 核可**下列 16 項（第 16 項為 apply 期追加）（it／test 名稱與斷言不變；runbook「Wave 2 交叉檢查與裁定」）。除此之外，既有測試檔（`*.test.ts(x)`、`tests/**`、`tests/e2e/**`）SHALL NOT 有任何 diff。
 
 | 檔案 | 變動 | 理由 |
 |---|---|---|
@@ -377,8 +377,9 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: L
 | `tests/e2e/user-data/roster-sync.spec.ts` | 同上 | 同上 |
 | `tests/setup.ts` | 新增 `vi.mock("next-intl/server")` | 測試基礎建設（TDD 例外層 `tests/**`） |
 | `tests/i18n-mock.ts` | 新增 `createNextIntlServerMock`；`createNextIntlMock` 的 `useTranslations` 加 `onError` | 同上；L1 留下的評估項 |
+| `components/auth/LoginForm.locale.test.tsx` | 只改第 37 行（輔助函式 `clickGoogleButton`）的按鈕查詢：`screen.getByRole("button", { name: "使用 Google 登入" })` → `screen.getByRole("button", { name: /Google/ })`；it 名稱、斷言、其他行 0 變動 | **coordinator 2026-12-05 核可（apply 期追加）**：英文 it 先 `setTestLocale("en")`，依 auth「英文語系的登入頁」按鈕名稱必須為「Sign in with Google」，原中文名稱查詢必然找不到；改為中英皆含的「Google」（見 Open Questions「BLOCKED：D 組 5.2…」） |
 
-`messages/messages.test.ts`、`i18n/hardcodedHan.test.ts`、`SiteNavbar.test.tsx`、`AccountEntry` 與 `LoginForm` 的既有測試、`navbar-rwd.spec.ts`、`auth-session.spec.ts`、`navbar-account-entry.spec.ts` 皆 0 變動（中文值逐字不變，預設測試語系為 `zh-TW`）。`i18n/hardcoded-han-allowlist.ts` 不是測試檔（只刪 6 項）。
+`messages/messages.test.ts`、`i18n/hardcodedHan.test.ts`、`SiteNavbar.test.tsx`、`AccountEntry` 的既有測試、`LoginForm.test.tsx`、`navbar-rwd.spec.ts`、`auth-session.spec.ts`、`navbar-account-entry.spec.ts` 皆 0 變動（中文值逐字不變，預設測試語系為 `zh-TW`）。`i18n/hardcoded-han-allowlist.ts` 不是測試檔（只刪 6 項）。
 
 ## Risks / Trade-offs
 
@@ -399,7 +400,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: L
 
 > propose 時列給 coordinator 的五項已於 2026-12-05 裁定（runbook「Wave 2 交叉檢查與裁定」），結論如下；apply 期間 tasks 1.2～1.4 的查證結果續寫在本節。
 
-1. **既有測試檔變動（已核可）**：「既有測試檔變動清單」的 15 項（3 個 metadata 測試改取值方式、10 個只改 import 來源、`tests/setup.ts`、`tests/i18n-mock.ts`）由 coordinator 核可，it 名稱與斷言不變。
+1. **既有測試檔變動（已核可）**：「既有測試檔變動清單」的 16 項（3 個 metadata 測試改取值方式、10 個只改 import 來源、`tests/setup.ts`、`tests/i18n-mock.ts`，以及 apply 期追加的 `LoginForm.locale.test.tsx` 一行查詢）由 coordinator 核可，it 名稱與斷言不變。
 2. **參數欄位名稱（採預設）**：key＋參數描述的欄位定為 `params`。L3 的核心錯誤採扁平的 `errorCode`／`errorParams`，方向一致；本棒不建立 `MessageDescriptor`，第一個需要參數的棒依範式建立。
 3. **`sync` 的位置與 L3 的 `matchmaker` 範圍（已裁定）**：`sync` 走巢狀 provider；最終形狀 `matchmaker: ["sync", "errors"]`，L2 先合併、建立 provider 並定 `["sync"]`，L3 只追加 `"errors"`、不建 `SHELL`。分工全文見「client namespace 範圍與巢狀 provider」。
 4. **metadata 既有 it 名稱（保留）**：「/login 匯出 metadata 且 robots.index 為 false」等 3 檔的 it 名稱保留，主 spec 的驗收錨點不變。
@@ -416,7 +417,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: L
   ⑤ **`namespace` 為聯集時可通過 `tsc`，不需型別斷言**：以暫存檔（已刪除）對既有 `"site" | "notFound" | "health"`（只有 `site` 有 `metaDescription`）呼叫 `getTranslations({ locale, namespace })`，`t("metaTitle")`、`t.has("metaDescription")`、`t("metaDescription")` 皆 exit 0；對照組 `t("noSuchKey")`、`t.has("noSuchKey2")` 報 TS2345（仍受型別檢查）。注意：聯集下 key 型別為**各 namespace key 的聯集**（不是交集），例如 `t("title")` 在聯集下也會通過，型別無法擋「某頁 namespace 沒有該 key」——`pageMetadata` 只用 `metaTitle`（每個聯集成員都必須有）與以 `t.has` 保護的 `metaDescription`，執行期再由測試替身的 `onError` 抓缺 key。design 的型別備案不啟用。
 - **1.4**：`/tmp/lock-fast.sh` 存在（與 `/tmp/heavy-lock.sh` 同一把鎖）。`main` 上 L3（`core-error-codes`）尚未合併：`openspec/changes/core-error-codes/` 只有 propose artifact、`archive/` 無該目錄、`main` 的 `client-namespaces.ts` 與 `messages/zh-TW.json` 無 `errors`。依裁定 L2 先合併，本棒不碰 L3 目錄。
 
-### BLOCKED：D 組 5.2 需要改動清單外的既有測試檔（leader，2026-12-05，待 coordinator 裁定）
+### BLOCKED：D 組 5.2 需要改動清單外的既有測試檔（leader，2026-12-05；**已解除**：coordinator 同日核可為清單第 16 項，只改第 37 行為 `screen.getByRole("button", { name: /Google/ })`）
 
 - **現象**：5.2 把 `LoginForm` 的文案改讀翻譯檔後，L1 的既有測試 `nextjs-pickball/components/auth/LoginForm.locale.test.tsx` 的 it「英文語系下 Google 登入的導回網址帶 /en 前綴」轉紅：該 it 先 `setTestLocale("en")`，再由檔內輔助函式 `clickGoogleButton()` 以 `screen.getByRole("button", { name: "使用 Google 登入" })` 找按鈕（第 37 行）；英文語系下按鈕依 spec 必須是「Sign in with Google」，因此找不到元素（`Unable to find an accessible element with the role "button" and name "使用 Google 登入"`）。同檔中文 it 不受影響。
 - **判斷**：這是規格要求的行為（auth「英文語系的登入頁」），不是實作錯誤；產品端沒有可以讓該查詢通過又符合 spec 的寫法。propose 時「既有測試檔變動清單」漏列此檔（L1 寫該測試時按鈕文字不隨語系變）。依 execution-plan Escalation「需要修改 design『既有測試檔變動清單』以外的既有測試檔才能綠 → 停止回報 coordinator，屬範圍變更」，leader 停止，不自行核可。
