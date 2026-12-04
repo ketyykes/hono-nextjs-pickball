@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getLocale, getTranslations, setRequestLocale } from "next-intl/server";
+import { ReloadOnPathnameChange } from "@/components/layout/ReloadOnPathnameChange";
 import NotFound from "./[locale]/not-found";
 import { SiteDocument } from "./site-document";
 
@@ -23,6 +24,7 @@ export default async function GlobalNotFound() {
 
   return (
     <SiteDocument locale={locale}>
+      <ReloadOnPathnameChange />
       <NotFound />
     </SiteDocument>
   );
