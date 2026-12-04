@@ -1,8 +1,7 @@
 // components/matchmaker/MatchmakerTabs.tsx
 "use client";
 
-import { Link } from "@/i18n/navigation";
-import { usePathname } from "@/i18n/navigation";
+import { Link, usePathname } from "@/i18n/navigation";
 import { matchmakerSectionTabs } from "@/lib/matchmaker/section-nav";
 import { cn } from "@/lib/utils";
 

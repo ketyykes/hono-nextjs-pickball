@@ -1,8 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { Link } from "@/i18n/navigation";
-import { usePathname } from "@/i18n/navigation";
+import { Link, usePathname } from "@/i18n/navigation";
 import { LogoMark } from "@/components/icons";
 import { AccountEntry } from "@/components/layout/AccountEntry";
 import { NAV_ITEM_BASE, navItemTone } from "@/components/layout/navItemStyles";
