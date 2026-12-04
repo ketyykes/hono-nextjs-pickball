@@ -1,0 +1,203 @@
+import { test, expect } from "@playwright/test";
+
+import en from "@/messages/en.json";
+import { CJK_PATTERN } from "@/tests/cjk";
+
+// 語系路由與英文介面的 E2E。SSR 內容一律用 request.get() 取回原始 HTML（不執行
+// JavaScript），確認伺服器回應本身就完整；轉址用 maxRedirects: 0 才看得到 Location。
+// 站內導覽、連結一律限定在 banner／main 內查找，因為 navbar 與頁面有同名文字。
+
+const ZH_META_TITLE = "匹克球新手完全入門：規則與球拍選購一次搞懂";
+const ZH_META_DESCRIPTION = "規則與球拍選購一次搞懂的匹克球新手完整指南";
+
+const EN_LANG_PATTERN = /<html[^>]*\blang="en"/;
+const ZH_LANG_PATTERN = /<html[^>]*\blang="zh-Hant"/;
+
+test.describe("語系路由", () => {
+	test("英文首頁回應 200 且 html lang 為 en，中文首頁維持 zh-Hant", async ({ page }) => {
+		const zhResponse = await page.goto("/");
+		expect(zhResponse?.status()).toBe(200);
+		await expect(page.locator("html")).toHaveAttribute("lang", "zh-Hant");
+		await expect(page.getByRole("heading", { level: 1 })).toContainText("匹克球");
+
+		const enResponse = await page.goto("/en");
+		expect(enResponse?.status()).toBe(200);
+		await expect(page.locator("html")).toHaveAttribute("lang", "en");
+	});
+
+	test("/zh-TW 前綴的網址轉址到不帶前綴的中文網址", async ({ request }) => {
+		const home = await request.get("/zh-TW", { maxRedirects: 0 });
+		expect(home.status()).toBeGreaterThanOrEqual(300);
+		expect(home.status()).toBeLessThan(400);
+		expect(new URL(home.headers()["location"], "http://localhost:3005").pathname).toBe("/");
+
+		const withQuery = await request.get("/zh-TW/matchmaker?tab=x", { maxRedirects: 0 });
+		expect(withQuery.status()).toBeGreaterThanOrEqual(300);
+		expect(withQuery.status()).toBeLessThan(400);
+		const location = new URL(withQuery.headers()["location"], "http://localhost:3005");
+		expect(`${location.pathname}${location.search}`).toBe("/matchmaker?tab=x");
+	});
+
+	test.describe("瀏覽器語言為英文", () => {
+		test.use({ locale: "en-US" });
+
+		test("瀏覽器語言為英文時造訪 / 仍顯示中文且不轉址", async ({ page }) => {
+			const response = await page.goto("/");
+			expect(response?.status()).toBe(200);
+			expect(new URL(page.url()).pathname).toBe("/");
+			await expect(page.locator("html")).toHaveAttribute("lang", "zh-Hant");
+		});
+	});
+
+	test("語系路由不寫入 cookie", async ({ request }) => {
+		for (const path of ["/", "/en", "/en/matchmaker"]) {
+			const response = await request.get(path);
+			expect(response.headers()["set-cookie"], `${path} 不應設定 cookie`).toBeUndefined();
+		}
+	});
+
+	test("API 與靜態檔不經語系路由", async ({ request }) => {
+		const api = await request.get("/api/health", { maxRedirects: 0 });
+		expect(api.status()).toBe(200);
+		const body = await api.json();
+		expect(body.service).toBe("hono-pickball");
+
+		const icon = await request.get("/icon.svg", { maxRedirects: 0 });
+		expect(icon.status()).toBe(200);
+		expect(icon.headers()["content-type"]).toContain("image/svg+xml");
+	});
+});
+
+test.describe("依語系產生的文件內容", () => {
+	test("英文首頁的標題與描述為英文，中文首頁維持原文", async ({ page }) => {
+		await page.goto("/");
+		await expect(page).toHaveTitle(ZH_META_TITLE);
+		await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+			"content",
+			ZH_META_DESCRIPTION,
+		);
+
+		await page.goto("/en");
+		await expect(page).toHaveTitle(en.site.metaTitle);
+		await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+			"content",
+			en.site.metaDescription,
+		);
+		expect(en.site.metaTitle).not.toMatch(CJK_PATTERN);
+		expect(en.site.metaDescription).not.toMatch(CJK_PATTERN);
+		expect(await page.title()).not.toMatch(CJK_PATTERN);
+	});
+
+	test("頁面 HTML 不含其他路由的翻譯文案", async ({ request }) => {
+		const forbidden = [
+			"API 連線狀態",
+			"API connection status",
+			"找不到這個頁面",
+			en.notFound.description,
+		];
+		for (const path of ["/", "/en"]) {
+			const html = await (await request.get(path)).text();
+			for (const text of forbidden) {
+				expect(html, `${path} 不應含「${text}」`).not.toContain(text);
+			}
+		}
+	});
+
+	test("英文版頁面帶 noindex，中文版公開頁不帶", async ({ page }) => {
+		for (const path of ["/en", "/en/quiz", "/en/tour", "/en/scoreboard", "/en/matchmaker"]) {
+			// Next 會替 404 回應自動加 noindex，沒有先確認頁面存在就會誤判通過
+			const response = await page.goto(path);
+			expect(response?.status(), `${path} 狀態碼`).toBe(200);
+			await expect(
+				page.locator('meta[name="robots"]'),
+				`${path} 應帶 noindex`,
+			).toHaveAttribute("content", /noindex/);
+		}
+		for (const path of ["/", "/quiz", "/tour", "/scoreboard", "/matchmaker"]) {
+			await page.goto(path);
+			await expect(
+				page.locator('meta[name="robots"][content*="noindex"]'),
+				`${path} 不應帶 noindex`,
+			).toHaveCount(0);
+		}
+	});
+});
+
+test.describe("英文語系的站內導覽", () => {
+	test("英文語系下 navbar 導覽維持 /en 前綴且 active 判定正確", async ({ page }) => {
+		await page.goto("/en");
+		await page.getByRole("banner").getByRole("link", { name: "Scoreboard", exact: true }).click();
+		await expect(page).toHaveURL(/\/en\/scoreboard$/);
+		await expect(page.locator("html")).toHaveAttribute("lang", "en");
+
+		await page.goto("/en/matchmaker/players");
+		const matchmakerLink = page
+			.getByRole("banner")
+			.getByRole("link", { name: "Matchmaker", exact: true });
+		await expect(matchmakerLink).toHaveAttribute("aria-current", "page");
+		await expect(matchmakerLink).toHaveAttribute("href", "/en/matchmaker");
+	});
+
+	test("英文語系的實力分級表連結帶 /en 前綴", async ({ page }) => {
+		await page.goto("/en/matchmaker/players");
+		await page.getByRole("button", { name: "新增參賽者", exact: true }).click();
+		const dialog = page.getByRole("dialog", { name: "新增參賽者" });
+		await expect(dialog).toBeVisible();
+
+		const levelsLink = dialog.getByRole("link", { name: /實力分級表/ });
+		await expect(levelsLink).toHaveAttribute("href", /^\/en\/?#levels$/);
+		await expect(levelsLink).toHaveAttribute("target", "_blank");
+	});
+});
+
+test.describe("404 頁", () => {
+	test("英文未知路徑回 404，SSR HTML 帶 lang en、英文 h1 與英文標題", async ({ request }) => {
+		for (const path of ["/en/no-such-page", "/en/matchmaker/xyz"]) {
+			const response = await request.get(path);
+			expect(response.status(), `${path} 狀態碼`).toBe(404);
+			const html = await response.text();
+			expect(html).toMatch(EN_LANG_PATTERN);
+			expect(html).toContain("<title>Page Not Found | Pickleball Guide</title>");
+			expect(html).toMatch(/<h1[^>]*>Page not found<\/h1>/);
+			expect(html).not.toContain("__next_error__");
+		}
+	});
+
+	test("英文 404 頁的導回連結帶 /en 前綴", async ({ page }) => {
+		await page.goto("/en/no-such-page");
+		await page.getByRole("main").getByRole("link", { name: "Back to home", exact: true }).click();
+		await expect(page).toHaveURL(/\/en$/);
+		await expect(page.locator("html")).toHaveAttribute("lang", "en");
+	});
+
+	test("中文未知路徑回 404，SSR HTML 帶 lang zh-Hant、中文 h1 與中文標題", async ({ request }) => {
+		for (const path of ["/no-such-page", "/matchmaker/xyz"]) {
+			const response = await request.get(path);
+			expect(response.status(), `${path} 狀態碼`).toBe(404);
+			const html = await response.text();
+			expect(html).toMatch(ZH_LANG_PATTERN);
+			expect(html).toContain("<title>找不到頁面 | 匹克球指南</title>");
+			expect(html).toMatch(/<h1[^>]*>找不到這個頁面<\/h1>/);
+			expect(html).not.toContain("__next_error__");
+		}
+	});
+});
+
+test.describe("health 頁", () => {
+	test("英文 health 頁主內容為英文且不含中日韓字元", async ({ page }) => {
+		const response = await page.goto("/en/health");
+		expect(response?.status()).toBe(200);
+		await expect(page.locator("html")).toHaveAttribute("lang", "en");
+		const status = page.getByTestId("health-status");
+		await expect(status).toHaveAttribute("data-status", "ok");
+		await expect(status).toContainText("API connection status");
+		const mainText = await page.getByRole("main").innerText();
+		expect(mainText).not.toMatch(CJK_PATTERN);
+	});
+
+	test("中文 health 頁的標題與欄位標籤維持原文", async ({ page }) => {
+		await page.goto("/health");
+		await expect(page.getByTestId("health-status")).toContainText("API 連線狀態");
+		await expect(page.getByRole("main")).toContainText("service：");
+	});
+});
