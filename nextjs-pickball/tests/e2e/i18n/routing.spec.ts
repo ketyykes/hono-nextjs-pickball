@@ -123,14 +123,13 @@ test.describe("依語系產生的文件內容", () => {
 test.describe("英文語系的站內導覽", () => {
 	test("英文語系下 navbar 導覽維持 /en 前綴且 active 判定正確", async ({ page }) => {
 		await page.goto("/en");
-		await page.getByRole("banner").getByRole("link", { name: "Scoreboard", exact: true }).click();
+		// navbar 文案在 L1 仍為中文（翻譯屬後續 change），以 href 定位連結，避免綁定文案語言。
+		await page.getByRole("banner").locator('a[href="/en/scoreboard"]').click();
 		await expect(page).toHaveURL(/\/en\/scoreboard$/);
 		await expect(page.locator("html")).toHaveAttribute("lang", "en");
 
 		await page.goto("/en/matchmaker/players");
-		const matchmakerLink = page
-			.getByRole("banner")
-			.getByRole("link", { name: "Matchmaker", exact: true });
+		const matchmakerLink = page.getByRole("banner").locator('a[href^="/en/matchmaker"]').first();
 		await expect(matchmakerLink).toHaveAttribute("aria-current", "page");
 		await expect(matchmakerLink).toHaveAttribute("href", "/en/matchmaker");
 	});
