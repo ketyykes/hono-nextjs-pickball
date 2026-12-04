@@ -101,7 +101,7 @@ p. 派出 subagent 之後不可結束回合；脈絡將盡就在派下一組**�
 - **self-review checklist**（自查準則，不逐項勾選；實際結果見 tasks.md 各 task 紀錄）：
   - [ ] 每個 RED 的紅燈輸出已貼出；regression guard 已誠實標註
   - [ ] `zh-TW` 文案與搬移前逐字相同；英文文案與 design 表逐字相同
-  - [ ] `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball diff main --stat` 只含本組 tasks 列出的檔案與本 change artifact
+  - [ ] `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball diff main...HEAD --stat` 只含本組 tasks 列出的檔案與本 change artifact
   - [ ] `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball -r exec tsc --noEmit` exit 0；改動檔 ESLint 0 errors
 
 ### Spec Reviewer（Stage 1）
@@ -138,8 +138,8 @@ p. 派出 subagent 之後不可結束回合；脈絡將盡就在派下一組**�
 - **review checklist**（審查準則，不逐項勾選；實際結論見 tasks.md 8.8 紀錄）：
   - [ ] namespace／key 命名、`metaTitle` 慣例、`CLIENT_NAMESPACES` 用法在各檔一致，可直接作為 L2 範本
   - [ ] 沒有跨組重複的語系判定或路徑處理（例如元件自行去 `/en` 前綴而不用 `splitLocalePrefix`）
-  - [ ] `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball diff main --stat` ⊆ proposal Impact；主 spec、schemas、`docs/` 無改動；lockfile 只有 next-intl
-  - [ ] C1～C15 的結果與 test-plan 一致；前端測試數與檔數＝基線＋32／＋12
+  - [ ] `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball diff main...HEAD --stat` ⊆ proposal Impact；主 spec、schemas、`docs/` 無改動；lockfile 只有 next-intl
+  - [ ] C1～C16 的結果與 test-plan 一致；前端測試數與檔數＝基線＋36／＋13（apply 期追加 `ReloadOnPathnameChange.test.tsx`；以 test-plan C3 為準）
 - **SHALL NOT**：重審單一 task 細節。
 
 ## Escalation

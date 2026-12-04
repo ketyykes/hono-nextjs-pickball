@@ -6,7 +6,7 @@
 
 前端 SHALL 支援 `zh-TW`（預設）與 `en` 兩個語系，語系只由網址決定：中文網址不帶前綴且與變更前完全相同；英文網址以 `/en` 開頭；帶 `/zh-TW` 前綴的網址 MUST 轉址到不帶前綴的同一路徑（保留查詢字串）。SHALL NOT 依 `Accept-Language` 或 cookie 自動導向，語系路由 SHALL NOT 寫入任何 cookie。
 
-設定的唯一來源為 `nextjs-pickball/i18n/routing.ts`（`defineRouting`：`locales: ["zh-TW", "en"]`、`defaultLocale: "zh-TW"`、`localePrefix: "as-needed"`、`localeDetection: false`）；請求攔截為 `nextjs-pickball/middleware.ts`（next-intl `createMiddleware(routing)`）。所有頁面與 layout 位於 `nextjs-pickball/app/[locale]/` 之下。
+設定的唯一來源為 `nextjs-pickball/i18n/routing.ts`（`defineRouting` 除兩個語系外另設 `localePrefix: "as-needed"`、`localeDetection: false`、`localeCookie: false`）；請求攔截為 `nextjs-pickball/middleware.ts`。所有頁面與 layout 位於 `nextjs-pickball/app/[locale]/` 之下。
 
 #### Scenario: 兩個語系的首頁
 

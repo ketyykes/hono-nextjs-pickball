@@ -205,7 +205,7 @@ tasks.md 的群組相依：每組依賴前一組（§3 需要 §2 的 `routing.t
 | 相依 | `nextjs-pickball/package.json`、`pnpm-lock.yaml` | 新增 next-intl |
 | 設定 | `next.config.ts`、`eslint.config.mjs`、`playwright.config.ts`、`global.d.ts`、`middleware.ts` | 外掛、globalNotFound、lint 規則、i18n project |
 | 路由 | `app/**` 全部頁面與 layout | `git mv` 到 `app/[locale]/`，server page 加 `setRequestLocale` |
-| 外殼 | `app/site-document.tsx`、`app/fonts.ts`、`app/global-not-found.tsx` | 新增 |
+| 外殼 | `app/site-document.tsx`、`app/fonts.ts`、`app/global-not-found.tsx`；`components/layout/ReloadOnPathnameChange.tsx`（apply 期追加）、`components/layout/NotFoundActions.tsx`（verify 第 1 輪 W2 追加） | 新增 |
 | i18n | `i18n/**`、`messages/**` | 新增 |
 | 導覽 | 18 個元件／頁面 | 匯入改為 `@/i18n/navigation` |
 | 觸點 | `Scoreboard.tsx`、`PlayerForm.tsx`、`session-client.ts`、`LoginForm.tsx` | 保留語系 |

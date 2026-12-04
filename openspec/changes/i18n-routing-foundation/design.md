@@ -26,7 +26,7 @@
 
 ### Decision: 路由機制採 `middleware.ts`（D1 ②）
 
-**Choice**: `nextjs-pickball/middleware.ts` 以 next-intl 的 `createMiddleware(routing)` 攔截請求；`routing` 定義在 `nextjs-pickball/i18n/routing.ts`：`locales: ["zh-TW", "en"]`、`defaultLocale: "zh-TW"`、`localePrefix: "as-needed"`、`localeDetection: false`。`matcher` 為 next-intl 文件的預設排除式 `"/((?!api|_next|_vercel|.*\\..*).*)"`。
+**Choice**: `nextjs-pickball/middleware.ts` 以 next-intl 的 `createMiddleware(routing)` 攔截請求；`routing` 定義在 `nextjs-pickball/i18n/routing.ts`：`locales: ["zh-TW", "en"]`、`defaultLocale: "zh-TW"`、`localePrefix: "as-needed"`、`localeDetection: false`、`localeCookie: false`（不設會寫入 `NEXT_LOCALE` cookie；verify 第 3 輪 S1 補記）。`matcher` 為 next-intl 文件的預設排除式 `"/((?!api|_next|_vercel|.*\\..*).*)"`。
 
 **Rationale**: S0 已在 workerd 實證通過（含 `/zh-TW/*` 307、`Accept-Language: en-US` 不轉址、無 `Set-Cookie`、自動帶 hreflang `Link` 標頭、`/api/health` 與 `/icon.svg` 不經語系路由）。不必升級框架。
 
@@ -554,3 +554,16 @@ coordinator 裁定全部修正。W1、W2、S1、S2、S4 為文件，由 leader �
   處置：修正。`nextjs-pickball/CLAUDE.md` 的 `[locale]/layout.tsx` 職責補 `dynamicParams = false` 與不可移除的理由；多語系段「導覽」補 `permanentRedirect`，並新增規則「server component 內不要用 `Button asChild` 包 `@/i18n/navigation` 的 `Link`，要抽成 client 元件（例：`NotFoundActions`）」；本檔目錄配置與 `specs/i18n/spec.md`「站內導覽保留目前語系」的 navigation 匯出清單補 `permanentRedirect`；「測試替身的已知落差」補替身缺 `permanentRedirect`；tasks 8.8 留給後續的暫時性說明改為指向該永久規則。commit `b12ebce`。
 
 收尾驗收（verify 第 2 輪修正後）：tsc 三段 exit 0；`playwright test --list` 共 940 條，`[i18n]` 17 條皆來自 `tests/e2e/i18n/routing.spec.ts`，五個瀏覽器 project 各 173、user-data 49、recording 9；`openspec validate --strict` 通過。本輪沒有改產品程式碼，未重跑全套測試與 build。合併前全瀏覽器 gate（8.7）的 i18n project 預期 17 passed。
+
+### 第 3 輪（0／0／3）
+
+第 2 輪六項處置經 verify 核對皆已落實（S2 只落實一半，即本輪 S2）。本輪三條皆只改文件，由 coordinator 直接修正。
+
+- **S1（suggestion，文件）routing 設定清單少了 `localeCookie: false`**：`specs/i18n/spec.md` 與本檔 D1 的 `defineRouting` 清單只列四項，實作另有 `localeCookie: false`，而它正是「不寫入 cookie」的必要條件。
+  處置：修正。兩處補上 `localeCookie: false` 與理由（不設會寫入 `NEXT_LOCALE` cookie）。
+- **S2（suggestion，文件）test-plan C9 後半段與 C7、C8 仍用兩點 diff**：
+  處置：修正。C7、C8、C9 後半段一律改為 `git diff main...HEAD`，與第 1 輪 S6、第 2 輪 S2 以分岐點為基準的結論一致。
+- **S3（suggestion，文件）execution-plan 與 overview 未跟上 apply／verify 期的追加**：
+  處置：修正。execution-plan 的兩處 diff 改三點；Final checklist 改為「C1～C16、基線＋36／＋13（以 test-plan C3 為準）」；overview 外殼列補 `ReloadOnPathnameChange.tsx`（apply 期追加）、`NotFoundActions.tsx`（verify 第 1 輪 W2 追加）。
+
+verify 第 3 輪後剩下的每一條都已在本處置紀錄內，依 runbook「verify 規則」2 提前收斂，不再跑第 4 輪。verify 各輪：0／2／6 → 0／2／4 → 0／0／3。
