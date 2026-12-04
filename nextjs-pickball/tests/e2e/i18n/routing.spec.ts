@@ -157,8 +157,13 @@ test.describe("404 頁", () => {
 			expect(html).toContain("<title>Page Not Found | Pickleball Guide</title>");
 			expect(html).toMatch(/<h1[^>]*>Page not found<\/h1>/);
 			expect(html).not.toContain("__next_error__");
-			// 導回連結的語系前綴已在 SSR 輸出
-			expect(html).toContain('href="/en/matchmaker"');
+			// 只看 main：navbar 也有 /en/matchmaker 連結，整份 HTML 比對守不住 404 頁本身的導回連結
+			const mainStart = html.indexOf("<main");
+			const mainEnd = html.indexOf("</main>");
+			expect(mainStart, `${path} 有 main`).toBeGreaterThanOrEqual(0);
+			const mainHtml = html.slice(mainStart, mainEnd);
+			expect(mainHtml, `${path} main 內導回對戰分配`).toContain('href="/en/matchmaker"');
+			expect(mainHtml, `${path} main 內導回首頁`).toContain('href="/en"');
 
 			// 回應 404 是預期；主內容不得殘留中日韓字元
 			await page.goto(path);
