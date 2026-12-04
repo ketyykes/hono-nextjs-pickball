@@ -46,7 +46,7 @@ Depends on: §1
 - [x] 2.7 GREEN（TDD）：新增 `i18n/locale-path.ts`（`splitLocalePrefix`）；單檔綠、tsc exit 0；commit（`feat:`）
 - [x] 2.8 RED（TDD）：新增 `i18n/pick-messages.test.ts`，it「只保留指定的 namespace，未列出的不會出現在結果」「未指定任何 namespace 時回傳空物件」；單檔紅燈；commit（`test:`）
 - [x] 2.9 GREEN（TDD）：新增 `i18n/pick-messages.ts`；單檔綠、tsc exit 0；commit（`feat:`）
-- [ ] 2.10 RED（TDD）：新增 `i18n/icu-arguments.test.ts`，it「取出簡單參數名稱」「plural 子訊息內的參數也會取出且 # 不視為參數」「單引號跳脫的大括號不視為參數」；單檔紅燈；commit（`test:`）
+- [x] 2.10 RED（TDD）：新增 `i18n/icu-arguments.test.ts`，it「取出簡單參數名稱」「plural 子訊息內的參數也會取出且 # 不視為參數」「單引號跳脫的大括號不視為參數」；單檔紅燈；commit（`test:`）
 - [ ] 2.11 GREEN（TDD）：新增 `i18n/icu-arguments.ts`（`icuArgumentNames`，遞迴下降，不引入 ICU 解析套件）；單檔綠、tsc exit 0；commit（`feat:`）
 - [ ] 2.12 RED（TDD）：新增 `nextjs-pickball/messages/messages.test.ts`（六個 it，名稱逐字照 test-plan「翻譯檔的命名與型別」「中英翻譯一致」「client 元件只收到所需的 namespace」）與 `nextjs-pickball/tests/cjk.ts`（共用 pattern，非測試檔）；單檔紅燈（翻譯檔與登記表不存在）；commit（`test:`）
 - [ ] 2.13 GREEN（TDD）：新增 `messages/zh-TW.json`、`messages/en.json`（`site`、`notFound`、`health` 三個 namespace，文案逐字照 design 表）與 `i18n/client-namespaces.ts`（`CLIENT_NAMESPACES = { shell: [] }`）；單檔綠、tsc exit 0；commit（`feat:`）
