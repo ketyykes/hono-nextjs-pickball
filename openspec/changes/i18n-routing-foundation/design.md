@@ -1,0 +1,437 @@
+# Design: i18n-routing-foundation
+
+## Context
+
+- 整批目標與已定案決策見 repo root `i18n-runbook-l1-l9.md`（使用者已定案 1～4、D1～D7、技術設計基線、S0 結果）。本 change 是九棒中的 L1，只做基礎建設與三處試點翻譯；L2～L9 照本檔定下的慣例接手。
+- 現況（`main@ff34ef2`）：Next 16.2.9＋React 19.2.4＋`@opennextjs/cloudflare` 1.19.11＋wrangler 4.99；`nextjs-pickball/app/` 下 9 個頁面、2 個 layout、1 個 `not-found.tsx`，沒有 `middleware.ts`／`proxy.ts`；除 `/health`（`force-dynamic`）與 `/scoreboard`（讀 `searchParams`）外全部靜態產出。107 個元件中 103 個是 client component。
+- S0 spike（2026-12-04，分支已刪）在 workerd 實證：② `middleware.ts`＋next-intl 4.16.3 全部通過 curl 矩陣；兩個語系的頁面維持 ●；既有單元測試在全域 mock 下零修改全綠；既有 E2E 只有 404 標題一條需要補 catch-all 的 `generateMetadata`。S0 同時留下五件 L1 必須定案的事（本檔「Decisions」逐一定案）：404 的 SSR 外殼退化、每個路由的 namespace 範圍、`.next` 清除、View Transition 的驗收方式、`not-found.test.tsx` 的 `metadata.title` 斷言。
+- 本 change **不用 git worktree**：apply 在主 repo 的 `change/i18n-routing-foundation` 分支進行（`environment.md`）。
+- 利害關係人：使用者（中文版零迴歸、`/en` 不得外流）、L2～L9 的 propose 作者與 Implementer（要照抄本檔的慣例）。
+
+## Goals
+
+- `/` 系列網址與畫面逐字不變；`/en/...` 可進入，`<html lang>` 正確，未知網址在兩個語系都回 404 且 SSR HTML 完整。
+- 翻譯管線打通：`messages/*.json`、型別、server／client 兩種取用方式、測試替身、守門測試全部就位，L2 起只要「搬字串＋補英文」。
+- 不讓靜態產出退化，不讓每頁 HTML 隨文案總量成長。
+- 站內導覽在兩個語系都保留語系前綴，並以 lint 擋住回歸。
+
+## Non-Goals
+
+- 不翻譯 navbar、各頁內容與各頁 `metadata`（L2～L8）；不做語系切換鈕、不移除 noindex、不做 hreflang／`og:locale`（L9）。
+- 不升級 Next、OpenNext、wrangler；不改用 `proxy.ts`（列入 runbook「後續候選」）。
+- 不碰 `hono-pickball/**`、`packages/pickball-core/**`、雲端同步與資料格式。
+- 不做 sitemap、robots.txt、`metadataBase`。
+
+## Decisions
+
+### Decision: 路由機制採 `middleware.ts`（D1 ②）
+
+**Choice**: `nextjs-pickball/middleware.ts` 以 next-intl 的 `createMiddleware(routing)` 攔截請求；`routing` 定義在 `nextjs-pickball/i18n/routing.ts`：`locales: ["zh-TW", "en"]`、`defaultLocale: "zh-TW"`、`localePrefix: "as-needed"`、`localeDetection: false`。`matcher` 為 next-intl 文件的預設排除式 `"/((?!api|_next|_vercel|.*\\..*).*)"`。
+
+**Rationale**: S0 已在 workerd 實證通過（含 `/zh-TW/*` 307、`Accept-Language: en-US` 不轉址、無 `Set-Cookie`、自動帶 hreflang `Link` 標頭、`/api/health` 與 `/icon.svg` 不經語系路由）。不必升級框架。
+
+**Alternatives considered**:
+- ① `proxy.ts`：要 Next 16.4.5 以上、wrangler 4.148 以上、OpenNext 1.20.19 以上（runbook S0 結果），等於先做框架升級，不屬本批（列入 runbook「後續候選」）。
+- ③ `rewrites`／`redirects`：每個 layout／page 自行處理語系、沒有 hreflang 標頭；② 已可行，不需退到此方案。
+
+### Decision: 目錄配置——全部頁面搬進 `app/[locale]/`，文件外殼抽成 `app/site-document.tsx`
+
+**Choice**:
+
+```
+nextjs-pickball/
+├─ middleware.ts
+├─ global.d.ts                 ← next-intl AppConfig（Locale、Messages）
+├─ i18n/
+│  ├─ routing.ts               ← defineRouting（唯一的語系設定）
+│  ├─ navigation.ts            ← createNavigation(routing)：Link、useRouter、usePathname、redirect、getPathname
+│  ├─ request.ts               ← getRequestConfig：requestLocale → locale、動態 import messages
+│  ├─ html-lang.ts             ← htmlLangOf(locale)
+│  ├─ seo.ts                   ← robotsForLocale(locale)
+│  ├─ locale-path.ts           ← splitLocalePrefix(path)
+│  ├─ pick-messages.ts         ← pickMessages(messages, namespaces)
+│  ├─ client-namespaces.ts     ← CLIENT_NAMESPACES 登記表
+│  ├─ icu-arguments.ts         ← icuArgumentNames(message)
+│  ├─ hardcoded-han-allowlist.ts
+│  └─ hardcodedHan.test.ts（與各模組的 *.test.ts）
+├─ messages/{zh-TW,en}.json、messages/messages.test.ts
+├─ tests/{setup.ts,i18n-mock.ts,i18n-mock.test.tsx,cjk.ts}
+└─ app/
+   ├─ fonts.ts                 ← 三套 next/font/google
+   ├─ site-document.tsx        ← <html lang>／<body>／SiteNavbar／LocalFallbackBanner／<ViewTransition>／NextIntlClientProvider
+   ├─ global-not-found.tsx     ← 未知網址的 404 文件（見下一條 Decision）
+   ├─ [locale]/
+   │  ├─ layout.tsx            ← generateStaticParams、hasLocale、setRequestLocale、generateMetadata、<SiteDocument>
+   │  ├─ not-found.tsx、not-found.test.tsx、not-found.en.test.tsx
+   │  ├─ page.tsx、health/、login/、matchmaker/（含 layout.tsx）、quiz/、scoreboard/、tour/
+   ├─ api/[[...route]]/        ← 留在原位
+   └─ globals.css、emojiFree.test.ts、globals.print.test.ts ← 留在原位
+```
+
+不保留 `app/layout.tsx`：root layout 就是 `app/[locale]/layout.tsx`。`site-document.tsx` 是非路由檔（Next 不把它當成 segment），`import "./globals.css"` 放在這裡，`[locale]/layout.tsx` 與 `global-not-found.tsx` 都經由它輸出完全相同的文件外殼。搬移一律用 `git mv`（保留歷史，並讓 C9 的 diff 顯示為 rename）。
+
+**Rationale**: `global-not-found.tsx` 必須自己輸出 `<html>`／`<body>` 並自行載入 CSS 與字型；若不抽出共用外殼，404 頁與一般頁的字型、navbar、備援提示會各寫一份並逐漸漂移。`next/font` 的呼叫必須在模組頂層，因此獨立成 `app/fonts.ts`（layout 檔不能匯出 Next 規範以外的名稱）。
+
+**Alternatives considered**:
+- 保留 `app/layout.tsx` 只回傳 `children`、`<html>` 放在 `[locale]/layout.tsx`：多一層空殼，且 root `not-found` 仍無法得知語系。
+- `global-not-found.tsx` 自己寫一份外殼：重複，違反 DRY。
+
+### Decision: 未知網址的 404 改由 `global-not-found` 渲染（S0 五件事之一：SSR 外殼退化）
+
+**Choice**: `next.config.ts` 開 `experimental.globalNotFound: true`，新增 `app/global-not-found.tsx`；**不**建立 S0 用過的 `app/[locale]/[...rest]/page.tsx`。`global-not-found.tsx`：
+
+1. `const locale = await getLocale()`（next-intl/server；中間件把請求標記為 `zh-TW` 或 `en`，request config 以 `requestLocale` 取得，不合法時退回預設語系）。
+2. `setRequestLocale(locale)` 後渲染 `<SiteDocument locale={locale}><NotFound /></SiteDocument>`（`NotFound` 匯入自 `./[locale]/not-found`）。
+3. `generateMetadata` 回傳 `getTranslations({ locale, namespace: "notFound" })` 的 `metaTitle` 與 `icons`（與 layout 相同）。Next 對 404 自動加 `noindex`。
+
+`app/[locale]/not-found.tsx` 保留，作為 `[locale]` 底下任何 segment 呼叫 `notFound()` 時的 boundary，同時是 `global-not-found` 渲染的內容元件。
+
+**Rationale**（已讀 Next 16.2.9 原始碼查證）: `node_modules/next/dist/server/app-render/app-render.js` 中，動態渲染時頁面丟出 `notFound()` 會讓 Fizz 的 shell 渲染失敗，接著由 `getErrorRSCPayload` 產生 `<html id="__next_error__"><head></head><body></body></html>` 的錯誤外殼，再把原本的 RSC 串流內嵌給 client 自行重建——這正是 S0 觀察到「瀏覽器內正確、SSR 沒有 `lang`／`<h1>`、英文標題仍是中文」的成因；只有 build 期 prerender 路徑（`findPrerenderHTTPErrorBoundaryTree`）會改渲染最近的 not-found boundary。catch-all 頁面必然是動態路由，因此 catch-all 方案無解。`main` 之所以正常，是因為未知網址根本不匹配任何路由，Next 直接渲染 `/_not-found`（不經丟錯）。`global-not-found` 正是 Next 文件（`node_modules/next/dist/docs/01-app/03-api-reference/03-file-conventions/not-found.md`）為「root layout 位於頂層動態 segment（如 `app/[country]/layout.tsx`）」準備的寫法：路由層級直接渲染完整文件，支援 `generateMetadata`。拿掉 catch-all 後，`/<未知>`（中間件改寫為 `/zh-TW/<未知>`）與 `/en/<未知>` 都不匹配任何路由，正好走這條路徑。
+
+**代價**: `getLocale()` 讀取中間件標記的請求標頭，`/_not-found` 由 ○ 變為 ƒ（`main` 為 ○；S0 的 catch-all 本來也是 ƒ，總數不變）。`globalNotFound` 在 16.2.9 仍標示 experimental。
+
+**apply 期驗證關卡（必過，否則停下回報）**: §4 完成後在 `next dev`（E2E）與 `preview`（workerd，C11）兩處都要看到：`/no-such-page`、`/matchmaker/xyz`、`/en/no-such-page`、`/en/matchmaker/xyz` 回 404，SSR HTML 的 `lang` 與 `<title>` 依語系、含 `<h1>`，且無 `__next_error__`（4.4 時英文 `h1` 文字仍為中文，6.2 翻譯後由 E2E 驗英文；C11 時須為英文）。
+
+**Fallback（只能由 coordinator 決定）**: 若 `global-not-found` 在 OpenNext 1.19.11 不被處理、`/_not-found` 無法動態取得語系、或 build 失敗，leader MUST 停止並回報 `BLOCKED`（附 curl 輸出與 build log），SHALL NOT 自行改走 catch-all。coordinator 的備案是 S0 的 catch-all＋`generateMetadata`：瀏覽器內正確、狀態碼 404，但 SSR 為錯誤外殼；採用時要修改本 change 的 `site-not-found` delta（移除 SSR 完整性的要求）並告知使用者這項取捨。
+
+**Alternatives considered**:
+- S0 的 `[locale]/[...rest]` catch-all＋`notFound()`：SSR 錯誤外殼（見上），僅作 fallback。
+- catch-all 頁面直接渲染 404 內容而不丟 `notFound()`：SSR 正確但 HTTP 狀態為 200，違反 `site-not-found`。
+- 中間件維護一份已知路徑清單，未知路徑改寫到 404 路由並設狀態碼：路徑清單與 `app/` 重複、會漂移，且 OpenNext 是否保留改寫回應的狀態碼未知。
+- `global-not-found` 渲染固定單一語系：`/en` 的 404 會是中文，不合 L1 驗收。
+
+### Decision: 每個路由只傳該頁需要的 namespace（S0 五件事之二）
+
+**Choice**:
+
+- `i18n/client-namespaces.ts` 匯出 `CLIENT_NAMESPACES`（`as const satisfies Record<string, readonly (keyof Messages)[]>`），key 為「需要在 client component 用翻譯的範圍」：
+  - `shell`：`app/site-document.tsx` 內的 client 元件（navbar、帳號入口、備援提示）。**L1 為 `[]`**，L2 加入 `navbar` 等。
+  - 頁面範圍以路由命名：`home`、`quiz`、`scoreboard`、`tour`、`login`、`matchmaker`（區段共用：`app/[locale]/matchmaker/layout.tsx` 的 `MatchmakerTabs`）、`matchmakerPlay`、`matchmakerPlayers`、`matchmakerHistory`、`matchmakerData`、`matchmakerStats`。L1 不建立這些 key，由各棒在第一次需要時新增。
+- `site-document.tsx`：`<NextIntlClientProvider messages={pickMessages(await getMessages(), CLIENT_NAMESPACES.shell)}>`（locale 由 provider 自動繼承）。
+- 頁面的 client 部分需要翻譯時，該頁的 server `page.tsx`（或區段的 server `layout.tsx`）以巢狀 `NextIntlClientProvider` 包住 client 部分，`messages={pickMessages(messages, CLIENT_NAMESPACES.<範圍>)}`。目前四個 matchmaker 子頁是 `"use client"` 頁面，L5／L6 需要時在區段 `layout.tsx`（server）或把頁面拆成 server 外殼＋client 本體。
+- 巢狀 provider 的 `messages` **整包取代**上層、不合併（已以 Context7 查 next-intl 文件確認：「individual props are treated as atomic, therefore e.g. `messages` need to be merged manually」）。所以範圍陣列要列出該範圍 client 元件用到的**所有** namespace，含共用的（例如 L3 的 `errors`）。漏列時 next-intl 會在 console 報 `MISSING_MESSAGE`，既有 E2E 的 console 監看會抓到。
+- 只在 server component、`generateMetadata` 使用的 namespace（L1 的 `site`、`notFound`、`health`）不列入任何範圍，因此不會進到任何頁面的 RSC payload。
+- `pickMessages` 自寫（淺層挑選頂層 key），不引入 lodash。
+
+**Rationale**: S0 量到 `/` 的 HTML gzip 多 812 B、`/matchmaker` 多 775 B，只因 next-intl 4 的 provider 預設把**全部** messages 序列化進每一頁；九棒做完約有數千個 key，若不裁切，每頁都會帶整份雙語文案。登記表集中在一個檔，Stage 1 Reviewer 容易逐範圍核對，`messages.test.ts` 也能機械檢查每個 namespace 確實存在。
+
+**Alternatives considered**:
+- 全部傳（next-intl 4 預設）：每頁 HTML 隨文案總量成長。
+- 每個 client 元件各自包 provider（next-intl 文件的 `pick(messages, 'ClientCounter')` 範例）：provider 數量多、範圍零散，難以審查。
+- 各 `page.tsx` 自己寫 namespace 陣列：Next 的 page 檔不能匯出自訂名稱，陣列散落各頁無法集中檢查。
+
+### Decision: 翻譯檔的 namespace 與 key 命名規則
+
+**Choice**: 頂層 key 為 namespace，依「使用該文案的路由或共用區塊」命名（camelCase）；路由 namespace 與 `CLIENT_NAMESPACES` 的範圍名稱一致（例如 `quiz`、`matchmakerPlayers`），共用區塊用功能名（`site`、`navbar`、`errors`、`sync`、`common`）。第二、三層 key 依畫面語意命名（`title`、`description`、`backHome`、`metaTitle`），頁面 `<title>` 一律叫 `metaTitle`、`<meta description>` 叫 `metaDescription`。深度上限 3 層（namespace＋最多兩層）。ICU 參數名稱用 camelCase、與程式碼的變數同名（`{latencyMs}`）。
+
+**Rationale**: 規則簡單到可以用測試檢查（camelCase、深度），L2～L8 不同 agent 寫出來的 key 才會一致；`metaTitle` 固定命名讓 L2 的 `generateMetadata` 可以寫成通用 helper。
+
+**Alternatives considered**:
+- next-intl 文件慣用的 PascalCase namespace（`NotFoundPage`）：與專案 TS 的物件 key 慣例（camelCase）不一致。
+- 以元件檔名為 namespace：同一頁的多個元件共用文案時要重複定義。
+
+### Decision: L1 的試點範圍與文案
+
+**Choice**: 三個檔案改為讀翻譯檔（其餘含漢字的檔案在允許清單內，由後續各棒處理）：
+
+| 檔案（搬移後） | 含漢字介面文字行數 | namespace.key |
+|---|---|---|
+| `app/[locale]/layout.tsx`（原 `app/layout.tsx`） | 2 | `site.metaTitle`、`site.metaDescription` |
+| `app/[locale]/not-found.tsx` | 5 | `notFound.metaTitle`、`title`、`description`、`backHome`、`goMatchmaker` |
+| `app/[locale]/health/page.tsx` | 2（另有 5 行只含全形冒號的欄位標籤，英文版也必須換掉） | `health.metaTitle`、`title`、`service`、`timestamp`、`requestUrl`、`latency`、`error` |
+
+行數為盤點腳本（TypeScript AST 走訪字串常值、樣板字串、JSX 文字，以 `\p{Script=Han}` 判定）在 `main@ff34ef2` 的結果。
+
+文案（`zh-TW` 值 MUST 與搬移前逐字相同）：
+
+| key | zh-TW | en |
+|---|---|---|
+| `site.metaTitle` | 匹克球新手完全入門：規則與球拍選購一次搞懂 | Pickleball for Beginners: Rules and Paddle Buying Guide |
+| `site.metaDescription` | 規則與球拍選購一次搞懂的匹克球新手完整指南 | A complete beginner's guide to pickleball rules and choosing a paddle |
+| `notFound.metaTitle` | 找不到頁面 \| 匹克球指南 | Page Not Found \| Pickleball Guide |
+| `notFound.title` | 找不到這個頁面 | Page not found |
+| `notFound.description` | 你要找的網址不存在，可能是連結已失效或網址輸入有誤。 | The page you are looking for does not exist. The link may be broken or the URL may be mistyped. |
+| `notFound.backHome` | 回首頁 | Back to home |
+| `notFound.goMatchmaker` | 前往對戰分配 | Go to Matchmaker |
+| `health.metaTitle` | API 連線狀態 \| 匹克球指南 | API Connection Status \| Pickleball Guide |
+| `health.title` | API 連線狀態 | API connection status |
+| `health.service` | service：{service} | service: {service} |
+| `health.timestamp` | timestamp：{timestamp} | timestamp: {timestamp} |
+| `health.requestUrl` | requestUrl：{requestUrl} | requestUrl: {requestUrl} |
+| `health.latency` | latency：{latencyMs} ms | latency: {latencyMs} ms |
+| `health.error` | error：{error} | error: {error} |
+
+（表中 `\|` 為 Markdown 跳脫，實際字串是 `|`。）404 頁的「404」字樣與 `/health` 的 `ok`／`fail` 徽章不分語系，維持字面量。新出現的譯名「匹克球指南」→ Pickleball Guide、「找不到頁面」→ Page Not Found 已由 coordinator 補進 runbook 術語表（標註 L1 新增）；其餘譯文依術語表，表內沒有的新術語回報 leader 補表。英文 404 的 `h1` 刻意不用 Next 預設文案「This page could not be found」，E2E 才能分辨是否為自訂頁。
+
+**Rationale**: runbook 指定的三處試點分別打通 server component（`useTranslations`）、async server page（`getTranslations`）、`generateMetadata` 三條取用路徑。
+
+**Alternatives considered**: 在 L1 順便翻譯 navbar：屬 L2 範圍，且會動到 `site-navbar` 的大量既有測試錨點。
+
+### Decision: 預設語系的靜態 `metadata` 改讀翻譯檔，保留 `not-found.test.tsx` 的斷言（S0 五件事之五）
+
+**Choice**: `app/[locale]/not-found.tsx` 與 `app/[locale]/health/page.tsx` 繼續匯出**靜態** `metadata`，`title` 改為 `import zhTW from "@/messages/zh-TW.json"` 後取 `zhTW.notFound.metaTitle`／`zhTW.health.metaTitle`。`not-found.test.tsx` 的「404 頁匯出中文 metadata 標題」與 `health/page.test.ts` 的兩條 metadata 斷言**原樣保留**（測試檔內容零修改，只隨頁面搬移路徑）。
+
+- 404：實際 `<title>` 由 `global-not-found.tsx` 的 `generateMetadata` 依語系提供；`not-found.tsx` 的靜態 `metadata` 只在 `[locale]` 底下有 segment 呼叫 `notFound()` 時才可能被使用（目前沒有），其值等於預設語系文案，與 `global-not-found` 共用同一個 key，不會漂移。
+- `/health`：`/en/health` 的 `<title>` 在 L2 之前仍是中文（頁面主內容已是英文）。L2 會把所有頁面的 `metadata` 改為 `generateMetadata`，屆時一併改寫 `health/page.test.ts` 並列入 L2 的既有測試變動清單。
+
+**Rationale**: 符合「既有測試檔零修改」；原始碼不再寫死中文，兩個檔案可以移出 `hardcodedHan` 允許清單；`/health` 是 noindex 的內部診斷頁，標題暫為中文沒有使用者影響。
+
+**Alternatives considered**:
+- 改寫 `not-found.test.tsx` 改測 `global-not-found` 的 `generateMetadata`：需要另外 mock `next-intl/server`，測試檔有實質修改；而 E2E 已涵蓋兩個語系的 `<title>`。
+- 移除 `not-found.tsx` 的 `metadata`：`site-not-found` 主 spec 的情境與既有測試會失效。
+- `/health` 改 `generateMetadata` 並改寫測試：與 L2 的工作重疊，且讓 L1 多一個既有測試變動。
+- 保留中文字面量並把兩個檔留在允許清單：試點不完整，允許清單一開始就要為 L1 自己的檔案開例外。
+
+### Decision: 寫死路徑的觸點
+
+**Choice**（盤點以 `grep` 搜尋 `next/link`、`next/navigation`、`location.assign`、`href="/` 得到）：
+
+| 觸點 | 處理 |
+|---|---|
+| 14 個 `next/link`、7 個 `next/navigation`（共 18 個檔，清單見下表） | 匯入改為 `@/i18n/navigation`，呼叫方式不變 |
+| `lib/navActive.ts` | **不改**。navbar 改用 next-intl 的 `usePathname`（回傳去前綴的路徑），判定函式收到的仍是 `/matchmaker/players` 這類路徑 |
+| `lib/matchmaker/section-nav.ts` | **不改**，理由同上（`MatchmakerTabs` 改用 next-intl 的 `usePathname`） |
+| `hooks/useLeaveConfirm.ts` | **不改**。它回傳的 `pendingHref` 是 `<a>` 的實際網址（已含 `/en`），契約「同源傳路徑＋查詢＋錨點」不變；修正放在呼叫端 |
+| `components/scoreboard/Scoreboard.tsx` 的 `onNavigate` | `const target = splitLocalePrefix(url)`；`target.locale === useLocale()` 時 `router.push(target.href)`（**只傳一個參數**），不同時 `router.push(target.href, { locale: target.locale })`；跨源仍 `window.location.assign(url)` |
+| `components/matchmaker/PlayerForm.tsx` 的 `<a href="/#levels" target="_blank">` | 改為 `@/i18n/navigation` 的 `Link`，保留 `target`、`rel`、文字與 `sr-only` 說明 |
+| `lib/auth/session-client.ts` 的 `callbackURL: "/"`、`errorCallbackURL: "/login"` | `startGoogleSignIn(navigate?, redirects?)`，`redirects` 預設為原值；`LoginForm` 以 `useLocale()`＋`getPathname` 算出目前語系的 `/` 與 `/login` 傳入 |
+
+`Scoreboard` 只傳一個參數的理由：既有 `components/scoreboard/Scoreboard.test.tsx` 斷言 `push` 為 `toHaveBeenCalledWith("/quiz")`（在全域替身下 `useRouter` 直接轉接 `next/navigation` 的 mock），多帶 `{ locale }` 會讓既有測試轉紅；同語系時 next-intl 的 `router.push(href)` 本來就會補上目前語系前綴。
+
+18 個匯入替換檔案：
+
+| 檔案 | 匯入 |
+|---|---|
+| `app/[locale]/not-found.tsx` | `Link` |
+| `app/[locale]/matchmaker/page.tsx` | `useRouter` |
+| `components/auth/LoginForm.tsx` | `Link`、`useRouter` |
+| `components/guide/HeroTourCta.tsx` | `Link` |
+| `components/layout/AccountEntry.tsx` | `Link` |
+| `components/layout/SiteNavbar.tsx` | `Link`、`usePathname` |
+| `components/matchmaker/{CourtCard,EmptyMatches,EmptyStage,LocalImportNotice}.tsx` | `Link` |
+| `components/matchmaker/MatchmakerTabs.tsx` | `Link`、`usePathname` |
+| `components/quiz/ResultScreen.tsx` | `Link` |
+| `components/scoreboard/{GameOverDialog,MatchBindingNotice,ScoreboardSetup}.tsx` | `Link` |
+| `components/scoreboard/Scoreboard.tsx` | `useRouter` |
+| `components/tour/stages/ClosingStage.tsx`、`components/tour/TourSkipButton.tsx` | `useRouter` |
+
+**Rationale**: 讓 next-intl 處理前綴，判定邏輯維持純函式且不需要知道語系。
+
+**Alternatives considered**:
+- 改 `navActive`／`section-nav` 讓它們自己去前綴：重複 next-intl 已做的事。
+- `Scoreboard` 改用 `next/navigation` 的 `useRouter`（`url` 已含前綴）：要在 lint 規則開例外，且 L9 語系切換鈕被攔下時（`/en/...` 從中文頁點出）仍要能切換語系。
+- `startGoogleSignIn` 自己讀語系：`lib/` 是非 React 模組，不得使用 next-intl 的 hook（runbook 規則）。
+
+### Decision: ESLint `no-restricted-imports`
+
+**Choice**: 在 `nextjs-pickball/eslint.config.mjs` 的 `defineConfig([...])` 末尾（`globalIgnores` 之前）新增：
+
+```js
+{
+  files: ["**/*.{ts,tsx,js,jsx,mjs}"],
+  ignores: ["**/*.test.ts", "**/*.test.tsx", "tests/**"],
+  rules: {
+    "no-restricted-imports": ["error", {
+      paths: [
+        { name: "next/link", message: "請改用 @/i18n/navigation 的 Link：它會依目前語系補上網址前綴。" },
+        {
+          name: "next/navigation",
+          importNames: ["useRouter", "usePathname", "redirect", "permanentRedirect"],
+          message: "請改用 @/i18n/navigation 的同名 API：它會依目前語系處理網址前綴。",
+        },
+      ],
+    }],
+  },
+}
+```
+
+apply 時以 `pnpm --filter ./nextjs-pickball exec eslint --print-config components/layout/SiteNavbar.tsx` 確認 `eslint-config-next` 沒有既有的 `no-restricted-imports` 設定（flat config 的同一條規則後者會整個覆蓋前者的 options）；若有，合併其 `paths` 而不是覆蓋，並記入 Open Questions。
+
+**Rationale**: 測試檔與 `tests/**` 必須能匯入 Next 原生 API（全域替身要轉接、既有測試的型別匯入）。`next/navigation` 只限制與網址前綴有關的四個名稱。
+
+**Alternatives considered**: 用 `no-restricted-syntax` 或自訂規則：`no-restricted-imports` 已足夠且訊息清楚。
+
+### Decision: 單元測試替身（沿用 S0 的做法）
+
+**Choice**:
+
+- `tests/i18n-mock.ts`（**不得匯入 `"next-intl"`**）匯出 `setTestLocale`、`getTestLocale`、`resetTestLocale` 與 `createNextIntlMock(actual)`、`createNavigationMock(actual)` 兩個工廠；工廠以參數接收原模組，用 `actual.createTranslator({ locale, messages })`、`actual.createFormatter({ locale })` 實作 `useTranslations(namespace)`、`useFormatter()`，`useLocale()` 回傳目前測試語系，`useMessages()` 回傳該語系的 messages，`NextIntlClientProvider` 為 `({ children }) => children`。
+- `tests/setup.ts`：
+  ```ts
+  vi.mock("next-intl", async (importOriginal) => createNextIntlMock(await importOriginal()));
+  vi.mock("@/i18n/navigation", async (importOriginal) => createNavigationMock(await importOriginal()));
+  afterEach(() => { cleanup(); resetTestLocale(); });
+  ```
+- `createNavigationMock` 的 `Link`／`usePathname`／`useRouter`／`redirect` 轉接回 `next/link`／`next/navigation`；`getPathname` 優先沿用原模組（`createNavigation` 產生的純函式）。**若 `importOriginal()` 載入 `@/i18n/navigation` 時因 `next-intl/navigation` 依賴被 mock 的 `next-intl` 而循環或失敗**（S0 沒有測過 `importOriginal` 這條路徑），改為在 mock 內依 `routing`（`localePrefix: "as-needed"`）自行計算：預設語系回傳原 `href`，其他語系回傳 `/${locale}` 加上 `href`（`href === "/"` 時只回傳 `/${locale}`），並把改法記入 Open Questions。`tests/i18n-mock.test.tsx` 的「替身下的 getPathname 依語系計算網址」對兩種做法都成立。
+- 需要真實 next-intl 的測試（`i18n/navigation.test.tsx`）在檔頭 `vi.unmock("next-intl")`、`vi.unmock("@/i18n/navigation")`。
+
+**Rationale**: S0 實證 138 檔／1258 測試零修改全綠；既有 5 個 `vi.mock("next/navigation")` 因轉接而照常生效。
+
+**Alternatives considered**: 在每個既有測試包 `NextIntlClientProvider`：要改上百個測試檔，違反整批完成判準 1。
+
+### Decision: `hardcodedHan` 守門與允許清單
+
+**Choice**:
+
+- 測試檔 `i18n/hardcodedHan.test.ts`，掃描函式寫在測試檔內（與 `app/emojiFree.test.ts` 同一套 AST 走訪：字串常值、`NoSubstitutionTemplateLiteral`、樣板字串各段、`JsxText`；JSX 屬性的字串值是 `StringLiteral`），pattern `\p{Script=Han}`。不抽出與 `emojiFree.test.ts` 共用的 helper：那會修改既有測試檔；重複約 30 行，L9 收尾時可再評估。
+- 掃描範圍（以 `process.cwd()` 為 `nextjs-pickball/`，repo root 為其上一層）：`nextjs-pickball/{app,components,data,lib,hooks,i18n}`、`nextjs-pickball/middleware.ts`、`packages/pickball-core/src`；只看非測試 `.ts`／`.tsx`，排除 `*.d.ts`。`messages/*.json` 不掃（那是放中文的地方）；`hono-pickball/src` 不掃（後端內部錯誤與 log 不翻譯，runbook 非目標）。
+- 允許清單 `i18n/hardcoded-han-allowlist.ts`（非測試檔，後續各棒刪項時不算修改既有測試檔）：
+
+  ```ts
+  export type I18nChangeId =
+    | "i18n-site-shell" | "core-error-codes" | "i18n-scoreboard" | "i18n-matchmaker-play"
+    | "i18n-matchmaker-data" | "i18n-guide-tour" | "i18n-quiz" | "i18n-launch";
+  export interface HardcodedHanAllowance {
+    /** repo root 相對路徑；以 / 結尾為目錄前綴，否則為單一檔案 */
+    readonly path: string;
+    /** 負責移除本項的 change；null 代表永久保留 */
+    readonly removeIn: I18nChangeId | null;
+    /** 為何仍含漢字（永久項 MUST 說明為何不翻譯） */
+    readonly reason: string;
+  }
+  export const HARDCODED_HAN_ALLOWLIST: readonly HardcodedHanAllowance[] = [ … ];
+  ```
+
+- 初始清單（`main@ff34ef2` 盤點，路徑為搬移後；`removeIn` 依 runbook 各棒範圍指派，只含 `metadata` 的頁面檔歸 `i18n-site-shell`）：
+
+  | path | 行數 | removeIn |
+  |---|---|---|
+  | `nextjs-pickball/app/[locale]/login/page.tsx` | 1 | `i18n-site-shell` |
+  | `nextjs-pickball/app/[locale]/scoreboard/page.tsx` | 2 | `i18n-site-shell` |
+  | `nextjs-pickball/app/[locale]/tour/page.tsx` | 2 | `i18n-site-shell` |
+  | `nextjs-pickball/app/[locale]/page.tsx` | 5 | `i18n-guide-tour` |
+  | `nextjs-pickball/app/[locale]/quiz/page.tsx` | 4 | `i18n-quiz` |
+  | `nextjs-pickball/app/[locale]/matchmaker/page.tsx` | 2 | `i18n-matchmaker-play` |
+  | `nextjs-pickball/app/[locale]/matchmaker/players/page.tsx` | 8 | `i18n-matchmaker-play` |
+  | `nextjs-pickball/app/[locale]/matchmaker/history/page.tsx` | 2 | `i18n-matchmaker-data` |
+  | `nextjs-pickball/app/[locale]/matchmaker/data/page.tsx` | 2 | `i18n-matchmaker-data` |
+  | `nextjs-pickball/components/auth/` | 11 | `i18n-site-shell` |
+  | `nextjs-pickball/components/layout/` | 9 | `i18n-site-shell` |
+  | `nextjs-pickball/lib/sync/` | 8 | `i18n-site-shell` |
+  | `nextjs-pickball/components/scoreboard/` | 80 | `i18n-scoreboard` |
+  | `nextjs-pickball/lib/scoreboard/` | 15 | `i18n-scoreboard` |
+  | `nextjs-pickball/hooks/useRoundStore.ts` | 5 | `i18n-matchmaker-play` |
+  | `nextjs-pickball/hooks/useRemoteRoundStore.ts` | 4 | `i18n-matchmaker-play` |
+  | `nextjs-pickball/components/matchmaker/` | 189 | `i18n-matchmaker-data`（L5 可把它拆成檔案項目後移除自己負責的檔） |
+  | `nextjs-pickball/lib/matchmaker/` | 56 | `i18n-matchmaker-data`（同上） |
+  | `nextjs-pickball/components/guide/` | 130 | `i18n-guide-tour` |
+  | `nextjs-pickball/components/tour/` | 31 | `i18n-guide-tour` |
+  | `nextjs-pickball/data/guide/` | 141 | `i18n-guide-tour`（`skillLevels` 由 L5 先建雙語模組） |
+  | `nextjs-pickball/components/quiz/` | 10 | `i18n-quiz` |
+  | `nextjs-pickball/data/quiz/` | 94 | `i18n-quiz` |
+  | `packages/pickball-core/src/api/` | 11 | `core-error-codes`（L3 依 D5 決定哪些改為永久項） |
+  | `packages/pickball-core/src/matchmaker/` | 53 | `core-error-codes`（同上） |
+
+  實際內容以 apply 時盤點腳本的輸出為準；與上表不同時記入 Open Questions。
+- 「只減不增」由 coordinator 驗證（`git diff main -- nextjs-pickball/i18n/hardcoded-han-allowlist.ts` 只有刪除或收窄），測試只能檢查清單沒有過期項目、路徑不重複、`reason` 非空。
+
+**Rationale**: 目錄層級讓初始清單短（25 項），過期檢查逼後續各棒翻完就刪項；檔案層級用在 `app/`，因為同一個目錄裡有已翻與未翻的頁面。
+
+**Alternatives considered**:
+- 清單放在測試檔內：後續每棒都要改測試檔，與「既有測試檔零修改」的稽核衝突。
+- 逐行允許（`檔案:行號`）：行號一動就失效，維護成本高。
+
+### Decision: 翻譯檔一致性測試與 ICU 參數抽取
+
+**Choice**: `messages/messages.test.ts` 六個 it（key 集合、ICU 參數、en 無中日韓字元、非空無 TODO、camelCase 與深度、client 登記表）。ICU 參數由自寫的 `i18n/icu-arguments.ts`（遞迴下降解析：`{name}`、`{name, type}`、`{name, plural|select|selectordinal, … {子訊息}}`；`#` 不是參數；`'{'` 單引號跳脫依 ICU 規則處理）取出。中日韓字元 pattern 放 `tests/cjk.ts`：`/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}　-〿！-｠]/u`（含 CJK 標點與全形符號，才能擋下 `service：` 這類全形冒號），E2E 與單元測試共用。
+
+**Rationale**: next-intl 底層的 ICU 解析器是遞移相依，pnpm 嚴格模式下不能直接匯入；新增相依違反「只新增 next-intl」。L1 的參數只有簡單參數，但 L4 起會出現 `plural`，抽取器要先備妥並有測試。
+
+**Alternatives considered**: 以 regex 抓 `{word}`：會把 `plural` 子訊息內的 `{# player}` 誤判、漏掉巢狀參數。
+
+### Decision: Playwright `i18n` project
+
+**Choice**: 在 `projects` 陣列末尾新增 `{ name: "i18n", testDir: "./tests/e2e/i18n", use: { ...devices["Desktop Chrome"] } }`，不設 `storageState`、不改 `webServer`。L1 的 15 條 test 都在 `tests/e2e/i18n/routing.spec.ts`；錄影離開確認的英文情境放 `tests/e2e/recording/i18n-leave.spec.ts`（`recording` project 有假攝影機）。SSR HTML 的檢查用 `request.get()`（不執行 JavaScript），轉址檢查用 `maxRedirects: 0`。
+
+**Rationale**: 比照 `user-data`、`recording` 的隔離慣例；Playwright 的 Desktop Chrome 預設 `locale` 就是 `en-US`，所以「瀏覽器語言為英文仍顯示中文」的情境不需額外設定（spec 檔內仍明確寫 `test.use({ locale: "en-US" })` 以表意）。
+
+**Alternatives considered**: 英文 E2E 放進五個瀏覽器 project：測試數乘以五，且與引擎無關。
+
+### Decision: `/en` 的 noindex
+
+**Choice**: `i18n/seo.ts` 的 `robotsForLocale(locale)`：`en` → `{ index: false, follow: false }`、`zh-TW` → `undefined`；`[locale]/layout.tsx` 的 `generateMetadata` 回傳 `{ title, description, icons, robots: robotsForLocale(locale) }`。Next 的 metadata 以頂層欄位淺層合併，子頁沒有自己的 `robots` 時沿用 layout 的值，`/health`、`/login` 的頁面層 `robots` 照常覆蓋（兩者本來就是 noindex）。L9 改為兩個語系都回傳 `undefined`。
+
+**Rationale**: 一個純函式集中判定，L9 只改一處；不需要 `robots.txt`（`/en` 與中文同一個 origin，robots.txt 無法只擋語系又不影響其他路徑的寫法維護）。
+
+**Alternatives considered**: 中間件加 `X-Robots-Tag` 標頭：要在中間件組合 next-intl 的回應，增加複雜度。
+
+### Decision: 靜態產出與 `setRequestLocale`
+
+**Choice**: `[locale]/layout.tsx` 匯出 `generateStaticParams()`（`routing.locales.map((locale) => ({ locale }))`），以 `hasLocale(routing.locales, locale)` 驗證後 `setRequestLocale(locale)`；`app/[locale]/` 下每個 server `page.tsx`（`page.tsx`、`health`、`login`、`quiz`、`scoreboard`、`tour`、`matchmaker/data`）與 server `layout.tsx`（`matchmaker/layout.tsx`）都接收 `params` 並呼叫 `setRequestLocale`。`"use client"` 頁面（`matchmaker/page.tsx`、`players`、`history`、`stats`）不適用。`i18n/request.ts` 不讀 cookie／header。
+
+**Rationale**: next-intl 文件要求每個要靜態產出的 page／layout 都呼叫（Next 會獨立渲染 layout 與 page）；漏掉時一旦該頁用到 next-intl server API 就會改為動態渲染（R2）。現在就統一，後續各棒不必逐頁回頭補。
+
+**Alternatives considered**: 只在 layout 呼叫：現階段頁面沒用 next-intl API 所以看不出差異，但 L2 起各頁 `generateMetadata`／`getTranslations` 就會退化。
+
+### Decision: `.next` 清除規則（S0 五件事之三）
+
+**Choice**: 下列時機 MUST 先停掉所有 dev server（`lsof -i :3005 -i :8787`＋`ps` 找出本 repo 的 PID）再 `rm -rf /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball/.next`：
+
+1. §4 每次搬移或新增路由檔（`git mv` 頁面、建立 `global-not-found.tsx`）之後，第一次跑 dev／E2E／build 之前。
+2. 在「L1 之前」與「L1 之後」的分支之間切換（`main`↔`change/i18n-routing-foundation`，以及 L1 合併後切回任何舊分支）之後。
+3. 每次 `build`（C4）之前、合併前全瀏覽器 gate 之前、`preview`（C11）之前。
+
+寫入 `tasks.md`（4.3、4.5、§8 各步）、`environment.md` 的 Setup／注意事項與 `nextjs-pickball/CLAUDE.md`。
+
+**Rationale**: S0 實測 Turbopack 開發快取記著舊的路由樹，dev server 會 panic（`AppPageLoaderTree no longer exists`），瀏覽器無限重新整理，E2E 大量「waiting for navigation to finish」逾時——看起來像測試壞掉，其實是快取。
+
+**Alternatives considered**: 只在出錯時清：症狀不直觀，會被誤判為 flaky 或程式錯誤。
+
+### Decision: View Transition 改手動驗收（S0 五件事之四）
+
+**Choice**:
+
+- 自動化部分（regression guard）：`i18n/navigation.test.tsx` 以真實 next-intl 驗證 `Link` 把 `transitionTypes` 原樣交給 `next/link`、`useRouter().push` 把選項原樣交給 Next router（兩個語系的方向性過場都靠這個轉傳）。
+- 手動部分（tasks 8.10，由 coordinator 或使用者在桌面 Chrome 執行，**合併前必做**）：DevTools → More tools → Animations，播放速度 10%；依序在「參考站」與「本分支 `pnpm dev`（先清 `.next`）」做下列六個操作，記錄每個操作是否出現 `::view-transition` 動畫與方向：
+  1. `/` 點「進入完整體驗 →」（預期 `nav-forward`，由右滑入）
+  2. `/tour` 點「跳過 →」（預期 `nav-back`，由左滑入）
+  3. `/tour` 捲到最後點「回到完整指南」（預期 `nav-back`）
+  4.～6. 在 `/en`、`/en/tour` 重複 1～3（英文版應與中文參考結果相同）
+  參考站為正式站（部署的是 `main` 的程式碼）；也可在開分支前於 `main` 的 `pnpm dev` 先做一次。判定：本分支六個操作的結果與參考站對應的中文操作一致。結果寫在 tasks 8.10。
+- **不**用 `startViewTransition` 攔截或 `::view-transition` 偵測的自動化探針。
+
+**Rationale**: S0 用兩種探針在**未改動的 `main`** 上同樣量到 0 次，探針本身不可靠，不能拿來判定退化；轉傳契約可以自動化，動畫本身只能人眼確認。
+
+**Alternatives considered**: Playwright 截圖比對過場中途畫面：時序不穩定，會變成 flaky test。
+
+## 既有測試檔變動清單
+
+除下列各檔外，既有測試檔（`*.test.ts(x)`、`tests/**`、`tests/e2e/**`）SHALL NOT 有任何 diff。
+
+| 檔案 | 變動 | 理由 |
+|---|---|---|
+| `app/not-found.test.tsx` → `app/[locale]/not-found.test.tsx` | 只改路徑（`git mv`），內容 0 行變動 | 與 `not-found.tsx` 同層；以 `./not-found` 相對匯入 |
+| `app/health/page.test.ts` → `app/[locale]/health/page.test.ts` | 同上 | 與頁面同層，`./page` 相對匯入 |
+| `app/login/page.test.ts` → `app/[locale]/login/page.test.ts` | 同上 | 同上 |
+| `app/matchmaker/page.test.tsx` → `app/[locale]/matchmaker/page.test.tsx` | 同上 | 同上 |
+| `app/matchmaker/stats/page.test.tsx` → `app/[locale]/matchmaker/stats/page.test.tsx` | 同上 | 同上 |
+| `app/emojiFree.test.ts` | **只新增**一個 it「messages 的中英文案不含 emoji 或 emoji 類符號」，既有 it 與 helper 0 行變動 | runbook 要求 emoji 守門涵蓋翻譯檔；共用同檔的 `hasEmoji`，避免第二套 pattern |
+| `tests/setup.ts` | 新增全域 mock 與 `afterEach` 還原 | 測試基礎建設（TDD 例外層 `tests/**`），讓既有元件測試零修改 |
+
+## Risks / Trade-offs
+
+- [Risk] `global-not-found` 為 experimental，OpenNext 1.19.11 可能不處理或把 `/_not-found` 當靜態 → Mitigation: §1.4 先查原始碼，§4 與 C11 兩處實測；失敗時停下回報，由 coordinator 決定是否改走 S0 catch-all（見對應 Decision 的 Fallback）。
+- [Risk] `getLocale()` 在 `global-not-found` 取不到中間件標記（例如 OpenNext 的中間件實作不轉傳請求標頭）→ Mitigation: 同上關卡；E2E 與 C11 都比對 `lang`。
+- [Risk] 漏掉某頁的 `setRequestLocale` 或 request config 讀 header，頁面退化為動態（R2）→ Mitigation: C4 逐行比對路由表；Stage 2 Reviewer 逐頁核對。
+- [Risk] 全域 mock 的 `importOriginal("@/i18n/navigation")` 循環載入 → Mitigation: 測試替身 Decision 已定義備案寫法；`tests/i18n-mock.test.tsx` 對兩種寫法都成立。
+- [Risk] vitest 在 mock factory 內循環等待而整批無輸出（S0 踩過）→ Mitigation: `tests/i18n-mock.ts` 不得匯入 `"next-intl"`；派工單明列；跑不起來時先懷疑循環 import。
+- [Risk] `Scoreboard` 的 `router.push` 參數改變讓既有 `Scoreboard.test.tsx` 轉紅 → Mitigation: 同語系只傳一個參數（寫死路徑觸點 Decision）。
+- [Risk] `.next` 舊快取讓 dev server panic，E2E 大量逾時被誤判 → Mitigation: `.next` 清除規則寫進 tasks／environment；E2E 逾時先查是否漏清。
+- [Risk] Next 16 每次 dev／build 印 `middleware` 棄用警告 → Mitigation: 預期代價，記錄於 proposal；升級後改 `proxy.ts` 已列 runbook 後續候選。
+- [Risk] `/en/health` 的 `<title>` 在 L2 前仍是中文 → Mitigation: noindex 的內部頁、`/en` 無入口；L2 統一改 `generateMetadata`。
+- [Risk] `hardcodedHan` 允許清單被放寬 → Mitigation: coordinator 以 `git diff main` 檢查只減不增（runbook 標準流程第 4 步）。
+- [Risk] `eslint-config-next` 已有 `no-restricted-imports` 時被覆蓋 → Mitigation: `eslint --print-config` 先確認（ESLint Decision）。
+- [Risk] `/_not-found` 由 ○ 變 ƒ → Mitigation: 本檔與 `i18n` spec 明列例外為 `/_not-found`（runbook 完成判準 5 已同步為 global-not-found 的措辭）；啟用 `globalNotFound` 後路由表若以其他名稱列出該項，4.5 記錄實際名稱並視為同一項。
+- [Risk] 搬移後的 `login/page.tsx`、`health/page.tsx` 匯入 `next-intl/server`（`setRequestLocale`／`getTranslations`），既有 `login/page.test.ts`、`health/page.test.ts` 會在 happy-dom 環境載入它 → Mitigation: 測試只讀模組匯出、不呼叫這些函式；若載入本身失敗，在 `tests/setup.ts`（已授權變動）加 `vi.mock("next-intl/server", importOriginal)` 的最小替身，不改既有測試檔，並記入 Open Questions。
+
+## Migration Plan
+
+無資料遷移。部署面：本批全程不 push（D3）；`/en` 無入口且 noindex。回滾＝在 `main` revert 合併 commit，並 `rm -rf nextjs-pickball/.next`（路由樹會變回 L1 之前）。
+
+## Open Questions
+
+（apply 階段在此追加查證結果與 blocker。）
+
+- §1.3 Context7 查證 next-intl 4.16.3 的 `createNavigation` 對 `"/#levels"`、`"/#court"` 這類帶 hash 的 `href` 在 `en` 的輸出是 `/en#levels` 還是 `/en/#levels`（spec 兩者皆接受）；`getLocale()` 在 `global-not-found` 的取得方式；`AppConfig` 的宣告位置。
+- §1.4 OpenNext 1.19.11 對 `global-not-found` 的處理（原始碼搜尋結果）。
+- Next 的型別檢查是否接受非 root `not-found.tsx` 匯出 `metadata`（`main` 的 root `not-found.tsx` 可以；搬進 `[locale]` 後若 `next build` 型別檢查拒絕，停下回報，因為牽動既有測試的斷言）。

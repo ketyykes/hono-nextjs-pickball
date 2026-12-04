@@ -1,0 +1,125 @@
+# Tasks: i18n-routing-foundation
+
+> **TDD 三步**（root `CLAUDE.md`）：RED（先寫失敗測試，以單檔指令在 shell 實際看到紅燈並貼出輸出）→ GREEN（最小實作至綠）→ REFACTOR（無壞味道註記 skipped）。
+> 單檔 vitest（免鎖）：`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball test --run <path>`
+> （**`--run` 前不可加 `--`**；**不要用 `pnpm --dir <root> --filter ./<ws>`**，cwd 不在 root 時會 "No projects matched" 且 exit 0）。
+> 單檔 E2E（雙鎖）：`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball exec playwright test --workers=1 --project=<p> <spec 路徑> [-g <test 名稱>]`。
+>
+> **重負載雙鎖**（E2E、eslint 全套、全套 vitest、build）：先 `/tmp/lock-fast.sh nextjspickball "<說明>"` →
+> `python3 /Users/m2_24gb/Desktop/project/mini4wd/app/scripts/heavy.py --label nextjspickball -- <指令>` → `/tmp/heavy-lock.sh release nextjspickball`；取鎖後 `uptime` 確認 load < 20；不得在 heavy.py 內再包 heavy.py；單檔 vitest 免鎖。
+>
+> **`.next` 清除**（design「`.next` 清除規則」）：搬移或新增路由檔後、跨 L1 前後分支切換後、每次 build／全瀏覽器 gate／preview 前，先停掉本 repo 的 dev server（`lsof -i :3005 -i :8787`，只 kill 路徑含 `Desktop/project/nextjs-pickball` 的 PID，禁止 `pkill -f`），再 `rm -rf /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball/.next`。E2E 大量「waiting for navigation」逾時時，先懷疑漏清。
+>
+> **紅燈要是真的**：加入即綠者 MUST 誠實標註 regression guard，**SHALL NOT 用「改斷言看紅再改回」偽造紅燈**。
+> 紅燈宣稱一律以 `git show <RED commit>^:<path>` 機械複驗（新模組在 RED 前不存在；修改既有檔時產品檔在 RED 前後內容相同）。
+> 新模組的 RED 是型別錯誤，主 repo 的 Stop hook 會擋：**RED 與對應 GREEN MUST 在同一個 subagent 任務內連續完成**，組結束時 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball -r exec tsc --noEmit` MUST exit 0。
+>
+> **標註**：`TDD`；`E2E 驗收`（語系路由、SSR HTML、導覽前綴，以 Playwright 先紅後綠）；`regression guard`；`設定層`（設定檔、入口檔、文件；TDD 例外層，以 E2E 或指令驗收）；`驗收（指令）`（test-plan C1～C16）。
+>
+> **範圍**：見 proposal Impact。**只新增 `next-intl@^4.16.3`**、不升級其他相依、無 migration、禁止任何遠端 CF 操作、**不 push**。文案以 design「L1 的試點範圍與文案」為準，`zh-TW` 值與搬移前逐字相同。
+>
+> **授權改動的既有測試**：只有 design「既有測試檔變動清單」的 7 項（5 檔 `git mv` 純搬移、`app/emojiFree.test.ts` 只新增一個 it、`tests/setup.ts`）。**既有 it／test 的名稱與斷言一律不得修改**。**授權改動的主 spec**：無。
+
+## 1. 對齊與基線（leader，不寫產品程式碼）
+
+- [ ] 1.1 確認分支 `change/i18n-routing-foundation`、工作樹除本 change artifact 外乾淨；`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball install` 後 lockfile 零變動；
+  雙鎖下跑 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball test`（三組檔數／測試數）、三段 typecheck（C1）、lint（errors／warnings）、`playwright test --list`（各 project 數量）；
+  清 `.next` 後雙鎖 build，記錄路由表與 C14 的 HTML gzip 基線（`find .next/server/app -name '*.html'` 找出 `/`、`/matchmaker` 的實際檔名，以 `gzip -9 -c <檔> | wc -c` 量）；與 runbook「`main` 品質基線」比對，回填 environment.md Verification 並 commit（`chore:`）
+- [ ] 1.2 對齊 main：以 python difflib 逐條比對 delta spec 的每個 MODIFIED Requirement 與目前主 spec，除本 change 刻意修改處（路徑插入 `[locale]/`、本 change 新增的句子與 Scenario）外應無差異；若主 spec 已被其他 change 改動，以主 spec 為底重新套用；
+  `DO_NOT_TRACK=1 openspec validate i18n-routing-foundation --strict` 通過後 commit（`docs(openspec):`）；差異記入 design.md Open Questions
+- [ ] 1.3 Context7 查證 next-intl 4.16.3（`resolve-library-id` → `query-docs`）並把結論記入 design.md Open Questions：
+  ① `AppConfig` 的 `Locale`／`Messages` 宣告寫法與檔案位置；② `createNavigation` 的 `Link`／`getPathname` 對 `"/#levels"`、`"/#court"`、`"/"` 在 `en` 的輸出；③ `router.push(href, { locale })` 的參數形狀；
+  ④ `getLocale()`／`setRequestLocale` 在 `global-not-found` 的用法與限制；⑤ `NextIntlClientProvider` 巢狀時 `messages` 是否整包取代；⑥ `createTranslator`／`createFormatter` 在非 React 環境的簽名（測試替身用）；
+  查無結果或與 design 不符時，以 `node_modules` 內的型別與原始碼為準並記錄；與 design 衝突者回報 coordinator，不自行改 design 的 Decision
+- [ ] 1.4 查證 OpenNext 1.19.11 與 Next 16.2.9 對 `global-not-found` 的處理：在 `node_modules/@opennextjs/cloudflare`、`node_modules/@opennextjs/aws` 與 `node_modules/next/dist` 以 `grep -rn "global-not-found\|globalNotFound"` 搜尋並摘要；
+  確認 `/tmp/lock-fast.sh` 存在（不存在則依 runbook「執行模式」重建）；結論記入 design.md Open Questions 並 commit（`docs(openspec):`）
+
+## 2. 純函式與翻譯檔
+Depends on: §1
+
+- [ ] 2.1 設定層：`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball add next-intl@^4.16.3`；確認 `package.json` 只新增這一個 `dependencies` 項、lockfile 沒有升級 `next`／`@opennextjs/cloudflare`／`wrangler`／`react`（C8）；全套 tsc exit 0；commit（`chore:`）
+- [ ] 2.2 RED（TDD）：新增 `nextjs-pickball/i18n/html-lang.test.ts`，it「zh-TW 對應 html lang zh-Hant，en 對應 en」；單檔紅燈並貼出；commit（`test:`）
+- [ ] 2.3 GREEN（TDD）：新增 `i18n/routing.ts`（設定層：`defineRouting`，設定見 design）與 `i18n/html-lang.ts`（`htmlLangOf(locale)`，`Locale` 型別由 `routing.locales` 推導）；單檔綠、tsc exit 0；commit（`feat:`）
+- [ ] 2.4 RED（TDD）：新增 `i18n/seo.test.ts`，it「英文語系在上線前回傳 noindex 與 nofollow」「預設語系不設定 robots」；單檔紅燈；commit（`test:`）
+- [ ] 2.5 GREEN（TDD）：新增 `i18n/seo.ts`（`robotsForLocale`）；單檔綠、tsc exit 0；commit（`feat:`）
+- [ ] 2.6 RED（TDD）：新增 `i18n/locale-path.test.ts`，it「帶 /en 前綴的站內路徑拆出 en 語系與去前綴路徑」「不帶前綴的路徑視為預設語系且路徑不變」；單檔紅燈；commit（`test:`）
+- [ ] 2.7 GREEN（TDD）：新增 `i18n/locale-path.ts`（`splitLocalePrefix`）；單檔綠、tsc exit 0；commit（`feat:`）
+- [ ] 2.8 RED（TDD）：新增 `i18n/pick-messages.test.ts`，it「只保留指定的 namespace，未列出的不會出現在結果」「未指定任何 namespace 時回傳空物件」；單檔紅燈；commit（`test:`）
+- [ ] 2.9 GREEN（TDD）：新增 `i18n/pick-messages.ts`；單檔綠、tsc exit 0；commit（`feat:`）
+- [ ] 2.10 RED（TDD）：新增 `i18n/icu-arguments.test.ts`，it「取出簡單參數名稱」「plural 子訊息內的參數也會取出且 # 不視為參數」「單引號跳脫的大括號不視為參數」；單檔紅燈；commit（`test:`）
+- [ ] 2.11 GREEN（TDD）：新增 `i18n/icu-arguments.ts`（`icuArgumentNames`，遞迴下降，不引入 ICU 解析套件）；單檔綠、tsc exit 0；commit（`feat:`）
+- [ ] 2.12 RED（TDD）：新增 `nextjs-pickball/messages/messages.test.ts`（六個 it，名稱逐字照 test-plan「翻譯檔的命名與型別」「中英翻譯一致」「client 元件只收到所需的 namespace」）與 `nextjs-pickball/tests/cjk.ts`（共用 pattern，非測試檔）；單檔紅燈（翻譯檔與登記表不存在）；commit（`test:`）
+- [ ] 2.13 GREEN（TDD）：新增 `messages/zh-TW.json`、`messages/en.json`（`site`、`notFound`、`health` 三個 namespace，文案逐字照 design 表）與 `i18n/client-namespaces.ts`（`CLIENT_NAMESPACES = { shell: [] }`）；單檔綠、tsc exit 0；commit（`feat:`）
+- [ ] 2.14 regression guard：`app/emojiFree.test.ts` **只新增** it「messages 的中英文案不含 emoji 或 emoji 類符號」（沿用同檔 `hasEmoji`；斷言掃描檔數 > 0）；加入即綠，誠實標註；`git diff` 確認既有行 0 變動；commit（`test:`）
+
+## 3. 路由設定、導覽模組與測試替身
+Depends on: §2
+
+- [ ] 3.1 RED（TDD）：新增 `nextjs-pickball/i18n/navigation.test.tsx`（檔頭 `vi.unmock("next-intl")`、`vi.unmock("@/i18n/navigation")`），it「Link 在英文語系帶 /en 前綴並原樣轉傳 transitionTypes」「useRouter().push 在英文語系帶 /en 前綴並原樣轉傳 transitionTypes」；
+  新增 `nextjs-pickball/tests/i18n-mock.test.tsx`，it「未指定語系時 useTranslations 以 zh-TW 文案渲染」「setTestLocale 切換為 en 後以英文文案渲染」「下一個測試自動還原為 zh-TW」「替身下的 getPathname 依語系計算網址」；兩檔單檔紅燈（模組不存在）；commit（`test:`）
+- [ ] 3.2 GREEN（TDD）：新增 `i18n/navigation.ts`（`createNavigation(routing)`）、`tests/i18n-mock.ts`（**不得匯入 `"next-intl"`**）；`tests/setup.ts` 加兩個全域 `vi.mock` 與 `afterEach` 還原（寫法見 design「單元測試替身」）；
+  若 `importOriginal("@/i18n/navigation")` 循環或失敗，改用 design 的備案寫法並記入 Open Questions；兩檔單檔綠；**雙鎖下全套前端 vitest 綠且既有測試檔 0 變動**（vitest 無輸出卡住時先查循環 import）；tsc exit 0；commit（`feat:`）
+
+## 4. 路由搬移與文件外殼
+Depends on: §3
+
+- [ ] 4.1 設定層：`nextjs-pickball/playwright.config.ts` 在 `projects` 末尾新增 `i18n` project（`name: "i18n"`、`testDir: "./tests/e2e/i18n"`、`use: { ...devices["Desktop Chrome"] }`，無 `storageState`），既有七個 project 與 `webServer` 逐字不動；`playwright test --list` 確認其餘 project 數量＝基線（C6、C7）；commit（`test:`）
+- [ ] 4.2 RED（E2E 驗收）：新增 `nextjs-pickball/tests/e2e/i18n/routing.spec.ts`，15 個 test 名稱逐字照 test-plan（SSR 檢查用 `request.get()`、轉址用 `maxRedirects: 0`、瀏覽器語言情境 `test.use({ locale: "en-US" })`；中日韓 pattern 匯入 `tests/cjk.ts`；**SHALL NOT 用 `waitForTimeout`**）；
+  雙鎖下跑 `--project=i18n`，貼出每條結果：預期 5 條綠（regression guard：瀏覽器語言、cookie、API 與靜態檔、中文 health、中文 404 SSR）、10 條紅且紅燈原因為「`/en` 系列回 404 或內容不符」（「頁面 HTML 不含其他路由的翻譯文案」此時紅，因 `main` 的 `/en` 回的是含「找不到這個頁面」的 404 HTML）；不符預期者上報；commit（`test:`）
+- [ ] 4.3 GREEN（設定層＋E2E 驗收）：
+  - `next.config.ts` 以 `createNextIntlPlugin("./i18n/request.ts")` 包裝並開 `experimental.globalNotFound: true`（既有設定逐字保留）；新增 `i18n/request.ts`（不讀 cookie／header）、`middleware.ts`（matcher 見 design）、`global.d.ts`
+  - `git mv` 全部頁面、layout 與 5 個同層測試到 `app/[locale]/`（清單見 design 目錄配置；`app/api/`、`globals.css`、`emojiFree.test.ts`、`globals.print.test.ts` 不動）；新增 `app/fonts.ts`、`app/site-document.tsx`、`app/global-not-found.tsx`（依 design 對應 Decision 完整實作：`getLocale`、`setRequestLocale`、`<SiteDocument>`＋`NotFound`、`generateMetadata` 以 `getTranslations` 取 `notFound.metaTitle`；`NotFound` 內容此時仍為中文字面量，6.2 才翻譯）
+  - `app/[locale]/layout.tsx`：`generateStaticParams`、`hasLocale`→`notFound()`、`setRequestLocale`、`generateMetadata`（`site.metaTitle`／`metaDescription`、`icons`、`robots: robotsForLocale(locale)`）、`<SiteDocument>`
+  - design「靜態產出與 `setRequestLocale`」列出的每個 server page／layout 加 `params` 與 `setRequestLocale`
+  - 清 `.next` 後雙鎖跑 `--project=i18n`：預期新增轉綠「英文首頁…」「/zh-TW 前綴…」「英文首頁的標題與描述…」「英文版頁面帶 noindex…」「頁面 HTML 不含其他路由的翻譯文案」，其餘 regression guard 維持綠；仍紅者（navbar、分級表、英文 404 兩條、英文 health）原因須為「導覽無前綴」或「內容仍為中文」；
+    雙鎖下全套前端 vitest 綠、`--project=chromium tests/e2e/specs/site-not-found.spec.ts` 綠；tsc exit 0；commit（`feat:`）
+- [ ] 4.4 驗收（指令）`global-not-found` 關卡（design 對應 Decision）：dev server 下以 curl 取 `/no-such-page`、`/matchmaker/xyz`、`/en/no-such-page`、`/en/matchmaker/xyz`，貼出狀態碼與 `lang`、`<title>`、`<h1>`、`__next_error__` 的 grep 結果。通過條件：四者皆 404、`lang` 依語系（`zh-Hant`／`en`）、`<title>` 依語系（中文「找不到頁面 | 匹克球指南」、英文「Page Not Found | Pickleball Guide」）、SSR HTML 含 `<h1>`（英文 `h1` 文字在 6.2 前仍為中文，屬預期）、不含 `__next_error__`；
+  **任一項不符即停止並回報 `BLOCKED`（附輸出），SHALL NOT 自行改走 catch-all**
+- [ ] 4.5 驗收（指令）C4 預檢：清 `.next` 後雙鎖 build，貼出路由表；每個頁面兩個語系皆 ●、ƒ 只有 design 列出者；建置後 `git status --porcelain` 為空；不符即停止回報
+
+## 5. 導覽替換與保留語系的觸點
+Depends on: §4
+
+- [ ] 5.1 RED（設定層，C12）：以 `printf 'import Link from "next/link";\nexport const x = Link;\n' | pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball exec eslint --stdin --stdin-filename components/Probe.tsx` 探測，貼出 0 個 `no-restricted-imports` error 的輸出；以 `eslint --print-config components/layout/SiteNavbar.tsx` 確認既有設定是否已有 `no-restricted-imports`；紀錄寫在本 task 後方（無 commit）
+- [ ] 5.2 GREEN（設定層＋E2E 驗收）：`eslint.config.mjs` 加入 design 的 `no-restricted-imports` 區塊（既有規則存在時合併 `paths`）；design「寫死路徑的觸點」表列的 18 個檔改為匯入 `@/i18n/navigation`（只改匯入，呼叫方式不變）；
+  probe 回報 1 error 且訊息含 `@/i18n/navigation`、`notFound` probe 0 error；雙鎖全套 lint 0 errors；雙鎖全套前端 vitest 綠且既有測試檔 0 變動；雙鎖 `--project=i18n -g "navbar"` 轉綠；tsc exit 0；commit（`feat:`）
+- [ ] 5.3 RED（E2E 驗收）：雙鎖重跑 4.2 的「英文語系的實力分級表連結帶 /en 前綴」，貼出紅燈（`href` 為 `/#levels`）；紀錄寫在本 task 後方（無 commit，RED 測試已於 4.2 commit）
+- [ ] 5.4 GREEN（E2E 驗收）：`components/matchmaker/PlayerForm.tsx` 的原生 `<a href="/#levels">` 改為 `@/i18n/navigation` 的 `Link`（保留 `target`、`rel`、文字與 `sr-only`）；既有 `PlayerForm.test.tsx` 綠（中文 `href` 仍為 `/#levels`）；該 E2E 轉綠；tsc exit 0；commit（`feat:`）
+- [ ] 5.5 RED（E2E 驗收）：新增 `nextjs-pickball/tests/e2e/recording/i18n-leave.spec.ts`，test「英文語系下錄影中確認離開後導向帶 /en 前綴的頁面」（沿用同目錄既有 spec 的開錄影寫法）；雙鎖 `--project=recording` 該檔紅燈，原因須為網址成為 `/en/en/matchmaker` 或 404；commit（`test:`）
+- [ ] 5.6 GREEN（E2E 驗收）：`components/scoreboard/Scoreboard.tsx` 的 `onNavigate` 依 design 改用 `splitLocalePrefix`（同語系只傳一個參數）；該 E2E 綠、既有 `scoreboard-recording.spec.ts` 與 `Scoreboard.test.tsx` 綠；tsc exit 0；commit（`feat:`）
+- [ ] 5.7 RED（TDD）：新增 `nextjs-pickball/lib/auth/session-client.redirects.test.ts`，it「startGoogleSignIn 以指定的 callbackURL 與 errorCallbackURL 送出」；單檔紅燈（body 仍為 `/`）並以 `git show` 確認 RED 前後 `session-client.ts` 相同；commit（`test:`）
+- [ ] 5.8 GREEN（TDD）：`lib/auth/session-client.ts` 的 `startGoogleSignIn(navigate?, redirects?)`，預設值維持 `/`、`/login`；單檔綠、既有 `session-client.test.ts` 綠；tsc exit 0；commit（`feat:`）
+- [ ] 5.9 RED（TDD）：新增 `nextjs-pickball/components/auth/LoginForm.locale.test.tsx`，it「中文語系下 Google 登入的導回網址為 / 與 /login」「英文語系下 Google 登入的導回網址帶 /en 前綴」；單檔紅燈；commit（`test:`）
+- [ ] 5.10 GREEN（TDD）：`components/auth/LoginForm.tsx` 以 `useLocale()`＋`getPathname` 算出導回網址傳入；單檔綠、既有 `LoginForm.test.tsx` 綠；tsc exit 0；commit（`feat:`）
+
+## 6. 試點翻譯與寫死漢字守門
+Depends on: §5
+
+- [ ] 6.1 RED（TDD）：新增 `nextjs-pickball/app/[locale]/not-found.en.test.tsx`，it「英文語系的 404 頁顯示英文標題、說明與兩個導回連結」；單檔紅燈（仍為中文）；commit（`test:`）
+- [ ] 6.2 GREEN（TDD）：`app/[locale]/not-found.tsx` 改用 `useTranslations("notFound")`，`metadata.title` 改取 `zh-TW.json` 的 `notFound.metaTitle`（`app/global-not-found.tsx` 已於 4.3 完成，本 task 不改它）；
+  單檔綠、搬移後的 `not-found.test.tsx` 綠（內容 0 變動）；雙鎖 `--project=i18n -g "404"` 兩條英文 404 轉綠、`--project=chromium tests/e2e/specs/site-not-found.spec.ts` 綠；tsc exit 0；commit（`feat:`）
+- [ ] 6.3 RED（E2E 驗收）：雙鎖重跑 4.2 的「英文 health 頁主內容為英文且不含中日韓字元」，貼出紅燈（卡片標題仍為中文）；紀錄寫在本 task 後方（無 commit）
+- [ ] 6.4 GREEN（E2E 驗收）：`app/[locale]/health/page.tsx` 改用 `getTranslations({ locale, namespace: "health" })`（ICU 參數名稱照 design），`metadata.title` 改取 `zh-TW.json` 的 `health.metaTitle`；搬移後的 `health/page.test.ts` 綠（內容 0 變動）；該 E2E 與「中文 health 頁…」皆綠；tsc exit 0；commit（`feat:`）
+- [ ] 6.5 RED（TDD）：新增 `nextjs-pickball/i18n/hardcodedHan.test.ts`（五個 it，名稱逐字照 test-plan；掃描範圍與 AST 規則見 design）；單檔紅燈（允許清單模組不存在）；commit（`test:`）
+- [ ] 6.6 GREEN（TDD）：新增 `i18n/hardcoded-han-allowlist.ts`，項目依 design 初始清單（以掃描結果為準，差異記入 design Open Questions）；不得涵蓋 C13 列出的檔案；單檔綠；tsc exit 0；commit（`feat:`）
+
+## 7. 文件
+Depends on: §6
+
+- [ ] 7.1 設定層（文件）：`nextjs-pickball/CLAUDE.md`：路由改為 `app/[locale]/`；新增 `i18n/`、`messages/` 目錄約定；`site-document.tsx`／`global-not-found.tsx` 的分工；測試替身（`setTestLocale`、`tests/i18n-mock.ts` 不得匯入 `"next-intl"`）；第八個 Playwright project `i18n`；ESLint `no-restricted-imports`；`.next` 清除規則；
+  寫死漢字允許清單只減不增；`CLIENT_NAMESPACES` 的用法；commit（`docs:`）
+
+## 8. 指令驗收與合併前流程
+Depends on: §7
+
+- [ ] 8.1 驗收（指令）C1：三段 typecheck 皆 exit 0
+- [ ] 8.2 驗收（指令）C2、C12：lint（雙鎖）0 errors、warning 不多於基線；probe 與 grep 結果
+- [ ] 8.3 驗收（指令）C3：全套 test（雙鎖）三組皆綠；前端檔數＝基線＋12、測試數＝基線＋32；後端與核心＝基線
+- [ ] 8.4 驗收（指令）C4、C14：清 `.next` 後 build（雙鎖）exit 0、路由表符合、`git status --porcelain` 為空；HTML gzip 與 1.1 基線比較
+- [ ] 8.5 驗收（指令）C6、C7、C8、C9、C10、C13、C15：`--list` 隔離、config diff、相依 diff、`git diff main --stat` 與既有測試檔變動（`-M`）、validate、允許清單閱讀、字型與外殼檔案閱讀
+- [ ] 8.6 驗收（指令）C11：清 `.next` 後 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball --filter ./nextjs-pickball preview`（雙鎖，後端另起 :8787）以 curl 跑 C11 矩陣並貼出結果；不符即停止回報（特別是 404 的 SSR 內容）
+- [ ] 8.7 驗收（指令）C5，全瀏覽器 gate（coordinator）：清 `.next` 後自備腳本依序跑八個 project（`NO_COLOR=1`）；結果寫在本 task 後方。失敗不得自行判定為雜訊，須雙鎖單獨重跑並附 load average
+- [ ] 8.8 Final Code Review（opus，依 execution-plan）：結論與處置寫在本 task 後方；必修項處理並 commit 後才勾選（產品程式碼有改動時重跑 8.3 與受影響的 E2E）
+- [ ] 8.9 `/opsx:verify`：critical／warning／suggestion 全部逐項查證並處理（修正 commit 記在本 task 後方），直到報告全清才勾選
+- [ ] 8.10 驗收（手動）C16，View Transition（coordinator 或使用者）：清 `.next` 後在桌面 Chrome 依 design「View Transition 改手動驗收」做六個操作，參考站與本分支各一次，逐項結果寫在本 task 後方；與參考站不一致者上報，不得視為通過
+- [ ] 8.11 合併（coordinator）：在 `main` 執行 `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball merge --no-ff change/i18n-routing-foundation`，合併後 `rm -rf /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball/.next`，再由 coordinator 執行 archive；**不 push**（D3：整批完成前不 push）
