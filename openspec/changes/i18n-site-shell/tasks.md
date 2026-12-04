@@ -28,7 +28,7 @@
 
 ## 1. 對齊與基線（leader，不寫產品程式碼）
 
-- [ ] 1.1 確認分支 `change/i18n-site-shell`、工作樹除本 change artifact 外乾淨；`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball install` 後 lockfile 零變動；
+- [x] 1.1 確認分支 `change/i18n-site-shell`、工作樹除本 change artifact 外乾淨；`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball install` 後 lockfile 零變動；
   雙鎖下跑 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball test`（三組檔數／測試數）、三段 typecheck（C1）、lint（errors／warnings）、`playwright test --list`（各 project 數量）；
   清 `.next` 後雙鎖 build，記錄路由表與 C14 的 HTML gzip 基線（`/`、`/en`、`/matchmaker`、`/en/matchmaker` 的預產 HTML，`gzip -9 -c <檔> | wc -c`）；與 runbook「`main` 品質基線」（L1 合併後：前端 151／1294、後端 28／238、核心 10／31、lint 0／3、`--list` 940）比對，回填 environment.md Verification 並 commit（`chore:`）
 - [ ] 1.2 對齊 main：以 python difflib 逐條比對 delta spec 的每個 MODIFIED Requirement（`i18n` 1、`auth` 1、`user-data-sync` 3、`api-connectivity` 1、`site-not-found` 2、`quiz` 1、`scoreboard` 1）與目前主 spec，除本 change 刻意修改處外應無差異；
