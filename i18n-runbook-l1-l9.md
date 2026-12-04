@@ -18,7 +18,7 @@
 | 待裁決 | 無：D1 經 S0 定案為 ②；D2～D4 使用者確認採建議值；D5～D7 由 coordinator 採建議值 |
 | 開工 | 使用者 2026-12-04 指示「先做 S0 即可」；同日稍晚以 `/goal` 指示「完成這份手冊」＝**明示開工，L1～L9、S1 一路執行** |
 | S0 spike | **完成（2026-12-04）**，結果見「S0 結果」；`spike/i18n-routing` 分支已刪除 |
-| propose | Wave 1（L1）完成；**Wave 2（L2、L3）尚未開始**（Wave 3＝L4～L9） |
+| propose | Wave 1（L1）完成；**Wave 2（L2、L3）propose 審查中**（Wave 3＝L4～L9） |
 | apply | L1 完成（合併 `cecb1d8`、封存 `f918806`，2026-12-05）；L2 起未開始 |
 | `main` 品質基線 | 2026-12-05 L1 合併後實測，見「`main` 品質基線」 |
 | push | 本批全程不 push（D3）；由使用者決定何時 push |
@@ -498,7 +498,7 @@ hreflang 與 `og:locale`；`hardcodedHan` 允許清單收斂到最終狀態；`i
    DO_NOT_TRACK=1 openspec validate <change-id> --strict
    ```
    另外：tasks.md 勾選數與 `git log main..HEAD` 對得上；抽 2～3 個 RED commit 用 `git show <commit>^:<path>` 複驗；
-   `hardcodedHan` 允許清單相對 `main` 只減不增；`messages/en.json` 內不含中日韓字元（允許清單除外）。
+   `hardcodedHan` 允許清單相對 `main` 只減不增（自 L3 起以涵蓋範圍判定）；`messages/en.json` 內不含中日韓字元（允許清單除外）。
 5. **verify**：在 change 分支上跑 `/opsx:verify`，依「verify 規則」處理（最多四輪，未解項目留紀錄）。
 
    5a. **全瀏覽器 gate（整棒唯一一次 E2E）**：verify 收斂後，在最新 HEAD 雙鎖執行。實作期間沒人跑過新寫的 E2E，
@@ -627,6 +627,28 @@ change/<change-id> 分支上，依 /opsx:apply 流程與該 change 的 execution
 | 台灣市場價格 | Taiwan market prices (NT$) | 使用者定案：必須標示台灣 |
 | 匹克球指南 | Pickleball Guide | 網站名稱（L1 新增） |
 | 找不到頁面 | Page Not Found | 404 標題（L1 新增） |
+| 登入／登出 | Sign in／Sign out | 頁面標題用 Sign In（L2 新增） |
+| 已登入：<name> | Signed in as <name> | L2 |
+| 電子郵件／密碼 | Email／Password | L2 |
+| 回首頁 | Back to home | L2 |
+| 互動體驗 | Interactive Tour | 頁面標題；navbar 項目仍為 Tour（L2） |
+| 規則隨堂測驗 | Rules Quiz | L2 |
+| 新手完全入門 | Pickleball for Beginners | L2 |
+| Traditional 計分 | traditional (side-out) scoring | L2 |
+| 計分器 | scorekeeper | L2 |
+| 雲端 | the cloud | 句中用法（L2） |
+| 重新整理 | refresh | L2 |
+| 先用這台裝置的資料 | Use data on this device for now | L2 |
+| 自動重試 | retry automatically | L2 |
+| 休息 | resting | L3 |
+| 重排 | reshuffle | L3 |
+| 臨時換人 | swap players | L3 |
+| 產生本輪／產生新一輪 | generate the round／generate a new round | L3 |
+| 計時長度 | timer duration | L3 |
+| 平局／平手 | tie／draw | L3 |
+| 評分計算 | rating calculation | L3 |
+| 備份檔案 | backup file | L3 |
+| 標題列 | header row | CSV（L3） |
 | 語系切換鈕上的語言名稱 | 繁體中文／English | 各自以該語言書寫，不翻譯 |
 
 規則用語一律對照 USA Pickleball 官方規則書的英文說法，不自行直譯。
@@ -681,6 +703,18 @@ spec       validate --all --strict：1 passed／23 failed（皆 warning；基線
   否則 `/en/x` ↔ `/x` 去語系後 pathname 相同不會重載；補「從 404 切換語系」E2E；`Scoreboard` 跨語系分支 `push(href, { locale })` 補測試（目前無覆蓋）。
 - 測試替身沒有 `permanentRedirect`；第一個使用者出現時補。
 - 新增 namespace 時記得 `hardcodedHan` 允許清單只減不增、`messages.test.ts` 會檢查兩語系 key／ICU 參數一致。
+
+**Wave 2 交叉檢查與裁定（2026-12-05，coordinator）**
+- **順序：L2 先、L3 後**。L3 apply 以 L2 合併後的 `main` 為底，i18n delta（MODIFIED「寫死漢字的允許清單只減不增」）以 L2 封存後的主 spec 原文重寫。
+- **matchmaker namespace**：最終形狀 `CLIENT_NAMESPACES.matchmaker = ["sync", "errors"]`。L2 建 `app/[locale]/matchmaker/layout.tsx` 的巢狀 provider 並定 `["sync"]`；L3 只追加 `"errors"`、不建 `SHELL` 常數。`scoreboard: ["sync"]` 由 L2 建立。
+- **範式（L2 定、L4～L8 照抄）**：非 React 模組只回傳翻譯 key（型別以 `import type` 從 zh-TW.json 推導，不以值匯入翻譯檔），需插值時回傳 `{ key, params }`；
+  既有測試的中文比對值改由 `tests/zh-text/<同名>.ts` 提供（值讀自 zh-TW.json），既有測試只改 import。
+- **錯誤碼（L3 定、L4～L6 照用）**：核心錯誤新增可選 `errorCode`（`<領域>.<原因>`，lowerCamelCase，即翻譯 key `errors.<領域>.<原因>`）與 `errorParams`，既有 kebab-case `code` 不動；
+  前端單一入口 `i18n/describe-error.ts` 的 `describeError(t, error)`：有 `errorCode` 且 `t.has` 為真就翻譯，否則退回 `message`。
+- **labels.ts**：內容不改、成為 zh-TW 參考值並轉為允許清單永久逐檔項目；顯示標籤由消費端以列舉值向翻譯檔取字——**L5** 處理 CourtCard／RoundControls／RoundTimerBanner，**L6** 處理其餘 5 個消費者。不加「前端不得匯入 labels」守門，由 L9 的 `/en` 無中日韓字元 E2E 兜底。
+- **匯入匯出錯誤（transfer.*）的前端接線全部留給 L6**（L3 只在核心配碼）。
+- **允許清單檢查**：自 L3 起「相對 main 只減不增」改以**涵蓋範圍**判定（目錄項目可收窄為多個逐檔永久項目，項目數可增加）。
+- 既有測試檔變動核可：L2 共 15 項（it 名稱與斷言不變）、L3 一項（`hono-pickball/test/matchmaker-score.test.ts` 期望值加 `code`）。
 
 ## 各棒紀錄
 
