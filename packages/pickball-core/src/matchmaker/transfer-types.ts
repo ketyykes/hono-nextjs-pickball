@@ -1,10 +1,11 @@
-// 備份檔的 zod schema 與型別。純 schema 與常數，不含函式——
-// 斷言掛在消費它的 backup.test.ts，不為本檔硬造一份測試檔。
+// 備份檔的 zod schema 與型別。以 schema 與常數為主，斷言掛在消費它的 backup.test.ts；
+// 錯誤碼對照與其參數函式另有 test/matchmaker/transfer-error-codes.test.ts。
 
 import { z } from "zod";
 import { PlayerSchema } from "./types";
 import { RoundSchema } from "./round-types";
 import { MatchHistoryEntrySchema } from "./history";
+import type { CoreErrorCode, CoreErrorParams } from "../api/errors";
 
 // 巢狀 schema 全部 import 自既有模組，不重新宣告任何欄位——重新宣告等於製造第二個
 // 真相來源，被引用的模組日後改欄位時本段不會編譯失敗。
@@ -53,3 +54,18 @@ export const TRANSFER_MESSAGES = {
 		return `CSV 標題列缺少必填欄位：${missing.join("、")}。缺少的欄位無法對應到任何一行資料，因此整份 CSV 未被匯入。請於標題列補齊缺少的欄位名稱後重新匯入。`;
 	},
 } as const;
+
+// 每則訊息對應的錯誤碼；satisfies 讓新增訊息卻漏配錯誤碼時直接型別錯誤。
+export const TRANSFER_ERROR_CODE = {
+	invalidJson: "transfer.invalidJson",
+	unsupportedVersion: "transfer.unsupportedVersion",
+	invalidStructure: "transfer.invalidStructure",
+	localStorageUnavailable: "transfer.localStorageUnavailable",
+	quotaExceeded: "transfer.quotaExceeded",
+	missingRosterCsvHeaders: "transfer.missingRosterCsvHeaders",
+} as const satisfies Record<keyof typeof TRANSFER_MESSAGES, CoreErrorCode>;
+
+// 欄位名以「、」連接，與核心原訊息一致；欄位名是使用者資料，不是已翻譯的文字。
+export function missingRosterCsvHeadersParams(missing: readonly string[]): CoreErrorParams {
+	return { headers: missing.join("、") };
+}
