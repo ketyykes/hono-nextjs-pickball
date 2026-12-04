@@ -10,9 +10,9 @@ interface Leaf {
 	value: unknown;
 }
 
-/** 走訪翻譯物件，收集每個葉節點的 key 路徑與值。 */
+/** 走訪翻譯物件，收集每個葉節點的 key 路徑與值；空物件也算葉節點，才會被「非空字串」檢查攔下。 */
 function collectLeaves(node: unknown, path: string[] = []): Leaf[] {
-	if (typeof node === "object" && node !== null) {
+	if (typeof node === "object" && node !== null && Object.keys(node).length > 0) {
 		return Object.entries(node).flatMap(([key, child]) => collectLeaves(child, [...path, key]));
 	}
 	return [{ path, value: node }];
