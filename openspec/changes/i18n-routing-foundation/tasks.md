@@ -172,5 +172,8 @@ Depends on: §7
 - [ ] 8.9 `/opsx:verify`：critical／warning／suggestion 全部逐項查證並處理（修正 commit 記在本 task 後方），直到報告全清才勾選
   - 第 1 輪（0／2／6）：W1、W2、S1～S5 修正，S6 不改；逐條處置與 commit 見 design.md「Verify 處置紀錄」。產品程式碼有改動，合併前須在最新 HEAD 重跑全瀏覽器 gate（8.7），並重跑 verify。
   - 第 2 輪（0／2／4）：W1、W2、S1～S4 全部修正（S3 新增 E2E，i18n project 變 17 條；其餘為文件），本輪未改產品程式碼；逐條處置與 commit 見 design.md「Verify 處置紀錄」第 2 輪。合併前全瀏覽器 gate 須涵蓋新 E2E，並重跑 verify。
+  - 第 3 輪（0／0／3）：三條文件建議由 coordinator 修正（`2c04f5c`）。
+  - 合併前 gate 失敗處置 F1（`501e681`、`5703864`、`a0aee71`、`5631c1f`、`3ca121b`）、F2（偶發，未修改）：見 design.md「合併前 gate 失敗處置」。
+  - 第 4 輪（0／0／3，最後一輪）：三條文件建議由 coordinator 修正；見 design.md「Verify 處置紀錄」第 4 輪。
 - [ ] 8.10 驗收（手動）C16，View Transition（coordinator 或使用者）：清 `.next` 後在桌面 Chrome 依 design「View Transition 改手動驗收」做六個操作，參考站與本分支各一次，逐項結果寫在本 task 後方；與參考站不一致者上報，不得視為通過
 - [ ] 8.11 合併（coordinator）：在 `main` 執行 `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball merge --no-ff change/i18n-routing-foundation`，合併後 `rm -rf /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball/.next`，再由 coordinator 執行 archive；**不 push**（D3：整批完成前不 push）

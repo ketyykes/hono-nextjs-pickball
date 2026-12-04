@@ -341,7 +341,7 @@ apply 時以 `pnpm --filter ./nextjs-pickball exec eslint --print-config compone
 
 ### Decision: Playwright `i18n` project
 
-**Choice**: 在 `projects` 陣列末尾新增 `{ name: "i18n", testDir: "./tests/e2e/i18n", use: { ...devices["Desktop Chrome"] } }`，不設 `storageState`、不改 `webServer`。L1 的 17 條 test 都在 `tests/e2e/i18n/routing.spec.ts`（propose 時 15 條；verify 第 1 輪 S1 新增 `/foo.txt` 非法語系 404、第 2 輪 S3 新增 soft navigation 進 404 各一條）；錄影離開確認的英文情境放 `tests/e2e/recording/i18n-leave.spec.ts`（`recording` project 有假攝影機）。SSR HTML 的檢查用 `request.get()`（不執行 JavaScript），轉址檢查用 `maxRedirects: 0`。
+**Choice**: 在 `projects` 陣列末尾新增 `{ name: "i18n", testDir: "./tests/e2e/i18n", use: { ...devices["Desktop Chrome"] } }`，不設 `storageState`、不改 `webServer`。L1 的 17 條 test 都在 `tests/e2e/i18n/routing.spec.ts`（propose 時 15 條；verify 第 1 輪 S1 新增 `/foo.txt` 非法語系 404、第 2 輪 S3 新增 404 Slot 錯誤守門（合併前 gate 後改寫為直接開啟或站內導覽）各一條）；錄影離開確認的英文情境放 `tests/e2e/recording/i18n-leave.spec.ts`（`recording` project 有假攝影機）。SSR HTML 的檢查用 `request.get()`（不執行 JavaScript），轉址檢查用 `maxRedirects: 0`。
 
 **Rationale**: 比照 `user-data`、`recording` 的隔離慣例；Playwright 的 Desktop Chrome 預設 `locale` 就是 `en-US`，所以「瀏覽器語言為英文仍顯示中文」的情境不需額外設定（spec 檔內仍明確寫 `test.use({ locale: "en-US" })` 以表意）。
 
@@ -567,7 +567,7 @@ coordinator 裁定全部修正。W1、W2、S1、S2、S4 為文件，由 leader �
 - **S3（suggestion，文件）execution-plan 與 overview 未跟上 apply／verify 期的追加**：
   處置：修正。execution-plan 的兩處 diff 改三點；Final checklist 改為「C1～C16、基線＋36／＋13（以 test-plan C3 為準）」；overview 外殼列補 `ReloadOnPathnameChange.tsx`（apply 期追加）、`NotFoundActions.tsx`（verify 第 1 輪 W2 追加）。
 
-verify 第 3 輪後剩下的每一條都已在本處置紀錄內，依 runbook「verify 規則」2 提前收斂，不再跑第 4 輪。verify 各輪：0／2／6 → 0／2／4 → 0／0／3。
+verify 第 3 輪後剩下的每一條都已在本處置紀錄內，依 runbook「verify 規則」2 提前收斂。其後合併前 gate 失敗（F1，見下）改寫了 delta spec 的 Scenario，依 coordinator 指示再跑第 4 輪（見「第 4 輪」）。
 
 ### 合併前 gate 失敗處置
 
@@ -587,3 +587,13 @@ verify 第 3 輪後剩下的每一條都已在本處置紀錄內，依 runbook�
   - 最終驗收（`5631c1f` 之上，雙鎖，load 2.49）：`playwright test --workers=1 --project=i18n tests/e2e/i18n/routing.spec.ts:181 --repeat-each=5` **5 passed**（每次 2.1～2.6 秒）。
   - 因 `5631c1f` 動到產品檔（純註解），另以雙鎖跑全套：`pnpm test` exit 0（前端 151 檔／1294、後端 28／238、核心 10／31，與 tasks 8.3 相同）、`pnpm lint` exit 0（0 errors、3 warnings）、清 `.next` 後 `pnpm build` exit 0（`ƒ /_not-found` 不變）；tsc 三段（`pnpm -r exec tsc --noEmit`、後端與核心套件的 `typecheck`）exit 0。產品行為未變，coordinator 須在最新 HEAD 重跑的 gate project 為 `i18n`（本條 test 改寫）；其餘 project 的 spec 未動。
 - **F2 mobile-safari `tests/e2e/specs/tour.spec.ts:31`「首頁有 CTA 並能導向 /tour」在 gate 中失敗一次**（點 CTA 後網址仍為 `/`）。coordinator 隔離重跑 `--repeat-each=5` 5/5 通過（當時 load 約 9），判定為 webkit 偶發的 hydration 競態，未修改。
+
+### 第 4 輪（0／0／3，最後一輪）
+
+第 3 輪與 F1 的處置經 verify 核對皆已落實。本輪三條皆只改文件，由 coordinator 直接修正，不影響 gate 結果。
+
+- **S1（suggestion，文件）**：本檔「Playwright `i18n` project」與 test-plan C5 的條數說明仍寫「soft navigation 進 404」。處置：修正，改為「404 Slot 錯誤守門（合併前 gate 後改寫為直接開啟或站內導覽）」。
+- **S2（suggestion，文件）**：第 3 輪結語寫「不再跑第 4 輪」，tasks 8.9 缺第 3 輪、F1、第 4 輪紀錄。處置：修正，結語改為說明 F1 後再跑第 4 輪；tasks 8.9 補三行。
+- **S3（suggestion，文件）**：test-plan「漏抓機率約 1%」寫成定論，與 Stage 2 觀察（偏樂觀）不一致。處置：修正，補註偏樂觀並改以 mutation 實測（5/5 紅）為偵測力依據。
+
+verify 各輪：0／2／6 → 0／2／4 → 0／0／3 → 0／0／3（最後一輪的三條皆已修正）。
