@@ -151,8 +151,10 @@ Depends on: §7
 - [x] 8.7 Final Code Review（opus，依 execution-plan）：結論與處置寫在本 task 後方；必修項處理並 commit 後才勾選（產品程式碼有改動時重跑 8.3）
   - 結論：Final Code Reviewer（opus）首輪 CHANGES REQUESTED，產品邏輯無缺陷。必修 2 項（delta spec 的 `tests/zh-text` 路徑規則前後矛盾；`sync-status.keys` 守門逐行比對可被多行匯入與 `export from` 繞過），連同裁定「合併前修」的 1、3、5（SiteNavbar 多一個 tab）、8、9、10（C12）與新發現 N1、N2，由修正 Implementer（sonnet）完成：`164e64e`（守門改以 TypeScript AST 檢查，變異 M1～M4 皆轉紅）、`975ee8c`（只動註解與縮排）、`161bd5c`（文件）。裁定不修：2（只有 2 處 `as TestLocale`，屬替身內部風格）、4（六頁參數型別已一致）、6（樣板字面型別已受 tsc 檢查；timeout 照抄既有 spec）、C9 指令（改為人工判讀）。
   - 複審：Stage 1（sonnet）APPROVED；Final 複審兼 Stage 2（opus）APPROVED，無剩餘必修。複審者改檔變異被權限分類器拒絕，改以 `/tmp` 邏輯模擬驗證 AST 守門。`require(...)` 與 `import x = require(...)` 由 ESLint `no-require-imports` 與 tsc TS1202 擋下；字串拼接的動態 import 三層都抓不到，屬刻意規避，留待之後抽共用 helper 時處理。修正動到產品檔，已依規定重跑 8.3。
-- [ ] 8.8 `/opsx:verify`：critical／warning／suggestion 全部逐項查證並處理（修正 commit 記在本 task 後方），直到報告全清才勾選
-- [ ] 8.9 驗收（指令）C5，全瀏覽器 gate（coordinator）：清 `.next` 後依序跑八個 project（`NO_COLOR=1`）；本 change 新增的 7 條 E2E 在此首次執行；結果寫在本 task 後方。失敗不得自行判定為雜訊，須雙鎖單獨重跑並附證據；英文 navbar 窄螢幕失敗時依 design「navbar 英文連結的窄螢幕字級」的 ①② 處置
+- [x] 8.8 `/opsx:verify`：critical／warning／suggestion 全部逐項查證並處理（修正 commit 記在本 task 後方），直到報告全清才勾選
+  - 收斂：兩輪 0／2／3 → 0／0／4，全部修正或寫明處置（design「Verify 處置紀錄」）；無未解 critical。
+- [x] 8.9 驗收（指令）C5，全瀏覽器 gate（coordinator）：清 `.next` 後依序跑八個 project（`NO_COLOR=1`）；本 change 新增的 7 條 E2E 在此首次執行；結果寫在本 task 後方。失敗不得自行判定為雜訊，須雙鎖單獨重跑並附證據；英文 navbar 窄螢幕失敗時依 design「navbar 英文連結的窄螢幕字級」的 ①② 處置
+  - 結果（coordinator，2026-12-05，雙鎖，HEAD `0106439`，之後只有文件 commit）：chromium 173、firefox 160＋13 skipped、mobile-chrome 170＋3 skipped、user-data 49、recording 9、i18n 24、webkit 三份 53／50／57（skipped 5／8／0）、mobile-safari 三份 53／50／57（skipped 5／8／0），全部 0 failed。
 - [ ] 8.10 合併（coordinator）：在 `main` 執行 `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball merge --no-ff change/i18n-site-shell` → 清 `.next` → archive；**不 push**
 
 ## 9. OpenNext 預產頁快取（L1 迴歸修正）
