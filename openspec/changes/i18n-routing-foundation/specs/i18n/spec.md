@@ -146,7 +146,7 @@
 
 ### Requirement: 站內導覽保留目前語系
 
-站內連結與程式導覽 SHALL 保留目前語系（在 `/en/...` 導覽後仍在 `/en/...`，中文頁與變更前相同），一律使用 `nextjs-pickball/i18n/navigation.ts` 由 `createNavigation(routing)` 產生的 `Link`、`useRouter`、`usePathname`、`redirect`、`getPathname`。`Link` 與 `router.push`／`router.replace` MUST 原樣轉傳 `transitionTypes` 等選項。`usePathname` 回傳去除語系前綴的路徑，`lib/navActive.ts` 與 `lib/matchmaker/section-nav.ts` 的 active 判定因此不需修改。
+站內連結與程式導覽 SHALL 保留目前語系（在 `/en/...` 導覽後仍在 `/en/...`，中文頁與變更前相同），一律使用 `nextjs-pickball/i18n/navigation.ts` 由 `createNavigation(routing)` 產生的 `Link`、`useRouter`、`usePathname`、`redirect`、`permanentRedirect`、`getPathname`。`Link` 與 `router.push`／`router.replace` MUST 原樣轉傳 `transitionTypes` 等選項。`usePathname` 回傳去除語系前綴的路徑，`lib/navActive.ts` 與 `lib/matchmaker/section-nav.ts` 的 active 判定因此不需修改。
 
 #### Scenario: Link 與 router 帶語系前綴並轉傳過場類型
 

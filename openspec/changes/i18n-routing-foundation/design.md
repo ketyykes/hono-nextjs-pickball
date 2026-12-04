@@ -44,7 +44,7 @@ nextjs-pickball/
 ├─ global.d.ts                 ← next-intl AppConfig（Locale、Messages）
 ├─ i18n/
 │  ├─ routing.ts               ← defineRouting（唯一的語系設定）
-│  ├─ navigation.ts            ← createNavigation(routing)：Link、useRouter、usePathname、redirect、getPathname
+│  ├─ navigation.ts            ← createNavigation(routing)：Link、useRouter、usePathname、redirect、permanentRedirect、getPathname
 │  ├─ request.ts               ← getRequestConfig：requestLocale → locale、動態 import messages
 │  ├─ html-lang.ts             ← htmlLangOf(locale)
 │  ├─ seo.ts                   ← robotsForLocale(locale)
@@ -466,6 +466,7 @@ apply 時以 `pnpm --filter ./nextjs-pickball exec eslint --print-config compone
 - `createFormatter({ locale })` 未帶 `timeZone`：日期格式依執行機器時區且會印 ENVIRONMENT_FALLBACK；L2 起元件用 `useFormatter` 時，替身與 `i18n/request.ts` 應共用同一個 `timeZone` 來源。
 - `useNow`、`useTimeZone` 等未被替換的 hook 在透明 provider 下會因找不到 context 而丟錯；替身忽略 `NextIntlClientProvider` 收到的 `locale`／`messages`。
 - 缺 key 時回傳 key 路徑並 `console.error` MISSING_MESSAGE（與真實預設一致）。
+- 替身沒有 `permanentRedirect`（`i18n/navigation.ts` 於 verify 第 1 輪 S2 補匯出，替身未同步）：目前無人使用，存取時 vitest 會丟出明確的缺匯出錯誤；第一個使用者出現時比照 `redirect` 轉接 `next/navigation` 的 `permanentRedirect`。
 
 ### C 組實作紀錄（4.2～4.5，leader 整理）
 
