@@ -69,7 +69,7 @@ function findHanInUiText(source: string, fileName: string): number[] {
 				found = true;
 			}
 		});
-		// 原始碼用跳脫序列（如 "中"）寫漢字時逐行比對不到，改回報節點起始行
+		// 原始碼用跳脫序列（如 "\u4e2d"）寫漢字時逐行比對不到，改回報節點起始行
 		if (!found && HAN_PATTERN.test((node as ts.LiteralLikeNode).text)) {
 			lineSet.add(startLine);
 		}
@@ -142,6 +142,7 @@ describe("hardcodedHan 守門", () => {
 			"// 單行註解的漢字",
 			"/* 區塊註解的漢字 */",
 			"const label = \"label\";",
+			"f(/* 前導註解的漢字 */ \"abc\");",
 			"export const View = () => <div>{/* JSX 註解的漢字 */}text</div>;",
 		].join("\n");
 		expect(findHanInUiText(source, "fixture.tsx")).toEqual([]);
@@ -154,8 +155,11 @@ describe("hardcodedHan 守門", () => {
 			"const V = () => <p>文字</p>;",
 			"const W = () => <div title=\"屬性\">x</div>;",
 			"const e = \"english\";",
+			"const m = `a ${x} 中段 ${y} b`;",
+			"const t = `${x} 尾段`;",
+			"const n = `無插值`;",
 		].join("\n");
-		expect(findHanInUiText(source, "fixture.tsx")).toEqual([1, 2, 3, 4]);
+		expect(findHanInUiText(source, "fixture.tsx")).toEqual([1, 2, 3, 4, 6, 7, 8]);
 	});
 
 	it("原始碼中寫死的漢字都在允許清單內", () => {

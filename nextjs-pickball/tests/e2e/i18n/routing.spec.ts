@@ -12,6 +12,7 @@ const ZH_META_DESCRIPTION = "規則與球拍選購一次搞懂的匹克球新手
 
 const EN_LANG_PATTERN = /<html[^>]*\blang="en"/;
 const ZH_LANG_PATTERN = /<html[^>]*\blang="zh-Hant"/;
+const KEY_PATH_FALLBACK_PATTERN = /\bhealth\.[a-zA-Z]/;
 
 test.describe("語系路由", () => {
 	test("英文首頁回應 200 且 html lang 為 en，中文首頁維持 zh-Hant", async ({ page }) => {
@@ -189,11 +190,14 @@ test.describe("health 頁", () => {
 		await expect(status).toContainText("API connection status");
 		const mainText = await page.getByRole("main").innerText();
 		expect(mainText).not.toMatch(CJK_PATTERN);
+		// ICU 參數名稱不符時 next-intl 退回顯示 key 路徑（如 health.timestamp），不含中日韓字元，需另外擋
+		expect(mainText).not.toMatch(KEY_PATH_FALLBACK_PATTERN);
 	});
 
 	test("中文 health 頁的標題與欄位標籤維持原文", async ({ page }) => {
 		await page.goto("/health");
 		await expect(page.getByTestId("health-status")).toContainText("API 連線狀態");
 		await expect(page.getByRole("main")).toContainText("service：");
+		expect(await page.getByRole("main").innerText()).not.toMatch(KEY_PATH_FALLBACK_PATTERN);
 	});
 });

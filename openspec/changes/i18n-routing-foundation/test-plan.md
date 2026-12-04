@@ -116,8 +116,8 @@
 
 | Test name | Scenario | Assertion | Why first | Tier |
 |-----------|----------|-----------|-----------|------|
-| `註解中的漢字不列入`（`i18n/hardcodedHan.test.ts`） | 註解中的漢字不列入 | 片段只在三種註解含漢字 → 命中 `[]` | 掃描器的負向邊界；真紅（測試檔與掃描器同 commit，允許清單模組不存在） | unit |
-| `字串、樣板字串、JSX 文字與 JSX 屬性中的漢字會被找出`（同檔） | 字串、樣板字串、JSX 文字與 JSX 屬性中的漢字會被找出 | 五行片段 → 命中 `[1, 2, 3, 4]` | 掃描器的正向邊界 | unit |
+| `註解中的漢字不列入`（`i18n/hardcodedHan.test.ts`） | 註解中的漢字不列入 | 片段只在三種註解（含字串前的前導區塊註解）含漢字 → 命中 `[]` | 掃描器的負向邊界；真紅（測試檔與掃描器同 commit，允許清單模組不存在） | unit |
+| `字串、樣板字串、JSX 文字與 JSX 屬性中的漢字會被找出`（同檔） | 字串、樣板字串、JSX 文字與 JSX 屬性中的漢字會被找出 | 八行片段（含樣板字串只在中段、只在尾段、無插值三種）→ 命中 `[1, 2, 3, 4, 6, 7, 8]` | 掃描器的正向邊界 | unit |
 | `原始碼中寫死的漢字都在允許清單內`（同檔） | 寫死的漢字都在允許清單內；本 change 已翻譯的檔案不在清單內 | 全範圍掃描，未被涵蓋的 `檔案:行號` 為 `[]`；掃描檔數 > 0 | 整批完成判準 3；真紅（6.5 時允許清單模組 `i18n/hardcoded-han-allowlist.ts` 不存在，無法解析 import；`not-found.tsx`、`health/page.tsx` 已於 6.2、6.4 翻譯，不是紅燈來源） | unit |
 
 ### Requirement: 寫死漢字的允許清單只減不增
@@ -155,8 +155,8 @@
 
 | Test name | Scenario | Assertion | Why first | Tier |
 |-----------|----------|-----------|-----------|------|
-| `英文 health 頁主內容為英文且不含中日韓字元`（`tests/e2e/i18n/routing.spec.ts`） | 英文 health 頁主內容為英文 | `/en/health`：200、`lang="en"`、`[data-testid=health-status]` 的 `data-status="ok"`、卡片標題「API connection status」、`main` 的 `innerText` 不命中中日韓 pattern | 試點翻譯（async server page 的 `getTranslations` 路徑）；真紅 | e2e |
-| `中文 health 頁的標題與欄位標籤維持原文`（同檔） | 中文 health 頁文字不變 | `/health`：卡片標題「API 連線狀態」；`main` 文字含 `service：` | 中文逐字不變；regression guard（`main` 即成立） | e2e |
+| `英文 health 頁主內容為英文且不含中日韓字元`（`tests/e2e/i18n/routing.spec.ts`） | 英文 health 頁主內容為英文 | `/en/health`：200、`lang="en"`、`[data-testid=health-status]` 的 `data-status="ok"`、卡片標題「API connection status」、`main` 的 `innerText` 不命中中日韓 pattern，也不含 `health.` 開頭的 key 路徑（ICU 參數名稱不符時的退回顯示） | 試點翻譯（async server page 的 `getTranslations` 路徑）；真紅 | e2e |
+| `中文 health 頁的標題與欄位標籤維持原文`（同檔） | 中文 health 頁文字不變 | `/health`：卡片標題「API 連線狀態」；`main` 文字含 `service：`、不含 `health.` 開頭的 key 路徑 | 中文逐字不變；regression guard（`main` 即成立） | e2e |
 
 ### Requirement: `/health` 為內部診斷路由
 

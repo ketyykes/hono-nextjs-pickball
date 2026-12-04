@@ -134,6 +134,8 @@ Depends on: §5
 - [x] 6.5 RED（TDD）：新增 `nextjs-pickball/i18n/hardcodedHan.test.ts`（五個 it，名稱逐字照 test-plan；掃描範圍與 AST 規則見 design）；單檔紅燈（允許清單模組不存在）；commit（`test:`）
 - [x] 6.6 GREEN（TDD）：新增 `i18n/hardcoded-han-allowlist.ts`，項目依 design 初始清單（以掃描結果為準，差異記入 design Open Questions）；不得涵蓋 C13 列出的檔案；單檔綠；tsc exit 0；commit（`feat:`）
 
+  - **E 組審查紀錄**：Stage 1（sonnet）APPROVED（6 個單檔 vitest 綠；譯文與文案表、術語表一致；zh-TW 與 `main` 字面量逐字相同；允許清單 25 項與 design 初始清單一致；四項偏離皆接受：`reason` 用英文、靜態 metadata 取自 `zh-TW.json`、404 同步 `useTranslations`／health `getTranslations`、`WORKSPACE_NAME` 前置斷言）。Stage 2（opus）APPROVED：獨立 mutation 7 次（key 對調、允許清單加回已翻譯檔／不存在路徑、掃描器不看 JSX 屬性／列入註解皆轉紅；對照組維持綠）；雙鎖 `--project=i18n` routing 15 綠、chromium site-not-found＋api-health 4 綠（亦補足 6.2／6.4 的 E2E 綠燈紀錄）。leader 依 Stage 2 建議補強（regression guard，加入即綠）：health 兩條 E2E 加「不含 `health.` key 路徑」斷言（原本只有 `service` 參數名改錯會被中文那條抓到，`timestamp` 等改錯兩條皆綠；補強後雙鎖實測 `timestamp` 改名使兩條皆轉紅，已還原）；hardcodedHan 前兩個 it 補前導註解與樣板字串中段／尾段／無插值 fixture（逐一拿掉 `getStart`、TemplateMiddle、TemplateTail、NoSubstitution 判斷皆轉紅，已還原）；修正掃描器註解誤寫的字面漢字；test-plan 對應列同步。留待後續：`tests/i18n-mock.ts` 加 `onError` 讓單元測試遇缺參數即紅（L2 評估）、`WORKSPACE_ROOT` 改用 `import.meta.dirname`、靜態 metadata 取 `zh-TW.json` 為過渡寫法不得照抄到 client component。
+
 ## 7. 文件
 Depends on: §6
 
