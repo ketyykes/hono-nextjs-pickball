@@ -85,6 +85,9 @@ Depends on: §2
   4.1 兩檔綠、既有 `messages/messages.test.ts`（key 一致、ICU 參數一致、en 無中日韓字元）綠；tsc exit 0；commit（`test:` 4.1、`feat:` 4.2 各一）
 - [x] 4.3 REFACTOR：檢查 `describe-error.ts` 與兩支測試有無重複的翻譯函式建立邏輯；無壞味道註記 skipped（skipped：`describe-error.ts` 不建立翻譯函式；兩支測試的 `createTranslator` 各一行且語系與訊息來源不同，抽 helper 反而更難讀）
 
+
+> **C 組紀錄（leader）**：Implementer（sonnet）`2f853d4`（4.1 RED：兩檔因 `./describe-error` 模組不存在而匯入失敗，Stage 1 在 archive 副本實跑確認為真紅）、`31f9d5f`（4.2 GREEN）、`0d16373`（4.3 skipped）。三檔 13 測試綠；`hardcodedHan`、`emojiFree` 綠；三段型別檢查 exit 0。
+> Stage 1（sonnet）APPROVED（zh-TW 28 值與 main 核心字面量機械比對逐字相同、含 ICU 渲染；en 與 design 表逐字相同、譯名符合術語表、無 CJK）。Stage 2（opus）APPROVED（獨立 mutation 18 項＋對照組；存活 2 項經判定：en 兩個 key 值對調屬人工審英文範圍〔單元測試寫死英文全文等於第二份對照表〕；plural 只剩 `other` 在 `required` 只會是 2／4 下為等價變異）。可選建議未採：`toSample` 錯誤訊息未帶樣本索引。
 ## 5. 對戰頁接線與 client namespace（round-lifecycle、i18n）
 
 Depends on: §4
