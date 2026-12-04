@@ -67,6 +67,9 @@ Depends on: §2
 - [x] 3.3 E2E 驗收（合併前 gate）：新增 `nextjs-pickball/tests/e2e/i18n/metadata.spec.ts`，test「英文各頁的標題為英文且不含中日韓字元，中文各頁維持原文」（英文期望值以 `import en from "@/messages/en.json"` 取得；中文期望值寫死；中日韓 pattern 匯入 `tests/cjk.ts`；**SHALL NOT 用 `waitForTimeout`**）；
   tsc exit 0；`playwright test --list --project=i18n` 出現該條；**不執行**；commit（`test:`）
 
+  > **B 組紀錄（leader）**：commits `b154ebb`（3.1 RED）、`6447de1`（3.2）、`1fb8db7`（3.3，E2E 只寫不跑）。3.1 Stage 1 以 `git archive b154ebb` 實跑複驗：5 檔 8 failed（`metadata.test.ts` 3 條 `generate is not a function`、既有 not-found 1／health 2／login 1 條 `generateMetadata is not a function`、`hardcodedHan` 列出 login:8、scoreboard:7-8、tour:13-14），6 個產品檔在 RED 前後內容相同。「公開內容頁的 generateMetadata 不設定 robots」與同檔同因而紅，屬 guard 性質（已於測試檔註明）。not-found 採 `params`；允許清單只刪三項，`I18nChangeId` 聯集的 `"i18n-site-shell"` 暫留至 E 組後評估（C11）。`--list --project=i18n` 18 條。
+  > 審查：Stage 1（sonnet）APPROVED，無發現。Stage 2（opus）APPROVED，獨立 mutation 必做 5 項＋自選 3 項全轉紅、對照組綠；建議未改（留 Final Review 一併評估）：① `metadata.test.ts` 的 robots it 以 `name` 字串陣列篩頁，改名時會默默少驗一頁——可在表中加 `noindex` 欄位或斷言篩選後筆數；② 頁面 `generateMetadata` 參數可改 `Pick<XxxPageProps, "params">` 與 layout 一致（design 範例為行內型別，不算違規）。
+
 ## 4. navbar 與帳號入口
 Depends on: §3
 
