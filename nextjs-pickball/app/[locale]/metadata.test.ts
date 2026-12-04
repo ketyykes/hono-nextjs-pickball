@@ -104,6 +104,9 @@ describe("各頁 generateMetadata", () => {
 			["login", "health"].includes(pageCase.name),
 		);
 
+		expect(publicPages).toHaveLength(3);
+		expect(noindexPages).toHaveLength(2);
+
 		for (const locale of ["zh-TW", "en"] as const) {
 			for (const pageCase of publicPages) {
 				const metadata = await pageCase.generate(paramsFor(locale));
