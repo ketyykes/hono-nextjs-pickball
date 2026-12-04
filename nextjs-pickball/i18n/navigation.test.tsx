@@ -19,7 +19,9 @@ vi.mock("next/link", () => ({
 	},
 }));
 
-vi.mock("next/navigation", () => ({
+// createNavigation 建立時就會讀取 redirect 等匯出，所以保留原模組其餘部分
+vi.mock("next/navigation", async (importOriginal) => ({
+	...(await importOriginal<typeof import("next/navigation")>()),
 	useRouter: () => ({ push, replace: vi.fn(), prefetch: vi.fn() }),
 	usePathname: () => "/en",
 }));

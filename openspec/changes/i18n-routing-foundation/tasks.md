@@ -60,7 +60,7 @@ Depends on: §2
 
 - [x] 3.1 RED（TDD）：新增 `nextjs-pickball/i18n/navigation.test.tsx`（檔頭 `vi.unmock("next-intl")`、`vi.unmock("@/i18n/navigation")`），it「Link 在英文語系帶 /en 前綴並原樣轉傳 transitionTypes」「useRouter().push 在英文語系帶 /en 前綴並原樣轉傳 transitionTypes」；
   新增 `nextjs-pickball/tests/i18n-mock.test.tsx`，it「未指定語系時 useTranslations 以 zh-TW 文案渲染」「setTestLocale 切換為 en 後以英文文案渲染」「下一個測試自動還原為 zh-TW」「替身下的 getPathname 依語系計算網址」；兩檔單檔紅燈（模組不存在）；commit（`test:`）
-- [ ] 3.2 GREEN（TDD）：新增 `i18n/navigation.ts`（`createNavigation(routing)`）、`tests/i18n-mock.ts`（**不得匯入 `"next-intl"`**）；`tests/setup.ts` 加兩個全域 `vi.mock` 與 `afterEach` 還原（寫法見 design「單元測試替身」）；
+- [x] 3.2 GREEN（TDD）：新增 `i18n/navigation.ts`（`createNavigation(routing)`）、`tests/i18n-mock.ts`（**不得匯入 `"next-intl"`**）；`tests/setup.ts` 加兩個全域 `vi.mock` 與 `afterEach` 還原（寫法見 design「單元測試替身」）；
   若 `importOriginal("@/i18n/navigation")` 循環或失敗，改用 design 的備案寫法並記入 Open Questions；兩檔單檔綠；**雙鎖下全套前端 vitest 綠且既有測試檔 0 變動**（vitest 無輸出卡住時先查循環 import）；tsc exit 0；commit（`feat:`）
 
 ## 4. 路由搬移與文件外殼

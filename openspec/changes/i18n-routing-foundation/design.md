@@ -448,3 +448,10 @@ apply 時以 `pnpm --filter ./nextjs-pickball exec eslint --print-config compone
   ⑥ `createTranslator({ locale, messages })`、`createFormatter({ locale })` 可在非 React 環境使用（`use-intl/core`；next-intl 主入口亦匯出），與測試替身 Decision 一致。
   結論：與 design 無衝突。
 - **1.4 OpenNext／Next 對 `global-not-found`**：`@opennextjs/cloudflare` 1.19.11 依賴 `@opennextjs/aws` 4.0.2；兩者原始碼皆無 `global-not-found`／`globalNotFound` 字樣，唯一相關處是 `aws/dist/build/copyTracedFiles.js` 以 `app/_not-found/page` 複製 `_not-found` 路由的追蹤檔。Next 16.2.9 的 `experimental.globalNotFound` 由 `next-app-loader` 與 `config-schema` 處理，把 `app/global-not-found` 編進 `/_not-found` 這個 app 路由；因此 OpenNext 視之為一般的 `_not-found` 頁面（啟用後為 ƒ，由 server function 渲染）。無特別支援也無排除，是否正確以 4.4（dev）與 8.6（preview／workerd）實測為準。`/tmp/lock-fast.sh` 已存在，無需重建。
+
+### B 組實作紀錄（3.2）
+
+- **`importOriginal("@/i18n/navigation")` 不可行，改用備案**：`createNavigation` 在建立時就讀取 `next/navigation` 的 `redirect`／`permanentRedirect`，既有測試中只 mock 部分匯出的檔案（`vi.mock("next/navigation", () => ({ usePathname }))` 這類）載入真實導覽模組會拋出 `No "redirect" export is defined on the "next/navigation" mock`（以暫存測試實測）。因此 `tests/i18n-mock.ts` 的 `createNavigationMock` 不載入原模組，`getPathname` 依 `routing.defaultLocale` 自行計算（預設語系回傳原 `href`，其他語系加 `/${locale}` 前綴，`"/"` 只回傳 `/${locale}`）。
+- **替身的 `next/link`、`next/navigation` 改由 factory 動態 import 傳入**：setup 先於測試檔執行，若 `tests/i18n-mock.ts` 靜態匯入它們，測試檔稍後的 `vi.mock("next/navigation")` 就蓋不到替身內部；`createNavigationMock` 因此接收 `{ NextLink, nextNavigation }` 參數，且 `next/navigation` 的匯出只在呼叫時才取用。
+- **`vitest.config.ts` 新增 `test.server.deps.inline: ["next-intl"]`**：真實 `next-intl/navigation`（`i18n/navigation.test.tsx`）的 ESM 以無副檔名的 `"next/navigation"` 匯入，Node 原生解析會 `ERR_MODULE_NOT_FOUND`。這與 Risks 所述「不需要 `server.deps.inline`」不符（S0 的全域 mock 從未載入真實導覽模組）；這是設定檔，非既有測試檔。
+
