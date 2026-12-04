@@ -486,3 +486,10 @@ apply 時以 `pnpm --filter ./nextjs-pickball exec eslint --print-config compone
 - 現象：`next dev` 下開 `/` 後以 `router.push("/nope")` soft navigation 到 404，1/3 次頁面變成「This page couldn't load」，pageerror 為 `Slot failed to slot onto its children`（`components/ui/button.tsx` 的 Radix Slot，堆疊指向 `app/[locale]/not-found.tsx`）；把 `not-found.tsx` 暫改回 `next/link` 時 1 次未重現；直接開 `/nope`、`/en/nope` 無錯誤。
 - 推測：next-intl 4.16.3 server 端 `Link` 內部 `use(getLocale())` 可能 suspend，RSC 序列化時 `Button asChild` 拿到尚未 resolve 的子節點。`HeroTourCta` 同寫法，但首頁為靜態產出，未重現。
 - 處置：不在 L1 spec 範圍、只在 dev 證實且偶發；E 組翻譯 `not-found.tsx` 時留意，§8.6 preview 實測 soft navigation 到 404 後由 coordinator 裁決是否另開 change（可行修法：404 的按鈕改為 client 小元件，以 client `Link` 取語系不會 suspend）。
+
+### E 組實作紀錄（6.1～6.6）
+
+- **允許清單與 design 初始清單的差異**：路徑、`removeIn` 與各項含漢字行數（逐項核對，共 25 項、122 個檔）與 design 初始清單完全一致，沒有新增、刪除或放寬。
+- **`reason` 一律以英文書寫**：`i18n/` 本身在 `hardcodedHan` 掃描範圍內，`reason` 若寫中文會被當成寫死的漢字而使「都在允許清單內」失敗；因此允許清單檔內的字串值只用英文，說明性註解仍為中文（註解不列入掃描）。
+- **`useTranslations` 在 server component 的取用**：`not-found.tsx` 為同步 server component，直接用 `useTranslations("notFound")`；單元測試由 `tests/setup.ts` 的全域替身提供，既有 `not-found.test.tsx` 零修改全綠。
+- **404 Slot 偶發錯誤**：E 組只依 design 翻譯文案，未改 `Button asChild` 包 `Link` 的結構；本組驗收的 E2E 沒有「soft navigation 到 404」的情境，因此未實測該錯誤，仍待 §8.6 裁決。
