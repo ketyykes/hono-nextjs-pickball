@@ -149,7 +149,7 @@ Depends on: §7
   - 結果（HEAD `e9d9471`）：`-r exec tsc --noEmit`、hono `typecheck`、core `typecheck` 皆 exit 0。
 - [x] 8.2 驗收（指令）C2、C12：lint（雙鎖）0 errors、warning 不多於基線；probe 與 grep 結果
   - 結果：雙鎖 `pnpm lint` exit 0，0 errors／3 warnings（`_correctIndex`、兩處 `_arg`，同基線）。probe：`next/link` → 1 個 `no-restricted-imports` error，訊息「請改用 @/i18n/navigation 的 Link：它會依目前語系補上網址前綴。」；`notFound` probe exit 0、無輸出；C12 grep（bash）無命中。
-- [x] 8.3 驗收（指令）C3：全套 test（雙鎖）三組皆綠；前端檔數＝基線＋12、測試數＝基線＋32；後端與核心＝基線
+- [x] 8.3 驗收（指令）C3：全套 test（雙鎖）三組皆綠；前端檔數＝基線＋13、測試數＝基線＋36（含 apply 期追加的 `ReloadOnPathnameChange.test.tsx`）；後端與核心＝基線
   - 結果：雙鎖 `pnpm test` exit 0。前端 151 檔／1294 測試（基線 138／1258，＋13／＋36：C3 原列＋12／＋32，另加 C 組追加的 `ReloadOnPathnameChange.test.tsx` 1 檔 4 測試，見 design「404 頁 soft navigation 迴歸」）；後端 28／238、核心 10／31＝基線。
 - [x] 8.4 驗收（指令）C4、C14：清 `.next` 後 build（雙鎖）exit 0、路由表符合、`git status --porcelain` 為空；HTML gzip 與 1.1 基線比較
   - 結果：清 `.next` 後雙鎖 `pnpm build` exit 0（三個 workspace）。路由表：`ƒ /_not-found`（global-not-found）、`● /[locale]` 與 `/[locale]/{login,matchmaker,matchmaker/data,matchmaker/history,matchmaker/players,matchmaker/stats,quiz,tour}`（預產 `/zh-TW…`、`/en…`）、`ƒ /[locale]/health`、`ƒ /[locale]/scoreboard`、`ƒ /api/[[...route]]`、`ƒ Proxy (Middleware)`；建置後 `git status --porcelain` 為空。
@@ -164,7 +164,11 @@ Depends on: §7
     `/api/health` → 200（Hono JSON，`service: hono-pickball`）；`/icon.svg` → 200；`/` 帶 `Accept-Language: en-US` → 200 中文不轉址；全部回應 `Set-Cookie` 0 個。結束後只 kill 本 repo 的 wrangler／workerd PID，埠已釋放。
     觀察（符合 design，非缺陷）：`/en/health`、`/en/tour`、`/en/scoreboard` 的 `<title>` 仍為中文（頁面靜態 metadata 取自 `zh-TW.json` 或尚未翻譯，屬後續 change）；404 頁 soft navigation 的 Slot 偶發錯誤未在本項以瀏覽器重現，留待 coordinator 裁決（design Open Questions）。
 - [ ] 8.7 驗收（指令）C5，全瀏覽器 gate（coordinator）：清 `.next` 後自備腳本依序跑八個 project（`NO_COLOR=1`）；結果寫在本 task 後方。失敗不得自行判定為雜訊，須雙鎖單獨重跑並附 load average
-- [ ] 8.8 Final Code Review（opus，依 execution-plan）：結論與處置寫在本 task 後方；必修項處理並 commit 後才勾選（產品程式碼有改動時重跑 8.3 與受影響的 E2E）
+- [x] 8.8 Final Code Review（opus，依 execution-plan）：結論與處置寫在本 task 後方；必修項處理並 commit 後才勾選（產品程式碼有改動時重跑 8.3 與受影響的 E2E）
+  - 結論：Final Code Reviewer（opus）CHANGES REQUESTED，必修 3 項皆為文件，已處理（產品程式碼未改，不需重跑 8.3 與 E2E）：
+    ① test-plan C3 與 8.3 敘述改為＋13／＋36，並在 site-not-found 段補 `ReloadOnPathnameChange.test.tsx` 四個 it 的列；② `nextjs-pickball/CLAUDE.md` 的 `/login` 段改寫為 `startGoogleSignIn(navigate?, redirects?)` 與「導回網址由呼叫端依語系計算」，實力分級表連結補英文 `/en#levels`；③ 多語系段補 `global-not-found` 掛 `ReloadOnPathnameChange` 的理由（不可移除）、巢狀 provider `messages` 整包取代須列全 namespace。
+    一併處理的非必修：delta spec hardcodedHan Scenario 同步為 8 行 fixture；dev-workflow spec 註明 L1 採替身備案；design「靜態產出與 setRequestLocale」Rationale／Alternatives 加註實測結論、修正 B 組紀錄誤引 Risks；CLAUDE.md 的 setRequestLocale 措辭改為「可能看不出來」並補 `metaTitle`／`metaDescription` 命名、靜態 metadata 取 `zh-TW.json` 不得照抄、`lib/**` 不得匯入 next-intl、替身不補 `/en` 前綴的已知落差。
+    留給後續（請 coordinator 寫入 runbook）：L9 加語系切換鈕時 `ReloadOnPathnameChange` 改用 `next/navigation` 原始 `usePathname`（行內 lint 例外）並補「從 404 切換語系」E2E、Scoreboard 跨語系分支補測試；404 Slot 偶發錯誤裁決前 L2 不宜新增「server component 內 `Button asChild` 包 `Link`」寫法；第一個用 `useFormatter` 的棒在 `i18n/request.ts` 設 `timeZone`；`SiteNavbar`／`MatchmakerTabs` 的重複匯入於 L2 合併。
 - [ ] 8.9 `/opsx:verify`：critical／warning／suggestion 全部逐項查證並處理（修正 commit 記在本 task 後方），直到報告全清才勾選
 - [ ] 8.10 驗收（手動）C16，View Transition（coordinator 或使用者）：清 `.next` 後在桌面 Chrome 依 design「View Transition 改手動驗收」做六個操作，參考站與本分支各一次，逐項結果寫在本 task 後方；與參考站不一致者上報，不得視為通過
 - [ ] 8.11 合併（coordinator）：在 `main` 執行 `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball merge --no-ff change/i18n-routing-foundation`，合併後 `rm -rf /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball/.next`，再由 coordinator 執行 archive；**不 push**（D3：整批完成前不 push）

@@ -359,9 +359,9 @@ apply 時以 `pnpm --filter ./nextjs-pickball exec eslint --print-config compone
 
 **Choice**: `[locale]/layout.tsx` 匯出 `generateStaticParams()`（`routing.locales.map((locale) => ({ locale }))`），以 `hasLocale(routing.locales, locale)` 驗證後 `setRequestLocale(locale)`；`app/[locale]/` 下每個 server `page.tsx`（`page.tsx`、`health`、`login`、`quiz`、`scoreboard`、`tour`、`matchmaker/data`、`matchmaker/history`）與 server `layout.tsx`（`matchmaker/layout.tsx`）都接收 `params` 並呼叫 `setRequestLocale`。`"use client"` 頁面（`matchmaker/page.tsx`、`players`、`stats`）不適用。`i18n/request.ts` 不讀 cookie／header。
 
-**Rationale**: next-intl 文件要求每個要靜態產出的 page／layout 都呼叫（Next 會獨立渲染 layout 與 page）；漏掉時一旦該頁用到 next-intl server API 就會改為動態渲染（R2）。現在就統一，後續各棒不必逐頁回頭補。
+**Rationale**: next-intl 文件要求每個要靜態產出的 page／layout 都呼叫（Next 會獨立渲染 layout 與 page）；漏掉時一旦該頁用到 next-intl server API 就會改為動態渲染（R2）。現在就統一，後續各棒不必逐頁回頭補。（apply 期實測：layout 與 page 共用 request cache，單檔漏寫在 build 路由表可能看不出來，防護改為逐檔審查，見 Open Questions「C 組實作紀錄」。）
 
-**Alternatives considered**: 只在 layout 呼叫：現階段頁面沒用 next-intl API 所以看不出差異，但 L2 起各頁 `generateMetadata`／`getTranslations` 就會退化。
+**Alternatives considered**: 只在 layout 呼叫：現階段頁面沒用 next-intl API 所以看不出差異，但 L2 起各頁 `generateMetadata`／`getTranslations` 就可能退化（是否看得出來見 Open Questions「C 組實作紀錄」）。
 
 ### Decision: `.next` 清除規則（S0 五件事之三）
 
@@ -453,7 +453,7 @@ apply 時以 `pnpm --filter ./nextjs-pickball exec eslint --print-config compone
 
 - **`importOriginal("@/i18n/navigation")` 不可行，改用備案**：`createNavigation` 在建立時就讀取 `next/navigation` 的 `redirect`／`permanentRedirect`，既有測試中只 mock 部分匯出的檔案（`vi.mock("next/navigation", () => ({ usePathname }))` 這類）載入真實導覽模組會拋出 `No "redirect" export is defined on the "next/navigation" mock`（以暫存測試實測）。因此 `tests/i18n-mock.ts` 的 `createNavigationMock` 不載入原模組，`getPathname` 依 `routing.defaultLocale` 自行計算（預設語系回傳原 `href`，其他語系加 `/${locale}` 前綴，`"/"` 只回傳 `/${locale}`）。
 - **替身的 `next/link`、`next/navigation` 改由 factory 動態 import 傳入**：setup 先於測試檔執行，若 `tests/i18n-mock.ts` 靜態匯入它們，測試檔稍後的 `vi.mock("next/navigation")` 就蓋不到替身內部；`createNavigationMock` 因此接收 `{ NextLink, nextNavigation }` 參數，且 `next/navigation` 的匯出只在呼叫時才取用。
-- **`vitest.config.ts` 新增 `test.server.deps.inline: ["next-intl"]`**：真實 `next-intl/navigation`（`i18n/navigation.test.tsx`）的 ESM 以無副檔名的 `"next/navigation"` 匯入，Node 原生解析會 `ERR_MODULE_NOT_FOUND`。這與 Risks 所述「不需要 `server.deps.inline`」不符（S0 的全域 mock 從未載入真實導覽模組）；這是設定檔，非既有測試檔。
+- **`vitest.config.ts` 新增 `test.server.deps.inline: ["next-intl"]`**：真實 `next-intl/navigation`（`i18n/navigation.test.tsx`）的 ESM 以無副檔名的 `"next/navigation"` 匯入，Node 原生解析會 `ERR_MODULE_NOT_FOUND`。這與 propose 階段的假設（S0 經驗：不需要 `server.deps.inline`）不符（S0 的全域 mock 從未載入真實導覽模組）；這是設定檔，非既有測試檔。
 
 
 ### 測試替身的已知落差（B 組 Stage 2 審查，供 L2 起參考）

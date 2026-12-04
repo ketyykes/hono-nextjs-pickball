@@ -38,7 +38,7 @@
 
 ### Requirement: 導覽 API 的測試替身
 
-`nextjs-pickball/tests/setup.ts` MUST 全域 `vi.mock("@/i18n/navigation")`，把 `Link`、`usePathname`、`useRouter`、`redirect` 轉接回 `next/link`／`next/navigation`，讓既有測試對 `next/navigation` 的 `vi.mock` 照樣生效；`getPathname` 依 `routing` 設定計算網址（優先沿用原模組，見 design）。需要驗證真實 next-intl 導覽行為的測試（如 `nextjs-pickball/i18n/navigation.test.tsx`）MUST 在檔內以 `vi.unmock` 解除替身。
+`nextjs-pickball/tests/setup.ts` MUST 全域 `vi.mock("@/i18n/navigation")`，把 `Link`、`usePathname`、`useRouter`、`redirect` 轉接回 `next/link`／`next/navigation`，讓既有測試對 `next/navigation` 的 `vi.mock` 照樣生效；`getPathname` 依 `routing` 設定計算網址（優先沿用原模組；L1 因原模組無法在部分 mock 下載入而採 design 的備案自行計算，見 design Open Questions「B 組實作紀錄」）。需要驗證真實 next-intl 導覽行為的測試（如 `nextjs-pickball/i18n/navigation.test.tsx`）MUST 在檔內以 `vi.unmock` 解除替身。
 
 #### Scenario: 既有元件測試零修改
 
