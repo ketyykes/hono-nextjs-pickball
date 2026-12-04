@@ -79,7 +79,7 @@ Depends on: §2
 
 - [x] 4.1 RED（TDD）：新增 `nextjs-pickball/i18n/core-error-messages.test.ts`，三個 it 照 test-plan（樣本由核心純函式產生，`round.insufficientPlayers` 單打與雙打各一則，以 `@pickball/core/...` 匯入；翻譯函式以 `createTranslator` 建立，**不經全域替身**；先斷言樣本錯誤碼集合等於 `CORE_ERROR_CODES`；`CJK_PATTERN` 從既有 `tests/cjk.ts` 匯入）；
   此 it 需要 `describeError`，故同時新增 `nextjs-pickball/i18n/describe-error.test.ts` 的四個 it（照 test-plan）；兩檔單檔執行貼出紅燈（`errors` namespace 與 `describe-error` 模組不存在）
-- [ ] 4.2 GREEN（TDD）：
+- [x] 4.2 GREEN（TDD）：
   ① 新增 `nextjs-pickball/i18n/describe-error.ts`：`DescribableError`、`ErrorsTranslator`（寫法依 1.3 結論）、`describeError(t, error)`（有 `errorCode` 且 `t.has(errorCode)` → `t(errorCode, errorParams)`；否則 `message`），檔頭繁中註解說明「為什麼退回 message」；
   ② `messages/zh-TW.json` 與 `messages/en.json` 新增 `errors` namespace（28 個 key，依 round／score／swap／transfer 分組）：`zh-TW` 值為核心訊息逐字搬移（`round.insufficientPlayers` 依 design 改寫為 ICU `select`，渲染後須與原句逐字相同）、`en` 值照 design「英文文案」表逐字；
   4.1 兩檔綠、既有 `messages/messages.test.ts`（key 一致、ICU 參數一致、en 無中日韓字元）綠；tsc exit 0；commit（`test:` 4.1、`feat:` 4.2 各一）
