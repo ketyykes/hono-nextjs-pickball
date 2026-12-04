@@ -45,7 +45,7 @@
 Depends on: §1
 
 - [x] 2.1 RED（TDD）：新增 `nextjs-pickball/tests/i18n-server-mock.test.ts`，it「server 替身的 getTranslations 依指定語系回傳翻譯」「server 替身的 getLocale 回傳目前的測試語系」「替身的翻譯函式在缺少 key 或 ICU 參數時丟出錯誤」（顯式匯入 `describe`／`it`／`expect`）；單檔紅燈並貼出（前兩條因 `next-intl/server` 未被替換而失敗、第三條因 L1 替身缺 key 不丟錯而失敗）；commit（`test:`）
-- [ ] 2.2 GREEN（TDD）：`tests/i18n-mock.ts` 新增 `createNextIntlServerMock`、`createNextIntlMock` 的 `useTranslations` 加 `onError`（**不得匯入 `"next-intl"`**）；`tests/setup.ts` 新增 `vi.mock("next-intl/server", …)`（寫法見 design「server 端翻譯替身與 `onError`」；1.3 ①④ 不符時用 design 的備案並記錄）；
+- [x] 2.2 GREEN（TDD）：`tests/i18n-mock.ts` 新增 `createNextIntlServerMock`、`createNextIntlMock` 的 `useTranslations` 加 `onError`（**不得匯入 `"next-intl"`**）；`tests/setup.ts` 新增 `vi.mock("next-intl/server", …)`（寫法見 design「server 端翻譯替身與 `onError`」；1.3 ①④ 不符時用 design 的備案並記錄）；
   單檔綠；**雙鎖下全套前端 vitest 綠，且 `tests/setup.ts`、`tests/i18n-mock.ts` 以外的既有測試檔 0 變動**（若因 `onError` 出現既有缺 key，回報 leader，不改測試）；tsc exit 0；commit（`feat:`）
 - [ ] 2.3 RED（TDD）：新增 `nextjs-pickball/i18n/page-metadata.test.ts`，it「依語系回傳 namespace 的 metaTitle 與 metaDescription」「namespace 沒有 metaDescription 時不輸出 description，額外欄位原樣併入」；單檔紅燈（模組不存在）；commit（`test:`）
 - [ ] 2.4 GREEN（TDD）：新增 `i18n/page-metadata.ts`（`pageMetadata`，`PageNamespace` 聯集見 design；1.3 ⑤ 不符時用 design 的型別備案）；`messages/zh-TW.json`、`en.json` 新增 `login.metaTitle`、`scoreboard.metaTitle`／`metaDescription`、`tour.metaTitle`／`metaDescription`、`quiz.metaTitle`／`metaDescription`（聯集內的 namespace 必須存在才能通過 `tsc`；值逐字照 design 表；頁面的字面值 §3 才移除）；單檔綠、`messages/messages.test.ts` 綠、tsc exit 0；commit（`feat:`）

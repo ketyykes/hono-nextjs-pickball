@@ -36,8 +36,17 @@ export interface ActualNextIntl {
 		locale: string;
 		messages: Record<string, unknown>;
 		namespace?: string;
+		onError?: (error: Error) => void;
 	}) => unknown;
 	createFormatter: (options: { locale: string }) => unknown;
+}
+
+/**
+ * 缺少 key（MISSING_MESSAGE）或缺少 ICU 參數（FORMATTING_ERROR）時直接丟錯。
+ * 預設行為只印 console 並回傳 key 路徑，測試會綠燈但畫面其實是 key 路徑。
+ */
+function throwTranslationError(error: Error): never {
+	throw error;
 }
 
 export function createNextIntlMock(actual: ActualNextIntl) {
@@ -48,11 +57,42 @@ export function createNextIntlMock(actual: ActualNextIntl) {
 				locale: currentLocale,
 				messages: messagesByLocale[currentLocale],
 				namespace,
+				onError: throwTranslationError,
 			}),
 		useLocale: () => currentLocale,
 		useFormatter: () => actual.createFormatter({ locale: currentLocale }),
 		useMessages: () => messagesByLocale[currentLocale],
 		NextIntlClientProvider: ({ children }: { children?: ReactNode }) => children,
+	};
+}
+
+/** next-intl/server 的 getTranslations 參數：namespace 字串或 { locale, namespace } */
+type GetTranslationsArg = string | { locale?: string; namespace?: string };
+
+/**
+ * next-intl/server 的替身。createTranslator 由 setup 的 factory 傳入
+ * （此檔不得匯入 "next-intl"），其餘匯出沿用原模組。
+ */
+export function createNextIntlServerMock(
+	actualServer: Record<string, unknown>,
+	createTranslator: ActualNextIntl["createTranslator"],
+) {
+	return {
+		...actualServer,
+		getTranslations: async (arg?: GetTranslationsArg) => {
+			const options = typeof arg === "string" ? { namespace: arg } : (arg ?? {});
+			const locale = (options.locale ?? currentLocale) as TestLocale;
+			return createTranslator({
+				locale,
+				messages: messagesByLocale[locale],
+				namespace: options.namespace,
+				onError: throwTranslationError,
+			});
+		},
+		getLocale: async () => currentLocale,
+		getMessages: async (options?: { locale?: string }) =>
+			messagesByLocale[(options?.locale ?? currentLocale) as TestLocale],
+		setRequestLocale: () => {},
 	};
 }
 
