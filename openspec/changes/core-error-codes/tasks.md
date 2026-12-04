@@ -62,7 +62,7 @@ Depends on: §1
 
 Depends on: §2
 
-- [ ] 3.1 RED（TDD）：（可派 `hono-test-writer`，MUST 帶 `model: "sonnet"`）
+- [x] 3.1 RED（TDD）：（可派 `hono-test-writer`，MUST 帶 `model: "sonnet"`）
   ① 修改既有 `hono-pickball/test/matchmaker-score.test.ts` it「送出比分的格式錯誤回 400、場次不存在或已完成回 409，且皆不寫入」的 `expect(bodies).toEqual(…)` **一處**為 `{ error, code }`（六個 `code` 依序照 `user-data-sync` delta）——這是 design「既有測試檔變動清單」第 1 項（coordinator 2026-12-05 核可；第 2 項 `round.test.ts` 屬 A 組，已完成），it 名稱、其他斷言、其他 it 不得改動；
   ② 新增 `hono-pickball/test/matchmaker-score-error-code.test.ts`，it「評分失敗時 409 回應帶 score.scoringFailed」與「版本不符與 schema 不符的錯誤回應不帶 code」（從 `test/helpers/{matchmaker-fixtures,session}.ts` 匯入既有匯出：`seedAndSignIn`、`makeMatch`、`makeRound`、`seedRound`、`request`、`rowsOf`、`userIdOf`；`makePlayer`、`seedPlayers`、`snapshot` 是 `matchmaker-score.test.ts` 的私有函式，需要時在新檔內寫最小版本，**不得**為了共用而改動 `test/helpers/**` 或 `matchmaker-score.test.ts` 的其他部分）；
   兩檔單檔執行：①與「評分失敗」貼出紅燈（body 沒有 `code`）；「不帶 code」為 **regression guard**（實作前即綠，誠實標註）
