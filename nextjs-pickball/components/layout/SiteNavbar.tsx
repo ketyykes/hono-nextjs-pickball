@@ -1,7 +1,7 @@
 "use client";
 
-import { Link } from "@/i18n/navigation";
-import { usePathname } from "@/i18n/navigation";
+import { useLocale, useTranslations } from "next-intl";
+import { Link, usePathname } from "@/i18n/navigation";
 import { LogoMark } from "@/components/icons";
 import { AccountEntry } from "@/components/layout/AccountEntry";
 import { NAV_ITEM_BASE, navItemTone } from "@/components/layout/navItemStyles";
@@ -12,20 +12,26 @@ import { cn } from "@/lib/utils";
 
 interface NavLink {
 	href: string;
-	label: string;
+	/** navbar.links 底下的翻譯 key */
+	key: "home" | "tour" | "scoreboard" | "quiz" | "matchmaker";
 }
 
 const NAV_LINKS: readonly NavLink[] = [
-	{ href: "/", label: "首頁" },
-	{ href: "/tour", label: "完整體驗" },
-	{ href: "/scoreboard", label: "計分板" },
-	{ href: "/quiz", label: "測驗" },
-	{ href: "/matchmaker", label: "對戰分配" },
+	{ href: "/", key: "home" },
+	{ href: "/tour", key: "tour" },
+	{ href: "/scoreboard", key: "scoreboard" },
+	{ href: "/quiz", key: "quiz" },
+	{ href: "/matchmaker", key: "matchmaker" },
 ] as const;
+
+// 英文連結字數比中文多，窄螢幕需再縮字級與字距才能維持單行；中文不套用。
+const EN_NARROW_LINK_CLASS = "max-sm:text-xs max-sm:tracking-tight";
 
 // 全域 navbar：fixed top，捲離首頁 Hero 後切換為白底；
 // 在首頁以外的路由一律白底樣式。
 export function SiteNavbar() {
+	const t = useTranslations("navbar");
+	const locale = useLocale();
 	const pathname = usePathname();
 	const isHome = pathname === "/";
 	// 高度的單一事實來源是 --site-nav-h，不在此硬寫數值。
@@ -60,7 +66,7 @@ export function SiteNavbar() {
 					)}
 				>
 					<LogoMark className="size-4" />
-					<span className="hidden sm:inline">匹克球指南</span>
+					<span className="hidden sm:inline">{t("brand")}</span>
 				</Link>
 				<nav className="ml-auto flex items-center gap-0.5 sm:gap-1">
 					{NAV_LINKS.map((link) => {
@@ -75,9 +81,10 @@ export function SiteNavbar() {
 									NAV_ITEM_BASE,
 									navItemTone(solid),
 									active && (solid ? "text-slate-900" : "text-white"),
+									locale === "en" && EN_NARROW_LINK_CLASS,
 								)}
 							>
-								{link.label}
+								{t(`links.${link.key}`)}
 							</Link>
 						);
 					})}

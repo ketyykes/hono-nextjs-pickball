@@ -18,5 +18,55 @@
     "requestUrl": "requestUrl: {requestUrl}",
     "latency": "latency: {latencyMs} ms",
     "error": "error: {error}"
+  },
+  "login": {
+    "metaTitle": "Sign In | Pickleball Guide",
+    "unavailable": "Sign-in is not available in this environment",
+    "invalidCredentials": "Incorrect email or password",
+    "failed": "Sign-in failed. Please try again later.",
+    "googleFailed": "Google sign-in failed. Please try again later.",
+    "googleSignIn": "Sign in with Google",
+    "backHome": "Back to home",
+    "email": "Email",
+    "password": "Password"
+  },
+  "scoreboard": {
+    "metaTitle": "Scoreboard | Pickleball Guide",
+    "metaDescription": "Pickleball scorekeeper with traditional (side-out) scoring for singles and doubles"
+  },
+  "tour": {
+    "metaTitle": "Pickleball for Beginners · Interactive Tour | Pickleball Guide",
+    "metaDescription": "Scroll through the key pickleball rules and gear in 6 interactive scenes and get started in 5 minutes"
+  },
+  "quiz": {
+    "metaTitle": "Rules Quiz | Pickleball Guide",
+    "metaDescription": "Test your knowledge of pickleball rules with 10 random questions from a bank of 25"
+  },
+  "navbar": {
+    "brand": "Pickleball Guide",
+    "links": {
+      "home": "Home",
+      "tour": "Tour",
+      "scoreboard": "Scoreboard",
+      "quiz": "Quiz",
+      "matchmaker": "Matchmaker"
+    }
+  },
+  "account": {
+    "signIn": "Sign in",
+    "signOut": "Sign out",
+    "signedInAs": "Signed in as {name}"
+  },
+  "sync": {
+    "loading": "Loading cloud data…",
+    "retrying": "Not saved to the cloud yet. Retrying automatically.",
+    "conflict": "Your data was updated on another device. The latest data has been reloaded.",
+    "loadFailed": "Couldn't load cloud data. Please refresh the page.",
+    "rejected": "The cloud rejected the save. Please refresh the page.",
+    "dataPending": "Loading data…",
+    "localFallbackAction": "Use data on this device for now"
+  },
+  "localFallback": {
+    "notice": "Can't reach the cloud right now, so changes are saved only on this device. Refreshing will reconnect to the cloud, so first export a JSON backup on the Data page, then import the backup file to the cloud after reconnecting."
   }
 }

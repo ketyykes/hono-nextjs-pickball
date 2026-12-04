@@ -3,11 +3,12 @@ import type { Metadata } from "next";
 import { QuizClient } from "./QuizClient";
 import { setRequestLocale } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
+import { pageMetadata } from "@/i18n/page-metadata";
 
-export const metadata: Metadata = {
-	title: "規則隨堂測驗 | 匹克球指南",
-	description: "從 25 道題庫中隨機抽 10 題，測驗你對匹克球規則的掌握程度",
-};
+export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }): Promise<Metadata> {
+	const { locale } = await params;
+	return pageMetadata(locale, "quiz");
+}
 
 interface QuizPageProps {
 	params: Promise<{ locale: Locale }>;

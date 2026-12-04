@@ -1,10 +1,11 @@
 import { describe, it, expect } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 
-import NotFound, { metadata } from "./not-found";
+import NotFound, { generateMetadata } from "./not-found";
 
 describe("全站 404 頁", () => {
-	it("404 頁匯出中文 metadata 標題", () => {
+	it("404 頁匯出中文 metadata 標題", async () => {
+		const metadata = await generateMetadata({ params: Promise.resolve({ locale: "zh-TW" }) });
 		expect(metadata.title).toBe("找不到頁面 | 匹克球指南");
 	});
 

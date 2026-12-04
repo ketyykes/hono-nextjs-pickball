@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import { useTranslations } from "next-intl";
 
 import { NotFoundActions } from "@/components/layout/NotFoundActions";
-import zhTW from "@/messages/zh-TW.json";
+import type { Locale } from "@/i18n/routing";
+import { pageMetadata } from "@/i18n/page-metadata";
 
-export const metadata: Metadata = {
-	title: zhTW.notFound.metaTitle,
-};
+export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }): Promise<Metadata> {
+	const { locale } = await params;
+	return pageMetadata(locale, "notFound");
+}
 
 export default function NotFound() {
 	const t = useTranslations("notFound");

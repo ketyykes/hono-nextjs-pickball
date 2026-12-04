@@ -1,14 +1,10 @@
 // components/sync/SyncStatusNotice.tsx
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { chooseLocalFallback } from "@/lib/auth/session-store";
-import {
-	DATA_PENDING_MESSAGE,
-	LOCAL_FALLBACK_ACTION_LABEL,
-	syncStatusMessage,
-	type DataStatus,
-} from "@/lib/sync/sync-status";
+import { syncStatusMessageKey, type DataStatus } from "@/lib/sync/sync-status";
 import { cn } from "@/lib/utils";
 
 export interface SyncStatusNoticeProps {
@@ -25,25 +21,36 @@ export const NOTICE_CLASS =
 // 按鈕放在 role="status" 之外，避免 live region 更新時重複朗讀互動元素。
 // 此時 className 套在包住提示與按鈕的外層容器；其他狀態則套在 role="status" 本體。
 export function SyncStatusNotice({ status, className }: SyncStatusNoticeProps) {
+	const t = useTranslations("sync");
+
 	if (status === "unavailable") {
 		return (
 			<div className={cn("flex flex-col items-center gap-3", className)}>
 				<div role="status" className={NOTICE_CLASS}>
-					{syncStatusMessage("load-failed")}
+					{t("loadFailed")}
 				</div>
 				<Button type="button" onClick={() => chooseLocalFallback()}>
-					{LOCAL_FALLBACK_ACTION_LABEL}
+					{t("localFallbackAction")}
 				</Button>
 			</div>
 		);
 	}
 
-	const message = status === "pending" ? DATA_PENDING_MESSAGE : syncStatusMessage(status);
-	if (message === null) return null;
+	// 等待中文案不指涉本機或雲端，因為伺服器輸出對訪客與登入者相同。
+	if (status === "pending") {
+		return (
+			<div role="status" className={cn(NOTICE_CLASS, className)}>
+				{t("dataPending")}
+			</div>
+		);
+	}
+
+	const key = syncStatusMessageKey(status);
+	if (key === null) return null;
 
 	return (
 		<div role="status" className={cn(NOTICE_CLASS, className)}>
-			{message}
+			{t(key)}
 		</div>
 	);
 }

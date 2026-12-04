@@ -18,9 +18,10 @@ subagents and assign models.
 | C | §4 | navbar 與帳號入口、合併重複匯入、navbar E2E（只寫） |
 | D | §5 | 登入頁、登入頁巢狀 provider、login E2E（只寫） |
 | E | §6 | `syncStatusMessageKey`、`tests/zh-text/sync-status.ts`、10 個既有測試改 import、matchmaker／scoreboard 巢狀 provider、sync 與 namespaces E2E（只寫） |
+| F | §9 | OpenNext 預產頁快取（L1 迴歸修正，coordinator 2026-12-05 裁定追加）：`open-next.config.ts`、`open-next.config.test.ts`、`nextjs-pickball/CLAUDE.md` 的 OpenNext 段 |
 
 每組完成後跑 Stage 1 → Stage 2；五組都完成後，再由 Final Code Review 一次看完整個 diff。§1、§7、§8 由 leader 自己執行（8.9、8.10 由 coordinator）。
-**不用 git worktree**：在主 repo 的 `change/i18n-site-shell` 分支上依序進行，**不可並行**（五組都會改 `messages/*.json`、`i18n/client-namespaces.ts` 或允許清單，且共用同一個工作樹）。順序為 A → B → C → D → E。
+**不用 git worktree**：在主 repo 的 `change/i18n-site-shell` 分支上依序進行，**不可並行**（五組都會改 `messages/*.json`、`i18n/client-namespaces.ts` 或允許清單，且共用同一個工作樹）。順序為 A → B → C → D → E（F 於 8.7 之後追加，同樣在主 repo 分支上進行）。
 新模組或新匯出的 RED 是型別錯誤；同一組內 RED → GREEN MUST 連續完成，組結束時 `tsc` 必須 exit 0（Stop hook 會擋主 worktree）。
 **E2E 只寫不跑**：各組的 E2E task 只以 `tsc` 與 `playwright test --list` 驗收；Implementer、Reviewer、leader 在 §8.9 之前皆 SHALL NOT 執行 `playwright test`。
 
@@ -47,7 +48,7 @@ subagent 不繼承主對話 context。派工時 MUST **逐字貼進 prompt**：
    - B：「各頁 metadata 經 `i18n/page-metadata.ts` 依語系產生」
    - C：「navbar 英文連結的窄螢幕字級」「合併重複匯入」「client namespace 範圍與巢狀 provider」
    - D：「client namespace 範圍與巢狀 provider」
-   - E：「非 React 模組回傳翻譯 key（＋參數），由元件層翻譯——可照抄的範式」「既有測試以 `tests/zh-text/<lib 同路徑>.ts` 取得中文比對值」「client namespace 範圍與巢狀 provider」
+   - E：「非 React 模組回傳翻譯 key（＋參數），由元件層翻譯——可照抄的範式」「既有測試以 `tests/zh-text/<模組檔名>.ts` 取得中文比對值」「client namespace 範圍與巢狀 provider」
 5. **既有介面與範本**（全文貼上）：
    - A：`nextjs-pickball/tests/setup.ts`、`tests/i18n-mock.ts`、`tests/i18n-mock.test.tsx`、`messages/*.json`、`global.d.ts`
    - B：`app/[locale]/{login,scoreboard,tour,quiz,health}/page.tsx`、`app/[locale]/not-found.tsx`、三個既有 metadata 測試、`app/[locale]/layout.tsx`（`generateMetadata` 範例）、`i18n/hardcoded-han-allowlist.ts`、`tests/cjk.ts`、A 組的 `i18n/page-metadata.ts`
@@ -75,7 +76,7 @@ g. **E2E 只寫不跑**：只允許 `pnpm --dir /Users/m2_24gb/Desktop/project/n
 h. 編輯器診斷不可信，以 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball -r exec tsc --noEmit` 的 exit code 為準。測試一律顯式匯入 `describe`／`it`／`expect`／`vi`（`beforeEach`／`afterEach` 亦同）。
 i. **禁止任何遠端 CF 操作**（deploy、d1 create、`--remote`、secret put）；只允許 `--local`、`--dry-run`。**測試帳密禁止寫進任何會被 commit 的檔案或 commit 訊息**。
 j. **不新增、不升級任何相依**；SHALL NOT 改動 `hono-pickball/**`、`packages/pickball-core/**`、`openspec/specs/**`、`openspec/schemas/**`、`docs/**`、`i18n-runbook-l1-l9.md`、`components/ui/**`、`lib/navActive.ts`、`lib/matchmaker/section-nav.ts`、`middleware.ts`、`i18n/routing.ts`、`i18n/request.ts`、`app/site-document.tsx`、`openspec/changes/core-error-codes/**`。需要時回報 `BLOCKED`。
-k. **既有 it／test 的名稱與斷言一律不得修改**；既有測試檔只允許 design「既有測試檔變動清單」的 15 項（coordinator 2026-12-05 核可）。介面文字不得含 emoji；文案以 design 文案表逐字為準，`zh-TW` 與搬移前逐字相同（以 `git show main:<原檔>` 比對）。
+k. **既有 it／test 的名稱與斷言一律不得修改**；既有測試檔只允許 design「既有測試檔變動清單」的 16 項（coordinator 2026-12-05 核可；第 16 項 apply 期追加）。介面文字不得含 emoji；文案以 design 文案表逐字為準，`zh-TW` 與搬移前逐字相同（以 `git show main:<原檔>` 比對）。
 l. next-intl 的 hook 只能在 React 元件內使用；`lib/**`、`hooks/**` 的非 React 模組 SHALL NOT 匯入 `next-intl`（含型別）、SHALL NOT 以值匯入翻譯檔（只允許 `import type`）。`tests/i18n-mock.ts` 不得匯入 `"next-intl"`。產品程式碼 SHALL NOT 匯入 `tests/zh-text/**`。
 m. 巢狀 `NextIntlClientProvider` 的 `messages` 整包取代上層：範圍陣列 MUST 逐項列出該範圍內 client 元件用到的所有 namespace（不建立 `SHELL` 常數、不展開其他範圍；`matchmaker` 定為 `["sync"]`，L3 之後只追加 `"errors"`）；只在 server 使用的 namespace（各頁 `metaTitle`／`metaDescription` 所在的 `scoreboard`、`tour`、`quiz`）SHALL NOT 列入。
 n. Commit：Conventional Commits、繁體中文；**commit 訊息不得加任何 attribution／footer 行**（不加 Claude-Session、Generated、Co-Authored-By）。註解只寫「為什麼」，不寫 change 名稱、task 編號或審查流程。
@@ -111,7 +112,7 @@ p. 派出 subagent 之後不可結束回合；脈絡將盡就在派下一組**�
   - [ ] 每個 Scenario 都有對應測試，it／test 名稱與 spec 驗收錨點逐字一致
   - [ ] RED 對應正確 Scenario 且為真紅（依 e 機械複驗）；regression guard 有標註；E2E 未被執行（只有 `--list` 輸出）
   - [ ] 沒有做 spec 沒要求的事：語系切換鈕、hreflang、移除 `/en` noindex、翻譯頁面主內容（首頁、quiz 本文、matchmaker、tour、scoreboard 元件）、`errors` namespace、建立 `MessageDescriptor`
-  - [ ] 「不改」清單中的檔案未改動；既有測試檔變動 ⊆ 授權的 15 項，10 個只改 import 的檔案 diff 只有 import 行
+  - [ ] 「不改」清單中的檔案未改動；既有測試檔變動 ⊆ 授權的 16 項，10 個只改 import 的檔案 diff 只有 import 行
   - [ ] 英文譯文與術語表一致；`en` 與 `zh-TW` 的 key 集合與 ICU 參數名稱一致；`zh-TW` 值與搬移前字面值逐字相同（以 `git show main:<原檔>` 比對）
 - **SHALL NOT**：評論命名與結構。
 
@@ -137,7 +138,7 @@ p. 派出 subagent 之後不可結束回合；脈絡將盡就在派下一組**�
   - [ ] namespace／key 命名、`metaTitle` 慣例、`CLIENT_NAMESPACES` 用法在各檔一致；`sync-status.ts` 與 `tests/zh-text/sync-status.ts` 可直接作為範本
   - [ ] 沒有跨組重複的語系判定或翻譯取用（例如元件自行依語系挑字串而不用 `useTranslations`）
   - [ ] `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball diff main...HEAD --stat` ⊆ proposal Impact；主 spec、schemas、`docs/`、lockfile 無改動
-  - [ ] C1～C14 的結果與 test-plan 一致；前端測試數與檔數＝基線＋18／＋9
+  - [ ] C1～C15 的結果與 test-plan 一致；前端測試數與檔數＝基線＋18／＋9（§9 之後為＋19／＋10）
 - **SHALL NOT**：重審單一 task 細節。
 
 ## Escalation

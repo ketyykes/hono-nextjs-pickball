@@ -38,7 +38,16 @@ python3 /Users/m2_24gb/Desktop/project/mini4wd/app/scripts/heavy.py --label next
 
 - **Baseline tests**：待 tasks 1.1 實測回填。參考值（runbook「`main` 品質基線」，L1 合併後）：前端 151 檔／1294 測試、後端 28／238、核心 10／31 全綠；lint 0 errors／3 warnings；`playwright test --list` 940（五個瀏覽器 project 各 173、`user-data` 49、`recording` 9、`i18n` 17）。
   build 路由表（L1）：`/[locale]` 與其下 `login`、`matchmaker`（含 data／history／players／stats）、`quiz`、`tour` 兩語系皆 ●；ƒ 為 `/[locale]/health`、`/[locale]/scoreboard`、`/_not-found`、`/api/[[...route]]`、`Proxy (Middleware)`。
-- **Initial commit hash**：`9b992d7`（propose 時的 `main`；分支建立後以 artifact commit 為準，於 1.1 回填）
+- **Baseline 實測（tasks 1.1，2026-12-05，leader，`change/i18n-site-shell`＝`main`＠`38f5256`，雙鎖）**：
+  - `pnpm install` 後 `git status --porcelain` 為空（lockfile 零變動）
+  - `pnpm test`：前端 **151 檔／1294 測試**、後端 **28／238**、核心 **10／31**，全綠，與 runbook 基線相同。
+    第一次執行有 3 個 timeout 失敗（`TocBar`、`useRemoteRosterStore`、`useRemoteRoundStore`，記錄時間約 900 秒，另有 2 個 forks worker 啟動逾時）：執行期間系統負載因 `mds_stores` 等非本 repo 程序升至 15，屬機器停頓；未改任何檔案，雙鎖下重跑即全綠（以重跑為基線）
+  - typecheck 三段（`pnpm -r exec tsc --noEmit`、`--filter ./hono-pickball typecheck`、`--filter ./packages/pickball-core typecheck`）皆 exit 0
+  - `pnpm lint`：0 errors／3 warnings
+  - `playwright test --list`：940（chromium、firefox、webkit、mobile-chrome、mobile-safari 各 173，`user-data` 49，`recording` 9，`i18n` 17）
+  - 清 `.next` 後 `pnpm build` exit 0，路由表與 L1 相同：● `/[locale]`、`login`、`matchmaker`（含 data／history／players／stats）、`quiz`、`tour`；ƒ `/_not-found`、`/[locale]/health`、`/[locale]/scoreboard`、`/api/[[...route]]`、`Proxy (Middleware)`；build 後 `git status --porcelain` 為空
+  - C14 HTML gzip 基線（`gzip -9 -c .next/server/app/<檔> | wc -c`）：`zh-TW.html` 21341、`en.html` 21440、`zh-TW/matchmaker.html` 4157、`en/matchmaker.html` 4147（參考：`zh-TW/login.html` 3631、`en/login.html` 3571）
+- **Initial commit hash**：`38f5256`（分支建立時的 `main`，含 propose commit `b9a79d2`；propose 時盤點基準為 `9b992d7`）
 - **Worktree path** (absolute): `/Users/m2_24gb/Desktop/project/nextjs-pickball`（主 repo，非 linked worktree）
 
 ## Teardown

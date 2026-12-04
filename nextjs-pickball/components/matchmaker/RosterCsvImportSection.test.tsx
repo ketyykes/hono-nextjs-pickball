@@ -4,7 +4,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { useSession } from "@/hooks/useSession";
 import type { UseSessionResult } from "@/hooks/useSession";
 import { RosterCsvImportSection } from "./RosterCsvImportSection";
-import { LOCAL_FALLBACK_ACTION_LABEL, syncStatusMessage } from "@/lib/sync/sync-status";
+import { LOCAL_FALLBACK_ACTION_LABEL, syncStatusMessage } from "@/tests/zh-text/sync-status";
 
 vi.mock("@/hooks/useSession", () => ({ useSession: vi.fn() }));
 

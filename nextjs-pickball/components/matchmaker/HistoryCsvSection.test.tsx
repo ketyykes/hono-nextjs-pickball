@@ -8,7 +8,7 @@ import { REMOTE_TRANSFER_MESSAGES, buildRemoteHistoryCsv } from "@/lib/matchmake
 import type { RemoteHistoryCsvResult } from "@/lib/matchmaker/remote-transfer";
 import { downloadTextFile } from "./downloadTextFile";
 import { HistoryCsvSection } from "./HistoryCsvSection";
-import { LOCAL_FALLBACK_ACTION_LABEL, syncStatusMessage } from "@/lib/sync/sync-status";
+import { LOCAL_FALLBACK_ACTION_LABEL, syncStatusMessage } from "@/tests/zh-text/sync-status";
 
 vi.mock("@/hooks/useSession", () => ({ useSession: vi.fn() }));
 vi.mock("./downloadTextFile", () => ({ downloadTextFile: vi.fn() }));

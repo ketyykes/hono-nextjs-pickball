@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { SyncStatusNotice } from "./SyncStatusNotice";
 import { chooseLocalFallback } from "@/lib/auth/session-store";
-import { LOCAL_FALLBACK_ACTION_LABEL, syncStatusMessage } from "@/lib/sync/sync-status";
+import { LOCAL_FALLBACK_ACTION_LABEL, syncStatusMessage } from "@/tests/zh-text/sync-status";
 
 // 只替換 chooseLocalFallback，其餘匯出沿用真實實作
 vi.mock("@/lib/auth/session-store", async (importOriginal) => ({

@@ -24,7 +24,7 @@
 
 ### Requirement: 既有測試的中文比對來源
 
-非 React 模組改為回傳翻譯 key 後，既有測試（單元與 E2E）原本自該模組匯入的中文常數 MUST 改自 `nextjs-pickball/tests/zh-text/<與該模組相同的相對路徑>.ts` 匯入：該檔以**同名**匯出、值讀自 `messages/zh-TW.json`（需要時經該模組的 key 函式對應），讓既有測試只改匯入來源、斷言不變。`tests/zh-text/**` 只供測試使用，產品程式碼 SHALL NOT 匯入。本 change 的第一個檔案為 `tests/zh-text/sync-status.ts`（`syncStatusMessage`、`DATA_PENDING_MESSAGE`、`LOCAL_FALLBACK_ACTION_LABEL`、`LOCAL_FALLBACK_NOTICE`）。
+非 React 模組改為回傳翻譯 key 後，既有測試（單元與 E2E）原本自該模組匯入的中文常數 MUST 改自 `nextjs-pickball/tests/zh-text/<模組檔名>.ts` 匯入（撞名時放在以領域命名的子目錄）：該檔以**同名**匯出、值讀自 `messages/zh-TW.json`（需要時經該模組的 key 函式對應），讓既有測試只改匯入來源、斷言不變。`tests/zh-text/**` 只供測試使用，產品程式碼 SHALL NOT 匯入。本 change 的第一個檔案為 `tests/zh-text/sync-status.ts`（`syncStatusMessage`、`DATA_PENDING_MESSAGE`、`LOCAL_FALLBACK_ACTION_LABEL`、`LOCAL_FALLBACK_NOTICE`）。
 
 #### Scenario: 中文對照常數與搬移前逐字相同
 

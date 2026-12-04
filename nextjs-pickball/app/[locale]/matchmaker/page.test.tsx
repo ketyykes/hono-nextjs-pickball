@@ -3,7 +3,7 @@ import { render, screen } from "@testing-library/react";
 import MatchmakerPage from "./page";
 import { useSession } from "@/hooks/useSession";
 import { STORAGE_KEY as ROSTER_KEY } from "@/lib/matchmaker/storage";
-import { LOCAL_FALLBACK_ACTION_LABEL, syncStatusMessage } from "@/lib/sync/sync-status";
+import { LOCAL_FALLBACK_ACTION_LABEL, syncStatusMessage } from "@/tests/zh-text/sync-status";
 
 vi.mock("@/hooks/useSession", () => ({
 	useSession: vi.fn(),

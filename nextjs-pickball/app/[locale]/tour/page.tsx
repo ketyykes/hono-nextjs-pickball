@@ -8,11 +8,12 @@ import { MaterialsSpectrumStage } from "@/components/tour/stages/MaterialsSpectr
 import { ClosingStage } from "@/components/tour/stages/ClosingStage";
 import { setRequestLocale } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
+import { pageMetadata } from "@/i18n/page-metadata";
 
-export const metadata: Metadata = {
-	title: "匹克球新手完全入門 · 互動體驗 | 匹克球指南",
-	description: "用捲動的方式快速看完匹克球規則與器材重點，6 個互動場景帶你 5 分鐘上手",
-};
+export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }): Promise<Metadata> {
+	const { locale } = await params;
+	return pageMetadata(locale, "tour");
+}
 
 interface TourPageProps {
 	params: Promise<{ locale: Locale }>;
