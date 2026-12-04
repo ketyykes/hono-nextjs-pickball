@@ -97,7 +97,7 @@ return <p role="status">{t(key)}</p>;
 - 模組改以值匯入兩份翻譯檔、依語系挑字串：兩份完整翻譯檔進 client bundle，正是 L1 用 `CLIENT_NAMESPACES` 要避免的事。
 - 只回傳 key 字串、參數另以第二個函式回傳：同一則訊息拆成兩次呼叫，容易只換其中一邊。
 
-### Decision: 既有測試以 `tests/zh-text/<lib 同路徑>.ts` 取得中文比對值
+### Decision: 既有測試以 `tests/zh-text/<模組檔名>.ts` 取得中文比對值
 
 **Choice**：新增 `tests/zh-text/sync-status.ts`，以**與舊匯出同名**的方式提供中文值，值一律讀自 `messages/zh-TW.json`：
 
@@ -118,7 +118,7 @@ export const LOCAL_FALLBACK_ACTION_LABEL = zhTW.sync.localFallbackAction;
 export const LOCAL_FALLBACK_NOTICE = zhTW.localFallback.notice;
 ```
 
-既有 10 個測試檔（見「既有測試檔變動清單」）只把這四個名稱的 import 來源由 `@/lib/sync/sync-status` 改為 `@/tests/zh-text/sync-status`，斷言、it 名稱、其他匯入 0 行變動。後面各棒照抄：`lib/a/b.ts` 的中文常數移走時建 `tests/zh-text/b.ts`（同名檔，放在 `tests/zh-text/` 下對應的子目錄 `a/` 若撞名）。
+既有 10 個測試檔（見「既有測試檔變動清單」）只把這四個名稱的 import 來源由 `@/lib/sync/sync-status` 改為 `@/tests/zh-text/sync-status`，斷言、it 名稱、其他匯入 0 行變動。後面各棒照抄：`lib/a/b.ts` 的中文常數移走時建 `tests/zh-text/b.ts`（以模組檔名命名；撞名時放在以領域命名的子目錄）。
 
 **Rationale**：既有斷言比對的是「搬移前的中文全文」，值改為讀翻譯檔後，這些測試同時守住「`zh-TW.json` 的值與搬移前逐字相同」。名稱不變，diff 只有 import 行，Spec Reviewer 一眼可核。
 
@@ -246,11 +246,12 @@ export const CLIENT_NAMESPACES = {
 // i18n/page-metadata.ts
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import type { Locale } from "@/i18n/routing";
 
 type PageNamespace = "login" | "scoreboard" | "tour" | "quiz" | "health" | "notFound";
 
 export async function pageMetadata(
-	locale: string,
+	locale: Locale,
 	namespace: PageNamespace,
 	extra: Pick<Metadata, "robots"> = {},
 ): Promise<Metadata> {

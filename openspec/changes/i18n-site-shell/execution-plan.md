@@ -47,7 +47,7 @@ subagent 不繼承主對話 context。派工時 MUST **逐字貼進 prompt**：
    - B：「各頁 metadata 經 `i18n/page-metadata.ts` 依語系產生」
    - C：「navbar 英文連結的窄螢幕字級」「合併重複匯入」「client namespace 範圍與巢狀 provider」
    - D：「client namespace 範圍與巢狀 provider」
-   - E：「非 React 模組回傳翻譯 key（＋參數），由元件層翻譯——可照抄的範式」「既有測試以 `tests/zh-text/<lib 同路徑>.ts` 取得中文比對值」「client namespace 範圍與巢狀 provider」
+   - E：「非 React 模組回傳翻譯 key（＋參數），由元件層翻譯——可照抄的範式」「既有測試以 `tests/zh-text/<模組檔名>.ts` 取得中文比對值」「client namespace 範圍與巢狀 provider」
 5. **既有介面與範本**（全文貼上）：
    - A：`nextjs-pickball/tests/setup.ts`、`tests/i18n-mock.ts`、`tests/i18n-mock.test.tsx`、`messages/*.json`、`global.d.ts`
    - B：`app/[locale]/{login,scoreboard,tour,quiz,health}/page.tsx`、`app/[locale]/not-found.tsx`、三個既有 metadata 測試、`app/[locale]/layout.tsx`（`generateMetadata` 範例）、`i18n/hardcoded-han-allowlist.ts`、`tests/cjk.ts`、A 組的 `i18n/page-metadata.ts`
