@@ -5,7 +5,7 @@ import {
 	LOCAL_FALLBACK_ACTION_LABEL,
 	LOCAL_FALLBACK_NOTICE,
 	syncStatusMessage,
-} from "@/lib/sync/sync-status";
+} from "@/tests/zh-text/sync-status";
 import {
 	HISTORY_STORAGE_KEY,
 	ROSTER_STORAGE_KEY,

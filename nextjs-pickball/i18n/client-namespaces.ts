@@ -9,7 +9,10 @@ type Namespace = keyof typeof zhTW;
  */
 export const CLIENT_NAMESPACES = {
 	// 文件外殼內的 client 元件
-	shell: ["navbar", "account"],
+	shell: ["navbar", "account", "localFallback"],
 	// 登入頁：巢狀 provider 整包取代上層，account 必須再列一次
 	login: ["account", "login"],
+	// 同步提示只出現在 matchmaker 區段與計分板；巢狀 provider 整包取代上層，範圍內用到的 namespace 要逐項列出
+	matchmaker: ["sync"],
+	scoreboard: ["sync"],
 } as const satisfies Record<string, readonly Namespace[]>;

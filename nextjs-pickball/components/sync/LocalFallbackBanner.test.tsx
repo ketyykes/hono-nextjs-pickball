@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { LocalFallbackBanner } from "./LocalFallbackBanner";
 import { useSession, type UseSessionResult } from "@/hooks/useSession";
-import { LOCAL_FALLBACK_NOTICE } from "@/lib/sync/sync-status";
+import { LOCAL_FALLBACK_NOTICE } from "@/tests/zh-text/sync-status";
 
 vi.mock("@/hooks/useSession", () => ({
 	useSession: vi.fn(),

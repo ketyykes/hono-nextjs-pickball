@@ -105,7 +105,7 @@ Depends on: §5
   新測試、`messages.test.ts` 單檔綠；tsc exit 0；commit（`feat:`）
 - [x] 6.3 RED（TDD）：新增 `nextjs-pickball/components/sync/SyncStatusNotice.en.test.tsx`（it「英文語系的同步提示與先用這台裝置的資料按鈕為英文」）與 `components/sync/LocalFallbackBanner.en.test.tsx`（it「英文語系的本機備援提示為英文」）；
   `i18n/hardcoded-han-allowlist.ts` 刪除 `lib/sync/`；單檔紅燈並貼出；commit（`test:`）
-- [ ] 6.4 GREEN（TDD）：
+- [x] 6.4 GREEN（TDD）：
   - `SyncStatusNotice` 改用 `useTranslations("sync")`＋`syncStatusMessageKey`；`LocalFallbackBanner` 改用 `useTranslations("localFallback")`
   - `lib/sync/sync-status.ts` 刪除 `syncStatusMessage`、`MESSAGES`、`DATA_PENDING_MESSAGE`、`LOCAL_FALLBACK_ACTION_LABEL`、`LOCAL_FALLBACK_NOTICE`
   - 新增 `nextjs-pickball/tests/zh-text/sync-status.ts`（寫法見 design「既有測試以 `tests/zh-text/...` 取得中文比對值」）；design「既有測試檔變動清單」的 10 個檔案**只改這四個名稱的 import 來源**（前後皆綠，regression guard，不宣稱紅燈）

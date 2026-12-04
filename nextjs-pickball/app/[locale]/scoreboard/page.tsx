@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { Scoreboard } from "@/components/scoreboard/Scoreboard";
-import { setRequestLocale } from "next-intl/server";
+import { NextIntlClientProvider } from "next-intl";
+import { getMessages, setRequestLocale } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
+import { CLIENT_NAMESPACES } from "@/i18n/client-namespaces";
+import { pickMessages } from "@/i18n/pick-messages";
 import { pageMetadata } from "@/i18n/page-metadata";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }): Promise<Metadata> {
@@ -20,14 +23,17 @@ interface ScoreboardPageProps {
 export default async function ScoreboardPage({ searchParams, params }: ScoreboardPageProps) {
 	const { locale } = await params;
 	setRequestLocale(locale);
+	const messages = await getMessages();
 	const query = await searchParams;
 	const rawMatch = query.match;
 	const matchId = Array.isArray(rawMatch) ? (rawMatch[0] ?? null) : (rawMatch ?? null);
 
 	return (
-		// key 綁 matchId：「改用獨立計分板」出口若走 soft navigation（同頁 URL 只是
-		// 拿掉 query），Scoreboard 元件不會因此重新 mount，useScoreboardStore 的
-		// read effect（依賴陣列為 []）不會重跑，會卡在原本的綁定狀態。
-		<Scoreboard key={matchId ?? "standalone"} matchId={matchId} />
+		<NextIntlClientProvider messages={pickMessages(messages, CLIENT_NAMESPACES.scoreboard)}>
+			{/* key 綁 matchId：「改用獨立計分板」出口若走 soft navigation（同頁 URL 只是
+			    拿掉 query），Scoreboard 元件不會因此重新 mount，useScoreboardStore 的
+			    read effect（依賴陣列為 []）不會重跑，會卡在原本的綁定狀態。 */}
+			<Scoreboard key={matchId ?? "standalone"} matchId={matchId} />
+		</NextIntlClientProvider>
 	);
 }

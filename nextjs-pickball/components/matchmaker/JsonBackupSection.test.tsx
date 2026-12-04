@@ -20,7 +20,7 @@ import { REMOTE_TRANSFER_MESSAGES } from "@/lib/matchmaker/remote-transfer";
 import { HISTORY_STORAGE_KEY, ROSTER_STORAGE_KEY, ROUND_STORAGE_KEY } from "@/lib/matchmaker/storage-keys";
 import { MATCH_SLOTS_KEY, STORAGE_KEY as SCOREBOARD_CURRENT_KEY } from "@/lib/scoreboard/storage-keys";
 import { JsonBackupSection } from "./JsonBackupSection";
-import { LOCAL_FALLBACK_ACTION_LABEL, syncStatusMessage } from "@/lib/sync/sync-status";
+import { LOCAL_FALLBACK_ACTION_LABEL, syncStatusMessage } from "@/tests/zh-text/sync-status";
 
 vi.mock("@/hooks/useSession", () => ({ useSession: vi.fn() }));
 

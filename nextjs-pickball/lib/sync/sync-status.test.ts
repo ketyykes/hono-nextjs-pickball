@@ -1,14 +1,11 @@
 import { describe, expect, it } from "vitest";
+import { isContentBlocked, localDataStatus, type DataStatus, type SyncStatus } from "./sync-status";
 import {
 	DATA_PENDING_MESSAGE,
 	LOCAL_FALLBACK_ACTION_LABEL,
 	LOCAL_FALLBACK_NOTICE,
-	isContentBlocked,
-	localDataStatus,
 	syncStatusMessage,
-	type DataStatus,
-	type SyncStatus,
-} from "./sync-status";
+} from "@/tests/zh-text/sync-status";
 
 describe("syncStatusMessage", () => {
 	it("local、synced、saving 不顯示提示，其餘狀態各有固定文案", () => {

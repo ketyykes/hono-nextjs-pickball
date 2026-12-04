@@ -4,7 +4,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { useSession } from "@/hooks/useSession";
 import { HISTORY_STORAGE_KEY } from "@/lib/matchmaker/storage-keys";
 import { HistoryModeSwitch } from "./HistoryModeSwitch";
-import { LOCAL_FALLBACK_ACTION_LABEL, syncStatusMessage } from "@/lib/sync/sync-status";
+import { LOCAL_FALLBACK_ACTION_LABEL, syncStatusMessage } from "@/tests/zh-text/sync-status";
 
 vi.mock("@/hooks/useSession", () => ({ useSession: vi.fn() }));
 
