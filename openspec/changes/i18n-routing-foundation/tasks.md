@@ -112,7 +112,8 @@ Depends on: §4
   - 紀錄：雙鎖 `--project=recording` 全部 9 條綠（含 i18n-leave 與既有 8 條）；`Scoreboard.test.tsx` 綠；tsc exit 0。
 - [x] 5.7 RED（TDD）：新增 `nextjs-pickball/lib/auth/session-client.redirects.test.ts`，it「startGoogleSignIn 以指定的 callbackURL 與 errorCallbackURL 送出」；單檔紅燈（body 仍為 `/`）並以 `git show` 確認 RED 前後 `session-client.ts` 相同；commit（`test:`）
   - 紀錄：單檔紅燈，body 收到 `callbackURL: "/"`、`errorCallbackURL: "/login"`（預期 `/en`、`/en/login`）；此時 tsc 另有 TS2554（第二參數不存在），為新增參數前的預期型別錯誤，5.8 修正。
-- [ ] 5.8 GREEN（TDD）：`lib/auth/session-client.ts` 的 `startGoogleSignIn(navigate?, redirects?)`，預設值維持 `/`、`/login`；單檔綠、既有 `session-client.test.ts` 綠；tsc exit 0；commit（`feat:`）
+- [x] 5.8 GREEN（TDD）：`lib/auth/session-client.ts` 的 `startGoogleSignIn(navigate?, redirects?)`，預設值維持 `/`、`/login`；單檔綠、既有 `session-client.test.ts` 綠；tsc exit 0；commit（`feat:`）
+  - 紀錄：兩個測試檔共 12 條綠（含既有 `session-client.test.ts`）；tsc exit 0。
 - [ ] 5.9 RED（TDD）：新增 `nextjs-pickball/components/auth/LoginForm.locale.test.tsx`，it「中文語系下 Google 登入的導回網址為 / 與 /login」「英文語系下 Google 登入的導回網址帶 /en 前綴」；單檔紅燈；commit（`test:`）
 - [ ] 5.10 GREEN（TDD）：`components/auth/LoginForm.tsx` 以 `useLocale()`＋`getPathname` 算出導回網址傳入；單檔綠、既有 `LoginForm.test.tsx` 綠；tsc exit 0；commit（`feat:`）
 
