@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import { Scoreboard } from "@/components/scoreboard/Scoreboard";
 import { setRequestLocale } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
+import { pageMetadata } from "@/i18n/page-metadata";
 
-export const metadata: Metadata = {
-	title: "計分板 | 匹克球指南",
-	description: "支援單打與雙打的匹克球 Traditional 計分器",
-};
+export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }): Promise<Metadata> {
+	const { locale } = await params;
+	return pageMetadata(locale, "scoreboard");
+}
 
 interface ScoreboardPageProps {
 	// Next.js 16：searchParams 為 Promise，MUST await 後取值

@@ -5,17 +5,17 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { checkHonoHealth } from "@/lib/health";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
-import zhTW from "@/messages/zh-TW.json";
+import { pageMetadata } from "@/i18n/page-metadata";
 
 // 每次 request 都即時檢查；不可於 build 期預渲染（屆時無 binding 的 runtime context）。
 export const dynamic = "force-dynamic";
 
 // 內部診斷路由：不進搜尋索引。noindex 只對 /health 成立，
 // /quiz、/scoreboard、/tour 是公開內容頁不得比照。
-export const metadata: Metadata = {
-	title: zhTW.health.metaTitle,
-	robots: { index: false, follow: false },
-};
+export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }): Promise<Metadata> {
+	const { locale } = await params;
+	return pageMetadata(locale, "health", { robots: { index: false, follow: false } });
+}
 
 interface HealthPageProps {
 	params: Promise<{ locale: Locale }>;

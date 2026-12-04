@@ -61,7 +61,7 @@ Depends on: §2
   既有 `app/[locale]/{not-found.test.tsx,health/page.test.ts,login/page.test.ts}` 依 design「既有測試檔變動清單」改為呼叫 `generateMetadata`（it 名稱與斷言不變）；
   `i18n/hardcoded-han-allowlist.ts` 刪除 `app/[locale]/login/page.tsx`、`app/[locale]/scoreboard/page.tsx`、`app/[locale]/tour/page.tsx` 三項；
   單檔紅燈並貼出（四個測試檔：`generateMetadata` 不存在；`hardcodedHan.test.ts`：三個頁面的漢字未在清單內）；commit（`test:`）
-- [ ] 3.2 GREEN（TDD）：`login`、`scoreboard`、`tour`、`quiz`、`health` 的 `page.tsx` 與 `not-found.tsx` 改為 `generateMetadata`（經 `pageMetadata`；`login`、`health` 帶 `robots: { index: false, follow: false }`；`scoreboard`、`tour`、`quiz` 不帶）；
+- [x] 3.2 GREEN（TDD）：`login`、`scoreboard`、`tour`、`quiz`、`health` 的 `page.tsx` 與 `not-found.tsx` 改為 `generateMetadata`（經 `pageMetadata`；`login`、`health` 帶 `robots: { index: false, follow: false }`；`scoreboard`、`tour`、`quiz` 不帶）；
   `not-found.tsx`、`health/page.tsx` 刪除 `import zhTW`；not-found 依 1.3 ③ 的結論取語系（`params` 或 `getLocale()`）；`quiz/page.tsx` 只動 metadata，頁面本文的中文不動；
   四個測試檔與 `hardcodedHan.test.ts`、`messages.test.ts` 單檔綠；tsc exit 0；commit（`feat:`）
 - [ ] 3.3 E2E 驗收（合併前 gate）：新增 `nextjs-pickball/tests/e2e/i18n/metadata.spec.ts`，test「英文各頁的標題為英文且不含中日韓字元，中文各頁維持原文」（英文期望值以 `import en from "@/messages/en.json"` 取得；中文期望值寫死；中日韓 pattern 匯入 `tests/cjk.ts`；**SHALL NOT 用 `waitForTimeout`**）；
