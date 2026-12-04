@@ -1,5 +1,4 @@
-import type { Locale } from "@/i18n/html-lang";
-import { routing } from "@/i18n/routing";
+import { routing, type Locale } from "@/i18n/routing";
 
 export interface SplitLocalePath {
 	locale: Locale;

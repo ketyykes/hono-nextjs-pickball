@@ -1,4 +1,4 @@
-import type { Locale } from "@/i18n/html-lang";
+import type { Locale } from "@/i18n/routing";
 
 export interface LocaleRobots {
 	index: boolean;
