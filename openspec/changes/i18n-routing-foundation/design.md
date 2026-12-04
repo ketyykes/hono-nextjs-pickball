@@ -480,3 +480,9 @@ apply 時以 `pnpm --filter ./nextjs-pickball exec eslint --print-config compone
 - **測試**：`components/layout/ReloadOnPathnameChange.test.tsx` 4 條。RED 與 GREEN 合在同一個 `fix:` commit（升級派工時 leader 只要求一個 fix commit），紅燈（模組不存在）由 Implementer 實跑觀察，**無法以 `git show <RED>^` 機械複驗**，誠實記錄於此。
 - **對 C3 的影響**：前端檔數／測試數的預期由「基線＋12／＋32」改為「基線＋13／＋36」。
 - 既有 E2E `site-not-found.spec.ts` 兩條在 chromium 恢復綠；`build+start` 下 4.4 curl 關卡與 4.5 路由表皆未退化。
+
+### 404 頁 soft navigation 偶發 Slot 錯誤（D 組 Stage 2 觀察，未決）
+
+- 現象：`next dev` 下開 `/` 後以 `router.push("/nope")` soft navigation 到 404，1/3 次頁面變成「This page couldn't load」，pageerror 為 `Slot failed to slot onto its children`（`components/ui/button.tsx` 的 Radix Slot，堆疊指向 `app/[locale]/not-found.tsx`）；把 `not-found.tsx` 暫改回 `next/link` 時 1 次未重現；直接開 `/nope`、`/en/nope` 無錯誤。
+- 推測：next-intl 4.16.3 server 端 `Link` 內部 `use(getLocale())` 可能 suspend，RSC 序列化時 `Button asChild` 拿到尚未 resolve 的子節點。`HeroTourCta` 同寫法，但首頁為靜態產出，未重現。
+- 處置：不在 L1 spec 範圍、只在 dev 證實且偶發；E 組翻譯 `not-found.tsx` 時留意，§8.6 preview 實測 soft navigation 到 404 後由 coordinator 裁決是否另開 change（可行修法：404 的按鈕改為 client 小元件，以 client `Link` 取語系不會 suspend）。

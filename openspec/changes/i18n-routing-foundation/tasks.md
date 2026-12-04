@@ -120,6 +120,8 @@ Depends on: §4
 - [x] 5.10 GREEN（TDD）：`components/auth/LoginForm.tsx` 以 `useLocale()`＋`getPathname` 算出導回網址傳入；單檔綠、既有 `LoginForm.test.tsx` 綠；tsc exit 0；commit（`feat:`）
   - 紀錄：`LoginForm.locale.test.tsx` 2 條與既有 `LoginForm.test.tsx` 合計 18 條綠；tsc exit 0。
 
+  - **D 組審查紀錄**：Stage 1（sonnet）APPROVED（18 檔與 design 逐檔一致、只改匯入；三個 RED 機械複驗為真紅；三項偏離皆接受：navbar locator 改 href〔3849b13，leader 裁決〕、i18n-leave 改 pathname 精確比對、client component 匯入 `useLocale`）。Stage 2（opus）APPROVED：獨立 mutation 9 次（ESLint 拿掉 next/link、Scoreboard 同語系帶 `{ locale }`、改回 `router.push(url)`、PlayerForm 改回 `<a>`、startGoogleSignIn 忽略第二參數、LoginForm 語系寫死、errorCallbackURL 語系寫死／手拼前綴皆轉紅；對照組維持綠）。存活分支：Scoreboard 跨語系分支（`target.locale !== locale`，L9 語系切換鈕時補測試）、跨源 `window.location.assign`（`main` 既有缺口）。觀察項（記入 design Open Questions）：dev 下從首頁 soft navigation 到 404 偶發 `Slot failed to slot onto its children`（1/3）。非阻擋：ESLint 訊息提到的 `permanentRedirect` 未由 `i18n/navigation.ts` 匯出；i18n-leave 仍以中文錄影 UI 文案定位，翻譯 scoreboard 的 change 須一併改。
+
 ## 6. 試點翻譯與寫死漢字守門
 Depends on: §5
 
