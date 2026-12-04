@@ -92,7 +92,7 @@ Depends on: §4
 - [x] 5.2 GREEN（TDD）：`messages/*.json` 的 `login` 補齊其餘 key；`LoginForm` 刪除四個錯誤訊息常數，全部文案改用 `useTranslations("login")` 與 `useTranslations("account")`；`i18n/client-namespaces.ts` 新增 `login: ["account", "login"]`；
   `app/[locale]/login/page.tsx` 以 `getMessages()`＋`pickMessages(messages, CLIENT_NAMESPACES.login)` 包巢狀 `NextIntlClientProvider`；
   新測試、既有 `LoginForm.test.tsx`、`LoginForm.locale.test.tsx`、`login/page.test.ts`、`hardcodedHan.test.ts`、`messages.test.ts` 單檔綠；tsc exit 0；commit（`feat:`）
-- [ ] 5.3 E2E 驗收（合併前 gate）：新增 `nextjs-pickball/tests/e2e/i18n/login.spec.ts`，test「英文登入頁的標題、表單與按鈕為英文且不含中日韓字元」（`/api/session` 以 `page.route` 回啟用、未登入、兩種登入方式皆開）；tsc exit 0；`--list --project=i18n` 出現該條；**不執行**；commit（`test:`）
+- [x] 5.3 E2E 驗收（合併前 gate）：新增 `nextjs-pickball/tests/e2e/i18n/login.spec.ts`，test「英文登入頁的標題、表單與按鈕為英文且不含中日韓字元」（`/api/session` 以 `page.route` 回啟用、未登入、兩種登入方式皆開）；tsc exit 0；`--list --project=i18n` 出現該條；**不執行**；commit（`test:`）
 
 ## 6. 同步提示與 key 範式
 Depends on: §5
