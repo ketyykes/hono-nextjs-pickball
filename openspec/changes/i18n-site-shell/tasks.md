@@ -50,6 +50,10 @@ Depends on: §1
 - [x] 2.3 RED（TDD）：新增 `nextjs-pickball/i18n/page-metadata.test.ts`，it「依語系回傳 namespace 的 metaTitle 與 metaDescription」「namespace 沒有 metaDescription 時不輸出 description，額外欄位原樣併入」；單檔紅燈（模組不存在）；commit（`test:`）
 - [x] 2.4 GREEN（TDD）：新增 `i18n/page-metadata.ts`（`pageMetadata`，`PageNamespace` 聯集見 design；1.3 ⑤ 不符時用 design 的型別備案）；`messages/zh-TW.json`、`en.json` 新增 `login.metaTitle`、`scoreboard.metaTitle`／`metaDescription`、`tour.metaTitle`／`metaDescription`、`quiz.metaTitle`／`metaDescription`（聯集內的 namespace 必須存在才能通過 `tsc`；值逐字照 design 表；頁面的字面值 §3 才移除）；單檔綠、`messages/messages.test.ts` 綠、tsc exit 0；commit（`feat:`）
 
+  > **A 組紀錄（leader）**：commits `410145d`（2.1 RED）、`f45f22e`（2.2）、`d25a733`（2.3 RED）、`5102e7e`（2.4）。2.1 單檔 3 failed（前兩條 `next-intl/server` 未替換丟 "not supported in Client Components"、第三條 L1 替身缺 key 不丟錯）；2.3 import 無法解析；Stage 1 以 `git archive 410145d` 解壓實跑複驗 3 failed，`git show d25a733^:…/page-metadata.ts` 不存在。全套前端（雙鎖）152 檔／1297。全部真紅，無 regression guard。
+  > 偏離 design：`pageMetadata` 的 `locale` 參數型別為 `Locale`（非 `string`）——`global.d.ts` 把 `AppConfig.Locale` 定為 `"zh-TW" | "en"`，`string` 傳給 `getTranslations({ locale })` 會 TS2769（Stage 2 暫改實測確認）；各頁 `params` 本就是 `Locale`，行為不變。
+  > 審查：Stage 1（sonnet）APPROVED（建議 2 條：上述型別收窄、替身 `getMessages` 接受 `{ locale }` 與真實 API 一致）。Stage 2（opus）APPROVED，獨立 mutation 必做 6 項全轉紅、對照組 2 項維持綠；建議 3 條未改：① **已知缺口**：自選變異「替身 `getMessages` 忽略 locale」「拿掉 `...actualServer`」存活（無 it 守住；產品只有 `app/site-document.tsx` 呼叫 `getMessages()` 且無單元測試渲染，C3 測試數固定故不加 it）；② 替身內三處 `as TestLocale` 可改以參數型別收斂（風格）；③ `page-metadata.ts` 註解只提 robots，實際 `description: undefined` 也會把 layout 的 description 蓋成 null（純註解，留待 Final Review 一併處理）。
+
 ## 3. 各頁 metadata 依語系產生
 Depends on: §2
 
