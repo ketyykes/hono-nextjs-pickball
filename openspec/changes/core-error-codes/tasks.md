@@ -54,6 +54,10 @@ Depends on: §1
 - [x] 2.6 GREEN（TDD）：`packages/pickball-core/src/matchmaker/transfer-types.ts` 新增 `TRANSFER_ERROR_CODE`（`satisfies Record<keyof typeof TRANSFER_MESSAGES, CoreErrorCode>`）與 `missingRosterCsvHeadersParams(missing)`；`TRANSFER_MESSAGES` 不改；2.5 綠；前端既有 `lib/matchmaker/{backup,transfer-storage,roster-csv}.test.ts` 單檔綠（零修改）；commit（`test:`、`feat:`）
 - [x] 2.7 驗收（指令）：`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/packages/pickball-core typecheck`（含 `test/` 型別）與 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball -r exec tsc --noEmit` 皆 exit 0；雙鎖跑 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/packages/pickball-core test` 全綠（10→13 檔）；`git -C /Users/m2_24gb/Desktop/project/nextjs-pickball diff main --stat -- packages/pickball-core/test/module-boundary.test.ts` 無輸出
 
+
+> **A 組紀錄（leader）**：Implementer（sonnet）完成 2.1～2.3、2.5、2.6 後於 2.4 BLOCKED（`round.test.ts:1791` 鍵集合比對），coordinator 2026-12-05 核可為既有測試變動第 2 項後續做：`57d2283`（test，改該行；round.ts 未套用時單檔紅）、`b790150`（2.4 feat）、`75a19c6`（2.7）。紅燈複驗：`5349c68`、`11136a8`、`147378d` 三個 RED 皆經 Stage 1 在 `git archive` 副本實跑為真紅。
+> 2.7：核心 13 檔／36 測試綠；三段型別檢查 exit 0；`module-boundary.test.ts` 無 diff。
+> Stage 1（sonnet）APPROVED；Stage 2（opus）首輪 CHANGES_REQUESTED 1 項（`TRANSFER_ERROR_CODE` 對應錯置不會轉紅，M23 存活）→ 修正 `122aec2`（字面量完整比對，regression guard）→ 複審 APPROVED（獨立 mutation 共 27＋3 項，除修正前的 M23 外全部如預期；逐分支盤點 23 條字面量失敗路徑全有表格列）。Stage 2 可選建議留給 Final：`ApiErrorBody.error` 未加 `readonly` 而 `code` 有。REFACTOR：無壞味道，skipped。
 ## 3. 後端回應帶錯誤碼（user-data-sync）
 
 Depends on: §2
