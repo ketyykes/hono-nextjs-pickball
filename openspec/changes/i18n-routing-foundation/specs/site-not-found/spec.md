@@ -43,7 +43,7 @@
 - `not-found.tsx` MUST 匯出 `metadata`，其 `title` 為「找不到頁面 | 匹克球指南」（與其他頁 `<頁名> | 匹克球指南` 的格式一致），值取自 `nextjs-pickball/messages/zh-TW.json` 的 `notFound.metaTitle`。實際回應的文件 `<title>` 由 `global-not-found.tsx` 的 `generateMetadata` 依語系產生，中文版 MUST 為同一字串。
 - MUST 以 `<main>` 包住內容，內含恰一個 `h1`「找不到這個頁面」與一段中文說明（說明網址不存在或連結已失效）。
 - MUST 提供至少兩個導回連結：「回首頁」指向 `/`、「前往對戰分配」指向 `/matchmaker`（英文語系分別為 `/en`、`/en/matchmaker`）。兩者 MUST 以 `nextjs-pickball/components/ui/button.tsx` 的 `Button asChild` 包 `@/i18n/navigation` 的 `Link` 呈現（沿用站內既有按鈕元件，SHALL NOT 另寫按鈕樣式；`Link` 依目前語系補前綴，見 `i18n`「站內導覽保留目前語系」）。
-- 從站內 soft navigation 進入 404 頁時 MUST 正常渲染（`h1` 可見），SHALL NOT 出現 `Slot failed to slot onto its children` 執行期錯誤。因此兩顆導回按鈕 MUST 放在 client 元件 `nextjs-pickball/components/layout/NotFoundActions.tsx`（按鈕文字由 `not-found.tsx` 取自翻譯檔後以 props 傳入）：server component 內的 `@/i18n/navigation` `Link` 取語系時會 suspend，被 `Button asChild` 包住時偶發上述錯誤。
+- 直接開啟或從站內導覽進入 404 頁時 MUST 正常渲染（`h1` 可見），SHALL NOT 出現 `Slot failed to slot onto its children` 執行期錯誤。因此兩顆導回按鈕 MUST 放在 client 元件 `nextjs-pickball/components/layout/NotFoundActions.tsx`（按鈕文字由 `not-found.tsx` 取自翻譯檔後以 props 傳入）：server component 內的 `@/i18n/navigation` `Link` 取語系時會 suspend，被 `Button asChild` 包住時，404 文件載入後的 hydration 偶發上述錯誤。站內導覽到未匹配路徑時 Next 一律改為整頁載入（不存在 soft navigation），因此兩種進入方式走的是同一條文件載入路徑。
 - 內容區 MUST 以 `--site-nav-h` 避開固定 navbar（Tailwind `pt-(--site-nav-h)`），SHALL NOT 硬寫 navbar 高度數值（見「全域 navbar 高度以 CSS variable 暴露」）。
 - 介面文字 SHALL NOT 含 emoji（`emoji-free-ui`「介面文字不含 emoji，國旗除外」，由既有守門測試掃描 `app/` 與翻譯檔涵蓋）。
 - 伺服器回應的 HTML MUST 已含正確的 `lang`、`<title>` 與 `<h1>`，SHALL NOT 為錯誤外殼（`<html id="__next_error__">`）。
@@ -102,14 +102,13 @@
 - **THEN** 網址變為 `/`，且首頁內容已渲染（不再顯示 heading「找不到這個頁面」）
 - **驗收**：`nextjs-pickball/tests/e2e/specs/site-not-found.spec.ts`，test 名稱「404 頁點擊回首頁後導回首頁」
 
-#### Scenario: 從站內 soft navigation 進入 404 頁
+#### Scenario: 直接開啟或站內導覽進入 404 頁
 
-- **GIVEN** 前後端 dev server 皆已啟動，已開啟 `/`（英文為 `/en`）並完成 hydration
-- **WHEN** 以 `window.next.router.push("/nope")`（英文為 `/en/nope`）在 client 端 soft navigation 到未匹配路徑
-- **THEN** 網址變為該路徑，`main` 內 level 1 heading「找不到這個頁面」（英文為「Page not found」）可見
-- **THEN** 導覽確實在 client 端完成：導覽前寫在 `window` 上的標記仍存在（整頁載入會換掉 `window`，標記消失代表沒有執行到 Slot 錯誤的觸發路徑）
+- **GIVEN** 前後端 dev server 皆已啟動
+- **WHEN** 直接開啟 `/nope`（英文為 `/en/nope`）三次；另開啟 `/`（英文為 `/en`），待 app router 完成 hydration（`window.history.state.__NA` 為 `true`）後，以 `window.next.router.push("/nope")`（英文為 `/en/nope`）站內導覽一次
+- **THEN** 每次網址皆為該路徑，`main` 內 level 1 heading「找不到這個頁面」（英文為「Page not found」）可見
 - **THEN** 過程中沒有任何訊息含 `Slot failed` 的 pageerror 或 console error
-- **驗收**：`nextjs-pickball/tests/e2e/i18n/routing.spec.ts`，test 名稱「從站內 soft navigation 進入 404 頁時正常渲染且不出現 Slot 錯誤」
+- **驗收**：`nextjs-pickball/tests/e2e/i18n/routing.spec.ts`，test 名稱「直接開啟或站內導覽進入 404 頁時正常渲染且不出現 Slot 錯誤」
 
 #### Scenario: 404 頁文案不含 emoji
 
