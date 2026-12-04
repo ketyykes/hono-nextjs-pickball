@@ -180,7 +180,8 @@ test.describe("404 頁", () => {
 
 	test("從站內 soft navigation 進入 404 頁時正常渲染且不出現 Slot 錯誤", async ({ page }) => {
 		// 直接開 404 網址（硬載入）不會觸發 Slot 錯誤，必須從已 hydration 的頁面做 client 端導覽；
-		// 該錯誤是機率性的，所以只斷言訊息內容，不對其他 console error（503、404 回應）斷言
+		// 只斷言 Slot 錯誤：其他 console error（後端未啟動的 503、404 頁本身的 404 回應）是預期的；
+		// 該錯誤為機率性，單次執行不保證抓到
 		const errors: string[] = [];
 		page.on("pageerror", (error) => errors.push(error.message));
 		page.on("console", (message) => {
@@ -199,16 +200,28 @@ test.describe("404 頁", () => {
 				const nextWindow = window as unknown as { next?: { router?: { push?: unknown } } };
 				return typeof nextWindow.next?.router?.push === "function";
 			});
+			// 先在 window 寫標記：Next 對 global-not-found 可能退回整頁載入，而整頁載入不會觸發 Slot 錯誤，
+			// 網址與 h1 的斷言在兩種導覽下都成立，只有標記能證明這次真的是 client 導覽
 			await page.evaluate((href) => {
-				const nextWindow = window as unknown as { next: { router: { push(href: string): void } } };
+				const nextWindow = window as unknown as {
+					__beforeSoftNav?: boolean;
+					next: { router: { push(href: string): void } };
+				};
+				nextWindow.__beforeSoftNav = true;
 				nextWindow.next.router.push(href);
 			}, target);
 
-			await expect.poll(() => new URL(page.url()).pathname, `${start} 導覽後網址`).toBe(target);
+			await expect
+				.poll(() => new URL(page.url()).pathname, `${start} 導覽後網址；errors: ${errors.join(" | ")}`)
+				.toBe(target);
 			await expect(
 				page.getByRole("main").getByRole("heading", { level: 1, name: heading, exact: true }),
 				`${target} h1`,
 			).toBeVisible();
+			const isClientNavigation = await page.evaluate(
+				() => (window as unknown as { __beforeSoftNav?: boolean }).__beforeSoftNav === true,
+			);
+			expect(isClientNavigation, `${target} 為 client 導覽`).toBe(true);
 		}
 
 		expect(errors.filter((message) => message.includes("Slot failed"))).toEqual([]);
