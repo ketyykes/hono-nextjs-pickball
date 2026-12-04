@@ -357,7 +357,7 @@ apply 時以 `pnpm --filter ./nextjs-pickball exec eslint --print-config compone
 
 ### Decision: 靜態產出與 `setRequestLocale`
 
-**Choice**: `[locale]/layout.tsx` 匯出 `generateStaticParams()`（`routing.locales.map((locale) => ({ locale }))`），以 `hasLocale(routing.locales, locale)` 驗證後 `setRequestLocale(locale)`；`app/[locale]/` 下每個 server `page.tsx`（`page.tsx`、`health`、`login`、`quiz`、`scoreboard`、`tour`、`matchmaker/data`）與 server `layout.tsx`（`matchmaker/layout.tsx`）都接收 `params` 並呼叫 `setRequestLocale`。`"use client"` 頁面（`matchmaker/page.tsx`、`players`、`history`、`stats`）不適用。`i18n/request.ts` 不讀 cookie／header。
+**Choice**: `[locale]/layout.tsx` 匯出 `generateStaticParams()`（`routing.locales.map((locale) => ({ locale }))`），以 `hasLocale(routing.locales, locale)` 驗證後 `setRequestLocale(locale)`；`app/[locale]/` 下每個 server `page.tsx`（`page.tsx`、`health`、`login`、`quiz`、`scoreboard`、`tour`、`matchmaker/data`、`matchmaker/history`）與 server `layout.tsx`（`matchmaker/layout.tsx`）都接收 `params` 並呼叫 `setRequestLocale`。`"use client"` 頁面（`matchmaker/page.tsx`、`players`、`stats`）不適用。`i18n/request.ts` 不讀 cookie／header。
 
 **Rationale**: next-intl 文件要求每個要靜態產出的 page／layout 都呼叫（Next 會獨立渲染 layout 與 page）；漏掉時一旦該頁用到 next-intl server API 就會改為動態渲染（R2）。現在就統一，後續各棒不必逐頁回頭補。
 
@@ -412,7 +412,7 @@ apply 時以 `pnpm --filter ./nextjs-pickball exec eslint --print-config compone
 
 - [Risk] `global-not-found` 為 experimental，OpenNext 1.19.11 可能不處理或把 `/_not-found` 當靜態 → Mitigation: §1.4 先查原始碼，§4 與 C11 兩處實測；失敗時停下回報，由 coordinator 決定是否改走 S0 catch-all（見對應 Decision 的 Fallback）。
 - [Risk] `getLocale()` 在 `global-not-found` 取不到中間件標記（例如 OpenNext 的中間件實作不轉傳請求標頭）→ Mitigation: 同上關卡；E2E 與 C11 都比對 `lang`。
-- [Risk] 漏掉某頁的 `setRequestLocale` 或 request config 讀 header，頁面退化為動態（R2）→ Mitigation: C4 逐行比對路由表；Stage 2 Reviewer 逐頁核對。
+- [Risk] 漏掉某頁的 `setRequestLocale` 或 request config 讀 header，頁面退化為動態（R2）→ Mitigation: C4 逐行比對路由表（可抓到 request config 讀 header 造成的整體退化）；單檔漏寫 `setRequestLocale` 會被 layout 的呼叫經 request cache 遮蔽、C4 抓不到，只能靠 Stage 2 Reviewer 逐頁核對。
 - [Risk] 全域 mock 的 `importOriginal("@/i18n/navigation")` 循環載入 → Mitigation: 測試替身 Decision 已定義備案寫法；`tests/i18n-mock.test.tsx` 對兩種寫法都成立。
 - [Risk] vitest 在 mock factory 內循環等待而整批無輸出（S0 踩過）→ Mitigation: `tests/i18n-mock.ts` 不得匯入 `"next-intl"`；派工單明列；跑不起來時先懷疑循環 import。
 - [Risk] `Scoreboard` 的 `router.push` 參數改變讓既有 `Scoreboard.test.tsx` 轉紅 → Mitigation: 同語系只傳一個參數（寫死路徑觸點 Decision）。
@@ -470,7 +470,7 @@ apply 時以 `pnpm --filter ./nextjs-pickball exec eslint --print-config compone
 - **「英文版頁面帶 noindex…」RED 時誤綠**：Next 對 404 回應自動加 `noindex`，`main` 的 `/en*` 為 404 因而通過；test 內英文迴圈補 `expect(response.status()).toBe(200)` 後為真紅（補強斷言，不是放寬）。
 - **「頁面 HTML 不含其他路由的翻譯文案」的 `notFound` 部分與實況矛盾（spec 內部矛盾，leader 依 runbook 教訓 5 同步 delta）**：`[locale]/layout.tsx` 的 not-found boundary 被 Next 預先渲染並內嵌於每頁 RSC payload，`/` 與 `/en` 的 HTML 必然含 404 文案（`main` 的 root `not-found.tsx` 下同樣如此）。delta spec 與 test-plan 改為只檢查 `health` namespace 的值；此檢查仍能抓到「provider 序列化全部 messages」的退化。
 - **`/_not-found`**：build 路由表以 `ƒ /_not-found` 列出 global-not-found。
-- **`setRequestLocale` 的 mutation（拿掉 `quiz/page.tsx` 的呼叫）build 後仍為 ●**：該頁尚未使用任何 next-intl server API，漏寫目前不會退化；L2 起各頁使用 `getTranslations` 後，C4 才守得住。
+- **`setRequestLocale` 的 mutation（拿掉 `quiz/page.tsx` 的呼叫）build 後仍為 ●**：C 組 Stage 2 再拿掉 `tour/page.tsx` 與 `[locale]/layout.tsx` 的呼叫，build 仍全為 ●。依 next-intl 4.16.3 `RequestLocale.js`，`getRequestLocale()` 先讀 React `cache`，靜態產出時 layout 與 page 共用同一份 cache，任一處有呼叫即遮蔽另一處的缺漏；因此 C4 守不住單檔漏寫（先前「L2 起 C4 才守得住」的推論不成立），改以 Stage 2 逐檔比對防護。
 - **既有 E2E 新紅**：`tests/e2e/specs/site-not-found.spec.ts`「404 頁點擊回首頁後導回首頁」在 chromium dev 下穩定失敗（網址變 `/`、`/?_rsc=` 回 200，但畫面停在 404 內容）——從 global-not-found 的文件樹 soft navigation 到 `[locale]` 樹沒有換掉畫面。處置見後續紀錄。
 
 ### 404 頁 soft navigation 迴歸（C 組升級 opus 處理，78e4bdb）

@@ -92,6 +92,8 @@ Depends on: §3
   結果：`rm -rf .next` 後 `pnpm --dir <repo>/nextjs-pickball build`（即 `next build`，只建前端）exit 0，建置後 `git status --porcelain` 為空。
   路由表：`ƒ /_not-found`（global-not-found 以此名稱列出）、`● /[locale]` 與 `/[locale]/{login,matchmaker,matchmaker/data,matchmaker/history,matchmaker/players,matchmaker/stats,quiz,tour}` 皆 ●（預產 `/zh-TW…` 與 `/en…`）、`ƒ /[locale]/health`、`ƒ /[locale]/scoreboard`、`ƒ /api/[[...route]]`、`ƒ Proxy (Middleware)`。ƒ 只有 design 列出者。
 
+  - **C 組審查紀錄**：Stage 1（sonnet）APPROVED（15 個 test 名稱與 test-plan 逐字一致；`--list` 各 project 數量符合 C6／C7；5 個同層測試 100% rename；不改清單 0 變動；`localeCookie: false`、test 7 範圍修正、ReloadOnPathnameChange 皆接受）。Stage 2（opus）APPROVED：獨立 mutation 8 項，7 項轉紅（`localeDetection`、matcher 拿掉 `api`、`localePrefix: "always"`、`lang` 寫死、robots 不分語系、global-not-found 語系寫死、ReloadOnPathnameChange 比較反轉）；拿掉 setRequestLocale（tour 頁、`[locale]/layout.tsx` 各試一次）build 仍全為 ●，原因是 layout 與 page 共用 next-intl 的 request cache 而互相遮蔽，C4 守不住單檔漏寫，改以 Stage 2 逐檔比對（design 已更正）。非阻擋建議留待後續：ReloadOnPathnameChange 改用 `next/navigation` 原始 `usePathname`（有語言切換鈕的 change 再處理）、未搬移檔案內指向 `app/layout.tsx` 的註解、頁面 `params` 型別標 `Locale` 屬未驗證斷言（layout 已先擋）。
+
 ## 5. 導覽替換與保留語系的觸點
 Depends on: §4
 
