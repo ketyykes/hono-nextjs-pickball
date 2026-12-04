@@ -23,6 +23,7 @@
 | `main` 品質基線 | 2026-12-04 於 `54563c8` 實測，見「`main` 品質基線」 |
 | push | 本批全程不 push（D3）；由使用者決定何時 push |
 | 終點 | 使用者 2026-12-04 指示：**做到 push 前為止**；**S1 由 coordinator 代驗**（含英文文案審查），不等使用者瀏覽 `/en` |
+| E2E 時機 | 使用者 2026-12-05 指示：**E2E 只在合併前跑一次全瀏覽器 gate**，實作期間不跑（原因：整個過程太慢）。細則見「verify 規則」3、4 與「標準流程」5a。L1 的 leader 當時已在執行，實作階段沿用舊規則；自 L1 的 coordinator 驗證階段起適用 |
 
 ## 使用者已定案（2026-12-04）
 
@@ -169,6 +170,9 @@ nextjs-pickball/
 - **英文 E2E 放在獨立的 Playwright project `i18n`（只跑 chromium）**，比照既有的 `user-data`、`recording`，
   不讓測試數乘以五個瀏覽器。跨瀏覽器的版面風險由既有五個 project 的中文測試涵蓋；
   英文字串較長造成的溢出，在 L4～L6 各補少量 mobile 視窗的斷言。
+- **實作期間不執行 E2E**（使用者 2026-12-05 指示）：E2E spec 照樣隨 task 撰寫並 commit，但 leader 與 subagent 不跑 playwright
+  （只用 tsc 與 `playwright test --list` 確認可載入）；全部留到合併前由 coordinator 一次跑。
+  因此以 E2E 驗收的 task 一律標「E2E 驗收（合併前 gate）」，**不得宣稱看過紅燈**；真紅燈只來自單元測試。
 - **純呈現型元件不強制單元 TDD**（`nextjs-pickball/CLAUDE.md`）：以 `i18n` project 的 E2E＋`hardcodedHan` 驗收。
 
 ## Pipeline 總覽
@@ -402,8 +406,11 @@ hreflang 與 `og:locale`；`hardcodedHan` 允許清單收斂到最終狀態；`i
      同時記入本檔「後續候選」，然後照常合併封存。
    - 剩下的 **critical**：同樣留紀錄，但**不合併**，停下來回報使用者裁定（critical 代表實作與 spec 不符）。
    - 同一條項目連續兩輪修了又原樣出現，視為修不掉，直接走上述留紀錄的路徑，不必等到第四輪。
-3. **verify 在 `change/<id>` 分支上、合併之前跑**。verify 期間只要改了程式碼，合併前 MUST 在**最新 HEAD** 重跑全瀏覽器 gate。
-4. 順序固定：apply 完成 → coordinator 獨立驗證（含全瀏覽器 gate）→ verify → 修正並重跑（至乾淨或達四輪上限）→ 最新 HEAD gate 全綠 → `merge --no-ff` → archive。
+3. **verify 在 `change/<id>` 分支上、合併之前跑，而且排在全瀏覽器 gate 之前**（使用者 2026-12-05 指示：E2E 只在合併前跑一次）。
+   gate 一律在 verify 收斂後的**最新 HEAD** 上跑。gate 失敗時照派工規則修正，修正後在新的 HEAD 重跑**失敗的 project＋chromium 全套**；
+   修正若改變了 spec 所述的行為才重跑 verify。
+4. 順序固定：apply 完成（實作期間不跑 E2E）→ coordinator 獨立驗證（tsc、lint、單元、build；**不含 E2E**）→ verify → 修正並重跑（至乾淨或達四輪上限）
+   → **最新 HEAD 全瀏覽器 gate（整棒唯一一次 E2E）**全綠 → `merge --no-ff` → archive。
 
 ## 風險
 
@@ -421,6 +428,8 @@ hreflang 與 `og:locale`；`hardcodedHan` 允許清單收斂到最終狀態；`i
 - **R9 持久化的 UI 文字**：存進 LocalStorage／D1 的預設文字無法事後翻譯。L4、L5 propose 時各盤點一次。
 - **R10 Stop hook 會擋主 worktree 的 tsc 紅燈**：RED（import 尚不存在的模組）與對應 GREEN MUST 在同一個 subagent 任務內連續完成，
   不得停在 RED 狀態結束 session。
+- **R12 E2E 問題延後到合併前才現形**（2026-12-05 起 E2E 只在合併前跑）：新寫的 E2E spec 與實作的落差要到 gate 才會發現，
+  修正輪次集中在每棒最後。換來的是實作期間不再反覆起 dev server 跑瀏覽器。gate 第一次失敗不算異常，但仍不得自行判定為雜訊。
 - **R11 OpenNext 升級的副作用**（僅 D1 ①）：升級後 `preview`、`build`、既有 E2E 全部重驗；CF Dashboard 的 build command 不需變更，
   但要確認 Workers Builds 仍解析得到 workspace 相依。
 
@@ -459,6 +468,8 @@ hreflang 與 `og:locale`；`hardcodedHan` 允許清單收斂到最終狀態；`i
    最後做跨 change 交叉檢查（檔案重疊矩陣、Requirement 重疊、矛盾、namespace 命名衝突），結果寫入本檔「跨 change 對齊提醒」，
    `DO_NOT_TRACK=1 openspec validate --strict` 全過後 commit 進 `main`。
    delta spec 以 **ADDED Requirement 為主**（「英文語系呈現」類情境），盡量不改既有中文 Requirement 的內文。
+   **tasks 不得安排實作期間執行 E2E**：E2E spec 的撰寫照排進各組，執行集中到最後由 coordinator 跑的 gate；
+   以 E2E 驗收的 task 標「E2E 驗收（合併前 gate）」，不標 RED／GREEN。
 1. 開工前查殘留 process（兩個指令都要跑），只 kill 路徑含 `Desktop/project/nextjs-pickball` 的 PID，禁止 `pkill -f`：
    ```bash
    lsof -i :3005 -i :8787
@@ -470,7 +481,7 @@ hreflang 與 `og:locale`；`hardcodedHan` 允許清單收斂到最終狀態；`i
    git switch -c change/<change-id> main
    ```
 3. 用「Leader prompt 模板」啟動 opus leader。**派出後不結束回合、不改動 repo**；停擺偵測門檻 3 小時。
-4. leader 回報完成後，**coordinator 獨立驗證**（不採信回報；重負載指令照「執行模式」雙鎖）：
+4. leader 回報完成後，**coordinator 獨立驗證**（不採信回報；重負載指令照「執行模式」雙鎖；**這一步不跑 E2E**，E2E 在 5a）：
    ```bash
    git branch --show-current         # change/<change-id>
    git status --porcelain            # 必須為空
@@ -483,13 +494,18 @@ hreflang 與 `og:locale`；`hardcodedHan` 允許清單收斂到最終狀態；`i
    pnpm test                         # 三個 workspace 全綠，檔數／測試數 ≥ 前一棒
    rm -rf nextjs-pickball/.next && pnpm build   # 並檢查前端路由表：除 /health、/scoreboard、404 外兩個語系皆為 ●
    DO_NOT_TRACK=1 openspec validate <change-id> --strict
-   # E2E：依 project 分開跑；webkit／mobile-safari 各分 3 份（每份不得超過 64 條，超過改 4 份）
-   for p in chromium firefox mobile-chrome user-data recording i18n; do pnpm --filter ./nextjs-pickball exec playwright test --workers=1 --project=$p; done
-   for p in webkit mobile-safari; do for i in 1 2 3; do pnpm --filter ./nextjs-pickball exec playwright test --workers=1 --project=$p --shard=$i/3; done; done
    ```
    另外：tasks.md 勾選數與 `git log main..HEAD` 對得上；抽 2～3 個 RED commit 用 `git show <commit>^:<path>` 複驗；
    `hardcodedHan` 允許清單相對 `main` 只減不增；`messages/en.json` 內不含中日韓字元（允許清單除外）。
-5. **verify**：在 change 分支上跑 `/opsx:verify`，依「verify 規則」處理（最多四輪，未解項目留紀錄）；期間改過程式碼就在最新 HEAD 重跑步驟 4 的 E2E。
+5. **verify**：在 change 分支上跑 `/opsx:verify`，依「verify 規則」處理（最多四輪，未解項目留紀錄）。
+
+   5a. **全瀏覽器 gate（整棒唯一一次 E2E）**：verify 收斂後，在最新 HEAD 雙鎖執行。實作期間沒人跑過新寫的 E2E，
+   第一次跑出現失敗屬預期：照派工規則修正（Implementer → Stage 1 → Stage 2），再依「verify 規則」3 重跑。
+   ```bash
+   # 依 project 分開跑；webkit／mobile-safari 各分 3 份（每份不得超過 64 條，超過改 4 份）
+   for p in chromium firefox mobile-chrome user-data recording i18n; do pnpm --filter ./nextjs-pickball exec playwright test --workers=1 --project=$p; done
+   for p in webkit mobile-safari; do for i in 1 2 3; do pnpm --filter ./nextjs-pickball exec playwright test --workers=1 --project=$p --shard=$i/3; done; done
+   ```
 6. 合併回本機 `main`（**不 push**；commit 訊息不加任何 attribution／footer 行）：
    ```bash
    git switch main
@@ -554,6 +570,8 @@ change/<change-id> 分支上，依 /opsx:apply 流程與該 change 的 execution
 - 每個 layout／page 都要維持靜態產出：不得在 request config 讀 cookie／header；改完跑 build 看路由表。
 - hardcodedHan 允許清單只減不增；本組負責的目錄先從允許清單移除（紅燈）再搬字串（綠燈）。
 - 台灣在地內容（市場價格等）的英文版必須明確標示為台灣價格、幣別 NT$。
+- 實作期間不執行 E2E（使用者指示）：E2E spec 照寫照 commit，但 leader 與所有 subagent 都不跑 playwright test；
+  E2E 由 coordinator 在合併前一次跑。以 E2E 驗收的 task 標「E2E 驗收（合併前 gate）」，不得宣稱看過紅燈。
 
 ## 派工單必帶（每張都要）
 - 指令裡禁止 cd，一律用絕對路徑。
@@ -567,12 +585,12 @@ change/<change-id> 分支上，依 /opsx:apply 流程與該 change 的 execution
 - Stage 1 Reviewer 額外逐條核對：英文譯文與術語表一致、en 與 zh-TW 的 key 與 ICU 參數一致、中文值與搬移前的字面量相同。
 - 逐 task commit：test: 一個、feat: 一個。註解只寫「為什麼」，用繁體中文（台灣用語）。commit 訊息不加任何 footer。
 - 編輯器診斷不可信，一律以 tsc exit code 為準。
-- 重負載（E2E、全套 eslint、全套 vitest、build）雙鎖：/tmp/lock-fast.sh nextjspickball "<說明>" →
+- 重負載（全套 eslint、全套 vitest、build）雙鎖：/tmp/lock-fast.sh nextjspickball "<說明>" →
   python3 /Users/m2_24gb/Desktop/project/mini4wd/app/scripts/heavy.py --label nextjspickball -- <指令> →
   /tmp/heavy-lock.sh release nextjspickball；取鎖後 uptime load < 20 才跑。
-- 跑 E2E 前後用 lsof＋ps 清殘留，只 kill 路徑含本 repo 的 PID，禁止 pkill -f。
-  E2E 指令：pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball exec playwright test --workers=1 [--project=…] [樣式…]
-- E2E 失敗不得自行判定為雜訊，證據上報 coordinator 裁定。
+- 新寫或改過的 E2E spec 只做載入檢查，不執行：tsc exit 0，加上
+  pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball exec playwright test --list <spec 路徑>
+  能列出預期的測試數。清 process 只 kill 路徑含本 repo 的 PID，禁止 pkill -f。
 
 ## 專案硬規則
 - TDD 三步與「紅燈要是真的」見 root CLAUDE.md；前端例外層見 nextjs-pickball/CLAUDE.md；
