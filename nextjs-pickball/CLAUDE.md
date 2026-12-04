@@ -161,7 +161,10 @@ matchmaker 的儲存依登入態分流（引擎的分配、評分等純邏輯仍
 
 本 workspace 經 `@opennextjs/cloudflare` 建置為 Cloudflare Worker（名稱 `nextjs-pickball`），正式部署走 CF Dashboard Workers Builds。
 
-- `open-next.config.ts` — 目前為空設定（純靜態＋client 互動，無 ISR / data cache 需求）
+- `open-next.config.ts` — incrementalCache 使用 Workers 靜態資源（唯讀）並啟用快取攔截（`enableCacheInterception`）
+  - 快取由 `preview` / `deploy` / `upload` 填入，`next build` 不會填；不支援 revalidate / ISR（需要時改用 R2）
+  - `app/[locale]/layout.tsx` 的 `dynamicParams = false` 依賴此設定：拿掉它，OpenNext 下所有預產頁都會 404
+  - 只有 `pnpm preview`（workerd）驗得到；dev server 與 E2E 抓不到這類問題
 - `wrangler.jsonc` — `main` 指向 `.open-next/worker.js`，宣告 service binding `HONO_API → hono-pickball`
 - `cloudflare-env.d.ts` — `cf-typegen` 產物（`CloudflareEnv` 介面）；改 `wrangler.jsonc` 後 root hook 會自動重跑，不必手動
 - `types/cloudflare-fetcher.d.ts` — 最小 `Fetcher` 宣告；`cf-typegen` 以 `--include-runtime=false` 產生，因 workers runtime 型別會與 DOM lib 衝突（HTMLRewriter 的 `Element` 會污染全域）
