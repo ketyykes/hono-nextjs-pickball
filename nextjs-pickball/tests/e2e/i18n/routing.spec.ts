@@ -178,10 +178,12 @@ test.describe("404 頁", () => {
 		await expect(page.locator("html")).toHaveAttribute("lang", "en");
 	});
 
-	test("從站內 soft navigation 進入 404 頁時正常渲染且不出現 Slot 錯誤", async ({ page }) => {
-		// 直接開 404 網址（硬載入）不會觸發 Slot 錯誤，必須從已 hydration 的頁面做 client 端導覽；
-		// 只斷言 Slot 錯誤：其他 console error（後端未啟動的 503、404 頁本身的 404 回應）是預期的；
-		// 該錯誤為機率性，單次執行不保證抓到
+	test("直接開啟或站內導覽進入 404 頁時正常渲染且不出現 Slot 錯誤", async ({ page }) => {
+		// Slot 錯誤出在 404 文件載入後的 hydration，而且是機率性的，所以每個語系都多次載入同一個 404 網址；
+		// 站內導覽到未匹配路徑時 Next 一律整頁載入，因此「站內導覽」實際上也是再多一次文件載入；
+		// push 前必須等 history.state.__NA：window.next.router 早在 hydration commit 之前就存在，
+		// 太早 push 的狀態更新會被 React 丟棄、網址停在原地；
+		// 只斷言 Slot 錯誤：其他 console error（後端未啟動的 503、404 頁本身的 404 回應）是預期的
 		const errors: string[] = [];
 		page.on("pageerror", (error) => errors.push(error.message));
 		page.on("console", (message) => {
@@ -195,33 +197,30 @@ test.describe("404 頁", () => {
 			{ start: "/en", target: "/en/nope", heading: en.notFound.title },
 		];
 		for (const { start, target, heading } of cases) {
+			const headingLocator = page
+				.getByRole("main")
+				.getByRole("heading", { level: 1, name: heading, exact: true });
+
+			for (let attempt = 1; attempt <= 3; attempt += 1) {
+				await page.goto(target);
+				expect(new URL(page.url()).pathname, `${target} 第 ${attempt} 次直接開啟的網址`).toBe(target);
+				await expect(headingLocator, `${target} 第 ${attempt} 次直接開啟的 h1；errors: ${errors.join(" | ")}`).toBeVisible();
+			}
+
 			await page.goto(start);
 			await page.waitForFunction(() => {
-				const nextWindow = window as unknown as { next?: { router?: { push?: unknown } } };
-				return typeof nextWindow.next?.router?.push === "function";
+				const historyState = window.history.state as { __NA?: boolean } | null;
+				return historyState?.__NA === true;
 			});
-			// 先在 window 寫標記：Next 對 global-not-found 可能退回整頁載入，而整頁載入不會觸發 Slot 錯誤，
-			// 網址與 h1 的斷言在兩種導覽下都成立，只有標記能證明這次真的是 client 導覽
 			await page.evaluate((href) => {
-				const nextWindow = window as unknown as {
-					__beforeSoftNav?: boolean;
-					next: { router: { push(href: string): void } };
-				};
-				nextWindow.__beforeSoftNav = true;
+				const nextWindow = window as unknown as { next: { router: { push(href: string): void } } };
 				nextWindow.next.router.push(href);
 			}, target);
 
 			await expect
 				.poll(() => new URL(page.url()).pathname, `${start} 導覽後網址；errors: ${errors.join(" | ")}`)
 				.toBe(target);
-			await expect(
-				page.getByRole("main").getByRole("heading", { level: 1, name: heading, exact: true }),
-				`${target} h1`,
-			).toBeVisible();
-			const isClientNavigation = await page.evaluate(
-				() => (window as unknown as { __beforeSoftNav?: boolean }).__beforeSoftNav === true,
-			);
-			expect(isClientNavigation, `${target} 為 client 導覽`).toBe(true);
+			await expect(headingLocator, `${target} 站內導覽後的 h1`).toBeVisible();
 		}
 
 		expect(errors.filter((message) => message.includes("Slot failed"))).toEqual([]);
