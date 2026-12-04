@@ -16,8 +16,16 @@ import { SpecsSection } from "@/components/guide/SpecsSection";
 import { StarterSection } from "@/components/guide/StarterSection";
 import { TocBar } from "@/components/guide/TocBar";
 import { TwMarketSection } from "@/components/guide/TwMarketSection";
+import { setRequestLocale } from "next-intl/server";
+import type { Locale } from "@/i18n/routing";
 
-export default function HomePage() {
+interface HomePageProps {
+  params: Promise<{ locale: Locale }>;
+}
+
+export default async function HomePage({ params }: HomePageProps) {
+  const { locale } = await params;
+  setRequestLocale(locale);
   return (
     <div className="min-h-screen bg-background text-foreground">
       <Hero />

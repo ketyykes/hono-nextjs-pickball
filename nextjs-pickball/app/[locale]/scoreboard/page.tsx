@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Scoreboard } from "@/components/scoreboard/Scoreboard";
+import { setRequestLocale } from "next-intl/server";
+import type { Locale } from "@/i18n/routing";
 
 export const metadata: Metadata = {
 	title: "計分板 | 匹克球指南",
@@ -11,11 +13,14 @@ interface ScoreboardPageProps {
 	// （已實測 node_modules/next/dist/docs 的 page.md）。同名 query string 重複出現時
 	// 值為 string[]，此頁只取單一 matchId，因此收斂為單一 string | null。
 	searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+	params: Promise<{ locale: Locale }>;
 }
 
-export default async function ScoreboardPage({ searchParams }: ScoreboardPageProps) {
-	const params = await searchParams;
-	const rawMatch = params.match;
+export default async function ScoreboardPage({ searchParams, params }: ScoreboardPageProps) {
+	const { locale } = await params;
+	setRequestLocale(locale);
+	const query = await searchParams;
+	const rawMatch = query.match;
 	const matchId = Array.isArray(rawMatch) ? (rawMatch[0] ?? null) : (rawMatch ?? null);
 
 	return (

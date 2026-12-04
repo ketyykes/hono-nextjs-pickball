@@ -71,7 +71,7 @@ Depends on: §3
 - [x] 4.1 設定層：`nextjs-pickball/playwright.config.ts` 在 `projects` 末尾新增 `i18n` project（`name: "i18n"`、`testDir: "./tests/e2e/i18n"`、`use: { ...devices["Desktop Chrome"] }`，無 `storageState`），既有七個 project 與 `webServer` 逐字不動；`playwright test --list` 確認其餘 project 數量＝基線（C6、C7）；commit（`test:`）
 - [x] 4.2 RED（E2E 驗收）：新增 `nextjs-pickball/tests/e2e/i18n/routing.spec.ts`，15 個 test 名稱逐字照 test-plan（SSR 檢查用 `request.get()`、轉址用 `maxRedirects: 0`、瀏覽器語言情境 `test.use({ locale: "en-US" })`；中日韓 pattern 匯入 `tests/cjk.ts`；**SHALL NOT 用 `waitForTimeout`**）；
   雙鎖下跑 `--project=i18n`，貼出每條結果：預期 5 條綠（regression guard：瀏覽器語言、cookie、API 與靜態檔、中文 health、中文 404 SSR）、10 條紅且紅燈原因為「`/en` 系列回 404 或內容不符」（「頁面 HTML 不含其他路由的翻譯文案」此時紅，因 `main` 的 `/en` 回的是含「找不到這個頁面」的 404 HTML）；不符預期者上報；commit（`test:`）
-- [ ] 4.3 GREEN（設定層＋E2E 驗收）：
+- [x] 4.3 GREEN（設定層＋E2E 驗收）：
   - `next.config.ts` 以 `createNextIntlPlugin("./i18n/request.ts")` 包裝並開 `experimental.globalNotFound: true`（既有設定逐字保留）；新增 `i18n/request.ts`（不讀 cookie／header）、`middleware.ts`（matcher 見 design）、`global.d.ts`
   - `git mv` 全部頁面、layout 與 5 個同層測試到 `app/[locale]/`（清單見 design 目錄配置；`app/api/`、`globals.css`、`emojiFree.test.ts`、`globals.print.test.ts` 不動）；新增 `app/fonts.ts`、`app/site-document.tsx`、`app/global-not-found.tsx`（依 design 對應 Decision 完整實作：`getLocale`、`setRequestLocale`、`<SiteDocument>`＋`NotFound`、`generateMetadata` 以 `getTranslations` 取 `notFound.metaTitle`；`NotFound` 內容此時仍為中文字面量，6.2 才翻譯）
   - `app/[locale]/layout.tsx`：`generateStaticParams`、`hasLocale`→`notFound()`、`setRequestLocale`、`generateMetadata`（`site.metaTitle`／`metaDescription`、`icons`、`robots: robotsForLocale(locale)`）、`<SiteDocument>`

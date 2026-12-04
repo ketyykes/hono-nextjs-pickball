@@ -4,6 +4,8 @@ import { HistoryCsvSection } from "@/components/matchmaker/HistoryCsvSection";
 import { JsonBackupSection } from "@/components/matchmaker/JsonBackupSection";
 import { LocalDataImportSection } from "@/components/matchmaker/LocalDataImportSection";
 import { RosterCsvImportSection } from "@/components/matchmaker/RosterCsvImportSection";
+import { setRequestLocale } from "next-intl/server";
+import type { Locale } from "@/i18n/routing";
 
 // 資料工具頁入口：集中放置 JSON 完整備份、歷史賽果 CSV 匯出、
 // 參賽者名單 CSV 匯入與清除本機資料四個功能區塊
@@ -15,7 +17,13 @@ import { RosterCsvImportSection } from "@/components/matchmaker/RosterCsvImportS
 //
 // 頂部的不對稱說明為 prd.md 9.3 前言明列的使用者誤解風險：CSV 匯出的是歷史賽果、
 // 匯入的是參賽者名單，兩者不構成 round-trip；完整還原需使用 JSON 備份。
-export default function MatchmakerDataPage() {
+interface MatchmakerDataPageProps {
+	params: Promise<{ locale: Locale }>;
+}
+
+export default async function MatchmakerDataPage({ params }: MatchmakerDataPageProps) {
+	const { locale } = await params;
+	setRequestLocale(locale);
 	return (
 		<main className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-8">
 			<div className="flex flex-col gap-2">

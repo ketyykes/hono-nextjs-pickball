@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { checkHonoHealth } from "@/lib/health";
+import { setRequestLocale } from "next-intl/server";
+import type { Locale } from "@/i18n/routing";
 
 // 每次 request 都即時檢查；不可於 build 期預渲染（屆時無 binding 的 runtime context）。
 export const dynamic = "force-dynamic";
@@ -14,7 +16,13 @@ export const metadata: Metadata = {
 	robots: { index: false, follow: false },
 };
 
-export default async function HealthPage() {
+interface HealthPageProps {
+	params: Promise<{ locale: Locale }>;
+}
+
+export default async function HealthPage({ params }: HealthPageProps) {
+	const { locale } = await params;
+	setRequestLocale(locale);
 	const { env } = getCloudflareContext();
 	const result = await checkHonoHealth(env.HONO_API);
 

@@ -7,6 +7,8 @@ export const routing = defineRouting({
 	defaultLocale: "zh-TW",
 	localePrefix: "as-needed",
 	localeDetection: false,
+	// 不寫 NEXT_LOCALE cookie：語系只由網址決定，避免回應帶 Set-Cookie 影響快取
+	localeCookie: false,
 });
 
 export type Locale = (typeof routing.locales)[number];
