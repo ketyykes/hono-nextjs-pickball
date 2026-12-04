@@ -73,7 +73,7 @@ matchmaker 區段（`/matchmaker` 與 `/matchmaker/players`）SHALL 共用同一
 
 倒數期間的畫面更新 SHALL NOT 使用 `aria-live`——每秒宣讀一次剩餘秒數對螢幕報讀器使用者是
 干擾而非幫助。時間到（剩餘秒數為 `0`）時 MUST 改為顯示大字「時間到」與繁體中文提示文案
-「時間到：領先者勝，同分可直接送出平手」（`nextjs-pickball/lib/matchmaker/labels.ts` 的具名
+「時間到：領先者勝，同分可直接送出平手」（`packages/pickball-core/src/matchmaker/labels.ts` 的具名
 常數 `ROUND_TIMER_EXPIRED_MESSAGE`），並 MUST 以 `role="alert"` 呈現使讀屏能即時播報。
 
 該提示文案 MUST 與 `round-lifecycle` 目前實際接受的送出行為一致：計時回合的同分**可以直接

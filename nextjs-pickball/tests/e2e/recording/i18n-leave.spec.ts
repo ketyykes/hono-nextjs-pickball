@@ -41,6 +41,9 @@ test.describe("英文語系的錄影離開確認", () => {
 
 		// 不用未錨定開頭的正規式：/en/en/matchmaker 也符合 /\/en\/matchmaker$/
 		await expect(page).toHaveURL((url) => url.pathname === "/en/matchmaker");
+		// 正面確認到達對戰頁；404 頁在中英文都有各自標題，兩者都要排除
+		await expect(page.getByTestId("match-stage-region")).toBeVisible();
+		await expect(page.getByText("Page not found")).toHaveCount(0);
 		await expect(page.getByText("找不到這個頁面")).toHaveCount(0);
 	});
 });

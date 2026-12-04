@@ -85,7 +85,7 @@
 （`colorFrom`／`colorTo`）與 `nextjs-pickball/lib/matchmaker/colors.ts` 的 `pickTextColor`
 決定前景色，SHALL NOT 另寫一套亮度判斷。已不在名單的球員 MUST 於姓名旁顯示可讀的文字標示
 （不得只以顏色或樣式區分），標示文字取自
-`nextjs-pickball/lib/matchmaker/labels.ts` 的具名常數，SHALL NOT 在元件內寫死字面量。
+`packages/pickball-core/src/matchmaker/labels.ts` 的具名常數，SHALL NOT 在元件內寫死字面量。
 
 勝負和欄 MUST 依序顯示勝場、敗場與和局三個數字，三者 MUST 恆常顯示（值為 0 時顯示 `0`），
 SHALL NOT 在和局為 0 時隱藏第三個數字——同一欄在不同列有不同數量的數字會讓讀者無法判斷

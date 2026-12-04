@@ -96,7 +96,7 @@
 |-----------|----------|-----------|-----------|------|
 | `帶 /en 前綴的站內路徑拆出 en 語系與去前綴路徑`（`i18n/locale-path.test.ts`） | 拆解帶語系前綴的站內路徑 | 三組輸入依序 `toEqual` spec 的三個物件 | 錄影離開確認的修正核心；真紅（模組不存在） | unit |
 | `不帶前綴的路徑視為預設語系且路徑不變`（同檔） | 不帶前綴的路徑視為預設語系 | `/matchmaker`、`/english`、`/` → `zh-TW` 且 `href` 不變 | `/english` 是前綴相似的陷阱 | unit |
-| `英文語系下錄影中確認離開後導向帶 /en 前綴的頁面`（`tests/e2e/recording/i18n-leave.spec.ts`） | 英文語系下錄影離開確認後保留語系 | `/en/scoreboard` 開錄影並開始 → 點 navbar 對戰分配 → 確認框按「仍要離開」→ 網址 pathname 恰為 `/en/matchmaker`（正規式未錨定開頭會讓 `/en/en/matchmaker` 誤通過）、看不到「找不到這個頁面」 | 匯入替換後 next-intl 的 `push` 會重複加前綴；真紅（5.2 替換後、5.6 修正前得到 `/en/en/matchmaker`） | e2e |
+| `英文語系下錄影中確認離開後導向帶 /en 前綴的頁面`（`tests/e2e/recording/i18n-leave.spec.ts`） | 英文語系下錄影離開確認後保留語系 | `/en/scoreboard` 開錄影並開始 → 點 navbar 對戰分配 → 確認框按「仍要離開」→ 網址 pathname 恰為 `/en/matchmaker`（正規式未錨定開頭會讓 `/en/en/matchmaker` 誤通過）、對戰頁的 `data-testid="match-stage-region"` 可見（正面確認到達），且「Page not found」與「找不到這個頁面」皆 0 筆（排除中英 404） | 匯入替換後 next-intl 的 `push` 會重複加前綴；真紅（5.2 替換後、5.6 修正前得到 `/en/en/matchmaker`） | e2e |
 
 ### Requirement: 寫死站內路徑的原生連結改用 Link
 
