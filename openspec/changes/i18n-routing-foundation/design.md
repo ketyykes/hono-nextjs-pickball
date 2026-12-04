@@ -494,7 +494,8 @@ apply 時以 `pnpm --filter ./nextjs-pickball exec eslint --print-config compone
   - 根因：next-intl 4.16.3 react-server 版 `createNavigation` 以 async 的 `getServerLocale()`（`await getConfig()`）取語系，`shared/createSharedNavigationFns.js` 第 41–42 行對 Promise 呼叫 `use(...)`，因此 server component 內的 `Link` 會 suspend；被 `Button asChild`（Radix Slot）包住時，Slot 收到的 children 不保證是可直接合併的單一 element，soft navigation 到 404 時偶發失敗。client 版 `Link` 以 `useLocale()` 同步取語系，不會 suspend。（Radix Slot 1.2.5 本身有處理 lazy children，原始碼推論無法完整解釋失敗機制；修正有效的證據是下列實測。）
   - 修法：兩顆按鈕抽成 client 元件 `components/layout/NotFoundActions.tsx`（`Button asChild` 包 client `@/i18n/navigation` 的 `Link`，`href`／`transitionTypes`／`variant` 不變）；文字由 server 的 `not-found.tsx` 以 `t("backHome")`、`t("goMatchmaker")` 取得後用 props 傳入，`notFound` namespace 不進 client provider（`CLIENT_NAMESPACES.shell` 仍為空）。`not-found.tsx` 仍為 server component、仍匯出 `metadata`，翻譯檔與既有兩個 not-found 單元測試 0 變動。
   - 實測（`next dev` :3005，已清 `.next`；一次性 Playwright 腳本自 `/`、`/en` 以 `window.next.router.push` 交替到 `/nope`、`/en/nope`，收集 pageerror）：修正前 18 次中 **6 次** `Slot failed to slot onto its children`（h1 未渲染）；修正後 **40 次 0 次** Slot 錯誤（其中 1 次為 dev 的 global-not-found chunk 載入 `ERR_CONTENT_LENGTH_MISMATCH`，下一輪 20 次未重現，與 Slot 無關）。其餘 console 錯誤皆為後端未啟動的 503 與 404 頁本身的 404 回應。
-  - 守門：拿掉 `NotFoundActions` 的 `"use client"` 時單元測試與 tsc 都抓不到（Stage 2 mutation），由此 E2E 守門——`tests/e2e/i18n/routing.spec.ts`「從站內 soft navigation 進入 404 頁時正常渲染且不出現 Slot 錯誤」（verify 第 2 輪 S3 新增，合併前全瀏覽器 gate 執行）。錯誤為機率性（修正前約 1/3），該 test 兩個語系各導覽一次，單次執行不保證抓到退化。
+  - 守門：拿掉 `NotFoundActions` 的 `"use client"` 時單元測試與 tsc 都抓不到（Stage 2 mutation），由此 E2E 守門——`tests/e2e/i18n/routing.spec.ts`「直接開啟或站內導覽進入 404 頁時正常渲染且不出現 Slot 錯誤」（verify 第 2 輪 S3 新增時名為「從站內 soft navigation 進入 404 頁…」，合併前 gate 失敗後改寫，見「合併前 gate 失敗處置」）。錯誤為機率性，該 test 每語系載入 404 文件四次（直接開啟三次＋站內導覽一次）。
+  - **更正（合併前 gate）**：上面「soft navigation 到 404」與 D 組觀察的「直接開 `/nope`、`/en/nope` 無錯誤」都不成立。Next 16.2.9 對導向 global Not Found 的站內導覽一律整頁載入（`router-reducer/ppr-navigations.js` 第 109–119 行），soft navigation 進 404 不存在；Slot 錯誤發生在 404 文件載入後的 hydration，直接開啟同樣會出錯（修正前實測直接開啟 6/12、站內導覽 5/12）。根因（server 端 `Link` suspend 被 `Button asChild` 包住）與修法不變，修正後直接開啟 0/24、站內導覽 0/12。D 組與 W2 修正 leader 的 18 次樣本中，push 若真的生效也都是整頁載入。
 
 ### E 組實作紀錄（6.1～6.6）
 
@@ -513,7 +514,7 @@ apply 時以 `pnpm --filter ./nextjs-pickball exec eslint --print-config compone
   處置：修正。改為正面確認 `getByTestId("match-stage-region")`（`app/[locale]/matchmaker/page.tsx` 主內容區，不在 navbar）可見，並斷言「Page not found」「找不到這個頁面」皆為 0；test-plan 對應列同步。commit `c4f553f`。E2E 驗收（合併前 gate）。
   （註：`c4f553f` 因 leader 與 Implementer 同時在工作樹編輯，誤含 leader 的 S4 `environment.md` 與 S5 兩份 spec 文件改動；內容即下方 S4／S5 的處置，未另拆 commit。）
 - **W2（warning）404 頁 soft navigation 約 1/3 出現 `Slot failed to slot onto its children`**：
-  處置：修正（coordinator 裁定現在修）。404 兩顆按鈕抽成 client 元件 `components/layout/NotFoundActions.tsx`，文字由 server 端取翻譯後以 props 傳入、中文逐字不變。commit `091e6aa`（修正）、`a0e9d98`（Stage 2 必修：props 改 `interface`、註解措辭）。根因與 `next dev` 實測（修正前 6／18 次、修正後 0／40 次 Slot 錯誤）見 Open Questions「404 頁 soft navigation 偶發 Slot 錯誤」的結案紀錄。
+  處置：修正（coordinator 裁定現在修）。404 兩顆按鈕抽成 client 元件 `components/layout/NotFoundActions.tsx`，文字由 server 端取翻譯後以 props 傳入、中文逐字不變。commit `091e6aa`（修正）、`a0e9d98`（Stage 2 必修：props 改 `interface`、註解措辭）。根因與 `next dev` 實測（修正前 6／18 次、修正後 0／40 次 Slot 錯誤）見 Open Questions「404 頁 soft navigation 偶發 Slot 錯誤」的結案紀錄。觸發路徑的更正（實為 404 文件載入後的 hydration，非 soft navigation）見「合併前 gate 失敗處置」。
 - **S1（suggestion）帶副檔名的網址繞過中間件，`[locale]` 收到非法值時 SSR 退化**：
   實測（修正前）：`next build`＋`next start` 與 `next dev` 下 `/favicon.ico`、`/foo.txt` 皆 404 但 HTML 為 `<html id="__next_error__">`（無 lang／title／h1）；`/en/foo.html` 為完整 404 但 `lang="zh-Hant"`（中間件未執行，request config 退回預設語系）。退化成立。
   Context7（`/vercel/next.js` v16）：`dynamicParams = false` 時不在 `generateStaticParams` 內的動態 segment 回 404；`global-not-found` 處理「完全未匹配任何路由」的網址。文件未直接說明兩者互動，以實測為準。
@@ -549,7 +550,7 @@ coordinator 裁定全部修正。W1、W2、S1、S2、S4 為文件，由 leader �
 - **S3（suggestion，測試）soft navigation 進 404 的 Slot 錯誤沒有自動化守門**：拿掉 `NotFoundActions` 的 `"use client"` 時單元測試與 tsc 都抓不到。
   處置：修正。先讀 Next 16.2.9 原始碼確認 `window.next.router` 存在（`client/components/app-router-instance.js` 第 387–389 行掛上 `publicAppRouterInstance`，`push(href, options)` 在第 343 行；dev 與 production 皆有）。`tests/e2e/i18n/routing.spec.ts` 新增「從站內 soft navigation 進入 404 頁時正常渲染且不出現 Slot 錯誤」：收集 pageerror 與 console error，分別自 `/`、`/en` 等 router 掛上後以 `page.evaluate` 呼叫 `window.next.router.push("/nope")`／`("/en/nope")`，斷言 pathname、`main` 內 h1 可見、含 `Slot failed` 的訊息為 `[]`（commit `f2cd7f3`、`780caa2`）。delta spec 補條文與 Scenario「從站內 soft navigation 進入 404 頁」（`f5c9524`），test-plan 補對應列、本檔 Open Questions 的守門缺口改為「由此 E2E 守門」（`be86f5f`）。i18n project 由 16 條變 17 條。E2E 驗收（合併前 gate）；錯誤為機率性，單次執行不保證抓到退化（Stage 2 估計每次導覽約 1/3，兩次導覽約 56%）。
   Stage 2 必修（已修，`780caa2`）：`waitForFunction` 只證明 router 模組已求值，網址與 h1 斷言在整頁載入下同樣成立；Next 16.2.9 `router-reducer/ppr-navigations.js` 有「導向 global Not Found 應整頁導覽」的退回路徑，整頁載入不會觸發 Slot 錯誤，test 會在沒測到的情況下誤綠。改為 push 前在 `window` 寫入標記、h1 可見後讀回須仍為 `true`（整頁載入會換掉 `window`）；delta spec 同步補 THEN、test-plan 同步（`9297839`）。同 commit 處理兩項非必修：poll 失敗訊息帶上已收集的錯誤（router dispatch 尚未就緒的 E668 誤紅時可辨識）、更正註解因果。
-  合併前 gate 須知：若「為 client 導覽」斷言轉紅，代表 Next 對該導覽退回整頁載入，是要帶回本檔的新事實，不是 test 寫錯，SHALL NOT 當雜訊或放寬斷言。
+  合併前 gate 須知：若「為 client 導覽」斷言轉紅，代表 Next 對該導覽退回整頁載入，是要帶回本檔的新事實，不是 test 寫錯，SHALL NOT 當雜訊或放寬斷言。（合併前 gate 實際結果：該 test 先因 push 早於 hydration commit 而失敗；查證後確認 Next 對該導覽一律整頁載入，新事實已帶回本檔，test 改寫為驗證真實的文件載入路徑，見「合併前 gate 失敗處置」。）
 - **S4（suggestion，文件）永久規則與匯出清單未同步**：
   處置：修正。`nextjs-pickball/CLAUDE.md` 的 `[locale]/layout.tsx` 職責補 `dynamicParams = false` 與不可移除的理由；多語系段「導覽」補 `permanentRedirect`，並新增規則「server component 內不要用 `Button asChild` 包 `@/i18n/navigation` 的 `Link`，要抽成 client 元件（例：`NotFoundActions`）」；本檔目錄配置與 `specs/i18n/spec.md`「站內導覽保留目前語系」的 navigation 匯出清單補 `permanentRedirect`；「測試替身的已知落差」補替身缺 `permanentRedirect`；tasks 8.8 留給後續的暫時性說明改為指向該永久規則。commit `b12ebce`。
 
@@ -567,3 +568,18 @@ coordinator 裁定全部修正。W1、W2、S1、S2、S4 為文件，由 leader �
   處置：修正。execution-plan 的兩處 diff 改三點；Final checklist 改為「C1～C16、基線＋36／＋13（以 test-plan C3 為準）」；overview 外殼列補 `ReloadOnPathnameChange.tsx`（apply 期追加）、`NotFoundActions.tsx`（verify 第 1 輪 W2 追加）。
 
 verify 第 3 輪後剩下的每一條都已在本處置紀錄內，依 runbook「verify 規則」2 提前收斂，不再跑第 4 輪。verify 各輪：0／2／6 → 0／2／4 → 0／0／3。
+
+### 合併前 gate 失敗處置
+
+- **F1 `tests/e2e/i18n/routing.spec.ts:181`「404 頁 › 從站內 soft navigation 進入 404 頁時正常渲染且不出現 Slot 錯誤」穩定失敗**（gate 與隔離重跑 3/3：`/` 導覽後網址仍為 `/`，console 有 `Can't perform a React state update on a component that hasn't mounted yet`）。
+  - 根因（兩層）：
+    ① test 時機：`window.next.router` 在 client 模組求值時就掛上（Next 16.2.9 `client/components/app-router-instance.js` 第 387–389 行），早於 hydration commit；原 test 只等 `router.push` 為函式就呼叫，此時 AppRouter 尚未 commit，`use-action-queue.js` 的 `dispatch` 已在 render 期指派、但 setState 打在尚未 mount 的元件上被 React 丟棄，導覽不發生。
+    ② 前提錯誤：等到 commit 後再 push，導覽一律是**整頁載入**——`router-reducer/ppr-navigations.js` 第 109–119 行對 global Not Found 一律退回整頁導覽，soft navigation 進 404 不存在。依 verify 第 2 輪 S3 的須知，這是要帶回本檔的新事實。Slot 錯誤實際發生在 404 文件載入後的 hydration，直接開啟同樣會出錯；D 組觀察與 W2 結案紀錄中的「soft navigation」與「直接開啟無錯誤」皆不成立（已在 Open Questions「404 頁 soft navigation 偶發 Slot 錯誤」補更正）。
+  - 證據（`next dev`，一次性 Playwright 腳本，雙鎖；腳本未入庫）：
+    - 原 test 寫法（只等 router 存在）：6/6 次 push 被丟棄，網址不變、無 document request、每次都有上述 React 警告。
+    - 等 `window.history.state.__NA === true`（AppRouter 的 `HistoryUpdater` 在 commit 時以 `useInsertionEffect` 寫入，`client/components/app-router.js` 第 39–58 行）後 push：導覽全數成功，但每次都發出 `/nope`／`/en/nope` 的 document request，push 前寫在 `window` 的標記消失（整頁載入）。
+    - 暫時還原修正前的 `not-found.tsx`（`091e6aa^`，`Button asChild` 包 server `Link`）：直接開啟 12 次中 **6 次**、commit 後 push（整頁載入）12 次中 **5 次** pageerror `Slot failed to slot onto its children`，畫面為「This page couldn’t load」、`main` 無 h1。
+    - 目前修正版：直接開啟 **0/24**、commit 後 push **0/12**。
+  - 修法（只改 test 與文件，產品程式碼未動）：test 改名並改寫為「直接開啟或站內導覽進入 404 頁時正常渲染且不出現 Slot 錯誤」：每語系直接開啟 404 三次，再自 `/`、`/en` 等 `history.state.__NA` 後 `router.push` 一次，每次斷言 pathname 與 `main` 內 h1，最後斷言無 `Slot failed`；移除「為 client 導覽」標記斷言（前提已被證偽，不是放寬）。delta spec `site-not-found` 的條文與 Scenario 改為「直接開啟或站內導覽進入 404 頁」、test-plan 對應列同步（`501e681`）；test `5703864`。
+  - 驗收：Implementer mutation（`not-found.tsx` 換回 `091e6aa^`）1 次即轉紅（第 2 次直接開啟 `/nope` 時 `main` 無 h1）；Stage 1（sonnet）第一次 CHANGES REQUESTED 一項（test-plan 引用本節時本節尚未寫入），補本節後處理。
+- **F2 mobile-safari `tests/e2e/specs/tour.spec.ts:31`「首頁有 CTA 並能導向 /tour」在 gate 中失敗一次**（點 CTA 後網址仍為 `/`）。coordinator 隔離重跑 `--repeat-each=5` 5/5 通過（當時 load 約 9），判定為 webkit 偶發的 hydration 競態，未修改。
