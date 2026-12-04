@@ -111,7 +111,7 @@ Depends on: §5
   - 新增 `nextjs-pickball/tests/zh-text/sync-status.ts`（寫法見 design「既有測試以 `tests/zh-text/...` 取得中文比對值」）；design「既有測試檔變動清單」的 10 個檔案**只改這四個名稱的 import 來源**（前後皆綠，regression guard，不宣稱紅燈）
   - `i18n/client-namespaces.ts`：`shell` 加 `localFallback`，新增 `matchmaker: ["sync"]`、`scoreboard: ["sync"]`（**不建立 `SHELL` 常數、不展開 `shell`**；L3 之後只追加 `"errors"`）；既有的 `app/[locale]/matchmaker/layout.tsx` 與 `app/[locale]/scoreboard/page.tsx` 以 `getMessages()`＋`pickMessages` 包巢狀 `NextIntlClientProvider` 傳對應範圍（matchmaker 包住 `MatchmakerTabs` 與 `children`）
   - 新測試與 10 個既有測試檔、`hardcodedHan.test.ts`、`messages.test.ts` 單檔綠；**雙鎖下全套前端 vitest 綠**；tsc exit 0；10 個既有檔的 `git diff` 只有 import 行；commit（`feat:`）
-- [ ] 6.5 E2E 驗收（合併前 gate）：新增 `nextjs-pickball/tests/e2e/i18n/sync.spec.ts`（test「英文語系在 JavaScript 載入前的等待中提示為英文」「英文語系在 session 無法確認時的提示、按鈕與本機備援提示為英文」；停用 JS 用 `test.use({ javaScriptEnabled: false })`；session 失敗情境寫法參考既有 `tests/e2e/specs/data-pending.spec.ts`）與 `tests/e2e/i18n/namespaces.spec.ts`（test「首頁 HTML 不含登入頁與同步提示的翻譯文案，登入頁含登入文案」；用 `request.get()`）；
+- [x] 6.5 E2E 驗收（合併前 gate）：新增 `nextjs-pickball/tests/e2e/i18n/sync.spec.ts`（test「英文語系在 JavaScript 載入前的等待中提示為英文」「英文語系在 session 無法確認時的提示、按鈕與本機備援提示為英文」；停用 JS 用 `test.use({ javaScriptEnabled: false })`；session 失敗情境寫法參考既有 `tests/e2e/specs/data-pending.spec.ts`）與 `tests/e2e/i18n/namespaces.spec.ts`（test「首頁 HTML 不含登入頁與同步提示的翻譯文案，登入頁含登入文案」；用 `request.get()`）；
   tsc exit 0；`--list --project=i18n` 出現三條、`--list` 全部 project 確認既有 `data-pending.spec.ts`、`roster-sync.spec.ts` 仍可收集且條數＝基線；**不執行**；commit（`test:`）
 
 ## 7. 文件
