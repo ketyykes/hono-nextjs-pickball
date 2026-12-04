@@ -18,5 +18,20 @@
     "requestUrl": "requestUrl：{requestUrl}",
     "latency": "latency：{latencyMs} ms",
     "error": "error：{error}"
+  },
+  "login": {
+    "metaTitle": "登入 | 匹克球指南"
+  },
+  "scoreboard": {
+    "metaTitle": "計分板 | 匹克球指南",
+    "metaDescription": "支援單打與雙打的匹克球 Traditional 計分器"
+  },
+  "tour": {
+    "metaTitle": "匹克球新手完全入門 · 互動體驗 | 匹克球指南",
+    "metaDescription": "用捲動的方式快速看完匹克球規則與器材重點，6 個互動場景帶你 5 分鐘上手"
+  },
+  "quiz": {
+    "metaTitle": "規則隨堂測驗 | 匹克球指南",
+    "metaDescription": "從 25 道題庫中隨機抽 10 題，測驗你對匹克球規則的掌握程度"
   }
 }

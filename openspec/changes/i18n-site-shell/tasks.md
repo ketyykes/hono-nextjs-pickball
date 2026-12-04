@@ -48,7 +48,7 @@ Depends on: §1
 - [x] 2.2 GREEN（TDD）：`tests/i18n-mock.ts` 新增 `createNextIntlServerMock`、`createNextIntlMock` 的 `useTranslations` 加 `onError`（**不得匯入 `"next-intl"`**）；`tests/setup.ts` 新增 `vi.mock("next-intl/server", …)`（寫法見 design「server 端翻譯替身與 `onError`」；1.3 ①④ 不符時用 design 的備案並記錄）；
   單檔綠；**雙鎖下全套前端 vitest 綠，且 `tests/setup.ts`、`tests/i18n-mock.ts` 以外的既有測試檔 0 變動**（若因 `onError` 出現既有缺 key，回報 leader，不改測試）；tsc exit 0；commit（`feat:`）
 - [x] 2.3 RED（TDD）：新增 `nextjs-pickball/i18n/page-metadata.test.ts`，it「依語系回傳 namespace 的 metaTitle 與 metaDescription」「namespace 沒有 metaDescription 時不輸出 description，額外欄位原樣併入」；單檔紅燈（模組不存在）；commit（`test:`）
-- [ ] 2.4 GREEN（TDD）：新增 `i18n/page-metadata.ts`（`pageMetadata`，`PageNamespace` 聯集見 design；1.3 ⑤ 不符時用 design 的型別備案）；`messages/zh-TW.json`、`en.json` 新增 `login.metaTitle`、`scoreboard.metaTitle`／`metaDescription`、`tour.metaTitle`／`metaDescription`、`quiz.metaTitle`／`metaDescription`（聯集內的 namespace 必須存在才能通過 `tsc`；值逐字照 design 表；頁面的字面值 §3 才移除）；單檔綠、`messages/messages.test.ts` 綠、tsc exit 0；commit（`feat:`）
+- [x] 2.4 GREEN（TDD）：新增 `i18n/page-metadata.ts`（`pageMetadata`，`PageNamespace` 聯集見 design；1.3 ⑤ 不符時用 design 的型別備案）；`messages/zh-TW.json`、`en.json` 新增 `login.metaTitle`、`scoreboard.metaTitle`／`metaDescription`、`tour.metaTitle`／`metaDescription`、`quiz.metaTitle`／`metaDescription`（聯集內的 namespace 必須存在才能通過 `tsc`；值逐字照 design 表；頁面的字面值 §3 才移除）；單檔綠、`messages/messages.test.ts` 綠、tsc exit 0；commit（`feat:`）
 
 ## 3. 各頁 metadata 依語系產生
 Depends on: §2

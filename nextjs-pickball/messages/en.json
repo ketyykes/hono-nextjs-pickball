@@ -18,5 +18,20 @@
     "requestUrl": "requestUrl: {requestUrl}",
     "latency": "latency: {latencyMs} ms",
     "error": "error: {error}"
+  },
+  "login": {
+    "metaTitle": "Sign In | Pickleball Guide"
+  },
+  "scoreboard": {
+    "metaTitle": "Scoreboard | Pickleball Guide",
+    "metaDescription": "Pickleball scorekeeper with traditional (side-out) scoring for singles and doubles"
+  },
+  "tour": {
+    "metaTitle": "Pickleball for Beginners · Interactive Tour | Pickleball Guide",
+    "metaDescription": "Scroll through the key pickleball rules and gear in 6 interactive scenes and get started in 5 minutes"
+  },
+  "quiz": {
+    "metaTitle": "Rules Quiz | Pickleball Guide",
+    "metaDescription": "Test your knowledge of pickleball rules with 10 random questions from a bank of 25"
   }
 }
