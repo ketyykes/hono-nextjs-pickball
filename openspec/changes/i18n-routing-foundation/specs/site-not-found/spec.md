@@ -107,6 +107,7 @@
 - **GIVEN** 前後端 dev server 皆已啟動，已開啟 `/`（英文為 `/en`）並完成 hydration
 - **WHEN** 以 `window.next.router.push("/nope")`（英文為 `/en/nope`）在 client 端 soft navigation 到未匹配路徑
 - **THEN** 網址變為該路徑，`main` 內 level 1 heading「找不到這個頁面」（英文為「Page not found」）可見
+- **THEN** 導覽確實在 client 端完成：導覽前寫在 `window` 上的標記仍存在（整頁載入會換掉 `window`，標記消失代表沒有執行到 Slot 錯誤的觸發路徑）
 - **THEN** 過程中沒有任何訊息含 `Slot failed` 的 pageerror 或 console error
 - **驗收**：`nextjs-pickball/tests/e2e/i18n/routing.spec.ts`，test 名稱「從站內 soft navigation 進入 404 頁時正常渲染且不出現 Slot 錯誤」
 
