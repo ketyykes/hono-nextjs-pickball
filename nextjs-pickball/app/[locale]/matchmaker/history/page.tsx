@@ -1,4 +1,4 @@
-// app/matchmaker/history/page.tsx
+// app/[locale]/matchmaker/history/page.tsx
 import { HistoryModeSwitch } from "@/components/matchmaker/HistoryModeSwitch";
 import { setRequestLocale } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";

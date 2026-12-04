@@ -1,4 +1,4 @@
-// app/matchmaker/data/page.tsx
+// app/[locale]/matchmaker/data/page.tsx
 import { ClearLocalDataSection } from "@/components/matchmaker/ClearLocalDataSection";
 import { HistoryCsvSection } from "@/components/matchmaker/HistoryCsvSection";
 import { JsonBackupSection } from "@/components/matchmaker/JsonBackupSection";
@@ -10,7 +10,7 @@ import type { Locale } from "@/i18n/routing";
 // 資料工具頁入口：集中放置 JSON 完整備份、歷史賽果 CSV 匯出、
 // 參賽者名單 CSV 匯入與清除本機資料四個功能區塊
 // （spec「資料工具頁與其導覽入口」，`openspec/specs/data-transfer/spec.md`）。
-// 導覽入口由 app/matchmaker/layout.tsx 掛的 MatchmakerTabs 提供，讀
+// 導覽入口由 app/[locale]/matchmaker/layout.tsx 掛的 MatchmakerTabs 提供，讀
 // lib/matchmaker/section-nav.ts 的同一份常數，本檔不另寫路徑字面值。
 // 本檔屬例外層（純入口），不含邏輯——各區塊的實際接線
 // 在各自的區塊元件內。

@@ -1,4 +1,4 @@
-// app/matchmaker/players/page.tsx
+// app/[locale]/matchmaker/players/page.tsx
 "use client";
 
 import { useState } from "react";

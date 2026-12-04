@@ -1,4 +1,4 @@
-// app/matchmaker/stats/page.tsx
+// app/[locale]/matchmaker/stats/page.tsx
 "use client";
 
 import { LocalStatsContent } from "@/components/matchmaker/LocalStatsContent";

@@ -1,4 +1,4 @@
-// app/matchmaker/layout.tsx
+// app/[locale]/matchmaker/layout.tsx
 import type { ReactNode } from "react";
 import { MatchmakerTabs } from "@/components/matchmaker/MatchmakerTabs";
 import { setRequestLocale } from "next-intl/server";
@@ -9,7 +9,7 @@ import type { Locale } from "@/i18n/routing";
 // （spec「對戰頁路由與 matchmaker 區段動線」，SHALL NOT 只在對戰頁提供單向連結）。本檔屬例外層（純入口），
 // 不含邏輯——邏輯全數下放 MatchmakerTabs／section-nav.ts。
 // pt-14 對齊全站固定 navbar 高度（--site-nav-h，見 app/globals.css），
-// 沿用 app/quiz/page.tsx 既有的做法。
+// 沿用 app/[locale]/quiz/page.tsx 既有的做法。
 export default async function MatchmakerLayout({
 	children,
 	params,
