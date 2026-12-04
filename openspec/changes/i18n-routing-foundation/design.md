@@ -433,8 +433,11 @@ apply 時以 `pnpm --filter ./nextjs-pickball exec eslint --print-config compone
 （apply 階段在此追加查證結果與 blocker。）
 
 - §1.3 Context7 查證 next-intl 4.16.3 的 `createNavigation` 對 `"/#levels"`、`"/#court"` 這類帶 hash 的 `href` 在 `en` 的輸出是 `/en#levels` 還是 `/en/#levels`（spec 兩者皆接受）；`getLocale()` 在 `global-not-found` 的取得方式；`AppConfig` 的宣告位置。
+  - **結論（已結案）**：`AppConfig` 宣告於 `nextjs-pickball/global.d.ts`；`global-not-found` 以 `await getLocale()` 取語系後 `setRequestLocale`（4.4 關卡與 8.6 preview 實測 `/en/no-such-page` 為 `lang="en"`）；hash 連結的確切字串文件未載明，由 E2E「英文語系的實力分級表連結帶 /en 前綴」以 `/^\/en\/?#levels$/` 守住（兩種寫法皆接受，未另記確切輸出）。出處：本節「apply 階段查證結果」1.3 ①②④、tasks 4.4、8.6。
 - §1.4 OpenNext 1.19.11 對 `global-not-found` 的處理（原始碼搜尋結果）。
+  - **結論（已結案）**：OpenNext 與 `@opennextjs/aws` 原始碼無 `global-not-found` 字樣，Next 把它編進 `/_not-found` 路由（build 列為 `ƒ /_not-found`），OpenNext 視為一般 `_not-found` 頁；8.6 在 workerd preview 實測三個 404 網址皆為完整 SSR、無 `__next_error__`。出處：本節「apply 階段查證結果」1.4、tasks 8.4、8.6。
 - Next 的型別檢查是否接受非 root `not-found.tsx` 匯出 `metadata`（`main` 的 root `not-found.tsx` 可以；搬進 `[locale]` 後若 `next build` 型別檢查拒絕，停下回報，因為牽動既有測試的斷言）。
+  - **結論（已結案）**：接受。`app/[locale]/not-found.tsx` 匯出 `metadata` 後 `next build`（含型別檢查）exit 0，既有 `not-found.test.tsx` 的 `metadata.title` 斷言零修改通過。出處：tasks 4.5、6.2、8.4（build exit 0）。
 
 ### apply 階段查證結果（leader，2026-12-04）
 
