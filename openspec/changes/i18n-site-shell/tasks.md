@@ -57,7 +57,7 @@ Depends on: §1
 ## 3. 各頁 metadata 依語系產生
 Depends on: §2
 
-- [ ] 3.1 RED（TDD）：新增 `nextjs-pickball/app/[locale]/metadata.test.ts`，it「各頁 generateMetadata 在中文語系回傳原有的標題與描述」「各頁 generateMetadata 在英文語系回傳英文標題與描述」「公開內容頁的 generateMetadata 不設定 robots」（中文期望值寫死為變更前字面值；中日韓判定匯入 `tests/cjk.ts`）；
+- [x] 3.1 RED（TDD）：新增 `nextjs-pickball/app/[locale]/metadata.test.ts`，it「各頁 generateMetadata 在中文語系回傳原有的標題與描述」「各頁 generateMetadata 在英文語系回傳英文標題與描述」「公開內容頁的 generateMetadata 不設定 robots」（中文期望值寫死為變更前字面值；中日韓判定匯入 `tests/cjk.ts`）；
   既有 `app/[locale]/{not-found.test.tsx,health/page.test.ts,login/page.test.ts}` 依 design「既有測試檔變動清單」改為呼叫 `generateMetadata`（it 名稱與斷言不變）；
   `i18n/hardcoded-han-allowlist.ts` 刪除 `app/[locale]/login/page.tsx`、`app/[locale]/scoreboard/page.tsx`、`app/[locale]/tour/page.tsx` 三項；
   單檔紅燈並貼出（四個測試檔：`generateMetadata` 不存在；`hardcodedHan.test.ts`：三個頁面的漢字未在清單內）；commit（`test:`）

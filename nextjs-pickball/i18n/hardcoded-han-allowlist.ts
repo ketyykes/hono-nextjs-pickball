@@ -21,21 +21,6 @@ export interface HardcodedHanAllowance {
 // 只減不增：各 change 翻譯完成後刪除對應項目，不得新增或放寬。
 export const HARDCODED_HAN_ALLOWLIST: readonly HardcodedHanAllowance[] = [
 	{
-		path: "nextjs-pickball/app/[locale]/login/page.tsx",
-		removeIn: "i18n-site-shell",
-		reason: "Page metadata is still a literal string",
-	},
-	{
-		path: "nextjs-pickball/app/[locale]/scoreboard/page.tsx",
-		removeIn: "i18n-site-shell",
-		reason: "Page metadata is still a literal string",
-	},
-	{
-		path: "nextjs-pickball/app/[locale]/tour/page.tsx",
-		removeIn: "i18n-site-shell",
-		reason: "Page metadata is still a literal string",
-	},
-	{
 		path: "nextjs-pickball/app/[locale]/page.tsx",
 		removeIn: "i18n-guide-tour",
 		reason: "Home page copy is not translated yet",
