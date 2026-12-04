@@ -56,5 +56,17 @@
     "signIn": "Sign in",
     "signOut": "Sign out",
     "signedInAs": "Signed in as {name}"
+  },
+  "sync": {
+    "loading": "Loading cloud data…",
+    "retrying": "Not saved to the cloud yet. Retrying automatically.",
+    "conflict": "Your data was updated on another device. The latest data has been reloaded.",
+    "loadFailed": "Couldn't load cloud data. Please refresh the page.",
+    "rejected": "The cloud rejected the save. Please refresh the page.",
+    "dataPending": "Loading data…",
+    "localFallbackAction": "Use data on this device for now"
+  },
+  "localFallback": {
+    "notice": "Can't reach the cloud right now, so changes are saved only on this device. Refreshing will reconnect to the cloud, so first export a JSON backup on the Data page, then import the backup file to the cloud after reconnecting."
   }
 }

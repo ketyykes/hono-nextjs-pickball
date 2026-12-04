@@ -1,4 +1,5 @@
 // 雲端 hook 對外回報的同步狀態與固定文案；文案是 E2E 與使用者的共同契約，不可隨意改字。
+import type zhTW from "@/messages/zh-TW.json";
 
 export type SyncStatus =
 	| "local"
@@ -44,6 +45,25 @@ const MESSAGES: Record<SyncStatus, string | null> = {
 
 export function syncStatusMessage(status: SyncStatus): string | null {
 	return MESSAGES[status];
+}
+
+/** 本模組可能回傳的翻譯 key（限定在 sync namespace 內）。 */
+export type SyncMessageKey = keyof (typeof zhTW)["sync"];
+
+/** 只有需要使用者注意的狀態才有 key；null 表示不顯示提示。文案由元件層以 useTranslations("sync") 取得。 */
+const STATUS_KEYS: Record<SyncStatus, SyncMessageKey | null> = {
+	local: null,
+	synced: null,
+	saving: null,
+	loading: "loading",
+	retrying: "retrying",
+	conflict: "conflict",
+	"load-failed": "loadFailed",
+	rejected: "rejected",
+};
+
+export function syncStatusMessageKey(status: SyncStatus): SyncMessageKey | null {
+	return STATUS_KEYS[status];
 }
 
 /** pending、unavailable、loading、load-failed 時沒有可信的資料，頁面以提示取代主要內容。 */
