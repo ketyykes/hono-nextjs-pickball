@@ -34,7 +34,7 @@ async function clickGoogleButton() {
 	});
 	mockStartGoogleSignIn.mockResolvedValue({ ok: true });
 	render(<LoginForm />);
-	await userEvent.setup().click(screen.getByRole("button", { name: "使用 Google 登入" }));
+	await userEvent.setup().click(screen.getByRole("button", { name: /Google/ }));
 }
 
 describe("LoginForm 的 Google 登入導回網址", () => {

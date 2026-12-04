@@ -10,4 +10,6 @@ type Namespace = keyof typeof zhTW;
 export const CLIENT_NAMESPACES = {
 	// 文件外殼內的 client 元件
 	shell: ["navbar", "account"],
+	// 登入頁：巢狀 provider 整包取代上層，account 必須再列一次
+	login: ["account", "login"],
 } as const satisfies Record<string, readonly Namespace[]>;

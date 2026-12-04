@@ -20,7 +20,15 @@
     "error": "error：{error}"
   },
   "login": {
-    "metaTitle": "登入 | 匹克球指南"
+    "metaTitle": "登入 | 匹克球指南",
+    "unavailable": "此環境未開放登入",
+    "invalidCredentials": "帳號或密碼錯誤",
+    "failed": "登入失敗，請稍後再試",
+    "googleFailed": "Google 登入失敗，請稍後再試",
+    "googleSignIn": "使用 Google 登入",
+    "backHome": "回首頁",
+    "email": "電子郵件",
+    "password": "密碼"
   },
   "scoreboard": {
     "metaTitle": "計分板 | 匹克球指南",

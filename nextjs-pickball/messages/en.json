@@ -20,7 +20,15 @@
     "error": "error: {error}"
   },
   "login": {
-    "metaTitle": "Sign In | Pickleball Guide"
+    "metaTitle": "Sign In | Pickleball Guide",
+    "unavailable": "Sign-in is not available in this environment",
+    "invalidCredentials": "Incorrect email or password",
+    "failed": "Sign-in failed. Please try again later.",
+    "googleFailed": "Google sign-in failed. Please try again later.",
+    "googleSignIn": "Sign in with Google",
+    "backHome": "Back to home",
+    "email": "Email",
+    "password": "Password"
   },
   "scoreboard": {
     "metaTitle": "Scoreboard | Pickleball Guide",
