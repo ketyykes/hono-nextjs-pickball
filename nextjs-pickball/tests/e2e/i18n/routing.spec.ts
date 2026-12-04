@@ -89,12 +89,9 @@ test.describe("依語系產生的文件內容", () => {
 	});
 
 	test("頁面 HTML 不含其他路由的翻譯文案", async ({ request }) => {
-		const forbidden = [
-			"API 連線狀態",
-			"API connection status",
-			"找不到這個頁面",
-			en.notFound.description,
-		];
+		// 只檢查 health 的文案：layout 的 not-found boundary 會內嵌在每頁的 RSC payload，
+		// 404 文案出現在 HTML 是框架行為，並非 messages 被整包序列化
+		const forbidden = ["API 連線狀態", "API connection status"];
 		for (const path of ["/", "/en"]) {
 			const html = await (await request.get(path)).text();
 			for (const text of forbidden) {
