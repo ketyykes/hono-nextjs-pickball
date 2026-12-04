@@ -50,7 +50,7 @@ L2 處理「每一頁都看得到的外殼」：navbar、帳號入口、登入�
 
 **Choice**：
 
-`lib/**`、`hooks/**` 這類非 React 模組不再產生使用者可見的字串，改回傳翻譯檔的 key；key 的型別以 `import type` 自 `messages/zh-TW.json` 推導（只在編譯期存在，不進 bundle；`i18n/client-namespaces.ts` 已有同樣寫法）。模組 SHALL NOT 匯入 `next-intl`（含型別）、SHALL NOT 以值匯入翻譯檔。需要插入值時回傳 `{ key, params }`。
+`lib/**`、`hooks/**` 這類非 React 模組不再產生使用者可見的字串（仍在允許清單者除外，由負責移除的 change 改寫；verify 第 1 輪 W1），改回傳翻譯檔的 key；key 的型別以 `import type` 自 `messages/zh-TW.json` 推導（只在編譯期存在，不進 bundle；`i18n/client-namespaces.ts` 已有同樣寫法）。模組 SHALL NOT 匯入 `next-intl`（含型別）、SHALL NOT 以值匯入翻譯檔。需要插入值時回傳 `{ key, params }`。
 
 範本（後面各棒照抄，只換 namespace 與函式名）：
 
@@ -496,3 +496,14 @@ export default defineCloudflareConfig({
   處置：修正（coordinator 於 runbook 改為 16 項，第 16 項為 `LoginForm.locale.test.tsx`）。
 - **S3（suggestion，文件）** `tests/e2e/i18n/routing.spec.ts:127` 註解「navbar 文案在 L1 仍為中文」已過時；該檔不在核可清單，本棒不改。
   處置：不改，記入 runbook「後續候選」，由之後動到該檔的棒（預期 L9）順手更正；測試以 href 定位，行為不受影響。
+
+### 第 2 輪（0／0／4）
+
+第 1 輪處置經核對皆已落實（S2、S3 在 runbook，本分支看不到屬正常）。本輪四條皆只改文件，由 coordinator 處理。
+
+- **S1** test-plan C14／C15 間的空行讓表格斷開、C9 判準與補註矛盾。處置：修正（刪空行；C9 改為「多行 import 的成員行與 `} from` 行除外，人工判讀」）。
+- **S2** README「部署前手動檢查清單」第 7、8 步沒涵蓋 preview 頁面狀態與 push 後快取檢查。處置：README 不在本 change Impact，記入 runbook，由 L9（本就負責更新 README 部署清單）補上。
+- **S3** tasks E 組紀錄保留 `"i18n-site-shell"` 的理由寫錯。處置：修正理由（需同步改不在核可清單的 `hardcodedHan.test.ts` 的 `VALID_REMOVE_IN`）；清理已封存 change id 記入 runbook 後續候選。
+- **S4** W1 修正後的條文路徑前綴不一致、design Decision 仍寫不限範圍。處置：修正（spec 補 `nextjs-pickball/` 前綴；design 加註允許清單除外）。
+
+剩下的每一條都已在本處置紀錄內，依 runbook「verify 規則」2 提前收斂。verify 各輪：0／2／3 → 0／0／4。
