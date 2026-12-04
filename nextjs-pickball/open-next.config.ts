@@ -8,6 +8,6 @@ import staticAssetsIncrementalCache from "@opennextjs/cloudflare/overrides/incre
 // 快取內容由 opennextjs-cloudflare preview / deploy / upload 填入
 // （wrangler deploy 也會轉呼叫 OpenNext deploy），不需要新增 binding。
 export default defineCloudflareConfig({
-	incrementalCache: staticAssetsIncrementalCache,
-	enableCacheInterception: true,
+  incrementalCache: staticAssetsIncrementalCache,
+  enableCacheInterception: true,
 });
