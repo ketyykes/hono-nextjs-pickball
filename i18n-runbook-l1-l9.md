@@ -110,7 +110,7 @@
 3. **原始碼沒有寫死的使用者可見中文**：`hardcodedHan` 守門測試的允許清單只剩有正當理由的項目
    （中文版資料模組、core 保留的 `message`、後端內部錯誤）。
 4. **中英 key 一致**：`messages/zh-TW.json` 與 `messages/en.json` 的 key 集合與 ICU 參數名稱完全相同。
-5. **靜態產出不退化**：`next build` 的路由表中，除 `/health`、`/scoreboard`（基線即為 ƒ）與 404 用的 catch-all 外，每個頁面的兩個語系都是靜態產出（●）。
+5. **靜態產出不退化**：`next build` 的路由表中，除 `/health`、`/scoreboard`（基線即為 ƒ）與 404（L1 改用 `global-not-found`，`/_not-found` 由 ○ 變 ƒ；若退回 catch-all 則為 catch-all）外，每個頁面的兩個語系都是靜態產出（●）。
 6. `DO_NOT_TRACK=1 openspec validate --all --strict` 全過；主 spec 零重複標題（root `CLAUDE.md` 的 python 計數法）。
 7. 每個 change 的 verify 各輪數字留有紀錄；最終回合沒有未解的 critical，未解的 warning／suggestion 皆已寫入處置紀錄與「後續候選」。
 
@@ -481,7 +481,7 @@ hreflang 與 `og:locale`；`hardcodedHan` 允許清單收斂到最終狀態；`i
    pnpm --filter ./packages/pickball-core typecheck # exit 0（含 test/ 型別）
    pnpm --filter ./nextjs-pickball lint             # 0 errors，warning 數不得多於基線
    pnpm test                         # 三個 workspace 全綠，檔數／測試數 ≥ 前一棒
-   rm -rf nextjs-pickball/.next && pnpm build   # 並檢查前端路由表：除 /health、/scoreboard、catch-all 外兩個語系皆為 ●
+   rm -rf nextjs-pickball/.next && pnpm build   # 並檢查前端路由表：除 /health、/scoreboard、404 外兩個語系皆為 ●
    DO_NOT_TRACK=1 openspec validate <change-id> --strict
    # E2E：依 project 分開跑；webkit／mobile-safari 各分 3 份（每份不得超過 64 條，超過改 4 份）
    for p in chromium firefox mobile-chrome user-data recording i18n; do pnpm --filter ./nextjs-pickball exec playwright test --workers=1 --project=$p; done
@@ -605,6 +605,8 @@ change/<change-id> 分支上，依 /opsx:apply 流程與該 change 的 execution
 | 兩跳規則 | Two-Bounce Rule | 依 USA Pickleball 規則書用語 |
 | 發球／接發球 | serve／return | |
 | 台灣市場價格 | Taiwan market prices (NT$) | 使用者定案：必須標示台灣 |
+| 匹克球指南 | Pickleball Guide | 網站名稱（L1 新增） |
+| 找不到頁面 | Page Not Found | 404 標題（L1 新增） |
 | 語系切換鈕上的語言名稱 | 繁體中文／English | 各自以該語言書寫，不翻譯 |
 
 規則用語一律對照 USA Pickleball 官方規則書的英文說法，不自行直譯。
