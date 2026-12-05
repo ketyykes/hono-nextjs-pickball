@@ -61,11 +61,12 @@ Depends on: §1
 
 Depends on: §2
 
-- [ ] 3.1 RED（TDD）：
+- [x] 3.1 RED（TDD）：
   ① 新增 `nextjs-pickball/lib/scoreboard/recording/message-keys.test.ts`，it「字幕描述回傳 recording.caption 的 key 與語言中立的參數」（紅）與「錄影的字幕與支援偵測模組只以型別匯入翻譯檔且不匯入 next-intl」（AST 範本照 `lib/sync/sync-status.keys.test.ts`；實作前即綠：**regression guard**）；
   ② 新增 `nextjs-pickball/hooks/useRecordingSession.en.test.tsx`，it「英文語系開始錄影時字幕為英文」「錄影途中切換語系時字幕維持開始錄影時的語系」（假媒體替身照既有 `useRecordingSession.test.tsx`，可複製到新檔，不得改既有檔的替身）；
   ③ 允許清單刪除 `nextjs-pickball/lib/scoreboard/recording/captions.ts` 項目；
   單檔執行三檔（含 `i18n/hardcodedHan.test.ts`）貼出紅燈
+  > 紅燈（3 檔 failed、4 個 it 失敗、5 個綠）：`hardcodedHan` 列出 `captions.ts:16,21,25,28,30` 未涵蓋；`message-keys.test.ts`「字幕描述回傳 recording.caption 的 key…」收到字串 `"我方 7 : 5 對方\n對方發球 #2 · 左場"` 而非描述陣列；`useRecordingSession.en.test.tsx` 兩個 it 的 SRT 含中日韓字元。AST 守門 it 實作前即綠（regression guard）。
 - [ ] 3.2 GREEN（TDD）：新增 `i18n/message-descriptor.ts`（design D2 的 `MessageDescriptor<K>`）；`lib/scoreboard/recording/captions.ts` 的 `describeScoreCaption` 改回傳兩個描述（`CaptionKey` 以 `import type zhTW` 推導），移除 `TEAM_LABEL` 與中文；`hooks/useRecordingSession.ts` 以 `useTranslations("recording.caption")` 翻譯並在 `start()` 鎖定當下的翻譯函式（design D2）；新增 `tests/zh-text/captions.ts`（同名 `describeScoreCaption(state): string`，值讀自 zh-TW.json）；既有 `captions.test.ts`、`useRecordingSession.test.tsx` **只改 import**（既有測試檔變動清單第 1、2 項）；3.1 全綠，`captions.test.ts`、`useRecordingSession.test.tsx`、`session-store.test.ts`、`network-free.test.ts` 單檔綠；commit（`test:` 3.1、`feat:` 3.2 各一）
 - [ ] 3.3 RED（TDD）：`message-keys.test.ts` 新增 it「每種不支援錄影的原因都對應 recording namespace 的 key」；允許清單刪除 `nextjs-pickball/lib/scoreboard/recording/support.ts` 項目；單檔執行（含 `i18n/hardcodedHan.test.ts`）貼出紅燈
 - [ ] 3.4 GREEN（TDD）：`support.ts` 以 `RECORDING_SUPPORT_MESSAGE_KEYS` 取代 `RECORDING_SUPPORT_MESSAGES`（design D3）；`components/scoreboard/recording/RecordingPanel.tsx` 只改不支援說明那一處為 `useTranslations("recording.support")`（其餘文案留給 §5）；新增 `tests/zh-text/recording-support.ts`；既有 `support.test.ts` **只改 import**（第 3 項）；3.3 綠，`support.test.ts`、`RecordingPanel.test.tsx` 單檔綠；commit（`test:`、`feat:`）
