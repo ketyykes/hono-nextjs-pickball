@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 
-import { requestPrint, PRINT_BLOCKED_MESSAGE } from "./print-guard";
+import { requestPrint, PRINT_BLOCKED_MESSAGE } from "@/tests/zh-text/print-guard";
 
 describe("requestPrint", () => {
 	it("列印函式拋錯時判定為被阻擋並回傳繁體中文訊息", () => {
