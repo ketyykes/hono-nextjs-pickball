@@ -83,7 +83,8 @@ Depends on: §2
 
 Depends on: §2、§3
 
-- [ ] 4.1 RED（TDD）：新增 `components/scoreboard/TeamPanel.en.test.tsx`（it「英文語系的隊伍面板顯示英文標籤、目標分數與贏球按鈕」「已離開名單的球員依語系顯示佔位文字」，及 regression guard「中文語系的隊伍面板與變更前逐字相同」）、`components/scoreboard/ServeIndicator.en.test.tsx`（it「英文語系的發球指示顯示發球員編號與英文場邊」，及 regression guard「中文語系的發球指示與變更前逐字相同」）；允許清單刪除 `TeamPanel.tsx`、`ServeIndicator.tsx` 兩項；單檔執行貼出紅燈（兩個英文 it 與佔位 it 紅、守門紅；中文 it 綠並標 regression guard）
+- [x] 4.1 RED（TDD）：新增 `components/scoreboard/TeamPanel.en.test.tsx`（it「英文語系的隊伍面板顯示英文標籤、目標分數與贏球按鈕」「已離開名單的球員依語系顯示佔位文字」，及 regression guard「中文語系的隊伍面板與變更前逐字相同」）、`components/scoreboard/ServeIndicator.en.test.tsx`（it「英文語系的發球指示顯示發球員編號與英文場邊」，及 regression guard「中文語系的發球指示與變更前逐字相同」）；允許清單刪除 `TeamPanel.tsx`、`ServeIndicator.tsx` 兩項；單檔執行貼出紅燈（兩個英文 it 與佔位 it 紅、守門紅；中文 it 綠並標 regression guard）
+  > 紅燈（單檔帶 hardcodedHan.test.ts）：TeamPanel.en 的 3 個英文 it（含為補 plural 單數分支新增的「英文語系的隊伍面板分數為 1 分時使用單數」）與 ServeIndicator.en 的英文 it 紅（仍顯示「Us · 11 分制」「Server #2 · 左場」「已離開名單」）；hardcodedHan「原始碼中寫死的漢字都在允許清單內」紅並列出 TeamPanel.tsx:91/95/126/129、ServeIndicator.tsx:17；兩個中文 it 綠，標 regression guard。
 - [ ] 4.2 GREEN（TDD）：`TeamPanel.tsx` 改用 `useTranslations("scoreboard")`（`panel.*`、`missingPlayer`；`label` prop 不變）、`ServeIndicator.tsx` 改用 `serve.withServer`／`serve.sideOnly`；不得新增寬度斷點字級 class；4.1 全綠，`TeamPanel.contract.test.ts` 綠；commit（`test:`、`feat:`）
 - [ ] 4.3 RED（TDD）：新增 `components/scoreboard/ScoreboardSetup.en.test.tsx`（it「英文語系的設定列控制項與綁定模式標示為英文」，regression guard「中文語系的設定列與變更前逐字相同」）；允許清單刪除 `ScoreboardSetup.tsx`；單檔執行貼出紅燈
 - [ ] 4.4 GREEN（TDD）：`ScoreboardSetup.tsx` 改用 `scoreboard.setup.*` 與 `scoreboard.focus.*`；4.3 全綠；commit（`test:`、`feat:`）
