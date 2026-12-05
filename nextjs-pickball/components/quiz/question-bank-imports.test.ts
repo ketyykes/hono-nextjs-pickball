@@ -56,46 +56,57 @@ function isTypeOnlyImport(node: ts.ImportDeclaration): boolean {
 	return bindings.elements.length > 0 && bindings.elements.every((el) => el.isTypeOnly);
 }
 
+// 回傳以值（含 export … from、動態 import）指向題庫目錄的敘述
+function findBankValueImports(files: string[]): string[] {
+	const violations: string[] = [];
+
+	for (const filePath of files) {
+		const source = readFileSync(filePath, "utf-8");
+		const sourceFile = ts.createSourceFile(filePath, source, ts.ScriptTarget.Latest, true);
+		const displayName = relative(ROOT, filePath);
+
+		const visit = (node: ts.Node) => {
+			if (ts.isImportDeclaration(node) && ts.isStringLiteral(node.moduleSpecifier)) {
+				if (resolvesIntoBank(filePath, node.moduleSpecifier.text) && !isTypeOnlyImport(node)) {
+					violations.push(`${displayName}: ${node.getText(sourceFile)}`);
+				}
+			} else if (
+				ts.isExportDeclaration(node) &&
+				node.moduleSpecifier &&
+				ts.isStringLiteral(node.moduleSpecifier)
+			) {
+				// export … from 不算型別匯入的替代，指向題庫就是違規
+				if (resolvesIntoBank(filePath, node.moduleSpecifier.text)) {
+					violations.push(`${displayName}: ${node.getText(sourceFile)}`);
+				}
+			} else if (
+				ts.isCallExpression(node) &&
+				node.expression.kind === ts.SyntaxKind.ImportKeyword
+			) {
+				const [arg] = node.arguments;
+				if (arg && ts.isStringLiteralLike(arg) && resolvesIntoBank(filePath, arg.text)) {
+					violations.push(`${displayName}: ${node.getText(sourceFile)}`);
+				}
+			}
+			ts.forEachChild(node, visit);
+		};
+		visit(sourceFile);
+	}
+
+	return violations;
+}
+
 describe("client 端測驗模組的題庫匯入", () => {
 	it("client 端的測驗模組只以型別匯入題庫模組", () => {
 		const files = inspectedFiles();
 		expect(files.length).toBeGreaterThan(0);
+		const violations = findBankValueImports(files);
+		expect(violations, `違規敘述：\n${violations.join("\n")}`).toEqual([]);
+	});
 
-		const violations: string[] = [];
-
-		for (const filePath of files) {
-			const source = readFileSync(filePath, "utf-8");
-			const sourceFile = ts.createSourceFile(filePath, source, ts.ScriptTarget.Latest, true);
-			const displayName = relative(ROOT, filePath);
-
-			const visit = (node: ts.Node) => {
-				if (ts.isImportDeclaration(node) && ts.isStringLiteral(node.moduleSpecifier)) {
-					if (resolvesIntoBank(filePath, node.moduleSpecifier.text) && !isTypeOnlyImport(node)) {
-						violations.push(`${displayName}: ${node.getText(sourceFile)}`);
-					}
-				} else if (
-					ts.isExportDeclaration(node) &&
-					node.moduleSpecifier &&
-					ts.isStringLiteral(node.moduleSpecifier)
-				) {
-					// export … from 不算型別匯入的替代，指向題庫就是違規
-					if (resolvesIntoBank(filePath, node.moduleSpecifier.text)) {
-						violations.push(`${displayName}: ${node.getText(sourceFile)}`);
-					}
-				} else if (
-					ts.isCallExpression(node) &&
-					node.expression.kind === ts.SyntaxKind.ImportKeyword
-				) {
-					const [arg] = node.arguments;
-					if (arg && ts.isStringLiteralLike(arg) && resolvesIntoBank(filePath, arg.text)) {
-						violations.push(`${displayName}: ${node.getText(sourceFile)}`);
-					}
-				}
-				ts.forEachChild(node, visit);
-			};
-			visit(sourceFile);
-		}
-
+	// spec「題庫依語系分為資料模組」：英文題庫只取中文題庫的型別，不得以值匯入（否則兩份題庫綁在一起載入）
+	it("英文題庫只以型別匯入中文題庫", () => {
+		const violations = findBankValueImports([join(ROOT, "data/quiz/questions.en.ts")]);
 		expect(violations, `違規敘述：\n${violations.join("\n")}`).toEqual([]);
 	});
 });
