@@ -1,7 +1,7 @@
 // components/matchmaker/local-import-view.ts
 // 「匯入本機資料到雲端」與「雲端 JSON 匯入」共用的畫面文案與結果轉換。
 // 兩個入口的結果文案必須逐字相同（data-transfer delta spec），集中在這一處才不會各寫一份而漂移；
-// 本檔不匯入 next-intl，只回傳 matchmakerData 的 key＋參數，由元件翻譯。
+// 本檔只回傳 matchmakerData 的 key＋參數，由元件翻譯，不依賴翻譯函式庫。
 import type { MessageDescriptor } from "@/i18n/message-descriptor";
 import type zhTW from "@/messages/zh-TW.json";
 import type { AppendImportOutcome, LocalImportOutcome, LocalImportSummary } from "@/lib/sync/local-import";
