@@ -13,11 +13,18 @@ describe("首頁（中文語系逐字守門）", () => {
 		const ariaLabels = Array.from(container.querySelectorAll("[aria-label]")).map((element) =>
 			element.getAttribute("aria-label"),
 		);
-		// textContent 看不出強調標籤是否移位，所以另外逐一記錄這些元素各自包住的文字
+		// textContent 看不出強調標籤是否移位或被換成別的標籤，
+		// 所以逐一記錄這些元素的標籤名與各自包住的文字
 		const emphasis = Array.from(container.querySelectorAll("strong, h1 span, h2 span, p span")).map(
+			(element) => `${element.tagName.toLowerCase()}:${element.textContent}`,
+		);
+		// 整頁 text 一旦不同，快照差異只會是一大段字串；分段記錄能直接看出是哪一塊不同
+		const blocks = Array.from(container.firstElementChild?.children ?? []).map(
 			(element) => element.textContent,
 		);
+		// 分段必須完整涵蓋整頁文字，否則 blocks 會漏掉變動
+		expect(blocks.join("")).toBe(text);
 
-		expect({ text, ariaLabels, emphasis }).toMatchSnapshot();
+		expect({ text, ariaLabels, emphasis, blocks }).toMatchSnapshot();
 	});
 });

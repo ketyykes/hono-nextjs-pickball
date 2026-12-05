@@ -20,6 +20,7 @@ const ZH_DATA_MODULES = [
 	"twMarketPrices",
 ].map((name) => `${GUIDE_DATA_PREFIX}${name}.ts`);
 
+// 與 hardcodedHan.test.ts 的涵蓋判定同一語意：以 / 結尾為目錄前綴，否則整個路徑相等
 // 目錄項目（以 / 結尾）涵蓋其下所有檔案，否則只涵蓋同一路徑的單一檔案
 function isCovered(filePath: string): boolean {
 	return HARDCODED_HAN_ALLOWLIST.some((item) =>
@@ -39,8 +40,12 @@ describe("hardcodedHan 允許清單的指南資料項目", () => {
 			expect(item.removeIn, `${item.path} 應為永久項目`).toBeNull();
 		}
 
-		expect(isCovered(`${GUIDE_DATA_PREFIX}brands.en.ts`)).toBe(false);
-		expect(isCovered(`${GUIDE_DATA_PREFIX}skillLevels.en.ts`)).toBe(false);
-		expect(isCovered(`${GUIDE_DATA_PREFIX}guide-data.ts`)).toBe(false);
+		// 失敗時直接列出被誤涵蓋的路徑
+		const mustNotBeCovered = [
+			`${GUIDE_DATA_PREFIX}brands.en.ts`,
+			`${GUIDE_DATA_PREFIX}skillLevels.en.ts`,
+			`${GUIDE_DATA_PREFIX}guide-data.ts`,
+		];
+		expect(mustNotBeCovered.filter(isCovered)).toEqual([]);
 	});
 });
