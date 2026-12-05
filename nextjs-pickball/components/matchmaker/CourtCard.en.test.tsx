@@ -325,6 +325,9 @@ describe("CourtCard 英文語系", () => {
 		expect(tScoreEntry("teamScore", { team: "teamA" })).not.toBe(
 			tScoreEntry("teamScore", { team: "teamB" }),
 		);
+		// teamScore 的 select 分支與 matchmakerLabels.team 的隊名必須一致，兩份文案才不會各自漂移。
+		expect(tScoreEntry("teamScore", { team: "teamA" }).startsWith(en.matchmakerLabels.team.teamA)).toBe(true);
+		expect(tScoreEntry("teamScore", { team: "teamB" }).startsWith(en.matchmakerLabels.team.teamB)).toBe(true);
 		expect(screen.getByRole("button", { name: en.matchStage.scoreEntry.submit })).toBeTruthy();
 		expect(screen.getByRole("group", { name: tCourt("scoreGroup", { number: 2 }) })).toBeTruthy();
 
