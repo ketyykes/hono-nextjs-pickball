@@ -501,3 +501,9 @@ coordinator 2026-12-06 對 propose 時的待裁決事項結論（已併入上文
 待 apply 回填：
 
 1. **（apply §1.2 回填）對齊 main**：分支起點若已有其他 commit 動到本檔列出的檔案或主 spec 的三條 Requirement，以當時原文重做 difflib 比對與「現有原文」核對，不一致時停下回報。
+   - **結果（2026-12-06，分支起點 `a9d63c3b`＝`main` HEAD，分支上尚無其他 commit）：全部相符，未停下。**
+   - ① 「現有原文」核對：以 python 自本檔 Q1～Q7、G1～G9 的「現有原文」取出 45 個內容片段（「…」處切段），逐一比對 `git show HEAD:` 的 `questions{,.en}.ts`、`messages/{zh-TW,en}.json`（含 JSON 解析後的值）、`brands{,.en}.ts`：45／45 存在（另 3 個命中為檔名與 key 路徑字樣，非內容）。
+   - ② difflib：`quiz`「題庫依語系分為資料模組」差 −1／＋1 行、Scenario 4／4；`pickleball-guide-page`「首頁的英文語系呈現」差 −3／＋3 行（本文句尾例外、Scenario「中文首頁逐字不變」的 THEN 與驗收括註）、Scenario 6／6；「指南資料每語系一個模組並以結構一致性綁住」差 −1／＋1 行、Scenario 6／6；差異句皆為 Decision「delta spec」列出者，主 spec Scenario 無遺失。ADDED 本文 `len()`（去頭尾換行）：`quiz` 489、`pickleball-guide-page` 494（不含空白 465、469），皆 ≤ 500。
+   - ③ 既有測試檔重新 grep（`git ls-files` 310 檔，關鍵字與 key 路徑同「既有測試檔盤點」）：命中 10 檔——快照、`page.en.test.tsx`、`emojiFree.test.ts`、`Conclusion.test.tsx`、`sections.en-data.test.tsx`、`round.test.ts`、`reducer.test.ts`、`rules.test.ts`、`tw-market-label.test.ts`、`tests/e2e/i18n/guide.spec.ts`，全部在盤點表內，無清單外新命中；互動體驗中文快照無命中。
+   - ④ 中文首頁快照：八個中文 key 舊值（去 `<strong>`）與 JOOLA 舊 `origin` 各出現恰好 2 次。
+   - 規則依據查證：`/tmp/usap-rules-txt/rules.txt`（2026 USA Pickleball Official Rulebook 文字檔）存在；本檔「查證依據」引用的 34 段英文原文中，32 段逐字（正規化空白與引號後）存在，`5.B.4` 一段因規則書跨頁斷行只能前 60 字比對、內容相符，`Rockville's JOOLA` 為 WTOP 報導標題、非規則書。與 design 假設無不同。本 change 只改內容資料與翻譯檔、測試沿用既有 vitest 寫法，不涉及新的函式庫 API，無需 Context7 查詢。
