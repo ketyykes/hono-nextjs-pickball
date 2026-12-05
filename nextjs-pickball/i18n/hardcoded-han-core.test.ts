@@ -21,8 +21,9 @@ const EXPECTED_CORE_PATHS = [
 
 describe("hardcodedHan 允許清單的核心套件項目", () => {
 	it("核心套件的允許項目為 9 個逐檔永久項目且沒有待 core-error-codes 移除的項目", () => {
-		const coreItems = HARDCODED_HAN_ALLOWLIST.filter((item) =>
-			item.path.startsWith(CORE_SRC_PREFIX),
+		// 涵蓋核心 src 的上層目錄項目也要納入，否則加上 packages/ 之類的項目會讓整個核心重新永久免檢
+		const coreItems = HARDCODED_HAN_ALLOWLIST.filter(
+			(item) => item.path.startsWith(CORE_SRC_PREFIX) || CORE_SRC_PREFIX.startsWith(item.path),
 		);
 
 		expect(coreItems.map((item) => item.path).sort()).toEqual([...EXPECTED_CORE_PATHS].sort());
