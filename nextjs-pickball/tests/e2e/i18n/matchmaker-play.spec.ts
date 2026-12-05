@@ -20,7 +20,16 @@ const NARROW_WIDTHS = [320, 375] as const;
 
 const ENGLISH_NAMES = ["Amy", "Ben", "Cara", "Dan", "Eve"] as const;
 
-const tPlayersPage = createTranslator({ locale: "en", messages: en, namespace: "players.page" });
+// ICU 壞掉或缺 key 時 createTranslator 預設回傳 key 路徑，頁面也會顯示同一個 key 路徑，斷言會空洞通過；
+// 所以遇錯一律拋出
+const tPlayersPage = createTranslator({
+	locale: "en",
+	messages: en,
+	namespace: "players.page",
+	onError: (error) => {
+		throw error;
+	},
+});
 
 function buildTestPlayer(index: number) {
 	return {
@@ -198,7 +207,9 @@ test.describe("英文對戰頁與參賽者頁", () => {
 
 		const main = page.getByRole("main");
 		await expect(main.getByRole("heading", { level: 1, name: en.players.page.title })).toBeVisible();
-		await expect(main.getByText(tPlayersPage("count", { count: 1 }), { exact: true })).toBeVisible();
+		const singularCount = tPlayersPage("count", { count: 1 });
+		expect(singularCount, "count 為 1 應渲染單數形").not.toBe(tPlayersPage("count", { count: 2 }));
+		await expect(main.getByText(singularCount, { exact: true })).toBeVisible();
 		await expectNoCjk(main, "參賽者頁 main");
 
 		await main.getByRole("button", { name: en.players.page.add, exact: true }).click();
