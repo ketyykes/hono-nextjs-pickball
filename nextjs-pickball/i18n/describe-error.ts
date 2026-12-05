@@ -1,13 +1,13 @@
 // 前端顯示核心錯誤的單一入口：有錯誤碼且翻譯檔查得到時用當前語系文案，
 // 否則退回失敗結果自帶的 message。
 // 退回 message 而不是顯示 key：next-intl 缺 key 時預設回傳 `errors.xxx` 路徑字串並報錯，
-// 對使用者比中文更糟；這條路徑只服務沒有 errorCode 的其他失敗。
-// hooks 自行組成的失敗改帶 `messageKey`（不帶 message），由呼叫端以 `roundStore` 翻譯。
+// 對使用者比中文更糟；這條路徑服務沒有 errorCode、或錯誤碼尚未翻譯的失敗。
+// hooks 自行組成的失敗只帶 `messageKey`、不經過本函式，由呼叫端以 `roundStore` 翻譯。
 
 import type { useTranslations } from "next-intl";
 import type { CoreErrorCode, CoreErrorParams } from "@pickball/core/api/errors";
 
-/** 核心與 hooks 的失敗結果在結構上都符合此形狀，不必轉換。 */
+/** 核心的失敗結果在結構上符合此形狀，不必轉換；hooks 自組的失敗不帶 message，不屬此形狀。 */
 export interface DescribableError {
 	readonly message: string;
 	readonly errorCode?: CoreErrorCode;
