@@ -727,6 +727,13 @@ R9 持久化盤點：本棒範圍內沒有被存進 LocalStorage／D1 的 UI 文
 - **S2** proposal 的 i18n ADDED 名稱與條數不符、Impact 漏列改動檔。處置：修正。
 - **S3** tasks／execution-plan 的「design 清單 6 項」未計入第 7 項。處置：改為 7 項並註明（本次 docs commit）。
 
+### 第 4 輪（0／0／3，皆文件）
+
+- S1 test-plan 引用不存在的 tasks §8 → 改為 7.6 ①。
+- S2 proposal、overview 的 What Changes 補列 `data-section-nav` 列印隱藏、`visual-export.spec.ts` 定位與英文窄螢幕換行。
+- S3 tasks 7.4、7.5 歷史紀錄後各加「後續更新」一行（不改寫原紀錄）。
+- 以上由 coordinator 直接修正，只改文件，不影響 E2E gate。
+
 ### 不改的項目
 
 - `labels.ts` 的 JSDoc 過時與三個無使用者常數：屬 Non-Goal，列後續候選。

@@ -191,7 +191,7 @@
 | 登記的範圍 | tasks 7.4 閱讀紀錄：範圍總數 4，`shell`／`login` 成員與傳入位置與 Scenario「登記的範圍」相同 | unit |
 | 型別 | `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball -r exec tsc --noEmit` exit 0（含所有前端測試檔，驗證 design 變動清單第 3 項的 import 替換足夠） | unit |
 | 靜態產出 | build 後 `/[locale]/matchmaker`（含 players 等五頁）兩語系仍為 ● | integration |
-| preview 矩陣 | 最終 HEAD 跑 tasks §8 的 curl 矩陣 | integration |
+| preview 矩陣 | 最終 HEAD 跑 tasks 7.6 ① 的 curl 矩陣 | integration |
 
 ## Checklist
 

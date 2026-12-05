@@ -355,6 +355,7 @@ Depends on: §6
 > - 7.3：確認無 dev server（:3005、:8787 無 listener）後清 `.next`，雙鎖 build exit 0。路由表與 1.1 相同：`/[locale]/matchmaker` 與 data、history、players、stats 兩語系皆 ●；後端 `wrangler deploy --dry-run` 成功（Total Upload 2440.66 KiB）。
 > - 7.4 範圍檢查：
 >   - 既有測試檔變動恰為 design 清單 6 項（`client-namespaces.test.ts`、`section-nav.test.ts`、`useRoundStore.test.tsx`、`useRemoteRoundStore.test.tsx`、`page.errors.test.tsx`、`routing.spec.ts`）；其餘 15 個為新增檔。
+>   - 後續更新（coordinator，第 4 輪 verify 後）：第 1 輪 verify 追加變動清單第 7 項 `visual-export.spec.ts`（`fe4e850`），第 4 輪 verify 核對 diff 與表相符。
 >   - `pnpm-lock.yaml`、`package.json`、`packages/` 無差異；`openspec/specs`、`openspec/schemas`、`docs`、runbook 無差異。
 >   - `messages/en.json` 不含中日韓字元。
 >   - 允許清單相對 `main`：刪除 6 項（兩個 page、兩支 hook、兩個目錄項目），新增 27 項全被 `main` 的目錄項目涵蓋（收窄），其中永久項目恰為 `round-storage.ts`、`storage.ts`、`scoreboard-binding.ts` 三個。
@@ -389,6 +390,7 @@ Depends on: §6
 >   - W1（記錄、不在本棒修）：主 spec `match-stage`「計時器顯示與時間到提示」仍寫時間到文案為 `labels.ts` 的 `ROUND_TIMER_EXPIRED_MESSAGE`，與本棒 ADDED「`RoundTimerBanner` SHALL NOT 匯入該常數」封存後並存；核心 `labels.ts` 的 JSDoc 仍寫元件為使用者，且 `SWAP_PLAYER_LABEL`、`SWAP_PLAYER_NO_CANDIDATE_LABEL`、`ROUND_TIMER_OFF_LABEL` 已無任何使用者。design 以「`labels.ts` 不改」為 Non-Goal，列為後續候選（可併入 Open Questions 2 的「刪 `reason`」候選）。
 >   - 已處理：S1、S2 更新 `nextjs-pickball/CLAUDE.md`（補列仍匯入 `labels.ts` 的兩個 L6 lib 模組；選擇器規則改為「CSS 與產品程式碼不綁會翻譯的文字，英文 E2E 以 role 加翻譯檔值定位」）。
 >   - 記錄不修：S3 `PlayerForm` 以 `players` 取 `form.*`（粒度與他檔不一致，功能無誤）；S4 `levelsHint` 先行詞（同 design Open Questions 7，待 coordinator）；S5 `describeRoundFailure` 在 `page.tsx` 內，L6 若有第二個使用者再抽到 `i18n/`；S6 既有 `visual-export.spec.ts:390-393` 未先確認 nav 存在即斷言 `toBeHidden()`（非本棒程式碼）。
+>   - 後續更新（coordinator，第 4 輪 verify 後）：W1 已以 MODIFIED 處理（`48eb5e9`、`6f497c5`，見 design Open Questions 9）；S4 已結案（`d707d4f`，見 Open Questions 7）；S6 已修（`fe4e850`）。
 
 ### coordinator 段（合併前；verify 收斂後的最終 HEAD）
 

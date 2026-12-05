@@ -27,6 +27,8 @@ L7（首頁）會沿用這個模組。
   - `lib/matchmaker/scoreboard-binding.ts` 的鎖定原因是 spec 規定的 zh-TW 回傳值，也改為逐檔永久項目。
 - 新增英文 E2E `tests/e2e/i18n/matchmaker-play.spec.ts`（i18n project）：英文介面、mobile 視窗不溢出、HTML 帶出新 namespace。
   另修正既有 `routing.spec.ts` 以中文查元素的一條 test。
+- 區段導覽加 `data-section-nav="matchmaker"`，列印隱藏改用此屬性（`app/globals.css`，避免英文頁列印時導覽不隱藏），既有 `visual-export.spec.ts` 改以該屬性定位並先確認存在（第 1 輪 verify 授權）。
+- 英文窄螢幕版面：計時 radiogroup、區段導覽加 `flex-wrap`，`ScoreEntry` 送出按鈕 `shrink-0`、比分欄 `min-w-0`（英文窄螢幕與中文 337px 以下會換行）。
 - `app/[locale]/matchmaker/layout.tsx` 的註解補上 `errors` 與新 namespace。
 - 無 **BREAKING**。中文語系的畫面、網址、資料格式、LocalStorage 與 API 都不變（但書：區段導覽加 `flex-wrap` 後，中文在 337px 以下也會把「統計」換到第二列，中文分頁合計 290px、320 寬可用 288px；低於 match-stage 主 spec 支援下限 390px，版面正常且文字不變，接受）。
 

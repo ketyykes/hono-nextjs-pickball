@@ -31,7 +31,7 @@
 - `section-nav.ts` 回傳 `labelKey`，不再回傳中文 `label`。
 - 新增 `skillLevels.en.ts`（`skillLevelsEn`），L7 沿用。
 - 允許清單刪 4 項，兩個 matchmaker 目錄項目收窄為逐檔項目。
-- 新增英文 E2E 一支，修正 `routing.spec.ts` 一條以中文查元素的 test。
+- 新增英文 E2E 一支，修正 `routing.spec.ts` 一條以中文查元素的 test；`visual-export.spec.ts` 的列印隱藏改以 `data-section-nav` 定位。
 
 Before / after 對照（純文字）：
 
@@ -57,7 +57,7 @@ CLIENT_NAMESPACES       -> matchmaker: [sync, errors, matchmakerNav,
 
 ## UI Mockups
 
-英文對戰頁與參賽者頁在手機寬度（375px）下的主要區塊。版面不變，只換文字。State 3 與 State 5 是互動觸發的狀態。
+英文對戰頁與參賽者頁在手機寬度（375px）下的主要區塊。版面結構不變；英文窄螢幕下計時選項、區段導覽與比分列會換行。State 3 與 State 5 是互動觸發的狀態。
 
 ```
 === State 1: /en/matchmaker, before (Chinese UI) ===
