@@ -66,7 +66,7 @@ export function HistoryView() {
 	return (
 		<div className="flex flex-col gap-4">
 			{/* droppedCount > 0：讀取歷史紀錄時有損壞筆數被逐筆丟棄，SHALL NOT 靜默處理。
-			    樣式 class 與文案比照 app/matchmaker/players/page.tsx 既有的損毀提示區塊：
+			    樣式 class 與文案比照 app/[locale]/matchmaker/players/page.tsx 既有的損毀提示區塊：
 			    兩者分屬 player-roster／match-history 兩個不同
 			    capability，各自持有一份、不抽共用元件——抽象需要跨 capability 改動或
 			    新建第三個檔案，在只有兩個消費端且文案主詞本就不同（「參賽者資料」vs

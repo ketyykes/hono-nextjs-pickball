@@ -39,8 +39,8 @@ export function PlayerStatsTable({ stats }: PlayerStatsTableProps) {
 	const tLabels = useTranslations("matchmakerLabels");
 	// 最常搭檔／最常對手為 null（找不到）時顯示佔位文字，null 的顯示決策留在本檔。
 	const noRecord = t("table.noRecord");
-	// 標題列不構成 <table> 的可存取名稱，缺少名稱時螢幕閱讀器的表格清單只會讀到「表格」。
 	return (
+		// 標題列不構成 <table> 的可存取名稱，缺少名稱時螢幕閱讀器的表格清單只會讀到「表格」。
 		<Table aria-label={t("table.accessibleName")}>
 			<TableHeader>
 				<TableRow>

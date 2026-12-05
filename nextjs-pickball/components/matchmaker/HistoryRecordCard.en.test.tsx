@@ -140,7 +140,7 @@ describe("HistoryRecordCard 英文語系", () => {
 		] as const;
 		for (const [composition, text] of compositions) {
 			const { unmount } = render(
-				<HistoryRecordCard entry={buildDoublesEntry({ doublesComposition: composition } as never)} />,
+				<HistoryRecordCard entry={buildDoublesEntry({ doublesComposition: composition })} />,
 			);
 			expect(screen.getByText("雙打")).not.toBeNull();
 			expect(screen.getByText(text)).not.toBeNull();

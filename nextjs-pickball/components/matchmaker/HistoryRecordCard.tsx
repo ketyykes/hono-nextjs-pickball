@@ -11,22 +11,38 @@ export interface HistoryRecordCardProps {
 	entry: MatchHistoryEntry;
 }
 
-// 對戰時間以裝置時區、帶語系格式化，供人眼閱讀；<time dateTime> 另外保留原始 ISO 字串
-// 供機器可讀與測試斷言。刻意不設 timeZone、不用 useFormatter：卡片時間要與 CSV 的裝置時區一致，
-// 且本元件只在 hydration 後才渲染，伺服器輸出不會帶建置機時區的字串。
-// hourCycle 固定 h23，zh-TW 才會輸出與舊版手寫格式相同的 YYYY/MM/DD HH:mm。
-function formatPlayedAt(playedAt: string, locale: string): string {
-	return new Intl.DateTimeFormat(locale, {
+// 長清單每張卡都要格式化，Intl.DateTimeFormat 的建立成本不低，故依語系快取、不在每次 render 重建。
+const playedAtFormatters = new Map<string, Intl.DateTimeFormat>();
+
+function getPlayedAtFormatter(locale: string): Intl.DateTimeFormat {
+	const cached = playedAtFormatters.get(locale);
+	if (cached) {
+		return cached;
+	}
+	const formatter = new Intl.DateTimeFormat(locale, {
 		year: "numeric",
 		month: "2-digit",
 		day: "2-digit",
 		hour: "2-digit",
 		minute: "2-digit",
 		hourCycle: "h23",
-	})
-		.format(new Date(playedAt))
-		// 較新的 ICU 會在 zh-TW 的日期與時間之間放細空白（U+2009），與 CSV 日期欄及舊格式的半形空白不同，統一換回
-		.replace(/[\u2009\u202f\u00a0]/g, " ");
+	});
+	playedAtFormatters.set(locale, formatter);
+	return formatter;
+}
+
+// 對戰時間以裝置時區、帶語系格式化，供人眼閱讀；<time dateTime> 另外保留原始 ISO 字串
+// 供機器可讀與測試斷言。刻意不設 timeZone、不用 useFormatter：卡片時間要與 CSV 的裝置時區一致，
+// 且本元件只在 hydration 後才渲染，伺服器輸出不會帶建置機時區的字串。
+// hourCycle 固定 h23，zh-TW 才會輸出與舊版手寫格式相同的 YYYY/MM/DD HH:mm。
+function formatPlayedAt(playedAt: string, locale: string): string {
+	return (
+		getPlayedAtFormatter(locale)
+			.format(new Date(playedAt))
+			// 較新的 ICU 會在 zh-TW 的日期與時間之間放細空白（U+2009），與舊版手寫格式的半形空白不同；
+			// 各瀏覽器的 ICU 版本也不同，統一換回半形空白以維持 YYYY/MM/DD HH:mm 逐字不變
+			.replace(/[\u2009\u202f\u00a0]/g, " ")
+	);
 }
 
 // 單一隊伍區塊：球員姓名一律取自紀錄內的姓名快照（team.players[].name），SHALL NOT
