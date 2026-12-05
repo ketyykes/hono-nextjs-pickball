@@ -4,7 +4,7 @@
 
 把首頁指南九處、測驗題庫七題與 2026 USA Pickleball Official Rulebook 不符的敘述改正，中英文同步修改；每一處都先寫「新說法存在、舊說法不存在」的失敗測試再改內容。這是使用者 2026-12-06 授權修改中文內容的勘誤 change（runbook R1），排在 L8 之後、L9 開放英文入口之前。
 
-**Size**: medium — 影響 2 個 capability（`quiz`、`pickleball-guide-page`），tasks 14 項，無新依賴、無架構變更。
+**Size**: medium — 影響 2 個 capability（`quiz`、`pickleball-guide-page`），tasks 15 項（含 verify 第 1 輪新增的 4.8），無新依賴、無架構變更。
 **Frontend involved**: yes — 首頁與測驗頁的可見文字改變（版面與互動不變），附 UI Mockups。
 **DB schema touched**: no — 只改靜態資料模組與翻譯檔，不碰 D1、LocalStorage 與 API。
 **Data migration**: no — 題庫與指南是原始碼內的靜態資料，沒有使用者資料要轉換。
