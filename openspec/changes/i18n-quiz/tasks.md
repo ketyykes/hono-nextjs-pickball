@@ -94,7 +94,8 @@ Depends on: §3
 - [x] 4.7 E2E 驗收（合併前 gate）：新增 `nextjs-pickball/tests/e2e/i18n/quiz.spec.ts`，四個 test 名稱逐字照 test-plan（「英文測驗頁完整作答流程皆為英文且回到指南導向 /en」「英文測驗頁 HTML 只帶英文題庫，中文測驗頁只帶中文題庫」「測驗翻譯只序列化進測驗頁」「英文測驗頁在手機寬度不出現水平捲動」）；寫法照 design「E2E 與執行時機」（期望文字讀自 `@/messages/en.json` 與兩個題庫模組；console 監聽比照 `tests/e2e/specs/quiz.spec.ts`；手機寬度以 `test.use({ viewport: { width: 375, height: 667 } })` 放在獨立 `describe`）；
   **SHALL NOT 用 `waitForTimeout`**；只做 tsc 與 `playwright test --list tests/e2e/i18n/quiz.spec.ts`（列出 4 條，`i18n` project），**不執行**；commit（`test:`）
   - E2E 驗收（合併前 gate），未執行、不宣稱紅燈：`playwright test --list tests/e2e/i18n/quiz.spec.ts` 列出 4 條（`[i18n]`，名稱逐字照 test-plan）；tsc exit 0；eslint 0 errors
-- [ ] 4.8 REFACTOR：檢查 `QuestionCard`、`ResultScreen` 與兩支 locale 測試有無重複的取題或渲染樣板；無壞味道註記 skipped
+- [x] 4.8 REFACTOR：檢查 `QuestionCard`、`ResultScreen` 與兩支 locale 測試有無重複的取題或渲染樣板；無壞味道註記 skipped
+  - skipped：兩支 locale 測試各自只有一組 helper（`pickShuffled`／`renderCard`、`renderResult`），彼此沒有共用的取題或渲染樣板；元件本體無重複，無壞味道
 
 ## 5. 允許清單（quiz）
 
