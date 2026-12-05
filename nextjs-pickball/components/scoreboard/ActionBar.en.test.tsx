@@ -24,6 +24,8 @@ describe("ActionBar 英文語系", () => {
 		expect(undo.getAttribute("aria-label")).toBe("Undo last point");
 		expect(reset.getAttribute("aria-label")).toBe("Reset match");
 		expect(record.getAttribute("aria-label")).toBe("Open recording");
+		expect(reset.textContent).toBe(en.scoreboard.actions.reset);
+		expect(record.textContent).toBe(en.recording.entry.text);
 		expect(view.container.textContent).not.toMatch(CJK_PATTERN);
 
 		await user.click(reset);

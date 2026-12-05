@@ -82,6 +82,9 @@ describe("Scoreboard 英文語系", () => {
 		expect(screen.getByText(en.scoreboard.teams.them)).toBeTruthy();
 		expect(screen.getByText("Us")).toBeTruthy();
 		expect(screen.getByText("Them")).toBeTruthy();
+		// 以分數區分隊伍，確認標籤沒有掛到另一隊（替身 state 為我方 2 分、對方 3 分）
+		expect(screen.getByRole("button", { name: "Rally to Us, 2 points" })).toBeTruthy();
+		expect(screen.getByRole("button", { name: "Rally to Them, 3 points" })).toBeTruthy();
 
 		// 發球權換到對方、分數不變
 		advance(view, buildStep({ servingTeam: "them", serverNumber: 1 }, 1));
@@ -113,6 +116,10 @@ describe("Scoreboard 英文語系", () => {
 
 		advance(view, buildStep({ servingTeam: "them", serverNumber: 2 }, 2));
 		expect(screen.getByText("換發球員 #2")).toBeTruthy();
+
+		// 發球權由對方換回我方、分數不變
+		advance(view, buildStep({ servingTeam: "us", serverNumber: 1 }, 3));
+		expect(screen.getByText("Side Out · 換我方發球")).toBeTruthy();
 
 		await user.click(screen.getByRole("button", { name: "進入專注模式" }));
 		expect(screen.getByRole("button", { name: "退出專注模式" })).toBeTruthy();

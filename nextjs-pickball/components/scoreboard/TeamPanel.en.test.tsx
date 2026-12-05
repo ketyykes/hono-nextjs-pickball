@@ -41,6 +41,19 @@ describe("TeamPanel 英文語系", () => {
 		expect(view.container.textContent).not.toMatch(CJK_PATTERN);
 		expect(button.getAttribute("aria-label")).not.toMatch(CJK_PATTERN);
 		expect(score.getAttribute("aria-label")).not.toMatch(CJK_PATTERN);
+		view.unmount();
+
+		// 目標分數不是預設的 11 時，名稱行要跟著變
+		const fifteen = render(
+			<TeamPanel
+				team="us"
+				label={label}
+				state={buildState(3, { targetScore: 15 })}
+				disabled={false}
+				onWinRally={noop}
+			/>,
+		);
+		expect(fifteen.container.querySelector(".font-outfit")?.textContent).toContain("Play to 15");
 	});
 
 	it("英文語系的隊伍面板分數為 1 分時使用單數", () => {
