@@ -104,6 +104,7 @@
     寫入為 3 條的 batch：回合寫入 → 提高版本下限 → 刪除孤兒分槽
   - `GET /slots`（清單）、`GET /slots/:matchId`（單筆，不存在回 `{ data: null, version: 0 }`）、`PUT /slots/:matchId`（path 的 `matchId` 必須等於 `data.matchId`，否則 400；版本不符 409）。**`GET /slots` 的 `orderBy`（依 `match_id`）必須保留**：不排序時 `ANALYZE` 後查詢計畫可能改變回傳順序
   - `POST /round/matches/:matchId/score`（body `{ scoreA, scoreB, roundVersion }`）：後端權威，以核心套件純函式計算評分，在**同一個 batch** 內更新四位球員評分、回合完成狀態、寫歷史、刪除該場分槽（刪除之前先提高版本下限）；不合法（`empty-field`、`invalid-number`、`negative-score`、`tie`）回 400；`match-not-found`、`already-completed`、`scoring-failed`、版本條件不成立或同一場次已有歷史回 409。由「多表寫入用整批守衛」保護
+  - **錯誤回應慣例**：`{ error }` 的 `error` 是傳輸層類別（`API_ERROR_CODES`：`INVALID_BODY`、`VERSION_CONFLICT` 等），回應**不得含給人讀的文字**。失敗來自核心時（目前只有送出比分）另帶 `code`（核心 `errorCode`，型別 `ApiErrorBody["code"]`＝`CoreErrorCode`，值即前端 `errors` 的 key），如 `{ "error": "INVALID_BODY", "code": "score.emptyField" }`；回合不存在、版本不符、整批守衛失敗、歷史主鍵衝突與 schema 不符等非核心造成的錯誤只回 `{ error }`。錯誤碼一律從核心結果傳過來，後端不另建常數或對照表（`test/matchmaker-score-error-code.test.ts`）
   - `POST /reset` 的 batch 刪除四張表，共 5 條（含第一條提高版本下限，見上方名單 API）
   - **新增或修改使用者資料端點時須遵守**：
     1. **歷史只增不改**：歷史沒有 PUT 更新，只能以 import 式附加寫入；讀取走 `GET /api/matchmaker/history`（見下方「matchmaker 歷史讀取 API」）。前端 `buildRemoteBackupSnapshot()` 的 `history` 取自雲端

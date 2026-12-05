@@ -121,10 +121,10 @@ Depends on: §2
 
 Depends on: §2、§3、§4、§5、§6
 
-- [ ] 7.1 設定層：`packages/pickball-core/CLAUDE.md` 新增「錯誤碼」段：命名規則 `<領域>.<原因>`、錯誤碼即 `errors` 的 key、新增使用者可見失敗 MUST 同步加 `CORE_ERROR_CODES`／兩份翻譯／`round-error-codes.test.ts` 表格、參數只放語言中立的值、開發者訊息不配碼、`labels.ts` 為 zh-TW 參考值且不新增標籤
-- [ ] 7.2 設定層：`hono-pickball/CLAUDE.md` 補錯誤回應慣例：`{ error }` 為傳輸層類別、核心失敗另帶 `code`、回應不得含給人讀的文字
-- [ ] 7.3 設定層：`nextjs-pickball/CLAUDE.md`「多語系（i18n）」段新增一條：顯示核心錯誤一律經 `@/i18n/describe-error` 的 `describeError`；`errors` 只登記在 `CLIENT_NAMESPACES.matchmaker`（L4～L6 在其他範圍的 client 元件顯示核心錯誤時，再把 `errors` 加進該範圍，並以 delta MODIFIED「client 元件只收到所需的 namespace」同步範圍內容與 `client-namespaces.test.ts` 的期望）；與 L2 寫入的 `CLIENT_NAMESPACES` 跨棒注意銜接，不重寫 L2 的段落
-- [ ] 7.4 驗收（指令）：三份文件與 design 的 Decision 一致；commit（`docs:`）
+- [x] 7.1 設定層：`packages/pickball-core/CLAUDE.md` 新增「錯誤碼」段：命名規則 `<領域>.<原因>`、錯誤碼即 `errors` 的 key、新增使用者可見失敗 MUST 同步加 `CORE_ERROR_CODES`／兩份翻譯／`round-error-codes.test.ts` 表格、參數只放語言中立的值、開發者訊息不配碼、`labels.ts` 為 zh-TW 參考值且不新增標籤
+- [x] 7.2 設定層：`hono-pickball/CLAUDE.md` 補錯誤回應慣例：`{ error }` 為傳輸層類別、核心失敗另帶 `code`、回應不得含給人讀的文字
+- [x] 7.3 設定層：`nextjs-pickball/CLAUDE.md`「多語系（i18n）」段新增一條：顯示核心錯誤一律經 `@/i18n/describe-error` 的 `describeError`；`errors` 只登記在 `CLIENT_NAMESPACES.matchmaker`（L4～L6 在其他範圍的 client 元件顯示核心錯誤時，再把 `errors` 加進該範圍，並以 delta MODIFIED「client 元件只收到所需的 namespace」同步範圍內容與 `client-namespaces.test.ts` 的期望）；與 L2 寫入的 `CLIENT_NAMESPACES` 跨棒注意銜接，不重寫 L2 的段落
+- [x] 7.4 驗收（指令）：三份文件與 design 的 Decision 一致；commit（`docs:`）（leader 逐條對照 Decision「錯誤碼命名」「新增 errorCode／errorParams」「錯誤碼目錄放在 api/errors.ts」「參數只放語言中立的值」「只給開發者看的訊息不配碼」「labels.ts 的處置」「單一入口」「errors 追加進 matchmaker 範圍」「後端回應的 code」「允許清單收窄」；`nextjs-pickball/CLAUDE.md` 另把 L2 段落中 `matchmaker` 範圍的事實由 `sync` 同步為 `sync`、`errors`，「清單只減不增」補上涵蓋範圍判定，其餘 L2 文字未改）
 
 ## 8. 指令驗收（leader；8.6 由 coordinator）
 
