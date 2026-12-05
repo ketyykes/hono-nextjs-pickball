@@ -142,4 +142,6 @@ Depends on: §2～§7
 > - 8.4：既有測試檔變動只有 `hono-pickball/test/matchmaker-score.test.ts`（一個 `toEqual` 期望值）與 `nextjs-pickball/lib/matchmaker/round.test.ts`（第 1791 行鍵集合）；其餘 10 個測試檔皆為新增；`pnpm-lock.yaml`／`package.json`、`openspec/specs`、`openspec/schemas`、`docs`、runbook 對 main 無差異；`en.json` 無中日韓字元。
 > - 8.5：`playwright test --list tests/e2e/i18n/core-errors.spec.ts` 列出 2 條（`[i18n]`）；`openspec validate core-error-codes --strict` 通過；勾選 32／33（未勾者僅 8.6，屬 coordinator），每個已勾的 TDD／驗收 task 皆有對應 commit（見各組紀錄）。
 
+> **Final Code Review（opus）**：APPROVED，無必修。checklist 四項皆通過（命名、欄位、`describeError` 用法三端與三份 CLAUDE.md 一致；後端與前端產品碼無 `score.*` 等錯誤碼字面量；diff ⊆ Impact、禁改路徑無變動；測試檔數前端 +5、後端 +1、核心 +3，既有測試只動 2 處）。各組留下的可選建議判定：`ApiErrorBody.error` 的 readonly、`join("、")` 重複（留 L6）、params 測試縮窄（前面已有斷言，不會略過）、後端非核心錯誤無 `code` 斷言、`layout.tsx` 註解（留 L5）、`toSample` 索引，皆不修。採納兩項順手修：`score-repository.ts` 註解補「回合不存在」（只改註解）、`packages/pickball-core/CLAUDE.md` 的「新增失敗須同步」清單補齊並寫明守門範圍（只漏核心表格不會轉紅）。修後 hono typecheck exit 0。
+
 - [ ] 8.6 E2E 驗收（合併前 gate）：coordinator 在 verify 收斂後的最新 HEAD 雙鎖跑全瀏覽器 gate（runbook「標準流程」5a），`i18n` project 必須含 `core-errors.spec.ts` 兩條全綠；結果記於本 task 後方

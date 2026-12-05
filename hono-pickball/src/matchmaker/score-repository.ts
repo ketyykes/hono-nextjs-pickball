@@ -23,7 +23,7 @@ export interface SubmitScoreForUserInput {
 
 /**
  * invalid 對應 400（比分格式錯誤），conflict 對應 409（版本、場次狀態或歷史主鍵衝突）。
- * code 只在失敗源自核心時才有；版本不符、整批守衛與主鍵衝突不是核心造成，一律省略該鍵。
+ * code 只在失敗源自核心時才有；回合不存在、版本不符、整批守衛與主鍵衝突不是核心造成，一律省略該鍵。
  */
 export type SubmitScoreOutcome =
 	| { kind: "ok"; value: SubmitScoreResponse }
