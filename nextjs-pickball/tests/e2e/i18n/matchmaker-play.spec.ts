@@ -109,7 +109,7 @@ async function expectNoCjk(locator: Locator, label: string): Promise<void> {
 
 // 列出溢出的元素文字：失敗時能直接看出是哪顆按鈕
 async function findOverflowingControls(region: Locator): Promise<string[]> {
-	return region.locator("button, [role=combobox]").evaluateAll((elements) =>
+	return region.locator("button, a, [role=combobox]").evaluateAll((elements) =>
 		elements
 			.filter((element) => element.scrollWidth > element.clientWidth)
 			.map((element) => `${(element.textContent ?? "").trim()} (${element.scrollWidth} > ${element.clientWidth})`),
