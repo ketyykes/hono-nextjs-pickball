@@ -44,7 +44,8 @@
 
 Depends on: §1
 
-- [ ] 2.1 RED（TDD）：新增 `nextjs-pickball/data/quiz/questions.en.test.ts`，三個 it 照 test-plan（「英文題庫與中文題庫的題目 id、題型、選項數與正解逐題一致」「英文題庫的題目、選項與解說皆為非空且不含中日韓字元」「英文題庫 serve-04 同樣反映廢除 Let serve 的新規」；`QUESTION_BANK` 從 `./questions`、`QUESTION_BANK_EN` 從 `./questions.en` 匯入，`CJK_PATTERN` 從 `@/tests/cjk`；失敗訊息帶題目 id）；單檔執行貼出紅燈（`./questions.en` 不存在）
+- [x] 2.1 RED（TDD）：新增 `nextjs-pickball/data/quiz/questions.en.test.ts`，三個 it 照 test-plan（「英文題庫與中文題庫的題目 id、題型、選項數與正解逐題一致」「英文題庫的題目、選項與解說皆為非空且不含中日韓字元」「英文題庫 serve-04 同樣反映廢除 Let serve 的新規」；`QUESTION_BANK` 從 `./questions`、`QUESTION_BANK_EN` 從 `./questions.en` 匯入，`CJK_PATTERN` 從 `@/tests/cjk`；失敗訊息帶題目 id）；單檔執行貼出紅燈（`./questions.en` 不存在）
+  - 紅燈：單檔 `data/quiz/questions.en.test.ts`：`Test Files  1 failed (1)`、`Tests  no tests`；失敗原因 `Failed to resolve import "./questions.en" from "data/quiz/questions.en.test.ts". Does the file exist?`
 - [ ] 2.2 GREEN（TDD）：新增 `nextjs-pickball/data/quiz/questions.en.ts`：`import type { Question } from "./questions"`、`export const QUESTION_BANK_EN: readonly Question[]`，25 題內容**逐字照 design「英文題庫（逐字稿）」**（順序、`id`、`type`、選項順序、`correctIndex`／`correct` 與中文相同；分類註解比照中文檔以英文或繁中寫「球場規則（4 題）」等分段說明）；`data/quiz/questions.ts` **不改**；2.1 綠、既有 `data/quiz/questions.test.ts` 綠（零修改）；tsc exit 0；commit（`test:` 2.1、`feat:` 2.2 各一）
 - [ ] 2.3 RED（TDD）：新增 `nextjs-pickball/data/quiz/question-bank.test.ts`，it「依語系回傳對應的題庫」（`toBe` 同一參照）；單檔執行貼出紅燈（`./question-bank` 不存在）
 - [ ] 2.4 GREEN（TDD）：新增 `nextjs-pickball/data/quiz/question-bank.ts`：`QUESTION_BANKS: Record<Locale, readonly Question[]>`（`Locale` 以 `import type` 取自 `@/i18n/routing`）與 `getQuestionBank(locale)`，檔頭繁中註解寫明「只在 server 端呼叫；client 模組匯入會把所有語系的題庫打進 bundle」；2.3 綠；tsc exit 0；commit（`test:`、`feat:`）；REFACTOR skipped（無壞味道則註記）
