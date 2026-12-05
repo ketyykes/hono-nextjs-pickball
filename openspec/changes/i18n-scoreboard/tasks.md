@@ -133,6 +133,10 @@ Depends on: §4、§5
 - [x] 6.4 E2E 驗收（合併前 gate）：既有 `nextjs-pickball/tests/e2e/recording/i18n-leave.spec.ts` 的中文選取器改為 `@/messages/en.json` 的值、`RECORDING_TIMER` 改為 `/Recording \d{2}:\d{2} \/ \d{2}:\d{2}/`（既有測試檔變動清單第 4 項；test 名稱、導向與 404 排除斷言不變）；只跑 tsc 與 `--list`；commit（`test:`，6.2～6.4 可合併為一個）
   > E2E 驗收（合併前 gate），未執行：tsc exit 0；`--list tests/e2e/recording/i18n-scoreboard-recording.spec.ts tests/e2e/recording/i18n-leave.spec.ts` 共 3 條（2 + 1），皆為 `[recording]` project。
 
+> **E 組紀錄（leader）**：Implementer（sonnet）`f26d475`（6.1，regression guard，加入即綠）、`fe08db3`（6.2～6.4）。leader 審前退回 1 項：計分板頁沒有 `main` landmark（`Scoreboard.tsx` 根節點為 `div`），`page.locator("main")` 在 gate 必失敗 → leader 修正 delta spec 與 test-plan（`f15476a`，design Open Questions 第 9 項），Implementer 改為掃 `body` 內 `header` 以外的可見文字與按鈕名稱（`e69041c`）。
+> Stage 1（sonnet）APPROVED：test 名稱逐字、test-plan 各列落實、locator 逐一對照原始碼皆對得上；`--list` 6 條（i18n）／3 條（recording）。
+> Stage 2（opus）APPROVED：6.1 獨立 mutation 9 項全部轉紅（其中加回上層目錄 `nextjs-pickball/lib/`、`nextjs-pickball/components/` 只有新 guard 抓得到，既有過期檢查抓不到），對照組（重排順序）綠；E2E 靜態推演（綁定 seed 形狀、hydration 等待、strict mode、SSR 標記、錄影下載、CJK 掃描函式）皆成立。採納可選建議：CJK test 點擊後以 `getByLabel(/^Us: 1 point$/)` 確認得分真的計入（leader，`test:` commit）。**gate 風險**：英文四種 viewport＋專注模式首次量版面；懸浮框 `scrollWidth` 檢查為新增項目、直向右欄約 210px 可能踩線；錄影版面 test 8 輪迴圈在 30 秒逾時下偏緊（同既有中文版）。REFACTOR：無壞味道，skipped。
+
 ## 7. 文件（設定層，leader）
 
 Depends on: §2～§6

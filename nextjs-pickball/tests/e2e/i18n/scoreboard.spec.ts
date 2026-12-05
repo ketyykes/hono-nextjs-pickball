@@ -188,6 +188,8 @@ test.describe("英文計分板", () => {
 		const rallyUs = page.getByRole("button", { name: RALLY_US });
 		await expect(rallyUs).toBeVisible();
 		await rallyUs.click();
+		// 「Won rally +」在點擊前就可見，改以分數確認這一分真的計入、畫面已進入得分後的狀態
+		await expect(page.getByLabel(/^Us: 1 point$/)).toBeVisible();
 		await expect(page.getByText(en.scoreboard.panel.winRally).first()).toBeVisible();
 
 		expect(await visibleTextOutsideHeader(page), "header 以外的可見文字").not.toMatch(CJK_PATTERN);
