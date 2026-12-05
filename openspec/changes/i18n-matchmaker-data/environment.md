@@ -37,8 +37,16 @@ python3 /Users/m2_24gb/Desktop/project/mini4wd/app/scripts/heavy.py --label next
 
 ## Verification
 
-- **Baseline tests**：（apply tasks 1.1 回填：三個 workspace 的檔數／測試數、三段型別檢查、lint errors／warnings、`playwright test --list` 各 project 數量、清 `.next` 後 build 的前端路由表、`pnpm install` 後 lockfile 是否零變動）
-- **Initial commit hash**：（apply tasks 1.1 回填：分支建立時的 `main` HEAD，須含 L4、L5 的合併與封存 commit）
+- **Baseline tests**（tasks 1.1，2026-12-05，leader；`main@a2408ea`）：
+  - `pnpm install` 後 lockfile 與工作樹零變動。
+  - `pnpm test`（雙鎖）：前端 194 檔／1395 測試、後端 29／240、核心 13／36，全綠。
+  - 型別：`pnpm -r exec tsc --noEmit`、`hono-pickball typecheck`、`pickball-core typecheck` 皆 exit 0。
+  - lint：0 errors／3 warnings。
+  - `playwright test --list`：總數 964（chromium／firefox／webkit／mobile-chrome／mobile-safari 各 173、user-data 49、recording 11、i18n 39）；`matchmaker-data-transfer.spec.ts`＋`user-data/roster-sync.spec.ts` 共 87。
+  - build（清 `.next` 後雙鎖）：前端路由表 `ƒ /_not-found`、`● /[locale]`、`ƒ /[locale]/health`、`● /[locale]/login`、`● /[locale]/matchmaker`（含 `data`、`history`、`players`、`stats`）、`● /[locale]/quiz`、`ƒ /[locale]/scoreboard`、`● /[locale]/tour`、`ƒ /api/[[...route]]`、`ƒ Proxy (Middleware)`；後端 dry-run 成功。
+  - payload 基線（`next start`，HTML gzip 位元組）：`/matchmaker` 8354、`/en/matchmaker` 7748、`/matchmaker/data` 9159、`/en/matchmaker/data` 8803、`/matchmaker/history` 8271、`/en/matchmaker/history` 7743。
+  - 註：lint、build、payload 因重負載鎖被其他專案長時間占用，改在 `git archive a2408ea` 的 `/tmp` 副本（`node_modules` 以 `cp -RP` 複製、`@pickball/core` realpath 在副本內）執行，程式碼與分支起點相同；同時間 A 組已在主 repo 開工，故不在主 repo 量。
+- **Initial commit hash**：`a2408ea`（`main`；含 L4 合併 `3446e89`／封存 `eb7990d`、L5 合併 `0473c9f`／封存 `9779fa0`）
 - **Worktree path** (absolute): `/Users/m2_24gb/Desktop/project/nextjs-pickball`（主 repo，非 linked worktree）
 
 ## Teardown

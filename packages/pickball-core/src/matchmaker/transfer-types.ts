@@ -51,7 +51,7 @@ export const TRANSFER_MESSAGES = {
 	// 故此則以函式形式帶入，而非固定字串；訊息仍固定寫成「＜發生了什麼＞。＜目前資料
 	// 狀態＞。請＜下一步＞。」三段式，與其餘四則同一語氣。
 	missingRosterCsvHeaders(missing: readonly string[]): string {
-		return `CSV 標題列缺少必填欄位：${missing.join("、")}。缺少的欄位無法對應到任何一行資料，因此整份 CSV 未被匯入。請於標題列補齊缺少的欄位名稱後重新匯入。`;
+		return `CSV 標題列缺少必填欄位：${missingRosterCsvHeadersParams(missing).headers}。缺少的欄位無法對應到任何一行資料，因此整份 CSV 未被匯入。請於標題列補齊缺少的欄位名稱後重新匯入。`;
 	},
 } as const;
 

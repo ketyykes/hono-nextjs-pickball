@@ -2,13 +2,11 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { requestPrint } from "@/lib/matchmaker/print-guard";
 import type { ExportScene } from "@/lib/matchmaker/export-scene";
-
-// 目前回合不存在時的說明文字（停用不隱藏，disabled 狀態必須解釋
-// 下一步該做什麼，比照 RoundControls.tsx／EmptyStage.tsx 既有的「停用並說明原因」寫法）。
-const NO_ROUND_DESCRIPTION = "需先產生本輪對戰才能匯出。";
+import type { RequestPrintResult } from "@/lib/matchmaker/print-guard";
 
 // 欄位不加 readonly：components/matchmaker/ 既有十個 props 介面（RestingPanelProps、
 // CourtCardProps、RoundControlsProps 等）一律不在欄位上加，只在陣列元素型別用
@@ -27,9 +25,11 @@ export interface ExportActionsProps {
 // 的分層），也不做任何比分／勝方／姓名的字串組裝——那些全在 ExportScene 內完成
 // （ExportScene 是唯一的內容真相來源）。
 export function ExportActions({ scene, fileName, exportJpg, printer }: ExportActionsProps) {
-	// 列印被阻擋時的提示訊息；null 代表目前沒有提示，MUST 在每次點擊列印時重新判定
+	const t = useTranslations("matchmakerExport");
+	// 列印被阻擋時的提示訊息 key；null 代表目前沒有提示，MUST 在每次點擊列印時重新判定
 	// （成功時清除前一次的錯誤訊息，spec：列印成功時 MUST NOT 顯示任何錯誤訊息）。
-	const [printMessage, setPrintMessage] = useState<string | null>(null);
+	// 存 descriptor 而非翻譯後的字串，翻譯留在 render，與其他 descriptor 消費端一致。
+	const [printMessage, setPrintMessage] = useState<Extract<RequestPrintResult, { ok: false }>["message"] | null>(null);
 	// JPG 匯出進行中旗標：繪製與編碼是非同步操作，連點會產生多份下載（spec：匯出入口的可用性與無障礙）。
 	const [isExportingJpg, setIsExportingJpg] = useState(false);
 
@@ -70,16 +70,16 @@ export function ExportActions({ scene, fileName, exportJpg, printer }: ExportAct
 		<div className="flex flex-col gap-2">
 			<div className="flex flex-wrap gap-2">
 				<Button type="button" disabled={hasNoRound || isExportingJpg} onClick={handleExportJpg}>
-					匯出 JPG
+					{t("exportJpg")}
 				</Button>
 				<Button type="button" variant="outline" disabled={hasNoRound} onClick={handlePrint}>
-					列印 PDF
+					{t("print")}
 				</Button>
 			</div>
-			{hasNoRound && <p className="text-xs text-muted-foreground">{NO_ROUND_DESCRIPTION}</p>}
+			{hasNoRound && <p className="text-xs text-muted-foreground">{t("noRound")}</p>}
 			{printMessage !== null && (
 				<p role="alert" className="text-sm text-destructive">
-					{printMessage}
+					{t(printMessage.key)}
 				</p>
 			)}
 		</div>

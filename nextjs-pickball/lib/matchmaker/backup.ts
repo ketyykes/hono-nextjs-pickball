@@ -1,9 +1,10 @@
 // 匯出功能的組裝層：buildBackup()／backupFileName()。
 
+import type { CoreErrorCode } from "@pickball/core/api/errors";
 import type { Player } from "@pickball/core/matchmaker/types";
 import type { Round } from "@pickball/core/matchmaker/round-types";
 import type { MatchHistoryEntry } from "@pickball/core/matchmaker/history";
-import { BackupSchema, TRANSFER_MESSAGES, type Backup } from "@pickball/core/matchmaker/transfer-types";
+import { BackupSchema, TRANSFER_ERROR_CODE, TRANSFER_MESSAGES, type Backup } from "@pickball/core/matchmaker/transfer-types";
 
 /**
  * 重複配對簽章的鍵集合：可能是記憶體表示法 ReadonlySet<string>（allocation-types.ts
@@ -101,7 +102,7 @@ export function backupFileName(exportedAt: string): string {
  */
 export type ParseBackupResult =
 	| { readonly ok: true; readonly backup: Backup }
-	| { readonly ok: false; readonly message: string };
+	| { readonly ok: false; readonly message: string; readonly errorCode: CoreErrorCode };
 
 /**
  * 解析並驗證匯入的備份檔內容（先全部驗證、再一次寫入；
@@ -113,7 +114,7 @@ export function parseBackup(text: string): ParseBackupResult {
 		json = JSON.parse(text);
 	} catch {
 		// SHALL NOT 拋出例外中斷操作——拋例外會讓整頁白畫面，是最糟的失敗模式。
-		return fail(TRANSFER_MESSAGES.invalidJson);
+		return fail(TRANSFER_MESSAGES.invalidJson, TRANSFER_ERROR_CODE.invalidJson);
 	}
 
 	// 版本不符須有專屬訊息，不與「結構不合法」共用：
@@ -132,12 +133,12 @@ export function parseBackup(text: string): ParseBackupResult {
 	// 而 typeof undefined === "number" 恆為 false——"in" 判斷對本函式的任何輸入
 	// 都不會改變結果，是恆等突變（equivalent mutant），寫了也是死碼。
 	if (isPlainObject(json) && typeof json.version === "number" && json.version !== 1) {
-		return fail(TRANSFER_MESSAGES.unsupportedVersion);
+		return fail(TRANSFER_MESSAGES.unsupportedVersion, TRANSFER_ERROR_CODE.unsupportedVersion);
 	}
 
 	const parsed = BackupSchema.safeParse(json);
 	if (!parsed.success) {
-		return fail(TRANSFER_MESSAGES.invalidStructure);
+		return fail(TRANSFER_MESSAGES.invalidStructure, TRANSFER_ERROR_CODE.invalidStructure);
 	}
 	return { ok: true, backup: parsed.data };
 }
@@ -151,8 +152,8 @@ export function parseBackup(text: string): ParseBackupResult {
  * `{ ok: true, ... }` 只會是執行期錯誤，型別檢查看不出來；窄化後同樣的誤改會
  * 直接編譯失敗。
  */
-function fail(message: string): Extract<ParseBackupResult, { ok: false }> {
-	return { ok: false, message };
+function fail(message: string, errorCode: CoreErrorCode): Extract<ParseBackupResult, { ok: false }> {
+	return { ok: false, message, errorCode };
 }
 
 /**

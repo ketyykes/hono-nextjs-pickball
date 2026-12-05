@@ -3,6 +3,7 @@
 
 import { useState } from "react";
 import type { ReactNode } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { FileTextPicker } from "@/components/matchmaker/FileTextPicker";
@@ -10,16 +11,18 @@ import { applyRosterImport, parseRosterCsv } from "@/lib/matchmaker/roster-csv";
 import type { ParseRosterCsvResult } from "@/lib/matchmaker/roster-csv";
 import { SyncStatusNotice } from "@/components/sync/SyncStatusNotice";
 import { useSession } from "@/hooks/useSession";
-import { REMOTE_TRANSFER_MESSAGES, importRemoteRoster } from "@/lib/matchmaker/remote-transfer";
+import { REMOTE_TRANSFER_DESCRIPTORS, importRemoteRoster } from "@/lib/matchmaker/remote-transfer";
 import { readRoster } from "@/lib/matchmaker/storage";
 import { writeRosterPlayers } from "@/lib/matchmaker/transfer-storage";
 import { pendingDataStatus, resolveStorageMode } from "@/lib/sync/storage-mode";
+import { CSV_VOCABULARY } from "@/lib/matchmaker/csv-vocabulary";
+import { describeError } from "@/i18n/describe-error";
 
 // 匯入分兩階段：選檔後先解析出預覽（可新增人數＋問題列），使用者確認後才寫入
 // （spec「參賽者 CSV 匯入的預覽、附加寫入與整份原子性」）。取消／關閉預覽不寫入任何資料。
 type PreviewState =
 	| { readonly status: "idle" }
-	| { readonly status: "structuralError"; readonly message: string }
+	| { readonly status: "structuralError"; readonly failure: Extract<ParseRosterCsvResult, { ok: false }> }
 	| { readonly status: "ready"; readonly result: Extract<ParseRosterCsvResult, { ok: true }> };
 
 // 參賽者名單 CSV 匯入區塊：選檔 → parseRosterCsv → 顯示預覽
@@ -35,6 +38,9 @@ type PreviewState =
 // 會讓使用者看到名單沒變、卻沒有任何錯誤訊息。writeRosterPlayers 回傳可判讀的
 // WriteBackupResult，失敗時顯示訊息且不 reload（比照 JsonBackupSection 既有作法）。
 export function RosterCsvImportSection() {
+	const t = useTranslations("matchmakerData");
+	const tErrors = useTranslations("errors");
+	const locale = useLocale();
 	const [preview, setPreview] = useState<PreviewState>({ status: "idle" });
 	const [message, setMessage] = useState<string | null>(null);
 	// 雲端匯入先 GET 再 POST，往返期間若可重複點擊，每次都會產生新的 UUID 而附加重複參賽者
@@ -49,7 +55,7 @@ export function RosterCsvImportSection() {
 	function handleFileText(text: string) {
 		const parsed = parseRosterCsv(text);
 		if (!parsed.ok) {
-			setPreview({ status: "structuralError", message: parsed.message });
+			setPreview({ status: "structuralError", failure: parsed });
 			return;
 		}
 		setPreview({ status: "ready", result: parsed });
@@ -62,7 +68,7 @@ export function RosterCsvImportSection() {
 	// 雲端分支：名單在雲端，不讀寫本機 roster；成功後比照本機分支 reload，頁面重載會重新 GET。
 	async function handleRemoteConfirm(parsed: Extract<ParseRosterCsvResult, { ok: true }>) {
 		if (userId === null) {
-			setMessage(REMOTE_TRANSFER_MESSAGES.unauthorized);
+			setMessage(t(REMOTE_TRANSFER_DESCRIPTORS.unauthorized.key));
 			return;
 		}
 		const ids = parsed.rows.map(() => crypto.randomUUID());
@@ -72,7 +78,7 @@ export function RosterCsvImportSection() {
 		if (!imported.ok) {
 			// 失敗時恢復可按；成功會 reload，不需要恢復
 			setIsImporting(false);
-			setMessage(imported.message);
+			setMessage(t(imported.message.key, imported.message.params));
 			if (imported.unauthorized) void session.refresh();
 			return;
 		}
@@ -96,11 +102,20 @@ export function RosterCsvImportSection() {
 		if (!written.ok) {
 			// 寫入失敗（LocalStorage 不可用／配額超出）只顯示訊息，不 reload
 			// （spec「匯入匯出的錯誤處理與 LocalStorage 邊界」）。
-			setMessage(written.message);
+			setMessage(describeError(tErrors, written));
 			return;
 		}
 
 		location.reload();
+	}
+
+	// 缺少的欄名以目前語系的詞彙組成（核心不依語系輸出），zh-TW 結果與核心 message 逐字相同。
+	function missingHeadersText(failure: Extract<ParseRosterCsvResult, { ok: false }>): string {
+		const vocabulary = CSV_VOCABULARY[locale];
+		const headers = failure.missingFields
+			.map((field) => vocabulary.rosterHeaders[field])
+			.join(t("rosterCsv.headerSeparator"));
+		return describeError(tErrors, { ...failure, errorParams: { headers } });
 	}
 
 	const canConfirm = preview.status === "ready" && preview.result.errors.length === 0;
@@ -119,24 +134,24 @@ export function RosterCsvImportSection() {
 			<CardContent className="flex flex-col gap-3">
 				<div className="flex flex-wrap gap-2">
 					<FileTextPicker
-						label="選擇 CSV 檔…"
+						label={t("rosterCsv.chooseFile")}
 						accept=".csv,text/csv"
 						testId="roster-csv-import-input"
 						onFileText={handleFileText}
 					/>
 					<Button disabled={!canConfirm || isImporting} onClick={handleConfirm}>
-						確認匯入
+						{t("rosterCsv.confirm")}
 					</Button>
 					{preview.status !== "idle" && (
 						<Button variant="outline" onClick={handleCancel}>
-							取消
+							{t("rosterCsv.cancel")}
 						</Button>
 					)}
 				</div>
 
 				{preview.status === "structuralError" && (
 					<p role="alert" className="text-sm text-destructive">
-						{preview.message}
+						{missingHeadersText(preview.failure)}
 					</p>
 				)}
 
@@ -148,12 +163,16 @@ export function RosterCsvImportSection() {
 
 				{preview.status === "ready" && (
 					<div className="flex flex-col gap-2 text-sm" data-testid="roster-csv-preview">
-						<p>可新增 {preview.result.rows.length} 人</p>
+						<p>{t("rosterCsv.count", { count: preview.result.rows.length })}</p>
 						{preview.result.errors.length > 0 && (
 							<ul className="list-disc pl-5 text-destructive" data-testid="roster-csv-errors">
 								{preview.result.errors.map((error) => (
-									<li key={`${error.row}-${error.column}`}>
-										第 {error.row} 列．{error.column}：{error.reason}
+									<li key={`${error.row}-${error.column}`} className="break-words">
+										{t("rosterCsv.rowError", {
+											row: error.row,
+											column: error.column,
+											reason: t(error.reason.key, error.reason.params),
+										})}
 									</li>
 								))}
 							</ul>
@@ -167,10 +186,8 @@ export function RosterCsvImportSection() {
 	return (
 		<Card>
 			<CardHeader>
-				<h2 className="text-lg leading-none font-semibold">參賽者名單 CSV 匯入</h2>
-				<p className="text-sm text-muted-foreground">
-					欄位：名稱／性別／強度分數／顏色起點／顏色終點。匯入採附加模式，不覆蓋既有參賽者。
-				</p>
+				<h2 className="text-lg leading-none font-semibold">{t("rosterCsv.title")}</h2>
+				<p className="text-sm text-muted-foreground">{t("rosterCsv.description")}</p>
 			</CardHeader>
 			{content}
 		</Card>

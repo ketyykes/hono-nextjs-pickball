@@ -3,7 +3,7 @@ import { describe, it, expect, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ExportActions } from "./ExportActions";
-import { PRINT_BLOCKED_MESSAGE } from "@/lib/matchmaker/print-guard";
+import { PRINT_BLOCKED_MESSAGE } from "@/tests/zh-text/print-guard";
 import type { ExportScene } from "@/lib/matchmaker/export-scene";
 
 // 測試用的 ExportScene fixture：內容為純資料，直接手寫字面量即可（不必組 Round／Player）。
@@ -16,6 +16,7 @@ function buildScene(overrides: Partial<ExportScene> = {}): ExportScene {
 		courts: [
 			{
 				courtNumber: 1,
+				label: "場地 1",
 				statusText: "未完成",
 				// blockHeight 是給 canvas 版累加 y 座標用的幾何欄位，本元件不使用；
 				// 這裡只為滿足 ExportCourt 型別而給一個合法值（單打的實際值）。

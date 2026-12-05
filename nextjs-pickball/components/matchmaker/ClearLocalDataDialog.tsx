@@ -1,6 +1,7 @@
 // components/matchmaker/ClearLocalDataDialog.tsx
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -24,23 +25,25 @@ interface ClearLocalDataDialogProps {
 // 整段放在同一個 AlertDialogDescription 內，避免未來 E2E 用整句文字比對時因跨元素
 // 斷開而落空（沿用 ResetRosterDialog 的既有慣例）。
 export function ClearLocalDataDialog({ onConfirm }: ClearLocalDataDialogProps) {
+	const t = useTranslations("matchmakerData");
 	return (
 		<AlertDialog>
 			<AlertDialogTrigger asChild>
-				<Button variant="destructive">清除本機資料</Button>
+				<Button variant="destructive" className="h-auto min-h-9 max-w-full whitespace-normal">
+					{t("clear.trigger")}
+				</Button>
 			</AlertDialogTrigger>
 			<AlertDialogContent>
 				<AlertDialogHeader>
-					<AlertDialogTitle>清除本機資料</AlertDialogTitle>
+					<AlertDialogTitle>{t("clear.dialogTitle")}</AlertDialogTitle>
 					<AlertDialogDescription>
-						清除後本機資料無法復原，建議先匯出 JSON 備份。JSON
-						備份不包含 /scoreboard 進行中的逐球計分進度。
+						{t("clear.dialogDescription")}
 					</AlertDialogDescription>
 				</AlertDialogHeader>
 				<AlertDialogFooter>
-					<AlertDialogCancel>取消</AlertDialogCancel>
+					<AlertDialogCancel>{t("clear.cancel")}</AlertDialogCancel>
 					<AlertDialogAction variant="destructive" onClick={onConfirm}>
-						確定清除
+						{t("clear.confirm")}
 					</AlertDialogAction>
 				</AlertDialogFooter>
 			</AlertDialogContent>

@@ -280,7 +280,9 @@
       "female": "Female",
       "other": "Other"
     },
-    "playerSummary": "{gender, select, male {Male} female {Female} other {Other}} · Rating {rating}"
+    "playerSummary": "{gender, select, male {Male} female {Female} other {Other}} · Rating {rating}",
+    "notOnRoster": "No longer on roster",
+    "court": "Court {number}"
   },
   "matchStage": {
     "page": {
@@ -406,6 +408,156 @@
       "description": "Reset the player roster? This clears all players, the current round, and match history, and can't be undone.",
       "cancel": "Cancel",
       "confirm": "Reset"
+    }
+  },
+  "matchmakerHistory": {
+    "page": {
+      "title": "Match history",
+      "description": "Review completed matches and rating changes."
+    },
+    "range": {
+      "groupLabel": "History period",
+      "today": "Today",
+      "thisWeek": "This week",
+      "thisMonth": "This month",
+      "lastMonth": "Last month",
+      "earlier": "Earlier"
+    },
+    "empty": {
+      "none": "No match records yet",
+      "noneHint": "Records appear once matches are completed. Go to the Matches page to set one up.",
+      "today": "No match records today.",
+      "thisWeek": "No match records this week.",
+      "thisMonth": "No match records this month.",
+      "lastMonth": "No match records last month.",
+      "earlier": "No earlier match records."
+    },
+    "card": {
+      "win": "Win",
+      "matchId": "Match ID: {id}"
+    },
+    "droppedNotice": "{count, plural, one {# damaged history record was skipped.} other {# damaged history records were skipped.}} Other records are not affected."
+  },
+  "matchmakerStats": {
+    "page": {
+      "title": "Player stats",
+      "description": "Players ranked by performance and rating changes in the selected period."
+    },
+    "table": {
+      "accessibleName": "Player leaderboard",
+      "noRecord": "No record",
+      "rank": "Rank",
+      "player": "Player",
+      "rating": "Current rating",
+      "played": "Played",
+      "record": "W-L-D",
+      "winRate": "Win rate",
+      "ratingChange": "Rating change",
+      "topPartner": "Top partner",
+      "topOpponent": "Top opponent"
+    }
+  },
+  "matchmakerData": {
+    "page": {
+      "title": "Data import & export",
+      "description": "CSV export contains match results and CSV import reads a player roster, so the two do not round-trip. Use JSON for a full restore."
+    },
+    "json": {
+      "title": "Full JSON backup",
+      "description": "Includes players, the current round, history, and repeat-pairing signatures, so you can fully restore data on this device.",
+      "export": "Export JSON",
+      "chooseFile": "Choose a backup file…",
+      "chooseCloudFile": "Choose a backup file to import to the cloud…"
+    },
+    "jsonCloudImportHint": "The backup file you choose while signed in is imported to the cloud and is not written to this device. If the cloud already has Matchmaker data, you can confirm and append the players and history from the backup to the cloud without overwriting what is already there.",
+    "historyCsv": {
+      "title": "Match history CSV export",
+      "description": "Exports all match results. You can open the file directly in Excel or Google Sheets.",
+      "export": "Export CSV"
+    },
+    "rosterCsv": {
+      "title": "Player roster CSV import",
+      "description": "Columns: Name / Gender / Rating / Color start / Color end. Chinese column names are also accepted. Import appends to the roster and does not overwrite existing players.",
+      "chooseFile": "Choose a CSV file…",
+      "confirm": "Confirm import",
+      "cancel": "Cancel",
+      "count": "{count, plural, one {# player can be added} other {# players can be added}}",
+      "rowError": "Row {row} · {column}: {reason}",
+      "reasonName": "Name can't be empty",
+      "reasonGender": "Gender not recognized. Enter a common value (such as male, female, or other).",
+      "reasonRatingNumber": "Rating must be a number",
+      "reasonRatingRange": "Rating must be between {min} and {max}",
+      "reasonColorFrom": "Color start must be in #RRGGBB format",
+      "reasonColorTo": "Color end must be in #RRGGBB format",
+      "headerSeparator": ", "
+    },
+    "clear": {
+      "title": "Clear data on this device",
+      "description": "This clears all data on this device and cannot be undone. Export a JSON backup first.",
+      "trigger": "Clear data on this device",
+      "dialogTitle": "Clear data on this device",
+      "dialogDescription": "Data on this device cannot be recovered after clearing, so export a JSON backup first. The JSON backup does not include point-by-point scoring in progress on /scoreboard.",
+      "cancel": "Cancel",
+      "confirm": "Clear"
+    },
+    "notice": {
+      "message": "The cloud has no players yet, but this device has data from when you were a guest that you can import.",
+      "link": "Go to the Data page to import"
+    },
+    "localImport": {
+      "title": "Import data on this device to the cloud",
+      "description": "Import the players, rounds, history, and scoreboards left on this device as a guest into the account you are signed in to.",
+      "button": "Import data on this device to the cloud",
+      "empty": "There is no data on this device to import.",
+      "oversize": "The data on this device exceeds the single-import limit. Export a JSON backup first, then contact the administrator.",
+      "hint": "You can only import when the cloud has no Matchmaker data. The data on this device is kept after importing.",
+      "cloudNotEmpty": "The cloud already has Matchmaker data, so nothing can be imported. To replace it with data from this device, reset the roster on the Players page first.",
+      "failed": "Import failed. Please try again later.",
+      "tooLarge": "The data exceeds the single-import limit, so nothing was imported. Please contact the administrator for help importing it.",
+      "scoreboardSkipped": "The cloud already has a standalone scoreboard in progress, so that one was not imported.",
+      "summary": "Data on this device: {players, plural, one {# player} other {# players}}, {history, plural, one {# match record} other {# match records}}, {rounds, plural, one {# round} other {# rounds}}, {slots, plural, one {# match scoreboard} other {# match scoreboards}}, {standalone, plural, one {# standalone scoreboard} other {# standalone scoreboards}}",
+      "imported": "Imported {players, plural, one {# player} other {# players}}, {history, plural, one {# match record} other {# match records}}, {rounds, plural, one {# round} other {# rounds}}, {slots, plural, one {# match scoreboard} other {# match scoreboards}}{current, select, imported {, 1 standalone scoreboard} other {}}."
+    },
+    "appendAction": "Append to cloud",
+    "appendCancel": "Cancel",
+    "appendNothing": "The cloud already has Matchmaker data and this backup has no players or history to append, so nothing was imported.",
+    "appendNoNewPlayers": "No players will be added to the cloud.",
+    "appendPreviewFailed": "Could not get the player roster from the cloud, so nothing was imported. Check your connection and try again.",
+    "appendNameCheckHint": "Names must match exactly to count as the same person. If a player to be added is actually already in the cloud under a different spelling, cancel first, change the name on this device to match the cloud, export the backup again, and then import it again. Duplicate players cannot be merged in the cloud.",
+    "appendRuleSamePerson": "A player whose name matches one already in the cloud exactly is treated as the same person: they are not added again and the cloud data is not overwritten. Appended history is credited to that cloud player. Leading and trailing spaces are ignored, but differences in letter case, full-width versus half-width characters, or spaces in the middle make them different players.",
+    "appendRuleDuplicateHistory": "A match record that is already in the cloud is not added again.",
+    "appendRuleUnfinishedRound": "A round that is not finished in the backup is not carried over. End the round on this device before exporting the backup.",
+    "appendRuleRatingUnchanged": "Ratings of players already in the cloud stay the same, and appended history does not change them. Adjust them manually on the Players page if needed.",
+    "appendPreview": "The cloud already has Matchmaker data. You can append {players, plural, one {# player} other {# players}} and {history, plural, one {# match record} other {# match records}} from this backup to the cloud:",
+    "appendNewPlayers": "Players to be added to the cloud ({count}):",
+    "appendMatchedPlayers": "Players already in the cloud, treated as the same person and not added ({count}):",
+    "appendDone": "Added {players, plural, one {# player} other {# players}} and {history, plural, one {# match record} other {# match records}}.",
+    "appendSkippedPlayers": "Skipped {players, plural, one {# player with the same name or already in the cloud} other {# players with the same name or already in the cloud}}.",
+    "appendSkippedHistory": "Skipped {history, plural, one {# match record already in the cloud} other {# match records already in the cloud}}.",
+    "appendSkippedBoth": "Skipped {players, plural, one {# player with the same name or already in the cloud} other {# players with the same name or already in the cloud}}, and {history, plural, one {# match record already in the cloud} other {# match records already in the cloud}}.",
+    "transfer": {
+      "fetchFailed": "Could not get the player roster from the cloud, so nothing was imported. Check your connection and try again.",
+      "importFailed": "The cloud import failed. Refresh the page to check the roster, then try again.",
+      "importConflict": "The cloud roster was changed on another device, so nothing was imported. Refresh the page to see the latest roster, then import again.",
+      "importTooLarge": "The import exceeds the per-import limit (up to {max, plural, one {# player} other {# players}} at a time), so nothing was imported. Split the CSV into smaller files and import again.",
+      "unauthorized": "Your sign-in has expired, so nothing was imported or exported. Sign in again and try once more.",
+      "previewHasErrors": "The preview still has rows with errors, so nothing was imported. Fix the CSV and choose the file again.",
+      "backupFetchFailed": "Could not get the player roster from the cloud, so no backup file was created. Check your connection and try again.",
+      "historyCsvFetchFailed": "Could not get the match history from the cloud, so no CSV file was created. Check your connection and try again."
+    }
+  },
+  "matchmakerExport": {
+    "exportJpg": "Export JPG",
+    "print": "Print PDF",
+    "noRound": "Generate the round before exporting.",
+    "printBlocked": "Printing could not be opened. Make sure your browser allows pop-ups for this page and try again, or use the Print option in your browser menu (Ctrl/Cmd + P).",
+    "scene": {
+      "appName": "Pickleball Matchmaker",
+      "title": "Pickleball Matchmaker · Round {round} · {format, select, singles {Singles} other {Doubles}}",
+      "court": "Court {number}",
+      "status": "{a} : {b} · {winner, select, teamA {Team 1 wins} teamB {Team 2 wins} other {Draw}}",
+      "incomplete": "Not finished",
+      "missingPlayer": "Left the roster"
     }
   }
 }

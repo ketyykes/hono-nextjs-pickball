@@ -42,7 +42,7 @@
   4. 前端 `i18n/core-error-messages.test.ts` 的樣本（樣本的錯誤碼集合必須等於 `CORE_ERROR_CODES`）。
   
   守門範圍：漏 1、2、4 會被 `core-error-codes.test.ts`、`messages.test.ts` 或 `core-error-messages.test.ts` 擋下；**只漏 3 不會轉紅**（核心表格是逐路徑的對照，沒有反向的涵蓋檢查），需靠審查。若核心 delta 的 Scenario 寫死了錯誤碼總數或領域，新增錯誤碼的 change 要以 delta MODIFIED 一併更新。
-- **參數只放語言中立的值**：列舉值、數字或使用者資料（如 `{ format: "singles", required: 2 }`；`transfer.missingRosterCsvHeaders` 的 `headers` 是以「、」串接的 CSV 欄位名），SHALL NOT 放已翻譯的字詞（例如 `FORMAT_LABEL` 的「單打」）；句子與單複數由翻譯檔的 ICU `select`／`plural` 處理。
+- **參數只放語言中立的值**：列舉值、數字或使用者資料（如 `{ format: "singles", required: 2 }`；`transfer.missingRosterCsvHeaders` 的 `headers`：核心 `message` 以中文欄名與「、」組成；前端以目前語系的欄名自行組 `headers`，不使用核心參數函式的回傳值），SHALL NOT 放已翻譯的字詞（例如 `FORMAT_LABEL` 的「單打」）；句子與單複數由翻譯檔的 ICU `select`／`plural` 處理。
 - **只給開發者看的訊息不配碼**：zod refine 訊息（`api/{import,history,players}.ts`、`matchmaker/round-types.ts`）與被呼叫端捕捉後改報其他錯誤碼的不變式錯誤（`allocation.ts`、`rating.ts`）維持中文、不配碼；若日後要顯示給使用者，再於該 change 配碼。
 - **`matchmaker/labels.ts` 是 zh-TW 參考值**：既有測試以它為中文錨點、核心訊息內嵌 `FORMAT_LABEL`，因此保留；**不再新增標籤**。顯示標籤一律由前端以列舉值向翻譯檔取，核心不回傳翻譯 key。
 - 以上 9 個含中文的檔案在前端 `i18n/hardcoded-han-allowlist.ts` 是逐檔永久項目（由 `i18n/hardcoded-han-core.test.ts` 固定）；在其他核心檔寫入中文會被寫死漢字守門擋下。

@@ -47,6 +47,6 @@
 - **核心套件**：只改 `packages/pickball-core/src/matchmaker/transfer-types.ts` 一個函式的實作（refactor），不新增錯誤碼、不新增模組
 - **後端**：不改
 - **前端**：見 design「盤點表」與「與 L4／L5 重疊的檔案」；沿用 L4 建立的 `i18n/message-descriptor.ts`；新增 `components/matchmaker/export-scene-text.ts`、`lib/matchmaker/csv-vocabulary{,.zh-TW,.en}.ts`、7 個 `tests/zh-text/*.ts`
-- **測試**：新增 21 個前端單元測試檔與 1 個 i18n E2E spec（5 條）；既有測試檔變動 16 檔（逐檔理由見 design「既有測試檔變動清單」，斷言變動第 9、12、13、14 項經 coordinator 核可），既有 it／test 名稱全部不變
+- **測試**：新增 25 個前端單元測試檔（以 `git diff main --name-only --diff-filter=A` 計）與 1 個 i18n E2E spec（6 條，含 verify 第 1 輪新增的窄螢幕掃描）；既有測試檔變動 16 檔（逐檔理由見 design「既有測試檔變動清單」，斷言變動第 9、12、13、14 項經 coordinator 核可），既有 it／test 名稱全部不變
 - **使用者可見**：`/` 底下畫面、文案、匯出的中文 CSV 與圖片一字不變；`/en/matchmaker/{history,stats,data}` 與 `/en/matchmaker` 的匯出入口、匯出圖、列印版為英文；英文介面匯出英文標題的 CSV，兩種語系介面都能匯入中英任一套標題的名單 CSV
 - **不改**：`labels.ts` 內容、JSON 備份格式與 key、CSV 的日期時間欄格式、中文 CSV 的比分分隔符、檔名、D1 schema、API；無 migration；歷史、統計、資料三頁的頁面 metadata 不在本批

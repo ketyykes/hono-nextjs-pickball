@@ -1,7 +1,7 @@
 // components/matchmaker/local-import-view.test.ts
 import { describe, it, expect } from "vitest";
 import type { LocalImportSummary } from "@/lib/sync/local-import";
-import { REMOTE_TRANSFER_MESSAGES } from "@/lib/matchmaker/remote-transfer";
+import { REMOTE_TRANSFER_MESSAGES } from "@/tests/zh-text/remote-transfer";
 import {
 	APPEND_ACTION_LABEL,
 	APPEND_CANCEL_LABEL,
@@ -14,7 +14,7 @@ import {
 	describeAppendPreview,
 	describeImportOutcome,
 	describeLocalSummary,
-} from "./local-import-view";
+} from "@/tests/zh-text/local-import-view";
 
 // regression guard：以下斷言寫入當下即綠（行為已存在），目的是補上 mutation 發現的鑑別力缺口。
 // 各欄位值刻意互不相同，欄位被換成別的欄位或常數時整句字串才會不同。

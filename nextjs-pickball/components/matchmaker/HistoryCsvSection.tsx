@@ -1,6 +1,7 @@
 // components/matchmaker/HistoryCsvSection.tsx
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
@@ -9,7 +10,7 @@ import { downloadTextFile } from "@/components/matchmaker/downloadTextFile";
 import { SyncStatusNotice } from "@/components/sync/SyncStatusNotice";
 import { useSession } from "@/hooks/useSession";
 import { historyCsvFileName, historyToCsv } from "@/lib/matchmaker/history-csv";
-import { REMOTE_TRANSFER_MESSAGES, buildRemoteHistoryCsv } from "@/lib/matchmaker/remote-transfer";
+import { REMOTE_TRANSFER_DESCRIPTORS, buildRemoteHistoryCsv } from "@/lib/matchmaker/remote-transfer";
 import { readSnapshot } from "@/lib/matchmaker/transfer-storage";
 import { pendingDataStatus, resolveStorageMode } from "@/lib/sync/storage-mode";
 
@@ -28,6 +29,8 @@ import { pendingDataStatus, resolveStorageMode } from "@/lib/sync/storage-mode";
 // 本機分支維持原樣。比照 JsonBackupSection，以點擊當下 useSession() 的 user id 送出，未授權時刷新 session。
 export function HistoryCsvSection() {
 	const [message, setMessage] = useState<string | null>(null);
+	const locale = useLocale();
+	const t = useTranslations("matchmakerData");
 	const session = useSession();
 	const mode = resolveStorageMode(session);
 	const isRemote = mode === "remote";
@@ -35,13 +38,13 @@ export function HistoryCsvSection() {
 
 	async function handleRemoteExport() {
 		if (userId === null) {
-			setMessage(REMOTE_TRANSFER_MESSAGES.unauthorized);
+			setMessage(t(REMOTE_TRANSFER_DESCRIPTORS.unauthorized.key));
 			return;
 		}
 		const exportedAt = new Date().toISOString();
-		const result = await buildRemoteHistoryCsv(userId);
+		const result = await buildRemoteHistoryCsv(userId, locale);
 		if (!result.ok) {
-			setMessage(result.message);
+			setMessage(t(result.message.key, result.message.params));
 			if (result.unauthorized) void session.refresh();
 			return;
 		}
@@ -57,7 +60,7 @@ export function HistoryCsvSection() {
 
 		const { history } = readSnapshot();
 		const exportedAt = new Date().toISOString();
-		const csv = historyToCsv(history);
+		const csv = historyToCsv(history, { locale });
 		downloadTextFile(csv, historyCsvFileName(exportedAt), "text/csv;charset=utf-8");
 	}
 
@@ -73,7 +76,7 @@ export function HistoryCsvSection() {
 	} else {
 		content = (
 			<CardContent>
-				<Button onClick={handleExport}>匯出 CSV</Button>
+				<Button onClick={handleExport}>{t("historyCsv.export")}</Button>
 				{message !== null && (
 					<p role="alert" className="mt-2 text-sm text-destructive">
 						{message}
@@ -86,10 +89,8 @@ export function HistoryCsvSection() {
 	return (
 		<Card>
 			<CardHeader>
-				<h2 className="text-lg leading-none font-semibold">歷史賽果 CSV 匯出</h2>
-				<p className="text-sm text-muted-foreground">
-					匯出全部歷史賽果，可直接以 Excel／Google Sheets 開啟。
-				</p>
+				<h2 className="text-lg leading-none font-semibold">{t("historyCsv.title")}</h2>
+				<p className="text-sm text-muted-foreground">{t("historyCsv.description")}</p>
 			</CardHeader>
 			{content}
 		</Card>

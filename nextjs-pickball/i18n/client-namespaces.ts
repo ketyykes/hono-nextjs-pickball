@@ -14,8 +14,21 @@ export const CLIENT_NAMESPACES = {
 	login: ["account", "login"],
 	// matchmaker 區段：同步提示用 sync，核心錯誤訊息用 errors，區段導覽用 matchmakerNav，
 	// 隊名與性別等共用標籤用 matchmakerLabels，對戰頁用 matchStage，hooks 回傳的失敗 key 用 roundStore，
-	// 參賽者頁用 players；巢狀 provider 整包取代上層，範圍內用到的 namespace 要逐項列出
-	matchmaker: ["sync", "errors", "matchmakerNav", "matchmakerLabels", "matchStage", "roundStore", "players"],
+	// 參賽者頁用 players，歷史頁與統計頁共用 matchmakerHistory（區間篩選與空狀態），統計頁另用 matchmakerStats，資料頁與參賽者頁的匯入提示用 matchmakerData，
+	// 對戰頁的匯出與列印用 matchmakerExport；巢狀 provider 整包取代上層，範圍內用到的 namespace 要逐項列出
+	matchmaker: [
+		"sync",
+		"errors",
+		"matchmakerNav",
+		"matchmakerLabels",
+		"matchStage",
+		"roundStore",
+		"players",
+		"matchmakerHistory",
+		"matchmakerStats",
+		"matchmakerData",
+		"matchmakerExport",
+	],
 	// 計分板：sync 給同步提示，scoreboard 給計分板元件，recording 給錄影元件與字幕；巢狀 provider 整包取代上層，所以三者都要列
 	scoreboard: ["sync", "scoreboard", "recording"],
 } as const satisfies Record<string, readonly Namespace[]>;

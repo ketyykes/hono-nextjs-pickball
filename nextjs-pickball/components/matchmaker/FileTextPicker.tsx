@@ -44,7 +44,11 @@ export function FileTextPicker({ label, accept, testId, onFileText }: FileTextPi
 				data-testid={testId}
 				onChange={handleChange}
 			/>
-			<Button variant="outline" onClick={() => fileInputRef.current?.click()}>
+			<Button
+				variant="outline"
+				className="h-auto min-h-9 max-w-full shrink whitespace-normal"
+				onClick={() => fileInputRef.current?.click()}
+			>
 				{label}
 			</Button>
 		</>

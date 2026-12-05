@@ -18,6 +18,7 @@ import { describeError, type DescribableError } from "@/i18n/describe-error";
 import type { RoundStoreMessageKey } from "@/lib/matchmaker/round-store-failure";
 import { isContentBlocked } from "@/lib/sync/sync-status";
 import type { DataStatus } from "@/lib/sync/sync-status";
+import { createExportSceneText } from "@/components/matchmaker/export-scene-text";
 import { buildExportScene } from "@/lib/matchmaker/export-scene";
 import type { ExportScene } from "@/lib/matchmaker/export-scene";
 import { jpgExportFileName } from "@/lib/matchmaker/export-filename";
@@ -65,6 +66,7 @@ export default function MatchmakerPage() {
 	const tErrors = useTranslations("errors");
 	const tPage = useTranslations("matchStage.page");
 	const tRoundStore = useTranslations("roundStore");
+	const tExport = useTranslations("matchmakerExport");
 	const {
 		players,
 		updatePlayer,
@@ -204,9 +206,10 @@ export default function MatchmakerPage() {
 
 	// buildExportScene 的唯一呼叫點：JPG 與列印稿共用
 	// 同一份內容真相來源，不各自組裝。round／players 變動時才重算。
+	const exportSceneText = useMemo(() => createExportSceneText(tExport), [tExport]);
 	const exportScene: ExportScene | null = useMemo(
-		() => (round === null ? null : buildExportScene(round, players)),
-		[round, players],
+		() => (round === null ? null : buildExportScene(round, players, exportSceneText)),
+		[round, players, exportSceneText],
 	);
 
 	// 傳給 ExportActions 的 fileName prop。exportedAt 取 round.createdAt（本輪產生的時間）

@@ -1,7 +1,7 @@
 // components/matchmaker/PrintSheet.tsx
 "use client";
 
-import { TEAM_LABELS } from "@pickball/core/matchmaker/labels";
+import { useTranslations } from "next-intl";
 import type { ExportCourt, ExportScene, ExportTile } from "@/lib/matchmaker/export-scene";
 
 /**
@@ -41,6 +41,7 @@ function groupTilesByTeam(
  * 重組）、兩隊球員姓名。`data-print="court"` 供 `app/globals.css` 的 `break-inside: avoid` 選取。
  */
 function PrintCourt({ court }: { court: ExportCourt }) {
+	const t = useTranslations("matchmakerLabels");
 	const teamTiles = groupTilesByTeam(court.tiles);
 
 	return (
@@ -48,7 +49,8 @@ function PrintCourt({ court }: { court: ExportCourt }) {
 			data-print={PRINT_COURT_DATA_VALUE}
 			data-testid={`print-court-${court.courtNumber}`}
 		>
-			<h2>第 {court.courtNumber} 場地</h2>
+			{/* 列印版「第 N 場地」與畫布「場地 N」是兩則不同的現行文案，所以不取 court.label。 */}
+			<h2>{t("court", { number: court.courtNumber })}</h2>
 			<p>{court.statusText}</p>
 			{teamTiles.map((tiles, teamIndex) => (
 				// key 用 teamIndex：固定為 0／1，兩個區塊本身不會重新排序，index 即語意本身。
@@ -56,7 +58,7 @@ function PrintCourt({ court }: { court: ExportCourt }) {
 					key={teamIndex}
 					data-testid={`print-court-${court.courtNumber}-team-${teamIndex}`}
 				>
-					<h3>{TEAM_LABELS[teamIndex]}</h3>
+					<h3>{t(teamIndex === 0 ? "team.teamA" : "team.teamB")}</h3>
 					<ul>
 						{tiles.map((tile) => (
 							<li key={`${tile.row}-${tile.column}`}>

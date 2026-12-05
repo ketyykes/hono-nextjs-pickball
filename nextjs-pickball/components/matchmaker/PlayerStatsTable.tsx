@@ -5,6 +5,7 @@
 // 集中在這裡，計算邏輯留在 lib/（spec「統計頁的路由與呈現」）。
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
 	Table,
 	TableBody,
@@ -14,20 +15,11 @@ import {
 	TableRow,
 } from "@/components/ui/table";
 import { pickTextColor } from "@/lib/matchmaker/colors";
-import { PLAYER_NOT_ON_ROSTER_LABEL } from "@pickball/core/matchmaker/labels";
 import type { PlayerStat } from "@/lib/matchmaker/player-stats";
 
 export interface PlayerStatsTableProps {
 	stats: readonly PlayerStat[];
 }
-
-// 最常搭檔／最常對手為 null（找不到）時的表格佔位符號。單一消費端、純顯示用途，
-// 不進 labels.ts（null 的顯示決策留在本檔）。
-const NO_FREQUENT_NAME_PLACEHOLDER = "尚無紀錄";
-
-// 表格的可存取名稱：標題列不構成 <table> 的可存取名稱，缺少名稱時螢幕閱讀器的表格清單
-// 只會讀到「表格」。與佔位符號同樣是單一消費端的純顯示字串，故留在本檔不進 labels.ts。
-const TABLE_ACCESSIBLE_NAME = "球員排行榜";
 
 // 漸層角度沿用 lib/matchmaker/tile-style.ts 既有寫法，同一顏色來源在不同呈現位置
 // 採一致角度；本元件不重用 playerTileStyle 本身——該函式簽名要求完整 Player
@@ -43,19 +35,24 @@ function formatRatingDelta(delta: number): string {
 }
 
 export function PlayerStatsTable({ stats }: PlayerStatsTableProps) {
+	const t = useTranslations("matchmakerStats");
+	const tLabels = useTranslations("matchmakerLabels");
+	// 最常搭檔／最常對手為 null（找不到）時顯示佔位文字，null 的顯示決策留在本檔。
+	const noRecord = t("table.noRecord");
 	return (
-		<Table aria-label={TABLE_ACCESSIBLE_NAME}>
+		// 標題列不構成 <table> 的可存取名稱，缺少名稱時螢幕閱讀器的表格清單只會讀到「表格」。
+		<Table aria-label={t("table.accessibleName")}>
 			<TableHeader>
 				<TableRow>
-					<TableHead>名次</TableHead>
-					<TableHead>球員</TableHead>
-					<TableHead>目前強度</TableHead>
-					<TableHead>出場數</TableHead>
-					<TableHead>勝負和</TableHead>
-					<TableHead>勝率</TableHead>
-					<TableHead>強度淨變化</TableHead>
-					<TableHead>最常搭檔</TableHead>
-					<TableHead>最常對手</TableHead>
+					<TableHead>{t("table.rank")}</TableHead>
+					<TableHead>{t("table.player")}</TableHead>
+					<TableHead>{t("table.rating")}</TableHead>
+					<TableHead>{t("table.played")}</TableHead>
+					<TableHead>{t("table.record")}</TableHead>
+					<TableHead>{t("table.winRate")}</TableHead>
+					<TableHead>{t("table.ratingChange")}</TableHead>
+					<TableHead>{t("table.topPartner")}</TableHead>
+					<TableHead>{t("table.topOpponent")}</TableHead>
 				</TableRow>
 			</TableHeader>
 			<TableBody>
@@ -79,7 +76,7 @@ export function PlayerStatsTable({ stats }: PlayerStatsTableProps) {
 								</span>
 								{!stat.onRoster && (
 									<span className="ml-1 text-xs text-muted-foreground">
-										{PLAYER_NOT_ON_ROSTER_LABEL}
+										{tLabels("notOnRoster")}
 									</span>
 								)}
 							</TableCell>
@@ -90,8 +87,8 @@ export function PlayerStatsTable({ stats }: PlayerStatsTableProps) {
 							</TableCell>
 							<TableCell>{Math.round(stat.winRate * 100)}%</TableCell>
 							<TableCell>{formatRatingDelta(stat.ratingDelta)}</TableCell>
-							<TableCell>{stat.mostFrequentPartner ?? NO_FREQUENT_NAME_PLACEHOLDER}</TableCell>
-							<TableCell>{stat.mostFrequentOpponent ?? NO_FREQUENT_NAME_PLACEHOLDER}</TableCell>
+							<TableCell>{stat.mostFrequentPartner ?? noRecord}</TableCell>
+							<TableCell>{stat.mostFrequentOpponent ?? noRecord}</TableCell>
 						</TableRow>
 					);
 				})}

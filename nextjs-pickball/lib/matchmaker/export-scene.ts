@@ -4,41 +4,30 @@
 // ExportScene 為可序列化純資料（無函式、無 class 實例）。
 
 import { pickTextColor } from "./colors";
-import { DRAW_LABEL, FORMAT_LABEL, TEAM_LABELS_BY_KEY } from "@pickball/core/matchmaker/labels";
 import { buildCourtTiles } from "./stage-layout";
 import type { CourtTileTeamSource } from "./stage-layout";
 import type { MatchFormat } from "@pickball/core/matchmaker/allocation-types";
 import type { Round, RoundMatch } from "@pickball/core/matchmaker/round-types";
 import type { Gender, Player } from "@pickball/core/matchmaker/types";
 
-/** App 名稱，匯出標題與（未來的）列印稿共用，SHALL NOT 由各呼叫端各自寫死（prd.md 9.4）。 */
-export const EXPORT_APP_NAME = "匹克球對戰分配機";
-
-/** 回合編號標題片段的前後綴，例如「第 3 輪」。 */
-const ROUND_LABEL_PREFIX = "第 ";
-const ROUND_LABEL_SUFFIX = " 輪";
-
-/** 標題各段落之間的分隔符（全形空白，避免中文字緊貼難以辨讀）。 */
-const TITLE_SEPARATOR = "　";
-
-/** 已完成場次狀態文字中，比分兩數之間的分隔符。 */
-const SCORE_SEPARATOR = " : ";
-
 /**
- * 已完成場次狀態文字中，比分與勝方之間的分隔符。與 `TITLE_SEPARATOR` 恰好同為全形空白，
- * 但兩者是不同的排版決策（一個分隔標題段落、一個分隔狀態文字段落）：獨立持有常數，
- * 避免日後改動標題分隔符時無意間連帶改掉狀態文字排版，且改動時沒有測試會示警。
+ * 匯出內容中會顯示給使用者的文字，由呼叫端依語系注入：本檔屬 lib，
+ * 不得依語系取字，也不得匯入翻譯函式。
  */
-const STATUS_SEPARATOR = "　";
-
-/** 已完成場次狀態文字的「獲勝」後綴，例如「第一隊獲勝」。 */
-const WINNER_SUFFIX = "獲勝";
-
-/** 未完成場次（pending／scoring 皆算未完成）的狀態文字，SHALL NOT 留白（spec：比分或未完成狀態）。 */
-const INCOMPLETE_STATUS_TEXT = "未完成";
-
-/** 名單中找不到該球員時的替代文字（輸出替代文字，不跳過該格、不拋錯）。 */
-const MISSING_PLAYER_NAME = "已離開名單";
+export interface ExportSceneText {
+	/** 標題已以整句內嵌 App 名稱；此欄供需要單獨顯示 App 名稱之處，並讓測試核對標題內嵌的名稱與它一致。 */
+	readonly appName: string;
+	/** 同時含 App 名稱、回合編號與對戰方式三項資訊的標題（prd.md 9.4）。 */
+	title(roundNumber: number, format: MatchFormat): string;
+	/** 場地標示，例如 zh-TW「場地 1」、en「Court 1」。 */
+	courtLabel(courtNumber: number): string;
+	/** 已完成場次的比分與勝負文字；平手不是一支隊伍勝出，由實作自行處理。 */
+	status(scores: { readonly teamA: number; readonly teamB: number }, winner: "teamA" | "teamB" | "draw"): string;
+	/** 未完成場次（pending／scoring 皆算未完成）的狀態文字，SHALL NOT 留白（spec：比分或未完成狀態）。 */
+	readonly incompleteStatus: string;
+	/** 名單中找不到該球員時的替代文字（輸出替代文字，不跳過該格、不拋錯）。 */
+	readonly missingPlayerName: string;
+}
 
 /** 替代文字球員的中性色（灰階），與真實球員的漸層調色盤區隔，一眼可辨識該格是佔位。 */
 const PLACEHOLDER_COLOR_FROM = "#9CA3AF";
@@ -104,9 +93,11 @@ export interface ExportTile {
 	readonly textColor: string;
 }
 
-/** 一個場地區塊：場地編號、場次狀態文字與該場全部球員格。 */
+/** 一個場地區塊：場地編號、場地標示、場次狀態文字與該場全部球員格。 */
 export interface ExportCourt {
 	readonly courtNumber: number;
+	/** 畫布繪製的場地標示（已依語系組好）。列印版的場地標題是另一則文案，由 PrintSheet 以 courtNumber 自行翻譯，不讀此欄。 */
+	readonly label: string;
 	readonly statusText: string;
 	readonly tiles: readonly ExportTile[];
 	/**
@@ -131,18 +122,12 @@ export interface ExportScene {
 	readonly courts: readonly ExportCourt[];
 }
 
-/** 由回合編號與對戰方式組裝標題，同時含 App 名稱、回合編號與對戰方式三項資訊（prd.md 9.4）。 */
-function buildTitle(roundNumber: number, format: MatchFormat): string {
-	const roundLabel = `${ROUND_LABEL_PREFIX}${roundNumber}${ROUND_LABEL_SUFFIX}`;
-	return [EXPORT_APP_NAME, roundLabel, FORMAT_LABEL[format]].join(TITLE_SEPARATOR);
-}
-
 /**
  * 依 id 於名單中查找球員；找不到時（該員已被刪除）回傳灰階佔位 Player，
  * 使該格照常進入版面推導並顯示替代文字，SHALL NOT 跳過該格、SHALL NOT 拋錯
  * （跳過會讓雙打場地缺一格，造成版面錯位）。
  */
-function resolvePlayer(playerId: string, players: readonly Player[]): Player {
+function resolvePlayer(playerId: string, players: readonly Player[], missingPlayerName: string): Player {
 	const found = players.find((player) => player.id === playerId);
 	if (found !== undefined) {
 		return found;
@@ -150,7 +135,7 @@ function resolvePlayer(playerId: string, players: readonly Player[]): Player {
 
 	return {
 		id: playerId,
-		name: MISSING_PLAYER_NAME,
+		name: missingPlayerName,
 		gender: PLACEHOLDER_GENDER,
 		colorFrom: PLACEHOLDER_COLOR_FROM,
 		colorTo: PLACEHOLDER_COLOR_TO,
@@ -165,28 +150,22 @@ function resolvePlayer(playerId: string, players: readonly Player[]): Player {
 /**
  * 場次狀態文字，互斥且窮舉 `winner` 全部合法值的三個分支：
  * 未完成場次（pending／scoring 一律視為未完成，不為 scoring 另立第三種文案）顯示
- * 可判讀的「未完成」文字，SHALL NOT 留白；已完成場次的 `winner` 為 `"teamA"`／`"teamB"`
- * 時顯示比分與對應隊伍的勝方文案；`winner` 為 `"draw"` 時顯示比分與 `DRAW_LABEL`，
- * 不帶 `WINNER_SUFFIX`（平手不是一支隊伍勝出，SHALL NOT 顯示「平手獲勝」）。
+ * 可判讀的未完成文字，SHALL NOT 留白；已完成場次把比分與 `winner`（三個合法值）交給
+ * 注入的 `text.status`，由它負責「平手不是一支隊伍勝出」的文案。
  */
-function buildStatusText(match: RoundMatch): string {
+function buildStatusText(match: RoundMatch, text: ExportSceneText): string {
 	if (match.status === "completed" && match.scores !== null && match.winner !== null) {
-		if (match.winner === "draw") {
-			return `${match.scores.teamA}${SCORE_SEPARATOR}${match.scores.teamB}${STATUS_SEPARATOR}${DRAW_LABEL}`;
-		}
-
-		const winnerLabel = TEAM_LABELS_BY_KEY[match.winner];
-		return `${match.scores.teamA}${SCORE_SEPARATOR}${match.scores.teamB}${STATUS_SEPARATOR}${winnerLabel}${WINNER_SUFFIX}`;
+		return text.status(match.scores, match.winner);
 	}
 
-	return INCOMPLETE_STATUS_TEXT;
+	return text.incompleteStatus;
 }
 
 /** 由一場對戰（含名單解析）組裝出一個場地區塊。 */
-function buildExportCourt(match: RoundMatch, players: readonly Player[]): ExportCourt {
+function buildExportCourt(match: RoundMatch, players: readonly Player[], text: ExportSceneText): ExportCourt {
 	const resolvedTeams: readonly [CourtTileTeamSource, CourtTileTeamSource] = [
-		{ players: match.teams[0].playerIds.map((id) => resolvePlayer(id, players)) },
-		{ players: match.teams[1].playerIds.map((id) => resolvePlayer(id, players)) },
+		{ players: match.teams[0].playerIds.map((id) => resolvePlayer(id, players, text.missingPlayerName)) },
+		{ players: match.teams[1].playerIds.map((id) => resolvePlayer(id, players, text.missingPlayerName)) },
 	];
 
 	// 隊伍歸屬與列欄位置一律取自 stage-layout.ts 的既有版面推導，不在本模組重新推導一次
@@ -205,7 +184,8 @@ function buildExportCourt(match: RoundMatch, players: readonly Player[]): Export
 
 	return {
 		courtNumber: match.courtNumber,
-		statusText: buildStatusText(match),
+		label: text.courtLabel(match.courtNumber),
+		statusText: buildStatusText(match, text),
 		tiles,
 		blockHeight: courtBlockHeight(match.format),
 	};
@@ -243,14 +223,18 @@ function computeCanvasHeight(courtCount: number, format: MatchFormat): number {
  * 由目前回合與參賽者名單，推導出單一份匯出內容。輸入視為唯讀，SHALL NOT 就地修改
  * （spec：匯出為純前端唯讀操作）。
  */
-export function buildExportScene(round: Round, players: readonly Player[]): ExportScene {
-	const courts = round.matches.map((match) => buildExportCourt(match, players));
+export function buildExportScene(
+	round: Round,
+	players: readonly Player[],
+	text: ExportSceneText,
+): ExportScene {
+	const courts = round.matches.map((match) => buildExportCourt(match, players, text));
 
 	return {
 		background: EXPORT_BACKGROUND_COLOR,
 		width: CANVAS_WIDTH,
 		height: computeCanvasHeight(round.matches.length, round.format),
-		title: buildTitle(round.roundNumber, round.format),
+		title: text.title(round.roundNumber, round.format),
 		courts,
 	};
 }

@@ -7,13 +7,13 @@ import { defaultGradient } from "./colors";
 import { applyRosterImport, parseRosterCsv } from "./roster-csv";
 import type { ParseRosterCsvResult } from "./roster-csv";
 import { HISTORY_STORAGE_KEY, ROSTER_STORAGE_KEY, ROUND_STORAGE_KEY } from "./storage-keys";
-import { historyToCsv } from "./history-csv";
+import { historyToCsv } from "@/tests/zh-text/history-csv";
 import {
 	REMOTE_TRANSFER_MESSAGES,
 	buildRemoteBackupSnapshot,
 	buildRemoteHistoryCsv,
 	importRemoteRoster,
-} from "./remote-transfer";
+} from "@/tests/zh-text/remote-transfer";
 
 type OkPreview = Extract<ParseRosterCsvResult, { ok: true }>;
 
@@ -291,7 +291,7 @@ describe("remote-transfer", () => {
 		const withErrors: OkPreview = {
 			ok: true,
 			rows: [],
-			errors: [{ row: 2, column: "名稱", reason: "不可為空" }],
+			errors: [{ row: 2, column: "名稱", reason: { key: "rosterCsv.reasonName" } }],
 		};
 		const result = await importRemoteRoster("user-a", withErrors, { ids: [], now: CONTEXT.now });
 		expect(result).toEqual({ ok: false, message: REMOTE_TRANSFER_MESSAGES.previewHasErrors });

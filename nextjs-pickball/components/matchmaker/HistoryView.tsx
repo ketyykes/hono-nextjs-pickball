@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useReducer, useState } from "react";
+import { useTranslations } from "next-intl";
 import { filterHistoryByRange } from "@pickball/core/matchmaker/history-range";
 import type { HistoryRange } from "@pickball/core/matchmaker/history-range";
 import { SyncStatusNotice } from "@/components/sync/SyncStatusNotice";
@@ -37,6 +38,7 @@ function hydratedHistoryReducer(current: HydratedHistory | null, next: HydratedH
 // useRoundStore、不呼叫任何 writer、不碰 localStorage.setItem／removeItem——本頁是
 // 唯讀消費既有紀錄的頁面。
 export function HistoryView() {
+	const t = useTranslations("matchmakerHistory");
 	const [hydrated, setHydrated] = useReducer(hydratedHistoryReducer, null);
 	// 初次開啟預設選中今日（spec「歷史紀錄依區間篩選與排序」、prd.md 13.4）。
 	const [selectedRange, setSelectedRange] = useState<HistoryRange>("today");
@@ -64,7 +66,7 @@ export function HistoryView() {
 	return (
 		<div className="flex flex-col gap-4">
 			{/* droppedCount > 0：讀取歷史紀錄時有損壞筆數被逐筆丟棄，SHALL NOT 靜默處理。
-			    樣式 class 與文案比照 app/matchmaker/players/page.tsx 既有的損毀提示區塊：
+			    樣式 class 與文案比照 app/[locale]/matchmaker/players/page.tsx 既有的損毀提示區塊：
 			    兩者分屬 player-roster／match-history 兩個不同
 			    capability，各自持有一份、不抽共用元件——抽象需要跨 capability 改動或
 			    新建第三個檔案，在只有兩個消費端且文案主詞本就不同（「參賽者資料」vs
@@ -74,7 +76,7 @@ export function HistoryView() {
 					role="alert"
 					className="rounded-md border border-destructive/50 bg-destructive/10 p-3 text-sm text-destructive"
 				>
-					有 {hydrated.droppedCount} 筆損毀的歷史紀錄已略過，其餘歷史紀錄不受影響。
+					{t("droppedNotice", { count: hydrated.droppedCount })}
 				</div>
 			)}
 
