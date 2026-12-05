@@ -1486,5 +1486,59 @@ describe("useRemoteRoundStore", () => {
 			missing = noRound.result.current.submitScore("m1", "11", "7");
 		});
 		expectKeyOnly(missing, "match-not-found", "noActiveRound");
+		noRound.unmount();
+
+		// ⑤ 載入中：重排與送出同樣回 cloudNotReady；其餘四個操作未就緒時也是 cloudNotReady
+		route("GET", ROUND_PATH, () => new Promise<Response>(() => {}));
+		on("GET", SLOTS_PATH, 200, { items: [] });
+		const notReady = renderRound();
+		let notReadyOutcomes!: {
+			reset: ReturnType<typeof notReady.result.current.resetIncompleteMatches>;
+			submit: ReturnType<typeof notReady.result.current.submitScore>;
+			target: ReturnType<typeof notReady.result.current.setTargetScore>;
+			timer: ReturnType<typeof notReady.result.current.setTimerDuration>;
+			start: ReturnType<typeof notReady.result.current.startTimer>;
+			swap: ReturnType<typeof notReady.result.current.swapMatchPlayer>;
+		};
+		act(() => {
+			const store = notReady.result.current;
+			notReadyOutcomes = {
+				reset: store.resetIncompleteMatches(),
+				submit: store.submitScore("m1", "11", "7"),
+				target: store.setTargetScore(15),
+				timer: store.setTimerDuration(10),
+				start: store.startTimer(),
+				swap: store.swapMatchPlayer("m1", "p1", "p2"),
+			};
+		});
+		expectKeyOnly(notReadyOutcomes.reset, "no-round", "cloudNotReady");
+		expectKeyOnly(notReadyOutcomes.submit, "scoring-failed", "cloudNotReady");
+		expectKeyOnly(notReadyOutcomes.target, "scoring-started", "cloudNotReady");
+		expectKeyOnly(notReadyOutcomes.timer, "scoring-started", "cloudNotReady");
+		expectKeyOnly(notReadyOutcomes.start, "not-configured", "cloudNotReady");
+		expectKeyOnly(notReadyOutcomes.swap, "match-not-found", "cloudNotReady");
+		notReady.unmount();
+
+		// ⑥ 已同步但沒有回合：四個回合操作回 noActiveRound
+		const synced = await mountSynced(null, 0, [], { players });
+		let syncedOutcomes!: {
+			target: ReturnType<typeof synced.result.current.setTargetScore>;
+			timer: ReturnType<typeof synced.result.current.setTimerDuration>;
+			start: ReturnType<typeof synced.result.current.startTimer>;
+			swap: ReturnType<typeof synced.result.current.swapMatchPlayer>;
+		};
+		act(() => {
+			const store = synced.result.current;
+			syncedOutcomes = {
+				target: store.setTargetScore(15),
+				timer: store.setTimerDuration(10),
+				start: store.startTimer(),
+				swap: store.swapMatchPlayer("m1", "p1", "p2"),
+			};
+		});
+		expectKeyOnly(syncedOutcomes.target, "scoring-started", "noActiveRound");
+		expectKeyOnly(syncedOutcomes.timer, "scoring-started", "noActiveRound");
+		expectKeyOnly(syncedOutcomes.start, "not-configured", "noActiveRound");
+		expectKeyOnly(syncedOutcomes.swap, "match-not-found", "noActiveRound");
 	});
 });

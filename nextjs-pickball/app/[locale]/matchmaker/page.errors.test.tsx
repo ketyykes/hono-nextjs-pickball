@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import MatchmakerPage from "./page";
 import en from "@/messages/en.json";
+import zhTW from "@/messages/zh-TW.json";
 import { CJK_PATTERN } from "@/tests/cjk";
 import { setTestLocale } from "@/tests/i18n-mock";
 import { STORAGE_KEY as ROSTER_KEY } from "@/lib/matchmaker/storage";
@@ -230,8 +231,41 @@ describe("對戰頁的失敗訊息語系", () => {
 		unmount();
 
 		setTestLocale("zh-TW");
-		render(<MatchmakerPage />);
+		const { unmount: unmount2 } = render(<MatchmakerPage />);
 		fireEvent.click(screen.getByTestId("trigger-generate"));
 		expect(screen.getByRole("alert").textContent).toBe("雲端資料尚未載入完成，請稍後再試。");
+		unmount2();
+
+		// 重排、送出比分、換人三個 handler 也要走同一條翻譯路徑：
+		// 暫時把替身回傳的失敗換成只帶 messageKey 的結果，結束後還原
+		const original = { ...scenario.failures };
+		const withKey = (code: string, messageKey: "cloudNotReady" | "noActiveRound" | "rosterNotReady") =>
+			({ ok: false, code, messageKey }) as never;
+		try {
+			scenario.failures.reset = withKey("no-round", "cloudNotReady");
+			scenario.failures.submit = withKey("scoring-failed", "rosterNotReady");
+			scenario.failures.swap = withKey("match-not-found", "noActiveRound");
+
+			setTestLocale("en");
+			const english = render(<MatchmakerPage />);
+			fireEvent.click(screen.getByTestId("trigger-reset"));
+			fireEvent.click(screen.getByTestId("trigger-submit"));
+			fireEvent.click(screen.getByTestId("trigger-swap"));
+			expect(screen.getByRole("alert").textContent).toBe(en.roundStore.cloudNotReady);
+			expect(textOf("submit-error")).toBe(en.roundStore.rosterNotReady);
+			expect(textOf("swap-error")).toBe(en.roundStore.noActiveRound);
+			english.unmount();
+
+			setTestLocale("zh-TW");
+			render(<MatchmakerPage />);
+			fireEvent.click(screen.getByTestId("trigger-reset"));
+			fireEvent.click(screen.getByTestId("trigger-submit"));
+			fireEvent.click(screen.getByTestId("trigger-swap"));
+			expect(screen.getByRole("alert").textContent).toBe(zhTW.roundStore.cloudNotReady);
+			expect(textOf("submit-error")).toBe(zhTW.roundStore.rosterNotReady);
+			expect(textOf("swap-error")).toBe(zhTW.roundStore.noActiveRound);
+		} finally {
+			Object.assign(scenario.failures, original);
+		}
 	});
 });
