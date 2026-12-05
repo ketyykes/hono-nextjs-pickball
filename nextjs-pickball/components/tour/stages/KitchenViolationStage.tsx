@@ -88,9 +88,16 @@ function ImpactRingView({
 export function KitchenViolationStage() {
 	const t = useTranslations("tour");
 	const locale = useLocale();
-	// 印章框寬 156、左側有 ✕ 圖示，英文 FAULT 以中文的字級會超出框，縮小字級與字距
-	const stampFontSize = locale === "en" ? 24 : 32;
-	const stampLetterSpacing = locale === "en" ? 2 : 4;
+	// 印章框寬 156、左側 ✕ 右緣在 x≈-29.5；英文 FAULT 以中文字級會壓到 ✕，縮小字級並右移，讓文字與 ✕ 的間距和中文相同
+	const stampText =
+		locale === "en"
+			? { x: 21, fontSize: 24, letterSpacing: 2 }
+			: { x: 14, fontSize: 32, letterSpacing: 4 };
+	// 英文「Kitchen (NVZ)」與右側「Not bounced yet!」幾乎在同一條 baseline，置中時只隔約 5px 會讀成同一句，英文左移 30 拉開距離
+	const kitchenZoneX =
+		locale === "en"
+			? (NET_X + KITCHEN_LINE_X) / 2 - 30
+			: (NET_X + KITCHEN_LINE_X) / 2;
 	const ref = useRef<HTMLElement>(null);
 	const progress = useStageProgress(ref);
 
@@ -248,7 +255,7 @@ export function KitchenViolationStage() {
 									{t("kitchenLine")}
 								</text>
 								<text
-									x={(NET_X + KITCHEN_LINE_X) / 2}
+									x={kitchenZoneX}
 									y={GROUND_Y + 14.5}
 									textAnchor="middle"
 									fill="rgba(255,255,255,.85)"
@@ -486,14 +493,14 @@ export function KitchenViolationStage() {
 									strokeLinecap="round"
 								/>
 								<text
-									x="14"
+									x={stampText.x}
 									y="12"
 									textAnchor="middle"
 									fill="#f87171"
-									fontSize={stampFontSize}
+									fontSize={stampText.fontSize}
 									fontWeight="900"
 									fontFamily="sans-serif"
-									letterSpacing={stampLetterSpacing}
+									letterSpacing={stampText.letterSpacing}
 								>
 									{t("fault")}
 								</text>

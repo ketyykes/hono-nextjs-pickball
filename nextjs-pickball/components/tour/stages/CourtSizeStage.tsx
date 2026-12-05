@@ -16,8 +16,8 @@ import { useStageProgress } from "@/components/tour/shared/ScrollTimelineProvide
 export function CourtSizeStage() {
 	const t = useTranslations("tour");
 	const locale = useLocale();
-	// 英文場地名稱較長，18px 會貼近匹克球場框的右緣，縮小字級留餘裕
-	const pickleballNameFontSize = locale === "en" ? 15 : 18;
+	// 英文名稱比中文長、必然跨過中線（x=300）；16px 讓中線落在兩個字之間（依 Arial／Helvetica 字寬）
+	const pickleballNameFontSize = locale === "en" ? 16 : 18;
 	const ref = useRef<HTMLElement>(null);
 	const progress = useStageProgress(ref);
 
