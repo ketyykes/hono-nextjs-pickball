@@ -75,7 +75,8 @@ Depends on: §2
 
 Depends on: §3
 
-- [ ] 4.1 RED（TDD）：新增 `nextjs-pickball/i18n/client-namespaces-quiz.test.ts`，it「quiz 範圍恰為 quiz namespace」；單檔執行貼出紅燈（`quiz` 範圍不存在）
+- [x] 4.1 RED（TDD）：新增 `nextjs-pickball/i18n/client-namespaces-quiz.test.ts`，it「quiz 範圍恰為 quiz namespace」；單檔執行貼出紅燈（`quiz` 範圍不存在）
+  - 紅燈：`Test Files  1 failed (1)`，`AssertionError: CLIENT_NAMESPACES 應登記 quiz 範圍: expected false to be true`（quiz 範圍尚不存在）
 - [ ] 4.2 GREEN（TDD）：
   ① `i18n/client-namespaces.ts` 新增 `quiz: ["quiz"]`（上方一行註解說明為何 `metaTitle` 等一併送出，見 design）；不改其他範圍、不抽常數；
   ② `messages/zh-TW.json`、`messages/en.json` 的 `quiz` namespace 依 design「key 與 ICU」表加入全部 key（保留既有 `metaTitle`／`metaDescription`；zh 值與現有字面量逐字相同；en 值逐字照表，`explanationLabel` 結尾一個半形空白）；
