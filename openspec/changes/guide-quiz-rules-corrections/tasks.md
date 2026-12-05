@@ -67,20 +67,25 @@ Depends on: §2
   - 翻譯檔比對（leader 以 `/tmp/r1-scripts/check_guide.py` 對 `main` 獨立重跑）：兩檔 key 集合與順序相同；差異 key zh＝`guide.kitchen.p2`、`scoring.p1`、`scoring.tip`、`serve.p1`、`serve.p2`、`serve.p3`、`serve.tip`、`starter.tip`（8），en＝同上去掉 `serve.p3`（7）；15 個值與 2 個 `origin` 皆與 design 定稿逐字相同（17／17）；`git diff main --check` 乾淨、無整檔重排。
   - mutation（Implementer 9 次：必做 8 項全轉紅、`guide.court.p1` 對照組維持綠；Stage 2 獨立 88 次：必做項、每個斷言片段各自一次、找不到 key／非字串／找不到 JOOLA 四種示範，全數依預期，對照組維持綠；結束時工作樹乾淨）。
   - 審查：Stage 1（sonnet）PASS；Stage 2（opus）PASS，無必修；非阻擋建議（`part in node` 改 `Object.hasOwn`、`getJoolaOrigin` 參數型別改用 `BrandCardData`）交 3.3 評估。
-- [ ] 3.3 REFACTOR：檢查兩支新測試（`questions.rules.test.ts`、`guide-rules.test.ts`）有無可抽出的重複樣板（例如「含／不含片段」的斷言 helper）；若抽出只限各自檔內、不新增共用模組、不改既有測試；無壞味道註記 skipped
+- [x] 3.3 REFACTOR：檢查兩支新測試（`questions.rules.test.ts`、`guide-rules.test.ts`）有無可抽出的重複樣板（例如「含／不含片段」的斷言 helper）；若抽出只限各自檔內、不新增共用模組、不改既有測試；無壞味道註記 skipped
+  - 紀錄：`4aa4a043` refactor: 整理規則勘誤測試的命名、型別與屬性檢查（只動兩支新測試，+15／−13）：A 檔前置分號的 `;[...].forEach` 改具名常數 `multipleChoiceIds`／`trueFalseIds`、`getChoice` 更名 `getMultipleChoice`；B 檔 `part in node` 改 `Object.hasOwn`、`getJoolaOrigin` 參數型別改用 `BrandCardData`；「含／不含片段」helper 已在各檔內，未再抽共用模組。前後 18 個 it 名稱與順序相同、字面字串多重集合相同；Implementer 雙鎖前端全套 245／1510 全綠。Stage 2（opus）PASS：獨立 6 次 mutation 全依預期轉紅，無必修。
 
 ## 4. 指令驗收（leader；4.6、4.7 由 coordinator）
 
 Depends on: §2、§3
 
-- [ ] 4.1 驗收（指令）：`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball -r exec tsc --noEmit` exit 0；雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball lint` 0 errors、warning 不多於 1.1 基線
-- [ ] 4.2 驗收（指令）：雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball test` 三個 workspace 全綠；前端檔數＝1.1 基線＋2、測試數＝基線＋18；後端、核心與基線相同
-- [ ] 4.3 驗收（指令）：清 `.next` 後雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball build`；前端路由表與 1.1 逐列相同（`/[locale]`、`/[locale]/quiz` 兩個語系仍為 ●）
-- [ ] 4.4 驗收（指令）：
+- [x] 4.1 驗收（指令）：`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball -r exec tsc --noEmit` exit 0；雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball lint` 0 errors、warning 不多於 1.1 基線
+  - 紀錄（HEAD `4aa4a043`）：`pnpm -r exec tsc --noEmit` exit 0；雙鎖 lint exit 0、0 errors／3 warnings（＝1.1 基線）。
+- [x] 4.2 驗收（指令）：雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball test` 三個 workspace 全綠；前端檔數＝1.1 基線＋2、測試數＝基線＋18；後端、核心與基線相同
+  - 紀錄（HEAD `4aa4a043`，雙鎖）：前端 245 檔／1510 測試（基線 243／1492，＋2 檔、＋18 測試）、後端 29／240、核心 13／36，全綠，exit 0。
+- [x] 4.3 驗收（指令）：清 `.next` 後雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball build`；前端路由表與 1.1 逐列相同（`/[locale]`、`/[locale]/quiz` 兩個語系仍為 ●）
+  - 紀錄：無 dev server 佔用 :3005／:8787；清 `.next` 後雙鎖 `pnpm build` exit 0；前端路由表（`Route (app)` 至圖例）與 1.1 基線 `diff` 無差異，`/[locale]`、`/[locale]/quiz` 兩語系仍為 ●，24 個靜態頁。
+- [x] 4.4 驗收（指令）：
   `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball diff main --stat -- '*.test.ts' '*.test.tsx' '*.snap' 'nextjs-pickball/tests/**'` 的既有檔只有 `nextjs-pickball/app/[locale]/__snapshots__/page.zh-text.test.tsx.snap`，新增檔恰為兩支新測試；
   `git diff main --stat -- pnpm-lock.yaml '**/package.json'` 無輸出；`git diff main -- openspec/specs openspec/schemas docs i18n-runbook-l1-l9.md nextjs-pickball/i18n` 無輸出；
   `git diff main --stat` 的產品檔恰為 `data/quiz/questions.ts`、`data/quiz/questions.en.ts`、`messages/zh-TW.json`（8 行增刪）、`messages/en.json`（7 行增刪）、`data/guide/brands.ts`、`data/guide/brands.en.ts`（各 1 行增刪）；
   `messages/en.json`、`data/quiz/questions.en.ts`、`data/guide/brands.en.ts` 不含中日韓字元；以 python 再跑一次 2.2 與 3.2 ④ 的比對（題庫結構全同、翻譯檔只差定稿 key），輸出記於本 task 後方
+  - 紀錄（HEAD `4aa4a043`）：測試檔 diff 只有既有 `app/[locale]/__snapshots__/page.zh-text.test.tsx.snap`（M，3 行文字）與兩支新測試（A）；`pnpm-lock.yaml`、`**/package.json` 無輸出；`openspec/specs`、`openspec/schemas`、`docs`、`i18n-runbook-l1-l9.md`、`nextjs-pickball/i18n` 無輸出；產品檔恰為六檔，numstat：`zh-TW.json` 8／8、`en.json` 7／7、`brands.ts` 1／1、`brands.en.ts` 1／1、`questions.ts` 11／11、`questions.en.ts` 9／9；`git diff main --check` 乾淨。`en.json` 的值無中日韓字元；`questions.en.ts`、`brands.en.ts` 的中日韓字元只在 `main` 既有的註解行（未改動），題目與資料值無。重跑比對：`/tmp/r1-scripts/check_quiz.py`（結構全同、定稿 20／20）、`/tmp/r1-scripts/check_guide.py`（key 集合相同、差異 key 恰為 zh 8／en 7、定稿 17／17）。
 - [ ] 4.5 驗收（指令）：`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball exec playwright test --list` 的總數與各 project 數量與 1.1 相同；`DO_NOT_TRACK=1 openspec validate guide-quiz-rules-corrections --strict` 通過；本檔勾選數與 `git log main..HEAD` 對得上；Final Code Review（opus）結論記於本 task 後方；commit 本檔（`chore:`）
 - [ ] 4.6 E2E 驗收（合併前 gate）：coordinator 在 verify 收斂後的最新 HEAD 雙鎖跑全瀏覽器 gate（runbook「標準流程」5a：chromium、firefox、mobile-chrome、user-data、recording、i18n 各一次，webkit、mobile-safari 各分 3 份）；本 change 不新增 E2E，重點為零迴歸——五個瀏覽器 project 的 `tests/e2e/specs/quiz.spec.ts` 全綠、`i18n` project 的 `guide.spec.ts`、`quiz.spec.ts`、`tour.spec.ts` 全綠；結果記於本 task 後方
 - [ ] 4.7 驗收（指令）：coordinator 在**最終 HEAD**（gate 或 verify 期間改過程式碼就在新 HEAD 重跑；runbook 教訓 13）跑 preview（workerd）curl 矩陣：後端 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball dev:api`（:8787），前端清 `.next` 後 `opennextjs-cloudflare build` 再 `preview --port 8790`；
