@@ -31,4 +31,8 @@ export const CLIENT_NAMESPACES = {
 	],
 	// 計分板：sync 給同步提示，scoreboard 給計分板元件，recording 給錄影元件與字幕；巢狀 provider 整包取代上層，所以三者都要列
 	scoreboard: ["sync", "scoreboard", "recording"],
+	// 首頁：只有 Hero 與目錄列這兩個 client 元件要翻譯；指南散文的 guide 由 server 元件渲染，不登記，避免整份序列化進 HTML
+	home: ["home"],
+	// 互動體驗頁：六個 stage、進度條與跳過按鈕的文案（含既有的 metaTitle／metaDescription，量很小）
+	tour: ["tour"],
 } as const satisfies Record<string, readonly Namespace[]>;
