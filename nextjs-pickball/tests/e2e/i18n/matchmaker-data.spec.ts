@@ -16,6 +16,7 @@ import { ROSTER_CSV_HEADERS } from "@/tests/zh-text/csv-vocabulary";
 const CREATED_AT = "2026-01-01T00:00:00.000Z";
 const PENDING_ELEMENT = '[data-sync-status="pending"]';
 const MOBILE_VIEWPORT = { width: 375, height: 800 } as const;
+const NARROW_WIDTHS = [320, 375] as const;
 
 // 英文歷史 CSV 的標題列，逐字取自 delta spec；刻意不從詞彙模組推導，詞彙被改壞時才抓得到
 const EN_HISTORY_CSV_HEADER =
@@ -127,6 +128,31 @@ async function expectNoCjk(locator: Locator, label: string): Promise<void> {
 	expect(text, `${label} 不應含中日韓字元`).not.toMatch(CJK_PATTERN);
 }
 
+// 畫布 fillText 的一筆紀錄；座標、寬度皆為 ctx.scale 還原後的邏輯單位
+interface FillTextLogEntry {
+	text: string;
+	x: number;
+	align: CanvasTextAlign;
+	width: number;
+	maxWidth: number | null;
+	canvasWidth: number;
+}
+
+// 依 textAlign 由錨點 x 推算實際繪製的左右緣；有 maxWidth 時瀏覽器會把字壓到不超過它
+function horizontalEdges(entry: FillTextLogEntry): { left: number; right: number } {
+	let drawnWidth = entry.width;
+	if (entry.maxWidth !== null) {
+		drawnWidth = Math.min(entry.width, entry.maxWidth);
+	}
+	if (entry.align === "left" || entry.align === "start") {
+		return { left: entry.x, right: entry.x + drawnWidth };
+	}
+	if (entry.align === "right" || entry.align === "end") {
+		return { left: entry.x - drawnWidth, right: entry.x };
+	}
+	return { left: entry.x - drawnWidth / 2, right: entry.x + drawnWidth / 2 };
+}
+
 async function readDownloadText(download: Download): Promise<string> {
 	const stream = await download.createReadStream();
 	expect(stream, "下載應有內容串流").not.toBeNull();
@@ -139,22 +165,38 @@ async function readDownloadText(download: Download): Promise<string> {
 	return Buffer.concat(chunks).toString("utf-8");
 }
 
-// 列出右緣超出視窗寬的互動元素；表格本來就設計成在容器內水平捲動，不在掃描對象內
-async function findControlsBeyondViewport(page: Page): Promise<string[]> {
-	return page.locator("button, a, [role=combobox]").evaluateAll((elements) =>
-		elements
-			.map((element) => ({ element, rect: element.getBoundingClientRect() }))
-			.filter(({ rect }) => rect.width > 0 && rect.right > window.innerWidth + 0.5)
-			.map(({ element, rect }) => `${(element.textContent ?? "").trim()} (right ${rect.right} > ${window.innerWidth})`),
-	);
+// 列出溢出的互動元素，同時檢查兩種溢出：右緣超出可視寬度（document.documentElement.clientWidth，
+// 不含捲軸），以及文字撐出元素框外（scrollWidth > clientWidth）。失敗時能直接看出是哪顆按鈕。
+// 寬度為 0 的元素（隱藏）不算；表格本來就設計成在容器內水平捲動，不在掃描對象內
+async function findOverflowingControls(scope: Page | Locator): Promise<string[]> {
+	return scope.locator("button, a, [role=combobox]").evaluateAll((elements) => {
+		const viewportWidth = document.documentElement.clientWidth;
+		const problems: string[] = [];
+		for (const element of elements) {
+			const rect = element.getBoundingClientRect();
+			if (rect.width === 0) {
+				continue;
+			}
+			const label = (element.textContent ?? "").trim();
+			if (rect.right > viewportWidth + 0.5) {
+				problems.push(`${label} (right ${rect.right} > ${viewportWidth})`);
+			}
+			if (element.scrollWidth > element.clientWidth) {
+				problems.push(`${label} (scrollWidth ${element.scrollWidth} > clientWidth ${element.clientWidth})`);
+			}
+		}
+		return problems;
+	});
 }
 
+// 以 document.documentElement.clientWidth（不含捲軸）比較：window.innerWidth 含垂直捲軸，
+// 捲軸佔位時會放過恰好被捲軸蓋住的溢出
 async function expectNoHorizontalScroll(page: Page, label: string): Promise<void> {
 	const metrics = await page.evaluate(() => ({
 		scrollWidth: document.documentElement.scrollWidth,
-		innerWidth: window.innerWidth,
+		clientWidth: document.documentElement.clientWidth,
 	}));
-	expect(metrics.scrollWidth, `${label} 不應水平捲動`).toBeLessThanOrEqual(metrics.innerWidth);
+	expect(metrics.scrollWidth, `${label} 不應水平捲動`).toBeLessThanOrEqual(metrics.clientWidth);
 }
 
 // 停用 JavaScript 只看伺服器輸出；test.use 會套用到所在 describe 的全部 test，所以獨立成一組
@@ -200,6 +242,13 @@ test.describe("英文語系的資料工具頁", () => {
 		const lines = csvText.split(/\r?\n/).filter((line) => line !== "");
 		expect(lines[0], "第一列應為英文標題").toBe(EN_HISTORY_CSV_HEADER);
 		expect(lines, "標題列加兩筆歷史").toHaveLength(3);
+		// 比分欄依語系用 en dash（U+2013）：半形冒號會被試算表轉成時間。只看比分欄，時間欄本來就是 HH:mm:ss
+		const scoreIndex = lines[0].split(",").indexOf("Score");
+		const scores = lines.slice(1).map((line) => line.split(",")[scoreIndex]);
+		expect(scores, "比分欄依 fixture 為 11–7、11–9（en dash）").toEqual(["11\u20137", "11\u20139"]);
+		for (const score of scores) {
+			expect(score, "英文比分不應以冒號分隔").not.toMatch(/\d+:\d+/);
+		}
 		expect(csvText, "整份檔案（球員為英文姓名）不應含中日韓字元").not.toMatch(CJK_PATTERN);
 
 		// 中文標題的名單 CSV：英文介面也要辨識
@@ -249,7 +298,7 @@ test.describe("英文語系的資料工具頁", () => {
 		}
 		await expectNoCjk(historyMain, "歷史頁 main");
 		await expectNoHorizontalScroll(page, "歷史頁");
-		expect(await findControlsBeyondViewport(page), "歷史頁右緣超出視窗的控制項").toEqual([]);
+		expect(await findOverflowingControls(page), "歷史頁溢出的控制項").toEqual([]);
 
 		await page.goto("/en/matchmaker/stats");
 		const statsMain = page.getByRole("main");
@@ -270,7 +319,37 @@ test.describe("英文語系的資料工具頁", () => {
 		}
 		await expectNoCjk(statsMain, "統計頁 main");
 		await expectNoHorizontalScroll(page, "統計頁");
-		expect(await findControlsBeyondViewport(page), "統計頁右緣超出視窗的控制項").toEqual([]);
+		expect(await findOverflowingControls(page), "統計頁溢出的控制項").toEqual([]);
+	});
+
+	test("英文語系的資料頁與對戰頁匯出按鈕列在 320 與 375 寬度下不溢出", async ({ page }) => {
+		await seedRoster(page);
+
+		for (const width of NARROW_WIDTHS) {
+			await page.setViewportSize({ width, height: 800 });
+			await page.goto("/en/matchmaker/data");
+			const dataMain = page.getByRole("main");
+			await expect(dataMain.getByRole("heading", { level: 1, name: en.matchmakerData.page.title })).toBeVisible();
+			// 訪客的四個區塊在 client 渲染；等最後一個區塊的觸發按鈕出現再量
+			await expect(dataMain.getByRole("button", { name: en.matchmakerData.clear.trigger, exact: true })).toBeVisible();
+			await expectNoHorizontalScroll(page, `${width}px 資料頁`);
+			expect(await findOverflowingControls(dataMain), `${width}px 資料頁溢出的控制項`).toEqual([]);
+		}
+
+		// 產生本輪只做一次：本輪存進 localStorage，重新載入後按鈕文字會變；改寬度只需重新排版
+		await page.goto("/en/matchmaker");
+		await page.getByRole("button", { name: en.matchStage.controls.generate, exact: true }).click();
+		const exportJpgButton = page.getByRole("button", { name: en.matchmakerExport.exportJpg, exact: true });
+		await expect(exportJpgButton).toBeEnabled();
+		// ExportActions 的按鈕列是兩顆按鈕的共同父層（flex flex-wrap）
+		const exportRow = exportJpgButton.locator("..");
+		await expect(exportRow.getByRole("button", { name: en.matchmakerExport.print, exact: true })).toBeVisible();
+
+		for (const width of NARROW_WIDTHS) {
+			await page.setViewportSize({ width, height: 800 });
+			await expectNoHorizontalScroll(page, `${width}px 對戰頁`);
+			expect(await findOverflowingControls(exportRow), `${width}px 匯出按鈕列溢出的控制項`).toEqual([]);
+		}
 	});
 });
 
@@ -280,7 +359,14 @@ test.describe("英文語系的匯出圖與列印版", () => {
 		// 包裝 fillText 記錄每次繪製的文字與以畫布字型量得的寬度。畫布位圖放大 2 倍並以 ctx.scale 還原，
 		// measureText 回傳的是邏輯寬度，所以畫布寬也要除以目前的縮放才是同一個單位
 		await page.addInitScript(() => {
-			const log: { text: string; width: number; canvasWidth: number }[] = [];
+			const log: {
+				text: string;
+				x: number;
+				align: CanvasTextAlign;
+				width: number;
+				maxWidth: number | null;
+				canvasWidth: number;
+			}[] = [];
 			(window as unknown as { __fillTextLog: typeof log }).__fillTextLog = log;
 			const original = CanvasRenderingContext2D.prototype.fillText;
 			CanvasRenderingContext2D.prototype.fillText = function (
@@ -293,7 +379,10 @@ test.describe("英文語系的匯出圖與列印版", () => {
 				const scale = this.getTransform().a;
 				log.push({
 					text,
+					x,
+					align: this.textAlign,
 					width: this.measureText(text).width,
+					maxWidth: maxWidth ?? null,
 					canvasWidth: this.canvas.width / scale,
 				});
 				if (maxWidth === undefined) {
@@ -314,7 +403,7 @@ test.describe("英文語系的匯出圖與列印版", () => {
 		expect(download.suggestedFilename()).toMatch(/\.jpg$/);
 
 		const log = await page.evaluate(
-			() => (window as unknown as { __fillTextLog: { text: string; width: number; canvasWidth: number }[] }).__fillTextLog,
+			() => (window as unknown as { __fillTextLog: FillTextLogEntry[] }).__fillTextLog,
 		);
 		expect(log.length, "畫布應有繪製文字").toBeGreaterThan(0);
 		expect(
@@ -328,7 +417,32 @@ test.describe("英文語系的匯出圖與列印版", () => {
 		for (const entry of log) {
 			expect(entry.text, `畫布文字「${entry.text}」不應含中日韓字元`).not.toMatch(CJK_PATTERN);
 			expect(entry.width, `畫布文字「${entry.text}」寬度不應超出畫布`).toBeLessThanOrEqual(entry.canvasWidth);
+			// 依實際錨點與對齊方式推算的左右緣也要落在畫布內（置中標題、左對齊場地標示、右對齊比分狀態）
+			const edges = horizontalEdges(entry);
+			expect(edges.left, `畫布文字「${entry.text}」左緣不應超出畫布`).toBeGreaterThanOrEqual(0);
+			expect(edges.right, `畫布文字「${entry.text}」右緣不應超出畫布`).toBeLessThanOrEqual(entry.canvasWidth);
 		}
+
+		// 場地表頭：scene-canvas.ts 先畫左對齊的場地標示（x = 16），緊接著畫右對齊的比分狀態（x = 畫布寬 − 16），
+		// 兩段在同一行，左段右緣必須在右段左緣之前，否則英文較長時會互相重疊
+		const courtLabels = new Set(Array.from({ length: 8 }, (_, index) => tScene("court", { number: index + 1 })));
+		let checkedCourtHeaders = 0;
+		log.forEach((entry, index) => {
+			if (!courtLabels.has(entry.text)) {
+				return;
+			}
+			const status = log[index + 1];
+			expect(entry.align, `場地標示「${entry.text}」應左對齊`).toBe("left");
+			expect(status?.align, `場地標示「${entry.text}」之後應為右對齊的比分狀態`).toBe("right");
+			const labelEdges = horizontalEdges(entry);
+			const statusEdges = horizontalEdges(status);
+			expect(
+				labelEdges.right,
+				`場地標示「${entry.text}」右緣應在比分狀態「${status.text}」左緣之前`,
+			).toBeLessThan(statusEdges.left);
+			checkedCourtHeaders += 1;
+		});
+		expect(checkedCourtHeaders, "至少檢查到一個場地表頭").toBeGreaterThan(0);
 
 		await page.emulateMedia({ media: "print" });
 		const sheet = page.locator('[data-print="sheet"]');
