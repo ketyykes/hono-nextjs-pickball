@@ -1,0 +1,82 @@
+# Tasks: guide-quiz-rules-corrections
+
+> **TDD 三步**（root `CLAUDE.md`）：RED（先寫失敗測試，以單檔指令在 shell 實際看到紅燈並貼出輸出）→ GREEN（最小實作至綠）→ REFACTOR（無壞味道註記 skipped）。
+> 單檔測試（免鎖；**`--run` 前不可加 `--`**；**不要用 `pnpm --dir <root> --filter ./<ws>`**，cwd 不在 root 時會 "No projects matched" 且 exit 0；路徑含 `[locale]` 時加雙引號）：
+> `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball test --run <路徑>`
+>
+> **授權修改中文內容**：使用者 2026-12-06 指示，本 change 不受 i18n 批次「中文逐字不變」約束。中英文值一律**逐字照 design「查證依據」的定稿**（含全形標點、空白與 `<strong>` 標籤），不得自行潤飾；題目 `id`、題型、選項順序與個數、`correctIndex`、`correct` 一律不變；翻譯檔與題庫只以精準字串替換修改，不得整檔重新格式化。
+>
+> **實作期間不執行 E2E**（使用者 2026-12-05 指示）：本 change 不新增、不修改 E2E；leader 與所有 subagent 都不跑 `playwright test`，只做 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball exec playwright test --list` 載入檢查。E2E 由 coordinator 在合併前全瀏覽器 gate 一次跑（4.6），標「E2E 驗收（合併前 gate）」，**不得宣稱看過紅燈**。
+>
+> **重負載雙鎖**（全套 eslint、全套 vitest、build）：`/tmp/lock-fast.sh nextjspickball "<說明>"` → 取鎖後 `uptime` 確認 load < 20 →
+> `python3 /Users/m2_24gb/Desktop/project/mini4wd/app/scripts/heavy.py --label nextjspickball -- <指令>` → `/tmp/heavy-lock.sh release nextjspickball`；不得在 heavy.py 內再包 heavy.py；單檔測試免鎖。
+>
+> **`.next` 清除**：本 change 不新增路由檔；每次 build 前先停本 repo 的 dev server（`lsof -i :3005 -i :8787`，只 kill 路徑含 `Desktop/project/nextjs-pickball` 的 PID，禁止 `pkill -f`），再 `rm -rf /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball/.next`。
+>
+> **紅燈要是真的**：加入即綠者 MUST 誠實標註 regression guard，**SHALL NOT 用「改斷言看紅再改回」偽造紅燈**。紅燈宣稱一律以 `git show <RED commit>^:<path>` 機械複驗（新測試檔在 RED 前不存在；產品檔在 RED 前後內容相同）。
+> 新測試只以值匯入既有模組，RED 不是型別錯誤；仍依 runbook R10，**RED 與對應 GREEN MUST 在同一個 subagent 任務內連續完成**，組結束時 `pnpm -r exec tsc --noEmit` MUST exit 0。
+>
+> **標註**：`TDD`；`regression guard`；`E2E 驗收（合併前 gate）`；`驗收（指令）`。
+>
+> **範圍**：見 proposal Impact。**不新增或升級任何相依**、無 migration、禁止任何遠端 CF 操作、**不 push**。
+>
+> **授權改動的既有測試**：只有 design「既有測試檔變動清單」第 1 項（`nextjs-pickball/app/[locale]/__snapshots__/page.zh-text.test.tsx.snap`，只能在 3.2 以 `vitest -u` 產生並以 python 替換比對證明）。**其他既有測試檔零修改，既有 it／test 的名稱一律不得修改**。
+> **授權改動的主 spec**：無（delta 在 archive 時同步）。
+
+## 1. 對齊與查證（leader，不寫產品程式碼）
+
+- [ ] 1.1 驗收（指令）：確認分支為 `change/guide-quiz-rules-corrections`、工作樹乾淨；`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball install` 後 lockfile 零變動；
+  雙鎖跑 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball test`（記錄三組檔數／測試數）、`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball -r exec tsc --noEmit`、`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball lint`（errors／warnings）、`playwright test --list`（總數與各 project 數量）；
+  清 `.next` 後雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball build`，記錄前端路由表；回填 environment.md Verification（含 Initial commit hash）並 commit（`chore:`）
+- [ ] 1.2 驗收（指令）：**對齊 main**——
+  ① 以 python 從 design「查證依據」取出每一項的「現有原文」（Q1～Q7、G1～G9），逐字確認存在於分支起點的 `nextjs-pickball/data/quiz/questions{,.en}.ts`、`messages/{zh-TW,en}.json`、`data/guide/brands{,.en}.ts`（中文全形標點照錄；英文原文只列片段者以片段比對）；
+  ② 以 python difflib 比對本 change 的 `specs/quiz/spec.md`、`specs/pickleball-guide-page/spec.md` 三條 MODIFIED 與分支起點的主 spec 原文：除 design Decision「delta spec」列出的句子外逐字相同，主 spec 的 Scenario 無一遺失（`quiz`「題庫依語系分為資料模組」4 個、`pickleball-guide-page`「首頁的英文語系呈現」6 個、「指南資料每語系一個模組並以結構一致性綁住」6 個）；量兩條 ADDED 的本文字數（上限 500）；
+  ③ 依 design「既有測試檔盤點與變動清單」的關鍵字重新 grep `nextjs-pickball/` 下所有測試檔、E2E spec、快照與 `tests/**`，確認沒有清單外的新命中；
+  ④ 確認舊值在中文首頁快照中各出現恰好 2 次（八個中文 key 去 `<strong>` 標籤後的舊值與 JOOLA 舊 `origin`）。
+  任一項不符：停下回報 coordinator，不得自行改寫定稿或 delta。結果記入 design.md Open Questions 第 5 點並 commit（`docs:`）
+
+## 2. 測驗題庫勘誤（quiz）
+
+Depends on: §1
+
+- [ ] 2.1 RED（TDD）：新增 `nextjs-pickball/data/quiz/questions.rules.test.ts`，九個 it 名稱逐字照 test-plan（「serve-05 發球落在 Kitchen 線的結果為失去發球權」「serve-01 三項揮拍限制只適用凌空發球且不以肚臍定義腰部」「serve-02 發球站位只在擊球瞬間判定且延長線本身合法」「score-01 接球方贏得 rally 的結果依單打與雙打發球員而定」「score-03 報分以發球方與接球方稱呼」「score-04 發球員編號於每次換邊後依站位決定且開局報 0-0-2」「foul-04 接球方隊友場內場外皆可站」「勘誤題目的題型、選項數與正解不變」「two-bounce-03 兩語系皆說明前兩拍須落地」），斷言片段逐項照 design「斷言片段」表；`QUESTION_BANK` 從 `./questions`、`QUESTION_BANK_EN` 從 `./questions.en` 匯入；以 id 取題的 helper 寫在檔內，找不到時以帶 id 與語系的訊息失敗；每個斷言的失敗訊息帶題目 id 與語系。
+  單檔執行貼出紅燈：前七個 it 失敗（列出 it 名稱）；「勘誤題目的題型、選項數與正解不變」「two-bounce-03 兩語系皆說明前兩拍須落地」為 **regression guard**（誠實標註，綠燈）。commit（`test:`）
+- [ ] 2.2 GREEN（TDD）：依 design「查證依據」Q1～Q7 的定稿逐字修改 `nextjs-pickball/data/quiz/questions.ts`（`serve-05` 選項 0 與解說、`serve-01` 題目與解說、`serve-02` 題目與解說、`score-01` 解說、`score-03` 解說、`score-04` 解說、`foul-04` 選項 0 與解說）與 `data/quiz/questions.en.ts`（`serve-05` 解說、`serve-01` 題目與解說、`serve-02` 題目與解說、`score-01` 解說、`score-04` 解說、`foul-04` 選項 0 與解說；`score-03`、`two-bounce-03` 不動）；含撇號的英文字串沿用檔內既有寫法改用雙引號。
+  單檔跑 2.1 轉綠；另單檔跑既有 `data/quiz/questions.test.ts`、`data/quiz/questions.en.test.ts`、`components/quiz/question-bank-imports.test.ts` 皆綠；以 python 比對 `git show main:` 與工作樹的兩個題庫：每題 `id`、`type`、選項個數、`correctIndex`、`correct` 全同，文字差異只在上列欄位，且新值與 design 定稿逐字相同（輸出記於本 task 後方）；`pnpm -r exec tsc --noEmit` exit 0。commit（`fix(quiz):`）
+
+## 3. 指南勘誤（pickleball-guide-page）
+
+Depends on: §2
+
+- [ ] 3.1 RED（TDD）：新增 `nextjs-pickball/messages/guide-rules.test.ts`，九個 it 名稱逐字照 test-plan（「starter.tip 室內球孔洞較大、室外球孔洞較小」「JOOLA 產地兩語系皆為美國並註明源自德國桌球品牌」「scoring.p1 接球方贏得回合不得分且結果依單打與雙打發球員而定」「scoring.tip 拉力計分的決勝分不限發球方且屬暫行規則」「serve.p1 凌空發球三項限制依規則原文」「serve.p2 發球站位只在擊球瞬間判定且至少一腳著地」「serve.p3 每局開始且由發球員與隊友互換位置」「serve.tip 落地發球彈跳次數不限」「kitchen.p2 動量犯規以動量結束為限」），斷言片段逐項照 design「斷言片段」表；以值匯入 `@/messages/zh-TW.json`、`@/messages/en.json`、`@/data/guide/brands`（`brands`）、`@/data/guide/brands.en`（`brandsEn`）；JOOLA 以 `name === "JOOLA"` 取筆，找不到時明確失敗；失敗訊息帶 key 路徑與語系。
+  單檔執行貼出紅燈：九個 it 全部失敗（列出 it 名稱）。commit（`test:`）
+- [ ] 3.2 GREEN（TDD）：
+  ① 依 design「查證依據」G1、G3～G9 的定稿逐字修改 `nextjs-pickball/messages/zh-TW.json` 的 `guide.starter.tip`、`guide.scoring.p1`、`guide.scoring.tip`、`guide.serve.p1`、`guide.serve.p2`、`guide.serve.p3`、`guide.serve.tip`、`guide.kitchen.p2`（8 個值）與 `messages/en.json` 的同名 key（`guide.serve.p3` 不動，7 個值）；依 G2 修改 `data/guide/brands.ts`、`data/guide/brands.en.ts` 中 JOOLA 的 `origin`；
+  ② 單檔跑 3.1 轉綠；單檔跑既有 `messages/messages.test.ts`、`messages/rich-tags.test.ts`、`app/emojiFree.test.ts`、`data/guide/bilingual.test.ts`、`components/guide/sections.en-data.test.tsx`、`app/[locale]/page.en.test.tsx` 皆綠；
+  ③ **快照更新**（design Decision「中文首頁快照只在指南的 GREEN commit 內更新」）：先單檔跑 `"app/[locale]/page.zh-text.test.tsx"` 貼出快照不符的失敗輸出（預期失敗，不是 TDD 紅燈）；再以 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball test --run "app/[locale]/page.zh-text.test.tsx" -u` 更新、不帶 `-u` 重跑為綠；以 python 對 `git show HEAD:nextjs-pickball/app/[locale]/__snapshots__/page.zh-text.test.tsx.snap` 做九組舊值→新值替換（去 `<strong>` 標籤；每個舊值恰好 2 處），結果 MUST 與新快照完全相同，且 `ariaLabels`、`emphasis` 兩段零差異（腳本與輸出記於本 task 後方）；
+  ④ 以 python 比對 `git show main:` 與工作樹的兩個翻譯檔：除上列 key 外完全相同，新值與 design 定稿逐字相同；`pnpm -r exec tsc --noEmit` exit 0。
+  ①～③ 在同一個 commit（`fix(guide):`）；快照不得另開 commit
+- [ ] 3.3 REFACTOR：檢查兩支新測試（`questions.rules.test.ts`、`guide-rules.test.ts`）有無可抽出的重複樣板（例如「含／不含片段」的斷言 helper）；若抽出只限各自檔內、不新增共用模組、不改既有測試；無壞味道註記 skipped
+
+## 4. 指令驗收（leader；4.6、4.7 由 coordinator）
+
+Depends on: §2、§3
+
+- [ ] 4.1 驗收（指令）：`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball -r exec tsc --noEmit` exit 0；雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball lint` 0 errors、warning 不多於 1.1 基線
+- [ ] 4.2 驗收（指令）：雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball test` 三個 workspace 全綠；前端檔數＝1.1 基線＋2、測試數＝基線＋18；後端、核心與基線相同
+- [ ] 4.3 驗收（指令）：清 `.next` 後雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball build`；前端路由表與 1.1 逐列相同（`/[locale]`、`/[locale]/quiz` 兩個語系仍為 ●）
+- [ ] 4.4 驗收（指令）：
+  `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball diff main --stat -- '*.test.ts' '*.test.tsx' '*.snap' 'nextjs-pickball/tests/**'` 的既有檔只有 `nextjs-pickball/app/[locale]/__snapshots__/page.zh-text.test.tsx.snap`，新增檔恰為兩支新測試；
+  `git diff main --stat -- pnpm-lock.yaml '**/package.json'` 無輸出；`git diff main -- openspec/specs openspec/schemas docs i18n-runbook-l1-l9.md nextjs-pickball/i18n` 無輸出；
+  `git diff main --stat` 的產品檔恰為 `data/quiz/questions.ts`、`data/quiz/questions.en.ts`、`messages/zh-TW.json`（8 行增刪）、`messages/en.json`（7 行增刪）、`data/guide/brands.ts`、`data/guide/brands.en.ts`（各 1 行增刪）；
+  `messages/en.json`、`data/quiz/questions.en.ts`、`data/guide/brands.en.ts` 不含中日韓字元；以 python 再跑一次 2.2 與 3.2 ④ 的比對（題庫結構全同、翻譯檔只差定稿 key），輸出記於本 task 後方
+- [ ] 4.5 驗收（指令）：`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball exec playwright test --list` 的總數與各 project 數量與 1.1 相同；`DO_NOT_TRACK=1 openspec validate guide-quiz-rules-corrections --strict` 通過；本檔勾選數與 `git log main..HEAD` 對得上；Final Code Review（opus）結論記於本 task 後方；commit 本檔（`chore:`）
+- [ ] 4.6 E2E 驗收（合併前 gate）：coordinator 在 verify 收斂後的最新 HEAD 雙鎖跑全瀏覽器 gate（runbook「標準流程」5a：chromium、firefox、mobile-chrome、user-data、recording、i18n 各一次，webkit、mobile-safari 各分 3 份）；本 change 不新增 E2E，重點為零迴歸——五個瀏覽器 project 的 `tests/e2e/specs/quiz.spec.ts` 全綠、`i18n` project 的 `guide.spec.ts`、`quiz.spec.ts`、`tour.spec.ts` 全綠；結果記於本 task 後方
+- [ ] 4.7 驗收（指令）：coordinator 在**最終 HEAD**（gate 或 verify 期間改過程式碼就在新 HEAD 重跑；runbook 教訓 13）跑 preview（workerd）curl 矩陣：後端 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball dev:api`（:8787），前端清 `.next` 後 `opennextjs-cloudflare build` 再 `preview --port 8790`；
+  ① `/`、`/quiz`、`/tour`、`/matchmaker`、`/login`、`/scoreboard?match=m1` 回 200、`lang="zh-Hant"`、中文 `<title>`；
+  ② `/en`、`/en/quiz`、`/en/tour`、`/en/matchmaker`、`/en/login`、`/en/scoreboard`、`/en/health` 回 200、`lang="en"`、英文 `<title>`；
+  ③ 勘誤內容：`/` 的 HTML 含「室內球孔洞較大」「源自德國桌球品牌」「決勝分也不例外」、不含「室內球孔洞較小」「甚至比賽已結束」；`/en` 含 `indoor balls have larger holes`、`originally a German table tennis brand`、`including the game-winning point`、不含 `indoor balls have smaller holes`、`the game is over`；`/quiz` 含「失誤，失去發球權」、不含「失誤，換邊發球」；`/en/quiz` 含 `only server 2`、`on or off the court`、不含 `navel level`；
+  ④ `/zh-TW`、`/zh-TW/quiz` 回 307 並轉到 `/`、`/quiz`；
+  ⑤ `/no-such-page`、`/en/no-such-page`、`/foo.txt` 回完整 404（非 `__next_error__` 外殼）；
+  ⑥ `/api/health` 回 200；以上回應皆無 `Set-Cookie`；
+  結果記於本 task 後方
