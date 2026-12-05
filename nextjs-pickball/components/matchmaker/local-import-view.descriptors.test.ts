@@ -72,4 +72,19 @@ describe("local-import-view descriptors", () => {
 		expect(existsInMatchmakerData(remote.message.key)).toBe(true);
 		expect(remote.unauthorized).toBe(true);
 	});
+
+	it("匯入結果的 current 參數依核心列舉值決定句尾是否加獨立計分板", () => {
+		const render = (scoreboardCurrent: "imported" | "skipped" | "none") => {
+			const { text } = describeImportOutcome({
+				kind: "imported",
+				imported: { players: 1, history: 2, round: false, slots: 1, scoreboardCurrent },
+			});
+			return translateEn(text.key, text.params);
+		};
+		expect(render("imported")).toBe(
+			"Imported 1 player, 2 match records, 0 rounds, 1 match scoreboard, 1 standalone scoreboard.",
+		);
+		expect(render("skipped")).toBe("Imported 1 player, 2 match records, 0 rounds, 1 match scoreboard.");
+		expect(render("none")).toBe("Imported 1 player, 2 match records, 0 rounds, 1 match scoreboard.");
+	});
 });
