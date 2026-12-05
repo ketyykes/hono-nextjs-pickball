@@ -1,0 +1,151 @@
+import { describe, it, expect } from "vitest";
+
+import zhMessages from "@/messages/zh-TW.json";
+import enMessages from "@/messages/en.json";
+import { brands } from "@/data/guide/brands";
+import { brandsEn } from "@/data/guide/brands.en";
+
+type Lang = "zh-TW" | "en";
+
+const MESSAGES: Record<Lang, unknown> = {
+	"zh-TW": zhMessages,
+	en: enMessages,
+};
+
+// 路徑不存在或不是字串時直接失敗並帶出 key 與語系，避免斷言對 undefined 靜默通過。
+function getGuide(lang: Lang, key: string): string {
+	let node: unknown = MESSAGES[lang];
+	for (const part of `guide.${key}`.split(".")) {
+		if (node === null || typeof node !== "object" || !(part in node)) {
+			throw new Error(`找不到 guide.${key}（${lang}）`);
+		}
+		node = (node as Record<string, unknown>)[part];
+	}
+	if (typeof node !== "string") {
+		throw new Error(`guide.${key}（${lang}）不是字串`);
+	}
+	return node;
+}
+
+function mustInclude(lang: Lang, key: string, parts: string[]) {
+	const value = getGuide(lang, key);
+	parts.forEach((part) => {
+		expect(value.includes(part), `guide.${key} ${lang} 應含「${part}」：${value}`).toBe(true);
+	});
+}
+
+function mustExclude(lang: Lang, key: string, parts: string[]) {
+	const value = getGuide(lang, key);
+	parts.forEach((part) => {
+		expect(value.includes(part), `guide.${key} ${lang} 不應含「${part}」：${value}`).toBe(false);
+	});
+}
+
+function getJoolaOrigin(list: readonly { name: string; origin: string }[], label: string): string {
+	const found = list.find((brand) => brand.name === "JOOLA");
+	if (!found) {
+		throw new Error(`${label} 找不到 JOOLA`);
+	}
+	return found.origin;
+}
+
+// 指南依 2026 USA Pickleball 規則書勘誤：正向片段須存在、舊的錯誤說法不得回來。
+describe("指南規則勘誤", () => {
+	it("starter.tip 室內球孔洞較大、室外球孔洞較小", () => {
+		mustInclude("zh-TW", "starter.tip", ["室內球孔洞較大", "室外球孔洞較小且較多"]);
+		mustExclude("zh-TW", "starter.tip", ["室內球孔洞較小", "室外球孔洞較大"]);
+		mustInclude("en", "starter.tip", [
+			"indoor balls have larger holes",
+			"outdoor balls have smaller, more numerous holes",
+		]);
+		mustExclude("en", "starter.tip", ["indoor balls have smaller holes", "outdoor balls have larger holes"]);
+	});
+
+	it("JOOLA 產地兩語系皆為美國並註明源自德國桌球品牌", () => {
+		expect(getJoolaOrigin(brands, "brands"), "brands JOOLA origin").toBe("🇺🇸 美國（源自德國桌球品牌）");
+		expect(getJoolaOrigin(brandsEn, "brandsEn"), "brandsEn JOOLA origin").toBe(
+			"🇺🇸 USA (originally a German table tennis brand)",
+		);
+		mustInclude("zh-TW", "twMarket.tip", ["JOOLA 等美國品牌"]);
+		mustInclude("en", "twMarket.tip", ["JOOLA and other American brands"]);
+	});
+
+	it("scoring.p1 接球方贏得回合不得分且結果依單打與雙打發球員而定", () => {
+		mustInclude("zh-TW", "scoring.p1", ["也不得分", "發球員失去發球權", "第一發球員", "第二發球員"]);
+		mustExclude("zh-TW", "scoring.p1", ["只是拿回發球權"]);
+		mustInclude("en", "scoring.p1", [
+			"scores nothing",
+			"the server loses the serve",
+			"side out",
+			"first server",
+			"second server",
+		]);
+		mustExclude("en", "scoring.p1", ["wins back the serve"]);
+	});
+
+	it("scoring.tip 拉力計分的決勝分不限發球方且屬暫行規則", () => {
+		mustInclude("zh-TW", "scoring.tip", ["決勝分也不例外", "暫行規則", "主辦單位決定"]);
+		mustExclude("zh-TW", "scoring.tip", ["決勝分仍須由發球方取得", "僅限部分錦標賽"]);
+		mustInclude("en", "scoring.tip", [
+			"including the game-winning point",
+			"provisional rule",
+			"tournament directors decide",
+		]);
+		mustExclude("en", "scoring.tip", ["must still be won by the serving side", "only in some tournaments"]);
+	});
+
+	it("serve.p1 下手方式與三項限制只適用凌空發球", () => {
+		mustInclude("zh-TW", "serve.p1", [
+			"不像網球有第二發",
+			"凌空發球（球未落地就擊球）必須以",
+			"球拍須呈明顯的向上弧線",
+			"球不得高於腰部",
+			"拍頭最高點不得高於手腕關節最高處",
+		]);
+		mustExclude("zh-TW", "serve.p1", ["匹克球的發球必須以", "沒有「第二發」", "手臂揮動", "擊球點必須低於腰部"]);
+		mustInclude("en", "serve.p1", [
+			"unlike tennis",
+			"A volley serve (hitting the ball before it bounces) must be hit",
+			"the paddle must be moving in a clear upward arc",
+			"the ball must be no higher than the waist",
+			"highest part of the wrist joint",
+		]);
+		mustExclude("en", "serve.p1", [
+			"Every pickleball serve must be hit",
+			"there is no second serve",
+			"the arm must swing",
+			"contact must be below the waist",
+		]);
+	});
+
+	it("serve.p2 發球站位只在擊球瞬間判定且至少一腳著地", () => {
+		mustInclude("zh-TW", "serve.p2", ["擊球瞬間", "著地", "不得觸碰底線或場內"]);
+		mustExclude("zh-TW", "serve.p2", ["踏出邊線及中線的延長線外"]);
+		mustInclude("en", "serve.p2", ["At the moment the serve is hit", "on the ground behind the baseline"]);
+		mustExclude("en", "serve.p2", ["When serving, at least one foot must be behind the baseline"]);
+	});
+
+	it("serve.p3 每局開始且由發球員與隊友互換位置", () => {
+		mustInclude("zh-TW", "serve.p3", ["每局開始時", "發球員與隊友互換左右位置"]);
+		mustExclude("zh-TW", "serve.p3", ["每場比賽開始時", "雙方互換"]);
+		// 英文本來就正確，這裡只守門不讓它被改壞
+		mustInclude("en", "serve.p3", ["At the start of each game", "partners swap"]);
+	});
+
+	it("serve.tip 落地發球彈跳次數不限", () => {
+		mustInclude("zh-TW", "serve.tip", ["彈跳幾次都可以"]);
+		mustExclude("zh-TW", "serve.tip", ["彈跳一次"]);
+		mustInclude("en", "serve.tip", ["as many times as you like"]);
+		mustExclude("en", "serve.tip", ["bounce once"]);
+	});
+
+	it("kitchen.p2 動量犯規以動量結束為限", () => {
+		mustInclude("zh-TW", "kitchen.p2", ["動量還沒結束", "尚未恢復平衡與控制，且仍朝廚房移動"]);
+		mustExclude("zh-TW", "kitchen.p2", ["甚至比賽已結束", "沒有時間限制"]);
+		mustInclude("en", "kitchen.p2", [
+			"before the momentum from your volley ends",
+			"before you regain your balance and control or stop moving toward the Kitchen",
+		]);
+		mustExclude("en", "kitchen.p2", ["the game is over", "there is no time limit"]);
+	});
+});
