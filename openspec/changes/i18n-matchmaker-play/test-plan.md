@@ -92,6 +92,7 @@
 | 英文語系下人數不足說明依對戰方式與人數呈現英文單複數（同檔） | 英文語系下人數不足說明的單複數 | 單打、可出場 1 人：說明 `toBe` 以 `{format:"singles",required:2,available:1}` 渲染的 `insufficientPlayers`；雙打、可出場 3 人：以 `{format:"doubles",required:4,available:3}` 渲染；兩者不同（單複數分支不同）且皆不命中 `CJK_PATTERN` | TDD（真紅） | unit |
 | 英文語系下計分已開始時目標分數與計時的鎖定原因為英文（同檔） | 英文語系下的鎖定原因 | 回合含一場已完成場次：`getByText(en.matchStage.controls.targetScoreLocked)`、`getByText(en.matchStage.controls.timerLocked)` 皆存在 | TDD（真紅） | unit |
 | 計時選項為不計時／10／15／20 分鐘且預設選中不計時；可出場人數不足一場時產生按鈕 disabled 並顯示繁體中文原因；本輪已開始計分時目標分數選擇器 disabled 並顯示鎖定原因；本輪已開始計分時計時控制項 disabled 並顯示鎖定原因（`RoundControls.test.tsx`） | 中文本輪設定逐字不變 | 既有斷言不變 | regression guard（既有、零修改） | unit |
+| 中文語系下 RoundControls 的人數不足說明各分支與變更前逐字相同（`components/matchmaker/RoundControls.en.test.tsx`） | 中文本輪設定逐字不變 | 雙打可出場 3 人、單打 1 人、單打 0 人三種情境的人數不足說明整句 `toBe` `main` 上的中文字面量（`format` select 兩支皆渲染） | regression guard（apply 期追加：L4 verify 教訓「select／plural 每個分支都要渲染斷言」，既有測試只以正規式比對部分字串；加入即綠） | unit |
 
 ### Requirement: 場地卡依語系呈現
 
@@ -102,6 +103,8 @@
 | 英文語系下計分板入口、計分中標示與換人操作為英文（同檔） | 英文語系下計分板入口、計分中標示與換人操作 | 有槽：`court.scoring` 與 `court.continueScoring`；無槽：`court.openScoreboard`；休息名單無 active 時換人 combobox 的 `aria-label` `toBe` 以 `{name}` 渲染的 `court.swapTriggerNoCandidate` | TDD（真紅） | unit |
 | 英文語系下比分輸入與球員格的性別、強度與觸頂標示為英文（同檔） | 英文語系下比分輸入與球員格 | 兩個比分欄 label 依序為以 `{team:"teamA"}`、`{team:"teamB"}` 渲染的 `scoreEntry.teamScore`（各自分別斷言，能抓到兩隊對調）；送出按鈕 `scoreEntry.submit`；強度 8.00 的球員格含以 `{gender:<該員列舉值>, rating:"8.00"}` 渲染的 `matchmakerLabels.playerSummary` 與 `matchStage.tile.atUpperBound` | TDD（真紅） | unit |
 | 雙打場次顯示男雙女雙混雙或一般雙打的組成標示；休息名單無 active 球員可換時換人操作停用並顯示無可換之人（`CourtCard.test.tsx`） | 中文場地卡逐字不變 | 既有斷言不變 | regression guard（既有、零修改） | unit |
+| 中文語系下 CourtCard 的球員格與比分欄位各分支與變更前逐字相同（`components/matchmaker/CourtCard.en.test.tsx`） | 中文場地卡逐字不變 | 「男 · 強度 8.00」「女 · 強度 1.00」「其他 · 強度 4.50」（`playerSummary` select 三支）、「第 2 場地」「第 2 場地比分」、兩隊比分欄位標籤逐字 | regression guard（apply 期追加，理由同上；加入即綠） | unit |
+| 中文語系下 CourtCard 的計分板入口與換人觸發器各分支與變更前逐字相同（`components/matchmaker/CourtCard.en.test.tsx`） | 中文場地卡逐字不變 | 計分中、繼續計分、進入計分板、有可換之人時的換人可及名稱與「換人」逐字 | regression guard（apply 期追加，理由同上；加入即綠） | unit |
 
 ### Requirement: 休息名單與計時提示依語系呈現
 
