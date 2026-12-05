@@ -527,3 +527,13 @@ coordinator 2026-12-06 對 propose 時的待裁決事項結論（已併入上文
 - 本輪新增的負向片段（`neither foot may be outside`、「單打，或雙打的第二發球員」「因此進入廚房」）在 `main` 上不存在，取自處置前分支 HEAD `18b1b22b` 的舊說法；紅燈真實，用意是防止處置前的措辭回來。
 - S1 只改使用者可見的 `serve.tip`；`specs/quiz/spec.md` ADDED 本文、驗收 it 名稱「serve-01 三項揮拍限制只適用凌空發球且不以肚臍定義腰部」與 proposal 的「三項揮拍限制」屬 meta 描述，維持現狀（改 it 名稱會連動測試檔與 spec 驗收行，不划算）。
 - 實作結果（commit、RED 證據、測試數、快照比對）記於 tasks 4.8。
+
+### 第 2 輪（2026-12-06，CRITICAL 0／WARNING 0／SUGGESTION 1）
+
+- 第 1 輪 9 項處置與 Final 非阻擋建議逐條確認落地（W1 對照 7.A.3、W2 對照 15.C.2），本輪新句未引入規則錯誤、中英一致。
+- **S-R2-1**：tasks 4.8 的新片段條數誤記 15 條，實為 14 條（新增片段共 19 條，扣除 W3 的 5 條 regression guard）→ coordinator 更正 tasks 4.8。
+- leader 留下的三項判斷：
+  1. spec ADDED 本文、驗收 it 名稱、proposal 的「三項揮拍限制」為描述測試意圖的 meta 文字（7.C 統稱 service motion，「揮拍」為可接受意譯），**維持現狀**；使用者可見的 `serve.tip` 已改並由 excludes 守住。
+  2. `guide.fouls.p2` 以「發球方」作主詞說失去發球權：括註已說明結果，**不是規則錯誤**，但與 `scoring.p1` 改以「發球員」作主詞不一致；不在 R1 範圍，**列 runbook 後續候選**（附 verify 建議定稿）。
+  3. 中文 `guide.serve.p2`「也不得踩到邊線及中線延長線以外」以觸地為準，符合 7.A.3，**不改**。
+
