@@ -48,7 +48,8 @@ Depends on: §1
   - 紅燈：單檔 `data/quiz/questions.en.test.ts`：`Test Files  1 failed (1)`、`Tests  no tests`；失敗原因 `Failed to resolve import "./questions.en" from "data/quiz/questions.en.test.ts". Does the file exist?`
 - [x] 2.2 GREEN（TDD）：新增 `nextjs-pickball/data/quiz/questions.en.ts`：`import type { Question } from "./questions"`、`export const QUESTION_BANK_EN: readonly Question[]`，25 題內容**逐字照 design「英文題庫（逐字稿）」**（順序、`id`、`type`、選項順序、`correctIndex`／`correct` 與中文相同；分類註解比照中文檔以英文或繁中寫「球場規則（4 題）」等分段說明）；`data/quiz/questions.ts` **不改**；2.1 綠、既有 `data/quiz/questions.test.ts` 綠（零修改）；tsc exit 0；commit（`test:` 2.1、`feat:` 2.2 各一）
   - 綠燈：`questions.en.test.ts` `Test Files  1 passed (1)`、`Tests  3 passed (3)`；既有 `questions.test.ts` `Test Files  1 passed (1)`、`Tests  7 passed (7)`；tsc exit 0；另以腳本逐題比對 design 逐字稿，25 題 0 差異
-- [ ] 2.3 RED（TDD）：新增 `nextjs-pickball/data/quiz/question-bank.test.ts`，it「依語系回傳對應的題庫」（`toBe` 同一參照）；單檔執行貼出紅燈（`./question-bank` 不存在）
+- [x] 2.3 RED（TDD）：新增 `nextjs-pickball/data/quiz/question-bank.test.ts`，it「依語系回傳對應的題庫」（`toBe` 同一參照）；單檔執行貼出紅燈（`./question-bank` 不存在）
+  - 紅燈：單檔 `data/quiz/question-bank.test.ts`：`Test Files  1 failed (1)`、`Tests  no tests`；失敗原因 `Failed to resolve import "./question-bank" from "data/quiz/question-bank.test.ts". Does the file exist?`
 - [ ] 2.4 GREEN（TDD）：新增 `nextjs-pickball/data/quiz/question-bank.ts`：`QUESTION_BANKS: Record<Locale, readonly Question[]>`（`Locale` 以 `import type` 取自 `@/i18n/routing`）與 `getQuestionBank(locale)`，檔頭繁中註解寫明「只在 server 端呼叫；client 模組匯入會把所有語系的題庫打進 bundle」；2.3 綠；tsc exit 0；commit（`test:`、`feat:`）；REFACTOR skipped（無壞味道則註記）
 
 ## 3. 題庫改由 props 傳入（quiz）
