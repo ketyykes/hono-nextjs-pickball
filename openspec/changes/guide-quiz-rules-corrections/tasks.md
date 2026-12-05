@@ -30,7 +30,7 @@
   清 `.next` 後雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball build`，記錄前端路由表；回填 environment.md Verification（含 Initial commit hash）並 commit（`chore:`）
 - [ ] 1.2 驗收（指令）：**對齊 main**——
   ① 以 python 從 design「查證依據」取出每一項的「現有原文」（Q1～Q7、G1～G9），逐字確認存在於分支起點的 `nextjs-pickball/data/quiz/questions{,.en}.ts`、`messages/{zh-TW,en}.json`、`data/guide/brands{,.en}.ts`（中文全形標點照錄；英文原文只列片段者以片段比對）；
-  ② 以 python difflib 比對本 change 的 `specs/quiz/spec.md`、`specs/pickleball-guide-page/spec.md` 三條 MODIFIED 與分支起點的主 spec 原文：除 design Decision「delta spec」列出的句子外逐字相同，主 spec 的 Scenario 無一遺失（`quiz`「題庫依語系分為資料模組」4 個、`pickleball-guide-page`「首頁的英文語系呈現」6 個、「指南資料每語系一個模組並以結構一致性綁住」6 個）；量兩條 ADDED 的本文字數（上限 500）；
+  ② 以 python difflib 比對本 change 的 `specs/quiz/spec.md`、`specs/pickleball-guide-page/spec.md` 三條 MODIFIED 與分支起點的主 spec 原文：除 design Decision「delta spec」列出的句子外逐字相同，主 spec 的 Scenario 無一遺失（`quiz`「題庫依語系分為資料模組」4 個、`pickleball-guide-page`「首頁的英文語系呈現」6 個、「指南資料每語系一個模組並以結構一致性綁住」6 個）；以 python `len()` 量兩條 ADDED 的本文字數（標題下一行起至第一個 Scenario 前，含空白與標點；上限 500，propose 時為 489、494）；
   ③ 依 design「既有測試檔盤點與變動清單」的關鍵字重新 grep `nextjs-pickball/` 下所有測試檔、E2E spec、快照與 `tests/**`，確認沒有清單外的新命中；
   ④ 確認舊值在中文首頁快照中各出現恰好 2 次（八個中文 key 去 `<strong>` 標籤後的舊值與 JOOLA 舊 `origin`）。
   任一項不符：停下回報 coordinator，不得自行改寫定稿或 delta。結果記入 design.md Open Questions「待 apply 回填」第 1 點並 commit（`docs:`）

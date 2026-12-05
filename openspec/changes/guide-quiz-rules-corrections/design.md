@@ -24,7 +24,7 @@
 - 不改「未唱報即發球屬犯規」（`guide.scoring.calloutRule`、`guide.fouls.serveFaults`）與 JOOLA「在台灣沒有正式代理」（`guide.twMarket.tip`）：查無定論，見「不在範圍」。
 - 不改 `guide.serve.title`（「發球必須「由下往上」」／`Serve underhand, …`）與結論卡「下手發球打對角」：見「不在範圍」第 3 點（coordinator 2026-12-06 裁決）。`guide.serve.p1` 第一句則納入本 change（G5）。
 - 不改查證報告標為正確的其他題目與段落（`serve-04`、`foul-01`、`equip-*`、兩跳規則三題、`guide.court`、`guide.fouls.p2` 等）。
-- 不改互動體驗（`tour` namespace、`data/guide/kitchenMyths.ts` 等）、測驗介面文案（`quiz` namespace）、版面與互動。
+- 不改互動體驗（`tour` namespace）、測驗介面文案（`quiz` namespace）、版面與互動。首頁指南的 `data/guide/kitchenMyths{,.en}.ts`（由 `components/guide/KitchenSection.tsx` 渲染）經查證與規則書一致，不改，理由見「查證依據」末段。
 - 不改 runbook（術語表新增只列建議，由 coordinator 收錄）；不新增、不修改 E2E。
 
 ## 查證依據
@@ -67,6 +67,7 @@
   2. 「肚臍」已不是規則定義：2026 規則書全文沒有 navel 一字；前規則委員會主席 Mark Peifer 指出最後一次把肚臍列為腰部參考點是 2020 年版（https://thepickler.com/pickleball-blog/qa-wheres-the-waist ）。
   3. 規則書沒有「underhand」一詞，規定的是三項動作要求。
   4. 規定的是擊球瞬間「球」的高度，不是揮拍的擊球點。
+  5. 解說的三項限制用詞與指南 `guide.serve.p1`（G5）一致：球拍呈明顯的向上弧線、拍頭最高點不得高於手腕關節最高處（第 1 輪審查 S3；對齊後長度仍適合解說，不另做簡化）。
 - **條號**（2026 7.C；2025 為 4.A.7.a～c）
   - 7.C：「Volley Serve. The service motion for a volley serve must comply with Rules 7.C.1 through 7.C.4.」
   - 7.C.1：「The server's paddle must be moving in a clear upward arc when the paddle contacts the ball.」
@@ -75,9 +76,9 @@
   - 7.D（2025 為 4.A.8，4.A.8.c 明文排除凌空發球的限制）：落地發球只列放球要求（7.D.1 自然高度、7.D.2 不得推送或拋出、7.D.3 彈跳次數不限、7.D.4 落點不限），沒有 7.C 的三項限制。
 - **定稿**
   - 中文題目：「以凌空發球（球未落地就擊球）發球時，擊球瞬間球不得高於身體哪個部位？」
-  - 中文解說：「凌空發球擊球瞬間，球不得高於腰部，揮拍也須呈向上弧線、拍頭不高於手腕；落地發球（Drop Serve）不受這三項限制。」
+  - 中文解說：「凌空發球擊球瞬間，球不得高於腰部，球拍也須呈明顯的向上弧線，拍頭最高點不得高於手腕關節最高處；落地發球（Drop Serve）不受這三項限制。」
   - 英文題目：`On a volley serve, the ball must be no higher than which part of the body when the paddle contacts it?`
-  - 英文解說：`On a volley serve, the ball must be no higher than the server's waist at contact; the paddle must also move in an upward arc, with the paddle head no higher than the wrist. A drop serve is exempt from all three requirements.`
+  - 英文解說：`On a volley serve, the ball must be no higher than the server's waist at contact; the paddle must also be moving in a clear upward arc, and the highest point of the paddle head must not be above the highest part of the wrist joint. A drop serve is exempt from all three requirements.`
   - 選項（腰部／肩膀／胸部／手肘；Waist／Shoulders／Chest／Elbow）、`correctIndex: 0`：不變
 
 ### Q3 測驗 `serve-02`：發球時腳的位置
@@ -112,9 +113,10 @@
   - 英文解說（L8 已改）：`In traditional (side-out) scoring, only the serving side can score. When the receiving side wins a rally, it does not score a point; at most, it earns the serve.`
 - **錯在哪**：中文「只會獲得發球權」錯。單打接球方贏 rally 換邊、取得發球權；雙打對方是第一發球員時，發球權轉給對方隊友，接球方仍是接球方；對方是第二發球員（含開局 0-0-2）時才換邊。英文用「at most」不算錯但沒講清楚。
 - **條號**（2026；2025 為 4.F、4.G、4.B）：4.A「A point is scored by serving the ball and winning the rally.」；5.A.3、5.B.5、5.B.6（原文見 Q1）
+- 用「第二發球員輸球才換邊」而非「再輸才換邊」、英文不寫 `also`：開局 0-0-2 的首發球員是第二發球員，第一次輸球就換邊，「再輸」會漏掉這種情況（第 1 輪審查 S1）。
 - **定稿**（題目、選項、`correctIndex: 0` 不變）
-  - 中文解說：「傳統計分制中，只有發球方能得分。接球方贏得 rally 不得分：單打直接換邊發球；雙打若是第一發球員輸球，改由其隊友發球，第二發球員再輸才換邊發球。」
-  - 英文解說：`In traditional (side-out) scoring, only the serving side can score. When the receiving side wins a rally, it scores nothing: in singles, it is a side out; in doubles, the serve passes from server 1 to server 2, and only when server 2 also loses a rally is it a side out.`
+  - 中文解說：「傳統計分制中，只有發球方能得分。接球方贏得 rally 不得分：單打直接換邊發球；雙打若是第一發球員輸球，改由其隊友發球，第二發球員輸球才換邊發球。」
+  - 英文解說：`In traditional (side-out) scoring, only the serving side can score. When the receiving side wins a rally, it scores nothing: in singles, it is a side out; in doubles, the serve passes from server 1 to server 2, and only when server 2 loses a rally is it a side out.`
 
 ### Q5 測驗 `score-03`：報分用語（僅中文）
 
@@ -133,7 +135,7 @@
   - 中文解說：「第三個數字是發球員編號：每隊各有 1 號和 2 號發球員，1 號先發，該局失去發球權後換 2 號，再失去才換邊。」
   - 英文解說：`The third number is the server number. Each team has a server 1 and a server 2: server 1 serves first, server 2 serves after server 1 loses the serve, and when server 2 also loses it, it is a side out.`
 - **錯在哪**
-  1. 1 號、2 號不是固定綁在球員身上：每次換邊後重新決定，站在右側的人是 1 號（常見誤解）。
+  1. 1 號、2 號不是固定綁在球員身上：每次換邊後重新決定，依該隊比分應站在右側的人是 1 號（常見誤解）。5.B.2 的判定依據是「correctly positioned on the right side according to the team's score」，不是當下實際站的位置，定稿因此寫「依比分應站在右側」（第 1 輪審查 S1）；「2 號輸球才換邊」同 Q4 的理由。
   2. 漏了開局只有一位發球員、報 0-0-2 的例外。
   3. 「該局失去發球權」用詞不準，應為「輸掉 rally」。
 - **條號**（2026；2025 開局 0-0-2 在 4.J）
@@ -141,8 +143,8 @@
   - 5.B.2：「After each side out, service begins with the player correctly positioned on the right side according to the team's score. For the duration of that team's service rotation, this player is designated as the first server and their partner is the second server. The starting server for the team that starts each game is designated as a second server for the team's first service rotation of that game.」
   - 5.B、5.B.5、5.B.6（原文見 Q1）
 - **定稿**（題目、選項、`correctIndex: 0` 不變）
-  - 中文解說：「第三個數字是發球員編號：每次換邊後，站在右側的球員為 1 號先發，輸掉 rally 後換隊友（2 號）發，再輸才換邊發球。每局首發方只有一位發球員，報 0-0-2，輸一球即換邊發球。」
-  - 英文解說：`The third number is the server number. After each side out, the player on the right serves first as server 1; when the team loses a rally, the partner serves as server 2, and when server 2 also loses one, it is a side out. At the start of each game, the first serving team gets only one server, so the score is called 0-0-2.`
+  - 中文解說：「第三個數字是發球員編號：每次換邊後，依比分應站在右側的球員為 1 號先發，輸掉 rally 後換隊友（2 號）發，2 號輸球才換邊發球。每局首發方只有一位發球員，報 0-0-2，輸一球即換邊發球。」
+  - 英文解說：`The third number is the server number. After each side out, the player who should be on the right according to the team's score serves first as server 1; when the team loses a rally, the partner serves as server 2, and when server 2 loses a rally, it is a side out. At the start of each game, the first serving team gets only one server, so the score is called 0-0-2.`
 
 ### Q7 測驗 `foul-04`：接球方隊友的站位
 
@@ -198,11 +200,11 @@
 - **現有原文**
   - 中文：「匹克球採用<strong>邊際計分制（Side-Out Scoring）</strong>：只有發球方能得分。接球方即使贏得該回合，也只是拿回發球權而已，不會得到任何分數。」
   - 英文：`Pickleball uses <strong>traditional (side-out) scoring</strong>: only the serving side can score. If the receiving side wins the rally, it only wins back the serve and scores nothing.`
-- **錯在哪**：與 Q4 同樣的錯——接球方贏回合不一定拿回發球權（雙打第一發球員輸球只換隊友發）。
-- **條號**：4.A、5.A.3、5.B.5、5.B.6（原文見 Q1、Q4）
+- **錯在哪**：與 Q4 同樣的錯——接球方贏回合不一定拿回發球權（雙打第一發球員輸球只換隊友發）。定稿的主詞用「發球員」失去發球權，不寫「發球方失去發球權」：第 2 節 Side Out 定義為「The awarding of the serve to the opposing team after a singles player or doubles team loses its serve.」，「發球方（隊伍）失去發球權」就等於換邊，會與後半句「第一發球員輸球只換隊友發」矛盾（第 1 輪審查 C1）。
+- **條號**：4.A、5.A.3、5.B.5、5.B.6（原文見 Q1、Q4）；第 2 節 Side Out 定義（原文如上）
 - **定稿**
-  - 中文：「匹克球採用<strong>邊際計分制（Side-Out Scoring）</strong>：只有發球方能得分。接球方即使贏得該回合也不得分，只會讓發球方失去發球權：單打或雙打的第二發球員輸球即換邊發球，雙打的第一發球員輸球則換隊友發球。」
-  - 英文：`Pickleball uses <strong>traditional (side-out) scoring</strong>: only the serving side can score. If the receiving side wins the rally, it scores nothing and the serving side loses the serve: in singles, or when the second server loses a rally in doubles, it is a side out; when the first server loses a rally in doubles, the serve passes to their partner.`
+  - 中文：「匹克球採用<strong>邊際計分制（Side-Out Scoring）</strong>：只有發球方能得分。接球方即使贏得該回合也不得分，只會讓發球員失去發球權：單打，或雙打的第二發球員輸球，即換邊發球；雙打的第一發球員輸球，則換隊友發球。」
+  - 英文：`Pickleball uses <strong>traditional (side-out) scoring</strong>: only the serving side can score. If the receiving side wins the rally, it scores nothing and the server loses the serve: in singles, or when the second server loses a rally in doubles, it is a side out; when the first server loses a rally in doubles, the serve passes to their partner.`
   - 指南段落用規則專有詞 first server／second server（術語表「第一位發球員／第二發球員」），測驗題沿用 L8 的 server 1／server 2（術語表「發球員編號」），兩者並存，與既有譯法一致。
 
 ### G4 指南 `guide.scoring.tip`：拉力計分
@@ -212,11 +214,11 @@
   - 英文：`<strong>Rally scoring</strong> has been added as an optional rule: the winner of every rally scores, but the game-winning point must still be won by the serving side. It is currently used only in some tournaments.`
 - **錯在哪**
   1. 「決勝分仍須由發球方取得」（舊稱 freeze）在 2026 規則書已無此限制：14.A.2 只寫每回合勝方得分。多個次要來源指出 2026 年取消此條（例如 https://pickleballunion.com/usa-pickleball-2026-rule-changes/ ）；定稿只陳述 2026 規則現況，不寫取消年份。
-  2. 「僅限部分錦標賽使用」不精確：14.A 是一般比賽都可以採用的暫行選項（Provisional）。
-- **條號**：14.A「(Provisional Rule) Rally Scoring Option. Rally scoring may be used for singles and doubles.」；14.A.2「A point is scored by the singles player or doubles team that wins each rally. (Modifies Rule 4.A)」
+  2. 「僅限部分錦標賽使用」不精確：14.A 是單打與雙打都可採用的暫行選項（Provisional）；錦標賽由主辦單位決定是否採用，但 15.C.2 明列雙敗淘汰雙打、2026 Golden Ticket 與 2026 全國錦標賽不採用，所以也不能寫成「一般比賽都可以選用」（第 1 輪審查 W1）。
+- **條號**：14.A「(Provisional Rule) Rally Scoring Option. Rally scoring may be used for singles and doubles.」；14.A.2「A point is scored by the singles player or doubles team that wins each rally. (Modifies Rule 4.A)」；15.C.2「(Provisional Rule) Rally Scoring Match Formats. The Tournament Director has the option to use rally scoring except for double-elimination doubles events, all 2026 USA Pickleball Golden Ticket events, and the 2026 USA Pickleball National Championship events.」
 - **定稿**
-  - 中文：「新增了<strong>拉力計分法（Rally Scoring）</strong>作為選擇性規則，每回合勝方皆可得分，決勝分也不例外。此制度屬暫行規則，一般比賽都可以選用。」
-  - 英文：`<strong>Rally scoring</strong> has been added as an optional rule: the winner of every rally scores a point, including the game-winning point. It is a provisional rule that any match may choose to use.`
+  - 中文：「新增了<strong>拉力計分法（Rally Scoring）</strong>作為選擇性規則，每回合勝方皆可得分，決勝分也不例外。此制度屬暫行規則，單打與雙打皆可採用；錦標賽由主辦單位決定是否採用（部分全國性賽事不採用）。」
+  - 英文：`<strong>Rally scoring</strong> has been added as an optional rule: the winner of every rally scores a point, including the game-winning point. It is a provisional rule for singles and doubles; tournament directors decide whether to use it, and some national events do not.`
 
 ### G5 指南 `guide.serve.p1`：下手方式與三項限制只適用凌空發球
 
@@ -226,11 +228,11 @@
 - **錯在哪**
   1. 第一句把「下手方式」寫成所有發球的要求；2026 規則書沒有 underhand 一詞，7.C 的三項動作要求只適用凌空發球，落地發球（7.D）不受限。依 coordinator 2026-12-06 裁決納入範圍：把下手方式限定為凌空發球，並以「也就是同時符合三項限制」把口語的「下手」對應到 7.C 的三項要求。落地發球不受限的例外留給緊接其後的 `serve.tip` 說明，本段不重複。
   2. 7.C.1 已把「手臂」改為「球拍」呈向上弧線；7.C.3 規定的是「球不得高於腰部」而非擊球點低於腰部；7.C.2 是「拍頭最高點不得高於手腕關節最高處」。
-  3. 「只有一次發球機會」適用所有發球，獨立成第一句，不再和下手方式綁在一起。
+  3. 「只有一次發球機會」適用所有發球，獨立成第一句，不再和下手方式綁在一起。原文「沒有「第二發」」與規則書第 2 節的 Second Serve (Doubles)（「A term used to describe the serving condition after the first server loses their serve.」，即雙打的第二發球員發球）撞名，改寫為「不像網球有第二發」／`there is no second attempt (unlike tennis)`（第 1 輪審查 S2）。
 - **條號**：7.C、7.C.1、7.C.2、7.C.3（原文見 Q2）；7.D（落地發球不受 7.C 限制，由 `serve.tip` 說明）
 - **定稿**（`<strong>` 包住的文字「下手方式（underhand）」／`underhand` 不變，中文首頁快照的 `emphasis` 因此不變）
-  - 中文：「匹克球每次發球只有一次機會——沒有「第二發」。凌空發球（球未落地就擊球）必須以<strong>下手方式（underhand）</strong>進行，也就是同時符合三項限制：擊球時球拍須呈明顯的向上弧線、擊球瞬間球不得高於腰部、拍頭最高點不得高於手腕關節最高處。」
-  - 英文：`You get only one serve attempt; there is no second serve. A volley serve (hitting the ball before it bounces) must be hit <strong>underhand</strong>, which means meeting three requirements at contact: the paddle must be moving in a clear upward arc, the ball must be no higher than the waist, and the highest point of the paddle head must not be above the highest part of the wrist joint.`
+  - 中文：「匹克球每次發球只有一次機會，不像網球有第二發。凌空發球（球未落地就擊球）必須以<strong>下手方式（underhand）</strong>進行，也就是同時符合三項限制：擊球時球拍須呈明顯的向上弧線、擊球瞬間球不得高於腰部、拍頭最高點不得高於手腕關節最高處。」
+  - 英文：`You get only one serve attempt; there is no second attempt (unlike tennis). A volley serve (hitting the ball before it bounces) must be hit <strong>underhand</strong>, which means meeting three requirements at contact: the paddle must be moving in a clear upward arc, the ball must be no higher than the waist, and the highest point of the paddle head must not be above the highest part of the wrist joint.`
 
 ### G6 指南 `guide.serve.p2`：發球站位
 
@@ -270,13 +272,13 @@
 - **現有原文**
   - 中文：「<strong>動量規則（Momentum Rule）</strong>是最容易被忽略的陷阱：如果你在廚房線外截擊，但動量使你向前踏入廚房區域，仍然算犯規。更嚴格的是，動量犯規沒有時間限制——即使對手已經回球、分數已經判定，甚至比賽已結束，只要你因截擊產生的動量而進入廚房，都會被追溯為犯規。」
   - 英文：`The <strong>momentum rule</strong> is the most overlooked trap: if you volley from outside the Kitchen but your momentum carries you into it, it is still a fault. Stricter still, there is no time limit: even if your opponent has already returned the ball, the point has been decided, or the game is over, entering the Kitchen because of the momentum from your volley is still ruled a fault.`
-- **錯在哪**：說得太過。11.A.2 確實寫「even after the ball becomes dead」，但第 2 節定義動量在球員恢復平衡、或停止往非截擊區移動時就結束，不是無限期；「甚至比賽已結束」「沒有時間限制」應刪除。
+- **錯在哪**：說得太過。11.A.2 確實寫「even after the ball becomes dead」，但第 2 節定義動量在球員恢復平衡與控制、**或**停止往非截擊區移動時就結束，不是無限期；「甚至比賽已結束」「沒有時間限制」應刪除。兩個結束條件是「或」：任一成立動量即結束，所以「動量未結束」要兩者同時不成立——中文括註寫「尚未恢復平衡與控制，且仍朝廚房移動」，英文貼近原文寫 `before you regain your balance and control or stop moving toward the Kitchen`（第 1 輪審查 C2）。
 - **條號**
   - 11.A.2：「When a volleying player's momentum causes the player to contact anything (including the player's partner) that is in contact with the non-volley zone, even after the ball becomes dead, it is a fault against the volleying player.」
   - 第 2 節 Momentum：「The act of volleying produces momentum that ends when the player regains balance and control of their motion or stops moving toward the non-volley zone.」
 - **定稿**
-  - 中文：「<strong>動量規則（Momentum Rule）</strong>是最容易被忽略的陷阱：如果你在廚房線外截擊，但動量使你向前踏入廚房區域，仍然算犯規。更嚴格的是，即使對手已經回球、分數已經判定，只要截擊產生的動量還沒結束（尚未恢復平衡，或仍朝廚房移動），因此進入廚房都會被追溯為犯規。」
-  - 英文：`The <strong>momentum rule</strong> is the most overlooked trap: if you volley from outside the Kitchen but your momentum carries you into it, it is still a fault. Stricter still, even if your opponent has already returned the ball or the point has been decided, entering the Kitchen before the momentum from your volley ends (before you regain your balance or stop moving toward the Kitchen) is still ruled a fault.`
+  - 中文：「<strong>動量規則（Momentum Rule）</strong>是最容易被忽略的陷阱：如果你在廚房線外截擊，但動量使你向前踏入廚房區域，仍然算犯規。更嚴格的是，即使對手已經回球、分數已經判定，只要截擊產生的動量還沒結束（尚未恢復平衡與控制，且仍朝廚房移動），因此進入廚房都會被追溯為犯規。」
+  - 英文：`The <strong>momentum rule</strong> is the most overlooked trap: if you volley from outside the Kitchen but your momentum carries you into it, it is still a fault. Stricter still, even if your opponent has already returned the ball or the point has been decided, entering the Kitchen before the momentum from your volley ends (before you regain your balance and control or stop moving toward the Kitchen) is still ruled a fault.`
 
 ### 不在範圍（查無定論，列後續候選）
 
@@ -285,6 +287,10 @@
 
 3. **`guide.serve.title`（「發球必須「由下往上」」／`Serve underhand, …`）與結論卡「下手發球打對角」**（coordinator 2026-12-06 裁決不改）：標題描述的是凌空發球的揮拍弧線，結論卡是打法建議，兩者都不是規則陳述；改了會連動既有 `components/guide/Conclusion.test.tsx` 與 `emoji-free-ui` 主 spec，擴大範圍不划算。規則陳述的修正集中在 `serve.p1`（G5）。
 
+首頁指南 `data/guide/kitchenMyths.ts` 第 20～21 行（`KitchenSection` 渲染的迷思與事實；英文 `kitchenMyths.en.ts` 同位置）判定**與 2026 規則書一致、不必改**（第 1 輪審查 W3）：
+- 原文：迷思「截擊後對手已回球，動量就不算」，事實「動量犯規不受後續狀態影響，會被追溯」；英文迷思 `Once your opponent returns your volley, momentum no longer counts`，事實 `A momentum fault isn't erased by what happens next and can still be called`。
+- 理由：11.A.2 明定截擊的動量讓球員接觸非截擊區時，「even after the ball becomes dead」仍判截擊方犯規；對手回球（球仍在進行）或球已成死球，都不會抵銷這個犯規，這正是本條迷思要破除的說法。事實句說的是「後續的回合狀態不影響判定」，沒有主張動量無限期延續（不像 G9 舊文的「沒有時間限制」「甚至比賽已結束」）；第 2 節 Momentum 定義的結束條件限制的是「動量何時結束」，與此句不衝突。卡片篇幅短，不另補動量結束條件，該說明由同段的 `guide.kitchen.p2`（G9）負責。
+
 查證報告另列為「與 2026 規則書一致、不必改」：`serve-04`（讓球已廢除）、`foul-01`、`equip-03` 的球拍尺寸（3.D.2：長加寬不超過 24 吋、長度不超過 17 吋）、`equip-02` 的 26～40 孔、兩跳規則三題、`guide.court` 的場地尺寸與網高。
 
 ## 修正項目總表
@@ -292,22 +298,22 @@
 | # | 位置／key | 中文（舊 → 新，摘要） | 英文 | 條號 |
 |---|---|---|---|---|
 | Q1 | `serve-05` 選項 0、解說 | 換邊發球 → 失去發球權，分單打／雙打 1、2 號 | 選項不變；解說補 singles／server 1／server 2 | 3.A.4.c、7.E.2、8.C、5.A.3、5.B、5.B.5、5.B.6 |
-| Q2 | `serve-01` 題目、解說 | 擊球點在腰部（肚臍）以下、下手式 → 凌空發球的球不得高於腰部，落地發球不受限 | 題目與解說同步改寫 | 7.C、7.C.1～3、7.D |
+| Q2 | `serve-01` 題目、解說 | 擊球點在腰部（肚臍）以下、下手式 → 凌空發球的球不得高於腰部（三項限制用詞同 G5），落地發球不受限 | 題目與解說同步改寫 | 7.C、7.C.1～3、7.D |
 | Q3 | `serve-02` 題目、解說 | 直到擊出、不得踩中線延伸線 → 擊球瞬間、至少一腳著地、延長線上合法 | 題目與解說同步改寫 | 7.A、7.A.1～3、3.A.4.g、第 2 節 Court |
 | Q4 | `score-01` 解說 | 只會獲得發球權 → 不得分，分單打／雙打 1、2 號 | 解說改寫 | 4.A、5.A.3、5.B.5、5.B.6 |
 | Q5 | `score-03` 解說 | 我方分–對方分 → 發球方分數–接球方分數 | 不變 | 6.B.2 |
-| Q6 | `score-04` 解說 | 每隊固定 1、2 號 → 每次換邊後右側為 1 號、開局 0-0-2 | 解說改寫 | 6.B.2、5.B、5.B.2、5.B.5、5.B.6 |
+| Q6 | `score-04` 解說 | 每隊固定 1、2 號 → 每次換邊後依比分應站右側者為 1 號、開局 0-0-2 | 解說改寫 | 6.B.2、5.B、5.B.2、5.B.5、5.B.6 |
 | Q7 | `foul-04` 選項 0、解說 | 場內任何合法位置 → 己方一側場內場外皆可 | 選項與解說改寫 | 5.B.4 |
 | Q8 | `two-bounce-03` | 不變（核對） | 不變（核對 L8） | — |
 | G1 | `guide.starter.tip` | 室內孔小、室外孔大 → 室內孔大較輕軟、室外孔小較多較硬 | 同步 | Figure 3-2、3.C.1、Equipment Standards Manual、Selkirk |
 | G2 | `brands{,.en}.ts` JOOLA `origin` | 🇩🇪 德國（原桌球品牌）→ 🇺🇸 美國（源自德國桌球品牌） | 同步 | JOOLA 官網、WTOP |
-| G3 | `guide.scoring.p1` | 只是拿回發球權 → 不得分，分單打／雙打 1、2 號 | 同步 | 4.A、5.A.3、5.B.5、5.B.6 |
-| G4 | `guide.scoring.tip` | 決勝分仍須發球方、僅限部分錦標賽 → 決勝分也不例外、暫行規則 | 同步 | 14.A、14.A.2 |
-| G5 | `guide.serve.p1` | 所有發球須下手 → 只有凌空發球須下手；手臂弧線、擊球點低於腰、拍頭低於手腕 → 球拍明顯向上弧線、球不高於腰、拍頭最高點不高於手腕關節最高處 | 同步 | 7.C、7.C.1～3、7.D |
+| G3 | `guide.scoring.p1` | 只是拿回發球權 → 不得分、發球員失去發球權，分單打／雙打 1、2 號 | 同步 | 4.A、5.A.3、5.B.5、5.B.6、第 2 節 Side Out |
+| G4 | `guide.scoring.tip` | 決勝分仍須發球方、僅限部分錦標賽 → 決勝分也不例外、暫行規則，錦標賽由主辦單位決定（部分全國性賽事不採用） | 同步 | 14.A、14.A.2、15.C.2 |
+| G5 | `guide.serve.p1` | 沒有「第二發」→ 不像網球有第二發；所有發球須下手 → 只有凌空發球須下手；手臂弧線、擊球點低於腰、拍頭低於手腕 → 球拍明顯向上弧線、球不高於腰、拍頭最高點不高於手腕關節最高處 | 同步 | 7.C、7.C.1～3、7.D |
 | G6 | `guide.serve.p2` 第一句 | 補「擊球瞬間」「著地」「場內」 | 同步 | 7.A、7.A.1～3、3.A.4.g |
 | G7 | `guide.serve.p3` | 每場比賽 → 每局；雙方互換 → 發球員與隊友互換 | 不變 | 5.B、5.B.2、5.B.5、6.B.2 |
 | G8 | `guide.serve.tip` | 彈跳一次 → 彈跳後（幾次都可以） | 同步 | 7.D.3 |
-| G9 | `guide.kitchen.p2` | 刪「沒有時間限制」「甚至比賽已結束」，改為動量未結束前 | 同步 | 11.A.2、第 2 節 Momentum |
+| G9 | `guide.kitchen.p2` | 刪「沒有時間限制」「甚至比賽已結束」，改為動量未結束前（尚未恢復平衡與控制，且仍朝廚房移動） | 同步 | 11.A.2、第 2 節 Momentum |
 
 變動數量：`questions.ts` 7 題、`questions.en.ts` 6 題（`score-03` 不動）；`zh-TW.json` 8 個 key、`en.json` 7 個 key（`serve.p3` 不動）；`brands.ts`、`brands.en.ts` 各 1 個欄位。
 
@@ -343,23 +349,23 @@
 | it 名稱 | 中文 | 英文 |
 |---|---|---|
 | serve-05 發球落在 Kitchen 線的結果為失去發球權 | 選項 0 `toBe`「失誤，失去發球權」且 excludes「換邊」；解說 includes「失去發球權」「單打」「第一發球員」「第二發球員」 | 選項 0 `toBe` `Fault, loss of serve`；解說 includes `loses the serve`、`in singles`、`server 1`、`server 2` |
-| serve-01 三項揮拍限制只適用凌空發球且不以肚臍定義腰部 | 題目 includes「凌空發球」；解說 includes「落地發球」「不受這三項限制」；題目＋解說 excludes「肚臍」「下手式」「擊球點」 | 題目 includes `volley serve`；解說 includes `drop serve is exempt`；題目＋解說不符合 `/navel\|underhand/i` |
+| serve-01 三項揮拍限制只適用凌空發球且不以肚臍定義腰部 | 題目 includes「凌空發球」；解說 includes「落地發球」「不受這三項限制」「拍頭最高點不得高於手腕關節最高處」；題目＋解說 excludes「肚臍」「下手式」「擊球點」 | 題目 includes `volley serve`；解說 includes `drop serve is exempt`、`highest part of the wrist joint`；題目＋解說不符合 `/navel\|underhand/i` |
 | serve-02 發球站位只在擊球瞬間判定且延長線本身合法 | 題目 includes「擊球瞬間」；解說 includes「著地」「踩在延長線上不算犯規」；題目＋解說 excludes「直到球被擊出」「延伸線」 | 題目 includes `At the moment the serve is hit`；解說 includes `on the ground`、`imaginary extensions of the sideline and centerline`、`touching an extension itself is legal`；題目＋解說 excludes `until the ball is struck` |
-| score-01 接球方贏得 rally 的結果依單打與雙打發球員而定 | 解說 includes「不得分」「單打」「第一發球員」「第二發球員」；excludes「只會獲得發球權」 | 解說 includes `scores nothing`、`in singles`、`server 1`、`server 2`；excludes `at most` |
+| score-01 接球方贏得 rally 的結果依單打與雙打發球員而定 | 解說 includes「不得分」「單打」「第一發球員」「第二發球員輸球才換邊」；excludes「只會獲得發球權」「再輸」 | 解說 includes `scores nothing`、`in singles`、`server 1`、`only when server 2 loses a rally`；excludes `at most`、`also loses` |
 | score-03 報分以發球方與接球方稱呼 | 解說 includes「發球方分數–接球方分數」；excludes「我方」「對方」 | 解說 includes `serving side score – receiving side score`（守門） |
-| score-04 發球員編號於每次換邊後依站位決定且開局報 0-0-2 | 解說 includes「每次換邊後」「右側」「0-0-2」；excludes「每隊各有 1 號和 2 號發球員」 | 解說 includes `After each side out`、`on the right`、`0-0-2`；excludes `Each team has a server 1 and a server 2` |
+| score-04 發球員編號於每次換邊後依站位決定且開局報 0-0-2 | 解說 includes「每次換邊後」「依比分應站在右側」「0-0-2」；excludes「每隊各有 1 號和 2 號發球員」「再輸」 | 解說 includes `After each side out`、`according to the team's score`、`0-0-2`；excludes `Each team has a server 1 and a server 2`、`also loses` |
 | foul-04 接球方隊友場內場外皆可站 | 選項 0 includes「場外」；解說 includes「場內場外」；選項 0＋解說 excludes「場內任何合法位置」 | 選項 0 includes `off the court`；解說 includes `off the court`；選項 0＋解說 excludes `Any legal position on the court` |
 | 勘誤題目的題型、選項數與正解不變（regression guard） | 七題存在；單選 5 題 4 個選項、`correctIndex` 0；是非 2 題 `correct` true | 同左 |
 | two-bounce-03 兩語系皆說明前兩拍須落地（regression guard） | 解說 includes「前兩拍」 | 解說 includes `the first two shots of every rally` |
 | starter.tip 室內球孔洞較大、室外球孔洞較小 | includes「室內球孔洞較大」「室外球孔洞較小且較多」；excludes「室內球孔洞較小」「室外球孔洞較大」 | includes `indoor balls have larger holes`、`outdoor balls have smaller, more numerous holes`；excludes `indoor balls have smaller holes`、`outdoor balls have larger holes` |
 | JOOLA 產地兩語系皆為美國並註明源自德國桌球品牌 | `brands` 中 `name === "JOOLA"` 的 `origin` `toBe`「🇺🇸 美國（源自德國桌球品牌）」；`guide.twMarket.tip` includes「JOOLA 等美國品牌」 | `brandsEn` 同位置 `origin` `toBe` `🇺🇸 USA (originally a German table tennis brand)`；`guide.twMarket.tip` includes `JOOLA and other American brands` |
-| scoring.p1 接球方贏得回合不得分且結果依單打與雙打發球員而定 | includes「也不得分」「第一發球員」「第二發球員」；excludes「只是拿回發球權」 | includes `scores nothing`、`side out`、`first server`、`second server`；excludes `wins back the serve` |
-| scoring.tip 拉力計分的決勝分不限發球方且屬暫行規則 | includes「決勝分也不例外」「暫行規則」；excludes「決勝分仍須由發球方取得」「僅限部分錦標賽」 | includes `including the game-winning point`、`provisional rule`；excludes `must still be won by the serving side`、`only in some tournaments` |
-| serve.p1 下手方式與三項限制只適用凌空發球 | includes「凌空發球（球未落地就擊球）必須以」「球拍須呈明顯的向上弧線」「球不得高於腰部」「拍頭最高點不得高於手腕關節最高處」；excludes「匹克球的發球必須以」「手臂揮動」「擊球點必須低於腰部」 | includes `A volley serve (hitting the ball before it bounces) must be hit`、`the paddle must be moving in a clear upward arc`、`the ball must be no higher than the waist`、`highest part of the wrist joint`；excludes `Every pickleball serve must be hit`、`the arm must swing`、`contact must be below the waist` |
-| serve.p2 發球站位只在擊球瞬間判定且至少一腳著地 | includes「擊球瞬間」「著地」「不得觸碰底線或場內」 | includes `At the moment the serve is hit`、`on the ground behind the baseline` |
+| scoring.p1 接球方贏得回合不得分且結果依單打與雙打發球員而定 | includes「也不得分」「發球員失去發球權」「第一發球員」「第二發球員」；excludes「只是拿回發球權」「發球方失去發球權」 | includes `scores nothing`、`the server loses the serve`、`side out`、`first server`、`second server`；excludes `wins back the serve`、`the serving side loses the serve` |
+| scoring.tip 拉力計分的決勝分不限發球方且屬暫行規則 | includes「決勝分也不例外」「暫行規則」「主辦單位決定」；excludes「決勝分仍須由發球方取得」「僅限部分錦標賽」「一般比賽都可以選用」 | includes `including the game-winning point`、`provisional rule`、`tournament directors decide`；excludes `must still be won by the serving side`、`only in some tournaments`、`any match may choose` |
+| serve.p1 下手方式與三項限制只適用凌空發球 | includes「不像網球有第二發」「凌空發球（球未落地就擊球）必須以」「球拍須呈明顯的向上弧線」「球不得高於腰部」「拍頭最高點不得高於手腕關節最高處」；excludes「匹克球的發球必須以」「沒有「第二發」」「手臂揮動」「擊球點必須低於腰部」 | includes `unlike tennis`、`A volley serve (hitting the ball before it bounces) must be hit`、`the paddle must be moving in a clear upward arc`、`the ball must be no higher than the waist`、`highest part of the wrist joint`；excludes `Every pickleball serve must be hit`、`there is no second serve`、`the arm must swing`、`contact must be below the waist` |
+| serve.p2 發球站位只在擊球瞬間判定且至少一腳著地 | includes「擊球瞬間」「著地」「不得觸碰底線或場內」；excludes「踏出邊線及中線的延長線外」 | includes `At the moment the serve is hit`、`on the ground behind the baseline`；excludes `When serving, at least one foot must be behind the baseline` |
 | serve.p3 每局開始且由發球員與隊友互換位置 | includes「每局開始時」「發球員與隊友互換左右位置」；excludes「每場比賽開始時」「雙方互換」 | includes `At the start of each game`、`partners swap`（守門） |
 | serve.tip 落地發球彈跳次數不限 | includes「彈跳幾次都可以」；excludes「彈跳一次」 | includes `as many times as you like`；excludes `bounce once` |
-| kitchen.p2 動量犯規以動量結束為限 | includes「動量還沒結束」；excludes「甚至比賽已結束」「沒有時間限制」 | includes `before the momentum from your volley ends`；excludes `the game is over`、`there is no time limit` |
+| kitchen.p2 動量犯規以動量結束為限 | includes「動量還沒結束」「尚未恢復平衡與控制，且仍朝廚房移動」；excludes「甚至比賽已結束」「沒有時間限制」 | includes `before the momentum from your volley ends`、`before you regain your balance and control or stop moving toward the Kitchen`；excludes `the game is over`、`there is no time limit` |
 
 **Alternatives considered**：
 - 整段全文 `toBe`：會與翻譯檔重複一份文字，日後任何措辭調整都要同步改兩處，且失敗訊息只是一大段字串。
@@ -388,9 +394,9 @@ it 名稱「中文首頁的文字與無障礙名稱與變更前逐字相同」�
 **Choice**：
 - 主 spec 沒有 Scenario 引用被勘誤的文字，但有三處寫明中文內容不變，直接與本 change 衝突，以 MODIFIED 處理，**以主 spec 原文為底、只改必要的句子**（propose 時以 python difflib 比對：每條只差一行或兩行，Scenario 數不變）：
   - `quiz`「題庫依語系分為資料模組」：「（內容不變，…）」→「（內容除「測驗題庫的規則敘述與 2026 USA Pickleball 規則書一致」列出的勘誤外不變，…）」
-  - `pickleball-guide-page`「首頁的英文語系呈現」：本文「中文首頁 SHALL 與變更前逐字相同（…）。」句尾加上例外；Scenario「中文首頁逐字不變」的 THEN 改為「與快照完全相同；快照只隨…勘誤更新，差異限於勘誤內容的文字，強調片段與無障礙名稱不變」
+  - `pickleball-guide-page`「首頁的英文語系呈現」：本文「中文首頁 SHALL 與變更前逐字相同（…）。」句尾加上例外；Scenario「中文首頁逐字不變」的 THEN 改為「與快照完全相同；快照只隨…勘誤更新，差異限於勘誤內容的文字，強調片段與無障礙名稱不變」，驗收括註由「（regression guard，快照於任何產品程式碼變動前提交）」改為「（regression guard；快照只隨勘誤在指南內容修正的同一 commit 以 `-u` 更新）」（第 1 輪審查 W2；difflib 因此多一行差異，屬必要修改）
   - `pickleball-guide-page`「指南資料每語系一個模組並以結構一致性綁住」：「原地保留、內容與匯出不變」→「原地保留、匯出不變，內容除…勘誤外不變」
-- ADDED 兩條，本文各不超過 500 字（propose 時量得 489、491）：`quiz`「測驗題庫的規則敘述與 2026 USA Pickleball 規則書一致」、`pickleball-guide-page`「指南的規則敘述與 2026 USA Pickleball 規則書一致」，Scenario 的驗收指向上述兩支新測試的 it 名稱。
+- ADDED 兩條，本文各不超過 500 字。計算方式：python `len()` 量 Requirement 標題下一行起、第一個 `#### Scenario` 前的本文（不含標題，含空白與標點；第 1 輪審查後實測）：`quiz` 489 字、`pickleball-guide-page` 494 字；不含空白分別為 465、469：`quiz`「測驗題庫的規則敘述與 2026 USA Pickleball 規則書一致」、`pickleball-guide-page`「指南的規則敘述與 2026 USA Pickleball 規則書一致」，Scenario 的驗收指向上述兩支新測試的 it 名稱。
 
 **Rationale**：題庫屬 `quiz`、指南屬 `pickleball-guide-page`，各自的主 spec 擁有自己的內容規範；合成一條「指南與測驗…」的 Requirement 會讓其中一個 capability 規範另一個 capability 的檔案。
 

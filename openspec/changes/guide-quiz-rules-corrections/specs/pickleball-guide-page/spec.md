@@ -32,7 +32,7 @@
 - **GIVEN** 測試語系為 `zh-TW`
 - **WHEN** 渲染首頁元件，取出 `textContent`、所有 `aria-label` 與強調片段（`strong` 及標題、段落內 accent `span` 的文字）
 - **THEN** 與快照完全相同；快照只隨「指南的規則敘述與 2026 USA Pickleball 規則書一致」的勘誤更新，差異限於勘誤內容的文字，強調片段與無障礙名稱不變
-- **驗收**：`nextjs-pickball/app/[locale]/page.zh-text.test.tsx`，it 名稱「中文首頁的文字與無障礙名稱與變更前逐字相同」（regression guard，快照於任何產品程式碼變動前提交）
+- **驗收**：`nextjs-pickball/app/[locale]/page.zh-text.test.tsx`，it 名稱「中文首頁的文字與無障礙名稱與變更前逐字相同」（regression guard；快照只隨勘誤在指南內容修正的同一 commit 以 `-u` 更新）
 
 #### Scenario: 英文首頁在瀏覽器中沒有中文與缺漏翻譯
 
@@ -105,17 +105,17 @@
 #### Scenario: 計分敘述正確
 
 - **WHEN** 讀取兩語系的 `guide.scoring.p1` 與 `guide.scoring.tip`
-- **THEN** `scoring.p1` 寫明接球方贏得回合不得分，並區分單打、雙打第一發球員與第二發球員的結果，不再出現「只是拿回發球權」與 `wins back the serve`；`scoring.tip` 寫明決勝分同樣由回合勝方取得、屬暫行規則（`provisional`），不再出現「決勝分仍須由發球方取得」「僅限部分錦標賽」與 `must still be won by the serving side`、`only in some tournaments`
+- **THEN** `scoring.p1` 寫明接球方贏得回合不得分，並區分單打、雙打第一發球員與第二發球員的結果，且以「發球員」失去發球權為主詞，不再出現「只是拿回發球權」「發球方失去發球權」與 `wins back the serve`、`the serving side loses the serve`；`scoring.tip` 寫明決勝分同樣由回合勝方取得、屬暫行規則（`provisional`）且錦標賽由主辦單位決定是否採用，不再出現「決勝分仍須由發球方取得」「僅限部分錦標賽」與 `must still be won by the serving side`、`only in some tournaments`
 - **驗收**：`nextjs-pickball/messages/guide-rules.test.ts`，it 名稱「scoring.p1 接球方贏得回合不得分且結果依單打與雙打發球員而定」「scoring.tip 拉力計分的決勝分不限發球方且屬暫行規則」
 
 #### Scenario: 發球敘述正確
 
 - **WHEN** 讀取兩語系的 `guide.serve.p1`、`serve.p2`、`serve.p3`、`serve.tip`
-- **THEN** `serve.p1` 把下手方式限定為凌空發球的要求，三項限制為球拍呈明顯向上弧線、球不得高於腰部、拍頭最高點不得高於手腕關節最高處，不再出現「匹克球的發球必須以」「手臂揮動」「擊球點必須低於腰部」與 `Every pickleball serve must be hit`、`the arm must swing`、`contact must be below the waist`；`serve.p2` 以擊球瞬間判定並要求至少一腳著地；`serve.p3` 中文為「每局開始時」「發球員與隊友互換」，不再出現「每場比賽開始時」「雙方互換」；`serve.tip` 寫明彈跳次數不限，不再出現「彈跳一次」與 `bounce once`
+- **THEN** `serve.p1` 以「不像網球有第二發」說明只有一次發球機會（不再出現「沒有「第二發」」與 `there is no second serve`），把下手方式限定為凌空發球的要求，三項限制為球拍呈明顯向上弧線、球不得高於腰部、拍頭最高點不得高於手腕關節最高處，不再出現「匹克球的發球必須以」「手臂揮動」「擊球點必須低於腰部」與 `Every pickleball serve must be hit`、`the arm must swing`、`contact must be below the waist`；`serve.p2` 以擊球瞬間判定並要求至少一腳著地，不再出現「踏出邊線及中線的延長線外」與 `When serving, at least one foot must be behind the baseline`；`serve.p3` 中文為「每局開始時」「發球員與隊友互換」，不再出現「每場比賽開始時」「雙方互換」；`serve.tip` 寫明彈跳次數不限，不再出現「彈跳一次」與 `bounce once`
 - **驗收**：`nextjs-pickball/messages/guide-rules.test.ts`，it 名稱「serve.p1 下手方式與三項限制只適用凌空發球」「serve.p2 發球站位只在擊球瞬間判定且至少一腳著地」「serve.p3 每局開始且由發球員與隊友互換位置」「serve.tip 落地發球彈跳次數不限」
 
 #### Scenario: 動量規則敘述正確
 
 - **WHEN** 讀取兩語系的 `guide.kitchen.p2`
-- **THEN** 內容寫明動量犯規以截擊產生的動量結束為限，不再出現「甚至比賽已結束」「沒有時間限制」與 `the game is over`、`there is no time limit`
+- **THEN** 內容寫明動量犯規以截擊產生的動量結束為限，並說明動量未結束是尚未恢復平衡與控制、且仍朝廚房移動（英文 `before you regain your balance and control or stop moving toward the Kitchen`），不再出現「甚至比賽已結束」「沒有時間限制」與 `the game is over`、`there is no time limit`
 - **驗收**：`nextjs-pickball/messages/guide-rules.test.ts`，it 名稱「kitchen.p2 動量犯規以動量結束為限」
