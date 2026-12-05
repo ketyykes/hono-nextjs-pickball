@@ -51,7 +51,7 @@
 | 計分板的允許項目只剩 3 個逐檔永久項目且沒有待 i18n-scoreboard 移除的項目 | 計分板的允許項目只剩逐檔永久項目 | 清單無 `removeIn === "i18n-scoreboard"`；無項目涵蓋 `nextjs-pickball/components/scoreboard/`；涵蓋 `nextjs-pickball/lib/scoreboard/` 的項目恰為 `storage.ts`、`match-slots.ts`、`missing-player.ts`，皆不以 `/` 結尾、`removeIn` 皆 `null` → 於 §6 撰寫時前面各任務已逐檔刪完，執行即綠：**regression guard**（固定收窄結果） | regression guard：防止日後改回目錄項目 | unit |
 | 原始碼中寫死的漢字都在允許清單內（既有，不改檔） | 計分板的允許項目只剩逐檔永久項目 | 每個翻譯任務的 RED 刪掉該檔的逐檔項目 → 此 it 轉紅並列出該檔的行號；GREEN 搬完字串轉綠。是各任務真紅燈的一部分 | 每檔一次真紅燈 | unit |
 | 允許清單的每一項都還涵蓋含漢字的原始碼（既有，不改檔） | 計分板的允許項目只剩逐檔永久項目 | §2 收窄後 14 個逐檔項目各自仍有漢字 → 綠；若盤點錯列沒有漢字的檔即紅：**regression guard** | 核對盤點 | unit |
-| 英文計分板的面板、設定列與對話框為英文且不含中日韓字元 | 英文計分板頁不含中日韓字元 | `/en/scoreboard`：點「Rally to Us」一次，`main` 可見文字與所有 `button` 的 accessible name 不含中日韓字元；按 Reset 後 alertdialog 同樣檢查；「Won rally +」可見 | E2E 驗收（合併前 gate） | e2e |
+| 英文計分板的面板、設定列與對話框為英文且不含中日韓字元 | 英文計分板頁不含中日韓字元 | `/en/scoreboard`：點「Rally to Us」一次，`body` 內 `header` 以外的可見文字與所有 `button` 的 accessible name 不含中日韓字元（計分板頁沒有 `main` landmark）；按 Reset 後 alertdialog 同樣檢查；「Won rally +」可見 | E2E 驗收（合併前 gate） | e2e |
 
 ### Requirement: 計分板英文介面的版面
 

@@ -404,6 +404,8 @@ key 結構（深度 ≤ 3）：
    - ② ICU：`createTranslator` 實測 `select` 分支內的 `#` 為字面字元——`zh-TW` `servingDoubles`（`team: "them", serverNumber: 2, side: "left"`）→「對方發球 #2 · 左場」（與現行 `describeScoreCaption` 樣板相同）、`en` →「Their serve #2 · Left court」；`finished`（`winner: "us"`）→「比賽結束 · 我方獲勝」／「Game over · We win」。`en` 的 `{team}: {score, plural, one {# point} other {# points}}` 對 1、3 輸出「Us: 1 point」「Us: 3 points」；`zh-TW`「{team}目前 {score} 分」輸出「Us目前 3 分」（參數原樣插入）。Context7 文件：`plural` 的 `#` 依語系格式化數字（3580 →「3,580」），本棒分數不會到四位數，不影響。
    - ③ 不帶格式的數字參數：`{width}×{height}` 以 1920、1080 輸出「1920×1080」，`{sizeMb}` 以 1234 輸出「1234」，皆不分組（Context7 文件同述：`{count}` 原樣輸出、`{count, number}` 才分組），與 D7 一致。
 
+9. **apply 期 spec 修正（leader，2026-12-05，E 組）**：scoreboard delta Scenario「英文計分板頁不含中日韓字元」與 test-plan 對應列原寫「`main` 的可見文字」，但計分板頁（`Scoreboard.tsx` 根節點為 `div`、`app/[locale]/scoreboard/page.tsx` 與 `app/site-document.tsx` 皆無 `<main>`）沒有 `main` landmark，照寫的 E2E 在 gate 必失敗（`locator("main")` 找不到元素）。改為「`body` 內 `header` 以外的可見文字」，同時符合 runbook Wave 3「審查後追加裁定 ③」（英文 E2E 的中日韓檢查先排除 `header`）；檢查範圍只有擴大、驗收意圖不變。不在本棒為計分板加 `main`（會動版面結構與既有 E2E）。
+
 ## Verify 處置紀錄
 
 （apply 後 verify 各輪結果寫在這裡。）

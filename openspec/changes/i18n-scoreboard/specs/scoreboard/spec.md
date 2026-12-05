@@ -52,7 +52,7 @@
 
 - **GIVEN** 前後端 dev server 皆已啟動
 - **WHEN** 開啟 `/en/scoreboard`，打出一分、按重置開啟確認框
-- **THEN** `main` 的可見文字與所有按鈕的 accessible name 不含中日韓字元，「Won rally +」可見
+- **THEN** `body` 內 `header` 以外的可見文字與所有按鈕的 accessible name 不含中日韓字元（計分板頁沒有 `main` landmark；navbar 所在的 `header` 先排除），「Won rally +」可見
 - **驗收**：`nextjs-pickball/tests/e2e/i18n/scoreboard.spec.ts`，test 名稱「英文計分板的面板、設定列與對話框為英文且不含中日韓字元」（E2E 驗收，合併前 gate）
 
 #### Scenario: 計分板的允許項目只剩逐檔永久項目
