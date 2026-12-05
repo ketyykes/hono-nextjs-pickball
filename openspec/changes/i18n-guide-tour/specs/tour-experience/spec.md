@@ -4,7 +4,7 @@
 
 ### Requirement: 互動體驗的英文語系呈現
 
-`/en/tour` 的六個 stage SHALL 以英文呈現標題、區域名稱（`aria-label`）、SVG 圖中文字（場地名稱、圖例、廚房線、犯規印章等）、說明文字與按鈕，進度條的無障礙名稱與「跳過」按鈕亦同；文案取自 `tour` namespace，英文譯名依 runbook 術語表。台灣玩家人數屬在地內容，英文標題 SHALL 標示 Taiwan。`data-stage-id`、stage 順序、動畫與 reduced-motion 終點狀態不因語系而異。英文首頁 CTA SHALL 導向 `/en/tour`，跳過與返回按鈕 SHALL 回到 `/en`。中文 `/tour` SHALL 與變更前逐字相同。
+`/en/tour` 的六個 stage SHALL 以英文呈現標題、區域名稱（`aria-label`）、SVG 圖中文字（場地名稱、圖例、廚房線、犯規印章等）、說明文字與按鈕，進度條的無障礙名稱與「跳過」按鈕亦同；文案取自 `tour` namespace，英文譯名依 runbook 術語表。台灣玩家人數屬在地內容，英文標題 SHALL 標示 Taiwan。`data-stage-id`、stage 順序、動畫與 reduced-motion 終點狀態不因語系而異。英文首頁 CTA SHALL 導向 `/en/tour`，跳過與返回按鈕 SHALL 回到 `/en`。中文 `/tour` SHALL 與變更前逐字相同。主 spec 其他 Requirement 寫明的中文文案（如首頁 CTA「進入完整體驗 →」、「回到完整指南」按鈕、「跳過 →」按鈕與「準備好開始了嗎？」標題）指 `zh-TW` 語系，英文依本 Requirement。
 
 #### Scenario: 英文互動體驗不含中日韓字元
 

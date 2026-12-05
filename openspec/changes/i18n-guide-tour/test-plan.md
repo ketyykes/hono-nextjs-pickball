@@ -34,14 +34,14 @@
 
 | Test name | Scenario | Assertion | Why first | Tier |
 |-----------|----------|-----------|-----------|------|
-| `英文資料模組與中文版的筆數、順序與識別欄位一致` | 兩語系的筆數、順序與識別欄位一致 | 逐組比對本 change 新增的 9 組中英模組 → 筆數相同；`tocItems.id`、`shotTerms.english`、`priceStars`、`recommended`、`courtComparison.values`、`paddleMaterials.weight`、`paddleWeights.range`、表頭欄數相同；英文品牌名為中文品牌名的前綴；不一致時列出模組、索引與欄位（`skillLevels` 由 L5 `skillLevels.en.test.ts` 綁住，不重複） | RED：9 個 `.en.ts` 不存在；是整個資料雙語化的骨架 | unit |
+| `英文資料模組與中文版的筆數、順序與識別欄位一致` | 兩語系的筆數、順序與識別欄位一致 | 逐組比對本 change 新增的 9 組中英模組 → 筆數相同；`tocItems.id`、`shotTerms.english`、`priceStars`、`recommended`、`courtComparison.values`、`paddleMaterials.weight`、`paddleWeights.range`、表頭欄數相同；英文品牌名為中文品牌名的前綴；不一致時列出模組、索引與欄位（`skillLevels` 由 L5 `skillLevels.en.test.ts` 綁住，不重複）。**verify 第 1 輪 S1 追加**：`kitchenMythsEn` 每筆的迷思與事實、`playHabitsEn.dos`／`donts` 每條各含一個依中文版順序的特徵片段，且該片段只出現在那一條（迷思與事實對調、整筆對調、組內兩條對調皆轉紅） | RED：9 個 `.en.ts` 不存在；是整個資料雙語化的骨架。S1 追加斷言為 **regression guard**（行為已存在，加入即綠）；mutation 四項（第 0 筆迷思與事實對調、第 0／1 筆整筆對調、`dos[1]`／`dos[2]` 對調、`donts[3]`／`donts[4]` 對調）皆轉紅，還原後綠 | unit |
 | `英文資料模組只以型別匯入中文模組` | 兩語系的筆數、順序與識別欄位一致 | 以 TypeScript AST 解析 9 個 `.en.ts`（寫法照 `lib/sync/sync-status.keys.test.ts`）→ 指向對應中文模組的匯入皆 `isTypeOnly`；沒有 `export … from`；9 個檔皆存在 | RED：檔案不存在，讀檔失敗 | unit |
 | `英文資料模組不含中日韓字元` | 英文資料模組不含中日韓字元與金額 | 遞迴走訪 9 個英文模組匯出的所有字串 → 皆不命中 `CJK_PATTERN`（產地的成對國旗 emoji 不屬中日韓字元）；違規列出模組與路徑 | RED：同上 | unit |
 | `guide 原始碼（資料檔、元件、首頁）不得殘留金額字樣` | 英文資料模組不含中日韓字元與金額 | 既有 `data/guide/priceStars.test.ts`：`.en.ts` 與中文模組同在 `data/guide` 頂層，自動納入掃描 | 既有（不改）；3.2 後單檔確認仍綠 | unit |
 | `英文資料模組的 Kitchen 一律首字大寫` | 英文資料模組不含中日韓字元與金額 | 走訪 9 個英文模組的字串 → 沒有字串命中 `/\bkitchen\b/`（小寫）；至少一個字串含 `Kitchen`（非空轉） | RED：同上；守術語表「the Kitchen」寫法 | unit |
 | `依語系回傳對應語系的指南資料` | 依語系選取資料 | `getGuideData("zh-TW").shotTerms` `toBe` 中文 `shotTerms`、`getGuideData("en").shotTerms` `toBe` `shotTermsEn`；10 組欄位逐一 `toBe`（英文 `skillLevels` 為 L5 的 `skillLevelsEn`） | RED：`guide-data.ts` 不存在 | unit |
 | `client 元件不匯入指南資料模組（目錄列除外）` | client 元件不匯入指南資料 | 以 TypeScript AST 掃描 `components/guide/**`、`components/tour/**` 非測試檔中第一個敘述為 `"use client"` 者 → 以值匯入 `@/data/guide/` 的只有 `components/guide/TocBar.tsx`，且恰為 `@/data/guide/tocItems` 與 `@/data/guide/tocItems.en`（`import type` 不計）；至少掃到 10 個 client 檔（非空轉） | RED：現行 13 個段落皆為 client 且以值匯入資料 | unit |
-| `英文語系的資料驅動段落顯示英文資料` | 英文段落顯示英文資料 | `en` 下分別渲染 `BrandsSection`、`TwMarketSection`、`MaterialsSection`、`SpecsSection`、`CourtSection`、`KitchenSection`、`PlayHabitsSection`、`SkillLevelsSection` → 可見英文模組的代表值（品牌名 `JNICE`、各表英文表頭、該做與不該做各 10 條、迷思第一則、分級第一級名稱）；沒有對應中文值 | RED：段落固定匯入中文模組 | unit |
+| `英文語系的資料驅動段落顯示英文資料` | 英文段落顯示英文資料 | `en` 下分別渲染 `BrandsSection`、`TwMarketSection`、`MaterialsSection`、`SpecsSection`、`CourtSection`、`KitchenSection`、`PlayHabitsSection`、`SkillLevelsSection` → 可見英文模組的代表值（品牌名 `JNICE`、各表英文表頭、該做與不該做各 10 條、迷思第一則、分級第一級名稱）；沒有對應中文值。**verify 第 1 輪 W4 追加**：品牌段 `h3` 標題含 `Taiwan`（品牌卡星級為台灣行情） | RED：段落固定匯入中文模組。W4 追加斷言為真紅燈：加入時英文標題為 `Well-known brands, each with its own strengths`，單檔 `1 failed`（`1c7753ce`），改英文值後綠 | unit |
 | `首頁 HTML 只含當前語系的指南內容，不含互動體驗的翻譯` | 頁面 HTML 只含當前語系的資料 | `request.get("/en")` 的 HTML 不含中文 `shotTerms[0].description`；`request.get("/")` 的 HTML 不含英文 `shotTerms[0].description`；兩者不含 `tour.closingTitle` 的純文字部分 | E2E 驗收（合併前 gate） | e2e |
 
 ### Requirement: 英文版的台灣價位標示為台灣行情
@@ -66,7 +66,7 @@
 
 | Test name | Scenario | Assertion | Why first | Tier |
 |-----------|----------|-----------|-----------|------|
-| `英文語系的互動體驗頁文字與無障礙名稱不含中日韓字元` | 英文互動體驗不含中日韓字元 | `en` 下 `render(await TourPage({ params: Promise.resolve({ locale: "en" }) }))` → `textContent`（含 SVG `<text>`）與每個 `[aria-label]` 不命中 `CJK_PATTERN` | RED：stage 文案寫死中文 | unit |
+| `英文語系的互動體驗頁文字與無障礙名稱不含中日韓字元` | 英文互動體驗不含中日韓字元 | `en` 下 `render(await TourPage({ params: Promise.resolve({ locale: "en" }) }))` → `textContent`（含 SVG `<text>`）與每個 `[aria-label]` 不命中 `CJK_PATTERN`。**verify 第 1 輪 S3 追加**：`court-size` stage 文字不含 `㎡`（U+33A1，不在 `CJK_PATTERN` 內）且 `tour.areaUnit`（`m²`）恰出現 3 次 | RED：stage 文案寫死中文。S3 追加斷言為真紅燈：加入時英文仍顯示 `260 ㎡`，單檔 `1 failed`（`2919dd80`），新增 `tour.areaUnit` 後綠 | unit |
 | `英文語系的六個 stage 區域名稱為英文` | 英文 stage 的區域名稱 | 同上渲染 → `[data-stage-id]` 依序為六個既有 id；各自 `aria-label` 依序等於 `en.tour.{courtSize,players,twoBounce,kitchen,materials,closing}Label`；`player-growth` 的名稱含 `Taiwan` | RED：同上 | unit |
 | `中文互動體驗頁的文字與無障礙名稱與變更前逐字相同` | 中文互動體驗逐字不變 | `zh-TW` 下渲染 → `{ text, ariaLabels, emphasis }`（同首頁）符合實作前拍下的快照 | regression guard：MUST 在任何產品變動前提交 | unit |
 | `英文互動體驗的六個 stage 區域名稱與標題為英文` | 瀏覽器中的英文 stage | `reducedMotion: "reduce"` 開 `/en/tour`，逐一 `scrollIntoViewIfNeeded` → 每個 region 的名稱與其 `h2` 等於 `en.json` 對應值（`h2` 比對純文字部分） | E2E 驗收（合併前 gate） | e2e |

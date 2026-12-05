@@ -15,7 +15,7 @@
 - `/en`、`/en/tour` 的主內容全部為英文，無障礙名稱與 SVG 圖中文字亦同；`/`、`/tour` 逐字不變。
 - 定下「結構化內容資料每語系一個模組＋server 端選取＋結構一致性測試」的實際寫法（L8 題庫照抄）。
 - 英文版台灣在地內容明確標示 Taiwan／NT$，且不引入任何金額。
-- 首頁 client bundle 不再帶中文指南資料，HTML 只多一個很小的 `home` namespace。
+- 首頁 client bundle 不再帶中文指南資料、client 需解析執行的 JS 變少；HTML＋JS 的總傳輸量與變更前持平（HTML 增加約與 JS 減少抵銷，實測見 Risks／Trade-offs）。
 - 既有測試檔 0 變動；`hardcodedHan` 允許清單移除本棒四項。
 
 ## Non-Goals
@@ -57,7 +57,7 @@ export function getGuideData(locale: Locale): GuideData { return GUIDE_DATA[loca
 **Choice**：下列元件移除 `"use client"`，成為 server component（皆無 hook、無事件處理）：13 個 `*Section`、`Conclusion`、`CourtDiagram`、`shared/{BrandCard,MythRow,PriceStars}`。它們以 `useTranslations("guide")`（next-intl 同步 server component 的寫法，Context7 已確認）取散文、以 `getGuideData(useLocale())` 取資料。仍為 client 的：`Hero`（motion）、`HeroTourCta`（被 `Hero` 匯入）、`TocBar`（scroll hooks）、`PartDivider`（motion，標題由 server 以 props 傳入）、`shared/Section`（motion＋`useReducedMotion`，`tag`／`title` 由 server 以 props 傳入）、`shared/{ComparisonTable,HighlightBox,TipCard}`（只收 props，不翻譯，不動）。server 段落把 server 渲染的節點以 `children`／props 交給這些 client 外框，屬 RSC 的標準組合方式。
 
 **Rationale**：
-1. **指南全文不進 client**：若段落維持 client，就得把整份 `guide` namespace（中文約 8 KB）序列化進首頁 HTML 給 provider，畫面文字等於送兩次；資料也得從 page 以 props 傳下（序列化一次）或在 client 匯入（兩語系打包）。改成 server 後，散文與資料只以渲染結果出現在 RSC payload，client 只多 `home` namespace（約 1 KB）；原本在首頁 client bundle 的中文資料一併移出。
+1. **指南全文不進 client**：若段落維持 client，就得把整份 `guide` namespace（中文約 8 KB）序列化進首頁 HTML 給 provider，畫面文字等於送兩次；資料也得從 page 以 props 傳下（序列化一次）或在 client 匯入（兩語系打包）。改成 server 後，散文與資料只以渲染結果出現（HTML 本體與內嵌的 RSC flight data，畫面文字在 HTML 內仍是兩份），翻譯只多送 `home` namespace（約 1 KB）；原本在首頁 client bundle 的中文資料一併移出，client JS 減少約 12 KB（gzip）。HTML 因此增加，總傳輸量與變更前持平，取捨與實測見 Risks／Trade-offs。
 2. **符合主 spec**：`pickleball-guide-page`「拆檔結構」要求 `page.tsx` 為純組合、資料檔「可被 section 元件 import」——段落自己經 `getGuideData` 取資料，`page.tsx` 不需傳資料。
 3. 既有測試不受影響：`Conclusion.test.tsx`、`MythRow.test.tsx`、`PriceStars.test.tsx` 直接 `render(<X />)`，同步 server component 在 testing-library 下就是一般函式元件，`useTranslations`／`useLocale` 由全域替身提供（預設 `zh-TW`）。
 
@@ -80,7 +80,7 @@ export function getGuideData(locale: Locale): GuideData { return GUIDE_DATA[loca
 - 兩者由既有 `TocBar.test.tsx`（零修改）、§2 中文快照與合併前 gate 的既有 `tour.spec.ts`、`navbar-*` E2E 驗收。
 
 **Alternatives considered**：
-- 段落維持 client、登記 `CLIENT_NAMESPACES.home = ["home", "guide"]`：最少改動，但首頁 HTML 多約 8 KB 原始翻譯（gzip 約 3～4 KB，相對 `/` 的 21.6 KB 約 +16%），且資料仍需另外處理。
+- 段落維持 client、登記 `CLIENT_NAMESPACES.home = ["home", "guide"]`：最少改動，但首頁 HTML 多約 8 KB 原始翻譯（gzip 約 3～4 KB，相對 `/` 的 21.6 KB 約 +16%），且資料仍需另外處理。此估算只算 HTML、未計 client JS（段落、資料與其程式碼仍在 bundle 內），與採用方案以 HTML＋JS 實測的結果不可直接比較（見 Risks／Trade-offs）。
 - 由 `page.tsx` 呼叫 `getTranslations` 把每段散文翻好以 props 傳入：`page.tsx` 會塞滿上百個 key，違反「純組合」。
 
 ### Decision: `TocBar` 例外——client 端依 `useLocale()` 在兩語系 `tocItems` 間選取
@@ -494,6 +494,11 @@ tasks 1.2 對齊 `main` 時確認：① L5 已合併、檔案與匯出名如上�
 - [Risk] 主 spec「client 元件只收到所需的 namespace」被 L4～L6、L8 先後 MODIFIED，封存時互相覆蓋 → Mitigation：全波採「本文只寫原則、範圍在 Scenario」結構（L4 先改）；1.2 以 L6 封存後的主 spec 重貼並以 difflib 確認只多本棒的追加。
 - [Risk] 英文 SVG 文字在 WebKit 字型下更寬 → Mitigation：E2E 只在 chromium 跑，縮字級時留 10% 餘裕；既有五個瀏覽器 project 只跑中文。
 - [Risk] `useLocale()` 在 server 段落取得的語系錯誤（例如漏 `setRequestLocale`）造成英文頁顯示中文資料 → Mitigation：`page.tsx` 已呼叫 `setRequestLocale`；E2E 檢查 `/en` HTML 不含中文資料、`/` 不含英文資料；build 路由表確認兩語系 ●。
+- [Trade-off] 段落改 server 後，首頁 HTML 增加、client JS 減少，總傳輸量持平。coordinator 實測（verify 第 1 輪；`next build` + `next start`，gzip -9，HTML＋該頁所有 `<script src>` chunk）：
+  - `/`：`main` HTML 21,661＋JS 277,391（15 chunks）＝299,052 → 本 change HTML 34,802＋JS 265,286（13 chunks）＝300,088，淨 +1,036 bytes
+  - `/en`：`main` 21,771＋277,391＝299,162 → 本 change 32,835＋265,286＝298,121，淨 −1,041
+  - `/tour`：`main` 8,437＋271,910＝280,347 → 本 change 8,801＋270,862＝279,663，淨 −684
+  - 結論：HTML 增加（server 段落的渲染結果進入 RSC flight data，文字在 HTML 內嵌兩份）幾乎被 client JS 減少約 12 KB（gzip）抵銷，總傳輸量持平；client 需解析執行的 JS 變少，中文資料不再進 client bundle（C11 命中 1 → 0）。被否決方案「段落維持 client、登記 `guide`」的估算（+3～4 KB）只算 HTML、未計 JS，兩者不可直接比較。
 - [Trade-off] `TocBar` 兩語系標籤一起打包（< 400 bytes），換取既有 `TocBar.test.tsx` 零修改。
 - [Trade-off] `tour` 範圍連帶送出 `metaTitle`／`metaDescription`（約 200 bytes），比照 L2 的 `scoreboard`。
 
