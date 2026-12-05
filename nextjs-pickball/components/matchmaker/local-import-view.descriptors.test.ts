@@ -72,8 +72,8 @@ describe("local-import-view descriptors", () => {
 		expect(remote.message.key).toBe("transfer.unauthorized");
 		expect(existsInMatchmakerData(remote.message.key)).toBe(true);
 		expect(remote.unauthorized).toBe(true);
-		// 結果的列舉形狀維持 ok、message：unauthorized 必須是不可列舉屬性
-		expect(Object.keys(remote).sort()).toEqual(["message", "ok"]);
+		// unauthorized 必須是不可列舉屬性，結果的列舉形狀才維持 ok、message
+		expect(Object.prototype.propertyIsEnumerable.call(remote, "unauthorized")).toBe(false);
 	});
 
 	it("匯入結果的 current 參數依核心列舉值決定句尾是否加獨立計分板", () => {

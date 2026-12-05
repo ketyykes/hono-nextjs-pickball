@@ -6,7 +6,7 @@ import { createInitialState } from "@pickball/core/scoreboard/reducer";
 import { useSession } from "@/hooks/useSession";
 import type { UseSessionResult } from "@/hooks/useSession";
 import { HISTORY_STORAGE_KEY, ROSTER_STORAGE_KEY, ROUND_STORAGE_KEY } from "@/lib/matchmaker/storage-keys";
-import { MATCH_SLOTS_KEY, STORAGE_KEY as SCOREBOARD_CURRENT_KEY } from "@/lib/scoreboard/storage-keys";
+import { MATCH_SLOTS_KEY } from "@/lib/scoreboard/storage-keys";
 import enMessages from "@/messages/en.json";
 import { CJK_PATTERN } from "@/tests/cjk";
 import { setTestLocale } from "@/tests/i18n-mock";
@@ -27,7 +27,8 @@ function mockRemoteSession(userId: string): void {
 	vi.mocked(useSession).mockReturnValue(session);
 }
 
-// 兩位參賽者、一個進行中回合與場次計分板、一筆歷史、一場獨立計分板：摘要各欄都是 1 或 2，單複數兩種寫法都會出現
+// 三位參賽者、五筆歷史、一個含四個場次分槽的進行中回合、沒有獨立計分板：
+// 摘要五欄筆數為 3／5／1／4／0 互不相同（回合與獨立計分板只會是 0 或 1），單複數兩種寫法都會出現
 function seedLocalData(): void {
 	const player = (id: string, name: string) => ({
 		id,
@@ -47,9 +48,8 @@ function seedLocalData(): void {
 		format: "singles",
 		courtCount: 1,
 		targetScore: 11,
-		matches: [
-			{
-				id: "m1",
+		matches: ["m1", "m2", "m3", "m4"].map((id) => ({
+				id,
 				courtNumber: 1,
 				format: "singles",
 				teams: [
@@ -64,15 +64,14 @@ function seedLocalData(): void {
 					{ playerId: "p1", before: 3, after: null },
 					{ playerId: "p2", before: 3, after: null },
 				],
-			},
-		],
+			})),
 		restingPlayerIds: [],
 		seenSignatures: { teammateKeys: [], opponentKeys: [], fullMatchKeys: [] },
 		timer: null,
 	};
-	const entry = {
+	const entry = (matchId: string) => ({
 		format: "singles",
-		matchId: "h1",
+		matchId,
 		courtNumber: 1,
 		playedAt: "2026-01-01T01:00:00.000Z",
 		teamA: { rating: 3, players: [{ id: "p1", name: "Amy", ratingBefore: 3, ratingAfter: 3.2 }] },
@@ -80,18 +79,17 @@ function seedLocalData(): void {
 		scoreA: 11,
 		scoreB: 4,
 		winner: "teamA",
-	};
+	});
 	localStorage.setItem(
 		ROSTER_STORAGE_KEY,
-		JSON.stringify({ version: 1, players: [player("p1", "Amy"), player("p2", "Bob")] }),
+		JSON.stringify({ version: 1, players: [player("p1", "Amy"), player("p2", "Bob"), player("p3", "Cy")] }),
 	);
 	localStorage.setItem(ROUND_STORAGE_KEY, JSON.stringify({ version: 1, round }));
-	localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify({ version: 1, entries: [entry] }));
-	localStorage.setItem(
-		MATCH_SLOTS_KEY,
-		JSON.stringify({ m1: { ...createInitialState({ mode: "singles" }), matchId: "m1" } }),
+	localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify({ version: 1, entries: ["h1", "h2", "h3", "h4", "h5"].map(entry) }));
+	const slots = Object.fromEntries(
+		["m1", "m2", "m3", "m4"].map((id) => [id, { ...createInitialState({ mode: "singles" }), matchId: id }]),
 	);
-	localStorage.setItem(SCOREBOARD_CURRENT_KEY, JSON.stringify(createInitialState({ mode: "singles" })));
+	localStorage.setItem(MATCH_SLOTS_KEY, JSON.stringify(slots));
 }
 
 beforeEach(() => {
@@ -122,7 +120,7 @@ describe("LocalDataImportSection 英文語系", () => {
 		expect(section.textContent).toContain(data.localImport.description);
 		// 摘要各欄的筆數互不相同才分得出欄位對調；單複數兩種寫法都要出現
 		expect(screen.getByTestId("local-import-summary").textContent).toBe(
-			"Data on this device: 2 players, 1 match record, 1 round, 1 match scoreboard, 1 standalone scoreboard",
+			"Data on this device: 3 players, 5 match records, 1 round, 4 match scoreboards, 0 standalone scoreboards",
 		);
 		expect(section.textContent).toContain(data.localImport.hint);
 		expect(section.textContent).not.toMatch(CJK_PATTERN);

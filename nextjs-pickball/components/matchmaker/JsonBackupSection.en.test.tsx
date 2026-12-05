@@ -129,6 +129,45 @@ describe("JsonBackupSection 英文語系", () => {
 		expect(screen.getByRole("button", { name: "Cancel" })).not.toBeNull();
 	});
 
+	// regression guard：實作已存在；登入分支的選檔按鈕與說明原本沒有英文守門，改回中文時全套仍綠
+	it("英文語系登入時的雲端匯入說明與選檔按鈕為英文", () => {
+		mockRemoteSession("user-a");
+		render(<JsonBackupSection />);
+
+		expect(screen.getByRole("button", { name: enMessages.matchmakerData.json.chooseCloudFile })).not.toBeNull();
+		const card = screen.getByTestId("json-backup-cloud-import-input").closest("[data-slot='card']") as HTMLElement;
+		expect(card.textContent).toContain(enMessages.matchmakerData.jsonCloudImportHint);
+		expect(card.textContent).not.toMatch(CJK_PATTERN);
+	});
+
+	// regression guard：實作已存在；附加確認在備份的參賽者雲端都已有時走 appendNoNewPlayers，原本沒有英文守門
+	it("英文語系的雲端附加確認在沒有會新增的參賽者時為英文", async () => {
+		const user = userEvent.setup();
+		const amy = makePlayer("b1", "Amy");
+		const bob = { id: "b9", name: "Bob" };
+		const backup = { version: 1, players: [amy], currentRound: null, history: [makeHistoryEntry("bh1", amy, bob)] };
+		const fetchMock = vi.fn<typeof fetch>();
+		fetchMock.mockImplementation(async (input) => {
+			if (input === "/api/import") return jsonResponse(409, { error: "VERSION_CONFLICT" });
+			// 雲端已有同名的 Amy，所以沒有任何會新增的參賽者
+			return jsonResponse(200, { items: [{ data: makePlayer("c1", "Amy"), version: 1 }] });
+		});
+		vi.stubGlobal("fetch", fetchMock);
+		mockRemoteSession("user-a");
+		render(<JsonBackupSection />);
+
+		await user.upload(
+			screen.getByTestId("json-backup-cloud-import-input"),
+			new File([JSON.stringify(backup)], "backup.json", { type: "application/json" }),
+		);
+
+		const confirm = await screen.findByTestId("json-backup-append-confirm");
+		expect(screen.getByTestId("json-backup-append-no-new-players").textContent).toBe(
+			enMessages.matchmakerData.appendNoNewPlayers,
+		);
+		expect(confirm.textContent).not.toMatch(CJK_PATTERN);
+	});
+
 	// regression guard：實作已存在，補上錯誤碼接線的其餘兩條路徑（雲端選檔解析、寫入配額）
 	it("regression guard：英文語系的雲端選檔解析失敗與本機寫入配額超出皆依錯誤碼顯示英文", async () => {
 		const user = userEvent.setup();
