@@ -1,0 +1,131 @@
+// components/matchmaker/JsonBackupSection.en.test.tsx
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { cleanup, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { createTranslator } from "next-intl";
+import { useSession } from "@/hooks/useSession";
+import type { UseSessionResult } from "@/hooks/useSession";
+import enMessages from "@/messages/en.json";
+import { CJK_PATTERN } from "@/tests/cjk";
+import { setTestLocale } from "@/tests/i18n-mock";
+import { JsonBackupSection } from "./JsonBackupSection";
+
+vi.mock("@/hooks/useSession", () => ({ useSession: vi.fn() }));
+
+const refresh = vi.fn<() => Promise<void>>();
+const translateData = createTranslator({ locale: "en", messages: enMessages, namespace: "matchmakerData" });
+
+function mockGuestSession(): void {
+	const session: UseSessionResult = { status: "ready", authEnabled: true, user: null, refresh };
+	vi.mocked(useSession).mockReturnValue(session);
+}
+
+function mockRemoteSession(userId: string): void {
+	const session: UseSessionResult = {
+		status: "ready",
+		authEnabled: true,
+		user: { id: userId, email: `${userId}@example.com`, name: userId },
+		refresh,
+	};
+	vi.mocked(useSession).mockReturnValue(session);
+}
+
+function makePlayer(id: string, name: string) {
+	return {
+		id,
+		name,
+		gender: "other",
+		colorFrom: "#4f46e5",
+		colorTo: "#818cf8",
+		rating: 3,
+		restCount: 0,
+		gamesPlayed: 0,
+		isActive: true,
+		createdAt: "2026-01-01T00:00:00.000Z",
+	};
+}
+
+function makeHistoryEntry(matchId: string, playerA: { id: string; name: string }, playerB: { id: string; name: string }) {
+	return {
+		format: "singles",
+		matchId,
+		courtNumber: 1,
+		playedAt: "2026-01-02T00:00:00.000Z",
+		teamA: { rating: 3, players: [{ ...playerA, ratingBefore: 3, ratingAfter: 3.2 }] },
+		teamB: { rating: 3, players: [{ ...playerB, ratingBefore: 3, ratingAfter: 2.8 }] },
+		scoreA: 11,
+		scoreB: 4,
+		winner: "teamA",
+	};
+}
+
+function jsonResponse(status: number, body: unknown): Response {
+	return new Response(JSON.stringify(body), { status });
+}
+
+beforeEach(() => {
+	setTestLocale("en");
+	localStorage.clear();
+	refresh.mockResolvedValue(undefined);
+});
+
+afterEach(() => {
+	cleanup();
+	vi.unstubAllGlobals();
+	vi.clearAllMocks();
+	localStorage.clear();
+});
+
+describe("JsonBackupSection 英文語系", () => {
+	it("英文語系還原不合法的 JSON 備份時依錯誤碼顯示英文錯誤", async () => {
+		const user = userEvent.setup();
+		mockGuestSession();
+		render(<JsonBackupSection />);
+
+		await user.upload(
+			screen.getByTestId("json-backup-import-input"),
+			new File(["{"], "bad.json", { type: "application/json" }),
+		);
+
+		const alert = await screen.findByRole("alert");
+		expect(alert.textContent).toBe(enMessages.errors.transfer.invalidJson);
+		expect(alert.textContent).not.toMatch(CJK_PATTERN);
+	});
+
+	it("英文語系的雲端附加確認依筆數使用單複數且按鈕為英文", async () => {
+		const user = userEvent.setup();
+		const amy = makePlayer("b1", "Amy");
+		const bob = { id: "b9", name: "Bob" };
+		// 備份 1 位參賽者與 2 筆歷史；雲端只有另一位，所以 Amy 會新增
+		const backup = {
+			version: 1,
+			players: [amy],
+			currentRound: null,
+			history: [makeHistoryEntry("bh1", amy, bob), makeHistoryEntry("bh2", amy, bob)],
+		};
+		const fetchMock = vi.fn<typeof fetch>();
+		fetchMock.mockImplementation(async (input) => {
+			if (input === "/api/import") return jsonResponse(409, { error: "VERSION_CONFLICT" });
+			return jsonResponse(200, { items: [{ data: makePlayer("c1", "Zed"), version: 1 }] });
+		});
+		vi.stubGlobal("fetch", fetchMock);
+		mockRemoteSession("user-a");
+		render(<JsonBackupSection />);
+
+		await user.upload(
+			screen.getByTestId("json-backup-cloud-import-input"),
+			new File([JSON.stringify(backup)], "backup.json", { type: "application/json" }),
+		);
+
+		const confirm = await screen.findByTestId("json-backup-append-confirm");
+		const text = confirm.textContent ?? "";
+		expect(text).toContain(translateData("appendPreview", { players: 1, history: 2 }));
+		expect(text).toContain("1 player");
+		expect(text).not.toContain("1 players");
+		expect(text).toContain("2 match records");
+		expect(text).toContain(translateData("appendNewPlayers", { count: 1 }));
+		expect(text).not.toMatch(CJK_PATTERN);
+		expect(screen.getByRole("button", { name: "Append to cloud" })).not.toBeNull();
+		expect(screen.getByRole("button", { name: "Cancel" })).not.toBeNull();
+	});
+});
