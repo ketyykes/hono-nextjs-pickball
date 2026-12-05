@@ -107,16 +107,6 @@ export const HARDCODED_HAN_ALLOWLIST: readonly HardcodedHanAllowance[] = [
 		reason: "Guide component copy is not translated yet",
 	},
 	{
-		path: "nextjs-pickball/components/guide/TwMarketSection.tsx",
-		removeIn: "i18n-guide-tour",
-		reason: "Guide component copy is not translated yet",
-	},
-	{
-		path: "nextjs-pickball/components/guide/shared/PriceStars.tsx",
-		removeIn: "i18n-guide-tour",
-		reason: "Guide component copy is not translated yet",
-	},
-	{
 		path: "nextjs-pickball/components/tour/TourProgressRail.tsx",
 		removeIn: "i18n-guide-tour",
 		reason: "Tour component copy is not translated yet",
