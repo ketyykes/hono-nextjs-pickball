@@ -832,6 +832,22 @@ change/<change-id> 分支上，依 /opsx:apply 流程與該 change 的 execution
 |---|---|---|
 | （L9 無新增用語） | — | 切換鈕不加 `aria-label`／`title`，可及名稱即既有條目「繁體中文／English」 |
 
+#### R1 追加（2026-12-06 內容勘誤；依 2026 USA Pickleball Official Rulebook）
+
+| 中文 | 英文 | 備註 |
+|---|---|---|
+| 失去發球權 | loses the serve／loss of serve | **不一定換邊**：雙打第一發球員失去發球權是換隊友發，第二發球員才換邊（side out） |
+| 延長線（邊線、中線的） | imaginary extension | 規則 3.A.4.g；踩在延長線上合法 |
+| 擊球瞬間 | at the moment the serve is hit／at contact | 規則 7.A、7.C |
+| 著地 | on the ground | 發球時至少一腳著地（7.A.1） |
+| 場內 | the court | 依規則定義含底線與邊線 |
+| 場內場外 | on or off the court | foul-04（5.B.4） |
+| 手腕關節 | wrist joint | 7.C.2 |
+| 決勝分 | game-winning point | 拉力計分（14.A） |
+| 暫行規則 | provisional rule | 14.A 拉力計分 |
+| 動量結束 | the momentum ends | 11.A.2、第 2 節 Momentum 定義 |
+| 第一／第二發球員 | 測驗：server 1／server 2；指南：first server／second server | 兩種並存（L8 測驗、L7 指南各自沿用），R1 coordinator 裁定 |
+
 **Kitchen 全稱規則（術語整合裁定，補充既有「首次出現寫全稱」）**：「首次」以**使用者可能直接進入的閱讀單位**計——
 指南首頁與互動體驗各為一頁、測驗為每一題、實力分級說明（`skillLevelsEn`，可經 `/#levels` 錨點直接抵達）為一個單位。
 單位內第一處**內文**寫 `the Kitchen (Non-Volley Zone)`，其餘寫 `the Kitchen`；標題、目錄、按鈕、圖中標示等短標籤不計（可用 `Kitchen`／`Kitchen (NVZ)`）。
