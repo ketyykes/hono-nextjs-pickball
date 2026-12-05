@@ -77,42 +77,12 @@ export const HARDCODED_HAN_ALLOWLIST: readonly HardcodedHanAllowance[] = [
 		reason: "Guide component copy is not translated yet",
 	},
 	{
-		path: "nextjs-pickball/components/guide/CourtDiagram.tsx",
-		removeIn: "i18n-guide-tour",
-		reason: "Guide component copy is not translated yet",
-	},
-	{
-		path: "nextjs-pickball/components/guide/CourtSection.tsx",
-		removeIn: "i18n-guide-tour",
-		reason: "Guide component copy is not translated yet",
-	},
-	{
-		path: "nextjs-pickball/components/guide/FoulsSection.tsx",
-		removeIn: "i18n-guide-tour",
-		reason: "Guide component copy is not translated yet",
-	},
-	{
-		path: "nextjs-pickball/components/guide/KitchenSection.tsx",
-		removeIn: "i18n-guide-tour",
-		reason: "Guide component copy is not translated yet",
-	},
-	{
 		path: "nextjs-pickball/components/guide/MaterialsSection.tsx",
 		removeIn: "i18n-guide-tour",
 		reason: "Guide component copy is not translated yet",
 	},
 	{
 		path: "nextjs-pickball/components/guide/PlayHabitsSection.tsx",
-		removeIn: "i18n-guide-tour",
-		reason: "Guide component copy is not translated yet",
-	},
-	{
-		path: "nextjs-pickball/components/guide/ScoringSection.tsx",
-		removeIn: "i18n-guide-tour",
-		reason: "Guide component copy is not translated yet",
-	},
-	{
-		path: "nextjs-pickball/components/guide/ServeSection.tsx",
 		removeIn: "i18n-guide-tour",
 		reason: "Guide component copy is not translated yet",
 	},
@@ -138,11 +108,6 @@ export const HARDCODED_HAN_ALLOWLIST: readonly HardcodedHanAllowance[] = [
 	},
 	{
 		path: "nextjs-pickball/components/guide/TwMarketSection.tsx",
-		removeIn: "i18n-guide-tour",
-		reason: "Guide component copy is not translated yet",
-	},
-	{
-		path: "nextjs-pickball/components/guide/shared/MythRow.tsx",
 		removeIn: "i18n-guide-tour",
 		reason: "Guide component copy is not translated yet",
 	},
