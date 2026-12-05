@@ -143,7 +143,7 @@
 
 | Test name | Scenario | Assertion | Why first | Tier |
 |-----------|----------|-----------|-----------|------|
-| 英文對戰頁在 320 與 375 寬度下不產生水平捲動且按鈕文字不溢出（`tests/e2e/i18n/matchmaker-play.spec.ts`） | 英文對戰頁在窄螢幕不溢出 | `addInitScript` 種 5 位英文姓名名單＋一場雙打 pending 回合（一人休息）；`setViewportSize` 320 與 375 各一次：`documentElement.scrollWidth <= clientWidth`；本輪設定區、場地卡內每個 `button` 與 `[role=combobox]` 的 `scrollWidth <= clientWidth`（失敗訊息列出元素文字） | E2E 驗收（合併前 gate） | e2e |
+| 英文對戰頁在 320 與 375 寬度下不產生水平捲動且按鈕文字不溢出（`tests/e2e/i18n/matchmaker-play.spec.ts`） | 英文對戰頁在窄螢幕不溢出 | `addInitScript` 種 5 位英文姓名名單＋一場雙打 pending 回合（一人休息）；`setViewportSize` 320 與 375 各一次：`documentElement.scrollWidth <= clientWidth`；本輪設定區、場地卡內每個 `button`、`a` 與 `[role=combobox]` 的 `scrollWidth <= clientWidth`（失敗訊息列出元素文字；行內連結的 scrollWidth／clientWidth 恆為 0，不會被判溢出） | E2E 驗收（合併前 gate） | e2e |
 | 英文對戰頁的本輪設定、場地卡與休息名單為英文（同檔） | 英文對戰頁的場地卡與本輪設定不含中日韓字元 | 同名單、桌面寬度：區段導覽、標題區、本輪設定區、場地卡、休息名單的 `innerText` 不命中 `CJK_PATTERN`（匯出／列印區塊排除） | E2E 驗收（合併前 gate） | e2e |
 
 ## player-roster
@@ -159,7 +159,7 @@
 | 中文語系下刪除確認對話框與變更前逐字相同（`components/matchmaker/PlayerRoster.zh.test.tsx`） | 英文語系下刪除確認對話框（中文對照） | 標題「刪除參賽者」、說明「確定要刪除「<姓名>」嗎？此操作無法復原。」、按鈕「取消」「確定刪除」逐字 | regression guard（apply 期追加；加入即綠） | unit |
 | 英文參賽者頁的標題、人數、新增與重置對話框為英文（`tests/e2e/i18n/matchmaker-play.spec.ts`） | 英文參賽者頁 | 1 位英文姓名參賽者：`h1` 為 `players.page.title`；人數為 `count`=1 的英文單數形；開新增 Dialog 標題／說明為 `players.dialog.addTitle`／`addDescription`；開重置對話框標題 `players.reset.title`；`main` 與兩個對話框 `innerText` 不命中 `CJK_PATTERN` | E2E 驗收（合併前 gate） | e2e |
 | 英文參賽者頁的空名單狀態為英文（同檔） | 英文空名單 | 空名單：`players.empty.title`、`description`、`addFirst` 可見；人數為 `count`=0 的英文 | E2E 驗收（合併前 gate） | e2e |
-| 英文參賽者頁在 320 與 375 寬度下不產生水平捲動且按鈕文字不溢出（同檔） | 英文參賽者頁在窄螢幕不溢出 | 320、375 各一次：頁面無水平捲動；參賽者卡片按鈕與 Dialog 內三顆快速帶入按鈕 `scrollWidth <= clientWidth` | E2E 驗收（合併前 gate） | e2e |
+| 英文參賽者頁在 320 與 375 寬度下不產生水平捲動且按鈕文字不溢出（同檔） | 英文參賽者頁在窄螢幕不溢出 | 320、375 各一次：頁面無水平捲動；參賽者卡片與 Dialog 內的 `button`、`a`、`[role=combobox]`（含三顆快速帶入按鈕）`scrollWidth <= clientWidth`（行內連結的 scrollWidth／clientWidth 恆為 0，不會被判溢出） | E2E 驗收（合併前 gate） | e2e |
 
 ### Requirement: 參賽者表單依語系呈現
 

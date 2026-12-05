@@ -397,15 +397,20 @@ matchmaker: ["sync", "errors", "matchmakerNav", "matchmakerLabels", "matchStage"
 
 ### Decision: delta 只落在四個 capability
 
-**Choice**：delta 寫在 `i18n`、`round-lifecycle`、`match-stage`、`player-roster`。runbook 列的 `match-allocation`、`match-rating` 不寫 delta。
+**Choice**：delta 寫在 `i18n`、`round-lifecycle`、`match-stage`、`player-roster`（match-stage 另含三條 MODIFIED）。runbook 列的 `match-allocation`、`match-rating` 不寫 delta。
 
 **Rationale**
 
 - `match-allocation` 只規範配對引擎與標示的判定（`pairing.ts`），組成標示的**顯示**屬 `match-stage`「雙打場地的 2x2 色塊呈現」。
 - `match-rating`「邊界 clamp 與觸界標示」明文寫「顯示本身不屬本 capability」，觸頂、觸底標示的顯示屬 `match-stage`「強度分數觸頂與觸底標示」。
 - 兩者的英文呈現都寫在 `match-stage` 的 ADDED。
-- delta 以 ADDED 為主，只在兩處必須改原文時用 MODIFIED：i18n 的 namespace 登記、round-lifecycle 的 hooks 訊息。
-- 兩條 MODIFIED 都以 python 逐行比對主 spec，見 tasks 1.2 ①。
+- delta 以 ADDED 為主，只在必須改原文時用 MODIFIED，共五條，各自理由：
+  - i18n「client 元件只收到所需的 namespace」：matchmaker 範圍追加五個 namespace。
+  - round-lifecycle「回合操作的失敗訊息依語系呈現」：hooks 自組失敗改帶 `roundStore` key。
+  - match-stage「計時器顯示與時間到提示」：時間到文案來源由 `labels.ts` 的 `ROUND_TIMER_EXPIRED_MESSAGE` 改為翻譯檔，否則與本棒 ADDED 的 SHALL NOT 匯入互相矛盾。
+  - match-stage「目標分數選擇器」：鎖定原因改取 `matchStage.controls.targetScoreLocked`（鎖定與否仍委派純函式）。
+  - match-stage「對戰頁路由與 matchmaker 區段動線」：常數 `MATCHMAKER_SECTION_LABELS` 已改名 `MATCHMAKER_SECTION_LABEL_KEYS`。
+- 五條 MODIFIED 一律以主 spec 原文為底、只改必要的句子，並以 python difflib 逐行比對。
 
 **Alternatives considered**
 
@@ -652,6 +657,7 @@ zh 的數量一律用簡單參數（`{count}`、`{minutes}`、`{required}`、`{a
 
 - [Risk] 英文字串較長，`RoundControls` 的按鈕列（Generate round、Reset and reshuffle）與換人觸發器在 320px 寬時可能換行或溢出。
   → Mitigation：E2E 檢查 `scrollWidth`。全瀏覽器 gate 若失敗，以 CSS（`flex-wrap`、`min-w-0`、`truncate`）修正，不縮短譯文。
+  → 已處置（verify C1）：計時 radiogroup 的四顆按鈕英文約 376px，已於 `RoundControls.tsx` 加 `flex-wrap`；區段導覽 `MatchmakerTabs` 的五個英文分頁在 320px 右緣 368px，也是溢出來源，已加 `flex-wrap`（不用 `overflow-x-auto`，避免分頁藏在畫面外；每個連結自帶 `border-b-2`，換行不會錯位）。`ScoreEntry` 的「Submit score」在 320 寬超出群組 1.5px，已加 `shrink-0` 與 `min-w-0`。對戰方式與目標分數兩個 radiogroup 的選項短，不加。以 E2E（合併前 gate）驗收。
 - [Risk] 巢狀 provider 漏列 namespace 時，單元測試抓不到：全域替身直接讀完整翻譯檔。
   → Mitigation：`matchmaker-play.spec.ts` 以 HTTP 檢查 `/en/matchmaker`、`/en/matchmaker/players` 的 HTML 含新 namespace 的樣本（L2 交接）。
 - [Risk] `t.rich` 的 `<srOnly>` 標籤名或巢狀寫法，在 `icuArgumentNames` 自寫解析器下被誤判為參數。
@@ -699,5 +705,5 @@ R9 持久化盤點：本棒範圍內沒有被存進 LocalStorage／D1 的 UI 文
 
 7. **【結案】`players.form.levelsHint` 英文第二句的先行詞**（2026-12-05，C 組 Stage 2 提出）：英文 `It adjusts automatically based on…` 的 `It` 可能被讀成「分級表會自動調整」，中文原意是強度分數會自動調整。此句是本 design 文案表的逐字值，apply 期未改；若要改（例如 `Your rating then adjusts automatically…`）需修訂 design 文案表與 en.json，`PlayerForm.en.test.tsx` 期望值取自 en.json，不需改測試。
    - 結案（coordinator 裁定）：英文第二句改為 `Your rating then adjusts automatically based on match results.`，已同步 design 文案表與 `messages/en.json`；`PlayerForm.en.test.tsx` 與 E2E 皆讀 en.json，不需改。
-8. **【apply 期已處理，待 coordinator 確認】列印時區段導覽的隱藏選擇器綁著中文 aria-label**（2026-12-05，D 組 Stage 2 提出）：`app/globals.css` 以 `nav[aria-label="對戰分配區段導覽"]` 在列印時隱藏區段導覽；A 組把 `MatchmakerTabs` 的 `aria-label` 改為 `matchmakerNav.ariaLabel` 後，英文頁（`Matchmaker sections`）列印時區段導覽不會隱藏，違反主 spec `visual-export`「全站導覽 MUST 隱藏」。本棒盤點未列 `globals.css`，屬本棒造成的回歸，故於 D 組修正：nav 加 `data-section-nav="matchmaker"`，CSS 改用它（`ccfd067`、`8ccaf01`），不改 spec（行為回到主 spec 要求）。既有中文 E2E `visual-export.spec.ts:390` 仍以 `nav[aria-label="對戰分配區段導覽"]` 定位 nav，中文頁可命中，未改；英文列印沒有 E2E，是否在合併前 gate 補一條由 coordinator 決定。
-9. **【結案】W1：主 spec 與本棒 ADDED 的文案來源敘述矛盾**：主 spec `match-stage`「計時器顯示與時間到提示」原寫時間到文案取自 `labels.ts` 的 `ROUND_TIMER_EXPIRED_MESSAGE`，與本棒 ADDED「`RoundTimerBanner` SHALL NOT 匯入它」並存會互相矛盾，已改以 MODIFIED 處理（本文改指 `matchStage.timer.expiredTitle`／`expiredMessage`，9 個 Scenario 全數保留，僅「時間到顯示大字」一條的 THEN 改指翻譯 key）。`match-stage` 其餘 Requirement、`player-roster`、`round-lifecycle`、`i18n` 的主 spec 無其他「取自 labels.ts 常數」而本棒已改翻譯檔的敘述（`round-lifecycle` 的 `TARGET_SCORE_LOCKED_REASON` 屬 Open Questions 2，本棒刻意保留）。後續候選（維持 Non-Goal，本棒不做）：`labels.ts` 的 JSDoc 已過時；`SWAP_PLAYER_LABEL`、`SWAP_PLAYER_NO_CANDIDATE_LABEL`、`ROUND_TIMER_OFF_LABEL` 三個常數已無使用者。
+8. **【結案】列印時區段導覽的隱藏選擇器綁著中文 aria-label**（2026-12-05，D 組 Stage 2 提出）：`app/globals.css` 以 `nav[aria-label="對戰分配區段導覽"]` 在列印時隱藏區段導覽；A 組把 `MatchmakerTabs` 的 `aria-label` 改為 `matchmakerNav.ariaLabel` 後，英文頁（`Matchmaker sections`）列印時區段導覽不會隱藏，違反主 spec `visual-export`「全站導覽 MUST 隱藏」。本棒盤點未列 `globals.css`，屬本棒造成的回歸，故於 D 組修正：nav 加 `data-section-nav="matchmaker"`，CSS 改用它（`ccfd067`、`8ccaf01`），不改 spec（行為回到主 spec 要求）。既有中文 E2E `visual-export.spec.ts:390` 仍以 `nav[aria-label="對戰分配區段導覽"]` 定位 nav，中文頁可命中，未改；英文列印沒有 E2E，是否在合併前 gate 補一條由 coordinator 決定。結案：第 1 輪 verify 由 coordinator 授權修改 `visual-export.spec.ts`（改以 `nav[data-section-nav="matchmaker"]` 定位並先 `toHaveCount(1)`，既有測試檔變動清單第 7 項）。
+9. **【結案】W1：主 spec 與本棒 ADDED 的文案來源敘述矛盾**：主 spec `match-stage`「計時器顯示與時間到提示」原寫時間到文案取自 `labels.ts` 的 `ROUND_TIMER_EXPIRED_MESSAGE`，與本棒 ADDED「`RoundTimerBanner` SHALL NOT 匯入它」並存會互相矛盾，已改以 MODIFIED 處理（第 1 輪 verify 另追加「目標分數選擇器」與「對戰頁路由與 matchmaker 區段動線」兩條 MODIFIED；本文改指 `matchStage.timer.expiredTitle`／`expiredMessage`，9 個 Scenario 全數保留，僅「時間到顯示大字」一條的 THEN 改指翻譯 key）。`match-stage` 其餘 Requirement、`player-roster`、`round-lifecycle`、`i18n` 的主 spec 無其他「取自 labels.ts 常數」而本棒已改翻譯檔的敘述（`round-lifecycle` 的 `TARGET_SCORE_LOCKED_REASON` 屬 Open Questions 2，本棒刻意保留）。後續候選（維持 Non-Goal，本棒不做）：`labels.ts` 的 JSDoc 已過時；`SWAP_PLAYER_LABEL`、`SWAP_PLAYER_NO_CANDIDATE_LABEL`、`ROUND_TIMER_OFF_LABEL` 三個常數已無使用者。
