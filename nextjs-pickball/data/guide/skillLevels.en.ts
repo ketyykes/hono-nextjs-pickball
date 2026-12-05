@@ -12,7 +12,7 @@ export const skillLevelsEn: readonly SkillLevel[] = [
 		level: "1.5",
 		name: "Beginner",
 		description:
-			"Understands the basic rules and can attempt a serve and a swing, but rarely makes clean contact. Movement and positioning are still scattered.",
+			"Understands the basic rules and can attempt a serve and a swing, but makes contact inconsistently. Movement and positioning are still disorganized.",
 	},
 	{
 		level: "2.0",
@@ -36,19 +36,19 @@ export const skillLevelsEn: readonly SkillLevel[] = [
 		level: "3.5",
 		name: "Intermediate",
 		description:
-			"Can play fast-paced rallies and switch between defense and offense. Starts to use drop shots and attacking lobs reliably; doubles positioning and teamwork are becoming mature.",
+			"Can play fast-paced rallies and switch between defense and offense. Starts to use drop shots and offensive lobs reliably; doubles positioning and teamwork are maturing.",
 	},
 	{
 		level: "4.0",
 		name: "Advanced",
 		description:
-			"Can lead the rhythm of dinks, drives, and drops, and knows doubles positioning strategy and pressure play. Performs steadily in medium- to high-intensity matches.",
+			"Can control the pace of dinks, drives, and drops, and knows doubles positioning strategy and how to apply pressure. Performs steadily in medium- to high-intensity matches.",
 	},
 	{
 		level: "4.5",
 		name: "Elite",
 		description:
-			"Can quickly switch between defensive and offensive rhythm, reads the opponent, and sets traps. Hits fast with high accuracy, and makes good use of positional pressure, quick-hands reactions, and shot setups.",
+			"Switches quickly between defense and offense, reads the opponent, and sets traps. Hits with pace and high accuracy, and makes good use of positional pressure, fast hands, and point construction.",
 	},
 	{
 		level: "5.0",
@@ -60,6 +60,6 @@ export const skillLevelsEn: readonly SkillLevel[] = [
 		level: "5.5+",
 		name: "Pro",
 		description:
-			"International or touring professional with very high ball speed, reflexes, and anticipation. Fully controls the pace and flow of a match, and competes in tours such as APP, PPA, and MLP.",
+			"International or touring professional with very high ball speed, reflexes, and anticipation. Fully controls the pace and flow of a match, and competes on the APP and PPA tours or in MLP.",
 	},
 ] as const;
