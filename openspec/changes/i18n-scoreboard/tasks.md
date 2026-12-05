@@ -98,6 +98,7 @@ Depends on: §2、§3
 - [x] 4.9 RED（TDD）：新增 `components/scoreboard/Scoreboard.en.test.tsx`，it「英文語系的 Side Out 與換發球員提示為英文」與 regression guard「中文語系的 Side Out 與換發球員提示與變更前逐字相同」（store 替身改為可變狀態以 rerender，替身寫法參考既有 `Scoreboard.test.tsx`，不得改既有檔）；允許清單刪除 `Scoreboard.tsx`；單檔執行貼出紅燈
   > 紅燈（單檔帶 hardcodedHan.test.ts）：「英文語系的 Side Out 與換發球員提示為英文」紅（兩隊面板標籤仍為中文，找不到「Us」）；hardcodedHan 紅並列出 Scoreboard.tsx:48/49/54/200/236/243；「中文語系的 Side Out 與換發球員提示與變更前逐字相同」綠，標 regression guard；既有 Scoreboard.test.tsx 綠。
 - [x] 4.10 GREEN（TDD）：`Scoreboard.tsx` 的 `deriveRallyFeedback` 改回傳 `MessageDescriptor`（`feedback.sideOut` 以 `team` select、`feedback.serverSwitch` 帶 `serverNumber`），渲染時翻譯；兩個 `TeamPanel` 的 `label` 改為 `t("teams.us")`／`t("teams.them")`；專注模式退出鈕用 `focus.exit`；4.9 全綠，既有 `Scoreboard.test.tsx` 綠（零修改）；commit（`test:`、`feat:`）
+  > Stage 2 退回 1 項並補強 a～d（b9e7ac7 style、918583f 與 cc57632 test，皆為 regression guard，實作原本已正確）：Scoreboard.en 以分數斷言兩隊標籤未對調；中文 Side Out guard 補「換我方發球」；ActionBar.en 補重置與錄影入口的可見文字（含字面量）；TeamPanel.en 補目標分數 15；JSX 縮排統一。mutation：兩個 label 對調、zh sideOut us 分支改字、en actions.reset 改字、TeamPanel 目標分數寫死 11，皆轉紅，還原後綠。
 
 ## 5. 錄影元件（scoreboard-recording）
 
