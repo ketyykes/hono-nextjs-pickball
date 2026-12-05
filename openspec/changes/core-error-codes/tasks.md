@@ -98,7 +98,7 @@ Depends on: §4
   `vi.mock("@/hooks/useRoundStore")` 回傳以真實核心函式產生的失敗結果；`RoundControls`／`EmptyStage`／`MatchStage` 以 `vi.mock` 換成只呼叫 `onGenerate`／`onReset`／`onSubmitScore`／`onSwapPlayer` 並把 `submitError.message`、`swapError.message` 輸出到 `data-testid` 元素的替身（替身按鈕以 `data-testid` 定位，**不依賴中文按鈕文字**）；其餘依賴的 mock 方式沿用既有 `page.test.tsx`（以 L2 合併後的版本為準）；英文 it 呼叫 `setTestLocale("en")`；
   單檔執行：兩個英文 it 貼出紅燈（顯示中文）；「中文語系下四種失敗訊息…」「沒有錯誤碼的失敗…」為 **regression guard**（實作前即綠，誠實標註）
 - [x] 5.4 GREEN（TDD）：`app/[locale]/matchmaker/page.tsx` 取 `const tErrors = useTranslations("errors")`，`handleGenerate`、`handleReset`、`handleSubmitScore`、`handleSwapPlayer` 的 `result.message` 改為 `describeError(tErrors, result)`；state 型別與子元件 props 不變；5.3 綠、既有 `page.test.tsx` 綠（零修改）；tsc exit 0；commit（`test:`、`feat:`）
-- [ ] 5.5 E2E 驗收（合併前 gate）：新增 `nextjs-pickball/tests/e2e/i18n/core-errors.spec.ts`，兩個 test 名稱逐字照 test-plan：
+- [x] 5.5 E2E 驗收（合併前 gate）：新增 `nextjs-pickball/tests/e2e/i18n/core-errors.spec.ts`，兩個 test 名稱逐字照 test-plan：
   「英文對戰頁送出空白比分顯示英文錯誤，中文對戰頁不變」以 `page.addInitScript` 寫入本機名單（2 位）與回合（1 場單打未完成；種資料格式沿用 `tests/e2e/specs/match-stage.spec.ts` 等既有 spec 的寫法），以 `[data-testid="court-<id>-score-entry"]` 與其中的 `button[type=submit]` 操作，不依賴按鈕文字；
   「errors 翻譯只序列化進對戰分配區段的頁面」以 `request.get()` 取 HTML，期望字串從 `messages/en.json` 讀取；
   **SHALL NOT 用 `waitForTimeout`**；只做 tsc 與 `playwright test --list tests/e2e/i18n/core-errors.spec.ts`（列出 2 條，`i18n` project），**不執行**；commit（`test:`）
