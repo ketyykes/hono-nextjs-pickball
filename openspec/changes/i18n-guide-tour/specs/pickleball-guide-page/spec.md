@@ -80,7 +80,7 @@
 
 - **GIVEN** 測試語系為 `en`
 - **WHEN** 渲染品牌、台灣市場、材質、規格、場地、廚房、好習慣、實力分級等資料驅動段落
-- **THEN** 列表與表格內容取自英文模組（例如品牌名為 `JNICE`、品牌段標題含 `Taiwan`、表頭為英文、該做與不該做各 10 條英文）
+- **THEN** 列表與表格內容取自英文模組（例如品牌名為 `JNICE`、表頭為英文、該做與不該做各 10 條英文）
 - **驗收**：`nextjs-pickball/components/guide/sections.en-data.test.tsx`，it 名稱「英文語系的資料驅動段落顯示英文資料」
 
 #### Scenario: 頁面 HTML 只含當前語系的資料
@@ -112,6 +112,13 @@
 - **WHEN** 以 `stars={7}` 與 `stars={Number.NaN}` 渲染 `PriceStars`
 - **THEN** `role="img"` 的名稱分別為「Taiwan price level: 7/10 stars」與「Taiwan price level: 1/10 stars」
 - **驗收**：`nextjs-pickball/components/guide/shared/PriceStars.en.test.tsx`，it 名稱「英文語系以 aria-label 表達台灣價位星級」
+
+#### Scenario: 英文品牌段標題標示台灣價位
+
+- **GIVEN** 測試語系為 `en`
+- **WHEN** 渲染 `BrandsSection`
+- **THEN** 品牌段標題（取自 `messages/en.json` 的 `guide.brands.title`）含 `Taiwan`，讓讀者知道品牌卡星級為台灣行情
+- **驗收**：`nextjs-pickball/components/guide/sections.en-data.test.tsx`，it 名稱「英文語系的資料驅動段落顯示英文資料」
 
 #### Scenario: 瀏覽器中的英文台灣市場段
 

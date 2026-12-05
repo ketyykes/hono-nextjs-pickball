@@ -291,7 +291,7 @@ tasks 1.2 對齊 `main` 時確認：① L5 已合併、檔案與匯出名如上�
 | `scoring.tip` | 新增了<strong>拉力計分法（Rally Scoring）</strong>作為選擇性規則，每回合勝方皆可得分，但決勝分仍須由發球方取得。此制度目前僅限部分錦標賽使用。 | <strong>Rally scoring</strong> has been added as an optional rule: the winner of every rally scores, but the game-winning point must still be won by the serving side. It is currently used only in some tournaments. |
 | `fouls.tag` | 犯規與違規 | Faults and Violations |
 | `fouls.title` | 雙彈跳規則和廚房犯規是最容易踩的兩個坑 | The Two-Bounce Rule and Kitchen faults are the two easiest traps to fall into |
-| `fouls.p1` | 匹克球有一條極為關鍵且獨特的規則：<strong>雙彈跳規則（Two-Bounce Rule）</strong>。發球後，接球方必須讓球落地彈跳一次才能回擊；接球方回球後，發球方也必須讓球落地彈跳一次才能回擊。換句話說，<strong>比賽的前兩拍回球都必須是落地球</strong>，從第三拍開始才可以選擇截擊或打落地球。 | Pickleball has one crucial and unusual rule: the <strong>Two-Bounce Rule</strong>. After the serve, the receiving side must let the ball bounce once before returning it; after the return, the serving side must also let it bounce once before hitting it. In other words, <strong>the first two shots of every rally (the serve and the return) must bounce before they are hit</strong>; only after that may players volley or play off the bounce. |
+| `fouls.p1` | 匹克球有一條極為關鍵且獨特的規則：<strong>雙彈跳規則（Two-Bounce Rule）</strong>。發球後，接球方必須讓球落地彈跳一次才能回擊；接球方回球後，發球方也必須讓球落地彈跳一次才能回擊。換句話說，<strong>比賽的前兩拍回球都必須是落地球</strong>，從第三拍開始才可以選擇截擊或打落地球。 | Pickleball has one crucial and unusual rule: the <strong>Two-Bounce Rule</strong>. After the serve, the receiving side must let the ball bounce once before returning it; after the return, the serving side must also let it bounce once before hitting it. In other words, <strong>the first two shots of every rally (the serve and the return) must bounce before they are hit</strong>; after that, players may choose to volley or play the ball off the bounce. |
 | `fouls.tipLabel` | 完整犯規清單 | Full list of faults |
 | `fouls.serveFaults` | <strong>發球類：</strong>發球出界、短球落入廚房、觸網未過、腳步犯規、揮拍方式不合規定、未唱報比分 | <strong>Serving:</strong> serve out, serve short into the Kitchen, serve into the net, foot fault, illegal serving motion, failing to call the score |
 | `fouls.returnFaults` | <strong>回球類：</strong>違反雙彈跳規則、回球出界或掛網、在廚房內截擊、截擊後動量帶入廚房 | <strong>Rallies:</strong> breaking the Two-Bounce Rule, hitting out or into the net, volleying in the Kitchen, momentum carrying you into the Kitchen after a volley |
@@ -553,3 +553,11 @@ tasks 1.2 對齊 `main` 時確認：① L5 已合併、檔案與匯出名如上�
 - **S5**（JOOLA 產地矛盾）：不在本棒處理，由 coordinator 列入 runbook 後續候選。
 - **S6**（E2E 目錄列定位）：`guide.spec.ts` 的 `nav:not(header nav)` 改為 `nav:has(a[href="#court"])`（`TocBar` 以 `tocItems` 的 id 產生 href），`toHaveCount(1)` 保留；`--list` 仍為 12 條。`5a06d9bb`。
 - 驗收：`pnpm -r exec tsc --noEmit` exit 0；相關單元測試 56 檔／148 個全綠（含 `i18n/hardcodedHan.test.ts`、`messages/*.test.ts`、兩份中文快照）；`DO_NOT_TRACK=1 openspec validate i18n-guide-tour --strict` 通過；E2E 未執行（合併前 gate）。
+
+### 第 2 輪（0／1／1）
+
+coordinator 直接修正（同一 commit）。第 1 輪九項處置經第 2 輪逐條確認皆已落地；中文首頁與 `/tour` 在新 HEAD 仍與 `main` 逐字相同（S3 的 `260 ㎡` 拆成兩個文字節點，SSR 多一個 `<!-- -->` 分隔，文字不變）。
+
+- **W-1（品牌段標題 SHALL 的驗收錯置）**：第 1 輪 W4 把「品牌段標題含 `Taiwan`」寫進 Requirement「指南資料每語系一個模組…」的 Scenario「英文段落顯示英文資料」THEN，但標題取自 `messages/en.json` 而非英文資料模組。改為在 Requirement「英文版的台灣價位標示為台灣行情」新增 Scenario「英文品牌段標題標示台灣價位」（驗收沿用 `sections.en-data.test.tsx` 既有 it），並自原 THEN 刪除該句；test-plan 該列的 Scenario 欄同步。
+- **S-1（`guide.fouls.p1` 的 `only`）**：「only after that may players volley or play off the bounce」字面上禁止前兩拍打落地球，與規則相反；改為「after that, players may choose to volley or play the ball off the bounce」，對應中文「才可以選擇截擊或打落地球」。key 表同步，中文不動。
+
