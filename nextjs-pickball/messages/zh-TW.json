@@ -174,6 +174,19 @@
     "metaTitle": "匹克球新手完全入門 · 互動體驗 | 匹克球指南",
     "metaDescription": "用捲動的方式快速看完匹克球規則與器材重點，6 個互動場景帶你 5 分鐘上手"
   },
+  "home": {
+    "heroBadge": "完全入門指南",
+    "heroTitle": "匹克球<accent>新手</accent>完全入門",
+    "heroSubtitle": "從規則到球拍選購，零基礎也能一次看懂的匹克球百科",
+    "statPlayersValue": "14萬+",
+    "statPlayersLabel": "台灣活躍玩家",
+    "statCourtValue": "¼",
+    "statCourtLabel": "僅網球場 1/4 大",
+    "statPointsValue": "11",
+    "statPointsLabel": "分即可拿下一局",
+    "tourCtaPrompt": "想用「動」的方式快速看完？",
+    "tourCta": "進入完整體驗 →"
+  },
   "quiz": {
     "metaTitle": "規則隨堂測驗 | 匹克球指南",
     "metaDescription": "從 25 道題庫中隨機抽 10 題，測驗你對匹克球規則的掌握程度"

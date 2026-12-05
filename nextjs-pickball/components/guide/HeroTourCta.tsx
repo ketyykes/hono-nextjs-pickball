@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 
@@ -5,17 +6,20 @@ import { Button } from "@/components/ui/button";
 // 享受 prefetch、無 JS fallback，並交由 Next router 內部呼叫 React addTransitionType。
 // 進場由父層 Hero 的 staggerChildren 變體帶出，CTA 載入後永遠可見、可點。
 export function HeroTourCta() {
+	const t = useTranslations("home");
+
 	return (
 		<div className="flex flex-col items-center gap-3">
 			<p className="text-sm tracking-wider text-white/60">
-				想用「動」的方式快速看完？
+				{t("tourCtaPrompt")}
 			</p>
 			<Button
 				asChild
-				className="bg-lime-400 text-slate-900 hover:bg-lime-300"
+				// 英文文案較長，窄螢幕允許換行並限制在容器內，避免撐出水平捲動
+				className="h-auto min-h-9 max-w-full whitespace-normal bg-lime-400 text-slate-900 hover:bg-lime-300"
 			>
 				<Link href="/tour" transitionTypes={["nav-forward"]}>
-					進入完整體驗 →
+					{t("tourCta")}
 				</Link>
 			</Button>
 		</div>
