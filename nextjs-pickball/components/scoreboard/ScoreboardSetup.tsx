@@ -131,8 +131,8 @@ export function ScoreboardSetup({
 				// 唯讀文字取代 radiogroup：disabled 的互動控制項會暗示「這裡本來可以改」，
 				// 但綁定模式下永遠不會解鎖，唯讀文字才誠實
 				<span className="text-sm font-medium">
-						{t("setup.roundTargetScore", { targetScore })}
-					</span>
+					{t("setup.roundTargetScore", { targetScore })}
+				</span>
 			) : (
 				<div
 					role="radiogroup"

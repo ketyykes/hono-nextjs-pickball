@@ -72,9 +72,9 @@ export function GameOverDialog({
 					</DialogTitle>
 					<DialogDescription>
 						{state.scores.us} – {state.scores.them}
-						{recording && <span className="mt-1 block font-medium">
-								{tRecording("stillRecording")}
-							</span>}
+						{recording && (
+							<span className="mt-1 block font-medium">{tRecording("stillRecording")}</span>
+						)}
 					</DialogDescription>
 				</DialogHeader>
 				<DialogFooter>
