@@ -116,6 +116,14 @@
 |-----------|----------|-----------|-----------|------|
 | `每個 key 在兩個語系使用相同的 rich text 標籤` | 每個 key 的標籤集合相同 | 走訪兩檔葉節點，以 `/<\/?([a-zA-Z][\w-]*)>/g` 取標籤名集合 → 每個 key 兩語系集合相等，不等者以 `key：zh-TW {…} / en {…}` 列出；`home.heroTitle` 在兩語系都存在且標籤集合為 `{accent}`（非空轉錨點，指定本棒自己的 key） | RED：`home` namespace 尚不存在，`home.heroTitle` 斷言失敗。一致性部分在 L5 加入 `players.form.levelsHint`（`<link>`、`<srOnly>`，兩語系相同）後加入即綠，故紅燈只來自本棒 key 的斷言 | unit |
 
+## 合併前 gate 補測（不對應 Scenario）
+
+合併前全瀏覽器 gate 由既有 `quiz.spec.ts` 抓到首頁 console 缺 key 錯誤（開發模式的程式碼品質問題，非使用者可見行為，不新增 Scenario），補測如下：
+
+| Test name | Assertion | Why first | Tier |
+|-----------|-----------|-----------|------|
+| `<locale> 語系的 <Section> 傳給比較表的每個元素儲存格都帶 key`（`zh-TW`／`en` × `CourtSection`、`MaterialsSection`、`SpecsSection`、`TwMarketSection`，共 8 個；檔案 `nextjs-pickball/components/guide/comparison-table-keys.test.tsx`） | 以 `vi.mock` 攔截傳給 `ComparisonTable` 的 `rows`，恰攔到一次；每個為 React 元素的儲存格 `key` 不為 `null` | RED `ef0154b5`：6 failed／2 passed（Court 只有字串為綠） | unit |
+
 ## 指令驗收
 
 不屬任何 Scenario、由 leader 或 coordinator 以指令確認的項目（tasks.md 以「驗收（指令）C<n>」引用）。
@@ -126,7 +134,7 @@
 | C2 | 對齊 `main` | 1.2 清單逐項完成，結果記入 design Open Questions | leader |
 | C3 | Context7 查證 | 1.3 五項結論記入 design Open Questions 第 6 點 | leader |
 | C4 | 型別與 lint | `pnpm -r exec tsc --noEmit`、`hono-pickball typecheck`、`pickball-core typecheck` exit 0；`nextjs-pickball lint` 0 errors、warning 不多於 C1 | leader |
-| C5 | 全套單元測試 | 三個 workspace 全綠；前端檔數＝C1＋15，後端與核心檔數不變 | leader |
+| C5 | 全套單元測試 | 三個 workspace 全綠；前端檔數＝C1＋16（含合併前 gate 補測），後端與核心檔數不變 | leader |
 | C6 | build 路由表 | 清 `.next` 後 `pnpm build` exit 0；`/[locale]`、`/[locale]/tour` 兩語系皆為 ●，其餘與 C1 相同 | leader |
 | C7 | 範圍 | `git diff main --stat` 既有測試檔 0 變動；`pnpm-lock.yaml`、`**/package.json`、`openspec/specs`、`openspec/schemas`、`docs`、`i18n-runbook-l1-l9.md` 無 diff；`messages/en.json` 不含中日韓字元 | leader |
 | C8 | E2E 載入 | `playwright test --list tests/e2e/i18n/guide.spec.ts tests/e2e/i18n/tour.spec.ts` 列出 12 條，全在 `i18n` project | leader |

@@ -573,3 +573,11 @@ coordinator 直接修正（同一 commit）。第 2 輪兩項處置經確認正�
 - **比較表儲存格缺 key**：段落改 server component 後，`MaterialsSection`、`SpecsSection`、`TwMarketSection` 把含 JSX 元素（無 key 的 Fragment、`<strong>`）的 `rows` 經 RSC 序列化傳給 client 的 `ComparisonTable`；React 開發模式對 props 陣列內的元素做 key 檢查，每張表在瀏覽器 console 報一次「Each child in a list should have a unique "key" prop」（三張表三筆）。`main` 的段落是 client component、不經序列化，所以沒有這個警告。gate 首跑由既有 `quiz.spec.ts`「A. 從 Navbar 點「測驗」連結進入 /quiz」在 chromium、firefox、mobile-chrome 抓到（該 test 從 `/` 出發並斷言 console 無錯誤）；本棒 E2E 的 `collectBrowserErrors` 只過濾 `MISSING_MESSAGE`，沒抓到。
 - 處置：新增 `components/guide/comparison-table-keys.test.tsx`（攔截傳給 `ComparisonTable` 的 `rows`，兩語系四張表逐格檢查元素帶 key），真紅燈 `ef0154b5`（Materials、Specs、TwMarket 兩語系 6 個 it 紅，Court 只有字串為綠）；三個段落改用帶 key 的 `Fragment` 與 `<strong key>` 轉綠。中文渲染結果不變（中文快照綠）；dev server 上 `/`、`/en` 的 console 不再有缺 key 錯誤。
 
+### 第 4 輪（0／1／2）
+
+第 3 輪兩項處置與 gate 修正經確認正確：RED 為真紅燈（`ef0154b5` 實跑 6 failed／2 passed）、9 項 mutation 皆轉紅、修正前後兩語系首頁 `innerHTML` 完全相同、中文與 `main` 逐字相同、其餘 server→client props 無同類問題。
+
+- **W1**：proposal 新增測試檔數改為 16、test-plan C5 改為「C1＋16」，並新增「合併前 gate 補測」一節列出 `comparison-table-keys.test.tsx` 與 RED 紀錄（coordinator 直接修正）。
+- **S1**（前端 `CLAUDE.md` 的 server→client props 規則補「陣列內的 React 元素都要帶穩定 key」）：屬 workspace 慣例文件，不在本 change 範圍；記入 runbook「L7 留給後續各棒」，由 L9（文件收尾）處理。
+- **S2**（英文 E2E 的 console 檢查只看 `MISSING_MESSAGE`）：改 E2E 需重跑 gate；缺 key 已由單元測試涵蓋兩語系。列入 runbook 後續候選。
+
