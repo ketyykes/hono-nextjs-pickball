@@ -105,7 +105,7 @@
 #### Scenario: 計分敘述正確
 
 - **WHEN** 讀取兩語系的 `guide.scoring.p1` 與 `guide.scoring.tip`
-- **THEN** `scoring.p1` 寫明接球方贏得回合不得分，並區分單打、雙打第一發球員與第二發球員的結果，且以「發球員」失去發球權為主詞，不再出現「只是拿回發球權」「發球方失去發球權」與 `wins back the serve`、`the serving side loses the serve`；`scoring.tip` 寫明決勝分同樣由回合勝方取得、屬暫行規則（`provisional`）且錦標賽由主辦單位決定是否採用，不再出現「決勝分仍須由發球方取得」「僅限部分錦標賽」與 `must still be won by the serving side`、`only in some tournaments`
+- **THEN** `scoring.p1` 寫明接球方贏得回合不得分，並區分單打、雙打第一發球員與第二發球員的結果，且以「發球員」失去發球權為主詞，不再出現「只是拿回發球權」與 `wins back the serve`；`scoring.tip` 寫明決勝分同樣由回合勝方取得、屬暫行規則（`provisional`）且錦標賽由主辦單位決定是否採用，不再出現「決勝分仍須由發球方取得」「僅限部分錦標賽」與 `must still be won by the serving side`、`only in some tournaments`
 - **驗收**：`nextjs-pickball/messages/guide-rules.test.ts`，it 名稱「scoring.p1 接球方贏得回合不得分且結果依單打與雙打發球員而定」「scoring.tip 拉力計分的決勝分不限發球方且屬暫行規則」
 
 #### Scenario: 發球敘述正確

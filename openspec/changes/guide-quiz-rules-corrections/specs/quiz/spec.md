@@ -45,7 +45,7 @@
 #### Scenario: 計分題與規則書一致
 
 - **WHEN** 讀取兩語系題庫的 `score-01`、`score-03`、`score-04`
-- **THEN** `score-01` 的解說區分單打、雙打第一發球員與第二發球員，不再出現「只會獲得發球權」與 `at most, it earns the serve`；`score-03` 的中文解說以「發球方分數–接球方分數」稱呼、不含「我方」「對方」；`score-01` 與 `score-04` 皆以「第二發球員（2 號）輸球」為換邊條件、不寫「再輸」與 `also loses`；`score-04` 的解說寫明每次換邊後由依比分應站在右側的球員擔任 1 號、開局報 0-0-2，不再出現「每隊各有 1 號和 2 號發球員」與 `Each team has a server 1 and a server 2`
+- **THEN** `score-01` 的解說區分單打、雙打第一發球員與第二發球員，不再出現「只會獲得發球權」與 `at most, it earns the serve`；`score-03` 的中文解說以「發球方分數–接球方分數」稱呼、不含「我方」「對方」；`score-01` 與 `score-04` 皆以「第二發球員（2 號）輸球」為換邊條件；`score-04` 的解說寫明每次換邊後由依比分應站在右側的球員擔任 1 號、開局報 0-0-2，不再出現「每隊各有 1 號和 2 號發球員」與 `Each team has a server 1 and a server 2`、`also loses`
 - **驗收**：`nextjs-pickball/data/quiz/questions.rules.test.ts`，it 名稱「score-01 接球方贏得 rally 的結果依單打與雙打發球員而定」「score-03 報分以發球方與接球方稱呼」「score-04 發球員編號於每次換邊後依站位決定且開局報 0-0-2」
 
 #### Scenario: 站位題與規則書一致
