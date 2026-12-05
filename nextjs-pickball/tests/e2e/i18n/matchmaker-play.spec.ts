@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
 import { createTranslator } from "next-intl";
 
-import { HISTORY_STORAGE_KEY, ROSTER_STORAGE_KEY, ROUND_STORAGE_KEY } from "@/lib/matchmaker/storage-keys";
+import { ROSTER_STORAGE_KEY, ROUND_STORAGE_KEY } from "@/lib/matchmaker/storage-keys";
 import en from "@/messages/en.json";
 import { CJK_PATTERN } from "@/tests/cjk";
 
@@ -88,17 +88,15 @@ async function seedRosterAndDoublesRound(page: Page): Promise<void> {
 		timer: null,
 	};
 	await page.addInitScript(
-		({ rosterKey, rosterValue, roundKey, roundValue, historyKey }) => {
+		({ rosterKey, rosterValue, roundKey, roundValue }) => {
 			window.localStorage.setItem(rosterKey, rosterValue);
 			window.localStorage.setItem(roundKey, roundValue);
-			window.localStorage.removeItem(historyKey);
 		},
 		{
 			rosterKey: ROSTER_STORAGE_KEY,
 			rosterValue: JSON.stringify({ version: 1, players }),
 			roundKey: ROUND_STORAGE_KEY,
 			roundValue: JSON.stringify({ version: 1, round }),
-			historyKey: HISTORY_STORAGE_KEY,
 		},
 	);
 }
@@ -253,7 +251,7 @@ test.describe("英文對戰頁與參賽者頁", () => {
 			await main.getByRole("button", { name: en.players.page.add, exact: true }).click();
 			const dialog = page.getByRole("dialog", { name: en.players.dialog.addTitle });
 			await expect(dialog).toBeVisible();
-			// Dialog 內的快速帶入按鈕以 3 顆預設級距為主；整個 Dialog 的按鈕一併檢查
+			// 整個 Dialog 的按鈕都檢查，涵蓋三顆快速帶入按鈕
 			expect(await findOverflowingControls(dialog), `${width}px 新增對話框溢出的按鈕`).toEqual([]);
 			await expectNoPageOverflow(page, width);
 			await page.keyboard.press("Escape");

@@ -1,6 +1,7 @@
 // components/matchmaker/ResetRosterDialog.tsx
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -12,7 +13,6 @@ import {
 	AlertDialogTitle,
 	AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 
 interface ResetRosterDialogProps {
