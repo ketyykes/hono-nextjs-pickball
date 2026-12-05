@@ -129,6 +129,22 @@ describe("HistoryRecordCard 英文語系", () => {
 		expect(container.querySelector("time")?.textContent).toBe("2026/03/04 00:06");
 	});
 
+	// 格式器依語系快取，站內切換語系時不得沿用另一語系的格式器；行為已實作，屬 regression guard
+	it("切換語系後對戰時間依各自語系格式化", () => {
+		const entry = buildDoublesEntry();
+		const expectations = [
+			["en", "03/04/2026, 05:06"],
+			["zh-TW", "2026/03/04 05:06"],
+			["en", "03/04/2026, 05:06"],
+		] as const;
+		for (const [locale, expected] of expectations) {
+			setTestLocale(locale);
+			const { container } = render(<HistoryRecordCard entry={entry} />);
+			expect(container.querySelector("time")?.textContent).toBe(expected);
+			cleanup();
+		}
+	});
+
 	// regression guard：加入即綠。中文各分支（單打平局、雙打各組成、勝方、對戰 ID）逐字不變
 	it("中文語系的對戰方式、組成、隊名、勝方、平手與對戰 ID 逐字不變", () => {
 		setTestLocale("zh-TW");
