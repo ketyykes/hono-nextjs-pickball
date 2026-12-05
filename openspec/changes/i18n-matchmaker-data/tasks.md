@@ -144,9 +144,11 @@ Depends on: §5、§6、§7
 
 Depends on: §8
 
-- [ ] 9.1 設定層：`nextjs-pickball/CLAUDE.md`「多語系（i18n）」段：① CSV 詞彙資料模組（匯出必帶語系、匯入接受兩語系、`zh-TW` 檔為永久允許項目）；② 資料頁顯示 `transfer.*` 錯誤一律經 `describeError`；③ `MessageDescriptor`（L4 已寫位置與用法）只補本棒的使用者；④ 歷史 CSV 比分分隔符依語系（中文全形冒號、英文 en dash `–`）與日期格式化只在 client hydration 後執行（不設 `timeZone` 的前提）；⑤ E2E 同步點 `JSON_CLOUD_IMPORT_HINT_TEXT` 的來源改為 `messages/zh-TW.json` 的 `matchmakerData.jsonCloudImportHint`；不重寫其他棒的段落
-- [ ] 9.2 設定層：`packages/pickball-core/CLAUDE.md`「錯誤碼」段：`transfer.missingRosterCsvHeaders` 的 `headers` 改述為「核心 `message` 以中文欄名與「、」組成；前端以目前語系的欄名自行組 `headers`，不使用核心參數函式的回傳值」
-- [ ] 9.3 驗收（指令）：兩份文件與 design Decision 2、3、4、5、8、9 一致；commit（`docs:`）
+- [x] 9.1 設定層：`nextjs-pickball/CLAUDE.md`「多語系（i18n）」段：① CSV 詞彙資料模組（匯出必帶語系、匯入接受兩語系、`zh-TW` 檔為永久允許項目）；② 資料頁顯示 `transfer.*` 錯誤一律經 `describeError`；③ `MessageDescriptor`（L4 已寫位置與用法）只補本棒的使用者；④ 歷史 CSV 比分分隔符依語系（中文全形冒號、英文 en dash `–`）與日期格式化只在 client hydration 後執行（不設 `timeZone` 的前提）；⑤ E2E 同步點 `JSON_CLOUD_IMPORT_HINT_TEXT` 的來源改為 `messages/zh-TW.json` 的 `matchmakerData.jsonCloudImportHint`；不重寫其他棒的段落
+- [x] 9.2 設定層：`packages/pickball-core/CLAUDE.md`「錯誤碼」段：`transfer.missingRosterCsvHeaders` 的 `headers` 改述為「核心 `message` 以中文欄名與「、」組成；前端以目前語系的欄名自行組 `headers`，不使用核心參數函式的回傳值」
+- [x] 9.3 驗收（指令）：兩份文件與 design Decision 2、3、4、5、8、9 一致；commit（`docs:`）
+
+> **§9 紀錄（leader）**：`bf80f030`。`nextjs-pickball/CLAUDE.md`：① 新增「CSV 詞彙」條（資料模組、匯出 `locale` 必填、匯入兩語系聯集、比分分隔符、永久允許項目；Decision 2、9）；② 「核心錯誤訊息」改述 `transfer.*` 一律經 `describeError`、`headers` 由前端組成（Decision 3、4），刪除「仍直接顯示 `message`」的已知例外；③ 「非 React 模組」補本棒的 `MessageDescriptor` 使用者（Decision 5）；④ 新增「日期格式化」條（原生 `Intl`、不設 `timeZone`、只在 hydration 後、U+2009 正規化；Decision 8 與 Open Questions 17）；⑤ E2E 同步點改指 `matchmakerData.jsonCloudImportHint`；另同步 `CLIENT_NAMESPACES.matchmaker` 範圍成員與「`labels.ts` 前端唯一匯入者」。`packages/pickball-core/CLAUDE.md`「錯誤碼」：`headers` 改述照 9.2。逐條與 design Decision 2、3、4、5、8、9 對照一致。
 
 ## 10. 指令驗收（leader；10.6 由 coordinator）
 
