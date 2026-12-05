@@ -98,7 +98,7 @@ export function TeamPanel({ team, label, state, disabled, onWinRally }: TeamPane
 				</div>
 				<div
 					aria-live="polite"
-					aria-label={t("panel.scoreLabel", { team: label, score })}
+					aria-label={t("panel.scoreLabel", { team, score })}
 					className={cn(
 						// leading-none 必須排在 text-* 之後。twMerge 把「所有 text-{size}」
 						// 與「所有 leading-*」歸為同一衝突群組並套用「後者覆蓋前者」——
@@ -129,7 +129,7 @@ export function TeamPanel({ team, label, state, disabled, onWinRally }: TeamPane
 					size="lg"
 					disabled={disabled}
 					onClick={onWinRally}
-					aria-label={t("panel.winRallyLabel", { team: label, score })}
+					aria-label={t("panel.winRallyLabel", { team, score })}
 					className="bg-lime-400 text-slate-900 hover:bg-lime-300"
 				>
 					{t("panel.winRally")}

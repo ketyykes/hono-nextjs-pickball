@@ -40,8 +40,8 @@
     "missingPlayer": "已離開名單",
     "panel": {
       "targetScore": "{targetScore} 分制",
-      "scoreLabel": "{team}目前 {score} 分",
-      "winRallyLabel": "{team}贏這一球，當前 {score} 分",
+      "scoreLabel": "{team, select, us {我方} other {對方}}目前 {score} 分",
+      "winRallyLabel": "{team, select, us {我方} other {對方}}贏這一球，當前 {score} 分",
       "winRally": "贏這球 +"
     },
     "serve": {

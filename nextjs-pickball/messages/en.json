@@ -40,8 +40,8 @@
     "missingPlayer": "Left the roster",
     "panel": {
       "targetScore": "Play to {targetScore}",
-      "scoreLabel": "{team}: {score, plural, one {# point} other {# points}}",
-      "winRallyLabel": "Rally to {team}, {score, plural, one {# point} other {# points}}",
+      "scoreLabel": "{team, select, us {Us} other {Them}}: {score, plural, one {# point} other {# points}}",
+      "winRallyLabel": "Rally to {team, select, us {Us} other {Them}}, {score, plural, one {# point} other {# points}}",
       "winRally": "Won rally +"
     },
     "serve": {
