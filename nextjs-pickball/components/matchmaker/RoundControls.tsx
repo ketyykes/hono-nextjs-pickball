@@ -272,7 +272,7 @@ export function RoundControls({
 				<div
 					role="radiogroup"
 					aria-label={t("timer")}
-					className="flex items-center gap-1 rounded-md border border-input p-1"
+					className="flex flex-wrap items-center gap-1 rounded-md border border-input p-1"
 					onKeyDown={handleTimerKeyDown}
 				>
 					{TIMER_OPTIONS.map((option, index) => (
