@@ -12,7 +12,7 @@ export const brandsEn: readonly BrandCardData[] = [
 	},
 	{
 		name: "JOOLA",
-		origin: "🇩🇪 Germany (originally a table tennis brand)",
+		origin: "🇺🇸 USA (originally a German table tennis brand)",
 		description:
 			"Sponsor of world No. 1 Ben Johns; its carbon friction surface is considered among the best for spin.",
 		priceStars: 7,

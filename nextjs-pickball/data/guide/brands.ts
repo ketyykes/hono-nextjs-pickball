@@ -16,7 +16,7 @@ export const brands: readonly BrandCardData[] = [
 	},
 	{
 		name: "JOOLA",
-		origin: "🇩🇪 德國（原桌球品牌）",
+		origin: "🇺🇸 美國（源自德國桌球品牌）",
 		description:
 			"贊助世界排名第一的 Ben Johns。碳纖維摩擦表面被認為旋轉性能最強之一。",
 		priceStars: 7,
