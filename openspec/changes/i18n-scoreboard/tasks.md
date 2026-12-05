@@ -141,8 +141,9 @@ Depends on: §4、§5
 
 Depends on: §2～§6
 
-- [ ] 7.1 設定層：`nextjs-pickball/CLAUDE.md`「多語系（i18n）」段增補（不重寫 L1～L3 的段落）：`CLIENT_NAMESPACES.scoreboard` 的事實改為 `sync`、`scoreboard`、`recording`，並把 `scoreboard` 從「只在 server 用的 namespace」列舉中移除（它已成為 client namespace，`metaTitle`／`metaDescription` 隨之送到前端屬刻意接受）；帶參數的 key 以 `@/i18n/message-descriptor` 的 `MessageDescriptor<K>`（`{ key, params? }`，形狀見 design D2）回傳，把「第一個需要的棒在 … 建立」改寫為現況；需要「整段輸出固定語系」的情境（如 SRT）在開始時鎖定翻譯函式；儲存下來的文字以佔位值保存、顯示時翻譯（範例 `lib/scoreboard/missing-player.ts`）；開發者 `console.warn` 不翻譯、以逐檔永久項目登記
-- [ ] 7.2 驗收（指令）：文件與 design D1～D12 一致；commit（`docs:`）
+- [x] 7.1 設定層：`nextjs-pickball/CLAUDE.md`「多語系（i18n）」段增補（不重寫 L1～L3 的段落）：`CLIENT_NAMESPACES.scoreboard` 的事實改為 `sync`、`scoreboard`、`recording`，並把 `scoreboard` 從「只在 server 用的 namespace」列舉中移除（它已成為 client namespace，`metaTitle`／`metaDescription` 隨之送到前端屬刻意接受）；帶參數的 key 以 `@/i18n/message-descriptor` 的 `MessageDescriptor<K>`（`{ key, params? }`，形狀見 design D2）回傳，把「第一個需要的棒在 … 建立」改寫為現況；需要「整段輸出固定語系」的情境（如 SRT）在開始時鎖定翻譯函式；儲存下來的文字以佔位值保存、顯示時翻譯（範例 `lib/scoreboard/missing-player.ts`）；開發者 `console.warn` 不翻譯、以逐檔永久項目登記
+- [x] 7.2 驗收（指令）：文件與 design D1～D12 一致；commit（`docs:`）
+  > 對照 design：D1（範圍成員）、D2（`MessageDescriptor` 形狀，`params` 值為字串或數字）、D7（數字參數不帶 `number`）、SRT 開始時鎖定翻譯函式、佔位值顯示時翻譯（`missing-player.ts`）、`console.warn` 以逐檔永久項目登記，皆與 `nextjs-pickball/CLAUDE.md`「多語系（i18n）」段一致；只增補，未重寫 L1～L3 段落。
 
 ## 8. 指令驗收（leader；8.6、8.7 由 coordinator）
 
