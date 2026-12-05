@@ -9,7 +9,7 @@
 > **每完成一棒（合併、刪分支、或中斷）就把狀態寫回本檔並 commit**（使用者硬性要求；
 > 跨 session 唯一的狀態來源就是本檔）。全部完成後依「歸檔不刪除」慣例搬到 `docs/` 並於頁首標註。
 
-## 狀態快照（最後更新 2026-12-05，**L1～L3 完成；Wave 3 propose 完成；L4 apply 進行中**）
+## 狀態快照（最後更新 2026-12-05，**L1～L4 完成；L5 apply 進行中**）
 
 | 項目 | 值 |
 |---|---|
@@ -19,8 +19,8 @@
 | 開工 | 使用者 2026-12-04 指示「先做 S0 即可」；同日稍晚以 `/goal` 指示「完成這份手冊」＝**明示開工，L1～L9、S1 一路執行** |
 | S0 spike | **完成（2026-12-04）**，結果見「S0 結果」；`spike/i18n-routing` 分支已刪除 |
 | propose | Wave 1（L1）完成；Wave 2（L2、L3）propose 完成（`b9a79d2`，各兩輪審查）；Wave 3（L4～L9）propose 完成（各兩輪審查＋術語整合＋跨棒交叉檢查，見「Wave 3 交叉檢查與裁定」） |
-| apply | L1 完成（`cecb1d8`／`f918806`）；L2 完成（合併 `487d4fb`、封存見各棒紀錄，2026-12-05，含 L1 的 OpenNext 迴歸修正，`main` 已無此迴歸）；L3 完成（合併 `99ddad7`、封存 `59d20f2`，2026-12-05） |
-| `main` 品質基線 | 2026-12-05 L3 合併後實測，見「`main` 品質基線」 |
+| apply | L1 完成（`cecb1d8`／`f918806`）；L2 完成（合併 `487d4fb`、封存見各棒紀錄，2026-12-05，含 L1 的 OpenNext 迴歸修正，`main` 已無此迴歸）；L3 完成（合併 `99ddad7`、封存 `59d20f2`，2026-12-05）；L4 完成（合併 `3446e89`、封存 `eb7990d`，2026-12-05） |
+| `main` 品質基線 | 2026-12-05 L4 合併後實測，見「`main` 品質基線」 |
 | push | 本批全程不 push（D3）；由使用者決定何時 push |
 | 終點 | 使用者 2026-12-04 指示：**做到 push 前為止**；**S1 由 coordinator 代驗**（含英文文案審查），不等使用者瀏覽 `/en` |
 | E2E 時機 | 使用者 2026-12-05 指示：**E2E 只在合併前跑一次全瀏覽器 gate**，實作期間不跑（原因：整個過程太慢）。細則見「verify 規則」3、4 與「標準流程」5a。L1 的 leader 當時已在執行，實作階段沿用舊規則；自 L1 的 coordinator 驗證階段起適用 |
@@ -845,6 +845,9 @@ change/<change-id> 分支上，依 /opsx:apply 流程與該 change 的 execution
 > 每棒合併後重量一次，數字只能增加不能減少（skipped 數不變）。
 
 ```
+（2026-12-05 L4 合併後於 main@3446e89（最終 HEAD 588f40b 實測）：前端 181 檔／1358 測試、後端 29／240、核心 13／36；E2E 957 tests（i18n 32、recording 11）；
+ tsc 三段 exit 0；lint 0／3；build 路由表與 L3 後逐列相同）
+
 （2026-12-05 L3 合併後於 main@99ddad7：前端 166 檔／1326 測試、後端 29／240、核心 13／36；E2E 949 tests（i18n 26）；tsc 三段 exit 0；
  validate --all --strict 24 份主 spec 中 23 份失敗皆 warning（無 error）；重複標題仍只有基線兩組）
 
@@ -893,6 +896,14 @@ spec       validate --all --strict：1 passed／23 failed（皆 warning；基線
 - `CLIENT_NAMESPACES.scoreboard` 與 `scoreboard` namespace 同名，L4 加入範圍時 `metaTitle`／`metaDescription` 會一起送到前端（量小，刻意接受）。
 - **L9**：README「部署前手動檢查清單」第 7 步補「preview 下 `/`、`/en` 皆 200」、第 8 步補「push 後 `nextjs-pickball` deploy log 有 Populating Workers static assets...、正式站 `/`、`/en` 200」；
   `tests/e2e/i18n/routing.spec.ts:127` 過時註解（navbar 在 L1 仍為中文）順手更正。
+
+**L4 留給後續各棒（2026-12-05）**
+- `i18n/message-descriptor.ts` 已建立：`MessageDescriptor<K>` 形狀 `{ key, params? }`，params 值只放字串與數字；L6 沿用，形狀不得改。
+- **L6**：`lib/matchmaker/{player-stats,export-scene}.ts`、`components/matchmaker/{LocalStatsContent,PlayerStatsTable}.tsx` 仍各自寫死「已離開名單」，改匯入 `@/lib/scoreboard/missing-player` 的 `MISSING_PLAYER_NAME`／`isMissingPlayerName`。`scoreboard-binding.ts` 仍有 `TARGET_SCORE_LOCKED_REASON` 一行漢字，由 L5 列為逐檔永久項目。
+- **英文 E2E 的中日韓檢查不能假設頁面有 `main`**（計分板頁就沒有）：一律掃 `body` 內 `header` 以外（裁定③；L9 `no-cjk` 為例外）。
+- `CLIENT_NAMESPACES.scoreboard` 為 `["sync","scoreboard","recording"]`。前端 CLAUDE.md 新增三條慣例：整段輸出（SRT）在開始時鎖定翻譯函式、儲存值用佔位值並在顯示時翻譯、`console.warn` 不翻譯並以逐檔永久項目登記。
+- **不要把已翻譯的字串當參數拼句**：需要依隊伍／列舉切換文字時傳列舉值配 ICU `select`（L4 verify 第 1 輪修正的教訓）。
+- 只寫不跑的 E2E 一律請 reviewer 逐一對照原始碼核對 locator（L4 E 組的 `main` 問題就是靠這一步攔下）。
 
 **L3 留給後續各棒（2026-12-05）**
 - **propose 盤點既有測試時，除了 `toEqual`／`toStrictEqual`，也要 grep `Object.keys(…).sort()` 這類鍵集合比對**：在結果物件加欄位會讓它轉紅（L3 因 `round.test.ts:1791` BLOCKED 一次）。
@@ -956,6 +967,14 @@ spec       validate --all --strict：1 passed／23 failed（皆 warning；基線
 
 （每棒完成後追加：合併與封存的 commit、tasks 數、測試數、verify 各輪數字、遺留事項。）
 
+### L4 i18n-scoreboard（2026-12-05 完成）
+
+- apply 由 opus leader 執行，A～E 五組皆 Stage 1 sonnet／Stage 2 opus APPROVED（C 組退回一次：兩隊 label 對調仍全綠，已補強；E 組 leader 送審前自攔：計分板頁沒有 `main` landmark，E2E 改掃 `body` 內 `header` 以外），Final APPROVED；無 BLOCKED。
+- 合併 `3446e89`；archive 為 `openspec/changes/archive/2026-12-05-i18n-scoreboard/`（封存 `eb7990d`）；tasks 39／39。
+- 測試：前端 166／1326 → 181／1358、後端與核心不變；E2E 949 → 957（i18n 26 → 32、recording 9 → 11）。
+- **verify 四輪：0／0／3 → 0／1／2 → 0／0／2 → 0／0／1**，全部修正（第 4 輪只改 test-plan 兩列）。重點：`panel.scoreLabel`／`winRallyLabel` 改 `{team, select}`、不再拼已翻譯隊名（`6aa0714`），並補兩隊 label 對調與中文「對方」分支的 regression guard（皆實跑 mutation 看紅）。
+- 全瀏覽器 gate 12 段一次全綠（verify 第 4 輪與 gate 並行，第 4 輪只改文件故不重跑）；最終 HEAD 的 preview 矩陣 24 網址＋本棒補充檢查全符合。
+
 ### L3 core-error-codes（2026-12-05 完成）
 
 - apply 由 opus leader 執行，A～E 五組皆 Stage 1 sonnet／Stage 2 opus APPROVED（A、D 組各退回一次已修），Final APPROVED。
@@ -994,6 +1013,10 @@ spec       validate --all --strict：1 passed／23 failed（皆 warning；基線
   coordinator 的獨立驗證與 gate 都沒在最終 HEAD 跑 preview 而漏掉。裁定：在 OpenNext 設定 incrementalCache（保留 `dynamicParams = false`），修正併入 L2（tasks §9）。
 
 ## 後續候選（不在本批範圍）
+
+- **shadcn `components/ui/dialog.tsx` 的 sr-only「Close」寫死英文**：中文介面也會念出 Close（L4 發現；L4 英文測試已排除 `data-slot="dialog-close"`）。
+- **`ServeIndicator.tsx` 用 hook 卻未標 `"use client"`**：目前只被 client 元件匯入，無影響（L4 Final 建議）。
+- **L4 英文版面待目視**：390px 寬 `MatchBindingNotice` 兩顆出口按鈕約 356px 超出內距；錄影存檔畫面橫向「Download captions (SRT)」為 nowrap（gate 量不到，S1 時目視）。
 
 - **框架升級後改用 `proxy.ts`**：Next 升到 16.4.5 以上、wrangler 升到 4.148 以上、OpenNext 升到 1.20.19 以上，再把
   `middleware.ts` 改名 `proxy.ts`（S0 發現；目前每次 dev／build 都有棄用警告）。建議 L9 之後另開 change。
