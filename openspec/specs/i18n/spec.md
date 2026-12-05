@@ -130,7 +130,7 @@ TBD - created by archiving change i18n-routing-foundation. Update Purpose after 
 #### Scenario: 登記的範圍
 
 - **WHEN** 讀取 `CLIENT_NAMESPACES`
-- **THEN** 恰有四個範圍：`shell`（`navbar`、`account`、`localFallback`，由 `app/site-document.tsx` 傳）、`login`（`account`、`login`，登入頁）、`matchmaker`（`sync`、`errors`、`matchmakerNav`、`matchmakerLabels`、`matchStage`、`roundStore`、`players`，`app/[locale]/matchmaker/layout.tsx`）、`scoreboard`（`sync`、`scoreboard`、`recording`，計分板頁 `app/[locale]/scoreboard/page.tsx`）
+- **THEN** 恰有四個範圍：`shell`（`navbar`、`account`、`localFallback`，由 `app/site-document.tsx` 傳）、`login`（`account`、`login`，登入頁）、`matchmaker`（`sync`、`errors`、`matchmakerNav`、`matchmakerLabels`、`matchStage`、`roundStore`、`players`、`matchmakerHistory`、`matchmakerStats`、`matchmakerData`、`matchmakerExport`，`app/[locale]/matchmaker/layout.tsx`）、`scoreboard`（`sync`、`scoreboard`、`recording`，計分板頁 `app/[locale]/scoreboard/page.tsx`）
 - **驗收**：以閱讀 `nextjs-pickball/i18n/client-namespaces.ts` 對照確認範圍總數、各範圍成員與傳入位置，閱讀紀錄記在該 change 的指令驗收；部分範圍的成員另由本 Requirement 其他 Scenario 的單元測試鎖定（後續 change 合併後範圍會增加，不以單元測試寫死總數）
 
 #### Scenario: pickMessages 只保留指定的 namespace
@@ -192,6 +192,13 @@ TBD - created by archiving change i18n-routing-foundation. Update Purpose after 
 - **WHEN** 以 HTTP 請求取得 `/en`、`/en/matchmaker` 與 `/en/matchmaker/players` 的 HTML，樣本為 `matchStage.page.description` 與 `roundStore.cloudNotReady` 的英文值（兩者皆不含引號、撇號、角括號與 `&`）
 - **THEN** `/en` 不含兩個樣本；`/en/matchmaker` 與 `/en/matchmaker/players` 都含兩個樣本
 - **驗收**：`nextjs-pickball/tests/e2e/i18n/matchmaker-play.spec.ts`，test 名稱「對戰頁與參賽者頁的英文翻譯只序列化進對戰分配區段的頁面」（E2E 驗收，合併前 gate）
+
+#### Scenario: 歷史、統計與資料頁的翻譯只進入對戰分配區段的頁面
+
+- **GIVEN** 前後端 dev server 皆已啟動
+- **WHEN** 以 HTTP 請求取得 `/en` 與 `/en/matchmaker/history` 的 HTML
+- **THEN** `/en` 不含 `matchmakerData` 的區塊標題「Full JSON backup」與 `matchmakerHistory` 的區間名稱「Last month」；`/en/matchmaker/history` 兩者皆含
+- **驗收**：`nextjs-pickball/tests/e2e/i18n/matchmaker-data.spec.ts`，test 名稱「歷史、統計與資料頁的翻譯只序列化進對戰分配區段的頁面」（E2E 驗收，合併前 gate）
 
 ### Requirement: 站內導覽保留目前語系
 
@@ -491,3 +498,26 @@ change `i18n-matchmaker-play` 完成後，`HARDCODED_HAN_ALLOWLIST` SHALL NOT �
 - **WHEN** 執行 `hardcodedHan` 守門
 - **THEN** 上述檔案掃描不到字串、樣板字串、JSX 文字與 JSX 屬性中的漢字
 - **驗收**：`nextjs-pickball/i18n/hardcodedHan.test.ts`，it 名稱「原始碼中寫死的漢字都在允許清單內」
+
+### Requirement: 對戰分配區段的允許項目只剩永久逐檔項目
+
+`HARDCODED_HAN_ALLOWLIST` SHALL NOT 有 `removeIn` 為 `"i18n-matchmaker-data"` 的項目；路徑落在 `nextjs-pickball/` 下 `components/matchmaker/`、`lib/matchmaker/`、`app/[locale]/matchmaker/` 三個前綴（或其上層目錄）的項目 SHALL 全為 `removeIn: null` 的逐檔項目。本 change 新增永久項目 `nextjs-pickball/lib/matchmaker/csv-vocabulary.zh-TW.ts`：中文 CSV 的檔案格式詞彙，匯入在任何介面語系都要辨識，與 `labels.ts` 同屬中文參考資料。
+CSV 詞彙模組 SHALL 只含資料、不匯入 next-intl；兩語系詞彙欄位集合相同，`en` 儲存格標籤等於 `messages/en.json` 的 `matchmakerLabels` 對應值。
+
+#### Scenario: 對戰分配區段的允許項目收窄
+
+- **WHEN** 讀取允許清單
+- **THEN** 沒有 `removeIn` 為 `"i18n-matchmaker-data"` 的項目；路徑落在上述三個前綴（或其上層目錄）的項目皆不以 `/` 結尾且 `removeIn` 為 `null`；其中含 `nextjs-pickball/lib/matchmaker/csv-vocabulary.zh-TW.ts`，`reason` 非空
+- **驗收**：`nextjs-pickball/i18n/hardcoded-han-matchmaker-data.test.ts`，it 名稱「對戰分配區段沒有待本棒移除的允許項目且 CSV 中文詞彙為永久逐檔項目」
+
+#### Scenario: 移除本棒的允許項目後原始碼沒有未涵蓋的漢字
+
+- **WHEN** 執行既有的寫死漢字守門
+- **THEN** 「原始碼中寫死的漢字都在允許清單內」與「允許清單的每一項都還涵蓋含漢字的原始碼」皆通過
+- **驗收**：`nextjs-pickball/i18n/hardcodedHan.test.ts`，it 名稱「原始碼中寫死的漢字都在允許清單內」「允許清單的每一項都還涵蓋含漢字的原始碼」
+
+#### Scenario: CSV 詞彙兩語系一致
+
+- **WHEN** 走訪 `lib/matchmaker/csv-vocabulary.ts` 的 `CSV_VOCABULARY`
+- **THEN** 語系集合等於 `routing.locales`；兩語系的名單標題 5 欄、歷史標題 11 欄、性別寫法與儲存格標籤的鍵集合相同；`en` 的對戰方式、雙打組成、隊名、平手等於 `messages/en.json` 的 `matchmakerLabels` 對應值，比分分隔符為 en dash `–`（U+2013），所有字串不含中日韓字元；`zh-TW` 的儲存格標籤等於 `labels.ts`，比分分隔符為全形「：」
+- **驗收**：`nextjs-pickball/lib/matchmaker/csv-vocabulary.test.ts`，it 名稱「兩個語系的 CSV 詞彙欄位齊全且英文標籤與翻譯檔一致」
