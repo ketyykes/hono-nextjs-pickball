@@ -1,10 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useTranslations } from "next-intl";
 import type { ScoreboardState } from "@pickball/core/scoreboard/types";
 import { getRecordingSession } from "@/lib/scoreboard/recording/browser-deps";
 import { describeScoreCaption } from "@/lib/scoreboard/recording/captions";
 import type { RecordingSession, RecordingSnapshot } from "@/lib/scoreboard/recording/session-store";
+
+type CaptionTranslator = ReturnType<typeof useTranslations<"recording.caption">>;
 
 interface UseRecordingSessionResult {
 	snapshot: RecordingSnapshot;
@@ -38,16 +41,33 @@ export function useRecordingSession(
 		stateRef.current = state;
 	});
 
+	// SRT 是一整份檔案，不能前半中文後半英文：開始錄影時才把當下的翻譯函式存起來，
+	// 之後每則字幕都用它翻，錄影途中語系改變也不受影響；下一段錄影才換新的
+	const t = useTranslations("recording.caption");
+	const translatorRef = useRef<CaptionTranslator>(t);
+	const latestTranslatorRef = useRef<CaptionTranslator>(t);
+	useEffect(() => {
+		latestTranslatorRef.current = t;
+	});
+
+	const buildCaption = useCallback((captionState: ScoreboardState): string => {
+		const translate = translatorRef.current;
+		return describeScoreCaption(captionState)
+			.map((descriptor) => translate(descriptor.key, descriptor.params))
+			.join("\n");
+	}, []);
+
 	// 只在錄影中記錄：錄影前的比分變化不屬於影片。重複文字由工作階段略過，
 	// 所以開始錄影當下（phase 剛變為 recording）再記一次不會多出字幕
 	useEffect(() => {
 		if (phase !== "recording") return;
-		session.recordCaption(describeScoreCaption(state));
-	}, [state, phase, session]);
+		session.recordCaption(buildCaption(state));
+	}, [state, phase, session, buildCaption]);
 
 	const start = useCallback(async () => {
-		await session.start(describeScoreCaption(stateRef.current));
-	}, [session]);
+		translatorRef.current = latestTranslatorRef.current;
+		await session.start(buildCaption(stateRef.current));
+	}, [session, buildCaption]);
 
 	// iPhone 切換 App 或鎖定螢幕會停掉相機，繼續錄只會得到凍結或黑畫面
 	useEffect(() => {

@@ -1,12 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { createInitialState } from "@pickball/core/scoreboard/reducer";
 import type { ScoreboardState } from "@pickball/core/scoreboard/types";
-import {
-	buildCaptionCues,
-	describeScoreCaption,
-	formatSrtTimestamp,
-	serializeSrt,
-} from "./captions";
+import { describeScoreCaption } from "@/tests/zh-text/captions";
+import { buildCaptionCues, formatSrtTimestamp, serializeSrt } from "./captions";
 
 function playingState(overrides: Partial<ScoreboardState>): ScoreboardState {
 	return { ...createInitialState(), status: "playing", ...overrides };
