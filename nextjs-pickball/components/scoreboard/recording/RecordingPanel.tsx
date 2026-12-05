@@ -209,9 +209,9 @@ export function RecordingPanel({
 						<p className="flex items-center gap-1.5 font-medium">
 							<span aria-hidden="true" className="size-2.5 shrink-0 rounded-full bg-red-500" />
 							{t("panel.timer", {
-									elapsed: formatClock(elapsedMs),
-									limit: formatClock(snapshot.limitMs),
-								})}
+								elapsed: formatClock(elapsedMs),
+								limit: formatClock(snapshot.limitMs),
+							})}
 						</p>
 					) : (
 						<span />
@@ -363,11 +363,11 @@ export function RecordingPanel({
 				<>
 					{result.stopReason !== "manual" && <p>{t(`stopReason.${STOP_REASON_KEYS[result.stopReason]}`)}</p>}
 					<p>
-							{t("result.summary", {
-								duration: formatClock(result.durationMs),
-								sizeMb: Math.round(result.sizeBytes / BYTES_PER_MB),
-							})}
-						</p>
+						{t("result.summary", {
+							duration: formatClock(result.durationMs),
+							sizeMb: Math.round(result.sizeBytes / BYTES_PER_MB),
+						})}
+					</p>
 					{result.actual && (
 						<p className="text-xs text-muted-foreground">{t("quality.actual", { width: result.actual.width, height: result.actual.height })}</p>
 					)}
@@ -401,8 +401,8 @@ export function RecordingPanel({
 							<AlertDialogFooter>
 								<AlertDialogCancel>{t("discardDialog.cancel")}</AlertDialogCancel>
 								<AlertDialogAction onClick={() => void actions.discard()}>
-										{t("discardDialog.confirm")}
-									</AlertDialogAction>
+									{t("discardDialog.confirm")}
+								</AlertDialogAction>
 							</AlertDialogFooter>
 						</AlertDialogContent>
 					</AlertDialog>
