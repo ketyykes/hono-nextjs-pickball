@@ -657,6 +657,172 @@ change/<change-id> 分支上，依 /opsx:apply 流程與該 change 的 execution
 
 規則用語一律對照 USA Pickleball 官方規則書的英文說法，不自行直譯。
 
+### Wave 3 追加（2026-12-05 術語整合；來源標於備註，跨棒裁定見「Wave 3 交叉檢查與裁定」的「術語整合」條）
+
+**規則與球技**
+
+| 中文 | 英文 | 備註 |
+|---|---|---|
+| 截擊 | volley | 動詞同形（L7、L8） |
+| 落地球／打落地球 | a ball that has bounced／hit the ball after it bounces（off the bounce） | 規則語境，不譯 groundstroke（L7、L8） |
+| 地面擊球 | groundstroke | 只用於擊球術語卡（L7 `shotTerms`） |
+| 短吊球／丁克 | dink | 擊球術語（L7） |
+| 放短球／長丁克 | drop shot | L7 |
+| 第三拍放短 | third shot drop | L7 |
+| 高吊球／扣殺／平擊球 | lob／smash／drive | L7 |
+| 上旋／下旋 | topspin／backspin | L7 |
+| 下手發球 | underhand serve | L7、L8 |
+| 落地發球 | drop serve | L7 |
+| 凌空發球（標準發球） | volley serve | L7 |
+| 讓球（Let serve） | let serve | 2021 年起廢除（L8） |
+| 發球失誤 | service fault | 泛指失誤用 fault（L8） |
+| 犯規／違規 | fault／violation | 規則書以 fault 為主；互動體驗印章寫 FAULT（L7、L8） |
+| 換邊發球（失去發球權） | side out | 句中小寫；計分板既有 UI「Side Out」維持（L4、L8） |
+| 動量規則 | momentum rule | L7 |
+| 發球方／接球方 | serving side／receiving side | 中文為「方」一律用 side（單雙打通用）（L7、L8；術語整合裁定） |
+| 發球隊／接球隊 | serving team／receiving team | 只在中文明寫「隊」時用 team（L7） |
+| 發球員／接發球員 | server／receiver | L8 |
+| 發球員編號 | server number（server 1、server 2） | 規則內文；計分板 UI 沿用 Server #N（L7、L8） |
+| 第一位發球員／第二發球員 | first server／second server | 規則專有詞；**不得**用於計分板的「先發球方」（術語整合裁定） |
+| 雙打發球輪轉 | doubles serving rotation | L7 |
+| 唱報比分／報分 | call the score／score call | L7、L8 |
+| 回合（規則語境，一來一往的攻防） | rally | 既有「回合、本輪＝round」只指對戰分配機的輪次（L7、L8；術語整合裁定） |
+| 局 | game | L7、L8 |
+| 拉力計分法 | rally scoring | L7 |
+| 邊際計分制／傳統計分制 | traditional (side-out) scoring | 沿用既有「Traditional 計分」條目（L7、L8） |
+| 界內 | in／in bounds | L8 |
+| 讓分 | handicap | L8 |
+| 非截擊區線／廚房線 | non-volley line／Kitchen line | 本站以 Kitchen line 為主；Kitchen 一律大寫（L7、L8） |
+| 廚房（圖示、短標籤） | Kitchen (NVZ) | 圖中標示、圖例用；內文全稱規則見本節末（L7） |
+| 底線／邊線／中線 | baseline／sideline／centerline | L7、L8 |
+| 發球區／左發球區／右發球區 | service court／left service court／right service court | L7、L8 |
+| 球網／網柱 | net／post | L7、L8 |
+| 球網中心高度 | net height at the center | L8 |
+| 公尺／公分／英尺／英吋 | m／cm／ft（句中 feet）／in（句中 inches） | 逐項對譯、不換算數值（L8） |
+| 網球場／匹克球場 | tennis court／pickleball court | L7 |
+
+**球具與通路**
+
+| 中文 | 英文 | 備註 |
+|---|---|---|
+| 球拍 | paddle | L7、L8 |
+| 玻璃纖維／碳纖維／凱夫拉 | fiberglass／carbon fiber／Kevlar | 互動體驗卡片的簡寫「玻纖／碳纖」為 Fiberglass／Carbon（L7、L8） |
+| 聚丙烯蜂巢芯／泡棉芯／Nomex 芯 | polypropylene honeycomb core／foam core／Nomex core | L7 |
+| 甜區 | sweet spot | L7 |
+| 寬體拍／加長拍 | standard (wide-body) paddle／elongated paddle | L7 |
+| 握把尺寸／纏繞把皮 | grip size／overgrip | L7 |
+| 入門套組／雙拍套組 | starter set／two-paddle set | L7 |
+| 室內球／室外球 | indoor ball／outdoor ball | L8 |
+| USAPA 認證 | USA Pickleball (USAPA) approved | L7 |
+| 價位 N／10 顆星 | Taiwan price level: N/10 stars | 使用者定案 2（L7） |
+| 台灣市場（段落標籤） | Taiwan Market | L7 |
+| momo 購物網／蝦皮購物／迪卡儂／捷利體育／HEAD 台灣 | momo shop／Shopee／Decathlon／JellySport／HEAD Taiwan | 官方英文名（L7） |
+| 匹克日俱樂部 | （英文改寫為 other specialist venues） | 查無官方英文名（L7，已裁定） |
+| 品牌中文名（久奈司、馬克匹克球等） | 只留拉丁字母原文（JNICE、MARC） | L7 |
+| 代運 | forwarding service | L7 |
+
+**計分板與錄影**
+
+| 中文 | 英文 | 備註 |
+|---|---|---|
+| 我方／對方 | Us／Them | 計分板隊伍標籤與字幕，當名詞不加冠詞；規則解說裡的「我方分–對方分」依語意譯 serving side／receiving side（L4、L8） |
+| 我方獲勝／對方獲勝 | We win／They win | L4 |
+| 我方發球／對方發球 | Our serve／Their serve | L4 |
+| 右場／左場 | Right court／Left court | 發球位置（L4） |
+| 發球員 #N | Server #N | L4 |
+| 換發球員 | Switch to server | L4 |
+| N 分制 | Play to N | L4 |
+| 贏這球 | Won rally | 按鈕文字；accessible name 用「Rally to <隊伍>」（L4） |
+| 撤銷上一分 | Undo last point | L4 |
+| 重置比賽 | Reset match | L4 |
+| 再來一局 | Play again | L4 |
+| 比賽結束 | Game over | 字幕（L4） |
+| 比賽形式 | Match format | L4 |
+| 先發球方 | Serving first | 下拉選項「先發：我方／對方」＝Serve: Us／Serve: Them；不用 First server（術語整合裁定） |
+| 專注模式 | focus mode | L4 |
+| 獨立計分板 | standalone scoreboard | 不綁定場次（L4） |
+| 返回對戰／回到對戰頁 | Back to matches | 按鈕；內文指該頁時寫 the Matches page（L4；術語整合裁定） |
+| 已離開名單 | Left the roster | 佔位名稱，計分板與匯出圖共用（L4、L6） |
+| 開啟錄影 | Open recording | L4 |
+| 錄影（入口按鈕）／錄影（懸浮框名稱）／錄影中 | Record／Recording／Recording | L4 |
+| 畫質 | quality | L4 |
+| 存影片／放棄影片 | Save video／Discard video | L4 |
+| 字幕檔（SRT） | captions (SRT) | L4 |
+| 錄影尚未存檔 | Recording not saved | L4 |
+| 留在此頁／仍要離開 | Stay on this page／Leave anyway | L4 |
+
+**對戰分配**
+
+| 中文 | 英文 | 備註 |
+|---|---|---|
+| 對戰（分頁） | Matches | 區段導覽分頁；navbar 的「對戰分配」仍為 Matchmaker（L5） |
+| 參賽者（分頁）／參賽者名單 | Players／Player Roster | 分頁用 Players，頁面標題用 Player Roster（L5） |
+| 對戰分配機（App 名稱） | Pickleball Matchmaker | 匯出圖標題（L6） |
+| 第一隊／第二隊 | Team 1／Team 2 | L5、L6 |
+| 混雙／男雙／女雙／一般雙打 | Mixed doubles／Men's doubles／Women's doubles／Open doubles | 不用 general doubles（L5、L6） |
+| 雙打組成 | doubles type | CSV 欄名（L6） |
+| 對戰方式 | format | L5、L6 |
+| 勝 | Win | L5、L6 |
+| 平手 | Draw | 既有「平局／平手＝tie／draw」依序對應：平局＝tie（錯誤訊息）、平手＝draw（L5、L6） |
+| 計分中／繼續計分／進入計分板 | Scoring／Resume scoring／Open scoreboard | L5 |
+| 換人／無可換之人 | Swap／No one to swap in | L5 |
+| 時間到／不計時 | Time's up／No timer | L5 |
+| 已達上限／已達下限 | At max／At min | 強度分數觸頂、觸底（L5） |
+| 休息名單 | Resting players | L5 |
+| 設為暫停／恢復出場 | Sit out／Bring back | 動作按鈕；狀態仍為 sitting out（L5） |
+| 重置名單 | Reset roster | L5 |
+| 漸層起始色／漸層結束色 | Gradient start color／Gradient end color | 參賽者表單（L5） |
+| 顏色起點／顏色終點 | Color start／Color end | CSV 欄名；中文本就與表單不同，不強求一致（L6；術語整合裁定） |
+| 已不在名單 | No longer on roster | 排行榜（L6） |
+| 對戰歷史 | Match history | 頁面標題（L6） |
+| 對戰 ID | Match ID | L6 |
+| 球員排行榜 | Player leaderboard | L6 |
+| 名次／目前強度／出場數／勝負和／勝率 | Rank／Current rating／Matches／W-L-D／Win rate | 統計表頭（L6） |
+| 強度淨變化 | Rating change | L6 |
+| 最常搭檔／最常對手 | Top partner／Top opponent | L6 |
+| 今日／本週／本月／上月／更早 | Today／This week／This month／Last month／Earlier | 歷史區間（L6） |
+| 附加（匯入方式） | append | L6 |
+| 匯出 JPG／列印 PDF | Export JPG／Print PDF | L6 |
+| 未完成 | Not finished | 匯出圖（L6） |
+
+**測驗與指南介面**
+
+| 中文 | 英文 | 備註 |
+|---|---|---|
+| 實力分級／自評 | skill levels／self-assessment | L7 |
+| 實力分級表 | skill level chart | 句中小寫（L5 連結文字） |
+| 新手／初學者／入門級／初中階／中階／進階／菁英／半職業／職業選手 | Beginner／Novice／Advanced Beginner／Lower Intermediate／Intermediate／Advanced／Elite／Semi-Pro／Pro | 實力分級名稱，L5 建立 `skillLevelsEn`，L7 沿用不得改 |
+| 另開分頁 | opens in a new tab | 視覺隱藏文字（L5） |
+| 擊球術語 | shot terms | L7 |
+| 該做／不該做 | Do／Don't | 段落標題 Dos and Don'ts（L7） |
+| 常見迷思／正確規則 | Myth／The rule | L7 |
+| 目錄 | Contents | L7 |
+| 推薦 | Recommended | 表格徽章（L7） |
+| 導覽進度 | Tour progress | L7 |
+| 跳過 | Skip | L7 |
+| 進入完整體驗 | Start the Tour | L7 |
+| 回到完整指南 | Back to the full guide | 互動體驗（L7，已裁定不與「回到指南」統一） |
+| 回到指南 | Back to the guide | 測驗結果頁（L8） |
+| 14 萬（台灣玩家） | 140,000 players in Taiwan／140K+ | 在地內容標示 Taiwan（L7） |
+| 第 N 題，共 M 題 | Question N of M | L8 |
+| 解說 | Explanation | 標籤值結尾帶一個半形空白（L8） |
+| 下一題／看結果 | Next question／See results | L8 |
+| 再試一次 | Try again | L8 |
+| 答對題數 | correct answer(s) | ICU plural（L8） |
+| 正確／錯誤（是非題選項） | True／False | L8 |
+| 規則達人 | rules expert | L8 |
+
+**語系切換**
+
+| 中文 | 英文 | 備註 |
+|---|---|---|
+| （L9 無新增用語） | — | 切換鈕不加 `aria-label`／`title`，可及名稱即既有條目「繁體中文／English」 |
+
+**Kitchen 全稱規則（術語整合裁定，補充既有「首次出現寫全稱」）**：「首次」以**使用者可能直接進入的閱讀單位**計——
+指南首頁與互動體驗各為一頁、測驗為每一題、實力分級說明（`skillLevelsEn`，可經 `/#levels` 錨點直接抵達）為一個單位。
+單位內第一處**內文**寫 `the Kitchen (Non-Volley Zone)`，其餘寫 `the Kitchen`；標題、目錄、按鈕、圖中標示等短標籤不計（可用 `Kitchen`／`Kitchen (NVZ)`）。
+同時提到兩個名稱時一律 Kitchen 在前（`the Kitchen, or Non-Volley Zone`），不寫成 Non-Volley Zone 在前。
+
 ## 教訓（沿用，細節見兩份歸檔手冊的「教訓」節）
 
 1. 兩個 leader 同時在同一個工作樹會互相污染：派新 leader 前確認前一個已停、`ps` 無殘留。
@@ -766,6 +932,20 @@ spec       validate --all --strict：1 passed／23 failed（皆 warning；基線
 - **L7 裁定**：「匹克日俱樂部」英文改寫為 other specialist venues 接受；「回到完整指南」與「回到指南」中文不同，英文分別為 Back to the full guide／Back to the guide，不統一。StarterSection 室內／室外球孔洞描述疑似相反——**本批不改中文、英文照原意**，列後續候選（兩語系一起修）。
 - **L9 裁定**：Q2 不加 HTML `<link rel="alternate">`（沿用 next-intl 的 `Link` 標頭）；Q3 照提案（§1.2 等 L4、L7、L8 封存後以當時原文補 MODIFIED 只改括註）；Q4 不清 `I18nChangeId`／`VALID_REMOVE_IN`；Q5 用 `hardcoded-han-final.test.ts` 完整清單比對；
   Q6 核可 `navbar-account-entry.spec.ts` 只改註解（第 7 項既有測試變動）；Q7 術語表留在本檔，S1 隨本檔歸檔至 `docs/`，root `CLAUDE.md` 的新增文案流程指向歸檔位置。語系切換鈕採原生 `<a>` 整頁載入。英文 navbar 640～719px 溢出（L2 起的既有缺陷）由 L9 修。
+- **術語整合（2026-12-05）**：六份 design 的新譯名與文案表已整合進「術語表」的「Wave 3 追加」。跨棒不一致的裁定如下（中文 → 定案英文 → 需改的 change 與 design 位置；「不需改」者為確認一致、只收錄）：
+  1. 先發球方 → **Serving first**（`first server` 是規則專有詞，指雙打第一位發球員，L7 `guide.serve.p3` 即此義）→ **L4**：design「翻譯 key 與英文文案」`scoreboard.setup.firstServerLabel`、「新增術語」表「先發球方」列，連同 `specs/scoreboard/spec.md:20`、`test-plan.md:38` 的「First server」。
+  2. 發球方／接球方 → **serving side／receiving side**（中文「方」用 side、「隊」才用 team）→ **L7**：design `guide` 表 `fouls.p1`（現為 receiving team／serving team）、`conclusion.bounceText`（serving team's → serving side's）。L8 與 L7 其餘句子已一致。
+  3. 對戰分頁的指稱 → 分頁名 **Matches**；按鈕 **Back to matches**（比照 Back to home 的句首大寫）；內文 **the Matches page** → **L4**：design「翻譯 key 與英文文案」`scoreboard.bindingNotice.description` 的「Go back to Matches to check」改為「Go back to the Matches page to check」。
+  4. Kitchen 全稱 → 依術語表「Kitchen 全稱規則」（閱讀單位內第一處內文寫全稱；短標籤不計；Kitchen 在前）→ **L7**：design `tour` 表 `kitchenCaption` 改寫 `the Kitchen (Non-Volley Zone)`（互動體驗頁目前沒有任何內文寫全稱，`kitchenLabel` 是標題不計）；design `guide` 表 `court.diagramCaption` 改為 Kitchen 在前（例：`the green areas are the Kitchen, or Non-Volley Zone`）；「新譯名」節開頭的「單位為一頁」說明照新規則改寫。L5（`skillLevelsEn` 首次寫全稱）、L8（每一題）不需改。
+  5. 一般雙打 → **Open doubles** → **L6**：design「術語表新增建議」表刪去「候選另有 general doubles」並改大寫形式。L5 不需改。
+  6. 落地球／地面擊球 → 規則語境 **a ball that has bounced**／**off the bounce**，擊球術語卡 **Groundstroke** → 不需改；L8「新譯名」表「落地球」列「若 L7 另有譯名…回頭統一」一句已有結論，審查時可刪。
+  7. 回合 → 規則語境 **rally**、對戰分配輪次 **round**（既有條目）；贏這球 → Won rally → 不需改（L4、L5、L7、L8 已一致）。
+  8. 第一隊／第二隊 → **Team 1／Team 2**；已離開名單 → **Left the roster**；已不在名單 → **No longer on roster** → 不需改（L4、L5、L6 已一致）。
+  9. 底線／邊線／中線 → **baseline／sideline／centerline**；玻璃纖維／碳纖維 → **fiberglass／carbon fiber**（互動體驗卡片「碳纖」簡寫 Carbon 接受）→ 不需改（L7、L8 已一致）。
+  10. 顏色欄 → 表單 **Gradient start color／Gradient end color**、CSV 欄名 **Color start／Color end**（中文本就不同，不強求一致）→ **L6**：design「術語表新增建議」表「顏色起點／顏色終點」列的「需與 L5 `PlayerForm` 的顏色欄一致」改為「CSV 欄名，與表單標籤不同屬刻意」。
+  11. 我方／對方 → 計分板 **Us／Them**；測驗 score-03 解說的「我方分–對方分」依語意譯 serving side／receiving side → 不需改。
+  12. Back to … → home／matches／the full guide／the guide 四者並存（L7 裁定沿用）→ 不需改。
+- **術語待決四項（coordinator 2026-12-05）**：計分板 Reset match 與字幕 Game over 並存；統計表頭「出場數」→ **Played**（避免與分頁名 Matches 撞字，L6 改）；skill level chart 與 Skill Level Guide 中文本不同，不統一；`USA Pickleball (USAPA) approved` 照 L7 原譯。
 
 ## 各棒紀錄
 
