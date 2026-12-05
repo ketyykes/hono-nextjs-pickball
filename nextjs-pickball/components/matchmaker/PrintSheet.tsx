@@ -49,6 +49,7 @@ function PrintCourt({ court }: { court: ExportCourt }) {
 			data-print={PRINT_COURT_DATA_VALUE}
 			data-testid={`print-court-${court.courtNumber}`}
 		>
+			{/* 列印版「第 N 場地」與畫布「場地 N」是兩則不同的現行文案，所以不取 court.label。 */}
 			<h2>{t("court", { number: court.courtNumber })}</h2>
 			<p>{court.statusText}</p>
 			{teamTiles.map((tiles, teamIndex) => (

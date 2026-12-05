@@ -28,7 +28,7 @@ export function ExportActions({ scene, fileName, exportJpg, printer }: ExportAct
 	const t = useTranslations("matchmakerExport");
 	// 列印被阻擋時的提示訊息 key；null 代表目前沒有提示，MUST 在每次點擊列印時重新判定
 	// （成功時清除前一次的錯誤訊息，spec：列印成功時 MUST NOT 顯示任何錯誤訊息）。
-	// 存 descriptor 而非翻譯後的字串，切換語系時提示會跟著換。
+	// 存 descriptor 而非翻譯後的字串，翻譯留在 render，與其他 descriptor 消費端一致。
 	const [printMessage, setPrintMessage] = useState<Extract<RequestPrintResult, { ok: false }>["message"] | null>(null);
 	// JPG 匯出進行中旗標：繪製與編碼是非同步操作，連點會產生多份下載（spec：匯出入口的可用性與無障礙）。
 	const [isExportingJpg, setIsExportingJpg] = useState(false);

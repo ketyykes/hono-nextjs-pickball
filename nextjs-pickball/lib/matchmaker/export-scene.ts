@@ -15,11 +15,11 @@ import type { Gender, Player } from "@pickball/core/matchmaker/types";
  * 不得依語系取字，也不得匯入翻譯函式。
  */
 export interface ExportSceneText {
-	/** App 名稱，標題與（未來的）列印稿共用，SHALL NOT 由各呼叫端各自寫死（prd.md 9.4）。 */
+	/** 標題已以整句內嵌 App 名稱；此欄供需要單獨顯示 App 名稱之處，並讓測試核對標題內嵌的名稱與它一致。 */
 	readonly appName: string;
 	/** 同時含 App 名稱、回合編號與對戰方式三項資訊的標題（prd.md 9.4）。 */
 	title(roundNumber: number, format: MatchFormat): string;
-	/** 場地標示，例如「場地 1」。 */
+	/** 場地標示，例如 zh-TW「場地 1」、en「Court 1」。 */
 	courtLabel(courtNumber: number): string;
 	/** 已完成場次的比分與勝負文字；平手不是一支隊伍勝出，由實作自行處理。 */
 	status(scores: { readonly teamA: number; readonly teamB: number }, winner: "teamA" | "teamB" | "draw"): string;
@@ -96,7 +96,7 @@ export interface ExportTile {
 /** 一個場地區塊：場地編號、場地標示、場次狀態文字與該場全部球員格。 */
 export interface ExportCourt {
 	readonly courtNumber: number;
-	/** 畫布與列印共用的場地標示（已依語系組好）；courtNumber 仍保留給 key 與 testId 使用。 */
+	/** 畫布繪製的場地標示（已依語系組好）。列印版的場地標題是另一則文案，由 PrintSheet 以 courtNumber 自行翻譯，不讀此欄。 */
 	readonly label: string;
 	readonly statusText: string;
 	readonly tiles: readonly ExportTile[];
