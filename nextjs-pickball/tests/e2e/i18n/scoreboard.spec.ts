@@ -9,7 +9,8 @@ import { CJK_PATTERN } from "@/tests/cjk";
 // 英文計分板的介面、版面與 namespace 序列化。
 // 綁定模式以 addInitScript 直接寫 scoreboard:matches:v1（與 specs/scoreboard-binding.spec.ts
 // 相同慣例），不經對戰頁，避免依賴對戰頁的英文文案。
-// CJK 檢查只掃 main 與對話框，不掃 header：語系切換鈕上的語言名稱「繁體中文」本來就是中文。
+// 頁面沒有 main landmark，CJK 檢查改掃 body 內 header 以外的內容與對話框：
+// header 上的語系切換鈕會顯示「繁體中文」，那是各語言以自己的文字書寫的名稱，不是漏翻。
 
 const MATCH_SLOTS_KEY = "scoreboard:matches:v1";
 const MATCH_ID = "e2e-en-binding";
@@ -119,6 +120,30 @@ async function expectCoreButtonsInside(
 	}
 }
 
+// header 以外的可見文字；逐一走訪文字節點並跳過 script，避免 RSC 序列化內容被當成畫面文字
+async function visibleTextOutsideHeader(page: Page): Promise<string> {
+	return page.evaluate(() => {
+		const texts: string[] = [];
+		const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+		for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+			const parent = node.parentElement;
+			if (!parent) continue;
+			if (parent.closest("header, script, style, noscript")) continue;
+			if (!parent.checkVisibility()) continue;
+			texts.push(node.textContent ?? "");
+		}
+		return texts.join("\n");
+	});
+}
+
+async function buttonNamesOutsideHeader(page: Page): Promise<string[]> {
+	return page.evaluate(() =>
+		Array.from(document.querySelectorAll("button"))
+			.filter((element) => !element.closest("header"))
+			.map((element) => element.getAttribute("aria-label") ?? element.textContent ?? ""),
+	);
+}
+
 async function expectNoCjkInButtons(container: Locator, label: string): Promise<void> {
 	const names = await container.getByRole("button").evaluateAll((elements) =>
 		elements.map((element) => element.getAttribute("aria-label") ?? element.textContent ?? ""),
@@ -160,14 +185,15 @@ test.describe("英文計分板", () => {
 	test("英文計分板的面板、設定列與對話框為英文且不含中日韓字元", async ({ page }) => {
 		await page.goto("/en/scoreboard");
 
-		const main = page.locator("main");
 		const rallyUs = page.getByRole("button", { name: RALLY_US });
 		await expect(rallyUs).toBeVisible();
 		await rallyUs.click();
-		await expect(main.getByText(en.scoreboard.panel.winRally).first()).toBeVisible();
+		await expect(page.getByText(en.scoreboard.panel.winRally).first()).toBeVisible();
 
-		expect(await main.innerText(), "main 可見文字").not.toMatch(CJK_PATTERN);
-		await expectNoCjkInButtons(main, "main");
+		expect(await visibleTextOutsideHeader(page), "header 以外的可見文字").not.toMatch(CJK_PATTERN);
+		for (const name of await buttonNamesOutsideHeader(page)) {
+			expect(name, "header 以外的按鈕名稱").not.toMatch(CJK_PATTERN);
+		}
 
 		await page.getByRole("button", { name: en.scoreboard.actions.resetLabel }).click();
 		const alert = page.getByRole("alertdialog", { name: en.scoreboard.resetDialog.title });

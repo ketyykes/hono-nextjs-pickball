@@ -8,7 +8,6 @@ import { CJK_PATTERN } from "@/tests/cjk";
 // 英文錄影懸浮框的版面與字幕檔。
 // 只在 recording project 執行：需要它的假攝影機旗標與相機權限。
 
-const RECORDING_TIMER = /Recording \d{2}:\d{2} \/ \d{2}:\d{2}/;
 const QUALITY_KEY = "scoreboard:recording-quality:v1";
 
 function recordingRegion(page: Page): Locator {
@@ -144,7 +143,7 @@ test.describe("英文錄影", () => {
 		const region = recordingRegion(page);
 		await region.getByRole("button", { name: en.recording.panel.start }).click();
 		// 以計時前進作為錄影確實進行的訊號，不使用固定等待
-		await expect(region.getByText(RECORDING_TIMER)).toBeVisible();
+		await expect(region.getByText(/Recording 00:0[1-9] \//)).toBeVisible();
 
 		await page.getByRole("button", { name: /^Rally to Us/ }).click();
 		await expect(page.getByLabel(/^Us: 1 point/)).toBeVisible();
