@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import type { Question } from "@/data/quiz/questions";
 
 // Client Component wrapper：
 // ssr: false 僅允許在 Client Component 中使用。
@@ -15,6 +16,10 @@ const QuizShell = dynamic(
 	},
 );
 
-export function QuizClient() {
-	return <QuizShell />;
+interface QuizClientProps {
+	questionBank: readonly Question[];
+}
+
+export function QuizClient({ questionBank }: QuizClientProps) {
+	return <QuizShell questionBank={questionBank} />;
 }

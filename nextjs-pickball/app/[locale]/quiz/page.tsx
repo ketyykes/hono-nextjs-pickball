@@ -4,6 +4,7 @@ import { QuizClient } from "./QuizClient";
 import { setRequestLocale } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
 import { pageMetadata } from "@/i18n/page-metadata";
+import { getQuestionBank } from "@/data/quiz/question-bank";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }): Promise<Metadata> {
 	const { locale } = await params;
@@ -28,7 +29,7 @@ export default async function QuizPage({ params }: QuizPageProps) {
 						隨機抽取 10 題，測驗你對匹克球規則的掌握程度
 					</p>
 				</div>
-				<QuizClient />
+				<QuizClient questionBank={getQuestionBank(locale)} />
 			</div>
 		</div>
 	);

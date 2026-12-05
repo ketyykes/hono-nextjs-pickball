@@ -63,12 +63,13 @@ Depends on: §2
   - 紀錄：`useQuiz.bank.test.ts` 紅燈（Test Files 1 failed、Tests 2 failed，抽出 court-03 等不屬於測試題庫的中文題目）；`question-bank-imports.test.ts` 紅燈（Test Files 1 failed，列出 `hooks/useQuiz.ts: import { QUESTION_BANK } from "@/data/quiz/questions";`）
 - [x] 3.2 RED（型別；既有測試變動清單第 1 項）：`nextjs-pickball/hooks/useQuiz.test.ts` 第 8、13、21、27、33、39、45、52、59、68、77、89、99、110、121、140 行的 `useQuiz()` 改為 `useQuiz(QUESTION_BANK)`，**其他一字不改**（it 名稱、斷言、import 皆不動）；貼出 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball -r exec tsc --noEmit` 的 TS2554（Expected 0 arguments）作為紅燈證據，vitest 執行期仍綠屬預期（多傳參數被忽略）；`git diff` 確認恰為 16 行；單獨 commit（`test:`）。**3.1～3.3 MUST 在同一個 subagent 任務內連續完成**（3.1 的 `useQuiz(bank)` 與 3.2 都會讓 tsc 報 TS2554，Stop hook 會擋）
   - 紀錄：`tsc --noEmit` 共 18 筆 TS2554（`useQuiz.test.ts` 16 筆＋`useQuiz.bank.test.ts` 2 筆，Expected 0 arguments, but got 1）；`git diff` 恰 16 行 +／16 行 -，皆為 `useQuiz()` → `useQuiz(QUESTION_BANK)`
-- [ ] 3.3 GREEN（TDD）：
+- [x] 3.3 GREEN（TDD）：
   ① `hooks/useQuiz.ts`：`useQuiz(bank: readonly Question[])`，`buildShuffledQuestions(bank)`、`createInitialState(bank)` 改收參數，`useState(() => createInitialState(bank))`、`restart()` 以同一份 `bank` 重建；匯入改為 `import type { Question, ShuffledQuestion, MultipleChoiceQuestion } from "@/data/quiz/questions"`（不得以值匯入）；檔內註解同步說明題庫由呼叫端傳入的理由；
   ② `components/quiz/QuizShell.tsx`：props `{ questionBank: readonly Question[] }`（`import type`），呼叫 `useQuiz(questionBank)`；
   ③ `app/[locale]/quiz/QuizClient.tsx`：`QuizClient({ questionBank })` 轉傳給 `QuizShell`，`dynamic` 的 loader、`ssr: false`、`loading` 不變；
   ④ `app/[locale]/quiz/page.tsx`：`<QuizClient questionBank={getQuestionBank(locale)} />`（本 task 不動頁首文字與 provider，留給 §4）；
   3.1 兩檔綠、`hooks/useQuiz.test.ts` 全檔綠、`app/[locale]/metadata.test.ts` 綠（page 模組仍可載入）；tsc exit 0；commit（`feat:`）；REFACTOR skipped（無壞味道則註記）
+  - 紀錄：綠燈——`useQuiz.bank.test.ts` 2 passed、`question-bank-imports.test.ts` 1 passed、`useQuiz.test.ts` 16 passed、`app/[locale]/metadata.test.ts` 3 passed；tsc exit 0；改動檔 eslint 0 errors（`useQuiz.ts` 的 `_correctIndex` unused 為既有 warning）。REFACTOR skipped（無壞味道）
 
 ## 4. 測驗介面文案（quiz、i18n）
 
