@@ -95,7 +95,8 @@ Depends on: §2、§3
 - [x] 4.7 RED（TDD）：新增 `components/scoreboard/MatchBindingNotice.en.test.tsx`（it「英文語系的綁定失效說明與兩個出口為英文」，regression guard「中文語系的綁定失效說明與變更前逐字相同」）、`components/scoreboard/OrientationHint.en.test.tsx`（it「英文語系的轉向提示與關閉按鈕為英文」，regression guard「中文語系的轉向提示關閉按鈕與變更前逐字相同」）；允許清單刪除 `MatchBindingNotice.tsx`、`OrientationHint.tsx`；單檔執行貼出紅燈
   > 紅燈（單檔帶 hardcodedHan.test.ts）：MatchBindingNotice.en 與 OrientationHint.en 的英文 it 各紅（找不到英文標題；提示仍為「建議橫向使用，體驗更好」）；hardcodedHan 紅並列出 MatchBindingNotice.tsx:14/16/20/23 與 OrientationHint.tsx:53/55；兩個中文 it 綠，標 regression guard。
 - [x] 4.8 GREEN（TDD）：兩檔改用 `scoreboard.bindingNotice.*`、`scoreboard.orientationHint.*`；4.7 全綠，既有 `OrientationHint.test.tsx` 綠；commit（`test:`、`feat:`）
-- [ ] 4.9 RED（TDD）：新增 `components/scoreboard/Scoreboard.en.test.tsx`，it「英文語系的 Side Out 與換發球員提示為英文」與 regression guard「中文語系的 Side Out 與換發球員提示與變更前逐字相同」（store 替身改為可變狀態以 rerender，替身寫法參考既有 `Scoreboard.test.tsx`，不得改既有檔）；允許清單刪除 `Scoreboard.tsx`；單檔執行貼出紅燈
+- [x] 4.9 RED（TDD）：新增 `components/scoreboard/Scoreboard.en.test.tsx`，it「英文語系的 Side Out 與換發球員提示為英文」與 regression guard「中文語系的 Side Out 與換發球員提示與變更前逐字相同」（store 替身改為可變狀態以 rerender，替身寫法參考既有 `Scoreboard.test.tsx`，不得改既有檔）；允許清單刪除 `Scoreboard.tsx`；單檔執行貼出紅燈
+  > 紅燈（單檔帶 hardcodedHan.test.ts）：「英文語系的 Side Out 與換發球員提示為英文」紅（兩隊面板標籤仍為中文，找不到「Us」）；hardcodedHan 紅並列出 Scoreboard.tsx:48/49/54/200/236/243；「中文語系的 Side Out 與換發球員提示與變更前逐字相同」綠，標 regression guard；既有 Scoreboard.test.tsx 綠。
 - [ ] 4.10 GREEN（TDD）：`Scoreboard.tsx` 的 `deriveRallyFeedback` 改回傳 `MessageDescriptor`（`feedback.sideOut` 以 `team` select、`feedback.serverSwitch` 帶 `serverNumber`），渲染時翻譯；兩個 `TeamPanel` 的 `label` 改為 `t("teams.us")`／`t("teams.them")`；專注模式退出鈕用 `focus.exit`；4.9 全綠，既有 `Scoreboard.test.tsx` 綠（零修改）；commit（`test:`、`feat:`）
 
 ## 5. 錄影元件（scoreboard-recording）
