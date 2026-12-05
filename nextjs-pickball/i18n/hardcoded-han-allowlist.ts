@@ -52,14 +52,74 @@ export const HARDCODED_HAN_ALLOWLIST: readonly HardcodedHanAllowance[] = [
 		reason: "Data page copy is not translated yet",
 	},
 	{
-		path: "nextjs-pickball/components/scoreboard/",
+		path: "nextjs-pickball/components/scoreboard/ActionBar.tsx",
 		removeIn: "i18n-scoreboard",
 		reason: "Scoreboard component copy is not translated yet",
 	},
 	{
-		path: "nextjs-pickball/lib/scoreboard/",
+		path: "nextjs-pickball/components/scoreboard/GameOverDialog.tsx",
+		removeIn: "i18n-scoreboard",
+		reason: "Scoreboard component copy is not translated yet",
+	},
+	{
+		path: "nextjs-pickball/components/scoreboard/MatchBindingNotice.tsx",
+		removeIn: "i18n-scoreboard",
+		reason: "Scoreboard component copy is not translated yet",
+	},
+	{
+		path: "nextjs-pickball/components/scoreboard/OrientationHint.tsx",
+		removeIn: "i18n-scoreboard",
+		reason: "Scoreboard component copy is not translated yet",
+	},
+	{
+		path: "nextjs-pickball/components/scoreboard/Scoreboard.tsx",
+		removeIn: "i18n-scoreboard",
+		reason: "Scoreboard component copy is not translated yet",
+	},
+	{
+		path: "nextjs-pickball/components/scoreboard/ScoreboardSetup.tsx",
+		removeIn: "i18n-scoreboard",
+		reason: "Scoreboard component copy is not translated yet",
+	},
+	{
+		path: "nextjs-pickball/components/scoreboard/ServeIndicator.tsx",
+		removeIn: "i18n-scoreboard",
+		reason: "Scoreboard component copy is not translated yet",
+	},
+	{
+		path: "nextjs-pickball/components/scoreboard/TeamPanel.tsx",
+		removeIn: "i18n-scoreboard",
+		reason: "Scoreboard component copy is not translated yet",
+	},
+	{
+		path: "nextjs-pickball/components/scoreboard/recording/LeaveConfirmDialog.tsx",
+		removeIn: "i18n-scoreboard",
+		reason: "Scoreboard component copy is not translated yet",
+	},
+	{
+		path: "nextjs-pickball/components/scoreboard/recording/RecordingPanel.tsx",
+		removeIn: "i18n-scoreboard",
+		reason: "Scoreboard component copy is not translated yet",
+	},
+	{
+		path: "nextjs-pickball/lib/scoreboard/recording/captions.ts",
 		removeIn: "i18n-scoreboard",
 		reason: "Scoreboard logic user messages are not yet converted to keys and params",
+	},
+	{
+		path: "nextjs-pickball/lib/scoreboard/recording/support.ts",
+		removeIn: "i18n-scoreboard",
+		reason: "Scoreboard logic user messages are not yet converted to keys and params",
+	},
+	{
+		path: "nextjs-pickball/lib/scoreboard/storage.ts",
+		removeIn: null,
+		reason: "Developer console warnings, not shown in the UI",
+	},
+	{
+		path: "nextjs-pickball/lib/scoreboard/match-slots.ts",
+		removeIn: null,
+		reason: "Developer console warnings, not shown in the UI",
 	},
 	{
 		path: "nextjs-pickball/hooks/useRoundStore.ts",
