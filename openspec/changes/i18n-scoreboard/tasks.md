@@ -115,6 +115,10 @@ Depends on: §2、§3
   > 紅燈（單檔帶 hardcodedHan.test.ts；2 檔 failed、2 個 it 失敗、5 個綠）：「英文語系錄影中與已停止的離開確認各為完整英文句子」找不到 name 為「Recording not saved」的 alertdialog（仍為「錄影尚未存檔」）；hardcodedHan 紅並列出 LeaveConfirmDialog.tsx:22/35/37/41/42；中文 it 綠，標 regression guard。
 - [x] 5.4 GREEN（TDD）：`LeaveConfirmDialog.tsx` 移除 `KEEP_NOTICE` 串接，改用 `recording.leave.descriptionRecording`／`descriptionStopped`（design D7）；5.3 全綠；commit（`test:`、`feat:`）
 
+> **D 組紀錄（leader）**：Implementer（sonnet）`feb5b61`／`f52140e`（5.1／5.2）、`8724bcd`／`d9b193e`（5.3／5.4）、補強 `6fe2f28`（英文計時上限改 10 分鐘並以字面量「Recording 08:05 / 10:00」斷言，讓 `{limit}` 寫死的等價變異轉紅）、`5b937bf`（`style:`，`RecordingPanel.tsx` 三處縮排，`git diff -w` 為空）。中文 guard 以不合併空白、不修剪的 normalizer 比對完整句子。
+> Stage 1（sonnet）APPROVED：it 名稱逐字；5.1 RED 在副本實跑為真紅（3 failed）；`descriptionRecording`＝「離開後錄影會停止。」＋原 `KEEP_NOTICE`、`descriptionStopped`＝原 `KEEP_NOTICE` 經腳本驗證；接受偏離（`useTranslations("recording")` 搭配樣板字串 key，key 聯集仍受 tsc 檢查）。
+> Stage 2（opus）APPROVED：獨立 mutation 約 30 項全部轉紅（含 tsc 對樣板 key 的檢查實測），存活三類皆接受：`discardDialog.confirm`／`result.discard` 等價變異；中文「既有空白加倍」（`limitWarning`、`stayInApp`、`summary`，同 C 組）；en `stopReason.limit` 改值（期望值讀 en.json，英文值由 Stage 1 對 design 表把關）。版面風險（留給合併前 gate）：橫向 `w-52` 錄影中標題列會折兩行、直向右欄降級說明與 stayInApp 會多折一行；**gate 量不到**：存檔畫面橫向的「Download captions (SRT)」為 `whitespace-nowrap` 按鈕，文字區約 168px，請 coordinator 在 gate 時手動看一次。REFACTOR：縮排已以 `5b937bf` 處理，其餘無壞味道。
+
 ## 6. 守門固定與 E2E（只寫不跑）
 
 Depends on: §4、§5
