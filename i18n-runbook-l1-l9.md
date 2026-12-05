@@ -9,7 +9,7 @@
 > **每完成一棒（合併、刪分支、或中斷）就把狀態寫回本檔並 commit**（使用者硬性要求；
 > 跨 session 唯一的狀態來源就是本檔）。全部完成後依「歸檔不刪除」慣例搬到 `docs/` 並於頁首標註。
 
-## 狀態快照（最後更新 2026-12-05，**L1～L5 完成；L6 apply 進行中**）
+## 狀態快照（最後更新 2026-12-05，**L1～L6 完成；L7 apply 進行中**）
 
 | 項目 | 值 |
 |---|---|
@@ -19,8 +19,8 @@
 | 開工 | 使用者 2026-12-04 指示「先做 S0 即可」；同日稍晚以 `/goal` 指示「完成這份手冊」＝**明示開工，L1～L9、S1 一路執行** |
 | S0 spike | **完成（2026-12-04）**，結果見「S0 結果」；`spike/i18n-routing` 分支已刪除 |
 | propose | Wave 1（L1）完成；Wave 2（L2、L3）propose 完成（`b9a79d2`，各兩輪審查）；Wave 3（L4～L9）propose 完成（各兩輪審查＋術語整合＋跨棒交叉檢查，見「Wave 3 交叉檢查與裁定」） |
-| apply | L1 完成（`cecb1d8`／`f918806`）；L2 完成（合併 `487d4fb`、封存見各棒紀錄，2026-12-05，含 L1 的 OpenNext 迴歸修正，`main` 已無此迴歸）；L3 完成（合併 `99ddad7`、封存 `59d20f2`，2026-12-05）；L4 完成（合併 `3446e89`、封存 `eb7990d`，2026-12-05）；L5 完成（合併 `0473c9f`、封存 `9779fa0`，2026-12-05） |
-| `main` 品質基線 | 2026-12-05 L5 合併後實測，見「`main` 品質基線」 |
+| apply | L1 完成（`cecb1d8`／`f918806`）；L2 完成（合併 `487d4fb`、封存見各棒紀錄，2026-12-05，含 L1 的 OpenNext 迴歸修正，`main` 已無此迴歸）；L3 完成（合併 `99ddad7`、封存 `59d20f2`，2026-12-05）；L4 完成（合併 `3446e89`、封存 `eb7990d`，2026-12-05）；L5 完成（合併 `0473c9f`、封存 `9779fa0`，2026-12-05）；L6 完成（合併 `bf906d7d`、封存 `5bc659cc`，2026-12-05） |
+| `main` 品質基線 | 2026-12-05 L6 合併後實測，見「`main` 品質基線」 |
 | push | 本批全程不 push（D3）；由使用者決定何時 push |
 | 終點 | 使用者 2026-12-04 指示：**做到 push 前為止**；**S1 由 coordinator 代驗**（含英文文案審查），不等使用者瀏覽 `/en` |
 | E2E 時機 | 使用者 2026-12-05 指示：**E2E 只在合併前跑一次全瀏覽器 gate**，實作期間不跑（原因：整個過程太慢）。細則見「verify 規則」3、4 與「標準流程」5a。L1 的 leader 當時已在執行，實作階段沿用舊規則；自 L1 的 coordinator 驗證階段起適用 |
@@ -842,12 +842,17 @@ change/<change-id> 分支上，依 /opsx:apply 流程與該 change 的 execution
 14. **gate 12 段全部在 webServer 啟動逾時、log 滿是 `next/font/google queries have exactly one entry`**：是 Google 字型檔一時抓取失敗，
     Turbopack 把解析錯誤寫進 `.next/dev` 快取，之後每段 dev server 都沿用（L5 首次 gate）。不是程式碼問題：清 `.next` 重起即恢復。
     gate 腳本在清 `.next` 後先單獨起 dev、確認首頁 200 且 log 無 `Module not found` 才開跑（`/tmp/l5-gate.sh` 的預熱段）。
+15. **教訓 14 不只發生在 gate 開頭**：preview 矩陣會清 `.next` 並以 OpenNext 重 build，之後再跑任何 E2E（含單一 shard 重跑）都要先清 `.next` 並預熱（L6 重跑 mobile-safari 3／3 時再遇一次）。
+16. **E2E 掃「全頁」控制項會掃進 Next 開發工具**：開發工具按鈕在 open shadow root，Playwright 的 CSS 選擇器會穿透，其 `scrollWidth > clientWidth`。溢出掃描一律限定 `header, [data-section-nav], main` 這類產品範圍（L6 gate 首跑 `i18n` 因此失敗）。
 
 ## `main` 品質基線
 
 > 每棒合併後重量一次，數字只能增加不能減少（skipped 數不變）。
 
 ```
+（2026-12-05 L6 合併後於 main@bf906d7d（最終 HEAD b942af74 實測）：前端 219 檔／1446 測試、後端 29／240、核心 13／36；E2E 970 tests（i18n 45、recording 11）；
+ tsc 三段 exit 0；lint 0／3；validate --all --strict 無 ERROR；build 路由表與 L5 後逐列相同；matchmaker 各頁 HTML gzip 較 L5 增 2.3～2.7 KB）
+
 （2026-12-05 L5 合併後於 main@0473c9f（最終 HEAD e414b03 實測）：前端 194 檔／1395 測試、後端 29／240、核心 13／36；E2E 964 tests（i18n 39、recording 11）；
  tsc 三段 exit 0；lint 0／3；validate --all --strict 無 ERROR；player-roster「刪除參賽者」重複為既有基線）
 
@@ -902,6 +907,18 @@ spec       validate --all --strict：1 passed／23 failed（皆 warning；基線
 - `CLIENT_NAMESPACES.scoreboard` 與 `scoreboard` namespace 同名，L4 加入範圍時 `metaTitle`／`metaDescription` 會一起送到前端（量小，刻意接受）。
 - **L9**：README「部署前手動檢查清單」第 7 步補「preview 下 `/`、`/en` 皆 200」、第 8 步補「push 後 `nextjs-pickball` deploy log 有 Populating Workers static assets...、正式站 `/`、`/en` 200」；
   `tests/e2e/i18n/routing.spec.ts:127` 過時註解（navbar 在 L1 仍為中文）順手更正。
+
+**L6 留給後續各棒（2026-12-05）**
+- **改公開函式簽章（必填 `locale`、字串改 `MessageDescriptor` 等）時，propose／design 階段就 grep 所有既有測試的呼叫點與手寫型別 fixture**，不能只查 `toEqual`／鍵集合；`toThrow(/中文/)` 這類斷言中文訊息的地方也要列入。L6 兩次 BLOCKED 都是漏查（`remote-transfer.test.ts:294` 手寫 fixture、`roster-csv.test.ts` 的中文正規式）。
+- **改了簽章的那一組，要同時做連帶的 zh-text 包裝與 import 修改**，不要排到後面的組，否則中間的 commit 會讓主 worktree 的 tsc 轉紅（Stop hook 擋下）；仍有過渡 commit 單獨 checkout 時 tsc 紅，要在 tasks 紀錄註明。
+- **`hardcodedHan` 的過期檢查**：檔案清空漢字後，對應項目會被判過期而紅，直到收斂組處理；design 要事先寫明這段期間的紅燈範圍。**允許清單的 `reason` 必須寫英文**（允許清單檔本身也在掃描範圍內）。
+- **ICU 78.2 的 zh-TW `Intl.DateTimeFormat` 在日期與時間之間輸出 U+2009**，要正規化；之後若改用 `useFormatter` 或設定全域 `timeZone`，要重新評估歷史卡片與 CSV 的時區一致性。
+- **shadcn `Button` 預設 `whitespace-nowrap shrink-0`**：英文長字串在窄螢幕要加 `h-auto min-h-9 max-w-full whitespace-normal`。E2E 溢出掃描同時查「右緣超出 `document.documentElement.clientWidth`」與「`scrollWidth > clientWidth`」，範圍限定產品區域（教訓 16），而且要等 hydration 後才出現的按鈕都可見再量（L6 verify 第 2 輪：只等伺服器就有的按鈕會空轉）。
+- Playwright 的 `locator.locator()` 不比對範圍根節點本身：屬性掛在 `<main>` 上時用 `page.locator('main[...]')`。
+- `messages.test.ts` 與 tsc 都不檢查呼叫端傳入的 ICU 參數名：新的 descriptor 產生端一定要有英文渲染測試，靠替身的 `onError` 擋住缺漏。
+- **payload**：`CLIENT_NAMESPACES.matchmaker` 已有 11 個 namespace，matchmaker 各頁 HTML gzip 較 L5 增 2.3～2.7 KB，接近 3 KB 門檻；L7～L9 若再往 matchmaker 範圍加 namespace，先量。
+- 結束 preview 時只 kill 監聽埠的 process 會留下 `opennextjs-cloudflare preview` 與 workerd 子程序，要依 PID 一併結束。
+- **L7**：`matchmakerLabels` 已含 `notOnRoster` 等；`csv-vocabulary.zh-TW.ts` 是永久逐檔項目（CSV 檔案格式詞彙，不是 UI 文案）。
 
 **L5 留給後續各棒（2026-12-05）**
 - **L6**：允許清單 L6 的 24 個逐檔項目（`removeIn: "i18n-matchmaker-data"`）逐檔刪除；`round-storage.ts`、`storage.ts`、`scoreboard-binding.ts` 三個永久項目不處理，也不得假設 `scoreboard-binding.ts` 已無漢字。`CLIENT_NAMESPACES.matchmaker` 追加時只改 `client-namespaces.test.ts` 的期望值，**不再改 it 名稱**。需要「已不在名單」時加進 `matchmakerLabels`，不另建同義 namespace。
@@ -982,6 +999,14 @@ spec       validate --all --strict：1 passed／23 failed（皆 warning；基線
 
 （每棒完成後追加：合併與封存的 commit、tasks 數、測試數、verify 各輪數字、遺留事項。）
 
+### L6 i18n-matchmaker-data（2026-12-05 完成）
+
+- apply 由 opus leader 執行，A～G 七組皆 Stage 1 sonnet／Stage 2 opus APPROVED（A、F、G 組各退回一次已修），Final 唯一必修為 CLAUDE.md 舊常數名（已修）。C 組 BLOCKED 一次：兩個既有測試超出變動清單授權（`remote-transfer.test.ts:294` 手寫 fixture 型別、`roster-csv.test.ts` 以中文正規式斷言開發者錯誤），coordinator 裁定授權改測試、開發者錯誤改英文（`roster-csv.ts` 因此無漢字，允許清單只減不增）。
+- 合併 `bf906d7d`；archive 為 `openspec/changes/archive/2026-12-05-i18n-matchmaker-data/`（封存 `5bc659cc`）；tasks 57／57。既有測試檔變動 16 檔，皆列於 design。
+- 測試：前端 194／1395 → 219／1446、後端與核心不變；E2E 964 → 970（i18n 39 → 45）。允許清單刪 26 項，新增永久項目 `csv-vocabulary.zh-TW.ts`（design Decision 9）。
+- **verify 四輪：0／2／7 → 0／1／4 → 0／1／1 → 0／0／0**，全部處理。重點：delta 補述主 spec 舊常數名（`REMOTE_TRANSFER_MESSAGES`、`LOCAL_IMPORT_MESSAGES`）與匯出文字物件的對應；新增英文資料頁與匯出按鈕列 320／375 溢出 E2E，並修正其量測時機與掃描範圍；英文 CSV 比分 en dash 的 E2E 斷言；畫布左右緣不重疊斷言；雲端 JSON 匯出失敗英文 regression guard。
+- 全瀏覽器 gate：`i18n` 首跑 1 失敗為 E2E 掃進 Next 開發工具（教訓 16，已修）；webkit／mobile-safari 3／3 為既有 `tour.spec.ts:31` 偶發，最終 HEAD 重跑 57 passed、隔離 10／10；重跑時再遇教訓 14 字型快取（教訓 15）。最終 HEAD `b942af74` 的 preview 通用矩陣 25 列＋10.4 矩陣全符合。
+
 ### L5 i18n-matchmaker-play（2026-12-05 完成）
 
 - apply 由 opus leader 執行，A～D 四組皆 Stage 1 sonnet／Stage 2 opus APPROVED（B 組退回一次：補 `teamScore` 的 `select` regression guard；C 組追加中文分支 regression guard 檔 `PlayerRoster.zh`；D 組自攔 `globals.css` 以中文 `aria-label` 當列印選擇器的回歸，改 `data-section-nav`），Final READY with notes；無 BLOCKED。
@@ -1055,6 +1080,9 @@ spec       validate --all --strict：1 passed／23 failed（皆 warning；基線
 - **E2E 既有計時問題**：`tests/e2e/specs/tour.spec.ts:31`「首頁有 CTA 並能導向 /tour」緊接 `site-not-found.spec.ts` 時，dev 模式首次站內導覽到 `/tour` 要冷編譯（約 2.5 秒，含頁面載入 3.8～6.2 秒），貼近 `toHaveURL` 5 秒預設逾時，WebKit 系 shard 3 偶發失敗（L1、L3 gate 皆遇過；與 `main` 同條件量測耗時相同）。可改為該斷言帶較長 timeout 或先 `waitForURL`（需動既有測試，另開 change）。
 - `hardcodedHan.test.ts` 的過期檢查擋不下允許清單加入 `nextjs-pickball/` 這類上層目錄項目（L3 只補了核心套件段）。
 - 後端「回合不存在」「整批守衛／主鍵衝突」未斷言 `code` 不存在；`toSample` 錯誤訊息未帶樣本索引（L3 Final 可選建議）。
+- **英文分隔點 U+00B7 在 Noto Sans TC 下為全形寬**：英文畫面與匯出圖（`matchmakerExport.scene.title`、`scene.status`、`rosterCsv.rowError`）間距偏大，畫布標題多約 46px（已量測未超出 800）。屬全站字型層級，可考慮英文頁改用拉丁字型優先的字型堆疊（L6 verify 第 1 輪 S1）。
+- `tests/e2e/specs/matchmaker-data-transfer.spec.ts` 第 5～6 行註解過時（L6 變動清單只授權改 import）。
+- `ExportActions` 存 descriptor、render 時翻譯；三個資料區段元件在 setState 當下翻譯，作法不一（行為正確，換語系為整頁導向）。
 - 核心 `labels.ts` 的 JSDoc 仍寫元件為使用者，`SWAP_PLAYER_LABEL`、`SWAP_PLAYER_NO_CANDIDATE_LABEL`、`ROUND_TIMER_OFF_LABEL` 已無任何使用者（L5 Final W1；L6 收尾後可再盤點一次）。
 - `lib/matchmaker/scoreboard-binding.ts` 的 `reason` 欄位與 `TARGET_SCORE_LOCKED_REASON`（UI 自 L5 起不再顯示）：拆分 round-lifecycle「開始計分後鎖定本輪目標分數」後刪除。
 - 指南 StarterSection「室內球孔洞較小，室外球孔洞較大」疑與事實相反（室內球孔較大較少、室外球孔較小較多），兩語系一起修（L7 發現）。
