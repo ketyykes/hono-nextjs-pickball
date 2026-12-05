@@ -89,9 +89,10 @@ describe('題庫規則勘誤', () => {
       'on the ground',
       'imaginary extensions of the sideline and centerline',
       'touching an extension itself is legal',
+      'may touch the ground outside the imaginary extensions',
     ])
     mustExclude('en', 'serve-02', '題目＋解說', en.text + en.explanation, [
-      'until the ball is struck',
+      'until the ball is struck', 'neither foot may be outside',
     ])
   })
 
@@ -123,13 +124,19 @@ describe('題庫規則勘誤', () => {
   it('score-04 發球員編號於每次換邊後依站位決定且開局報 0-0-2', () => {
     const zh = getQuestion('zh-TW', 'score-04')
     mustInclude('zh-TW', 'score-04', '解說', zh.explanation, [
-      '每次換邊後', '依比分應站在右側', '0-0-2',
+      '每次換邊後', '依比分應站在右側', '0-0-2', '每局開局時，首發方只有一位發球員',
+      // 改前即成立，守住 spec 的換邊條件
+      '2 號輸球才換邊',
     ])
-    mustExclude('zh-TW', 'score-04', '解說', zh.explanation, ['每隊各有 1 號和 2 號發球員'])
+    mustExclude('zh-TW', 'score-04', '解說', zh.explanation, [
+      '每隊各有 1 號和 2 號發球員', '再失去才換邊',
+    ])
 
     const en = getQuestion('en', 'score-04')
     mustInclude('en', 'score-04', '解說', en.explanation, [
       'After each side out', "according to the team's score", '0-0-2',
+      // 改前即成立，守住 spec 的換邊條件
+      'when server 2 loses a rally',
     ])
     mustExclude('en', 'score-04', '解說', en.explanation, [
       'Each team has a server 1 and a server 2', 'also loses',

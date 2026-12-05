@@ -73,6 +73,11 @@ describe("指南規則勘誤", () => {
 	it("scoring.p1 接球方贏得回合不得分且結果依單打與雙打發球員而定", () => {
 		mustInclude("zh-TW", "scoring.p1", ["也不得分", "發球員失去發球權", "第一發球員", "第二發球員"]);
 		mustExclude("zh-TW", "scoring.p1", ["只是拿回發球權"]);
+		mustInclude("zh-TW", "scoring.p1", ["單打的發球員或雙打的第二發球員輸球時"]);
+		mustExclude("zh-TW", "scoring.p1", ["單打，或雙打的第二發球員"]);
+		// 改前即成立，守住單打與雙打的換邊條件
+		mustInclude("zh-TW", "scoring.p1", ["單打"]);
+		mustInclude("en", "scoring.p1", ["in singles"]);
 		mustInclude("en", "scoring.p1", [
 			"scores nothing",
 			"the server loses the serve",
@@ -86,6 +91,8 @@ describe("指南規則勘誤", () => {
 	it("scoring.tip 拉力計分的決勝分不限發球方且屬暫行規則", () => {
 		mustInclude("zh-TW", "scoring.tip", ["決勝分也不例外", "暫行規則", "主辦單位決定"]);
 		mustExclude("zh-TW", "scoring.tip", ["決勝分仍須由發球方取得", "僅限部分錦標賽"]);
+		mustInclude("zh-TW", "scoring.tip", ["USA Pickleball 全國錦標賽"]);
+		mustInclude("en", "scoring.tip", ["USA Pickleball National Championships"]);
 		mustInclude("en", "scoring.tip", [
 			"including the game-winning point",
 			"provisional rule",
@@ -123,6 +130,8 @@ describe("指南規則勘誤", () => {
 		mustExclude("zh-TW", "serve.p2", ["踏出邊線及中線的延長線外"]);
 		mustInclude("en", "serve.p2", ["At the moment the serve is hit", "on the ground behind the baseline"]);
 		mustExclude("en", "serve.p2", ["When serving, at least one foot must be behind the baseline"]);
+		mustInclude("en", "serve.p2", ["may touch the ground outside the imaginary extensions"]);
+		mustExclude("en", "serve.p2", ["neither foot may be outside"]);
 	});
 
 	it("serve.p3 每局開始且由發球員與隊友互換位置", () => {
@@ -130,6 +139,7 @@ describe("指南規則勘誤", () => {
 		mustExclude("zh-TW", "serve.p3", ["每場比賽開始時", "雙方互換"]);
 		// 英文本來就正確，這裡只守門不讓它被改壞
 		mustInclude("en", "serve.p3", ["At the start of each game", "partners swap"]);
+		mustInclude("zh-TW", "serve.p3", ["第一發球員從右側開始"]);
 	});
 
 	it("serve.tip 落地發球彈跳次數不限", () => {
@@ -137,11 +147,15 @@ describe("指南規則勘誤", () => {
 		mustExclude("zh-TW", "serve.tip", ["彈跳一次"]);
 		mustInclude("en", "serve.tip", ["as many times as you like"]);
 		mustExclude("en", "serve.tip", ["bounce once"]);
+		mustExclude("zh-TW", "serve.tip", ["三項揮拍限制"]);
+		mustExclude("en", "serve.tip", ["swing requirements"]);
 	});
 
 	it("kitchen.p2 動量犯規以動量結束為限", () => {
 		mustInclude("zh-TW", "kitchen.p2", ["動量還沒結束", "尚未恢復平衡與控制，且仍朝廚房移動"]);
 		mustExclude("zh-TW", "kitchen.p2", ["甚至比賽已結束", "沒有時間限制"]);
+		mustInclude("zh-TW", "kitchen.p2", ["進入廚房，都會被追溯為犯規"]);
+		mustExclude("zh-TW", "kitchen.p2", ["因此進入廚房"]);
 		mustInclude("en", "kitchen.p2", [
 			"before the momentum from your volley ends",
 			"before you regain your balance and control or stop moving toward the Kitchen",
