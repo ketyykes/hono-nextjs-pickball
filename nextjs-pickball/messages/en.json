@@ -330,5 +330,28 @@
       "expiredTitle": "Time's up",
       "expiredMessage": "Time's up: the leading team wins. If tied, submit the score as a draw."
     }
+  },
+  "players": {
+    "form": {
+      "name": "Name",
+      "namePlaceholder": "Enter player name",
+      "gender": "Gender",
+      "colorFrom": "Gradient start color",
+      "colorTo": "Gradient end color",
+      "rating": "Rating",
+      "presetBeginner": "Beginner",
+      "presetLowerIntermediate": "Lower Intermediate",
+      "presetSemiPro": "Semi-Pro",
+      "levelsHint": "Not sure what to enter? Use the <link>skill level chart<srOnly> (opens in a new tab)</srOnly></link> to pick a starting point. It adjusts automatically based on match results.",
+      "errorName": "Enter a name. It can't be empty or only spaces.",
+      "errorRatingRange": "Rating must be between 1.00 and 8.00. Please enter it again.",
+      "errorRatingNotNumber": "Rating must be a number. Please enter it again.",
+      "errorColor": "Invalid color format. Please choose the color again.",
+      "errorGender": "Select a gender.",
+      "errorInvalid": "Something in the form is wrong. Check it and try again.",
+      "cancel": "Cancel",
+      "submitAdd": "Add player",
+      "submitEdit": "Save changes"
+    }
   }
 }

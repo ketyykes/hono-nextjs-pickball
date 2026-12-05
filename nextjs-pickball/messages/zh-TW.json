@@ -330,5 +330,28 @@
       "expiredTitle": "時間到",
       "expiredMessage": "時間到：領先者勝，同分可直接送出平手"
     }
+  },
+  "players": {
+    "form": {
+      "name": "姓名",
+      "namePlaceholder": "輸入參賽者姓名",
+      "gender": "性別",
+      "colorFrom": "漸層起始色",
+      "colorTo": "漸層結束色",
+      "rating": "強度分數",
+      "presetBeginner": "新手",
+      "presetLowerIntermediate": "初中階",
+      "presetSemiPro": "半職業",
+      "levelsHint": "第一次不知道填多少？可參考<link>實力分級表<srOnly>（另開分頁）</srOnly></link>估個起點，之後會依比賽勝負自動調整",
+      "errorName": "請輸入姓名，不可留空或僅有空白字元",
+      "errorRatingRange": "強度分數需介於 1.00 至 8.00 之間，請重新輸入",
+      "errorRatingNotNumber": "強度分數需為數字，請重新輸入",
+      "errorColor": "顏色格式不正確，請重新選擇顏色",
+      "errorGender": "請選擇性別",
+      "errorInvalid": "表單資料有誤，請確認後再試一次",
+      "cancel": "取消",
+      "submitAdd": "新增參賽者",
+      "submitEdit": "儲存變更"
+    }
   }
 }
