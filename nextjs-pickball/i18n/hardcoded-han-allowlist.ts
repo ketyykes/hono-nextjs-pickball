@@ -67,19 +67,194 @@ export const HARDCODED_HAN_ALLOWLIST: readonly HardcodedHanAllowance[] = [
 		reason: "File-format vocabulary of the zh-TW CSV; import must recognize Chinese headers and gender spellings under any UI locale, so it is data rather than UI copy, like labels.ts as a zh-TW reference",
 	},
 	{
-		path: "nextjs-pickball/components/guide/",
+		path: "nextjs-pickball/components/guide/BrandsSection.tsx",
 		removeIn: "i18n-guide-tour",
 		reason: "Guide component copy is not translated yet",
 	},
 	{
-		path: "nextjs-pickball/components/tour/",
+		path: "nextjs-pickball/components/guide/Conclusion.tsx",
+		removeIn: "i18n-guide-tour",
+		reason: "Guide component copy is not translated yet",
+	},
+	{
+		path: "nextjs-pickball/components/guide/CourtDiagram.tsx",
+		removeIn: "i18n-guide-tour",
+		reason: "Guide component copy is not translated yet",
+	},
+	{
+		path: "nextjs-pickball/components/guide/CourtSection.tsx",
+		removeIn: "i18n-guide-tour",
+		reason: "Guide component copy is not translated yet",
+	},
+	{
+		path: "nextjs-pickball/components/guide/FoulsSection.tsx",
+		removeIn: "i18n-guide-tour",
+		reason: "Guide component copy is not translated yet",
+	},
+	{
+		path: "nextjs-pickball/components/guide/Hero.tsx",
+		removeIn: "i18n-guide-tour",
+		reason: "Guide component copy is not translated yet",
+	},
+	{
+		path: "nextjs-pickball/components/guide/HeroTourCta.tsx",
+		removeIn: "i18n-guide-tour",
+		reason: "Guide component copy is not translated yet",
+	},
+	{
+		path: "nextjs-pickball/components/guide/KitchenSection.tsx",
+		removeIn: "i18n-guide-tour",
+		reason: "Guide component copy is not translated yet",
+	},
+	{
+		path: "nextjs-pickball/components/guide/MaterialsSection.tsx",
+		removeIn: "i18n-guide-tour",
+		reason: "Guide component copy is not translated yet",
+	},
+	{
+		path: "nextjs-pickball/components/guide/PlayHabitsSection.tsx",
+		removeIn: "i18n-guide-tour",
+		reason: "Guide component copy is not translated yet",
+	},
+	{
+		path: "nextjs-pickball/components/guide/ScoringSection.tsx",
+		removeIn: "i18n-guide-tour",
+		reason: "Guide component copy is not translated yet",
+	},
+	{
+		path: "nextjs-pickball/components/guide/ServeSection.tsx",
+		removeIn: "i18n-guide-tour",
+		reason: "Guide component copy is not translated yet",
+	},
+	{
+		path: "nextjs-pickball/components/guide/ShotTermsSection.tsx",
+		removeIn: "i18n-guide-tour",
+		reason: "Guide component copy is not translated yet",
+	},
+	{
+		path: "nextjs-pickball/components/guide/SkillLevelsSection.tsx",
+		removeIn: "i18n-guide-tour",
+		reason: "Guide component copy is not translated yet",
+	},
+	{
+		path: "nextjs-pickball/components/guide/SpecsSection.tsx",
+		removeIn: "i18n-guide-tour",
+		reason: "Guide component copy is not translated yet",
+	},
+	{
+		path: "nextjs-pickball/components/guide/StarterSection.tsx",
+		removeIn: "i18n-guide-tour",
+		reason: "Guide component copy is not translated yet",
+	},
+	{
+		path: "nextjs-pickball/components/guide/TocBar.tsx",
+		removeIn: "i18n-guide-tour",
+		reason: "Guide component copy is not translated yet",
+	},
+	{
+		path: "nextjs-pickball/components/guide/TwMarketSection.tsx",
+		removeIn: "i18n-guide-tour",
+		reason: "Guide component copy is not translated yet",
+	},
+	{
+		path: "nextjs-pickball/components/guide/shared/MythRow.tsx",
+		removeIn: "i18n-guide-tour",
+		reason: "Guide component copy is not translated yet",
+	},
+	{
+		path: "nextjs-pickball/components/guide/shared/PriceStars.tsx",
+		removeIn: "i18n-guide-tour",
+		reason: "Guide component copy is not translated yet",
+	},
+	{
+		path: "nextjs-pickball/components/tour/TourProgressRail.tsx",
 		removeIn: "i18n-guide-tour",
 		reason: "Tour component copy is not translated yet",
 	},
 	{
-		path: "nextjs-pickball/data/guide/",
+		path: "nextjs-pickball/components/tour/TourSkipButton.tsx",
 		removeIn: "i18n-guide-tour",
-		reason: "Guide content data is not bilingual yet",
+		reason: "Tour component copy is not translated yet",
+	},
+	{
+		path: "nextjs-pickball/components/tour/stages/ClosingStage.tsx",
+		removeIn: "i18n-guide-tour",
+		reason: "Tour component copy is not translated yet",
+	},
+	{
+		path: "nextjs-pickball/components/tour/stages/CourtSizeStage.tsx",
+		removeIn: "i18n-guide-tour",
+		reason: "Tour component copy is not translated yet",
+	},
+	{
+		path: "nextjs-pickball/components/tour/stages/KitchenViolationStage.tsx",
+		removeIn: "i18n-guide-tour",
+		reason: "Tour component copy is not translated yet",
+	},
+	{
+		path: "nextjs-pickball/components/tour/stages/MaterialsSpectrumStage.tsx",
+		removeIn: "i18n-guide-tour",
+		reason: "Tour component copy is not translated yet",
+	},
+	{
+		path: "nextjs-pickball/components/tour/stages/PlayerGrowthStage.tsx",
+		removeIn: "i18n-guide-tour",
+		reason: "Tour component copy is not translated yet",
+	},
+	{
+		path: "nextjs-pickball/components/tour/stages/TwoBounceStage.tsx",
+		removeIn: "i18n-guide-tour",
+		reason: "Tour component copy is not translated yet",
+	},
+	{
+		path: "nextjs-pickball/data/guide/brands.ts",
+		removeIn: null,
+		reason: "zh-TW guide data module; each locale has its own module (English: brands.en.ts)",
+	},
+	{
+		path: "nextjs-pickball/data/guide/courtComparison.ts",
+		removeIn: null,
+		reason: "zh-TW guide data module; each locale has its own module (English: courtComparison.en.ts)",
+	},
+	{
+		path: "nextjs-pickball/data/guide/kitchenMyths.ts",
+		removeIn: null,
+		reason: "zh-TW guide data module; each locale has its own module (English: kitchenMyths.en.ts)",
+	},
+	{
+		path: "nextjs-pickball/data/guide/paddleMaterials.ts",
+		removeIn: null,
+		reason: "zh-TW guide data module; each locale has its own module (English: paddleMaterials.en.ts)",
+	},
+	{
+		path: "nextjs-pickball/data/guide/paddleWeights.ts",
+		removeIn: null,
+		reason: "zh-TW guide data module; each locale has its own module (English: paddleWeights.en.ts)",
+	},
+	{
+		path: "nextjs-pickball/data/guide/playHabits.ts",
+		removeIn: null,
+		reason: "zh-TW guide data module; each locale has its own module (English: playHabits.en.ts)",
+	},
+	{
+		path: "nextjs-pickball/data/guide/shotTerms.ts",
+		removeIn: null,
+		reason: "zh-TW guide data module; each locale has its own module (English: shotTerms.en.ts)",
+	},
+	{
+		path: "nextjs-pickball/data/guide/skillLevels.ts",
+		removeIn: null,
+		reason: "zh-TW guide data module; each locale has its own module (English: skillLevels.en.ts)",
+	},
+	{
+		path: "nextjs-pickball/data/guide/tocItems.ts",
+		removeIn: null,
+		reason: "zh-TW guide data module; each locale has its own module (English: tocItems.en.ts)",
+	},
+	{
+		path: "nextjs-pickball/data/guide/twMarketPrices.ts",
+		removeIn: null,
+		reason: "zh-TW guide data module; each locale has its own module (English: twMarketPrices.en.ts)",
 	},
 	{
 		path: "nextjs-pickball/components/quiz/",
