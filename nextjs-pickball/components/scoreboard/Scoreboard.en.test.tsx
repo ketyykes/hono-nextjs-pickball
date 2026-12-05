@@ -1,4 +1,4 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createInitialState } from "@pickball/core/scoreboard/reducer";
 import type { ScoreboardState } from "@pickball/core/scoreboard/types";
@@ -82,9 +82,19 @@ describe("Scoreboard 英文語系", () => {
 		expect(screen.getByText(en.scoreboard.teams.them)).toBeTruthy();
 		expect(screen.getByText("Us")).toBeTruthy();
 		expect(screen.getByText("Them")).toBeTruthy();
-		// 以分數區分隊伍，確認標籤沒有掛到另一隊（替身 state 為我方 2 分、對方 3 分）
-		expect(screen.getByRole("button", { name: "Rally to Us, 2 points" })).toBeTruthy();
-		expect(screen.getByRole("button", { name: "Rally to Them, 3 points" })).toBeTruthy();
+		// 無障礙名稱由 team 列舉值產生，與名稱行的 label 無關；以所屬面板同時斷言
+		// 名稱行與 aria-label，才抓得到 Scoreboard 把兩個 label 對調（替身 state 為我方 2 分、對方 3 分）
+		const usButton = screen.getByRole("button", { name: "Rally to Us, 2 points" });
+		const usPanel = usButton.closest<HTMLElement>(".\\@container-size");
+		expect(usPanel).not.toBeNull();
+		expect(usPanel!.querySelector(".font-outfit")?.textContent?.startsWith(en.scoreboard.teams.us)).toBe(true);
+		expect(within(usPanel!).getByLabelText("Us: 2 points")).toBeTruthy();
+
+		const themButton = screen.getByRole("button", { name: "Rally to Them, 3 points" });
+		const themPanel = themButton.closest<HTMLElement>(".\\@container-size");
+		expect(themPanel).not.toBeNull();
+		expect(themPanel!.querySelector(".font-outfit")?.textContent?.startsWith(en.scoreboard.teams.them)).toBe(true);
+		expect(within(themPanel!).getByLabelText("Them: 3 points")).toBeTruthy();
 
 		// 發球權換到對方、分數不變
 		advance(view, buildStep({ servingTeam: "them", serverNumber: 1 }, 1));
