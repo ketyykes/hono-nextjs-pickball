@@ -946,6 +946,11 @@ spec       validate --all --strict：1 passed／23 failed（皆 warning；基線
   11. 我方／對方 → 計分板 **Us／Them**；測驗 score-03 解說的「我方分–對方分」依語意譯 serving side／receiving side → 不需改。
   12. Back to … → home／matches／the full guide／the guide 四者並存（L7 裁定沿用）→ 不需改。
 - **術語待決四項（coordinator 2026-12-05）**：計分板 Reset match 與字幕 Game over 並存；統計表頭「出場數」→ **Played**（避免與分頁名 Matches 撞字，L6 改）；skill level chart 與 Skill Level Guide 中文本不同，不統一；`USA Pickleball (USAPA) approved` 照 L7 原譯。
+- **審查後追加裁定（coordinator 2026-12-05）**：
+  ① **英文 CSV 比分分隔改用 en dash `11–7`**（撤回先前「半形 `:`」：試算表會把 `11:7` 轉成時間 11:07 且不可逆；`11-7` 會被轉成日期）；中文維持全形「：」。專案沒有讀取歷史 CSV 的功能，**刪除「匯入兩者皆收」**，不為不存在的功能寫規格。
+  ② i18n「client 元件只收到所需的 namespace」Scenario「登記的範圍」的驗收文字**不寫任何 change 的 task 編號**（會逐字進主 spec、在他棒指錯對象），改為中性寫法「以閱讀 `nextjs-pickball/i18n/client-namespaces.ts` 對照確認，閱讀紀錄記在該 change 的指令驗收」。
+  ③ 英文 E2E 的「不含中日韓字元」斷言一律先排除 `header`（L9 切換鈕含「繁體中文」）。
+  ④ L4 錄影檔大小 `{sizeMb}` 不帶 number 格式（中文逐字優先）；L7 標線譯為 `Kitchen line (non-volley line)`；L7 `rich-tags.test.ts` 改以 `home.heroTitle` 為紅燈錨點；L9 追加 `api-connectivity` 括註修正。
 
 ## 各棒紀錄
 
