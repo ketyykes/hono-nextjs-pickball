@@ -6,7 +6,7 @@ export const paddleMaterialsHeadersEn = [
 	"Material",
 	"Weight",
 	"Feel",
-	"Price (Taiwan)",
+	"Taiwan price level",
 	"Best for",
 ] as const;
 

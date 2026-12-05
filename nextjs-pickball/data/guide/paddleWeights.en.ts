@@ -10,7 +10,7 @@ export const paddleWeightsHeadersEn = [
 
 export const paddleWeightsEn: readonly PaddleWeightRow[] = [
 	{
-		tier: "Light",
+		tier: "Lightweight",
 		range: "< 207g",
 		feature: "Quick and maneuverable with good control, but less power",
 		target: "Players with joint problems",
@@ -23,7 +23,7 @@ export const paddleWeightsEn: readonly PaddleWeightRow[] = [
 		recommended: true,
 	},
 	{
-		tier: "Heavy",
+		tier: "Heavyweight",
 		range: "> 238g",
 		feature: "Powerful but slower to maneuver",
 		target: "Power players",

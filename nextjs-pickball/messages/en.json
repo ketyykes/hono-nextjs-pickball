@@ -208,7 +208,7 @@
   "home": {
     "heroBadge": "The Complete Beginner's Guide",
     "heroTitle": "Pickleball for <accent>Beginners</accent>",
-    "heroSubtitle": "From the rules to choosing a paddle: a pickleball primer anyone can follow from scratch",
+    "heroSubtitle": "From the rules to choosing a paddle: a pickleball guide that even complete beginners can understand in one read",
     "statPlayersValue": "140K+",
     "statPlayersLabel": "active players in Taiwan",
     "statCourtValue": "¼",
@@ -259,22 +259,22 @@
       "title": "\"Only the serving side can score\" is the heart of pickleball scoring",
       "p1": "Pickleball uses <strong>traditional (side-out) scoring</strong>: only the serving side can score. If the receiving side wins the rally, it only wins back the serve and scores nothing.",
       "calloutTitle": "Calling the score",
-      "calloutDoubles": "<strong>Doubles</strong> uses three numbers: \"serving team score, receiving team score, server number (1 or 2)\"",
+      "calloutDoubles": "<strong>Doubles</strong> uses three numbers: \"serving team's score, receiving team's score, server number (1 or 2)\"",
       "calloutExample": "For example, \"3-5-2\" means the serving team has 3, the receiving team has 5, and the second server is serving",
-      "calloutSingles": "<strong>Singles</strong> needs only two numbers: \"server score, receiver score\"",
+      "calloutSingles": "<strong>Singles</strong> needs only two numbers: \"server's score, receiver's score\"",
       "calloutRule": "The score must be called before every serve; serving without calling it is a fault.",
-      "p2": "A standard game is played to <strong>11 points</strong>, and you must <strong>win by 2</strong>. Tournaments may play to 15 or 21, still win by 2. There is no point cap: at 10-10, play continues until one side leads by 2.",
+      "p2": "A standard game is played to <strong>11 points</strong>, and you must <strong>win by 2</strong>. Tournaments may play to 15 or 21 points, but you must still win by 2. There is no point cap: at 10-10, play continues until one side leads by 2.",
       "tipLabel": "New rule",
       "tip": "<strong>Rally scoring</strong> has been added as an optional rule: the winner of every rally scores, but the game-winning point must still be won by the serving side. It is currently used only in some tournaments."
     },
     "fouls": {
       "tag": "Faults and Violations",
       "title": "The Two-Bounce Rule and Kitchen faults are the two easiest traps to fall into",
-      "p1": "Pickleball has one crucial and unusual rule: the <strong>Two-Bounce Rule</strong>. After the serve, the receiving side must let the ball bounce once before returning it; after the return, the serving side must also let it bounce once before hitting it. In other words, <strong>the first two shots of every rally must be hit after a bounce</strong>; from the third shot on, players may volley or play off the bounce.",
+      "p1": "Pickleball has one crucial and unusual rule: the <strong>Two-Bounce Rule</strong>. After the serve, the receiving side must let the ball bounce once before returning it; after the return, the serving side must also let it bounce once before hitting it. In other words, <strong>the first two shots of every rally (the serve and the return) must bounce before they are hit</strong>; only after that may players volley or play off the bounce.",
       "tipLabel": "Full list of faults",
       "serveFaults": "<strong>Serving:</strong> serve out, serve short into the Kitchen, serve into the net, foot fault, illegal serving motion, failing to call the score",
       "returnFaults": "<strong>Rallies:</strong> breaking the Two-Bounce Rule, hitting out or into the net, volleying in the Kitchen, momentum carrying you into the Kitchen after a volley",
-      "otherFaults": "<strong>Other:</strong> touching the net, being hit by the ball, letting the ball bounce twice on your side, hindering an opponent, a stray ball dropping onto the court",
+      "otherFaults": "<strong>Other:</strong> touching the net, being hit by the ball, letting the ball bounce twice on your side, hindering an opponent, dropping a spare ball (for example, from your pocket) onto the court",
       "p2": "What happens after a fault: if the serving side faults, it loses the serve (in doubles, the serve passes to the next server, or it is a side out); if the receiving side faults, the serving side scores a point."
     },
     "kitchen": {
@@ -297,12 +297,12 @@
     },
     "brands": {
       "tag": "Brands",
-      "title": "Well-known brands, each with its own strengths"
+      "title": "Well-known brands, each with its own strengths (stars show Taiwan price levels)"
     },
     "twMarket": {
       "tag": "Taiwan Market",
       "title": "Where to Buy in Taiwan: Taiwan Market Prices (NT$)",
-      "p1": "In Taiwan, the main places to buy are <strong>momo shop</strong> (the most complete online store), <strong>Shopee</strong> (JNICE has an official flagship store there), <strong>Decathlon</strong> (the easiest way to get started), and brand websites such as HEAD Taiwan and MARC. For in-person shopping, JellySport and other specialist venues also sell on site.",
+      "p1": "In Taiwan, the main places to buy are <strong>momo shop</strong> (the widest online selection), <strong>Shopee</strong> (JNICE has an official flagship store there), <strong>Decathlon</strong> (the easiest way to get started), and brand websites such as HEAD Taiwan and MARC. For in-person shopping, JellySport and other specialist venues also sell on site.",
       "tipLabel": "Money-saving tip",
       "tip": "Selkirk, JOOLA and other American brands have no official distributor in Taiwan. Buying from the US through a forwarding service such as BuyAndShip is usually <strong>40–60% cheaper</strong> than buying locally in Taiwan."
     },
