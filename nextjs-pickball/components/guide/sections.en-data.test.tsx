@@ -138,6 +138,8 @@ describe("指南段落（英文語系）", () => {
 			}
 		});
 		expect(headingOf(brandsSection)).toEqual({ tag: guide.brands.tag, title: guide.brands.title });
+		// 品牌卡的星級同樣是台灣行情，英文讀者在段落標題就要看得到 Taiwan
+		expect(headingOf(brandsSection).title, "品牌段標題標示台灣價位").toContain("Taiwan");
 		brandsView.unmount();
 
 		// 台灣市場：表頭與逐列逐格
