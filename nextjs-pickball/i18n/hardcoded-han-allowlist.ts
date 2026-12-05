@@ -67,16 +67,6 @@ export const HARDCODED_HAN_ALLOWLIST: readonly HardcodedHanAllowance[] = [
 		reason: "Persisted sentinel stored in LocalStorage and D1 match slots; translated at render time",
 	},
 	{
-		path: "nextjs-pickball/hooks/useRoundStore.ts",
-		removeIn: "i18n-matchmaker-play",
-		reason: "Round store user messages are not yet converted to keys and params",
-	},
-	{
-		path: "nextjs-pickball/hooks/useRemoteRoundStore.ts",
-		removeIn: "i18n-matchmaker-play",
-		reason: "Remote round store user messages are not yet converted to keys and params",
-	},
-	{
 		path: "nextjs-pickball/components/matchmaker/",
 		removeIn: "i18n-matchmaker-data",
 		reason: "Matchmaker component copy is not translated yet; may be split into per-file entries and removed one by one",
