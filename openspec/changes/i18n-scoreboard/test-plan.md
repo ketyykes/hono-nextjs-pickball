@@ -32,6 +32,7 @@
 | Test name | Scenario | Assertion | Why first | Tier |
 |-----------|----------|-----------|-----------|------|
 | 英文語系的隊伍面板顯示英文標籤、目標分數與贏球按鈕 | 英文面板與發球指示 | `en`、雙打、我方發球、我方 3 分、`label` 傳 `en.scoreboard.teams.us`：名稱行含「Us」與「Play to 11」；按鈕文字「Won rally +」；按鈕 accessible name 以「Rally to Us」開頭且含「3 points」；分數 `aria-label` 為「Us: 3 points」；無中日韓字元 → 實作前為中文即紅；同時刪除 `TeamPanel.tsx` 允許項目使守門轉紅 | golden path | unit |
+| 英文語系的隊伍面板分數為 1 分時使用單數 | 英文面板與發球指示 | `en`、我方 1 分：分數 `aria-label` 為「Us: 1 point」、按鈕 accessible name 含「1 point」而非「1 points」 → 實作前為中文即紅（tasks 4.1 紅燈紀錄；為補 plural 單數分支新增） | TDD 紅燈 | unit |
 | 中文語系的隊伍面板與變更前逐字相同 | 中文語系維持原文 | 預設語系、`label="我方"`、我方 0 分：名稱行含「 · 11 分制」；按鈕文字「贏這球 +」、accessible name「我方贏這一球，當前 0 分」；分數 `aria-label`「我方目前 0 分」 → 實作前即綠：**regression guard** | regression guard：搬字串時鎖住中文 | unit |
 | 英文語系的發球指示顯示發球員編號與英文場邊 | 英文面板與發球指示 | `en`：`servingTeamScore=3, serverNumber=2, showServerNumber=true` → 「Server #2 · Left court」；`servingTeamScore=4, showServerNumber=false` → 「Right court」 → 實作前紅 | golden path；鎖住 `#` 為字面字元 | unit |
 | 中文語系的發球指示與變更前逐字相同 | 中文語系維持原文 | 同上兩組輸入 → 「Server #2 · 左場」「右場」 → 實作前即綠：**regression guard** | regression guard | unit |
@@ -51,7 +52,7 @@
 | 計分板的允許項目只剩 3 個逐檔永久項目且沒有待 i18n-scoreboard 移除的項目 | 計分板的允許項目只剩逐檔永久項目 | 清單無 `removeIn === "i18n-scoreboard"`；無項目涵蓋 `nextjs-pickball/components/scoreboard/`；涵蓋 `nextjs-pickball/lib/scoreboard/` 的項目恰為 `storage.ts`、`match-slots.ts`、`missing-player.ts`，皆不以 `/` 結尾、`removeIn` 皆 `null` → 於 §6 撰寫時前面各任務已逐檔刪完，執行即綠：**regression guard**（固定收窄結果） | regression guard：防止日後改回目錄項目 | unit |
 | 原始碼中寫死的漢字都在允許清單內（既有，不改檔） | 計分板的允許項目只剩逐檔永久項目 | 每個翻譯任務的 RED 刪掉該檔的逐檔項目 → 此 it 轉紅並列出該檔的行號；GREEN 搬完字串轉綠。是各任務真紅燈的一部分 | 每檔一次真紅燈 | unit |
 | 允許清單的每一項都還涵蓋含漢字的原始碼（既有，不改檔） | 計分板的允許項目只剩逐檔永久項目 | §2 收窄後 14 個逐檔項目各自仍有漢字 → 綠；若盤點錯列沒有漢字的檔即紅：**regression guard** | 核對盤點 | unit |
-| 英文計分板的面板、設定列與對話框為英文且不含中日韓字元 | 英文計分板頁不含中日韓字元 | `/en/scoreboard`：點「Rally to Us」一次，`main` 可見文字與所有 `button` 的 accessible name 不含中日韓字元；按 Reset 後 alertdialog 同樣檢查；「Won rally +」可見 | E2E 驗收（合併前 gate） | e2e |
+| 英文計分板的面板、設定列與對話框為英文且不含中日韓字元 | 英文計分板頁不含中日韓字元 | `/en/scoreboard`：點「Rally to Us」一次，`body` 內 `header` 以外的可見文字與所有 `button` 的 accessible name 不含中日韓字元（計分板頁沒有 `main` landmark）；按 Reset 後 alertdialog 同樣檢查；「Won rally +」可見 | E2E 驗收（合併前 gate） | e2e |
 
 ### Requirement: 計分板英文介面的版面
 
@@ -62,7 +63,7 @@
 | 英文綁定模式含雙打球員姓名色塊時多 viewport 零捲動 | 英文綁定模式含球員姓名色塊時零捲動 | `addInitScript` 寫入雙打計分板槽（一隊含佔位值「已離開名單」）；四種 viewport 開 `/en/scoreboard?match=<id>`：零捲動、四顆按鈕完整可見、名稱行含 `en.scoreboard.missingPlayer` | E2E 驗收（合併前 gate） | e2e |
 | 英文綁定失效畫面多 viewport 零捲動 | 英文綁定失效畫面零捲動 | 390x844、844x390 以不存在的 matchId 開啟：零捲動；「Back to matches」「Use standalone scoreboard」完整在 viewport 內 | E2E 驗收（合併前 gate） | e2e |
 | 面板內容不得貼齊邊界：底部餘量須保留安全值等既有 RWD test（`scoreboard.spec.ts`、`scoreboard-binding.spec.ts`，既有，不改檔） | 英文計分板多 viewport 零捲動 | 中文網址照舊通過 | E2E 驗收（合併前 gate）：regression guard | e2e |
-| 分數字級隨面板高度縮放而非寬度斷點（`TeamPanel.contract.test.ts`，既有，不改檔） | 英文計分板多 viewport 零捲動 | `TeamPanel.tsx` 改動後仍無 `sm|md|lg|xl:text-` → 全程綠：**regression guard** | regression guard：D11 的備案不得走寬度斷點 | unit |
+| 剝除註解後的原始碼不存在任何寬度斷點字級 class（sm:text- / md:text- / lg:text- / xl:text- / 2xl:text-）（`TeamPanel.contract.test.ts`，既有，不改檔） | 英文計分板多 viewport 零捲動 | `TeamPanel.tsx` 改動後仍無 `sm|md|lg|xl:text-` → 全程綠：**regression guard** | regression guard：D11 的備案不得走寬度斷點 | unit |
 
 ### Requirement: 已離開名單的球員依語系顯示
 
@@ -70,7 +71,7 @@
 |-----------|----------|-----------|-----------|------|
 | 綁定 seed 中查無此人的球員名稱會被辨識為已離開名單的佔位值 | 綁定 seed 的佔位名稱可被辨識 | 以 `buildMatchSlotSeed` 建立雙打 seed（`p2` 不在名單）：`isMissingPlayerName(seed.teamPlayers.us[1].name)` 為 `true`，`isMissingPlayerName("陳小美")` 為 `false` → 實作前 `@/lib/scoreboard/missing-player` 不存在即紅 | golden path：鎖住兩個 capability 的字面量一致 | unit |
 | 已離開名單的球員依語系顯示佔位文字 | 佔位名稱依語系顯示 | `teamPlayers.us = [陳小美, 佔位值]`：`en` 下色塊文字為「陳小美」與「Left the roster」、第二個色塊 `title` 為「Left the roster」；預設語系下為「已離開名單」 → 實作前英文仍顯示「已離開名單」即紅 | golden path | unit |
-| 綁定模式兩隊面板顯示球員姓名色塊等既有 it（`scoreboard-binding.test.ts` 第 300 行附近，既有，不改檔） | 綁定 seed 的佔位名稱可被辨識 | 儲存值仍為「已離開名單」 → 全程綠：**regression guard** | regression guard：零遷移 | unit |
+| 名單中找不到該球員時球員顯示資訊以替代文字呈現且不拋錯（`scoreboard-binding.test.ts`，既有，不改檔） | 綁定 seed 的佔位名稱可被辨識 | 儲存值仍為「已離開名單」 → 全程綠：**regression guard** | regression guard：零遷移 | unit |
 
 ## scoreboard-recording
 

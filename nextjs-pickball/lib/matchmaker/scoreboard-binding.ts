@@ -1,5 +1,6 @@
 import { createInitialState } from "@pickball/core/scoreboard/reducer";
 import { readMatchSlot, writeMatchSlot, clearMatchSlots } from "../scoreboard/match-slots";
+import { MISSING_PLAYER_NAME } from "@/lib/scoreboard/missing-player";
 import type { MatchSlots } from "../scoreboard/match-slots";
 import type { PlayerBadge, ScoreboardState, TeamPlayers } from "@pickball/core/scoreboard/types";
 import type { Round, RoundMatch } from "@pickball/core/matchmaker/round-types";
@@ -8,10 +9,9 @@ import { pickTextColor } from "./colors";
 import type { Player } from "@pickball/core/matchmaker/types";
 
 // 名單中找不到該球員時的替代文字（呈現替代文字，不跳過、不拋錯）。
-// 與 export-scene.ts「名單中找不到球員時以替代文字呈現」的既有判斷同構，但兩個
-// capability 各自獨立實作、不跨檔 import——export-scene.ts 的常數為 module-private，
-// 這裡重新宣告同一組字面量（沿用其措辭與色碼慣例，見 spec「隊伍球員顯示資訊」）。
-const MISSING_PLAYER_NAME = "已離開名單";
+// 佔位值由計分板端的 lib/scoreboard/missing-player.ts 定義：它會被存進計分板槽，
+// 顯示時才依語系翻譯，辨識與寫入必須共用同一個字面量。方向是 lib/matchmaker 匯入
+// lib/scoreboard（本檔原本就匯入 ../scoreboard/match-slots），不可反過來。
 
 // 替代文字球員的中性色（灰階），與真實球員的漸層調色盤區隔，一眼可辨識該格是佔位。
 const PLACEHOLDER_COLOR_FROM = "#9CA3AF";

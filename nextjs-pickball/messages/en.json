@@ -32,7 +32,143 @@
   },
   "scoreboard": {
     "metaTitle": "Scoreboard | Pickleball Guide",
-    "metaDescription": "Pickleball scorekeeper with traditional (side-out) scoring for singles and doubles"
+    "metaDescription": "Pickleball scorekeeper with traditional (side-out) scoring for singles and doubles",
+    "teams": {
+      "us": "Us",
+      "them": "Them"
+    },
+    "missingPlayer": "Left the roster",
+    "panel": {
+      "targetScore": "Play to {targetScore}",
+      "scoreLabel": "{team, select, us {Us} other {Them}}: {score, plural, one {# point} other {# points}}",
+      "winRallyLabel": "Rally to {team, select, us {Us} other {Them}}, {score, plural, one {# point} other {# points}}",
+      "winRally": "Won rally +"
+    },
+    "serve": {
+      "withServer": "Server #{serverNumber} · {side, select, right {Right court} other {Left court}}",
+      "sideOnly": "{side, select, right {Right court} other {Left court}}"
+    },
+    "feedback": {
+      "sideOut": "Side Out · {team, select, us {Our serve} other {Their serve}}",
+      "serverSwitch": "Switch to server #{serverNumber}"
+    },
+    "actions": {
+      "undoLabel": "Undo last point",
+      "undo": "Undo",
+      "resetLabel": "Reset match",
+      "reset": "Reset"
+    },
+    "resetDialog": {
+      "title": "Reset the match?",
+      "description": "The current score and serve history will be cleared, and the match will restart from 0-0.",
+      "cancel": "Cancel",
+      "confirm": "Reset"
+    },
+    "gameOver": {
+      "winner": "{winner, select, us {We win} other {They win}}",
+      "close": "Close",
+      "backToMatchmaker": "Back to matches",
+      "playAgain": "Play again"
+    },
+    "bindingNotice": {
+      "title": "This match can't be scored right now",
+      "description": "The round may have been reshuffled, or this match was deleted. Go back to the Matches page to check, or keep scoring on a standalone scoreboard that isn't linked to a match.",
+      "backToMatchmaker": "Back to matches",
+      "useStandalone": "Use standalone scoreboard"
+    },
+    "orientationHint": {
+      "message": "Turn your device sideways for the best view",
+      "dismiss": "Dismiss hint"
+    },
+    "setup": {
+      "court": "Court {courtNumber}",
+      "modeLabel": "Match format",
+      "doubles": "Doubles",
+      "singles": "Singles",
+      "firstServerLabel": "Serving first",
+      "firstServerUs": "Serve: Us",
+      "firstServerThem": "Serve: Them",
+      "roundTargetScore": "Round: play to {targetScore}",
+      "targetScoreLabel": "Target score",
+      "backToMatchmaker": "Back to matches"
+    },
+    "focus": {
+      "enter": "Enter focus mode",
+      "exit": "Exit focus mode"
+    }
+  },
+  "recording": {
+    "entry": {
+      "label": "Open recording",
+      "text": "Record"
+    },
+    "panel": {
+      "region": "Recording",
+      "timer": "Recording {elapsed} / {limit}",
+      "expand": "Expand recording window",
+      "collapse": "Collapse recording window",
+      "closeCamera": "Close camera",
+      "limitWarning": "Recording stops automatically in 2 minutes",
+      "retry": "Retry",
+      "start": "Start recording",
+      "stop": "Stop recording"
+    },
+    "quality": {
+      "label": "Quality",
+      "actual": "Actual quality {width}×{height}",
+      "fallback": "Camera doesn't support 1080p; using {width}×{height}",
+      "hint1080p": "1080p files are about twice the size of 720p; long recordings may stop if memory runs low"
+    },
+    "hints": {
+      "wakeLockUnavailable": "Can't keep the screen on; turn off auto-lock for now",
+      "stayInApp": "Don't switch apps or lock the screen while recording, or it will stop"
+    },
+    "result": {
+      "summary": "Length {duration} · about {sizeMb} MB",
+      "saveVideo": "Save video",
+      "downloadSrt": "Download captions (SRT)",
+      "saved": "Video saved",
+      "done": "Done",
+      "saveFirst": "Save or discard this video before recording another",
+      "discard": "Discard video"
+    },
+    "discardDialog": {
+      "title": "Discard this video?",
+      "description": "The video and captions will be deleted. This can't be undone.",
+      "cancel": "Cancel",
+      "confirm": "Discard video"
+    },
+    "stopReason": {
+      "limit": "Recording stopped automatically at the time limit.",
+      "interrupted": "Recording was interrupted (you left this page or the system stopped the camera). You can still save what was recorded.",
+      "leftPage": "Recording stopped when you left the scoreboard. You can still save what was recorded."
+    },
+    "cameraError": {
+      "permissionDenied": "Can't use the camera or microphone. Allow both in your browser's site settings, then retry.",
+      "notFound": "No camera found",
+      "unknown": "Couldn't open the camera. Please retry."
+    },
+    "support": {
+      "insecureContext": "Recording needs a secure (https) connection. Open the site from its https address instead.",
+      "unsupportedBrowser": "This browser doesn't support recording. Open the site in Safari or Chrome instead."
+    },
+    "leave": {
+      "title": "Recording not saved",
+      "descriptionRecording": "Leaving stops the recording. The video is kept for now, so you can save it when you return to the scoreboard; refreshing or closing the tab will lose it.",
+      "descriptionStopped": "The video is kept for now, so you can save it when you return to the scoreboard; refreshing or closing the tab will lose it.",
+      "stay": "Stay on this page",
+      "leave": "Leave anyway"
+    },
+    "gameOver": {
+      "stillRecording": "Recording is still in progress",
+      "stopAndSave": "Stop recording and save"
+    },
+    "caption": {
+      "score": "Us {us} : {them} Them",
+      "servingDoubles": "{team, select, us {Our serve} other {Their serve}} #{serverNumber} · {side, select, right {Right court} other {Left court}}",
+      "servingSingles": "{team, select, us {Our serve} other {Their serve}} · {side, select, right {Right court} other {Left court}}",
+      "finished": "Game over · {winner, select, us {We win} other {They win}}"
+    }
   },
   "tour": {
     "metaTitle": "Pickleball for Beginners · Interactive Tour | Pickleball Guide",

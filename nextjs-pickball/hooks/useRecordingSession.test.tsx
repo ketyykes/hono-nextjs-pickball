@@ -2,7 +2,7 @@ import { act, configure, renderHook } from "@testing-library/react";
 import { createInitialState } from "@pickball/core/scoreboard/reducer";
 import type { ScoreboardState } from "@pickball/core/scoreboard/types";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { describeScoreCaption } from "@/lib/scoreboard/recording/captions";
+import { describeScoreCaption } from "@/tests/zh-text/captions";
 import { createRecordingSession } from "@/lib/scoreboard/recording/session-store";
 import type { RecordingSessionDeps } from "@/lib/scoreboard/recording/session-store";
 import { useRecordingSession } from "./useRecordingSession";

@@ -2,6 +2,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { RotateToLandscapeIcon } from "@/components/icons";
 import { X } from "lucide-react";
@@ -39,6 +40,7 @@ interface OrientationHintProps {
 // 直式時顯示的提示橫幅；關閉狀態存 sessionStorage，分頁存活期間不再顯示。
 // 用 useSyncExternalStore 而非 useEffect+setState，避免 cascading render 並保留 SSR 安全
 export function OrientationHint({ visible }: OrientationHintProps) {
+	const t = useTranslations("scoreboard.orientationHint");
 	const dismissed = useSyncExternalStore(subscribe, getClientSnapshot, getServerSnapshot);
 
 	if (!visible || dismissed) return null;
@@ -50,9 +52,9 @@ export function OrientationHint({ visible }: OrientationHintProps) {
 		>
 			<span className="inline-flex items-center gap-1.5">
 				<RotateToLandscapeIcon className="size-4" />
-				建議橫向使用，體驗更好
+				{t("message")}
 			</span>
-			<Button variant="ghost" size="icon" aria-label="關閉提示" onClick={dismiss}>
+			<Button variant="ghost" size="icon" aria-label={t("dismiss")} onClick={dismiss}>
 				<X className="size-4" />
 			</Button>
 		</div>

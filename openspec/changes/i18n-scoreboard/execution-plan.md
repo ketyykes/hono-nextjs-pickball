@@ -125,7 +125,7 @@ p. 派出 subagent 之後不可結束回合；脈絡將盡就在派下一組**�
 - **required first action**：同 Stage 1。
 - **review checklist**（審查準則，不逐項勾選；實際結論見 tasks.md 各組審查紀錄）：
   - [ ] 獨立 mutation（b～d），含對照組
-  - [ ] 隊伍、場邊、勝方只以列舉值配 ICU `select` 傳遞，沒有把已翻譯的字串當參數拼句（`TeamPanel` 的 `label` 例外見 D7）
+  - [ ] 隊伍、場邊、勝方只以列舉值配 ICU `select` 傳遞，沒有把已翻譯的字串當參數拼句（`scoreLabel`／`winRallyLabel` 亦以 `team` select）
   - [ ] 翻譯函式鎖定只發生在 `start()`，沒有第二個字幕語系來源；`session-store` 未改
   - [ ] 「已離開名單」字面量在產品碼只剩 `lib/scoreboard/missing-player.ts` 一處（`export-scene.ts` 屬 L6 不計），`scoreboard-binding.ts` 改為匯入
   - [ ] 沒有為英文加寬度斷點字級；`TeamPanel.contract.test.ts` 仍有效

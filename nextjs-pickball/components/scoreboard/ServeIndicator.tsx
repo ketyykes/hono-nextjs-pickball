@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { getServeSide } from "@pickball/core/scoreboard/rules";
 import type { ServerNumber } from "@pickball/core/scoreboard/types";
 
@@ -14,13 +15,12 @@ export function ServeIndicator({
 	showServerNumber,
 }: ServeIndicatorProps) {
 	const side = getServeSide(servingTeamScore);
-	const sideLabel = side === "right" ? "右場" : "左場";
+	const t = useTranslations("scoreboard.serve");
 	return (
 		<div className="flex items-center gap-2 text-sm text-muted-foreground">
 			<span className="inline-block h-2 w-2 rounded-full bg-lime-400" aria-hidden />
 			<span>
-				{showServerNumber ? `Server #${serverNumber} · ` : ""}
-				{sideLabel}
+				{showServerNumber ? t("withServer", { serverNumber, side }) : t("sideOnly", { side })}
 			</span>
 		</div>
 	);

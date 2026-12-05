@@ -152,7 +152,7 @@ key 結構（深度 ≤ 3）：
 ### Decision D7: 元件文案的 ICU 形狀
 
 **Choice**:
-- 隊伍、場邊、勝方一律以列舉值配 ICU `select`（`{team, select, us {...} other {...}}`），不傳已翻譯的隊名當參數。例外：`panel.scoreLabel` 與 `panel.winRallyLabel` 的 `{team}` 是 `TeamPanel` 收到的 `label` prop（`Scoreboard` 已用 `t("teams.us")` 翻好），因為面板是共用元件、只知道 label。
+- 隊伍、場邊、勝方一律以列舉值配 ICU `select`（`{team, select, us {...} other {...}}`），不傳已翻譯的隊名當參數。`panel.scoreLabel` 與 `panel.winRallyLabel` 也遵守此規則：`TeamPanel` 本來就有 `team` prop，兩個 key 以 `{team, select, us {…} other {…}}` 取隊名，傳 `team` 列舉值；`label` prop 只用於名稱行顯示（其唯一來源是 `Scoreboard` 的 `t("teams.us")`／`t("teams.them")`，無隊名、球員名等其他來源）。
 - 分數在 `scoreLabel`／`winRallyLabel` 英文用 `plural`（`{score, plural, one {# point} other {# points}}`）；中文維持「{score} 分」。
 - 數字參數（比分、發球員編號、場地編號、目標分數、解析度寬高、檔案大小 MB）一律用不帶格式的 `{x}`，輸出與現行 `${x}` 樣板相同、不分組：解析度 `1920` 若帶 `number` 會變 `1,920`；檔案大小現行為 `Math.round(...)` 直接輸出，帶 `number` 時超過 999 MB 會在中文多出千分位逗號而破壞逐字相同（720p／1080p 的碼率上限約 300／450 MB，但 iPhone 不保證遵守 `videoBitsPerSecond`）。計時 `elapsed`／`limit` 由既有 `formatClock` 產生 `mm:ss` 字串。
 - `LeaveConfirmDialog` 的兩種說明各為一則完整句子（`descriptionRecording`、`descriptionStopped`），不再以 `KEEP_NOTICE` 串接。
@@ -224,8 +224,8 @@ key 結構（深度 ≤ 3）：
 | `scoreboard.teams.them` | 對方 | Them |
 | `scoreboard.missingPlayer` | 已離開名單 | Left the roster |
 | `scoreboard.panel.targetScore` | {targetScore} 分制 | Play to {targetScore} |
-| `scoreboard.panel.scoreLabel` | {team}目前 {score} 分 | {team}: {score, plural, one {# point} other {# points}} |
-| `scoreboard.panel.winRallyLabel` | {team}贏這一球，當前 {score} 分 | Rally to {team}, {score, plural, one {# point} other {# points}} |
+| `scoreboard.panel.scoreLabel` | {team, select, us {我方} other {對方}}目前 {score} 分 | {team, select, us {Us} other {Them}}: {score, plural, one {# point} other {# points}} |
+| `scoreboard.panel.winRallyLabel` | {team, select, us {我方} other {對方}}贏這一球，當前 {score} 分 | Rally to {team, select, us {Us} other {Them}}, {score, plural, one {# point} other {# points}} |
 | `scoreboard.panel.winRally` | 贏這球 + | Won rally + |
 | `scoreboard.serve.withServer` | Server #{serverNumber} · {side, select, right {右場} other {左場}} | Server #{serverNumber} · {side, select, right {Right court} other {Left court}} |
 | `scoreboard.serve.sideOnly` | {side, select, right {右場} other {左場}} | {side, select, right {Right court} other {Left court}} |
@@ -289,14 +289,14 @@ key 結構（深度 ≤ 3）：
 | `recording.discardDialog.description` | 影片與字幕都會刪除，無法復原。 | The video and captions will be deleted. This can't be undone. |
 | `recording.discardDialog.cancel` | 取消 | Cancel |
 | `recording.discardDialog.confirm` | 放棄影片 | Discard video |
-| `recording.stopReason.limit` | 已達錄影時間上限，已自動停止 | Reached the recording time limit and stopped automatically |
-| `recording.stopReason.interrupted` | 錄影已中斷（離開了此頁面或相機被系統停止），已錄到的部分仍可存檔 | Recording was interrupted (you left this page or the system stopped the camera). You can still save what was recorded |
-| `recording.stopReason.leftPage` | 離開計分板時錄影已自動停止，已錄到的部分仍可存檔 | Recording stopped when you left the scoreboard. You can still save what was recorded |
-| `recording.cameraError.permissionDenied` | 無法使用相機或麥克風：請在瀏覽器的網站設定允許相機與麥克風後重試 | Can't use the camera or microphone. Allow both in your browser's site settings, then retry |
+| `recording.stopReason.limit` | 已達錄影時間上限，已自動停止 | Recording stopped automatically at the time limit. |
+| `recording.stopReason.interrupted` | 錄影已中斷（離開了此頁面或相機被系統停止），已錄到的部分仍可存檔 | Recording was interrupted (you left this page or the system stopped the camera). You can still save what was recorded. |
+| `recording.stopReason.leftPage` | 離開計分板時錄影已自動停止，已錄到的部分仍可存檔 | Recording stopped when you left the scoreboard. You can still save what was recorded. |
+| `recording.cameraError.permissionDenied` | 無法使用相機或麥克風：請在瀏覽器的網站設定允許相機與麥克風後重試 | Can't use the camera or microphone. Allow both in your browser's site settings, then retry. |
 | `recording.cameraError.notFound` | 找不到可用的相機 | No camera found |
-| `recording.cameraError.unknown` | 無法開啟相機，請重試 | Couldn't open the camera. Please retry |
-| `recording.support.insecureContext` | 錄影需要安全連線（https），請改用正式網址開啟 | Recording needs a secure (https) connection. Open the site's official address instead |
-| `recording.support.unsupportedBrowser` | 此瀏覽器不支援錄影，請改用 Safari 或 Chrome 開啟 | This browser doesn't support recording. Open the site in Safari or Chrome instead |
+| `recording.cameraError.unknown` | 無法開啟相機，請重試 | Couldn't open the camera. Please retry. |
+| `recording.support.insecureContext` | 錄影需要安全連線（https），請改用正式網址開啟 | Recording needs a secure (https) connection. Open the site from its https address instead. |
+| `recording.support.unsupportedBrowser` | 此瀏覽器不支援錄影，請改用 Safari 或 Chrome 開啟 | This browser doesn't support recording. Open the site in Safari or Chrome instead. |
 | `recording.leave.title` | 錄影尚未存檔 | Recording not saved |
 | `recording.leave.descriptionRecording` | 離開後錄影會停止。影片會暫時保留，回到計分板就能存檔；重新整理或關閉分頁則會遺失。 | Leaving stops the recording. The video is kept for now, so you can save it when you return to the scoreboard; refreshing or closing the tab will lose it. |
 | `recording.leave.descriptionStopped` | 影片會暫時保留，回到計分板就能存檔；重新整理或關閉分頁則會遺失。 | The video is kept for now, so you can save it when you return to the scoreboard; refreshing or closing the tab will lose it. |
@@ -394,8 +394,44 @@ key 結構（深度 ≤ 3）：
 4. **`i18n/message-descriptor.ts`**：由本棒建立，形狀見 D2，L6 沿用不改。
 5. **`lib/scoreboard/missing-player.ts`**：L6 的 `export-scene.ts` 也有「已離開名單」常數，可改用此檔（不違反單向相依）；本棒不動 `export-scene.ts`。英文譯名「Left the roster」已收錄術語表（計分板與匯出圖共用）。
 6. **譯名**：術語整合已定案——「先發球方」為 Serving first（不用 First server）；按鈕「返回對戰／回到對戰頁」為 Back to matches，`bindingNotice.description` 內文指該頁寫 the Matches page；Reset match 與字幕 Game over 並存。「新增術語」表已收錄進 runbook 術語表「Wave 3 追加」。
-7. （apply 期回填）tasks 1.2 對齊結果、1.3 Context7 查證結論。
+7. **§1.2 對齊結果（leader，2026-12-05，分支起點 `5e231c5`；L1～L3 已合併封存，Wave 3 其他棒尚未合併）**：
+   - ① 以 python 比對 delta 與主 spec `openspec/specs/i18n/spec.md`「client 元件只收到所需的 namespace」：主 spec 原有 6 個 Scenario（pickMessages、登記表、頁面 HTML、首頁、errors 登記、errors 翻譯）在 delta 中**逐字相同、無遺失**；delta 依 Wave 3 裁定在最前面加「登記的範圍」（四個範圍，`scoreboard` 為 `sync`、`scoreboard`、`recording`；驗收文字為中性寫法，不含 task 編號），最後加本棒兩個 Scenario。本文 **415 字**（主 spec 現為 498 字），≤ 500。主 spec 未被他棒改成同一結構，delta 不需改。
+   - ② `i18n/client-namespaces.ts` 的 `scoreboard` 為 `["sync"]`；兩份翻譯檔頂層為 `site`、`notFound`、`health`、`login`、`scoreboard`、`tour`、`quiz`、`navbar`、`account`、`sync`、`localFallback`、`errors`，`scoreboard` 只有 `metaTitle`、`metaDescription`，無 `recording`；允許清單 `components/scoreboard/`、`lib/scoreboard/` 兩個目錄項目皆 `removeIn: "i18n-scoreboard"`；`i18n/message-descriptor.ts`、`i18n/client-namespaces-scoreboard.test.ts` 不存在；`tests/zh-text/` 只有 `sync-status.ts`。全部與預期相符。
+   - ③ 以 `hardcodedHan` 同一套 AST 規則（node＋專案的 typescript）重算盤點表：10 個元件檔、`lib/scoreboard/**` 15 檔、`scoreboard-binding.ts` 的總行數、漢字行數與行號**與表格完全相同**，無漂移。
+   - `DO_NOT_TRACK=1 openspec validate i18n-scoreboard --strict` exit 0。
+8. **§1.3 查證結果（leader，2026-12-05；Context7 `/amannn/next-intl` 現行文件〔無 4.16.3 專屬索引〕＋暫存檔實測，暫存檔與暫時加入的翻譯 key 皆已刪除、未 commit）**：與 design 全部一致，不需回報 coordinator。
+   - ① 型別：暫時在兩份翻譯檔加入 `recording.caption` 四個 key 後，暫存檔以 `useTranslations("recording.caption")` 取翻譯函式、`type CaptionKey = keyof (typeof zhTW)["recording"]["caption"]`、`d: MessageDescriptor<CaptionKey>`（`params?: Readonly<Record<string, string | number>>`）呼叫 `t(d.key, d.params)`，`tsc --noEmit -p nextjs-pickball` exit 0；翻譯函式型別可寫成 `ReturnType<typeof useTranslations<"recording.caption">>`（供 hook 的 ref 使用）；對照組 `t("nope")` 以 `@ts-expect-error` 標記仍 exit 0，證明 key 受型別檢查。
+   - ② ICU：`createTranslator` 實測 `select` 分支內的 `#` 為字面字元——`zh-TW` `servingDoubles`（`team: "them", serverNumber: 2, side: "left"`）→「對方發球 #2 · 左場」（與現行 `describeScoreCaption` 樣板相同）、`en` →「Their serve #2 · Left court」；`finished`（`winner: "us"`）→「比賽結束 · 我方獲勝」／「Game over · We win」。`en` 的 `{team}: {score, plural, one {# point} other {# points}}` 對 1、3 輸出「Us: 1 point」「Us: 3 points」；`zh-TW`「{team}目前 {score} 分」輸出「Us目前 3 分」（參數原樣插入）。Context7 文件：`plural` 的 `#` 依語系格式化數字（3580 →「3,580」），本棒分數不會到四位數，不影響。後經第 1 輪 verify 改為 select（`6aa0714`）。
+   - ③ 不帶格式的數字參數：`{width}×{height}` 以 1920、1080 輸出「1920×1080」，`{sizeMb}` 以 1234 輸出「1234」，皆不分組（Context7 文件同述：`{count}` 原樣輸出、`{count, number}` 才分組），與 D7 一致。
+
+9. **apply 期 spec 修正（leader，2026-12-05，E 組）**：scoreboard delta Scenario「英文計分板頁不含中日韓字元」與 test-plan 對應列原寫「`main` 的可見文字」，但計分板頁（`Scoreboard.tsx` 根節點為 `div`、`app/[locale]/scoreboard/page.tsx` 與 `app/site-document.tsx` 皆無 `<main>`）沒有 `main` landmark，照寫的 E2E 在 gate 必失敗（`locator("main")` 找不到元素）。改為「`body` 內 `header` 以外的可見文字」，同時符合 runbook Wave 3「審查後追加裁定 ③」（英文 E2E 的中日韓檢查先排除 `header`）；檢查範圍只有擴大、驗收意圖不變。不在本棒為計分板加 `main`（會動版面結構與既有 E2E）。
 
 ## Verify 處置紀錄
 
-（apply 後 verify 各輪結果寫在這裡。）
+### 第 1 輪（0／0／3）
+
+- **S1（suggestion，實作）** D7 例外「面板只知道 label」不成立：`TeamPanel` 本來就有 `team` prop，`label` 只來自 `Scoreboard` 的 `t("teams.us")`／`t("teams.them")`。處置：修正，`scoreLabel`／`winRallyLabel` 改 `{team, select, us {…} other {…}}`，D7 與英文文案表同步（`6aa0714`、`4697d5d`）。
+- **S2（suggestion，en.json）** 兩句英文缺句尾句點，`limit`、`insecureContext` 措辭不順。處置：修正（`0e4a99d`），不動 `zh-TW.json`。
+- **S3（suggestion，test-plan）** 缺「分數為 1 分時使用單數」一列。處置：修正，標為 TDD 紅燈（`4697d5d`）。
+
+### 第 2 輪（0／1／2）
+
+- **W1（warning，測試）** S1 的 refactor 後 `Scoreboard.en` 抓不到 `teams.us`／`teams.them` 對調。處置：修正，改以所屬面板同時斷言名稱行與 aria-label（含 Them 分支）；mutation 實跑轉紅後還原，標為 regression guard（`8867bf2`；紀錄 `2bee498`）。
+- **S1（suggestion，文件）** execution-plan 與 design §8 ② 仍提 D7 的 `label` 例外。處置：修正（`2bee498`）。
+- **S2（suggestion，註解）** `TeamPanel.tsx` 註解指向舊的 `MISSING_PLAYER_NAME` 位置。處置：改指 `lib/scoreboard/missing-player.ts`（`aa9d4bb`）。
+
+### 第 3 輪（0／0／2）
+
+- **S1（suggestion，測試）** 中文隊伍面板測試只覆蓋 `us` 分支。處置：修正，追加 `team="them"` 的逐字斷言；mutation（`other {對方}` 改 `{對手}`）轉紅後還原，標為 regression guard（`f748502`）。
+- **S2（suggestion，文件）** 本節仍為預設文字。處置：補三輪紀錄（本次 docs commit）。
+
+### 第 4 輪（0／0／1）
+
+- S1（suggestion，test-plan）：兩列既有 regression guard 的 Test name 欄寫成主 spec 的 Scenario 名稱而非實際 it 名稱 → 改為 `TeamPanel.contract.test.ts`「剝除註解後的原始碼不存在任何寬度斷點字級 class（…）」與 `scoreboard-binding.test.ts`「名單中找不到該球員時球員顯示資訊以替代文字呈現且不拋錯」（coordinator 直接修正，只改文件）。
+
+### 不改的項目
+
+- 英文短提示（如「No camera found」）不加句點，狀態說明（兩句以上）加句點：刻意的風格分法，與既有英文文案一致。
+- 範圍外交接：L6 四檔寫死「已離開名單」、`ServeIndicator.tsx` 未標 `"use client"`，由 coordinator 記入 runbook。
+
+verify 各輪：0／0／3 → 0／1／2 → 0／0／2。

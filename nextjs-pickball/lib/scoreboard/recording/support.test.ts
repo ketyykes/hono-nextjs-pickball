@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { detectRecordingSupport, RECORDING_SUPPORT_MESSAGES } from "./support";
+import { RECORDING_SUPPORT_MESSAGES } from "@/tests/zh-text/recording-support";
+import { detectRecordingSupport } from "./support";
 
 const fullEnv = {
 	isSecureContext: true,

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import {
 	AlertDialog,
@@ -33,6 +34,8 @@ export function ActionBar({
 	onOpenRecording,
 	recordingOpen = false,
 }: ActionBarProps) {
+	const t = useTranslations("scoreboard");
+	const tRecording = useTranslations("recording");
 	const [confirmOpen, setConfirmOpen] = useState(false);
 	return (
 		// 專注模式時收為浮動縮小版，把整列的固定高度讓給分數面板。
@@ -46,41 +49,41 @@ export function ActionBar({
 					: "gap-4 border-t border-border px-4 py-3",
 			)}
 		>
-			<Button variant="outline" disabled={!canUndo} onClick={onUndo} aria-label="撤銷上一分">
+			<Button variant="outline" disabled={!canUndo} onClick={onUndo} aria-label={t("actions.undoLabel")}>
 				<Undo2 className="mr-2 size-4" />
-				Undo
+				{t("actions.undo")}
 			</Button>
-			<Button variant="outline" onClick={() => setConfirmOpen(true)} aria-label="重置比賽">
+			<Button variant="outline" onClick={() => setConfirmOpen(true)} aria-label={t("actions.resetLabel")}>
 				<RotateCcw className="mr-2 size-4" />
-				重置
+				{t("actions.reset")}
 			</Button>
 			{onOpenRecording && (
 				<Button
 					variant="outline"
 					onClick={onOpenRecording}
-					aria-label="開啟錄影"
+					aria-label={tRecording("entry.label")}
 					aria-expanded={recordingOpen}
 				>
 					<Video className="mr-2 size-4" />
-					錄影
+					{tRecording("entry.text")}
 				</Button>
 			)}
 			<AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
 				<AlertDialogContent>
 					<AlertDialogHeader>
-						<AlertDialogTitle>確定要重置比賽？</AlertDialogTitle>
+						<AlertDialogTitle>{t("resetDialog.title")}</AlertDialogTitle>
 						<AlertDialogDescription>
-							目前的分數與發球紀錄將會清空，比賽回到 0-0 起手。
+							{t("resetDialog.description")}
 						</AlertDialogDescription>
 					</AlertDialogHeader>
 					<AlertDialogFooter>
-						<AlertDialogCancel>取消</AlertDialogCancel>
+						<AlertDialogCancel>{t("resetDialog.cancel")}</AlertDialogCancel>
 						<AlertDialogAction
 							onClick={() => {
 								onReset();
 							}}
 						>
-							確定重置
+							{t("resetDialog.confirm")}
 						</AlertDialogAction>
 					</AlertDialogFooter>
 				</AlertDialogContent>

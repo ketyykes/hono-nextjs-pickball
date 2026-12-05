@@ -1,8 +1,10 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { ServeIndicator } from "@/components/scoreboard/ServeIndicator";
 import { cn } from "@/lib/utils";
+import { isMissingPlayerName } from "@/lib/scoreboard/missing-player";
 import type { ScoreboardState, Team } from "@pickball/core/scoreboard/types";
 
 interface TeamPanelProps {
@@ -15,6 +17,10 @@ interface TeamPanelProps {
 
 // 單隊面板：分數、發球指示（僅當該隊在發球時顯示）、「贏這球+」按鈕
 export function TeamPanel({ team, label, state, disabled, onWinRally }: TeamPanelProps) {
+	const t = useTranslations("scoreboard");
+	// 儲存值是固定的佔位字串，顯示時才依語系換成當前語言的文字
+	const displayBadgeName = (name: string) =>
+		isMissingPlayerName(name) ? t("missingPlayer") : name;
 	const score = state.scores[team];
 	const isServing = state.servingTeam === team;
 	return (
@@ -72,27 +78,27 @@ export function TeamPanel({ team, label, state, disabled, onWinRally }: TeamPane
 									// key 取 index 而非 badge.name：PlayerBadge 沒有 id 欄位，而 name 不保證
 									// 唯一——同名球員（PlayerSchema 對 name 無唯一性約束），或雙打某隊兩人
 									// 都已離開名單時（兩筆的 name 皆為固定替代文字「已離開名單」，見
-									// lib/matchmaker/scoreboard-binding.ts 的 MISSING_PLAYER_NAME），
+									// lib/scoreboard/missing-player.ts 的 MISSING_PLAYER_NAME），
 									// 同層就會出現重複 key。本清單是純靜態渲染（長度固定 1～2，不新增、
 									// 不刪除、不排序），index 與該筆資料的對應恆定，是此處安全的鍵。
 									key={index}
-									title={badge.name}
+									title={displayBadgeName(badge.name)}
 									className="max-w-24 truncate rounded-full px-2 py-0.5 text-[0.6rem] normal-case tracking-normal"
 									style={{
 										background: `linear-gradient(135deg, ${badge.colorFrom}, ${badge.colorTo})`,
 										color: badge.foreground,
 									}}
 								>
-									{badge.name}
+									{displayBadgeName(badge.name)}
 								</span>
 							))}
 						</span>
 					)}
-					<span className="opacity-70"> · {state.targetScore} 分制</span>
+					<span className="opacity-70"> · {t("panel.targetScore", { targetScore: state.targetScore })}</span>
 				</div>
 				<div
 					aria-live="polite"
-					aria-label={`${label}目前 ${score} 分`}
+					aria-label={t("panel.scoreLabel", { team, score })}
 					className={cn(
 						// leading-none 必須排在 text-* 之後。twMerge 把「所有 text-{size}」
 						// 與「所有 leading-*」歸為同一衝突群組並套用「後者覆蓋前者」——
@@ -123,10 +129,10 @@ export function TeamPanel({ team, label, state, disabled, onWinRally }: TeamPane
 					size="lg"
 					disabled={disabled}
 					onClick={onWinRally}
-					aria-label={`${label}贏這一球，當前 ${score} 分`}
+					aria-label={t("panel.winRallyLabel", { team, score })}
 					className="bg-lime-400 text-slate-900 hover:bg-lime-300"
 				>
-					贏這球 +
+					{t("panel.winRally")}
 				</Button>
 			</div>
 		</div>

@@ -1,5 +1,7 @@
 import { getServeSide } from "@pickball/core/scoreboard/rules";
 import type { ScoreboardState, Team } from "@pickball/core/scoreboard/types";
+import type { MessageDescriptor } from "@/i18n/message-descriptor";
+import type zhTW from "@/messages/zh-TW.json";
 
 /** 錄影開始後某一刻的字幕記錄（毫秒為相對錄影開始的時間）。 */
 export interface CaptionRecord {
@@ -13,21 +15,36 @@ export interface CaptionCue {
 	text: string;
 }
 
-const TEAM_LABEL: Record<Team, string> = { us: "我方", them: "對方" };
+/** 字幕可用的翻譯 key（限定在 recording.caption namespace 內）。 */
+export type CaptionKey = keyof (typeof zhTW)["recording"]["caption"];
 
-/** 字幕文字固定兩行；以「我方」「對方」稱呼，不帶球員姓名。 */
-export function describeScoreCaption(state: ScoreboardState): string {
+/**
+ * 字幕文字固定兩行（比分行、發球或結束行），以「我方」「對方」稱呼，不帶球員姓名。
+ * 這裡只決定 key 與語言中立的參數，實際文字由 hook 以當下語系翻譯，
+ * 因為中英文語序不同，不能在此拼字串。
+ */
+export function describeScoreCaption(
+	state: ScoreboardState,
+): readonly [MessageDescriptor<CaptionKey>, MessageDescriptor<CaptionKey>] {
 	const { us, them } = state.scores;
-	const scoreLine = `我方 ${us} : ${them} 對方`;
+	const scoreLine: MessageDescriptor<CaptionKey> = { key: "score", params: { us, them } };
 
 	if (state.status === "finished") {
 		const winner: Team = state.winner ?? (us > them ? "us" : "them");
-		return `${scoreLine}\n比賽結束 · ${TEAM_LABEL[winner]}獲勝`;
+		return [scoreLine, { key: "finished", params: { winner } }];
 	}
 
-	const side = getServeSide(state.scores[state.servingTeam]) === "right" ? "右場" : "左場";
-	const serverLabel = state.mode === "doubles" ? ` #${state.serverNumber}` : "";
-	return `${scoreLine}\n${TEAM_LABEL[state.servingTeam]}發球${serverLabel} · ${side}`;
+	const side = getServeSide(state.scores[state.servingTeam]);
+	if (state.mode === "doubles") {
+		return [
+			scoreLine,
+			{
+				key: "servingDoubles",
+				params: { team: state.servingTeam, serverNumber: state.serverNumber, side },
+			},
+		];
+	}
+	return [scoreLine, { key: "servingSingles", params: { team: state.servingTeam, side } }];
 }
 
 /**
