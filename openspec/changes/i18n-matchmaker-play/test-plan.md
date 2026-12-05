@@ -130,6 +130,9 @@
 |-----------|----------|-----------|-----------|------|
 | 英文語系下參賽者卡片的性別、強度與操作按鈕為英文（`components/matchmaker/PlayerCard.en.test.tsx`） | 英文語系下參賽者卡片 | 暫停出場、female、3.25：含以 `{gender:"female", rating:"3.25"}` 渲染的 `playerSummary`，且含 `en.matchmakerLabels.gender.female` 的值；`players.card.sittingOut` 可見；按鈕 `bringBack`、`edit`、`delete`；卡片文字移除姓名後不命中 `CJK_PATTERN` | TDD（真紅） | unit |
 | 英文語系下刪除確認對話框為英文並帶入參賽者姓名（`components/matchmaker/PlayerList.en.test.tsx`） | 英文語系下刪除確認對話框 | 點 `Alex` 的刪除按鈕後 `alertdialog` 標題 `players.list.deleteTitle`、說明為以 `{name:"Alex"}` 渲染的 `deleteConfirm`、按鈕 `cancel`／`confirmDelete`；對話框文字不命中 `CJK_PATTERN` | TDD（真紅） | unit |
+| 英文語系下性別摘要三種性別各自為英文（`components/matchmaker/PlayerCard.en.test.tsx`） | 英文語系下參賽者卡片 | male／female／other 三位參賽者各自渲染：摘要 `toBe` 以 `{gender:<列舉值>, rating}` 渲染的 `playerSummary`，且以 `en.matchmakerLabels.gender.<值>` 開頭 | TDD（真紅，apply 期追加：L4 verify 教訓「select 每個分支都要渲染斷言」） | unit |
+| 中文語系下參賽者卡片的性別摘要與操作按鈕各分支與變更前逐字相同（`components/matchmaker/PlayerRoster.zh.test.tsx`） | 英文語系下參賽者卡片（中文對照） | 「男／女／其他 · 強度 x.xx」逐字；暫停出場與出場中兩種狀態的「恢復出場」「設為暫停」、「暫停出場」標示、「編輯」「刪除」逐字 | regression guard（apply 期追加：既有測試沒有 PlayerCard 的中文斷言；加入即綠） | unit |
+| 中文語系下刪除確認對話框與變更前逐字相同（`components/matchmaker/PlayerRoster.zh.test.tsx`） | 英文語系下刪除確認對話框（中文對照） | 標題「刪除參賽者」、說明「確定要刪除「<姓名>」嗎？此操作無法復原。」、按鈕「取消」「確定刪除」逐字 | regression guard（apply 期追加；加入即綠） | unit |
 | 英文參賽者頁的標題、人數、新增與重置對話框為英文（`tests/e2e/i18n/matchmaker-play.spec.ts`） | 英文參賽者頁 | 1 位英文姓名參賽者：`h1` 為 `players.page.title`；人數為 `count`=1 的英文單數形；開新增 Dialog 標題／說明為 `players.dialog.addTitle`／`addDescription`；開重置對話框標題 `players.reset.title`；`main` 與兩個對話框 `innerText` 不命中 `CJK_PATTERN` | E2E 驗收（合併前 gate） | e2e |
 | 英文參賽者頁的空名單狀態為英文（同檔） | 英文空名單 | 空名單：`players.empty.title`、`description`、`addFirst` 可見；人數為 `count`=0 的英文 | E2E 驗收（合併前 gate） | e2e |
 | 英文參賽者頁在 320 與 375 寬度下不產生水平捲動且按鈕文字不溢出（同檔） | 英文參賽者頁在窄螢幕不溢出 | 320、375 各一次：頁面無水平捲動；參賽者卡片按鈕與 Dialog 內三顆快速帶入按鈕 `scrollWidth <= clientWidth` | E2E 驗收（合併前 gate） | e2e |
@@ -142,6 +145,8 @@
 | 英文語系下驗證錯誤訊息為英文（同檔） | 英文語系下驗證錯誤訊息 | 依序送出空姓名、強度 9、非數字強度：`role="alert"`（或既有錯誤區）文字依序為 `errorName`、`errorRatingRange`、`errorRatingNotNumber`，不命中 `CJK_PATTERN` | TDD（真紅） | unit |
 | 英文語系下新增模式的分級表提示與連結為英文且另開分頁（同檔） | 英文語系下分級表提示與連結 | 提示段落 `textContent` 不命中 `CJK_PATTERN`；連結可及名稱以 `levelsHint` 中 `<link>` 與 `<srOnly>` 之間的文字開頭、含 `<srOnly>` 內文字；`href="/#levels"`、`target="_blank"`、`rel` 含 `noopener` | TDD（真紅） | unit |
 | 新增模式在強度分數下方提示參考實力分級表並另開分頁；編輯模式不顯示實力分級表提示；表單提供新手 1.00、初中階 3.00、半職業 5.00 三顆快速帶入按鈕（`PlayerForm.test.tsx`） | 中文表單與提示逐字不變 | 既有斷言不變（`t.rich` 產出的 DOM 與現況相同） | regression guard（既有、零修改） | unit |
+| 中文語系下表單欄位、性別選項與驗證錯誤各分支與變更前逐字相同（`components/matchmaker/PlayerRoster.zh.test.tsx`） | 中文表單與提示逐字不變 | 欄位標籤、placeholder、性別三個選項、可由 UI 觸發的三則驗證錯誤（空姓名、強度超出範圍、非數字）逐字 | regression guard（apply 期追加：既有測試未涵蓋這些中文分支；加入即綠） | unit |
+| 中文語系下編輯模式的送出按鈕為儲存變更（`components/matchmaker/PlayerRoster.zh.test.tsx`） | 中文表單與提示逐字不變 | edit 模式送出按鈕「儲存變更」逐字 | regression guard（apply 期追加；加入即綠） | unit |
 | 英文語系的實力分級表連結帶 /en 前綴（`tests/e2e/i18n/routing.spec.ts`） | 英文參賽者頁的分級表連結帶語系前綴 | 查詢改用 `en.json` 的值（design 變動清單第 6 項）；href、target 斷言不變 | E2E 驗收（合併前 gate）；既有 test 改查詢 | e2e |
 
 ### Requirement: 英文快速帶入名稱與英文實力分級表一致

@@ -303,7 +303,7 @@ p. 派出 subagent 之後不可結束回合。脈絡將盡時，在派下一組*
   - [ ] 同一個中文標籤只對應一個 key（例如「取消」在 `players.form`、`players.list`、`players.reset` 各一份，屬刻意分屬不同元件，但不得有兩個 namespace 都定義隊名或性別）
   - [ ] `matchmakerLabels` 的 key 命名可直接給 L6 沿用；`nextjs-pickball/CLAUDE.md` 已記載
   - [ ] `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball diff main...HEAD --stat` ⊆ proposal Impact；主 spec、schemas、`docs/`、lockfile、`packages/` 皆無改動
-  - [ ] 前端單元測試檔數＝基線＋12、i18n project E2E＝基線＋7（見 tasks 7.2、7.5）；既有測試檔只動 design 清單的 6 項
+  - [ ] 前端單元測試檔數＝基線＋13（apply 期 C 組追加 `PlayerRoster.zh.test.tsx`）、i18n project E2E＝基線＋7（見 tasks 7.2、7.5）；既有測試檔只動 design 清單的 6 項
 - **SHALL NOT**：重審單一 task 的細節。
 
 ## Escalation

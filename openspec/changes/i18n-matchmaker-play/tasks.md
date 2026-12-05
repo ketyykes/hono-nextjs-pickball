@@ -312,10 +312,10 @@ Depends on: §6
   - `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball -r exec tsc --noEmit` exit 0。
   - 雙鎖跑 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball lint`：0 errors，warning 不多於 1.1 基線。
 - [ ] 7.2 驗收（指令）：雙鎖跑 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball test`，三個 workspace 全綠。
-  - 前端測試檔數＝1.1 基線＋12。新增檔為：
+  - 前端測試檔數＝1.1 基線＋13（apply 期 C 組追加中文分支 regression guard 檔 `PlayerRoster.zh`）。新增檔為：
     - `round-store-failure.keys`、`section-nav.keys`、`MatchmakerTabs.en`
     - `RoundControls.en`、`CourtCard.en`、`RestingPanel.en`、`RoundTimerBanner.en`
-    - `skillLevels.en`、`PlayerForm.en`、`PlayerCard.en`、`PlayerList.en`
+    - `skillLevels.en`、`PlayerForm.en`、`PlayerCard.en`、`PlayerList.en`、`PlayerRoster.zh`
     - `hardcoded-han-matchmaker`
   - 後端與核心檔數不變。
 - [ ] 7.3 驗收（指令）：清 `.next` 後雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball build`。
