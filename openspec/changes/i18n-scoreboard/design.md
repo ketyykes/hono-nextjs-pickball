@@ -394,7 +394,15 @@ key 結構（深度 ≤ 3）：
 4. **`i18n/message-descriptor.ts`**：由本棒建立，形狀見 D2，L6 沿用不改。
 5. **`lib/scoreboard/missing-player.ts`**：L6 的 `export-scene.ts` 也有「已離開名單」常數，可改用此檔（不違反單向相依）；本棒不動 `export-scene.ts`。英文譯名「Left the roster」已收錄術語表（計分板與匯出圖共用）。
 6. **譯名**：術語整合已定案——「先發球方」為 Serving first（不用 First server）；按鈕「返回對戰／回到對戰頁」為 Back to matches，`bindingNotice.description` 內文指該頁寫 the Matches page；Reset match 與字幕 Game over 並存。「新增術語」表已收錄進 runbook 術語表「Wave 3 追加」。
-7. （apply 期回填）tasks 1.2 對齊結果、1.3 Context7 查證結論。
+7. **§1.2 對齊結果（leader，2026-12-05，分支起點 `5e231c5`；L1～L3 已合併封存，Wave 3 其他棒尚未合併）**：
+   - ① 以 python 比對 delta 與主 spec `openspec/specs/i18n/spec.md`「client 元件只收到所需的 namespace」：主 spec 原有 6 個 Scenario（pickMessages、登記表、頁面 HTML、首頁、errors 登記、errors 翻譯）在 delta 中**逐字相同、無遺失**；delta 依 Wave 3 裁定在最前面加「登記的範圍」（四個範圍，`scoreboard` 為 `sync`、`scoreboard`、`recording`；驗收文字為中性寫法，不含 task 編號），最後加本棒兩個 Scenario。本文 **415 字**（主 spec 現為 498 字），≤ 500。主 spec 未被他棒改成同一結構，delta 不需改。
+   - ② `i18n/client-namespaces.ts` 的 `scoreboard` 為 `["sync"]`；兩份翻譯檔頂層為 `site`、`notFound`、`health`、`login`、`scoreboard`、`tour`、`quiz`、`navbar`、`account`、`sync`、`localFallback`、`errors`，`scoreboard` 只有 `metaTitle`、`metaDescription`，無 `recording`；允許清單 `components/scoreboard/`、`lib/scoreboard/` 兩個目錄項目皆 `removeIn: "i18n-scoreboard"`；`i18n/message-descriptor.ts`、`i18n/client-namespaces-scoreboard.test.ts` 不存在；`tests/zh-text/` 只有 `sync-status.ts`。全部與預期相符。
+   - ③ 以 `hardcodedHan` 同一套 AST 規則（node＋專案的 typescript）重算盤點表：10 個元件檔、`lib/scoreboard/**` 15 檔、`scoreboard-binding.ts` 的總行數、漢字行數與行號**與表格完全相同**，無漂移。
+   - `DO_NOT_TRACK=1 openspec validate i18n-scoreboard --strict` exit 0。
+8. **§1.3 查證結果（leader，2026-12-05；Context7 `/amannn/next-intl` 現行文件〔無 4.16.3 專屬索引〕＋暫存檔實測，暫存檔與暫時加入的翻譯 key 皆已刪除、未 commit）**：與 design 全部一致，不需回報 coordinator。
+   - ① 型別：暫時在兩份翻譯檔加入 `recording.caption` 四個 key 後，暫存檔以 `useTranslations("recording.caption")` 取翻譯函式、`type CaptionKey = keyof (typeof zhTW)["recording"]["caption"]`、`d: MessageDescriptor<CaptionKey>`（`params?: Readonly<Record<string, string | number>>`）呼叫 `t(d.key, d.params)`，`tsc --noEmit -p nextjs-pickball` exit 0；翻譯函式型別可寫成 `ReturnType<typeof useTranslations<"recording.caption">>`（供 hook 的 ref 使用）；對照組 `t("nope")` 以 `@ts-expect-error` 標記仍 exit 0，證明 key 受型別檢查。
+   - ② ICU：`createTranslator` 實測 `select` 分支內的 `#` 為字面字元——`zh-TW` `servingDoubles`（`team: "them", serverNumber: 2, side: "left"`）→「對方發球 #2 · 左場」（與現行 `describeScoreCaption` 樣板相同）、`en` →「Their serve #2 · Left court」；`finished`（`winner: "us"`）→「比賽結束 · 我方獲勝」／「Game over · We win」。`en` 的 `{team}: {score, plural, one {# point} other {# points}}` 對 1、3 輸出「Us: 1 point」「Us: 3 points」；`zh-TW`「{team}目前 {score} 分」輸出「Us目前 3 分」（參數原樣插入）。Context7 文件：`plural` 的 `#` 依語系格式化數字（3580 →「3,580」），本棒分數不會到四位數，不影響。
+   - ③ 不帶格式的數字參數：`{width}×{height}` 以 1920、1080 輸出「1920×1080」，`{sizeMb}` 以 1234 輸出「1234」，皆不分組（Context7 文件同述：`{count}` 原樣輸出、`{count, number}` 才分組），與 D7 一致。
 
 ## Verify 處置紀錄
 

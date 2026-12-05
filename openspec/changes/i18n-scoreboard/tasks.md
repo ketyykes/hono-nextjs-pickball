@@ -33,12 +33,12 @@
 - [x] 1.1 驗收（指令）：確認分支為 `change/i18n-scoreboard`、工作樹除本 change artifact 外乾淨；`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball install` 後 lockfile 零變動；
   雙鎖跑 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball test`（記錄三組檔數／測試數）、`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball -r exec tsc --noEmit`、`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball lint`（errors／warnings）、`playwright test --list`（各 project 數量）；
   清 `.next` 後雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball build`，記錄前端路由表；回填 environment.md Verification 並 commit（`chore:`）
-- [ ] 1.2 驗收（指令）：對齊 `main`（本棒以 L3 `core-error-codes` 合併封存後的 `main` 為底；若 Wave 3 其他棒已先合併，以其封存後的主 spec 為準）：
+- [x] 1.2 驗收（指令）：對齊 `main`（本棒以 L3 `core-error-codes` 合併封存後的 `main` 為底；若 Wave 3 其他棒已先合併，以其封存後的主 spec 為準）：
   ① 讀 `openspec/specs/i18n/spec.md`「client 元件只收到所需的 namespace」：本 change 的 MODIFIED **以當時主 spec 原文為底重貼**，只做三處增修（依 Wave 3 裁定，本棒為第一個合併者：本文改寫為只寫原則、不逐項列範圍；最前面加 Scenario「登記的範圍」並列出當時全部範圍，其中 `scoreboard` 為 `sync`、`scoreboard`、`recording`；最後加本棒兩個 Scenario）；以 python difflib 確認主 spec 原有每個 Scenario 逐字保留、無遺失，本文 ≤ 500 字（propose 時 415 字）。若主 spec 已被他棒改成同一結構（順序被打亂），改為只在「登記的範圍」追加／更新 `scoreboard` 範圍並回報 coordinator；
   ② 核對 `nextjs-pickball/i18n/client-namespaces.ts`（`scoreboard` 應為 `["sync"]`）、`messages/*.json`（`scoreboard` 只有 `metaTitle`、`metaDescription`；沒有 `recording`）、`i18n/hardcoded-han-allowlist.ts`（`components/scoreboard/`、`lib/scoreboard/` 兩個目錄項目 `removeIn: "i18n-scoreboard"`）、`i18n/message-descriptor.ts`（應不存在；若他棒已建立，改為沿用並更新 design D2）、`i18n/client-namespaces-scoreboard.test.ts`（應不存在）、`tests/zh-text/`（無 `captions.ts`、`recording-support.ts`）；與預期不符處先改 delta 與 design；
   ③ 以 `hardcodedHan` 同一套 AST 規則重算 design 盤點表的漢字行（`components/scoreboard/**`、`lib/scoreboard/**`、`lib/matchmaker/scoreboard-binding.ts`），行號漂移只更新表格、字面量必須相同；
   `DO_NOT_TRACK=1 openspec validate i18n-scoreboard --strict` exit 0 後 commit（`docs(openspec):`），對齊結果記入 design.md Open Questions 末尾
-- [ ] 1.3 驗收（指令）：Context7 查證 next-intl 4.16.3（`resolve-library-id` → `query-docs`），結論記入 design.md「next-intl API 查證」：
+- [x] 1.3 驗收（指令）：Context7 查證 next-intl 4.16.3（`resolve-library-id` → `query-docs`），結論記入 design.md「next-intl API 查證」：
   ① `useTranslations("recording.caption")` 這類以 `.` 串接的巢狀 namespace 在型別化 `AppConfig` 下的 key 推導；寫一個不 commit 的暫存 `.ts` 以 `tsc --noEmit` 確認 `t(descriptor.key, descriptor.params)` 在 `descriptor: MessageDescriptor<CaptionKey>` 時編譯通過；
   ② ICU `select` 分支內的 `#` 與 `{serverNumber}` 在 `select`（非 `plural`）下輸出字面 `#`；`{score, plural, one {# point} other {# points}}` 的輸出；
   ③ `{width}`、`{sizeMb}` 不帶格式時輸出 `1920`、`1234`（不分組，與現行 `${x}` 樣板相同；design D7）。
