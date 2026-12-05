@@ -50,7 +50,8 @@ Depends on: §1
   - 綠燈：`questions.en.test.ts` `Test Files  1 passed (1)`、`Tests  3 passed (3)`；既有 `questions.test.ts` `Test Files  1 passed (1)`、`Tests  7 passed (7)`；tsc exit 0；另以腳本逐題比對 design 逐字稿，25 題 0 差異
 - [x] 2.3 RED（TDD）：新增 `nextjs-pickball/data/quiz/question-bank.test.ts`，it「依語系回傳對應的題庫」（`toBe` 同一參照）；單檔執行貼出紅燈（`./question-bank` 不存在）
   - 紅燈：單檔 `data/quiz/question-bank.test.ts`：`Test Files  1 failed (1)`、`Tests  no tests`；失敗原因 `Failed to resolve import "./question-bank" from "data/quiz/question-bank.test.ts". Does the file exist?`
-- [ ] 2.4 GREEN（TDD）：新增 `nextjs-pickball/data/quiz/question-bank.ts`：`QUESTION_BANKS: Record<Locale, readonly Question[]>`（`Locale` 以 `import type` 取自 `@/i18n/routing`）與 `getQuestionBank(locale)`，檔頭繁中註解寫明「只在 server 端呼叫；client 模組匯入會把所有語系的題庫打進 bundle」；2.3 綠；tsc exit 0；commit（`test:`、`feat:`）；REFACTOR skipped（無壞味道則註記）
+- [x] 2.4 GREEN（TDD）：新增 `nextjs-pickball/data/quiz/question-bank.ts`：`QUESTION_BANKS: Record<Locale, readonly Question[]>`（`Locale` 以 `import type` 取自 `@/i18n/routing`）與 `getQuestionBank(locale)`，檔頭繁中註解寫明「只在 server 端呼叫；client 模組匯入會把所有語系的題庫打進 bundle」；2.3 綠；tsc exit 0；commit（`test:`、`feat:`）；REFACTOR skipped（無壞味道則註記）
+  - 綠燈：`question-bank.test.ts` `Test Files  1 passed (1)`、`Tests  1 passed (1)`；tsc exit 0；REFACTOR skipped（無壞味道）
 
 ## 3. 題庫改由 props 傳入（quiz）
 
