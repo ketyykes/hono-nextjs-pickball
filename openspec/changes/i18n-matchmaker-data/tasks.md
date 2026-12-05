@@ -133,12 +133,12 @@ Depends on: §2
 
 Depends on: §5、§6、§7
 
-- [ ] 8.1 RED（TDD）：新增 `nextjs-pickball/i18n/hardcoded-han-matchmaker-data.test.ts`，it「對戰分配區段沒有待本棒移除的允許項目且 CSV 中文詞彙為永久逐檔項目」（`i18n-matchmaker-play` 已建立的 `hardcoded-han-matchmaker.test.ts` 不改）；單檔執行貼出紅燈（待本棒移除的項目仍在）
-- [ ] 8.2 GREEN（TDD）：`i18n/hardcoded-han-allowlist.ts` 移除全部 `removeIn: "i18n-matchmaker-data"` 的項目（兩個頁面項目＋L5 收窄出的逐檔項目，L5 草案為 24 項，以 1.2 讀到的清單為準；L5 的三個永久項目不動），新增 `nextjs-pickball/lib/matchmaker/csv-vocabulary.zh-TW.ts`（`removeIn: null`，`reason` 照 design Decision 9）；8.1 綠，`hardcodedHan.test.ts` 全部 it、`hardcoded-han-core.test.ts`、`hardcoded-han-matchmaker.test.ts`（L5）綠（若「原始碼中寫死的漢字都在允許清單內」轉紅，列出的行即漏搬處，回到對應組補搬，不得加回目錄項目）；commit（`test:`、`feat:`）
-- [ ] 8.3 E2E 驗收（合併前 gate）：新增 `nextjs-pickball/tests/e2e/i18n/matchmaker-data.spec.ts`，5 條 test 照 test-plan（名稱與 delta 驗收錨點逐字一致；期望值取自 `@/messages/en.json` 或 delta 字面量；本機資料以 `addInitScript` 寫入；停用 JS 的情境獨立 describe；不得 `waitForTimeout`）；tsc exit 0、`playwright test --list tests/e2e/i18n/matchmaker-data.spec.ts` 列出 5 條 `[i18n]`；commit（`test:`）
-- [ ] 8.4 驗收（指令）：test-plan「指令驗收」的「next-intl 邊界」「`labels.ts` 消費者」兩列；兩段型別檢查 exit 0
+- [x] 8.1 RED（TDD）：新增 `nextjs-pickball/i18n/hardcoded-han-matchmaker-data.test.ts`，it「對戰分配區段沒有待本棒移除的允許項目且 CSV 中文詞彙為永久逐檔項目」（`i18n-matchmaker-play` 已建立的 `hardcoded-han-matchmaker.test.ts` 不改）；單檔執行貼出紅燈（待本棒移除的項目仍在）
+- [x] 8.2 GREEN（TDD）：`i18n/hardcoded-han-allowlist.ts` 移除全部 `removeIn: "i18n-matchmaker-data"` 的項目（兩個頁面項目＋L5 收窄出的逐檔項目，L5 草案為 24 項，以 1.2 讀到的清單為準；L5 的三個永久項目不動），新增 `nextjs-pickball/lib/matchmaker/csv-vocabulary.zh-TW.ts`（`removeIn: null`，`reason` 照 design Decision 9）；8.1 綠，`hardcodedHan.test.ts` 全部 it、`hardcoded-han-core.test.ts`、`hardcoded-han-matchmaker.test.ts`（L5）綠（若「原始碼中寫死的漢字都在允許清單內」轉紅，列出的行即漏搬處，回到對應組補搬，不得加回目錄項目）；commit（`test:`、`feat:`）
+- [x] 8.3 E2E 驗收（合併前 gate）：新增 `nextjs-pickball/tests/e2e/i18n/matchmaker-data.spec.ts`，5 條 test 照 test-plan（名稱與 delta 驗收錨點逐字一致；期望值取自 `@/messages/en.json` 或 delta 字面量；本機資料以 `addInitScript` 寫入；停用 JS 的情境獨立 describe；不得 `waitForTimeout`）；tsc exit 0、`playwright test --list tests/e2e/i18n/matchmaker-data.spec.ts` 列出 5 條 `[i18n]`；commit（`test:`）
+- [x] 8.4 驗收（指令）：test-plan「指令驗收」的「next-intl 邊界」「`labels.ts` 消費者」兩列；兩段型別檢查 exit 0
 
-> **G 組紀錄（leader）**：
+> **G 組紀錄（leader）**：8.1 RED `9154e64a`（26 筆 `removeIn: "i18n-matchmaker-data"` 仍在）→ 8.2 GREEN `c212eb61`（移除 26 項：兩個頁面＋`components/matchmaker/` 18＋`lib/matchmaker/` 6；新增 `csv-vocabulary.zh-TW.ts` 永久項目，`reason` 改英文見 design Open Questions 20；`i18n` 18 檔 40 測試全綠，含 `hardcodedHan.test.ts` 兩個 it 轉綠）；8.3 `2b7fa233`（E2E 驗收（合併前 gate），**未執行**；`--list` 本檔 5 條 `[i18n]`、全體 969＝964＋5；畫布寬度以邏輯寬度 `canvas.width / getTransform().a` 比較，因 `scene-canvas.ts` 以 2 倍位圖繪製）；8.4：「`labels.ts` 消費者」只剩 `lib/matchmaker/csv-vocabulary.zh-TW.ts`，「next-intl 邊界」輸出見 design Open Questions 21；兩段型別 exit 0。Stage 1（sonnet）APPROVED。Stage 2（opus）CHANGES_REQUESTED：必修為 E2E 統計頁停用 JS 斷言 `main.locator('[data-sync-status="pending"]')` 必紅（屬性掛在 `<main>` 本身，`locator()` 只搜子孫；以 playwright 函式庫 `setContent` 實測），獨立 mutation 9 次全紅、對照 2 次綠 → `52f41a24`（改為 `page.locator(`main[...]`)`、BOM 以 `charCodeAt(0) === 0xfeff` 明確斷言、上層目錄判斷限定以 `/` 結尾的項目）→ leader 複核 diff 與審查建議逐字相符、`i18n` 全綠、tsc exit 0。可選未採：右緣掃描排除 `visibility:hidden`（兩頁目前無此類元素）。
 
 ## 9. 文件（設定層，leader）
 
