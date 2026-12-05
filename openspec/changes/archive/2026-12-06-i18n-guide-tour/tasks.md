@@ -168,4 +168,6 @@ Depends on: §2～§9
 > - 10.8（最終 HEAD `59e42c1d`，與 `cb6ae954` 程式碼相同）：清 `.next`、`.open-next` 後雙鎖 `opennextjs-cloudflare build`＋preview（:8790），log 有「Populating Workers static assets...」與 `env.HONO_API (hono-pickball) … local [connected]`。通用矩陣 25 列全 OK（含 `/en/nope`、`/foo.txt` 404、`/api/health` 200、皆無 `Set-Cookie`）。本棒矩陣全部符合：`/` 200、`zh-Hant`、`<title>`「匹克球新手完全入門：規則與球拍選購一次搞懂」（與 1.1 相同）、無 noindex，含三段中文、不含英文 `part01Title`／`shotTerms[0].description`、中文 `tour.closingLabel`；`/en` 200、`en`、noindex，含四段英文、不含三項對照，**HTML 中日韓字元 0**；`/tour` 200、`<title>`「匹克球新手完全入門 · 互動體驗 \| 匹克球指南」（與 1.1 相同）、含三段中文、不含中文 `court.p1` 前 40 字；`/en/tour` 200、noindex、標題相符、含四段英文、不含兩項對照；`/zh-TW`→`/`、`/zh-TW/tour`→`/tour` 皆 307；十個回歸路徑皆 200 且 `lang` 正確、無 `Set-Cookie`。結束後只停本次啟動的程序，埠已釋放。
 > - 同 HEAD：`pnpm -r exec tsc --noEmit`、`hono-pickball typecheck`、`pickball-core typecheck` exit 0；lint 0 errors／3 warnings（同基線）；`pnpm test` 前端 235／1478、後端 29／240、核心 13／36 全綠。
 
-- [ ] 10.10 合併（coordinator）：在 `main` 執行 `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball merge --no-ff change/i18n-guide-tour` → 合併後複驗 tsc 與 `pnpm test` → 清 `.next` → archive；**不 push**
+- [x] 10.10 合併（coordinator）：在 `main` 執行 `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball merge --no-ff change/i18n-guide-tour` → 合併後複驗 tsc 與 `pnpm test` → 清 `.next` → archive；**不 push**
+
+> **10.10 紀錄（coordinator，2026-12-06）**：`main` 上 `merge --no-ff` 為 `423e2979`；合併後 `pnpm -r exec tsc --noEmit` exit 0、雙鎖 `pnpm test` 前端 235／1478、後端 29／240、核心 13／36 全綠；已清 `.next`；未 push。

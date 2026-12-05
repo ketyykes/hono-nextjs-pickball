@@ -130,7 +130,7 @@ TBD - created by archiving change i18n-routing-foundation. Update Purpose after 
 #### Scenario: 登記的範圍
 
 - **WHEN** 讀取 `CLIENT_NAMESPACES`
-- **THEN** 恰有四個範圍：`shell`（`navbar`、`account`、`localFallback`，由 `app/site-document.tsx` 傳）、`login`（`account`、`login`，登入頁）、`matchmaker`（`sync`、`errors`、`matchmakerNav`、`matchmakerLabels`、`matchStage`、`roundStore`、`players`、`matchmakerHistory`、`matchmakerStats`、`matchmakerData`、`matchmakerExport`，`app/[locale]/matchmaker/layout.tsx`）、`scoreboard`（`sync`、`scoreboard`、`recording`，計分板頁 `app/[locale]/scoreboard/page.tsx`）
+- **THEN** 恰有六個範圍：`shell`（`navbar`、`account`、`localFallback`，由 `app/site-document.tsx` 傳）、`login`（`account`、`login`，登入頁）、`matchmaker`（`sync`、`errors`、`matchmakerNav`、`matchmakerLabels`、`matchStage`、`roundStore`、`players`、`matchmakerHistory`、`matchmakerStats`、`matchmakerData`、`matchmakerExport`，`app/[locale]/matchmaker/layout.tsx`）、`scoreboard`（`sync`、`scoreboard`、`recording`，計分板頁 `app/[locale]/scoreboard/page.tsx`）、`home`（`home`，`app/[locale]/page.tsx`）、`tour`（`tour`，`app/[locale]/tour/page.tsx`）；`guide` 為 server 專用，不在任何範圍內
 - **驗收**：以閱讀 `nextjs-pickball/i18n/client-namespaces.ts` 對照確認範圍總數、各範圍成員與傳入位置，閱讀紀錄記在該 change 的指令驗收；部分範圍的成員另由本 Requirement 其他 Scenario 的單元測試鎖定（後續 change 合併後範圍會增加，不以單元測試寫死總數）
 
 #### Scenario: pickMessages 只保留指定的 namespace
@@ -199,6 +199,19 @@ TBD - created by archiving change i18n-routing-foundation. Update Purpose after 
 - **WHEN** 以 HTTP 請求取得 `/en` 與 `/en/matchmaker/history` 的 HTML
 - **THEN** `/en` 不含 `matchmakerData` 的區塊標題「Full JSON backup」與 `matchmakerHistory` 的區間名稱「Last month」；`/en/matchmaker/history` 兩者皆含
 - **驗收**：`nextjs-pickball/tests/e2e/i18n/matchmaker-data.spec.ts`，test 名稱「歷史、統計與資料頁的翻譯只序列化進對戰分配區段的頁面」（E2E 驗收，合併前 gate）
+
+#### Scenario: 首頁與互動體驗頁的範圍
+
+- **WHEN** 讀取 `CLIENT_NAMESPACES.home` 與 `CLIENT_NAMESPACES.tour`
+- **THEN** `home` 恰為 `["home"]`、`tour` 恰為 `["tour"]`；兩者都不含 `guide`、`errors`、`sync`；任何範圍都不含 `guide`
+- **驗收**：`nextjs-pickball/i18n/client-namespaces-guide-tour.test.ts`，it 名稱「首頁範圍恰為 home、互動體驗範圍恰為 tour，兩者都不含 guide」與「guide namespace 不登記在任何範圍」
+
+#### Scenario: 首頁與互動體驗頁的 HTML 只含該頁的翻譯
+
+- **GIVEN** 前後端 dev server 皆已啟動
+- **WHEN** 以 HTTP 請求取得 `/`、`/en`、`/tour`、`/en/tour` 的 HTML
+- **THEN** `/` 與 `/en` 不含 `tour.closingTitle` 的純文字部分（兩語系各自的值）；`/tour` 與 `/en/tour` 不含 `guide.court.p1` 的開頭片段（兩語系各自的值）；`/en` 不含任何中文資料模組的獨有字串（例如 `shotTerms` 第一則的中文說明），`/` 不含英文資料模組的獨有字串（例如英文 `shotTerms` 第一則的說明）
+- **驗收**：`nextjs-pickball/tests/e2e/i18n/guide.spec.ts`，test 名稱「首頁 HTML 只含當前語系的指南內容，不含互動體驗的翻譯」；`nextjs-pickball/tests/e2e/i18n/tour.spec.ts`，test 名稱「關閉 JavaScript 時英文互動體驗的伺服器輸出為英文，且 HTML 不含指南散文」（E2E 驗收，合併前 gate）
 
 ### Requirement: 站內導覽保留目前語系
 
@@ -521,3 +534,29 @@ CSV 詞彙模組 SHALL 只含資料、不匯入 next-intl；兩語系詞彙欄�
 - **WHEN** 走訪 `lib/matchmaker/csv-vocabulary.ts` 的 `CSV_VOCABULARY`
 - **THEN** 語系集合等於 `routing.locales`；兩語系的名單標題 5 欄、歷史標題 11 欄、性別寫法與儲存格標籤的鍵集合相同；`en` 的對戰方式、雙打組成、隊名、平手等於 `messages/en.json` 的 `matchmakerLabels` 對應值，比分分隔符為 en dash `–`（U+2013），所有字串不含中日韓字元；`zh-TW` 的儲存格標籤等於 `labels.ts`，比分分隔符為全形「：」
 - **驗收**：`nextjs-pickball/lib/matchmaker/csv-vocabulary.test.ts`，it 名稱「兩個語系的 CSV 詞彙欄位齊全且英文標籤與翻譯檔一致」
+
+### Requirement: 指南的中文資料模組為逐檔永久允許項目
+
+`nextjs-pickball/data/guide/` 下 10 個中文資料模組（`brands`、`courtComparison`、`kitchenMyths`、`paddleMaterials`、`paddleWeights`、`playHabits`、`shotTerms`、`skillLevels`、`tocItems`、`twMarketPrices` 的 `.ts`）是中文版內容的來源，SHALL 以逐檔項目列在 `hardcodedHan` 允許清單、`removeIn` 為 `null`、`reason` 說明其為中文版資料模組。`data/guide/` 的目錄項目 SHALL NOT 保留；英文資料模組 `data/guide/*.en.ts` 與 `data/guide/guide-data.ts` SHALL NOT 被任何允許項目涵蓋。change `i18n-guide-tour` 完成後，允許清單 SHALL NOT 有 `removeIn` 為 `i18n-guide-tour` 的項目。
+
+#### Scenario: 中文資料模組為 10 個逐檔永久項目
+
+- **WHEN** 讀取允許清單中 `path` 以 `nextjs-pickball/data/guide/` 開頭的項目
+- **THEN** 恰為上述 10 個檔案、沒有任何一項以 `/` 結尾、每項 `removeIn` 皆為 `null`；沒有任何項目涵蓋 `nextjs-pickball/data/guide/` 下任何 `.en.ts` 檔或 `nextjs-pickball/data/guide/guide-data.ts`
+- **驗收**：`nextjs-pickball/i18n/hardcoded-han-guide.test.ts`，it 名稱「指南的中文資料模組為 10 個逐檔永久允許項目」
+
+#### Scenario: 沒有待本 change 移除的項目
+
+- **WHEN** 讀取允許清單
+- **THEN** 沒有任何項目的 `removeIn` 為 `i18n-guide-tour`；`nextjs-pickball/app/[locale]/page.tsx`、`components/guide/`、`components/tour/` 下的檔案皆不被任何項目涵蓋
+- **驗收**：`nextjs-pickball/i18n/hardcoded-han-guide.test.ts`，it 名稱「允許清單沒有待 i18n-guide-tour 移除的項目」
+
+### Requirement: 翻譯的 rich text 標籤兩語系一致
+
+翻譯值可用 XML 風格標籤（例如 `<strong>`、`<accent>`）標出要由元件以 `t.rich` 包裝的片段。同一個 key 在 `messages/zh-TW.json` 與 `messages/en.json` 使用的標籤名稱集合 SHALL 相同，避免某一語系少了強調或多出元件沒有提供處理函式的標籤。
+
+#### Scenario: 每個 key 的標籤集合相同
+
+- **WHEN** 走訪兩個翻譯檔的每個葉節點，取出各值的標籤名稱集合
+- **THEN** 每個 key 在兩語系的集合相同；不同者以 `key：zh-TW {…} / en {…}` 列出並失敗；`home.heroTitle` 在兩語系都存在且都含 `accent` 標籤（檢查不是空轉，且不依賴其他棒已加入的含標籤值）
+- **驗收**：`nextjs-pickball/messages/rich-tags.test.ts`，it 名稱「每個 key 在兩個語系使用相同的 rich text 標籤」
