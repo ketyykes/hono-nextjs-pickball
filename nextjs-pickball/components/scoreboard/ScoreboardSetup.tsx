@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef } from "react";
+import { useTranslations } from "next-intl";
 import {
 	Select,
 	SelectContent,
@@ -58,6 +59,7 @@ export function ScoreboardSetup({
 	onTargetScoreChange,
 	onToggleFocus,
 }: ScoreboardSetupProps) {
+	const t = useTranslations("scoreboard");
 	const isBound = matchId !== null;
 
 	// 目標分數 radiogroup 的三顆按鈕 DOM 參照，供方向鍵導覽後 .focus() 新選中項
@@ -85,7 +87,9 @@ export function ScoreboardSetup({
 				<>
 					{/* courtNumber 為 null 時不渲染此段——見 props 註解的呈現決策 */}
 					{courtNumber !== null && (
-						<span className="text-sm font-medium">場地 {courtNumber}</span>
+						<span className="text-sm font-medium">
+							{t("setup.court", { courtNumber })}
+						</span>
 					)}
 					{/* 目標分數由該輪統一決定，UI MUST NOT 提供切換入口（MODIFIED Requirement），
 					故綁定模式不渲染比賽形式下拉，直接略過 */}
@@ -96,7 +100,7 @@ export function ScoreboardSetup({
 					onValueChange={(v) => onModeChange(v as Mode)}
 					disabled={locked}
 				>
-					<SelectTrigger className="w-32" aria-label="比賽形式">
+					<SelectTrigger className="w-32" aria-label={t("setup.modeLabel")}>
 						<SelectValue />
 					</SelectTrigger>
 					{/* position="popper"：shadcn 預設的 "item-aligned" 會把面板上移、讓目前
@@ -104,8 +108,8 @@ export function ScoreboardSetup({
 					壓進 navbar 而把第一個選項切掉一半（實測面板 top 33.8 < navbar bottom 56）。
 					popper 固定在觸發器下方展開並自帶碰撞偵測，不會被上方元素吃掉。 */}
 					<SelectContent position="popper">
-						<SelectItem value="doubles">雙打</SelectItem>
-						<SelectItem value="singles">單打</SelectItem>
+						<SelectItem value="doubles">{t("setup.doubles")}</SelectItem>
+						<SelectItem value="singles">{t("setup.singles")}</SelectItem>
 					</SelectContent>
 				</Select>
 			)}
@@ -114,23 +118,25 @@ export function ScoreboardSetup({
 				onValueChange={(v) => onFirstServerChange(v as Team)}
 				disabled={locked}
 			>
-				<SelectTrigger className="w-36" aria-label="先發球方">
+				<SelectTrigger className="w-36" aria-label={t("setup.firstServerLabel")}>
 					<SelectValue />
 				</SelectTrigger>
 				{/* 同上：先發球方選到第二項時會有相同的上移遮擋問題 */}
 				<SelectContent position="popper">
-					<SelectItem value="us">先發：我方</SelectItem>
-					<SelectItem value="them">先發：對方</SelectItem>
+					<SelectItem value="us">{t("setup.firstServerUs")}</SelectItem>
+					<SelectItem value="them">{t("setup.firstServerThem")}</SelectItem>
 				</SelectContent>
 			</Select>
 			{isBound ? (
 				// 唯讀文字取代 radiogroup：disabled 的互動控制項會暗示「這裡本來可以改」，
 				// 但綁定模式下永遠不會解鎖，唯讀文字才誠實
-				<span className="text-sm font-medium">本輪 {targetScore} 分制</span>
+				<span className="text-sm font-medium">
+						{t("setup.roundTargetScore", { targetScore })}
+					</span>
 			) : (
 				<div
 					role="radiogroup"
-					aria-label="目標分數"
+					aria-label={t("setup.targetScoreLabel")}
 					className="flex items-center gap-1 rounded-md border border-input p-1"
 					onKeyDown={handleTargetScoreKeyDown}
 				>
@@ -156,7 +162,7 @@ export function ScoreboardSetup({
 			)}
 			{isBound && (
 				<Button asChild variant="outline" size="sm">
-					<Link href={MATCHMAKER_ROUTE}>返回對戰</Link>
+					<Link href={MATCHMAKER_ROUTE}>{t("setup.backToMatchmaker")}</Link>
 				</Button>
 			)}
 			<div className="ml-auto">
@@ -165,7 +171,7 @@ export function ScoreboardSetup({
 					size="icon"
 					onClick={onToggleFocus}
 					aria-pressed={isFocusMode}
-					aria-label={isFocusMode ? "退出專注模式" : "進入專注模式"}
+					aria-label={isFocusMode ? t("focus.exit") : t("focus.enter")}
 				>
 					{isFocusMode ? (
 						<Minimize className="size-4" />
