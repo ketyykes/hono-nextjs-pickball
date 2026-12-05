@@ -16,7 +16,8 @@ const CSV_VOCABULARY_PATH = "nextjs-pickball/lib/matchmaker/csv-vocabulary.zh-TW
 // 項目落在前綴之內，或是前綴的上層目錄（涵蓋整個前綴）
 function touchesMatchmaker(allowedPath: string): boolean {
 	return MATCHMAKER_PREFIXES.some(
-		(prefix) => allowedPath.startsWith(prefix) || prefix.startsWith(allowedPath),
+		(prefix) =>
+			allowedPath.startsWith(prefix) || (allowedPath.endsWith("/") && prefix.startsWith(allowedPath)),
 	);
 }
 

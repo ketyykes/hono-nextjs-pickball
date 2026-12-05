@@ -177,7 +177,8 @@ test.describe("英文語系的資料工具頁（只看伺服器輸出）", () =>
 
 		await page.goto("/en/matchmaker/stats");
 		const statsMain = page.getByRole("main");
-		await expect(statsMain.locator(PENDING_ELEMENT).first()).toBeVisible();
+		// 統計頁的等待中屬性掛在 main 本身，locator.locator() 只搜子孫，所以要從 page 層選
+		await expect(page.locator(`main${PENDING_ELEMENT}`)).toBeVisible();
 		await expect(statsMain.locator("time"), "統計頁伺服器輸出不應含對戰時間").toHaveCount(0);
 		await expectNoCjk(statsMain, "統計頁 main");
 	});
@@ -193,7 +194,9 @@ test.describe("英文語系的資料工具頁", () => {
 			page.waitForEvent("download"),
 			page.getByRole("button", { name: en.matchmakerData.historyCsv.export, exact: true }).click(),
 		]);
-		const csvText = (await readDownloadText(download)).replace(/^﻿/, "");
+		const rawCsvText = await readDownloadText(download);
+		expect(rawCsvText.charCodeAt(0), "匯出檔應以 UTF-8 BOM（U+FEFF）開頭").toBe(0xfeff);
+		const csvText = rawCsvText.slice(1);
 		const lines = csvText.split(/\r?\n/).filter((line) => line !== "");
 		expect(lines[0], "第一列應為英文標題").toBe(EN_HISTORY_CSV_HEADER);
 		expect(lines, "標題列加兩筆歷史").toHaveLength(3);
