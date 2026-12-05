@@ -1,0 +1,241 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { describe, it, expect } from "vitest";
+import ts from "typescript";
+import { CJK_PATTERN } from "@/tests/cjk";
+import { tocItems } from "./tocItems";
+import { courtComparisonHeaders, courtComparisonRows } from "./courtComparison";
+import { kitchenMyths } from "./kitchenMyths";
+import { paddleMaterialsHeaders, paddleMaterials } from "./paddleMaterials";
+import { paddleWeightsHeaders, paddleWeights } from "./paddleWeights";
+import { brands } from "./brands";
+import { twMarketHeaders, twMarketPrices } from "./twMarketPrices";
+import { shotTerms } from "./shotTerms";
+import { playHabits } from "./playHabits";
+import * as tocItemsEnModule from "./tocItems.en";
+import * as courtComparisonEnModule from "./courtComparison.en";
+import * as kitchenMythsEnModule from "./kitchenMyths.en";
+import * as paddleMaterialsEnModule from "./paddleMaterials.en";
+import * as paddleWeightsEnModule from "./paddleWeights.en";
+import * as brandsEnModule from "./brands.en";
+import * as twMarketPricesEnModule from "./twMarketPrices.en";
+import * as shotTermsEnModule from "./shotTerms.en";
+import * as playHabitsEnModule from "./playHabits.en";
+
+const { tocItemsEn } = tocItemsEnModule;
+const { courtComparisonHeadersEn, courtComparisonRowsEn } = courtComparisonEnModule;
+const { kitchenMythsEn } = kitchenMythsEnModule;
+const { paddleMaterialsHeadersEn, paddleMaterialsEn } = paddleMaterialsEnModule;
+const { paddleWeightsHeadersEn, paddleWeightsEn } = paddleWeightsEnModule;
+const { brandsEn } = brandsEnModule;
+const { twMarketHeadersEn, twMarketPricesEn } = twMarketPricesEnModule;
+const { shotTermsEn } = shotTermsEnModule;
+const { playHabitsEn } = playHabitsEnModule;
+
+// 9 個英文模組與其中文模組的檔名（不含副檔名）；模組檔名即資料模組名稱
+const EN_MODULES = [
+	{ name: "tocItems", exports: tocItemsEnModule },
+	{ name: "courtComparison", exports: courtComparisonEnModule },
+	{ name: "kitchenMyths", exports: kitchenMythsEnModule },
+	{ name: "paddleMaterials", exports: paddleMaterialsEnModule },
+	{ name: "paddleWeights", exports: paddleWeightsEnModule },
+	{ name: "brands", exports: brandsEnModule },
+	{ name: "twMarketPrices", exports: twMarketPricesEnModule },
+	{ name: "shotTerms", exports: shotTermsEnModule },
+	{ name: "playHabits", exports: playHabitsEnModule },
+] as const;
+
+/** 遞迴走訪值內所有字串，回傳「路徑與字串」的清單 */
+function collectStrings(value: unknown, path: string, out: { path: string; text: string }[]) {
+	if (typeof value === "string") {
+		out.push({ path, text: value });
+	} else if (Array.isArray(value)) {
+		value.forEach((item, index) => collectStrings(item, `${path}[${index}]`, out));
+	} else if (value !== null && typeof value === "object") {
+		for (const [key, child] of Object.entries(value)) {
+			collectStrings(child, `${path}.${key}`, out);
+		}
+	}
+}
+
+function collectAllEnStrings() {
+	const out: { path: string; text: string }[] = [];
+	for (const { name, exports } of EN_MODULES) {
+		for (const [exportName, value] of Object.entries(exports)) {
+			collectStrings(value, `${name}.en.ts ${exportName}`, out);
+		}
+	}
+	return out;
+}
+
+describe("英文指南資料模組", () => {
+	it("英文資料模組與中文版的筆數、順序與識別欄位一致", () => {
+		const violations: string[] = [];
+
+		const checkLength = (module: string, zhLength: number, enLength: number) => {
+			if (zhLength !== enLength) {
+				violations.push(`${module}：筆數 zh-TW ${zhLength} / en ${enLength}`);
+			}
+		};
+		const checkField = (module: string, index: number, field: string, zh: unknown, en: unknown) => {
+			if (zh !== en) {
+				violations.push(
+					`${module}[${index}].${field}：zh-TW ${JSON.stringify(zh)} / en ${JSON.stringify(en)}`,
+				);
+			}
+		};
+
+		// tocItems：id
+		checkLength("tocItems", tocItems.length, tocItemsEn.length);
+		tocItems.forEach((zh, index) => checkField("tocItems", index, "id", zh.id, tocItemsEn[index]?.id));
+
+		// courtComparison：表頭欄數、values
+		checkLength("courtComparisonHeaders", courtComparisonHeaders.length, courtComparisonHeadersEn.length);
+		checkLength("courtComparisonRows", courtComparisonRows.length, courtComparisonRowsEn.length);
+		courtComparisonRows.forEach((zh, index) => {
+			checkField(
+				"courtComparisonRows",
+				index,
+				"values",
+				JSON.stringify(zh.values),
+				JSON.stringify(courtComparisonRowsEn[index]?.values),
+			);
+		});
+
+		// kitchenMyths：筆數；迷思比事實短這個關係兩語系相同，抓得到迷思與事實整欄對調
+		checkLength("kitchenMyths", kitchenMyths.length, kitchenMythsEn.length);
+		kitchenMyths.forEach((zh, index) => {
+			const en = kitchenMythsEn[index];
+			if (en === undefined) {
+				return;
+			}
+			checkField(
+				"kitchenMyths",
+				index,
+				"myth 短於 fact",
+				zh.myth.length < zh.fact.length,
+				en.myth.length < en.fact.length,
+			);
+		});
+
+		// paddleMaterials：表頭欄數、weight、priceStars、recommended
+		checkLength("paddleMaterialsHeaders", paddleMaterialsHeaders.length, paddleMaterialsHeadersEn.length);
+		checkLength("paddleMaterials", paddleMaterials.length, paddleMaterialsEn.length);
+		paddleMaterials.forEach((zh, index) => {
+			const en = paddleMaterialsEn[index];
+			checkField("paddleMaterials", index, "weight", zh.weight, en?.weight);
+			checkField("paddleMaterials", index, "priceStars", zh.priceStars, en?.priceStars);
+			checkField("paddleMaterials", index, "recommended", zh.recommended, en?.recommended);
+		});
+
+		// paddleWeights：表頭欄數、range、recommended
+		checkLength("paddleWeightsHeaders", paddleWeightsHeaders.length, paddleWeightsHeadersEn.length);
+		checkLength("paddleWeights", paddleWeights.length, paddleWeightsEn.length);
+		paddleWeights.forEach((zh, index) => {
+			const en = paddleWeightsEn[index];
+			checkField("paddleWeights", index, "range", zh.range, en?.range);
+			checkField("paddleWeights", index, "recommended", zh.recommended, en?.recommended);
+		});
+
+		// brands：priceStars、英文品牌名為中文品牌名的前綴
+		checkLength("brands", brands.length, brandsEn.length);
+		brands.forEach((zh, index) => {
+			const en = brandsEn[index];
+			checkField("brands", index, "priceStars", zh.priceStars, en?.priceStars);
+			if (en === undefined || en.name === "" || !zh.name.startsWith(en.name)) {
+				violations.push(
+					`brands[${index}].name：英文 ${JSON.stringify(en?.name)} 不是中文 ${JSON.stringify(zh.name)} 的前綴`,
+				);
+			}
+		});
+
+		// twMarketPrices：表頭欄數、priceStars、recommended
+		checkLength("twMarketHeaders", twMarketHeaders.length, twMarketHeadersEn.length);
+		checkLength("twMarketPrices", twMarketPrices.length, twMarketPricesEn.length);
+		twMarketPrices.forEach((zh, index) => {
+			const en = twMarketPricesEn[index];
+			checkField("twMarketPrices", index, "priceStars", zh.priceStars, en?.priceStars);
+			checkField("twMarketPrices", index, "recommended", zh.recommended, en?.recommended);
+		});
+
+		// shotTerms：英文名
+		checkLength("shotTerms", shotTerms.length, shotTermsEn.length);
+		shotTerms.forEach((zh, index) =>
+			checkField("shotTerms", index, "english", zh.english, shotTermsEn[index]?.english),
+		);
+
+		// playHabits：筆數；英文「不該做」每條以 Don't 開頭、「該做」沒有任何一條，抓得到整組對調
+		checkLength("playHabits.dos", playHabits.dos.length, playHabitsEn.dos.length);
+		checkLength("playHabits.donts", playHabits.donts.length, playHabitsEn.donts.length);
+		playHabitsEn.dos.forEach((text, index) => {
+			if (text.startsWith("Don't ")) {
+				violations.push(`playHabits.dos[${index}]：「該做」不應以 Don't 開頭（${JSON.stringify(text)}）`);
+			}
+		});
+		playHabitsEn.donts.forEach((text, index) => {
+			if (!text.startsWith("Don't ")) {
+				violations.push(`playHabits.donts[${index}]：「不該做」應以 Don't 開頭（${JSON.stringify(text)}）`);
+			}
+		});
+
+		expect(violations, `不一致：\n${violations.join("\n")}`).toEqual([]);
+	});
+
+	it("英文資料模組只以型別匯入中文模組", () => {
+		const violations: string[] = [];
+
+		for (const { name } of EN_MODULES) {
+			const relativePath = `data/guide/${name}.en.ts`;
+			// 讀不到檔案會直接丟錯，等同「檔案存在」的斷言
+			const source = readFileSync(resolve(process.cwd(), relativePath), "utf-8");
+			const sourceFile = ts.createSourceFile(relativePath, source, ts.ScriptTarget.Latest, true);
+			const chineseModulePaths = [`./${name}`, `@/data/guide/${name}`];
+
+			const visit = (node: ts.Node) => {
+				if (ts.isImportDeclaration(node) && ts.isStringLiteral(node.moduleSpecifier)) {
+					const isChineseModule = chineseModulePaths.includes(node.moduleSpecifier.text);
+					if (isChineseModule && node.importClause?.isTypeOnly !== true) {
+						violations.push(`${relativePath}：${node.getText(sourceFile)}`);
+					}
+				} else if (ts.isExportDeclaration(node) && node.moduleSpecifier) {
+					// export … from 會把模組值帶進英文模組，一律不允許
+					violations.push(`${relativePath}：${node.getText(sourceFile)}`);
+				} else if (
+					ts.isCallExpression(node) &&
+					node.expression.kind === ts.SyntaxKind.ImportKeyword
+				) {
+					violations.push(`${relativePath}：${node.getText(sourceFile)}`);
+				}
+				ts.forEachChild(node, visit);
+			};
+			visit(sourceFile);
+		}
+
+		expect(violations, `違規敘述：${violations.join(" | ")}`).toEqual([]);
+	});
+
+	it("英文資料模組不含中日韓字元", () => {
+		const strings = collectAllEnStrings();
+		// 非空轉：確實走訪到字串
+		expect(strings.length).toBeGreaterThan(100);
+
+		const violations = strings
+			.filter(({ text }) => CJK_PATTERN.test(text))
+			.map(({ path, text }) => `${path}：${JSON.stringify(text)}`);
+
+		expect(violations, `含中日韓字元：\n${violations.join("\n")}`).toEqual([]);
+	});
+
+	it("英文資料模組的 Kitchen 一律首字大寫", () => {
+		const strings = collectAllEnStrings();
+
+		// 目錄的 id 是錨點識別字（小寫 kitchen 與中文版相同），不是顯示文字
+		const violations = strings
+			.filter(({ path, text }) => !path.endsWith(".id") && /\bkitchen\b/.test(text))
+			.map(({ path, text }) => `${path}：${JSON.stringify(text)}`);
+		expect(violations, `小寫 kitchen：\n${violations.join("\n")}`).toEqual([]);
+
+		// 非空轉：至少有一個字串真的寫了 Kitchen
+		expect(strings.some(({ text }) => text.includes("Kitchen"))).toBe(true);
+	});
+});
