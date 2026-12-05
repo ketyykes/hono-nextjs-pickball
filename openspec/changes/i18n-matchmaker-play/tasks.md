@@ -325,20 +325,20 @@ Depends on: §5
 
 Depends on: §6
 
-- [ ] 7.1 驗收（指令）：型別與 lint。
+- [x] 7.1 驗收（指令）：型別與 lint。
   - `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball -r exec tsc --noEmit` exit 0。
   - 雙鎖跑 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball lint`：0 errors，warning 不多於 1.1 基線。
-- [ ] 7.2 驗收（指令）：雙鎖跑 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball test`，三個 workspace 全綠。
+- [x] 7.2 驗收（指令）：雙鎖跑 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball test`，三個 workspace 全綠。
   - 前端測試檔數＝1.1 基線＋13（apply 期 C 組追加中文分支 regression guard 檔 `PlayerRoster.zh`）。新增檔為：
     - `round-store-failure.keys`、`section-nav.keys`、`MatchmakerTabs.en`
     - `RoundControls.en`、`CourtCard.en`、`RestingPanel.en`、`RoundTimerBanner.en`
     - `skillLevels.en`、`PlayerForm.en`、`PlayerCard.en`、`PlayerList.en`、`PlayerRoster.zh`
     - `hardcoded-han-matchmaker`
   - 後端與核心檔數不變。
-- [ ] 7.3 驗收（指令）：清 `.next` 後雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball build`。
+- [x] 7.3 驗收（指令）：清 `.next` 後雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball build`。
   - 前端路由表 `/[locale]/matchmaker`（含 data、history、players、stats）兩語系仍為 ●，與 1.1 相同。
   - 後端 `wrangler deploy --dry-run` 成功。
-- [ ] 7.4 驗收（指令）：範圍檢查，以下每項都要符合。
+- [x] 7.4 驗收（指令）：範圍檢查，以下每項都要符合。
   - `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball diff main --stat -- '*.test.ts' '*.test.tsx' 'nextjs-pickball/tests/**'` 的既有檔恰為 design 變動清單 6 項，且 diff 內容與表相符（`tests/zh-text/section-nav.ts` 為新增檔）。
   - `git diff main --stat -- pnpm-lock.yaml '**/package.json' packages/` 無輸出。
   - `git diff main -- openspec/specs openspec/schemas docs i18n-runbook-l1-l9.md` 無輸出。
@@ -349,12 +349,46 @@ Depends on: §6
     - 含 ICU 參數或標籤的值（`controls.timerOption`、`insufficientPlayers`、`court.title`、`scoreGroup`、`swapTrigger*`、`scoreEntry.teamScore`、`resting.restCount`、`matchmakerLabels.playerSummary`、`players.page.count`、`droppedNotice`、`list.deleteConfirm`、`form.levelsHint`）：逐條以 `createTranslator` 渲染代表參數，與 `main` 上該處渲染結果並列，記入本 task 紀錄。
     - 未命中者列出 key 並停下回報。
   - **「登記的範圍」閱讀紀錄**：讀 `i18n/client-namespaces.ts`，記錄範圍總數為 4，`shell`、`login` 的成員與傳入位置（`app/site-document.tsx`、登入頁）與 Scenario「登記的範圍」相同。
-- [ ] 7.5 驗收（指令）：收尾。
+> **7.1～7.4 紀錄（leader，2026-12-05，HEAD `9c4c2df`）**
+> - 7.1：`pnpm -r exec tsc --noEmit` exit 0；`--filter ./hono-pickball typecheck`、`--filter ./packages/pickball-core typecheck` 各 exit 0。雙鎖 lint：0 errors／3 warnings（`useQuiz`、`useRosterStore`、`useScoreboardStore` 三個既有 warning，與基線相同）。
+> - 7.2：雙鎖 `pnpm test` 全綠：前端 194 檔／1395 測試（基線 181／1358，＋13 檔恰為上列新增檔）、後端 29／240、核心 13／36（後端與核心不變）。
+> - 7.3：確認無 dev server（:3005、:8787 無 listener）後清 `.next`，雙鎖 build exit 0。路由表與 1.1 相同：`/[locale]/matchmaker` 與 data、history、players、stats 兩語系皆 ●；後端 `wrangler deploy --dry-run` 成功（Total Upload 2440.66 KiB）。
+> - 7.4 範圍檢查：
+>   - 既有測試檔變動恰為 design 清單 6 項（`client-namespaces.test.ts`、`section-nav.test.ts`、`useRoundStore.test.tsx`、`useRemoteRoundStore.test.tsx`、`page.errors.test.tsx`、`routing.spec.ts`）；其餘 15 個為新增檔。
+>   - `pnpm-lock.yaml`、`package.json`、`packages/` 無差異；`openspec/specs`、`openspec/schemas`、`docs`、runbook 無差異。
+>   - `messages/en.json` 不含中日韓字元。
+>   - 允許清單相對 `main`：刪除 6 項（兩個 page、兩支 hook、兩個目錄項目），新增 27 項全被 `main` 的目錄項目涵蓋（收窄），其中永久項目恰為 `round-storage.ts`、`storage.ts`、`scoreboard-binding.ts` 三個。
+>   - zh 值機械核對：五個 namespace 不含 `{`、`<` 的 100 個值全部是 design 盤點範圍檔與核心 `labels.ts` 在 `main` 上（含 JSX 跨行兩種空白規則）的子字串，未命中 0。含 ICU 參數或標籤的 13 個值以 `createTranslator`（`onError` 拋錯）渲染全部分支，與 `main` 對應處逐一並列：
+>     - `playerSummary` male／female／other → 「男 · 強度 3.25」「女 · 強度 3.00」「其他 · 強度 4.50」；main：`{GENDER_LABEL[gender]} · 強度 {rating.toFixed(2)}`（PlayerCard:52、PlayerTile:47）
+>     - `timerOption` → 「1 分鐘」「10 分鐘」；main：`` `${option} 分鐘` ``（RoundControls:48）
+>     - `insufficientPlayers` singles／doubles、available 0／1／3 → 「單打每場所需人數為 2 人，目前可出場人數為 0 人，請至名單頁調整暫停出場狀態或新增參賽者。」等；main：RoundControls:311-312（`{" "}` 接換行，DOM 為「為 0 人」）
+>     - `court.title`／`scoreGroup` → 「第 2 場地」「第 2 場地比分」；main：CourtCard:239、315
+>     - `swapTrigger`／`swapTriggerNoCandidate` → 「替 Amy 換人」「替 Amy 換人（無可換之人）」；main：CourtCard:184、193-194
+>     - `scoreEntry.teamScore` teamA／teamB → 「第一隊比分」「第二隊比分」；main：`{teamALabel}比分`（ScoreEntry:61、73），隊名來自 `TEAM_LABELS`
+>     - `resting.restCount` 0／1／3 → 「休息 0 次」等；main：RestingPanel:53
+>     - `players.page.count` 0／1／2 → 「共 0 位參賽者」等；main：players/page.tsx:81
+>     - `players.page.droppedNotice` 1／3 → 「有 1 筆資料損毀已略過，其餘參賽者資料不受影響。如遺失重要參賽者，請重新新增。」；main：players/page.tsx:96
+>     - `list.deleteConfirm` → 「確定要刪除「Amy」嗎？此操作無法復原。」；main：PlayerList:57
+>     - `form.levelsHint` → 「第一次不知道填多少？可參考[實力分級表(sr:（另開分頁）)]估個起點，之後會依比賽勝負自動調整」；main：PlayerForm:270-280（同一 `<Link>`＋`sr-only` 結構）
+>     - 英文同時渲染全部分支，皆與 design 文案表相符（如 `insufficientPlayers` available=0 為「no players are」、1 為「only 1 player is」）。
+>   - 「登記的範圍」閱讀紀錄：`i18n/client-namespaces.ts` 範圍總數 4；`shell`＝`navbar`、`account`、`localFallback`（`app/site-document.tsx:31` 傳）、`login`＝`account`、`login`（`app/[locale]/login/page.tsx:29` 傳）、`matchmaker` 七項（layout）、`scoreboard`＝`sync`、`scoreboard`、`recording`，與 delta Scenario「登記的範圍」逐項相同。
+
+- [x] 7.5 驗收（指令）：收尾。
   - `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball exec playwright test --list`：`i18n` project 為 1.1 基線＋7，其餘 project 不變。
   - `DO_NOT_TRACK=1 openspec validate i18n-matchmaker-play --strict` 通過。
   - 本檔勾選數與 `git log main..HEAD` 對得上。
   - Final Code Review（opus）結論記於本 task 後方。
   - commit 本檔（`chore:`）。
+
+> **7.5 紀錄（leader，2026-12-05）**
+> - `playwright test --list`：964 tests（基線 957）；`i18n` 39（基線 32＋7），chromium／firefox／webkit／mobile-chrome／mobile-safari 各 173、user-data 49、recording 11，皆與基線相同。
+> - `DO_NOT_TRACK=1 openspec validate i18n-matchmaker-play --strict` 通過。
+> - 勾選與 commit 對照：§1～§7.5 共 34 項勾選（7.6 屬 coordinator）；`git log main..HEAD` 含本 chore commit 共 49 個。行為 task 2.1～5.6 各有對應 `test:`／`feat:` commit（見 A～D 組紀錄），另有 Stage 2 修正、apply 期追加（hardcodedHan 過期項目 `3b9f447`、列印隱藏 `ccfd067`／`8ccaf01`）與 leader 的 `docs` commit。
+> - Final Code Review（opus）：**READY with notes**，無 critical。
+>   - 實跑：test-plan Test-name 欄 68 個名稱、四份 delta 的 66 個驗收錨點全部逐字存在；五個 namespace 的中英值與 design 文案表逐字相同；產品程式碼與 CSS 已無以會翻譯的文字當選擇器之處。
+>   - W1（記錄、不在本棒修）：主 spec `match-stage`「計時器顯示與時間到提示」仍寫時間到文案為 `labels.ts` 的 `ROUND_TIMER_EXPIRED_MESSAGE`，與本棒 ADDED「`RoundTimerBanner` SHALL NOT 匯入該常數」封存後並存；核心 `labels.ts` 的 JSDoc 仍寫元件為使用者，且 `SWAP_PLAYER_LABEL`、`SWAP_PLAYER_NO_CANDIDATE_LABEL`、`ROUND_TIMER_OFF_LABEL` 已無任何使用者。design 以「`labels.ts` 不改」為 Non-Goal，列為後續候選（可併入 Open Questions 2 的「刪 `reason`」候選）。
+>   - 已處理：S1、S2 更新 `nextjs-pickball/CLAUDE.md`（補列仍匯入 `labels.ts` 的兩個 L6 lib 模組；選擇器規則改為「CSS 與產品程式碼不綁會翻譯的文字，英文 E2E 以 role 加翻譯檔值定位」）。
+>   - 記錄不修：S3 `PlayerForm` 以 `players` 取 `form.*`（粒度與他檔不一致，功能無誤）；S4 `levelsHint` 先行詞（同 design Open Questions 7，待 coordinator）；S5 `describeRoundFailure` 在 `page.tsx` 內，L6 若有第二個使用者再抽到 `i18n/`；S6 既有 `visual-export.spec.ts:390-393` 未先確認 nav 存在即斷言 `toBeHidden()`（非本棒程式碼）。
 
 ### coordinator 段（合併前；verify 收斂後的最終 HEAD）
 
