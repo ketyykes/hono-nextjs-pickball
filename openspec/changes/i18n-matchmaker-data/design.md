@@ -237,7 +237,7 @@
 - 停用 JavaScript：`test.use({ javaScriptEnabled: false })` 獨立成 describe（範例 `tests/e2e/i18n/sync.spec.ts`），開 `/en/matchmaker/history` 與 `/en/matchmaker/data`。
 - 本機資料以 `addInitScript` 寫入 `localStorage`（key 取自 `@/lib/matchmaker/storage-keys`），球員用英文姓名，讓「`main` 不含中日韓字元」可以整段斷言。
 - 手機寬度：`page.setViewportSize({ width: 375, height: 800 })` 後斷言 `document.documentElement.scrollWidth <= document.documentElement.clientWidth`（verify 第 1 輪由 `window.innerWidth` 改為不含捲軸的 `clientWidth`），並以 `findOverflowingControls` 掃 `button, a, [role=combobox]` 的兩種溢出（見 Open Questions 18）。
-- 畫布：`addInitScript` 包裝 `CanvasRenderingContext2D.prototype.fillText`，把 `(text, font, measureText(text).width, canvas.width)` 記到 `window`；按「Export JPG」等待下載後讀回。
+- 畫布：`addInitScript` 包裝 `CanvasRenderingContext2D.prototype.fillText`，把 `(text, x, textAlign, measureText(text).width, maxWidth, canvas.width)` 記到 `window`（verify 第 1 輪 S4 起記錄錨點與對齊，以推算左右緣）；按「Export JPG」等待下載後讀回。
 - 期望文字一律取自 `@/messages/en.json`；SHALL NOT 使用 `waitForTimeout`。
 
 ## 英文文案
@@ -400,3 +400,14 @@
 - **S6（過時註解）** `a2af1a3d`：`lib/matchmaker/roster-csv.ts` 標題 trim 註解改為 `findHeaderIndex`（`findIndex` 以小寫比對所有語系的欄名）；`tests/e2e/specs/matchmaker-data-transfer.spec.ts` 5～6 行依授權限制不改。
 - **S7（雲端 JSON 匯出失敗英文）** `c710650d`：`JsonBackupSection.en.test.tsx` 新增 it「regression guard：英文語系的雲端 JSON 匯出在後端失敗時顯示英文訊息」（加入即綠；mutation：元件改顯示 `historyCsvFetchFailed` 即紅，已還原）；加在既有英文測試檔，新增單元測試檔數不變；test-plan 補列（`39b5a850`）。
 - E2E 一律未執行（只做 tsc 與 `--list`：`matchmaker-data.spec.ts` 6 條 `[i18n]`），新斷言的純邏輯（左右緣推算、比分欄擷取）另以 /tmp 的 node 腳本做 mutation 確認會轉紅；全瀏覽器執行留待合併前 gate（tasks 10.6）。
+
+### 第 2 輪（0／1／4）
+
+coordinator 直接修正（同一 commit）。第 1 輪七項處置經第 2 輪逐條確認皆已落地且正確。
+
+- **W-1（資料頁量測時機）**：清除區塊不看儲存模式、伺服器輸出就有，以它可見當作「區塊都渲染完成」會在 JSON／歷史 CSV／名單 CSV 三區塊仍為 `pending`（只顯示同步狀態提示）時就量，部分空轉。改為逐一等「Export JSON」「Choose a backup file…」「Export CSV」「Choose a CSV file…」「Clear data on this device」五顆按鈕可見；test-plan 同步。
+- **S1（掃描範圍含 Next 開發工具）**：歷史頁、統計頁的 `findOverflowingControls(page)` 改為 `page.locator("header, main")`。合併前 gate 首跑時 `i18n` 正因此失敗：開發工具按鈕「Open Next.js Dev Tools」位於 open shadow root，Playwright 的 CSS 選擇器會穿透，其 `scrollWidth 40 > clientWidth 32`（以 node playwright 對 gate 的 dev server 實測確認）；不是產品元件溢出。
+- **S2（design 畫布記錄描述）**：「測試策略」的 `fillText` 記錄欄位改為與實作相同（`text, x, textAlign, width, maxWidth, canvas.width`）。
+- **S3（「主 spec 所稱」的範圍）**：data-transfer delta 那句的語意也適用於 user-data-sync 主 spec 對 `REMOTE_TRANSFER_MESSAGES.unauthorized` 的引用（該 capability 無 delta，不另改 spec）；產品程式碼 `components/matchmaker/local-import-view.ts` 的 `LOCAL_IMPORT_MESSAGES` 是 descriptor 表，與 `tests/zh-text/` 同名的中文字串常數意義不同。
+- **S4（驗收標註）**：data-transfer delta Scenario「英文語系的雲端附加確認依筆數使用單複數」的驗收行補「（regression guard）」，與 test-plan 一致。
+

@@ -298,7 +298,7 @@ test.describe("英文語系的資料工具頁", () => {
 		}
 		await expectNoCjk(historyMain, "歷史頁 main");
 		await expectNoHorizontalScroll(page, "歷史頁");
-		expect(await findOverflowingControls(page), "歷史頁溢出的控制項").toEqual([]);
+		expect(await findOverflowingControls(page.locator("header, main")), "歷史頁溢出的控制項").toEqual([]);
 
 		await page.goto("/en/matchmaker/stats");
 		const statsMain = page.getByRole("main");
@@ -319,7 +319,7 @@ test.describe("英文語系的資料工具頁", () => {
 		}
 		await expectNoCjk(statsMain, "統計頁 main");
 		await expectNoHorizontalScroll(page, "統計頁");
-		expect(await findOverflowingControls(page), "統計頁溢出的控制項").toEqual([]);
+		expect(await findOverflowingControls(page.locator("header, main")), "統計頁溢出的控制項").toEqual([]);
 	});
 
 	test("英文語系的資料頁與對戰頁匯出按鈕列在 320 與 375 寬度下不溢出", async ({ page }) => {
@@ -330,8 +330,17 @@ test.describe("英文語系的資料工具頁", () => {
 			await page.goto("/en/matchmaker/data");
 			const dataMain = page.getByRole("main");
 			await expect(dataMain.getByRole("heading", { level: 1, name: en.matchmakerData.page.title })).toBeVisible();
-			// 訪客的四個區塊在 client 渲染；等最後一個區塊的觸發按鈕出現再量
-			await expect(dataMain.getByRole("button", { name: en.matchmakerData.clear.trigger, exact: true })).toBeVisible();
+			// 清除區塊不看儲存模式、伺服器輸出就有；JSON 備份、歷史 CSV、名單 CSV 三個區塊在 hydration 前只顯示
+			// 同步狀態提示，要等它們的按鈕都出現才代表該量的控制項都已渲染
+			for (const name of [
+				en.matchmakerData.json.export,
+				en.matchmakerData.json.chooseFile,
+				en.matchmakerData.historyCsv.export,
+				en.matchmakerData.rosterCsv.chooseFile,
+				en.matchmakerData.clear.trigger,
+			]) {
+				await expect(dataMain.getByRole("button", { name, exact: true })).toBeVisible();
+			}
 			await expectNoHorizontalScroll(page, `${width}px 資料頁`);
 			expect(await findOverflowingControls(dataMain), `${width}px 資料頁溢出的控制項`).toEqual([]);
 		}

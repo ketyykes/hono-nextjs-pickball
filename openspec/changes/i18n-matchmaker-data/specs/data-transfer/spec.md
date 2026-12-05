@@ -27,7 +27,7 @@
 - **GIVEN** 測試語系設為 `en`，已登入、雲端已有資料；備份含 1 位參賽者與 2 筆歷史，其中 1 位會新增
 - **WHEN** 選擇該備份檔
 - **THEN** 附加確認含 `matchmakerData` 以 `{ players: 1, history: 2 }` 渲染的英文（單數 player、複數 records），附加與取消按鈕為「Append to cloud」「Cancel」，確認區塊不含中日韓字元
-- **驗收**：`nextjs-pickball/components/matchmaker/JsonBackupSection.en.test.tsx`，it 名稱「英文語系的雲端附加確認依筆數使用單複數且按鈕為英文」
+- **驗收**：`nextjs-pickball/components/matchmaker/JsonBackupSection.en.test.tsx`，it 名稱「英文語系的雲端附加確認依筆數使用單複數且按鈕為英文」（regression guard）
 
 #### Scenario: 英文語系的本機資料匯入區塊、參賽者頁提示與清除確認
 
