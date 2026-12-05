@@ -319,6 +319,16 @@
     "tile": {
       "atUpperBound": "已達上限",
       "atLowerBound": "已達下限"
+    },
+    "resting": {
+      "title": "休息名單",
+      "restCount": "休息 {count} 次",
+      "allPlaying": "本輪全員出場",
+      "allPaused": "目前沒有任何可出場的參賽者（全員暫停出場）"
+    },
+    "timer": {
+      "expiredTitle": "時間到",
+      "expiredMessage": "時間到：領先者勝，同分可直接送出平手"
     }
   }
 }

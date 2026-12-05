@@ -319,6 +319,16 @@
     "tile": {
       "atUpperBound": "At max",
       "atLowerBound": "At min"
+    },
+    "resting": {
+      "title": "Resting players",
+      "restCount": "{count, plural, one {Rested # time} other {Rested # times}}",
+      "allPlaying": "Everyone is playing this round",
+      "allPaused": "No players available (everyone is sitting out)"
+    },
+    "timer": {
+      "expiredTitle": "Time's up",
+      "expiredMessage": "Time's up: the leading team wins. If tied, submit the score as a draw."
     }
   }
 }
