@@ -103,6 +103,10 @@ Depends on: §4
   「errors 翻譯只序列化進對戰分配區段的頁面」以 `request.get()` 取 HTML，期望字串從 `messages/en.json` 讀取；
   **SHALL NOT 用 `waitForTimeout`**；只做 tsc 與 `playwright test --list tests/e2e/i18n/core-errors.spec.ts`（列出 2 條，`i18n` project），**不執行**；commit（`test:`）
 
+
+> **D 組紀錄（leader）**：Implementer（sonnet）`6dc7fc3`（5.1 RED，斷言失敗）、`4b2d7b2`（5.2）、`5f033f8`（5.3 RED：兩個英文 it 真紅；「中文語系下四種失敗訊息…」「沒有錯誤碼的失敗…」為 regression guard）、`cac67b5`（5.4）、`85123da`（5.5，E2E 驗收〔合併前 gate〕，只做 tsc 與 `--list`，未執行）、`19a290c`（Stage 2 必修修正）。既有 `page.test.tsx` 零修改且綠；三段型別檢查 exit 0。
+> Stage 1（sonnet）APPROVED（兩個 RED commit 在副本實跑為真紅；`client-namespaces.ts` 註解拆兩條判定在「同步更新該行上方註解」範圍內）。Stage 2（opus）首輪 CHANGES_REQUESTED：E2E 以 `toPass()` 包住點擊並附「hydration 前點擊會原生送出」註解，但回合在 `useEffect` 才讀入、SSR 無比分輸入區，該機制不存在且 `toPass()` 偏離 repo 慣例 → `19a290c` 改為直接點擊並移除註解（種子改為 test 開頭註冊一次）→ 複審 APPROVED。獨立 mutation 19 項＋對照組：「成功時也設錯誤」單元測試未擋、由 tsc（TS2345）擋下，判定可接受。
+> 可選建議未採：`app/[locale]/matchmaker/layout.tsx` 第 14 行註解只寫 sync、未提 errors（D 組禁改該檔，留給 Final／L5）。REFACTOR：skipped。
 ## 6. 允許清單收窄（i18n）
 
 Depends on: §2
