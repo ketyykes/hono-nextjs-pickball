@@ -185,7 +185,8 @@
     "statPointsValue": "11",
     "statPointsLabel": "points to win a game",
     "tourCtaPrompt": "Want the quick, animated version?",
-    "tourCta": "Start the Tour →"
+    "tourCta": "Start the Tour →",
+    "tocLabel": "Contents"
   },
   "quiz": {
     "metaTitle": "Rules Quiz | Pickleball Guide",

@@ -185,7 +185,8 @@
     "statPointsValue": "11",
     "statPointsLabel": "分即可拿下一局",
     "tourCtaPrompt": "想用「動」的方式快速看完？",
-    "tourCta": "進入完整體驗 →"
+    "tourCta": "進入完整體驗 →",
+    "tocLabel": "目錄"
   },
   "quiz": {
     "metaTitle": "規則隨堂測驗 | 匹克球指南",
