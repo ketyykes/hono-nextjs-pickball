@@ -63,6 +63,7 @@ function mergeSyncStatus(first: DataStatus, second: DataStatus): DataStatus {
 export default function MatchmakerPage() {
 	const router = useRouter();
 	const tErrors = useTranslations("errors");
+	const tPage = useTranslations("matchStage.page");
 	const tRoundStore = useTranslations("roundStore");
 	const {
 		players,
@@ -248,8 +249,8 @@ export default function MatchmakerPage() {
 			{/* 頁面標題區在列印時隱藏——PrintSheet 已自帶一個 <h1>{scene.title}</h1>，
 			    若不隱藏會讓紙本同頁出現兩個 <h1>。 */}
 			<div data-print="hide">
-				<h1 className="text-2xl font-bold">對戰分配</h1>
-				<p className="text-sm text-muted-foreground">安排場地、產生本輪對戰並記錄比分。</p>
+				<h1 className="text-2xl font-bold">{tPage("title")}</h1>
+				<p className="text-sm text-muted-foreground">{tPage("description")}</p>
 			</div>
 
 			{/* 匯出入口是操作控制項，列印時應隱藏，改由紙本自己的列印版取代。

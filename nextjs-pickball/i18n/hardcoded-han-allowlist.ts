@@ -32,16 +32,6 @@ export const HARDCODED_HAN_ALLOWLIST: readonly HardcodedHanAllowance[] = [
 		reason: "Quiz page copy is not translated yet",
 	},
 	{
-		path: "nextjs-pickball/app/[locale]/matchmaker/page.tsx",
-		removeIn: "i18n-matchmaker-play",
-		reason: "Matchmaker page copy is not translated yet",
-	},
-	{
-		path: "nextjs-pickball/app/[locale]/matchmaker/players/page.tsx",
-		removeIn: "i18n-matchmaker-play",
-		reason: "Players page copy is not translated yet",
-	},
-	{
 		path: "nextjs-pickball/app/[locale]/matchmaker/history/page.tsx",
 		removeIn: "i18n-matchmaker-data",
 		reason: "History page copy is not translated yet",
@@ -67,14 +57,139 @@ export const HARDCODED_HAN_ALLOWLIST: readonly HardcodedHanAllowance[] = [
 		reason: "Persisted sentinel stored in LocalStorage and D1 match slots; translated at render time",
 	},
 	{
-		path: "nextjs-pickball/components/matchmaker/",
+		path: "nextjs-pickball/components/matchmaker/ClearLocalDataDialog.tsx",
 		removeIn: "i18n-matchmaker-data",
-		reason: "Matchmaker component copy is not translated yet; may be split into per-file entries and removed one by one",
+		reason: "Matchmaker component copy is not translated yet",
 	},
 	{
-		path: "nextjs-pickball/lib/matchmaker/",
+		path: "nextjs-pickball/components/matchmaker/ClearLocalDataSection.tsx",
 		removeIn: "i18n-matchmaker-data",
-		reason: "Matchmaker logic user messages are not yet converted to keys and params; may be split into per-file entries and removed one by one",
+		reason: "Matchmaker component copy is not translated yet",
+	},
+	{
+		path: "nextjs-pickball/components/matchmaker/EmptyHistory.tsx",
+		removeIn: "i18n-matchmaker-data",
+		reason: "Matchmaker component copy is not translated yet",
+	},
+	{
+		path: "nextjs-pickball/components/matchmaker/ExportActions.tsx",
+		removeIn: "i18n-matchmaker-data",
+		reason: "Matchmaker component copy is not translated yet",
+	},
+	{
+		path: "nextjs-pickball/components/matchmaker/HistoryCsvSection.tsx",
+		removeIn: "i18n-matchmaker-data",
+		reason: "Matchmaker component copy is not translated yet",
+	},
+	{
+		path: "nextjs-pickball/components/matchmaker/HistoryRangeFilter.tsx",
+		removeIn: "i18n-matchmaker-data",
+		reason: "Matchmaker component copy is not translated yet",
+	},
+	{
+		path: "nextjs-pickball/components/matchmaker/HistoryRecordCard.tsx",
+		removeIn: "i18n-matchmaker-data",
+		reason: "Matchmaker component copy is not translated yet",
+	},
+	{
+		path: "nextjs-pickball/components/matchmaker/HistoryView.tsx",
+		removeIn: "i18n-matchmaker-data",
+		reason: "Matchmaker component copy is not translated yet",
+	},
+	{
+		path: "nextjs-pickball/components/matchmaker/JsonBackupSection.tsx",
+		removeIn: "i18n-matchmaker-data",
+		reason: "Matchmaker component copy is not translated yet",
+	},
+	{
+		path: "nextjs-pickball/components/matchmaker/LocalDataImportSection.tsx",
+		removeIn: "i18n-matchmaker-data",
+		reason: "Matchmaker component copy is not translated yet",
+	},
+	{
+		path: "nextjs-pickball/components/matchmaker/LocalImportNotice.tsx",
+		removeIn: "i18n-matchmaker-data",
+		reason: "Matchmaker component copy is not translated yet",
+	},
+	{
+		path: "nextjs-pickball/components/matchmaker/LocalStatsContent.tsx",
+		removeIn: "i18n-matchmaker-data",
+		reason: "Matchmaker component copy is not translated yet",
+	},
+	{
+		path: "nextjs-pickball/components/matchmaker/PlayerStatsTable.tsx",
+		removeIn: "i18n-matchmaker-data",
+		reason: "Matchmaker component copy is not translated yet",
+	},
+	{
+		path: "nextjs-pickball/components/matchmaker/PrintSheet.tsx",
+		removeIn: "i18n-matchmaker-data",
+		reason: "Matchmaker component copy is not translated yet",
+	},
+	{
+		path: "nextjs-pickball/components/matchmaker/RemoteHistoryView.tsx",
+		removeIn: "i18n-matchmaker-data",
+		reason: "Matchmaker component copy is not translated yet",
+	},
+	{
+		path: "nextjs-pickball/components/matchmaker/RemoteStatsContent.tsx",
+		removeIn: "i18n-matchmaker-data",
+		reason: "Matchmaker component copy is not translated yet",
+	},
+	{
+		path: "nextjs-pickball/components/matchmaker/RosterCsvImportSection.tsx",
+		removeIn: "i18n-matchmaker-data",
+		reason: "Matchmaker component copy is not translated yet",
+	},
+	{
+		path: "nextjs-pickball/components/matchmaker/local-import-view.ts",
+		removeIn: "i18n-matchmaker-data",
+		reason: "Matchmaker component copy is not translated yet",
+	},
+	{
+		path: "nextjs-pickball/lib/matchmaker/export-scene.ts",
+		removeIn: "i18n-matchmaker-data",
+		reason: "Matchmaker logic user messages are not yet converted to keys and params",
+	},
+	{
+		path: "nextjs-pickball/lib/matchmaker/history-csv.ts",
+		removeIn: "i18n-matchmaker-data",
+		reason: "Matchmaker logic user messages are not yet converted to keys and params",
+	},
+	{
+		path: "nextjs-pickball/lib/matchmaker/print-guard.ts",
+		removeIn: "i18n-matchmaker-data",
+		reason: "Matchmaker logic user messages are not yet converted to keys and params",
+	},
+	{
+		path: "nextjs-pickball/lib/matchmaker/remote-transfer.ts",
+		removeIn: "i18n-matchmaker-data",
+		reason: "Matchmaker logic user messages are not yet converted to keys and params",
+	},
+	{
+		path: "nextjs-pickball/lib/matchmaker/roster-csv.ts",
+		removeIn: "i18n-matchmaker-data",
+		reason: "Matchmaker logic user messages are not yet converted to keys and params",
+	},
+	{
+		path: "nextjs-pickball/lib/matchmaker/scene-canvas.ts",
+		removeIn: "i18n-matchmaker-data",
+		reason: "Matchmaker logic user messages are not yet converted to keys and params",
+	},
+	{
+		path: "nextjs-pickball/lib/matchmaker/round-storage.ts",
+		removeIn: null,
+		reason: "Developer-facing console.warn diagnostics for corrupted localStorage data; never displayed",
+	},
+	{
+		path: "nextjs-pickball/lib/matchmaker/storage.ts",
+		removeIn: null,
+		reason: "Developer-facing console.warn diagnostics for corrupted localStorage data; never displayed",
+	},
+	{
+		path: "nextjs-pickball/lib/matchmaker/scoreboard-binding.ts",
+		removeIn: null,
+		reason: "zh-TW lock reason required by the round-lifecycle spec as isTargetScoreLocked output; the UI shows matchStage.controls.targetScoreLocked",
 	},
 	{
 		path: "nextjs-pickball/components/guide/",

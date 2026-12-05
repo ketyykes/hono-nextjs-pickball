@@ -1,13 +1,9 @@
 // components/matchmaker/EmptyStage.tsx
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
-
-const NO_PLAYERS_TITLE = "目前沒有可出場的參賽者";
-const NO_PLAYERS_DESCRIPTION = "請先前往參賽者名單新增或恢復出場，才能開始安排對戰。";
-const READY_TITLE = "尚未產生任何回合";
-const READY_DESCRIPTION = "按下「建立第一輪」即可依目前設定產生本輪對戰。";
 
 export interface EmptyStageProps {
 	hasActivePlayers: boolean;
@@ -23,24 +19,26 @@ export interface EmptyStageProps {
 // （或全員暫停出場）時改給導向 /matchmaker/players 的「加入參賽者」——
 // SHALL NOT 只給一顆按不動的「建立第一輪」，那會讓使用者停在死路上。
 export function EmptyStage({ hasActivePlayers, onGenerate }: EmptyStageProps) {
+	const t = useTranslations("matchStage.emptyStage");
+
 	return (
 		<div
 			data-testid="empty-stage"
 			className="flex flex-col items-center gap-4 rounded-lg border border-dashed border-border px-6 py-16 text-center"
 		>
 			<div className="space-y-1">
-				<p className="text-lg font-semibold">{hasActivePlayers ? READY_TITLE : NO_PLAYERS_TITLE}</p>
+				<p className="text-lg font-semibold">{hasActivePlayers ? t("readyTitle") : t("noPlayersTitle")}</p>
 				<p className="text-sm text-muted-foreground">
-					{hasActivePlayers ? READY_DESCRIPTION : NO_PLAYERS_DESCRIPTION}
+					{hasActivePlayers ? t("readyDescription") : t("noPlayersDescription")}
 				</p>
 			</div>
 			{hasActivePlayers ? (
 				<Button type="button" onClick={onGenerate}>
-					建立第一輪
+					{t("createFirstRound")}
 				</Button>
 			) : (
 				<Button asChild>
-					<Link href="/matchmaker/players">加入參賽者</Link>
+					<Link href="/matchmaker/players">{t("addPlayers")}</Link>
 				</Button>
 			)}
 		</div>

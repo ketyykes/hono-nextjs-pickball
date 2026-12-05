@@ -283,6 +283,10 @@
     "playerSummary": "{gender, select, male {Male} female {Female} other {Other}} · Rating {rating}"
   },
   "matchStage": {
+    "page": {
+      "title": "Matchmaker",
+      "description": "Set up courts, generate matches for this round, and record scores."
+    },
     "controls": {
       "format": "Format",
       "courtCount": "Courts",
@@ -329,9 +333,34 @@
     "timer": {
       "expiredTitle": "Time's up",
       "expiredMessage": "Time's up: the leading team wins. If tied, submit the score as a draw."
+    },
+    "emptyStage": {
+      "noPlayersTitle": "No players available",
+      "noPlayersDescription": "Add players or bring sitting-out players back on the roster page before arranging matches.",
+      "readyTitle": "No rounds yet",
+      "readyDescription": "Press \"Create first round\" to generate matches with the current settings.",
+      "createFirstRound": "Create first round",
+      "addPlayers": "Add players"
+    },
+    "emptyMatches": {
+      "title": "No matches this round",
+      "description": "Not enough players to form a match. Go to the roster page to change who is sitting out or add players.",
+      "goToRoster": "Go to roster"
     }
   },
   "players": {
+    "page": {
+      "title": "Player Roster",
+      "count": "{count, plural, one {# player} other {# players}}",
+      "add": "Add player",
+      "droppedNotice": "{count, plural, one {# corrupted record was} other {# corrupted records were}} skipped. Other player data is unaffected. If an important player is missing, add them again."
+    },
+    "dialog": {
+      "addTitle": "Add player",
+      "addDescription": "Enter a name, gender, colors, and rating, then submit.",
+      "editTitle": "Edit player",
+      "editDescription": "Change the player's name, gender, colors, or rating."
+    },
     "form": {
       "name": "Name",
       "namePlaceholder": "Enter player name",
@@ -353,6 +382,12 @@
       "submitAdd": "Add player",
       "submitEdit": "Save changes"
     },
+    "list": {
+      "deleteTitle": "Delete player",
+      "deleteConfirm": "Delete \"{name}\"? This can't be undone.",
+      "cancel": "Cancel",
+      "confirmDelete": "Delete"
+    },
     "card": {
       "sittingOut": "Sitting out",
       "sitOut": "Sit out",
@@ -360,11 +395,17 @@
       "edit": "Edit",
       "delete": "Delete"
     },
-    "list": {
-      "deleteTitle": "Delete player",
-      "deleteConfirm": "Delete \"{name}\"? This can't be undone.",
+    "empty": {
+      "title": "No players yet",
+      "description": "Add players to start arranging matches.",
+      "addFirst": "Add first player"
+    },
+    "reset": {
+      "trigger": "Reset roster",
+      "title": "Reset player roster",
+      "description": "Reset the player roster? This clears all players, the current round, and match history, and can't be undone.",
       "cancel": "Cancel",
-      "confirmDelete": "Delete"
+      "confirm": "Reset"
     }
   }
 }

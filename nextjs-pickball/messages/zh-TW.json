@@ -283,6 +283,10 @@
     "playerSummary": "{gender, select, male {男} female {女} other {其他}} · 強度 {rating}"
   },
   "matchStage": {
+    "page": {
+      "title": "對戰分配",
+      "description": "安排場地、產生本輪對戰並記錄比分。"
+    },
     "controls": {
       "format": "對戰方式",
       "courtCount": "場地數",
@@ -329,9 +333,34 @@
     "timer": {
       "expiredTitle": "時間到",
       "expiredMessage": "時間到：領先者勝，同分可直接送出平手"
+    },
+    "emptyStage": {
+      "noPlayersTitle": "目前沒有可出場的參賽者",
+      "noPlayersDescription": "請先前往參賽者名單新增或恢復出場，才能開始安排對戰。",
+      "readyTitle": "尚未產生任何回合",
+      "readyDescription": "按下「建立第一輪」即可依目前設定產生本輪對戰。",
+      "createFirstRound": "建立第一輪",
+      "addPlayers": "加入參賽者"
+    },
+    "emptyMatches": {
+      "title": "本輪目前沒有任何場次",
+      "description": "候選人數不足以組成任何一場比賽，請前往參賽者名單調整出場狀態或補充人數。",
+      "goToRoster": "前往參賽者名單"
     }
   },
   "players": {
+    "page": {
+      "title": "參賽者名單",
+      "count": "共 {count} 位參賽者",
+      "add": "新增參賽者",
+      "droppedNotice": "有 {count} 筆資料損毀已略過，其餘參賽者資料不受影響。如遺失重要參賽者，請重新新增。"
+    },
+    "dialog": {
+      "addTitle": "新增參賽者",
+      "addDescription": "填寫姓名、性別、顏色與強度分數後送出。",
+      "editTitle": "編輯參賽者",
+      "editDescription": "修改參賽者的姓名、性別、顏色或強度分數。"
+    },
     "form": {
       "name": "姓名",
       "namePlaceholder": "輸入參賽者姓名",
@@ -353,6 +382,12 @@
       "submitAdd": "新增參賽者",
       "submitEdit": "儲存變更"
     },
+    "list": {
+      "deleteTitle": "刪除參賽者",
+      "deleteConfirm": "確定要刪除「{name}」嗎？此操作無法復原。",
+      "cancel": "取消",
+      "confirmDelete": "確定刪除"
+    },
     "card": {
       "sittingOut": "暫停出場",
       "sitOut": "設為暫停",
@@ -360,11 +395,17 @@
       "edit": "編輯",
       "delete": "刪除"
     },
-    "list": {
-      "deleteTitle": "刪除參賽者",
-      "deleteConfirm": "確定要刪除「{name}」嗎？此操作無法復原。",
+    "empty": {
+      "title": "目前還沒有參賽者",
+      "description": "新增參賽者後即可開始安排對戰。",
+      "addFirst": "新增第一位參賽者"
+    },
+    "reset": {
+      "trigger": "重置名單",
+      "title": "重置參賽者名單",
+      "description": "確定要重置參賽者名單嗎？這會清除全部參賽者、目前回合與歷史賽果，且無法復原。",
       "cancel": "取消",
-      "confirmDelete": "確定刪除"
+      "confirm": "確定重置"
     }
   }
 }
