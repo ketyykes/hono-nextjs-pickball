@@ -335,3 +335,11 @@ propose 時以 `grep -rln` 掃 `nextjs-pickball/` 下所有測試檔與 E2E spec
    - **盤點表重跑**（`/tmp` 的 node 腳本，判定同 `hardcodedHan.test.ts`）：介面漢字行數與行號與表格完全相同（page 25、28；QuestionCard 19、56、79、86；ResultScreen 15、16、17、30、40、43；questions.ts 94 行，36～300；QuizClient、QuizShell、useQuiz 皆 0）。總行數欄以「不含檔尾換行」計為 35／20／91／58／48／114／302，與表格差 1 只是計法不同，不屬漂移。
    - **既有測試重新 grep**：關鍵字新命中只有 `components/matchmaker/ExportActions.zh.test.tsx`（「再試一次」出現在列印錯誤訊息，與測驗無關）與 `i18n/hardcodedHan.test.ts`（`VALID_REMOVE_IN` 含 `"i18n-quiz"` 字串，不改）；L4～L7 新增的 `setTestLocale` 使用者（matchmaker、scoreboard、guide、tour 各元件與頁面的 `.en` 測試）皆不渲染測驗元件；沒有測試以 `Object.keys(…).sort()` 或 `toEqual` 對 `quiz` namespace 或整個 `CLIENT_NAMESPACES` 做完整比對；`messages/rich-tags.test.ts`（本棒新值不含標籤）、`messages/tw-market-label.test.ts`（不含金額）、`data/guide/priceStars.test.ts`（掃 `data/guide`、`components/guide`、`app`，本棒新文字不含金額）不受影響。結論：**既有測試檔變動仍只有清單第 1 項**。
    - `DO_NOT_TRACK=1 openspec validate i18n-quiz --strict` exit 0。
+6. **（leader，apply 審查裁決，2026-12-06）** A～D 四組 Stage 1／Stage 2 皆 PASS（C 組因網路斷線由兩位 Implementer 接續完成，E2E 草稿經第二位審過後才 commit）。審查提出的事項與裁決：
+   - **`QUESTION_BANKS` 被匯出**（A、B Stage 2）：design 與 L7 `guide-data.ts` 皆為模組內部常數、全 repo 無匯入者 → 已改回 `const`（`refactor(quiz)` commit，tsc 0、相關測試綠）。
+   - **`useQuiz.ts` JSDoc 仍寫 `["正確", "錯誤"]`**（B Stage 2）：文字已改由 `QuestionCard` 依語系帶入 → 同一 commit 改為描述順序，只動註解。
+   - **`questions.en.ts` 以值匯入中文題庫無測試守住**（A Stage 2）：spec 本文為 SHALL NOT 但無 Scenario；現況為 `import type`（Stage 1／2 皆以原始碼確認）→ 不在本 change 補測試，列為 verify 觀察項。
+   - **`getEncouragement` 門檻邊界未測**（C Implementer 與 Stage 2：0.8→0.9、0.5→0.6、`>=`→`>` 皆存活）：`git diff main` 確認兩行門檻文字未動，缺口在 main 即存在；spec Scenario 與 test-plan 指定 9／6／1、既有 `ResultScreen.test.tsx` 為 9／6／2 且不得改 → 不擴充 test-plan，「門檻不變」由 diff 審查保證，列為後續候選（邊界 8／7／5／4）。
+   - **restart 是否真的重新抽題、作答中不顯示解說區**（B、C Stage 2）：皆為 main 既有缺口、spec 未要求 → 列為後續候選，不在本 change 補。
+   - **`page.tsx` 的 provider 範圍**（C Stage 2：改成 `CLIENT_NAMESPACES.home` 單元測試抓不到）：替身 provider 是透明外框，屬 E2E「測驗翻譯只序列化進測驗頁」與作答流程 console 監聽的範圍，由 7.6 gate 驗收。
+   - **允許清單只以 `QuestionCard.tsx` 代表 `components/quiz/`**（D Stage 2）：其他元件的逐檔永久項目由既有 `hardcodedHan.test.ts` 的過期判定抓到（M21、M22 實測），整體防護完整，不改。
