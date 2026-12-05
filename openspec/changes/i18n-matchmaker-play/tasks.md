@@ -40,7 +40,7 @@
 > - 英文以 design「英文文案」表逐字為準。
 > - 每組只新增自己負責的 namespace 或 key，zh 與 en 在同一個 commit 加入。
 >
-> **授權改動的既有測試**：只有 design「既有測試檔變動清單」的 6 項，且各項只能做表內描述的改動。**其他既有測試檔零修改；既有 it／test 的名稱除第 1 項外一律不得修改**。
+> **授權改動的既有測試**：只有 design「既有測試檔變動清單」的 7 項（第 7 項為第 1 輪 verify 授權追加），且各項只能做表內描述的改動。**其他既有測試檔零修改；既有 it／test 的名稱除第 1 項外一律不得修改**。
 >
 > **授權改動的主 spec**：無（delta 在 archive 時同步）。
 
@@ -339,7 +339,7 @@ Depends on: §6
   - 前端路由表 `/[locale]/matchmaker`（含 data、history、players、stats）兩語系仍為 ●，與 1.1 相同。
   - 後端 `wrangler deploy --dry-run` 成功。
 - [x] 7.4 驗收（指令）：範圍檢查，以下每項都要符合。
-  - `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball diff main --stat -- '*.test.ts' '*.test.tsx' 'nextjs-pickball/tests/**'` 的既有檔恰為 design 變動清單 6 項，且 diff 內容與表相符（`tests/zh-text/section-nav.ts` 為新增檔）。
+  - `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball diff main --stat -- '*.test.ts' '*.test.tsx' 'nextjs-pickball/tests/**'` 的既有檔恰為 design 變動清單 7 項（第 7 項為第 1 輪 verify 授權追加），且 diff 內容與表相符（`tests/zh-text/section-nav.ts` 為新增檔）。
   - `git diff main --stat -- pnpm-lock.yaml '**/package.json' packages/` 無輸出。
   - `git diff main -- openspec/specs openspec/schemas docs i18n-runbook-l1-l9.md` 無輸出。
   - `messages/en.json` 不含中日韓字元。

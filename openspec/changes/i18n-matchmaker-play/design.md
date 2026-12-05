@@ -657,7 +657,7 @@ zh 的數量一律用簡單參數（`{count}`、`{minutes}`、`{required}`、`{a
 
 - [Risk] 英文字串較長，`RoundControls` 的按鈕列（Generate round、Reset and reshuffle）與換人觸發器在 320px 寬時可能換行或溢出。
   → Mitigation：E2E 檢查 `scrollWidth`。全瀏覽器 gate 若失敗，以 CSS（`flex-wrap`、`min-w-0`、`truncate`）修正，不縮短譯文。
-  → 已處置（verify C1）：計時 radiogroup 的四顆按鈕英文約 376px，已於 `RoundControls.tsx` 加 `flex-wrap`；區段導覽 `MatchmakerTabs` 的五個英文分頁在 320px 右緣 368px，也是溢出來源，已加 `flex-wrap`（不用 `overflow-x-auto`，避免分頁藏在畫面外；每個連結自帶 `border-b-2`，換行不會錯位）。`ScoreEntry` 的「Submit score」在 320 寬超出群組 1.5px，已加 `shrink-0` 與 `min-w-0`。對戰方式與目標分數兩個 radiogroup 的選項短，不加。以 E2E（合併前 gate）驗收。
+  → 已處置（verify C1）：計時 radiogroup 的四顆按鈕英文約 376px，已於 `RoundControls.tsx` 加 `flex-wrap`；區段導覽 `MatchmakerTabs` 的五個英文分頁在 320px 右緣 368px，也是溢出來源，已加 `flex-wrap`（不用 `overflow-x-auto`，避免分頁藏在畫面外；每個連結自帶 `border-b-2`，換行不會錯位）。`ScoreEntry` 的「Submit score」在 320 寬超出群組 1.5px，已加 `shrink-0` 與 `min-w-0`。對戰方式與目標分數兩個 radiogroup 的選項短，不加。以 E2E（合併前 gate）驗收。區段導覽加 `flex-wrap` 後，中文在 337px 以下也會把「統計」換到第二列（中文分頁合計 290px、320 寬可用 288px）；低於 match-stage 主 spec 支援下限 390px，版面正常且文字不變，接受。
 - [Risk] 巢狀 provider 漏列 namespace 時，單元測試抓不到：全域替身直接讀完整翻譯檔。
   → Mitigation：`matchmaker-play.spec.ts` 以 HTTP 檢查 `/en/matchmaker`、`/en/matchmaker/players` 的 HTML 含新 namespace 的樣本（L2 交接）。
 - [Risk] `t.rich` 的 `<srOnly>` 標籤名或巢狀寫法，在 `icuArgumentNames` 自寫解析器下被誤判為參數。
@@ -707,3 +707,34 @@ R9 持久化盤點：本棒範圍內沒有被存進 LocalStorage／D1 的 UI 文
    - 結案（coordinator 裁定）：英文第二句改為 `Your rating then adjusts automatically based on match results.`，已同步 design 文案表與 `messages/en.json`；`PlayerForm.en.test.tsx` 與 E2E 皆讀 en.json，不需改。
 8. **【結案】列印時區段導覽的隱藏選擇器綁著中文 aria-label**（2026-12-05，D 組 Stage 2 提出）：`app/globals.css` 以 `nav[aria-label="對戰分配區段導覽"]` 在列印時隱藏區段導覽；A 組把 `MatchmakerTabs` 的 `aria-label` 改為 `matchmakerNav.ariaLabel` 後，英文頁（`Matchmaker sections`）列印時區段導覽不會隱藏，違反主 spec `visual-export`「全站導覽 MUST 隱藏」。本棒盤點未列 `globals.css`，屬本棒造成的回歸，故於 D 組修正：nav 加 `data-section-nav="matchmaker"`，CSS 改用它（`ccfd067`、`8ccaf01`），不改 spec（行為回到主 spec 要求）。既有中文 E2E `visual-export.spec.ts:390` 仍以 `nav[aria-label="對戰分配區段導覽"]` 定位 nav，中文頁可命中，未改；英文列印沒有 E2E，是否在合併前 gate 補一條由 coordinator 決定。結案：第 1 輪 verify 由 coordinator 授權修改 `visual-export.spec.ts`（改以 `nav[data-section-nav="matchmaker"]` 定位並先 `toHaveCount(1)`，既有測試檔變動清單第 7 項）。
 9. **【結案】W1：主 spec 與本棒 ADDED 的文案來源敘述矛盾**：主 spec `match-stage`「計時器顯示與時間到提示」原寫時間到文案取自 `labels.ts` 的 `ROUND_TIMER_EXPIRED_MESSAGE`，與本棒 ADDED「`RoundTimerBanner` SHALL NOT 匯入它」並存會互相矛盾，已改以 MODIFIED 處理（第 1 輪 verify 另追加「目標分數選擇器」與「對戰頁路由與 matchmaker 區段動線」兩條 MODIFIED；本文改指 `matchStage.timer.expiredTitle`／`expiredMessage`，9 個 Scenario 全數保留，僅「時間到顯示大字」一條的 THEN 改指翻譯 key）。`match-stage` 其餘 Requirement、`player-roster`、`round-lifecycle`、`i18n` 的主 spec 無其他「取自 labels.ts 常數」而本棒已改翻譯檔的敘述（`round-lifecycle` 的 `TARGET_SCORE_LOCKED_REASON` 屬 Open Questions 2，本棒刻意保留）。後續候選（維持 Non-Goal，本棒不做）：`labels.ts` 的 JSDoc 已過時；`SWAP_PLAYER_LABEL`、`SWAP_PLAYER_NO_CANDIDATE_LABEL`、`ROUND_TIMER_OFF_LABEL` 三個常數已無使用者。
+
+## Verify 處置紀錄
+
+### 第 1 輪（1／3／4）
+
+- **C1（critical，版面）** 英文計時 radiogroup 約 376px，375／320 寬度整頁水平捲動。處置：加 `flex-wrap`（`21a181a`）。
+- **W1、W3、S1、S2、S4（文件）** 目標分數選擇器 MODIFIED、test-plan 補三節 MODIFIED、「1619 字」說法更正、區段動線常數更名 MODIFIED、player-roster Scenario 的 GIVEN 對齊 E2E。處置：修正（`bc2fcc1`）。
+- **W2、S3（E2E）** 溢出掃描選擇器加 `a`；`visual-export.spec.ts` 改以 `data-section-nav` 定位（既有測試變動第 7 項，coordinator 授權）。處置：修正（`fe4e850`）。
+
+### 第 2 輪（1／1／2）
+
+- **C1（critical，版面）** 英文區段導覽五個分頁在 320px 溢出；**S3** `ScoreEntry` 英文 320 寬「Submit score」超出群組。處置：導覽加 `flex-wrap`、按鈕 `shrink-0` 與欄位 `min-w-0`（`bfe15e3`）。
+- **W1、S1、S2（文件）** Decision 改列五條 MODIFIED 與理由、OQ8 結案、test-plan 溢出斷言描述補 `a`。處置：修正（`991cefe`）。
+
+### 第 3 輪（0／0／3）
+
+- **S1** 區段導覽 `flex-wrap` 對中文 337px 以下的影響未記載。處置：design Risks 與 proposal 補但書。
+- **S2** proposal 的 i18n ADDED 名稱與條數不符、Impact 漏列改動檔。處置：修正。
+- **S3** tasks／execution-plan 的「design 清單 6 項」未計入第 7 項。處置：改為 7 項並註明（本次 docs commit）。
+
+### 不改的項目
+
+- `labels.ts` 的 JSDoc 過時與三個無使用者常數：屬 Non-Goal，列後續候選。
+- `droppedNotice` 英文 one／other 無渲染斷言：7.4 機械渲染已確認，純呈現。
+- en 對稱值互換測不到：期望值取自 en.json 的固有限制，中文側有字面量斷言。
+- `PlayerForm` namespace 粒度：風格差異，功能無誤。
+- `describeRoundFailure` 在 `page.tsx`：`page.errors.test.tsx` 完整守住，出現第二個使用者再抽。
+- `ScoreEntry` 英文 320 寬輸入框超出自身欄 0.7px：落在間距內，不重疊。
+- 主 spec 中未綁來源的「顯示繁體中文…」敘述：讀為 zh-TW 語系，不 MODIFIED。
+
+verify 各輪：1／3／4 → 1／1／2 → 0／0／3。
