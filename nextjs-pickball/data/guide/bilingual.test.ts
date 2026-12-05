@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, it, expect } from "vitest";
 import ts from "typescript";
@@ -93,29 +93,29 @@ describe("英文指南資料模組", () => {
 		checkLength("courtComparisonHeaders", courtComparisonHeaders.length, courtComparisonHeadersEn.length);
 		checkLength("courtComparisonRows", courtComparisonRows.length, courtComparisonRowsEn.length);
 		courtComparisonRows.forEach((zh, index) => {
-			checkField(
-				"courtComparisonRows",
-				index,
-				"values",
-				JSON.stringify(zh.values),
-				JSON.stringify(courtComparisonRowsEn[index]?.values),
-			);
+			const enValues = courtComparisonRowsEn[index]?.values;
+			const isSame =
+				enValues !== undefined &&
+				zh.values.length === enValues.length &&
+				zh.values.every((value, valueIndex) => value === enValues[valueIndex]);
+			if (!isSame) {
+				violations.push(
+					`courtComparisonRows[${index}].values：zh-TW ${JSON.stringify(zh.values)} / en ${JSON.stringify(enValues)}`,
+				);
+			}
 		});
 
-		// kitchenMyths：筆數；迷思比事實短這個關係兩語系相同，抓得到迷思與事實整欄對調
+		// kitchenMyths：筆數；每筆迷思與事實皆非空白且兩者不同，防空字串與複製貼上。
+		// 迷思與事實對調、整筆對調不在本測試範圍，由逐字審查涵蓋
+		// （不以字數長短比較：合法的措辭修訂會讓長短關係改變而誤報）
 		checkLength("kitchenMyths", kitchenMyths.length, kitchenMythsEn.length);
-		kitchenMyths.forEach((zh, index) => {
-			const en = kitchenMythsEn[index];
-			if (en === undefined) {
-				return;
+		kitchenMythsEn.forEach((en, index) => {
+			if (en.myth.trim() === "" || en.fact.trim() === "") {
+				violations.push(`kitchenMyths[${index}]：myth 或 fact 為空白`);
 			}
-			checkField(
-				"kitchenMyths",
-				index,
-				"myth 短於 fact",
-				zh.myth.length < zh.fact.length,
-				en.myth.length < en.fact.length,
-			);
+			if (en.myth === en.fact) {
+				violations.push(`kitchenMyths[${index}]：myth 與 fact 相同（${JSON.stringify(en.myth)}）`);
+			}
 		});
 
 		// paddleMaterials：表頭欄數、weight、priceStars、recommended
@@ -164,7 +164,8 @@ describe("英文指南資料模組", () => {
 			checkField("shotTerms", index, "english", zh.english, shotTermsEn[index]?.english),
 		);
 
-		// playHabits：筆數；英文「不該做」每條以 Don't 開頭、「該做」沒有任何一條，抓得到整組對調
+		// playHabits：筆數；英文「不該做」每條以 Don't 開頭、「該做」沒有任何一條，抓得到整組對調；
+		// 組內兩條對調（該做與不該做各自的順序錯置）不在本測試範圍
 		checkLength("playHabits.dos", playHabits.dos.length, playHabitsEn.dos.length);
 		checkLength("playHabits.donts", playHabits.donts.length, playHabitsEn.donts.length);
 		playHabitsEn.dos.forEach((text, index) => {
@@ -184,16 +185,29 @@ describe("英文指南資料模組", () => {
 	it("英文資料模組只以型別匯入中文模組", () => {
 		const violations: string[] = [];
 
+		// 目錄裡的英文模組必須與守門清單一致，日後新增 .en.ts 而未納入守門會在這裡轉紅
+		const expectedFiles = [...EN_MODULES.map(({ name }) => `${name}.en.ts`), "skillLevels.en.ts"];
+		const actualFiles = readdirSync(resolve(process.cwd(), "data/guide")).filter(
+			(file) => file.endsWith(".en.ts") && !file.includes(".test."),
+		);
+		const missingInGuard = actualFiles.filter((file) => !expectedFiles.includes(file));
+		const missingOnDisk = expectedFiles.filter((file) => !actualFiles.includes(file));
+		expect(
+			{ missingInGuard, missingOnDisk },
+			`英文模組清單與目錄不一致：未納入守門 ${missingInGuard.join(", ")}；清單內但檔案不存在 ${missingOnDisk.join(", ")}`,
+		).toEqual({ missingInGuard: [], missingOnDisk: [] });
+
 		for (const { name } of EN_MODULES) {
 			const relativePath = `data/guide/${name}.en.ts`;
 			// 讀不到檔案會直接丟錯，等同「檔案存在」的斷言
 			const source = readFileSync(resolve(process.cwd(), relativePath), "utf-8");
 			const sourceFile = ts.createSourceFile(relativePath, source, ts.ScriptTarget.Latest, true);
-			const chineseModulePaths = [`./${name}`, `@/data/guide/${name}`];
+			// 以路徑樣式比對，連 `../guide/${name}` 這類別名或繞路的匯入也攔得到（`${name}.en` 自身不算）
+			const chineseModulePattern = new RegExp(`(^|/)${name}(\\.ts)?$`);
 
 			const visit = (node: ts.Node) => {
 				if (ts.isImportDeclaration(node) && ts.isStringLiteral(node.moduleSpecifier)) {
-					const isChineseModule = chineseModulePaths.includes(node.moduleSpecifier.text);
+					const isChineseModule = chineseModulePattern.test(node.moduleSpecifier.text);
 					if (isChineseModule && node.importClause?.isTypeOnly !== true) {
 						violations.push(`${relativePath}：${node.getText(sourceFile)}`);
 					}
@@ -229,9 +243,10 @@ describe("英文指南資料模組", () => {
 	it("英文資料模組的 Kitchen 一律首字大寫", () => {
 		const strings = collectAllEnStrings();
 
-		// 目錄的 id 是錨點識別字（小寫 kitchen 與中文版相同），不是顯示文字
+		// 只有目錄的 id 是錨點識別字（小寫 kitchen 與中文版相同），不是顯示文字；其他模組的 id 不豁免
+		const isTocAnchorId = (path: string) => /^tocItems\.en\.ts tocItemsEn\[\d+\]\.id$/.test(path);
 		const violations = strings
-			.filter(({ path, text }) => !path.endsWith(".id") && /\bkitchen\b/.test(text))
+			.filter(({ path, text }) => !isTocAnchorId(path) && /\bkitchen\b/.test(text))
 			.map(({ path, text }) => `${path}：${JSON.stringify(text)}`);
 		expect(violations, `小寫 kitchen：\n${violations.join("\n")}`).toEqual([]);
 
