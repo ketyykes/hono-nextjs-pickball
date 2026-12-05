@@ -104,17 +104,17 @@ Depends on: §4
 
 Depends on: §2
 
-- [ ] 6.1 RED（TDD）：新增 `components/matchmaker/HistoryRecordCard.en.test.tsx`，it「英文語系的歷史紀錄卡顯示英文場地、對戰方式、隊名、勝方與日期」（紅）與「中文語系的對戰時間仍為 YYYY/MM/DD HH:mm」（加入即綠，標 regression guard）；單檔執行貼出輸出
-- [ ] 6.2 GREEN（TDD）：`HistoryRecordCard.tsx` 以 `matchmakerHistory`、`matchmakerLabels` 取字、移除 `labels.ts` 匯入、日期依 Decision 8 改用帶 `useLocale()` 的 `Intl.DateTimeFormat`；6.1 兩個 it 綠；commit（`test:`、`feat:`）
-- [ ] 6.3 RED（TDD）：新增 `components/matchmaker/HistoryView.en.test.tsx`，it「英文語系的區間篩選、空狀態與損毀提示為英文」（紅）與「伺服器輸出不含依時區格式化的對戰時間」（`renderToString`，加入即綠，標 regression guard；design Decision 8）；單檔執行貼出輸出
-- [ ] 6.4 GREEN（TDD）：`HistoryRangeFilter`、`EmptyHistory`、`HistoryView`、`RemoteHistoryView` 以 `matchmakerHistory` 取字（損毀提示用 `plural`）；6.3 綠，`HistoryView.test.tsx`、`RemoteHistoryView.test.tsx`、`HistoryModeSwitch.test.tsx` 綠；commit（`test:`、`feat:`）
-- [ ] 6.5 RED（TDD）：新增 `app/[locale]/matchmaker/history/page.en.test.tsx`，it「英文語系的歷史頁標題與說明為英文」；單檔執行貼出紅燈
-- [ ] 6.6 GREEN（TDD）：`history/page.tsx` 以 `getTranslations("matchmakerHistory")` 取字；6.5 綠；commit（`test:`、`feat:`）
-- [ ] 6.7 RED（TDD）：新增 `components/matchmaker/PlayerStatsTable.en.test.tsx`、`LocalStatsContent.en.test.tsx`，it 名稱照 test-plan；單檔執行貼出紅燈
-- [ ] 6.8 GREEN（TDD）：`PlayerStatsTable`（移除 `labels.ts` 匯入；勝率與強度格式不變）、`LocalStatsContent`、`RemoteStatsContent` 以 `matchmakerStats`、`matchmakerLabels` 取字；6.7 綠，`PlayerStatsTable.test.tsx`（零修改）、`RemoteStatsContent.test.tsx`、`stats/page.test.tsx` 綠；commit（`test:`、`feat:`）
-- [ ] 6.9 驗收（指令）：兩段型別檢查 exit 0；逐組掃描（本組 9 個產品檔）
+- [x] 6.1 RED（TDD）：新增 `components/matchmaker/HistoryRecordCard.en.test.tsx`，it「英文語系的歷史紀錄卡顯示英文場地、對戰方式、隊名、勝方與日期」（紅）與「中文語系的對戰時間仍為 YYYY/MM/DD HH:mm」（加入即綠，標 regression guard）；單檔執行貼出輸出
+- [x] 6.2 GREEN（TDD）：`HistoryRecordCard.tsx` 以 `matchmakerHistory`、`matchmakerLabels` 取字、移除 `labels.ts` 匯入、日期依 Decision 8 改用帶 `useLocale()` 的 `Intl.DateTimeFormat`；6.1 兩個 it 綠；commit（`test:`、`feat:`）
+- [x] 6.3 RED（TDD）：新增 `components/matchmaker/HistoryView.en.test.tsx`，it「英文語系的區間篩選、空狀態與損毀提示為英文」（紅）與「伺服器輸出不含依時區格式化的對戰時間」（`renderToString`，加入即綠，標 regression guard；design Decision 8）；單檔執行貼出輸出
+- [x] 6.4 GREEN（TDD）：`HistoryRangeFilter`、`EmptyHistory`、`HistoryView`、`RemoteHistoryView` 以 `matchmakerHistory` 取字（損毀提示用 `plural`）；6.3 綠，`HistoryView.test.tsx`、`RemoteHistoryView.test.tsx`、`HistoryModeSwitch.test.tsx` 綠；commit（`test:`、`feat:`）
+- [x] 6.5 RED（TDD）：新增 `app/[locale]/matchmaker/history/page.en.test.tsx`，it「英文語系的歷史頁標題與說明為英文」；單檔執行貼出紅燈
+- [x] 6.6 GREEN（TDD）：`history/page.tsx` 以 `getTranslations("matchmakerHistory")` 取字；6.5 綠；commit（`test:`、`feat:`）
+- [x] 6.7 RED（TDD）：新增 `components/matchmaker/PlayerStatsTable.en.test.tsx`、`LocalStatsContent.en.test.tsx`，it 名稱照 test-plan；單檔執行貼出紅燈
+- [x] 6.8 GREEN（TDD）：`PlayerStatsTable`（移除 `labels.ts` 匯入；勝率與強度格式不變）、`LocalStatsContent`、`RemoteStatsContent` 以 `matchmakerStats`、`matchmakerLabels` 取字；6.7 綠，`PlayerStatsTable.test.tsx`（零修改）、`RemoteStatsContent.test.tsx`、`stats/page.test.tsx` 綠；commit（`test:`、`feat:`）
+- [x] 6.9 驗收（指令）：兩段型別檢查 exit 0；逐組掃描（本組 9 個產品檔）
 
-> **E 組紀錄（leader）**：
+> **E 組紀錄（leader）**：6.1 RED `bdf027f0`（找不到「Court 2」；tasks 指定的「中文語系的對戰時間仍為 YYYY/MM/DD HH:mm」與自加「中文語系的對戰方式、組成、隊名、勝方、平手與對戰 ID 逐字不變」加入即綠，**regression guard**）→ 6.2 GREEN `904fe005`；6.3 RED `864beab6`（找不到「History period」；tasks 指定的「伺服器輸出不含依時區格式化的對戰時間」與自加「中文語系的區間篩選、各區間空狀態與損毀提示逐字不變」即綠，**regression guard**）→ 6.4 GREEN `83f4ca2c`（另新增 `RemoteHistoryView.en.test.tsx`，實作後才寫，**regression guard**）；6.5 RED `77ecd17c`（實際「對戰歷史」；A 組交接的「中文語系的歷史頁標題與說明逐字維持原句」即綠，**regression guard**）→ 6.6 GREEN `f182217a`；6.7 RED `043864f0`（另加 `RemoteStatsContent.en.test.tsx`：英文 it 紅、中文 it **regression guard**）→ 6.8 GREEN `f25ba495`；窄螢幕 `3356231e`（歷史卡底列 `gap-2`、比分 `shrink-0`、Match ID `min-w-0 break-all text-right`）。既有測試零修改。Decision 8 偏離：zh-TW 的 ICU 輸出含 U+2009，以正規化維持逐字不變（design Open Questions 17）；統計表格既有 `overflow-x-auto` 容器（Open Questions 18）。6.9：兩段型別 exit 0、逐組掃描只剩 `{/* … */}` 續行。Stage 1（sonnet）APPROVED。Stage 2（opus）CHANGES_REQUESTED：必修為正規化註解理由錯誤（誤稱與 CSV 日期欄有關，design 同步更正 `80693613`；獨立 mutation 31 次）→ `adfa0b4c`（註解更正、日期格式器依語系模組層快取、兩處註解整理、拿掉多餘 `as never`）→ 複審（opus）APPROVED；複審可選「快取汙染」由 `4477ceef` 補「切換語系後對戰時間依各自語系格式化」（**regression guard**；`set` 固定 `"en"` 與 key 固定 `"zh-TW"` 皆紅）。不可由單元測試守的項目：歷史頁漏 `setRequestLocale`（build 路由表守）、Match ID 換行 class（合併前 E2E 375px 守）。
 
 ## 7. 匯出圖、列印版與匯出入口（F 組）
 
