@@ -2,11 +2,13 @@
 
 import { useRef } from "react";
 import { motion, useMotionValue, useTransform } from "motion/react";
+import { useTranslations } from "next-intl";
 import { TourStage } from "@/components/tour/TourStage";
 import { useStageProgress } from "@/components/tour/shared/ScrollTimelineProvider";
 
 // stage 3：兩跳規則。球軌跡 SVG 由發球到截擊，pathLength 隨進度補；球的 cx/cy motion 補間。
 export function TwoBounceStage() {
+	const t = useTranslations("tour");
 	const ref = useRef<HTMLElement>(null);
 	const progress = useStageProgress(ref);
 
@@ -20,11 +22,13 @@ export function TwoBounceStage() {
 	const trailOpacity = useTransform(source, [0.05, 0.4], [0, 1]);
 
 	return (
-		<TourStage id="two-bounce" ariaLabel="兩跳規則，最關鍵的一條" stageRef={ref}>
+		<TourStage id="two-bounce" ariaLabel={t("twoBounceLabel")} stageRef={ref}>
 			<div className="flex h-full w-full items-center justify-center bg-slate-900 text-white">
 				<div className="flex flex-col items-center gap-12">
 					<h2 className="text-center text-[clamp(2rem,5vw,4rem)] font-black">
-						兩跳規則，<span className="text-lime-400">最關鍵的一條</span>
+						{t.rich("twoBounceTitle", {
+							accent: (chunks) => <span className="text-lime-400">{chunks}</span>,
+						})}
 					</h2>
 
 					<svg viewBox="0 0 600 300" className="h-[300px] w-[600px] max-md:h-[200px] max-md:w-[360px]">

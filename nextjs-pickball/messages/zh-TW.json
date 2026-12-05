@@ -172,7 +172,175 @@
   },
   "tour": {
     "metaTitle": "匹克球新手完全入門 · 互動體驗 | 匹克球指南",
-    "metaDescription": "用捲動的方式快速看完匹克球規則與器材重點，6 個互動場景帶你 5 分鐘上手"
+    "metaDescription": "用捲動的方式快速看完匹克球規則與器材重點，6 個互動場景帶你 5 分鐘上手",
+    "progressLabel": "導覽進度",
+    "skip": "跳過 →",
+    "courtSizeLabel": "比網球更小，但同樣激烈",
+    "courtSizeTitle": "比網球更小，<accent>但同樣激烈</accent>",
+    "tennisCourt": "網球場",
+    "pickleballCourt": "匹克球場",
+    "areaUnit": "㎡",
+    "playersLabel": "14 萬人正在打",
+    "playersTitle": "<accent>14 萬</accent>人正在打",
+    "playersLegend": "每人 = 1 萬",
+    "twoBounceLabel": "兩跳規則，最關鍵的一條",
+    "twoBounceTitle": "兩跳規則，<accent>最關鍵的一條</accent>",
+    "kitchenLabel": "廚房：站在裡面絕對不能截擊",
+    "kitchenTitle": "廚房：<accent>絕對不能截擊</accent>",
+    "kitchenLine": "廚房線",
+    "kitchenZone": "廚房 NVZ",
+    "net": "網",
+    "notBounced": "還沒落地！",
+    "fault": "犯規",
+    "kitchenCaption": "隨時都能進入廚房，但站在裡面（包括踩線）<accent>絕對不能截擊</accent>",
+    "volleyDefinition": "截擊 = 球落地前直接凌空回擊",
+    "materialsLabel": "球拍材質光譜",
+    "materialsTitle": "球拍<accent>材質光譜</accent>",
+    "fiberglassName": "玻纖",
+    "fiberglassDesc": "便宜、耐打、力道大",
+    "carbonName": "碳纖",
+    "carbonDesc": "靈敏、控球佳、價位中高",
+    "kevlarName": "凱夫拉",
+    "kevlarDesc": "強度極高、進階首選",
+    "closingLabel": "準備好開始了嗎？",
+    "closingTitle": "準備好<accent>開始了嗎？</accent>",
+    "backToGuide": "回到完整指南"
+  },
+  "home": {
+    "heroBadge": "完全入門指南",
+    "heroTitle": "匹克球<accent>新手</accent>完全入門",
+    "heroSubtitle": "從規則到球拍選購，零基礎也能一次看懂的匹克球百科",
+    "statPlayersValue": "14萬+",
+    "statPlayersLabel": "台灣活躍玩家",
+    "statCourtValue": "¼",
+    "statCourtLabel": "僅網球場 1/4 大",
+    "statPointsValue": "11",
+    "statPointsLabel": "分即可拿下一局",
+    "tourCtaPrompt": "想用「動」的方式快速看完？",
+    "tourCta": "進入完整體驗 →",
+    "tocLabel": "目錄"
+  },
+  "guide": {
+    "part01Title": "比賽規則完整說明",
+    "part02Title": "球拍選購指南與市場分析",
+    "part03Title": "技術與實力進階",
+    "footer": "本指南僅供參考，市場資訊與規則可能隨時間變動。建議以 USA Pickleball 官方規則書與各品牌官網為準。",
+    "common": {
+      "recommended": "推薦",
+      "priceStars": "價位 {stars}／10 顆星",
+      "mythLabel": "常見迷思",
+      "factLabel": "正確規則"
+    },
+    "court": {
+      "tag": "場地與球網",
+      "title": "場地只有網球場的四分之一，卻跟羽球場一模一樣",
+      "p1": "匹克球的標準場地尺寸為<strong>長 44 英尺（13.41 公尺）× 寬 20 英尺（6.10 公尺）</strong>，面積 880 平方英尺，恰好與羽球雙打場地完全相同。單打與雙打都使用同一塊場地。一個標準網球場可以劃出四塊匹克球場地，這也是它能迅速在社區、學校普及的關鍵之一。",
+      "p2": "場地的核心標線包括：<strong>底線</strong>位於場地兩端；<strong>邊線</strong>為場地兩側；<strong>中線</strong>從非截擊區線延伸到底線，將每一側分為左右兩個發球區（各 10×15 英尺）；而最關鍵的<strong>非截擊區線（Kitchen Line）</strong>則在距球網 7 英尺（2.13 公尺）處，劃出了匹克球最具特色的「廚房」區域。所有標線寬度為 2 英吋，壓線球通常算界內（發球觸碰廚房線除外）。",
+      "p3": "球網兩側邊線處高度為 <strong>36 英吋（91.44 公分）</strong>，中心最低點為 <strong>34 英吋（86.36 公分）</strong>，比網球網略矮。",
+      "diagramLabel": "標準匹克球場地俯視圖",
+      "diagramNet": "球網",
+      "diagramKitchen": "廚房 (NVZ)",
+      "diagramLeftServiceCourt": "左發球區",
+      "diagramRightServiceCourt": "右發球區",
+      "diagramBaseline": "底線",
+      "diagramCaption": "▲ 標準匹克球場地俯視圖（綠色區域為非截擊區 / 廚房）"
+    },
+    "serve": {
+      "tag": "發球規則",
+      "title": "發球必須「由下往上」，而且只有一次機會",
+      "p1": "匹克球的發球必須以<strong>下手方式（underhand）</strong>進行，且只有一次發球機會——沒有「第二發」。標準凌空發球有三項限制：手臂揮動必須呈向上弧線、擊球點必須低於腰部、擊球瞬間球拍頭必須低於手腕最高處。",
+      "p2": "發球時至少一隻腳須在底線後方，雙腳不得觸碰底線或踏出邊線及中線的延長線外。發球必須打向<strong>斜對角的對方發球區</strong>，且不可落在廚房內或觸碰廚房線。",
+      "tipLabel": "新手友善選項",
+      "tip": "<strong>落地發球（Drop Serve）</strong>現已成為永久合法選項。你只需將球自然釋放讓球落地彈跳一次後再擊球，上述三項揮拍限制全部免除，大幅降低初學者的發球門檻。",
+      "p3": "<strong>雙打發球輪轉</strong>是許多新手最困惑的部分：每場比賽開始時，先發球的隊伍只有一人可以發球（視為第二發球員），比分從 0-0-2 開始唱報。此後每次拿回發球權，隊伍兩位球員都有機會依序發球。第一位從右側開始，得分後雙方互換左右位置。",
+      "p4": "<strong>單打</strong>則單純得多：自己的分數是偶數從右側發球，奇數從左側發球。"
+    },
+    "scoring": {
+      "tag": "計分方式",
+      "title": "「只有發球方能得分」是匹克球最核心的計分邏輯",
+      "p1": "匹克球採用<strong>邊際計分制（Side-Out Scoring）</strong>：只有發球方能得分。接球方即使贏得該回合，也只是拿回發球權而已，不會得到任何分數。",
+      "calloutTitle": "比分唱報方式",
+      "calloutDoubles": "<strong>雙打</strong>使用三個數字：「發球隊分數—接球隊分數—發球員編號（1 或 2）」",
+      "calloutExample": "例如「3-5-2」＝ 發球隊 3 分、接球隊 5 分、目前第二號發球員",
+      "calloutSingles": "<strong>單打</strong>只需兩個數字：「發球者分數—接球者分數」",
+      "calloutRule": "比賽必須在發球前唱報比分，未唱報即發球屬於犯規。",
+      "p2": "標準比賽打到 <strong>11 分</strong>，且必須<strong>領先對手 2 分</strong>才能獲勝。錦標賽可能設定為 15 或 21 分，但同樣須領先 2 分。沒有固定分數上限——雙方打到 10-10 時比賽持續到某一方領先 2 分為止。",
+      "tipLabel": "新增規則",
+      "tip": "新增了<strong>拉力計分法（Rally Scoring）</strong>作為選擇性規則，每回合勝方皆可得分，但決勝分仍須由發球方取得。此制度目前僅限部分錦標賽使用。"
+    },
+    "fouls": {
+      "tag": "犯規與違規",
+      "title": "雙彈跳規則和廚房犯規是最容易踩的兩個坑",
+      "p1": "匹克球有一條極為關鍵且獨特的規則：<strong>雙彈跳規則（Two-Bounce Rule）</strong>。發球後，接球方必須讓球落地彈跳一次才能回擊；接球方回球後，發球方也必須讓球落地彈跳一次才能回擊。換句話說，<strong>比賽的前兩拍回球都必須是落地球</strong>，從第三拍開始才可以選擇截擊或打落地球。",
+      "tipLabel": "完整犯規清單",
+      "serveFaults": "<strong>發球類：</strong>發球出界、短球落入廚房、觸網未過、腳步犯規、揮拍方式不合規定、未唱報比分",
+      "returnFaults": "<strong>回球類：</strong>違反雙彈跳規則、回球出界或掛網、在廚房內截擊、截擊後動量帶入廚房",
+      "otherFaults": "<strong>其他：</strong>觸碰球網、球擊中身體、球在己方彈跳兩次、干擾對手、額外球掉落",
+      "p2": "犯規後果：發球方犯規則失去發球權（雙打中換下一位發球員，或換邊）；接球方犯規則發球方得一分。"
+    },
+    "kitchen": {
+      "tag": "廚房規則",
+      "title": "廚房不是「不能進去」，而是「不能在裡面截擊」",
+      "p1": "<strong>廚房（Kitchen）</strong>正式名稱為非截擊區（Non-Volley Zone, NVZ），指球網兩側各 7 英尺深、橫跨全場 20 英尺寬的矩形區域。最重要的一句話：<strong>你隨時都可以進入廚房，但站在廚房裡（包括踩到廚房線）時，絕對不能截擊。</strong>",
+      "p2": "<strong>動量規則（Momentum Rule）</strong>是最容易被忽略的陷阱：如果你在廚房線外截擊，但動量使你向前踏入廚房區域，仍然算犯規。更嚴格的是，動量犯規沒有時間限制——即使對手已經回球、分數已經判定，甚至比賽已結束，只要你因截擊產生的動量而進入廚房，都會被追溯為犯規。",
+      "p3": "如果你因任何原因進入了廚房，必須<strong>雙腳完全踏出廚房並觸地在廚房外</strong>，才能進行下一次截擊。"
+    },
+    "materials": {
+      "tag": "拍面與芯材",
+      "title": "三大拍面材質決定你的打球手感",
+      "p1": "球拍內芯同樣重要。<strong>聚丙烯蜂巢芯</strong>是目前最主流的芯材，柔軟安靜、甜區大、容錯率高，最適合新手。Nomex 芯較硬力量大但噪音也大；近年崛起的<strong>泡棉芯</strong>提供極致控球手感，屬進階玩家的新選擇。"
+    },
+    "specs": {
+      "tag": "重量・握把・拍面",
+      "title": "中等重量、寬拍面、適當握把是新手的黃金組合",
+      "p1": "<strong>握把尺寸</strong>的選擇常被忽略。測量方法：張開慣用手，從掌心中間橫紋量到無名指指尖，這個長度就是理想握把周長。常見尺寸為 4\"（小手）、4.25\"（多數成人適用）、4.5\"（大手）。拿不定時選較小的——你可以用纏繞把皮加粗，但要縮小幾乎不可能。",
+      "p2": "<strong>拍面形狀</strong>方面，新手應優先選擇<strong>寬體拍（Standard）</strong>，寬度約 8 英吋以上，甜區最大、容錯率最高。加長拍雖然觸及範圍更大，但甜區較小，建議等技術穩定後再考慮。"
+    },
+    "brands": {
+      "tag": "品牌介紹",
+      "title": "全球知名品牌各有所長"
+    },
+    "twMarket": {
+      "tag": "台灣市場",
+      "title": "台灣購買管道與價位參考",
+      "p1": "台灣主要購買管道包含：<strong>momo 購物網</strong>（最齊全電商）、<strong>蝦皮購物</strong>（JNICE 有官方旗艦店）、<strong>Decathlon 迪卡儂</strong>（最方便的入手管道），以及 HEAD 台灣、MARC 馬克等品牌官網直購。實體店面方面，捷利體育（JellySport）、匹克日俱樂部等專業場館也提供現場購買。",
+      "tipLabel": "省錢小撇步",
+      "tip": "Selkirk、JOOLA 等美國品牌在台灣沒有正式代理，透過 BuyAndShip 等代運從美國購入，價格通常比台灣本地購買<strong>便宜 40–60%</strong>。"
+    },
+    "starter": {
+      "tag": "入門套組",
+      "title": "新手入門套組確實划算，但要挑對內容物",
+      "p1": "入門套組通常包含 2 支球拍、2–4 顆球和 1 個收納袋，整組購買比單買各項目約<strong>省下 20–30%</strong>，是剛接觸匹克球最推薦的購入方式。",
+      "tipLabel": "選購要點",
+      "tip": "優先選擇 <strong>USAPA 認證</strong>球拍（未來可參加正式比賽）、球拍重量應在 <strong>7.3–8.4 oz</strong>、確認球的類型符合場地（室內球孔洞較小，室外球孔洞較大以抗風）、避免純木質套組。"
+    },
+    "shots": {
+      "tag": "擊球術語",
+      "title": "先聽懂球友在說什麼：十個常見擊球術語"
+    },
+    "habits": {
+      "tag": "該做與不該做",
+      "title": "好習慣比大力更能贏球",
+      "dosHeading": "該做",
+      "dontsHeading": "不該做",
+      "calloutTitle": "聰明打球。正確打球。掌握比賽。",
+      "calloutText": "好習慣贏得分數。好態度贏得尊重。"
+    },
+    "levels": {
+      "tag": "實力分級",
+      "title": "實力分級參考（自評用）",
+      "intro": "本表為依技術特徵自評的參考。DUPR 是依實際比賽結果計算的動態評分（2.000～8.000），兩者是不同的系統。"
+    },
+    "conclusion": {
+      "title": "結論：從規則到裝備的關鍵決策",
+      "text": "匹克球的規則核心可以濃縮為三個最重要的概念。掌握這三點，你就已經可以上場打球了。球拍選購方面，新手的最佳策略是中等重量的寬體拍，搭配聚丙烯蜂巢芯和玻璃纖維或碳纖維拍面。在台灣市場上，入門價位就能入手品質可靠的球拍，雙拍套組則是與朋友一起開始最經濟的選擇。",
+      "serveTitle": "下手發球打對角",
+      "serveText": "只有一次機會，新手可以用落地發球降低難度",
+      "bounceTitle": "前兩拍必須落地",
+      "bounceText": "雙彈跳規則消除發球搶攻優勢",
+      "kitchenTitle": "廚房裡不能截擊",
+      "kitchenText": "可以進去，但不能在裡面凌空打球"
+    }
   },
   "quiz": {
     "metaTitle": "規則隨堂測驗 | 匹克球指南",

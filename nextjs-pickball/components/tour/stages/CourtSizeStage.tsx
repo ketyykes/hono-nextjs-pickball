@@ -7,12 +7,22 @@ import {
 	useTransform,
 	type MotionValue,
 } from "motion/react";
+import { useLocale, useTranslations } from "next-intl";
 import { TourStage } from "@/components/tour/TourStage";
 import { useStageProgress } from "@/components/tour/shared/ScrollTimelineProvider";
 
 // stage 1：球場大小對比。捲動進度 0→1 期間，匹克球場輪廓淡入，
 // 計數器從 260 跑到 81；計數器永遠走 motion（不依 CSS scroll-timeline path）。
 export function CourtSizeStage() {
+	const t = useTranslations("tour");
+	const locale = useLocale();
+	// 英文名稱比中文長、必然跨過中線（x=300）；16px 讓中線落在兩個字之間（依 Arial／Helvetica 字寬）
+	const pickleballNameFontSize = locale === "en" ? 16 : 18;
+	const areaUnitText = t("areaUnit");
+	// 計數列是 Bebas Neue（只有大寫字形），英文 m² 的 m 會顯示成 M，改用無襯線字型；
+	// 中文 ㎡ 本來就由後備字型顯示，維持原本的純文字節點
+	const areaUnit =
+		locale === "en" ? <span className="font-sans">{areaUnitText}</span> : areaUnitText;
 	const ref = useRef<HTMLElement>(null);
 	const progress = useStageProgress(ref);
 
@@ -25,11 +35,13 @@ export function CourtSizeStage() {
 	const pickleOpacity = useTransform(source, [0.3, 1], [0, 1]);
 
 	return (
-		<TourStage id="court-size" ariaLabel="比網球更小，但同樣激烈" stageRef={ref}>
+		<TourStage id="court-size" ariaLabel={t("courtSizeLabel")} stageRef={ref}>
 			<div className="flex h-full w-full items-center justify-center bg-slate-900 text-white">
 				<div className="flex flex-col items-center gap-10">
 					<h2 className="text-center text-[clamp(2rem,5vw,4rem)] font-black">
-						比網球更小，<span className="text-lime-400">但同樣激烈</span>
+						{t.rich("courtSizeTitle", {
+							accent: (chunks) => <span className="text-lime-400">{chunks}</span>,
+						})}
 					</h2>
 
 					<div className="relative h-[300px] w-[600px] max-md:h-[200px] max-md:w-[360px]">
@@ -41,10 +53,10 @@ export function CourtSizeStage() {
 							<rect x="20" y="20" width="560" height="260" fill="none" stroke="#a3e635" strokeWidth="3" />
 							<line x1="300" y1="20" x2="300" y2="280" stroke="#a3e635" strokeWidth="2" />
 							<text x="50" y="55" fill="#a3e635" fontSize="22" fontWeight="bold" fontFamily="sans-serif">
-								網球場
+								{t("tennisCourt")}
 							</text>
 							<text x="50" y="82" fill="#a3e635" fontSize="16" fontFamily="sans-serif">
-								260 ㎡
+								260 {areaUnitText}
 							</text>
 						</svg>
 
@@ -56,8 +68,8 @@ export function CourtSizeStage() {
 						>
 							<rect x="215" y="90" width="170" height="120" fill="none" stroke="#fb923c" strokeWidth="3" />
 							<line x1="300" y1="90" x2="300" y2="210" stroke="#fb923c" strokeWidth="2" />
-							<text x="225" y="122" fill="#fb923c" fontSize="18" fontWeight="bold" fontFamily="sans-serif">
-								匹克球場
+							<text x="225" y="122" fill="#fb923c" fontSize={pickleballNameFontSize} fontWeight="bold" fontFamily="sans-serif">
+								{t("pickleballCourt")}
 							</text>
 						</motion.svg>
 					</div>
@@ -65,16 +77,16 @@ export function CourtSizeStage() {
 					{/* 計數器永遠走 motion，顯示 260→81 的動態變化；mobile 折兩行避免擠擠到 Skip 按鈕 */}
 					<div className="flex items-center gap-3 font-bebas text-4xl max-md:flex-col max-md:gap-1 max-md:text-3xl">
 						<span className="flex items-baseline gap-2">
-							<span className="text-white/50">網球場</span>
+							<span className="text-white/50">{t("tennisCourt")}</span>
 							<span className="text-2xl text-white/40 max-md:text-xl">
-								260 ㎡
+								260 {areaUnit}
 							</span>
 						</span>
 						<span className="text-white/40 max-md:rotate-90">→</span>
 						<span className="flex items-baseline gap-2">
-							<span className="text-white/50">匹克球場</span>
+							<span className="text-white/50">{t("pickleballCourt")}</span>
 							<Counter value={counter} />
-							<span className="text-base text-white/60">㎡</span>
+							<span className="text-base text-white/60">{areaUnit}</span>
 						</span>
 					</div>
 				</div>

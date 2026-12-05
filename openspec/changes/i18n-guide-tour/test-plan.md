@@ -34,14 +34,14 @@
 
 | Test name | Scenario | Assertion | Why first | Tier |
 |-----------|----------|-----------|-----------|------|
-| `英文資料模組與中文版的筆數、順序與識別欄位一致` | 兩語系的筆數、順序與識別欄位一致 | 逐組比對本 change 新增的 9 組中英模組 → 筆數相同；`tocItems.id`、`shotTerms.english`、`priceStars`、`recommended`、`courtComparison.values`、`paddleMaterials.weight`、`paddleWeights.range`、表頭欄數相同；英文品牌名為中文品牌名的前綴；不一致時列出模組、索引與欄位（`skillLevels` 由 L5 `skillLevels.en.test.ts` 綁住，不重複） | RED：9 個 `.en.ts` 不存在；是整個資料雙語化的骨架 | unit |
+| `英文資料模組與中文版的筆數、順序與識別欄位一致` | 兩語系的筆數、順序與識別欄位一致 | 逐組比對本 change 新增的 9 組中英模組 → 筆數相同；`tocItems.id`、`shotTerms.english`、`priceStars`、`recommended`、`courtComparison.values`、`paddleMaterials.weight`、`paddleWeights.range`、表頭欄數相同；英文品牌名為中文品牌名的前綴；不一致時列出模組、索引與欄位（`skillLevels` 由 L5 `skillLevels.en.test.ts` 綁住，不重複）。**verify 第 1 輪 S1 追加**：`kitchenMythsEn` 每筆的迷思與事實、`playHabitsEn.dos`／`donts` 每條各含一個依中文版順序的特徵片段，且該片段只出現在那一條（迷思與事實對調、整筆對調、組內兩條對調皆轉紅） | RED：9 個 `.en.ts` 不存在；是整個資料雙語化的骨架。S1 追加斷言為 **regression guard**（行為已存在，加入即綠）；mutation 四項（第 0 筆迷思與事實對調、第 0／1 筆整筆對調、`dos[1]`／`dos[2]` 對調、`donts[3]`／`donts[4]` 對調）皆轉紅，還原後綠 | unit |
 | `英文資料模組只以型別匯入中文模組` | 兩語系的筆數、順序與識別欄位一致 | 以 TypeScript AST 解析 9 個 `.en.ts`（寫法照 `lib/sync/sync-status.keys.test.ts`）→ 指向對應中文模組的匯入皆 `isTypeOnly`；沒有 `export … from`；9 個檔皆存在 | RED：檔案不存在，讀檔失敗 | unit |
 | `英文資料模組不含中日韓字元` | 英文資料模組不含中日韓字元與金額 | 遞迴走訪 9 個英文模組匯出的所有字串 → 皆不命中 `CJK_PATTERN`（產地的成對國旗 emoji 不屬中日韓字元）；違規列出模組與路徑 | RED：同上 | unit |
 | `guide 原始碼（資料檔、元件、首頁）不得殘留金額字樣` | 英文資料模組不含中日韓字元與金額 | 既有 `data/guide/priceStars.test.ts`：`.en.ts` 與中文模組同在 `data/guide` 頂層，自動納入掃描 | 既有（不改）；3.2 後單檔確認仍綠 | unit |
 | `英文資料模組的 Kitchen 一律首字大寫` | 英文資料模組不含中日韓字元與金額 | 走訪 9 個英文模組的字串 → 沒有字串命中 `/\bkitchen\b/`（小寫）；至少一個字串含 `Kitchen`（非空轉） | RED：同上；守術語表「the Kitchen」寫法 | unit |
 | `依語系回傳對應語系的指南資料` | 依語系選取資料 | `getGuideData("zh-TW").shotTerms` `toBe` 中文 `shotTerms`、`getGuideData("en").shotTerms` `toBe` `shotTermsEn`；10 組欄位逐一 `toBe`（英文 `skillLevels` 為 L5 的 `skillLevelsEn`） | RED：`guide-data.ts` 不存在 | unit |
 | `client 元件不匯入指南資料模組（目錄列除外）` | client 元件不匯入指南資料 | 以 TypeScript AST 掃描 `components/guide/**`、`components/tour/**` 非測試檔中第一個敘述為 `"use client"` 者 → 以值匯入 `@/data/guide/` 的只有 `components/guide/TocBar.tsx`，且恰為 `@/data/guide/tocItems` 與 `@/data/guide/tocItems.en`（`import type` 不計）；至少掃到 10 個 client 檔（非空轉） | RED：現行 13 個段落皆為 client 且以值匯入資料 | unit |
-| `英文語系的資料驅動段落顯示英文資料` | 英文段落顯示英文資料 | `en` 下分別渲染 `BrandsSection`、`TwMarketSection`、`MaterialsSection`、`SpecsSection`、`CourtSection`、`KitchenSection`、`PlayHabitsSection`、`SkillLevelsSection` → 可見英文模組的代表值（品牌名 `JNICE`、各表英文表頭、該做與不該做各 10 條、迷思第一則、分級第一級名稱）；沒有對應中文值 | RED：段落固定匯入中文模組 | unit |
+| `英文語系的資料驅動段落顯示英文資料` | 英文段落顯示英文資料；英文品牌段標題標示台灣價位（verify 第 2 輪自前者拆出） | `en` 下分別渲染 `BrandsSection`、`TwMarketSection`、`MaterialsSection`、`SpecsSection`、`CourtSection`、`KitchenSection`、`PlayHabitsSection`、`SkillLevelsSection` → 可見英文模組的代表值（品牌名 `JNICE`、各表英文表頭、該做與不該做各 10 條、迷思第一則、分級第一級名稱）；沒有對應中文值。**verify 第 1 輪 W4 追加**：品牌段 `h3` 標題含 `Taiwan`（品牌卡星級為台灣行情） | RED：段落固定匯入中文模組。W4 追加斷言為真紅燈：加入時英文標題為 `Well-known brands, each with its own strengths`，單檔 `1 failed`（`1c7753ce`），改英文值後綠 | unit |
 | `首頁 HTML 只含當前語系的指南內容，不含互動體驗的翻譯` | 頁面 HTML 只含當前語系的資料 | `request.get("/en")` 的 HTML 不含中文 `shotTerms[0].description`；`request.get("/")` 的 HTML 不含英文 `shotTerms[0].description`；兩者不含 `tour.closingTitle` 的純文字部分 | E2E 驗收（合併前 gate） | e2e |
 
 ### Requirement: 英文版的台灣價位標示為台灣行情
@@ -51,7 +51,8 @@
 | `英文台灣市場段標題標示 Taiwan 與 NT$，中文標題不變` | 英文台灣市場段標題標示台灣與幣別 | `en.guide.twMarket.title` 含 `Taiwan` 與 `NT$`；`zh-TW.guide.twMarket.title` 為「台灣購買管道與價位參考」 | RED：`guide` namespace 不存在 | unit |
 | `翻譯檔不含金額` | 翻譯檔不含金額 | 走訪兩個翻譯檔所有值 → 不命中 `/(NT\$\|US\$\|\$\|NTD\|TWD\|USD)\s?\d/` 與 `/\d[\d,]*\s?(元\|塊)/`；至少一個值含 `NT$`（非空轉） | RED：同上（非空轉斷言失敗）；把既有金額守門延伸到翻譯檔 | unit |
 | `英文語系以 aria-label 表達台灣價位星級` | 英文價位星級的無障礙名稱 | `en` 下 `render(<PriceStars stars={7} />)` → `getByRole("img", { name: "Taiwan price level: 7/10 stars" })`；`stars={Number.NaN}` → 名稱為「Taiwan price level: 1/10 stars」 | RED：無障礙名稱寫死中文 | unit |
-| `英文首頁的台灣市場段標示台灣價格與 NT$` | 瀏覽器中的英文台灣市場段 | 開 `/en`、捲到 `#tw-market` → 段落 `h2` 含 `Taiwan` 與 `NT$`；表格價位欄標題含 `Taiwan`；第一個 `role="img"` 星級名稱以「Taiwan price level」開頭；段落 `innerText` 不命中「幣別接數字」 | E2E 驗收（合併前 gate） | e2e |
+| `英文語系的資料驅動段落顯示英文資料` | 英文品牌段標題標示台灣價位 | `en` 下渲染 `BrandsSection` → 品牌段 `h3` 等於 `en.guide.brands.title` 且含 `Taiwan` | 與「指南資料每語系一個模組」段同一個 it；verify 第 1 輪 W4 追加，真紅燈 `1c7753ce` | unit |
+| `英文首頁的台灣市場段標示台灣價格與 NT$` | 瀏覽器中的英文台灣市場段 | 開 `/en`、捲到 `#tw-market` → 段落 `h3` 含 `Taiwan` 與 `NT$`；表格價位欄標題含 `Taiwan`；第一個 `role="img"` 星級名稱以「Taiwan price level」開頭；段落 `innerText` 不命中「幣別接數字」 | E2E 驗收（合併前 gate） | e2e |
 
 ### Requirement: 英文首頁在窄螢幕不溢出
 
@@ -66,7 +67,7 @@
 
 | Test name | Scenario | Assertion | Why first | Tier |
 |-----------|----------|-----------|-----------|------|
-| `英文語系的互動體驗頁文字與無障礙名稱不含中日韓字元` | 英文互動體驗不含中日韓字元 | `en` 下 `render(await TourPage({ params: Promise.resolve({ locale: "en" }) }))` → `textContent`（含 SVG `<text>`）與每個 `[aria-label]` 不命中 `CJK_PATTERN` | RED：stage 文案寫死中文 | unit |
+| `英文語系的互動體驗頁文字與無障礙名稱不含中日韓字元` | 英文互動體驗不含中日韓字元 | `en` 下 `render(await TourPage({ params: Promise.resolve({ locale: "en" }) }))` → `textContent`（含 SVG `<text>`）與每個 `[aria-label]` 不命中 `CJK_PATTERN`。**verify 第 1 輪 S3 追加**：`court-size` stage 文字不含 `㎡`（U+33A1，不在 `CJK_PATTERN` 內）且 `tour.areaUnit`（`m²`）恰出現 3 次 | RED：stage 文案寫死中文。S3 追加斷言為真紅燈：加入時英文仍顯示 `260 ㎡`，單檔 `1 failed`（`2919dd80`），新增 `tour.areaUnit` 後綠 | unit |
 | `英文語系的六個 stage 區域名稱為英文` | 英文 stage 的區域名稱 | 同上渲染 → `[data-stage-id]` 依序為六個既有 id；各自 `aria-label` 依序等於 `en.tour.{courtSize,players,twoBounce,kitchen,materials,closing}Label`；`player-growth` 的名稱含 `Taiwan` | RED：同上 | unit |
 | `中文互動體驗頁的文字與無障礙名稱與變更前逐字相同` | 中文互動體驗逐字不變 | `zh-TW` 下渲染 → `{ text, ariaLabels, emphasis }`（同首頁）符合實作前拍下的快照 | regression guard：MUST 在任何產品變動前提交 | unit |
 | `英文互動體驗的六個 stage 區域名稱與標題為英文` | 瀏覽器中的英文 stage | `reducedMotion: "reduce"` 開 `/en/tour`，逐一 `scrollIntoViewIfNeeded` → 每個 region 的名稱與其 `h2` 等於 `en.json` 對應值（`h2` 比對純文字部分） | E2E 驗收（合併前 gate） | e2e |
@@ -115,6 +116,14 @@
 |-----------|----------|-----------|-----------|------|
 | `每個 key 在兩個語系使用相同的 rich text 標籤` | 每個 key 的標籤集合相同 | 走訪兩檔葉節點，以 `/<\/?([a-zA-Z][\w-]*)>/g` 取標籤名集合 → 每個 key 兩語系集合相等，不等者以 `key：zh-TW {…} / en {…}` 列出；`home.heroTitle` 在兩語系都存在且標籤集合為 `{accent}`（非空轉錨點，指定本棒自己的 key） | RED：`home` namespace 尚不存在，`home.heroTitle` 斷言失敗。一致性部分在 L5 加入 `players.form.levelsHint`（`<link>`、`<srOnly>`，兩語系相同）後加入即綠，故紅燈只來自本棒 key 的斷言 | unit |
 
+## 合併前 gate 補測（不對應 Scenario）
+
+合併前全瀏覽器 gate 由既有 `quiz.spec.ts` 抓到首頁 console 缺 key 錯誤（開發模式的程式碼品質問題，非使用者可見行為，不新增 Scenario），補測如下：
+
+| Test name | Assertion | Why first | Tier |
+|-----------|-----------|-----------|------|
+| `<locale> 語系的 <Section> 傳給比較表的每個元素儲存格都帶 key`（`zh-TW`／`en` × `CourtSection`、`MaterialsSection`、`SpecsSection`、`TwMarketSection`，共 8 個；檔案 `nextjs-pickball/components/guide/comparison-table-keys.test.tsx`） | 以 `vi.mock` 攔截傳給 `ComparisonTable` 的 `rows`，恰攔到一次；每個為 React 元素的儲存格 `key` 不為 `null` | RED `ef0154b5`：6 failed／2 passed（Court 只有字串為綠） | unit |
+
 ## 指令驗收
 
 不屬任何 Scenario、由 leader 或 coordinator 以指令確認的項目（tasks.md 以「驗收（指令）C<n>」引用）。
@@ -125,7 +134,7 @@
 | C2 | 對齊 `main` | 1.2 清單逐項完成，結果記入 design Open Questions | leader |
 | C3 | Context7 查證 | 1.3 五項結論記入 design Open Questions 第 6 點 | leader |
 | C4 | 型別與 lint | `pnpm -r exec tsc --noEmit`、`hono-pickball typecheck`、`pickball-core typecheck` exit 0；`nextjs-pickball lint` 0 errors、warning 不多於 C1 | leader |
-| C5 | 全套單元測試 | 三個 workspace 全綠；前端檔數＝C1＋15，後端與核心檔數不變 | leader |
+| C5 | 全套單元測試 | 三個 workspace 全綠；前端檔數＝C1＋16（含合併前 gate 補測），後端與核心檔數不變 | leader |
 | C6 | build 路由表 | 清 `.next` 後 `pnpm build` exit 0；`/[locale]`、`/[locale]/tour` 兩語系皆為 ●，其餘與 C1 相同 | leader |
 | C7 | 範圍 | `git diff main --stat` 既有測試檔 0 變動；`pnpm-lock.yaml`、`**/package.json`、`openspec/specs`、`openspec/schemas`、`docs`、`i18n-runbook-l1-l9.md` 無 diff；`messages/en.json` 不含中日韓字元 | leader |
 | C8 | E2E 載入 | `playwright test --list tests/e2e/i18n/guide.spec.ts tests/e2e/i18n/tour.spec.ts` 列出 12 條，全在 `i18n` project | leader |

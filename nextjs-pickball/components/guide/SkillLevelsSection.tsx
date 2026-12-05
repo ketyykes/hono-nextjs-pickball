@@ -1,15 +1,14 @@
-"use client";
-
-import { skillLevels } from "@/data/guide/skillLevels";
+import { useLocale, useTranslations } from "next-intl";
+import { getGuideData } from "@/data/guide/guide-data";
 import { Section } from "./shared/Section";
 
 export function SkillLevelsSection() {
+	const t = useTranslations("guide");
+	const { skillLevels } = getGuideData(useLocale());
+
 	return (
-		<Section id="levels" tag="實力分級" title="實力分級參考（自評用）">
-			<p>
-				本表為依技術特徵自評的參考。DUPR
-				是依實際比賽結果計算的動態評分（2.000～8.000），兩者是不同的系統。
-			</p>
+		<Section id="levels" tag={t("levels.tag")} title={t("levels.title")}>
+			<p>{t("levels.intro")}</p>
 
 			<ol className="divide-y divide-border overflow-hidden rounded-2xl border border-border">
 				{skillLevels.map((item) => (

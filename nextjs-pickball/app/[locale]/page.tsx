@@ -16,7 +16,10 @@ import { SpecsSection } from "@/components/guide/SpecsSection";
 import { StarterSection } from "@/components/guide/StarterSection";
 import { TocBar } from "@/components/guide/TocBar";
 import { TwMarketSection } from "@/components/guide/TwMarketSection";
-import { setRequestLocale } from "next-intl/server";
+import { NextIntlClientProvider } from "next-intl";
+import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
+import { CLIENT_NAMESPACES } from "@/i18n/client-namespaces";
+import { pickMessages } from "@/i18n/pick-messages";
 import type { Locale } from "@/i18n/routing";
 
 interface HomePageProps {
@@ -26,55 +29,59 @@ interface HomePageProps {
 export default async function HomePage({ params }: HomePageProps) {
   const { locale } = await params;
   setRequestLocale(locale);
+  const messages = await getMessages();
+  const t = await getTranslations("guide");
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <Hero />
-      <TocBar />
+      {/* 巢狀 provider 整包取代上層，只傳 home 範圍，指南散文由 server 元件渲染 */}
+      <NextIntlClientProvider messages={pickMessages(messages, CLIENT_NAMESPACES.home)}>
+        <Hero />
+        <TocBar />
 
-      <PartDivider num="01" title="比賽規則完整說明" />
+        <PartDivider num="01" title={t("part01Title")} />
 
-      <div className="mx-auto max-w-[860px] px-8">
-        <CourtSection />
-        <Separator />
-        <ServeSection />
-        <Separator />
-        <ScoringSection />
-        <Separator />
-        <FoulsSection />
-        <Separator />
-        <KitchenSection />
-      </div>
+        <div className="mx-auto max-w-[860px] px-8">
+          <CourtSection />
+          <Separator />
+          <ServeSection />
+          <Separator />
+          <ScoringSection />
+          <Separator />
+          <FoulsSection />
+          <Separator />
+          <KitchenSection />
+        </div>
 
-      <PartDivider num="02" title="球拍選購指南與市場分析" />
+        <PartDivider num="02" title={t("part02Title")} />
 
-      <div className="mx-auto max-w-[860px] px-8">
-        <MaterialsSection />
-        <Separator />
-        <SpecsSection />
-        <Separator />
-        <BrandsSection />
-        <Separator />
-        <TwMarketSection />
-        <Separator />
-        <StarterSection />
-      </div>
+        <div className="mx-auto max-w-[860px] px-8">
+          <MaterialsSection />
+          <Separator />
+          <SpecsSection />
+          <Separator />
+          <BrandsSection />
+          <Separator />
+          <TwMarketSection />
+          <Separator />
+          <StarterSection />
+        </div>
 
-      <PartDivider num="03" title="技術與實力進階" />
+        <PartDivider num="03" title={t("part03Title")} />
 
-      <div className="mx-auto max-w-[860px] px-8">
-        <ShotTermsSection />
-        <Separator />
-        <PlayHabitsSection />
-        <Separator />
-        <SkillLevelsSection />
-      </div>
+        <div className="mx-auto max-w-[860px] px-8">
+          <ShotTermsSection />
+          <Separator />
+          <PlayHabitsSection />
+          <Separator />
+          <SkillLevelsSection />
+        </div>
 
-      <Conclusion />
+        <Conclusion />
 
-      <footer className="border-t border-border px-8 py-8 text-center text-xs text-muted-foreground">
-        本指南僅供參考，市場資訊與規則可能隨時間變動。建議以 USA Pickleball
-        官方規則書與各品牌官網為準。
-      </footer>
+        <footer className="border-t border-border px-8 py-8 text-center text-xs text-muted-foreground">
+          {t("footer")}
+        </footer>
+      </NextIntlClientProvider>
     </div>
   );
 }

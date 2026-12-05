@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { useTourScrollContainer } from "@/components/tour/shared/ScrollTimelineProvider";
 
 const STAGE_IDS = [
@@ -16,6 +17,7 @@ const STAGE_IDS = [
 // 占視窗中央較多；observer root 對齊 main scroll container（與 useStageProgress 一致）
 // 而非預設 viewport，避免日後 layout 改動讓 main 不再滿 viewport 時偵測失準。
 export function TourProgressRail() {
+	const t = useTranslations("tour");
 	const containerRef = useTourScrollContainer();
 	const [activeIndex, setActiveIndex] = useState(0);
 
@@ -49,7 +51,7 @@ export function TourProgressRail() {
 			aria-valuemin={1}
 			aria-valuemax={STAGE_IDS.length}
 			aria-valuenow={activeIndex + 1}
-			aria-label="導覽進度"
+			aria-label={t("progressLabel")}
 			className="fixed top-1/2 left-6 z-50 flex -translate-y-1/2 flex-col gap-2"
 		>
 			{STAGE_IDS.map((id, idx) => (

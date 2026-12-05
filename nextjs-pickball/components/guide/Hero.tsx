@@ -2,18 +2,11 @@
 
 import { ChevronDown } from "lucide-react";
 import { motion, type Variants } from "motion/react";
+import { useTranslations } from "next-intl";
 import { HeroTourCta } from "@/components/guide/HeroTourCta";
 
-interface HeroStat {
-	num: string;
-	label: string;
-}
-
-const heroStats: readonly HeroStat[] = [
-	{ num: "14萬+", label: "台灣活躍玩家" },
-	{ num: "¼", label: "僅網球場 1/4 大" },
-	{ num: "11", label: "分即可拿下一局" },
-] as const;
+// 三組統計在 home namespace 的 key 前綴（`<前綴>Value`、`<前綴>Label`）
+const heroStatKeys = ["statPlayers", "statCourt", "statPoints"] as const;
 
 // 父層 stagger：整體於 0.6s 內依序帶出 5 個 items（badge / 主標題 / 副標 / 統計 / CTA）。
 const heroContainerVariants: Variants = {
@@ -37,6 +30,8 @@ const heroItemVariants: Variants = {
 // 取消 scroll-driven 控制 opacity 的設計——scroll 進入區間和 CTA 在視窗中的時機難以匹配，
 // 改成 CTA 永遠可見、捲動只走自然版面流動。
 export function Hero() {
+	const t = useTranslations("home");
+
 	return (
 		<section className="relative min-h-screen overflow-hidden bg-slate-900">
 			{/* 背景光暈：鋪滿整個 section（含 nav 區），不受偏移層影響 */}
@@ -76,34 +71,36 @@ export function Hero() {
 						variants={heroItemVariants}
 						className="mb-8 inline-block rounded-full bg-lime-400 px-6 py-2 font-outfit text-xs font-bold uppercase tracking-[3px] text-slate-900"
 					>
-						完全入門指南
+						{t("heroBadge")}
 					</motion.div>
 
 					<motion.h1
 						variants={heroItemVariants}
 						className="mb-6 text-[clamp(2.4rem,6vw,4.5rem)] font-black leading-[1.2] text-white"
 					>
-						匹克球<span className="text-lime-400">新手</span>完全入門
+						{t.rich("heroTitle", {
+							accent: (chunks) => <span className="text-lime-400">{chunks}</span>,
+						})}
 					</motion.h1>
 
 					<motion.p
 						variants={heroItemVariants}
 						className="mx-auto mb-10 max-w-[600px] text-[1.15rem] font-light text-white/70"
 					>
-						從規則到球拍選購，零基礎也能一次看懂的匹克球百科
+						{t("heroSubtitle")}
 					</motion.p>
 
 					<motion.div
 						className="mb-10 flex flex-wrap justify-center gap-12 max-md:gap-6"
 						variants={heroItemVariants}
 					>
-						{heroStats.map((stat) => (
-							<div key={stat.label} className="text-center">
+						{heroStatKeys.map((statKey) => (
+							<div key={statKey} className="text-center">
 								<div className="font-bebas text-5xl leading-none text-lime-400 max-md:text-[2.2rem]">
-									{stat.num}
+									{t(`${statKey}Value`)}
 								</div>
 								<div className="text-xs tracking-wide text-white/50">
-									{stat.label}
+									{t(`${statKey}Label`)}
 								</div>
 							</div>
 						))}

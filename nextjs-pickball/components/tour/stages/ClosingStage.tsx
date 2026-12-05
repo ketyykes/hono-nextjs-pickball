@@ -7,6 +7,7 @@ import {
 	useTransform,
 	type MotionValue,
 } from "motion/react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { TourStage } from "@/components/tour/TourStage";
 import { useStageProgress } from "@/components/tour/shared/ScrollTimelineProvider";
@@ -87,6 +88,7 @@ function ConfettiPieceView({
 // 避免 CSS transform 在 SVG 上預設以 bounding box 中心為 origin 造成的偏移（原版手臂脫臼的成因）。
 // 按鈕點擊以 nav-back transition type 觸發 view transition 反向過場並回到 /。
 export function ClosingStage() {
+	const t = useTranslations("tour");
 	const ref = useRef<HTMLElement>(null);
 	const progress = useStageProgress(ref);
 	const router = useRouter();
@@ -130,7 +132,7 @@ export function ClosingStage() {
 	};
 
 	return (
-		<TourStage id="closing" ariaLabel="準備好開始了嗎？" stageRef={ref}>
+		<TourStage id="closing" ariaLabel={t("closingLabel")} stageRef={ref}>
 			<div className="flex h-full w-full items-center justify-center bg-slate-900 text-white">
 				<div className="flex flex-col items-center gap-8">
 					{/* 收尾場景 SVG：球網 + 球飛行軌跡 + 球拍接球 + 慶祝粒子 */}
@@ -269,13 +271,15 @@ export function ClosingStage() {
 						className="flex flex-col items-center gap-6"
 					>
 						<h2 className="text-center text-[clamp(2rem,5vw,4rem)] font-black">
-							準備好<span className="text-lime-400">開始了嗎？</span>
+							{t.rich("closingTitle", {
+								accent: (chunks) => <span className="text-lime-400">{chunks}</span>,
+							})}
 						</h2>
 						<Button
 							onClick={onBack}
-							className="bg-lime-400 text-slate-900 hover:bg-lime-300"
+							className="h-auto min-h-9 max-w-full whitespace-normal bg-lime-400 text-slate-900 hover:bg-lime-300"
 						>
-							回到完整指南
+							{t("backToGuide")}
 						</Button>
 					</motion.div>
 				</div>

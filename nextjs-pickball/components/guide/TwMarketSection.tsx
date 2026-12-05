@@ -1,46 +1,39 @@
-"use client";
-
+import { Fragment } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
-import { twMarketHeaders, twMarketPrices } from "@/data/guide/twMarketPrices";
+import { getGuideData } from "@/data/guide/guide-data";
 import { ComparisonTable } from "./shared/ComparisonTable";
 import { PriceStars } from "./shared/PriceStars";
+import { strong } from "./shared/rich-text";
 import { Section } from "./shared/Section";
 import { TipCard } from "./shared/TipCard";
 
 export function TwMarketSection() {
+	const t = useTranslations("guide");
+	const { twMarket } = getGuideData(useLocale());
+
 	return (
-		<Section
-			id="tw-market"
-			tag="台灣市場"
-			title="台灣購買管道與價位參考"
-		>
-			<p>
-				台灣主要購買管道包含：<strong>momo 購物網</strong>（最齊全電商）、
-				<strong>蝦皮購物</strong>（JNICE 有官方旗艦店）、
-				<strong>Decathlon 迪卡儂</strong>（最方便的入手管道），以及 HEAD 台灣、MARC
-				馬克等品牌官網直購。實體店面方面，捷利體育（JellySport）、匹克日俱樂部等專業場館也提供現場購買。
-			</p>
+		<Section id="tw-market" tag={t("twMarket.tag")} title={t("twMarket.title")}>
+			<p>{t.rich("twMarket.p1", { strong })}</p>
 
 			<ComparisonTable
-				headers={twMarketHeaders}
-				rows={twMarketPrices.map((row) => [
-					<>
+				headers={twMarket.headers}
+				rows={twMarket.rows.map((row) => [
+					// rows 經 RSC 序列化傳給 client 表格，陣列內的元素都要有 key，否則開發模式會報缺 key
+					<Fragment key={`${row.tier}-tier`}>
 						{row.tier}
 						{row.recommended && (
 							<Badge className="ml-2 bg-lime-400 text-slate-900 hover:bg-lime-400">
-								推薦
+								{t("common.recommended")}
 							</Badge>
 						)}
-					</>,
+					</Fragment>,
 					<PriceStars key={`${row.tier}-price`} stars={row.priceStars} />,
 					row.example,
 				])}
 			/>
 
-			<TipCard label="省錢小撇步">
-				Selkirk、JOOLA 等美國品牌在台灣沒有正式代理，透過 BuyAndShip 等代運從美國購入，價格通常比台灣本地購買
-				<strong>便宜 40–60%</strong>。
-			</TipCard>
+			<TipCard label={t("twMarket.tipLabel")}>{t.rich("twMarket.tip", { strong })}</TipCard>
 		</Section>
 	);
 }

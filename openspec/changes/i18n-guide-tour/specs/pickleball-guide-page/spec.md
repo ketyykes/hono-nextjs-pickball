@@ -4,7 +4,7 @@
 
 ### Requirement: 首頁的英文語系呈現
 
-`/en` 首頁 SHALL 以英文呈現 Hero（標章、標題、副標、三項統計、互動體驗 CTA）、目錄列、三個 Part 標題、13 個段落（標籤、標題、散文、表格、提示卡）、結論與頁尾，以及所有無障礙名稱（球場示意圖、價位星級）；英文譯名依 runbook 術語表。段落散文取自 `guide` namespace、Hero 與目錄標籤取自 `home` namespace、列表與表格內容取自英文資料模組。英文版擊球術語卡片只顯示英文名稱與說明，SHALL NOT 顯示中文名稱列。中文首頁 SHALL 與變更前逐字相同（含空白、全形標點、強調範圍與無障礙名稱）。
+`/en` 首頁 SHALL 以英文呈現 Hero（標章、標題、副標、三項統計、互動體驗 CTA）、目錄列、三個 Part 標題、13 個段落（標籤、標題、散文、表格、提示卡）、結論與頁尾，以及所有無障礙名稱（球場示意圖、價位星級）；英文譯名依 runbook 術語表。段落散文取自 `guide` namespace、Hero 與目錄標籤取自 `home` namespace、列表與表格內容取自英文資料模組。英文版擊球術語卡片只顯示英文名稱與說明，SHALL NOT 顯示中文名稱列。中文首頁 SHALL 與變更前逐字相同（含空白、全形標點、強調範圍與無障礙名稱）。主 spec 其他 Requirement 寫明的中文文案（如 `PriceStars` 的 `aria-label="價位 N／10 顆星"`、擊球術語「畫面上三者皆可見」、Part 03 的 `PartDivider` 標題「技術與實力進階」與好習慣段的標語）指 `zh-TW` 語系，英文依本 Requirement（英文術語卡不顯示中文名稱）。
 
 #### Scenario: 英文首頁不含中日韓字元
 
@@ -92,7 +92,7 @@
 
 ### Requirement: 英文版的台灣價位標示為台灣行情
 
-台灣市場段與價位星級屬台灣在地內容。英文版 SHALL 明確標示為台灣行情：台灣市場段標題 SHALL 含 `Taiwan` 與 `NT$`；`PriceStars` 的英文無障礙名稱 SHALL 為「Taiwan price level: N/10 stars」；材質表與台灣市場表的價位欄標題 SHALL 含 `Taiwan`。星級制度不變，`NT$` 只作幣別標示，翻譯檔與英文資料模組 SHALL NOT 出現任何金額。品牌名保留原文，英文版只保留拉丁字母部分。
+台灣市場段與價位星級屬台灣在地內容。英文版 SHALL 明確標示為台灣行情：台灣市場段標題 SHALL 含 `Taiwan` 與 `NT$`；`PriceStars` 的英文無障礙名稱 SHALL 為「Taiwan price level: N/10 stars」；材質表與台灣市場表的價位欄標題 SHALL 含 `Taiwan`；品牌卡的星級同為台灣行情，品牌段標題 SHALL 含 `Taiwan`。星級制度不變，`NT$` 只作幣別標示，翻譯檔與英文資料模組 SHALL NOT 出現任何金額。品牌名保留原文，英文版只保留拉丁字母部分。
 
 #### Scenario: 英文台灣市場段標題標示台灣與幣別
 
@@ -112,6 +112,13 @@
 - **WHEN** 以 `stars={7}` 與 `stars={Number.NaN}` 渲染 `PriceStars`
 - **THEN** `role="img"` 的名稱分別為「Taiwan price level: 7/10 stars」與「Taiwan price level: 1/10 stars」
 - **驗收**：`nextjs-pickball/components/guide/shared/PriceStars.en.test.tsx`，it 名稱「英文語系以 aria-label 表達台灣價位星級」
+
+#### Scenario: 英文品牌段標題標示台灣價位
+
+- **GIVEN** 測試語系為 `en`
+- **WHEN** 渲染 `BrandsSection`
+- **THEN** 品牌段標題（取自 `messages/en.json` 的 `guide.brands.title`）含 `Taiwan`，讓讀者知道品牌卡星級為台灣行情
+- **驗收**：`nextjs-pickball/components/guide/sections.en-data.test.tsx`，it 名稱「英文語系的資料驅動段落顯示英文資料」
 
 #### Scenario: 瀏覽器中的英文台灣市場段
 

@@ -1,15 +1,27 @@
 "use client";
 
-import { tocItems } from "@/data/guide/tocItems";
+import { useLocale, useTranslations } from "next-intl";
+import { tocItems, type TocItem } from "@/data/guide/tocItems";
+import { tocItemsEn } from "@/data/guide/tocItems.en";
+import type { Locale } from "@/i18n/routing";
 import { useScrolledPast } from "@/hooks/useScrolledPast";
 import { useScrollSpy } from "@/hooks/useScrollSpy";
 import { getNavHeightPx } from "@/lib/navHeight";
 import { cn } from "@/lib/utils";
 
+// 兩語系的 id 逐筆相同（錨點不隨語系變），所以捲動監聽的 id 清單固定取中文模組。
 const tocIds = tocItems.map((item) => item.id);
+
+const tocItemsByLocale: Record<Locale, readonly TocItem[]> = {
+	"zh-TW": tocItems,
+	en: tocItemsEn,
+};
 
 // 對應原型 .toc-bar：fixed overlay、橫向 scroll、依是否捲離 Hero 切換雙視覺狀態。
 export function TocBar() {
+	const t = useTranslations("home");
+	const locale = useLocale();
+	const items = tocItemsByLocale[locale];
 	// 與 SiteNavbar 共用 --site-nav-h，避免高度數值散落各處。
 	const pastHero = useScrolledPast(() => window.innerHeight - getNavHeightPx());
 	const activeId = useScrollSpy(tocIds);
@@ -32,9 +44,9 @@ export function TocBar() {
 							: "border-white/20 text-white",
 					)}
 				>
-					目錄
+					{t("tocLabel")}
 				</span>
-				{tocItems.map((item) => {
+				{items.map((item) => {
 					const isActive = activeId === item.id;
 					return (
 						<a

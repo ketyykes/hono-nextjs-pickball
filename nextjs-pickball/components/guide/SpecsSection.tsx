@@ -1,45 +1,37 @@
-"use client";
-
+import { Fragment } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
-import {
-	paddleWeights,
-	paddleWeightsHeaders,
-} from "@/data/guide/paddleWeights";
+import { getGuideData } from "@/data/guide/guide-data";
 import { ComparisonTable } from "./shared/ComparisonTable";
+import { strong } from "./shared/rich-text";
 import { Section } from "./shared/Section";
 
 export function SpecsSection() {
+	const t = useTranslations("guide");
+	const { paddleWeights } = getGuideData(useLocale());
+
 	return (
-		<Section
-			id="specs"
-			tag="重量・握把・拍面"
-			title="中等重量、寬拍面、適當握把是新手的黃金組合"
-		>
+		<Section id="specs" tag={t("specs.tag")} title={t("specs.title")}>
 			<ComparisonTable
-				headers={paddleWeightsHeaders}
-				rows={paddleWeights.map((row) => [
-					<>
+				headers={paddleWeights.headers}
+				rows={paddleWeights.rows.map((row) => [
+					// rows 經 RSC 序列化傳給 client 表格，陣列內的元素都要有 key，否則開發模式會報缺 key
+					<Fragment key={`${row.tier}-tier`}>
 						{row.tier}
 						{row.recommended && (
 							<Badge className="ml-2 bg-lime-400 text-slate-900 hover:bg-lime-400">
-								推薦
+								{t("common.recommended")}
 							</Badge>
 						)}
-					</>,
-					row.recommended ? <strong>{row.range}</strong> : row.range,
-					row.recommended ? <strong>{row.feature}</strong> : row.feature,
-					row.recommended ? <strong>{row.target}</strong> : row.target,
+					</Fragment>,
+					row.recommended ? <strong key={`${row.tier}-range`}>{row.range}</strong> : row.range,
+					row.recommended ? <strong key={`${row.tier}-feature`}>{row.feature}</strong> : row.feature,
+					row.recommended ? <strong key={`${row.tier}-target`}>{row.target}</strong> : row.target,
 				])}
 			/>
 
-			<p>
-				<strong>握把尺寸</strong>的選擇常被忽略。測量方法：張開慣用手，從掌心中間橫紋量到無名指指尖，這個長度就是理想握把周長。常見尺寸為 4&quot;（小手）、4.25&quot;（多數成人適用）、4.5&quot;（大手）。拿不定時選較小的——你可以用纏繞把皮加粗，但要縮小幾乎不可能。
-			</p>
-			<p>
-				<strong>拍面形狀</strong>方面，新手應優先選擇
-				<strong>寬體拍（Standard）</strong>，寬度約 8
-				英吋以上，甜區最大、容錯率最高。加長拍雖然觸及範圍更大，但甜區較小，建議等技術穩定後再考慮。
-			</p>
+			<p>{t.rich("specs.p1", { strong })}</p>
+			<p>{t.rich("specs.p2", { strong })}</p>
 		</Section>
 	);
 }

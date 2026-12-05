@@ -32,14 +32,14 @@ L1～L3 之後，`/en` 與 `/en/tour` 的 navbar 與 `<title>` 已是英文，�
 
 - **相依**：無新增、無升級（`package.json`、`pnpm-lock.yaml` SHALL NOT 變動）
 - **前端產品程式碼**：
-  - 新增 `nextjs-pickball/data/guide/{brands,courtComparison,kitchenMyths,paddleMaterials,paddleWeights,playHabits,shotTerms,tocItems,twMarketPrices}.en.ts`（`skillLevels.en.ts` 由 L5 建立）、`data/guide/guide-data.ts`
-  - 修改 `nextjs-pickball/components/guide/**`（26 個非測試檔中的 21 個；`PartDivider.tsx`、`shared/{ComparisonTable,HighlightBox,TipCard,Section}.tsx` 不動）、`components/tour/{TourProgressRail,TourSkipButton}.tsx`、`components/tour/stages/{CourtSize,PlayerGrowth,TwoBounce,KitchenViolation,MaterialsSpectrum,Closing}Stage.tsx`
+  - 新增 `nextjs-pickball/data/guide/{brands,courtComparison,kitchenMyths,paddleMaterials,paddleWeights,playHabits,shotTerms,tocItems,twMarketPrices}.en.ts`（`skillLevels.en.ts` 由 L5 建立）、`data/guide/guide-data.ts`、`components/guide/shared/rich-text.tsx`（指南段落共用的 `strong` handler，apply 期間經審查新增）
+  - 修改 `nextjs-pickball/components/guide/**`（`main` 上 26 個非測試檔中的 21 個；`PartDivider.tsx`、`shared/{ComparisonTable,HighlightBox,TipCard,Section}.tsx` 不動；加上新增的 `shared/rich-text.tsx` 後共 27 個非測試檔）、`components/tour/{TourProgressRail,TourSkipButton}.tsx`、`components/tour/stages/{CourtSize,PlayerGrowth,TwoBounce,KitchenViolation,MaterialsSpectrum,Closing}Stage.tsx`
   - 修改 `nextjs-pickball/app/[locale]/page.tsx`、`app/[locale]/tour/page.tsx`（巢狀 provider、Part 標題與頁尾）
   - 修改 `nextjs-pickball/messages/{zh-TW,en}.json`（新增 `guide`、`home`；`tour` 追加 key）、`i18n/client-namespaces.ts`、`i18n/hardcoded-han-allowlist.ts`
   - **不改** `data/guide/*.ts` 十個中文資料模組（內容與匯出逐字不變）、`data/tour/playerGrowth.ts`、`components/tour/{TourShell,TourStage}.tsx`、`components/tour/shared/**`、`components/tour/stages/{kitchenScene,closingScene}.ts`、`hooks/**`、`lib/**`
-- **測試**：新增 15 個單元測試檔（含 2 個實作前拍下的中文快照 guard）與 `tests/e2e/i18n/{guide,tour}.spec.ts`（i18n project 12 條）。**既有測試檔 0 變動**（逐檔盤點見 design「既有測試檔變動清單」）
+- **測試**：新增 16 個單元測試檔（含 2 個實作前拍下的中文快照 guard，以及合併前 gate 補的 `comparison-table-keys.test.tsx`）與 `tests/e2e/i18n/{guide,tour}.spec.ts`（i18n project 12 條）。**既有測試檔 0 變動**（逐檔盤點見 design「既有測試檔變動清單」）
 - **文件**：`nextjs-pickball/CLAUDE.md`（目錄約定的 guide client／server 分界與 `HeroTourCta` 敘述、`data/guide/*.en.ts` 與 `getGuideData`、`CLIENT_NAMESPACES` 範圍清單）
 - **不改**：`hono-pickball/**`、`packages/pickball-core/**`、`openspec/specs/**`、`openspec/schemas/**`、`docs/**`、`i18n-runbook-l1-l9.md`、`middleware.ts`、`i18n/{routing,request,navigation}.ts`、`app/site-document.tsx`、`app/[locale]/layout.tsx`、`tests/setup.ts`、`tests/i18n-mock.ts`
 - **使用者可見**：中文首頁與 `/tour` 逐字不變；`/en`、`/en/tour` 主內容為英文（`/en` 仍無入口且 noindex）
-- **建置**：路由表不變（`/[locale]`、`/[locale]/tour` 兩語系皆 ●）；首頁 client JS 不再含中文指南資料，HTML 只多 `home` namespace（約 1 KB）
+- **建置**：路由表不變（`/[locale]`、`/[locale]/tour` 兩語系皆 ●）；首頁 client JS 不再含中文指南資料（gzip 約少 12 KB），HTML 則因 server 段落的渲染結果進入 RSC flight data 而增加（`/` 約 +13 KB、`/en` 約 +11 KB，gzip）；HTML＋該頁 JS 的總傳輸量持平（`/` +1,036、`/en` −1,041、`/tour` −684 bytes，實測見 design Risks／Trade-offs）
 - **相依 change**：需 L5 `i18n-matchmaker-play` 已合併（`data/guide/skillLevels.en.ts` 的 `skillLevelsEn` 由 L5 建立）

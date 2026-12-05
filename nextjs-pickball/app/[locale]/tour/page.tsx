@@ -6,7 +6,10 @@ import { TwoBounceStage } from "@/components/tour/stages/TwoBounceStage";
 import { KitchenViolationStage } from "@/components/tour/stages/KitchenViolationStage";
 import { MaterialsSpectrumStage } from "@/components/tour/stages/MaterialsSpectrumStage";
 import { ClosingStage } from "@/components/tour/stages/ClosingStage";
-import { setRequestLocale } from "next-intl/server";
+import { NextIntlClientProvider } from "next-intl";
+import { getMessages, setRequestLocale } from "next-intl/server";
+import { CLIENT_NAMESPACES } from "@/i18n/client-namespaces";
+import { pickMessages } from "@/i18n/pick-messages";
 import type { Locale } from "@/i18n/routing";
 import { pageMetadata } from "@/i18n/page-metadata";
 
@@ -22,14 +25,18 @@ interface TourPageProps {
 export default async function TourPage({ params }: TourPageProps) {
 	const { locale } = await params;
 	setRequestLocale(locale);
+	const messages = await getMessages();
 	return (
-		<TourShell>
-			<CourtSizeStage />
-			<PlayerGrowthStage />
-			<TwoBounceStage />
-			<KitchenViolationStage />
-			<MaterialsSpectrumStage />
-			<ClosingStage />
-		</TourShell>
+		// 巢狀 provider 整包取代上層，只傳 tour 範圍
+		<NextIntlClientProvider messages={pickMessages(messages, CLIENT_NAMESPACES.tour)}>
+			<TourShell>
+				<CourtSizeStage />
+				<PlayerGrowthStage />
+				<TwoBounceStage />
+				<KitchenViolationStage />
+				<MaterialsSpectrumStage />
+				<ClosingStage />
+			</TourShell>
+		</NextIntlClientProvider>
 	);
 }

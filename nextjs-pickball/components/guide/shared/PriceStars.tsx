@@ -1,6 +1,5 @@
-"use client";
-
 import { Star } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 
 interface PriceStarsProps {
@@ -16,13 +15,14 @@ const MAX_STARS = 10;
 //
 // 列高由每顆星的 svg（size-[1em]）決定，呼叫端以 className 覆蓋字級時星列會等比縮放。
 export function PriceStars({ stars, className }: PriceStarsProps) {
+	const t = useTranslations("guide");
 	const rounded = Number.isFinite(stars) ? Math.round(stars) : MIN_STARS;
 	const clamped = Math.min(MAX_STARS, Math.max(MIN_STARS, rounded));
 
 	return (
 		<span
 			role="img"
-			aria-label={`價位 ${clamped}／10 顆星`}
+			aria-label={t("common.priceStars", { stars: clamped })}
 			className={cn(
 				"inline-flex items-center whitespace-nowrap gap-px text-[0.8rem] leading-none",
 				className,
