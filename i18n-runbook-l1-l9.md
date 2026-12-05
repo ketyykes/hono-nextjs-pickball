@@ -9,7 +9,7 @@
 > **每完成一棒（合併、刪分支、或中斷）就把狀態寫回本檔並 commit**（使用者硬性要求；
 > 跨 session 唯一的狀態來源就是本檔）。全部完成後依「歸檔不刪除」慣例搬到 `docs/` 並於頁首標註。
 
-## 狀態快照（最後更新 2026-12-05，**L1～L3 完成；Wave 3（L4～L9）propose 進行中**）
+## 狀態快照（最後更新 2026-12-05，**L1～L3 完成；Wave 3 propose 完成；L4 apply 進行中**）
 
 | 項目 | 值 |
 |---|---|
@@ -18,7 +18,7 @@
 | 待裁決 | 無：D1 經 S0 定案為 ②；D2～D4 使用者確認採建議值；D5～D7 由 coordinator 採建議值 |
 | 開工 | 使用者 2026-12-04 指示「先做 S0 即可」；同日稍晚以 `/goal` 指示「完成這份手冊」＝**明示開工，L1～L9、S1 一路執行** |
 | S0 spike | **完成（2026-12-04）**，結果見「S0 結果」；`spike/i18n-routing` 分支已刪除 |
-| propose | Wave 1（L1）完成；Wave 2（L2、L3）propose 完成（`b9a79d2`，各兩輪審查）；**Wave 3（L4～L9）進行中** |
+| propose | Wave 1（L1）完成；Wave 2（L2、L3）propose 完成（`b9a79d2`，各兩輪審查）；Wave 3（L4～L9）propose 完成（各兩輪審查＋術語整合＋跨棒交叉檢查，見「Wave 3 交叉檢查與裁定」） |
 | apply | L1 完成（`cecb1d8`／`f918806`）；L2 完成（合併 `487d4fb`、封存見各棒紀錄，2026-12-05，含 L1 的 OpenNext 迴歸修正，`main` 已無此迴歸）；L3 完成（合併 `99ddad7`、封存 `59d20f2`，2026-12-05） |
 | `main` 品質基線 | 2026-12-05 L3 合併後實測，見「`main` 品質基線」 |
 | push | 本批全程不 push（D3）；由使用者決定何時 push |
@@ -777,7 +777,7 @@ change/<change-id> 分支上，依 /opsx:apply 流程與該 change 的 execution
 | 對戰歷史 | Match history | 頁面標題（L6） |
 | 對戰 ID | Match ID | L6 |
 | 球員排行榜 | Player leaderboard | L6 |
-| 名次／目前強度／出場數／勝負和／勝率 | Rank／Current rating／Matches／W-L-D／Win rate | 統計表頭（L6） |
+| 名次／目前強度／出場數／勝負和／勝率 | Rank／Current rating／Played／W-L-D／Win rate | 統計表頭（L6；「出場數」依術語待決四項改 Played） |
 | 強度淨變化 | Rating change | L6 |
 | 最常搭檔／最常對手 | Top partner／Top opponent | L6 |
 | 今日／本週／本月／上月／更早 | Today／This week／This month／Last month／Earlier | 歷史區間（L6） |

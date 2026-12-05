@@ -1,0 +1,357 @@
+# Tasks: i18n-matchmaker-play
+
+> **TDD 三步**（root `CLAUDE.md`）
+> 1. RED：先寫失敗測試，以單檔指令在 shell 實際看到紅燈，並貼出輸出。
+> 2. GREEN：最小實作至綠。
+> 3. REFACTOR：沒有壞味道就註記 skipped。
+>
+> **單檔測試**（免鎖）：`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball test --run <路徑>`
+> - **`--run` 前不可加 `--`**。
+> - **不要用 `pnpm --dir <root> --filter ./<ws>`**：cwd 不在 root 時會 "No projects matched" 且 exit 0。
+>
+> **實作期間不執行 E2E**（使用者 2026-12-05 指示）
+> - E2E spec 照寫照 commit，但 leader 與所有 subagent 都不跑 `playwright test`。
+> - 只做 tsc 與 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball exec playwright test --list <spec 路徑>` 載入檢查。
+> - 以 E2E 驗收的 task 標「E2E 驗收（合併前 gate）」，不標 RED／GREEN，**不得宣稱看過紅燈**。執行由 coordinator 在合併前一次跑。
+>
+> **重負載雙鎖**（全套 eslint、全套 vitest、build）
+> 1. `/tmp/lock-fast.sh nextjspickball "<說明>"`
+> 2. 取鎖後以 `uptime` 確認 load < 20。
+> 3. `python3 /Users/m2_24gb/Desktop/project/mini4wd/app/scripts/heavy.py --label nextjspickball -- <指令>`
+> 4. `/tmp/heavy-lock.sh release nextjspickball`
+>
+> 不得在 heavy.py 內再包 heavy.py。單檔測試免鎖。
+>
+> **`.next` 清除**：本 change 不新增路由檔。每次 build 前：
+> 1. 先停本 repo 的 dev server：`lsof -i :3005 -i :8787`，只 kill 路徑含 `Desktop/project/nextjs-pickball` 的 PID，禁止 `pkill -f`。
+> 2. 再 `rm -rf /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball/.next`。
+>
+> **紅燈要是真的**
+> - 加入即綠者 MUST 誠實標註 regression guard，**SHALL NOT 用「改斷言看紅再改回」偽造紅燈**。
+> - 紅燈宣稱一律以 `git show <RED commit>^:<path>` 機械複驗：新測試檔在 RED 前不存在；產品檔在 RED 前後內容相同。
+> - RED 若因匯入尚不存在的符號而成為型別錯誤，主 repo 的 Stop hook 會擋。**RED 與對應 GREEN MUST 在同一個 subagent 任務內連續完成**，組結束時 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball -r exec tsc --noEmit` MUST exit 0。
+>
+> **標註**：`TDD`；`regression guard`；`E2E 驗收（合併前 gate）`；`設定層`（文件、設定，屬 TDD 例外層，以指令驗收）；`驗收（指令）`。
+>
+> **範圍**：見 proposal Impact。**不新增或升級任何相依**、無 migration、禁止任何遠端 CF 操作、**不 push**。測試帳密不得寫進任何會被 commit 的檔案。commit 訊息不加任何 footer。
+>
+> **文案**
+> - 中文逐字不變：`zh-TW.json` 新值以 `git show main:<原檔>` 的字面量為準，帶參數者渲染後相同。
+> - 英文以 design「英文文案」表逐字為準。
+> - 每組只新增自己負責的 namespace 或 key，zh 與 en 在同一個 commit 加入。
+>
+> **授權改動的既有測試**：只有 design「既有測試檔變動清單」的 6 項，且各項只能做表內描述的改動。**其他既有測試檔零修改；既有 it／test 的名稱除第 1 項外一律不得修改**。
+>
+> **授權改動的主 spec**：無（delta 在 archive 時同步）。
+
+## 1. 對齊與查證（leader，不寫產品程式碼）
+
+- [ ] 1.1 驗收（指令）：建立基線。
+  - 確認分支為 `change/i18n-matchmaker-play`，工作樹除本 change artifact 外乾淨。
+  - `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball install` 後 lockfile 零變動。
+  - 雙鎖跑以下指令並記錄結果：
+    - `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball test`：記錄三個 workspace 的檔數／測試數。
+    - 三段型別檢查。
+    - `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball lint`：記錄 errors／warnings。
+    - `playwright test --list`：記錄各 project 數量。
+  - 清 `.next` 後雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball build`，記錄前端路由表。
+  - 回填 environment.md Verification 並 commit（`chore:`）。
+- [ ] 1.2 驗收（指令）：**對齊 main**。讀 `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball log main --oneline`，確認合併順序前提：**L4 `i18n-scoreboard` 已合併並封存**，L6、L7、L8 都尚未合併（Wave 3 裁定順序 L4 → L5 → L6 → L7 → L8 → L9）。前提不成立就停下，以 BLOCKED 回報 coordinator。然後做以下五件事。
+
+  ① **以 L4 封存後的主 spec 原文重寫兩條 MODIFIED**：
+  - 範圍：`specs/i18n/spec.md`「client 元件只收到所需的 namespace」、`specs/round-lifecycle/spec.md`「回合操作的失敗訊息依語系呈現」。
+  - i18n 這條：本文與 L4 封存後的主 spec 逐字相同（Wave 3 裁定的 L7 結構：本文只寫原則，範圍清單在 Scenario「登記的範圍」）；只做 design「跨棒協調」該列所述三處增修：「登記的範圍」的 `matchmaker` 追加五個 namespace（驗收句沿用 L4 的中性寫法，各棒逐字相同，不改）、「errors 只登記在對戰分配範圍」的 THEN 與 it 名稱、新增「對戰頁與參賽者頁的翻譯只進入對戰分配區段的頁面」。L4 寫入的其他 Scenario（含「計分板範圍含計分板與錄影的翻譯」等）逐字保留。
+  - round-lifecycle 這條：以當時主 spec 原文為底，只做 design Decision「hooks 自組的失敗改帶 `messageKey`」所述增修。
+  - 以 python 逐行比對，除上述增修外必須與主 spec 逐字相同，且主 spec 的 Scenario 一個都不得遺失。
+  - 量本文字數，每條 ≤ 500。超過時停下回報 coordinator，不得自行搬移內容或新增 Scenario 標題。
+
+  ② **核對跨棒檔案**：依 design「跨棒協調」表逐列核對以下檔案的實況：
+  - `nextjs-pickball/i18n/client-namespaces.ts` 與 `.test.ts`（`scoreboard` 範圍已是 L4 的三項、L4 的 `client-namespaces-scoreboard.test.ts` 存在；`client-namespaces.test.ts` 的 matchmaker it 仍為舊名稱）
+  - `i18n/hardcoded-han-allowlist.ts`（`components/matchmaker/`、`lib/matchmaker/` 目錄項目仍在，L4 未動）
+  - `lib/matchmaker/scoreboard-binding.ts`（第 14 行已由 L4 改為匯入 `lib/scoreboard/missing-player.ts`；仍有 `TARGET_SCORE_LOCKED_REASON` 一行漢字，`reason` 欄位仍在）
+  - `messages/*.json`（有無同名 namespace）
+  - `data/guide/skillLevels*.ts`
+  - `components/matchmaker/` 與 `lib/matchmaker/` 內仍含漢字的 L6 檔案清單
+
+  - 只有行號漂移、L6 檔案的漢字行數變動時，直接更新 design 盤點與本檔 §5 的清單。
+  - L4 合併後的形狀與 design「跨棒協調」表不符時，停下回報 coordinator，不得自行裁決（與 execution-plan Escalation 一致）。
+
+  ③ **重算盤點表**：以 design「盤點」所述的 AST 腳本重算行數與行號，指令如下：
+  ```bash
+  node /tmp/l5ast.cjs <檔案…>
+  ```
+  若 `/tmp/l5ast.cjs` 不存在，依 design 描述重建：TypeScript 編譯器 API，收 StringLiteral、NoSubstitutionTemplateLiteral、Template*、JsxText，以有漢字的不重複行計數。
+  - 行號漂移只更新表格；字面量必須與 design「英文文案」表的 zh 欄相同。
+
+  ④ **核對已結案的裁決**：design Open Questions 1～5 已依 Wave 3 裁定結案。只核對 `main` 實況與結案內容一致；不一致時停下回報，不得自行改設計。
+
+  ⑤ **驗證並提交**：`DO_NOT_TRACK=1 openspec validate i18n-matchmaker-play --strict` exit 0 後 commit（`docs(openspec):`），對齊結果記入 design Open Questions 6。
+- [ ] 1.3 驗收（指令）：**Context7 查證** next-intl 4.16.3。
+  - 步驟：先 `resolve-library-id`，再 `query-docs`，結論記入 design Open Questions 6。
+  - ① `t.rich` 的巢狀標籤（`<link>…<srOnly>…</srOnly></link>`），在 `useTranslations` 與 `createTranslator`（測試替身）下的渲染與型別。
+  - ② ICU `{minutes, plural, one {…} other {…}}`、`{format, select, singles {…} other {…}}`，以及 `=0` 精確分支在 `createTranslator` 下的渲染。
+  - ③ 寫一個不 commit 的暫存 `.ts`，以單檔 vitest 確認三件事：
+    - `icuArgumentNames(levelsHint)` 對 zh 與 en 都回傳空集合。
+    - `insufficientPlayers` 的 zh 與 en 取出相同的參數名稱。
+    - `restCount` 的 zh（`{count}`）與 en（plural）取出相同的參數名稱。
+
+  任一項與 design 不同時停下回報 coordinator，不得自行改設計。
+
+## 2. key 範式：回合 store、對戰頁失敗訊息、區段導覽（A 組）
+
+Depends on: §1
+
+- [ ] 2.1 RED（TDD）：三處測試一起寫，單檔執行並貼出三處紅燈。
+  - **新增 `nextjs-pickball/lib/matchmaker/round-store-failure.keys.test.ts`**：it「對戰分配區段的四個邏輯模組只以型別匯入翻譯檔且不匯入 next-intl」。寫法照 `lib/sync/sync-status.keys.test.ts` 的 AST 寫法，四個路徑照 test-plan。
+  - **改 `hooks/useRoundStore.test.tsx`**（design 變動清單第 3 項）：
+    - (a) 七個結果型別改為 `import type { … } from "@/lib/matchmaker/round-store-failure"`。
+    - (b) 檔尾新增 it「沒有回合時的失敗回傳 roundStore 的 noActiveRound key 而非中文訊息」。
+  - **改 `hooks/useRemoteRoundStore.test.tsx`**（第 4 項）：檔尾新增 it「雲端回合 store 自組的失敗回傳 roundStore 的 key 而非中文訊息」。
+  - 預期的紅燈：
+    - 新檔：讀不到 `round-store-failure.ts`。
+    - 兩個新 it：`messageKey` 為 `undefined`。`import type` 在執行期會被抹除，所以紅燈是斷言失敗，不是匯入錯誤。
+- [ ] 2.2 GREEN（TDD）：
+  - `messages/{zh-TW,en}.json` 新增 `roundStore`（4 個 key，照 design 表）。
+  - 新增 `lib/matchmaker/round-store-failure.ts`，照 design Decision 的程式碼片段，七個型別名稱與核心相同。
+  - 兩支 hook：
+    - 刪除中文常數，改回傳 `{ ok: false, code, messageKey }`，`code` 不變。
+    - `UseRoundStoreResult` 與函式簽章改用新型別。
+  - `components/matchmaker/RoundControls.tsx` 的 props 型別改從新模組匯入。這一步只改型別，文字留給 §3。
+  - 驗收：
+    - 2.1 三處轉綠。
+    - 兩支 hook 測試全檔綠，既有 it 零修改。
+    - `RoundControls.test.tsx`、`app/[locale]/matchmaker/page.test.tsx`、`page.errors.test.tsx`、`RemoteStatsContent.test.tsx`、`HistoryView.test.tsx` 綠。
+    - tsc exit 0。
+  - commit：`test:` 2.1、`feat:` 2.2 各一。
+- [ ] 2.3 RED（TDD）：改 `app/[locale]/matchmaker/page.errors.test.tsx`（變動清單第 5 項）。
+  - (a) `generateOverride` 型別加入 `messageKey` 分支。
+  - (b) 新增 it「hooks 自組的失敗依語系顯示 roundStore 的文案」。
+  - 單檔執行貼出紅燈：page 仍走 `describeError`，畫面沒有該文案。
+- [ ] 2.4 GREEN（TDD）：`app/[locale]/matchmaker/page.tsx`
+  - 新增 `tRoundStore = useTranslations("roundStore")` 與頁內函式 `describeRoundFailure`：`"messageKey" in result` 時用 `tRoundStore`，否則用 `describeError(tErrors, result)`。
+  - 四個 handler 改呼叫它。
+  - 驗收：2.3 綠，同檔既有四個 it 與 `page.test.tsx` 綠；tsc exit 0。
+  - commit：`test:`、`feat:`。
+- [ ] 2.5 RED（TDD）：兩個新測試檔，單檔執行貼出兩檔紅燈。
+  - 新增 `lib/matchmaker/section-nav.keys.test.ts`：it「matchmakerSectionTabs 回傳 matchmakerNav 的 key 且兩個翻譯檔皆有」。
+  - 新增 `components/matchmaker/MatchmakerTabs.en.test.tsx`：it「英文語系下區段導覽的可及名稱與五個分頁名稱為英文」。`usePathname` 以 `vi.mock("next/navigation")` 替身。
+- [ ] 2.6 GREEN（TDD）：
+  - `messages/*.json` 新增 `matchmakerNav`。
+  - `section-nav.ts` 改回傳 `labelKey`（型別以 `import type` 推導）。
+  - 新增 `tests/zh-text/section-nav.ts`（同名 `matchmakerSectionTabs`，值讀自 zh-TW.json）。
+  - `lib/matchmaker/section-nav.test.ts` 只改 import（變動清單第 2 項）。
+  - `MatchmakerTabs.tsx` 以 `useTranslations("matchmakerNav")` 呈現。
+  - 驗收：2.5 綠，`section-nav.test.ts` 三個既有 it 綠，2.1 的 keys 測試仍綠；tsc exit 0。
+  - commit：`test:`、`feat:`。
+  - REFACTOR：檢查 `round-store-failure.keys.test.ts` 與 `sync-status.keys.test.ts` 的 AST 檢查是否值得抽 helper。L2 交接寫「第二個使用者出現時可抽」，本棒是第二個。抽出時放在 `tests/`，並保持兩個既有 it 綠；否則註記 skipped 與理由。
+
+> **A 組紀錄（leader）**：（apply 時回填 commit、紅燈複驗、Stage 1／2 結論）
+
+## 3. 對戰頁元件（B 組）
+
+Depends on: §2
+
+- [ ] 3.1 RED（TDD）：新增 `components/matchmaker/RoundControls.en.test.tsx`，三個 it 照 test-plan。單檔執行貼出紅燈。
+- [ ] 3.2 GREEN（TDD）：
+  - `messages/*.json` 新增 `matchStage.controls`，以及 `matchmakerLabels.format`。
+  - `RoundControls.tsx`：
+    - 移除 `FORMAT_LABEL`、`ROUND_TIMER_LOCKED_REASON`、`ROUND_TIMER_OFF_LABEL` 的匯入。
+    - `FORMAT_OPTIONS` 改由 `PLAYERS_PER_MATCH` 推導。
+    - 計時選項與人數不足說明改用 ICU。
+    - 目標分數鎖定原因改為 `controls.targetScoreLocked`，不再顯示 `lockResult.reason`。
+  - 驗收：3.1 綠；既有 `RoundControls.test.tsx` 零修改且全綠（中文 regression guard）；tsc exit 0。
+  - commit：`test:`、`feat:`。
+- [ ] 3.3 RED（TDD）：新增 `components/matchmaker/CourtCard.en.test.tsx`，四個 it 照 test-plan，球員姓名用英文。單檔執行貼出紅燈。
+- [ ] 3.4 GREEN（TDD）：
+  - `messages/*.json` 新增：
+    - `matchStage.court`、`matchStage.scoreEntry`、`matchStage.tile`。
+    - `matchmakerLabels` 的 `team`、`doublesComposition`、`draw`、`gender`、`playerSummary`。
+  - `CourtCard.tsx`：移除 5 個 `labels.ts` 匯入。`formatCompletedTime` 不動。
+  - `ScoreEntry.tsx`、`PlayerTile.tsx`：`rating` 以 `toFixed(2)` 的字串傳入。
+  - 驗收：3.3 綠；既有 `CourtCard.test.tsx` 零修改且全綠；tsc exit 0。
+  - commit：`test:`、`feat:`。
+- [ ] 3.5 RED（TDD）：單檔執行貼出兩檔紅燈。
+  - 新增 `components/matchmaker/RestingPanel.en.test.tsx`（兩個 it）。
+  - 新增 `RoundTimerBanner.en.test.tsx`（一個 it）。
+- [ ] 3.6 GREEN（TDD）：
+  - `messages/*.json` 新增 `matchStage.resting`、`matchStage.timer`。
+  - `RestingPanel.tsx`、`RoundTimerBanner.tsx`（移除 `ROUND_TIMER_EXPIRED_MESSAGE` 匯入）、`MatchStage.tsx`（休息名單標題）。
+  - 驗收：3.5 綠；既有 `RestingPanel.test.tsx`、`RoundTimerBanner.test.tsx` 零修改且全綠；tsc exit 0。
+  - commit：`test:`、`feat:`。
+  - REFACTOR：檢查三個 `*.en.test.tsx` 有無重複的 `createTranslator` 建立邏輯。超過兩處且寫法相同時，抽成 `tests/` 下的 helper；否則 skipped。
+
+> **B 組紀錄（leader）**：（apply 時回填）
+
+## 4. 實力分級英文模組與參賽者元件（C 組）
+
+Depends on: §2
+
+- [ ] 4.1 RED（TDD）：新增 `nextjs-pickball/data/guide/skillLevels.en.test.ts`，三個 it 照 test-plan。單檔執行貼出紅燈：模組不存在。
+- [ ] 4.2 GREEN（TDD）：新增 `data/guide/skillLevels.en.ts`。
+  - 匯出 `skillLevelsEn`；以 `import type { SkillLevel } from "./skillLevels"` 取型別。
+  - 10 筆的 name 照 design 表。description 由中文翻譯，譯名依術語表；Kitchen 依術語表「Kitchen 全稱規則」：整份模組是一個閱讀單位，第一處提到 Kitchen 的 description 寫 `the Kitchen (Non-Volley Zone)`，其餘寫 `the Kitchen`，兩個名稱並提時 Kitchen 在前。
+  - 驗收：4.1 綠；既有 `skillLevels.test.ts`、`shotTerms.test.ts` 綠（中文模組零修改）。
+  - commit：`test:`、`feat:`。
+- [ ] 4.3 RED（TDD）：新增 `components/matchmaker/PlayerForm.en.test.tsx`。
+  - 四個 it 照 test-plan：表單欄位、驗證錯誤、分級表提示、快速帶入名稱對照 `skillLevelsEn`。
+  - 連結文字由 `en.players.form.levelsHint` 中 `<link>` 與 `<srOnly>` 之間的文字取得。
+  - 單檔執行貼出紅燈。
+- [ ] 4.4 GREEN（TDD）：
+  - `messages/*.json` 新增 `players.form` 與 `matchmakerLabels.gender`。後者若 §3 已加入則沿用，不重複。
+  - `PlayerForm.tsx`：
+    - 性別選項、驗證訊息、欄位、按鈕改取翻譯。
+    - 快速帶入以 `presetBeginner` 等 key 加上 `value.toFixed(2)` 呈現。
+    - 分級表提示改用 `t.rich`，`link`、`srOnly` 兩個標籤。
+  - 驗收：4.3 綠；既有 `PlayerForm.test.tsx` 零修改且 9 個 it 全綠（DOM 結構不變）；tsc exit 0。
+  - commit：`test:`、`feat:`。
+- [ ] 4.5 RED（TDD）：單檔執行貼出兩檔紅燈。
+  - 新增 `components/matchmaker/PlayerCard.en.test.tsx`。
+  - 新增 `PlayerList.en.test.tsx`。
+- [ ] 4.6 GREEN（TDD）：
+  - `messages/*.json` 新增 `players.card`、`players.list`。
+  - `PlayerCard.tsx`（摘要沿用 `matchmakerLabels.playerSummary`）、`PlayerList.tsx`（`{name}` 參數）。
+  - 驗收：4.5 綠；tsc exit 0。
+  - commit：`test:`、`feat:`。
+  - REFACTOR：skipped 或記錄理由。
+
+> **C 組紀錄（leader）**：（apply 時回填）
+
+## 5. 收尾：namespace 登記、允許清單收窄、純呈現元件與 E2E（D 組）
+
+Depends on: §3, §4
+
+- [ ] 5.1 RED（TDD）：改 `nextjs-pickball/i18n/client-namespaces.test.ts`（變動清單第 1 項）。
+  - it 名稱改為「matchmaker 範圍含 sync、errors 與對戰分配各頁的 namespace，其他範圍不含 errors」（Wave 3 裁定的名稱，逐字照抄）。
+  - 期望值改為依序 7 項的 `toEqual`。L4 的 `client-namespaces-scoreboard.test.ts` 不動。
+  - 單檔執行貼出紅燈：`matchmaker` 仍為兩項，屬斷言失敗。
+- [ ] 5.2 GREEN（TDD）：
+  - `i18n/client-namespaces.ts` 的 `matchmaker` 依序追加五項，並更新該行上方註解。
+  - `app/[locale]/matchmaker/layout.tsx` 第 14 行註解補上 `errors` 與新 namespace（L3 交接）。
+  - 驗收：5.1 綠；`messages/messages.test.ts`、`i18n/pick-messages.test.ts` 綠；tsc exit 0。
+  - commit：`test:`、`feat:`。
+- [ ] 5.3 RED（TDD）：新增 `nextjs-pickball/i18n/hardcoded-han-matchmaker.test.ts`，兩個 it 照 test-plan。單檔執行貼出紅燈：4 個逐檔項目與 2 個目錄項目仍在、3 個永久逐檔項目不存在。
+- [ ] 5.4 GREEN（TDD）：分兩步，先收窄允許清單，再搬純呈現元件的字串。
+
+  **第一步：改 `i18n/hardcoded-han-allowlist.ts`**
+  - 刪除 4 個 `removeIn: "i18n-matchmaker-play"` 項目。
+  - `components/matchmaker/` 換成 design 列出的 L6 逐檔項目。
+  - `lib/matchmaker/` 換成以下項目：
+    - L6 的逐檔項目。
+    - `round-storage.ts`、`storage.ts` 的 `removeIn: null` 項目。
+    - `scoreboard-binding.ts`：`removeIn: null`，reason 逐字照 design（Wave 3 裁定）。
+  - 改完後先單檔跑既有 `i18n/hardcodedHan.test.ts`，貼出轉紅輸出。列出的檔案應恰為以下六個，與此不符時停下回報：
+    - `app/[locale]/matchmaker/page.tsx`
+    - `players/page.tsx`
+    - `EmptyStage`、`EmptyMatches`、`EmptyRoster`、`ResetRosterDialog`
+
+  **第二步：搬字串**
+  - `messages/*.json` 新增：
+    - `matchStage.page`、`matchStage.emptyStage`、`matchStage.emptyMatches`。
+    - `players.page`、`players.dialog`、`players.empty`、`players.reset`。
+  - 改上述六檔；人數與損毀筆數用 ICU plural。
+  - 這六檔屬純呈現，依 `nextjs-pickball/CLAUDE.md` 不強制單元 TDD，以 `hardcodedHan` 與 §5.5 的 E2E 驗收。
+
+  **驗收與提交**
+  - 5.3 綠、`hardcodedHan.test.ts` 綠（零修改）、`hardcoded-han-core.test.ts` 綠。
+  - `page.test.tsx` 零修改且綠，中文空白狀態文案不變。
+  - tsc exit 0。
+  - commit：`test:` 5.3、`feat:` 5.4 各一。
+- [ ] 5.5 E2E 驗收（合併前 gate）：新增 `nextjs-pickball/tests/e2e/i18n/matchmaker-play.spec.ts`，**只寫不跑**。
+  - 七個 test 名稱逐字照 test-plan：
+    - 「對戰頁與參賽者頁的英文翻譯只序列化進對戰分配區段的頁面」
+    - 「英文對戰頁的標題、區段導覽與空白球場為英文」
+    - 「英文對戰頁在 320 與 375 寬度下不產生水平捲動且按鈕文字不溢出」
+    - 「英文對戰頁的本輪設定、場地卡與休息名單為英文」
+    - 「英文參賽者頁的標題、人數、新增與重置對話框為英文」
+    - 「英文參賽者頁的空名單狀態為英文」
+    - 「英文參賽者頁在 320 與 375 寬度下不產生水平捲動且按鈕文字不溢出」
+  - 寫法要求：
+    - 種資料沿用 `core-errors.spec.ts` 的 `addInitScript` 寫法（key 取自 `lib/matchmaker/storage-keys.ts` 的值），球員姓名一律英文。
+    - 期望值取自 `@/messages/en.json`，`CJK_PATTERN` 取自 `@/tests/cjk`。
+    - 檔頭以註解寫明 HTML 樣本的選擇條件：不含引號、撇號、角括號與 `&`。
+    - 不用 `waitForTimeout`。
+  - 驗收：tsc exit 0；`playwright test --list tests/e2e/i18n/matchmaker-play.spec.ts` 只在 `i18n` project 列出 7 條。
+  - commit：`test:`。
+- [ ] 5.6 E2E 驗收（合併前 gate）：改 `nextjs-pickball/tests/e2e/i18n/routing.spec.ts` 的 test「英文語系的實力分級表連結帶 /en 前綴」（變動清單第 6 項），**只寫不跑**。
+  - 三處中文查詢改用 `en.json` 的值。
+  - test 名稱、href 與 target 斷言不動。
+  - 驗收：tsc exit 0；`--list` 數量與 1.1 基線相同。
+  - commit：`test:`。
+
+> **D 組紀錄（leader）**：（apply 時回填）
+
+## 6. 文件（設定層，leader）
+
+Depends on: §5
+
+- [ ] 6.1 設定層：`nextjs-pickball/CLAUDE.md` 的「多語系（i18n）」段新增以下內容，只追加，不重寫他棒段落：
+  - ① 「client namespace」條目中 `matchmaker` 範圍的成員改為 7 項（`sync`、`errors` 與本棒五個）。matchmaker 區段五頁共用 layout provider；L6 追加 namespace 時以 MODIFIED 同步 Scenario「登記的範圍」與 `client-namespaces.test.ts` 的期望值，it 名稱不再改。
+  - ② hooks 自組失敗的 `messageKey` 範式與 `lib/matchmaker/round-store-failure.ts` 的同名型別別名。
+  - ③ `matchmakerLabels` 為對戰分配共用標籤，前端顯示隊名、對戰方式、組成、平手、性別一律從這裡取，不匯入 `labels.ts`。
+  - ④ `data/guide/*.en.ts` 的命名（`skillLevelsEn`）與「快速帶入名稱以測試綁住」。
+  - ⑤ 強度等兩位小數一律以字串傳給 ICU。
+- [ ] 6.2 驗收（指令）：逐條對照 design 的 Decision，確認文件與 design 一致；commit（`docs:`）。
+
+## 7. 指令驗收（leader；7.6 由 coordinator）
+
+Depends on: §6
+
+- [ ] 7.1 驗收（指令）：型別與 lint。
+  - `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball -r exec tsc --noEmit` exit 0。
+  - 雙鎖跑 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball lint`：0 errors，warning 不多於 1.1 基線。
+- [ ] 7.2 驗收（指令）：雙鎖跑 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball test`，三個 workspace 全綠。
+  - 前端測試檔數＝1.1 基線＋12。新增檔為：
+    - `round-store-failure.keys`、`section-nav.keys`、`MatchmakerTabs.en`
+    - `RoundControls.en`、`CourtCard.en`、`RestingPanel.en`、`RoundTimerBanner.en`
+    - `skillLevels.en`、`PlayerForm.en`、`PlayerCard.en`、`PlayerList.en`
+    - `hardcoded-han-matchmaker`
+  - 後端與核心檔數不變。
+- [ ] 7.3 驗收（指令）：清 `.next` 後雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball build`。
+  - 前端路由表 `/[locale]/matchmaker`（含 data、history、players、stats）兩語系仍為 ●，與 1.1 相同。
+  - 後端 `wrangler deploy --dry-run` 成功。
+- [ ] 7.4 驗收（指令）：範圍檢查，以下每項都要符合。
+  - `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball diff main --stat -- '*.test.ts' '*.test.tsx' 'nextjs-pickball/tests/**'` 的既有檔恰為 design 變動清單 6 項，且 diff 內容與表相符（`tests/zh-text/section-nav.ts` 為新增檔）。
+  - `git diff main --stat -- pnpm-lock.yaml '**/package.json' packages/` 無輸出。
+  - `git diff main -- openspec/specs openspec/schemas docs i18n-runbook-l1-l9.md` 無輸出。
+  - `messages/en.json` 不含中日韓字元。
+  - 允許清單相對 `main` 只減不增：以涵蓋範圍判定，且只新增 `round-storage.ts`、`storage.ts`、`scoreboard-binding.ts` 三個永久項目。
+  - **zh 值逐字核對（機械）**：寫一個不 commit 的 python 腳本，取本棒五個 namespace 在 `messages/zh-TW.json` 的每個值：
+    - 不含 `{`、`<` 的值：必須是 design 盤點表所列範圍檔，加上 `packages/pickball-core/src/matchmaker/labels.ts`（隊名、對戰方式、組成、平手、換人、計時標籤的來源），在 `git show main:<路徑>` 下串接文字的子字串（JSX 文字先依 React 的空白規則換成 DOM 文字再比對：同一段文字跨行時以一個空白相接，緊鄰元素或 `{…}` 的換行與縮排刪除）。
+    - 含 ICU 參數或標籤的值（`controls.timerOption`、`insufficientPlayers`、`court.title`、`scoreGroup`、`swapTrigger*`、`scoreEntry.teamScore`、`resting.restCount`、`matchmakerLabels.playerSummary`、`players.page.count`、`droppedNotice`、`list.deleteConfirm`、`form.levelsHint`）：逐條以 `createTranslator` 渲染代表參數，與 `main` 上該處渲染結果並列，記入本 task 紀錄。
+    - 未命中者列出 key 並停下回報。
+  - **「登記的範圍」閱讀紀錄**：讀 `i18n/client-namespaces.ts`，記錄範圍總數為 4，`shell`、`login` 的成員與傳入位置（`app/site-document.tsx`、登入頁）與 Scenario「登記的範圍」相同。
+- [ ] 7.5 驗收（指令）：收尾。
+  - `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball exec playwright test --list`：`i18n` project 為 1.1 基線＋7，其餘 project 不變。
+  - `DO_NOT_TRACK=1 openspec validate i18n-matchmaker-play --strict` 通過。
+  - 本檔勾選數與 `git log main..HEAD` 對得上。
+  - Final Code Review（opus）結論記於本 task 後方。
+  - commit 本檔（`chore:`）。
+
+### coordinator 段（合併前；verify 收斂後的最終 HEAD）
+
+- [ ] 7.6 E2E 驗收（合併前 gate）：coordinator 在**最終 HEAD** 依序執行以下兩步。verify 或 gate 期間只要改過程式碼，就要在新 HEAD 重跑兩者（runbook 教訓 13）。
+
+  **① preview（workerd）curl 矩陣**
+  - 啟動方式：
+    - 後端 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball dev:api`（:8787）。
+    - 前端 `opennextjs-cloudflare build && opennextjs-cloudflare preview --port 8790`。
+  - 逐列實測，記錄狀態碼與檢查結果：
+
+  | 路徑 | 期望 |
+  |---|---|
+  | `/matchmaker` | 200；`<html lang="zh-Hant">`；`<title>` 為 `zhTW.site.metaTitle`（本棒不新增頁面標題）；HTML 含「對戰分配區段導覽」 |
+  | `/matchmaker/players` | 200；`lang="zh-Hant"`；`<title>` 同上 |
+  | `/en/matchmaker` | 200；`<html lang="en">`；`<title>` 為 `en.site.metaTitle`；HTML 含 `en.matchmakerNav.ariaLabel`、`en.matchStage.page.description`、`en.roundStore.cloudNotReady` 的值 |
+  | `/en/matchmaker/players` | 200；`lang="en"`；`<title>` 同上；HTML 含 `en.matchStage.page.description` 的值 |
+  | `/en/matchmaker/history`、`/en/matchmaker/data`、`/en/matchmaker/stats` | 皆 200（同一 provider 擴大後未退化） |
+  | `/`、`/en` | 200；HTML 不含 `en.matchStage.page.description` 的值 |
+  | `/zh-TW/matchmaker` | 307 → `/matchmaker` |
+  | `/en/matchmaker/xyz`、`/foo.txt` | 完整 404 |
+  | `/api/health` | 200 |
+  | 以上全部回應 | 無 `Set-Cookie` |
+
+  **② 全瀏覽器 gate**：雙鎖跑全瀏覽器 gate（runbook「標準流程」5a）。
+  - `i18n` project MUST 含 `matchmaker-play.spec.ts` 七條，以及修改後的 `routing.spec.ts`，全綠。
+  - 其餘 project 與基線相同。
+
+  結果記於本 task 後方。
