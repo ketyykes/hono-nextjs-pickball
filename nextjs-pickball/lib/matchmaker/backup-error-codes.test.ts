@@ -1,5 +1,6 @@
 import { afterEach, describe, it, expect, vi } from "vitest";
 import { TRANSFER_ERROR_CODE, TRANSFER_MESSAGES } from "@pickball/core/matchmaker/transfer-types";
+import type { Backup } from "@pickball/core/matchmaker/transfer-types";
 import { parseBackup } from "./backup";
 import { writeBackup, writeRosterPlayers } from "./transfer-storage";
 
@@ -7,7 +8,7 @@ afterEach(() => {
 	vi.restoreAllMocks();
 });
 
-const EMPTY_BACKUP = { version: 1, players: [], currentRound: null, history: [] } as const;
+const EMPTY_BACKUP: Backup = { version: 1, players: [], currentRound: null, history: [] };
 
 describe("備份與寫入失敗的錯誤碼", () => {
 	it("備份解析與寫入的失敗結果帶對應的 transfer 錯誤碼且訊息不變", () => {

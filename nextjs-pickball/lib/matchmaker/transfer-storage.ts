@@ -13,7 +13,8 @@ import { STORAGE_KEY as SCOREBOARD_STORAGE_KEY } from "../scoreboard/storage";
 import { MATCH_SLOTS_KEY } from "../scoreboard/match-slots";
 import { readRoster } from "./storage";
 import { readRound, readHistory } from "./round-storage";
-import { TRANSFER_MESSAGES } from "@pickball/core/matchmaker/transfer-types";
+import { TRANSFER_ERROR_CODE, TRANSFER_MESSAGES } from "@pickball/core/matchmaker/transfer-types";
+import type { CoreErrorCode } from "@pickball/core/api/errors";
 import type { Backup } from "@pickball/core/matchmaker/transfer-types";
 import type { BackupSnapshot } from "./backup";
 import type { Player } from "@pickball/core/matchmaker/types";
@@ -69,7 +70,7 @@ export function readSnapshot(): BackupSnapshot {
 }
 
 /** `writeBackup()` 的回傳結果：成功，或附繁體中文修正建議的失敗訊息。 */
-export type WriteBackupResult = { readonly ok: true } | { readonly ok: false; readonly message: string };
+export type WriteBackupResult = { readonly ok: true } | { readonly ok: false; readonly message: string; readonly errorCode: CoreErrorCode };
 
 /**
  * 將已驗證的備份寫入名單／回合／歷史三個 key。
@@ -84,7 +85,11 @@ export type WriteBackupResult = { readonly ok: true } | { readonly ok: false; re
  */
 export function writeBackup(backup: Backup): WriteBackupResult {
 	if (!hasLocalStorage()) {
-		return { ok: false, message: TRANSFER_MESSAGES.localStorageUnavailable };
+		return {
+			ok: false,
+			message: TRANSFER_MESSAGES.localStorageUnavailable,
+			errorCode: TRANSFER_ERROR_CODE.localStorageUnavailable,
+		};
 	}
 	try {
 		localStorage.setItem(ROSTER_STORAGE_KEY, JSON.stringify({ version: 1, players: backup.players }));
@@ -92,7 +97,7 @@ export function writeBackup(backup: Backup): WriteBackupResult {
 		localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify({ version: 1, entries: backup.history }));
 		return { ok: true };
 	} catch {
-		return { ok: false, message: TRANSFER_MESSAGES.quotaExceeded };
+		return { ok: false, message: TRANSFER_MESSAGES.quotaExceeded, errorCode: TRANSFER_ERROR_CODE.quotaExceeded };
 	}
 }
 
@@ -109,12 +114,16 @@ export function writeBackup(backup: Backup): WriteBackupResult {
  */
 export function writeRosterPlayers(players: readonly Player[]): WriteBackupResult {
 	if (!hasLocalStorage()) {
-		return { ok: false, message: TRANSFER_MESSAGES.localStorageUnavailable };
+		return {
+			ok: false,
+			message: TRANSFER_MESSAGES.localStorageUnavailable,
+			errorCode: TRANSFER_ERROR_CODE.localStorageUnavailable,
+		};
 	}
 	try {
 		localStorage.setItem(ROSTER_STORAGE_KEY, JSON.stringify({ version: 1, players }));
 		return { ok: true };
 	} catch {
-		return { ok: false, message: TRANSFER_MESSAGES.quotaExceeded };
+		return { ok: false, message: TRANSFER_MESSAGES.quotaExceeded, errorCode: TRANSFER_ERROR_CODE.quotaExceeded };
 	}
 }

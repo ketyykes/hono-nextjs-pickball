@@ -103,7 +103,7 @@ export function RosterCsvImportSection() {
 		if (!written.ok) {
 			// 寫入失敗（LocalStorage 不可用／配額超出）只顯示訊息，不 reload
 			// （spec「匯入匯出的錯誤處理與 LocalStorage 邊界」）。
-			setMessage(written.message);
+			setMessage(describeError(tErrors, written));
 			return;
 		}
 
