@@ -17,7 +17,6 @@ import { writeRosterPlayers } from "@/lib/matchmaker/transfer-storage";
 import { pendingDataStatus, resolveStorageMode } from "@/lib/sync/storage-mode";
 import { CSV_VOCABULARY } from "@/lib/matchmaker/csv-vocabulary";
 import { describeError } from "@/i18n/describe-error";
-import type { Locale } from "@/i18n/routing";
 
 // 匯入分兩階段：選檔後先解析出預覽（可新增人數＋問題列），使用者確認後才寫入
 // （spec「參賽者 CSV 匯入的預覽、附加寫入與整份原子性」）。取消／關閉預覽不寫入任何資料。
@@ -41,7 +40,7 @@ type PreviewState =
 export function RosterCsvImportSection() {
 	const t = useTranslations("matchmakerData");
 	const tErrors = useTranslations("errors");
-	const locale = useLocale() as Locale;
+	const locale = useLocale();
 	const [preview, setPreview] = useState<PreviewState>({ status: "idle" });
 	const [message, setMessage] = useState<string | null>(null);
 	// 雲端匯入先 GET 再 POST，往返期間若可重複點擊，每次都會產生新的 UUID 而附加重複參賽者

@@ -69,7 +69,11 @@ export function readSnapshot(): BackupSnapshot {
 	return { players, currentRound, history: entries };
 }
 
-/** `writeBackup()` 的回傳結果：成功，或附繁體中文修正建議的失敗訊息。 */
+/**
+ * `writeBackup()` 的回傳結果：成功，或失敗。
+ * 失敗帶繁體中文修正建議的 `message`，並帶 `errorCode` 讓前端依目前語系翻譯，
+ * 非 React 模組不能自行依語系產生文案。
+ */
 export type WriteBackupResult = { readonly ok: true } | { readonly ok: false; readonly message: string; readonly errorCode: CoreErrorCode };
 
 /**
