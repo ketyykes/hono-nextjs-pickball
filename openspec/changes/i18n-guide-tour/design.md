@@ -536,3 +536,20 @@ tasks 1.2 對齊 `main` 時確認：① L5 已合併、檔案與匯出名如上�
    - Impact 未列、apply 期間經審查新增的檔案與屬性：`nextjs-pickball/components/guide/shared/rich-text.tsx`（指南段落共用的 `strong` handler，D 組 Stage 2 建議）；`PlayHabitsSection` 的 `data-habit-list="do"|"dont"`（英文段落測試的語系中立定位點，E 組）；`TourSkipButton`、`ClosingStage` CTA、`HeroTourCta` 的 Button 防溢出 class（英文窄螢幕，中文單行高度不變）；`KitchenViolationStage` 英文印章右移與 `Kitchen (NVZ)` 英文左移 30、`CourtSizeStage` 英文場地名稱 16px（F 組 Stage 2 以實際字型量測後的修正，中文座標與字級不變）；`ShotTermsSection` 英文標題 `mb-2`（英文沒有中文名稱列，Final 審查建議）。
    - 指令驗收 C7／C10 判讀：`git diff main -- nextjs-pickball/i18n/hardcoded-han-allowlist.ts` 有 10 個新增項目行，是 `data/guide/` 目錄項目換成 10 個逐檔永久項目（涵蓋範圍只縮不增，`.en.ts` 與 `guide-data.ts` 不被涵蓋，由 `i18n/hardcoded-han-guide.test.ts` 守住），不是允許清單擴張；「只減不增」以涵蓋範圍判定。
    - 已知限制（測試註解已寫明，由逐字比對與 gate 涵蓋）：`kitchenMyths` 的迷思／事實對調與整筆對調、`playHabitsEn.dos` 組內兩條對調、`<br />` 切點前後移一字（快照以 `textContent` 為準）、中文 `CourtSizeStage`／印章字級（屬性不進快照）、`page.tsx`／`tour/page.tsx` 巢狀 provider 傳錯範圍（替身 provider 透明，由 E2E 涵蓋）。
+
+## Verify 處置紀錄
+
+### 第 1 輪（1／4／6）
+
+- **C1**（`guide.fouls.p1` 雙彈跳規則錯譯）：英文改為「the first two shots of every rally (the serve and the return) must bounce before they are hit; only after that may players volley or play off the bounce」，與 `shotTerms` 的 Third Shot Drop 定義一致；中文不動，key 表同步。`a726b617`。
+- **W1**（傳輸量敘述）：proposal Impact「建置」改為 HTML 增加、JS 減少、總量持平的實測數字；「26 個非測試檔中的 21 個」改寫為 `main` 基準並註明新增 `shared/rich-text.tsx` 後共 27 檔，新增清單列入該檔；design Goals、Rationale 1、Alternatives 的 payload 敘述更正，Risks／Trade-offs 新增 coordinator 實測與取捨一條。`7016b237`。
+- **W2**（主 spec 的中文文案）：`pickleball-guide-page`「首頁的英文語系呈現」與 `tour-experience`「互動體驗的英文語系呈現」本文各加一句「主 spec 其他 Requirement 寫明的中文文案……指 `zh-TW` 語系，英文依本 Requirement」，列出 `PriceStars` 的「價位 N／10 顆星」、擊球術語「畫面上三者皆可見」、Part 03 標題與標語，以及「進入完整體驗 →」「回到完整指南」「跳過 →」「準備好開始了嗎？」（本文 461／426 字，≤ 500）。`7016b237`。
+- **W3**（`guide.fouls.otherFaults`）：`a stray ball dropping onto the court` 改為 `dropping a spare ball (for example, from your pocket) onto the court`。`a726b617`。
+- **W4**（品牌卡星級的台灣標示）：`sections.en-data.test.tsx`「英文語系的資料驅動段落顯示英文資料」追加品牌段標題含 `Taiwan` 的斷言，真紅燈 `1c7753ce`；英文 `guide.brands.title` 改為 `Well-known brands, each with its own strengths (stars show Taiwan price levels)` 後綠 `a726b617`。delta「英文版的台灣價位標示為台灣行情」本文與「英文段落顯示英文資料」THEN 同步補述，test-plan 補列（`7016b237`）。
+- **S1**（迷思／事實與好習慣的對調）：`bilingual.test.ts`「英文資料模組與中文版的筆數、順序與識別欄位一致」追加逐筆特徵片段斷言（片段須在第 i 條且只在第 i 條），regression guard；mutation 四項皆轉紅、還原後綠。Open Questions 第 9 點所列「迷思／事實對調與整筆對調、`dos` 組內兩條對調」的已知限制因此解除。`871a0fd2`。
+- **S2**（`/tour` 320px 寬的既有溢出）：不在本棒處理，由 coordinator 列入 runbook 後續候選。
+- **S3**（`CourtSizeStage` 的 `㎡`）：新增 `tour.areaUnit`（zh-TW `㎡`、en `m²`），SVG 與計數列三處改取此 key；計數列為 Bebas Neue（只有大寫字形，`m` 會顯示成 `M`），英文單位另包 `font-sans` 的 `<span>`，中文維持純文字節點（中文快照綠）。SVG 文字自 x = 50 起，`260 m²` 約 55px，遠離中線與框緣，量測不變差。`tour/page.en.test.tsx` 先加斷言真紅燈 `2919dd80`，實作 `8176cede`。
+- **S4**（英文措辭）：`home.heroSubtitle` 改為 `a pickleball guide that even complete beginners can understand in one read`；`scoring.calloutDoubles`／`calloutSingles` 加所有格（`serving team's score`、`server's score` 等）；`scoring.p2` 殘句改為 `Tournaments may play to 15 or 21 points, but you must still win by 2.`；材質表價位欄 `Price (Taiwan)` 統一為 `Taiwan price level`；`twMarket.p1` 改 `the widest online selection`；`paddleWeights.en.ts` 的 `Light`／`Heavy`（術語表無定義）改 `Lightweight`／`Heavyweight`（表格首欄原本最寬的是 `Midweight`＋推薦徽章，版面不變差）。`tour.notBounced` 依裁定不改。key 表與英文資料模組表同步。`a726b617`。
+- **S5**（JOOLA 產地矛盾）：不在本棒處理，由 coordinator 列入 runbook 後續候選。
+- **S6**（E2E 目錄列定位）：`guide.spec.ts` 的 `nav:not(header nav)` 改為 `nav:has(a[href="#court"])`（`TocBar` 以 `tocItems` 的 id 產生 href），`toHaveCount(1)` 保留；`--list` 仍為 12 條。`5a06d9bb`。
+- 驗收：`pnpm -r exec tsc --noEmit` exit 0；相關單元測試 56 檔／148 個全綠（含 `i18n/hardcodedHan.test.ts`、`messages/*.test.ts`、兩份中文快照）；`DO_NOT_TRACK=1 openspec validate i18n-guide-tour --strict` 通過；E2E 未執行（合併前 gate）。
