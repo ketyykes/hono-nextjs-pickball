@@ -55,7 +55,7 @@ export function ScoreEntry({
 	return (
 		<form className="flex flex-col gap-2" onSubmit={handleSubmit}>
 			<div role="group" aria-label={groupLabel} className="flex items-end gap-2">
-				<div className="flex flex-col gap-1">
+				<div className="flex min-w-0 flex-col gap-1">
 					<Label htmlFor={teamAId}>{t("teamScore", { team: "teamA" })}</Label>
 					<Input
 						id={teamAId}
@@ -67,7 +67,7 @@ export function ScoreEntry({
 						className="w-16 text-center"
 					/>
 				</div>
-				<div className="flex flex-col gap-1">
+				<div className="flex min-w-0 flex-col gap-1">
 					<Label htmlFor={teamBId}>{t("teamScore", { team: "teamB" })}</Label>
 					<Input
 						id={teamBId}
@@ -79,7 +79,7 @@ export function ScoreEntry({
 						className="w-16 text-center"
 					/>
 				</div>
-				<Button type="submit" size="sm" disabled={disabled}>
+				<Button type="submit" size="sm" disabled={disabled} className="shrink-0">
 					{t("submit")}
 				</Button>
 			</div>
