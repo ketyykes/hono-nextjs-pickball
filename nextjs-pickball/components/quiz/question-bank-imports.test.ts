@@ -45,15 +45,9 @@ function resolvesIntoBank(filePath: string, modulePath: string): boolean {
 }
 
 function isTypeOnlyImport(node: ts.ImportDeclaration): boolean {
-	const clause = node.importClause;
-	// 沒有 importClause 是 side-effect import，仍會載入模組
-	if (!clause) return false;
-	if (clause.isTypeOnly) return true;
-	// 預設匯入與 namespace 匯入在非 type-only 的句子裡一定是值
-	if (clause.name) return false;
-	const bindings = clause.namedBindings;
-	if (!bindings || ts.isNamespaceImport(bindings)) return false;
-	return bindings.elements.length > 0 && bindings.elements.every((el) => el.isTypeOnly);
+	// 只認整句 import type：import { type X } 在 verbatimModuleSyntax 下仍輸出 import {} from "…"，模組照樣被載入
+	// （與 components/guide/client-data-imports.test.ts 的判定一致）
+	return node.importClause?.isTypeOnly === true;
 }
 
 // 回傳以值（含 export … from、動態 import）指向題庫目錄的敘述
