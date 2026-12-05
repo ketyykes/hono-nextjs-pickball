@@ -102,11 +102,6 @@ export const HARDCODED_HAN_ALLOWLIST: readonly HardcodedHanAllowance[] = [
 		reason: "Scoreboard component copy is not translated yet",
 	},
 	{
-		path: "nextjs-pickball/lib/scoreboard/recording/support.ts",
-		removeIn: "i18n-scoreboard",
-		reason: "Scoreboard logic user messages are not yet converted to keys and params",
-	},
-	{
 		path: "nextjs-pickball/lib/scoreboard/storage.ts",
 		removeIn: null,
 		reason: "Developer console warnings, not shown in the UI",

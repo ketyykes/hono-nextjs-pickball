@@ -7,6 +7,7 @@ import ts from "typescript";
 import en from "@/messages/en.json";
 import zhTW from "@/messages/zh-TW.json";
 import { describeScoreCaption } from "./captions";
+import { RECORDING_SUPPORT_MESSAGE_KEYS } from "./support";
 
 function playingState(overrides: Partial<ScoreboardState>): ScoreboardState {
 	return { ...createInitialState(), status: "playing", ...overrides };
@@ -58,6 +59,18 @@ describe("錄影的翻譯 key", () => {
 		for (const key of usedKeys) {
 			expect(Object.keys(zhTW.recording.caption), `zh-TW 缺 recording.caption.${key}`).toContain(key);
 			expect(Object.keys(en.recording.caption), `en 缺 recording.caption.${key}`).toContain(key);
+		}
+	});
+
+	it("每種不支援錄影的原因都對應 recording namespace 的 key", () => {
+		expect(RECORDING_SUPPORT_MESSAGE_KEYS).toEqual({
+			"insecure-context": "insecureContext",
+			"unsupported-browser": "unsupportedBrowser",
+		});
+
+		for (const key of Object.values(RECORDING_SUPPORT_MESSAGE_KEYS)) {
+			expect(Object.keys(zhTW.recording.support), `zh-TW 缺 recording.support.${key}`).toContain(key);
+			expect(Object.keys(en.recording.support), `en 缺 recording.support.${key}`).toContain(key);
 		}
 	});
 
