@@ -1,6 +1,8 @@
 import { describe, it, expect } from "vitest";
 import en from "@/messages/en.json";
 import zhTW from "@/messages/zh-TW.json";
+import { paddleMaterialsHeadersEn } from "@/data/guide/paddleMaterials.en";
+import { twMarketHeadersEn } from "@/data/guide/twMarketPrices.en";
 
 /** 遞迴走訪翻譯物件，收集每個字串值與其 key 路徑 */
 function collectStrings(node: unknown, path: string, out: { path: string; text: string }[]) {
@@ -23,6 +25,9 @@ describe("台灣價位標示", () => {
 		expect(en.guide.twMarket.title).toContain("Taiwan");
 		expect(en.guide.twMarket.title).toContain("NT$");
 		expect(zhTW.guide.twMarket.title).toBe("台灣購買管道與價位參考");
+		// 同一段的價位欄標題與材質表的價位欄標題也要標示台灣，讀者才不會當成國際行情
+		expect(twMarketHeadersEn.some((header) => header.includes("Taiwan")), "台灣市場表的價位欄標題").toBe(true);
+		expect(paddleMaterialsHeadersEn.some((header) => header.includes("Taiwan")), "材質表的價位欄標題").toBe(true);
 	});
 
 	it("翻譯檔不含金額", () => {
