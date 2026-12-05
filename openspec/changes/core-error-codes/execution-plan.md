@@ -14,7 +14,7 @@ subagents and assign models.
 | 組 | tasks | 內容 | workspace |
 |---|---|---|---|
 | A | §2 | 錯誤碼目錄、`round.ts` 與 `transfer-types.ts` 的錯誤碼 | 核心 |
-| B | §3 | 送出比分的錯誤回應帶 `code`（含唯一一處既有測試修改） | 後端 |
+| B | §3 | 送出比分的錯誤回應帶 `code`（含既有測試變動清單第 1 項） | 後端 |
 | C | §4 | `errors` 翻譯、`describeError` | 前端 |
 | D | §5 | `CLIENT_NAMESPACES.matchmaker` 追加 `errors`（provider 由 L2 建立，不改）、對戰頁接線、E2E spec（只寫不跑） | 前端 |
 | E | §6 | 允許清單收窄 | 前端 |

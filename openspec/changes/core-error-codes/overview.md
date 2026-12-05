@@ -159,7 +159,8 @@ tasks.md 的分組與依賴。
 | `packages/pickball-core/src/matchmaker/transfer-types.ts` | 改 | — | L6 用 | `TRANSFER_MESSAGES` 不變 |
 | `hono-pickball/src/matchmaker/score-repository.ts` | — | 改 | — | outcome 帶 `code` |
 | `hono-pickball/src/routes/matchmaker.ts` | — | 改 | — | 回應帶 `code` |
-| `hono-pickball/test/matchmaker-score.test.ts` | — | 改 1 處 | — | 唯一既有測試修改 |
+| `hono-pickball/test/matchmaker-score.test.ts` | — | 改 1 處 | — | 既有測試變動清單第 1 項 |
+| `nextjs-pickball/lib/matchmaker/round.test.ts` | 改 1 處（:1791 鍵集合比對） | — | — | 既有測試變動清單第 2 項（coordinator 核可，apply 期追加） |
 | `nextjs-pickball/messages/{zh-TW,en}.json` | — | — | 改 | 與 L2 同檔不同 namespace |
 | `nextjs-pickball/i18n/{describe-error,client-namespaces}.ts` | — | — | 新／改 | `client-namespaces.ts` 只追加 `errors`（L2 已建 `matchmaker`） |
 | `nextjs-pickball/i18n/hardcoded-han-allowlist.ts` | — | — | 改 | 與 L2 同檔 |

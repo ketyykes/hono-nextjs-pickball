@@ -137,7 +137,7 @@
 
 **Choice**：`errorParams` 的值只能是列舉值、數字或使用者資料（例如 CSV 欄位名），SHALL NOT 放已翻譯的字詞。`round.insufficientPlayers` 帶 `{ format: "singles" | "doubles", required }`，對戰方式的文字由翻譯檔以 ICU `select` 產生：
 - `zh-TW`：`目前可出場人數不足以組成任何一場{format, select, singles {單打} doubles {雙打} other {{format}}}對戰（至少需要 {required} 人），請新增參賽者或恢復暫停者的出場狀態後再試一次。`
-- `en`：`Not enough available players for a {format, select, singles {singles} doubles {doubles} other {{format}}} match (at least {required, plural, one {# player} other {# players}} needed). Add players or bring players who are sitting out back, then try again.`
+- `en`：`Not enough available players for a {format, select, singles {singles} doubles {doubles} other {{format}}} match (at least {required, plural, one {# player} other {# players}} needed). Add players or bring back players who are sitting out, then try again.`
 
 `transfer.missingRosterCsvHeaders` 的 `headers` 是核心以「、」連接的欄位名字串。
 
@@ -284,7 +284,7 @@ export function describeError(t: ErrorsTranslator, error: DescribableError): str
 | `round.insufficientPlayers` | 見「參數只放語言中立的值」 |
 | `round.invalidCourtCount` | The number of courts is invalid. Set it to a whole number from 1 to 8 and try again. |
 | `round.targetScoreLocked` | Scoring has started in this round, so the target score can no longer be changed. To use a different target score, set it when you generate a new round. |
-| `round.timerLocked` | Scoring has started in this round, so the timer can no longer be changed. To use a different duration, set it when you generate a new round. |
+| `round.timerLocked` | Scoring has started in this round, so the timer can no longer be changed. To use a different timer duration, set it when you generate a new round. |
 | `round.timerNotConfigured` | No timer duration is set for this round. Choose a duration before starting the timer. |
 | `round.timerAlreadyStarted` | The timer for this round has already started and cannot be started again. |
 | `round.noRoundToReset` | There is no round in progress to reshuffle. Generate the round first. |
@@ -297,7 +297,7 @@ export function describeError(t: ErrorsTranslator, error: DescribableError): str
 | `score.matchNotFound` | This match could not be found. The page may be out of date; refresh it and try again. |
 | `score.scoringFailed` | An unexpected error occurred during rating calculation. Refresh the page and try again. |
 | `swap.matchNotFound` | This match could not be found. The page may be out of date; refresh it and try again. |
-| `swap.matchNotPending` | This match has already started scoring or is completed, so players cannot be swapped. |
+| `swap.matchNotPending` | Scoring has already started for this match, or it is completed, so players cannot be swapped. |
 | `swap.outPlayerNotInMatch` | The player to swap out is not in this match. Refresh the page and try again. |
 | `swap.inPlayerNotResting` | The player to swap in is not resting this round. Choose another player. |
 | `swap.inPlayerNotActive` | The player to swap in is sitting out. Bring them back first, then try again. |
@@ -306,7 +306,7 @@ export function describeError(t: ErrorsTranslator, error: DescribableError): str
 | `transfer.invalidStructure` | The backup file does not have the expected structure. It may be missing required fields, contain an invalid player, current round, or history record, or not be a backup exported from this site, so no data was imported. Make sure you are importing a backup exported from this site and that fields such as players are complete (for example, ratings must be between 1.00 and 8.00). Export a new backup if needed, then try again. |
 | `transfer.localStorageUnavailable` | This browser cannot use LocalStorage right now. It may be in private browsing mode or blocking storage, and no data was imported. Switch to normal browsing or another browser and try again. |
 | `transfer.quotaExceeded` | Saving to this device exceeded the browser's storage limit. This data was not saved, but your backup file is unchanged. Clear old data or import fewer records, then try again. |
-| `transfer.missingRosterCsvHeaders` | The CSV header row is missing required columns: {headers}. Without them no row can be matched, so the CSV was not imported. Add the missing column names to the header row and import again. |
+| `transfer.missingRosterCsvHeaders` | The CSV header row is missing required columns: {headers}. The missing columns cannot be mapped to any row, so the CSV was not imported. Add the missing column names to the header row and import again. |
 
 **術語表新增**（coordinator 2026-12-05 已收錄於 runbook 術語表；L5 翻譯按鈕時須沿用同一譯法）：
 休息（本輪休息名單）→ resting；重排 → reshuffle；臨時換人 → swap players；產生本輪（對戰）→ generate the round；產生新一輪 → generate a new round；計時長度 → timer duration；平局 → tie（`score.tie`）；平手（顯示標籤 `DRAW_LABEL`）→ draw；評分計算 → rating calculation；備份檔案 → backup file；標題列 → header row。
@@ -316,7 +316,6 @@ export function describeError(t: ErrorsTranslator, error: DescribableError): str
 | 檔案 | 變動 | 理由 |
 |---|---|---|
 | `hono-pickball/test/matchmaker-score.test.ts`（**coordinator 2026-12-05 核可**） | 只改 it「送出比分的格式錯誤回 400、場次不存在或已完成回 409，且皆不寫入」的 `expect(bodies).toEqual(…)` 一處（現約第 442 行）：期望物件由 `{ error }` 改為 `{ error, code }`，六種情境的 `code` 依序為 `score.emptyField`、`score.invalidNumber`、`score.negativeScore`、`score.tie`、`score.matchNotFound`、`score.alreadyCompleted`；`it` 名稱、其他斷言與其他 it 不動 | 這行以 `toEqual` 完整比對回應 body，後端依本棒規格附加 `code` 後必然失敗；改成新期望值同時就是後端 RED（實作前此斷言為紅）。另開新檔重複同一組請求只會留下一條必紅、無法修正的舊斷言 |
-
 | `nextjs-pickball/lib/matchmaker/round.test.ts`（**coordinator 2026-12-05 核可，apply 期追加**） | 只改 it「送出失敗時回合、名單與歷史皆不變」第 1791 行的 `expect(Object.keys(result).sort()).toEqual(…)` 期望值：`["code", "message", "ok"]` → `["code", "errorCode", "message", "ok"]`；it 名稱、註解、其他斷言不動 | 該行以完整鍵集合比對 `score.tie` 的失敗結果，spec 要求每條核心失敗帶 `errorCode` 後必然失敗；propose 時漏看此鍵集合比對（見 Open Questions「BLOCKED：A 組 2.4」）。`score.tie` 無 `errorParams`，故不含該鍵；該 it 守住「失敗結果沒有可誤用的寫入欄位」的原意不變 |
 
 其餘既有測試檔零修改（已逐檔確認不受影響）：`lib/matchmaker/round.test.ts` 的其他斷言、`hooks/useRoundStore.test.tsx`、`hooks/useRemoteRoundStore.test.tsx`（只讀 `code`／`message`）、`lib/matchmaker/{backup,transfer-storage,roster-csv,allocation,rating}.test.ts`（本棒不改其受測模組的回傳值）、`packages/pickball-core/test/{module-boundary,api/errors}.test.ts`（不新增模組、`API_ERROR_CODES` 不變）、`app/[locale]/matchmaker/page.test.tsx`（中文語系下 `describeError` 回傳值等於 `message`）、`hono-pickball/test/matchmaker-score.test.ts` 其餘 it（只斷言 `kind`、狀態碼，或版本不符時恰為 `{ error: "VERSION_CONFLICT" }`——本棒刻意不在非核心錯誤帶 `code`）、`i18n/hardcodedHan.test.ts`（收窄後的 9 個項目各自仍涵蓋含漢字的檔案）。
@@ -388,3 +387,16 @@ L2 先合併（coordinator 2026-12-05 裁定），下表為本棒 apply 時以 L
   - **HEAD（stash 後）的已知紅燈**：`packages/pickball-core/test/matchmaker/round-error-codes.test.ts`（2.3 RED）在 HEAD 為紅；`pnpm --filter ./packages/pickball-core typecheck` 第二段（含 `test/`）exit 2（同檔引用尚未存在的 `errorParams` 欄位，3 個 TS 錯誤）。`pnpm -r exec tsc --noEmit`（Stop hook 同款）與 hono `typecheck` 皆 exit 0。
   - 續做順序：coordinator 核可 → `git stash pop` → 依核可改 `round.test.ts:1791` 並同步上列 artifact → 2.4 單檔（`round-error-codes.test.ts` 與前端 `round.test.ts`、`useRoundStore.test.tsx`、`useRemoteRoundStore.test.tsx`）綠、三段型別檢查 → commit 2.4（`feat:`，既有測試那一行可併入或另一個 `test:` commit，供 `git show` 複驗）→ 2.7 → A 組 Stage 1（sonnet）、Stage 2（opus）→ B～E 組 → §7 → §8.1～8.5。派工包組裝腳本在 `/tmp/l3-dispatch/build.py`（`python3 /tmp/l3-dispatch/build.py <A|B|C|D|E>`，B～D 需在前一組完成後重建以帶入最新原始碼）。
 
+
+## Verify 處置紀錄
+
+### 第 1 輪（0／1／5）
+
+全部由 coordinator 直接修正或寫明處置。
+
+- **W1（warning，文件）** overview Cross-Cutting 表與 execution-plan B 組仍寫「唯一一處既有測試修改」，與核可後的 2 項矛盾。處置：修正（overview 補 `round.test.ts` 一列、兩處改稱「既有測試變動清單第 N 項」）。
+- **S1（suggestion，文件）**「既有測試檔變動清單」表格被空行切斷。處置：修正（刪空行）。
+- **S2（suggestion，文件）** `nextjs-pickball/CLAUDE.md` 仍寫「以及之後加入的 `errors`」；`matchmaker/layout.tsx:14` 註解只寫 sync。處置：CLAUDE.md 修正為「MUST 含 `sync`、`errors`」；`layout.tsx` 在 proposal 不改清單內，記入 runbook「L3 留給後續各棒」由 L5 更新。
+- **S3（suggestion，文件）** CLAUDE.md「核心錯誤訊息」寫「一律」但 `transfer.*` 前端仍直接顯示 `message`。處置：修正（補註為 L6 範圍的已知例外）。
+- **S4（suggestion，runbook）** runbook L3 核可項數過時、缺 L3 交接。處置：coordinator 合併時於 runbook 修正為 2 項並新增「L3 留給後續各棒」（`transfer.*` 接線、`headers` 參數的「、」、layout 註解、其他範圍追加 `errors` 的流程）。
+- **S5（suggestion，en.json）** 四則英文措辭。處置：修正 `en.json` 與本 design「英文文案」表（`round.insufficientPlayers`「bring back players who are sitting out」、`round.timerLocked`「a different timer duration」、`swap.matchNotPending`「Scoring has already started for this match, or it is completed」、`transfer.missingRosterCsvHeaders`「The missing columns cannot be mapped to any row」）；`describe-error.test.ts` 斷言的子字串不受影響。
