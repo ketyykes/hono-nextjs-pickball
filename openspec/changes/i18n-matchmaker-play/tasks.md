@@ -238,17 +238,17 @@ Depends on: §2
 
 Depends on: §3, §4
 
-- [ ] 5.1 RED（TDD）：改 `nextjs-pickball/i18n/client-namespaces.test.ts`（變動清單第 1 項）。
+- [x] 5.1 RED（TDD）：改 `nextjs-pickball/i18n/client-namespaces.test.ts`（變動清單第 1 項）。
   - it 名稱改為「matchmaker 範圍含 sync、errors 與對戰分配各頁的 namespace，其他範圍不含 errors」（Wave 3 裁定的名稱，逐字照抄）。
   - 期望值改為依序 7 項的 `toEqual`。L4 的 `client-namespaces-scoreboard.test.ts` 不動。
   - 單檔執行貼出紅燈：`matchmaker` 仍為兩項，屬斷言失敗。
-- [ ] 5.2 GREEN（TDD）：
+- [x] 5.2 GREEN（TDD）：
   - `i18n/client-namespaces.ts` 的 `matchmaker` 依序追加五項，並更新該行上方註解。
   - `app/[locale]/matchmaker/layout.tsx` 第 14 行註解補上 `errors` 與新 namespace（L3 交接）。
   - 驗收：5.1 綠；`messages/messages.test.ts`、`i18n/pick-messages.test.ts` 綠；tsc exit 0。
   - commit：`test:`、`feat:`。
-- [ ] 5.3 RED（TDD）：新增 `nextjs-pickball/i18n/hardcoded-han-matchmaker.test.ts`，兩個 it 照 test-plan。單檔執行貼出紅燈：2 個逐檔項目（`page.tsx`、`players/page.tsx`）與 2 個目錄項目仍在、3 個永久逐檔項目不存在（兩支 hook 的逐檔項目已於 A 組移除，見 A 組紀錄）。
-- [ ] 5.4 GREEN（TDD）：分兩步，先收窄允許清單，再搬純呈現元件的字串。
+- [x] 5.3 RED（TDD）：新增 `nextjs-pickball/i18n/hardcoded-han-matchmaker.test.ts`，兩個 it 照 test-plan。單檔執行貼出紅燈：2 個逐檔項目（`page.tsx`、`players/page.tsx`）與 2 個目錄項目仍在、3 個永久逐檔項目不存在（兩支 hook 的逐檔項目已於 A 組移除，見 A 組紀錄）。
+- [x] 5.4 GREEN（TDD）：分兩步，先收窄允許清單，再搬純呈現元件的字串。
 
   **第一步：改 `i18n/hardcoded-han-allowlist.ts`**
   - 刪除剩下 2 個 `removeIn: "i18n-matchmaker-play"` 項目（`page.tsx`、`players/page.tsx`；兩支 hook 的項目已於 A 組移除）。
@@ -274,7 +274,7 @@ Depends on: §3, §4
   - `page.test.tsx` 零修改且綠，中文空白狀態文案不變。
   - tsc exit 0。
   - commit：`test:` 5.3、`feat:` 5.4 各一。
-- [ ] 5.5 E2E 驗收（合併前 gate）：新增 `nextjs-pickball/tests/e2e/i18n/matchmaker-play.spec.ts`，**只寫不跑**。
+- [x] 5.5 E2E 驗收（合併前 gate）：新增 `nextjs-pickball/tests/e2e/i18n/matchmaker-play.spec.ts`，**只寫不跑**。
   - 七個 test 名稱逐字照 test-plan：
     - 「對戰頁與參賽者頁的英文翻譯只序列化進對戰分配區段的頁面」
     - 「英文對戰頁的標題、區段導覽與空白球場為英文」
@@ -290,13 +290,24 @@ Depends on: §3, §4
     - 不用 `waitForTimeout`。
   - 驗收：tsc exit 0；`playwright test --list tests/e2e/i18n/matchmaker-play.spec.ts` 只在 `i18n` project 列出 7 條。
   - commit：`test:`。
-- [ ] 5.6 E2E 驗收（合併前 gate）：改 `nextjs-pickball/tests/e2e/i18n/routing.spec.ts` 的 test「英文語系的實力分級表連結帶 /en 前綴」（變動清單第 6 項），**只寫不跑**。
+- [x] 5.6 E2E 驗收（合併前 gate）：改 `nextjs-pickball/tests/e2e/i18n/routing.spec.ts` 的 test「英文語系的實力分級表連結帶 /en 前綴」（變動清單第 6 項），**只寫不跑**。
   - 三處中文查詢改用 `en.json` 的值。
   - test 名稱、href 與 target 斷言不動。
   - 驗收：tsc exit 0；`--list` 數量與 1.1 基線相同。
   - commit：`test:`。
 
-> **D 組紀錄（leader）**：（apply 時回填）
+> **D 組紀錄（leader）**
+> - commits：5.1 `0e3274f`、5.2 `c8da896`、5.3 `38f5a21`、5.4 `bae76ce`、5.5 `59effe8`、5.6 `913bf0f`；Stage 2 修正 `bc8bf11`（test：E2E 的 `createTranslator` 加 `onError` 遇錯即拋，人數斷言先確認 count 1 與 2 的渲染結果不同）、`f2e56f0`（refactor：匯入順序、E2E 多餘的 `removeItem` 與註解、layout 註解）。
+> - apply 期追加（跨組回歸，見 design Open Questions 8）：X1 RED `ccfd067`（真紅：`expected null to be 'matchmaker'`、globals.css 不含新選擇器）、GREEN `8ccaf01`（`MatchmakerTabs` 的 nav 加 `data-section-nav="matchmaker"`，`app/globals.css` 列印隱藏改用它）。兩個新 it 加在本 change 新增的 `MatchmakerTabs.en.test.tsx`，測試檔數不變。
+> - 紅燈：5.1 為 `toEqual` 斷言失敗（Received 只有 `["sync","errors"]`）；5.3 兩個 it 皆斷言失敗（18 筆涵蓋違規、2 個目錄項目）；5.4 第一步收窄後 `hardcodedHan` 列出的檔案恰為 tasks 所列六檔（27 行）。
+> - Stage 1（sonnet）PASS；Stage 2（opus）APPROVED with fixes，於 /tmp 副本做 40 餘項變異（namespace、允許清單、六個呈現檔塞回中文、zh／en 值與 key 互換）。zh 27 個值與變更前字面量逐字相同。
+> - 記錄不修：
+>   - `players.page.droppedNotice` 英文 one／other 無渲染斷言（test-plan 未列、純呈現頁、中文版原本也無測試）；Stage 2 以 node 實測輸出正確。
+>   - `I18nChangeId` 聯集保留 `"i18n-matchmaker-play"`，依 L3／L4 先例。
+>   - 期望值取自 en.json 的固有限制：en 內對稱值互換（`reset.cancel`／`confirm`、`dialog.addTitle`／`editTitle`）測不到；元件端互換由 E2E 抓到。
+>   - zh `emptyStage.noPlayersTitle` 等值只有否定斷言或中文 E2E 守住，單元測試改字不會紅；由 7.4 的中文值機械比對補位。
+>   - `players` 多登記到其他範圍時單元測試抓不到（只驗 matchmaker 與「其他範圍不含 errors」），屬 7.4 閱讀紀錄範圍。
+> - REFACTOR：`f2e56f0` 即為整理；其餘 skipped。
 
 ## 6. 文件（設定層，leader）
 

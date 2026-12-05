@@ -81,6 +81,8 @@
 | Test name | Scenario | Assertion | Why first | Tier |
 |-----------|----------|-----------|-----------|------|
 | 英文語系下區段導覽的可及名稱與五個分頁名稱為英文（`components/matchmaker/MatchmakerTabs.en.test.tsx`） | 英文語系的區段導覽 | `usePathname` 替身回 `/matchmaker`；`getByRole("navigation", { name: en.matchmakerNav.ariaLabel })`；五個 link 的文字依序等於 `en.matchmakerNav.tabs.{play,players,history,data,stats}`；第一個 `aria-current="page"`；`nav.textContent` 不命中 `CJK_PATTERN` | TDD（真紅：`matchmakerNav` 不存在，文字為中文） | unit |
+| 英文語系下區段導覽帶不隨語系變動的列印隱藏標記（`components/matchmaker/MatchmakerTabs.en.test.tsx`） | 英文語系的區段導覽（apply 期追加：主 spec `visual-export` 列印隱藏全站導覽） | 英文渲染 `MatchmakerTabs`，nav 的 `data-section-nav` 為 `matchmaker` | TDD（真紅，apply 期追加，見 design Open Questions 8） | unit |
+| 列印樣式以不隨語系變動的標記隱藏區段導覽（`components/matchmaker/MatchmakerTabs.en.test.tsx`） | 同上 | `app/globals.css` 含 `nav[data-section-nav="matchmaker"]`，且沒有任何 `aria-label="` 後接漢字的選擇器 | TDD（真紅，apply 期追加） | unit |
 | 目前路徑對應的分頁為 active，其餘分頁為非 active；分頁清單依序為對戰、參賽者、歷史、資料與統計五筆；統計頁路徑下只有統計分頁為 active（`lib/matchmaker/section-nav.test.ts`） | 中文分頁清單與 active 判定不變 | 既有斷言不變；只改 import 為 `@/tests/zh-text/section-nav`（design 變動清單第 2 項） | regression guard（既有） | unit |
 | 英文對戰頁的標題、區段導覽與空白球場為英文（`tests/e2e/i18n/matchmaker-play.spec.ts`） | 英文對戰頁的標題與空白球場 | 空名單下開 `/en/matchmaker`：`h1` 為 `en.matchStage.page.title`；說明、`en.matchStage.emptyStage.noPlayersTitle`、`noPlayersDescription`、`addPlayers` 連結可見；`main` 標題區、空白球場區、區段導覽的 `innerText` 不命中 `CJK_PATTERN` | E2E 驗收（合併前 gate） | e2e |
 
