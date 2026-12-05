@@ -15,6 +15,7 @@ import { SyncStatusNotice } from "@/components/sync/SyncStatusNotice";
 import { useRosterStore } from "@/hooks/useRosterStore";
 import { useRoundStore } from "@/hooks/useRoundStore";
 import { describeError } from "@/i18n/describe-error";
+import type { RoundStoreMessageKey } from "@/lib/matchmaker/round-store-failure";
 import { isContentBlocked } from "@/lib/sync/sync-status";
 import type { DataStatus } from "@/lib/sync/sync-status";
 import { buildExportScene } from "@/lib/matchmaker/export-scene";
@@ -62,6 +63,7 @@ function mergeSyncStatus(first: DataStatus, second: DataStatus): DataStatus {
 export default function MatchmakerPage() {
 	const router = useRouter();
 	const tErrors = useTranslations("errors");
+	const tRoundStore = useTranslations("roundStore");
 	const {
 		players,
 		updatePlayer,
@@ -163,21 +165,32 @@ export default function MatchmakerPage() {
 	const remoteNavigate = remoteMatchSlots === null ? undefined : (href: string) => router.push(href);
 	const stageSlots = remoteMatchSlots ?? matchSlots;
 
+	// hooks 自組的失敗只帶 roundStore 的 key；核心的失敗則依錯誤碼取文案。
+	// 以 "messageKey" in 判斷：核心失敗結果沒有這個欄位，hook 失敗也沒有 message。
+	function describeRoundFailure(
+		result: { messageKey: RoundStoreMessageKey } | Parameters<typeof describeError>[1],
+	): string {
+		if ("messageKey" in result) {
+			return tRoundStore(result.messageKey);
+		}
+		return describeError(tErrors, result);
+	}
+
 	// generateRound 一次互動只呼叫一次（useRoundStore 的已知限制，見該檔註解）：
 	// 本函式是 RoundControls／EmptyStage 兩個入口共用的唯一呼叫點。
 	function handleGenerate(nextSettings: RoundSettings) {
 		const result = generateRound(nextSettings);
-		setRoundError(result.ok ? null : describeError(tErrors, result));
+		setRoundError(result.ok ? null : describeRoundFailure(result));
 	}
 
 	function handleReset() {
 		const result = resetIncompleteMatches();
-		setRoundError(result.ok ? null : describeError(tErrors, result));
+		setRoundError(result.ok ? null : describeRoundFailure(result));
 	}
 
 	function handleSubmitScore(matchId: string, rawScoreA: string, rawScoreB: string) {
 		const result = submitScore(matchId, rawScoreA, rawScoreB);
-		setSubmitError(result.ok ? null : { matchId, message: describeError(tErrors, result) });
+		setSubmitError(result.ok ? null : { matchId, message: describeRoundFailure(result) });
 	}
 
 	// swapMatchPlayer 一次互動只呼叫一次（useRoundStore 的已知限制，見該檔註解）：
@@ -185,7 +198,7 @@ export default function MatchmakerPage() {
 	// state，互不清除對方（design 換人風險第 1 條）。
 	function handleSwapPlayer(matchId: string, outPlayerId: string, inPlayerId: string) {
 		const result = swapMatchPlayer(matchId, outPlayerId, inPlayerId);
-		setSwapError(result.ok ? null : { matchId, message: describeError(tErrors, result) });
+		setSwapError(result.ok ? null : { matchId, message: describeRoundFailure(result) });
 	}
 
 	// buildExportScene 的唯一呼叫點：JPG 與列印稿共用
