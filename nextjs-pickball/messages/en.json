@@ -263,7 +263,24 @@
     "format": {
       "singles": "Singles",
       "doubles": "Doubles"
-    }
+    },
+    "team": {
+      "teamA": "Team 1",
+      "teamB": "Team 2"
+    },
+    "doublesComposition": {
+      "mixed": "Mixed doubles",
+      "mens": "Men's doubles",
+      "womens": "Women's doubles",
+      "general": "Open doubles"
+    },
+    "draw": "Draw",
+    "gender": {
+      "male": "Male",
+      "female": "Female",
+      "other": "Other"
+    },
+    "playerSummary": "{gender, select, male {Male} female {Female} other {Other}} · Rating {rating}"
   },
   "matchStage": {
     "controls": {
@@ -281,6 +298,27 @@
       "insufficientPlayers": "{format, select, singles {Singles} other {Doubles}} needs {required, plural, one {# player} other {# players}} per match, but {available, plural, =0 {no players are} one {only # player is} other {only # players are}} available. Change who is sitting out on the roster page or add players.",
       "targetScoreLocked": "Scoring has started in this round, so the target score can't be changed.",
       "timerLocked": "Scoring has started in this round, so the timer can't be changed."
+    },
+    "court": {
+      "title": "Court {number}",
+      "scoreGroup": "Court {number} score",
+      "win": "Win",
+      "scoring": "Scoring",
+      "continueScoring": "Resume scoring",
+      "openScoreboard": "Open scoreboard",
+      "scoreboardFailed": "Couldn't open the scoreboard. Please try again later.",
+      "swap": "Swap",
+      "noCandidate": "No one to swap in",
+      "swapTrigger": "Swap out {name}",
+      "swapTriggerNoCandidate": "Swap out {name} (no one to swap in)"
+    },
+    "scoreEntry": {
+      "teamScore": "{team, select, teamA {Team 1} other {Team 2}} score",
+      "submit": "Submit score"
+    },
+    "tile": {
+      "atUpperBound": "At max",
+      "atLowerBound": "At min"
     }
   }
 }

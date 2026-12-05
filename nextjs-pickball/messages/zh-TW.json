@@ -263,7 +263,24 @@
     "format": {
       "singles": "單打",
       "doubles": "雙打"
-    }
+    },
+    "team": {
+      "teamA": "第一隊",
+      "teamB": "第二隊"
+    },
+    "doublesComposition": {
+      "mixed": "混雙",
+      "mens": "男雙",
+      "womens": "女雙",
+      "general": "一般雙打"
+    },
+    "draw": "平手",
+    "gender": {
+      "male": "男",
+      "female": "女",
+      "other": "其他"
+    },
+    "playerSummary": "{gender, select, male {男} female {女} other {其他}} · 強度 {rating}"
   },
   "matchStage": {
     "controls": {
@@ -281,6 +298,27 @@
       "insufficientPlayers": "{format, select, singles {單打} other {雙打}}每場所需人數為 {required} 人，目前可出場人數為 {available} 人，請至名單頁調整暫停出場狀態或新增參賽者。",
       "targetScoreLocked": "本輪已開始計分，目標分數不可更改。",
       "timerLocked": "本輪已開始計分，計時設定不可更改。"
+    },
+    "court": {
+      "title": "第 {number} 場地",
+      "scoreGroup": "第 {number} 場地比分",
+      "win": "勝",
+      "scoring": "計分中",
+      "continueScoring": "繼續計分",
+      "openScoreboard": "進入計分板",
+      "scoreboardFailed": "無法建立計分板，請稍後再試",
+      "swap": "換人",
+      "noCandidate": "無可換之人",
+      "swapTrigger": "替 {name} 換人",
+      "swapTriggerNoCandidate": "替 {name} 換人（無可換之人）"
+    },
+    "scoreEntry": {
+      "teamScore": "{team, select, teamA {第一隊} other {第二隊}}比分",
+      "submit": "送出比分"
+    },
+    "tile": {
+      "atUpperBound": "已達上限",
+      "atLowerBound": "已達下限"
     }
   }
 }
