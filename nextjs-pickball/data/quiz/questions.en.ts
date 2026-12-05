@@ -94,14 +94,14 @@ export const QUESTION_BANK_EN: readonly Question[] = [
     type: 'multiple-choice',
     text: 'A serve lands on the Kitchen line. What is the result?',
     options: [
-      'Fault, side out',
+      'Fault, loss of serve',
       'In, play continues',
       'Let, replay the serve',
       'Point',
     ],
     correctIndex: 0,
     explanation:
-      'A serve that lands on any line of the Kitchen (Non-Volley Zone), including the Kitchen line, counts as landing in the Kitchen. It is a service fault and a side out.',
+      'A serve that lands on any line of the Kitchen (Non-Volley Zone), including the Kitchen line, counts as landing in the Kitchen. It is a service fault, and the server loses the serve.',
   },
   // 計分規則（4 題）
   {
@@ -116,7 +116,7 @@ export const QUESTION_BANK_EN: readonly Question[] = [
     ],
     correctIndex: 0,
     explanation:
-      'In traditional (side-out) scoring, only the serving side can score. When the receiving side wins a rally, it only wins the serve, not a point.',
+      'In traditional (side-out) scoring, only the serving side can score. When the receiving side wins a rally, it does not score a point; at most, it earns the serve.',
   },
   {
     id: 'score-02',
@@ -276,6 +276,6 @@ export const QUESTION_BANK_EN: readonly Question[] = [
     ],
     correctIndex: 0,
     explanation:
-      'The Two-Bounce Rule means the first two shots must be hit off the bounce: the receiving side lets the serve bounce, then the serving side lets the return bounce. After that, both sides may volley.',
+      'The Two-Bounce Rule means the first two shots of every rally (the serve and the return) must bounce before they are hit: the receiving side lets the serve bounce, then the serving side lets the return bounce. After that, both sides may volley.',
   },
 ]

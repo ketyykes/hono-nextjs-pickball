@@ -124,7 +124,7 @@
 - 規則用語對照 USA Pickleball 官方規則書；譯名一律依 runbook「術語表」（含「Wave 3 追加」與「術語整合」定案），本棒用到的條目見「術語對照」節。
 - **單位逐項對譯、不改數值**：`公尺`→`m`、`英尺`→`ft`、`公分`→`cm`、`英吋`→`in`；選項與含 `×` 的尺寸算式（如 `20 ft × 44 ft`、`20 × 44 ft`）用縮寫，解說中以單一數值敘述長度時寫全字 `feet`／`inches`（如 `7 feet`、`34 inches`），公制一律縮寫。選項只換單位不換算，避免只有正解寫英制而洩漏答案。
 - **廚房（非截擊區）**：依術語表「Kitchen 全稱規則」，題目隨機出現，閱讀單位為**每一題**（題目、選項、解說合計；Wave 3 裁定接受「每一題至少一次」）：每題提到 Kitchen（含 `Kitchen line`）時至少一處寫全稱 `the Kitchen (Non-Volley Zone)`，優先放題目，題目沒提到則放選項或解說，其餘寫 `the Kitchen`；同時提到兩個名稱時 Kitchen 在前。選項會洗牌，全稱不保證出現在同題的第一處，屬裁定接受的取捨。
-- **「方」與「隊」**：中文「發球方／接球方」譯 serving side／receiving side，只有中文明寫「隊」時才用 team（術語整合裁定 2）；「換邊發球」一律 side out；「落地球」在規則語境寫 a ball that has bounced／hit off the bounce，不寫 groundstroke（groundstroke 只用於 L7 擊球術語卡）；規則語境的「回合」為 rally，與對戰分配的 round 不同。
+- **「方」與「隊」**：中文「發球方／接球方」譯 serving side／receiving side，只有中文明寫「隊」時才用 team（術語整合裁定 2）；「換邊發球」在一般語境為 side out，**規則題的發球失誤結果譯 loss of serve**（雙打第一發球員失誤只換第二發球員，不是 side out；verify 第 1 輪 W1）；「落地球」在規則語境寫 a ball that has bounced／hit off the bounce，不寫 groundstroke（groundstroke 只用於 L7 擊球術語卡）；規則語境的「回合」為 rally，與對戰分配的 round 不同。
 - 題目中的英文原文括注（如「讓球（Let serve）」「截擊（Volley）」）在英文版直接寫英文術語，不重複括注。
 - 全文見「英文題庫（逐字稿）」，Implementer 逐字照抄；Stage 1 逐題核對與中文語意一致（特別是是非題的真假不可翻反）。
 
@@ -192,8 +192,8 @@ UI 文案見上方「key 與 ICU」表；題庫見下節。兩者合計的術語
 | serve-02 | true-false | When serving, both of the server's feet must be behind the baseline without touching it. | — | true | When serving, both feet must stay behind the baseline and must not touch or cross the baseline or the imaginary extension of the centerline until the ball is struck. |
 | serve-03 | multiple-choice | Where must a serve land to be valid? | The diagonally opposite service court (beyond the Kitchen)／Anywhere on the opponents' side／Inside the Kitchen／Behind the baseline | 0 | A serve must land in the diagonally opposite service court and must not land in the Kitchen (Non-Volley Zone) or on its lines. |
 | serve-04 | true-false | Under the official rules since 2021, a serve that touches the top of the net and lands in the correct service court is good, and play continues. | — | true | USA Pickleball eliminated the let serve rule in January 2021: a serve that touches the net and lands in the correct service court is in play, and the serve is no longer replayed. |
-| serve-05 | multiple-choice | A serve lands on the Kitchen line. What is the result? | Fault, side out／In, play continues／Let, replay the serve／Point | 0 | A serve that lands on any line of the Kitchen (Non-Volley Zone), including the Kitchen line, counts as landing in the Kitchen. It is a service fault and a side out. |
-| score-01 | multiple-choice | In traditional (side-out) scoring, which side can score points? | Only the serving side／Only the receiving side／Either side／The referee decides | 0 | In traditional (side-out) scoring, only the serving side can score. When the receiving side wins a rally, it only wins the serve, not a point. |
+| serve-05 | multiple-choice | A serve lands on the Kitchen line. What is the result? | Fault, loss of serve／In, play continues／Let, replay the serve／Point | 0 | A serve that lands on any line of the Kitchen (Non-Volley Zone), including the Kitchen line, counts as landing in the Kitchen. It is a service fault, and the server loses the serve. |
+| score-01 | multiple-choice | In traditional (side-out) scoring, which side can score points? | Only the serving side／Only the receiving side／Either side／The referee decides | 0 | In traditional (side-out) scoring, only the serving side can score. When the receiving side wins a rally, it does not score a point; at most, it earns the serve. |
 | score-02 | multiple-choice | How many points does a pickleball game usually go to (winning by 2)? | 11 points／15 points／21 points／9 points | 0 | Standard games are played to 11 points, and you must lead by at least 2 points to win. Some tournaments play to 15 or 21. |
 | score-03 | true-false | In doubles, the score is called as three numbers, for example "5-3-2". | — | true | The doubles score is called as "serving side score – receiving side score – server number". For example, "5-3-2" means the serving side has 5, the receiving side has 3, and server 2 is serving. |
 | score-04 | multiple-choice | In a doubles score call, what does the third number mean? | The server number (1 or 2)／The current game number／A handicap／The number of side switches | 0 | The third number is the server number. Each team has a server 1 and a server 2: server 1 serves first, server 2 serves after server 1 loses the serve, and when server 2 also loses it, it is a side out. |
@@ -208,7 +208,7 @@ UI 文案見上方「key 與 ICU」表；題庫見下節。兩者合計的術語
 | equip-04 | true-false | Outdoor balls have smaller and more numerous holes than indoor balls, making them more resistant to wind. | — | true | Outdoor balls have smaller, more numerous holes, which reduce drag and the effect of wind. Indoor balls have larger holes and a softer body, suited to indoor courts with wooden floors. |
 | two-bounce-01 | true-false | After the serve, the receiving side must let the ball bounce before hitting it and may not volley it. | — | true | The Two-Bounce Rule requires the receiving side to let the serve bounce before hitting it. This is mandatory. |
 | two-bounce-02 | true-false | The Two-Bounce Rule applies only to the receiving side, so the serving side may volley the return. | — | false | The Two-Bounce Rule applies to both sides: the receiving side must let the serve bounce, and the serving side must also let the return bounce before hitting it. After that, both sides may volley freely. |
-| two-bounce-03 | multiple-choice | Which statement correctly describes the Two-Bounce Rule? | After the serve, the receiving side and the serving side must each let the ball bounce once before anyone may volley／Every ball in a rally must bounce twice before it is hit／It applies only to the serve; later shots are not restricted／The receiving side must let the ball bounce twice before returning it | 0 | The Two-Bounce Rule means the first two shots must be hit off the bounce: the receiving side lets the serve bounce, then the serving side lets the return bounce. After that, both sides may volley. |
+| two-bounce-03 | multiple-choice | Which statement correctly describes the Two-Bounce Rule? | After the serve, the receiving side and the serving side must each let the ball bounce once before anyone may volley／Every ball in a rally must bounce twice before it is hit／It applies only to the serve; later shots are not restricted／The receiving side must let the ball bounce twice before returning it | 0 | The Two-Bounce Rule means the first two shots of every rally (the serve and the return) must bounce before they are hit: the receiving side lets the serve bounce, then the serving side lets the return bounce. After that, both sides may volley. |
 
 註：表格中的 `／` 只是本文件分隔選項的符號，不屬於任何選項文字。
 
@@ -240,7 +240,7 @@ UI 文案見上方「key 與 ICU」表；題庫見下節。兩者合計的術語
 | 下手發球 | underhand serve | |
 | 讓球（Let serve） | let serve | 2021 年起廢除 |
 | 發球失誤 | service fault | 泛指失誤用 fault |
-| 換邊發球（失去發球權） | side out | 句中小寫 |
+| 換邊發球（失去發球權） | side out | 句中小寫；規則題「發球失誤，換邊發球」的結果譯 loss of serve（verify 第 1 輪 W1） |
 | 犯規／違規 | fault／violation | 規則書以 fault 為主 |
 | 界內 | in／in bounds | |
 | 回合（一來一往的攻防） | rally | 對戰分配機的輪次才是 round（術語整合裁定 7） |
@@ -343,3 +343,16 @@ propose 時以 `grep -rln` 掃 `nextjs-pickball/` 下所有測試檔與 E2E spec
    - **restart 是否真的重新抽題、作答中不顯示解說區**（B、C Stage 2）：皆為 main 既有缺口、spec 未要求 → 列為後續候選，不在本 change 補。
    - **`page.tsx` 的 provider 範圍**（C Stage 2：改成 `CLIENT_NAMESPACES.home` 單元測試抓不到）：替身 provider 是透明外框，屬 E2E「測驗翻譯只序列化進測驗頁」與作答流程 console 監聽的範圍，由 7.6 gate 驗收。
    - **允許清單只以 `QuestionCard.tsx` 代表 `components/quiz/`**（D Stage 2）：其他元件的逐檔永久項目由既有 `hardcodedHan.test.ts` 的過期判定抓到（M21、M22 實測），整體防護完整，不改。
+
+## Verify 處置紀錄
+
+### 第 1 輪（1／1／3）
+
+coordinator 直接修正。
+
+- **C1**（`two-bounce-03` 解說重犯 L7 C1 的雙彈跳錯譯）：`the first two shots must be hit off the bounce` 以「發球為第一拍」的算法讀，等於要求發球也在落地後擊出。改為 runbook 定案句型「the first two shots of every rally (the serve and the return) must bounce before they are hit」，與 L7 `guide.fouls.p1` 及 `shotTerms` Third Shot Drop 一致；逐字稿同步，中文不動。
+- **W1**（`serve-05`「Fault, side out」在雙打不精確，且與 `score-04` 英文解說「server 2 也失分才 side out」矛盾）：採 (a)。英文選項改 `Fault, loss of serve`、解說改 `It is a service fault, and the server loses the serve.`；同類簡化的 `score-01` 解說改 `it does not score a point; at most, it earns the serve`。中文「換邊發球」須逐字不變，屬中文題庫既有的簡化，列入 runbook 後續候選（與 S1 一起修中文題庫）。本 design 的術語裁定與術語表列已補註，runbook 術語表由 coordinator 在各棒紀錄時補。正解索引不變。
+- **S1**（`serve-01` 解說「發球必須為下手式」只適用凌空發球）：中文原文的問題，英文為忠實翻譯；列入 runbook 後續候選（中文題庫內容修訂，兩語系同步）。
+- **S2**（「英文題庫 SHALL NOT 以值匯入中文題庫」無測試）：`question-bank-imports.test.ts` 抽出 `findBankValueImports` 並新增 it「英文題庫只以型別匯入中文題庫」。現況已合規，屬 regression guard；/tmp 外的 mutation（改為值匯入 `QUESTION_BANK`）實測轉紅、還原後綠。
+- **S3**（主 spec「結果頁按鈕」Scenario 寫「連回 `/`」）：英文頁導向 `/en` 由本 change 新增的「測驗介面依語系呈現」Requirement 規範，兩者為補充而非矛盾（`/` 經 `@/i18n/navigation` 的 `Link` 依語系補前綴）；不新增 MODIFIED，以免擴大 delta。
+
