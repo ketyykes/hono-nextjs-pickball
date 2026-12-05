@@ -93,7 +93,7 @@ export function RoundControls({
 	const timerButtonRefs = useRef<(HTMLButtonElement | null)[]>([]);
 	const courtBounds = courtCountBounds(settings.courtCount);
 	// 計時選項的顯示文案：null 為「不計時」，其餘由長度值推導，不逐一寫死四個字面量。
-	// minutes 傳數字：ICU plural 需要數值才能判斷單複數。
+	// minutes 傳數字：維持型別誠實，不依賴 ICU 對字串的隱式轉型來判斷單複數。
 	function timerOptionLabel(option: RoundTimerDurationMinutes | null): string {
 		return option === null ? t("timerOff") : t("timerOption", { minutes: option });
 	}
@@ -101,8 +101,7 @@ export function RoundControls({
 	// SHALL NOT 在本元件內以「round 是否存在」判斷——round 為 null 時談不上「已開始計分」，
 	// 這裡的判斷只是型別安全防線（isTargetScoreLocked 要求非 null 的 Round），不是本元件
 	// 自行決定鎖定與否。
-	const lockResult = round !== null ? isTargetScoreLocked(round, matchSlots) : { locked: false, reason: null };
-	const locked = lockResult.locked;
+	const locked = round !== null && isTargetScoreLocked(round, matchSlots).locked;
 	const displayedTargetScore: RoundTargetScore = round ? round.targetScore : settings.targetScore;
 	// 計時的顯示值比照 displayedTargetScore：回合已產生時以回合為準（設定值只是「產生下
 	// 一輪時要用的預備值」），尚無回合時以設定值為準。
