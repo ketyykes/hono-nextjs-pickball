@@ -400,3 +400,7 @@ L2 先合併（coordinator 2026-12-05 裁定），下表為本棒 apply 時以 L
 - **S3（suggestion，文件）** CLAUDE.md「核心錯誤訊息」寫「一律」但 `transfer.*` 前端仍直接顯示 `message`。處置：修正（補註為 L6 範圍的已知例外）。
 - **S4（suggestion，runbook）** runbook L3 核可項數過時、缺 L3 交接。處置：coordinator 合併時於 runbook 修正為 2 項並新增「L3 留給後續各棒」（`transfer.*` 接線、`headers` 參數的「、」、layout 註解、其他範圍追加 `errors` 的流程）。
 - **S5（suggestion，en.json）** 四則英文措辭。處置：修正 `en.json` 與本 design「英文文案」表（`round.insufficientPlayers`「bring back players who are sitting out」、`round.timerLocked`「a different timer duration」、`swap.matchNotPending`「Scoring has already started for this match, or it is completed」、`transfer.missingRosterCsvHeaders`「The missing columns cannot be mapped to any row」）；`describe-error.test.ts` 斷言的子字串不受影響。
+
+### 第 2 輪（0／0／0）
+
+第 1 輪處置經核對皆已落實（S2 的 layout 註解與 S4 由 coordinator 寫進 runbook，本分支看不到屬正常）；S5 四則英文與本 design「英文文案」表 28／28 逐字一致、語意與 `zh-TW.json` 對得上。verify 各輪：0／1／5 → 0／0／0。
