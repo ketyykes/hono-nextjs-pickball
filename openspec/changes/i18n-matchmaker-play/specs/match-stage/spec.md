@@ -1,5 +1,81 @@
 # Specification: match-stage
 
+## MODIFIED Requirements
+
+### Requirement: 計時器顯示與時間到提示
+
+對戰頁 SHALL 提供「開始計時」操作入口與倒數顯示，實作為 `nextjs-pickball/components/matchmaker/RoundTimerBanner.tsx`，由 `nextjs-pickball/app/[locale]/matchmaker/page.tsx` 掛載並傳入 `round?.timer ?? null`，掛載 SHALL NOT 外包「目前回合是否存在」的條件式（避免 unmount／remount 清掉「同一次到期只播一次」的 `useRef` 旗標）。
+
+「開始計時」按鈕 MUST 位於 `RoundControls.tsx`，**僅在** `timer !== null` 且 `timer.startedAt === null` 時顯示且可點擊，點擊委派 `startTimer`；其餘情況 MUST **不顯示**，SHALL NOT 顯示恆為 `disabled` 的按鈕。
+
+倒數 MUST 呈現 `mm:ss`（`formatRemaining`），每秒更新，來源 MUST 為 `hooks/useRoundTimer.ts`，其餘模組 SHALL NOT 另起計時器。倒數期間 SHALL NOT 使用 `aria-live`。
+
+時間到（剩餘 `0`）MUST 顯示大字與提示文案，兩者 SHALL 取自翻譯檔 `matchStage.timer.expiredTitle` 與 `matchStage.timer.expiredMessage`（`RoundTimerBanner` SHALL NOT 匯入 `labels.ts` 的 `ROUND_TIMER_EXPIRED_MESSAGE`），並 MUST 以 `role="alert"` 呈現。`zh-TW` 文案為「時間到：領先者勝，同分可直接送出平手」，「時間到：」前綴 MUST 保留，且 SHALL NOT 要求再加賽。
+
+時間到 MUST 播放一次 Web Audio 提示音（`lib/matchmaker/round-timer-sound.ts`，不加音檔資產），視覺 MUST 為靜態文字，且 MUST NOT 自動結束任何場次或改變 `status`。
+
+#### Scenario: 已設定計時長度且尚未開始時顯示開始計時按鈕
+
+- **GIVEN** 回合已產生，`timer` 為 `{ durationMinutes: 10, startedAt: null }`
+- **WHEN** 檢視 `RoundControls` 的計時區塊
+- **THEN** 顯示「開始計時」按鈕且未帶 `disabled` 屬性
+- **驗收**：`nextjs-pickball/components/matchmaker/RoundControls.test.tsx`，it 名稱「已設定計時長度且尚未開始時顯示可點擊的開始計時按鈕」
+
+#### Scenario: 不計時或已開始時不顯示開始計時按鈕
+
+- **WHEN** `timer` 為 `null`，或 `timer.startedAt` 已有值
+- **THEN** 「開始計時」按鈕皆不存在於畫面中
+- **驗收**：`nextjs-pickball/components/matchmaker/RoundControls.test.tsx`，it 名稱「不計時或計時已開始時不顯示開始計時按鈕」
+
+#### Scenario: 點擊開始計時委派 startTimer
+
+- **WHEN** 點擊「開始計時」
+- **THEN** 注入的 `startTimer` 被呼叫一次
+- **驗收**：`nextjs-pickball/components/matchmaker/RoundControls.test.tsx`，it 名稱「點擊開始計時會呼叫注入的 startTimer 一次」
+
+#### Scenario: 倒數期間顯示剩餘時間且每秒遞減
+
+- **GIVEN** `timer` 為 `{ durationMinutes: 10, startedAt: <目前時間> }`
+- **WHEN** 經過 30 秒
+- **THEN** 畫面顯示的剩餘時間從 `10:00` 遞減
+- **驗收**：`nextjs-pickball/components/matchmaker/RoundTimerBanner.test.tsx`，it 名稱「倒數期間顯示 mm:ss 格式的剩餘時間且每秒遞減」
+
+#### Scenario: 時間到顯示大字時間到與繁體中文提示
+
+- **GIVEN** `timer` 已開始，且經過的時間達到 `durationMinutes`
+- **WHEN** 檢視倒數顯示
+- **THEN** 出現帶 `role="alert"` 的「時間到」大字與 `matchStage.timer.expiredMessage` 的文字
+- **驗收**：`nextjs-pickball/components/matchmaker/RoundTimerBanner.test.tsx`，it 名稱「時間到時顯示帶 role alert 的時間到大字與繁體中文提示文案」
+
+#### Scenario: 時間到提示文案說明同分可直接送出平手而非再打一球
+
+- **GIVEN** `timer` 已開始，且經過的時間達到 `durationMinutes`
+- **WHEN** 讀取 `role="alert"` 區塊內的提示文案文字
+- **THEN** 文字含「同分」與「平手」，且不含「再打一球」
+- **驗收**：`nextjs-pickball/components/matchmaker/RoundTimerBanner.test.tsx`，it 名稱「時間到提示文案說明同分可直接送出平手而非再打一球」
+
+#### Scenario: 時間到播放提示音且同一次到期只播放一次
+
+- **GIVEN** 注入的音效函式為可計數的假函式
+- **WHEN** 計時由未到期轉為到期，且元件因其他狀態變動而重新渲染
+- **THEN** 音效函式恰被呼叫一次
+- **驗收**：`nextjs-pickball/components/matchmaker/RoundTimerBanner.test.tsx`，it 名稱「時間到時播放提示音，同一次到期不因重新渲染而重複播放」
+
+#### Scenario: 計時到期不自動結束任何場次
+
+- **GIVEN** 已產生一輪 10 分鐘計時的回合並開始計時
+- **WHEN** 快轉至計時到期後，檢視各場地的場次狀態
+- **THEN** 所有場次的狀態與到期前完全相同，仍可手動送出比分
+- **驗收**：`nextjs-pickball/tests/e2e/specs/round-timer.spec.ts`，test 名稱「計時到期不自動結束任何場次，仍可手動送出比分」
+
+#### Scenario: 開始計時後快轉至到期會顯示時間到並觸發一次提示音
+
+- **GIVEN** 已產生一輪 10 分鐘計時的回合
+- **WHEN** 點擊「開始計時」並以測試時鐘快轉至到期
+- **THEN** 畫面出現帶 `role="alert"` 的「時間到」
+- **AND** 已注入的 `AudioContext` 建構呼叫次數恰為 1
+- **驗收**：`nextjs-pickball/tests/e2e/specs/round-timer.spec.ts`，test 名稱「開始計時後快轉至到期會顯示時間到並觸發一次提示音」
+
 ## ADDED Requirements
 
 ### Requirement: 對戰頁與區段導覽依語系呈現
