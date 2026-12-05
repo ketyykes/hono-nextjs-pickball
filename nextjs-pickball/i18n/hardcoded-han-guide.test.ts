@@ -48,4 +48,17 @@ describe("hardcodedHan 允許清單的指南資料項目", () => {
 		];
 		expect(mustNotBeCovered.filter(isCovered)).toEqual([]);
 	});
+
+	it("允許清單沒有待 i18n-guide-tour 移除的項目", () => {
+		const pending = HARDCODED_HAN_ALLOWLIST.filter((item) => item.removeIn === "i18n-guide-tour");
+		expect(pending.map((item) => item.path)).toEqual([]);
+
+		// 失敗時直接列出被誤涵蓋的路徑
+		const mustNotBeCovered = [
+			"nextjs-pickball/app/[locale]/page.tsx",
+			"nextjs-pickball/components/guide/Hero.tsx",
+			"nextjs-pickball/components/tour/stages/ClosingStage.tsx",
+		];
+		expect(mustNotBeCovered.filter(isCovered)).toEqual([]);
+	});
 });
