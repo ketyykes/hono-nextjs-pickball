@@ -317,7 +317,7 @@ export function applyRosterImport(
 
 	if (context.ids.length !== parsed.rows.length) {
 		throw new Error(
-			`applyRosterImport：id 數量（${context.ids.length}）與可新增列數量（${parsed.rows.length}）不符`,
+			`applyRosterImport: ids count (${context.ids.length}) does not match importable rows count (${parsed.rows.length})`,
 		);
 	}
 
