@@ -190,6 +190,8 @@
   },
   "guide": {
     "common": {
+      "recommended": "Recommended",
+      "priceStars": "Taiwan price level: {stars}/10 stars",
       "mythLabel": "Myth",
       "factLabel": "The rule"
     },
@@ -246,6 +248,13 @@
       "p1": "<strong>The Kitchen</strong>, officially the Non-Volley Zone (NVZ), is the area that extends 7 feet from the net on each side and spans the full 20-foot width of the court. The one thing to remember: <strong>you can step into the Kitchen at any time, but you may never volley while standing in it (including touching the Kitchen line).</strong>",
       "p2": "The <strong>momentum rule</strong> is the most overlooked trap: if you volley from outside the Kitchen but your momentum carries you into it, it is still a fault. Stricter still, there is no time limit: even if your opponent has already returned the ball, the point has been decided, or the game is over, entering the Kitchen because of the momentum from your volley is still ruled a fault.",
       "p3": "If you enter the Kitchen for any reason, you must <strong>step out with both feet and touch the ground outside the Kitchen</strong> before you can volley again."
+    },
+    "twMarket": {
+      "tag": "Taiwan Market",
+      "title": "Where to Buy in Taiwan: Taiwan Market Prices (NT$)",
+      "p1": "In Taiwan, the main places to buy are <strong>momo shop</strong> (the most complete online store), <strong>Shopee</strong> (JNICE has an official flagship store there), <strong>Decathlon</strong> (the easiest way to get started), and brand websites such as HEAD Taiwan and MARC. For in-person shopping, JellySport and other specialist venues also sell on site.",
+      "tipLabel": "Money-saving tip",
+      "tip": "Selkirk, JOOLA and other American brands have no official distributor in Taiwan. Buying from the US through a forwarding service such as BuyAndShip is usually <strong>40–60% cheaper</strong> than buying locally in Taiwan."
     }
   },
   "quiz": {

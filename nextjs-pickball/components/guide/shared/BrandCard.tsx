@@ -1,5 +1,3 @@
-"use client";
-
 import { Card } from "@/components/ui/card";
 import type { BrandCardData } from "@/data/guide/brands";
 import { PriceStars } from "./PriceStars";
