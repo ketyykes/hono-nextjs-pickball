@@ -750,6 +750,23 @@ spec       validate --all --strict：1 passed／23 failed（皆 warning；基線
 - **允許清單檢查**：自 L3 起「相對 main 只減不增」改以**涵蓋範圍**判定（目錄項目可收窄為多個逐檔永久項目，項目數可增加）。
 - 既有測試檔變動核可：L2 共 16 項（it 名稱與斷言不變；第 16 項 `LoginForm.locale.test.tsx` 為 apply 期追加）、L3 共 2 項（`hono-pickball/test/matchmaker-score.test.ts` 期望值加 `code`；apply 期追加 `nextjs-pickball/lib/matchmaker/round.test.ts:1791` 鍵集合比對加 `errorCode`）。
 
+**Wave 3 交叉檢查與裁定（2026-12-05，coordinator；六份 propose 皆 validate 通過後）**
+- **合併順序固定 L4 → L5 → L6 → L7 → L8 → L9**。每棒 apply 的 tasks 1.2 以前一棒封存後的主 spec 與 `main` 現況重寫自己的 delta 與盤點；前提不成立就 BLOCKED 回報。
+- **i18n「client 元件只收到所需的 namespace」**（L4～L8 都 MODIFIED，字數已逼近 500）：全波採 L7 結構——**本文只寫原則、不逐項列範圍**，範圍清單放在 Scenario「登記的範圍」；
+  第一個合併的 L4 改本文結構，之後各棒只在該 Scenario 追加自己的範圍與新 Scenario。`client-namespaces.test.ts` 的 it 名稱**不寫數量**（matchmaker 用「matchmaker 範圍含 sync、errors 與對戰分配各頁的 namespace，其他範圍不含 errors」，由 L5 改名，L6 不再改名）。
+- **長篇資料雙語化**：每語系一個資料模組 `<模組>.en.ts`，匯出名加 `En`，只以 `import type` 取中文模組型別；中文模組原地不動。選取器依領域各一個（`data/guide/guide-data.ts` 的 `getGuideData(locale)`、`data/quiz/question-bank.ts` 的 `getQuestionBank(locale)`），不強制每份資料一個 `get*`。
+  `skillLevels.en.ts`／`skillLevelsEn` 由 **L5** 建立（L7 不得改匯出名與 level 序列，由 `getGuideData(locale).skillLevels` 取用）。結構一致性測試必備。
+- **`i18n/message-descriptor.ts`（`{ key, params? }`）由 L4 建立**，L6 沿用。
+- **開發者 log（`console.warn`）維持中文**，所在檔列為允許清單逐檔永久項目（L4：`lib/scoreboard/{storage,match-slots}.ts`；L5：`lib/matchmaker/{round-storage,storage}.ts`）。不是使用者可見文字。
+- **`lib/matchmaker/scoreboard-binding.ts`**：採 L5 立場——列為逐檔永久項目（主 spec round-lifecycle 要求輸出中文鎖定原因，該 Requirement 本文 1619 字無法在 strict 下 MODIFIED）；`RoundControls` 改顯示自己的翻譯 `controls.targetScoreLocked`（L5）。
+  L4 只把「已離開名單」佔位常數移到 `lib/scoreboard/missing-player.ts`；**L6 不得假設該檔已無漢字**。刪 `reason` 欄位列為後續候選。
+- **L6 裁定**：`EmptyHistory`、`LocalImportNotice`、`local-import-view.ts` 歸 L6；既有測試斷言變動第 9、12、13 項核可（`errorCode` 可列舉，與 L3 一致）；採單一 matchmaker 範圍（10.3 量 gzip，差異 > 3 KB 回報）；
+  不設 `timeZone`（無人用 `useFormatter`；日期格式化 MUST 只在 client hydration 後執行，不得在 SSR 產出依時區的字串）；歷史／統計／資料頁的 metadata **不在本批**（列後續候選）；**英文 CSV 比分分隔改用半形 `:`**（全形「：」屬中日韓字元），匯入兩者皆收；「一般雙打」→ Open doubles。
+- **L8 裁定**：中文只有 `other` 的 plural、英文 `Explanation: ` 結尾空白皆接受；Kitchen 全稱以「每一題」至少一次。
+- **L7 裁定**：「匹克日俱樂部」英文改寫為 other specialist venues 接受；「回到完整指南」與「回到指南」中文不同，英文分別為 Back to the full guide／Back to the guide，不統一。StarterSection 室內／室外球孔洞描述疑似相反——**本批不改中文、英文照原意**，列後續候選（兩語系一起修）。
+- **L9 裁定**：Q2 不加 HTML `<link rel="alternate">`（沿用 next-intl 的 `Link` 標頭）；Q3 照提案（§1.2 等 L4、L7、L8 封存後以當時原文補 MODIFIED 只改括註）；Q4 不清 `I18nChangeId`／`VALID_REMOVE_IN`；Q5 用 `hardcoded-han-final.test.ts` 完整清單比對；
+  Q6 核可 `navbar-account-entry.spec.ts` 只改註解（第 7 項既有測試變動）；Q7 術語表留在本檔，S1 隨本檔歸檔至 `docs/`，root `CLAUDE.md` 的新增文案流程指向歸檔位置。語系切換鈕採原生 `<a>` 整頁載入。英文 navbar 640～719px 溢出（L2 起的既有缺陷）由 L9 修。
+
 ## 各棒紀錄
 
 （每棒完成後追加：合併與封存的 commit、tasks 數、測試數、verify 各輪數字、遺留事項。）
@@ -807,6 +824,9 @@ spec       validate --all --strict：1 passed／23 failed（皆 warning；基線
 - **E2E 既有計時問題**：`tests/e2e/specs/tour.spec.ts:31`「首頁有 CTA 並能導向 /tour」緊接 `site-not-found.spec.ts` 時，dev 模式首次站內導覽到 `/tour` 要冷編譯（約 2.5 秒，含頁面載入 3.8～6.2 秒），貼近 `toHaveURL` 5 秒預設逾時，WebKit 系 shard 3 偶發失敗（L1、L3 gate 皆遇過；與 `main` 同條件量測耗時相同）。可改為該斷言帶較長 timeout 或先 `waitForURL`（需動既有測試，另開 change）。
 - `hardcodedHan.test.ts` 的過期檢查擋不下允許清單加入 `nextjs-pickball/` 這類上層目錄項目（L3 只補了核心套件段）。
 - 後端「回合不存在」「整批守衛／主鍵衝突」未斷言 `code` 不存在；`toSample` 錯誤訊息未帶樣本索引（L3 Final 可選建議）。
+- `lib/matchmaker/scoreboard-binding.ts` 的 `reason` 欄位與 `TARGET_SCORE_LOCKED_REASON`（UI 自 L5 起不再顯示）：拆分 round-lifecycle「開始計分後鎖定本輪目標分數」後刪除。
+- 指南 StarterSection「室內球孔洞較小，室外球孔洞較大」疑與事實相反（室內球孔較大較少、室外球孔較小較多），兩語系一起修（L7 發現）。
+- 歷史、統計、資料頁沒有自己的頁面 metadata（沿用首頁標題）。
 - `I18nChangeId` 聯集與 `hardcodedHan.test.ts` 的 `VALID_REMOVE_IN` 裡已封存的 change id（如 `i18n-site-shell`）可一併清除（需動既有測試，L2 未做）。
 - OpenNext 靜態資源快取為唯讀：日後若加 revalidate／ISR 頁面，需改用 R2（要建遠端資源，另開 change）。
 - sitemap、robots、Open Graph 圖片與 `metadataBase`。
