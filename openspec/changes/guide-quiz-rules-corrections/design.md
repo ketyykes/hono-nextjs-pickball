@@ -339,7 +339,7 @@
 | `messages/guide-rules.test.ts` | `messages/zh-TW.json`、`en.json` 的 `guide`，`data/guide/brands`、`brands.en` | 9（全部 TDD） | 同上；JOOLA 以 `toBe` 比對完整值 |
 
 - 每個 it 涵蓋一個題目或一個 key 的**兩個語系**；只要任一語系的斷言在改內容前不成立，即為真紅燈（Q5、G7 只改中文，英文斷言是同一 it 內的守門）。
-- 負向片段（不得含）只取 `main` 上實際存在的舊錯誤說法，不為擋草稿措辭而加（第 2 輪審查 S1）。
+- 負向片段（不得含）只取 `main` 上實際存在的舊錯誤說法，不為擋草稿措辭而加（第 2 輪審查 S1）；verify 輪補的負向片段則取自該輪處置前分支 HEAD 的舊說法（見「Verify 處置紀錄」）。
 - 斷言以「片段包含／不包含」為主，不比對整段全文：定稿的標點微調不必動測試，但舊錯誤說法一旦回來就會轉紅。JOOLA 的 `origin` 是短欄位，直接 `toBe` 完整值。
 - 以 id 取題的 helper 在檔內實作（找不到時以 id 命名的訊息失敗），不匯入其他測試檔。
 - 兩個 regression guard（誠實標註，不宣稱紅燈）：「勘誤題目的題型、選項數與正解不變」（七題的題型、選項數 4、`correctIndex` 0、`correct` true，兩語系）、「two-bounce-03 兩語系皆說明前兩拍須落地」（核對 L8 已改的英文）。
@@ -351,7 +351,7 @@
 |---|---|---|
 | serve-05 發球落在 Kitchen 線的結果為失去發球權 | 選項 0 `toBe`「失誤，失去發球權」且 excludes「換邊」；解說 includes「失去發球權」「單打」「第一發球員」「第二發球員」 | 選項 0 `toBe` `Fault, loss of serve`；解說 includes `loses the serve`、`in singles`、`server 1`、`server 2` |
 | serve-01 三項揮拍限制只適用凌空發球且不以肚臍定義腰部 | 題目 includes「凌空發球」；解說 includes「落地發球」「不受這三項限制」「拍頭最高點不得高於手腕關節最高處」；題目＋解說 excludes「肚臍」「下手式」「擊球點」 | 題目 includes `volley serve`；解說 includes `drop serve is exempt`、`highest part of the wrist joint`；題目＋解說不符合 `/navel\|underhand/i` |
-| serve-02 發球站位只在擊球瞬間判定且延長線本身合法 | 題目 includes「擊球瞬間」；解說 includes「著地」「踩在延長線上不算犯規」；題目＋解說 excludes「直到球被擊出」「延伸線」 | 題目 includes `At the moment the serve is hit`；解說 includes `on the ground`、`imaginary extensions of the sideline and centerline`、`touching an extension itself is legal`、`may touch the ground outside the imaginary extensions`；題目＋解說 excludes `until the ball is struck`；解說 excludes `neither foot may be outside` |
+| serve-02 發球站位只在擊球瞬間判定且延長線本身合法 | 題目 includes「擊球瞬間」；解說 includes「著地」「踩在延長線上不算犯規」；題目＋解說 excludes「直到球被擊出」「延伸線」 | 題目 includes `At the moment the serve is hit`；解說 includes `on the ground`、`imaginary extensions of the sideline and centerline`、`touching an extension itself is legal`、`may touch the ground outside the imaginary extensions`；題目＋解說 excludes `until the ball is struck`、`neither foot may be outside` |
 | score-01 接球方贏得 rally 的結果依單打與雙打發球員而定 | 解說 includes「不得分」「單打」「第一發球員」「第二發球員輸球才換邊」；excludes「只會獲得發球權」 | 解說 includes `scores nothing`、`in singles`、`server 1`、`only when server 2 loses a rally`；excludes `at most` |
 | score-03 報分以發球方與接球方稱呼 | 解說 includes「發球方分數–接球方分數」；excludes「我方」「對方」 | 解說 includes `serving side score – receiving side score`（守門） |
 | score-04 發球員編號於每次換邊後依站位決定且開局報 0-0-2 | 解說 includes「每次換邊後」「依比分應站在右側」「0-0-2」「每局開局時，首發方只有一位發球員」「2 號輸球才換邊」（守門）；excludes「每隊各有 1 號和 2 號發球員」「再失去才換邊」（守門） | 解說 includes `After each side out`、`according to the team's score`、`0-0-2`、`when server 2 loses a rally`（守門）；excludes `Each team has a server 1 and a server 2`、`also loses` |
@@ -524,4 +524,6 @@ coordinator 2026-12-06 對 propose 時的待裁決事項結論（已併入上文
 - **S5（`scoring.p1` 中文）**：改為「單打的發球員或雙打的第二發球員輸球時，即換邊發球；雙打的第一發球員輸球時，則換隊友發球。」（G3）。
 - **S6（`scoring.tip` 未提 14.A.3、14.A.5）**：不改；列 runbook 後續候選（由 coordinator 寫入）。
 - **Final Code Review 非阻擋建議**：`questions.rules.test.ts` 中 `serve-01` 英文的負向斷言改走 `mustExclude`（以獨立的 `refactor:` commit 處理）。
+- 本輪新增的負向片段（`neither foot may be outside`、「單打，或雙打的第二發球員」「因此進入廚房」）在 `main` 上不存在，取自處置前分支 HEAD `18b1b22b` 的舊說法；紅燈真實，用意是防止處置前的措辭回來。
+- S1 只改使用者可見的 `serve.tip`；`specs/quiz/spec.md` ADDED 本文、驗收 it 名稱「serve-01 三項揮拍限制只適用凌空發球且不以肚臍定義腰部」與 proposal 的「三項揮拍限制」屬 meta 描述，維持現狀（改 it 名稱會連動測試檔與 spec 驗收行，不划算）。
 - 實作結果（commit、RED 證據、測試數、快照比對）記於 tasks 4.8。
