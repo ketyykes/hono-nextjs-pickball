@@ -2,17 +2,12 @@
 "use client";
 
 import { Pause } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { pickTextColor } from "@/lib/matchmaker/colors";
 import type { Player } from "@pickball/core/matchmaker/types";
-
-const GENDER_LABEL: Record<Player["gender"], string> = {
-	male: "男",
-	female: "女",
-	other: "其他",
-};
 
 interface PlayerCardProps {
 	player: Player;
@@ -30,6 +25,8 @@ interface PlayerCardProps {
 // 色彩不得作為唯一資訊來源，因此用「文字＋圖示」的 Badge 標示狀態，而不是單純
 // 把卡片變灰——那樣色弱使用者或黑白螢幕仍看不出差異。
 export function PlayerCard({ player, onEdit, onToggleActive, onDeleteRequest }: PlayerCardProps) {
+	const t = useTranslations("players.card");
+	const tLabels = useTranslations("matchmakerLabels");
 	const foreground = pickTextColor(player.colorFrom, player.colorTo);
 
 	return (
@@ -49,7 +46,10 @@ export function PlayerCard({ player, onEdit, onToggleActive, onDeleteRequest }: 
 						    實際對比低於計算值（6.10：amber／lime 兩組 margin 僅約 25%，
 						    打折後理論上可能跌破可讀門檻）。 */}
 						<p className="text-xs font-normal">
-							{GENDER_LABEL[player.gender]} · 強度 {player.rating.toFixed(2)}
+							{tLabels("playerSummary", {
+								gender: player.gender,
+								rating: player.rating.toFixed(2),
+							})}
 						</p>
 					</div>
 					{/* 非顏色的狀態標示：文字「暫停出場」+ Pause 圖示，不倚賴顏色辨識 */}
@@ -59,19 +59,19 @@ export function PlayerCard({ player, onEdit, onToggleActive, onDeleteRequest }: 
 							className="shrink-0 gap-1 border-current bg-transparent text-current"
 						>
 							<Pause className="size-3" aria-hidden="true" />
-							暫停出場
+							{t("sittingOut")}
 						</Badge>
 					)}
 				</div>
 				<div className="flex flex-wrap gap-2">
 					<Button variant="secondary" size="sm" onClick={onToggleActive}>
-						{player.isActive ? "設為暫停" : "恢復出場"}
+						{player.isActive ? t("sitOut") : t("bringBack")}
 					</Button>
 					<Button variant="secondary" size="sm" onClick={onEdit}>
-						編輯
+						{t("edit")}
 					</Button>
 					<Button variant="destructive" size="sm" onClick={onDeleteRequest}>
-						刪除
+						{t("delete")}
 					</Button>
 				</div>
 			</CardContent>

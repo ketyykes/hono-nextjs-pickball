@@ -352,6 +352,19 @@
       "cancel": "取消",
       "submitAdd": "新增參賽者",
       "submitEdit": "儲存變更"
+    },
+    "card": {
+      "sittingOut": "暫停出場",
+      "sitOut": "設為暫停",
+      "bringBack": "恢復出場",
+      "edit": "編輯",
+      "delete": "刪除"
+    },
+    "list": {
+      "deleteTitle": "刪除參賽者",
+      "deleteConfirm": "確定要刪除「{name}」嗎？此操作無法復原。",
+      "cancel": "取消",
+      "confirmDelete": "確定刪除"
     }
   }
 }

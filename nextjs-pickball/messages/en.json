@@ -352,6 +352,19 @@
       "cancel": "Cancel",
       "submitAdd": "Add player",
       "submitEdit": "Save changes"
+    },
+    "card": {
+      "sittingOut": "Sitting out",
+      "sitOut": "Sit out",
+      "bringBack": "Bring back",
+      "edit": "Edit",
+      "delete": "Delete"
+    },
+    "list": {
+      "deleteTitle": "Delete player",
+      "deleteConfirm": "Delete \"{name}\"? This can't be undone.",
+      "cancel": "Cancel",
+      "confirmDelete": "Delete"
     }
   }
 }
