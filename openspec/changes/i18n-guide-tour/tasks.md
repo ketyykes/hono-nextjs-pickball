@@ -51,10 +51,12 @@
 
 Depends on: §1
 
-- [ ] 2.1 regression guard：新增 `nextjs-pickball/app/[locale]/page.zh-text.test.tsx`，it「中文首頁的文字與無障礙名稱與變更前逐字相同」（`zh-TW` 下渲染首頁，`{ text, ariaLabels, emphasis }` 以 `toMatchSnapshot()` 比對；`emphasis` 為選擇器 `strong, h1 span, h2 span, p span` 各元素的 `textContent`，守住 rich text 標籤的位置，見 design「中文逐字守門」）；單檔執行產生 `__snapshots__/page.zh-text.test.tsx.snap`，與測試檔同一個 commit（`test:`）提交。**MUST 是本分支第一個動到 `nextjs-pickball/` 的 commit**。整頁渲染不可行時改為逐元件快照（19 個 guide 元件），理由記入 design Open Questions
-- [ ] 2.2 regression guard：新增 `nextjs-pickball/app/[locale]/tour/page.zh-text.test.tsx`，it「中文互動體驗頁的文字與無障礙名稱與變更前逐字相同」，同 2.1；commit（`test:`）
-- [ ] 2.3 RED（TDD）：新增 `nextjs-pickball/i18n/hardcoded-han-guide.test.ts`，it「指南的中文資料模組為 10 個逐檔永久允許項目」（只寫這一條；第二條在 7.3）；單檔執行貼出紅燈（`data/guide/` 仍為目錄項目）
-- [ ] 2.4 GREEN（TDD）：`nextjs-pickball/i18n/hardcoded-han-allowlist.ts` 收窄（design「`hardcodedHan` 允許清單的收窄步驟」1）：`data/guide/` 目錄項目換成 10 個逐檔永久項目（`removeIn: null`）；`components/guide/` 換成 20 個逐檔項目、`components/tour/` 換成 8 個逐檔項目（皆 `removeIn: "i18n-guide-tour"`，`reason` 沿用原目錄項目）；`app/[locale]/page.tsx` 不動；2.3 綠，既有 `i18n/hardcodedHan.test.ts`、`i18n/hardcoded-han-core.test.ts` 綠（零修改）；commit（`test:` 2.3、`feat:` 2.4 各一）
+- [x] 2.1 regression guard：新增 `nextjs-pickball/app/[locale]/page.zh-text.test.tsx`，it「中文首頁的文字與無障礙名稱與變更前逐字相同」（`zh-TW` 下渲染首頁，`{ text, ariaLabels, emphasis }` 以 `toMatchSnapshot()` 比對；`emphasis` 為選擇器 `strong, h1 span, h2 span, p span` 各元素的 `textContent`，守住 rich text 標籤的位置，見 design「中文逐字守門」）；單檔執行產生 `__snapshots__/page.zh-text.test.tsx.snap`，與測試檔同一個 commit（`test:`）提交。**MUST 是本分支第一個動到 `nextjs-pickball/` 的 commit**。整頁渲染不可行時改為逐元件快照（19 個 guide 元件），理由記入 design Open Questions
+- [x] 2.2 regression guard：新增 `nextjs-pickball/app/[locale]/tour/page.zh-text.test.tsx`，it「中文互動體驗頁的文字與無障礙名稱與變更前逐字相同」，同 2.1；commit（`test:`）
+- [x] 2.3 RED（TDD）：新增 `nextjs-pickball/i18n/hardcoded-han-guide.test.ts`，it「指南的中文資料模組為 10 個逐檔永久允許項目」（只寫這一條；第二條在 7.3）；單檔執行貼出紅燈（`data/guide/` 仍為目錄項目）
+- [x] 2.4 GREEN（TDD）：`nextjs-pickball/i18n/hardcoded-han-allowlist.ts` 收窄（design「`hardcodedHan` 允許清單的收窄步驟」1）：`data/guide/` 目錄項目換成 10 個逐檔永久項目（`removeIn: null`）；`components/guide/` 換成 20 個逐檔項目、`components/tour/` 換成 8 個逐檔項目（皆 `removeIn: "i18n-guide-tour"`，`reason` 沿用原目錄項目）；`app/[locale]/page.tsx` 不動；2.3 綠，既有 `i18n/hardcodedHan.test.ts`、`i18n/hardcoded-han-core.test.ts` 綠（零修改）；commit（`test:` 2.3、`feat:` 2.4 各一）
+
+> **A 組紀錄**（2026-12-05）：2.1 `08f23d5c`、2.2 `5a98669b`（regression guard，快照於產品變動前拍下；2.1 為分支上第一個動到 `nextjs-pickball/` 的 commit）；2.3 RED `2cf5fb8a`（`expected [ 'nextjs-pickball/data/guide/' ] to deeply equal [ …(10) ]`，`git show 2cf5fb8a^:` 確認測試檔不存在）；2.4 GREEN `677cf65d`（guide 20、tour 8 逐檔項目，`data/guide/` 10 個永久項目）。Stage 1 sonnet APPROVED；Stage 2 opus APPROVED（獨立 mutation 21 項，`<strong>`→`<span>` 一項綠為守門缺口，列建議）。採納 Stage 2 有時效的建議，在任何產品變動前重拍快照 `3db1826c`：`emphasis` 記錄標籤名、新增 `blocks` 分段（`join` 等於 `text`）、允許清單斷言列出路徑；leader 以 python 機械比對新舊快照 `text`／`ariaLabels` 逐字相同、`emphasis` 去前綴後逐項相同。
 
 ## 3. 英文資料模組與選取器（B 組）
 
