@@ -371,7 +371,7 @@
       "presetBeginner": "Beginner",
       "presetLowerIntermediate": "Lower Intermediate",
       "presetSemiPro": "Semi-Pro",
-      "levelsHint": "Not sure what to enter? Use the <link>skill level chart<srOnly> (opens in a new tab)</srOnly></link> to pick a starting point. It adjusts automatically based on match results.",
+      "levelsHint": "Not sure what to enter? Use the <link>skill level chart<srOnly> (opens in a new tab)</srOnly></link> to pick a starting point. Your rating then adjusts automatically based on match results.",
       "errorName": "Enter a name. It can't be empty or only spaces.",
       "errorRatingRange": "Rating must be between 1.00 and 8.00. Please enter it again.",
       "errorRatingNotNumber": "Rating must be a number. Please enter it again.",

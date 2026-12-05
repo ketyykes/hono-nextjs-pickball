@@ -520,7 +520,7 @@ zh 的數量一律用簡單參數（`{count}`、`{minutes}`、`{required}`、`{a
 | `form.presetBeginner` | 新手 | Beginner |
 | `form.presetLowerIntermediate` | 初中階 | Lower Intermediate |
 | `form.presetSemiPro` | 半職業 | Semi-Pro |
-| `form.levelsHint` | `第一次不知道填多少？可參考<link>實力分級表<srOnly>（另開分頁）</srOnly></link>估個起點，之後會依比賽勝負自動調整` | `Not sure what to enter? Use the <link>skill level chart<srOnly> (opens in a new tab)</srOnly></link> to pick a starting point. It adjusts automatically based on match results.` |
+| `form.levelsHint` | `第一次不知道填多少？可參考<link>實力分級表<srOnly>（另開分頁）</srOnly></link>估個起點，之後會依比賽勝負自動調整` | `Not sure what to enter? Use the <link>skill level chart<srOnly> (opens in a new tab)</srOnly></link> to pick a starting point. Your rating then adjusts automatically based on match results.` |
 | `form.errorName` | 請輸入姓名，不可留空或僅有空白字元 | Enter a name. It can't be empty or only spaces. |
 | `form.errorRatingRange` | 強度分數需介於 1.00 至 8.00 之間，請重新輸入 | Rating must be between 1.00 and 8.00. Please enter it again. |
 | `form.errorRatingNotNumber` | 強度分數需為數字，請重新輸入 | Rating must be a number. Please enter it again. |
@@ -696,5 +696,7 @@ R9 持久化盤點：本棒範圍內沒有被存進 LocalStorage／D1 的 UI 文
      - ③ `icuArgumentNames(levelsHint)` 兩語系皆為空集合；`insufficientPlayers` 兩語系皆為 `{available, format, required}`；`restCount` 兩語系皆為 `{count}`。與 design 相同。
      - 附帶發現：`timerOption` 的 `minutes` 傳字串 `"10"` 時 `createTranslator` 不丟錯、仍輸出「10 minutes」。execution-plan B 組 mutation「計時選項的 minutes 傳成字串」對 10／15／20 屬等價變異，預期維持綠；Stage 2 以此判讀，不視為守門缺口。
 
-7. **【待 coordinator 判斷】`players.form.levelsHint` 英文第二句的先行詞**（2026-12-05，C 組 Stage 2 提出）：英文 `It adjusts automatically based on…` 的 `It` 可能被讀成「分級表會自動調整」，中文原意是強度分數會自動調整。此句是本 design 文案表的逐字值，apply 期未改；若要改（例如 `Your rating then adjusts automatically…`）需修訂 design 文案表與 en.json，`PlayerForm.en.test.tsx` 期望值取自 en.json，不需改測試。
+7. **【結案】`players.form.levelsHint` 英文第二句的先行詞**（2026-12-05，C 組 Stage 2 提出）：英文 `It adjusts automatically based on…` 的 `It` 可能被讀成「分級表會自動調整」，中文原意是強度分數會自動調整。此句是本 design 文案表的逐字值，apply 期未改；若要改（例如 `Your rating then adjusts automatically…`）需修訂 design 文案表與 en.json，`PlayerForm.en.test.tsx` 期望值取自 en.json，不需改測試。
+   - 結案（coordinator 裁定）：英文第二句改為 `Your rating then adjusts automatically based on match results.`，已同步 design 文案表與 `messages/en.json`；`PlayerForm.en.test.tsx` 與 E2E 皆讀 en.json，不需改。
 8. **【apply 期已處理，待 coordinator 確認】列印時區段導覽的隱藏選擇器綁著中文 aria-label**（2026-12-05，D 組 Stage 2 提出）：`app/globals.css` 以 `nav[aria-label="對戰分配區段導覽"]` 在列印時隱藏區段導覽；A 組把 `MatchmakerTabs` 的 `aria-label` 改為 `matchmakerNav.ariaLabel` 後，英文頁（`Matchmaker sections`）列印時區段導覽不會隱藏，違反主 spec `visual-export`「全站導覽 MUST 隱藏」。本棒盤點未列 `globals.css`，屬本棒造成的回歸，故於 D 組修正：nav 加 `data-section-nav="matchmaker"`，CSS 改用它（`ccfd067`、`8ccaf01`），不改 spec（行為回到主 spec 要求）。既有中文 E2E `visual-export.spec.ts:390` 仍以 `nav[aria-label="對戰分配區段導覽"]` 定位 nav，中文頁可命中，未改；英文列印沒有 E2E，是否在合併前 gate 補一條由 coordinator 決定。
+9. **【結案】W1：主 spec 與本棒 ADDED 的文案來源敘述矛盾**：主 spec `match-stage`「計時器顯示與時間到提示」原寫時間到文案取自 `labels.ts` 的 `ROUND_TIMER_EXPIRED_MESSAGE`，與本棒 ADDED「`RoundTimerBanner` SHALL NOT 匯入它」並存會互相矛盾，已改以 MODIFIED 處理（本文改指 `matchStage.timer.expiredTitle`／`expiredMessage`，9 個 Scenario 全數保留，僅「時間到顯示大字」一條的 THEN 改指翻譯 key）。`match-stage` 其餘 Requirement、`player-roster`、`round-lifecycle`、`i18n` 的主 spec 無其他「取自 labels.ts 常數」而本棒已改翻譯檔的敘述（`round-lifecycle` 的 `TARGET_SCORE_LOCKED_REASON` 屬 Open Questions 2，本棒刻意保留）。後續候選（維持 Non-Goal，本棒不做）：`labels.ts` 的 JSDoc 已過時；`SWAP_PLAYER_LABEL`、`SWAP_PLAYER_NO_CANDIDATE_LABEL`、`ROUND_TIMER_OFF_LABEL` 三個常數已無使用者。
