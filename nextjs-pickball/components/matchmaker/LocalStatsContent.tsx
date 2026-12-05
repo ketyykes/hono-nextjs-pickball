@@ -2,6 +2,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { EmptyHistory } from "@/components/matchmaker/EmptyHistory";
 import { HistoryRangeFilter } from "@/components/matchmaker/HistoryRangeFilter";
 import { PlayerStatsTable } from "@/components/matchmaker/PlayerStatsTable";
@@ -22,6 +23,7 @@ import { isContentBlocked } from "@/lib/sync/sync-status";
 // updatePlayer 是 useRoundStore 的必填注入埠（見該 hook 的 UseRoundStoreOptions）：
 // 本頁不觸發任何會變動狀態的動作，仍必須原樣傳入才符合既有介面的形狀。
 export function LocalStatsContent() {
+	const t = useTranslations("matchmakerStats");
 	const { players, updatePlayer, syncStatus, applyRemotePlayers, reloadRemotePlayers } = useRosterStore();
 	const { history } = useRoundStore({
 		players,
@@ -74,8 +76,8 @@ export function LocalStatsContent() {
 		>
 			<SyncStatusNotice status={syncStatus} />
 			<div>
-				<h1 className="text-2xl font-bold">球員統計</h1>
-				<p className="text-sm text-muted-foreground">依區間排名每位球員的表現與強度消長。</p>
+				<h1 className="text-2xl font-bold">{t("page.title")}</h1>
+				<p className="text-sm text-muted-foreground">{t("page.description")}</p>
 			</div>
 
 			{history.length === 0 ? (

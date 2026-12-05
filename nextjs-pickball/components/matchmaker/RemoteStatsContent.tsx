@@ -2,6 +2,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import { useTranslations } from "next-intl";
 import type { HistoryRange } from "@pickball/core/matchmaker/history-range";
 import { SyncStatusNotice } from "@/components/sync/SyncStatusNotice";
 import { useRemoteHistory } from "@/hooks/useRemoteHistory";
@@ -16,6 +17,7 @@ import { PlayerStatsTable } from "./PlayerStatsTable";
 // 雲端模式的統計頁內容：只掛名單與雲端歷史兩個 hook，
 // 刻意不掛 useRoundStore——統計不需要回合，掛了會多出回合與分槽的讀取請求。
 export function RemoteStatsContent() {
+	const t = useTranslations("matchmakerStats");
 	const session = useSession();
 	// 載入中或訪客時為 null，此時 hook 不會發出請求
 	const userId = session.status === "ready" ? (session.user?.id ?? null) : null;
@@ -69,8 +71,8 @@ export function RemoteStatsContent() {
 		<div data-sync-status={historySyncStatus} className="flex flex-col gap-6">
 			{/* 標題只在名單可信時顯示：名單阻斷時整段以提示取代，歷史阻斷時標題是靜態文字、保留可避免版面跳動 */}
 			<div>
-				<h1 className="text-2xl font-bold">球員統計</h1>
-				<p className="text-sm text-muted-foreground">依區間排名每位球員的表現與強度消長。</p>
+				<h1 className="text-2xl font-bold">{t("page.title")}</h1>
+				<p className="text-sm text-muted-foreground">{t("page.description")}</p>
 			</div>
 			{showRangeFilter && <HistoryRangeFilter value={selectedRange} onChange={setSelectedRange} />}
 			{content}
