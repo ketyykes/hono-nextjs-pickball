@@ -418,3 +418,8 @@ coordinator 直接修正（同一 commit）。第 2 輪五項處置經第 3 輪�
 - **W-1（區段導覽被排除）**：第 2 輪 S1 把歷史頁、統計頁的掃描範圍改為 `header, main` 時，連帶排除了位於 `main` 之外的對戰分配區段導覽（`MatchmakerTabs` 的 `nav[data-section-nav]`）。改為 `page.locator("header, [data-section-nav], main")`（屬性不隨語系變）；test-plan 與 Open Questions 18 的「全頁」改為實際範圍並註明排除開發工具的理由。
 - **S-1（畫布記錄的寬度）**：design「測試策略」的 `canvas.width` 改為「`canvas.width ÷ 目前縮放`」（邏輯寬度），與實作 `this.canvas.width / this.getTransform().a` 一致。
 
+### 第 4 輪（0／0／0）
+
+第 3 輪兩項處置經確認正確（`[data-section-nav]` 在歷史、統計頁各一個且位於 `main` 之外；`header, [data-section-nav], main` 不重疊、不重複計數、不含 Next 開發工具）；delta 驗收錨點 45 項逐字存在。無待修項目。
+
+verify 各輪：0／2／7 → 0／1／4 → 0／1／1 → 0／0／0。
