@@ -2,6 +2,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import { useTranslations } from "next-intl";
 import type { HistoryRange } from "@pickball/core/matchmaker/history-range";
 import { SyncStatusNotice } from "@/components/sync/SyncStatusNotice";
 import { useRemoteHistory } from "@/hooks/useRemoteHistory";
@@ -14,6 +15,7 @@ import { HistoryRecordCard } from "./HistoryRecordCard";
 // 使訪客路徑的元件一行不動。區間篩選由後端依前端算好的界線完成，
 // 所以這裡拿到的 items 已經是目前區間的紀錄，不再前端篩選。
 export function RemoteHistoryView() {
+	const t = useTranslations("matchmakerHistory");
 	const session = useSession();
 	// 載入中或訪客時為 null，此時 hook 不會發出請求
 	const userId = session.status === "ready" ? (session.user?.id ?? null) : null;
@@ -61,7 +63,7 @@ export function RemoteHistoryView() {
 					role="alert"
 					className="rounded-md border border-destructive/50 bg-destructive/10 p-3 text-sm text-destructive"
 				>
-					有 {droppedCount} 筆損毀的歷史紀錄已略過，其餘歷史紀錄不受影響。
+					{t("droppedNotice", { count: droppedCount })}
 				</div>
 			)}
 
