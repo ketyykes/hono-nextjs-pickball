@@ -70,17 +70,18 @@ const PORTRAIT_HINT_CLASS =
 const ELAPSED_REFRESH_MS = 1000;
 const BYTES_PER_MB = 1_000_000;
 
-const STOP_REASON_MESSAGES: Record<Exclude<RecordingStopReason, "manual">, string> = {
-	limit: "已達錄影時間上限，已自動停止",
-	interrupted: "錄影已中斷（離開了此頁面或相機被系統停止），已錄到的部分仍可存檔",
-	"left-page": "離開計分板時錄影已自動停止，已錄到的部分仍可存檔",
-};
+// 停止原因與相機錯誤只對應翻譯 key，文字由元件依語系翻譯
+const STOP_REASON_KEYS = {
+	limit: "limit",
+	interrupted: "interrupted",
+	"left-page": "leftPage",
+} as const satisfies Record<Exclude<RecordingStopReason, "manual">, string>;
 
-const CAMERA_ERROR_MESSAGES: Record<RecordingErrorKind, string> = {
-	"permission-denied": "無法使用相機或麥克風：請在瀏覽器的網站設定允許相機與麥克風後重試",
-	"not-found": "找不到可用的相機",
-	unknown: "無法開啟相機，請重試",
-};
+const CAMERA_ERROR_KEYS = {
+	"permission-denied": "permissionDenied",
+	"not-found": "notFound",
+	unknown: "unknown",
+} as const satisfies Record<RecordingErrorKind, string>;
 
 function formatClock(ms: number): string {
 	const totalSeconds = Math.max(0, Math.floor(ms / 1000));
@@ -111,7 +112,7 @@ export function RecordingPanel({
 	wakeLockUnavailable = false,
 }: RecordingPanelProps) {
 	const { phase, quality, actual, collapsed, result, stream } = snapshot;
-	const tSupport = useTranslations("recording.support");
+	const t = useTranslations("recording");
 	const boxRef = useRef<HTMLElement | null>(null);
 	const videoRef = useRef<HTMLVideoElement | null>(null);
 	const radioRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -194,7 +195,7 @@ export function RecordingPanel({
 	return (
 		<section
 			ref={boxRef}
-			aria-label="錄影"
+			aria-label={t("panel.region")}
 			{...dragHandlers}
 			style={position ? { left: position.x, top: position.y } : undefined}
 			className={cn(
@@ -207,7 +208,10 @@ export function RecordingPanel({
 					{isLive ? (
 						<p className="flex items-center gap-1.5 font-medium">
 							<span aria-hidden="true" className="size-2.5 shrink-0 rounded-full bg-red-500" />
-							{`錄影中 ${formatClock(elapsedMs)}／${formatClock(snapshot.limitMs)}`}
+							{t("panel.timer", {
+									elapsed: formatClock(elapsedMs),
+									limit: formatClock(snapshot.limitMs),
+								})}
 						</p>
 					) : (
 						<span />
@@ -218,7 +222,7 @@ export function RecordingPanel({
 								variant="ghost"
 								size="icon-sm"
 								className="portrait:size-6"
-								aria-label={collapsed ? "展開錄影視窗" : "收合錄影視窗"}
+								aria-label={collapsed ? t("panel.expand") : t("panel.collapse")}
 								aria-expanded={!collapsed}
 								onClick={() => actions.setCollapsed(!collapsed)}
 							>
@@ -230,7 +234,7 @@ export function RecordingPanel({
 								variant="ghost"
 								size="icon-sm"
 								className="portrait:size-6"
-								aria-label="關閉相機"
+								aria-label={t("panel.closeCamera")}
 								onClick={() => actions.closeCamera()}
 							>
 								<X className="size-4" />
@@ -241,18 +245,18 @@ export function RecordingPanel({
 			)}
 
 			{isLive && snapshot.warned && (
-				<p className="text-xs font-medium text-destructive">錄影將在 2 分鐘後自動停止</p>
+				<p className="text-xs font-medium text-destructive">{t("panel.limitWarning")}</p>
 			)}
 
 			{phase === "unsupported" && snapshot.support !== null && snapshot.support !== "supported" && (
-				<p>{tSupport(RECORDING_SUPPORT_MESSAGE_KEYS[snapshot.support])}</p>
+				<p>{t(`support.${RECORDING_SUPPORT_MESSAGE_KEYS[snapshot.support]}`)}</p>
 			)}
 
 			{phase === "error" && (
 				<>
-					<p>{CAMERA_ERROR_MESSAGES[snapshot.errorKind ?? "unknown"]}</p>
+					<p>{t(`cameraError.${CAMERA_ERROR_KEYS[snapshot.errorKind ?? "unknown"]}`)}</p>
 					<Button size="sm" onClick={() => void actions.retry()}>
-						重試
+						{t("panel.retry")}
 					</Button>
 				</>
 			)}
@@ -288,14 +292,14 @@ export function RecordingPanel({
 					{!collapsed && (
 						<>
 							{actual && (
-								<p className="text-xs text-muted-foreground portrait:col-start-2 portrait:leading-tight">{`實際畫質 ${actual.width}×${actual.height}`}</p>
+								<p className="text-xs text-muted-foreground portrait:col-start-2 portrait:leading-tight">{t("quality.actual", { width: actual.width, height: actual.height })}</p>
 							)}
 							{downgraded && actual && (
-								<p className="text-xs text-muted-foreground portrait:col-start-2 portrait:leading-tight">{`相機不支援 1080p，已改用 ${actual.width}×${actual.height}`}</p>
+								<p className="text-xs text-muted-foreground portrait:col-start-2 portrait:leading-tight">{t("quality.fallback", { width: actual.width, height: actual.height })}</p>
 							)}
 							<div
 								role="radiogroup"
-								aria-label="畫質"
+								aria-label={t("quality.label")}
 								className="flex items-center gap-1 self-start rounded-md border border-input p-1 portrait:col-start-2 portrait:p-0.5"
 								onKeyDown={handleQualityKeyDown}
 							>
@@ -321,15 +325,15 @@ export function RecordingPanel({
 							</div>
 							{quality === "1080p" && (
 								<p className={PORTRAIT_HINT_CLASS}>
-									1080p 檔案約為 720p 的兩倍，長時間錄影較容易因記憶體不足而中斷
+									{t("quality.hint1080p")}
 								</p>
 							)}
 							{wakeLockUnavailable && (
-								<p className={PORTRAIT_HINT_CLASS}>無法保持螢幕常亮，請暫時關閉手機的自動鎖定</p>
+								<p className={PORTRAIT_HINT_CLASS}>{t("hints.wakeLockUnavailable")}</p>
 							)}
 							{phase === "preview" && (
 								<p className={PORTRAIT_HINT_CLASS}>
-									錄影中請勿切換 App 或鎖定螢幕，否則錄影會中斷
+									{t("hints.stayInApp")}
 								</p>
 							)}
 						</>
@@ -337,7 +341,7 @@ export function RecordingPanel({
 
 					{phase === "preview" && !collapsed && (
 						<Button size="sm" className="portrait:col-start-2 portrait:h-7" onClick={onStart}>
-							開始錄影
+							{t("panel.start")}
 						</Button>
 					)}
 
@@ -349,7 +353,7 @@ export function RecordingPanel({
 							disabled={phase === "stopping"}
 							onClick={() => void actions.stop("manual")}
 						>
-							停止錄影
+							{t("panel.stop")}
 						</Button>
 					)}
 				</div>
@@ -357,41 +361,48 @@ export function RecordingPanel({
 
 			{phase === "result" && result && (
 				<>
-					{result.stopReason !== "manual" && <p>{STOP_REASON_MESSAGES[result.stopReason]}</p>}
-					<p>{`錄影長度 ${formatClock(result.durationMs)} · 約 ${Math.round(result.sizeBytes / BYTES_PER_MB)} MB`}</p>
+					{result.stopReason !== "manual" && <p>{t(`stopReason.${STOP_REASON_KEYS[result.stopReason]}`)}</p>}
+					<p>
+							{t("result.summary", {
+								duration: formatClock(result.durationMs),
+								sizeMb: Math.round(result.sizeBytes / BYTES_PER_MB),
+							})}
+						</p>
 					{result.actual && (
-						<p className="text-xs text-muted-foreground">{`實際畫質 ${result.actual.width}×${result.actual.height}`}</p>
+						<p className="text-xs text-muted-foreground">{t("quality.actual", { width: result.actual.width, height: result.actual.height })}</p>
 					)}
 					<Button size="sm" disabled={saving} onClick={() => saveResultVideo(result)}>
-						存影片
+						{t("result.saveVideo")}
 					</Button>
 					<Button size="sm" variant="outline" onClick={() => downloadCaptions(result)}>
-						下載字幕檔（SRT）
+						{t("result.downloadSrt")}
 					</Button>
 					{result.videoSaved ? (
 						<>
-							<p className="font-medium">影片已存檔</p>
+							<p className="font-medium">{t("result.saved")}</p>
 							<Button size="sm" onClick={() => void actions.finishResult()}>
-								完成
+								{t("result.done")}
 							</Button>
 						</>
 					) : (
 						<p className="text-xs text-muted-foreground">
-							請先存檔或放棄這段影片，才能開始下一段
+							{t("result.saveFirst")}
 						</p>
 					)}
 					<Button size="sm" variant="outline" onClick={() => setDiscardOpen(true)}>
-						放棄影片
+						{t("result.discard")}
 					</Button>
 					<AlertDialog open={discardOpen} onOpenChange={setDiscardOpen}>
 						<AlertDialogContent>
 							<AlertDialogHeader>
-								<AlertDialogTitle>確定要放棄這段影片？</AlertDialogTitle>
-								<AlertDialogDescription>影片與字幕都會刪除，無法復原。</AlertDialogDescription>
+								<AlertDialogTitle>{t("discardDialog.title")}</AlertDialogTitle>
+								<AlertDialogDescription>{t("discardDialog.description")}</AlertDialogDescription>
 							</AlertDialogHeader>
 							<AlertDialogFooter>
-								<AlertDialogCancel>取消</AlertDialogCancel>
-								<AlertDialogAction onClick={() => void actions.discard()}>放棄影片</AlertDialogAction>
+								<AlertDialogCancel>{t("discardDialog.cancel")}</AlertDialogCancel>
+								<AlertDialogAction onClick={() => void actions.discard()}>
+										{t("discardDialog.confirm")}
+									</AlertDialogAction>
 							</AlertDialogFooter>
 						</AlertDialogContent>
 					</AlertDialog>

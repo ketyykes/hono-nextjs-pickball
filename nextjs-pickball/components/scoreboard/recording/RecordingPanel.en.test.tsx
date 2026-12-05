@@ -232,7 +232,7 @@ describe("RecordingPanel 英文語系", () => {
 		);
 		collapsed.unmount();
 
-		const saved = renderPanel(
+		renderPanel(
 			buildSnapshot({ phase: "result", result: buildResult({ videoSaved: true }) }),
 		);
 		expect(screen.getByText("影片已存檔", EXACT_TEXT)).toBeTruthy();
