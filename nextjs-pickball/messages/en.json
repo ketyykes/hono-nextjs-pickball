@@ -139,18 +139,18 @@
       "confirm": "Discard video"
     },
     "stopReason": {
-      "limit": "Reached the recording time limit and stopped automatically",
-      "interrupted": "Recording was interrupted (you left this page or the system stopped the camera). You can still save what was recorded",
-      "leftPage": "Recording stopped when you left the scoreboard. You can still save what was recorded"
+      "limit": "Recording stopped automatically at the time limit.",
+      "interrupted": "Recording was interrupted (you left this page or the system stopped the camera). You can still save what was recorded.",
+      "leftPage": "Recording stopped when you left the scoreboard. You can still save what was recorded."
     },
     "cameraError": {
-      "permissionDenied": "Can't use the camera or microphone. Allow both in your browser's site settings, then retry",
+      "permissionDenied": "Can't use the camera or microphone. Allow both in your browser's site settings, then retry.",
       "notFound": "No camera found",
-      "unknown": "Couldn't open the camera. Please retry"
+      "unknown": "Couldn't open the camera. Please retry."
     },
     "support": {
-      "insecureContext": "Recording needs a secure (https) connection. Open the site's official address instead",
-      "unsupportedBrowser": "This browser doesn't support recording. Open the site in Safari or Chrome instead"
+      "insecureContext": "Recording needs a secure (https) connection. Open the site from its https address instead.",
+      "unsupportedBrowser": "This browser doesn't support recording. Open the site in Safari or Chrome instead."
     },
     "leave": {
       "title": "Recording not saved",
