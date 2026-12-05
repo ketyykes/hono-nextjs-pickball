@@ -1,7 +1,7 @@
 // components/matchmaker/HistoryCsvSection.tsx
 "use client";
 
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
@@ -30,6 +30,7 @@ import { pendingDataStatus, resolveStorageMode } from "@/lib/sync/storage-mode";
 export function HistoryCsvSection() {
 	const [message, setMessage] = useState<string | null>(null);
 	const locale = useLocale();
+	const t = useTranslations("matchmakerData");
 	const session = useSession();
 	const mode = resolveStorageMode(session);
 	const isRemote = mode === "remote";
@@ -75,7 +76,7 @@ export function HistoryCsvSection() {
 	} else {
 		content = (
 			<CardContent>
-				<Button onClick={handleExport}>匯出 CSV</Button>
+				<Button onClick={handleExport}>{t("historyCsv.export")}</Button>
 				{message !== null && (
 					<p role="alert" className="mt-2 text-sm text-destructive">
 						{message}
@@ -88,10 +89,8 @@ export function HistoryCsvSection() {
 	return (
 		<Card>
 			<CardHeader>
-				<h2 className="text-lg leading-none font-semibold">歷史賽果 CSV 匯出</h2>
-				<p className="text-sm text-muted-foreground">
-					匯出全部歷史賽果，可直接以 Excel／Google Sheets 開啟。
-				</p>
+				<h2 className="text-lg leading-none font-semibold">{t("historyCsv.title")}</h2>
+				<p className="text-sm text-muted-foreground">{t("historyCsv.description")}</p>
 			</CardHeader>
 			{content}
 		</Card>
