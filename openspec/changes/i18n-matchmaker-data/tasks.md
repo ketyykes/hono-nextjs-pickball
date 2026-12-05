@@ -59,15 +59,15 @@ Depends on: §1
 
 Depends on: §2
 
-- [ ] 3.1 RED（TDD）：新增 `nextjs-pickball/lib/matchmaker/csv-vocabulary.test.ts`，it「兩個語系的 CSV 詞彙欄位齊全且英文標籤與翻譯檔一致」（斷言照 test-plan）；單檔執行貼出紅燈（模組不存在）
-- [ ] 3.2 GREEN（TDD）：新增 `lib/matchmaker/csv-vocabulary.ts`、`csv-vocabulary.zh-TW.ts`（儲存格標籤取自 `labels.ts`）、`csv-vocabulary.en.ts`（只含資料、不匯入 next-intl 或 React；比分分隔符 `zh-TW`「：」、`en` en dash「–」（U+2013））；`csv-vocabulary.ts` 檔頭註解寫明「英文比分用 en dash 是 coordinator 裁定：英文檔不得含中日韓字元，且半形 `:` 會被試算表轉成時間、`-` 會被轉成日期」；3.1 綠；commit（`test:` 3.1、`feat:` 3.2 各一）
-- [ ] 3.3 RED（TDD）：新增 `lib/matchmaker/history-csv.locale.test.ts`，it「英文語系匯出的標題列與對戰方式、雙打組成、勝方欄為英文」；單檔執行貼出紅燈
-- [ ] 3.4 GREEN（TDD）：`history-csv.ts` 的 `HistoryToCsvOptions` 加必填 `locale`，標題與儲存格取自 `CSV_VOCABULARY[locale]`，移除 `labels.ts` 匯入與 `HISTORY_CSV_HEADERS` 匯出，`SCORE_SEPARATOR` 改取自詞彙並改寫其註解（中文全形冒號、英文 en dash 與上述理由；原註解「不用半形冒號、`-`、`/`」的理由保留並適用兩語系）；新增 `tests/zh-text/csv-vocabulary.ts`（不匯入 next-intl）、`tests/zh-text/history-csv.ts`；`remote-transfer.ts` 的 `buildRemoteHistoryCsv(userId, locale)` 並由 `HistoryCsvSection.tsx` 以 `useLocale()` 傳入兩個匯出路徑（簽章改變，編譯所需）；既有測試第 2 項（`history-csv.test.ts` import）、第 5 項的 `historyToCsv` import、第 9 項③（`toHaveBeenCalledWith("user-b", "zh-TW")`，經 coordinator 核可；舊期望值因簽章改變必然失效，故與實作同一 commit）、第 15、16 項（兩個 E2E 的 import）；3.3 綠、`history-csv.test.ts`、`remote-transfer.test.ts`、`HistoryCsvSection.test.tsx` 全綠（regression guard）；commit（`test:`、`feat:`）
-- [ ] 3.5 RED（TDD）：新增 `components/matchmaker/HistoryCsvSection.en.test.tsx`，it「英文語系的歷史 CSV 匯出以目前語系產生標題列」；單檔執行貼出紅燈（按鈕仍為中文「匯出 CSV」，找不到「Export CSV」）
-- [ ] 3.6 GREEN（TDD）：`HistoryCsvSection.tsx` 的標題、說明與按鈕以 `useTranslations("matchmakerData")` 取字（雲端失敗訊息留給 5.2）；3.5 綠、`HistoryCsvSection.test.tsx` 單檔綠；commit（`test:`、`feat:`）
-- [ ] 3.7 驗收（指令）：兩段型別檢查 exit 0；`playwright test --list tests/e2e/specs/matchmaker-data-transfer.spec.ts tests/e2e/user-data/roster-sync.spec.ts` 數量與 1.1 相同；逐組掃描（`csv-vocabulary.en.ts`、`history-csv.ts`、`HistoryCsvSection.tsx`）
+- [x] 3.1 RED（TDD）：新增 `nextjs-pickball/lib/matchmaker/csv-vocabulary.test.ts`，it「兩個語系的 CSV 詞彙欄位齊全且英文標籤與翻譯檔一致」（斷言照 test-plan）；單檔執行貼出紅燈（模組不存在）
+- [x] 3.2 GREEN（TDD）：新增 `lib/matchmaker/csv-vocabulary.ts`、`csv-vocabulary.zh-TW.ts`（儲存格標籤取自 `labels.ts`）、`csv-vocabulary.en.ts`（只含資料、不匯入 next-intl 或 React；比分分隔符 `zh-TW`「：」、`en` en dash「–」（U+2013））；`csv-vocabulary.ts` 檔頭註解寫明「英文比分用 en dash 是 coordinator 裁定：英文檔不得含中日韓字元，且半形 `:` 會被試算表轉成時間、`-` 會被轉成日期」；3.1 綠；commit（`test:` 3.1、`feat:` 3.2 各一）
+- [x] 3.3 RED（TDD）：新增 `lib/matchmaker/history-csv.locale.test.ts`，it「英文語系匯出的標題列與對戰方式、雙打組成、勝方欄為英文」；單檔執行貼出紅燈
+- [x] 3.4 GREEN（TDD）：`history-csv.ts` 的 `HistoryToCsvOptions` 加必填 `locale`，標題與儲存格取自 `CSV_VOCABULARY[locale]`，移除 `labels.ts` 匯入與 `HISTORY_CSV_HEADERS` 匯出，`SCORE_SEPARATOR` 改取自詞彙並改寫其註解（中文全形冒號、英文 en dash 與上述理由；原註解「不用半形冒號、`-`、`/`」的理由保留並適用兩語系）；新增 `tests/zh-text/csv-vocabulary.ts`（不匯入 next-intl）、`tests/zh-text/history-csv.ts`；`remote-transfer.ts` 的 `buildRemoteHistoryCsv(userId, locale)` 並由 `HistoryCsvSection.tsx` 以 `useLocale()` 傳入兩個匯出路徑（簽章改變，編譯所需）；既有測試第 2 項（`history-csv.test.ts` import）、第 5 項的 `historyToCsv` import、第 9 項③（`toHaveBeenCalledWith("user-b", "zh-TW")`，經 coordinator 核可；舊期望值因簽章改變必然失效，故與實作同一 commit）、第 15、16 項（兩個 E2E 的 import）；3.3 綠、`history-csv.test.ts`、`remote-transfer.test.ts`、`HistoryCsvSection.test.tsx` 全綠（regression guard）；commit（`test:`、`feat:`）
+- [x] 3.5 RED（TDD）：新增 `components/matchmaker/HistoryCsvSection.en.test.tsx`，it「英文語系的歷史 CSV 匯出以目前語系產生標題列」；單檔執行貼出紅燈（按鈕仍為中文「匯出 CSV」，找不到「Export CSV」）
+- [x] 3.6 GREEN（TDD）：`HistoryCsvSection.tsx` 的標題、說明與按鈕以 `useTranslations("matchmakerData")` 取字（雲端失敗訊息留給 5.2）；3.5 綠、`HistoryCsvSection.test.tsx` 單檔綠；commit（`test:`、`feat:`）
+- [x] 3.7 驗收（指令）：兩段型別檢查 exit 0；`playwright test --list tests/e2e/specs/matchmaker-data-transfer.spec.ts tests/e2e/user-data/roster-sync.spec.ts` 數量與 1.1 相同；逐組掃描（`csv-vocabulary.en.ts`、`history-csv.ts`、`HistoryCsvSection.tsx`）
 
-> **B 組紀錄（leader）**：
+> **B 組紀錄（leader）**：3.1 RED `60329ae`（模組不存在）→ GREEN `d5b4290`；3.3 RED `99f1102`（輸出仍為中文標題）→ GREEN `b4952f9`；3.5 RED `001d00f`（找不到「Export CSV」）→ GREEN `f397571`；補件 `d071b11`（leader 裁定提前做既有測試變動第 5 項的 `buildRemoteHistoryCsv` 部分，design Open Questions 12）。三個 RED 檔在 `<RED>^` 皆不存在（Stage 1 機械複驗）。既有測試變動：第 2、5（`historyToCsv`、`buildRemoteHistoryCsv` import）、9③、15、16 項。3.7：兩段型別 exit 0、`--list` 兩 spec 87 條（同基線）、逐組掃描三檔只剩註解。`hardcodedHan.test.ts` 兩個 it 在 B～F 期間為紅，到 G 組轉綠（Open Questions 13）。Stage 1（sonnet）APPROVED；Stage 2（opus）APPROVED，獨立 mutation 26 次，唯二仍綠者為 `genderWords` 刪別名（lib 尚未使用，交 C 組由既有 `roster-csv.test.ts` 九種寫法守門）。可選未採：`history-csv.ts` 比分分隔符註解位置、英文輸出 BOM 存在的斷言。
 
 ## 4. 名單 CSV 與匯入匯出錯誤碼（C 組）
 
