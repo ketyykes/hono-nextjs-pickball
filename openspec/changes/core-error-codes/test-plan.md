@@ -98,7 +98,7 @@
 | `pnpm --dir <repo> test`（雙鎖） | 三個 workspace 全綠；檔數＝tasks 1.1 基線（L2 合併後重量；L1 後參考值前端 151／1294、後端 28／238、核心 10／31）＋前端 5、後端 1、核心 3 |
 | `rm -rf nextjs-pickball/.next && pnpm build`（雙鎖） | 前端路由表 `/[locale]/matchmaker`（含 data／history／players／stats）兩語系仍為 ●；後端 `wrangler deploy --dry-run` 成功 |
 | `playwright test --list tests/e2e/i18n/core-errors.spec.ts` | 列出 2 條（`i18n` project） |
-| `git diff main --stat -- '*.test.ts' '*.test.tsx' 'nextjs-pickball/tests/**'` | 既有測試檔只有 `hono-pickball/test/matchmaker-score.test.ts` |
+| `git diff main --stat -- '*.test.ts' '*.test.tsx' 'nextjs-pickball/tests/**'` | 既有測試檔只有 `hono-pickball/test/matchmaker-score.test.ts` 與 `nextjs-pickball/lib/matchmaker/round.test.ts`（各 1 處，見 design「既有測試檔變動清單」） |
 | `git diff main --stat -- pnpm-lock.yaml '**/package.json'` | 無變動 |
 | `DO_NOT_TRACK=1 openspec validate core-error-codes --strict` | 通過 |
 

@@ -439,7 +439,14 @@ describe("POST /api/matchmaker/round/matches/:matchId/score", () => {
 		}
 
 		expect(statuses).toEqual(cases.map((item) => item.status));
-		expect(bodies).toEqual(cases.map((item) => ({ error: item.status === 400 ? "INVALID_BODY" : "VERSION_CONFLICT" })));
+		expect(bodies).toEqual([
+			{ error: "INVALID_BODY", code: "score.emptyField" },
+			{ error: "INVALID_BODY", code: "score.invalidNumber" },
+			{ error: "INVALID_BODY", code: "score.negativeScore" },
+			{ error: "INVALID_BODY", code: "score.tie" },
+			{ error: "VERSION_CONFLICT", code: "score.matchNotFound" },
+			{ error: "VERSION_CONFLICT", code: "score.alreadyCompleted" },
+		]);
 		expect(await snapshot(userId)).toEqual(before);
 	});
 

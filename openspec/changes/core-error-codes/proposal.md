@@ -46,7 +46,7 @@ L4～L6 翻譯計分板與對戰分配時都會遇到這些錯誤，必須先由
 - **後端**：修改 `hono-pickball/src/matchmaker/score-repository.ts`、`hono-pickball/src/routes/matchmaker.ts`；API 路徑與狀態碼不變
 - **前端**：新增 `nextjs-pickball/i18n/describe-error.ts`；修改 `messages/{zh-TW,en}.json`、`i18n/client-namespaces.ts`（只追加 `errors`）、`i18n/hardcoded-han-allowlist.ts`、
   `app/[locale]/matchmaker/page.tsx`；`app/[locale]/matchmaker/layout.tsx` 不改（provider 由 L2 建立）
-- **測試**：新增核心 3 檔、後端 1 檔、前端 5 檔單元測試與 1 個 i18n E2E spec；**既有測試檔只改 1 檔 1 處**——`hono-pickball/test/matchmaker-score.test.ts` 對六種核心失敗回應的 `toEqual` 斷言（coordinator 2026-12-05 核可；理由見 design「既有測試檔變動清單」）
+- **測試**：新增核心 3 檔、後端 1 檔、前端 5 檔單元測試與 1 個 i18n E2E spec；**既有測試檔只改 2 檔各 1 處**——`hono-pickball/test/matchmaker-score.test.ts` 對六種核心失敗回應的 `toEqual` 斷言（coordinator 2026-12-05 核可），以及 `nextjs-pickball/lib/matchmaker/round.test.ts`（coordinator 2026-12-05 核可，apply 期追加）的第 1791 行鍵集合比對期望值；理由見 design「既有測試檔變動清單」
 - **不改**：`lib/matchmaker/{backup,roster-csv,transfer-storage}.ts` 與資料頁元件（匯入匯出錯誤的前端接線留給 L6，見 design）、
   `hooks/useRoundStore.ts`、`hooks/useRemoteRoundStore.ts`（hook 自訂的失敗訊息不帶 `errorCode`，退回 `message`，由 L5 翻譯）、`labels.ts` 的內容、資料格式、D1 schema；無 migration
 - **使用者可見**：`/` 的畫面與文案不變；`/en/matchmaker` 上的產生、重排、送出比分、換人錯誤顯示英文（其餘介面文字仍為中文，屬 L5）

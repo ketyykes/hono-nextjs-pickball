@@ -68,5 +68,43 @@
   },
   "localFallback": {
     "notice": "Can't reach the cloud right now, so changes are saved only on this device. Refreshing will reconnect to the cloud, so first export a JSON backup on the Data page, then import the backup file to the cloud after reconnecting."
+  },
+  "errors": {
+    "round": {
+      "emptyRoster": "The roster has no players yet. Add players before generating the round.",
+      "allPaused": "All players are sitting out. Bring at least one player back before generating the round.",
+      "insufficientPlayers": "Not enough available players for a {format, select, singles {singles} doubles {doubles} other {{format}}} match (at least {required, plural, one {# player} other {# players}} needed). Add players or bring back players who are sitting out, then try again.",
+      "invalidCourtCount": "The number of courts is invalid. Set it to a whole number from 1 to 8 and try again.",
+      "targetScoreLocked": "Scoring has started in this round, so the target score can no longer be changed. To use a different target score, set it when you generate a new round.",
+      "timerLocked": "Scoring has started in this round, so the timer can no longer be changed. To use a different timer duration, set it when you generate a new round.",
+      "timerNotConfigured": "No timer duration is set for this round. Choose a duration before starting the timer.",
+      "timerAlreadyStarted": "The timer for this round has already started and cannot be started again.",
+      "noRoundToReset": "There is no round in progress to reshuffle. Generate the round first.",
+      "noPendingMatch": "No matches in this round are left to reshuffle. Generate a new round for different matchups."
+    },
+    "score": {
+      "emptyField": "Enter scores for both teams, then try again.",
+      "invalidNumber": "Scores must be whole numbers. Please enter them again.",
+      "negativeScore": "Scores cannot be negative. Enter a whole number of 0 or more.",
+      "tie": "Ties cannot be submitted in an untimed round because equal scores have no winner. Check the scores and try again.",
+      "alreadyCompleted": "This match is already completed. Its score cannot be submitted again.",
+      "matchNotFound": "This match could not be found. The page may be out of date; refresh it and try again.",
+      "scoringFailed": "An unexpected error occurred during rating calculation. Refresh the page and try again."
+    },
+    "swap": {
+      "matchNotFound": "This match could not be found. The page may be out of date; refresh it and try again.",
+      "matchNotPending": "Scoring has already started for this match, or it is completed, so players cannot be swapped.",
+      "outPlayerNotInMatch": "The player to swap out is not in this match. Refresh the page and try again.",
+      "inPlayerNotResting": "The player to swap in is not resting this round. Choose another player.",
+      "inPlayerNotActive": "The player to swap in is sitting out. Bring them back first, then try again."
+    },
+    "transfer": {
+      "invalidJson": "The backup file is not valid JSON. It may be damaged or edited by hand, and no data was imported. Make sure the file is intact, or export a new backup and try again.",
+      "unsupportedVersion": "This backup version is not supported. Only version 1 backups can be read, and no data was imported. Use a backup in the current format, or export a new backup now.",
+      "invalidStructure": "The backup file does not have the expected structure. It may be missing required fields, contain an invalid player, current round, or history record, or not be a backup exported from this site, so no data was imported. Make sure you are importing a backup exported from this site and that fields such as players are complete (for example, ratings must be between 1.00 and 8.00). Export a new backup if needed, then try again.",
+      "localStorageUnavailable": "This browser cannot use LocalStorage right now. It may be in private browsing mode or blocking storage, and no data was imported. Switch to normal browsing or another browser and try again.",
+      "quotaExceeded": "Saving to this device exceeded the browser's storage limit. This data was not saved, but your backup file is unchanged. Clear old data or import fewer records, then try again.",
+      "missingRosterCsvHeaders": "The CSV header row is missing required columns: {headers}. The missing columns cannot be mapped to any row, so the CSV was not imported. Add the missing column names to the header row and import again."
+    }
   }
 }

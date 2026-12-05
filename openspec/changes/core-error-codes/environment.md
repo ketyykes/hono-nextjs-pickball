@@ -36,9 +36,14 @@ python3 /Users/m2_24gb/Desktop/project/mini4wd/app/scripts/heavy.py --label next
 
 ## Verification
 
-- **Baseline tests**：待 tasks 1.1 實測回填（三組檔數／測試數、三段型別檢查、lint errors／warnings、`playwright test --list` 各 project 數量、build 路由表）。
-  參考值（runbook「`main` 品質基線」與 L1 封存紀錄；L2 先合併，實際基線以 1.1 在 L2 合併後的 `main` 實測為準）：前端 151 檔／1294 測試、後端 28／238、核心 10／31；lint 0 errors／3 warnings。
-- **Initial commit hash**：待 tasks 1.1 回填（分支建立時的 `main` HEAD）
+- **Baseline tests**（tasks 1.1，2026-12-05 於 `main@b125f60`＝分支起點實測，雙鎖下執行）：
+  - `pnpm test`：前端 161 檔／1313 測試、後端 28 檔／238 測試、核心 10 檔／31 測試，全綠（後端未遇 `listen EPERM`）
+  - `pnpm -r exec tsc --noEmit`、`hono-pickball typecheck`、`pickball-core typecheck` 皆 exit 0
+  - `nextjs-pickball lint`：0 errors／3 warnings
+  - `playwright test --list`：947 tests（chromium／firefox／webkit／mobile-chrome／mobile-safari 各 173、user-data 49、recording 9、i18n 24）
+  - 清 `.next` 後 `pnpm build` exit 0：前端路由表 ● `/[locale]`、`/[locale]/login`、`/[locale]/matchmaker`（含 data／history／players／stats）、`/[locale]/quiz`、`/[locale]/tour` 皆兩語系；ƒ `/_not-found`、`/[locale]/health`、`/[locale]/scoreboard`、`/api/[[...route]]`、Proxy (Middleware)；後端 `wrangler deploy --dry-run` 成功（gzip 409.70 KiB）
+  - `pnpm install` 後 lockfile 零變動
+- **Initial commit hash**：`b125f60`（分支建立時的 `main` HEAD，含 L2 合併 `487d4fb` 與封存 `b94c575`）
 - **Worktree path** (absolute): `/Users/m2_24gb/Desktop/project/nextjs-pickball`（主 repo，非 linked worktree）
 
 ## Teardown

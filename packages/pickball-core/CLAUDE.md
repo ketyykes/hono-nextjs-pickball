@@ -29,6 +29,24 @@
 - `pnpm test`＝vitest（不加 `--passWithNoTests`）；`pnpm typecheck`＝`tsc --noEmit && tsc --noEmit -p test/tsconfig.json`（兩段都要）；`pnpm build`＝`tsc --noEmit`。
 - 單檔測試（在 repo root）：`pnpm --filter ./packages/pickball-core test --run test/<檔>.test.ts`（**`--run` 前不可加 `--`**）。
 
+## 錯誤碼
+
+使用者可見的核心失敗訊息配有錯誤碼，前端以錯誤碼取當前語系文案；核心本身**保留中文訊息**（`message` 欄位不動），不依語系輸出。
+
+- **格式**：`<領域>.<原因>`，兩段皆 lowerCamelCase（如 `round.emptyRoster`、`score.emptyField`、`transfer.missingRosterCsvHeaders`）。錯誤碼**即**前端翻譯檔 `errors` namespace 底下的 key，兩者之間沒有對照表。
+- **目錄**：全部錯誤碼列在 `api/errors.ts` 的 `CORE_ERROR_CODES`（型別 `CoreErrorCode`、參數型別 `CoreErrorParams`）。`round.ts` 的失敗結果在既有 kebab-case `code` 與 `message` 之外另帶可選的 `errorCode`／`errorParams`；轉移（匯入匯出）錯誤以 `transfer-types.ts` 的 `TRANSFER_ERROR_CODE`（與 `TRANSFER_MESSAGES` 同鍵）與 `missingRosterCsvHeadersParams` 提供。
+- **新增使用者可見的失敗 MUST 同步以下各處**（這些測試檔對新增錯誤碼的 change 而言都是「既有測試檔」，propose 時就要列進 design 的既有測試檔變動清單，否則 apply 會因既有測試轉紅而停下）：
+  1. `api/errors.ts` 的 `CORE_ERROR_CODES`，以及 `test/api/core-error-codes.test.ts` 的 `EXPECTED_CODES`、總數（`toHaveLength`）與領域清單（新增領域時）；
+  2. `nextjs-pickball/messages/zh-TW.json` 與 `en.json` 的 `errors`（中文值與核心訊息逐字相同）；
+  3. `test/matchmaker/round-error-codes.test.ts` 的表格（轉移錯誤則為 `transfer-error-codes.test.ts`）；
+  4. 前端 `i18n/core-error-messages.test.ts` 的樣本（樣本的錯誤碼集合必須等於 `CORE_ERROR_CODES`）。
+  
+  守門範圍：漏 1、2、4 會被 `core-error-codes.test.ts`、`messages.test.ts` 或 `core-error-messages.test.ts` 擋下；**只漏 3 不會轉紅**（核心表格是逐路徑的對照，沒有反向的涵蓋檢查），需靠審查。若核心 delta 的 Scenario 寫死了錯誤碼總數或領域，新增錯誤碼的 change 要以 delta MODIFIED 一併更新。
+- **參數只放語言中立的值**：列舉值、數字或使用者資料（如 `{ format: "singles", required: 2 }`；`transfer.missingRosterCsvHeaders` 的 `headers` 是以「、」串接的 CSV 欄位名），SHALL NOT 放已翻譯的字詞（例如 `FORMAT_LABEL` 的「單打」）；句子與單複數由翻譯檔的 ICU `select`／`plural` 處理。
+- **只給開發者看的訊息不配碼**：zod refine 訊息（`api/{import,history,players}.ts`、`matchmaker/round-types.ts`）與被呼叫端捕捉後改報其他錯誤碼的不變式錯誤（`allocation.ts`、`rating.ts`）維持中文、不配碼；若日後要顯示給使用者，再於該 change 配碼。
+- **`matchmaker/labels.ts` 是 zh-TW 參考值**：既有測試以它為中文錨點、核心訊息內嵌 `FORMAT_LABEL`，因此保留；**不再新增標籤**。顯示標籤一律由前端以列舉值向翻譯檔取，核心不回傳翻譯 key。
+- 以上 9 個含中文的檔案在前端 `i18n/hardcoded-han-allowlist.ts` 是逐檔永久項目（由 `i18n/hardcoded-han-core.test.ts` 固定）；在其他核心檔寫入中文會被寫死漢字守門擋下。
+
 ## 注意事項
 
 1. **ESLint**：root 的逐檔 ESLint hook 只針對前端；編輯本套件檔案會空跑並輸出 "File ignored"，無害。本套件不在任何 ESLint 範圍，以 strict tsc 彌補。

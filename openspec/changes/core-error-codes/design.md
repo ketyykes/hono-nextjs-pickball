@@ -114,7 +114,7 @@
 
 **Choice**：`round.ts` 的八個失敗結果介面各自新增 `readonly errorCode?: CoreErrorCode` 與 `readonly errorParams?: CoreErrorParams`；核心的每條失敗路徑都填 `errorCode`，只有 `round.insufficientPlayers` 填 `errorParams`。既有 `code`（kebab-case 判別值）、`message` 與各 `*_FAILURE_CODE` 常數不變。`transfer-types.ts` 不改 `TRANSFER_MESSAGES`，另匯出 `TRANSFER_ERROR_CODE`（與 `TRANSFER_MESSAGES` 同 key 的錯誤碼表）與 `missingRosterCsvHeadersParams(missing)`（回傳 `{ headers: missing.join("、") }`），由 L6 組進 `lib/matchmaker` 的失敗結果。
 
-**Rationale**：附加欄位不破壞任何既有測試（`round.test.ts`、兩支 round store 的測試只讀 `code`／`message`，沒有對失敗結果做完整 `toEqual`，已逐檔確認）；後端 `INVALID_BODY_CODES` 的判斷繼續用 `code`。
+**Rationale**：附加欄位幾乎不破壞既有測試（兩支 round store 的測試只讀 `code`／`message`，沒有對失敗結果做完整 `toEqual`）；例外是 `round.test.ts` 第 1791 行以 `Object.keys(result).sort()` 完整比對 `score.tie` 失敗結果的鍵集合，propose 時漏看，apply 期經 coordinator 核可改期望值（「既有測試檔變動清單」第 2 項）；後端 `INVALID_BODY_CODES` 的判斷繼續用 `code`。
 
 **`errorCode` 為什麼在型別上可選**：hooks 自己組失敗結果時用的是同一批介面（`CreateRoundResult` 等），若設為必填，本棒就得為 hooks 的「資料尚未載入」等訊息發明錯誤碼並翻譯——那是 L5 的範圍，而且不是核心錯誤。可選欄位讓 hooks 的失敗自然退回 `message`。「核心每條路徑都有填」改由 `packages/pickball-core/test/matchmaker/round-error-codes.test.ts` 逐路徑斷言（23 條路徑），漏填就紅。
 
@@ -137,7 +137,7 @@
 
 **Choice**：`errorParams` 的值只能是列舉值、數字或使用者資料（例如 CSV 欄位名），SHALL NOT 放已翻譯的字詞。`round.insufficientPlayers` 帶 `{ format: "singles" | "doubles", required }`，對戰方式的文字由翻譯檔以 ICU `select` 產生：
 - `zh-TW`：`目前可出場人數不足以組成任何一場{format, select, singles {單打} doubles {雙打} other {{format}}}對戰（至少需要 {required} 人），請新增參賽者或恢復暫停者的出場狀態後再試一次。`
-- `en`：`Not enough available players for a {format, select, singles {singles} doubles {doubles} other {{format}}} match (at least {required, plural, one {# player} other {# players}} needed). Add players or bring players who are sitting out back, then try again.`
+- `en`：`Not enough available players for a {format, select, singles {singles} doubles {doubles} other {{format}}} match (at least {required, plural, one {# player} other {# players}} needed). Add players or bring back players who are sitting out, then try again.`
 
 `transfer.missingRosterCsvHeaders` 的 `headers` 是核心以「、」連接的欄位名字串。
 
@@ -284,7 +284,7 @@ export function describeError(t: ErrorsTranslator, error: DescribableError): str
 | `round.insufficientPlayers` | 見「參數只放語言中立的值」 |
 | `round.invalidCourtCount` | The number of courts is invalid. Set it to a whole number from 1 to 8 and try again. |
 | `round.targetScoreLocked` | Scoring has started in this round, so the target score can no longer be changed. To use a different target score, set it when you generate a new round. |
-| `round.timerLocked` | Scoring has started in this round, so the timer can no longer be changed. To use a different duration, set it when you generate a new round. |
+| `round.timerLocked` | Scoring has started in this round, so the timer can no longer be changed. To use a different timer duration, set it when you generate a new round. |
 | `round.timerNotConfigured` | No timer duration is set for this round. Choose a duration before starting the timer. |
 | `round.timerAlreadyStarted` | The timer for this round has already started and cannot be started again. |
 | `round.noRoundToReset` | There is no round in progress to reshuffle. Generate the round first. |
@@ -297,7 +297,7 @@ export function describeError(t: ErrorsTranslator, error: DescribableError): str
 | `score.matchNotFound` | This match could not be found. The page may be out of date; refresh it and try again. |
 | `score.scoringFailed` | An unexpected error occurred during rating calculation. Refresh the page and try again. |
 | `swap.matchNotFound` | This match could not be found. The page may be out of date; refresh it and try again. |
-| `swap.matchNotPending` | This match has already started scoring or is completed, so players cannot be swapped. |
+| `swap.matchNotPending` | Scoring has already started for this match, or it is completed, so players cannot be swapped. |
 | `swap.outPlayerNotInMatch` | The player to swap out is not in this match. Refresh the page and try again. |
 | `swap.inPlayerNotResting` | The player to swap in is not resting this round. Choose another player. |
 | `swap.inPlayerNotActive` | The player to swap in is sitting out. Bring them back first, then try again. |
@@ -306,7 +306,7 @@ export function describeError(t: ErrorsTranslator, error: DescribableError): str
 | `transfer.invalidStructure` | The backup file does not have the expected structure. It may be missing required fields, contain an invalid player, current round, or history record, or not be a backup exported from this site, so no data was imported. Make sure you are importing a backup exported from this site and that fields such as players are complete (for example, ratings must be between 1.00 and 8.00). Export a new backup if needed, then try again. |
 | `transfer.localStorageUnavailable` | This browser cannot use LocalStorage right now. It may be in private browsing mode or blocking storage, and no data was imported. Switch to normal browsing or another browser and try again. |
 | `transfer.quotaExceeded` | Saving to this device exceeded the browser's storage limit. This data was not saved, but your backup file is unchanged. Clear old data or import fewer records, then try again. |
-| `transfer.missingRosterCsvHeaders` | The CSV header row is missing required columns: {headers}. Without them no row can be matched, so the CSV was not imported. Add the missing column names to the header row and import again. |
+| `transfer.missingRosterCsvHeaders` | The CSV header row is missing required columns: {headers}. The missing columns cannot be mapped to any row, so the CSV was not imported. Add the missing column names to the header row and import again. |
 
 **術語表新增**（coordinator 2026-12-05 已收錄於 runbook 術語表；L5 翻譯按鈕時須沿用同一譯法）：
 休息（本輪休息名單）→ resting；重排 → reshuffle；臨時換人 → swap players；產生本輪（對戰）→ generate the round；產生新一輪 → generate a new round；計時長度 → timer duration；平局 → tie（`score.tie`）；平手（顯示標籤 `DRAW_LABEL`）→ draw；評分計算 → rating calculation；備份檔案 → backup file；標題列 → header row。
@@ -316,8 +316,9 @@ export function describeError(t: ErrorsTranslator, error: DescribableError): str
 | 檔案 | 變動 | 理由 |
 |---|---|---|
 | `hono-pickball/test/matchmaker-score.test.ts`（**coordinator 2026-12-05 核可**） | 只改 it「送出比分的格式錯誤回 400、場次不存在或已完成回 409，且皆不寫入」的 `expect(bodies).toEqual(…)` 一處（現約第 442 行）：期望物件由 `{ error }` 改為 `{ error, code }`，六種情境的 `code` 依序為 `score.emptyField`、`score.invalidNumber`、`score.negativeScore`、`score.tie`、`score.matchNotFound`、`score.alreadyCompleted`；`it` 名稱、其他斷言與其他 it 不動 | 這行以 `toEqual` 完整比對回應 body，後端依本棒規格附加 `code` 後必然失敗；改成新期望值同時就是後端 RED（實作前此斷言為紅）。另開新檔重複同一組請求只會留下一條必紅、無法修正的舊斷言 |
+| `nextjs-pickball/lib/matchmaker/round.test.ts`（**coordinator 2026-12-05 核可，apply 期追加**） | 只改 it「送出失敗時回合、名單與歷史皆不變」第 1791 行的 `expect(Object.keys(result).sort()).toEqual(…)` 期望值：`["code", "message", "ok"]` → `["code", "errorCode", "message", "ok"]`；it 名稱、註解、其他斷言不動 | 該行以完整鍵集合比對 `score.tie` 的失敗結果，spec 要求每條核心失敗帶 `errorCode` 後必然失敗；propose 時漏看此鍵集合比對（見 Open Questions「BLOCKED：A 組 2.4」）。`score.tie` 無 `errorParams`，故不含該鍵；該 it 守住「失敗結果沒有可誤用的寫入欄位」的原意不變 |
 
-其餘既有測試檔零修改（已逐檔確認不受影響）：`lib/matchmaker/round.test.ts`、`hooks/useRoundStore.test.tsx`、`hooks/useRemoteRoundStore.test.tsx`（只讀 `code`／`message`）、`lib/matchmaker/{backup,transfer-storage,roster-csv,allocation,rating}.test.ts`（本棒不改其受測模組的回傳值）、`packages/pickball-core/test/{module-boundary,api/errors}.test.ts`（不新增模組、`API_ERROR_CODES` 不變）、`app/[locale]/matchmaker/page.test.tsx`（中文語系下 `describeError` 回傳值等於 `message`）、`hono-pickball/test/matchmaker-score.test.ts` 其餘 it（只斷言 `kind`、狀態碼，或版本不符時恰為 `{ error: "VERSION_CONFLICT" }`——本棒刻意不在非核心錯誤帶 `code`）、`i18n/hardcodedHan.test.ts`（收窄後的 9 個項目各自仍涵蓋含漢字的檔案）。
+其餘既有測試檔零修改（已逐檔確認不受影響）：`lib/matchmaker/round.test.ts` 的其他斷言、`hooks/useRoundStore.test.tsx`、`hooks/useRemoteRoundStore.test.tsx`（只讀 `code`／`message`）、`lib/matchmaker/{backup,transfer-storage,roster-csv,allocation,rating}.test.ts`（本棒不改其受測模組的回傳值）、`packages/pickball-core/test/{module-boundary,api/errors}.test.ts`（不新增模組、`API_ERROR_CODES` 不變）、`app/[locale]/matchmaker/page.test.tsx`（中文語系下 `describeError` 回傳值等於 `message`）、`hono-pickball/test/matchmaker-score.test.ts` 其餘 it（只斷言 `kind`、狀態碼，或版本不符時恰為 `{ error: "VERSION_CONFLICT" }`——本棒刻意不在非核心錯誤帶 `code`）、`i18n/hardcodedHan.test.ts`（收窄後的 9 個項目各自仍涵蓋含漢字的檔案）。
 
 ## 與 L2（`i18n-site-shell`）重疊的檔案
 
@@ -359,4 +360,47 @@ L2 先合併（coordinator 2026-12-05 裁定），下表為本棒 apply 時以 L
 3. ~~後端是否附加 `code`~~ → **已裁決：附加**；`hono-pickball/test/matchmaker-score.test.ts` 一處既有測試修改經 coordinator 核可。
 4. ~~允許清單 MODIFIED 的寫法~~ → **已裁決：照本 design**，「只減不增」自本棒起以涵蓋範圍判定（runbook「標準流程」4 已同步）。項目數以 L2 合併後的 `main` 為基準：減 2 個核心目錄項目、加 9 個逐檔項目。
 5. **apply §1.3 查證**（leader 執行）：① next-intl 4.16.3 的 `t.has` 與 `t(key, values)` 在 namespace 為 `errors`、key 為 `CoreErrorCode` 聯集時的型別寫法，以及 `ErrorsTranslator` 能否同時接受 `useTranslations("errors")` 與 `createTranslator({ namespace: "errors" })`；② ICU `select` 與 `plural` 在 `createTranslator` 下的渲染（`other {{format}}` 的寫法是否被接受）；③ `createTranslator` 查不到 key 時的行為（`describeError` 以 `t.has` 先判斷）。結果與本 design 不同時記在此節再開始 §2。
+   **§1.3 查證結果（leader，2026-12-05；Context7 `/amannn/next-intl` 現行文件〔無 4.16.3 專屬索引，回傳現行版〕＋暫存檔實測，暫存檔與暫時加入的 `errors` key 皆已刪除、未 commit）**：與 design 全部一致，不需回報 coordinator。
+   - ① 型別：`ErrorsTranslator` 定為 `ReturnType<typeof useTranslations<"errors">>`（`import type { useTranslations } from "next-intl"`）。暫存檔 `tsc --noEmit` 實測：`useTranslations("errors")`、`getTranslations({ namespace: "errors" })`（server）、`createTranslator({ locale, messages: en, namespace: "errors" })`、`createTranslator({ messages: { errors: {} }, namespace: "errors", onError })` 四者皆可指派給它；以 `CoreErrorCode` 形狀的聯集為 key 呼叫 `t.has(code)`、`t(code, params)`（`params` 為 `Readonly<Record<string, string | number>>` 或 `undefined`）編譯通過；對照組 `t.has("round.noSuch")` 報 TS2345（key 仍受型別檢查）。另一候選「自訂只含呼叫簽章與 `has` 的結構型別」對 `{ errors: {} }` 的翻譯函式報 TS2322，不採用。注意：key 型別取自 `zh-TW.json`（`global.d.ts` 的 `AppConfig`），`CORE_ERROR_CODES` 任何一個在 `zh-TW.json` 缺 key 時 `t(errorCode)` 為 tsc 錯誤。
+   - ② ICU：Context7 文件確認 `select` 的 `other` 為必填且作為後備、`#` 綁定最近的 `plural`。`createTranslator` 實測：`zh-TW` 的 `{format, select, singles {單打} doubles {雙打} other {{format}}}…{required}` 以 `{ format: "singles", required: 2 }`、`{ format: "doubles", required: 4 }` 渲染後與核心 `insufficientPlayersMessage` 逐字相同；`other {{format}}` 被接受（未知值原樣輸出）；簡單參數 `{required}` 不做千分位格式化（`1000` 輸出 `1000`）。`en` 的 `{required, plural, one {# player} other {# players}}` 對 2 輸出「2 players」、對 1 輸出「1 player」。
+   - ③ 缺 key：Context7 文件「預設印 console 並回傳 `namespace.key`」；實測 `t.has("score.tie")` 在 `{ errors: {} }` 下回 `false` 且不觸發 `onError`；直接 `t("score.tie")` 回 `"errors.score.tie"` 並以 `MISSING_MESSAGE` 呼叫 `onError`。`describeError` 以 `t.has` 先判斷，不依賴 fallback，與 design 一致。
 6. **執行順序**（coordinator 裁定）：L2 先合併封存，本棒後做；apply §1.2 的對齊結果記在此節。
+   **§1.2 對齊結果（leader，2026-12-05，分支起點 `b125f60`）**：
+   - L2 合併 `487d4fb`、封存 `b94c575` 皆在 `main`；`git diff 9b992d7 HEAD -- packages/pickball-core hono-pickball/src` 無輸出（盤點基準後核心與後端未變）。
+   - ① 以 python difflib 比對兩條 MODIFIED 與 L2 封存後主 spec `openspec/specs/i18n/spec.md`：
+     「client 元件只收到所需的 namespace」本文唯一差異為 `matchmaker`（`sync`）→（`sync`、`errors`），L2 的四個 Scenario 逐字相同，其後為本棒兩個 Scenario；**本文 498 字**（主 spec 現為 489 字，propose 時估的 494／503 已因 L2 封存前的措辭調整而不同），未超過 500，不需 coordinator 裁定。
+     「寫死漢字的允許清單只減不增」本文差異為：涵蓋範圍判定、`packages/pickball-core/src` 逐檔兩處增修，**另有一處 propose 時即存在的措辭**——主 spec 的「初始清單為本 change 開始時…本 change 已翻譯的三個檔」在 delta 寫成「change `i18n-routing-foundation` 開始時…該 change 已翻譯的三個檔」。理由：這段文字出現在本棒的 delta 裡，「本 change」會被讀成 core-error-codes，屬事實錯誤；改寫只把指涉寫明、語意不變。leader 判斷保留；**coordinator 2026-12-05 核可保留**（在 L3 delta 裡寫「本 change」會指錯對象）。三個 Scenario 逐字相同，其後為本棒一個 Scenario；本文 470 字。兩條 delta 未再改動。
+   - ② `nextjs-pickball/i18n/client-namespaces.ts` 的 `matchmaker` 為 `["sync"]`（`as const satisfies Record<string, readonly Namespace[]>`）；`app/[locale]/matchmaker/layout.tsx` 已有 `NextIntlClientProvider messages={pickMessages(messages, CLIENT_NAMESPACES.matchmaker)}` 包住 `MatchmakerTabs` 與 `children`，並呼叫 `setRequestLocale`；兩個翻譯檔的頂層 namespace 為 `site`、`notFound`、`health`、`login`、`scoreboard`、`tour`、`quiz`、`navbar`、`account`、`sync`、`localFallback`（無 `errors`）；允許清單共 20 項，核心為兩個 `removeIn: "core-error-codes"` 的目錄項目（`packages/pickball-core/src/api/`、`src/matchmaker/`），收窄後應為 27 項；`nextjs-pickball/CLAUDE.md` 多語系段已寫「matchmaker 子頁若再包一層 provider，範圍陣列 MUST 含 `sync`（以及之後加入的 `errors`）」。與「與 L2 重疊的檔案」表全部相符，與 coordinator 裁定無衝突。
+   - ③ 盤點表行號以 python 重算：`round.ts` 22 個訊息常數與 `transfer-types.ts` 6 則訊息的行號與表格相同（表中 `insufficientPlayersMessage` 為訊息字串所在的第 50 行、`TRANSFER_MESSAGES` 各則為值所在行），無漂移。
+   - `DO_NOT_TRACK=1 openspec validate core-error-codes --strict` exit 0。
+
+### BLOCKED：A 組 2.4 需要改動清單外的既有測試檔（leader，2026-12-05；**已解除**：coordinator 同日核可為清單第 2 項，只改第 1791 行期望值；`57d2283` test、`b790150` feat）
+
+- **現象**：2.4 GREEN（`round.ts` 八個失敗介面加 `errorCode?`／`errorParams?`、23 條路徑填碼）完成後，前端既有測試 `nextjs-pickball/lib/matchmaker/round.test.ts` 的 it「送出失敗時回合、名單與歷史皆不變」（第 1791 行）轉紅：
+  `expect(Object.keys(result).sort()).toEqual(["code", "message", "ok"])`——該 it 以平局送出觸發 `score.tie`，失敗結果多了 `errorCode` 鍵後為 `["code", "errorCode", "message", "ok"]`。該行的註解說明它用「完整鍵集合比對」守住「失敗結果沒有 historyEntry／playerPatches／boundaryHits 可讓呼叫端誤用」。
+- **判斷**：這是 spec 要求的行為（`pickball-core`「核心錯誤帶穩定錯誤碼」：`round.ts` 每條失敗結果 MUST 帶 `errorCode`，含 `score.tie`），沒有既符合 spec 又讓該斷言通過的正當寫法（把 `errorCode` 設為不可列舉屬性屬繞過測試，不採）。propose 時「新增 `errorCode`／`errorParams` 欄位」Decision 寫「`round.test.ts`…沒有對失敗結果做完整 `toEqual`，已逐檔確認」，漏看了這種鍵集合比對。依 execution-plan Escalation「需要修改既有測試檔變動清單以外的既有測試才能綠 → 停止回報，屬範圍變更」，leader 停止，不自行核可。
+- **影響範圍已實測完整**：以 2.4 WIP 的工作樹雙鎖跑三個 workspace 全套——核心 13 檔／36 測試全綠；前端 161 檔中只有上述 **1 個 it** 失敗（1312／1313 綠）；後端 28／238 全綠（後端 `code` 屬 §3，尚未接上）。`grep` 其餘 `Object.keys(result).sort()` 比對（`round.test.ts:427`、`:1336`）皆為成功結果，不受影響。
+- **建議修法（待核可）**：「既有測試檔變動清單」新增第 2 項 `nextjs-pickball/lib/matchmaker/round.test.ts`，只改第 1791 行期望值為 `["code", "errorCode", "message", "ok"]`（`score.tie` 沒有 `errorParams`，所以不含該鍵；該 it 的原意——失敗結果沒有可誤用的寫入欄位——不變），it 名稱、註解與其他斷言 0 行變動。核可後同步：design「既有測試檔變動清單」（1 → 2 項）與「新增 `errorCode`／`errorParams` 欄位」Decision 的「已逐檔確認」說法、tasks 檔頭「授權改動的既有測試」與 8.4 的判準、test-plan「指令驗收」的既有測試檔列、proposal Impact（若有列項數）、runbook「Wave 2 交叉檢查與裁定」的 L3 核可項數。
+- **目前狀態（續做者必讀）**：
+  - HEAD 為本 commit；其前為 2.6 GREEN `bcb7ba3`。已完成並 commit：2.1 `5349c68`（RED）、2.2 `f7457e8`、2.3 `11136a8`（RED）、2.5 `147378d`（RED）、2.6 `bcb7ba3`；2.4、2.7 未勾。尚未經 Stage 1／2 審查。
+  - 2.4 的產品改動已完成但**未 commit**，存於 `git stash`：`stash@{0}`「L3 A 2.4 WIP（round.ts 加 errorCode／errorParams；待 coordinator 核可 round.test.ts:1791）」（備份 patch：`/tmp/l3-dispatch/A-2.4-wip.patch`，267 行，只動 `packages/pickball-core/src/matchmaker/round.ts`）。Implementer 實測 WIP 狀態：`round-error-codes.test.ts` 2/2 綠、核心全套 13／36 綠、三段型別檢查皆 exit 0、A 組 mutation 10 項全部轉紅、對照組維持綠。
+  - **HEAD（stash 後）的已知紅燈**：`packages/pickball-core/test/matchmaker/round-error-codes.test.ts`（2.3 RED）在 HEAD 為紅；`pnpm --filter ./packages/pickball-core typecheck` 第二段（含 `test/`）exit 2（同檔引用尚未存在的 `errorParams` 欄位，3 個 TS 錯誤）。`pnpm -r exec tsc --noEmit`（Stop hook 同款）與 hono `typecheck` 皆 exit 0。
+  - 續做順序：coordinator 核可 → `git stash pop` → 依核可改 `round.test.ts:1791` 並同步上列 artifact → 2.4 單檔（`round-error-codes.test.ts` 與前端 `round.test.ts`、`useRoundStore.test.tsx`、`useRemoteRoundStore.test.tsx`）綠、三段型別檢查 → commit 2.4（`feat:`，既有測試那一行可併入或另一個 `test:` commit，供 `git show` 複驗）→ 2.7 → A 組 Stage 1（sonnet）、Stage 2（opus）→ B～E 組 → §7 → §8.1～8.5。派工包組裝腳本在 `/tmp/l3-dispatch/build.py`（`python3 /tmp/l3-dispatch/build.py <A|B|C|D|E>`，B～D 需在前一組完成後重建以帶入最新原始碼）。
+
+
+## Verify 處置紀錄
+
+### 第 1 輪（0／1／5）
+
+全部由 coordinator 直接修正或寫明處置。
+
+- **W1（warning，文件）** overview Cross-Cutting 表與 execution-plan B 組仍寫「唯一一處既有測試修改」，與核可後的 2 項矛盾。處置：修正（overview 補 `round.test.ts` 一列、兩處改稱「既有測試變動清單第 N 項」）。
+- **S1（suggestion，文件）**「既有測試檔變動清單」表格被空行切斷。處置：修正（刪空行）。
+- **S2（suggestion，文件）** `nextjs-pickball/CLAUDE.md` 仍寫「以及之後加入的 `errors`」；`matchmaker/layout.tsx:14` 註解只寫 sync。處置：CLAUDE.md 修正為「MUST 含 `sync`、`errors`」；`layout.tsx` 在 proposal 不改清單內，記入 runbook「L3 留給後續各棒」由 L5 更新。
+- **S3（suggestion，文件）** CLAUDE.md「核心錯誤訊息」寫「一律」但 `transfer.*` 前端仍直接顯示 `message`。處置：修正（補註為 L6 範圍的已知例外）。
+- **S4（suggestion，runbook）** runbook L3 核可項數過時、缺 L3 交接。處置：coordinator 合併時於 runbook 修正為 2 項並新增「L3 留給後續各棒」（`transfer.*` 接線、`headers` 參數的「、」、layout 註解、其他範圍追加 `errors` 的流程）。
+- **S5（suggestion，en.json）** 四則英文措辭。處置：修正 `en.json` 與本 design「英文文案」表（`round.insufficientPlayers`「bring back players who are sitting out」、`round.timerLocked`「a different timer duration」、`swap.matchNotPending`「Scoring has already started for this match, or it is completed」、`transfer.missingRosterCsvHeaders`「The missing columns cannot be mapped to any row」）；`describe-error.test.ts` 斷言的子字串不受影響。
+
+### 第 2 輪（0／0／0）
+
+第 1 輪處置經核對皆已落實（S2 的 layout 註解與 S4 由 coordinator 寫進 runbook，本分支看不到屬正常）；S5 四則英文與本 design「英文文案」表 28／28 逐字一致、語意與 `zh-TW.json` 對得上。verify 各輪：0／1／5 → 0／0／0。
