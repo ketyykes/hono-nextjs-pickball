@@ -62,10 +62,12 @@ Depends on: §1
 
 Depends on: §2
 
-- [ ] 3.1 RED（TDD）：新增 `nextjs-pickball/data/guide/bilingual.test.ts`，四個 it（「英文資料模組與中文版的筆數、順序與識別欄位一致」「英文資料模組只以型別匯入中文模組」「英文資料模組不含中日韓字元」「英文資料模組的 Kitchen 一律首字大寫」；`skillLevels` 不比對，由 L5 的測試綁住）；單檔執行貼出紅燈（9 個 `.en.ts` 不存在）
-- [ ] 3.2 GREEN（TDD）：新增 `nextjs-pickball/data/guide/{tocItems,courtComparison,kitchenMyths,paddleMaterials,paddleWeights,brands,twMarketPrices,shotTerms,playHabits}.en.ts`，匯出名照 design「結構化資料每語系一個模組」（中文匯出名加 `En`），內容逐字照 design「英文資料模組」表，型別只以 `import type` 取自中文模組（`shotTermsEn` 為 `readonly Omit<ShotTerm, "chinese">[]`）；3.1 綠；既有 `data/guide/*.test.ts`（含金額守門 `priceStars.test.ts` 與 L5 的 `skillLevels.en.test.ts`）、`app/emojiFree.test.ts` 綠；commit（`test:`、`feat:`）
-- [ ] 3.3 RED（TDD）：新增 `nextjs-pickball/data/guide/guide-data.test.ts`，it「依語系回傳對應語系的指南資料」；單檔執行貼出紅燈（模組不存在）
-- [ ] 3.4 GREEN（TDD）：新增 `nextjs-pickball/data/guide/guide-data.ts`（`GuideData`、`Record<Locale, GuideData>`、`getGuideData`，英文 `skillLevels` 為 L5 的 `skillLevelsEn`；檔頭繁中註解寫明只在 server 端呼叫；design「結構化資料每語系一個模組」）；3.3 綠；commit（`test:`、`feat:`）
+- [x] 3.1 RED（TDD）：新增 `nextjs-pickball/data/guide/bilingual.test.ts`，四個 it（「英文資料模組與中文版的筆數、順序與識別欄位一致」「英文資料模組只以型別匯入中文模組」「英文資料模組不含中日韓字元」「英文資料模組的 Kitchen 一律首字大寫」；`skillLevels` 不比對，由 L5 的測試綁住）；單檔執行貼出紅燈（9 個 `.en.ts` 不存在）
+- [x] 3.2 GREEN（TDD）：新增 `nextjs-pickball/data/guide/{tocItems,courtComparison,kitchenMyths,paddleMaterials,paddleWeights,brands,twMarketPrices,shotTerms,playHabits}.en.ts`，匯出名照 design「結構化資料每語系一個模組」（中文匯出名加 `En`），內容逐字照 design「英文資料模組」表，型別只以 `import type` 取自中文模組（`shotTermsEn` 為 `readonly Omit<ShotTerm, "chinese">[]`）；3.1 綠；既有 `data/guide/*.test.ts`（含金額守門 `priceStars.test.ts` 與 L5 的 `skillLevels.en.test.ts`）、`app/emojiFree.test.ts` 綠；commit（`test:`、`feat:`）
+- [x] 3.3 RED（TDD）：新增 `nextjs-pickball/data/guide/guide-data.test.ts`，it「依語系回傳對應語系的指南資料」；單檔執行貼出紅燈（模組不存在）
+- [x] 3.4 GREEN（TDD）：新增 `nextjs-pickball/data/guide/guide-data.ts`（`GuideData`、`Record<Locale, GuideData>`、`getGuideData`，英文 `skillLevels` 為 L5 的 `skillLevelsEn`；檔頭繁中註解寫明只在 server 端呼叫；design「結構化資料每語系一個模組」）；3.3 綠；commit（`test:`、`feat:`）
+
+> **B 組紀錄**（2026-12-05）：3.1 RED `3017b79a`（`Failed to resolve import "./tocItems.en"`，`Test Files 1 failed`；`git show 3017b79a^:` 確認測試檔與 `.en.ts` 皆不存在）；3.2 GREEN `6556b827`（9 個 `.en.ts`，`data/guide`＋`app/emojiFree.test.ts` 8 檔 22 tests 綠，含 `priceStars.test.ts`、`skillLevels.en.test.ts`）；3.3 RED `91ce9738`（`Failed to resolve import "./guide-data"`）；3.4 GREEN `e0a50617`。Implementer mutation 18 項符合預期。Stage 1 sonnet APPROVED（英文值與 design 表機械逐字比對全數相同、九檔零 `NT$`、中文模組零變動）。Stage 2 opus CHANGES_REQUESTED（獨立 mutation 56 項）：必修①`GuideData.shotTerms` 改兩語系聯集，否則段落以 `"chinese" in term` 收窄後為 `unknown`（探針 TS2322）；必修②中文模組匯入判定改與 `skillLevels.en.test.ts` 同樣的路徑樣式（`../guide/tocItems` 值匯入原本漏網）；並採納建議：移除「myth 短於 fact」脆弱不變量（合法措辭修訂會誤報）改為非空白且不相等、Kitchen 檢查的 `.id` 豁免收窄至 `tocItemsEn[n].id`、目錄同步檢查、失敗訊息帶欄位名。修正 `f53ff4c6`（fix）、`f19b2785`（test）；Stage 2 複審 APPROVED（10 項 mutation 符合預期）。已知限制（測試註解已寫明）：`kitchenMyths` 的迷思／事實對調與整筆對調、`playHabits` 組內兩條對調不在結構測試範圍，由逐字比對涵蓋。
 
 ## 4. Hero、目錄與 client 範圍（C 組）
 
