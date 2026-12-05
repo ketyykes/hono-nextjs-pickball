@@ -108,7 +108,8 @@ Depends on: §2、§3
 
 Depends on: §2、§3
 
-- [ ] 5.1 RED（TDD）：新增 `components/scoreboard/recording/RecordingPanel.en.test.tsx`，it「英文語系的不支援說明與相機錯誤為英文」「英文語系的錄影中計時、提示與存檔畫面為英文」與 regression guard「中文語系的停止原因、相機錯誤與懸浮框提示與變更前逐字相同」（snapshot／actions 建構方式參考既有 `RecordingPanel.test.tsx`，不得改既有檔）；允許清單刪除 `RecordingPanel.tsx`；單檔執行貼出紅燈
+- [x] 5.1 RED（TDD）：新增 `components/scoreboard/recording/RecordingPanel.en.test.tsx`，it「英文語系的不支援說明與相機錯誤為英文」「英文語系的錄影中計時、提示與存檔畫面為英文」與 regression guard「中文語系的停止原因、相機錯誤與懸浮框提示與變更前逐字相同」（snapshot／actions 建構方式參考既有 `RecordingPanel.test.tsx`，不得改既有檔）；允許清單刪除 `RecordingPanel.tsx`；單檔執行貼出紅燈
+  > 紅燈（單檔帶 hardcodedHan.test.ts；2 檔 failed、3 個 it 失敗、5 個綠）：「英文語系的不支援說明與相機錯誤為英文」找不到 name 為「Recording」的 region（仍為「錄影」）；「英文語系的錄影中計時、提示與存檔畫面為英文」找不到符合 `/^Recording \d{2}:\d{2} \/ \d{2}:\d{2}$/` 的計時（仍為「錄影中 18:05／20:00」）；hardcodedHan 紅並列出 RecordingPanel.tsx 32 行（74～373）；中文 it 綠，標 regression guard。
 - [ ] 5.2 GREEN（TDD）：`RecordingPanel.tsx` 的 `STOP_REASON_MESSAGES`、`CAMERA_ERROR_MESSAGES` 改為 key 對照（`recording.stopReason.*`、`recording.cameraError.*`），其餘文案改用 `recording.panel.*`、`quality.*`、`hints.*`、`result.*`、`discardDialog.*`；`formatClock` 不動；解析度與檔案大小參數皆不帶 `number` 格式（design D7）；5.1 全綠，既有 `RecordingPanel.test.tsx` 綠（零修改）；commit（`test:`、`feat:`）
 - [ ] 5.3 RED（TDD）：新增 `components/scoreboard/recording/LeaveConfirmDialog.en.test.tsx`，it「英文語系錄影中與已停止的離開確認各為完整英文句子」與 regression guard「中文語系的離開確認說明與變更前逐字相同」；允許清單刪除 `LeaveConfirmDialog.tsx`；單檔執行貼出紅燈
 - [ ] 5.4 GREEN（TDD）：`LeaveConfirmDialog.tsx` 移除 `KEEP_NOTICE` 串接，改用 `recording.leave.descriptionRecording`／`descriptionStopped`（design D7）；5.3 全綠；commit（`test:`、`feat:`）
