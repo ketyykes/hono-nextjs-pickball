@@ -114,6 +114,9 @@ Depends on: §2
 - [x] 6.1 RED（TDD）：新增 `nextjs-pickball/i18n/hardcoded-han-core.test.ts`，it「核心套件的允許項目為 9 個逐檔永久項目且沒有待 core-error-codes 移除的項目」；單檔執行貼出紅燈（兩個目錄項目仍在）
 - [x] 6.2 GREEN（TDD）：`nextjs-pickball/i18n/hardcoded-han-allowlist.ts` 刪除 `packages/pickball-core/src/api/`、`packages/pickball-core/src/matchmaker/` 兩項，先單檔跑既有 `i18n/hardcodedHan.test.ts` 確認轉紅且列出的檔案恰為 design 的 9 個（核對盤點用，貼出輸出）；再加入 design 表列的 9 個 `removeIn: null` 逐檔項目（`reason` 逐字照 design），並把陣列上方「只減不增：…不得新增或放寬」的註解改為涵蓋範圍的說法；6.1 綠、`hardcodedHan.test.ts` 綠（零修改）；commit（`test:` 6.1、`feat:` 6.2 各一）；REFACTOR skipped（無壞味道）
 
+
+> **E 組紀錄（leader）**：Implementer（sonnet）`e1ca252`（6.1 RED：兩個目錄項目仍在，真紅）、`e079e88`（6.2 GREEN；中間步驟刪除目錄項目後 `hardcodedHan.test.ts` 列出的檔案恰為 design 的 9 個、共 64 行）、`e4c6084`（Stage 2 建議採納的 regression guard：篩選納入「涵蓋核心 src 的上層目錄項目」，改前加 `packages/pickball-core/`／`packages/` 存活、改後轉紅；現行資料改前改後皆綠，非 TDD 紅燈）。`hardcodedHan.test.ts` 零修改。
+> Stage 1（sonnet）APPROVED（reason 九條機械比對逐字一致）。Stage 2（opus）APPROVED（獨立 mutation 18 項＋對照組；唯一存活為上層目錄項目，已由 `e4c6084` 補上）。未處理：一般性的上層目錄漏洞（例如加入 `nextjs-pickball/` 目錄項目兩支測試仍綠）屬 L1 守門既有設計，不在本 change 範圍，列入回報給 coordinator 評估。
 ## 7. 文件（設定層，leader）
 
 Depends on: §2、§3、§4、§5、§6
