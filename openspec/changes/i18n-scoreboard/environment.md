@@ -29,8 +29,11 @@ pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball test
 
 ## Verification
 
-- **Baseline tests**: 待 tasks 1.1 回填（propose 階段未開分支、未執行）
-- **Initial commit hash**: 待 tasks 1.1 回填
+- **Baseline tests**（tasks 1.1，2026-12-05，雙鎖）：前端 166 檔／1326 測試、後端 29／240、核心 13／36 全綠；
+  `pnpm -r exec tsc --noEmit`、`hono-pickball typecheck`、`pickball-core typecheck` 皆 exit 0；lint 0 errors／3 warnings；
+  `playwright test --list` 949 tests（chromium／firefox／webkit／mobile-chrome／mobile-safari 各 173、user-data 49、recording 9、i18n 26）；
+  清 `.next` 後 `pnpm build` exit 0：前端路由表 `ƒ /_not-found`、`● /[locale]`、`ƒ /[locale]/health`、`● /[locale]/login`、`● /[locale]/matchmaker`（含 data／history／players／stats）、`● /[locale]/quiz`、`ƒ /[locale]/scoreboard`、`● /[locale]/tour`、`ƒ /api/[[...route]]`、`ƒ Proxy (Middleware)`；後端 `wrangler deploy --dry-run` 成功。`pnpm install` 後 lockfile 零變動
+- **Initial commit hash**: `5e231c5`
 - **Worktree path** (absolute): `/Users/m2_24gb/Desktop/project/nextjs-pickball`
 
 ## Teardown

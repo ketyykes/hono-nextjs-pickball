@@ -30,7 +30,7 @@
 
 ## 1. 對齊與查證（leader，不寫產品程式碼）
 
-- [ ] 1.1 驗收（指令）：確認分支為 `change/i18n-scoreboard`、工作樹除本 change artifact 外乾淨；`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball install` 後 lockfile 零變動；
+- [x] 1.1 驗收（指令）：確認分支為 `change/i18n-scoreboard`、工作樹除本 change artifact 外乾淨；`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball install` 後 lockfile 零變動；
   雙鎖跑 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball test`（記錄三組檔數／測試數）、`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball -r exec tsc --noEmit`、`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball lint`（errors／warnings）、`playwright test --list`（各 project 數量）；
   清 `.next` 後雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball build`，記錄前端路由表；回填 environment.md Verification 並 commit（`chore:`）
 - [ ] 1.2 驗收（指令）：對齊 `main`（本棒以 L3 `core-error-codes` 合併封存後的 `main` 為底；若 Wave 3 其他棒已先合併，以其封存後的主 spec 為準）：
