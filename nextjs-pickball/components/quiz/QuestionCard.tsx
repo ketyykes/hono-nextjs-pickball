@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import type { ShuffledQuestion } from "@/data/quiz/questions";
@@ -15,8 +16,8 @@ interface QuestionCardProps {
 	isLastQuestion: boolean;
 }
 
-function getDisplayOptions(q: ShuffledQuestion): string[] {
-	if (q.type === "true-false") return ["正確", "錯誤"];
+function getDisplayOptions(q: ShuffledQuestion, trueFalseLabels: [string, string]): string[] {
+	if (q.type === "true-false") return trueFalseLabels;
 	return q.options;
 }
 
@@ -48,12 +49,13 @@ export function QuestionCard({
 	onNext,
 	isLastQuestion,
 }: QuestionCardProps) {
-	const options = getDisplayOptions(question);
+	const t = useTranslations("quiz");
+	const options = getDisplayOptions(question, [t("trueOption"), t("falseOption")]);
 
 	return (
 		<div className="flex flex-col gap-6">
 			<p className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
-				第 {questionNumber} 題，共 {total} 題
+				{t("progress", { current: questionNumber, total })}
 			</p>
 
 			<h2 className="text-xl font-semibold leading-snug">{question.text}</h2>
@@ -76,14 +78,14 @@ export function QuestionCard({
 
 			{phase === "revealed" && (
 				<div className="rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-800 dark:border-blue-800 dark:bg-blue-950 dark:text-blue-200">
-					<span className="font-semibold">解說：</span>
+					<span className="font-semibold">{t("explanationLabel")}</span>
 					{question.explanation}
 				</div>
 			)}
 
 			{phase === "revealed" && (
 				<Button onClick={onNext} className="self-end">
-					{isLastQuestion ? "看結果" : "下一題"}
+					{isLastQuestion ? t("seeResults") : t("nextQuestion")}
 				</Button>
 			)}
 		</div>
