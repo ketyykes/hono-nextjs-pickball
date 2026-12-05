@@ -74,7 +74,6 @@ async function seedPendingSinglesMatch(page: Page): Promise<void> {
 
 // 不填比分直接送出，斷言該場比分輸入區內的錯誤提示為預期文字
 async function submitBlankScore(page: Page, path: string, expectedMessage: string): Promise<void> {
-	await seedPendingSinglesMatch(page);
 	await page.goto(path);
 
 	const scoreEntry = page.locator(`[data-testid="court-${MATCH_ID}-score-entry"]`);
@@ -82,16 +81,16 @@ async function submitBlankScore(page: Page, path: string, expectedMessage: strin
 	const submit = scoreEntry.locator("button[type=submit]");
 	const alert = scoreEntry.getByRole("alert");
 
-	// hydration 前的點擊會變成原生表單送出而重新載入頁面，重試直到事件處理器接上為止
-	await expect(async () => {
-		await submit.click();
-		await expect(alert).toHaveText(expectedMessage, { timeout: 1000 });
-	}).toPass();
+	await submit.click();
+	await expect(alert).toHaveText(expectedMessage);
 }
 
 test.describe("核心錯誤訊息的語系", () => {
 	test("英文對戰頁送出空白比分顯示英文錯誤，中文對戰頁不變", async ({ page }) => {
 		expect(en.errors.score.emptyField).not.toMatch(CJK_PATTERN);
+
+		// init script 會在每次導覽前重跑，只需註冊一次
+		await seedPendingSinglesMatch(page);
 
 		await submitBlankScore(page, "/en/matchmaker", en.errors.score.emptyField);
 		await submitBlankScore(page, "/matchmaker", zhTW.errors.score.emptyField);
