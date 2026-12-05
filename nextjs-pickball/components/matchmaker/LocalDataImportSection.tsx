@@ -89,10 +89,8 @@ export function LocalDataImportSection() {
 	return (
 		<Card id={LOCAL_IMPORT_ANCHOR_ID} data-testid="local-import-section">
 			<CardHeader>
-				<h2 className="text-lg leading-none font-semibold">匯入本機資料到雲端</h2>
-				<p className="text-sm text-muted-foreground">
-					把這台裝置上以訪客身分留下的參賽者、回合、歷史與計分板匯入目前登入的帳號。
-				</p>
+				<h2 className="text-lg leading-none font-semibold">{t("localImport.title")}</h2>
+				<p className="text-sm text-muted-foreground">{t("localImport.description")}</p>
 			</CardHeader>
 			<CardContent className="flex flex-col gap-3">
 				{preview !== null && preview.isEmpty && (
@@ -112,8 +110,12 @@ export function LocalDataImportSection() {
 						</p>
 						<p className="text-sm text-muted-foreground">{t(LOCAL_IMPORT_MESSAGES.hint.key)}</p>
 						<div>
-							<Button disabled={state.isSubmitting} onClick={() => void handleImport()}>
-								匯入本機資料到雲端
+							<Button
+								className="h-auto min-h-9 max-w-full shrink whitespace-normal"
+								disabled={state.isSubmitting}
+								onClick={() => void handleImport()}
+							>
+								{t("localImport.button")}
 							</Button>
 						</div>
 					</>
