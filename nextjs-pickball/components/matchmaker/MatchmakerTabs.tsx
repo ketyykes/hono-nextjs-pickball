@@ -1,6 +1,7 @@
 // components/matchmaker/MatchmakerTabs.tsx
 "use client";
 
+import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import { matchmakerSectionTabs } from "@/lib/matchmaker/section-nav";
 import { cn } from "@/lib/utils";
@@ -9,11 +10,12 @@ import { cn } from "@/lib/utils";
 // lib/matchmaker/section-nav.ts 的 matchmakerSectionTabs。
 // 為何掛在 layout 而非各頁自己渲染，見 app/matchmaker/layout.tsx 的檔頭註解。
 export function MatchmakerTabs() {
+	const t = useTranslations("matchmakerNav");
 	const pathname = usePathname();
 	const tabs = matchmakerSectionTabs(pathname);
 
 	return (
-		<nav aria-label="對戰分配區段導覽" className="flex gap-1 border-b border-border px-4 sm:px-6">
+		<nav aria-label={t("ariaLabel")} className="flex gap-1 border-b border-border px-4 sm:px-6">
 			{tabs.map((tab) => (
 				<Link
 					key={tab.href}
@@ -26,7 +28,7 @@ export function MatchmakerTabs() {
 							: "border-transparent text-muted-foreground hover:text-foreground",
 					)}
 				>
-					{tab.label}
+					{t(`tabs.${tab.labelKey}`)}
 				</Link>
 			))}
 		</nav>

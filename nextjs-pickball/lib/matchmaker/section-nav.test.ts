@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { matchmakerSectionTabs } from "./section-nav";
+import { matchmakerSectionTabs } from "@/tests/zh-text/section-nav";
 
 // matchmaker 區段導覽（對戰／參賽者）的 active 判定——純函式，元件層
 // （app/matchmaker/layout.tsx）以 E2E 驗收，見 tests/e2e/specs/match-stage.spec.ts。

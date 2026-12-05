@@ -248,5 +248,15 @@
     "cloudNotReady": "雲端資料尚未載入完成，請稍後再試。",
     "rosterNotReady": "雲端名單尚未載入完成，請稍後再送出比分。",
     "submitInProgress": "此場次的比分正在送出，請稍候。"
+  },
+  "matchmakerNav": {
+    "ariaLabel": "對戰分配區段導覽",
+    "tabs": {
+      "play": "對戰",
+      "players": "參賽者",
+      "history": "歷史",
+      "data": "資料",
+      "stats": "統計"
+    }
   }
 }

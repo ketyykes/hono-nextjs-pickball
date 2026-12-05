@@ -248,5 +248,15 @@
     "cloudNotReady": "Cloud data is still loading. Please try again shortly.",
     "rosterNotReady": "The cloud roster is still loading. Please submit the score again shortly.",
     "submitInProgress": "This match score is being submitted. Please wait."
+  },
+  "matchmakerNav": {
+    "ariaLabel": "Matchmaker sections",
+    "tabs": {
+      "play": "Matches",
+      "players": "Players",
+      "history": "History",
+      "data": "Data",
+      "stats": "Stats"
+    }
   }
 }

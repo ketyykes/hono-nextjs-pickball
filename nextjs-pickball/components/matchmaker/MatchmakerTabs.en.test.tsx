@@ -24,9 +24,9 @@ describe("MatchmakerTabs 英文語系", () => {
 			en.matchmakerNav.tabs.data,
 			en.matchmakerNav.tabs.stats,
 		]);
-		expect(links[0]).toHaveAttribute("aria-current", "page");
+		expect(links[0].getAttribute("aria-current")).toBe("page");
 		for (const link of links.slice(1)) {
-			expect(link).not.toHaveAttribute("aria-current");
+			expect(link.getAttribute("aria-current")).toBeNull();
 		}
 		expect(nav.textContent ?? "").not.toMatch(CJK_PATTERN);
 	});
