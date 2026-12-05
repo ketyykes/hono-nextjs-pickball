@@ -130,9 +130,16 @@ Depends on: §2、§3、§4、§5、§6
 
 Depends on: §2～§7
 
-- [ ] 8.1 驗收（指令）：`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball -r exec tsc --noEmit`、`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/hono-pickball typecheck`、`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/packages/pickball-core typecheck` 皆 exit 0；雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball lint` 0 errors、warning 不多於 1.1 基線
-- [ ] 8.2 驗收（指令）：雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball test` 三個 workspace 全綠；檔數＝1.1 基線＋前端 5、後端 1、核心 3
-- [ ] 8.3 驗收（指令）：清 `.next` 後雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball build`；前端路由表 `/[locale]/matchmaker`（含 data／history／players／stats）兩個語系仍為 ●（與 1.1 相同；`errors` 進入 L2 的 provider 後不得退化）；後端 `wrangler deploy --dry-run` 成功
-- [ ] 8.4 驗收（指令）：`git -C /Users/m2_24gb/Desktop/project/nextjs-pickball diff main --stat -- '*.test.ts' '*.test.tsx' 'nextjs-pickball/tests/**'` 的既有檔只有 `hono-pickball/test/matchmaker-score.test.ts`（diff 只有一個 `toEqual` 期望值）與 `nextjs-pickball/lib/matchmaker/round.test.ts`（diff 只有第 1791 行的鍵集合期望值）；`git diff main --stat -- pnpm-lock.yaml '**/package.json'` 無輸出；`git diff main -- openspec/specs openspec/schemas docs i18n-runbook-l1-l9.md` 無輸出；`messages/en.json` 不含中日韓字元
-- [ ] 8.5 驗收（指令）：`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball exec playwright test --list tests/e2e/i18n/core-errors.spec.ts` 列出 2 條；`DO_NOT_TRACK=1 openspec validate core-error-codes --strict` 通過；本檔勾選數與 `git log main..HEAD` 對得上；commit 本檔（`chore:`）
+- [x] 8.1 驗收（指令）：`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball -r exec tsc --noEmit`、`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/hono-pickball typecheck`、`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/packages/pickball-core typecheck` 皆 exit 0；雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball lint` 0 errors、warning 不多於 1.1 基線
+- [x] 8.2 驗收（指令）：雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball test` 三個 workspace 全綠；檔數＝1.1 基線＋前端 5、後端 1、核心 3
+- [x] 8.3 驗收（指令）：清 `.next` 後雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball build`；前端路由表 `/[locale]/matchmaker`（含 data／history／players／stats）兩個語系仍為 ●（與 1.1 相同；`errors` 進入 L2 的 provider 後不得退化）；後端 `wrangler deploy --dry-run` 成功
+- [x] 8.4 驗收（指令）：`git -C /Users/m2_24gb/Desktop/project/nextjs-pickball diff main --stat -- '*.test.ts' '*.test.tsx' 'nextjs-pickball/tests/**'` 的既有檔只有 `hono-pickball/test/matchmaker-score.test.ts`（diff 只有一個 `toEqual` 期望值）與 `nextjs-pickball/lib/matchmaker/round.test.ts`（diff 只有第 1791 行的鍵集合期望值）；`git diff main --stat -- pnpm-lock.yaml '**/package.json'` 無輸出；`git diff main -- openspec/specs openspec/schemas docs i18n-runbook-l1-l9.md` 無輸出；`messages/en.json` 不含中日韓字元
+- [x] 8.5 驗收（指令）：`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball exec playwright test --list tests/e2e/i18n/core-errors.spec.ts` 列出 2 條；`DO_NOT_TRACK=1 openspec validate core-error-codes --strict` 通過；本檔勾選數與 `git log main..HEAD` 對得上；commit 本檔（`chore:`）
+> **§8 實測紀錄（leader，2026-12-05，HEAD＝`182cc39` 之上）**：
+> - 8.1：`pnpm -r exec tsc --noEmit`、`hono-pickball typecheck`、`pickball-core typecheck` 皆 exit 0；雙鎖 `lint` 0 errors／3 warnings（＝1.1 基線）。
+> - 8.2：雙鎖 `pnpm test` 全綠：前端 166 檔／1326 測試（基線 161＋5）、後端 29 檔／240 測試（28＋1）、核心 13 檔／36 測試（10＋3）；後端未遇 `listen EPERM`。
+> - 8.3：清 `.next` 後雙鎖 `pnpm build` exit 0；路由表與 1.1 相同：● `/[locale]`、`/[locale]/login`、`/[locale]/matchmaker`（含 data／history／players／stats）、`/[locale]/quiz`、`/[locale]/tour` 皆兩語系；ƒ `/_not-found`、`/[locale]/health`、`/[locale]/scoreboard`、`/api/[[...route]]`、Proxy；後端 `wrangler deploy --dry-run` 成功（gzip 409.84 KiB）。
+> - 8.4：既有測試檔變動只有 `hono-pickball/test/matchmaker-score.test.ts`（一個 `toEqual` 期望值）與 `nextjs-pickball/lib/matchmaker/round.test.ts`（第 1791 行鍵集合）；其餘 10 個測試檔皆為新增；`pnpm-lock.yaml`／`package.json`、`openspec/specs`、`openspec/schemas`、`docs`、runbook 對 main 無差異；`en.json` 無中日韓字元。
+> - 8.5：`playwright test --list tests/e2e/i18n/core-errors.spec.ts` 列出 2 條（`[i18n]`）；`openspec validate core-error-codes --strict` 通過；勾選 32／33（未勾者僅 8.6，屬 coordinator），每個已勾的 TDD／驗收 task 皆有對應 commit（見各組紀錄）。
+
 - [ ] 8.6 E2E 驗收（合併前 gate）：coordinator 在 verify 收斂後的最新 HEAD 雙鎖跑全瀏覽器 gate（runbook「標準流程」5a），`i18n` project 必須含 `core-errors.spec.ts` 兩條全綠；結果記於本 task 後方
