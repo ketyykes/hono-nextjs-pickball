@@ -3,6 +3,7 @@
 import { useEffect, useReducer, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 import { Maximize2, Minus, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -28,7 +29,7 @@ import type {
 	RecordingSnapshot,
 	RecordingStopReason,
 } from "@/lib/scoreboard/recording/session-store";
-import { RECORDING_SUPPORT_MESSAGES } from "@/lib/scoreboard/recording/support";
+import { RECORDING_SUPPORT_MESSAGE_KEYS } from "@/lib/scoreboard/recording/support";
 import { cn } from "@/lib/utils";
 import { downloadBlob } from "./downloadBlob";
 
@@ -110,6 +111,7 @@ export function RecordingPanel({
 	wakeLockUnavailable = false,
 }: RecordingPanelProps) {
 	const { phase, quality, actual, collapsed, result, stream } = snapshot;
+	const tSupport = useTranslations("recording.support");
 	const boxRef = useRef<HTMLElement | null>(null);
 	const videoRef = useRef<HTMLVideoElement | null>(null);
 	const radioRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -243,7 +245,7 @@ export function RecordingPanel({
 			)}
 
 			{phase === "unsupported" && snapshot.support !== null && snapshot.support !== "supported" && (
-				<p>{RECORDING_SUPPORT_MESSAGES[snapshot.support]}</p>
+				<p>{tSupport(RECORDING_SUPPORT_MESSAGE_KEYS[snapshot.support])}</p>
 			)}
 
 			{phase === "error" && (
