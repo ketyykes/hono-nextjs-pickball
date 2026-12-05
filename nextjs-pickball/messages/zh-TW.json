@@ -258,5 +258,29 @@
       "data": "資料",
       "stats": "統計"
     }
+  },
+  "matchmakerLabels": {
+    "format": {
+      "singles": "單打",
+      "doubles": "雙打"
+    }
+  },
+  "matchStage": {
+    "controls": {
+      "format": "對戰方式",
+      "courtCount": "場地數",
+      "decreaseCourts": "減少場地數",
+      "increaseCourts": "增加場地數",
+      "targetScore": "目標分數",
+      "timer": "計時",
+      "timerOff": "不計時",
+      "timerOption": "{minutes} 分鐘",
+      "startTimer": "開始計時",
+      "generate": "產生本輪對戰",
+      "reset": "重設／再排",
+      "insufficientPlayers": "{format, select, singles {單打} other {雙打}}每場所需人數為 {required} 人，目前可出場人數為 {available} 人，請至名單頁調整暫停出場狀態或新增參賽者。",
+      "targetScoreLocked": "本輪已開始計分，目標分數不可更改。",
+      "timerLocked": "本輪已開始計分，計時設定不可更改。"
+    }
   }
 }

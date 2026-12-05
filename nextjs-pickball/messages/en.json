@@ -258,5 +258,29 @@
       "data": "Data",
       "stats": "Stats"
     }
+  },
+  "matchmakerLabels": {
+    "format": {
+      "singles": "Singles",
+      "doubles": "Doubles"
+    }
+  },
+  "matchStage": {
+    "controls": {
+      "format": "Format",
+      "courtCount": "Courts",
+      "decreaseCourts": "Fewer courts",
+      "increaseCourts": "More courts",
+      "targetScore": "Target score",
+      "timer": "Timer",
+      "timerOff": "No timer",
+      "timerOption": "{minutes, plural, one {# minute} other {# minutes}}",
+      "startTimer": "Start timer",
+      "generate": "Generate round",
+      "reset": "Reset and reshuffle",
+      "insufficientPlayers": "{format, select, singles {Singles} other {Doubles}} needs {required, plural, one {# player} other {# players}} per match, but {available, plural, =0 {no players are} one {only # player is} other {only # players are}} available. Change who is sitting out on the roster page or add players.",
+      "targetScoreLocked": "Scoring has started in this round, so the target score can't be changed.",
+      "timerLocked": "Scoring has started in this round, so the timer can't be changed."
+    }
   }
 }
