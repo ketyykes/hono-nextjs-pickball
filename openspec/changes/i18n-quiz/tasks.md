@@ -137,8 +137,8 @@ Depends on: §2～§6
   紀錄：`playwright test --list tests/e2e/i18n/quiz.spec.ts` 列出 4 條（`[i18n]`）；全部 986 條（基線 982）、`i18n` project 61 條（基線 57）；`openspec validate i18n-quiz --strict` 通過；勾選 27／29（7.6、7.7 屬 coordinator），`main..HEAD` 25 個 commit（含本 commit）。Final Code Review（opus）：**APPROVE**，Critical／Important 皆無；Minor 4 項皆不需修改——`question-bank.ts` 引號與縮排跟同目錄 `questions*.ts` 一致；E2E 選項 locator `h2 + div button` 依賴 DOM 結構（建議日後加語系中立 `data-*`），`filter({ hasNotText })` 多餘；E2E 第 118 行附近「hydration 之後才出現」註解不精確（實為作答後出現），不影響正確性；restart 測試攔不下「未重新洗牌」，屬 main 既有缺口，與 design Open Questions 第 6 點裁決一致。對第 6 點裁決：合理，不需在合併前處理
 > **verify 期間的 commit（coordinator，2026-12-06）**：`ce088ba5` test——it「英文題庫只以型別匯入中文題庫」，**regression guard**（現況已合規，非紅燈）；`a6fd5678` fix——英文題庫 `two-bounce-03` 雙彈跳解說、`serve-05` loss of serve、`score-01` 解說；`07c045da` test——題庫匯入判定只認整句 `import type`，**regression guard**；其餘為 artifact 文件。處置理由見 design「Verify 處置紀錄」。前端測試數因此為基線＋14。
 
-- [ ] 7.6 E2E 驗收（合併前 gate）：coordinator 在 verify 收斂後的最新 HEAD 雙鎖跑全瀏覽器 gate（runbook「標準流程」5a：chromium、firefox、mobile-chrome、user-data、recording、i18n 各一次，webkit、mobile-safari 各分 3 份），`i18n` project 必須含 `quiz.spec.ts` 四條全綠、五個瀏覽器 project 的 `tests/e2e/specs/quiz.spec.ts` A～D 全綠；結果記於本 task 後方
-- [ ] 7.7 驗收（指令）：coordinator 在**最終 HEAD**（gate 或 verify 期間改過程式碼就在新 HEAD 重跑；runbook 教訓 13）跑 preview（workerd）curl 矩陣：後端 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball dev:api`（:8787），前端清 `.next` 後 `opennextjs-cloudflare build` 再 `preview --port 8790`；
+- [x] 7.6 E2E 驗收（合併前 gate）：coordinator 在 verify 收斂後的最新 HEAD 雙鎖跑全瀏覽器 gate（runbook「標準流程」5a：chromium、firefox、mobile-chrome、user-data、recording、i18n 各一次，webkit、mobile-safari 各分 3 份），`i18n` project 必須含 `quiz.spec.ts` 四條全綠、五個瀏覽器 project 的 `tests/e2e/specs/quiz.spec.ts` A～D 全綠；結果記於本 task 後方
+- [x] 7.7 驗收（指令）：coordinator 在**最終 HEAD**（gate 或 verify 期間改過程式碼就在新 HEAD 重跑；runbook 教訓 13）跑 preview（workerd）curl 矩陣：後端 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball dev:api`（:8787），前端清 `.next` 後 `opennextjs-cloudflare build` 再 `preview --port 8790`；
   ① `/`、`/quiz`、`/tour`、`/matchmaker`、`/login`、`/scoreboard?match=m1` 回 200、`lang="zh-Hant"`、中文 `<title>`；
   ② `/en`、`/en/quiz`、`/en/tour`、`/en/matchmaker`、`/en/login`、`/en/scoreboard`、`/en/health` 回 200、`lang="en"`、英文 `<title>`；
   ③ `/en/quiz` 的 HTML 含 `Rules Quiz` 的 `<h1>`、含英文題庫 `court-01` 的題目文字、不含中文題庫 `court-01` 的題目文字；`/quiz` 反之且 `<h1>` 為「規則隨堂測驗」；
@@ -146,3 +146,11 @@ Depends on: §2～§6
   ⑤ `/no-such-page`、`/en/no-such-page`、`/en/quiz/xyz`、`/foo.txt` 回完整 404（非 `__next_error__` 外殼）；
   ⑥ `/api/health` 回 200；以上回應皆無 `Set-Cookie`；
   結果記於本 task 後方
+
+> **7.6／7.7 紀錄（coordinator，2026-12-06）**
+>
+> - verify 四輪：1／1／3 → 0／1／2 → 0／0／2 → 0／0／1，全部處置見 design「Verify 處置紀錄」。
+> - 7.6 全瀏覽器 gate（起跑 HEAD `998cb399`，清 `.next` 預熱後依序）：`i18n` 61（含 `quiz.spec.ts` 4 條）、chromium 172＋1 failed、firefox 160（13 skipped）、mobile-chrome 170（3 skipped）、user-data 49、recording 11、webkit 1／2／3 份 53／50／57、mobile-safari 1／2／3 份 53／50／57 皆全綠；五個瀏覽器 project 的 `tests/e2e/specs/quiz.spec.ts` A～D 全綠。chromium 的 1 failed 為既有 `tour.spec.ts:31`（點 CTA 後網址停在 `/`，跑時 load 約 16）。gate 期間 `a6fd5678` 改了英文題庫文字，故在最終 HEAD `618defe9` 重跑：`i18n` 61 passed、chromium 整份 173 passed、`tour.spec.ts:31` 於 chromium／webkit／mobile-safari `--repeat-each=5` 15 passed。
+> - 7.7（最終 HEAD `618defe9`）：清 `.next`、`.open-next` 後雙鎖 `opennextjs-cloudflare build`＋preview（:8790），log 有「Populating Workers static assets...」與 `env.HONO_API (hono-pickball) … local [connected]`。通用矩陣 25 列全 OK（①②的 13 個路徑 200 且 `lang`／`<title>` 正確，`/zh-TW` 307、`/no-such-page`、`/en/no-such-page`、`/foo.txt` 完整 404、`/api/health` 200，皆無 `Set-Cookie`）；③ `/en/quiz` 200、`<h1>` 為「Rules Quiz」、含英文 `court-01` 題目、不含中文 `court-01` 題目，`/quiz` 反之且 `<h1>` 為「規則隨堂測驗」；④ `/zh-TW/quiz` 307 → `/quiz`；⑤ `/en/quiz/xyz` 404、`lang="en"`、非 `__next_error__`。結束後只停本次啟動的程序。
+> - 同 HEAD：tsc 三段 exit 0；lint 0 errors／3 warnings；`pnpm test` 前端 243／1492、後端 29／240、核心 13／36 全綠。
+
