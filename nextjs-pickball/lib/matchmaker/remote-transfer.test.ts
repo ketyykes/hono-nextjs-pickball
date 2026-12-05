@@ -11,9 +11,9 @@ import { historyToCsv } from "@/tests/zh-text/history-csv";
 import {
 	REMOTE_TRANSFER_MESSAGES,
 	buildRemoteBackupSnapshot,
-	buildRemoteHistoryCsv,
 	importRemoteRoster,
 } from "./remote-transfer";
+import { buildRemoteHistoryCsv } from "@/tests/zh-text/remote-transfer";
 
 type OkPreview = Extract<ParseRosterCsvResult, { ok: true }>;
 
