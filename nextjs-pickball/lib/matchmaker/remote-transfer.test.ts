@@ -291,7 +291,7 @@ describe("remote-transfer", () => {
 		const withErrors: OkPreview = {
 			ok: true,
 			rows: [],
-			errors: [{ row: 2, column: "名稱", reason: "不可為空" }],
+			errors: [{ row: 2, column: "名稱", reason: { key: "rosterCsv.reasonName" } }],
 		};
 		const result = await importRemoteRoster("user-a", withErrors, { ids: [], now: CONTEXT.now });
 		expect(result).toEqual({ ok: false, message: REMOTE_TRANSFER_MESSAGES.previewHasErrors });
