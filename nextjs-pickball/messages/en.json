@@ -242,5 +242,11 @@
       "quotaExceeded": "Saving to this device exceeded the browser's storage limit. This data was not saved, but your backup file is unchanged. Clear old data or import fewer records, then try again.",
       "missingRosterCsvHeaders": "The CSV header row is missing required columns: {headers}. The missing columns cannot be mapped to any row, so the CSV was not imported. Add the missing column names to the header row and import again."
     }
+  },
+  "roundStore": {
+    "noActiveRound": "There is no round in progress. Refresh the page and try again.",
+    "cloudNotReady": "Cloud data is still loading. Please try again shortly.",
+    "rosterNotReady": "The cloud roster is still loading. Please submit the score again shortly.",
+    "submitInProgress": "This match score is being submitted. Please wait."
   }
 }

@@ -242,5 +242,11 @@
       "quotaExceeded": "寫入本機儲存空間時已超出瀏覽器的容量上限。這份資料因此未被儲存，但備份檔案本身沒有遺失。請先清除舊資料或減少匯入筆數後再試一次。",
       "missingRosterCsvHeaders": "CSV 標題列缺少必填欄位：{headers}。缺少的欄位無法對應到任何一行資料，因此整份 CSV 未被匯入。請於標題列補齊缺少的欄位名稱後重新匯入。"
     }
+  },
+  "roundStore": {
+    "noActiveRound": "目前沒有進行中的回合，請重新整理頁面後再試一次。",
+    "cloudNotReady": "雲端資料尚未載入完成，請稍後再試。",
+    "rosterNotReady": "雲端名單尚未載入完成，請稍後再送出比分。",
+    "submitInProgress": "此場次的比分正在送出，請稍候。"
   }
 }

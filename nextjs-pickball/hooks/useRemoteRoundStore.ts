@@ -26,7 +26,7 @@ import type {
 	StartTimerResult,
 	SubmitScoreResult,
 	SwapMatchPlayerResult,
-} from "@pickball/core/matchmaker/round";
+} from "@/lib/matchmaker/round-store-failure";
 import type { MatchHistoryEntry } from "@pickball/core/matchmaker/history";
 import type {
 	Round,
@@ -139,12 +139,6 @@ function remoteReducer(state: RemoteState, action: RemoteAction): RemoteState {
 			return state;
 	}
 }
-
-// 雲端尚未就緒（載入中、載入失敗、衝突重載中、已收到 401、停用）時所有操作共用的失敗訊息
-const NOT_READY_MESSAGE = "雲端資料尚未載入完成，請稍後再試。";
-const ROSTER_NOT_READY_MESSAGE = "雲端名單尚未載入完成，請稍後再送出比分。";
-const DUPLICATE_SUBMIT_MESSAGE = "此場次的比分正在送出，請稍候。";
-const NO_ROUND_MESSAGE = "目前沒有進行中的回合，請重新整理頁面後再試一次。";
 
 /**
  * 產生「第 n 次取得的 id 固定」的來源。命令佇列在每次送出與重試都會重新呼叫 apply，
@@ -400,7 +394,7 @@ export function useRemoteRoundStore({
 
 	function generateRound(input: GenerateRoundInput): CreateRoundResult {
 		if (notReady()) {
-			return { ok: false, code: ROUND_FAILURE_CODE.EMPTY_ROSTER, message: NOT_READY_MESSAGE };
+			return { ok: false, code: ROUND_FAILURE_CODE.EMPTY_ROSTER, messageKey: "cloudNotReady" };
 		}
 		const result = createRound({
 			...input,
@@ -428,7 +422,7 @@ export function useRemoteRoundStore({
 			return {
 				ok: false,
 				code: RESET_INCOMPLETE_MATCHES_FAILURE_CODE.NO_ROUND,
-				message: NOT_READY_MESSAGE,
+				messageKey: "cloudNotReady",
 			};
 		}
 		const idSource = createStableIdSource();
@@ -447,18 +441,18 @@ export function useRemoteRoundStore({
 	function submitScore(matchId: string, rawScoreA: string, rawScoreB: string): SubmitScoreResult {
 		const controller = controllerRef.current;
 		if (mismatched || controller === null || !readyRef.current) {
-			return { ok: false, code: SUBMIT_SCORE_FAILURE_CODE.SCORING_FAILED, message: NOT_READY_MESSAGE };
+			return { ok: false, code: SUBMIT_SCORE_FAILURE_CODE.SCORING_FAILED, messageKey: "cloudNotReady" };
 		}
 		// 名單未就緒時以空名單預測會回 scoring-failed 並擋下送出
 		if (!rosterReadyRef.current) {
-			return { ok: false, code: SUBMIT_SCORE_FAILURE_CODE.SCORING_FAILED, message: ROSTER_NOT_READY_MESSAGE };
+			return { ok: false, code: SUBMIT_SCORE_FAILURE_CODE.SCORING_FAILED, messageKey: "rosterNotReady" };
 		}
 		if (controller.hasPendingSubmit(matchId)) {
-			return { ok: false, code: SUBMIT_SCORE_FAILURE_CODE.SCORING_FAILED, message: DUPLICATE_SUBMIT_MESSAGE };
+			return { ok: false, code: SUBMIT_SCORE_FAILURE_CODE.SCORING_FAILED, messageKey: "submitInProgress" };
 		}
 		const current = roundRef.current;
 		if (current === null) {
-			return { ok: false, code: SUBMIT_SCORE_FAILURE_CODE.MATCH_NOT_FOUND, message: NO_ROUND_MESSAGE };
+			return { ok: false, code: SUBMIT_SCORE_FAILURE_CODE.MATCH_NOT_FOUND, messageKey: "noActiveRound" };
 		}
 		const result = submitScorePure({
 			round: current,
@@ -481,7 +475,7 @@ export function useRemoteRoundStore({
 			return {
 				ok: false,
 				code: SET_TARGET_SCORE_FAILURE_CODE.SCORING_STARTED,
-				message: current === null && !notReady() ? NO_ROUND_MESSAGE : NOT_READY_MESSAGE,
+				messageKey: current === null && !notReady() ? "noActiveRound" : "cloudNotReady",
 			};
 		}
 		const result = setTargetScorePure(current, targetScore);
@@ -501,7 +495,7 @@ export function useRemoteRoundStore({
 			return {
 				ok: false,
 				code: SET_TIMER_DURATION_FAILURE_CODE.SCORING_STARTED,
-				message: current === null && !notReady() ? NO_ROUND_MESSAGE : NOT_READY_MESSAGE,
+				messageKey: current === null && !notReady() ? "noActiveRound" : "cloudNotReady",
 			};
 		}
 		const result = setTimerDurationPure(current, durationMinutes);
@@ -521,7 +515,7 @@ export function useRemoteRoundStore({
 			return {
 				ok: false,
 				code: START_TIMER_FAILURE_CODE.NOT_CONFIGURED,
-				message: current === null && !notReady() ? NO_ROUND_MESSAGE : NOT_READY_MESSAGE,
+				messageKey: current === null && !notReady() ? "noActiveRound" : "cloudNotReady",
 			};
 		}
 		// 開始時間固定在操作當下，重新套用時沿用同一個值
@@ -543,7 +537,7 @@ export function useRemoteRoundStore({
 			return {
 				ok: false,
 				code: SWAP_MATCH_PLAYER_FAILURE_CODE.MATCH_NOT_FOUND,
-				message: current === null && !notReady() ? NO_ROUND_MESSAGE : NOT_READY_MESSAGE,
+				messageKey: current === null && !notReady() ? "noActiveRound" : "cloudNotReady",
 			};
 		}
 		const result = swapMatchPlayerPure(current, matchId, outPlayerId, inPlayerId, playersRef.current);

@@ -21,7 +21,11 @@ import type {
 	RoundTimer,
 	RoundTimerDurationMinutes,
 } from "@pickball/core/matchmaker/round-types";
-import type { SetTargetScoreResult, SetTimerDurationResult, StartTimerResult } from "@pickball/core/matchmaker/round";
+import type {
+	SetTargetScoreResult,
+	SetTimerDurationResult,
+	StartTimerResult,
+} from "@/lib/matchmaker/round-store-failure";
 import { isTargetScoreLocked } from "@/lib/matchmaker/scoreboard-binding";
 // nextRadioIndex 與 capability 無關，位置為歷史因素；
 // matchmaker 與 scoreboard 的目標分數選擇器共用同一份 WAI-ARIA radio group 方向鍵索引計算。
