@@ -9,7 +9,7 @@
 > **每完成一棒（合併、刪分支、或中斷）就把狀態寫回本檔並 commit**（使用者硬性要求；
 > 跨 session 唯一的狀態來源就是本檔）。全部完成後依「歸檔不刪除」慣例搬到 `docs/` 並於頁首標註。
 
-## 狀態快照（最後更新 2026-12-06，**L1～L7 完成；下一棒 L8**）
+## 狀態快照（最後更新 2026-12-06，**L1～L8 完成；下一棒 R1 內容勘誤，之後 L9**）
 
 | 項目 | 值 |
 |---|---|
@@ -19,8 +19,8 @@
 | 開工 | 使用者 2026-12-04 指示「先做 S0 即可」；同日稍晚以 `/goal` 指示「完成這份手冊」＝**明示開工，L1～L9、S1 一路執行** |
 | S0 spike | **完成（2026-12-04）**，結果見「S0 結果」；`spike/i18n-routing` 分支已刪除 |
 | propose | Wave 1（L1）完成；Wave 2（L2、L3）propose 完成（`b9a79d2`，各兩輪審查）；Wave 3（L4～L9）propose 完成（各兩輪審查＋術語整合＋跨棒交叉檢查，見「Wave 3 交叉檢查與裁定」） |
-| apply | L1 完成（`cecb1d8`／`f918806`）；L2 完成（合併 `487d4fb`、封存見各棒紀錄，2026-12-05，含 L1 的 OpenNext 迴歸修正，`main` 已無此迴歸）；L3 完成（合併 `99ddad7`、封存 `59d20f2`，2026-12-05）；L4 完成（合併 `3446e89`、封存 `eb7990d`，2026-12-05）；L5 完成（合併 `0473c9f`、封存 `9779fa0`，2026-12-05）；L6 完成（合併 `bf906d7d`、封存 `5bc659cc`，2026-12-05）；L7 完成（合併 `423e2979`、封存 `175cfb16`，2026-12-06） |
-| `main` 品質基線 | 2026-12-06 L7 合併後實測，見「`main` 品質基線」 |
+| apply | L1 完成（`cecb1d8`／`f918806`）；L2 完成（合併 `487d4fb`、封存見各棒紀錄，2026-12-05，含 L1 的 OpenNext 迴歸修正，`main` 已無此迴歸）；L3 完成（合併 `99ddad7`、封存 `59d20f2`，2026-12-05）；L4 完成（合併 `3446e89`、封存 `eb7990d`，2026-12-05）；L5 完成（合併 `0473c9f`、封存 `9779fa0`，2026-12-05）；L6 完成（合併 `bf906d7d`、封存 `5bc659cc`，2026-12-05）；L7 完成（合併 `423e2979`、封存 `175cfb16`，2026-12-06）；L8 完成（合併 `fae43705`、封存 `730cda74`，2026-12-06）；**R1 內容勘誤**（使用者 2026-12-06 追加，見「各 change 清單」R1）排在 L9 之前 |
+| `main` 品質基線 | 2026-12-06 L8 合併後實測，見「`main` 品質基線」 |
 | push | 本批全程不 push（D3）；由使用者決定何時 push |
 | 終點 | 使用者 2026-12-04 指示：**做到 push 前為止**；**S1 由 coordinator 代驗**（含英文文案審查），不等使用者瀏覽 `/en` |
 | E2E 時機 | 使用者 2026-12-05 指示：**E2E 只在合併前跑一次全瀏覽器 gate**，實作期間不跑（原因：整個過程太慢）。細則見「verify 規則」3、4 與「標準流程」5a。L1 的 leader 當時已在執行，實作階段沿用舊規則；自 L1 的 coordinator 驗證階段起適用 |
@@ -35,6 +35,9 @@
    **重跑有上限，跑不乾淨就留下紀錄，不要無窮迴圈**（細則見「verify 規則」）。
 4. 技術選型：**next-intl**（npm 現行 4.16.3，peer 支援 Next 16／React 19）。
    其他方案（Paraglide JS、react-i18next、Lingui、自寫字典）已於討論階段評估後排除。
+5. **（2026-12-06 追加）中文內容勘誤另開 change R1**：翻譯期間發現的中文規則錯誤（受「中文逐字不變」約束而未修），
+   使用者指示「開一個 change 處理」。R1 **明確授權修改中文內容**（中英同步），排在 L8 之後、L9 之前，
+   讓開放英文入口前兩語系內容都正確。查證依據為 2026 USA Pickleball Official Rulebook（見 R1）。
 
 ## 開工前待裁決
 
@@ -374,6 +377,17 @@ Wave 3 propose 時把這條歸屬寫進「跨 change 對齊提醒」。
 **注意**：題庫採每語系一個資料模組，由 server 端的 `page.tsx` 選好傳入；結構一致性測試比對題目 id、選項數與正解索引。
 測驗既有的無障礙問題（換題後焦點遺失等）不在本批範圍。
 
+### R1 guide-quiz-rules-corrections（2026-12-06 使用者追加）
+
+**目標**：修正指南與測驗題庫中與 2026 USA Pickleball Official Rulebook 不符的內容，**中英文同步修改**（本 change 不受「中文逐字不變」約束）。
+**查證**：`/tmp/content-fact-check.md`（coordinator 派 opus 查證，2026 規則書條號與來源 URL；propose 時整份收進 design，`/tmp` 不保證留存）。
+**範圍（有規則書或官方來源明文依據者）**：
+- 測驗：serve-05（發球失誤＝失去發球權，雙打第一發球員換隊友、第二發球員才換邊）、serve-01（三項揮拍限制只適用凌空發球；不用「肚臍」）、serve-02（只看擊球瞬間、至少一腳著地、延長線本身合法）、score-01（接球方贏 rally 的結果分單打／雙打 1 號／2 號）、score-04（1／2 號每次換邊後依站位決定、開局 0-0-2）、score-03（「我方／對方」改發球方／接球方）、foul-04（非發球員與接發球員可站場外）；正解索引與真假皆不變。
+- 指南：`starter.tip` 室內／室外球孔洞寫反（亦與測驗 equip 題矛盾）；JOOLA 產地統一為「美國（源自德國桌球品牌）」；`scoring.p1` 同 score-01 錯法；`serve.p1` 三項限制用詞對齊規則原文；`serve.p2` 補「著地」；`serve.p3`「每場」改「每局」、「雙方互換」改「發球員與隊友互換」；`serve.tip` 落地發球彈跳次數不限；`scoring.tip` 拉力計分決勝分限制已於 2026 取消、14.A 為一般比賽可採用的暫行選項；`kitchen.p2` 動量犯規刪「甚至比賽已結束」。
+**不在範圍（查無定論，列後續候選）**：「未唱報即發球屬犯規」（2026 規則書只明文「邊報邊發」犯規）；JOOLA「在台灣沒有正式代理」是否過時。
+**注意**：改中文會使既有中文快照與以中文值比對的測試失效，必須在 design 逐檔列出授權修改的既有測試；`tests/zh-text/**` 讀自翻譯檔者自動跟著變。測驗題庫中英結構一致性測試不受影響（索引不變）。新增譯名（如 imaginary extension）補進術語表。
+**會動到的 spec**：視 propose 時盤點（`quiz`、`pickleball-guide-page` 若有引用這些文字的 Scenario 才需 MODIFIED）。
+
 ### L9 i18n-launch
 
 **目標**：開放入口並收尾。
@@ -677,7 +691,7 @@ change/<change-id> 分支上，依 /opsx:apply 流程與該 change 的 execution
 | 讓球（Let serve） | let serve | 2021 年起廢除（L8） |
 | 發球失誤 | service fault | 泛指失誤用 fault（L8） |
 | 犯規／違規 | fault／violation | 規則書以 fault 為主；互動體驗印章寫 FAULT（L7、L8） |
-| 換邊發球（失去發球權） | side out | 句中小寫；計分板既有 UI「Side Out」維持（L4、L8） |
+| 換邊發球（失去發球權） | side out | 句中小寫；計分板既有 UI「Side Out」維持（L4、L8）。**規則題「發球失誤」的結果譯 loss of serve**（雙打第一發球員失誤只換第二發球員，不是 side out；L8 verify 第 1 輪 W1） |
 | 動量規則 | momentum rule | L7 |
 | 發球方／接球方 | serving side／receiving side | 中文為「方」一律用 side（單雙打通用）（L7、L8；術語整合裁定） |
 | 發球隊／接球隊 | serving team／receiving team | 只在中文明寫「隊」時用 team（L7） |
@@ -852,6 +866,10 @@ change/<change-id> 分支上，依 /opsx:apply 流程與該 change 的 execution
 > 每棒合併後重量一次，數字只能增加不能減少（skipped 數不變）。
 
 ```
+（2026-12-06 L8 合併後於 main@fae43705（最終 HEAD 618defe9 實測）：前端 243 檔／1492 測試、後端 29／240、核心 13／36；E2E 986 tests（i18n 61、recording 11）；
+ tsc 三段 exit 0；lint 0／3；validate --specs --strict 1 passed／23 failed 皆 warning（同 L7）；build 路由表與 L7 後逐列相同；
+ quiz HTML gzip 4,048／4,005 → 7,556／7,083 B（zh-TW／en；題庫改走 RSC payload，原含中文題庫的 client chunk 5,598 B 消失））
+
 （2026-12-06 L7 合併後於 main@423e2979（最終 HEAD 59e42c1d 實測）：前端 235 檔／1478 測試、後端 29／240、核心 13／36；E2E 982 tests（i18n 57、recording 11）；
  tsc 三段 exit 0；lint 0／3；validate --specs --strict 1 passed／23 failed 皆 warning（與 L6 後相同）；build 路由表與 L6 後逐列相同；
  三頁 HTML＋JS gzip 總量：/ +1,036 B、/en −1,041 B、/tour −684 B（HTML 增、JS 減，見 L7 design）)
@@ -1006,9 +1024,22 @@ spec       validate --all --strict：1 passed／23 failed（皆 warning；基線
 - **L9**：切換鈕的「繁體中文」MUST 放在 `<header>`／`[role=banner]` 內（L7 的 `/en` 內容掃描排除 header，放外面會讓 `guide.spec.ts`、`tour.spec.ts` 轉紅）；移除 `/en` noindex 後，L7 tasks 10.8 矩陣的 noindex 斷言要跟著改（`/en`、`/en/tour` 改為無 noindex）；`HeroTourCta` 沒標 `"use client"`（只被 client 的 `Hero` 匯入，文件已註明）；前端 `CLAUDE.md` 的 server→client props 規則補一句「以陣列傳遞的 React 元素每個都要帶穩定 key（不用 index），由 `components/guide/comparison-table-keys.test.tsx` 守住」（L7 verify 第 4 輪 S1，屬文件收尾）。
 - 術語表新增（L7 實作定案）：`spare ball`（備用球）、`Lightweight`／`Midweight`／`Heavyweight`（輕拍／中量拍／重拍）、面積單位 `m²`（中文 `㎡`，由 `tour.areaUnit` 分語系）、雙彈跳規則句型「the first two shots of every rally (the serve and the return) must bounce before they are hit; after that, players may choose to volley or play the ball off the bounce」。
 
+**L8 留給後續各棒（2026-12-06）**
+- **L9**：`i18n` project 已有 `quiz.spec.ts`，`/en/quiz` 的中日韓掃描同樣先排除 header（切換鈕）；移除 noindex 後 L8 tasks 7.7 的矩陣不受影響（未斷言 noindex）。題庫匯入守門只認整句 `import type`（行內 `type` 仍載入模組，L7／L8 判定一致）。
+- **R1**：改測驗題文字不改索引，`questions.en.test.ts` 結構一致性照綠；`data/quiz/questions.ts` 為允許清單永久項目，修改中文無需動清單。英文題庫 serve-05、score-01、two-bounce-03 已在 L8 改為正確說法，R1 以查證報告為準再對齊一次。
+
 ## 各棒紀錄
 
 （每棒完成後追加：合併與封存的 commit、tasks 數、測試數、verify 各輪數字、遺留事項。）
+
+### L8 i18n-quiz（2026-12-06 完成）
+
+- apply 由 opus leader 執行，A～D 四組 Stage 1／2 皆 PASS，Final APPROVE。中途 03:22 網路斷線（ENOTFOUND）使 leader 與 Group C implementer 中止，以 SendMessage 續跑同一 leader，未遺失 commit（未審查的 E2E 草稿由新 implementer 審過再 commit）。
+- 題庫改由 server 頁面依語系選定、以 props 傳入 `useQuiz`；`CLIENT_NAMESPACES.quiz = ["quiz"]`。
+- 合併 `fae43705`；archive 為 `openspec/changes/archive/2026-12-06-i18n-quiz/`（封存 `730cda74`）；tasks 29／29。既有測試檔只改 `hooks/useQuiz.test.ts`（16 行 `useQuiz()`→`useQuiz(QUESTION_BANK)`）。允許清單刪三個 `i18n-quiz` 項目、加永久項目 `data/quiz/questions.ts`。
+- 測試：前端 235／1478 → 243／1492、後端與核心不變；E2E 982 → 986（i18n 57 → 61）。
+- **verify 四輪：1／1／3 → 0／1／2 → 0／0／2 → 0／0／1**，全部處理。重點：英文 `two-bounce-03` 重犯 L7 的雙彈跳錯譯（critical）；`serve-05` 英文改 loss of serve；題庫匯入守門收緊為只認整句 `import type`；英文題庫匯入中文題庫的守門（regression guard）。
+- 全瀏覽器 gate：除 chromium 的既有 `tour.spec.ts:31` 外全綠（這次首見於 chromium，load 約 16）；最終 HEAD 重跑 `i18n` 61、chromium 173、隔離 15／15。preview 通用矩陣 25 列＋7.7 矩陣全符合。
 
 ### L7 i18n-guide-tour（2026-12-06 完成）
 
@@ -1104,10 +1135,13 @@ spec       validate --all --strict：1 passed／23 failed（皆 warning；基線
 - `ExportActions` 存 descriptor、render 時翻譯；三個資料區段元件在 setState 當下翻譯，作法不一（行為正確，換語系為整頁導向）。
 - 核心 `labels.ts` 的 JSDoc 仍寫元件為使用者，`SWAP_PLAYER_LABEL`、`SWAP_PLAYER_NO_CANDIDATE_LABEL`、`ROUND_TIMER_OFF_LABEL` 已無任何使用者（L5 Final W1；L6 收尾後可再盤點一次）。
 - `lib/matchmaker/scoreboard-binding.ts` 的 `reason` 欄位與 `TARGET_SCORE_LOCKED_REASON`（UI 自 L5 起不再顯示）：拆分 round-lifecycle「開始計分後鎖定本輪目標分數」後刪除。
-- 指南 StarterSection「室內球孔洞較小，室外球孔洞較大」疑與事實相反（室內球孔較大較少、室外球孔較小較多），兩語系一起修（L7 發現）。
+- ~~指南 StarterSection 室內／室外球孔洞寫反（L7 發現）~~ → 移入 R1。
 - 歷史、統計、資料頁沒有自己的頁面 metadata（沿用首頁標題）。
 - **`/tour` 在 320 寬既有溢出**：計數列與「跳過」按鈕重疊、Hero CTA 超出視窗底部，中英文、修正前皆同（L7 verify 第 1 輪 S2、第 2 輪實測）。
-- **JOOLA 產地敘述前後矛盾**（L7 verify 第 1 輪 S5）：與 StarterSection 孔洞勘誤一起修，兩語系同步。
+- ~~JOOLA 產地敘述前後矛盾（L7 verify 第 1 輪 S5）~~ → 移入 R1。
+- 中文題庫既有規則簡化（L8 verify：serve-01、serve-02、score-01、score-04、「換邊發球」）→ 移入 R1。
+- 「未唱報即發球屬犯規」（`guide.scoring.calloutRule`、`guide.fouls.serveFaults`）：2026 規則書 6.C.1 只明文「邊報邊發」犯規，完全未報是否犯規查無條文，待確認後再改（R1 查證）。
+- 「JOOLA 在台灣沒有正式代理」可能過時（momo 有公司貨標示但未載代理商），待確認（R1 查證）。
 - **英文頁 E2E 的 console 檢查只看 `MISSING_MESSAGE`**（`tests/e2e/i18n/{guide,tour}.spec.ts`）：可改為斷言 console 無任何 error 並以白名單排除已知雜訊（L7 verify 第 4 輪 S2）。
 - `I18nChangeId` 聯集與 `hardcodedHan.test.ts` 的 `VALID_REMOVE_IN` 裡已封存的 change id（如 `i18n-site-shell`）可一併清除（需動既有測試，L2 未做）。
 - OpenNext 靜態資源快取為唯讀：日後若加 revalidate／ISR 頁面，需改用 R2（要建遠端資源，另開 change）。
