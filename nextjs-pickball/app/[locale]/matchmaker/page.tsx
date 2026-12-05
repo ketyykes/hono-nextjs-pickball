@@ -14,7 +14,7 @@ import { RoundTimerBanner } from "@/components/matchmaker/RoundTimerBanner";
 import { SyncStatusNotice } from "@/components/sync/SyncStatusNotice";
 import { useRosterStore } from "@/hooks/useRosterStore";
 import { useRoundStore } from "@/hooks/useRoundStore";
-import { describeError } from "@/i18n/describe-error";
+import { describeError, type DescribableError } from "@/i18n/describe-error";
 import type { RoundStoreMessageKey } from "@/lib/matchmaker/round-store-failure";
 import { isContentBlocked } from "@/lib/sync/sync-status";
 import type { DataStatus } from "@/lib/sync/sync-status";
@@ -168,7 +168,7 @@ export default function MatchmakerPage() {
 	// hooks 自組的失敗只帶 roundStore 的 key；核心的失敗則依錯誤碼取文案。
 	// 以 "messageKey" in 判斷：核心失敗結果沒有這個欄位，hook 失敗也沒有 message。
 	function describeRoundFailure(
-		result: { messageKey: RoundStoreMessageKey } | Parameters<typeof describeError>[1],
+		result: { messageKey: RoundStoreMessageKey } | DescribableError,
 	): string {
 		if ("messageKey" in result) {
 			return tRoundStore(result.messageKey);

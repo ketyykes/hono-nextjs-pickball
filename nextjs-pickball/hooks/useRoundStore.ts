@@ -161,15 +161,6 @@ type LocalRoundStoreResult = Omit<
 
 function doNothing(): void {}
 
-// 本機回合不存在時，下列五個操作共用的防線（失敗只帶 roundStore 的 key，由對戰頁翻譯）。
-// 「找不到目前回合」與 round.ts 的 MATCH_NOT_FOUND（回合存在但 matchId 過期）是不同情境：
-// 這些操作只會在畫面已渲染出對應元件（只存在於 round !== null 的畫面）時被呼叫，
-// 所以此分支在目前的 UI 接線下不可達，純為型別安全而設。
-// 各處借用的 code 只是型別上相對貼切的成員，不代表情境真的是該 code 的語意：
-// setTargetScore／setTimerDuration 只有 SCORING_STARTED 一個成員；
-// startTimer 的 ALREADY_STARTED 隱含計時已在跑，與回合不存在矛盾，故用 NOT_CONFIGURED；
-// swapMatchPlayer 與 submitScore 同樣借用 MATCH_NOT_FOUND。
-
 // 整合 reducer 與 localStorage，結構比照 useRosterStore.ts：write effect 放前面
 // （mount 時 ref=false 故跳過）、read/hydrate effect 放後面，避免 read 前就被
 // write effect 用初始（空）state 覆蓋 localStorage 的競態。
@@ -290,6 +281,15 @@ export function useLocalRoundStore(options: UseRoundStoreOptions): LocalRoundSto
 	// state.round／state.history 的變動自動處理，本函式不重複呼叫 writeRound／writeHistory
 	// （比照 generateRound／resetIncompleteMatches 已建立的模式）。
 	function submitScore(matchId: string, rawScoreA: string, rawScoreB: string): SubmitScoreResult {
+		// 本機回合不存在時，submitScore／setTargetScore／setTimerDuration／startTimer／
+		// swapMatchPlayer 五個操作共用同一種防線（失敗只帶 roundStore 的 key，由對戰頁翻譯）。
+		// 「找不到目前回合」與 round.ts 的 MATCH_NOT_FOUND（回合存在但 matchId 過期）是不同情境：
+		// 這些操作只會在畫面已渲染出對應元件（只存在於 round !== null 的畫面）時被呼叫，
+		// 所以此分支在目前的 UI 接線下不可達，純為型別安全而設。
+		// 各處借用的 code 只是型別上相對貼切的成員，不代表情境真的是該 code 的語意：
+		// setTargetScore／setTimerDuration 只有 SCORING_STARTED 一個成員；
+		// startTimer 的 ALREADY_STARTED 隱含計時已在跑，與回合不存在矛盾，故用 NOT_CONFIGURED；
+		// swapMatchPlayer 與 submitScore 同樣借用 MATCH_NOT_FOUND。
 		if (state.round === null) {
 			return { ok: false, code: SUBMIT_SCORE_FAILURE_CODE.MATCH_NOT_FOUND, messageKey: "noActiveRound" };
 		}
