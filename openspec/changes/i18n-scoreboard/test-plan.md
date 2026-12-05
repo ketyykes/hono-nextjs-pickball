@@ -32,6 +32,7 @@
 | Test name | Scenario | Assertion | Why first | Tier |
 |-----------|----------|-----------|-----------|------|
 | 英文語系的隊伍面板顯示英文標籤、目標分數與贏球按鈕 | 英文面板與發球指示 | `en`、雙打、我方發球、我方 3 分、`label` 傳 `en.scoreboard.teams.us`：名稱行含「Us」與「Play to 11」；按鈕文字「Won rally +」；按鈕 accessible name 以「Rally to Us」開頭且含「3 points」；分數 `aria-label` 為「Us: 3 points」；無中日韓字元 → 實作前為中文即紅；同時刪除 `TeamPanel.tsx` 允許項目使守門轉紅 | golden path | unit |
+| 英文語系的隊伍面板分數為 1 分時使用單數 | 英文面板與發球指示 | `en`、我方 1 分：分數 `aria-label` 為「Us: 1 point」、按鈕 accessible name 含「1 point」而非「1 points」 → 實作前為中文即紅（tasks 4.1 紅燈紀錄；為補 plural 單數分支新增） | TDD 紅燈 | unit |
 | 中文語系的隊伍面板與變更前逐字相同 | 中文語系維持原文 | 預設語系、`label="我方"`、我方 0 分：名稱行含「 · 11 分制」；按鈕文字「贏這球 +」、accessible name「我方贏這一球，當前 0 分」；分數 `aria-label`「我方目前 0 分」 → 實作前即綠：**regression guard** | regression guard：搬字串時鎖住中文 | unit |
 | 英文語系的發球指示顯示發球員編號與英文場邊 | 英文面板與發球指示 | `en`：`servingTeamScore=3, serverNumber=2, showServerNumber=true` → 「Server #2 · Left court」；`servingTeamScore=4, showServerNumber=false` → 「Right court」 → 實作前紅 | golden path；鎖住 `#` 為字面字元 | unit |
 | 中文語系的發球指示與變更前逐字相同 | 中文語系維持原文 | 同上兩組輸入 → 「Server #2 · 左場」「右場」 → 實作前即綠：**regression guard** | regression guard | unit |

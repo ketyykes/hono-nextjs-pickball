@@ -152,7 +152,7 @@ key 結構（深度 ≤ 3）：
 ### Decision D7: 元件文案的 ICU 形狀
 
 **Choice**:
-- 隊伍、場邊、勝方一律以列舉值配 ICU `select`（`{team, select, us {...} other {...}}`），不傳已翻譯的隊名當參數。例外：`panel.scoreLabel` 與 `panel.winRallyLabel` 的 `{team}` 是 `TeamPanel` 收到的 `label` prop（`Scoreboard` 已用 `t("teams.us")` 翻好），因為面板是共用元件、只知道 label。
+- 隊伍、場邊、勝方一律以列舉值配 ICU `select`（`{team, select, us {...} other {...}}`），不傳已翻譯的隊名當參數。`panel.scoreLabel` 與 `panel.winRallyLabel` 也遵守此規則：`TeamPanel` 本來就有 `team` prop，兩個 key 以 `{team, select, us {…} other {…}}` 取隊名，傳 `team` 列舉值；`label` prop 只用於名稱行顯示（其唯一來源是 `Scoreboard` 的 `t("teams.us")`／`t("teams.them")`，無隊名、球員名等其他來源）。
 - 分數在 `scoreLabel`／`winRallyLabel` 英文用 `plural`（`{score, plural, one {# point} other {# points}}`）；中文維持「{score} 分」。
 - 數字參數（比分、發球員編號、場地編號、目標分數、解析度寬高、檔案大小 MB）一律用不帶格式的 `{x}`，輸出與現行 `${x}` 樣板相同、不分組：解析度 `1920` 若帶 `number` 會變 `1,920`；檔案大小現行為 `Math.round(...)` 直接輸出，帶 `number` 時超過 999 MB 會在中文多出千分位逗號而破壞逐字相同（720p／1080p 的碼率上限約 300／450 MB，但 iPhone 不保證遵守 `videoBitsPerSecond`）。計時 `elapsed`／`limit` 由既有 `formatClock` 產生 `mm:ss` 字串。
 - `LeaveConfirmDialog` 的兩種說明各為一則完整句子（`descriptionRecording`、`descriptionStopped`），不再以 `KEEP_NOTICE` 串接。
@@ -224,8 +224,8 @@ key 結構（深度 ≤ 3）：
 | `scoreboard.teams.them` | 對方 | Them |
 | `scoreboard.missingPlayer` | 已離開名單 | Left the roster |
 | `scoreboard.panel.targetScore` | {targetScore} 分制 | Play to {targetScore} |
-| `scoreboard.panel.scoreLabel` | {team}目前 {score} 分 | {team}: {score, plural, one {# point} other {# points}} |
-| `scoreboard.panel.winRallyLabel` | {team}贏這一球，當前 {score} 分 | Rally to {team}, {score, plural, one {# point} other {# points}} |
+| `scoreboard.panel.scoreLabel` | {team, select, us {我方} other {對方}}目前 {score} 分 | {team, select, us {Us} other {Them}}: {score, plural, one {# point} other {# points}} |
+| `scoreboard.panel.winRallyLabel` | {team, select, us {我方} other {對方}}贏這一球，當前 {score} 分 | Rally to {team, select, us {Us} other {Them}}, {score, plural, one {# point} other {# points}} |
 | `scoreboard.panel.winRally` | 贏這球 + | Won rally + |
 | `scoreboard.serve.withServer` | Server #{serverNumber} · {side, select, right {右場} other {左場}} | Server #{serverNumber} · {side, select, right {Right court} other {Left court}} |
 | `scoreboard.serve.sideOnly` | {side, select, right {右場} other {左場}} | {side, select, right {Right court} other {Left court}} |
@@ -289,14 +289,14 @@ key 結構（深度 ≤ 3）：
 | `recording.discardDialog.description` | 影片與字幕都會刪除，無法復原。 | The video and captions will be deleted. This can't be undone. |
 | `recording.discardDialog.cancel` | 取消 | Cancel |
 | `recording.discardDialog.confirm` | 放棄影片 | Discard video |
-| `recording.stopReason.limit` | 已達錄影時間上限，已自動停止 | Reached the recording time limit and stopped automatically |
-| `recording.stopReason.interrupted` | 錄影已中斷（離開了此頁面或相機被系統停止），已錄到的部分仍可存檔 | Recording was interrupted (you left this page or the system stopped the camera). You can still save what was recorded |
-| `recording.stopReason.leftPage` | 離開計分板時錄影已自動停止，已錄到的部分仍可存檔 | Recording stopped when you left the scoreboard. You can still save what was recorded |
-| `recording.cameraError.permissionDenied` | 無法使用相機或麥克風：請在瀏覽器的網站設定允許相機與麥克風後重試 | Can't use the camera or microphone. Allow both in your browser's site settings, then retry |
+| `recording.stopReason.limit` | 已達錄影時間上限，已自動停止 | Recording stopped automatically at the time limit. |
+| `recording.stopReason.interrupted` | 錄影已中斷（離開了此頁面或相機被系統停止），已錄到的部分仍可存檔 | Recording was interrupted (you left this page or the system stopped the camera). You can still save what was recorded. |
+| `recording.stopReason.leftPage` | 離開計分板時錄影已自動停止，已錄到的部分仍可存檔 | Recording stopped when you left the scoreboard. You can still save what was recorded. |
+| `recording.cameraError.permissionDenied` | 無法使用相機或麥克風：請在瀏覽器的網站設定允許相機與麥克風後重試 | Can't use the camera or microphone. Allow both in your browser's site settings, then retry. |
 | `recording.cameraError.notFound` | 找不到可用的相機 | No camera found |
-| `recording.cameraError.unknown` | 無法開啟相機，請重試 | Couldn't open the camera. Please retry |
-| `recording.support.insecureContext` | 錄影需要安全連線（https），請改用正式網址開啟 | Recording needs a secure (https) connection. Open the site's official address instead |
-| `recording.support.unsupportedBrowser` | 此瀏覽器不支援錄影，請改用 Safari 或 Chrome 開啟 | This browser doesn't support recording. Open the site in Safari or Chrome instead |
+| `recording.cameraError.unknown` | 無法開啟相機，請重試 | Couldn't open the camera. Please retry. |
+| `recording.support.insecureContext` | 錄影需要安全連線（https），請改用正式網址開啟 | Recording needs a secure (https) connection. Open the site from its https address instead. |
+| `recording.support.unsupportedBrowser` | 此瀏覽器不支援錄影，請改用 Safari 或 Chrome 開啟 | This browser doesn't support recording. Open the site in Safari or Chrome instead. |
 | `recording.leave.title` | 錄影尚未存檔 | Recording not saved |
 | `recording.leave.descriptionRecording` | 離開後錄影會停止。影片會暫時保留，回到計分板就能存檔；重新整理或關閉分頁則會遺失。 | Leaving stops the recording. The video is kept for now, so you can save it when you return to the scoreboard; refreshing or closing the tab will lose it. |
 | `recording.leave.descriptionStopped` | 影片會暫時保留，回到計分板就能存檔；重新整理或關閉分頁則會遺失。 | The video is kept for now, so you can save it when you return to the scoreboard; refreshing or closing the tab will lose it. |
