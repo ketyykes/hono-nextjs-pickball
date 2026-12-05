@@ -92,7 +92,7 @@
 |---|---|
 | `pnpm --dir <repo> -r exec tsc --noEmit` | exit 0 |
 | `pnpm --dir <repo>/nextjs-pickball lint`（雙鎖） | 0 errors，warning ≤ tasks 1.1 基線 |
-| `pnpm --dir <repo> test`（雙鎖） | 三個 workspace 全綠；前端檔數＝1.1 基線＋8、測試數＝基線＋13；後端、核心不變 |
+| `pnpm --dir <repo> test`（雙鎖） | 三個 workspace 全綠；前端檔數＝1.1 基線＋8、測試數＝基線＋14（含 verify 第 1 輪 S2 追加的 regression guard 1 個）；後端、核心不變 |
 | `rm -rf nextjs-pickball/.next && pnpm build`（雙鎖） | 前端路由表 `/[locale]/quiz` 兩語系仍為 ●；其餘與 1.1 相同 |
 | `playwright test --list tests/e2e/i18n/quiz.spec.ts` | 列出 4 條（`i18n` project） |
 | `git diff main --stat -- '*.test.ts' '*.test.tsx' 'nextjs-pickball/tests/**'` | 既有測試檔只有 `nextjs-pickball/hooks/useQuiz.test.ts`（16 行 `useQuiz()` → `useQuiz(QUESTION_BANK)`） |

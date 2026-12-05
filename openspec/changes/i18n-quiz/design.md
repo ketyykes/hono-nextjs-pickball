@@ -151,7 +151,7 @@
 | `data/quiz/questions.en.test.ts` | 英文模組不存在（匯入失敗） |
 | `data/quiz/question-bank.test.ts` | 選擇器模組不存在 |
 | `hooks/useQuiz.bank.test.ts` | `useQuiz` 忽略參數、仍從中文題庫抽題（測試題庫的 id 不在其中） |
-| `components/quiz/question-bank-imports.test.ts` | `hooks/useQuiz.ts` 以值匯入 `QUESTION_BANK` |
+| `components/quiz/question-bank-imports.test.ts` | `hooks/useQuiz.ts` 以值匯入 `QUESTION_BANK`（另一個 it「英文題庫只以型別匯入中文題庫」為 regression guard，verify 第 1 輪 S2） |
 | `i18n/client-namespaces-quiz.test.ts` | `CLIENT_NAMESPACES.quiz` 不存在 |
 | `components/quiz/QuestionCard.locale.test.tsx` | 英文 it：顯示中文；中文 it：**regression guard** |
 | `components/quiz/ResultScreen.locale.test.tsx` | 英文 it：顯示中文；中文 it：**regression guard** |
@@ -370,4 +370,10 @@ coordinator 直接修正。第 2 輪處置經確認正確（新 Scenario 錨點�
 
 - **S1**：execution-plan Stage 2 對照組（行內 `type` 須維持綠）與 OQ6「`questions.en.ts` 無測試守住」兩處歷史段落，句尾加註其後的變更，不改原文。
 - **S2**：Scenario「client 端只以型別匯入題庫模組」的 WHEN、test-plan 與本 design 受檢規則補上「動態 `import()`」，與測試實際涵蓋及英文題庫 Scenario 對稱。
+
+### 第 4 輪（0／0／1）
+
+第 3 輪處置經確認正確（四處「動態 `import()`」描述與測試一致，兩組 mutation 轉紅）。
+
+- **S1**（測試數與 tasks 紀錄未反映 verify 期間新增的 it）：test-plan 指令驗收改為「基線＋14」；tasks 7.2 條文加註（紀錄行保留 `b7be546b` 時點的歷史值）；tasks 7.6 前補 verify 期間 commit 一覽並標明兩個 regression guard；design 紅燈來源表 `question-bank-imports.test.ts` 列補註。只改 artifact。
 
