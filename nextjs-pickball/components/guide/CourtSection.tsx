@@ -1,13 +1,13 @@
 import { useLocale, useTranslations } from "next-intl";
 import { getGuideData } from "@/data/guide/guide-data";
 import { ComparisonTable } from "./shared/ComparisonTable";
+import { strong } from "./shared/rich-text";
 import { Section } from "./shared/Section";
 import { CourtDiagram } from "./CourtDiagram";
 
 export function CourtSection() {
 	const t = useTranslations("guide");
 	const { courtComparison } = getGuideData(useLocale());
-	const strong = (chunks: React.ReactNode) => <strong>{chunks}</strong>;
 
 	return (
 		<Section id="court" tag={t("court.tag")} title={t("court.title")}>

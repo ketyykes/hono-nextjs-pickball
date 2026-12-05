@@ -1,12 +1,12 @@
 import { useLocale, useTranslations } from "next-intl";
 import { getGuideData } from "@/data/guide/guide-data";
 import { MythRow } from "./shared/MythRow";
+import { strong } from "./shared/rich-text";
 import { Section } from "./shared/Section";
 
 export function KitchenSection() {
 	const t = useTranslations("guide");
 	const { kitchenMyths } = getGuideData(useLocale());
-	const strong = (chunks: React.ReactNode) => <strong>{chunks}</strong>;
 
 	return (
 		<Section id="kitchen" tag={t("kitchen.tag")} title={t("kitchen.title")}>

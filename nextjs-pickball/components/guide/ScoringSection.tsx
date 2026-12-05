@@ -1,11 +1,11 @@
 import { useTranslations } from "next-intl";
 import { HighlightBox } from "./shared/HighlightBox";
+import { strong } from "./shared/rich-text";
 import { Section } from "./shared/Section";
 import { TipCard } from "./shared/TipCard";
 
 export function ScoringSection() {
 	const t = useTranslations("guide");
-	const strong = (chunks: React.ReactNode) => <strong>{chunks}</strong>;
 
 	return (
 		<Section id="scoring" tag={t("scoring.tag")} title={t("scoring.title")}>

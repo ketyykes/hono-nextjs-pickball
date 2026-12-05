@@ -1,10 +1,10 @@
 import { useTranslations } from "next-intl";
+import { strong } from "./shared/rich-text";
 import { Section } from "./shared/Section";
 import { TipCard } from "./shared/TipCard";
 
 export function ServeSection() {
 	const t = useTranslations("guide");
-	const strong = (chunks: React.ReactNode) => <strong>{chunks}</strong>;
 
 	return (
 		<Section id="serve" tag={t("serve.tag")} title={t("serve.title")}>
