@@ -89,7 +89,8 @@ Depends on: §3
   - 綠燈：`QuestionCard.locale.test.tsx` `Test Files  1 passed (1)`、`Tests  2 passed (2)`；tsc exit 0
 - [x] 4.5 RED（TDD）：新增 `nextjs-pickball/components/quiz/ResultScreen.locale.test.tsx`，兩個 it 照 test-plan；單檔執行：英文 it 貼出紅燈；「中文語系下答對題數標籤不隨答對數改變」為 **regression guard**（誠實標註）
   - 紅燈：`Test Files  1 failed (1)`、`Tests  1 failed | 1 passed (2)`；英文 it 失敗於 `Unable to find an element with the text: Amazing! You're already a rules expert`（畫面仍為中文）；中文 it 實作前即綠，為 regression guard
-- [ ] 4.6 GREEN（TDD）：`components/quiz/ResultScreen.tsx` 以 `useTranslations("quiz")`：`getEncouragement` 改回傳 `{ key, Icon }`（門檻與圖示不變）、標籤 `t("result.scoreLabel", { count: correctCount })`、按鈕 `t("result.retry")`、連結 `t("result.backToGuide")`（`Link href="/"` 不變）；4.5 綠、既有 `components/quiz/ResultScreen.test.tsx` 綠（零修改）；tsc exit 0；commit（`test:` 4.5、`feat:` 4.6 各一）
+- [x] 4.6 GREEN（TDD）：`components/quiz/ResultScreen.tsx` 以 `useTranslations("quiz")`：`getEncouragement` 改回傳 `{ key, Icon }`（門檻與圖示不變）、標籤 `t("result.scoreLabel", { count: correctCount })`、按鈕 `t("result.retry")`、連結 `t("result.backToGuide")`（`Link href="/"` 不變）；4.5 綠、既有 `components/quiz/ResultScreen.test.tsx` 綠（零修改）；tsc exit 0；commit（`test:` 4.5、`feat:` 4.6 各一）
+  - 綠燈：`ResultScreen.locale.test.tsx`＋既有 `ResultScreen.test.tsx` `Test Files  2 passed (2)`、`Tests  3 passed (3)`；tsc exit 0
 - [ ] 4.7 E2E 驗收（合併前 gate）：新增 `nextjs-pickball/tests/e2e/i18n/quiz.spec.ts`，四個 test 名稱逐字照 test-plan（「英文測驗頁完整作答流程皆為英文且回到指南導向 /en」「英文測驗頁 HTML 只帶英文題庫，中文測驗頁只帶中文題庫」「測驗翻譯只序列化進測驗頁」「英文測驗頁在手機寬度不出現水平捲動」）；寫法照 design「E2E 與執行時機」（期望文字讀自 `@/messages/en.json` 與兩個題庫模組；console 監聽比照 `tests/e2e/specs/quiz.spec.ts`；手機寬度以 `test.use({ viewport: { width: 375, height: 667 } })` 放在獨立 `describe`）；
   **SHALL NOT 用 `waitForTimeout`**；只做 tsc 與 `playwright test --list tests/e2e/i18n/quiz.spec.ts`（列出 4 條，`i18n` project），**不執行**；commit（`test:`）
 - [ ] 4.8 REFACTOR：檢查 `QuestionCard`、`ResultScreen` 與兩支 locale 測試有無重複的取題或渲染樣板；無壞味道註記 skipped
