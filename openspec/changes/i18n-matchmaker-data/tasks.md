@@ -49,11 +49,11 @@
 
 Depends on: §1
 
-- [ ] 2.1 RED（TDD）：`nextjs-pickball/i18n/client-namespaces.test.ts`（既有測試變動第 14 項）的 `matchmaker` 期望陣列尾端追加 design Decision 1 的本棒四項（**it 名稱不改**），單檔執行貼出紅燈（`CLIENT_NAMESPACES` 尚未追加）；RED commit 只含該檔的期望值變動
-- [ ] 2.2 GREEN（TDD）：`messages/zh-TW.json`、`en.json` 新增 `matchmakerHistory`、`matchmakerStats`、`matchmakerData`、`matchmakerExport`，並在 L5 的 `matchmakerLabels` 追加 `notOnRoster`、`court`（`zh-TW` 值逐字取自盤點表各檔的現行字面量，含全形標點與空白；計數類以 ICU 簡單參數組成、渲染後與現行字串相同；`en` 依 design「英文文案」與術語表，計數用 `plural`；key 深度 ≤ 3）；`i18n/client-namespaces.ts` 追加本棒 namespace 並更新註解（`i18n/message-descriptor.ts` 沿用 L4 版本，不改）；2.1 綠，`messages/messages.test.ts` 綠；commit（`feat:`）
-- [ ] 2.3 驗收（指令）：兩段型別檢查 exit 0；`messages.test.ts`、`client-namespaces.test.ts`、`pick-messages.test.ts` 單檔綠；`en.json` 不含中日韓字元
+- [x] 2.1 RED（TDD）：`nextjs-pickball/i18n/client-namespaces.test.ts`（既有測試變動第 14 項）的 `matchmaker` 期望陣列尾端追加 design Decision 1 的本棒四項（**it 名稱不改**），單檔執行貼出紅燈（`CLIENT_NAMESPACES` 尚未追加）；RED commit 只含該檔的期望值變動
+- [x] 2.2 GREEN（TDD）：`messages/zh-TW.json`、`en.json` 新增 `matchmakerHistory`、`matchmakerStats`、`matchmakerData`、`matchmakerExport`，並在 L5 的 `matchmakerLabels` 追加 `notOnRoster`、`court`（`zh-TW` 值逐字取自盤點表各檔的現行字面量，含全形標點與空白；計數類以 ICU 簡單參數組成、渲染後與現行字串相同；`en` 依 design「英文文案」與術語表，計數用 `plural`；key 深度 ≤ 3）；`i18n/client-namespaces.ts` 追加本棒 namespace 並更新註解（`i18n/message-descriptor.ts` 沿用 L4 版本，不改）；2.1 綠，`messages/messages.test.ts` 綠；commit（`feat:`）
+- [x] 2.3 驗收（指令）：兩段型別檢查 exit 0；`messages.test.ts`、`client-namespaces.test.ts`、`pick-messages.test.ts` 單檔綠；`en.json` 不含中日韓字元
 
-> **A 組紀錄（leader）**：
+> **A 組紀錄（leader）**：RED `e4f0cfc`（只改 `client-namespaces.test.ts` 期望值 4 行，紅燈為 toEqual 差異，Stage 1 以 `git show e4f0cfc:…/client-namespaces.ts` 複驗為真）、GREEN `c1acb2a`、修正 `42fe7a9`（en 三則句尾句點與範圍註解）。四個 namespace 共 112 個葉值，zh 非 ICU 值 94 則逐字出現在 `main` 原始碼、18 則 ICU 值以 `createTranslator` 渲染與原組字結果逐字相同（每個 select／plural 分支皆渲染）。Stage 1（sonnet）APPROVED；Stage 2（opus）第 1 輪 CHANGES_REQUESTED（en 句點一致性），修正後複審 APPROVED。Stage 2 獨立 mutation 22 次：已知缺口——新 namespace 誤加進 `shell` 只有 E2E 守、ICU select 分支名／語法與 zh 標點在 A 組階段無單元守門（分別交 F 組補分支斷言、E 組補中文 regression guard）。新譯名：match scoreboard（場次計分板）、match record（歷史筆數）、repeat-pairing signatures（重複配對簽章）、point-by-point scoring（逐球計分），已列入 Open Questions 待 coordinator 補術語表。
 
 ## 3. CSV 詞彙與歷史 CSV（B 組）
 
