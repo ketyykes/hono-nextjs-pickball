@@ -65,7 +65,7 @@ export const QUESTION_BANK_EN: readonly Question[] = [
     text: "At the moment the serve is hit, neither of the server's feet may touch the baseline or the court.",
     correct: true,
     explanation:
-      'At the moment the serve is hit, at least one foot must be on the ground behind the baseline, neither foot may touch the baseline or the court, and neither foot may be outside the imaginary extensions of the sideline and centerline (touching an extension itself is legal).',
+      'At the moment the serve is hit, at least one foot must be on the ground behind the baseline, neither foot may touch the baseline or the court, and neither foot may touch the ground outside the imaginary extensions of the sideline and centerline (touching an extension itself is legal).',
   },
   {
     id: 'serve-03',

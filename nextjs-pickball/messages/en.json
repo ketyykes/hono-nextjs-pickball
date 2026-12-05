@@ -249,9 +249,9 @@
       "tag": "Serving Rules",
       "title": "Serve underhand, and you get only one try",
       "p1": "You get only one serve attempt; there is no second attempt (unlike tennis). A volley serve (hitting the ball before it bounces) must be hit <strong>underhand</strong>, which means meeting three requirements at contact: the paddle must be moving in a clear upward arc, the ball must be no higher than the waist, and the highest point of the paddle head must not be above the highest part of the wrist joint.",
-      "p2": "At the moment the serve is hit, at least one foot must be on the ground behind the baseline, neither foot may touch the baseline or the court, and neither foot may be outside the imaginary extensions of the sideline and centerline. The serve must go to the <strong>diagonally opposite service court</strong> and may not land in the Kitchen or touch the Kitchen line.",
+      "p2": "At the moment the serve is hit, at least one foot must be on the ground behind the baseline, neither foot may touch the baseline or the court, and neither foot may touch the ground outside the imaginary extensions of the sideline and centerline. The serve must go to the <strong>diagonally opposite service court</strong> and may not land in the Kitchen or touch the Kitchen line.",
       "tipLabel": "Beginner-friendly option",
-      "tip": "The <strong>drop serve</strong> is now a permanent legal option. Just drop the ball, let it bounce (as many times as you like), then hit it; none of the three swing requirements above apply, which makes serving much easier for beginners.",
+      "tip": "The <strong>drop serve</strong> is now a permanent legal option. Just drop the ball, let it bounce (as many times as you like), then hit it; none of the three requirements above apply, which makes serving much easier for beginners.",
       "p3": "<strong>Doubles serving rotation</strong> confuses many beginners. At the start of each game, only one player on the first serving team gets to serve (counted as the second server), so the score is called starting at 0-0-2. After that, each time a team wins back the serve, both partners serve in turn. The first server starts on the right, and partners swap left and right positions after each point they win.",
       "p4": "<strong>Singles</strong> is much simpler: serve from the right when your score is even and from the left when it is odd."
     },
@@ -266,7 +266,7 @@
       "calloutRule": "The score must be called before every serve; serving without calling it is a fault.",
       "p2": "A standard game is played to <strong>11 points</strong>, and you must <strong>win by 2</strong>. Tournaments may play to 15 or 21 points, but you must still win by 2. There is no point cap: at 10-10, play continues until one side leads by 2.",
       "tipLabel": "New rule",
-      "tip": "<strong>Rally scoring</strong> has been added as an optional rule: the winner of every rally scores a point, including the game-winning point. It is a provisional rule for singles and doubles; tournament directors decide whether to use it, though some events (such as double-elimination doubles and the national championships) may not."
+      "tip": "<strong>Rally scoring</strong> has been added as an optional rule: the winner of every rally scores a point, including the game-winning point. It is a provisional rule for singles and doubles; tournament directors decide whether to use it, though some events (such as double-elimination doubles and the USA Pickleball National Championships) may not."
     },
     "fouls": {
       "tag": "Faults and Violations",
