@@ -4,8 +4,9 @@
 
 ### Requirement: 英文語系的資料工具頁
 
-英文語系下，資料頁的標題與說明、`JsonBackupSection`、`HistoryCsvSection`、`RosterCsvImportSection`、`LocalDataImportSection`、`ClearLocalDataSection`、`ClearLocalDataDialog` 與參賽者頁的 `LocalImportNotice` SHALL 以 `messages/en.json` 的 `matchmakerData` namespace 呈現英文，除使用者資料外的可見文字 SHALL NOT 含中日韓字元；中文語系文案與本 change 前逐字相同，版面、`role`、`data-testid` 不變。
+英文語系下，資料頁的標題與說明、`JsonBackupSection`、`HistoryCsvSection`、`RosterCsvImportSection`、`LocalDataImportSection`、`ClearLocalDataSection`、`ClearLocalDataDialog` 與參賽者頁的 `LocalImportNotice` SHALL 以 `matchmakerData` namespace 呈現英文，除使用者資料外的可見文字 SHALL NOT 含中日韓字元；中文語系文案與本 change 前逐字相同，版面、`role`、`data-testid` 不變。
 備份還原、名單寫入與名單 CSV 缺少標題欄的失敗 SHALL 經 `describeError` 依錯誤碼呈現，元件 SHALL NOT 直接顯示核心 `message`。
+主 spec 所稱 `REMOTE_TRANSFER_MESSAGES.*`、`LOCAL_IMPORT_MESSAGES.*` 即對應 key 的 `zh-TW` 值（常數見 `tests/zh-text/`）。
 
 #### Scenario: 英文語系的資料頁標題與各區塊標題
 
@@ -95,7 +96,7 @@
 ### Requirement: 名單 CSV 匯入同時接受中英標題
 
 `parseRosterCsv` 比對標題時 SHALL 在 trim 並轉小寫後同時接受 `zh-TW` 與 `en` 詞彙的欄名（`en` 為 `Name`、`Gender`、`Rating`、`Color start`、`Color end`），兩套可混用，結果與介面語系無關；性別寫法沿用主 spec 的中英對照。
-逐列錯誤的 `column` SHALL 為檔案中實際的標題文字，`reason` 為翻譯 key。缺少必填標題欄時，失敗結果 SHALL 帶 `errorCode: "transfer.missingRosterCsvHeaders"` 與語言中立的 `missingFields`，元件以目前語系的欄名組成 `headers` 參數；`zh-TW` 顯示結果與核心 `message` 逐字相同。
+逐列錯誤的 `column` SHALL 為檔案中實際的標題文字，`reason` 為翻譯 key；主 spec 中 `parseRosterCsv` 所稱「繁體中文原因」指 `reason` 以 `zh-TW` 渲染的結果。缺少必填標題欄時，失敗結果 SHALL 帶 `errorCode: "transfer.missingRosterCsvHeaders"` 與語言中立的 `missingFields`，元件以目前語系的欄名組成 `headers` 參數；`zh-TW` 顯示結果與核心 `message` 逐字相同。
 
 #### Scenario: 英文與混用標題皆可解析
 

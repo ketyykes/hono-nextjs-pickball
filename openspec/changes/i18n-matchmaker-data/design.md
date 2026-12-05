@@ -212,6 +212,13 @@
 
 **Choice**：data-transfer、match-history、player-stats、visual-export 一律 ADDED；需要調整既有主 Requirement 意義之處（「歷史賽果的 CSV 匯出」的中文標題、「統計頁的路由與呈現」的 `labels.ts` 具名常數、「匯出內容的組成」的 App 名稱具名常數）在 ADDED 本文明寫「主 spec 所稱 X 即 `zh-TW` 的值」或「自本 change 起改由翻譯檔提供」。
 
+**落實（verify 第 1 輪補齊）**：
+- data-transfer「英文語系的資料工具頁」：主 spec 所稱 `REMOTE_TRANSFER_MESSAGES.*`、`LOCAL_IMPORT_MESSAGES.*` 即對應 key 的 `zh-TW` 值（常數見 `tests/zh-text/`）。原擬放在「匯入匯出結果以翻譯 key 回傳」，但該 Requirement 本文已 483 字、加句即超過 500 字上限，改放在描述「元件顯示什麼」的這條（主 spec 對兩組常數的引用多為「元件顯示 X」）；為騰出字數，同條本文把「`messages/en.json` 的 `matchmakerData` namespace」縮為「`matchmakerData` namespace」（語意不變，各 Scenario 仍逐條寫明 `messages/en.json`）。
+- data-transfer「名單 CSV 匯入同時接受中英標題」：主 spec 中 `parseRosterCsv` 所稱「繁體中文原因」指 `reason` 以 `zh-TW` 渲染的結果。
+- visual-export「英文語系的匯出圖、列印版與匯出入口」：主 spec「匯出內容的組成」所稱以具名常數提供的 App 名稱與介面文字，自本 change 起由注入的文字物件（`createExportSceneText`）提供，`buildExportScene` 的輸入為回合、名單與該文字物件。
+- 「歷史賽果的 CSV 匯出」的中文標題：已在 data-transfer「歷史 CSV 依匯出當下的語系輸出」寫明為 `zh-TW` 的值（apply 前即有）。
+- 四條本文字數（validator 算法：去空行、逐行 trim 後以換行連接）依序為 495、425、500、484，`openspec validate --strict` 通過。
+
 **Rationale**：這些主 Requirement 本文為 455～1460 字，MODIFIED 必須貼全文，`openspec validate --strict` 對本文超過 500 字報錯（propose 時以暫存 delta 實測：`Requirement text is very long (>500 characters)`，exit 1）。主 spec 的句子在中文語系下仍為真，ADDED 只補英文語系與來源變更。
 
 **Alternatives considered**：MODIFIED 並拆短主 Requirement：等於改寫他棒與歷史 change 定下的規格，範圍失控。

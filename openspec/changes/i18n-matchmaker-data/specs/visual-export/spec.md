@@ -6,6 +6,7 @@
 
 `buildExportScene(round, players, text)` SHALL 由呼叫端注入文字物件（`components/matchmaker/export-scene-text.ts` 的 `createExportSceneText(t)` 以 `matchmakerExport` 產生），提供 App 名稱、標題、場地標示、比分狀態與已離開名單的替代姓名；`lib/matchmaker/export-scene.ts` 與 `scene-canvas.ts` SHALL NOT 含介面文字，`ExportCourt` 新增 `label` 供畫布繪製。
 `PrintSheet`、`ExportActions` 與列印被阻擋提示 SHALL 依語系呈現；`zh-TW` 的標題、狀態、場地標示與提示與本 change 前逐字相同。英文標題 MUST 在 800px 畫布內完整繪製。
+主 spec「匯出內容的組成」所稱以具名常數提供的 App 名稱與介面文字，自本 change 起由此文字物件提供，`buildExportScene` 的輸入為回合、名單與該文字物件。
 
 #### Scenario: 英文語系的匯出內容文字
 
