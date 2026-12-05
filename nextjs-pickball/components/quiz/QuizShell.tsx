@@ -1,10 +1,15 @@
 "use client";
 
 import { useQuiz } from "@/hooks/useQuiz";
+import type { Question } from "@/data/quiz/questions";
 import { QuestionCard } from "@/components/quiz/QuestionCard";
 import { ResultScreen } from "@/components/quiz/ResultScreen";
 
-export function QuizShell() {
+interface QuizShellProps {
+	questionBank: readonly Question[];
+}
+
+export function QuizShell({ questionBank }: QuizShellProps) {
 	const {
 		questions,
 		currentIndex,
@@ -14,7 +19,7 @@ export function QuizShell() {
 		selectOption,
 		nextQuestion,
 		restart,
-	} = useQuiz();
+	} = useQuiz(questionBank);
 
 	const total = questions.length;
 	const correctCount = answers.filter(Boolean).length;

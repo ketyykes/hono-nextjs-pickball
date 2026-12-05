@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { QUESTION_BANK } from "@/data/quiz/questions";
-import type { ShuffledQuestion, MultipleChoiceQuestion } from "@/data/quiz/questions";
+// 題庫只能以型別匯入：題庫由呼叫端（server 端頁面依語系選定）傳入，
+// 否則所有語系的題庫都會被打進 client bundle。
+import type { Question, ShuffledQuestion, MultipleChoiceQuestion } from "@/data/quiz/questions";
 
 const QUIZ_SIZE = 10;
 
@@ -16,12 +17,12 @@ function shuffleArray<T>(arr: T[]): T[] {
 }
 
 /**
- * 從題庫抽 QUIZ_SIZE 題並洗牌：
+ * 從傳入的題庫抽 QUIZ_SIZE 題並洗牌：
  * - multiple-choice：選項 Fisher-Yates 洗牌，shuffledCorrectIndex 同步更新。
- * - true-false：選項固定為 ["正確", "錯誤"]，shuffledCorrectIndex = correct ? 0 : 1。
+ * - true-false：選項固定為「正確在前、錯誤在後」（文字由 QuestionCard 依語系帶入），shuffledCorrectIndex = correct ? 0 : 1。
  */
-function buildShuffledQuestions(): ShuffledQuestion[] {
-	const picked = shuffleArray([...QUESTION_BANK]).slice(0, QUIZ_SIZE);
+function buildShuffledQuestions(bank: readonly Question[]): ShuffledQuestion[] {
+	const picked = shuffleArray([...bank]).slice(0, QUIZ_SIZE);
 	return picked.map((q) => {
 		if (q.type === "true-false") {
 			return { ...q, shuffledCorrectIndex: q.correct ? 0 : 1 };
@@ -45,9 +46,9 @@ interface QuizState {
 	answers: boolean[];
 }
 
-function createInitialState(): QuizState {
+function createInitialState(bank: readonly Question[]): QuizState {
 	return {
-		questions: buildShuffledQuestions(),
+		questions: buildShuffledQuestions(bank),
 		currentIndex: 0,
 		phase: "answering",
 		selectedOption: null,
@@ -66,8 +67,9 @@ export interface UseQuizReturn {
 	restart: () => void;
 }
 
-export function useQuiz(): UseQuizReturn {
-	const [state, setState] = useState<QuizState>(createInitialState);
+// bank 視為掛載期間不變：換語系會重新掛載整棵測驗樹，所以不另寫「bank 改變時重抽」。
+export function useQuiz(bank: readonly Question[]): UseQuizReturn {
+	const [state, setState] = useState<QuizState>(() => createInitialState(bank));
 
 	function selectOption(index: number) {
 		// guard 必須讀 updater 內最新的 s.phase，避免同一 render 的 closure 連呼時漏擋。
@@ -98,7 +100,7 @@ export function useQuiz(): UseQuizReturn {
 	}
 
 	function restart() {
-		setState(createInitialState);
+		setState(() => createInitialState(bank));
 	}
 
 	return {

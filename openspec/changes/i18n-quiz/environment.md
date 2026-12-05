@@ -38,7 +38,15 @@ python3 /Users/m2_24gb/Desktop/project/mini4wd/app/scripts/heavy.py --label next
 
 - **Baseline tests**：（apply tasks 1.1 回填：分支起點的 `pnpm test` 三組檔數／測試數、`pnpm -r exec tsc --noEmit`、lint errors／warnings、`playwright test --list` 各 project 數量、清 `.next` 後 `pnpm build` 的前端路由表、`pnpm install` 後 lockfile 是否零變動）
   - propose 時參考值（`main@56dcc98`，L3 合併後的 runbook 品質基線）：前端 166 檔／1326 測試、後端 29／240、核心 13／36；E2E 949 tests（i18n 26）；L4～L7 合併後會增加，以 1.1 實測為準
-- **Initial commit hash**：（apply tasks 1.1 回填：分支建立時的 `main` HEAD，須含 L7 的合併與封存）
+  - **apply 1.1 實測（2026-12-06，`change/i18n-quiz@31300111`，雙鎖下執行）**：
+    - `pnpm install`：Done，`git status --porcelain` 無輸出（lockfile 零變動）
+    - `pnpm test`：前端 235 檔／1478 測試、後端 29／240、核心 13／36，全綠
+    - `pnpm -r exec tsc --noEmit`：exit 0
+    - `lint`：0 errors／3 warnings（`_correctIndex`、`_arg` ×2，皆既有）
+    - `playwright test --list`：982 tests in 43 files（chromium／firefox／webkit／mobile-chrome／mobile-safari 各 173、user-data 49、recording 11、i18n 57）
+    - 清 `.next` 後 `pnpm build` exit 0，前端路由表：ƒ `/_not-found`；● `/[locale]`（`/zh-TW`、`/en`）；ƒ `/[locale]/health`；● `/[locale]/login`、`/[locale]/matchmaker`、`/[locale]/matchmaker/{data,history,players,stats}`、`/[locale]/quiz`、`/[locale]/tour`（各兩語系）；ƒ `/[locale]/scoreboard`、`/api/[[...route]]`、Proxy (Middleware)
+    - build 產物 gzip（題庫移入 RSC payload 前的對照）：`zh-TW/quiz.html` 14,726 B（gzip 4,048）、`en/quiz.html` 15,063 B（gzip 4,005）；`zh-TW/quiz.rsc` gzip 2,713、`en/quiz.rsc` gzip 2,658；含中文題庫的 client chunk 14,002 B（gzip 5,598）
+- **Initial commit hash**：`31300111`（`main` HEAD，含 L7 合併 `423e2979` 與封存 `175cfb16`）
 - **Worktree path** (absolute): `/Users/m2_24gb/Desktop/project/nextjs-pickball`（主 repo，非 linked worktree）
 
 ## Teardown

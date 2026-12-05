@@ -124,7 +124,7 @@
 - 規則用語對照 USA Pickleball 官方規則書；譯名一律依 runbook「術語表」（含「Wave 3 追加」與「術語整合」定案），本棒用到的條目見「術語對照」節。
 - **單位逐項對譯、不改數值**：`公尺`→`m`、`英尺`→`ft`、`公分`→`cm`、`英吋`→`in`；選項與含 `×` 的尺寸算式（如 `20 ft × 44 ft`、`20 × 44 ft`）用縮寫，解說中以單一數值敘述長度時寫全字 `feet`／`inches`（如 `7 feet`、`34 inches`），公制一律縮寫。選項只換單位不換算，避免只有正解寫英制而洩漏答案。
 - **廚房（非截擊區）**：依術語表「Kitchen 全稱規則」，題目隨機出現，閱讀單位為**每一題**（題目、選項、解說合計；Wave 3 裁定接受「每一題至少一次」）：每題提到 Kitchen（含 `Kitchen line`）時至少一處寫全稱 `the Kitchen (Non-Volley Zone)`，優先放題目，題目沒提到則放選項或解說，其餘寫 `the Kitchen`；同時提到兩個名稱時 Kitchen 在前。選項會洗牌，全稱不保證出現在同題的第一處，屬裁定接受的取捨。
-- **「方」與「隊」**：中文「發球方／接球方」譯 serving side／receiving side，只有中文明寫「隊」時才用 team（術語整合裁定 2）；「換邊發球」一律 side out；「落地球」在規則語境寫 a ball that has bounced／hit off the bounce，不寫 groundstroke（groundstroke 只用於 L7 擊球術語卡）；規則語境的「回合」為 rally，與對戰分配的 round 不同。
+- **「方」與「隊」**：中文「發球方／接球方」譯 serving side／receiving side，只有中文明寫「隊」時才用 team（術語整合裁定 2）；「換邊發球」在一般語境為 side out，**規則題的發球失誤結果譯 loss of serve**（雙打第一發球員失誤只換第二發球員，不是 side out；verify 第 1 輪 W1）；「落地球」在規則語境寫 a ball that has bounced／hit off the bounce，不寫 groundstroke（groundstroke 只用於 L7 擊球術語卡）；規則語境的「回合」為 rally，與對戰分配的 round 不同。
 - 題目中的英文原文括注（如「讓球（Let serve）」「截擊（Volley）」）在英文版直接寫英文術語，不重複括注。
 - 全文見「英文題庫（逐字稿）」，Implementer 逐字照抄；Stage 1 逐題核對與中文語意一致（特別是是非題的真假不可翻反）。
 
@@ -151,14 +151,14 @@
 | `data/quiz/questions.en.test.ts` | 英文模組不存在（匯入失敗） |
 | `data/quiz/question-bank.test.ts` | 選擇器模組不存在 |
 | `hooks/useQuiz.bank.test.ts` | `useQuiz` 忽略參數、仍從中文題庫抽題（測試題庫的 id 不在其中） |
-| `components/quiz/question-bank-imports.test.ts` | `hooks/useQuiz.ts` 以值匯入 `QUESTION_BANK` |
+| `components/quiz/question-bank-imports.test.ts` | `hooks/useQuiz.ts` 以值匯入 `QUESTION_BANK`（另一個 it「英文題庫只以型別匯入中文題庫」為 regression guard，verify 第 1 輪 S2） |
 | `i18n/client-namespaces-quiz.test.ts` | `CLIENT_NAMESPACES.quiz` 不存在 |
 | `components/quiz/QuestionCard.locale.test.tsx` | 英文 it：顯示中文；中文 it：**regression guard** |
 | `components/quiz/ResultScreen.locale.test.tsx` | 英文 it：顯示中文；中文 it：**regression guard** |
 | `i18n/hardcoded-han-quiz.test.ts` | 三個 `i18n-quiz` 項目仍在 |
 
 - `useQuiz.bank.test.ts` 的測試題庫在檔內以程式產生 12 題（id `fixture-01`～`fixture-12`，單選與是非各半），不依賴任一語系的題庫內容。
-- `question-bank-imports.test.ts` 的受檢檔：`hooks/useQuiz.ts`、`app/[locale]/quiz/QuizClient.tsx`、`components/quiz/` 下所有非測試 `.ts`／`.tsx`（以目錄走訪，日後新增元件自動納入）；模組路徑以 `@/data/quiz/` 開頭或相對路徑解析後落在 `data/quiz/` 即受檢；`import type …` 或每個具名匯入皆帶 `type` 才算合格，`export … from` 指向題庫一律違規。
+- `question-bank-imports.test.ts` 的受檢檔：`hooks/useQuiz.ts`、`app/[locale]/quiz/QuizClient.tsx`、`components/quiz/` 下所有非測試 `.ts`／`.tsx`（以目錄走訪，日後新增元件自動納入）；模組路徑以 `@/data/quiz/` 開頭或相對路徑解析後落在 `data/quiz/` 即受檢；動態 `import()` 指向題庫同樣違規；只有整句 `import type …` 算合格（`import { type X }` 在 `verbatimModuleSyntax` 下仍輸出 `import {} from`，模組照樣載入；與 L7 `client-data-imports.test.ts` 一致，verify 第 2 輪 W1 收緊），`export … from` 指向題庫一律違規。
 - 英文元件測試以 `setTestLocale("en")`（`tests/i18n-mock.ts`）切語系，期望值讀自 `@/messages/en.json`（`QuestionCard` 的「Question 3 of 10」「Explanation: 」等以字面值寫死，同時守住譯文）；`CJK_PATTERN` 取自 `tests/cjk.ts`。替身的 `Link` 不補 `/en` 前綴（`nextjs-pickball/CLAUDE.md` 已知落差），「回到指南」導向 `/en` 由 E2E 驗收。
 - `messages.test.ts`（key 與 ICU 參數一致、en 無中日韓字元）在 4.2 隨翻譯一起加入時全程綠，屬 regression guard；它是 ICU 參數名稱不一致的唯一守門。
 - 純呈現的 `QuizShell`、`QuizClient` 與入口 `page.tsx` 屬 TDD 例外層，以 E2E 與 tsc 驗收。
@@ -192,8 +192,8 @@ UI 文案見上方「key 與 ICU」表；題庫見下節。兩者合計的術語
 | serve-02 | true-false | When serving, both of the server's feet must be behind the baseline without touching it. | — | true | When serving, both feet must stay behind the baseline and must not touch or cross the baseline or the imaginary extension of the centerline until the ball is struck. |
 | serve-03 | multiple-choice | Where must a serve land to be valid? | The diagonally opposite service court (beyond the Kitchen)／Anywhere on the opponents' side／Inside the Kitchen／Behind the baseline | 0 | A serve must land in the diagonally opposite service court and must not land in the Kitchen (Non-Volley Zone) or on its lines. |
 | serve-04 | true-false | Under the official rules since 2021, a serve that touches the top of the net and lands in the correct service court is good, and play continues. | — | true | USA Pickleball eliminated the let serve rule in January 2021: a serve that touches the net and lands in the correct service court is in play, and the serve is no longer replayed. |
-| serve-05 | multiple-choice | A serve lands on the Kitchen line. What is the result? | Fault, side out／In, play continues／Let, replay the serve／Point | 0 | A serve that lands on any line of the Kitchen (Non-Volley Zone), including the Kitchen line, counts as landing in the Kitchen. It is a service fault and a side out. |
-| score-01 | multiple-choice | In traditional (side-out) scoring, which side can score points? | Only the serving side／Only the receiving side／Either side／The referee decides | 0 | In traditional (side-out) scoring, only the serving side can score. When the receiving side wins a rally, it only wins the serve, not a point. |
+| serve-05 | multiple-choice | A serve lands on the Kitchen line. What is the result? | Fault, loss of serve／In, play continues／Let, replay the serve／Point | 0 | A serve that lands on any line of the Kitchen (Non-Volley Zone), including the Kitchen line, counts as landing in the Kitchen. It is a service fault, and the server loses the serve. |
+| score-01 | multiple-choice | In traditional (side-out) scoring, which side can score points? | Only the serving side／Only the receiving side／Either side／The referee decides | 0 | In traditional (side-out) scoring, only the serving side can score. When the receiving side wins a rally, it does not score a point; at most, it earns the serve. |
 | score-02 | multiple-choice | How many points does a pickleball game usually go to (winning by 2)? | 11 points／15 points／21 points／9 points | 0 | Standard games are played to 11 points, and you must lead by at least 2 points to win. Some tournaments play to 15 or 21. |
 | score-03 | true-false | In doubles, the score is called as three numbers, for example "5-3-2". | — | true | The doubles score is called as "serving side score – receiving side score – server number". For example, "5-3-2" means the serving side has 5, the receiving side has 3, and server 2 is serving. |
 | score-04 | multiple-choice | In a doubles score call, what does the third number mean? | The server number (1 or 2)／The current game number／A handicap／The number of side switches | 0 | The third number is the server number. Each team has a server 1 and a server 2: server 1 serves first, server 2 serves after server 1 loses the serve, and when server 2 also loses it, it is a side out. |
@@ -208,7 +208,7 @@ UI 文案見上方「key 與 ICU」表；題庫見下節。兩者合計的術語
 | equip-04 | true-false | Outdoor balls have smaller and more numerous holes than indoor balls, making them more resistant to wind. | — | true | Outdoor balls have smaller, more numerous holes, which reduce drag and the effect of wind. Indoor balls have larger holes and a softer body, suited to indoor courts with wooden floors. |
 | two-bounce-01 | true-false | After the serve, the receiving side must let the ball bounce before hitting it and may not volley it. | — | true | The Two-Bounce Rule requires the receiving side to let the serve bounce before hitting it. This is mandatory. |
 | two-bounce-02 | true-false | The Two-Bounce Rule applies only to the receiving side, so the serving side may volley the return. | — | false | The Two-Bounce Rule applies to both sides: the receiving side must let the serve bounce, and the serving side must also let the return bounce before hitting it. After that, both sides may volley freely. |
-| two-bounce-03 | multiple-choice | Which statement correctly describes the Two-Bounce Rule? | After the serve, the receiving side and the serving side must each let the ball bounce once before anyone may volley／Every ball in a rally must bounce twice before it is hit／It applies only to the serve; later shots are not restricted／The receiving side must let the ball bounce twice before returning it | 0 | The Two-Bounce Rule means the first two shots must be hit off the bounce: the receiving side lets the serve bounce, then the serving side lets the return bounce. After that, both sides may volley. |
+| two-bounce-03 | multiple-choice | Which statement correctly describes the Two-Bounce Rule? | After the serve, the receiving side and the serving side must each let the ball bounce once before anyone may volley／Every ball in a rally must bounce twice before it is hit／It applies only to the serve; later shots are not restricted／The receiving side must let the ball bounce twice before returning it | 0 | The Two-Bounce Rule means the first two shots of every rally (the serve and the return) must bounce before they are hit: the receiving side lets the serve bounce, then the serving side lets the return bounce. After that, both sides may volley. |
 
 註：表格中的 `／` 只是本文件分隔選項的符號，不屬於任何選項文字。
 
@@ -240,7 +240,7 @@ UI 文案見上方「key 與 ICU」表；題庫見下節。兩者合計的術語
 | 下手發球 | underhand serve | |
 | 讓球（Let serve） | let serve | 2021 年起廢除 |
 | 發球失誤 | service fault | 泛指失誤用 fault |
-| 換邊發球（失去發球權） | side out | 句中小寫 |
+| 換邊發球（失去發球權） | side out | 句中小寫；規則題「發球失誤，換邊發球」的結果譯 loss of serve（verify 第 1 輪 W1） |
 | 犯規／違規 | fault／violation | 規則書以 fault 為主 |
 | 界內 | in／in bounds | |
 | 回合（一來一往的攻防） | rally | 對戰分配機的輪次才是 round（術語整合裁定 7） |
@@ -318,6 +318,62 @@ propose 時以 `grep -rln` 掃 `nextjs-pickball/` 下所有測試檔與 E2E spec
 
 1. **（已結案，Wave 3 交叉檢查）資料模組命名**：定案 `data/quiz/questions.en.ts`／`QUESTION_BANK_EN`／`data/quiz/question-bank.ts` 的 `getQuestionBank(locale)`，與 L5（`skillLevels.en.ts`／`skillLevelsEn`）、L7（`data/guide/*.en.ts`＋`guide-data.ts` 的 `getGuideData(locale)`）同一套慣例；L7 已放棄子目錄 `data/guide/en/` 寫法。§1.2 只核對 L5、L7 合併後的實際寫法，不一致時停下回報。
 2. **（已結案，Wave 3 交叉檢查）i18n MODIFIED 的寫法**：全波採 L7 結構——本文只寫原則、範圍清單在 Scenario「登記的範圍」。本 delta 已改以 L7 草稿為底（本文不動），只在「登記的範圍」追加 `quiz`、範圍總數由六改七，並附「quiz 範圍只含 quiz namespace」「測驗翻譯只進入測驗頁」兩個 Scenario；「errors 只登記在對戰分配範圍」不改（既有測試走訪 matchmaker 以外所有範圍，自動涵蓋 `quiz`）。L4～L6 在同一 Requirement 追加的 Scenario 已依 Wave 3 交叉檢查併入本 delta（L7 delta 同），本棒 §1.2 以 L7 封存後的主 spec 原文重寫時一併保留。
-3. **（已結案，Wave 3 術語整合）新譯名收錄**：已收錄進 runbook 術語表「Wave 3 追加」；「落地球」規則語境用 a ball that has bounced／off the bounce（L7 擊球術語卡才用 groundstroke）、「回合」規則語境為 rally、「發球方／接球方」為 serving side／receiving side。審查時依術語表修正逐字稿 5 處（serve-05、score-04 解說改用 side out 與 each team；foul-01 解說補 Kitchen 全稱；foul-02 選項與 two-bounce-03 解說改用落地球的定案譯法）。中文只有 `other` 的 plural、英文 `Explanation: ` 結尾空白、Kitchen 全稱以「每一題」至少一次，皆經 Wave 3 裁定接受。
-4. **（leader，apply §1.3 回填）** Context7 查證結論。
-5. **（leader，apply §1.2 回填）** 對齊 `main` 的結果（L4～L7 合併後的 `client-namespaces.ts`、允許清單、i18n 主 spec 原文、`nextjs-pickball/CLAUDE.md`、盤點行號）。
+3. **（已結案，Wave 3 術語整合）新譯名收錄**：已收錄進 runbook 術語表「Wave 3 追加」；「落地球」規則語境用 a ball that has bounced／off the bounce（L7 擊球術語卡才用 groundstroke）、「回合」規則語境為 rally、「發球方／接球方」為 serving side／receiving side。審查時依術語表修正逐字稿 5 處（serve-05、score-04 解說改用 side out 與 each team；foul-01 解說補 Kitchen 全稱；foul-02 選項與 two-bounce-03 解說改用落地球的定案譯法）。中文只有 `other` 的 plural、英文 `Explanation: ` 結尾空白、Kitchen 全稱以「每一題」至少一次，皆經 Wave 3 裁定接受。（其後 serve-05 於 verify 第 1 輪 W1 改為 loss of serve）
+4. **（leader，apply §1.3 回填，2026-12-06）** Context7 查證結論——**三項皆與 design 一致，不需改設計**。專案版本 next-intl 4.16.3、next 16.2.9（Context7 `/amannn/next-intl` 未收錄 4.16.3 專屬版本，回傳現行文件；以下以實跑補強）：
+   - ① **ICU**：文件說明 plural 依 `Intl.PluralRules` 選類別（中文只有一種形式、英文 `one`／`other`）。以 repo 外暫存檔 `/tmp/l8-icu/check.mjs`（不 commit）用 next-intl 套件內的 `createTranslator`（`onError` 直接丟出）實跑：zh `{count, plural, other {答對題數}}` 在 `count` 0／1／6／9／10 皆渲染「答對題數」；en `{count, plural, one {correct answer} other {correct answers}}` 在 1 為「correct answer」、0／6／9／10 為「correct answers」；`Amazing! You're already a rules expert`、`Nice work! A few more tries and you'll have the rules down` 原樣渲染（撇號後接字母不是跳脫，文件只把 `'{…}'` 列為跳脫）；`Explanation: ` 結尾空白保留；`第 {current} 題，共 {total} 題` 渲染「第 3 題，共 10 題」與原 JSX 逐字相同、英文為「Question 3 of 10」。
+   - ② **巢狀 provider**：文件（configuration「NextIntlClientProvider」）寫明由 Server Component 渲染的 `NextIntlClientProvider` 自動繼承 `locale`、`messages`、`now`、`timeZone`、`formats`，巢狀實例繼承祖先設定，但各 prop 為**原子**（`messages` 整包取代、不合併）——與 `scoreboard/page.tsx` 只傳 `messages` 的寫法相同，client 端 `useLocale()` 與 `@/i18n/navigation` 的 `Link` 取得的是請求語系。`getTranslations({ locale, namespace })` 為文件列出的第二種呼叫簽章（locale 進入 `cache()` 的鍵），`setRequestLocale` 須在任何 next-intl 函式之前於每個要靜態產出的 page／layout 呼叫——與 design 的 page 寫法一致。
+   - ③ **Next 16**：`node_modules/next/dist/docs/01-app/01-getting-started/05-server-and-client-components.md` 與 `03-api-reference/01-directives/use-client.md`：傳給 Client Component 的 props 必須可由 React 序列化（隨 RSC payload 送出）；`02-guides/lazy-loading.md`：`ssr: false` 只能在 Client Component 內的 `next/dynamic` 使用。本棒的序列化邊界是 `page.tsx`（server）→ `QuizClient`（`"use client"`），`QuizClient` → `QuizShell` 經 `dynamic` 屬 client 內部傳遞、不再序列化；`readonly Question[]` 只含字串、數字、布林與字串陣列，符合可序列化型別。
+5. **（leader，apply §1.2 回填，2026-12-06，`main@31300111`）** 對齊 `main` 的結果——**全部一致，artifact 不需改**：
+   - `main` 含 L7 合併 `423e2979` 與封存 `175cfb16`。
+   - **i18n 主 spec**「client 元件只收到所需的 namespace」已是 L7 結構（本文只寫原則），本文 415 字（上限 500）；以 python difflib 比對 delta 與主 spec 原文：唯一差異為 Scenario「登記的範圍」的「恰有六個範圍」→「七個」與末項後追加「`quiz`（`quiz`，`app/[locale]/quiz/page.tsx`）」，以及末尾新增本棒兩個 Scenario；主 spec 13 個 Scenario 在 delta 中無一遺失（delta 共 15 個）。
+   - **quiz 主 spec**「抽題與洗牌」：difflib 差異只有本文第一句（`useQuiz(bank)`／`restart()` 沿用同一份 `bank`／不自行匯入題庫）、首個 Scenario 的 WHEN（`useQuiz(QUESTION_BANK)`）與新增 Scenario「自傳入的題庫抽題…」，其餘逐字相同。
+   - `i18n/client-namespaces.ts`：範圍為 `shell`、`login`、`matchmaker`（11 個）、`scoreboard`、`home`、`tour`，無 `quiz`；`client-namespaces.test.ts` 只寫死 `matchmaker` 的期望值、其他範圍只斷言不含 `errors`，`client-namespaces-guide-tour.test.ts`、`client-namespaces-scoreboard.test.ts` 皆不寫死範圍總數——新增 `quiz: ["quiz"]` **不需改任何既有測試**（runbook「L7 留給後續各棒」所說的「`client-namespaces.test.ts` 期望值」只在追加 `matchmaker` 成員時才需同步）。
+   - `i18n/hardcoded-han-allowlist.ts`：三個 `removeIn: "i18n-quiz"` 項目仍為 `app/[locale]/quiz/page.tsx`、`components/quiz/`、`data/quiz/`；L7 的 `data/guide/*.ts` 逐檔永久項目 `reason` 寫法為「zh-TW guide data module; each locale has its own module (English: <name>.en.ts)」，與本棒新項目的寫法一致。
+   - `messages/*.json` 的 `quiz` 仍只有 `metaTitle`／`metaDescription`。
+   - `nextjs-pickball/CLAUDE.md` 多語系段：「client namespace」條目範圍清單到 `tour` 為止、`quiz` 列在「只在 server 用的 namespace」；「**英文資料模組**」條目已由 L7 寫入（`data/guide/*.en.ts`、`getGuideData(locale)`、`client-data-imports.test.ts`）——6.1 ② 走「已存在則只補 `data/quiz/` 範例」。
+   - **資料模組寫法**：`data/guide/*.en.ts` 皆為 `import type { X } from "./<name>"`＋`export const <name>En`；`guide-data.ts` 以 `Record<Locale, GuideData>` 查表、`getGuideData(locale)` 回傳同一參照、檔頭註解寫明只在 server 端呼叫——與本棒 Decision 定案一致。
+   - **盤點表重跑**（`/tmp` 的 node 腳本，判定同 `hardcodedHan.test.ts`）：介面漢字行數與行號與表格完全相同（page 25、28；QuestionCard 19、56、79、86；ResultScreen 15、16、17、30、40、43；questions.ts 94 行，36～300；QuizClient、QuizShell、useQuiz 皆 0）。總行數欄以「不含檔尾換行」計為 35／20／91／58／48／114／302，與表格差 1 只是計法不同，不屬漂移。
+   - **既有測試重新 grep**：關鍵字新命中只有 `components/matchmaker/ExportActions.zh.test.tsx`（「再試一次」出現在列印錯誤訊息，與測驗無關）與 `i18n/hardcodedHan.test.ts`（`VALID_REMOVE_IN` 含 `"i18n-quiz"` 字串，不改）；L4～L7 新增的 `setTestLocale` 使用者（matchmaker、scoreboard、guide、tour 各元件與頁面的 `.en` 測試）皆不渲染測驗元件；沒有測試以 `Object.keys(…).sort()` 或 `toEqual` 對 `quiz` namespace 或整個 `CLIENT_NAMESPACES` 做完整比對；`messages/rich-tags.test.ts`（本棒新值不含標籤）、`messages/tw-market-label.test.ts`（不含金額）、`data/guide/priceStars.test.ts`（掃 `data/guide`、`components/guide`、`app`，本棒新文字不含金額）不受影響。結論：**既有測試檔變動仍只有清單第 1 項**。
+   - `DO_NOT_TRACK=1 openspec validate i18n-quiz --strict` exit 0。
+6. **（leader，apply 審查裁決，2026-12-06）** A～D 四組 Stage 1／Stage 2 皆 PASS（C 組因網路斷線由兩位 Implementer 接續完成，E2E 草稿經第二位審過後才 commit）。審查提出的事項與裁決：
+   - **`QUESTION_BANKS` 被匯出**（A、B Stage 2）：design 與 L7 `guide-data.ts` 皆為模組內部常數、全 repo 無匯入者 → 已改回 `const`（`refactor(quiz)` commit，tsc 0、相關測試綠）。
+   - **`useQuiz.ts` JSDoc 仍寫 `["正確", "錯誤"]`**（B Stage 2）：文字已改由 `QuestionCard` 依語系帶入 → 同一 commit 改為描述順序，只動註解。
+   - **`questions.en.ts` 以值匯入中文題庫無測試守住**（A Stage 2）：spec 本文為 SHALL NOT 但無 Scenario；現況為 `import type`（Stage 1／2 皆以原始碼確認）→ 不在本 change 補測試，列為 verify 觀察項。（其後 verify 第 1 輪 S2 補上 it「英文題庫只以型別匯入中文題庫」）
+   - **`getEncouragement` 門檻邊界未測**（C Implementer 與 Stage 2：0.8→0.9、0.5→0.6、`>=`→`>` 皆存活）：`git diff main` 確認兩行門檻文字未動，缺口在 main 即存在；spec Scenario 與 test-plan 指定 9／6／1、既有 `ResultScreen.test.tsx` 為 9／6／2 且不得改 → 不擴充 test-plan，「門檻不變」由 diff 審查保證，列為後續候選（邊界 8／7／5／4）。
+   - **restart 是否真的重新抽題、作答中不顯示解說區**（B、C Stage 2）：皆為 main 既有缺口、spec 未要求 → 列為後續候選，不在本 change 補。
+   - **`page.tsx` 的 provider 範圍**（C Stage 2：改成 `CLIENT_NAMESPACES.home` 單元測試抓不到）：替身 provider 是透明外框，屬 E2E「測驗翻譯只序列化進測驗頁」與作答流程 console 監聽的範圍，由 7.6 gate 驗收。
+   - **允許清單只以 `QuestionCard.tsx` 代表 `components/quiz/`**（D Stage 2）：其他元件的逐檔永久項目由既有 `hardcodedHan.test.ts` 的過期判定抓到（M21、M22 實測），整體防護完整，不改。
+
+## Verify 處置紀錄
+
+### 第 1 輪（1／1／3）
+
+coordinator 直接修正。
+
+- **C1**（`two-bounce-03` 解說重犯 L7 C1 的雙彈跳錯譯）：`the first two shots must be hit off the bounce` 以「發球為第一拍」的算法讀，等於要求發球也在落地後擊出。改為 runbook 定案句型「the first two shots of every rally (the serve and the return) must bounce before they are hit」，與 L7 `guide.fouls.p1` 及 `shotTerms` Third Shot Drop 一致；逐字稿同步，中文不動。
+- **W1**（`serve-05`「Fault, side out」在雙打不精確，且與 `score-04` 英文解說「server 2 也失分才 side out」矛盾）：採 (a)。英文選項改 `Fault, loss of serve`、解說改 `It is a service fault, and the server loses the serve.`；同類簡化的 `score-01` 解說改 `it does not score a point; at most, it earns the serve`。中文「換邊發球」須逐字不變，屬中文題庫既有的簡化，列入 runbook 後續候選（與 S1 一起修中文題庫）。本 design 的術語裁定與術語表列已補註，runbook 術語表由 coordinator 在各棒紀錄時補。正解索引不變。
+- **S1**（`serve-01` 解說「發球必須為下手式」只適用凌空發球）：中文原文的問題，英文為忠實翻譯；列入 runbook 後續候選（中文題庫內容修訂，兩語系同步）。
+- **S2**（「英文題庫 SHALL NOT 以值匯入中文題庫」無測試）：`question-bank-imports.test.ts` 抽出 `findBankValueImports` 並新增 it「英文題庫只以型別匯入中文題庫」。現況已合規，屬 regression guard；/tmp 副本以外、工作樹內暫改後立即還原的 mutation（改為值匯入 `QUESTION_BANK`）實測轉紅、還原後綠。
+- **S3**（主 spec「結果頁按鈕」Scenario 寫「連回 `/`」）：英文頁導向 `/en` 由本 change 新增的「測驗介面依語系呈現」Requirement 規範，兩者為補充而非矛盾（`/` 經 `@/i18n/navigation` 的 `Link` 依語系補前綴）；不新增 MODIFIED，以免擴大 delta。
+
+### 第 2 輪（0／1／2）
+
+coordinator 直接修正。第 1 輪五項處置經確認正確（25 題逐字稿與 `questions.en.ts` 逐欄一致、四類規則題逐題無誤、新 it 對四種值匯入寫法皆轉紅）。
+
+- **W1**（題庫匯入判定接受行內 `import { type X }`，但它在 `verbatimModuleSyntax` 下仍載入模組，且與 L7 作法不一致）：`isTypeOnlyImport` 改為只認整句 `import type`；delta spec Scenario「client 端只以型別匯入題庫模組」THEN 與本 design 受檢規則同步改寫。現況皆為整句寫法，屬 regression guard；工作樹內暫改後立即還原的 mutation（`useQuiz.ts`、`questions.en.ts` 改為行內 `type`）皆轉紅。
+- **S1**（`serve-02`「雙腳都必須在底線後方」、`score-04` 未提每局首發方 0-0-2 特例）：中文題庫既有簡化，英文為忠實翻譯；併入第 1 輪 S1 的 runbook 後續候選（中文題庫內容修訂，兩語系同步）。
+- **S2**：① 第 1 輪 S2 處置的 mutation 措辭更正（實為工作樹內暫改後立即還原）；② OQ3 句尾加註 serve-05 後改 loss of serve；③ delta spec 新增 Scenario「英文題庫只以型別匯入中文題庫」，驗收指向同名 it，test-plan 同步。
+
+### 第 3 輪（0／0／2）
+
+coordinator 直接修正。第 2 輪處置經確認正確（新 Scenario 錨點逐字存在；收緊後的判定對行內 `type`、值匯入、混合匯入、`export … from`、動態 `import()`、副作用匯入皆轉紅，整句 `import type` 綠）。
+
+- **S1**：execution-plan Stage 2 對照組（行內 `type` 須維持綠）與 OQ6「`questions.en.ts` 無測試守住」兩處歷史段落，句尾加註其後的變更，不改原文。
+- **S2**：Scenario「client 端只以型別匯入題庫模組」的 WHEN、test-plan 與本 design 受檢規則補上「動態 `import()`」，與測試實際涵蓋及英文題庫 Scenario 對稱。
+
+### 第 4 輪（0／0／1）
+
+第 3 輪處置經確認正確（四處「動態 `import()`」描述與測試一致，兩組 mutation 轉紅）。
+
+- **S1**（測試數與 tasks 紀錄未反映 verify 期間新增的 it）：test-plan 指令驗收改為「基線＋14」；tasks 7.2 條文加註（紀錄行保留 `b7be546b` 時點的歷史值）；tasks 7.6 前補 verify 期間 commit 一覽並標明兩個 regression guard；design 紅燈來源表 `question-bank-imports.test.ts` 列補註。只改 artifact。
+

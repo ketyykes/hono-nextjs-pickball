@@ -344,7 +344,23 @@
   },
   "quiz": {
     "metaTitle": "Rules Quiz | Pickleball Guide",
-    "metaDescription": "Test your knowledge of pickleball rules with 10 random questions from a bank of 25"
+    "metaDescription": "Test your knowledge of pickleball rules with 10 random questions from a bank of 25",
+    "heading": "Rules Quiz",
+    "intro": "Answer 10 random questions to test your knowledge of pickleball rules",
+    "progress": "Question {current} of {total}",
+    "trueOption": "True",
+    "falseOption": "False",
+    "explanationLabel": "Explanation: ",
+    "nextQuestion": "Next question",
+    "seeResults": "See results",
+    "result": {
+      "scoreLabel": "{count, plural, one {correct answer} other {correct answers}}",
+      "encouragementHigh": "Amazing! You're already a rules expert",
+      "encouragementMedium": "Nice work! A few more tries and you'll have the rules down",
+      "encouragementLow": "Keep at it. Go back and read the guide again!",
+      "retry": "Try again",
+      "backToGuide": "Back to the guide"
+    }
   },
   "navbar": {
     "brand": "Pickleball Guide",

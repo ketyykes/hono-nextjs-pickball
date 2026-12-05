@@ -28,6 +28,7 @@
 |-----------|----------|-----------|-----------|------|
 | 英文題庫與中文題庫的題目 id、題型、選項數與正解逐題一致 | 中英題庫逐題結構一致 | `QUESTION_BANK_EN.length === QUESTION_BANK.length`；逐索引比對 `id`、`type`；單選題 `options.length` 與 `correctIndex` 相同；是非題 `correct` 相同；失敗訊息帶題目 id → 實作前 `./questions.en` 不存在即紅 | golden path：runbook 指定的結構一致性綁定 | unit |
 | 英文題庫的題目、選項與解說皆為非空且不含中日韓字元 | 英文題庫文字完整且不含中日韓字元 | 每題 `text`、`explanation`、單選每個選項 `trim()` 後非空且不命中 `CJK_PATTERN`（`@/tests/cjk`）；單選題的選項 `new Set` 大小等於長度 → 實作前紅 | golden path：防止漏翻或沿用中文 | unit |
+| 英文題庫只以型別匯入中文題庫 | 英文題庫只以型別匯入中文題庫 | AST 走訪 `data/quiz/questions.en.ts`，指向 `data/quiz/` 的宣告皆為整句 `import type`，違規清單為空 | regression guard（verify 第 1 輪 S2 追加；現況已合規，工作樹暫改 mutation 轉紅） | unit |
 | 英文題庫 serve-04 同樣反映廢除 Let serve 的新規 | 英文 serve-04 反映 2021 後新規 | `serve-04` 的 `text`＋`explanation` 符合 `/let serve/i`，且符合 `/eliminated|no longer/i` → 實作前紅 | edge case：比照中文既有守門，防止譯文回退舊規 | unit |
 
 ### Requirement: 題庫依語系由伺服器端選定並傳入
@@ -35,7 +36,7 @@
 | Test name | Scenario | Assertion | Why first | Tier |
 |-----------|----------|-----------|-----------|------|
 | 依語系回傳對應的題庫 | 依語系回傳題庫 | `getQuestionBank("zh-TW")` `toBe(QUESTION_BANK)`、`getQuestionBank("en")` `toBe(QUESTION_BANK_EN)`（同一參照）→ 實作前模組不存在即紅 | golden path | unit |
-| client 端的測驗模組只以型別匯入題庫模組 | client 端只以型別匯入題庫模組 | AST 走訪 `hooks/useQuiz.ts`、`app/[locale]/quiz/QuizClient.tsx`、`components/quiz/` 下非測試 `.ts`／`.tsx` 的 import 與 `export … from`；路徑落在 `data/quiz/` 者須為 `import type` 或每個具名匯入皆 `type`；`export … from` 指向題庫一律違規；違規以「檔案: 宣告原文」列出，期望為空陣列；受檢檔案數 > 0 → 實作前 `useQuiz.ts` 以值匯入 `QUESTION_BANK` 即紅 | golden path：Goal 2「每頁只帶當前語系題庫」的單元守門 | unit |
+| client 端的測驗模組只以型別匯入題庫模組 | client 端只以型別匯入題庫模組 | AST 走訪 `hooks/useQuiz.ts`、`app/[locale]/quiz/QuizClient.tsx`、`components/quiz/` 下非測試 `.ts`／`.tsx` 的 import、`export … from` 與動態 `import()`；路徑落在 `data/quiz/` 者須為整句 `import type`（行內 `type` 不算，verify 第 2 輪收緊）；`export … from` 指向題庫一律違規；違規以「檔案: 宣告原文」列出，期望為空陣列；受檢檔案數 > 0 → 實作前 `useQuiz.ts` 以值匯入 `QUESTION_BANK` 即紅 | golden path：Goal 2「每頁只帶當前語系題庫」的單元守門 | unit |
 | 英文測驗頁 HTML 只帶英文題庫，中文測驗頁只帶中文題庫 | 頁面 HTML 只帶當前語系題庫 | `request.get("/en/quiz")`、`request.get("/quiz")` 的 HTML；樣本為兩題庫中第一個 `text` 不含 `"'\<>&` 的題目（斷言存在）→ `/en/quiz` 含英文樣本、不含中文樣本；`/quiz` 反之 → **E2E 驗收（合併前 gate）** | 唯一能證明 server 端選定並序列化的測試 | e2e |
 
 ### Requirement: 測驗介面依語系呈現
@@ -91,7 +92,7 @@
 |---|---|
 | `pnpm --dir <repo> -r exec tsc --noEmit` | exit 0 |
 | `pnpm --dir <repo>/nextjs-pickball lint`（雙鎖） | 0 errors，warning ≤ tasks 1.1 基線 |
-| `pnpm --dir <repo> test`（雙鎖） | 三個 workspace 全綠；前端檔數＝1.1 基線＋8、測試數＝基線＋13；後端、核心不變 |
+| `pnpm --dir <repo> test`（雙鎖） | 三個 workspace 全綠；前端檔數＝1.1 基線＋8、測試數＝基線＋14（含 verify 第 1 輪 S2 追加的 regression guard 1 個）；後端、核心不變 |
 | `rm -rf nextjs-pickball/.next && pnpm build`（雙鎖） | 前端路由表 `/[locale]/quiz` 兩語系仍為 ●；其餘與 1.1 相同 |
 | `playwright test --list tests/e2e/i18n/quiz.spec.ts` | 列出 4 條（`i18n` project） |
 | `git diff main --stat -- '*.test.ts' '*.test.tsx' 'nextjs-pickball/tests/**'` | 既有測試檔只有 `nextjs-pickball/hooks/useQuiz.test.ts`（16 行 `useQuiz()` → `useQuiz(QUESTION_BANK)`） |

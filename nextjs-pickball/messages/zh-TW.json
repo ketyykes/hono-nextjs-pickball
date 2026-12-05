@@ -344,7 +344,23 @@
   },
   "quiz": {
     "metaTitle": "規則隨堂測驗 | 匹克球指南",
-    "metaDescription": "從 25 道題庫中隨機抽 10 題，測驗你對匹克球規則的掌握程度"
+    "metaDescription": "從 25 道題庫中隨機抽 10 題，測驗你對匹克球規則的掌握程度",
+    "heading": "規則隨堂測驗",
+    "intro": "隨機抽取 10 題，測驗你對匹克球規則的掌握程度",
+    "progress": "第 {current} 題，共 {total} 題",
+    "trueOption": "正確",
+    "falseOption": "錯誤",
+    "explanationLabel": "解說：",
+    "nextQuestion": "下一題",
+    "seeResults": "看結果",
+    "result": {
+      "scoreLabel": "{count, plural, other {答對題數}}",
+      "encouragementHigh": "太強了！你已經是規則達人了",
+      "encouragementMedium": "不錯！再練習幾次就能完全掌握規則",
+      "encouragementLow": "繼續加油，回去再讀一次指南吧！",
+      "retry": "再試一次",
+      "backToGuide": "回到指南"
+    }
   },
   "navbar": {
     "brand": "匹克球指南",

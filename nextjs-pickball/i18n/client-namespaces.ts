@@ -35,4 +35,6 @@ export const CLIENT_NAMESPACES = {
 	home: ["home"],
 	// 互動體驗頁：六個 stage、進度條與跳過按鈕的文案（含既有的 metaTitle／metaDescription，量很小）
 	tour: ["tour"],
+	// 測驗頁：metaTitle、metaDescription、heading、intro 只有 server 用，但本來就以 title、meta、h1、p 出現在同一份 HTML，多送一次的量可忽略，不值得為此拆第二個 namespace
+	quiz: ["quiz"],
 } as const satisfies Record<string, readonly Namespace[]>;
