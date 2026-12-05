@@ -73,4 +73,15 @@ describe("parseRosterCsv 的雙語標題", () => {
 			missingFields: ["rating"],
 		});
 	});
+
+	it("英文標題且名稱空白的列，逐列錯誤的欄位為檔案中的英文標題並帶名稱原因 key", () => {
+		const blankName = parseRosterCsv("Name,Gender,Rating\n  ,F,4");
+		expect(blankName.ok).toBe(true);
+		if (!blankName.ok) {
+			throw new Error("unreachable");
+		}
+		expect(blankName.errors).toEqual([
+			{ row: 2, column: "Name", reason: { key: "rosterCsv.reasonName" } },
+		]);
+	});
 });

@@ -90,6 +90,29 @@ describe("RosterCsvImportSection 雙語系", () => {
 		);
 	});
 
+	// regression guard：行為已實作，此測試守住英文介面寫入失敗時不會直接顯示核心的中文訊息。
+	it("英文語系寫入本機失敗時以英文顯示錯誤", async () => {
+		setTestLocale("en");
+		const enErrors = createTranslator({ locale: "en", messages: en, namespace: "errors" });
+		render(<RosterCsvImportSection />);
+
+		await uploadCsv(["Name,Gender,Rating", "Amy,F,4.5"].join("\n"));
+		const confirmButton = await screen.findByRole("button", { name: "Confirm import" });
+
+		const setItemSpy = vi.spyOn(window.localStorage, "setItem").mockImplementation(() => {
+			throw new DOMException("quota", "QuotaExceededError");
+		});
+		try {
+			const user = userEvent.setup();
+			await user.click(confirmButton);
+
+			const alert = await screen.findByRole("alert");
+			expect(alert.textContent).toBe(enErrors("transfer.quotaExceeded"));
+		} finally {
+			setItemSpy.mockRestore();
+		}
+	});
+
 	it("中文語系缺少標題欄時的訊息與核心訊息逐字相同", async () => {
 		setTestLocale("zh-TW");
 		render(<RosterCsvImportSection />);
