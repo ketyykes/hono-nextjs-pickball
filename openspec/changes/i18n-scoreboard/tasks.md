@@ -48,7 +48,7 @@
 
 Depends on: §1
 
-- [ ] 2.1 RED（TDD）：新增 `nextjs-pickball/i18n/client-namespaces-scoreboard.test.ts`，it「scoreboard 範圍恰為 sync、scoreboard 與 recording，其他範圍不含這兩個 namespace」（「其他範圍」以走訪 `CLIENT_NAMESPACES` 取得，不寫死範圍數；既有 `client-namespaces.test.ts` 零修改）；單檔執行貼出紅燈（目前為 `["sync"]`）
+- [x] 2.1 RED（TDD）：新增 `nextjs-pickball/i18n/client-namespaces-scoreboard.test.ts`，it「scoreboard 範圍恰為 sync、scoreboard 與 recording，其他範圍不含這兩個 namespace」（「其他範圍」以走訪 `CLIENT_NAMESPACES` 取得，不寫死範圍數；既有 `client-namespaces.test.ts` 零修改）；單檔執行貼出紅燈（目前為 `["sync"]`）
 - [ ] 2.2 GREEN（TDD＋設定層）：`i18n/client-namespaces.ts` 的 `scoreboard` 改為 `["sync", "scoreboard", "recording"]`，註解改為說明三者用途；`messages/zh-TW.json`、`messages/en.json` 依 design「翻譯 key 與英文文案」表一次加入 `scoreboard` 新 key 與 `recording` 全部 key（中文逐字照原始碼）；執行 design D12 第 1 層的中文來源機械核對（python，不 commit；在本 task 後方貼出「片段數／全部命中」），任一片段未命中先對照原始碼修正中文值；2.1 綠，`client-namespaces-scoreboard.test.ts`、`messages/messages.test.ts`、`i18n/client-namespaces.test.ts`、`i18n/pick-messages.test.ts`、`i18n/page-metadata.test.ts`、`app/[locale]/metadata.test.ts` 單檔綠；commit（`test:` 2.1、`feat:` 2.2 各一）
 - [ ] 2.3 設定層：`i18n/hardcoded-han-allowlist.ts` 把 `nextjs-pickball/components/scoreboard/` 與 `nextjs-pickball/lib/scoreboard/` 兩個目錄項目收窄為 14 個逐檔項目：design 盤點表 10 個元件檔與 `lib/scoreboard/recording/{captions,support}.ts` 為 `removeIn: "i18n-scoreboard"`（reason 沿用原英文理由）；`lib/scoreboard/{storage,match-slots}.ts` 為 `removeIn: null`、reason「Developer console warnings, not shown in the UI」；`i18n/hardcodedHan.test.ts` 單檔全綠（過期檢查確認 14 檔都還有漢字：**regression guard**）；commit（`refactor:`）
 
