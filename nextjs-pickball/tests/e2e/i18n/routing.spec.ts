@@ -137,11 +137,14 @@ test.describe("英文語系的站內導覽", () => {
 
 	test("英文語系的實力分級表連結帶 /en 前綴", async ({ page }) => {
 		await page.goto("/en/matchmaker/players");
-		await page.getByRole("button", { name: "新增參賽者", exact: true }).click();
-		const dialog = page.getByRole("dialog", { name: "新增參賽者" });
+		await page.getByRole("button", { name: en.players.page.add, exact: true }).click();
+		const dialog = page.getByRole("dialog", { name: en.players.dialog.addTitle });
 		await expect(dialog).toBeVisible();
 
-		const levelsLink = dialog.getByRole("link", { name: /實力分級表/ });
+		// levelsHint 是含 <link> 標籤的 rich text，連結文字取標籤內、srOnly 之前的部分
+		const levelsLinkText = /<link>(.*?)<srOnly>/.exec(en.players.form.levelsHint)?.[1];
+		expect(levelsLinkText, "levelsHint 應含 link 文字").toBeTruthy();
+		const levelsLink = dialog.getByRole("link", { name: levelsLinkText as string });
 		await expect(levelsLink).toHaveAttribute("href", /^\/en\/?#levels$/);
 		await expect(levelsLink).toHaveAttribute("target", "_blank");
 	});
