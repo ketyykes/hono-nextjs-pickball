@@ -53,14 +53,20 @@ Depends on: §1
 
 Depends on: §2
 
-- [ ] 3.1 RED（TDD）：新增 `nextjs-pickball/messages/guide-rules.test.ts`，九個 it 名稱逐字照 test-plan（「starter.tip 室內球孔洞較大、室外球孔洞較小」「JOOLA 產地兩語系皆為美國並註明源自德國桌球品牌」「scoring.p1 接球方贏得回合不得分且結果依單打與雙打發球員而定」「scoring.tip 拉力計分的決勝分不限發球方且屬暫行規則」「serve.p1 下手方式與三項限制只適用凌空發球」「serve.p2 發球站位只在擊球瞬間判定且至少一腳著地」「serve.p3 每局開始且由發球員與隊友互換位置」「serve.tip 落地發球彈跳次數不限」「kitchen.p2 動量犯規以動量結束為限」），斷言片段逐項照 design「斷言片段」表；以值匯入 `@/messages/zh-TW.json`、`@/messages/en.json`、`@/data/guide/brands`（`brands`）、`@/data/guide/brands.en`（`brandsEn`）；JOOLA 以 `name === "JOOLA"` 取筆，找不到時明確失敗；失敗訊息帶 key 路徑與語系。
+- [x] 3.1 RED（TDD）：新增 `nextjs-pickball/messages/guide-rules.test.ts`，九個 it 名稱逐字照 test-plan（「starter.tip 室內球孔洞較大、室外球孔洞較小」「JOOLA 產地兩語系皆為美國並註明源自德國桌球品牌」「scoring.p1 接球方贏得回合不得分且結果依單打與雙打發球員而定」「scoring.tip 拉力計分的決勝分不限發球方且屬暫行規則」「serve.p1 下手方式與三項限制只適用凌空發球」「serve.p2 發球站位只在擊球瞬間判定且至少一腳著地」「serve.p3 每局開始且由發球員與隊友互換位置」「serve.tip 落地發球彈跳次數不限」「kitchen.p2 動量犯規以動量結束為限」），斷言片段逐項照 design「斷言片段」表；以值匯入 `@/messages/zh-TW.json`、`@/messages/en.json`、`@/data/guide/brands`（`brands`）、`@/data/guide/brands.en`（`brandsEn`）；JOOLA 以 `name === "JOOLA"` 取筆，找不到時明確失敗；失敗訊息帶 key 路徑與語系。
   單檔執行貼出紅燈：九個 it 全部失敗（列出 it 名稱）。commit（`test:`）
-- [ ] 3.2 GREEN（TDD）：
+  - 紀錄：`aa63636a` test: 新增指南規則勘誤的內容守門測試（只新增 1 檔，151 行）。單檔 `Tests 9 failed (9)`，九個 it 全紅。機械複驗：`git show aa63636a^:nextjs-pickball/messages/guide-rules.test.ts` 回 fatal（RED 前不存在）；`aa63636a` 只新增測試檔；Stage 1、Stage 2 各自以 `git archive` 副本實跑，皆 9 紅。誠實註記：JOOLA 那個 it 內 `twMarket.tip` 中英兩條 includes 改前即成立（本 change 不改 `twMarket.tip`），屬同 it 內的守門，該 it 的紅燈來自兩條 `origin` 的 `toBe`；`serve.p3` 英文兩條同為守門，紅燈來自中文。
+- [x] 3.2 GREEN（TDD）：
   ① 依 design「查證依據」G1、G3～G9 的定稿逐字修改 `nextjs-pickball/messages/zh-TW.json` 的 `guide.starter.tip`、`guide.scoring.p1`、`guide.scoring.tip`、`guide.serve.p1`、`guide.serve.p2`、`guide.serve.p3`、`guide.serve.tip`、`guide.kitchen.p2`（8 個值）與 `messages/en.json` 的同名 key（`guide.serve.p3` 不動，7 個值）；依 G2 修改 `data/guide/brands.ts`、`data/guide/brands.en.ts` 中 JOOLA 的 `origin`；
   ② 單檔跑 3.1 轉綠；單檔跑既有 `messages/messages.test.ts`、`messages/rich-tags.test.ts`、`app/emojiFree.test.ts`、`data/guide/bilingual.test.ts`、`components/guide/sections.en-data.test.tsx`、`app/[locale]/page.en.test.tsx` 皆綠；
   ③ **快照更新**（design Decision「中文首頁快照只在指南的 GREEN commit 內更新」）：先單檔跑 `"app/[locale]/page.zh-text.test.tsx"` 貼出快照不符的失敗輸出（預期失敗，不是 TDD 紅燈）；再以 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball test --run "app/[locale]/page.zh-text.test.tsx" -u` 更新、不帶 `-u` 重跑為綠；以 python 對 `git show HEAD:nextjs-pickball/app/[locale]/__snapshots__/page.zh-text.test.tsx.snap` 做九組舊值→新值替換（去 `<strong>` 標籤；每個舊值恰好 2 處），結果 MUST 與新快照完全相同，且 `ariaLabels`、`emphasis` 兩段零差異（腳本與輸出記於本 task 後方）；
   ④ 以 python 比對 `git show main:` 與工作樹的兩個翻譯檔：除上列 key 外完全相同，新值與 design 定稿逐字相同；`pnpm -r exec tsc --noEmit` exit 0。
   ①～③ 在同一個 commit（`fix(guide):`）；快照不得另開 commit
+  - 紀錄：`846f4f91` fix(guide): 依 2026 規則書勘誤指南的器材、計分、發球與動量敘述（5 檔：`zh-TW.json` 8 值、`en.json` 7 值、`brands.ts`／`brands.en.ts` JOOLA `origin` 各 1 行、中文首頁快照 3 行文字）。單檔：`guide-rules.test.ts` 9、`messages.test.ts` 6、`rich-tags.test.ts` 1、`emojiFree.test.ts` 7、`bilingual.test.ts` 4、`sections.en-data.test.tsx` 2、`page.en.test.tsx` 2，皆綠；快照先 `Snapshots 1 failed`（預期失敗，非 TDD 紅燈）→ `-u` 後 `1 updated` → 不帶 `-u` 重跑 1 passed；tsc exit 0；eslint 0 errors。
+  - 快照替換比對（Implementer `/tmp/r1b/snap.py`，Stage 1、Stage 2 各自獨立重跑）：以 `git show aa63636a:` 舊快照，八個中文 key 舊值與 JOOLA 舊 `origin`（皆去 `<strong>`）九組各出現恰好 2 次，逐一替換為新值後與 `846f4f91` 的新快照完全相同（True）；`ariaLabels`（16 行）、`emphasis`（43 行）零差異；`blocks` 只有 index 3、5 不同，整檔差異只在第 27、29、80 行。
+  - 翻譯檔比對（leader 以 `/tmp/r1-scripts/check_guide.py` 對 `main` 獨立重跑）：兩檔 key 集合與順序相同；差異 key zh＝`guide.kitchen.p2`、`scoring.p1`、`scoring.tip`、`serve.p1`、`serve.p2`、`serve.p3`、`serve.tip`、`starter.tip`（8），en＝同上去掉 `serve.p3`（7）；15 個值與 2 個 `origin` 皆與 design 定稿逐字相同（17／17）；`git diff main --check` 乾淨、無整檔重排。
+  - mutation（Implementer 9 次：必做 8 項全轉紅、`guide.court.p1` 對照組維持綠；Stage 2 獨立 88 次：必做項、每個斷言片段各自一次、找不到 key／非字串／找不到 JOOLA 四種示範，全數依預期，對照組維持綠；結束時工作樹乾淨）。
+  - 審查：Stage 1（sonnet）PASS；Stage 2（opus）PASS，無必修；非阻擋建議（`part in node` 改 `Object.hasOwn`、`getJoolaOrigin` 參數型別改用 `BrandCardData`）交 3.3 評估。
 - [ ] 3.3 REFACTOR：檢查兩支新測試（`questions.rules.test.ts`、`guide-rules.test.ts`）有無可抽出的重複樣板（例如「含／不含片段」的斷言 helper）；若抽出只限各自檔內、不新增共用模組、不改既有測試；無壞味道註記 skipped
 
 ## 4. 指令驗收（leader；4.6、4.7 由 coordinator）
