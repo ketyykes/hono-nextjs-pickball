@@ -45,5 +45,18 @@ describe("ServeIndicator 英文語系", () => {
 			<ServeIndicator servingTeamScore={4} serverNumber={2} showServerNumber={false} />,
 		);
 		expect(sideOnly.container.textContent).toBe("右場");
+		sideOnly.unmount();
+
+		// 另外兩個場邊分支也鎖住，避免只守到其中一邊
+		const rightWithServer = render(
+			<ServeIndicator servingTeamScore={4} serverNumber={1} showServerNumber />,
+		);
+		expect(rightWithServer.container.textContent).toBe("Server #1 · 右場");
+		rightWithServer.unmount();
+
+		const leftOnly = render(
+			<ServeIndicator servingTeamScore={3} serverNumber={2} showServerNumber={false} />,
+		);
+		expect(leftOnly.container.textContent).toBe("左場");
 	});
 });
