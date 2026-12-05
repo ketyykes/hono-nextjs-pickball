@@ -1,6 +1,7 @@
 // components/matchmaker/HistoryCsvSection.tsx
 "use client";
 
+import { useLocale } from "next-intl";
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
@@ -28,6 +29,7 @@ import { pendingDataStatus, resolveStorageMode } from "@/lib/sync/storage-mode";
 // 本機分支維持原樣。比照 JsonBackupSection，以點擊當下 useSession() 的 user id 送出，未授權時刷新 session。
 export function HistoryCsvSection() {
 	const [message, setMessage] = useState<string | null>(null);
+	const locale = useLocale();
 	const session = useSession();
 	const mode = resolveStorageMode(session);
 	const isRemote = mode === "remote";
@@ -39,7 +41,7 @@ export function HistoryCsvSection() {
 			return;
 		}
 		const exportedAt = new Date().toISOString();
-		const result = await buildRemoteHistoryCsv(userId);
+		const result = await buildRemoteHistoryCsv(userId, locale);
 		if (!result.ok) {
 			setMessage(result.message);
 			if (result.unauthorized) void session.refresh();
@@ -57,7 +59,7 @@ export function HistoryCsvSection() {
 
 		const { history } = readSnapshot();
 		const exportedAt = new Date().toISOString();
-		const csv = historyToCsv(history);
+		const csv = historyToCsv(history, { locale });
 		downloadTextFile(csv, historyCsvFileName(exportedAt), "text/csv;charset=utf-8");
 	}
 

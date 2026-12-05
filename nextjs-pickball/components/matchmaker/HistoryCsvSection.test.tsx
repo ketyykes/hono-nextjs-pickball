@@ -115,7 +115,7 @@ describe("HistoryCsvSection 雲端分支", () => {
 		await user.click(screen.getByRole("button", { name: "匯出 CSV" }));
 
 		expect(buildRemoteHistoryCsv).toHaveBeenCalledTimes(1);
-		expect(buildRemoteHistoryCsv).toHaveBeenCalledWith("user-b");
+		expect(buildRemoteHistoryCsv).toHaveBeenCalledWith("user-b", "zh-TW");
 		expect(downloadTextFile).toHaveBeenCalledTimes(1);
 		expect(vi.mocked(downloadTextFile).mock.calls[0][0]).toBe("cloud-csv-content");
 		expect(screen.queryByRole("alert")).toBeNull();

@@ -7,7 +7,7 @@ import { defaultGradient } from "./colors";
 import { applyRosterImport, parseRosterCsv } from "./roster-csv";
 import type { ParseRosterCsvResult } from "./roster-csv";
 import { HISTORY_STORAGE_KEY, ROSTER_STORAGE_KEY, ROUND_STORAGE_KEY } from "./storage-keys";
-import { historyToCsv } from "./history-csv";
+import { historyToCsv } from "@/tests/zh-text/history-csv";
 import {
 	REMOTE_TRANSFER_MESSAGES,
 	buildRemoteBackupSnapshot,

@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { test, expect, type Browser, type Page, type Response } from "@playwright/test";
-import { ROSTER_CSV_HEADERS } from "@/lib/matchmaker/roster-csv";
+import { ROSTER_CSV_HEADERS } from "@/tests/zh-text/csv-vocabulary";
 import { DATA_PENDING_MESSAGE } from "@/tests/zh-text/sync-status";
 import { AUTH_SKIP_REASON, storageStatePath } from "../helpers/storage-state";
 import { installFlashRecorder, readFlashHits } from "../helpers/flash-recorder";

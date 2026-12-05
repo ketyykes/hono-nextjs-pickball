@@ -2,7 +2,8 @@ import { describe, it, expect } from "vitest";
 import type { MatchHistoryEntry } from "@pickball/core/matchmaker/history";
 import type { DoublesComposition } from "@pickball/core/matchmaker/allocation-types";
 import { parseCsv } from "./csv";
-import { historyCsvFileName, historyToCsv } from "./history-csv";
+import { historyCsvFileName } from "./history-csv";
+import { historyToCsv } from "@/tests/zh-text/history-csv";
 
 /** 9.3.1 要求的標題列，逐字比對，順序固定。 */
 const HEADER_LINE =

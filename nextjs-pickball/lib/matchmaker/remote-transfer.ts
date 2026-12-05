@@ -1,5 +1,6 @@
 import { MAX_PLAYERS_PER_IMPORT } from "@pickball/core/api/players";
 import type { Player } from "@pickball/core/matchmaker/types";
+import type { Locale } from "@/i18n/routing";
 import { fetchRemoteHistory } from "../sync/history-api";
 import { fetchRemoteRound } from "../sync/round-api";
 import { fetchRemotePlayers, importRemotePlayers } from "../sync/roster-api";
@@ -129,11 +130,14 @@ export async function buildRemoteBackupSnapshot(expectedUserId: string): Promise
  * 雲端歷史 CSV：歷史取自雲端（完成順序），欄位與格式交給既有的 historyToCsv。
  * 讀取失敗時不產生 CSV，避免使用者下載到空檔而誤以為沒有賽果。
  */
-export async function buildRemoteHistoryCsv(expectedUserId: string): Promise<RemoteHistoryCsvResult> {
+export async function buildRemoteHistoryCsv(
+	expectedUserId: string,
+	locale: Locale,
+): Promise<RemoteHistoryCsvResult> {
 	const history = await fetchRemoteHistory(expectedUserId, { order: "asc" });
 	if (history.kind === "unauthorized") return unauthorizedFailure();
 	if (history.kind !== "ok" || history.value === undefined) {
 		return { ok: false, message: REMOTE_TRANSFER_MESSAGES.historyCsvFetchFailed };
 	}
-	return { ok: true, csv: historyToCsv(history.value.items.map((item) => item.data)) };
+	return { ok: true, csv: historyToCsv(history.value.items.map((item) => item.data), { locale }) };
 }
