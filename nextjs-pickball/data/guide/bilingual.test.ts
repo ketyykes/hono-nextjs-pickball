@@ -68,6 +68,42 @@ function collectAllEnStrings() {
 	return out;
 }
 
+// 廚房迷思逐筆的特徵片段，依中文版順序：迷思寫錯誤說法、事實寫正確規則，兩者不可對調
+const EXPECTED_KITCHEN_MYTH_HINTS = [
+	{ myth: "never step into", fact: "enter it any time" },
+	{ myth: "must bounce in the Kitchen", fact: "whether or not the ball has bounced" },
+	{ myth: "can't reach over", fact: "as long as your feet stay out" },
+	{ myth: "no longer counts", fact: "can still be called" },
+] as const;
+
+// 好習慣「該做」逐條的特徵片段，依中文版順序
+const EXPECTED_DO_HINTS = [
+	"Kitchen line early",
+	"soft dinks",
+	"not your wrist",
+	"front of your chest",
+	"consistency",
+	"weaker side",
+	"half-crouched",
+	"serves and returns deep",
+	"feet in position first",
+	"volley rules",
+] as const;
+
+// 好習慣「不該做」逐條的特徵片段，依中文版順序
+const EXPECTED_DONT_HINTS = [
+	"pop the ball up for your opponents",
+	"linger at the baseline",
+	"rely on power alone",
+	"back up and defend",
+	"partner's space",
+	"too far from your body",
+	"opponent's strengths",
+	"stand upright",
+	"footwork and positioning",
+	"contact point fall behind",
+] as const;
+
 describe("英文指南資料模組", () => {
 	it("英文資料模組與中文版的筆數、順序與識別欄位一致", () => {
 		const violations: string[] = [];
@@ -83,6 +119,19 @@ describe("英文指南資料模組", () => {
 					`${module}[${index}].${field}：zh-TW ${JSON.stringify(zh)} / en ${JSON.stringify(en)}`,
 				);
 			}
+		};
+
+		// 第 i 條須含第 i 個特徵片段，且該片段只出現在這一條：任兩條對調或錯位都會抓到
+		const checkUniqueHints = (module: string, texts: readonly string[], hints: readonly string[]) => {
+			checkLength(`${module}（特徵片段）`, hints.length, texts.length);
+			hints.forEach((hint, index) => {
+				const matchedIndexes = texts.flatMap((text, textIndex) => (text.includes(hint) ? [textIndex] : []));
+				if (matchedIndexes.length !== 1 || matchedIndexes[0] !== index) {
+					violations.push(
+						`${module}[${index}]：特徵片段 ${JSON.stringify(hint)} 應只出現在第 ${index} 條，實際出現在 ${JSON.stringify(matchedIndexes)}`,
+					);
+				}
+			});
 		};
 
 		// tocItems：id
@@ -106,7 +155,6 @@ describe("英文指南資料模組", () => {
 		});
 
 		// kitchenMyths：筆數；每筆迷思與事實皆非空白且兩者不同，防空字串與複製貼上。
-		// 迷思與事實對調、整筆對調不在本測試範圍，由逐字審查涵蓋
 		// （不以字數長短比較：合法的措辭修訂會讓長短關係改變而誤報）
 		checkLength("kitchenMyths", kitchenMyths.length, kitchenMythsEn.length);
 		kitchenMythsEn.forEach((en, index) => {
@@ -117,6 +165,13 @@ describe("英文指南資料模組", () => {
 				violations.push(`kitchenMyths[${index}]：myth 與 fact 相同（${JSON.stringify(en.myth)}）`);
 			}
 		});
+		// 迷思與事實對調、整筆對調：每筆的迷思與事實各有一個只屬於自己的特徵片段
+		// 攤平成「迷思 0、事實 0、迷思 1、事實 1…」，違規訊息的索引為攤平後的位置（偶數為迷思、奇數為事實）
+		checkUniqueHints(
+			"kitchenMyths（攤平）",
+			kitchenMythsEn.flatMap((pair) => [pair.myth, pair.fact]),
+			EXPECTED_KITCHEN_MYTH_HINTS.flatMap((hint) => [hint.myth, hint.fact]),
+		);
 
 		// paddleMaterials：表頭欄數、weight、priceStars、recommended
 		checkLength("paddleMaterialsHeaders", paddleMaterialsHeaders.length, paddleMaterialsHeadersEn.length);
@@ -165,7 +220,9 @@ describe("英文指南資料模組", () => {
 		);
 
 		// playHabits：筆數；英文「不該做」每條以 Don't 開頭、「該做」沒有任何一條，抓得到整組對調；
-		// 組內兩條對調（該做與不該做各自的順序錯置）不在本測試範圍
+		// 組內兩條對調（與中文版逐條對應錯位）由下方特徵片段抓
+		checkUniqueHints("playHabits.dos", playHabitsEn.dos, EXPECTED_DO_HINTS);
+		checkUniqueHints("playHabits.donts", playHabitsEn.donts, EXPECTED_DONT_HINTS);
 		checkLength("playHabits.dos", playHabits.dos.length, playHabitsEn.dos.length);
 		checkLength("playHabits.donts", playHabits.donts.length, playHabitsEn.donts.length);
 		playHabitsEn.dos.forEach((text, index) => {
