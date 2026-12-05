@@ -86,8 +86,10 @@ Depends on: §3
 
 Depends on: §4
 
-- [ ] 5.1 RED（TDD）：刪除允許清單的 `components/guide/{CourtSection,CourtDiagram,ServeSection,ScoringSection,FoulsSection,KitchenSection}.tsx`、`components/guide/shared/MythRow.tsx` 七項（本 task 不新增測試檔，紅燈來源為既有 `hardcodedHan.test.ts`；英文呈現由 6.3、6.5 的測試涵蓋）；單檔執行 `i18n/hardcodedHan.test.ts` 貼出紅燈並列出七個檔名
-- [ ] 5.2 GREEN（TDD）：`messages/{zh-TW,en}.json` 新增 `guide` namespace 的 `court.*`、`serve.*`、`scoring.*`、`fouls.*`、`kitchen.*`、`common.mythLabel`、`common.factLabel`（逐字照 design 表；`<br />` 處拆 key）；七個檔移除 `"use client"`，以 `useTranslations("guide")`／`t.rich` 取文案，`CourtSection`、`KitchenSection` 以 `getGuideData(useLocale())` 取 `courtComparison`、`kitchenMyths`；5.1 綠、`messages/rich-tags.test.ts` 與 `messages/messages.test.ts` 綠、2.1 中文快照綠、既有 `MythRow.test.tsx`、`Section.test.tsx` 綠；commit（`test:`、`feat:`）
+- [x] 5.1 RED（TDD）：刪除允許清單的 `components/guide/{CourtSection,CourtDiagram,ServeSection,ScoringSection,FoulsSection,KitchenSection}.tsx`、`components/guide/shared/MythRow.tsx` 七項（本 task 不新增測試檔，紅燈來源為既有 `hardcodedHan.test.ts`；英文呈現由 6.3、6.5 的測試涵蓋）；單檔執行 `i18n/hardcodedHan.test.ts` 貼出紅燈並列出七個檔名
+- [x] 5.2 GREEN（TDD）：`messages/{zh-TW,en}.json` 新增 `guide` namespace 的 `court.*`、`serve.*`、`scoring.*`、`fouls.*`、`kitchen.*`、`common.mythLabel`、`common.factLabel`（逐字照 design 表；`<br />` 處拆 key）；七個檔移除 `"use client"`，以 `useTranslations("guide")`／`t.rich` 取文案，`CourtSection`、`KitchenSection` 以 `getGuideData(useLocale())` 取 `courtComparison`、`kitchenMyths`；5.1 綠、`messages/rich-tags.test.ts` 與 `messages/messages.test.ts` 綠、2.1 中文快照綠、既有 `MythRow.test.tsx`、`Section.test.tsx` 綠；commit（`test:`、`feat:`）
+
+> **D 組紀錄**（2026-12-05）：5.1 RED `4e00aaf6`（只改允許清單；`hardcodedHan.test.ts` `Tests 1 failed | 4 passed`，未涵蓋恰為七個檔；七個產品檔在 RED 前後相同）；5.2 GREEN `50805252`（`guide` 46 key；七檔移除 `"use client"`，`CourtSection`／`KitchenSection` 以 `getGuideData(useLocale())` 取資料）。Implementer mutation 7 項符合預期，英文渲染探針（未 commit）七個元件無缺 key、無漢字。Stage 1 sonnet APPROVED（46 key 兩語系與 design 表逐字相同；以 `/tmp` 副本對七個元件比對變更前後 zh-TW `innerHTML` 完全相同；RED 樹實跑轉紅）。Stage 2 opus APPROVED（獨立 mutation 18 項）；採納建議 S1 由 leader 做 REFACTOR `324ac864`（新增 `components/guide/shared/rich-text.tsx` 匯出共用 `strong` handler，五個段落改匯入，供 E 組沿用）。已知缺口（不擋）：`<br />` 切點前後移一字（兩個相鄰 key 同時改）中文快照抓不到——快照以 `textContent` 為準；本組 DOM 已由 Stage 1 的 `innerHTML` 比對確認。單元測試抓不到、由 E 組或 E2E 涵蓋：`KitchenSection`／`CourtSection` 固定用中文資料（6.3）、`Court`／`Kitchen` 加回 `"use client"`（6.3 `client-data-imports`）、`Serve`／`Scoring`／`Fouls`／`CourtDiagram`／`MythRow` 加回 `"use client"`（合併前 E2E）。
 
 ## 6. Part 02／03、結論與首頁組合（E 組）
 
