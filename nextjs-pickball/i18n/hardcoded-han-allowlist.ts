@@ -22,11 +22,6 @@ export interface HardcodedHanAllowance {
 // 把目錄項目換成其範圍內的逐檔項目屬於收窄；核心套件刻意保留中文訊息，其項目為逐檔永久項目。
 export const HARDCODED_HAN_ALLOWLIST: readonly HardcodedHanAllowance[] = [
 	{
-		path: "nextjs-pickball/app/[locale]/quiz/page.tsx",
-		removeIn: "i18n-quiz",
-		reason: "Quiz page copy is not translated yet",
-	},
-	{
 		path: "nextjs-pickball/lib/scoreboard/storage.ts",
 		removeIn: null,
 		reason: "Developer console warnings, not shown in the UI",
@@ -112,14 +107,9 @@ export const HARDCODED_HAN_ALLOWLIST: readonly HardcodedHanAllowance[] = [
 		reason: "zh-TW guide data module; each locale has its own module (English: twMarketPrices.en.ts)",
 	},
 	{
-		path: "nextjs-pickball/components/quiz/",
-		removeIn: "i18n-quiz",
-		reason: "Quiz component copy is not translated yet",
-	},
-	{
-		path: "nextjs-pickball/data/quiz/",
-		removeIn: "i18n-quiz",
-		reason: "Quiz question data is not bilingual yet",
+		path: "nextjs-pickball/data/quiz/questions.ts",
+		removeIn: null,
+		reason: "zh-TW question bank data module; each locale has its own module (English: questions.en.ts)",
 	},
 	{
 		path: "packages/pickball-core/src/api/import.ts",

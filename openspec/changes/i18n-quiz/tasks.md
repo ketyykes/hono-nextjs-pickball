@@ -103,7 +103,10 @@ Depends on: §4
 
 - [x] 5.1 RED（TDD）：新增 `nextjs-pickball/i18n/hardcoded-han-quiz.test.ts`，it「測驗範圍只剩中文題庫一個永久允許項目」（斷言照 test-plan；`covers` 規則在檔內重寫，不匯入既有測試檔）；單檔執行貼出紅燈（三個 `i18n-quiz` 項目仍在）
   - 紅燈：單檔 `i18n/hardcoded-han-quiz.test.ts` 失敗（Test Files 1 failed，Tests 1 failed）；wronglyCovered 列出 `quiz/page.tsx`、`components/quiz/QuestionCard.tsx`、`data/quiz/questions.en.ts`、`data/quiz/question-bank.ts` 仍被三個 `i18n-quiz` 項目涵蓋
-- [ ] 5.2 GREEN（TDD）：`nextjs-pickball/i18n/hardcoded-han-allowlist.ts` 先刪除 `app/[locale]/quiz/page.tsx`、`components/quiz/`、`data/quiz/` 三項，單檔跑既有 `i18n/hardcodedHan.test.ts` 確認轉紅且列出的檔案**只有** `nextjs-pickball/data/quiz/questions.ts`（核對盤點用，貼出輸出；若還列出元件或頁面，回到 §4 補翻譯，不得把它們加回清單）；再加入 design 的永久項目（`path`、`removeIn: null`、`reason` 逐字照 design）；5.1 綠、`hardcodedHan.test.ts`、`hardcoded-han-core.test.ts` 綠（零修改）；commit（`test:` 5.1、`feat:` 5.2 各一）；REFACTOR skipped（無壞味道則註記）
+- [x] 5.2 GREEN（TDD）：`nextjs-pickball/i18n/hardcoded-han-allowlist.ts` 先刪除 `app/[locale]/quiz/page.tsx`、`components/quiz/`、`data/quiz/` 三項，單檔跑既有 `i18n/hardcodedHan.test.ts` 確認轉紅且列出的檔案**只有** `nextjs-pickball/data/quiz/questions.ts`（核對盤點用，貼出輸出；若還列出元件或頁面，回到 §4 補翻譯，不得把它們加回清單）；再加入 design 的永久項目（`path`、`removeIn: null`、`reason` 逐字照 design）；5.1 綠、`hardcodedHan.test.ts`、`hardcoded-han-core.test.ts` 綠（零修改）；commit（`test:` 5.1、`feat:` 5.2 各一）；REFACTOR skipped（無壞味道則註記）
+  - 核對盤點：先刪三項後單檔跑 `hardcodedHan.test.ts`，「原始碼中寫死的漢字都在允許清單內」轉紅，uncovered 共 94 筆且全部為 `nextjs-pickball/data/quiz/questions.ts`（元件與頁面皆未列出）
+  - 綠燈：加入 `data/quiz/questions.ts` 永久項目後，`hardcoded-han-quiz.test.ts`（1 passed）、`hardcodedHan.test.ts`（5 passed）、`hardcoded-han-core.test.ts`（1 passed）皆綠
+  - REFACTOR skipped：只刪三項、加一項，清單排序沿用既有慣例，無壞味道
 
 ## 6. 文件（設定層，leader）
 
