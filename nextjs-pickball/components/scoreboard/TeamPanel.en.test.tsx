@@ -124,5 +124,13 @@ describe("TeamPanel 英文語系", () => {
 		expect(button.textContent).toBe("贏這球 +");
 
 		expect(screen.getByLabelText("我方目前 0 分")).toBeTruthy();
+		view.unmount();
+
+		// 對方分支：select 的 other 分支在中文也要逐字相同
+		render(
+			<TeamPanel team="them" label="對方" state={buildState(0)} disabled={false} onWinRally={noop} />,
+		);
+		expect(screen.getByRole("button", { name: "對方贏這一球，當前 0 分" })).toBeTruthy();
+		expect(screen.getByLabelText("對方目前 0 分")).toBeTruthy();
 	});
 });
