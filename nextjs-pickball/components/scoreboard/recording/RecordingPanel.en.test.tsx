@@ -116,11 +116,11 @@ describe("RecordingPanel 英文語系", () => {
 		const user = userEvent.setup();
 
 		const live = renderPanel(
-			buildSnapshot({ phase: "recording", startedAt: 0, warned: true }),
-			buildActions(18 * 60_000 + 5_000),
+			buildSnapshot({ phase: "recording", startedAt: 0, warned: true, limitMs: 10 * 60_000 }),
+			buildActions(8 * 60_000 + 5_000),
 		);
 		expect(screen.getByText(/^Recording \d{2}:\d{2} \/ \d{2}:\d{2}$/)).toBeTruthy();
-		expect(screen.getByText("Recording 18:05 / 20:00")).toBeTruthy();
+		expect(screen.getByText("Recording 08:05 / 10:00")).toBeTruthy();
 		expect(screen.getByText(en.recording.panel.limitWarning)).toBeTruthy();
 		expect(screen.getByText("Recording stops automatically in 2 minutes")).toBeTruthy();
 		expect(screen.getByRole("button", { name: "Stop recording" })).toBeTruthy();
