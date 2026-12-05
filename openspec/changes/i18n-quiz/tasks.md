@@ -77,11 +77,12 @@ Depends on: §3
 
 - [x] 4.1 RED（TDD）：新增 `nextjs-pickball/i18n/client-namespaces-quiz.test.ts`，it「quiz 範圍恰為 quiz namespace」；單檔執行貼出紅燈（`quiz` 範圍不存在）
   - 紅燈：`Test Files  1 failed (1)`，`AssertionError: CLIENT_NAMESPACES 應登記 quiz 範圍: expected false to be true`（quiz 範圍尚不存在）
-- [ ] 4.2 GREEN（TDD）：
+- [x] 4.2 GREEN（TDD）：
   ① `i18n/client-namespaces.ts` 新增 `quiz: ["quiz"]`（上方一行註解說明為何 `metaTitle` 等一併送出，見 design）；不改其他範圍、不抽常數；
   ② `messages/zh-TW.json`、`messages/en.json` 的 `quiz` namespace 依 design「key 與 ICU」表加入全部 key（保留既有 `metaTitle`／`metaDescription`；zh 值與現有字面量逐字相同；en 值逐字照表，`explanationLabel` 結尾一個半形空白）；
   ③ `app/[locale]/quiz/page.tsx`：`const t = await getTranslations({ locale, namespace: "quiz" })`、`const messages = await getMessages()`；`h1`／`p` 改為 `t("heading")`、`t("intro")`；以 `<NextIntlClientProvider messages={pickMessages(messages, CLIENT_NAMESPACES.quiz)}>` 包住 `QuizClient`（寫法照 `app/[locale]/scoreboard/page.tsx`）；`setRequestLocale` 保留在最前面；
   4.1 綠、既有 `messages/messages.test.ts`、`i18n/client-namespaces.test.ts`、`app/[locale]/metadata.test.ts` 綠（零修改）；tsc exit 0；commit（`test:` 4.1、`feat:` 4.2 各一）
+  - 綠燈：4.1 `Test Files  1 passed`；`messages.test.ts`、`client-namespaces*.test.ts`、`metadata.test.ts`、`rich-tags`、`tw-market-label`、`emojiFree`、`ResultScreen.test.tsx` 皆綠；tsc exit 0
 - [ ] 4.3 RED（TDD）：新增 `nextjs-pickball/components/quiz/QuestionCard.locale.test.tsx`，兩個 it 照 test-plan（英文 it 呼叫 `setTestLocale("en")`，以 `QUESTION_BANK_EN` 取題並自行補 `shuffledCorrectIndex`；中文 it 的期望值以字面量寫死）；單檔執行：英文 it 貼出紅燈（顯示中文）；「中文語系下題號、是非選項、解說標籤與按鈕文字不變」為 **regression guard**（實作前即綠，誠實標註）
 - [ ] 4.4 GREEN（TDD）：`components/quiz/QuestionCard.tsx` 以 `useTranslations("quiz")`：題號 `t("progress", { current: questionNumber, total })`、`getDisplayOptions(q, [t("trueOption"), t("falseOption")])`、解說標籤 `t("explanationLabel")`、按鈕 `t("seeResults")`／`t("nextQuestion")`；樣式、結構與 `ShuffledQuestion` 的 `import type` 不變；4.3 綠；tsc exit 0；commit（`test:` 4.3、`feat:` 4.4 各一）
 - [ ] 4.5 RED（TDD）：新增 `nextjs-pickball/components/quiz/ResultScreen.locale.test.tsx`，兩個 it 照 test-plan；單檔執行：英文 it 貼出紅燈；「中文語系下答對題數標籤不隨答對數改變」為 **regression guard**（誠實標註）

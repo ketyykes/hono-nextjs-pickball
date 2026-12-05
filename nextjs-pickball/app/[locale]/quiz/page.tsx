@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 
 import { QuizClient } from "./QuizClient";
-import { setRequestLocale } from "next-intl/server";
+import { NextIntlClientProvider } from "next-intl";
+import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
+import { CLIENT_NAMESPACES } from "@/i18n/client-namespaces";
+import { pickMessages } from "@/i18n/pick-messages";
 import { pageMetadata } from "@/i18n/page-metadata";
 import { getQuestionBank } from "@/data/quiz/question-bank";
 
@@ -18,18 +21,22 @@ interface QuizPageProps {
 export default async function QuizPage({ params }: QuizPageProps) {
 	const { locale } = await params;
 	setRequestLocale(locale);
+	const t = await getTranslations({ locale, namespace: "quiz" });
+	const messages = await getMessages();
 	return (
 		<div className="min-h-screen bg-background pt-14">
 			<div className="mx-auto max-w-[640px] px-6 py-12">
 				<div className="mb-8">
 					<h1 className="font-outfit text-3xl font-bold tracking-tight">
-						規則隨堂測驗
+						{t("heading")}
 					</h1>
 					<p className="mt-2 text-muted-foreground">
-						隨機抽取 10 題，測驗你對匹克球規則的掌握程度
+						{t("intro")}
 					</p>
 				</div>
-				<QuizClient questionBank={getQuestionBank(locale)} />
+				<NextIntlClientProvider messages={pickMessages(messages, CLIENT_NAMESPACES.quiz)}>
+					<QuizClient questionBank={getQuestionBank(locale)} />
+				</NextIntlClientProvider>
 			</div>
 		</div>
 	);
