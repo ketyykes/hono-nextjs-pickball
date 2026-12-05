@@ -298,7 +298,7 @@ test.describe("英文語系的資料工具頁", () => {
 		}
 		await expectNoCjk(historyMain, "歷史頁 main");
 		await expectNoHorizontalScroll(page, "歷史頁");
-		expect(await findOverflowingControls(page.locator("header, main")), "歷史頁溢出的控制項").toEqual([]);
+		expect(await findOverflowingControls(page.locator("header, [data-section-nav], main")), "歷史頁溢出的控制項").toEqual([]);
 
 		await page.goto("/en/matchmaker/stats");
 		const statsMain = page.getByRole("main");
@@ -319,7 +319,7 @@ test.describe("英文語系的資料工具頁", () => {
 		}
 		await expectNoCjk(statsMain, "統計頁 main");
 		await expectNoHorizontalScroll(page, "統計頁");
-		expect(await findOverflowingControls(page.locator("header, main")), "統計頁溢出的控制項").toEqual([]);
+		expect(await findOverflowingControls(page.locator("header, [data-section-nav], main")), "統計頁溢出的控制項").toEqual([]);
 	});
 
 	test("英文語系的資料頁與對戰頁匯出按鈕列在 320 與 375 寬度下不溢出", async ({ page }) => {
