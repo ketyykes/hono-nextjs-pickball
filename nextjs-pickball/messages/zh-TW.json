@@ -280,7 +280,9 @@
       "female": "女",
       "other": "其他"
     },
-    "playerSummary": "{gender, select, male {男} female {女} other {其他}} · 強度 {rating}"
+    "playerSummary": "{gender, select, male {男} female {女} other {其他}} · 強度 {rating}",
+    "notOnRoster": "已不在名單",
+    "court": "第 {number} 場地"
   },
   "matchStage": {
     "page": {
@@ -406,6 +408,156 @@
       "description": "確定要重置參賽者名單嗎？這會清除全部參賽者、目前回合與歷史賽果，且無法復原。",
       "cancel": "取消",
       "confirm": "確定重置"
+    }
+  },
+  "matchmakerHistory": {
+    "page": {
+      "title": "對戰歷史",
+      "description": "檢視已完成的對戰紀錄與分數變化。"
+    },
+    "range": {
+      "groupLabel": "歷史區間",
+      "today": "今日",
+      "thisWeek": "本週",
+      "thisMonth": "本月",
+      "lastMonth": "上月",
+      "earlier": "更早"
+    },
+    "empty": {
+      "none": "還沒有任何對戰紀錄",
+      "noneHint": "完成對戰後才會有紀錄，請先前往對戰頁安排比賽。",
+      "today": "今日目前沒有任何對戰紀錄。",
+      "thisWeek": "本週目前沒有任何對戰紀錄。",
+      "thisMonth": "本月目前沒有任何對戰紀錄。",
+      "lastMonth": "上月沒有任何對戰紀錄。",
+      "earlier": "沒有更早的對戰紀錄。"
+    },
+    "card": {
+      "win": "勝",
+      "matchId": "對戰 ID：{id}"
+    },
+    "droppedNotice": "有 {count} 筆損毀的歷史紀錄已略過，其餘歷史紀錄不受影響。"
+  },
+  "matchmakerStats": {
+    "page": {
+      "title": "球員統計",
+      "description": "依區間排名每位球員的表現與強度消長。"
+    },
+    "table": {
+      "accessibleName": "球員排行榜",
+      "noRecord": "尚無紀錄",
+      "rank": "名次",
+      "player": "球員",
+      "rating": "目前強度",
+      "played": "出場數",
+      "record": "勝負和",
+      "winRate": "勝率",
+      "ratingChange": "強度淨變化",
+      "topPartner": "最常搭檔",
+      "topOpponent": "最常對手"
+    }
+  },
+  "matchmakerData": {
+    "page": {
+      "title": "資料匯入匯出",
+      "description": "CSV 匯出的是歷史賽果、匯入的是參賽者名單，兩者不構成 round-trip。需要完整還原請使用 JSON。"
+    },
+    "json": {
+      "title": "JSON 完整備份",
+      "description": "含參賽者、目前回合、歷史與重複配對簽章，可完整還原本機資料。",
+      "export": "匯出 JSON",
+      "chooseFile": "選擇備份檔…",
+      "chooseCloudFile": "選擇備份檔匯入雲端…"
+    },
+    "jsonCloudImportHint": "登入時選擇的備份檔會匯入到雲端，不會寫入本機；雲端已有對戰分配機資料時，可確認後把備份中的參賽者與歷史附加到雲端，不會覆寫雲端既有的資料",
+    "historyCsv": {
+      "title": "歷史賽果 CSV 匯出",
+      "description": "匯出全部歷史賽果，可直接以 Excel／Google Sheets 開啟。",
+      "export": "匯出 CSV"
+    },
+    "rosterCsv": {
+      "title": "參賽者名單 CSV 匯入",
+      "description": "欄位：名稱／性別／強度分數／顏色起點／顏色終點。匯入採附加模式，不覆蓋既有參賽者。",
+      "chooseFile": "選擇 CSV 檔…",
+      "confirm": "確認匯入",
+      "cancel": "取消",
+      "count": "可新增 {count} 人",
+      "rowError": "第 {row} 列．{column}：{reason}",
+      "reasonName": "名稱不可為空白",
+      "reasonGender": "性別無法辨識，請填入常見寫法（男／女／其他等）",
+      "reasonRatingNumber": "強度分數需為數字",
+      "reasonRatingRange": "強度分數需介於 {min} 至 {max} 之間",
+      "reasonColorFrom": "顏色起點格式錯誤，須為 #RRGGBB",
+      "reasonColorTo": "顏色終點格式錯誤，須為 #RRGGBB",
+      "headerSeparator": "、"
+    },
+    "clear": {
+      "title": "清除本機資料",
+      "description": "會清除本機全部資料，且無法復原。建議先匯出 JSON 備份。",
+      "trigger": "清除本機資料",
+      "dialogTitle": "清除本機資料",
+      "dialogDescription": "清除後本機資料無法復原，建議先匯出 JSON 備份。JSON 備份不包含 /scoreboard 進行中的逐球計分進度。",
+      "cancel": "取消",
+      "confirm": "確定清除"
+    },
+    "notice": {
+      "message": "雲端目前沒有參賽者，但這台裝置上有訪客時期留下的資料可以匯入。",
+      "link": "前往資料頁匯入"
+    },
+    "localImport": {
+      "title": "匯入本機資料到雲端",
+      "description": "把這台裝置上以訪客身分留下的參賽者、回合、歷史與計分板匯入目前登入的帳號。",
+      "button": "匯入本機資料到雲端",
+      "empty": "本機沒有可匯入的資料",
+      "oversize": "本機資料量超過單次匯入上限，請先匯出 JSON 備份後聯絡管理者",
+      "hint": "只有在雲端沒有任何對戰分配機資料時才能匯入；匯入後本機資料會保留",
+      "cloudNotEmpty": "雲端已有對戰分配機資料，無法匯入。若要以本機資料取代，請先在參賽者頁重置名單。",
+      "failed": "匯入失敗，請稍後再試",
+      "tooLarge": "資料量超過單次匯入上限，本次沒有匯入任何資料。請聯絡管理者協助匯入。",
+      "scoreboardSkipped": "雲端已有進行中的獨立計分板，未匯入該場",
+      "summary": "本機資料：{players} 位參賽者、{history} 筆歷史、{rounds} 個回合、{slots} 個場次計分板、{standalone} 場獨立計分板",
+      "imported": "已匯入 {players} 位參賽者、{history} 筆歷史、{rounds} 個回合、{slots} 個場次計分板{current, select, imported {、1 場獨立計分板} other {}}。"
+    },
+    "appendAction": "附加到雲端",
+    "appendCancel": "取消",
+    "appendNothing": "雲端已有對戰分配機資料，這份備份沒有可附加的參賽者或歷史，未匯入任何資料。",
+    "appendNoNewPlayers": "沒有會新增到雲端的參賽者。",
+    "appendPreviewFailed": "無法取得雲端的參賽者名單，未匯入任何資料。請確認網路連線後再試一次。",
+    "appendNameCheckHint": "名字要完全相同才算同一人。若會新增的名單中有其實已在雲端、只是名字寫法不同的參賽者，請先取消，在本機把名字改成與雲端相同後重新匯出備份，再匯入一次；目前無法在雲端合併重複的參賽者。",
+    "appendRuleSamePerson": "與雲端名稱完全相同或已在雲端的參賽者視為同一人，不會重複新增，也不會覆寫雲端的資料；附加的歷史會算在雲端那位參賽者身上；名稱前後的空白不計，大小寫、全形半形或中間的空白不同都視為不同人",
+    "appendRuleDuplicateHistory": "雲端已有的同一場歷史不會重複新增",
+    "appendRuleUnfinishedRound": "備份中尚未完成的回合不會帶過去；請先在本機結束回合再匯出備份",
+    "appendRuleRatingUnchanged": "雲端參賽者的強度分數維持不變，附加的歷史不會反映在分數上，需要時請在參賽者頁手動調整",
+    "appendPreview": "雲端已有對戰分配機資料。可以把這份備份的 {players} 位參賽者、{history} 筆歷史附加到雲端：",
+    "appendNewPlayers": "會新增到雲端的參賽者（{count} 位）：",
+    "appendMatchedPlayers": "已在雲端、會視為同一人而不新增的參賽者（{count} 位）：",
+    "appendDone": "已新增 {players} 位參賽者、{history} 筆歷史。",
+    "appendSkippedPlayers": "略過同名或已在雲端的參賽者 {players} 位。",
+    "appendSkippedHistory": "略過已在雲端的歷史 {history} 筆。",
+    "appendSkippedBoth": "略過同名或已在雲端的參賽者 {players} 位、略過已在雲端的歷史 {history} 筆。",
+    "transfer": {
+      "fetchFailed": "無法取得雲端的參賽者名單，本次沒有匯入任何資料。請確認網路連線後再試一次。",
+      "importFailed": "雲端匯入失敗，請重新整理頁面確認名單後再試一次。",
+      "importConflict": "雲端名單已在其他裝置變更，本次沒有匯入任何資料。請重新整理頁面確認最新名單後再匯入。",
+      "importTooLarge": "匯入的資料量超過單次上限（一次最多 {max} 位參賽者），本次沒有匯入任何資料。請將 CSV 分成較小的檔案後再匯入。",
+      "unauthorized": "登入狀態已失效，本次沒有匯入或匯出任何資料。請重新登入後再試一次。",
+      "previewHasErrors": "預覽仍有錯誤的資料列，本次沒有匯入任何資料。請先修正 CSV 後重新選檔。",
+      "backupFetchFailed": "無法取得雲端的參賽者名單，未產生備份檔。請確認網路連線後再試一次。",
+      "historyCsvFetchFailed": "無法取得雲端的歷史賽果，未產生 CSV 檔。請確認網路連線後再試一次。"
+    }
+  },
+  "matchmakerExport": {
+    "exportJpg": "匯出 JPG",
+    "print": "列印 PDF",
+    "noRound": "需先產生本輪對戰才能匯出。",
+    "printBlocked": "目前無法開啟列印，請確認瀏覽器已允許本頁開啟彈出視窗權限後再試一次，或改用瀏覽器選單的列印功能（Ctrl／Cmd + P）。",
+    "scene": {
+      "appName": "匹克球對戰分配機",
+      "title": "匹克球對戰分配機　第 {round} 輪　{format, select, singles {單打} other {雙打}}",
+      "court": "場地 {number}",
+      "status": "{a} : {b}　{winner, select, teamA {第一隊獲勝} teamB {第二隊獲勝} other {平手}}",
+      "incomplete": "未完成",
+      "missingPlayer": "已離開名單"
     }
   }
 }
