@@ -144,4 +144,6 @@ Depends on: §2～§7
 
 > **Final Code Review（opus）**：APPROVED，無必修。checklist 四項皆通過（命名、欄位、`describeError` 用法三端與三份 CLAUDE.md 一致；後端與前端產品碼無 `score.*` 等錯誤碼字面量；diff ⊆ Impact、禁改路徑無變動；測試檔數前端 +5、後端 +1、核心 +3，既有測試只動 2 處）。各組留下的可選建議判定：`ApiErrorBody.error` 的 readonly、`join("、")` 重複（留 L6）、params 測試縮窄（前面已有斷言，不會略過）、後端非核心錯誤無 `code` 斷言、`layout.tsx` 註解（留 L5）、`toSample` 索引，皆不修。採納兩項順手修：`score-repository.ts` 註解補「回合不存在」（只改註解）、`packages/pickball-core/CLAUDE.md` 的「新增失敗須同步」清單補齊並寫明守門範圍（只漏核心表格不會轉紅）。修後 hono typecheck exit 0。
 
-- [ ] 8.6 E2E 驗收（合併前 gate）：coordinator 在 verify 收斂後的最新 HEAD 雙鎖跑全瀏覽器 gate（runbook「標準流程」5a），`i18n` project 必須含 `core-errors.spec.ts` 兩條全綠；結果記於本 task 後方
+- [x] 8.6 E2E 驗收（合併前 gate）：coordinator 在 verify 收斂後的最新 HEAD 雙鎖跑全瀏覽器 gate（runbook「標準流程」5a），`i18n` project 必須含 `core-errors.spec.ts` 兩條全綠；結果記於本 task 後方
+  - 結果（coordinator，2026-12-05，雙鎖，HEAD `a7c7f68`）：chromium 173、firefox 160＋13 skipped、mobile-chrome 170＋3 skipped、user-data 49、recording 9、i18n 26（含本棒 2 條）、webkit-1／2 53／50、mobile-safari-1／2 53／50，皆 0 failed。webkit-3、mobile-safari-3 首跑與整份重跑各 1 failed，皆為既有測試 `tests/e2e/specs/tour.spec.ts:31`「首頁有 CTA 並能導向 /tour」（`toHaveURL` 5 秒內未變）；在乾淨狀態（清 `.next`、`.open-next`）整份重跑兩者皆 57 passed。
+  - 判定為既有的 dev 模式計時問題、與本棒無關：該測試緊接 `site-not-found.spec.ts` 時，首次站內導覽到 `/tour` 要冷編譯 RSC（量測約 2.5 秒，含頁面載入 3.8～6.2 秒），貼近 5 秒預設逾時；本分支與 `main` 同條件量測耗時相同（2.57 秒 vs 2.57 秒）；本棒前端改動不涉首頁、`/tour`、404 頁；L1 gate 曾以同順序失敗。已記入 runbook 後續候選。
