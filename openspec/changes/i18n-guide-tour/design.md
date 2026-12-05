@@ -561,3 +561,10 @@ coordinator 直接修正（同一 commit）。第 1 輪九項處置經第 2 輪�
 - **W-1（品牌段標題 SHALL 的驗收錯置）**：第 1 輪 W4 把「品牌段標題含 `Taiwan`」寫進 Requirement「指南資料每語系一個模組…」的 Scenario「英文段落顯示英文資料」THEN，但標題取自 `messages/en.json` 而非英文資料模組。改為在 Requirement「英文版的台灣價位標示為台灣行情」新增 Scenario「英文品牌段標題標示台灣價位」（驗收沿用 `sections.en-data.test.tsx` 既有 it），並自原 THEN 刪除該句；test-plan 該列的 Scenario 欄同步。
 - **S-1（`guide.fouls.p1` 的 `only`）**：「only after that may players volley or play off the bounce」字面上禁止前兩拍打落地球，與規則相反；改為「after that, players may choose to volley or play the ball off the bounce」，對應中文「才可以選擇截擊或打落地球」。key 表同步，中文不動。
 
+### 第 3 輪（0／0／2）
+
+coordinator 直接修正（同一 commit）。第 2 輪兩項處置經確認正確；design key 表 134 列與兩份翻譯檔逐字相同。
+
+- **S-1**：test-plan「英文版的台灣價位標示為台灣行情」段補列 Scenario「英文品牌段標題標示台灣價位」（與「指南資料每語系一個模組」段同一個 it）。
+- **S-2**：test-plan 台灣市場段 E2E 列的段落標題 `h2` 更正為 `h3`（`Section.tsx` 渲染 `<h3>`，E2E 以 level 3 定位）。
+

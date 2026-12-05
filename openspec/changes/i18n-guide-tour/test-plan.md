@@ -51,7 +51,8 @@
 | `英文台灣市場段標題標示 Taiwan 與 NT$，中文標題不變` | 英文台灣市場段標題標示台灣與幣別 | `en.guide.twMarket.title` 含 `Taiwan` 與 `NT$`；`zh-TW.guide.twMarket.title` 為「台灣購買管道與價位參考」 | RED：`guide` namespace 不存在 | unit |
 | `翻譯檔不含金額` | 翻譯檔不含金額 | 走訪兩個翻譯檔所有值 → 不命中 `/(NT\$\|US\$\|\$\|NTD\|TWD\|USD)\s?\d/` 與 `/\d[\d,]*\s?(元\|塊)/`；至少一個值含 `NT$`（非空轉） | RED：同上（非空轉斷言失敗）；把既有金額守門延伸到翻譯檔 | unit |
 | `英文語系以 aria-label 表達台灣價位星級` | 英文價位星級的無障礙名稱 | `en` 下 `render(<PriceStars stars={7} />)` → `getByRole("img", { name: "Taiwan price level: 7/10 stars" })`；`stars={Number.NaN}` → 名稱為「Taiwan price level: 1/10 stars」 | RED：無障礙名稱寫死中文 | unit |
-| `英文首頁的台灣市場段標示台灣價格與 NT$` | 瀏覽器中的英文台灣市場段 | 開 `/en`、捲到 `#tw-market` → 段落 `h2` 含 `Taiwan` 與 `NT$`；表格價位欄標題含 `Taiwan`；第一個 `role="img"` 星級名稱以「Taiwan price level」開頭；段落 `innerText` 不命中「幣別接數字」 | E2E 驗收（合併前 gate） | e2e |
+| `英文語系的資料驅動段落顯示英文資料` | 英文品牌段標題標示台灣價位 | `en` 下渲染 `BrandsSection` → 品牌段 `h3` 等於 `en.guide.brands.title` 且含 `Taiwan` | 與「指南資料每語系一個模組」段同一個 it；verify 第 1 輪 W4 追加，真紅燈 `1c7753ce` | unit |
+| `英文首頁的台灣市場段標示台灣價格與 NT$` | 瀏覽器中的英文台灣市場段 | 開 `/en`、捲到 `#tw-market` → 段落 `h3` 含 `Taiwan` 與 `NT$`；表格價位欄標題含 `Taiwan`；第一個 `role="img"` 星級名稱以「Taiwan price level」開頭；段落 `innerText` 不命中「幣別接數字」 | E2E 驗收（合併前 gate） | e2e |
 
 ### Requirement: 英文首頁在窄螢幕不溢出
 
