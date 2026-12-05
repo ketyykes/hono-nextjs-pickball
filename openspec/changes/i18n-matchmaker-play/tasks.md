@@ -313,13 +313,13 @@ Depends on: §3, §4
 
 Depends on: §5
 
-- [ ] 6.1 設定層：`nextjs-pickball/CLAUDE.md` 的「多語系（i18n）」段新增以下內容，只追加，不重寫他棒段落：
+- [x] 6.1 設定層：`nextjs-pickball/CLAUDE.md` 的「多語系（i18n）」段新增以下內容，只追加，不重寫他棒段落：
   - ① 「client namespace」條目中 `matchmaker` 範圍的成員改為 7 項（`sync`、`errors` 與本棒五個）。matchmaker 區段五頁共用 layout provider；L6 追加 namespace 時以 MODIFIED 同步 Scenario「登記的範圍」與 `client-namespaces.test.ts` 的期望值，it 名稱不再改。
   - ② hooks 自組失敗的 `messageKey` 範式與 `lib/matchmaker/round-store-failure.ts` 的同名型別別名。
   - ③ `matchmakerLabels` 為對戰分配共用標籤，前端顯示隊名、對戰方式、組成、平手、性別一律從這裡取，不匯入 `labels.ts`。
   - ④ `data/guide/*.en.ts` 的命名（`skillLevelsEn`）與「快速帶入名稱以測試綁住」。
   - ⑤ 強度等兩位小數一律以字串傳給 ICU。
-- [ ] 6.2 驗收（指令）：逐條對照 design 的 Decision，確認文件與 design 一致；commit（`docs:`）。
+- [x] 6.2 驗收（指令）：逐條對照 design 的 Decision，確認文件與 design 一致；commit（`docs:`）。
 
 ## 7. 指令驗收（leader；7.6 由 coordinator）
 
