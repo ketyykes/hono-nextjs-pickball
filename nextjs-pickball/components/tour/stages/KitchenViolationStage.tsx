@@ -7,6 +7,7 @@ import {
 	useTransform,
 	type MotionValue,
 } from "motion/react";
+import { useLocale, useTranslations } from "next-intl";
 import { TourStage } from "@/components/tour/TourStage";
 import { useStageProgress } from "@/components/tour/shared/ScrollTimelineProvider";
 import {
@@ -85,6 +86,11 @@ function ImpactRingView({
 // 球拍繞握把底端旋轉，以 originX / originY 明確指定旋轉軸心（同 ClosingStage 的做法）。
 // z-order 原則：警戒紅 flash 只染背景區塊層，球員、球拍與球維持清晰。
 export function KitchenViolationStage() {
+	const t = useTranslations("tour");
+	const locale = useLocale();
+	// 印章框寬 156、左側有 ✕ 圖示，英文 FAULT 以中文的字級會超出框，縮小字級與字距
+	const stampFontSize = locale === "en" ? 24 : 32;
+	const stampLetterSpacing = locale === "en" ? 2 : 4;
 	const ref = useRef<HTMLElement>(null);
 	const progress = useStageProgress(ref);
 
@@ -130,13 +136,15 @@ export function KitchenViolationStage() {
 	return (
 		<TourStage
 			id="kitchen-violation"
-			ariaLabel="廚房：站在裡面絕對不能截擊"
+			ariaLabel={t("kitchenLabel")}
 			stageRef={ref}
 		>
 			<div className="flex h-full w-full items-center justify-center bg-slate-900 text-white">
 				<div className="flex flex-col items-center gap-8">
 					<h2 className="text-center text-[clamp(2rem,5vw,4rem)] font-black">
-						廚房：<span className="text-orange-500">絕對不能截擊</span>
+						{t.rich("kitchenTitle", {
+							accent: (chunks) => <span className="text-orange-500">{chunks}</span>,
+						})}
 					</h2>
 
 					{/* 側視場景 SVG：球網 + 廚房警戒區 + 球員凌空攔截 + 幽靈落點 + 犯規印章 */}
@@ -237,7 +245,7 @@ export function KitchenViolationStage() {
 									fontSize="10"
 									fontFamily="sans-serif"
 								>
-									廚房線
+									{t("kitchenLine")}
 								</text>
 								<text
 									x={(NET_X + KITCHEN_LINE_X) / 2}
@@ -248,7 +256,7 @@ export function KitchenViolationStage() {
 									fontWeight="bold"
 									fontFamily="sans-serif"
 								>
-									廚房 NVZ
+									{t("kitchenZone")}
 								</text>
 
 								{/* 側視球網 */}
@@ -287,7 +295,7 @@ export function KitchenViolationStage() {
 									fontSize="10"
 									fontFamily="sans-serif"
 								>
-									網
+									{t("net")}
 								</text>
 							</motion.g>
 
@@ -319,7 +327,7 @@ export function KitchenViolationStage() {
 									fontWeight="bold"
 									fontFamily="sans-serif"
 								>
-									還沒落地！
+									{t("notBounced")}
 								</text>
 							</motion.g>
 
@@ -482,12 +490,12 @@ export function KitchenViolationStage() {
 									y="12"
 									textAnchor="middle"
 									fill="#f87171"
-									fontSize="32"
+									fontSize={stampFontSize}
 									fontWeight="900"
 									fontFamily="sans-serif"
-									letterSpacing="4"
+									letterSpacing={stampLetterSpacing}
 								>
-									犯規
+									{t("fault")}
 								</text>
 							</motion.g>
 						</g>
@@ -497,12 +505,11 @@ export function KitchenViolationStage() {
 						style={{ opacity: captionOpacity, y: captionY }}
 						className="max-w-md text-center text-sm text-white/60"
 					>
-						隨時都能進入廚房，但站在裡面（包括踩線）
-						<span className="text-orange-400">絕對不能截擊</span>
+						{t.rich("kitchenCaption", {
+							accent: (chunks) => <span className="text-orange-400">{chunks}</span>,
+						})}
 						<br />
-						<span className="text-white/40">
-							截擊 = 球落地前直接凌空回擊
-						</span>
+						<span className="text-white/40">{t("volleyDefinition")}</span>
 					</motion.p>
 				</div>
 			</div>

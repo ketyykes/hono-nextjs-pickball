@@ -7,15 +7,17 @@ import {
 	useTransform,
 	type MotionValue,
 } from "motion/react";
+import { useTranslations } from "next-intl";
 import { TourStage } from "@/components/tour/TourStage";
 import { useStageProgress } from "@/components/tour/shared/ScrollTimelineProvider";
 
 // stage 5：球拍材質。三張卡片並列展示，依 progress 區間依序 fadeUp 進場。
 // 不採水平 pin 推移：在 snap-mandatory layout 下推移看不出層次，並列比較反而更直觀。
+// 名稱與說明在 tour namespace 的 key 為 `<id>Name`、`<id>Desc`
 const cards = [
-	{ id: "fiberglass", name: "玻纖", color: "#a3e635", desc: "便宜、耐打、力道大" },
-	{ id: "carbon", name: "碳纖", color: "#fb923c", desc: "靈敏、控球佳、價位中高" },
-	{ id: "kevlar", name: "凱夫拉", color: "#facc15", desc: "強度極高、進階首選" },
+	{ id: "fiberglass", color: "#a3e635" },
+	{ id: "carbon", color: "#fb923c" },
+	{ id: "kevlar", color: "#facc15" },
 ] as const;
 
 interface CardItemProps {
@@ -25,6 +27,7 @@ interface CardItemProps {
 }
 
 function CardItem({ card, source, index }: CardItemProps) {
+	const t = useTranslations("tour");
 	// stagger 進場：第 1 張 [0, 0.45]、第 2 張 [0.2, 0.65]、第 3 張 [0.4, 0.85]
 	const start = index * 0.2;
 	const end = start + 0.45;
@@ -40,16 +43,17 @@ function CardItem({ card, source, index }: CardItemProps) {
 				className="font-bebas text-5xl max-md:text-3xl"
 				style={{ color: card.color }}
 			>
-				{card.name}
+				{t(`${card.id}Name`)}
 			</div>
 			<div className="text-center text-sm text-white/70 max-md:text-xs">
-				{card.desc}
+				{t(`${card.id}Desc`)}
 			</div>
 		</motion.div>
 	);
 }
 
 export function MaterialsSpectrumStage() {
+	const t = useTranslations("tour");
 	const ref = useRef<HTMLElement>(null);
 	const progress = useStageProgress(ref);
 
@@ -58,10 +62,12 @@ export function MaterialsSpectrumStage() {
 	const source = progress ?? fallback;
 
 	return (
-		<TourStage id="materials-spectrum" ariaLabel="球拍材質光譜" stageRef={ref}>
+		<TourStage id="materials-spectrum" ariaLabel={t("materialsLabel")} stageRef={ref}>
 			<div className="flex h-full w-full flex-col items-center justify-center gap-12 bg-slate-900 px-8 text-white max-md:gap-6">
 				<h2 className="text-center text-[clamp(2rem,5vw,4rem)] font-black">
-					球拍<span className="text-lime-400">材質光譜</span>
+					{t.rich("materialsTitle", {
+						accent: (chunks) => <span className="text-lime-400">{chunks}</span>,
+					})}
 				</h2>
 
 				<div className="grid w-full max-w-[1100px] grid-cols-3 gap-6 max-md:grid-cols-1 max-md:gap-3">
