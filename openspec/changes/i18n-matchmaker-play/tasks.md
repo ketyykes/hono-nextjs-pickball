@@ -394,7 +394,7 @@ Depends on: §6
 
 ### coordinator 段（合併前；verify 收斂後的最終 HEAD）
 
-- [ ] 7.6 E2E 驗收（合併前 gate）：coordinator 在**最終 HEAD** 依序執行以下兩步。verify 或 gate 期間只要改過程式碼，就要在新 HEAD 重跑兩者（runbook 教訓 13）。
+- [x] 7.6 E2E 驗收（合併前 gate）：coordinator 在**最終 HEAD** 依序執行以下兩步。verify 或 gate 期間只要改過程式碼，就要在新 HEAD 重跑兩者（runbook 教訓 13）。
 
   **① preview（workerd）curl 矩陣**
   - 啟動方式：
@@ -420,3 +420,9 @@ Depends on: §6
   - 其餘 project 與基線相同。
 
   結果記於本 task 後方。
+
+> **7.6 紀錄（coordinator，2026-12-05，最終 HEAD `e414b03`）**
+> - ① preview（workerd）：通用矩陣 25 列全部 OK（兩語系 lang／title 正確、無 `__next_error__`、無 `Set-Cookie`；`/zh-TW`、`/zh-TW/matchmaker` 307；未知路徑與 `/foo.txt` 完整 404；`/api/health` 200）。本棒補充：`/matchmaker/players` 200 `zh-Hant`；`/en/matchmaker/players`、`/en/matchmaker/history`、`/en/matchmaker/stats` 200 `en`；`/zh-TW/matchmaker` 的 Location 為 `/matchmaker`；`/en/matchmaker` 含 `matchmakerNav.ariaLabel`、`matchStage.page.description`、`roundStore.cloudNotReady` 的英文值，`/en/matchmaker/players` 含 `matchStage.page.description`，`/matchmaker` 含「對戰分配區段導覽」；`/`、`/en` 不含 `matchStage.page.description`。全部回應無 `Set-Cookie`。
+> - ② 全瀏覽器 gate（`e414b03`）：i18n 39、chromium 173、firefox 160＋13 skipped、mobile-chrome 170＋3 skipped、user-data 49、recording 11、webkit 1／2、mobile-safari 1／2／3 全綠；webkit 3／3 首跑 1 失敗為既有 `tour.spec.ts:31` 計時偶發（runbook 後續候選），整份重跑 57 passed、該條隔離 `--repeat-each=5` 5 passed。
+>   - 同 HEAD 的前一次 gate 12 段全部在 webServer 啟動逾時：Google 字型檔一時抓取失敗，Turbopack 把 `next/font/google` 解析錯誤（`Can't resolve '@vercel/turbopack-next/internal/font/google/font'`）寫進 `.next/dev` 快取，之後每段都沿用。清 `.next` 後 `main` 與本分支單獨起 dev 皆 200；gate 腳本改為先預熱確認首頁 200 且無解析錯誤再跑。
+> - 同 HEAD：`tsc` 三段 exit 0；lint 0 errors／3 warnings；`pnpm test` 前端 194／1395、後端 29／240、核心 13／36。
