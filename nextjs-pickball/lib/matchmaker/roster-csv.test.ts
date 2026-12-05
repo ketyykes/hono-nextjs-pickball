@@ -648,7 +648,7 @@ describe("applyRosterImport", () => {
 				ids: ["only-one"], // 只給 1 個 id，少於 2 筆可新增列
 				now: "2026-01-01T00:00:00.000Z",
 			}),
-		).toThrow(/id 數量（1）.*可新增列數量（2）/);
+		).toThrow(/ids count \(1\).*rows count \(2\)/);
 	});
 
 	it("ids 數量多於可新增列數量時拋出可判讀錯誤", () => {
@@ -664,7 +664,7 @@ describe("applyRosterImport", () => {
 				ids: ["a", "b", "c"], // 給 3 個 id，多於 1 筆可新增列
 				now: "2026-01-01T00:00:00.000Z",
 			}),
-		).toThrow(/id 數量（3）.*可新增列數量（1）/);
+		).toThrow(/ids count \(3\).*rows count \(1\)/);
 	});
 
 	/**
