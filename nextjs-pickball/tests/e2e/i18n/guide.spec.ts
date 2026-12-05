@@ -43,7 +43,8 @@ function heroSection(page: Page): Locator {
 // h1 的進場動畫由 motion 在 hydration 後才播放，播完 opacity 為 1，用它確認頁面已 hydrate；
 // 不能只等可見性，因為 Playwright 把 opacity: 0 視為可見
 async function waitForHydratedHero(page: Page): Promise<void> {
-	await expect(page.getByRole("heading", { level: 1 })).toHaveCSS("opacity", "1");
+	// gate 以多個 worker 同時打 dev server，首次編譯與 hydration 可能超過預設 5 秒
+	await expect(page.getByRole("heading", { level: 1 })).toHaveCSS("opacity", "1", { timeout: 15_000 });
 }
 
 // 收集 console error 與未捕捉的例外；next-intl 缺翻譯時以 MISSING_MESSAGE 回報
@@ -174,11 +175,11 @@ test("首頁 HTML 只含當前語系的指南內容，不含互動體驗的翻�
 	expect(enHtml, "/en 不含中文擊球術語說明").not.toContain(shotTerms[0].description);
 	expect(zhHtml, "/ 不含英文擊球術語說明").not.toContain(shotTermsEn[0].description);
 
-	// 互動體驗的翻譯只能序列化進 /tour。closingTitle 含 <accent> 標籤，
-	// 序列化進 payload 時帶標籤，所以原值、純文字與沒有標籤的 backToGuide 都要檢查
+	// 互動體驗的翻譯只能序列化進 /tour。payload 內的 < 會被跳脫，含標籤的 closingTitle 原值不會原樣出現，
+	// 所以主要靠不含標籤的 closingLabel 與 backToGuide 判斷；原值與純文字一併檢查不增加成本
 	const tourSamples = [
-		{ html: zhHtml, values: [zhTw.tour.closingTitle, stripTags(zhTw.tour.closingTitle), zhTw.tour.backToGuide] },
-		{ html: enHtml, values: [en.tour.closingTitle, stripTags(en.tour.closingTitle), en.tour.backToGuide] },
+		{ html: zhHtml, values: [zhTw.tour.closingTitle, stripTags(zhTw.tour.closingTitle), zhTw.tour.closingLabel, zhTw.tour.backToGuide] },
+		{ html: enHtml, values: [en.tour.closingTitle, stripTags(en.tour.closingTitle), en.tour.closingLabel, en.tour.backToGuide] },
 	];
 	for (const sample of tourSamples) {
 		for (const value of sample.values) {

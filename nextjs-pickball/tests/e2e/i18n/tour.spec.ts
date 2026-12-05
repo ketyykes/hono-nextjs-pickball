@@ -50,6 +50,8 @@ async function waitForTourHydrated(page: Page): Promise<void> {
 	await expect(page.getByRole("progressbar", { name: en.tour.progressLabel })).toHaveAttribute(
 		"aria-valuenow",
 		String(STAGES.length),
+		// gate 以多個 worker 同時打 dev server，首次編譯與 hydration 可能超過預設 5 秒
+		{ timeout: 15_000 },
 	);
 }
 
