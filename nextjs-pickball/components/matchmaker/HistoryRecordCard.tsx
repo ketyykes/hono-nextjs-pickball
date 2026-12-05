@@ -120,16 +120,16 @@ export function HistoryRecordCard({ entry }: HistoryRecordCardProps) {
 				</div>
 
 				<Separator />
-				<div className="flex items-center justify-between text-sm">
+				<div className="flex items-center justify-between gap-2 text-sm">
 					<div
 						data-testid={`history-record-${entry.matchId}-score`}
-						className="flex items-center gap-1 font-semibold"
+						className="flex shrink-0 items-center gap-1 font-semibold"
 					>
 						<span>{entry.scoreA}</span>
 						<span>:</span>
 						<span>{entry.scoreB}</span>
 					</div>
-					<span className="text-xs text-muted-foreground">{tHistory("card.matchId", { id: entry.matchId })}</span>
+					<span className="min-w-0 break-all text-right text-xs text-muted-foreground">{tHistory("card.matchId", { id: entry.matchId })}</span>
 				</div>
 			</CardContent>
 		</Card>
