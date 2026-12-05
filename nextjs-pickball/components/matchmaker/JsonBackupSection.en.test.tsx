@@ -129,15 +129,17 @@ describe("JsonBackupSection 英文語系", () => {
 		expect(screen.getByRole("button", { name: "Cancel" })).not.toBeNull();
 	});
 
-	// regression guard：實作已存在；登入分支的選檔按鈕與說明原本沒有英文守門，改回中文時全套仍綠
+	// regression guard：登入分支改用另一組選檔按鈕與說明，訪客分支的測試涵蓋不到；行為已實作
 	it("英文語系登入時的雲端匯入說明與選檔按鈕為英文", () => {
 		mockRemoteSession("user-a");
 		render(<JsonBackupSection />);
 
 		expect(screen.getByRole("button", { name: enMessages.matchmakerData.json.chooseCloudFile })).not.toBeNull();
-		const card = screen.getByTestId("json-backup-cloud-import-input").closest("[data-slot='card']") as HTMLElement;
-		expect(card.textContent).toContain(enMessages.matchmakerData.jsonCloudImportHint);
-		expect(card.textContent).not.toMatch(CJK_PATTERN);
+		const card = screen.getByTestId("json-backup-cloud-import-input").closest("[data-slot='card']");
+		expect(card).not.toBeNull();
+		const cardText = card?.textContent ?? "";
+		expect(cardText).toContain(enMessages.matchmakerData.jsonCloudImportHint);
+		expect(cardText).not.toMatch(CJK_PATTERN);
 	});
 
 	// regression guard：實作已存在；附加確認在備份的參賽者雲端都已有時走 appendNoNewPlayers，原本沒有英文守門
