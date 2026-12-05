@@ -179,6 +179,7 @@
     "courtSizeTitle": "Smaller than tennis, <accent>just as intense</accent>",
     "tennisCourt": "Tennis court",
     "pickleballCourt": "Pickleball court",
+    "areaUnit": "m²",
     "playersLabel": "140,000 players in Taiwan",
     "playersTitle": "<accent>140,000</accent> players in Taiwan",
     "playersLegend": "Each figure = 10,000",

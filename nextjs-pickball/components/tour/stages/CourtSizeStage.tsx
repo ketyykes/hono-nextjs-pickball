@@ -18,6 +18,11 @@ export function CourtSizeStage() {
 	const locale = useLocale();
 	// 英文名稱比中文長、必然跨過中線（x=300）；16px 讓中線落在兩個字之間（依 Arial／Helvetica 字寬）
 	const pickleballNameFontSize = locale === "en" ? 16 : 18;
+	const areaUnitText = t("areaUnit");
+	// 計數列是 Bebas Neue（只有大寫字形），英文 m² 的 m 會顯示成 M，改用無襯線字型；
+	// 中文 ㎡ 本來就由後備字型顯示，維持原本的純文字節點
+	const areaUnit =
+		locale === "en" ? <span className="font-sans">{areaUnitText}</span> : areaUnitText;
 	const ref = useRef<HTMLElement>(null);
 	const progress = useStageProgress(ref);
 
@@ -51,7 +56,7 @@ export function CourtSizeStage() {
 								{t("tennisCourt")}
 							</text>
 							<text x="50" y="82" fill="#a3e635" fontSize="16" fontFamily="sans-serif">
-								260 ㎡
+								260 {areaUnitText}
 							</text>
 						</svg>
 
@@ -74,14 +79,14 @@ export function CourtSizeStage() {
 						<span className="flex items-baseline gap-2">
 							<span className="text-white/50">{t("tennisCourt")}</span>
 							<span className="text-2xl text-white/40 max-md:text-xl">
-								260 ㎡
+								260 {areaUnit}
 							</span>
 						</span>
 						<span className="text-white/40 max-md:rotate-90">→</span>
 						<span className="flex items-baseline gap-2">
 							<span className="text-white/50">{t("pickleballCourt")}</span>
 							<Counter value={counter} />
-							<span className="text-base text-white/60">㎡</span>
+							<span className="text-base text-white/60">{areaUnit}</span>
 						</span>
 					</div>
 				</div>

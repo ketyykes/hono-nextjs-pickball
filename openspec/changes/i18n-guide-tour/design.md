@@ -353,6 +353,7 @@ tasks 1.2 對齊 `main` 時確認：① L5 已合併、檔案與匯出名如上�
 | `courtSizeTitle` | 比網球更小，<accent>但同樣激烈</accent> | Smaller than tennis, <accent>just as intense</accent> |
 | `tennisCourt` | 網球場 | Tennis court |
 | `pickleballCourt` | 匹克球場 | Pickleball court |
+| `areaUnit` | ㎡ | m² |
 | `playersLabel` | 14 萬人正在打 | 140,000 players in Taiwan |
 | `playersTitle` | <accent>14 萬</accent>人正在打 | <accent>140,000</accent> players in Taiwan |
 | `playersLegend` | 每人 = 1 萬 | Each figure = 10,000 |
@@ -379,7 +380,7 @@ tasks 1.2 對齊 `main` 時確認：① L5 已合併、檔案與匯出名如上�
 | `closingTitle` | 準備好<accent>開始了嗎？</accent> | Ready to <accent>get started?</accent> |
 | `backToGuide` | 回到完整指南 | Back to the full guide |
 
-`260 ㎡`、`㎡`、`{(players / 1000)}k`、`7 ft / 2.13m`、`20 ft (6.10m)`、`44 ft (13.41m)` 等數字與單位留在元件內（無漢字，兩語系共用）。
+`260`、`{(players / 1000)}k`、`7 ft / 2.13m`、`20 ft (6.10m)`、`44 ft (13.41m)` 等數字與單位留在元件內（無漢字，兩語系共用）。面積單位例外：英文用 `m²`，取自 `tour.areaUnit`（verify 第 1 輪 S3 新增，中文值為原本的 `㎡`）；計數列為 Bebas Neue（只有大寫字形，`m` 會顯示成 `M`），英文的單位另包 `font-sans` 的 `<span>`，中文維持純文字節點。
 
 ### 英文資料模組（`data/guide/<模組>.en.ts`）
 
