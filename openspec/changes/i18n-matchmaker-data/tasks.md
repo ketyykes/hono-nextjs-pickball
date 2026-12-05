@@ -73,16 +73,16 @@ Depends on: §2
 
 Depends on: §3
 
-- [ ] 4.1 RED（TDD）：新增 `lib/matchmaker/roster-csv.locale.test.ts`，it「英文標題與中英混用的標題皆可解析且忽略大小寫與前後空白」「逐列錯誤原因為翻譯 key，缺少必填欄時帶錯誤碼與語言中立的欄位清單」；單檔執行貼出紅燈
-- [ ] 4.2 RED（TDD）：新增 `components/matchmaker/RosterCsvImportSection.en.test.tsx`，it「英文語系可匯入中文標題的名單 CSV 並以英文顯示預覽與錯誤」（紅）與「中文語系缺少標題欄時的訊息與核心訊息逐字相同」（加入即綠，標 regression guard）；單檔執行貼出輸出
-- [ ] 4.3 GREEN（TDD）：`roster-csv.ts` 依 Decision 2、3 改寫（兩語系標題、`column` 為檔案文字、`reason` 為 descriptor、缺欄位帶 `errorCode` 與 `missingFields`、`applyRosterImport` 開發者錯誤改英文、移除 `ROSTER_CSV_HEADERS` 匯出）；`RosterCsvImportSection.tsx` 以 `matchmakerData` 取字、翻譯逐列原因、結構錯誤經 `describeError` 並以目前語系欄名組 `headers`；新增 `tests/zh-text/roster-csv.ts`；既有測試第 1 項；4.1、4.2 綠，`roster-csv.test.ts`、`RosterCsvImportSection.test.tsx`、`remote-transfer.test.ts` 單檔綠；commit（`test:` 4.1、`test:` 4.2、`feat:` 4.3）
+- [x] 4.1 RED（TDD）：新增 `lib/matchmaker/roster-csv.locale.test.ts`，it「英文標題與中英混用的標題皆可解析且忽略大小寫與前後空白」「逐列錯誤原因為翻譯 key，缺少必填欄時帶錯誤碼與語言中立的欄位清單」；單檔執行貼出紅燈
+- [x] 4.2 RED（TDD）：新增 `components/matchmaker/RosterCsvImportSection.en.test.tsx`，it「英文語系可匯入中文標題的名單 CSV 並以英文顯示預覽與錯誤」（紅）與「中文語系缺少標題欄時的訊息與核心訊息逐字相同」（加入即綠，標 regression guard）；單檔執行貼出輸出
+- [x] 4.3 GREEN（TDD）：`roster-csv.ts` 依 Decision 2、3 改寫（兩語系標題、`column` 為檔案文字、`reason` 為 descriptor、缺欄位帶 `errorCode` 與 `missingFields`、`applyRosterImport` 開發者錯誤改英文、移除 `ROSTER_CSV_HEADERS` 匯出）；`RosterCsvImportSection.tsx` 以 `matchmakerData` 取字、翻譯逐列原因、結構錯誤經 `describeError` 並以目前語系欄名組 `headers`；新增 `tests/zh-text/roster-csv.ts`；既有測試第 1 項；4.1、4.2 綠，`roster-csv.test.ts`、`RosterCsvImportSection.test.tsx`、`remote-transfer.test.ts` 單檔綠；commit（`test:` 4.1、`test:` 4.2、`feat:` 4.3）
   - 附註（coordinator 裁定，design Open Questions 15）：`applyRosterImport` 開發者錯誤改英文屬既有行為的訊息改字，另以一對 commit 完成——先改 `roster-csv.test.ts` 第 651、667 行期望值為英文片段並看紅（`test:`），再改實作至綠（`fix:`）；同批以 `test:` commit 依 Open Questions 14 修正 `remote-transfer.test.ts` 第 294 行 fixture。
-- [ ] 4.4 RED（TDD）：新增 `lib/matchmaker/backup-error-codes.test.ts`，it「備份解析與寫入的失敗結果帶對應的 transfer 錯誤碼且訊息不變」；同一 commit 依既有測試變動第 12、13 項改 `backup.test.ts`、`transfer-storage.test.ts` 的期望值（coordinator 已核可）；單檔執行貼出紅燈
-- [ ] 4.5 GREEN（TDD）：`backup.ts`、`transfer-storage.ts` 的失敗結果加 `errorCode`；4.4 三檔綠；`JsonBackupSection.test.tsx` 單檔綠；commit（`test:`、`feat:`）
-- [ ] 4.6 REFACTOR：`packages/pickball-core/src/matchmaker/transfer-types.ts` 的 `TRANSFER_MESSAGES.missingRosterCsvHeaders` 改為重用 `missingRosterCsvHeadersParams(missing).headers`；核心 `test/matchmaker/transfer-error-codes.test.ts` 與前端 `i18n/core-error-messages.test.ts` 單檔綠（守門）、`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/packages/pickball-core typecheck` exit 0；commit（`refactor:`）
-- [ ] 4.7 驗收（指令）：兩段型別檢查 exit 0；逐組掃描（`roster-csv.ts`、`RosterCsvImportSection.tsx`、`backup.ts`、`transfer-storage.ts`）
+- [x] 4.4 RED（TDD）：新增 `lib/matchmaker/backup-error-codes.test.ts`，it「備份解析與寫入的失敗結果帶對應的 transfer 錯誤碼且訊息不變」；同一 commit 依既有測試變動第 12、13 項改 `backup.test.ts`、`transfer-storage.test.ts` 的期望值（coordinator 已核可）；單檔執行貼出紅燈
+- [x] 4.5 GREEN（TDD）：`backup.ts`、`transfer-storage.ts` 的失敗結果加 `errorCode`；4.4 三檔綠；`JsonBackupSection.test.tsx` 單檔綠；commit（`test:`、`feat:`）
+- [x] 4.6 REFACTOR：`packages/pickball-core/src/matchmaker/transfer-types.ts` 的 `TRANSFER_MESSAGES.missingRosterCsvHeaders` 改為重用 `missingRosterCsvHeadersParams(missing).headers`；核心 `test/matchmaker/transfer-error-codes.test.ts` 與前端 `i18n/core-error-messages.test.ts` 單檔綠（守門）、`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/packages/pickball-core typecheck` exit 0；commit（`refactor:`）
+- [x] 4.7 驗收（指令）：兩段型別檢查 exit 0；逐組掃描（`roster-csv.ts`、`RosterCsvImportSection.tsx`、`backup.ts`、`transfer-storage.ts`）
 
-> **C 組紀錄（leader）**：
+> **C 組紀錄（leader）**：4.1 RED `5e697a7`（英文標題被判缺欄）；4.2 RED `8d6d9ee`（英文畫面、英文 headers 兩 it 紅；「中文語系缺少標題欄時的訊息與核心訊息逐字相同」與另加的「中文語系的預覽人數與逐列錯誤逐字維持原句」加入即綠，屬 **regression guard**，commit 訊息未標，於此補註）→ 4.3 GREEN `ea6b987`；4.4 RED `3c6d9dd`（新測試＋既有第 12、13 項期望值）→ 4.5 GREEN `3948b5f`；4.6 REFACTOR `252ded5`。coordinator 裁定（design Open Questions 14、15）：`321c16f`（remote-transfer.test.ts:294 fixture）、`26356ae` RED（651、667 正規式改英文、鎖兩數字，紅燈為這兩個 it）→ `8383a60` fix（開發者錯誤改英文，`roster-csv.ts` 無漢字）。Stage 1（sonnet）APPROVED。Stage 2（opus）CHANGES_REQUESTED：必修 M1 名單寫入失敗走 `describeError` 無測試鎖住（獨立 mutation 39 次，存活 C16 與 name 欄 `column`）→ `244fb2d`（新增「英文語系寫入本機失敗時以英文顯示錯誤」「英文標題且名稱空白的列，逐列錯誤的欄位為檔案中的英文標題並帶名稱原因 key」，皆 **regression guard**）、`ea76667`（refactor：移除多餘 `as Locale`、更新寫入失敗註解）→ 複審 APPROVED（分開 mutation 兩項皆紅、對照綠）。4.7：兩段型別 exit 0、逐組掃描四檔無殘留。可選未採：`RosterCsvReasonKey` 改由翻譯檔推導（手寫聯集仍受元件 `t()` 型別檢查）、`fail(message, errorCode)` 改單一 key 參數。
 
 ## 5. 資料頁（D 組）
 
