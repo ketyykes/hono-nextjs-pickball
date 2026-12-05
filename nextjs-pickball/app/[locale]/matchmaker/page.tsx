@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useMemo, useReducer, useState } from "react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { EmptyStage } from "@/components/matchmaker/EmptyStage";
 import { ExportActions } from "@/components/matchmaker/ExportActions";
@@ -13,6 +14,7 @@ import { RoundTimerBanner } from "@/components/matchmaker/RoundTimerBanner";
 import { SyncStatusNotice } from "@/components/sync/SyncStatusNotice";
 import { useRosterStore } from "@/hooks/useRosterStore";
 import { useRoundStore } from "@/hooks/useRoundStore";
+import { describeError } from "@/i18n/describe-error";
 import { isContentBlocked } from "@/lib/sync/sync-status";
 import type { DataStatus } from "@/lib/sync/sync-status";
 import { buildExportScene } from "@/lib/matchmaker/export-scene";
@@ -59,6 +61,7 @@ function mergeSyncStatus(first: DataStatus, second: DataStatus): DataStatus {
 // 把前者的 updatePlayer 當 port 傳給後者，理由見 hooks/useRoundStore.ts 頂端註解。
 export default function MatchmakerPage() {
 	const router = useRouter();
+	const tErrors = useTranslations("errors");
 	const {
 		players,
 		updatePlayer,
@@ -164,17 +167,17 @@ export default function MatchmakerPage() {
 	// 本函式是 RoundControls／EmptyStage 兩個入口共用的唯一呼叫點。
 	function handleGenerate(nextSettings: RoundSettings) {
 		const result = generateRound(nextSettings);
-		setRoundError(result.ok ? null : result.message);
+		setRoundError(result.ok ? null : describeError(tErrors, result));
 	}
 
 	function handleReset() {
 		const result = resetIncompleteMatches();
-		setRoundError(result.ok ? null : result.message);
+		setRoundError(result.ok ? null : describeError(tErrors, result));
 	}
 
 	function handleSubmitScore(matchId: string, rawScoreA: string, rawScoreB: string) {
 		const result = submitScore(matchId, rawScoreA, rawScoreB);
-		setSubmitError(result.ok ? null : { matchId, message: result.message });
+		setSubmitError(result.ok ? null : { matchId, message: describeError(tErrors, result) });
 	}
 
 	// swapMatchPlayer 一次互動只呼叫一次（useRoundStore 的已知限制，見該檔註解）：
@@ -182,7 +185,7 @@ export default function MatchmakerPage() {
 	// state，互不清除對方（design 換人風險第 1 條）。
 	function handleSwapPlayer(matchId: string, outPlayerId: string, inPlayerId: string) {
 		const result = swapMatchPlayer(matchId, outPlayerId, inPlayerId);
-		setSwapError(result.ok ? null : { matchId, message: result.message });
+		setSwapError(result.ok ? null : { matchId, message: describeError(tErrors, result) });
 	}
 
 	// buildExportScene 的唯一呼叫點：JPG 與列印稿共用
