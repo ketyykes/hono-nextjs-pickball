@@ -1,6 +1,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { getGuideData } from "@/data/guide/guide-data";
 import { Section } from "./shared/Section";
+import { cn } from "@/lib/utils";
 
 export function ShotTermsSection() {
 	const t = useTranslations("guide");
@@ -14,7 +15,13 @@ export function ShotTermsSection() {
 						key={term.english}
 						className="rounded-2xl border border-border bg-card p-5"
 					>
-						<div className="font-outfit text-lg font-bold text-foreground">
+						{/* 英文版沒有中文名稱列，間距改由標題自己留，避免標題與說明貼在一起 */}
+						<div
+							className={cn(
+								"font-outfit text-lg font-bold text-foreground",
+								!("chinese" in term) && "mb-2",
+							)}
+						>
 							{term.english}
 						</div>
 						{/* 英文版沒有中文名稱欄位，不渲染這一列 */}
