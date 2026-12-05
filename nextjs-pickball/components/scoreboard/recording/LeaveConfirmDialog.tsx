@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -19,10 +20,10 @@ interface LeaveConfirmDialogProps {
 	onLeave: () => void;
 }
 
-const KEEP_NOTICE = "影片會暫時保留，回到計分板就能存檔；重新整理或關閉分頁則會遺失。";
-
 // 錄影中或影片未存檔時，點站內連結先經過這個確認框
 export function LeaveConfirmDialog({ open, recording, onStay, onLeave }: LeaveConfirmDialogProps) {
+	const t = useTranslations("recording.leave");
+
 	return (
 		<AlertDialog
 			open={open}
@@ -32,14 +33,14 @@ export function LeaveConfirmDialog({ open, recording, onStay, onLeave }: LeaveCo
 		>
 			<AlertDialogContent>
 				<AlertDialogHeader>
-					<AlertDialogTitle>錄影尚未存檔</AlertDialogTitle>
+					<AlertDialogTitle>{t("title")}</AlertDialogTitle>
 					<AlertDialogDescription>
-						{recording ? `離開後錄影會停止。${KEEP_NOTICE}` : KEEP_NOTICE}
+						{recording ? t("descriptionRecording") : t("descriptionStopped")}
 					</AlertDialogDescription>
 				</AlertDialogHeader>
 				<AlertDialogFooter>
-					<AlertDialogCancel>留在此頁</AlertDialogCancel>
-					<AlertDialogAction onClick={onLeave}>仍要離開</AlertDialogAction>
+					<AlertDialogCancel>{t("stay")}</AlertDialogCancel>
+					<AlertDialogAction onClick={onLeave}>{t("leave")}</AlertDialogAction>
 				</AlertDialogFooter>
 			</AlertDialogContent>
 		</AlertDialog>
