@@ -158,7 +158,7 @@
 | `i18n/hardcoded-han-quiz.test.ts` | 三個 `i18n-quiz` 項目仍在 |
 
 - `useQuiz.bank.test.ts` 的測試題庫在檔內以程式產生 12 題（id `fixture-01`～`fixture-12`，單選與是非各半），不依賴任一語系的題庫內容。
-- `question-bank-imports.test.ts` 的受檢檔：`hooks/useQuiz.ts`、`app/[locale]/quiz/QuizClient.tsx`、`components/quiz/` 下所有非測試 `.ts`／`.tsx`（以目錄走訪，日後新增元件自動納入）；模組路徑以 `@/data/quiz/` 開頭或相對路徑解析後落在 `data/quiz/` 即受檢；只有整句 `import type …` 算合格（`import { type X }` 在 `verbatimModuleSyntax` 下仍輸出 `import {} from`，模組照樣載入；與 L7 `client-data-imports.test.ts` 一致，verify 第 2 輪 W1 收緊），`export … from` 指向題庫一律違規。
+- `question-bank-imports.test.ts` 的受檢檔：`hooks/useQuiz.ts`、`app/[locale]/quiz/QuizClient.tsx`、`components/quiz/` 下所有非測試 `.ts`／`.tsx`（以目錄走訪，日後新增元件自動納入）；模組路徑以 `@/data/quiz/` 開頭或相對路徑解析後落在 `data/quiz/` 即受檢；動態 `import()` 指向題庫同樣違規；只有整句 `import type …` 算合格（`import { type X }` 在 `verbatimModuleSyntax` 下仍輸出 `import {} from`，模組照樣載入；與 L7 `client-data-imports.test.ts` 一致，verify 第 2 輪 W1 收緊），`export … from` 指向題庫一律違規。
 - 英文元件測試以 `setTestLocale("en")`（`tests/i18n-mock.ts`）切語系，期望值讀自 `@/messages/en.json`（`QuestionCard` 的「Question 3 of 10」「Explanation: 」等以字面值寫死，同時守住譯文）；`CJK_PATTERN` 取自 `tests/cjk.ts`。替身的 `Link` 不補 `/en` 前綴（`nextjs-pickball/CLAUDE.md` 已知落差），「回到指南」導向 `/en` 由 E2E 驗收。
 - `messages.test.ts`（key 與 ICU 參數一致、en 無中日韓字元）在 4.2 隨翻譯一起加入時全程綠，屬 regression guard；它是 ICU 參數名稱不一致的唯一守門。
 - 純呈現的 `QuizShell`、`QuizClient` 與入口 `page.tsx` 屬 TDD 例外層，以 E2E 與 tsc 驗收。
@@ -338,7 +338,7 @@ propose 時以 `grep -rln` 掃 `nextjs-pickball/` 下所有測試檔與 E2E spec
 6. **（leader，apply 審查裁決，2026-12-06）** A～D 四組 Stage 1／Stage 2 皆 PASS（C 組因網路斷線由兩位 Implementer 接續完成，E2E 草稿經第二位審過後才 commit）。審查提出的事項與裁決：
    - **`QUESTION_BANKS` 被匯出**（A、B Stage 2）：design 與 L7 `guide-data.ts` 皆為模組內部常數、全 repo 無匯入者 → 已改回 `const`（`refactor(quiz)` commit，tsc 0、相關測試綠）。
    - **`useQuiz.ts` JSDoc 仍寫 `["正確", "錯誤"]`**（B Stage 2）：文字已改由 `QuestionCard` 依語系帶入 → 同一 commit 改為描述順序，只動註解。
-   - **`questions.en.ts` 以值匯入中文題庫無測試守住**（A Stage 2）：spec 本文為 SHALL NOT 但無 Scenario；現況為 `import type`（Stage 1／2 皆以原始碼確認）→ 不在本 change 補測試，列為 verify 觀察項。
+   - **`questions.en.ts` 以值匯入中文題庫無測試守住**（A Stage 2）：spec 本文為 SHALL NOT 但無 Scenario；現況為 `import type`（Stage 1／2 皆以原始碼確認）→ 不在本 change 補測試，列為 verify 觀察項。（其後 verify 第 1 輪 S2 補上 it「英文題庫只以型別匯入中文題庫」）
    - **`getEncouragement` 門檻邊界未測**（C Implementer 與 Stage 2：0.8→0.9、0.5→0.6、`>=`→`>` 皆存活）：`git diff main` 確認兩行門檻文字未動，缺口在 main 即存在；spec Scenario 與 test-plan 指定 9／6／1、既有 `ResultScreen.test.tsx` 為 9／6／2 且不得改 → 不擴充 test-plan，「門檻不變」由 diff 審查保證，列為後續候選（邊界 8／7／5／4）。
    - **restart 是否真的重新抽題、作答中不顯示解說區**（B、C Stage 2）：皆為 main 既有缺口、spec 未要求 → 列為後續候選，不在本 change 補。
    - **`page.tsx` 的 provider 範圍**（C Stage 2：改成 `CLIENT_NAMESPACES.home` 單元測試抓不到）：替身 provider 是透明外框，屬 E2E「測驗翻譯只序列化進測驗頁」與作答流程 console 監聽的範圍，由 7.6 gate 驗收。
@@ -363,4 +363,11 @@ coordinator 直接修正。第 1 輪五項處置經確認正確（25 題逐字�
 - **W1**（題庫匯入判定接受行內 `import { type X }`，但它在 `verbatimModuleSyntax` 下仍載入模組，且與 L7 作法不一致）：`isTypeOnlyImport` 改為只認整句 `import type`；delta spec Scenario「client 端只以型別匯入題庫模組」THEN 與本 design 受檢規則同步改寫。現況皆為整句寫法，屬 regression guard；工作樹內暫改後立即還原的 mutation（`useQuiz.ts`、`questions.en.ts` 改為行內 `type`）皆轉紅。
 - **S1**（`serve-02`「雙腳都必須在底線後方」、`score-04` 未提每局首發方 0-0-2 特例）：中文題庫既有簡化，英文為忠實翻譯；併入第 1 輪 S1 的 runbook 後續候選（中文題庫內容修訂，兩語系同步）。
 - **S2**：① 第 1 輪 S2 處置的 mutation 措辭更正（實為工作樹內暫改後立即還原）；② OQ3 句尾加註 serve-05 後改 loss of serve；③ delta spec 新增 Scenario「英文題庫只以型別匯入中文題庫」，驗收指向同名 it，test-plan 同步。
+
+### 第 3 輪（0／0／2）
+
+coordinator 直接修正。第 2 輪處置經確認正確（新 Scenario 錨點逐字存在；收緊後的判定對行內 `type`、值匯入、混合匯入、`export … from`、動態 `import()`、副作用匯入皆轉紅，整句 `import type` 綠）。
+
+- **S1**：execution-plan Stage 2 對照組（行內 `type` 須維持綠）與 OQ6「`questions.en.ts` 無測試守住」兩處歷史段落，句尾加註其後的變更，不改原文。
+- **S2**：Scenario「client 端只以型別匯入題庫模組」的 WHEN、test-plan 與本 design 受檢規則補上「動態 `import()`」，與測試實際涵蓋及英文題庫 Scenario 對稱。
 

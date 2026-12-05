@@ -36,7 +36,7 @@
 | Test name | Scenario | Assertion | Why first | Tier |
 |-----------|----------|-----------|-----------|------|
 | 依語系回傳對應的題庫 | 依語系回傳題庫 | `getQuestionBank("zh-TW")` `toBe(QUESTION_BANK)`、`getQuestionBank("en")` `toBe(QUESTION_BANK_EN)`（同一參照）→ 實作前模組不存在即紅 | golden path | unit |
-| client 端的測驗模組只以型別匯入題庫模組 | client 端只以型別匯入題庫模組 | AST 走訪 `hooks/useQuiz.ts`、`app/[locale]/quiz/QuizClient.tsx`、`components/quiz/` 下非測試 `.ts`／`.tsx` 的 import 與 `export … from`；路徑落在 `data/quiz/` 者須為整句 `import type`（行內 `type` 不算，verify 第 2 輪收緊）；`export … from` 指向題庫一律違規；違規以「檔案: 宣告原文」列出，期望為空陣列；受檢檔案數 > 0 → 實作前 `useQuiz.ts` 以值匯入 `QUESTION_BANK` 即紅 | golden path：Goal 2「每頁只帶當前語系題庫」的單元守門 | unit |
+| client 端的測驗模組只以型別匯入題庫模組 | client 端只以型別匯入題庫模組 | AST 走訪 `hooks/useQuiz.ts`、`app/[locale]/quiz/QuizClient.tsx`、`components/quiz/` 下非測試 `.ts`／`.tsx` 的 import、`export … from` 與動態 `import()`；路徑落在 `data/quiz/` 者須為整句 `import type`（行內 `type` 不算，verify 第 2 輪收緊）；`export … from` 指向題庫一律違規；違規以「檔案: 宣告原文」列出，期望為空陣列；受檢檔案數 > 0 → 實作前 `useQuiz.ts` 以值匯入 `QUESTION_BANK` 即紅 | golden path：Goal 2「每頁只帶當前語系題庫」的單元守門 | unit |
 | 英文測驗頁 HTML 只帶英文題庫，中文測驗頁只帶中文題庫 | 頁面 HTML 只帶當前語系題庫 | `request.get("/en/quiz")`、`request.get("/quiz")` 的 HTML；樣本為兩題庫中第一個 `text` 不含 `"'\<>&` 的題目（斷言存在）→ `/en/quiz` 含英文樣本、不含中文樣本；`/quiz` 反之 → **E2E 驗收（合併前 gate）** | 唯一能證明 server 端選定並序列化的測試 | e2e |
 
 ### Requirement: 測驗介面依語系呈現

@@ -75,7 +75,7 @@
 
 #### Scenario: client 端只以型別匯入題庫模組
 
-- **WHEN** 以 TypeScript 編譯器 API 解析 `hooks/useQuiz.ts`、`components/quiz/` 下的非測試 `.ts`／`.tsx` 與 `app/[locale]/quiz/QuizClient.tsx` 的匯入與 `export … from` 宣告
+- **WHEN** 以 TypeScript 編譯器 API 解析 `hooks/useQuiz.ts`、`components/quiz/` 下的非測試 `.ts`／`.tsx` 與 `app/[locale]/quiz/QuizClient.tsx` 的匯入、`export … from` 宣告與動態 `import()`
 - **THEN** 模組路徑落在 `data/quiz/`（`@/data/quiz/…` 或相對路徑）者，每一個都是整句 `import type`（`import { type X }` 在 `verbatimModuleSyntax` 下仍輸出副作用匯入，不算合格）；違規者以「檔案: 宣告原文」列出並失敗；受檢檔案數大於 0
 - **驗收**：`nextjs-pickball/components/quiz/question-bank-imports.test.ts`，it 名稱「client 端的測驗模組只以型別匯入題庫模組」
 
