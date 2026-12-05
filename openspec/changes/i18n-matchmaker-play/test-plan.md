@@ -76,6 +76,28 @@
 
 ## match-stage
 
+### Requirement: 計時器顯示與時間到提示（MODIFIED）
+
+| Test name | Scenario | Assertion | Why first | Tier |
+|-----------|----------|-----------|-----------|------|
+| 已設定計時長度且尚未開始時顯示可點擊的開始計時按鈕；不計時或計時已開始時不顯示開始計時按鈕；點擊開始計時會呼叫注入的 startTimer 一次（`components/matchmaker/RoundControls.test.tsx`） | 已設定計時長度且尚未開始時顯示開始計時按鈕；不計時或已開始時不顯示開始計時按鈕；點擊開始計時委派 startTimer | 既有斷言不變 | regression guard（既有、零修改） | unit |
+| 倒數期間顯示 mm:ss 格式的剩餘時間且每秒遞減；時間到時顯示帶 role alert 的時間到大字與繁體中文提示文案；時間到提示文案說明同分可直接送出平手而非再打一球；時間到時播放提示音，同一次到期不因重新渲染而重複播放（`components/matchmaker/RoundTimerBanner.test.tsx`） | 倒數期間顯示剩餘時間且每秒遞減；時間到顯示大字時間到與提示；提示文案說明同分可直接送出平手；時間到播放提示音且只播一次（zh-TW 文案逐字不變，此 MODIFIED 只改文案來源的敘述） | 既有斷言不變 | regression guard（既有、零修改） | unit |
+| 計時到期不自動結束任何場次，仍可手動送出比分；開始計時後快轉至到期會顯示時間到並觸發一次提示音（`tests/e2e/specs/round-timer.spec.ts`） | 計時到期不自動結束任何場次；開始計時後快轉至到期會顯示時間到並觸發一次提示音 | 既有斷言不變 | regression guard（既有、零修改；E2E 合併前 gate） | e2e |
+
+### Requirement: 對戰頁路由與 matchmaker 區段動線（MODIFIED）
+
+| Test name | Scenario | Assertion | Why first | Tier |
+|-----------|----------|-----------|-----------|------|
+| 目前路徑對應的分頁為 active，其餘分頁為非 active（`lib/matchmaker/section-nav.test.ts`） | 區段導覽標示目前所在頁 | 既有斷言不變 | regression guard（既有、零修改） | unit |
+| 對戰頁可經 /matchmaker 開啟並顯示場次舞台；區段導覽可在對戰頁與參賽者名單頁之間來回切換；可由對戰頁的區段導覽點擊進入統計頁（`tests/e2e/specs/match-stage.spec.ts`） | 對戰頁可經路由開啟；兩頁可互相切換；統計分頁納入區段導覽並可點擊進入 | 既有斷言不變 | regression guard（既有、零修改；E2E 合併前 gate） | e2e |
+
+### Requirement: 目標分數選擇器（MODIFIED）
+
+| Test name | Scenario | Assertion | Why first | Tier |
+|-----------|----------|-----------|-----------|------|
+| 目標分數選項為 11／15／21 且預設選中 11；本輪已開始計分時目標分數選擇器 disabled 並顯示鎖定原因；回合存在但尚未開始計分時目標分數選擇器 enabled 且變更委派 setTargetScore（`components/matchmaker/RoundControls.test.tsx`） | 選項為 11／15／21 且預設 11；本輪已開始計分時鎖定；回合存在但尚未開始計分時仍可更改（鎖定原因文字取自 `matchStage.controls.targetScoreLocked`，zh-TW 值與變更前逐字相同） | 既有斷言不變 | regression guard（既有、零修改） | unit |
+| 目標分數 radiogroup 支援方向鍵導覽與 roving tabindex（`tests/e2e/specs/match-stage.spec.ts`） | 方向鍵導覽與 roving tabindex（C1 加 `flex-wrap` 的是計時 radiogroup，目標分數 radiogroup 不動） | 既有斷言不變 | regression guard（既有、零修改；E2E 合併前 gate） | e2e |
+
 ### Requirement: 對戰頁與區段導覽依語系呈現
 
 | Test name | Scenario | Assertion | Why first | Tier |

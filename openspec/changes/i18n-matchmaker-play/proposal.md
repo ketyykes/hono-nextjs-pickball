@@ -40,7 +40,7 @@ L7（首頁）會沿用這個模組。
 
 - `i18n`：「client 元件只收到所需的 namespace」以 L4 封存後的原文為底，在 Scenario「登記的範圍」追加 matchmaker 的五個 namespace，並改寫 matchmaker 範圍的測試名稱（MODIFIED；本文沿用 L4 改好的結構，不改）。新增兩條：實力分級英文資料模組與中文版結構一致、對戰分配區段的非 React 模組只回傳 key（ADDED）。
 - `round-lifecycle`：「回合操作的失敗訊息依語系呈現」改為 hooks 自組失敗以 `roundStore` key 呈現（MODIFIED）。
-- `match-stage`：新增對戰頁、區段導覽、場地卡、本輪設定、計時與休息名單的英文呈現，以及 mobile 不溢出（ADDED）。
+- `match-stage`：新增對戰頁、區段導覽、場地卡、本輪設定、計時與休息名單的英文呈現，以及 mobile 不溢出（ADDED）。另有三條 MODIFIED（以主 spec 原文最小修改）：「計時器顯示與時間到提示」（文案改取翻譯檔）、「目標分數選擇器」（鎖定原因改取翻譯 key）、「對戰頁路由與 matchmaker 區段動線」（常數更名 `MATCHMAKER_SECTION_LABEL_KEYS`）。
 - `player-roster`：新增參賽者頁、表單、快速帶入與分級表提示的英文呈現（ADDED）。
 
 runbook 也列了 `match-allocation`、`match-rating`，本棒不改這兩份 spec。理由是它們只規範配對與評分引擎，畫面顯示的歸屬已寫在別處：

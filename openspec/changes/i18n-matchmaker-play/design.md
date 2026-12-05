@@ -244,14 +244,14 @@ matchmaker: ["sync", "errors", "matchmakerNav", "matchmakerLabels", "matchStage"
 
 **Rationale**
 
-- 主 spec `round-lifecycle`「開始計分後鎖定本輪目標分數」明文規定「輸出為布林值與鎖定原因」，Scenario 也斷言 `reason`。要刪欄位必須 MODIFIED 該 Requirement，但它的本文長 1619 字，遠超 strict validate 的 500 字上限，得先拆分這條 Requirement，屬於另一個 change 的規模（runbook 已列入後續候選）。
+- 主 spec `round-lifecycle`「開始計分後鎖定本輪目標分數」明文規定「輸出為布林值與鎖定原因」，Scenario 也斷言 `reason`。要刪欄位必須 MODIFIED 該 Requirement，屬於另一個 change 的規模（runbook 已列入後續候選）。openspec 1.17.0 只對 ADDED 檢查 500 字，MODIFIED 不檢查，字數不是障礙。
 - `RoundControls` 對計時鎖定本來就只看 `locked`、自帶文案（見該檔第 294 行的註解），目標分數比照同一種做法。
 - 顯示端改用自己的 key 後，`reason` 不再出現在畫面上；它和 `labels.ts` 一樣只是 zh-TW 參考值。
 
 **Alternatives considered**
 
 - 等 `reason` 改成 key 再接：要先改 `scoreboard-binding.ts` 的回傳形狀與主 spec，同上，不在本批範圍。
-- 本棒刪除 `reason` 欄位與 `TARGET_SCORE_LOCKED_REASON`，讓該檔不再含漢字（L4 propose D6 的建議）：Wave 3 裁定不採用。除了上述主 spec 字數問題，`scoreboard-binding.test.ts` 有 8 處 `result.reason` 斷言要刪，違反「斷言不變」原則。
+- 本棒刪除 `reason` 欄位與 `TARGET_SCORE_LOCKED_REASON`，讓該檔不再含漢字（L4 propose D6 的建議）：Wave 3 裁定不採用。理由只剩 `scoreboard-binding.test.ts` 有 8 處 `result.reason` 斷言要刪，違反「斷言不變」原則。
 
 ### Decision: 英文單複數與插值
 
@@ -599,6 +599,7 @@ zh 的數量一律用簡單參數（`{count}`、`{minutes}`、`{required}`、`{a
 | 4 | `nextjs-pickball/hooks/useRemoteRoundStore.test.tsx` | — | 檔尾新增一個 it「雲端回合 store 自組的失敗回傳 roundStore 的 key 而非中文訊息」。既有 it 與 harness 零修改 | 雲端 store 的 fetch 替身與 `mountSynced`、`onDeferred` harness 共約 150 行，另開新檔要整段複製。本檔以 `ReturnType<…>` 標注型別，不受放寬影響 |
 | 5 | `nextjs-pickball/app/[locale]/matchmaker/page.errors.test.tsx` | ② ③ | (a) `generateOverride` 的型別標注由 `null \| { ok: false; code: string; message: string }` 改為再聯集 `{ ok: false; code: string; messageKey: "cloudNotReady" \| … }`。(b) 新增一個 it「hooks 自組的失敗依語系顯示 roundStore 的文案」。既有四個 it 零修改（「沒有錯誤碼的失敗在英文語系仍顯示原訊息」仍以中文 message 驗證 `describeError` 的退回路徑，照樣綠） | 本檔已有 `setTestLocale("en")`，以 data-testid 操作替身，不依賴中文。但 override 的型別容不下 `messageKey`。新 it 沿用同檔替身，避免複製約 200 行 |
 | 6 | `nextjs-pickball/tests/e2e/i18n/routing.spec.ts` | ① | test「英文語系的實力分級表連結帶 /en 前綴」（第 138～147 行）的三處中文查詢改用英文值：`getByRole("button", { name: en.players.page.add, exact: true })`、`getByRole("dialog", { name: en.players.dialog.addTitle })`，連結以 `en.players.form.levelsHint` 中 `<link>` 與 `<srOnly>` 之間的文字建立正規式查找。href、target 斷言與 test 名稱不動 | 該 test 在 `/en/matchmaker/players` 以「新增參賽者」「實力分級表」查元素，翻譯後必失敗（L2 交接提醒的同一類問題）。檔案已 `import en from "@/messages/en.json"` |
+| 7 | `nextjs-pickball/tests/e2e/specs/visual-export.spec.ts` | ① | 列印 media 下的區段導覽斷言，改以 `nav[data-section-nav="matchmaker"]` 定位並先 `toHaveCount(1)` 再 `toBeHidden()`；其餘斷言與 test 名稱零修改 | 類別為定位方式。原先以會翻譯的 `aria-label`（中文）定位，英文化後選擇器對不到元素，`toBeHidden()` 會在元素不存在時空洞通過 |
 
 **已檢查、確認不受影響**（zh 文案逐字不變，或不依賴文案）：
 
@@ -680,7 +681,7 @@ R9 持久化盤點：本棒範圍內沒有被存進 LocalStorage／D1 的 UI 文
 1～5 已依 runbook「Wave 3 交叉檢查與裁定」（2026-12-05）全部結案，結論如下。
 
 1. **【結案】`round-storage.ts`、`storage.ts` 的 `console.warn`**：開發者 log 維持中文，兩檔列為允許清單 `removeIn: null` 的逐檔永久項目（與 L4 的 `lib/scoreboard/{storage,match-slots}.ts` 一致）。見 Decision「允許清單的最終狀態」。
-2. **【結案】`lib/matchmaker/scoreboard-binding.ts` 的收尾**：採本棒立場。該檔列為逐檔永久項目（主 spec `round-lifecycle`「開始計分後鎖定本輪目標分數」要求輸出中文鎖定原因，該 Requirement 本文 1619 字，無法在 strict 下 MODIFIED）；`RoundControls` 改顯示 `controls.targetScoreLocked`。本棒不刪 `reason` 與 `TARGET_SCORE_LOCKED_REASON`，`scoreboard-binding.test.ts` 不動。L4 只把「已離開名單」常數移到 `lib/scoreboard/missing-player.ts`；L6 不處理該檔項目、不得假設該檔已無漢字。刪 `reason` 欄位列為後續候選。
+2. **【結案】`lib/matchmaker/scoreboard-binding.ts` 的收尾**：採本棒立場。該檔列為逐檔永久項目（主 spec `round-lifecycle`「開始計分後鎖定本輪目標分數」要求輸出中文鎖定原因；openspec 1.17.0 只對 ADDED 檢查 500 字，MODIFIED 不受限，故字數不是理由）；`RoundControls` 改顯示 `controls.targetScoreLocked`。本棒不刪 `reason` 與 `TARGET_SCORE_LOCKED_REASON`，`scoreboard-binding.test.ts` 不動。L4 只把「已離開名單」常數移到 `lib/scoreboard/missing-player.ts`；L6 不處理該檔項目、不得假設該檔已無漢字。刪 `reason` 欄位列為後續候選，理由只剩 `scoreboard-binding.test.ts` 的 8 處 `reason` 斷言要同步改。
 3. **【結案】合併順序**：固定 L4 → L5 → L6 → L7 → L8 → L9。本棒 tasks 1.2 以 L4 封存後的主 spec 與 `main` 現況重寫 delta 與盤點；前提不成立（L4 尚未合併封存，或形狀與 design「跨棒協調」不符）就 BLOCKED 回報。
 4. **【結案】「client 元件只收到所需的 namespace」本文字數**：全波採 L7 結構，本文只寫原則、不逐項列範圍，範圍清單放在 Scenario「登記的範圍」；第一個合併的 L4 改本文結構，本棒只在該 Scenario 的 `matchmaker` 追加五個 namespace 並新增自己的 Scenario。`client-namespaces.test.ts` 的 it 名稱不寫數量：「matchmaker 範圍含 sync、errors 與對戰分配各頁的 namespace，其他範圍不含 errors」，由本棒改名，L6 不再改名。本 delta 已以 L4 改完後的形狀撰寫（本文 415 字）。
 5. **【結案】新譯名**：已整合進 runbook 術語表「Wave 3 追加」；術語整合裁定確認本棒譯名皆不需改（「一般雙打」為 Open doubles、「實力分級表」為 skill level chart、實力分級名稱由本棒的 `skillLevelsEn` 建立、L7 沿用）。

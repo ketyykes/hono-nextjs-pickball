@@ -115,6 +115,114 @@
 - **AND** 已注入的 `AudioContext` 建構呼叫次數恰為 1
 - **驗收**：`nextjs-pickball/tests/e2e/specs/round-timer.spec.ts`，test 名稱「開始計時後快轉至到期會顯示時間到並觸發一次提示音」
 
+### Requirement: 對戰頁路由與 matchmaker 區段動線
+
+系統 SHALL 於 `/matchmaker` 提供對戰頁（場次舞台），實作入口為
+`nextjs-pickball/app/[locale]/matchmaker/page.tsx`。
+
+matchmaker 區段（`/matchmaker` 與 `/matchmaker/players`）SHALL 共用同一個區段外框
+`nextjs-pickball/app/[locale]/matchmaker/layout.tsx`，其中 MUST 包含區段導覽，使兩頁能互相切換，
+並以 `aria-current="page"` 標示目前所在頁。SHALL NOT 只在對戰頁提供單向連結——
+使用者建立名單後要回頭排對戰、排完對戰要回頭改名單，兩個方向都是常態動線。
+
+區段導覽的分頁清單與 active 判定 MUST 抽為純函式
+（`nextjs-pickball/lib/matchmaker/section-nav.ts`）並於該層 TDD，SHALL NOT 只寫在元件內——
+依 `nextjs-pickball/CLAUDE.md` 的分層規範，元件的行為邏輯須下放到可單元測試的層級
+（既有先例為 `lib/scoreboard/radio-navigation.ts`）。
+
+本 change 新增第五個分頁「統計」（`/matchmaker/stats`），同樣掛載於同一個區段外框並顯示於
+區段導覽，分頁清單與 active 判定沿用既有 `matchmakerSectionTabs()` 的推導方式
+（`MATCHMAKER_SECTION_HREFS`／`MATCHMAKER_SECTION_LABEL_KEYS` 各新增一筆），SHALL NOT 另立
+第二套判定邏輯。
+
+#### Scenario: 對戰頁可經路由開啟
+
+- **WHEN** 使用者開啟 `/matchmaker`
+- **THEN** 顯示對戰頁的場次舞台區域，不出現 404
+- **驗收**：`nextjs-pickball/tests/e2e/specs/match-stage.spec.ts`，test 名稱「對戰頁可經 /matchmaker 開啟並顯示場次舞台」
+
+#### Scenario: 區段導覽標示目前所在頁
+
+- **WHEN** 以 `/matchmaker` 與 `/matchmaker/players` 兩個路徑分別呼叫分頁清單函式
+- **THEN** 對應該路徑的分頁 `active` 為 `true`，另一個為 `false`
+- **驗收**：`nextjs-pickball/lib/matchmaker/section-nav.test.ts`，it 名稱「目前路徑對應的分頁為 active，其餘分頁為非 active」
+
+#### Scenario: 兩頁可互相切換
+
+- **WHEN** 於對戰頁點擊區段導覽的「參賽者」，再於名單頁點擊「對戰」
+- **THEN** 依序導向 `/matchmaker/players` 與 `/matchmaker`，兩頁皆顯示區段導覽
+- **驗收**：`nextjs-pickball/tests/e2e/specs/match-stage.spec.ts`，test 名稱「區段導覽可在對戰頁與參賽者名單頁之間來回切換」
+
+#### Scenario: 統計分頁納入區段導覽並可點擊進入
+
+- **WHEN** 於對戰頁點擊區段導覽的「統計」
+- **THEN** 導向 `/matchmaker/stats`，且該分頁標示為 `aria-current="page"`
+- **驗收**：`nextjs-pickball/tests/e2e/specs/match-stage.spec.ts`，test 名稱「可由對戰頁的區段導覽點擊進入統計頁」
+
+### Requirement: 目標分數選擇器
+
+對戰頁 SHALL 提供目標分數選擇器，選項 MUST 為 11、15、21 三者，預設 MUST 為 11
+（`prd.md` 6.3.1）。目標分數為**每輪設定**，同一輪的所有場地共用，於「產生本輪對戰」時
+寫入該輪。
+
+選擇器**是否鎖定** MUST 委派 `nextjs-pickball/lib/matchmaker/scoreboard-binding.ts` 的鎖定判定
+純函式（輸入為目前回合與計分板槽集合，輸出為布林值與繁體中文鎖定原因；判定條件見
+`round-lifecycle` capability 的「開始計分後鎖定本輪目標分數」Requirement），SHALL NOT 在元件內
+自行以「目前回合是否存在」判斷——鎖定條件在本次變更後同時取決於回合的場次狀態與計分板槽狀態，
+兩處各判一次必然分岔，而分岔的失敗模式是「該鎖沒鎖」（本輪打到一半換分制）或「該開沒開」
+（使用者無法在開打前修正誤選的分制，且沒有任何解除手段）。
+
+鎖定生效時，選擇器 MUST 為 `disabled` 並顯示該輪已鎖定的目標分數，同時 MUST 顯示取自翻譯檔
+`matchStage.controls.targetScoreLocked` 的鎖定原因（鎖定與否仍委派該純函式；`zh-TW` 為「本輪已開始計分，目標分數不可更改。」），SHALL NOT 只把控制項變灰而不
+解釋原因（`prd.md` 12.3）。
+
+**尚未鎖定時**（目前回合存在，但所有場次仍為 `pending`，且沒有任何計分板槽離開 `"setup"`）
+選擇器 MUST 為 enabled；變更 MUST 委派回合 capability 的 `setTargetScore(round, n)`，
+SHALL NOT 在 UI 層直接改寫回合物件。此為本次變更相對於前一版本行為的**放寬**：前一版採
+「目前回合存在時一律鎖定」，其兩個前提（回合 capability 未承諾 `targetScore` 可事後修改、
+且「開始計分」在當時無可觀察的定義）在本 milestone 皆已不成立——`setTargetScore` 已是回合
+capability 的既有入口，計分板槽也讓「開始計分」有了明確且可觀察的判準。`prd.md` 6.3.1 的原文
+（「該輪一旦有場次**開始計分**即不可更改」）因此得以逐字落實。
+
+選擇器 MUST 以 `role="radiogroup"` + 三顆 `role="radio"`（帶 `aria-checked`）表達，並實作
+WAI-ARIA APG 的 radio group 鍵盤模式：roving tabindex（僅選中項 `tabIndex=0`）、方向鍵
+移動即選取並循環。索引計算 MUST 重用 `nextjs-pickball/lib/scoreboard/radio-navigation.ts`
+的 `nextRadioIndex`，SHALL NOT 另寫一份。
+
+目標分數的三個選項 MUST 取自回合 capability 匯出的具名常數（該 capability 的 Round schema
+已把 `targetScore` 定為 `11 | 15 | 21`）。若該 capability 只匯出型別而沒有可迭代的選項清單，
+MUST 於其模組補一個具名匯出再由本 capability 取用，SHALL NOT 在元件內另寫 `[11, 15, 21]`
+字面量——matchmaker 側只能有一個來源。
+
+#### Scenario: 選項為 11／15／21 且預設 11
+
+- **WHEN** 尚無目前回合時檢視目標分數選擇器
+- **THEN** 顯示 11、15、21 三個選項，`aria-checked="true"` 者為 11
+- **驗收**：`nextjs-pickball/components/matchmaker/RoundControls.test.tsx`，it 名稱「目標分數選項為 11／15／21 且預設選中 11」
+
+#### Scenario: 本輪已開始計分時鎖定
+
+- **GIVEN** 目前回合的目標分數為 15，且該輪已開始計分（任一場次已完成，或任一計分板槽的 `status !== "setup"`）
+- **WHEN** 檢視目標分數選擇器
+- **THEN** 三顆選項皆帶 `disabled` 屬性，`aria-checked="true"` 者為 15
+- **AND** 畫面顯示取自翻譯檔 `matchStage.controls.targetScoreLocked` 的鎖定原因（`zh-TW` 為「本輪已開始計分，目標分數不可更改。」）
+- **驗收**：`nextjs-pickball/components/matchmaker/RoundControls.test.tsx`，it 名稱「本輪已開始計分時目標分數選擇器 disabled 並顯示鎖定原因」
+
+#### Scenario: 回合存在但尚未開始計分時仍可更改
+
+- **GIVEN** 目前回合存在、目標分數為 15，所有場次皆為 `pending`，且沒有任何計分板槽離開 `"setup"`
+- **WHEN** 於目標分數選擇器選取 21
+- **THEN** 三顆選項皆為 enabled，且回合 capability 的 `setTargetScore` 被以 `21` 呼叫一次
+- **AND** 畫面不顯示鎖定說明
+- **驗收**：`nextjs-pickball/components/matchmaker/RoundControls.test.tsx`，it 名稱「回合存在但尚未開始計分時目標分數選擇器 enabled 且變更委派 setTargetScore」
+
+#### Scenario: 方向鍵導覽與 roving tabindex
+
+- **GIVEN** 尚無目前回合、目標分數為 11
+- **WHEN** 以 Tab 進入目標分數群組後按下方向鍵右鍵
+- **THEN** 選取移到 15（移動即選取），且群組內僅選中項的 `tabIndex` 為 0
+- **驗收**：`nextjs-pickball/tests/e2e/specs/match-stage.spec.ts`，test 名稱「目標分數 radiogroup 支援方向鍵導覽與 roving tabindex」
+
 ## ADDED Requirements
 
 ### Requirement: 對戰頁與區段導覽依語系呈現
