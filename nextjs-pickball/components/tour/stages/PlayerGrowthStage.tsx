@@ -7,6 +7,7 @@ import {
 	useTransform,
 	type MotionValue,
 } from "motion/react";
+import { useTranslations } from "next-intl";
 import { TourStage } from "@/components/tour/TourStage";
 import { useStageProgress } from "@/components/tour/shared/ScrollTimelineProvider";
 import { playerGrowth } from "@/data/tour/playerGrowth";
@@ -42,6 +43,7 @@ function Person({ source, order, x, y }: PersonProps) {
 // stage 2：年度成長折線圖 + 右側人形圖示堆疊。
 // 折線顯示 2020-2025 成長趨勢；右側 14 個小人代表 14 萬人，依序淡入給予規模感。
 export function PlayerGrowthStage() {
+	const t = useTranslations("tour");
 	const ref = useRef<HTMLElement>(null);
 	const progress = useStageProgress(ref);
 
@@ -61,11 +63,13 @@ export function PlayerGrowthStage() {
 	const lineOpacity = useTransform(source, [0.05, 0.45], [0, 1]);
 
 	return (
-		<TourStage id="player-growth" ariaLabel="14 萬人正在打" stageRef={ref}>
+		<TourStage id="player-growth" ariaLabel={t("playersLabel")} stageRef={ref}>
 			<div className="flex h-full w-full items-center justify-center bg-slate-900 text-white">
 				<div className="flex flex-col items-center gap-10">
 					<h2 className="text-center text-[clamp(2rem,5vw,4rem)] font-black">
-						<span className="text-lime-400">14 萬</span>人正在打
+						{t.rich("playersTitle", {
+							accent: (chunks) => <span className="text-lime-400">{chunks}</span>,
+						})}
 					</h2>
 
 					<svg
@@ -107,7 +111,7 @@ export function PlayerGrowthStage() {
 							textAnchor="middle"
 							fontFamily="sans-serif"
 						>
-							每人 = 1 萬
+							{t("playersLegend")}
 						</text>
 					</svg>
 

@@ -172,7 +172,18 @@
   },
   "tour": {
     "metaTitle": "匹克球新手完全入門 · 互動體驗 | 匹克球指南",
-    "metaDescription": "用捲動的方式快速看完匹克球規則與器材重點，6 個互動場景帶你 5 分鐘上手"
+    "metaDescription": "用捲動的方式快速看完匹克球規則與器材重點，6 個互動場景帶你 5 分鐘上手",
+    "progressLabel": "導覽進度",
+    "skip": "跳過 →",
+    "courtSizeLabel": "比網球更小，但同樣激烈",
+    "courtSizeTitle": "比網球更小，<accent>但同樣激烈</accent>",
+    "tennisCourt": "網球場",
+    "pickleballCourt": "匹克球場",
+    "playersLabel": "14 萬人正在打",
+    "playersTitle": "<accent>14 萬</accent>人正在打",
+    "playersLegend": "每人 = 1 萬",
+    "twoBounceLabel": "兩跳規則，最關鍵的一條",
+    "twoBounceTitle": "兩跳規則，<accent>最關鍵的一條</accent>"
   },
   "home": {
     "heroBadge": "完全入門指南",

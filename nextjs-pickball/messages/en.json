@@ -172,7 +172,18 @@
   },
   "tour": {
     "metaTitle": "Pickleball for Beginners · Interactive Tour | Pickleball Guide",
-    "metaDescription": "Scroll through the key pickleball rules and gear in 6 interactive scenes and get started in 5 minutes"
+    "metaDescription": "Scroll through the key pickleball rules and gear in 6 interactive scenes and get started in 5 minutes",
+    "progressLabel": "Tour progress",
+    "skip": "Skip →",
+    "courtSizeLabel": "Smaller than tennis, just as intense",
+    "courtSizeTitle": "Smaller than tennis, <accent>just as intense</accent>",
+    "tennisCourt": "Tennis court",
+    "pickleballCourt": "Pickleball court",
+    "playersLabel": "140,000 players in Taiwan",
+    "playersTitle": "<accent>140,000</accent> players in Taiwan",
+    "playersLegend": "Each figure = 10,000",
+    "twoBounceLabel": "The Two-Bounce Rule matters most",
+    "twoBounceTitle": "The Two-Bounce Rule <accent>matters most</accent>"
   },
   "home": {
     "heroBadge": "The Complete Beginner's Guide",
