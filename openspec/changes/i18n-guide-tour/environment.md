@@ -36,8 +36,15 @@ python3 /Users/m2_24gb/Desktop/project/mini4wd/app/scripts/heavy.py --label next
 
 ## Verification
 
-- **Baseline tests**：（待 tasks 1.1 於分支起點實測後回填：三個 workspace 的檔數／測試數、三段型別檢查、lint errors／warnings、`playwright test --list` 各 project 數量、build 路由表、C11 對照組的 chunks 命中、`pnpm install` 後 lockfile 是否零變動）
-- **Initial commit hash**：（待 coordinator 建立分支後回填：分支建立時的 `main` HEAD，MUST 含 L5 的合併與封存 commit）
+- **Baseline tests**（tasks 1.1，2026-12-05 於分支起點 `fec1f306` 實測，雙鎖）：
+  - `pnpm install` 後 lockfile 零變動、`git status` 乾淨
+  - `pnpm test`：前端 219 檔／1446 測試、後端 29／240、核心 13／36，全綠
+  - 型別：`pnpm -r exec tsc --noEmit`、`hono-pickball typecheck`、`pickball-core typecheck` 皆 exit 0
+  - lint：0 errors／3 warnings
+  - `playwright test --list`：970 tests（chromium／firefox／webkit／mobile-chrome／mobile-safari 各 173、user-data 49、recording 11、i18n 45）
+  - build 前端路由表：● `/[locale]`（/zh-TW、/en）、`/[locale]/{login,matchmaker,matchmaker/data,matchmaker/history,matchmaker/players,matchmaker/stats,quiz,tour}` 兩語系；ƒ `/_not-found`、`/[locale]/health`、`/[locale]/scoreboard`、`/api/[[...route]]`、Proxy (Middleware)
+  - C11 對照組：中文 `shotTerms[0].description`「在球落地前直接擊球，但不得在廚房（Kitchen）內進行。」於 `.next/static/chunks` 命中 1 檔（`2qulqc-fno8ah.js`）
+  - payload 基線（`next build` 預產 HTML，gzip -9）：`/` 21,674 B、`/en` 21,780 B、`/tour` 8,450 B、`/en/tour` 8,340 B（RSC：`/` 3,318、`/en` 3,269、`/tour` 2,896、`/en/tour` 2,715）
 - **Worktree path** (absolute): `/Users/m2_24gb/Desktop/project/nextjs-pickball`（主 repo，非 linked worktree）
 
 ## Teardown
