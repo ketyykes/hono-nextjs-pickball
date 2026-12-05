@@ -112,12 +112,14 @@ Depends on: §4
 
 Depends on: §2～§5
 
-- [ ] 6.1 設定層：`nextjs-pickball/CLAUDE.md`「多語系（i18n）」段：
+- [x] 6.1 設定層：`nextjs-pickball/CLAUDE.md`「多語系（i18n）」段：
   ① 「client namespace」條目的範圍清單加入 `quiz`（`quiz`，`app/[locale]/quiz/page.tsx` 傳），並把 `quiz` 從「只在 server 用的 namespace」的列舉中拿掉；
   ② 「**長篇資料每語系一個資料模組**」條目：L7 先合併時已寫入（`data/guide/` 的 `.en.ts`、`guide-data.ts`）——**已存在則只補 `data/quiz/` 範例**（`questions.en.ts`／`QUESTION_BANK_EN`、`question-bank.ts` 的 `getQuestionBank(locale)`；client 元件經 props 收題庫、client 模組對 `data/quiz/` 只能 `import type`，由 `components/quiz/question-bank-imports.test.ts` 守住），不重複既有文字；不存在時才新增整條（`<name>.ts` 為中文且原檔不動、同目錄 `<name>.en.ts` 為英文且匯出名加 `En`、選擇器以 `Record<Locale, …>` 查表且只在 server 端呼叫、中英以結構一致性測試綁住、中文模組列為允許清單逐檔永久項目）；
   ③ 「目錄約定」的 `data/` 條目補一句 `quiz/` 有中英兩個題庫模組；「架構總覽」`/quiz` 不需改；
   與其他棒寫入的段落銜接，不重寫既有條目的其他文字
-- [ ] 6.2 驗收（指令）：文件與 design 的 Decision 一致（逐條對照「題庫每語系一個資料模組」「題庫由 server 端選定」「單一 `quiz` namespace」「允許清單」）；commit（`docs:`）
+  紀錄：① 範圍清單在 `tour` 之後加 `quiz`（附 design「單一 `quiz` namespace」Rationale 的取捨），「只在 server 用」列舉移除 `quiz`；② L7 條目已存在，只在 `TocBar` 例外句後補 `data/quiz/` 範例（`QUESTION_BANK`／`QUESTION_BANK_EN`、`getQuestionBank(locale)`、props 傳遞鏈、`question-bank-imports.test.ts`、`questions.ts` 永久項目與 `hardcoded-han-quiz.test.ts`）；③ 目錄約定 `data/` 補一句；其他文字未動（`git diff` 3 行增 3 行刪）
+- [x] 6.2 驗收（指令）：文件與 design 的 Decision 一致（逐條對照「題庫每語系一個資料模組」「題庫由 server 端選定」「單一 `quiz` namespace」「允許清單」）；commit（`docs:`）
+  紀錄：逐條對照——每語系一個模組（中文檔不改名、`QUESTION_BANK_EN`）一致；server 端 `getQuestionBank(locale)` 經 props 傳入、client 只能 `import type` 一致；`quiz: ["quiz"]`、不含 `errors`／`sync` 一致；允許清單只留 `data/quiz/questions.ts` 逐檔永久項目一致
 
 ## 7. 指令驗收（leader；7.6、7.7 由 coordinator）
 
