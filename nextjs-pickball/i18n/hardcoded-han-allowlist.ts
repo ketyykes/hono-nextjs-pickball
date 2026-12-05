@@ -112,6 +112,11 @@ export const HARDCODED_HAN_ALLOWLIST: readonly HardcodedHanAllowance[] = [
 		reason: "Developer console warnings, not shown in the UI",
 	},
 	{
+		path: "nextjs-pickball/lib/scoreboard/missing-player.ts",
+		removeIn: null,
+		reason: "Persisted sentinel stored in LocalStorage and D1 match slots; translated at render time",
+	},
+	{
 		path: "nextjs-pickball/hooks/useRoundStore.ts",
 		removeIn: "i18n-matchmaker-play",
 		reason: "Round store user messages are not yet converted to keys and params",
