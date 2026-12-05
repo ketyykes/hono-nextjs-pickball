@@ -9,7 +9,7 @@
 > **每完成一棒（合併、刪分支、或中斷）就把狀態寫回本檔並 commit**（使用者硬性要求；
 > 跨 session 唯一的狀態來源就是本檔）。全部完成後依「歸檔不刪除」慣例搬到 `docs/` 並於頁首標註。
 
-## 狀態快照（最後更新 2026-12-05，**L1～L6 完成；L7 apply 進行中**）
+## 狀態快照（最後更新 2026-12-06，**L1～L7 完成；下一棒 L8**）
 
 | 項目 | 值 |
 |---|---|
@@ -19,8 +19,8 @@
 | 開工 | 使用者 2026-12-04 指示「先做 S0 即可」；同日稍晚以 `/goal` 指示「完成這份手冊」＝**明示開工，L1～L9、S1 一路執行** |
 | S0 spike | **完成（2026-12-04）**，結果見「S0 結果」；`spike/i18n-routing` 分支已刪除 |
 | propose | Wave 1（L1）完成；Wave 2（L2、L3）propose 完成（`b9a79d2`，各兩輪審查）；Wave 3（L4～L9）propose 完成（各兩輪審查＋術語整合＋跨棒交叉檢查，見「Wave 3 交叉檢查與裁定」） |
-| apply | L1 完成（`cecb1d8`／`f918806`）；L2 完成（合併 `487d4fb`、封存見各棒紀錄，2026-12-05，含 L1 的 OpenNext 迴歸修正，`main` 已無此迴歸）；L3 完成（合併 `99ddad7`、封存 `59d20f2`，2026-12-05）；L4 完成（合併 `3446e89`、封存 `eb7990d`，2026-12-05）；L5 完成（合併 `0473c9f`、封存 `9779fa0`，2026-12-05）；L6 完成（合併 `bf906d7d`、封存 `5bc659cc`，2026-12-05） |
-| `main` 品質基線 | 2026-12-05 L6 合併後實測，見「`main` 品質基線」 |
+| apply | L1 完成（`cecb1d8`／`f918806`）；L2 完成（合併 `487d4fb`、封存見各棒紀錄，2026-12-05，含 L1 的 OpenNext 迴歸修正，`main` 已無此迴歸）；L3 完成（合併 `99ddad7`、封存 `59d20f2`，2026-12-05）；L4 完成（合併 `3446e89`、封存 `eb7990d`，2026-12-05）；L5 完成（合併 `0473c9f`、封存 `9779fa0`，2026-12-05）；L6 完成（合併 `bf906d7d`、封存 `5bc659cc`，2026-12-05）；L7 完成（合併 `423e2979`、封存 `175cfb16`，2026-12-06） |
+| `main` 品質基線 | 2026-12-06 L7 合併後實測，見「`main` 品質基線」 |
 | push | 本批全程不 push（D3）；由使用者決定何時 push |
 | 終點 | 使用者 2026-12-04 指示：**做到 push 前為止**；**S1 由 coordinator 代驗**（含英文文案審查），不等使用者瀏覽 `/en` |
 | E2E 時機 | 使用者 2026-12-05 指示：**E2E 只在合併前跑一次全瀏覽器 gate**，實作期間不跑（原因：整個過程太慢）。細則見「verify 規則」3、4 與「標準流程」5a。L1 的 leader 當時已在執行，實作階段沿用舊規則；自 L1 的 coordinator 驗證階段起適用 |
@@ -844,12 +844,18 @@ change/<change-id> 分支上，依 /opsx:apply 流程與該 change 的 execution
     gate 腳本在清 `.next` 後先單獨起 dev、確認首頁 200 且 log 無 `Module not found` 才開跑（`/tmp/l5-gate.sh` 的預熱段）。
 15. **教訓 14 不只發生在 gate 開頭**：preview 矩陣會清 `.next` 並以 OpenNext 重 build，之後再跑任何 E2E（含單一 shard 重跑）都要先清 `.next` 並預熱（L6 重跑 mobile-safari 3／3 時再遇一次）。
 16. **E2E 掃「全頁」控制項會掃進 Next 開發工具**：開發工具按鈕在 open shadow root，Playwright 的 CSS 選擇器會穿透，其 `scrollWidth > clientWidth`。溢出掃描一律限定 `header, [data-section-nav], main` 這類產品範圍（L6 gate 首跑 `i18n` 因此失敗）。
+17. **教訓 14 也會發生在預熱成功之後**：L7 重跑 gate 時預熱 200，第一個 project 的 webServer 仍因字型抓取失敗被快取而逾時，之後每段都沿用。gate 腳本的 `run()` 改為偵測 `Timed out waiting … from config.webServer` 時停掉本 repo 的 dev server、清 `.next` 重新預熱後重跑該段（最多 2 次，`/tmp/l7-gate.sh`）。
+18. **server component 以陣列 props 傳給 client 元件的 React 元素都要帶 key**：段落改 server component 後，`ComparisonTable` 的 `rows` 經 RSC 序列化，開發模式會對陣列內無 key 的元素報「Each child in a list should have a unique "key" prop」；client→client 時不會報，所以 `main` 沒有。單元測試（happy-dom）看不到，本棒自寫的英文 E2E 只過濾 `MISSING_MESSAGE` 也沒抓到，是既有 `quiz.spec.ts`（斷言 console 無錯誤）從 `/` 出發才抓到（L7 gate 首跑）。
 
 ## `main` 品質基線
 
 > 每棒合併後重量一次，數字只能增加不能減少（skipped 數不變）。
 
 ```
+（2026-12-06 L7 合併後於 main@423e2979（最終 HEAD 59e42c1d 實測）：前端 235 檔／1478 測試、後端 29／240、核心 13／36；E2E 982 tests（i18n 57、recording 11）；
+ tsc 三段 exit 0；lint 0／3；validate --specs --strict 1 passed／23 failed 皆 warning（與 L6 後相同）；build 路由表與 L6 後逐列相同；
+ 三頁 HTML＋JS gzip 總量：/ +1,036 B、/en −1,041 B、/tour −684 B（HTML 增、JS 減，見 L7 design）)
+
 （2026-12-05 L6 合併後於 main@bf906d7d（最終 HEAD b942af74 實測）：前端 219 檔／1446 測試、後端 29／240、核心 13／36；E2E 970 tests（i18n 45、recording 11）；
  tsc 三段 exit 0；lint 0／3；validate --all --strict 無 ERROR；build 路由表與 L5 後逐列相同；matchmaker 各頁 HTML gzip 較 L5 增 2.3～2.7 KB）
 
@@ -995,9 +1001,22 @@ spec       validate --all --strict：1 passed／23 failed（皆 warning；基線
   ③ 英文 E2E 的「不含中日韓字元」斷言一律先排除 `header`（L9 切換鈕含「繁體中文」）。
   ④ L4 錄影檔大小 `{sizeMb}` 不帶 number 格式（中文逐字優先）；L7 標線譯為 `Kitchen line (non-volley line)`；L7 `rich-tags.test.ts` 改以 `home.heroTitle` 為紅燈錨點；L9 追加 `api-connectivity` 括註修正。
 
+**L7 留給後續各棒（2026-12-06，來自 L7 leader、verify 與 gate）**
+- **L8**：英文資料模組寫法照 `data/guide/*.en.ts`（`En` 後綴、只以 `import type` 取中文型別、結構一致性測試）；`messages/rich-tags.test.ts` 與 `messages/tw-market-label.test.ts` 掃描**整份**翻譯檔，`quiz` 新增 rich 標籤或含金額字樣都會被抓；新增 `quiz` client 範圍時要同步三處：`i18n/client-namespaces.ts`、`client-namespaces.test.ts` 期望值、delta MODIFIED「登記的範圍」Scenario（`i18n/client-namespaces-guide-tour.test.ts` 另守 `guide` 不得登記）。server→client 的陣列 props 元素都要帶 key（教訓 18）。英文 E2E 只過濾 `MISSING_MESSAGE`，要抓其他 console 錯誤須另寫斷言（verify 第 4 輪 S2，見後續候選）。
+- **L9**：切換鈕的「繁體中文」MUST 放在 `<header>`／`[role=banner]` 內（L7 的 `/en` 內容掃描排除 header，放外面會讓 `guide.spec.ts`、`tour.spec.ts` 轉紅）；移除 `/en` noindex 後，L7 tasks 10.8 矩陣的 noindex 斷言要跟著改（`/en`、`/en/tour` 改為無 noindex）；`HeroTourCta` 沒標 `"use client"`（只被 client 的 `Hero` 匯入，文件已註明）；前端 `CLAUDE.md` 的 server→client props 規則補一句「以陣列傳遞的 React 元素每個都要帶穩定 key（不用 index），由 `components/guide/comparison-table-keys.test.tsx` 守住」（L7 verify 第 4 輪 S1，屬文件收尾）。
+- 術語表新增（L7 實作定案）：`spare ball`（備用球）、`Lightweight`／`Midweight`／`Heavyweight`（輕拍／中量拍／重拍）、面積單位 `m²`（中文 `㎡`，由 `tour.areaUnit` 分語系）、雙彈跳規則句型「the first two shots of every rally (the serve and the return) must bounce before they are hit; after that, players may choose to volley or play the ball off the bounce」。
+
 ## 各棒紀錄
 
 （每棒完成後追加：合併與封存的 commit、tasks 數、測試數、verify 各輪數字、遺留事項。）
+
+### L7 i18n-guide-tour（2026-12-06 完成）
+
+- apply 由 opus leader 執行（40／44 由 leader 完成，10.7～10.10 由 coordinator），段落改 server component、`guide` namespace 不送前端、`home`／`tour` 兩個 client 範圍；首頁三頁 payload A/B 實測後總量持平（HTML 增約 11～13 KB、JS 減約 12 KB）。
+- 合併 `423e2979`；archive 為 `openspec/changes/archive/2026-12-06-i18n-guide-tour/`（封存 `175cfb16`）；tasks 44／44。既有測試檔 0 變動。允許清單刪 `app/[locale]/page.tsx`、`components/guide/`、`components/tour/`、`data/guide/` 四個目錄項目，`data/guide/` 換成 10 個中文資料模組的逐檔永久項目（OQ9）。
+- 測試：前端 219／1446 → 235／1478、後端與核心不變；E2E 970 → 982（i18n 45 → 57）。
+- **verify 四輪：1／4／6 → 0／1／1 → 0／0／2 → 0／1／2**，全部處理。重點：雙彈跳規則英文錯譯（C1，改兩次才正確）；品牌段標題標示 Taiwan 的 SHALL 與 Scenario 歸位；`260 m²` 分語系單位並實測 SVG 與窄螢幕版面；迷思／該做／不該做的順序守門（5 項 mutation 皆紅）。
+- 全瀏覽器 gate：首跑抓到比較表缺 key（教訓 18，RED `ef0154b5`／GREEN `cb6ae954`）；最終 HEAD 八個 project 除 webkit／mobile-safari 3／3 的既有 `tour.spec.ts:31` 外全綠，重跑 57＋57 passed、隔離 10／10；首段遇字型快取（教訓 17）。preview 通用矩陣 25 列＋10.8 矩陣全符合，`/en` HTML 中日韓字元 0。
 
 ### L6 i18n-matchmaker-data（2026-12-05 完成）
 
@@ -1087,6 +1106,9 @@ spec       validate --all --strict：1 passed／23 failed（皆 warning；基線
 - `lib/matchmaker/scoreboard-binding.ts` 的 `reason` 欄位與 `TARGET_SCORE_LOCKED_REASON`（UI 自 L5 起不再顯示）：拆分 round-lifecycle「開始計分後鎖定本輪目標分數」後刪除。
 - 指南 StarterSection「室內球孔洞較小，室外球孔洞較大」疑與事實相反（室內球孔較大較少、室外球孔較小較多），兩語系一起修（L7 發現）。
 - 歷史、統計、資料頁沒有自己的頁面 metadata（沿用首頁標題）。
+- **`/tour` 在 320 寬既有溢出**：計數列與「跳過」按鈕重疊、Hero CTA 超出視窗底部，中英文、修正前皆同（L7 verify 第 1 輪 S2、第 2 輪實測）。
+- **JOOLA 產地敘述前後矛盾**（L7 verify 第 1 輪 S5）：與 StarterSection 孔洞勘誤一起修，兩語系同步。
+- **英文頁 E2E 的 console 檢查只看 `MISSING_MESSAGE`**（`tests/e2e/i18n/{guide,tour}.spec.ts`）：可改為斷言 console 無任何 error 並以白名單排除已知雜訊（L7 verify 第 4 輪 S2）。
 - `I18nChangeId` 聯集與 `hardcodedHan.test.ts` 的 `VALID_REMOVE_IN` 裡已封存的 change id（如 `i18n-site-shell`）可一併清除（需動既有測試，L2 未做）。
 - OpenNext 靜態資源快取為唯讀：日後若加 revalidate／ISR 頁面，需改用 R2（要建遠端資源，另開 change）。
 - sitemap、robots、Open Graph 圖片與 `metadataBase`。
