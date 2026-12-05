@@ -38,6 +38,7 @@ import {
 } from "@/lib/sync/local-import";
 import type { AppendPlayersPreview } from "@/lib/sync/local-import";
 import { pendingDataStatus, resolveStorageMode } from "@/lib/sync/storage-mode";
+import { describeError } from "@/i18n/describe-error";
 
 // JSON 完整備份區塊：涵蓋匯出（Blob + <a download>）與匯入
 // （選檔 → File.text() → parseBackup → writeBackup → location.reload()，
@@ -49,7 +50,8 @@ import { pendingDataStatus, resolveStorageMode } from "@/lib/sync/storage-mode";
 // exportedAt MUST 直接來自 new Date().toISOString()（spec「JSON 完整備份的匯出內容」），
 // SHALL NOT 由使用者輸入或其他來源取得。
 //
-// parseBackup／writeBackup 的失敗結果顯示核心 message；不用字串比對 message 內容判斷類別。
+// parseBackup／writeBackup 的失敗帶 errorCode，經 describeError 依目前語系顯示；
+// 不直接顯示核心 message，也不用字串比對 message 內容判斷類別。
 
 // 附加確認的狀態：確認顯示中與請求進行中共用同一份內容，只差按鈕是否停用
 type AppendState =
@@ -59,6 +61,7 @@ type AppendState =
 
 export function JsonBackupSection() {
 	const t = useTranslations("matchmakerData");
+	const tErrors = useTranslations("errors");
 	// 訊息在設定當下翻成目前語系的字串；換語系是整頁導向，不會留下舊語系的訊息
 	function translate(descriptor: LocalImportDescriptor): string {
 		return t(descriptor.key, descriptor.params);
@@ -106,7 +109,7 @@ export function JsonBackupSection() {
 	function handleImportText(text: string) {
 		const parsed = parseBackup(text);
 		if (!parsed.ok) {
-			setMessage(parsed.message);
+			setMessage(describeError(tErrors, parsed));
 			return;
 		}
 
@@ -114,7 +117,7 @@ export function JsonBackupSection() {
 		if (!written.ok) {
 			// 寫入失敗（LocalStorage 不可用／配額超出）只顯示訊息，不 reload
 			// （spec「匯入匯出的錯誤處理與 LocalStorage 邊界」）。
-			setMessage(written.message);
+			setMessage(describeError(tErrors, written));
 			return;
 		}
 
@@ -164,7 +167,7 @@ export function JsonBackupSection() {
 
 		const parsed = parseBackup(text);
 		if (!parsed.ok) {
-			setMessage(parsed.message);
+			setMessage(describeError(tErrors, parsed));
 			return;
 		}
 		if (userId === null) {
@@ -208,7 +211,7 @@ export function JsonBackupSection() {
 			<>
 				<p className="w-full text-sm text-muted-foreground">{translate(LOCAL_IMPORT_MESSAGES.jsonCloudImportHint)}</p>
 				<FileTextPicker
-					label="選擇備份檔匯入雲端…"
+					label={t("json.chooseCloudFile")}
 					accept="application/json"
 					testId="json-backup-cloud-import-input"
 					onFileText={handleCloudImportText}
@@ -218,7 +221,7 @@ export function JsonBackupSection() {
 	} else {
 		importPicker = (
 			<FileTextPicker
-				label="選擇備份檔…"
+				label={t("json.chooseFile")}
 				accept="application/json"
 				testId="json-backup-import-input"
 				onFileText={handleImportText}
@@ -238,7 +241,7 @@ export function JsonBackupSection() {
 	} else {
 		content = (
 			<CardContent className="flex flex-wrap items-start gap-2">
-				<Button onClick={handleExport}>匯出 JSON</Button>
+				<Button onClick={handleExport}>{t("json.export")}</Button>
 				{importPicker}
 				{appendState.kind !== "idle" && (
 					<div
@@ -307,10 +310,8 @@ export function JsonBackupSection() {
 	return (
 		<Card>
 			<CardHeader>
-				<h2 className="text-lg leading-none font-semibold">JSON 完整備份</h2>
-				<p className="text-sm text-muted-foreground">
-					含參賽者、目前回合、歷史與重複配對簽章，可完整還原本機資料。
-				</p>
+				<h2 className="text-lg leading-none font-semibold">{t("json.title")}</h2>
+				<p className="text-sm text-muted-foreground">{t("json.description")}</p>
 			</CardHeader>
 			{content}
 		</Card>
