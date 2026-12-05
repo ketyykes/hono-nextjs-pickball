@@ -111,7 +111,7 @@ Depends on: §4
 
 Depends on: §2
 
-- [ ] 6.1 RED（TDD）：新增 `nextjs-pickball/i18n/hardcoded-han-core.test.ts`，it「核心套件的允許項目為 9 個逐檔永久項目且沒有待 core-error-codes 移除的項目」；單檔執行貼出紅燈（兩個目錄項目仍在）
+- [x] 6.1 RED（TDD）：新增 `nextjs-pickball/i18n/hardcoded-han-core.test.ts`，it「核心套件的允許項目為 9 個逐檔永久項目且沒有待 core-error-codes 移除的項目」；單檔執行貼出紅燈（兩個目錄項目仍在）
 - [ ] 6.2 GREEN（TDD）：`nextjs-pickball/i18n/hardcoded-han-allowlist.ts` 刪除 `packages/pickball-core/src/api/`、`packages/pickball-core/src/matchmaker/` 兩項，先單檔跑既有 `i18n/hardcodedHan.test.ts` 確認轉紅且列出的檔案恰為 design 的 9 個（核對盤點用，貼出輸出）；再加入 design 表列的 9 個 `removeIn: null` 逐檔項目（`reason` 逐字照 design），並把陣列上方「只減不增：…不得新增或放寬」的註解改為涵蓋範圍的說法；6.1 綠、`hardcodedHan.test.ts` 綠（零修改）；commit（`test:` 6.1、`feat:` 6.2 各一）
 
 ## 7. 文件（設定層，leader）
