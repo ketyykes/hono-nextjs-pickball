@@ -120,8 +120,10 @@ Depends on: §4
 
 Depends on: §6、§7
 
-- [ ] 8.1 E2E 驗收（合併前 gate）：新增 `nextjs-pickball/tests/e2e/i18n/guide.spec.ts`，7 條 test，名稱與斷言照 test-plan（`pickleball-guide-page` 的 e2e 列與 `i18n` 的「首頁 HTML 只含…」）；期望值一律由 `@/messages/en.json`、`@/messages/zh-TW.json` 與資料模組匯入，不寫死英文；中日韓判定匯入 `tests/cjk.ts`；「可見文字不含中日韓字元」的斷言 MUST 先移除 `header`、`[role="banner"]`、`script`、`style`、`noscript` 再取 `body` 文字，不得斷言整個 `document.body.innerText`（L9 的語系切換鈕含「繁體中文」）；SHALL NOT 用 `waitForTimeout`；`tsc` exit 0、`playwright test --list tests/e2e/i18n/guide.spec.ts` 列出 7 條；commit（`test:`）
-- [ ] 8.2 E2E 驗收（合併前 gate）：新增 `nextjs-pickball/tests/e2e/i18n/tour.spec.ts`，5 條 test（`tour-experience` 的 e2e 列；`/tour` 不含中文 `guide.court.p1` 的斷言併入關 JS 那條）；規則同 8.1；`--list` 列出 5 條；commit（`test:`）
+- [x] 8.1 E2E 驗收（合併前 gate）：新增 `nextjs-pickball/tests/e2e/i18n/guide.spec.ts`，7 條 test，名稱與斷言照 test-plan（`pickleball-guide-page` 的 e2e 列與 `i18n` 的「首頁 HTML 只含…」）；期望值一律由 `@/messages/en.json`、`@/messages/zh-TW.json` 與資料模組匯入，不寫死英文；中日韓判定匯入 `tests/cjk.ts`；「可見文字不含中日韓字元」的斷言 MUST 先移除 `header`、`[role="banner"]`、`script`、`style`、`noscript` 再取 `body` 文字，不得斷言整個 `document.body.innerText`（L9 的語系切換鈕含「繁體中文」）；SHALL NOT 用 `waitForTimeout`；`tsc` exit 0、`playwright test --list tests/e2e/i18n/guide.spec.ts` 列出 7 條；commit（`test:`）
+- [x] 8.2 E2E 驗收（合併前 gate）：新增 `nextjs-pickball/tests/e2e/i18n/tour.spec.ts`，5 條 test（`tour-experience` 的 e2e 列；`/tour` 不含中文 `guide.court.p1` 的斷言併入關 JS 那條）；規則同 8.1；`--list` 列出 5 條；commit（`test:`）
+
+> **G 組紀錄**（2026-12-06；E2E 驗收（合併前 gate），未執行、未看過紅綠燈）：8.1 `9a6c7b4b`（`guide.spec.ts` 7 條）、8.2 `44f57cf5`（`tour.spec.ts` 5 條）；`playwright test --list` 共 12 條、全在 `i18n` project，名稱與 test-plan 以 python 逐字比對相同；tsc exit 0、eslint 0。Stage 1 sonnet APPROVED（逐條 Assertion 子斷言皆有；台灣市場段標題實為 `Section` 的 `h3`、`/en` 無 `<main>` 改以 body clone 移除 header 等，判定仍滿足 Scenario）。Stage 2 opus APPROVED（八項 gate 假設逐條評估皆為低風險：hydration 等待、kitchen 圖文字兩兩不重疊、印章 `getBBox` 與 ✕ 間距約 6.2、375px 量測範圍、示意圖 `Net` 右緣約 396～398／400 等）；採納兩項建議由 leader 修正 `56324e2a`：payload 內 `<` 會被跳脫，首頁「不含互動體驗翻譯」改以不含標籤的 `closingLabel`／`backToGuide` 為主並更正註解；兩個 hydration 等待加長至 15 秒。gate 特別留意：示意圖既有 `20 ft (6.10m)` 頂端貼邊（與英文無關，紅了應回報而非放寬容差）；kitchen 圖文字不重疊、印章不壓 ✕ 為新增的嚴格檢查，紅了代表真問題。
 
 ## 9. 文件（設定層，leader）
 
