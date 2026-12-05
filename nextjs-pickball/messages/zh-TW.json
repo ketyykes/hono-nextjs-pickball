@@ -32,7 +32,143 @@
   },
   "scoreboard": {
     "metaTitle": "計分板 | 匹克球指南",
-    "metaDescription": "支援單打與雙打的匹克球 Traditional 計分器"
+    "metaDescription": "支援單打與雙打的匹克球 Traditional 計分器",
+    "teams": {
+      "us": "我方",
+      "them": "對方"
+    },
+    "missingPlayer": "已離開名單",
+    "panel": {
+      "targetScore": "{targetScore} 分制",
+      "scoreLabel": "{team}目前 {score} 分",
+      "winRallyLabel": "{team}贏這一球，當前 {score} 分",
+      "winRally": "贏這球 +"
+    },
+    "serve": {
+      "withServer": "Server #{serverNumber} · {side, select, right {右場} other {左場}}",
+      "sideOnly": "{side, select, right {右場} other {左場}}"
+    },
+    "feedback": {
+      "sideOut": "Side Out · {team, select, us {換我方發球} other {換對方發球}}",
+      "serverSwitch": "換發球員 #{serverNumber}"
+    },
+    "actions": {
+      "undoLabel": "撤銷上一分",
+      "undo": "Undo",
+      "resetLabel": "重置比賽",
+      "reset": "重置"
+    },
+    "resetDialog": {
+      "title": "確定要重置比賽？",
+      "description": "目前的分數與發球紀錄將會清空，比賽回到 0-0 起手。",
+      "cancel": "取消",
+      "confirm": "確定重置"
+    },
+    "gameOver": {
+      "winner": "{winner, select, us {我方獲勝} other {對方獲勝}}",
+      "close": "關閉",
+      "backToMatchmaker": "返回對戰",
+      "playAgain": "再來一局"
+    },
+    "bindingNotice": {
+      "title": "這場比賽目前無法計分",
+      "description": "可能是本輪已重新配對，或該場次已被刪除。請回到對戰頁確認，或改用不綁定場次的獨立計分板繼續計分。",
+      "backToMatchmaker": "回到對戰頁",
+      "useStandalone": "改用獨立計分板"
+    },
+    "orientationHint": {
+      "message": "建議橫向使用，體驗更好",
+      "dismiss": "關閉提示"
+    },
+    "setup": {
+      "court": "場地 {courtNumber}",
+      "modeLabel": "比賽形式",
+      "doubles": "雙打",
+      "singles": "單打",
+      "firstServerLabel": "先發球方",
+      "firstServerUs": "先發：我方",
+      "firstServerThem": "先發：對方",
+      "roundTargetScore": "本輪 {targetScore} 分制",
+      "targetScoreLabel": "目標分數",
+      "backToMatchmaker": "返回對戰"
+    },
+    "focus": {
+      "enter": "進入專注模式",
+      "exit": "退出專注模式"
+    }
+  },
+  "recording": {
+    "entry": {
+      "label": "開啟錄影",
+      "text": "錄影"
+    },
+    "panel": {
+      "region": "錄影",
+      "timer": "錄影中 {elapsed}／{limit}",
+      "expand": "展開錄影視窗",
+      "collapse": "收合錄影視窗",
+      "closeCamera": "關閉相機",
+      "limitWarning": "錄影將在 2 分鐘後自動停止",
+      "retry": "重試",
+      "start": "開始錄影",
+      "stop": "停止錄影"
+    },
+    "quality": {
+      "label": "畫質",
+      "actual": "實際畫質 {width}×{height}",
+      "fallback": "相機不支援 1080p，已改用 {width}×{height}",
+      "hint1080p": "1080p 檔案約為 720p 的兩倍，長時間錄影較容易因記憶體不足而中斷"
+    },
+    "hints": {
+      "wakeLockUnavailable": "無法保持螢幕常亮，請暫時關閉手機的自動鎖定",
+      "stayInApp": "錄影中請勿切換 App 或鎖定螢幕，否則錄影會中斷"
+    },
+    "result": {
+      "summary": "錄影長度 {duration} · 約 {sizeMb} MB",
+      "saveVideo": "存影片",
+      "downloadSrt": "下載字幕檔（SRT）",
+      "saved": "影片已存檔",
+      "done": "完成",
+      "saveFirst": "請先存檔或放棄這段影片，才能開始下一段",
+      "discard": "放棄影片"
+    },
+    "discardDialog": {
+      "title": "確定要放棄這段影片？",
+      "description": "影片與字幕都會刪除，無法復原。",
+      "cancel": "取消",
+      "confirm": "放棄影片"
+    },
+    "stopReason": {
+      "limit": "已達錄影時間上限，已自動停止",
+      "interrupted": "錄影已中斷（離開了此頁面或相機被系統停止），已錄到的部分仍可存檔",
+      "leftPage": "離開計分板時錄影已自動停止，已錄到的部分仍可存檔"
+    },
+    "cameraError": {
+      "permissionDenied": "無法使用相機或麥克風：請在瀏覽器的網站設定允許相機與麥克風後重試",
+      "notFound": "找不到可用的相機",
+      "unknown": "無法開啟相機，請重試"
+    },
+    "support": {
+      "insecureContext": "錄影需要安全連線（https），請改用正式網址開啟",
+      "unsupportedBrowser": "此瀏覽器不支援錄影，請改用 Safari 或 Chrome 開啟"
+    },
+    "leave": {
+      "title": "錄影尚未存檔",
+      "descriptionRecording": "離開後錄影會停止。影片會暫時保留，回到計分板就能存檔；重新整理或關閉分頁則會遺失。",
+      "descriptionStopped": "影片會暫時保留，回到計分板就能存檔；重新整理或關閉分頁則會遺失。",
+      "stay": "留在此頁",
+      "leave": "仍要離開"
+    },
+    "gameOver": {
+      "stillRecording": "錄影仍在進行中",
+      "stopAndSave": "停止錄影並存檔"
+    },
+    "caption": {
+      "score": "我方 {us} : {them} 對方",
+      "servingDoubles": "{team, select, us {我方} other {對方}}發球 #{serverNumber} · {side, select, right {右場} other {左場}}",
+      "servingSingles": "{team, select, us {我方} other {對方}}發球 · {side, select, right {右場} other {左場}}",
+      "finished": "比賽結束 · {winner, select, us {我方獲勝} other {對方獲勝}}"
+    }
   },
   "tour": {
     "metaTitle": "匹克球新手完全入門 · 互動體驗 | 匹克球指南",

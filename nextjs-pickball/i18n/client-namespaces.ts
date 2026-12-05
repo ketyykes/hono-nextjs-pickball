@@ -14,6 +14,6 @@ export const CLIENT_NAMESPACES = {
 	login: ["account", "login"],
 	// matchmaker 區段：同步提示用 sync，對戰頁的核心錯誤訊息用 errors；巢狀 provider 整包取代上層，範圍內用到的 namespace 要逐項列出
 	matchmaker: ["sync", "errors"],
-	// 計分板：只有同步提示
-	scoreboard: ["sync"],
+	// 計分板：sync 給同步提示，scoreboard 給計分板元件，recording 給錄影元件與字幕；巢狀 provider 整包取代上層，所以三者都要列
+	scoreboard: ["sync", "scoreboard", "recording"],
 } as const satisfies Record<string, readonly Namespace[]>;
