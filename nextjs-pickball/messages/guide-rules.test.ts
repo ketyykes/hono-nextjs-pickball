@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 
 import zhMessages from "@/messages/zh-TW.json";
 import enMessages from "@/messages/en.json";
-import { brands } from "@/data/guide/brands";
+import { brands, type BrandCardData } from "@/data/guide/brands";
 import { brandsEn } from "@/data/guide/brands.en";
 
 type Lang = "zh-TW" | "en";
@@ -16,7 +16,7 @@ const MESSAGES: Record<Lang, unknown> = {
 function getGuide(lang: Lang, key: string): string {
 	let node: unknown = MESSAGES[lang];
 	for (const part of `guide.${key}`.split(".")) {
-		if (node === null || typeof node !== "object" || !(part in node)) {
+		if (node === null || typeof node !== "object" || !Object.hasOwn(node, part)) {
 			throw new Error(`找不到 guide.${key}（${lang}）`);
 		}
 		node = (node as Record<string, unknown>)[part];
@@ -41,7 +41,7 @@ function mustExclude(lang: Lang, key: string, parts: string[]) {
 	});
 }
 
-function getJoolaOrigin(list: readonly { name: string; origin: string }[], label: string): string {
+function getJoolaOrigin(list: readonly BrandCardData[], label: string): string {
 	const found = list.find((brand) => brand.name === "JOOLA");
 	if (!found) {
 		throw new Error(`${label} 找不到 JOOLA`);

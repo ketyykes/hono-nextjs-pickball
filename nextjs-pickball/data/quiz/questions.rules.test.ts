@@ -18,7 +18,7 @@ function getQuestion(lang: Lang, id: string): Question {
   return found
 }
 
-function getChoice(lang: Lang, id: string) {
+function getMultipleChoice(lang: Lang, id: string) {
   const q = getQuestion(lang, id)
   if (q.type !== 'multiple-choice') {
     throw new Error(`${id}（${lang}）應為單選題`)
@@ -41,14 +41,14 @@ function mustExclude(lang: Lang, id: string, field: string, value: string, parts
 // 依 2026 USA Pickleball 規則書勘誤的題目：正向片段須存在、舊的錯誤說法不得回來。
 describe('題庫規則勘誤', () => {
   it('serve-05 發球落在 Kitchen 線的結果為失去發球權', () => {
-    const zh = getChoice('zh-TW', 'serve-05')
+    const zh = getMultipleChoice('zh-TW', 'serve-05')
     expect(zh.options[0], 'serve-05 zh-TW 選項 0').toBe('失誤，失去發球權')
     mustExclude('zh-TW', 'serve-05', '選項 0', zh.options[0], ['換邊'])
     mustInclude('zh-TW', 'serve-05', '解說', zh.explanation, [
       '失去發球權', '單打', '第一發球員', '第二發球員',
     ])
 
-    const en = getChoice('en', 'serve-05')
+    const en = getMultipleChoice('en', 'serve-05')
     expect(en.options[0], 'serve-05 en 選項 0').toBe('Fault, loss of serve')
     mustInclude('en', 'serve-05', '解說', en.explanation, [
       'loses the serve', 'in singles', 'server 1', 'server 2',
@@ -56,7 +56,7 @@ describe('題庫規則勘誤', () => {
   })
 
   it('serve-01 三項揮拍限制只適用凌空發球且不以肚臍定義腰部', () => {
-    const zh = getChoice('zh-TW', 'serve-01')
+    const zh = getMultipleChoice('zh-TW', 'serve-01')
     mustInclude('zh-TW', 'serve-01', '題目', zh.text, ['凌空發球'])
     mustInclude('zh-TW', 'serve-01', '解說', zh.explanation, [
       '落地發球', '不受這三項限制', '拍頭最高點不得高於手腕關節最高處',
@@ -65,7 +65,7 @@ describe('題庫規則勘誤', () => {
       '肚臍', '下手式', '擊球點',
     ])
 
-    const en = getChoice('en', 'serve-01')
+    const en = getMultipleChoice('en', 'serve-01')
     mustInclude('en', 'serve-01', '題目', en.text, ['volley serve'])
     mustInclude('en', 'serve-01', '解說', en.explanation, [
       'drop serve is exempt', 'highest part of the wrist joint',
@@ -137,14 +137,14 @@ describe('題庫規則勘誤', () => {
   })
 
   it('foul-04 接球方隊友場內場外皆可站', () => {
-    const zh = getChoice('zh-TW', 'foul-04')
+    const zh = getMultipleChoice('zh-TW', 'foul-04')
     mustInclude('zh-TW', 'foul-04', '選項 0', zh.options[0], ['場外'])
     mustInclude('zh-TW', 'foul-04', '解說', zh.explanation, ['場內場外'])
     mustExclude('zh-TW', 'foul-04', '選項 0＋解說', zh.options[0] + zh.explanation, [
       '場內任何合法位置',
     ])
 
-    const en = getChoice('en', 'foul-04')
+    const en = getMultipleChoice('en', 'foul-04')
     mustInclude('en', 'foul-04', '選項 0', en.options[0], ['off the court'])
     mustInclude('en', 'foul-04', '解說', en.explanation, ['off the court'])
     mustExclude('en', 'foul-04', '選項 0＋解說', en.options[0] + en.explanation, [
@@ -155,13 +155,15 @@ describe('題庫規則勘誤', () => {
   // regression guard：勘誤前後皆成立，守住題型、選項數與正解不被動到。
   it('勘誤題目的題型、選項數與正解不變', () => {
     const langs: Lang[] = ['zh-TW', 'en']
+    const multipleChoiceIds = ['serve-05', 'serve-01', 'score-01', 'score-04', 'foul-04']
+    const trueFalseIds = ['serve-02', 'score-03']
     langs.forEach((lang) => {
-      ;['serve-05', 'serve-01', 'score-01', 'score-04', 'foul-04'].forEach((id) => {
-        const q = getChoice(lang, id)
+      multipleChoiceIds.forEach((id) => {
+        const q = getMultipleChoice(lang, id)
         expect(q.options.length, `${id} ${lang} 選項數`).toBe(4)
         expect(q.correctIndex, `${id} ${lang} correctIndex`).toBe(0)
       })
-      ;['serve-02', 'score-03'].forEach((id) => {
+      trueFalseIds.forEach((id) => {
         const q = getQuestion(lang, id)
         expect(q.type, `${id} ${lang} 題型`).toBe('true-false')
         if (q.type === 'true-false') {
