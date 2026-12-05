@@ -39,8 +39,9 @@ export interface GuideData {
 	paddleWeights: { headers: readonly string[]; rows: readonly PaddleWeightRow[] };
 	brands: readonly BrandCardData[];
 	twMarket: { headers: readonly string[]; rows: readonly MarketPriceRow[] };
-	// 英文版沒有中文名稱欄位，所以只要求兩語系共有的欄位
-	shotTerms: readonly Omit<ShotTerm, "chinese">[];
+	// 兩語系的聯集：英文版沒有中文名稱欄位，段落以 `"chinese" in term` 判斷是否顯示中文名稱列，
+	// 收窄後 term.chinese 才會是 string 而不是 unknown
+	shotTerms: readonly (ShotTerm | Omit<ShotTerm, "chinese">)[];
 	playHabits: PlayHabits;
 	skillLevels: readonly SkillLevel[];
 }
