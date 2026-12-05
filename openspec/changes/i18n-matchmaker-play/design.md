@@ -357,7 +357,7 @@ matchmaker: ["sync", "errors", "matchmakerNav", "matchmakerLabels", "matchStage"
 
 **Choice**（依 Wave 3 裁定定案）
 
-- **刪除四項**：`app/[locale]/matchmaker/page.tsx`、`players/page.tsx`、`hooks/useRoundStore.ts`、`hooks/useRemoteRoundStore.ts`。
+- **刪除四項**：`app/[locale]/matchmaker/page.tsx`、`players/page.tsx`、`hooks/useRoundStore.ts`、`hooks/useRemoteRoundStore.ts`。兩支 hook 的項目在 A 組翻完後即成為過期項目（既有守門會擋），apply 時於 A 組先刪，其餘兩項在 5.4 刪。
 - **`nextjs-pickball/components/matchmaker/` 收窄**：改為上方盤點列出的 18 個逐檔項目，`removeIn: "i18n-matchmaker-data"`，reason 沿用原目錄項目的說法。
 - **`nextjs-pickball/lib/matchmaker/` 收窄**，分三類：
   - L6 的 6 個逐檔項目：`removeIn: "i18n-matchmaker-data"`。

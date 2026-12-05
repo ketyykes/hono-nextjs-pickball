@@ -101,7 +101,7 @@
 
 Depends on: §1
 
-- [ ] 2.1 RED（TDD）：三處測試一起寫，單檔執行並貼出三處紅燈。
+- [x] 2.1 RED（TDD）：三處測試一起寫，單檔執行並貼出三處紅燈。
   - **新增 `nextjs-pickball/lib/matchmaker/round-store-failure.keys.test.ts`**：it「對戰分配區段的四個邏輯模組只以型別匯入翻譯檔且不匯入 next-intl」。寫法照 `lib/sync/sync-status.keys.test.ts` 的 AST 寫法，四個路徑照 test-plan。
   - **改 `hooks/useRoundStore.test.tsx`**（design 變動清單第 3 項）：
     - (a) 七個結果型別改為 `import type { … } from "@/lib/matchmaker/round-store-failure"`。
@@ -110,7 +110,7 @@ Depends on: §1
   - 預期的紅燈：
     - 新檔：讀不到 `round-store-failure.ts`。
     - 兩個新 it：`messageKey` 為 `undefined`。`import type` 在執行期會被抹除，所以紅燈是斷言失敗，不是匯入錯誤。
-- [ ] 2.2 GREEN（TDD）：
+- [x] 2.2 GREEN（TDD）：
   - `messages/{zh-TW,en}.json` 新增 `roundStore`（4 個 key，照 design 表）。
   - 新增 `lib/matchmaker/round-store-failure.ts`，照 design Decision 的程式碼片段，七個型別名稱與核心相同。
   - 兩支 hook：
@@ -123,19 +123,19 @@ Depends on: §1
     - `RoundControls.test.tsx`、`app/[locale]/matchmaker/page.test.tsx`、`page.errors.test.tsx`、`RemoteStatsContent.test.tsx`、`HistoryView.test.tsx` 綠。
     - tsc exit 0。
   - commit：`test:` 2.1、`feat:` 2.2 各一。
-- [ ] 2.3 RED（TDD）：改 `app/[locale]/matchmaker/page.errors.test.tsx`（變動清單第 5 項）。
+- [x] 2.3 RED（TDD）：改 `app/[locale]/matchmaker/page.errors.test.tsx`（變動清單第 5 項）。
   - (a) `generateOverride` 型別加入 `messageKey` 分支。
   - (b) 新增 it「hooks 自組的失敗依語系顯示 roundStore 的文案」。
   - 單檔執行貼出紅燈：page 仍走 `describeError`，畫面沒有該文案。
-- [ ] 2.4 GREEN（TDD）：`app/[locale]/matchmaker/page.tsx`
+- [x] 2.4 GREEN（TDD）：`app/[locale]/matchmaker/page.tsx`
   - 新增 `tRoundStore = useTranslations("roundStore")` 與頁內函式 `describeRoundFailure`：`"messageKey" in result` 時用 `tRoundStore`，否則用 `describeError(tErrors, result)`。
   - 四個 handler 改呼叫它。
   - 驗收：2.3 綠，同檔既有四個 it 與 `page.test.tsx` 綠；tsc exit 0。
   - commit：`test:`、`feat:`。
-- [ ] 2.5 RED（TDD）：兩個新測試檔，單檔執行貼出兩檔紅燈。
+- [x] 2.5 RED（TDD）：兩個新測試檔，單檔執行貼出兩檔紅燈。
   - 新增 `lib/matchmaker/section-nav.keys.test.ts`：it「matchmakerSectionTabs 回傳 matchmakerNav 的 key 且兩個翻譯檔皆有」。
   - 新增 `components/matchmaker/MatchmakerTabs.en.test.tsx`：it「英文語系下區段導覽的可及名稱與五個分頁名稱為英文」。`usePathname` 以 `vi.mock("next/navigation")` 替身。
-- [ ] 2.6 GREEN（TDD）：
+- [x] 2.6 GREEN（TDD）：
   - `messages/*.json` 新增 `matchmakerNav`。
   - `section-nav.ts` 改回傳 `labelKey`（型別以 `import type` 推導）。
   - 新增 `tests/zh-text/section-nav.ts`（同名 `matchmakerSectionTabs`，值讀自 zh-TW.json）。
@@ -145,7 +145,12 @@ Depends on: §1
   - commit：`test:`、`feat:`。
   - REFACTOR：檢查 `round-store-failure.keys.test.ts` 與 `sync-status.keys.test.ts` 的 AST 檢查是否值得抽 helper。L2 交接寫「第二個使用者出現時可抽」，本棒是第二個。抽出時放在 `tests/`，並保持兩個既有 it 綠；否則註記 skipped 與理由。
 
-> **A 組紀錄（leader）**：（apply 時回填 commit、紅燈複驗、Stage 1／2 結論）
+> **A 組紀錄（leader）**
+> - commits：2.1 `c8acc81`、2.2 `c1e14ca`、2.3 `2e473a6`、2.4 `84a3a72`、2.5 `51955a9`、2.6 `824ab19`；Stage 2 建議修正 `106d1fc`（refactor：懸空註解、`describe-error.ts` 過時註解、`describeRoundFailure` 參數具名型別）、`b3293b7`（test，regression guard：雲端 store 其餘自組失敗分支與對戰頁 reset／submit／swap 三個 handler 的 `messageKey` 斷言，加在本棒新增的兩個 it 內，mutation 6 項皆轉紅）；`hardcodedHan` 過期項目修正（leader，設定層）見下。
+> - 紅燈複驗：三個 RED commit 只含測試檔；新測試檔在 RED 前不存在；既有測試檔只含變動清單第 3、4、5 項的改動（第 3 項另含新 it 所需的 `SET_TARGET_SCORE_FAILURE_CODE`、`SET_TIMER_DURATION_FAILURE_CODE`、`zhTW` 三個匯入，Stage 1 判為新 it 的必要附帶）。2.6 的 GREEN commit 順手把 RED 檔 `MatchmakerTabs.en.test.tsx` 的 `toHaveAttribute`（專案未裝 jest-dom）改為 `getAttribute`；RED 當時先在 `en.matchmakerNav` 不存在處失敗，紅燈原因與 test-plan 一致。2.2 commit 當下 tsc 暫時非 0（page 尚未接 `messageKey`），2.4 後恢復 exit 0。
+> - REFACTOR（2.6 後）：skipped。能共用 AST helper 的另一檔 `lib/sync/sync-status.keys.test.ts` 不在既有測試檔變動清單內，只讓新檔用 helper 等於單一使用者的抽象；Stage 1、Stage 2 皆同意。
+> - **計畫外的修正**：2.2 讓兩支 hook 不再含漢字後，允許清單的 `hooks/useRoundStore.ts`、`hooks/useRemoteRoundStore.ts` 兩項成為過期項目，既有 `i18n/hardcodedHan.test.ts`「允許清單的每一項都還涵蓋含漢字的原始碼」轉紅（計畫原把刪除排在 5.4）。leader 在 A 組內刪除這兩項（設定層，`fix:` commit），5.3／5.4 文字同步改為只剩 `page.tsx`、`players/page.tsx` 兩項。
+> - Stage 1（sonnet）：APPROVED（無必修）。Stage 2（opus）：APPROVED（4 項建議＋2 個守門缺口，已全數於 `106d1fc`、`b3293b7` 處理；`page.errors.test.tsx:76` 的四 key 字面聯集照變動清單第 5 項 (a) 原文保留）。
 
 ## 3. 對戰頁元件（B 組）
 
@@ -229,11 +234,11 @@ Depends on: §3, §4
   - `app/[locale]/matchmaker/layout.tsx` 第 14 行註解補上 `errors` 與新 namespace（L3 交接）。
   - 驗收：5.1 綠；`messages/messages.test.ts`、`i18n/pick-messages.test.ts` 綠；tsc exit 0。
   - commit：`test:`、`feat:`。
-- [ ] 5.3 RED（TDD）：新增 `nextjs-pickball/i18n/hardcoded-han-matchmaker.test.ts`，兩個 it 照 test-plan。單檔執行貼出紅燈：4 個逐檔項目與 2 個目錄項目仍在、3 個永久逐檔項目不存在。
+- [ ] 5.3 RED（TDD）：新增 `nextjs-pickball/i18n/hardcoded-han-matchmaker.test.ts`，兩個 it 照 test-plan。單檔執行貼出紅燈：2 個逐檔項目（`page.tsx`、`players/page.tsx`）與 2 個目錄項目仍在、3 個永久逐檔項目不存在（兩支 hook 的逐檔項目已於 A 組移除，見 A 組紀錄）。
 - [ ] 5.4 GREEN（TDD）：分兩步，先收窄允許清單，再搬純呈現元件的字串。
 
   **第一步：改 `i18n/hardcoded-han-allowlist.ts`**
-  - 刪除 4 個 `removeIn: "i18n-matchmaker-play"` 項目。
+  - 刪除剩下 2 個 `removeIn: "i18n-matchmaker-play"` 項目（`page.tsx`、`players/page.tsx`；兩支 hook 的項目已於 A 組移除）。
   - `components/matchmaker/` 換成 design 列出的 L6 逐檔項目。
   - `lib/matchmaker/` 換成以下項目：
     - L6 的逐檔項目。

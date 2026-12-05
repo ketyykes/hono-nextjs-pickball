@@ -55,7 +55,7 @@
 
 | Test name | Scenario | Assertion | Why first | Tier |
 |-----------|----------|-----------|-----------|------|
-| 允許清單沒有涵蓋對戰頁與參賽者頁範圍的檔案（`i18n/hardcoded-han-matchmaker.test.ts`） | 本 change 翻譯的檔案不被允許清單涵蓋 | 對 spec 列出的 20 個路徑，逐一檢查 `HARDCODED_HAN_ALLOWLIST` 沒有任何項目涵蓋它（目錄前綴或同路徑）；違規以路徑與項目列出 | TDD（真紅：四個逐檔項目與兩個目錄項目仍涵蓋） | unit |
+| 允許清單沒有涵蓋對戰頁與參賽者頁範圍的檔案（`i18n/hardcoded-han-matchmaker.test.ts`） | 本 change 翻譯的檔案不被允許清單涵蓋 | 對 spec 列出的 20 個路徑，逐一檢查 `HARDCODED_HAN_ALLOWLIST` 沒有任何項目涵蓋它（目錄前綴或同路徑）；違規以路徑與項目列出 | TDD（真紅：`page.tsx`、`players/page.tsx` 兩個逐檔項目與兩個目錄項目仍涵蓋；兩支 hook 的逐檔項目已於 A 組移除） | unit |
 | matchmaker 目錄項目已收窄且 round-storage、storage 與 scoreboard-binding 為永久逐檔項目（`i18n/hardcoded-han-matchmaker.test.ts`） | matchmaker 目錄項目已收窄且三個例外檔為永久項目 | 沒有 `path` 為 `nextjs-pickball/components/matchmaker/` 或 `nextjs-pickball/lib/matchmaker/` 的項目；`lib/matchmaker/round-storage.ts`、`lib/matchmaker/storage.ts`、`lib/matchmaker/scoreboard-binding.ts` 各恰一項，`removeIn === null` | TDD（真紅：目錄項目仍在、三個逐檔項目不存在） | unit |
 | 原始碼中寫死的漢字都在允許清單內（`i18n/hardcodedHan.test.ts`） | 對戰頁與參賽者頁範圍掃描不到寫死的漢字 | 收窄後，本棒檔案仍含漢字者會被列出；全部搬完後綠 | TDD（真紅：既有守門、檔案零修改。tasks 5.4 先收窄允許清單並單檔跑本測試，貼出轉紅輸出，列出的應恰為尚未翻譯的純呈現檔：`page.tsx`、`players/page.tsx`、`EmptyStage`、`EmptyMatches`、`EmptyRoster`、`ResetRosterDialog`；同一 GREEN 搬完後轉綠） | unit |
 
