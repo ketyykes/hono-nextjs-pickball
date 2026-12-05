@@ -18,7 +18,8 @@ export interface HardcodedHanAllowance {
 	readonly reason: string;
 }
 
-// 只減不增：各 change 翻譯完成後刪除對應項目，不得新增或放寬。
+// 只減不增，以涵蓋範圍判定：各 change 翻譯完成後刪除對應項目；不得擴大涵蓋範圍或放寬既有項目。
+// 把目錄項目換成其範圍內的逐檔項目屬於收窄；核心套件刻意保留中文訊息，其項目為逐檔永久項目。
 export const HARDCODED_HAN_ALLOWLIST: readonly HardcodedHanAllowance[] = [
 	{
 		path: "nextjs-pickball/app/[locale]/page.tsx",
@@ -106,13 +107,48 @@ export const HARDCODED_HAN_ALLOWLIST: readonly HardcodedHanAllowance[] = [
 		reason: "Quiz question data is not bilingual yet",
 	},
 	{
-		path: "packages/pickball-core/src/api/",
-		removeIn: "core-error-codes",
-		reason: "Core error messages are not yet converted to error codes; the owning change decides which become permanent",
+		path: "packages/pickball-core/src/api/import.ts",
+		removeIn: null,
+		reason: "Developer-facing zod refine messages; the API responds with INVALID_BODY only and never returns these texts",
 	},
 	{
-		path: "packages/pickball-core/src/matchmaker/",
-		removeIn: "core-error-codes",
-		reason: "Core error messages are not yet converted to error codes; the owning change decides which become permanent",
+		path: "packages/pickball-core/src/api/history.ts",
+		removeIn: null,
+		reason: "Developer-facing zod refine messages; the API responds with INVALID_BODY only and never returns these texts",
+	},
+	{
+		path: "packages/pickball-core/src/api/players.ts",
+		removeIn: null,
+		reason: "Developer-facing zod refine messages; the API responds with INVALID_BODY only and never returns these texts",
+	},
+	{
+		path: "packages/pickball-core/src/matchmaker/round-types.ts",
+		removeIn: null,
+		reason: "Developer-facing RoundSchema refine messages used to detect corrupted data; never displayed",
+	},
+	{
+		path: "packages/pickball-core/src/matchmaker/allocation.ts",
+		removeIn: null,
+		reason: "Invariant error caught by round.ts and reported as round.invalidCourtCount; never displayed",
+	},
+	{
+		path: "packages/pickball-core/src/matchmaker/rating.ts",
+		removeIn: null,
+		reason: "Invariant errors caught by submitScore and reported as score.scoringFailed; never displayed",
+	},
+	{
+		path: "packages/pickball-core/src/matchmaker/round.ts",
+		removeIn: null,
+		reason: "Core keeps zh-TW failure messages (decision D5); the UI translates them through errorCode",
+	},
+	{
+		path: "packages/pickball-core/src/matchmaker/transfer-types.ts",
+		removeIn: null,
+		reason: "Core keeps zh-TW transfer messages (decision D5); the UI translates them through TRANSFER_ERROR_CODE",
+	},
+	{
+		path: "packages/pickball-core/src/matchmaker/labels.ts",
+		removeIn: null,
+		reason: "zh-TW reference labels: existing tests import them as anchors and core messages embed FORMAT_LABEL; UI labels come from messages",
 	},
 ];
