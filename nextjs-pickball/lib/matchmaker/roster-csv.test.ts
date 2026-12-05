@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { applyRosterImport, parseRosterCsv, ROSTER_CSV_HEADERS } from "./roster-csv";
+import { applyRosterImport, parseRosterCsv, ROSTER_CSV_HEADERS } from "@/tests/zh-text/roster-csv";
 import { paletteIndexOf } from "./colors";
 import type { Player } from "@pickball/core/matchmaker/types";
 

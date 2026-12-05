@@ -9,78 +9,89 @@ import { addPlayer } from "./roster";
 import type { AddPlayerInput } from "./roster";
 import type { Gender, Player } from "@pickball/core/matchmaker/types";
 import { RATING_MIN, RATING_MAX } from "@pickball/core/matchmaker/rating-types";
-import { TRANSFER_MESSAGES } from "@pickball/core/matchmaker/transfer-types";
+import { TRANSFER_ERROR_CODE, TRANSFER_MESSAGES } from "@pickball/core/matchmaker/transfer-types";
+import type { MessageDescriptor } from "@/i18n/message-descriptor";
+import { CSV_VOCABULARY } from "./csv-vocabulary";
+import type { RosterCsvHeaderKey } from "./csv-vocabulary";
 
-/** CSV 的五個標題欄名稱（繁體中文），欄位對應依名稱而非位置。 */
-export const ROSTER_CSV_HEADERS = {
-	name: "名稱",
-	gender: "性別",
-	rating: "強度分數",
-	colorFrom: "顏色起點",
-	colorTo: "顏色終點",
-} as const;
+/** 名單 CSV 逐列錯誤原因的翻譯 key，屬 matchmakerData namespace。 */
+export type RosterCsvReasonKey =
+	| "rosterCsv.reasonName"
+	| "rosterCsv.reasonGender"
+	| "rosterCsv.reasonRatingNumber"
+	| "rosterCsv.reasonRatingRange"
+	| "rosterCsv.reasonColorFrom"
+	| "rosterCsv.reasonColorTo";
+
+/** 缺少時需整份拒絕的必填欄；與語系無關，由元件以目前語系的欄名組成訊息。 */
+export type RosterCsvRequiredField = "name" | "gender" | "rating";
 
 /** 一列可新增的資料：形狀可直接餵給 roster.ts 的 addPlayer。 */
 export type RosterCsvRow = AddPlayerInput;
 
-/** 一列的問題：列號為試算表行號（標題列為第 1 列，第一筆資料為第 2 列）。 */
+/**
+ * 一列的問題：列號為試算表行號（標題列為第 1 列，第一筆資料為第 2 列）。
+ * `column` 是檔案裡實際的標題文字（使用者在試算表找得到），`reason` 由元件翻譯。
+ */
 export interface RosterCsvRowError {
 	readonly row: number;
 	readonly column: string;
-	readonly reason: string;
+	readonly reason: MessageDescriptor<RosterCsvReasonKey>;
 }
 
 export type ParseRosterCsvResult =
 	| { readonly ok: true; readonly rows: RosterCsvRow[]; readonly errors: RosterCsvRowError[] }
-	| { readonly ok: false; readonly message: string };
+	| {
+			readonly ok: false;
+			readonly message: string;
+			readonly errorCode: typeof TRANSFER_ERROR_CODE.missingRosterCsvHeaders;
+			readonly missingFields: readonly RosterCsvRequiredField[];
+	  };
 
-/** 性別正規化對照表：trim + toLowerCase 後查表。 */
-const GENDER_LOOKUP: Record<string, Gender> = {
-	男: "male",
-	male: "male",
-	m: "male",
-	女: "female",
-	female: "female",
-	f: "female",
-	其他: "other",
-	不指定: "other",
-	other: "other",
-};
+const ALL_VOCABULARIES = Object.values(CSV_VOCABULARY);
+
+/** 性別正規化對照表：所有語系的寫法聯集，trim + toLowerCase 後查表。 */
+const GENDER_LOOKUP: Record<string, Gender> = {};
+for (const vocabulary of ALL_VOCABULARIES) {
+	for (const [gender, words] of Object.entries(vocabulary.genderWords) as [Gender, readonly string[]][]) {
+		for (const word of words) {
+			GENDER_LOOKUP[word.toLowerCase()] = gender;
+		}
+	}
+}
 
 /**
  * 依標題名稱找出各欄位在資料列中的索引；找不到則為 -1。
- * 標題列若有重複欄名（例如兩個「名稱」），`indexOf` 只會取第一個，第二欄的值
+ * 每個欄位接受所有語系的欄名（比對時兩邊都轉小寫），所以中英標題可混用。
+ * 標題列若有重複欄名（例如兩個「名稱」），`findIndex` 只會取第一個，第二欄的值
  * 靜默丟棄——這是刻意的取捨：重複標題本身已是使用者
  * 誤填，本模組不額外偵測，行為與「多一個未知欄位」一致（忽略而非報錯）。
  */
-function findHeaderIndex(headerRow: readonly string[], headerName: string): number {
-	return headerRow.indexOf(headerName);
+function findHeaderIndex(headerRow: readonly string[], key: RosterCsvHeaderKey): number {
+	const acceptedNames = ALL_VOCABULARIES.map((vocabulary) => vocabulary.rosterHeaders[key].toLowerCase());
+	return headerRow.findIndex((header) => acceptedNames.includes(header.toLowerCase()));
 }
 
 /** Hex 色碼格式，與 types.ts 的 HexColorSchema 相同規則。 */
 const HEX_COLOR_PATTERN = /^#[0-9a-fA-F]{6}$/;
 
 /** 必填標題欄，顏色兩欄選填不在此列——缺漏才需整份拒絕。 */
-const REQUIRED_HEADERS: readonly string[] = [
-	ROSTER_CSV_HEADERS.name,
-	ROSTER_CSV_HEADERS.gender,
-	ROSTER_CSV_HEADERS.rating,
-];
+const REQUIRED_FIELDS: readonly RosterCsvRequiredField[] = ["name", "gender", "rating"];
 
 /**
- * 單一欄位驗證的統一形狀：合法時帶正規化後的值，不合法時帶繁體中文原因。
+ * 單一欄位驗證的統一形狀：合法時帶正規化後的值，不合法時帶翻譯 key 描述的原因。
  * 五個欄位各自的驗證函式皆回傳這個形狀，讓呼叫端（collectField）用同一套
  * 邏輯組裝 RosterCsvRowError，不必五段各寫各的錯誤組裝。
  */
 type FieldValidation<T> =
 	| { readonly valid: true; readonly value: T }
-	| { readonly valid: false; readonly reason: string };
+	| { readonly valid: false; readonly reason: MessageDescriptor<RosterCsvReasonKey> };
 
 /** 名稱：trim 後不可為空白。 */
 function validateName(raw: string): FieldValidation<string> {
 	const value = raw.trim();
 	if (value === "") {
-		return { valid: false, reason: "名稱不可為空白" };
+		return { valid: false, reason: { key: "rosterCsv.reasonName" } };
 	}
 	return { valid: true, value };
 }
@@ -90,10 +101,7 @@ function validateGender(raw: string): FieldValidation<Gender> {
 	const normalized = raw.trim().toLowerCase();
 	const gender = GENDER_LOOKUP[normalized];
 	if (gender === undefined) {
-		return {
-			valid: false,
-			reason: "性別無法辨識，請填入常見寫法（男／女／其他等）",
-		};
+		return { valid: false, reason: { key: "rosterCsv.reasonGender" } };
 	}
 	return { valid: true, value: gender };
 }
@@ -115,12 +123,15 @@ function validateRating(raw: string): FieldValidation<number> {
 	const trimmed = raw.trim();
 	const value = Number(trimmed);
 	if (trimmed === "" || Number.isNaN(value)) {
-		return { valid: false, reason: "強度分數需為數字" };
+		return { valid: false, reason: { key: "rosterCsv.reasonRatingNumber" } };
 	}
 	if (value < RATING_MIN || value > RATING_MAX) {
 		return {
 			valid: false,
-			reason: `強度分數需介於 ${RATING_MIN}.00 至 ${RATING_MAX}.00 之間`,
+			reason: {
+				key: "rosterCsv.reasonRatingRange",
+				params: { min: `${RATING_MIN}.00`, max: `${RATING_MAX}.00` },
+			},
 		};
 	}
 	return { valid: true, value };
@@ -131,7 +142,10 @@ function validateRating(raw: string): FieldValidation<number> {
  * 是否要因為「只給一端」而整組回退為未指定，由呼叫端判斷，
  * 本函式只負責「有填時格式是否合法」。
  */
-function validateOptionalHexColor(raw: string, invalidReason: string): FieldValidation<string> {
+function validateOptionalHexColor(
+	raw: string,
+	invalidReason: MessageDescriptor<RosterCsvReasonKey>,
+): FieldValidation<string> {
 	const value = raw.trim();
 	if (value === "") {
 		return { valid: true, value: "" };
@@ -169,23 +183,25 @@ export function parseRosterCsv(text: string): ParseRosterCsvResult {
 	// 必填標題欄檢查 MUST 在逐列解析之前執行：缺欄位時直接整份拒絕，
 	// 不進入逐列迴圈——否則每一列都會各自產生同一個「找不到欄位」的錯誤，
 	// 刷出上百則重複訊息。
-	const missingHeaders = REQUIRED_HEADERS.filter(
-		(header) => !headerRow.includes(header),
-	);
-	if (missingHeaders.length > 0) {
+	const missingFields = REQUIRED_FIELDS.filter((field) => findHeaderIndex(headerRow, field) === -1);
+	if (missingFields.length > 0) {
+		// message 固定以 zh-TW 欄名組成：它是核心的參考訊息，真正顯示給使用者的文字由元件依語系組成。
+		const zhTwHeaders = CSV_VOCABULARY["zh-TW"].rosterHeaders;
 		return {
 			ok: false,
-			message: TRANSFER_MESSAGES.missingRosterCsvHeaders(missingHeaders),
+			message: TRANSFER_MESSAGES.missingRosterCsvHeaders(missingFields.map((field) => zhTwHeaders[field])),
+			errorCode: TRANSFER_ERROR_CODE.missingRosterCsvHeaders,
+			missingFields,
 		};
 	}
 
 	const dataRows = table.slice(1);
 
-	const nameIndex = findHeaderIndex(headerRow, ROSTER_CSV_HEADERS.name);
-	const genderIndex = findHeaderIndex(headerRow, ROSTER_CSV_HEADERS.gender);
-	const ratingIndex = findHeaderIndex(headerRow, ROSTER_CSV_HEADERS.rating);
-	const colorFromIndex = findHeaderIndex(headerRow, ROSTER_CSV_HEADERS.colorFrom);
-	const colorToIndex = findHeaderIndex(headerRow, ROSTER_CSV_HEADERS.colorTo);
+	const nameIndex = findHeaderIndex(headerRow, "name");
+	const genderIndex = findHeaderIndex(headerRow, "gender");
+	const ratingIndex = findHeaderIndex(headerRow, "rating");
+	const colorFromIndex = findHeaderIndex(headerRow, "colorFrom");
+	const colorToIndex = findHeaderIndex(headerRow, "colorTo");
 
 	const rows: RosterCsvRow[] = [];
 	const errors: RosterCsvRowError[] = [];
@@ -212,32 +228,32 @@ export function parseRosterCsv(text: string): ParseRosterCsvResult {
 		const name = collectField(
 			rowErrors,
 			spreadsheetRow,
-			ROSTER_CSV_HEADERS.name,
+			headerRow[nameIndex],
 			validateName(dataRow[nameIndex] ?? ""),
 		);
 		const gender = collectField(
 			rowErrors,
 			spreadsheetRow,
-			ROSTER_CSV_HEADERS.gender,
+			headerRow[genderIndex],
 			validateGender(dataRow[genderIndex] ?? ""),
 		);
 		const rating = collectField(
 			rowErrors,
 			spreadsheetRow,
-			ROSTER_CSV_HEADERS.rating,
+			headerRow[ratingIndex],
 			validateRating(dataRow[ratingIndex] ?? ""),
 		);
 		const colorFrom = collectField(
 			rowErrors,
 			spreadsheetRow,
-			ROSTER_CSV_HEADERS.colorFrom,
-			validateOptionalHexColor(dataRow[colorFromIndex] ?? "", "顏色起點格式錯誤，須為 #RRGGBB"),
+			headerRow[colorFromIndex],
+			validateOptionalHexColor(dataRow[colorFromIndex] ?? "", { key: "rosterCsv.reasonColorFrom" }),
 		);
 		const colorTo = collectField(
 			rowErrors,
 			spreadsheetRow,
-			ROSTER_CSV_HEADERS.colorTo,
-			validateOptionalHexColor(dataRow[colorToIndex] ?? "", "顏色終點格式錯誤，須為 #RRGGBB"),
+			headerRow[colorToIndex],
+			validateOptionalHexColor(dataRow[colorToIndex] ?? "", { key: "rosterCsv.reasonColorTo" }),
 		);
 
 		if (rowErrors.length > 0) {
