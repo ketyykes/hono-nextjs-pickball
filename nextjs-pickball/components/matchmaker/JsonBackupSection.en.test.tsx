@@ -195,4 +195,23 @@ describe("JsonBackupSection 英文語系", () => {
 		expect((await screen.findByRole("alert")).textContent).toBe(enMessages.errors.transfer.quotaExceeded);
 		setItem.mockRestore();
 	});
+
+	// regression guard：實作已存在（加入即綠）；雲端 JSON 匯出失敗走 REMOTE_TRANSFER_DESCRIPTORS.backupFetchFailed，原本沒有英文守門
+	it("regression guard：英文語系的雲端 JSON 匯出在後端失敗時顯示英文訊息", async () => {
+		const user = userEvent.setup();
+		const fetchMock = vi.fn<typeof fetch>();
+		fetchMock.mockImplementation(async () => jsonResponse(500, { error: "INTERNAL" }));
+		vi.stubGlobal("fetch", fetchMock);
+		mockRemoteSession("user-a");
+		render(<JsonBackupSection />);
+
+		await user.click(screen.getByRole("button", { name: enMessages.matchmakerData.json.export }));
+
+		const alert = await screen.findByRole("alert");
+		expect(alert.textContent).toBe(enMessages.matchmakerData.transfer.backupFetchFailed);
+		expect(alert.textContent).not.toMatch(CJK_PATTERN);
+		expect(fetchMock).toHaveBeenCalled();
+		// 500 不是未授權，不應刷新 session
+		expect(refresh).not.toHaveBeenCalled();
+	});
 });
