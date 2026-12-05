@@ -67,42 +67,7 @@ export const HARDCODED_HAN_ALLOWLIST: readonly HardcodedHanAllowance[] = [
 		reason: "File-format vocabulary of the zh-TW CSV; import must recognize Chinese headers and gender spellings under any UI locale, so it is data rather than UI copy, like labels.ts as a zh-TW reference",
 	},
 	{
-		path: "nextjs-pickball/components/guide/BrandsSection.tsx",
-		removeIn: "i18n-guide-tour",
-		reason: "Guide component copy is not translated yet",
-	},
-	{
 		path: "nextjs-pickball/components/guide/Conclusion.tsx",
-		removeIn: "i18n-guide-tour",
-		reason: "Guide component copy is not translated yet",
-	},
-	{
-		path: "nextjs-pickball/components/guide/MaterialsSection.tsx",
-		removeIn: "i18n-guide-tour",
-		reason: "Guide component copy is not translated yet",
-	},
-	{
-		path: "nextjs-pickball/components/guide/PlayHabitsSection.tsx",
-		removeIn: "i18n-guide-tour",
-		reason: "Guide component copy is not translated yet",
-	},
-	{
-		path: "nextjs-pickball/components/guide/ShotTermsSection.tsx",
-		removeIn: "i18n-guide-tour",
-		reason: "Guide component copy is not translated yet",
-	},
-	{
-		path: "nextjs-pickball/components/guide/SkillLevelsSection.tsx",
-		removeIn: "i18n-guide-tour",
-		reason: "Guide component copy is not translated yet",
-	},
-	{
-		path: "nextjs-pickball/components/guide/SpecsSection.tsx",
-		removeIn: "i18n-guide-tour",
-		reason: "Guide component copy is not translated yet",
-	},
-	{
-		path: "nextjs-pickball/components/guide/StarterSection.tsx",
 		removeIn: "i18n-guide-tour",
 		reason: "Guide component copy is not translated yet",
 	},
