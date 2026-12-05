@@ -70,9 +70,10 @@ describe('題庫規則勘誤', () => {
     mustInclude('en', 'serve-01', '解說', en.explanation, [
       'drop serve is exempt', 'highest part of the wrist joint',
     ])
-    expect(en.text + en.explanation, 'serve-01 en 題目＋解說不應含 navel／underhand').not.toMatch(
-      /navel|underhand/i,
-    )
+    // 英文可能以句首大寫出現（如 Underhand），轉小寫後比對才能維持不分大小寫
+    mustExclude('en', 'serve-01', '題目＋解說（不分大小寫）', (en.text + en.explanation).toLowerCase(), [
+      'navel', 'underhand',
+    ])
   })
 
   it('serve-02 發球站位只在擊球瞬間判定且延長線本身合法', () => {
