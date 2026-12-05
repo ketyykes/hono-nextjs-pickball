@@ -125,7 +125,13 @@ TBD - created by archiving change i18n-routing-foundation. Update Purpose after 
 
 ### Requirement: client 元件只收到所需的 namespace
 
-`NextIntlClientProvider` SHALL NOT 把全部翻譯序列化進每一頁。client 元件用的 namespace 依範圍登記於 `i18n/client-namespaces.ts` 的 `CLIENT_NAMESPACES`：`shell`（`navbar`、`account`、`localFallback`）、`login`（`account`、`login`）、`matchmaker`（`sync`、`errors`）、`scoreboard`（`sync`）。`app/site-document.tsx` 的 provider MUST 傳 `pickMessages(messages, CLIENT_NAMESPACES.shell)`；其餘範圍由登入頁、matchmaker layout、計分板頁以巢狀 provider 經 `pickMessages` 傳入。巢狀 provider 整包取代上層，範圍 MUST 列出該範圍內 client 元件用到的全部 namespace；server 專用的 namespace SHALL NOT 列入。
+`NextIntlClientProvider` SHALL NOT 把全部翻譯序列化進每一頁。client 元件用的 namespace 依範圍登記於 `i18n/client-namespaces.ts` 的 `CLIENT_NAMESPACES`，各範圍及其 namespace 見 Scenario「登記的範圍」。`app/site-document.tsx` 的 provider MUST 傳 `pickMessages(messages, CLIENT_NAMESPACES.shell)`；其餘範圍由各頁 `page.tsx` 或區段 `layout.tsx` 以巢狀 provider 經 `pickMessages` 傳入。巢狀 provider 整包取代上層，範圍 MUST 列出該範圍內 client 元件用到的全部 namespace；server 專用的 namespace SHALL NOT 列入。
+
+#### Scenario: 登記的範圍
+
+- **WHEN** 讀取 `CLIENT_NAMESPACES`
+- **THEN** 恰有四個範圍：`shell`（`navbar`、`account`、`localFallback`，由 `app/site-document.tsx` 傳）、`login`（`account`、`login`，登入頁）、`matchmaker`（`sync`、`errors`，`app/[locale]/matchmaker/layout.tsx`）、`scoreboard`（`sync`、`scoreboard`、`recording`，計分板頁 `app/[locale]/scoreboard/page.tsx`）
+- **驗收**：以閱讀 `nextjs-pickball/i18n/client-namespaces.ts` 對照確認範圍總數、各範圍成員與傳入位置，閱讀紀錄記在該 change 的指令驗收；部分範圍的成員另由本 Requirement 其他 Scenario 的單元測試鎖定（後續 change 合併後範圍會增加，不以單元測試寫死總數）
 
 #### Scenario: pickMessages 只保留指定的 namespace
 
@@ -166,6 +172,19 @@ TBD - created by archiving change i18n-routing-foundation. Update Purpose after 
 - **WHEN** 以 HTTP 請求取得 `/en` 與 `/en/matchmaker` 的 HTML
 - **THEN** `/en` 不含 `errors.score.emptyField` 的英文值；`/en/matchmaker` 含該值
 - **驗收**：`nextjs-pickball/tests/e2e/i18n/core-errors.spec.ts`，test 名稱「errors 翻譯只序列化進對戰分配區段的頁面」（E2E 驗收，合併前 gate）
+
+#### Scenario: 計分板範圍含計分板與錄影的翻譯
+
+- **WHEN** 讀取 `CLIENT_NAMESPACES`
+- **THEN** `scoreboard` 恰為 `["sync", "scoreboard", "recording"]`；其他所有範圍皆不含 `scoreboard` 與 `recording`
+- **驗收**：`nextjs-pickball/i18n/client-namespaces-scoreboard.test.ts`，it 名稱「scoreboard 範圍恰為 sync、scoreboard 與 recording，其他範圍不含這兩個 namespace」
+
+#### Scenario: 計分板與錄影的翻譯只進入計分板頁
+
+- **GIVEN** 前後端 dev server 皆已啟動
+- **WHEN** 以 HTTP 請求取得 `/en`、`/en/matchmaker` 與 `/en/scoreboard` 的 HTML
+- **THEN** `/en` 與 `/en/matchmaker` 都不含 `scoreboard.resetDialog.description` 與 `recording.leave.title` 的英文值；`/en/scoreboard` 兩者皆含
+- **驗收**：`nextjs-pickball/tests/e2e/i18n/scoreboard.spec.ts`，test 名稱「計分板與錄影的翻譯只序列化進計分板頁」（E2E 驗收，合併前 gate）
 
 ### Requirement: 站內導覽保留目前語系
 
