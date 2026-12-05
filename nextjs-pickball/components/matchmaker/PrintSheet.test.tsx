@@ -29,6 +29,7 @@ function buildTile(overrides: Partial<ExportTile> = {}): ExportTile {
 function buildCourt(overrides: Partial<ExportCourt> = {}): ExportCourt {
 	return {
 		courtNumber: 1,
+		label: "場地 1",
 		statusText: "未完成",
 		// blockHeight 是給 canvas 版累加 y 座標用的幾何欄位，列印版不使用；
 		// 這裡只為滿足 ExportCourt 型別而給一個合法值（單打的實際值，見 export-scene.ts）。

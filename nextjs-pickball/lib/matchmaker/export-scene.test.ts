@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 
-import { buildExportScene, EXPORT_APP_NAME } from "./export-scene";
+import { buildExportScene, EXPORT_APP_NAME } from "@/tests/zh-text/export-scene";
 import { pickTextColor, DARK_FOREGROUND } from "./colors";
 import { TEAM_LABELS } from "@pickball/core/matchmaker/labels";
 import type { Round, RoundMatch } from "@pickball/core/matchmaker/round-types";
