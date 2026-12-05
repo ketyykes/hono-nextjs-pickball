@@ -46,6 +46,10 @@ describe("互動體驗頁（英文語系）", () => {
 		}
 
 		expect(violations).toEqual([]);
+		// 面積單位：㎡（U+33A1）不在中日韓字元 pattern 內，另外檢查英文改用 m²（SVG 一處、計數列兩處）
+		const courtSizeText = container.querySelector('[data-stage-id="court-size"]')?.textContent ?? "";
+		expect(courtSizeText).not.toContain("\u33A1");
+		expect(courtSizeText.split(tour.areaUnit).length - 1, "m² 出現次數").toBe(3);
 		// 非空轉：整頁真的渲染出內容，也真的有無障礙名稱與 SVG 文字可檢查
 		expect(container.textContent?.length ?? 0).toBeGreaterThan(300);
 		expect(container.querySelectorAll("[aria-label]").length).toBeGreaterThan(0);
