@@ -7,7 +7,7 @@ import { ROSTER_STORAGE_KEY, ROUND_STORAGE_KEY, HISTORY_STORAGE_KEY } from "./st
 // 會繼續綠燈但保護的是不存在的 key；跨模組 import 則會編譯失敗、強迫同步更新）。
 import { STORAGE_KEY as SCOREBOARD_STORAGE_KEY } from "../scoreboard/storage";
 import { MATCH_SLOTS_KEY } from "../scoreboard/match-slots";
-import { TRANSFER_MESSAGES } from "@pickball/core/matchmaker/transfer-types";
+import { TRANSFER_ERROR_CODE, TRANSFER_MESSAGES } from "@pickball/core/matchmaker/transfer-types";
 import type { Backup } from "@pickball/core/matchmaker/transfer-types";
 import { parseBackup } from "./backup";
 import { readRoster } from "./storage";
@@ -217,6 +217,7 @@ describe("transfer-storage", () => {
 		expect(writeBackup(makeBackup())).toEqual({
 			ok: false,
 			message: TRANSFER_MESSAGES.localStorageUnavailable,
+			errorCode: TRANSFER_ERROR_CODE.localStorageUnavailable,
 		});
 	});
 
@@ -229,6 +230,7 @@ describe("transfer-storage", () => {
 		expect(writeBackup(makeBackup())).toEqual({
 			ok: false,
 			message: TRANSFER_MESSAGES.quotaExceeded,
+			errorCode: TRANSFER_ERROR_CODE.quotaExceeded,
 		});
 
 		// 明確 mockRestore：實測發現 happy-dom 環境下對 window.localStorage 實例方法的
@@ -341,7 +343,11 @@ describe("transfer-storage", () => {
 		const backup = makeBackup();
 		const result = writeBackup(backup);
 
-		expect(result).toEqual({ ok: false, message: TRANSFER_MESSAGES.quotaExceeded });
+		expect(result).toEqual({
+			ok: false,
+			message: TRANSFER_MESSAGES.quotaExceeded,
+			errorCode: TRANSFER_ERROR_CODE.quotaExceeded,
+		});
 		// roster（第一次 setItem）已被覆寫成匯入的新資料。
 		expect(readRoster().players).toEqual(backup.players);
 		// round（第二次 setItem 撞到配額）維持呼叫前的舊值，未被寫入新資料。
@@ -366,6 +372,7 @@ describe("transfer-storage", () => {
 			expect(writeRosterPlayers([makePlayer()])).toEqual({
 				ok: false,
 				message: TRANSFER_MESSAGES.localStorageUnavailable,
+				errorCode: TRANSFER_ERROR_CODE.localStorageUnavailable,
 			});
 		});
 
@@ -378,6 +385,7 @@ describe("transfer-storage", () => {
 			expect(writeRosterPlayers([makePlayer()])).toEqual({
 				ok: false,
 				message: TRANSFER_MESSAGES.quotaExceeded,
+				errorCode: TRANSFER_ERROR_CODE.quotaExceeded,
 			});
 
 			// 明確 mockRestore（見前述「寫入超出配額」it 的說明：afterEach 的

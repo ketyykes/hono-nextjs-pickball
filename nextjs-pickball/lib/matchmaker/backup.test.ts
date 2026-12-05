@@ -338,8 +338,8 @@ describe("backup", () => {
 		if (result && !result.ok) {
 			expect(result.message).toMatch(/JSON/);
 			expect(result.message).toMatch(/[一-鿿]/);
-			// 失敗分支恰為 { ok, message } 兩個欄位，不多不少，直接斷言即可。
-			expect(Object.keys(result).sort()).toEqual(["message", "ok"]);
+			// 失敗分支恰為 { ok, message, errorCode } 三個欄位，不多不少，直接斷言即可。
+			expect(Object.keys(result).sort()).toEqual(["errorCode", "message", "ok"]);
 		}
 	});
 
@@ -355,7 +355,7 @@ describe("backup", () => {
 			// 版本不符須有專屬訊息，不與「結構不合法」共用同一則（兩者的修正方式不同）。
 			expect(result.message).toBe(TRANSFER_MESSAGES.unsupportedVersion);
 			expect(result.message).not.toBe(TRANSFER_MESSAGES.invalidStructure);
-			expect(Object.keys(result).sort()).toEqual(["message", "ok"]);
+			expect(Object.keys(result).sort()).toEqual(["errorCode", "message", "ok"]);
 		}
 	});
 
@@ -376,8 +376,8 @@ describe("backup", () => {
 		if (!result.ok) {
 			expect(result.message).toContain("參賽者");
 			// 「不保留另外兩位」不只是型別上的推論，這裡直接斷言失敗結果恰為
-			// { ok, message } 兩個欄位、沒有夾帶任何 players／backup 相關欄位。
-			expect(Object.keys(result).sort()).toEqual(["message", "ok"]);
+			// { ok, message, errorCode } 三個欄位、沒有夾帶任何 players／backup 相關欄位。
+			expect(Object.keys(result).sort()).toEqual(["errorCode", "message", "ok"]);
 		}
 	});
 
