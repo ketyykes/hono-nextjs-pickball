@@ -387,7 +387,10 @@ test.describe("/matchmaker 匯出功能", () => {
 		// 區段導覽：nav 本身與其中四個分頁連結（對戰／參賽者／
 		// 歷史／資料）逐一斷言，而非只驗 nav 元素本身——nav 隱藏不代表連結本身
 		// 沒有各自被其他規則影響到可見性。
-		const sectionNav = page.locator('nav[aria-label="對戰分配區段導覽"]');
+		// 以 data-section-nav 定位（不依賴會翻譯的 aria-label），並先確認恰有一個，
+		// 避免元素不存在時 toBeHidden() 空洞通過。
+		const sectionNav = page.locator('nav[data-section-nav="matchmaker"]');
+		await expect(sectionNav).toHaveCount(1);
 		await expect(sectionNav).toBeHidden();
 		for (const label of ["對戰", "參賽者", "歷史", "資料"]) {
 			await expect(sectionNav.getByRole("link", { name: label, exact: true })).toBeHidden();

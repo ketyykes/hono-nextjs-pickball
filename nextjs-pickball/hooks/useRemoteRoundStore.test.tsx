@@ -1432,4 +1432,113 @@ describe("useRemoteRoundStore", () => {
 		expect(reloadRemotePlayers).not.toHaveBeenCalled();
 		expect(result.current.round).toEqual(roundB);
 	});
+
+	// 雲端 store 自組的四種失敗各帶不同 key；逐一斷言才抓得到 key 對調
+	it("雲端回合 store 自組的失敗回傳 roundStore 的 key 而非中文訊息", async () => {
+		const messageKeyOf = (outcome: object): unknown => ("messageKey" in outcome ? outcome.messageKey : undefined);
+		const expectKeyOnly = (outcome: { ok: boolean; code?: string }, code: string, messageKey: string) => {
+			expect(outcome.ok).toBe(false);
+			expect(outcome.code).toBe(code);
+			expect(messageKeyOf(outcome)).toBe(messageKey);
+			expect("message" in outcome).toBe(false);
+		};
+
+		// ① 載入中（GET 一直沒有回應）
+		route("GET", ROUND_PATH, () => new Promise<Response>(() => {}));
+		on("GET", SLOTS_PATH, 200, { items: [] });
+		const loading = renderRound();
+		let generated!: ReturnType<typeof loading.result.current.generateRound>;
+		act(() => {
+			generated = loading.result.current.generateRound({ format: "doubles", courtCount: 1 });
+		});
+		expectKeyOnly(generated, "empty-roster", "cloudNotReady");
+		loading.unmount();
+
+		// ② 已同步但名單同步狀態為 loading
+		const players = makePlayers(4);
+		const round = buildRound(players, "doubles", 1);
+		const rosterLoading = await mountSynced(round, 3, [], { players, rosterSyncStatus: "loading" });
+		let blocked!: ReturnType<typeof rosterLoading.result.current.submitScore>;
+		act(() => {
+			blocked = rosterLoading.result.current.submitScore("m1", "11", "7");
+		});
+		expectKeyOnly(blocked, "scoring-failed", "rosterNotReady");
+		rosterLoading.unmount();
+
+		// ③ 同一場次的送出仍在途
+		const inFlight = await mountSynced(round, 3, [], { players });
+		onDeferred("POST", SCORE_PATH);
+		act(() => {
+			inFlight.result.current.submitScore("m1", "11", "7");
+		});
+		await waitFor(() => expect(callsOf("POST", SCORE_PATH)).toHaveLength(1));
+		let duplicate!: ReturnType<typeof inFlight.result.current.submitScore>;
+		act(() => {
+			duplicate = inFlight.result.current.submitScore("m1", "11", "7");
+		});
+		expectKeyOnly(duplicate, "scoring-failed", "submitInProgress");
+		inFlight.unmount();
+
+		// ④ 已同步但沒有回合
+		const noRound = await mountSynced(null, 0, [], { players });
+		let missing!: ReturnType<typeof noRound.result.current.submitScore>;
+		act(() => {
+			missing = noRound.result.current.submitScore("m1", "11", "7");
+		});
+		expectKeyOnly(missing, "match-not-found", "noActiveRound");
+		noRound.unmount();
+
+		// ⑤ 載入中：重排與送出同樣回 cloudNotReady；其餘四個操作未就緒時也是 cloudNotReady
+		route("GET", ROUND_PATH, () => new Promise<Response>(() => {}));
+		on("GET", SLOTS_PATH, 200, { items: [] });
+		const notReady = renderRound();
+		let notReadyOutcomes!: {
+			reset: ReturnType<typeof notReady.result.current.resetIncompleteMatches>;
+			submit: ReturnType<typeof notReady.result.current.submitScore>;
+			target: ReturnType<typeof notReady.result.current.setTargetScore>;
+			timer: ReturnType<typeof notReady.result.current.setTimerDuration>;
+			start: ReturnType<typeof notReady.result.current.startTimer>;
+			swap: ReturnType<typeof notReady.result.current.swapMatchPlayer>;
+		};
+		act(() => {
+			const store = notReady.result.current;
+			notReadyOutcomes = {
+				reset: store.resetIncompleteMatches(),
+				submit: store.submitScore("m1", "11", "7"),
+				target: store.setTargetScore(15),
+				timer: store.setTimerDuration(10),
+				start: store.startTimer(),
+				swap: store.swapMatchPlayer("m1", "p1", "p2"),
+			};
+		});
+		expectKeyOnly(notReadyOutcomes.reset, "no-round", "cloudNotReady");
+		expectKeyOnly(notReadyOutcomes.submit, "scoring-failed", "cloudNotReady");
+		expectKeyOnly(notReadyOutcomes.target, "scoring-started", "cloudNotReady");
+		expectKeyOnly(notReadyOutcomes.timer, "scoring-started", "cloudNotReady");
+		expectKeyOnly(notReadyOutcomes.start, "not-configured", "cloudNotReady");
+		expectKeyOnly(notReadyOutcomes.swap, "match-not-found", "cloudNotReady");
+		notReady.unmount();
+
+		// ⑥ 已同步但沒有回合：四個回合操作回 noActiveRound
+		const synced = await mountSynced(null, 0, [], { players });
+		let syncedOutcomes!: {
+			target: ReturnType<typeof synced.result.current.setTargetScore>;
+			timer: ReturnType<typeof synced.result.current.setTimerDuration>;
+			start: ReturnType<typeof synced.result.current.startTimer>;
+			swap: ReturnType<typeof synced.result.current.swapMatchPlayer>;
+		};
+		act(() => {
+			const store = synced.result.current;
+			syncedOutcomes = {
+				target: store.setTargetScore(15),
+				timer: store.setTimerDuration(10),
+				start: store.startTimer(),
+				swap: store.swapMatchPlayer("m1", "p1", "p2"),
+			};
+		});
+		expectKeyOnly(syncedOutcomes.target, "scoring-started", "noActiveRound");
+		expectKeyOnly(syncedOutcomes.timer, "scoring-started", "noActiveRound");
+		expectKeyOnly(syncedOutcomes.start, "not-configured", "noActiveRound");
+		expectKeyOnly(syncedOutcomes.swap, "match-not-found", "noActiveRound");
+	});
 });

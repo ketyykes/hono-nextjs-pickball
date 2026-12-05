@@ -242,5 +242,170 @@
       "quotaExceeded": "Saving to this device exceeded the browser's storage limit. This data was not saved, but your backup file is unchanged. Clear old data or import fewer records, then try again.",
       "missingRosterCsvHeaders": "The CSV header row is missing required columns: {headers}. The missing columns cannot be mapped to any row, so the CSV was not imported. Add the missing column names to the header row and import again."
     }
+  },
+  "roundStore": {
+    "noActiveRound": "There is no round in progress. Refresh the page and try again.",
+    "cloudNotReady": "Cloud data is still loading. Please try again shortly.",
+    "rosterNotReady": "The cloud roster is still loading. Please submit the score again shortly.",
+    "submitInProgress": "This match score is being submitted. Please wait."
+  },
+  "matchmakerNav": {
+    "ariaLabel": "Matchmaker sections",
+    "tabs": {
+      "play": "Matches",
+      "players": "Players",
+      "history": "History",
+      "data": "Data",
+      "stats": "Stats"
+    }
+  },
+  "matchmakerLabels": {
+    "format": {
+      "singles": "Singles",
+      "doubles": "Doubles"
+    },
+    "team": {
+      "teamA": "Team 1",
+      "teamB": "Team 2"
+    },
+    "doublesComposition": {
+      "mixed": "Mixed doubles",
+      "mens": "Men's doubles",
+      "womens": "Women's doubles",
+      "general": "Open doubles"
+    },
+    "draw": "Draw",
+    "gender": {
+      "male": "Male",
+      "female": "Female",
+      "other": "Other"
+    },
+    "playerSummary": "{gender, select, male {Male} female {Female} other {Other}} · Rating {rating}"
+  },
+  "matchStage": {
+    "page": {
+      "title": "Matchmaker",
+      "description": "Set up courts, generate matches for this round, and record scores."
+    },
+    "controls": {
+      "format": "Format",
+      "courtCount": "Courts",
+      "decreaseCourts": "Fewer courts",
+      "increaseCourts": "More courts",
+      "targetScore": "Target score",
+      "timer": "Timer",
+      "timerOff": "No timer",
+      "timerOption": "{minutes, plural, one {# minute} other {# minutes}}",
+      "startTimer": "Start timer",
+      "generate": "Generate round",
+      "reset": "Reset and reshuffle",
+      "insufficientPlayers": "{format, select, singles {Singles} other {Doubles}} needs {required, plural, one {# player} other {# players}} per match, but {available, plural, =0 {no players are} one {only # player is} other {only # players are}} available. Change who is sitting out on the roster page or add players.",
+      "targetScoreLocked": "Scoring has started in this round, so the target score can't be changed.",
+      "timerLocked": "Scoring has started in this round, so the timer can't be changed."
+    },
+    "court": {
+      "title": "Court {number}",
+      "scoreGroup": "Court {number} score",
+      "win": "Win",
+      "scoring": "Scoring",
+      "continueScoring": "Resume scoring",
+      "openScoreboard": "Open scoreboard",
+      "scoreboardFailed": "Couldn't open the scoreboard. Please try again later.",
+      "swap": "Swap",
+      "noCandidate": "No one to swap in",
+      "swapTrigger": "Swap out {name}",
+      "swapTriggerNoCandidate": "Swap out {name} (no one to swap in)"
+    },
+    "scoreEntry": {
+      "teamScore": "{team, select, teamA {Team 1} other {Team 2}} score",
+      "submit": "Submit score"
+    },
+    "tile": {
+      "atUpperBound": "At max",
+      "atLowerBound": "At min"
+    },
+    "resting": {
+      "title": "Resting players",
+      "restCount": "{count, plural, one {Rested # time} other {Rested # times}}",
+      "allPlaying": "Everyone is playing this round",
+      "allPaused": "No players available (everyone is sitting out)"
+    },
+    "timer": {
+      "expiredTitle": "Time's up",
+      "expiredMessage": "Time's up: the leading team wins. If tied, submit the score as a draw."
+    },
+    "emptyStage": {
+      "noPlayersTitle": "No players available",
+      "noPlayersDescription": "Add players or bring sitting-out players back on the roster page before arranging matches.",
+      "readyTitle": "No rounds yet",
+      "readyDescription": "Press \"Create first round\" to generate matches with the current settings.",
+      "createFirstRound": "Create first round",
+      "addPlayers": "Add players"
+    },
+    "emptyMatches": {
+      "title": "No matches this round",
+      "description": "Not enough players to form a match. Go to the roster page to change who is sitting out or add players.",
+      "goToRoster": "Go to roster"
+    }
+  },
+  "players": {
+    "page": {
+      "title": "Player Roster",
+      "count": "{count, plural, one {# player} other {# players}}",
+      "add": "Add player",
+      "droppedNotice": "{count, plural, one {# corrupted record was} other {# corrupted records were}} skipped. Other player data is unaffected. If an important player is missing, add them again."
+    },
+    "dialog": {
+      "addTitle": "Add player",
+      "addDescription": "Enter a name, gender, colors, and rating, then submit.",
+      "editTitle": "Edit player",
+      "editDescription": "Change the player's name, gender, colors, or rating."
+    },
+    "form": {
+      "name": "Name",
+      "namePlaceholder": "Enter player name",
+      "gender": "Gender",
+      "colorFrom": "Gradient start color",
+      "colorTo": "Gradient end color",
+      "rating": "Rating",
+      "presetBeginner": "Beginner",
+      "presetLowerIntermediate": "Lower Intermediate",
+      "presetSemiPro": "Semi-Pro",
+      "levelsHint": "Not sure what to enter? Use the <link>skill level chart<srOnly> (opens in a new tab)</srOnly></link> to pick a starting point. Your rating then adjusts automatically based on match results.",
+      "errorName": "Enter a name. It can't be empty or only spaces.",
+      "errorRatingRange": "Rating must be between 1.00 and 8.00. Please enter it again.",
+      "errorRatingNotNumber": "Rating must be a number. Please enter it again.",
+      "errorColor": "Invalid color format. Please choose the color again.",
+      "errorGender": "Select a gender.",
+      "errorInvalid": "Something in the form is wrong. Check it and try again.",
+      "cancel": "Cancel",
+      "submitAdd": "Add player",
+      "submitEdit": "Save changes"
+    },
+    "list": {
+      "deleteTitle": "Delete player",
+      "deleteConfirm": "Delete \"{name}\"? This can't be undone.",
+      "cancel": "Cancel",
+      "confirmDelete": "Delete"
+    },
+    "card": {
+      "sittingOut": "Sitting out",
+      "sitOut": "Sit out",
+      "bringBack": "Bring back",
+      "edit": "Edit",
+      "delete": "Delete"
+    },
+    "empty": {
+      "title": "No players yet",
+      "description": "Add players to start arranging matches.",
+      "addFirst": "Add first player"
+    },
+    "reset": {
+      "trigger": "Reset roster",
+      "title": "Reset player roster",
+      "description": "Reset the player roster? This clears all players, the current round, and match history, and can't be undone.",
+      "cancel": "Cancel",
+      "confirm": "Reset"
+    }
   }
 }

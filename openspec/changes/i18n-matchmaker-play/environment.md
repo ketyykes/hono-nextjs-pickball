@@ -38,14 +38,14 @@ python3 /Users/m2_24gb/Desktop/project/mini4wd/app/scripts/heavy.py --label next
 
 ## Verification
 
-- **Baseline tests**：待 tasks 1.1 回填，內容如下。
-  - `pnpm test`：三個 workspace 的檔數／測試數。
-  - 三段型別檢查。
-  - lint：errors／warnings。
-  - `playwright test --list`：各 project 數量。
-  - build 路由表。
-  - lockfile 是否零變動。
-- **Initial commit hash**：待 tasks 1.1 回填，填分支建立時的 `main` HEAD。
+- **Baseline tests**（2026-12-05，tasks 1.1 實測，雙鎖下執行）：
+  - `pnpm test`：前端 181 檔／1358 測試、後端 29／240、核心 13／36，全綠。
+  - 三段型別檢查：`pnpm -r exec tsc --noEmit`、`hono-pickball typecheck`、`pickball-core typecheck` 皆 exit 0。
+  - lint：0 errors／3 warnings。
+  - `playwright test --list`：957 tests（chromium／firefox／webkit／mobile-chrome／mobile-safari 各 173、user-data 49、recording 11、i18n 32）。
+  - build 路由表：● `/[locale]`、`/[locale]/login`、`/[locale]/matchmaker`（含 data、history、players、stats）、`/[locale]/quiz`、`/[locale]/tour` 兩語系；ƒ `/_not-found`、`/[locale]/health`、`/[locale]/scoreboard`、`/api/[[...route]]`、Proxy (Middleware)。後端 `wrangler deploy --dry-run` 成功。
+  - lockfile：`pnpm install` 後零變動。
+- **Initial commit hash**：`2c0fa65`（分支建立時的 `main` HEAD）。
 - **Worktree path** (absolute): `/Users/m2_24gb/Desktop/project/nextjs-pickball`（主 repo，不是 linked worktree）
 
 ## Teardown

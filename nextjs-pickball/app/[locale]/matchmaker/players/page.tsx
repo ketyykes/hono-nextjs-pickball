@@ -2,6 +2,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { EmptyRoster } from "@/components/matchmaker/EmptyRoster";
 import { LocalImportNotice } from "@/components/matchmaker/LocalImportNotice";
@@ -31,6 +32,8 @@ import type { Player } from "@pickball/core/matchmaker/types";
 export default function PlayersPage() {
 	const { players, droppedCount, addPlayer, updatePlayer, removePlayer, togglePlayerActive, resetRoster, syncStatus } =
 		useRosterStore();
+	const tPage = useTranslations("players.page");
+	const tDialog = useTranslations("players.dialog");
 	const [isAddOpen, setIsAddOpen] = useState(false);
 	const [editingPlayer, setEditingPlayer] = useState<Player | null>(null);
 
@@ -76,13 +79,13 @@ export default function PlayersPage() {
 			{syncStatus === "synced" && players.length === 0 && <LocalImportNotice />}
 			<div className="flex flex-wrap items-center justify-between gap-3">
 				<div>
-					<h1 className="text-2xl font-bold">參賽者名單</h1>
+					<h1 className="text-2xl font-bold">{tPage("title")}</h1>
 					<p className="text-sm text-muted-foreground">
-						共 {players.length} 位參賽者
+						{tPage("count", { count: players.length })}
 					</p>
 				</div>
 				<div className="flex gap-2">
-					<Button onClick={() => setIsAddOpen(true)}>新增參賽者</Button>
+					<Button onClick={() => setIsAddOpen(true)}>{tPage("add")}</Button>
 					<ResetRosterDialog onConfirm={resetRoster} />
 				</div>
 			</div>
@@ -93,7 +96,7 @@ export default function PlayersPage() {
 					role="alert"
 					className="rounded-md border border-destructive/50 bg-destructive/10 p-3 text-sm text-destructive"
 				>
-					有 {droppedCount} 筆資料損毀已略過，其餘參賽者資料不受影響。如遺失重要參賽者，請重新新增。
+					{tPage("droppedNotice", { count: droppedCount })}
 				</div>
 			)}
 
@@ -111,8 +114,8 @@ export default function PlayersPage() {
 			<Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
 				<DialogContent>
 					<DialogHeader>
-						<DialogTitle>新增參賽者</DialogTitle>
-						<DialogDescription>填寫姓名、性別、顏色與強度分數後送出。</DialogDescription>
+						<DialogTitle>{tDialog("addTitle")}</DialogTitle>
+						<DialogDescription>{tDialog("addDescription")}</DialogDescription>
 					</DialogHeader>
 					<PlayerForm
 						mode="add"
@@ -132,8 +135,8 @@ export default function PlayersPage() {
 			>
 				<DialogContent>
 					<DialogHeader>
-						<DialogTitle>編輯參賽者</DialogTitle>
-						<DialogDescription>修改參賽者的姓名、性別、顏色或強度分數。</DialogDescription>
+						<DialogTitle>{tDialog("editTitle")}</DialogTitle>
+						<DialogDescription>{tDialog("editDescription")}</DialogDescription>
 					</DialogHeader>
 					{editingPlayer && (
 						<PlayerForm

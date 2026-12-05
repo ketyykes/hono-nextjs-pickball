@@ -2,6 +2,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -28,6 +29,7 @@ interface PlayerListProps {
 // 編輯則不在此層開 Dialog——交由父層（app/matchmaker/players/page.tsx）統一管理
 // 單一個編輯 Dialog，避免每筆卡片各自持有一份重複的編輯狀態與表單元件。
 export function PlayerList({ players, onEdit, onRemove, onToggleActive }: PlayerListProps) {
+	const t = useTranslations("players.list");
 	const [pendingDelete, setPendingDelete] = useState<Player | null>(null);
 
 	return (
@@ -52,13 +54,13 @@ export function PlayerList({ players, onEdit, onRemove, onToggleActive }: Player
 			>
 				<AlertDialogContent>
 					<AlertDialogHeader>
-						<AlertDialogTitle>刪除參賽者</AlertDialogTitle>
+						<AlertDialogTitle>{t("deleteTitle")}</AlertDialogTitle>
 						<AlertDialogDescription>
-							確定要刪除「{pendingDelete?.name}」嗎？此操作無法復原。
+							{t("deleteConfirm", { name: pendingDelete?.name ?? "" })}
 						</AlertDialogDescription>
 					</AlertDialogHeader>
 					<AlertDialogFooter>
-						<AlertDialogCancel>取消</AlertDialogCancel>
+						<AlertDialogCancel>{t("cancel")}</AlertDialogCancel>
 						<AlertDialogAction
 							variant="destructive"
 							onClick={() => {
@@ -66,7 +68,7 @@ export function PlayerList({ players, onEdit, onRemove, onToggleActive }: Player
 								setPendingDelete(null);
 							}}
 						>
-							確定刪除
+							{t("confirmDelete")}
 						</AlertDialogAction>
 					</AlertDialogFooter>
 				</AlertDialogContent>

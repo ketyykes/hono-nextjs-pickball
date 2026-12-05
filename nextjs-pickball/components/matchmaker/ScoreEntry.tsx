@@ -3,13 +3,12 @@
 
 import { useId, useState } from "react";
 import type { FormEvent } from "react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 export interface ScoreEntryProps {
-	teamALabel: string;
-	teamBLabel: string;
 	disabled: boolean;
 	onSubmitScore: (rawScoreA: string, rawScoreB: string) => void;
 	submitError: string | null;
@@ -37,13 +36,12 @@ export interface ScoreEntryProps {
 // 若在此提前轉成數字，空白欄位會被 Number("") 靜默補成 0，等於把「空白＝0」這條規則
 // 搬進了 UI，且會讓只填一欄的使用者意外送出一筆 0 比分並被判定完成。
 export function ScoreEntry({
-	teamALabel,
-	teamBLabel,
 	disabled,
 	onSubmitScore,
 	submitError,
 	groupLabel,
 }: ScoreEntryProps) {
+	const t = useTranslations("matchStage.scoreEntry");
 	const teamAId = useId();
 	const teamBId = useId();
 	const [teamAValue, setTeamAValue] = useState("");
@@ -57,8 +55,8 @@ export function ScoreEntry({
 	return (
 		<form className="flex flex-col gap-2" onSubmit={handleSubmit}>
 			<div role="group" aria-label={groupLabel} className="flex items-end gap-2">
-				<div className="flex flex-col gap-1">
-					<Label htmlFor={teamAId}>{teamALabel}比分</Label>
+				<div className="flex min-w-0 flex-col gap-1">
+					<Label htmlFor={teamAId}>{t("teamScore", { team: "teamA" })}</Label>
 					<Input
 						id={teamAId}
 						type="text"
@@ -69,8 +67,8 @@ export function ScoreEntry({
 						className="w-16 text-center"
 					/>
 				</div>
-				<div className="flex flex-col gap-1">
-					<Label htmlFor={teamBId}>{teamBLabel}比分</Label>
+				<div className="flex min-w-0 flex-col gap-1">
+					<Label htmlFor={teamBId}>{t("teamScore", { team: "teamB" })}</Label>
 					<Input
 						id={teamBId}
 						type="text"
@@ -81,8 +79,8 @@ export function ScoreEntry({
 						className="w-16 text-center"
 					/>
 				</div>
-				<Button type="submit" size="sm" disabled={disabled}>
-					送出比分
+				<Button type="submit" size="sm" disabled={disabled} className="shrink-0">
+					{t("submit")}
 				</Button>
 			</div>
 			{submitError !== null && (

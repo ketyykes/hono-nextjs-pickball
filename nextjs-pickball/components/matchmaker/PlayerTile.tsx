@@ -2,24 +2,11 @@
 "use client";
 
 import { ArrowDown, ArrowUp } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { ratingBoundState } from "@/lib/matchmaker/rating-bounds";
-import type { RatingBoundState } from "@/lib/matchmaker/rating-bounds";
 import { playerTileStyle } from "@/lib/matchmaker/tile-style";
 import type { Player } from "@pickball/core/matchmaker/types";
-
-const GENDER_LABEL: Record<Player["gender"], string> = {
-	male: "男",
-	female: "女",
-	other: "其他",
-};
-
-// 觸頂／觸底標示文字：比照 PlayerCard.tsx 既有的「暫停出場」Badge 做法，以文字＋圖示表達，
-// 不倚賴顏色辨識（prd.md 12.5、6.4.6）。within-bounds 不在此表中——該狀態不顯示任何標示。
-const BOUND_LABEL: Record<Exclude<RatingBoundState, "within-bounds">, string> = {
-	"at-upper-bound": "已達上限",
-	"at-lower-bound": "已達下限",
-};
 
 export interface PlayerTileProps {
 	player: Player;
@@ -29,6 +16,8 @@ export interface PlayerTileProps {
 // 單一 1x1 色塊：單打與雙打共用同一份實作，差異只在於 CourtCard 如何排版——
 // 本元件不知道自己身處單打或雙打對戰，樣式推導全部委派 playerTileStyle。
 export function PlayerTile({ player, completed }: PlayerTileProps) {
+	const t = useTranslations("matchStage.tile");
+	const tLabels = useTranslations("matchmakerLabels");
 	const style = playerTileStyle(player, { completed });
 	const boundState = ratingBoundState(player.rating);
 
@@ -44,7 +33,7 @@ export function PlayerTile({ player, completed }: PlayerTileProps) {
 			<div className="min-w-0">
 				<p className="truncate text-sm font-semibold">{player.name}</p>
 				<p className="text-xs font-normal">
-					{GENDER_LABEL[player.gender]} · 強度 {player.rating.toFixed(2)}
+					{tLabels("playerSummary", { gender: player.gender, rating: player.rating.toFixed(2) })}
 				</p>
 			</div>
 			{boundState !== "within-bounds" && (
@@ -57,7 +46,8 @@ export function PlayerTile({ player, completed }: PlayerTileProps) {
 					) : (
 						<ArrowDown className="size-3" aria-hidden="true" />
 					)}
-					{BOUND_LABEL[boundState]}
+					{/* 觸頂／觸底以文字＋圖示表達，不倚賴顏色辨識（prd.md 12.5、6.4.6）。 */}
+					{boundState === "at-upper-bound" ? t("atUpperBound") : t("atLowerBound")}
 				</Badge>
 			)}
 		</div>

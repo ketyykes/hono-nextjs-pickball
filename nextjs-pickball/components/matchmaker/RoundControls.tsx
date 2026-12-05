@@ -4,15 +4,11 @@
 import { useRef } from "react";
 import type { KeyboardEvent } from "react";
 import { Minus, Plus } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { courtCountBounds, changeCourtCount } from "@/lib/matchmaker/round-settings";
 import type { RoundSettings } from "@/lib/matchmaker/round-settings";
 import { PLAYERS_PER_MATCH } from "@pickball/core/matchmaker/allocation-types";
-import {
-	FORMAT_LABEL,
-	ROUND_TIMER_LOCKED_REASON,
-	ROUND_TIMER_OFF_LABEL,
-} from "@pickball/core/matchmaker/labels";
 import type { MatchFormat } from "@pickball/core/matchmaker/allocation-types";
 import { ROUND_TIMER_DURATION_OPTIONS, TARGET_SCORE_OPTIONS } from "@pickball/core/matchmaker/round-types";
 import type {
@@ -21,16 +17,20 @@ import type {
 	RoundTimer,
 	RoundTimerDurationMinutes,
 } from "@pickball/core/matchmaker/round-types";
-import type { SetTargetScoreResult, SetTimerDurationResult, StartTimerResult } from "@pickball/core/matchmaker/round";
+import type {
+	SetTargetScoreResult,
+	SetTimerDurationResult,
+	StartTimerResult,
+} from "@/lib/matchmaker/round-store-failure";
 import { isTargetScoreLocked } from "@/lib/matchmaker/scoreboard-binding";
 // nextRadioIndex 與 capability 無關，位置為歷史因素；
 // matchmaker 與 scoreboard 的目標分數選擇器共用同一份 WAI-ARIA radio group 方向鍵索引計算。
 import { nextRadioIndex } from "@/lib/scoreboard/radio-navigation";
 import type { MatchSlots } from "@/lib/scoreboard/match-slots";
 
-// 選項清單由 FORMAT_LABEL 的 key 推導，不另列一次 singles／doubles——MatchFormat 若擴值，
-// Record<MatchFormat, string> 會在 FORMAT_LABEL 缺項時編譯錯誤，兩處因此不會各自漂移。
-const FORMAT_OPTIONS: readonly MatchFormat[] = Object.keys(FORMAT_LABEL) as MatchFormat[];
+// 選項清單由 PLAYERS_PER_MATCH 的 key 推導，不另列一次 singles／doubles——MatchFormat 若擴值，
+// Record<MatchFormat, number> 會在 PLAYERS_PER_MATCH 缺項時編譯錯誤，兩處因此不會各自漂移。
+const FORMAT_OPTIONS: readonly MatchFormat[] = Object.keys(PLAYERS_PER_MATCH) as MatchFormat[];
 
 // 計時選項為四個，但 round-lifecycle 只匯出三個長度值——第四個「不計時」在資料層就是
 // Round.timer 為 null（round-types.ts 的 RoundTimerSchema 註解），因此以 null 當選項值
@@ -43,9 +43,9 @@ const TIMER_OPTIONS: readonly (RoundTimerDurationMinutes | null)[] = [
 	...ROUND_TIMER_DURATION_OPTIONS,
 ];
 
-/** 計時選項的顯示文案：null 為「不計時」，其餘由長度值推導，不逐一寫死四個字面量。 */
-function timerOptionLabel(option: RoundTimerDurationMinutes | null): string {
-	return option === null ? ROUND_TIMER_OFF_LABEL : `${option} 分鐘`;
+// 計時選項的 React key：與顯示文案脫鉤，換語系時 key 不變。
+function timerOptionKey(option: RoundTimerDurationMinutes | null): string {
+	return option === null ? "off" : String(option);
 }
 
 export interface RoundControlsProps {
@@ -85,17 +85,23 @@ export function RoundControls({
 	setTimerDuration: commitTimerDuration,
 	startTimer,
 }: RoundControlsProps) {
+	const t = useTranslations("matchStage.controls");
+	const tLabels = useTranslations("matchmakerLabels");
 	// 目標分數 radiogroup 的三顆按鈕 DOM 參照，供方向鍵導覽後 .focus() 新選中項。
 	const targetScoreButtonRefs = useRef<(HTMLButtonElement | null)[]>([]);
 	// 計時 radiogroup 的四顆按鈕 DOM 參照，用途同上。
 	const timerButtonRefs = useRef<(HTMLButtonElement | null)[]>([]);
 	const courtBounds = courtCountBounds(settings.courtCount);
+	// 計時選項的顯示文案：null 為「不計時」，其餘由長度值推導，不逐一寫死四個字面量。
+	// minutes 傳數字：維持型別誠實，不依賴 ICU 對字串的隱式轉型來判斷單複數。
+	function timerOptionLabel(option: RoundTimerDurationMinutes | null): string {
+		return option === null ? t("timerOff") : t("timerOption", { minutes: option });
+	}
 	// 鎖定與否 MUST 委派 isTargetScoreLocked（match-stage 的 MODIFIED「目標分數選擇器」），
 	// SHALL NOT 在本元件內以「round 是否存在」判斷——round 為 null 時談不上「已開始計分」，
 	// 這裡的判斷只是型別安全防線（isTargetScoreLocked 要求非 null 的 Round），不是本元件
 	// 自行決定鎖定與否。
-	const lockResult = round !== null ? isTargetScoreLocked(round, matchSlots) : { locked: false, reason: null };
-	const locked = lockResult.locked;
+	const locked = round !== null && isTargetScoreLocked(round, matchSlots).locked;
 	const displayedTargetScore: RoundTargetScore = round ? round.targetScore : settings.targetScore;
 	// 計時的顯示值比照 displayedTargetScore：回合已產生時以回合為準（設定值只是「產生下
 	// 一輪時要用的預備值」），尚無回合時以設定值為準。
@@ -182,10 +188,10 @@ export function RoundControls({
 	return (
 		<div className="flex flex-col gap-4">
 			<div className="flex flex-col gap-2">
-				<span className="text-sm font-medium">對戰方式</span>
+				<span className="text-sm font-medium">{t("format")}</span>
 				<div
 					role="radiogroup"
-					aria-label="對戰方式"
+					aria-label={t("format")}
 					className="flex gap-1 rounded-md border border-input p-1"
 				>
 					{FORMAT_OPTIONS.map((format) => (
@@ -198,19 +204,19 @@ export function RoundControls({
 							size="sm"
 							onClick={() => handleFormatChange(format)}
 						>
-							{FORMAT_LABEL[format]}
+							{tLabels(`format.${format}`)}
 						</Button>
 					))}
 				</div>
 			</div>
 
 			<div className="flex items-center gap-2">
-				<span className="text-sm font-medium">場地數</span>
+				<span className="text-sm font-medium">{t("courtCount")}</span>
 				<Button
 					type="button"
 					variant="outline"
 					size="icon-sm"
-					aria-label="減少場地數"
+					aria-label={t("decreaseCourts")}
 					disabled={!courtBounds.canDecrement}
 					onClick={() => handleCourtCountChange(-1)}
 				>
@@ -223,7 +229,7 @@ export function RoundControls({
 					type="button"
 					variant="outline"
 					size="icon-sm"
-					aria-label="增加場地數"
+					aria-label={t("increaseCourts")}
 					disabled={!courtBounds.canIncrement}
 					onClick={() => handleCourtCountChange(1)}
 				>
@@ -232,10 +238,10 @@ export function RoundControls({
 			</div>
 
 			<div className="flex flex-col gap-1">
-				<span className="text-sm font-medium">目標分數</span>
+				<span className="text-sm font-medium">{t("targetScore")}</span>
 				<div
 					role="radiogroup"
-					aria-label="目標分數"
+					aria-label={t("targetScore")}
 					className="flex items-center gap-1 rounded-md border border-input p-1"
 					onKeyDown={handleTargetScoreKeyDown}
 				>
@@ -258,22 +264,20 @@ export function RoundControls({
 						</Button>
 					))}
 				</div>
-				{lockResult.locked && (
-					<p className="text-xs text-muted-foreground">{lockResult.reason}</p>
-				)}
+				{locked && <p className="text-xs text-muted-foreground">{t("targetScoreLocked")}</p>}
 			</div>
 
 			<div className="flex flex-col gap-1">
-				<span className="text-sm font-medium">計時</span>
+				<span className="text-sm font-medium">{t("timer")}</span>
 				<div
 					role="radiogroup"
-					aria-label="計時"
-					className="flex items-center gap-1 rounded-md border border-input p-1"
+					aria-label={t("timer")}
+					className="flex flex-wrap items-center gap-1 rounded-md border border-input p-1"
 					onKeyDown={handleTimerKeyDown}
 				>
 					{TIMER_OPTIONS.map((option, index) => (
 						<Button
-							key={timerOptionLabel(option)}
+							key={timerOptionKey(option)}
 							ref={(el) => {
 								timerButtonRefs.current[index] = el;
 							}}
@@ -291,32 +295,35 @@ export function RoundControls({
 					))}
 				</div>
 				{/* 鎖定與否重用 isTargetScoreLocked 的 locked 布林值（上方 locked 變數，同一次
-				    呼叫的結果），但顯示的原因 MUST 是 ROUND_TIMER_LOCKED_REASON 而非
-				    lockResult.reason——後者固定提及「目標分數」，出現在計時區塊會誤導使用者
+				    呼叫的結果），但顯示的原因 MUST 是計時自己的 timerLocked 而非
+				    targetScoreLocked——後者固定提及「目標分數」，出現在計時區塊會誤導使用者
 				    以為看錯區塊。 */}
-				{locked && <p className="text-xs text-muted-foreground">{ROUND_TIMER_LOCKED_REASON}</p>}
+				{locked && <p className="text-xs text-muted-foreground">{t("timerLocked")}</p>}
 				{canStartTimer && (
 					<Button type="button" variant="outline" size="sm" onClick={() => startTimer()}>
-						開始計時
+						{t("startTimer")}
 					</Button>
 				)}
 			</div>
 
 			<div className="flex flex-col gap-1">
 				<Button type="button" disabled={insufficientPlayers} onClick={() => onGenerate(settings)}>
-					產生本輪對戰
+					{t("generate")}
 				</Button>
 				{insufficientPlayers && (
 					<p className="text-xs text-destructive">
-						{FORMAT_LABEL[settings.format]}每場所需人數為 {requiredPlayers} 人，目前可出場人數為{" "}
-						{activePlayerCount} 人，請至名單頁調整暫停出場狀態或新增參賽者。
+						{t("insufficientPlayers", {
+							format: settings.format,
+							required: requiredPlayers,
+							available: activePlayerCount,
+						})}
 					</p>
 				)}
 			</div>
 
 			{hasIncompleteMatch && (
 				<Button type="button" variant="outline" onClick={onReset}>
-					重設／再排
+					{t("reset")}
 				</Button>
 			)}
 		</div>

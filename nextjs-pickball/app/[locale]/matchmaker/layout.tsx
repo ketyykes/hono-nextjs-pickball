@@ -11,7 +11,7 @@ import { pickMessages } from "@/i18n/pick-messages";
 // 與歷史頁（/matchmaker/history）共用同一份區段導覽，三頁因此都能互相切換
 // （spec「對戰頁路由與 matchmaker 區段動線」，SHALL NOT 只在對戰頁提供單向連結）。本檔屬例外層（純入口），
 // 不含邏輯——邏輯全數下放 MatchmakerTabs／section-nav.ts。
-// 巢狀 NextIntlClientProvider 只傳 matchmaker 範圍（區段內各頁的同步提示用 sync）；它整包取代
+// 巢狀 NextIntlClientProvider 只傳 matchmaker 範圍（同步提示用 sync、核心錯誤訊息用 errors、matchmakerNav 為五頁共用的區段導覽，其餘新增 namespace 為對戰頁與參賽者頁所用）；它整包取代
 // site-document 的上層 provider，範圍內 client 元件用到的 namespace 要在 CLIENT_NAMESPACES 逐項列出。
 // pt-14 對齊全站固定 navbar 高度（--site-nav-h，見 app/globals.css），
 // 沿用 app/[locale]/quiz/page.tsx 既有的做法。

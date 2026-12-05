@@ -2,10 +2,10 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { useTranslations } from "next-intl";
 import { useRoundTimer } from "@/hooks/useRoundTimer";
 import { formatRemaining } from "@/lib/matchmaker/round-timer";
 import { playTimerExpiredChime } from "@/lib/matchmaker/round-timer-sound";
-import { ROUND_TIMER_EXPIRED_MESSAGE } from "@pickball/core/matchmaker/labels";
 import type { RoundTimer } from "@pickball/core/matchmaker/round-types";
 
 // 欄位不加 readonly（比照 components/matchmaker/ 既有介面，見 ExportActions.tsx）。
@@ -35,6 +35,7 @@ export function RoundTimerBanner({
 	timer,
 	playChime = playTimerExpiredChime,
 }: RoundTimerBannerProps) {
+	const t = useTranslations("matchStage.timer");
 	// React hooks 規則：不可在條件式之後才呼叫，故一律先呼叫 useRoundTimer——
 	// 該 hook 本身已容許 timer 為 null 或尚未開始（回傳 remainingSeconds: null、
 	// expired: false），是否要回傳 null 交給下方的早退判斷。
@@ -72,8 +73,8 @@ export function RoundTimerBanner({
 		// 已足以讓讀屏即時播報，本區塊 SHALL NOT 另外加 aria-live 屬性。
 		return (
 			<div role="alert" className="flex flex-col gap-1">
-				<p className="text-4xl font-bold">時間到</p>
-				<p className="text-sm text-muted-foreground">{ROUND_TIMER_EXPIRED_MESSAGE}</p>
+				<p className="text-4xl font-bold">{t("expiredTitle")}</p>
+				<p className="text-sm text-muted-foreground">{t("expiredMessage")}</p>
 			</div>
 		);
 	}

@@ -14,7 +14,8 @@ import { RoundTimerBanner } from "@/components/matchmaker/RoundTimerBanner";
 import { SyncStatusNotice } from "@/components/sync/SyncStatusNotice";
 import { useRosterStore } from "@/hooks/useRosterStore";
 import { useRoundStore } from "@/hooks/useRoundStore";
-import { describeError } from "@/i18n/describe-error";
+import { describeError, type DescribableError } from "@/i18n/describe-error";
+import type { RoundStoreMessageKey } from "@/lib/matchmaker/round-store-failure";
 import { isContentBlocked } from "@/lib/sync/sync-status";
 import type { DataStatus } from "@/lib/sync/sync-status";
 import { buildExportScene } from "@/lib/matchmaker/export-scene";
@@ -62,6 +63,8 @@ function mergeSyncStatus(first: DataStatus, second: DataStatus): DataStatus {
 export default function MatchmakerPage() {
 	const router = useRouter();
 	const tErrors = useTranslations("errors");
+	const tPage = useTranslations("matchStage.page");
+	const tRoundStore = useTranslations("roundStore");
 	const {
 		players,
 		updatePlayer,
@@ -163,21 +166,32 @@ export default function MatchmakerPage() {
 	const remoteNavigate = remoteMatchSlots === null ? undefined : (href: string) => router.push(href);
 	const stageSlots = remoteMatchSlots ?? matchSlots;
 
+	// hooks 自組的失敗只帶 roundStore 的 key；核心的失敗則依錯誤碼取文案。
+	// 以 "messageKey" in 判斷：核心失敗結果沒有這個欄位，hook 失敗也沒有 message。
+	function describeRoundFailure(
+		result: { messageKey: RoundStoreMessageKey } | DescribableError,
+	): string {
+		if ("messageKey" in result) {
+			return tRoundStore(result.messageKey);
+		}
+		return describeError(tErrors, result);
+	}
+
 	// generateRound 一次互動只呼叫一次（useRoundStore 的已知限制，見該檔註解）：
 	// 本函式是 RoundControls／EmptyStage 兩個入口共用的唯一呼叫點。
 	function handleGenerate(nextSettings: RoundSettings) {
 		const result = generateRound(nextSettings);
-		setRoundError(result.ok ? null : describeError(tErrors, result));
+		setRoundError(result.ok ? null : describeRoundFailure(result));
 	}
 
 	function handleReset() {
 		const result = resetIncompleteMatches();
-		setRoundError(result.ok ? null : describeError(tErrors, result));
+		setRoundError(result.ok ? null : describeRoundFailure(result));
 	}
 
 	function handleSubmitScore(matchId: string, rawScoreA: string, rawScoreB: string) {
 		const result = submitScore(matchId, rawScoreA, rawScoreB);
-		setSubmitError(result.ok ? null : { matchId, message: describeError(tErrors, result) });
+		setSubmitError(result.ok ? null : { matchId, message: describeRoundFailure(result) });
 	}
 
 	// swapMatchPlayer 一次互動只呼叫一次（useRoundStore 的已知限制，見該檔註解）：
@@ -185,7 +199,7 @@ export default function MatchmakerPage() {
 	// state，互不清除對方（design 換人風險第 1 條）。
 	function handleSwapPlayer(matchId: string, outPlayerId: string, inPlayerId: string) {
 		const result = swapMatchPlayer(matchId, outPlayerId, inPlayerId);
-		setSwapError(result.ok ? null : { matchId, message: describeError(tErrors, result) });
+		setSwapError(result.ok ? null : { matchId, message: describeRoundFailure(result) });
 	}
 
 	// buildExportScene 的唯一呼叫點：JPG 與列印稿共用
@@ -235,8 +249,8 @@ export default function MatchmakerPage() {
 			{/* 頁面標題區在列印時隱藏——PrintSheet 已自帶一個 <h1>{scene.title}</h1>，
 			    若不隱藏會讓紙本同頁出現兩個 <h1>。 */}
 			<div data-print="hide">
-				<h1 className="text-2xl font-bold">對戰分配</h1>
-				<p className="text-sm text-muted-foreground">安排場地、產生本輪對戰並記錄比分。</p>
+				<h1 className="text-2xl font-bold">{tPage("title")}</h1>
+				<p className="text-sm text-muted-foreground">{tPage("description")}</p>
 			</div>
 
 			{/* 匯出入口是操作控制項，列印時應隱藏，改由紙本自己的列印版取代。

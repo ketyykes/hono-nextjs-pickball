@@ -1,6 +1,7 @@
 // components/matchmaker/ResetRosterDialog.tsx
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -23,22 +24,24 @@ interface ResetRosterDialogProps {
 // 元素內（不拆到 Title），避免未來 E2E 用整句文字比對時因跨元素斷開而落空。
 // 本階段尚無匯出功能，文案刻意不承諾「先匯出備份」這類尚不存在的操作入口。
 export function ResetRosterDialog({ onConfirm }: ResetRosterDialogProps) {
+	const t = useTranslations("players.reset");
+
 	return (
 		<AlertDialog>
 			<AlertDialogTrigger asChild>
-				<Button variant="outline">重置名單</Button>
+				<Button variant="outline">{t("trigger")}</Button>
 			</AlertDialogTrigger>
 			<AlertDialogContent>
 				<AlertDialogHeader>
-					<AlertDialogTitle>重置參賽者名單</AlertDialogTitle>
+					<AlertDialogTitle>{t("title")}</AlertDialogTitle>
 					<AlertDialogDescription>
-						確定要重置參賽者名單嗎？這會清除全部參賽者、目前回合與歷史賽果，且無法復原。
+						{t("description")}
 					</AlertDialogDescription>
 				</AlertDialogHeader>
 				<AlertDialogFooter>
-					<AlertDialogCancel>取消</AlertDialogCancel>
+					<AlertDialogCancel>{t("cancel")}</AlertDialogCancel>
 					<AlertDialogAction variant="destructive" onClick={onConfirm}>
-						確定重置
+						{t("confirm")}
 					</AlertDialogAction>
 				</AlertDialogFooter>
 			</AlertDialogContent>

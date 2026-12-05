@@ -1,11 +1,16 @@
+import type zhTW from "@/messages/zh-TW.json";
+
 // matchmaker 區段導覽（對戰／參賽者）的分頁清單與 active 判定——純函式，
 // 不 import React 或 next/navigation，純函式才能在 lib/ 這一層做單元測試；
 // 「兩頁共用一份判定」本身是 app/matchmaker/layout.tsx
 // 只掛一份導覽所保證的，非本模組職責。
 
+/** 分頁名稱的翻譯 key，型別只在編譯期由中文翻譯檔推導 */
+export type MatchmakerNavTabKey = keyof (typeof zhTW)["matchmakerNav"]["tabs"];
+
 /** matchmaker 區段導覽的單一分頁 */
 export interface MatchmakerSectionTab {
-	readonly label: string;
+	readonly labelKey: MatchmakerNavTabKey;
 	readonly href: string;
 	readonly active: boolean;
 }
@@ -21,15 +26,15 @@ const MATCHMAKER_SECTION_HREFS = [
 	`${MATCHMAKER_ROUTE}/stats`,
 ] as const;
 
-const MATCHMAKER_SECTION_LABELS: Record<
+const MATCHMAKER_SECTION_LABEL_KEYS: Record<
 	(typeof MATCHMAKER_SECTION_HREFS)[number],
-	string
+	MatchmakerNavTabKey
 > = {
-	"/matchmaker": "對戰",
-	"/matchmaker/players": "參賽者",
-	"/matchmaker/history": "歷史",
-	"/matchmaker/data": "資料",
-	"/matchmaker/stats": "統計",
+	"/matchmaker": "play",
+	"/matchmaker/players": "players",
+	"/matchmaker/history": "history",
+	"/matchmaker/data": "data",
+	"/matchmaker/stats": "stats",
 };
 
 // 精確比對（===）是刻意的：清單內的子頁路徑都以第一筆的 /matchmaker 為前綴，改用前綴
@@ -39,7 +44,7 @@ export function matchmakerSectionTabs(
 	pathname: string,
 ): MatchmakerSectionTab[] {
 	return MATCHMAKER_SECTION_HREFS.map((href) => ({
-		label: MATCHMAKER_SECTION_LABELS[href],
+		labelKey: MATCHMAKER_SECTION_LABEL_KEYS[href],
 		href,
 		active: pathname === href,
 	}));

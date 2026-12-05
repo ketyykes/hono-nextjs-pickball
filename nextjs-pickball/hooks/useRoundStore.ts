@@ -17,8 +17,8 @@ import {
 	SWAP_MATCH_PLAYER_FAILURE_CODE,
 } from "@pickball/core/matchmaker/round";
 import { clearDiscardedMatchSlots } from "@/lib/matchmaker/scoreboard-binding";
+import type { CreateRoundInput } from "@pickball/core/matchmaker/round";
 import type {
-	CreateRoundInput,
 	CreateRoundResult,
 	ResetIncompleteMatchesResult,
 	SubmitScoreResult,
@@ -26,7 +26,7 @@ import type {
 	SetTimerDurationResult,
 	StartTimerResult,
 	SwapMatchPlayerResult,
-} from "@pickball/core/matchmaker/round";
+} from "@/lib/matchmaker/round-store-failure";
 import { readRound, writeRound, readHistory, writeHistory } from "@/lib/matchmaker/round-storage";
 import type { UpdatePlayerPatch } from "@/lib/matchmaker/roster";
 import type { MatchHistoryEntry } from "@pickball/core/matchmaker/history";
@@ -161,40 +161,6 @@ type LocalRoundStoreResult = Omit<
 
 function doNothing(): void {}
 
-// 「找不到目前回合」與 round.ts 私有的 MATCH_NOT_FOUND_MESSAGE（「找不到指定的場次」）
-// 是不同情境：後者是「回合存在但 matchId 過期」，前者是「整個回合都不存在」——本頁面
-// 的 submitScore 只會在 CourtCard 渲染時才被呼叫（CourtCard 只存在於 round !== null
-// 的畫面裡），這個分支在目前的 UI 接線下不可達，純為型別安全而設的防線。
-const NO_ROUND_TO_SUBMIT_MESSAGE = "目前沒有進行中的回合，請重新整理頁面後再試一次。";
-
-// setTargetScore 只會在 RoundControls 已經拿到非 null 的 round 時才被呼叫（該元件
-// 自己判斷「回合是否存在」以決定要呼叫 onSettingsChange 還是本函式，見 RoundControls.tsx），
-// 這裡的 null 檢查與 submitScore 的 NO_ROUND_TO_SUBMIT_MESSAGE 同樣是不可達的型別安全
-// 防線，並非真的會被觸發的分支。SetTargetScoreFailureCode 目前只有 SCORING_STARTED
-// 一個成員，沿用它純粹是型別上沒有更貼切的選項，不代表本情境真的是「已開始計分」。
-const NO_ROUND_TO_SET_TARGET_SCORE_MESSAGE = "目前沒有進行中的回合，請重新整理頁面後再試一次。";
-
-// setTimerDuration 只會在計時長度選擇器已經拿到非 null 的 round 時才會被呼叫，這裡的
-// null 檢查與上方 NO_ROUND_TO_SET_TARGET_SCORE_MESSAGE 同樣是不可達的型別安全防線。
-// SetTimerDurationFailureCode 目前只有 SCORING_STARTED 一個成員，沿用它純粹是型別上
-// 沒有更貼切的選項，不代表本情境真的是「已開始計分」。
-const NO_ROUND_TO_SET_TIMER_DURATION_MESSAGE = "目前沒有進行中的回合，請重新整理頁面後再試一次。";
-
-// startTimer 只會在畫面已渲染出「開始計時」操作時才會被呼叫（該操作只存在於 round !== null
-// 的畫面裡），這裡的 null 檢查同樣是不可達的型別安全防線。START_TIMER_FAILURE_CODE 有
-// NOT_CONFIGURED／ALREADY_STARTED 兩個成員：NOT_CONFIGURED 語意上相對貼切——回合不存在時
-// 「本輪尚未設定計時長度」在字面上依然成立（沒有回合就不可能有計時設定）；ALREADY_STARTED
-// 隱含「計時已經在跑」，與「整個回合都不存在」互相矛盾，故不採用。
-const NO_ROUND_TO_START_TIMER_MESSAGE = "目前沒有進行中的回合，請重新整理頁面後再試一次。";
-
-// swapMatchPlayer 只會在畫面已渲染出換人操作時才會被呼叫（該操作只存在於 round !== null
-// 的畫面裡），這裡的 null 檢查與上面兩個 NO_ROUND_TO_* 常數同樣是不可達的型別安全防線。
-// 「找不到目前回合」與 round.ts 私有的 SWAP_MATCH_NOT_FOUND_MESSAGE（「找不到指定的場次」）
-// 是不同情境：後者是「回合存在但 matchId 過期」，前者是「整個回合都不存在」——沿用
-// submitScore 既有先例：MATCH_NOT_FOUND 是 SWAP_MATCH_PLAYER_FAILURE_CODE 五個成員中對
-// 「整個回合都不存在」相對貼切的選擇。
-const NO_ROUND_TO_SWAP_MATCH_PLAYER_MESSAGE = "目前沒有進行中的回合，請重新整理頁面後再試一次。";
-
 // 整合 reducer 與 localStorage，結構比照 useRosterStore.ts：write effect 放前面
 // （mount 時 ref=false 故跳過）、read/hydrate effect 放後面，避免 read 前就被
 // write effect 用初始（空）state 覆蓋 localStorage 的競態。
@@ -315,8 +281,17 @@ export function useLocalRoundStore(options: UseRoundStoreOptions): LocalRoundSto
 	// state.round／state.history 的變動自動處理，本函式不重複呼叫 writeRound／writeHistory
 	// （比照 generateRound／resetIncompleteMatches 已建立的模式）。
 	function submitScore(matchId: string, rawScoreA: string, rawScoreB: string): SubmitScoreResult {
+		// 本機回合不存在時，submitScore／setTargetScore／setTimerDuration／startTimer／
+		// swapMatchPlayer 五個操作共用同一種防線（失敗只帶 roundStore 的 key，由對戰頁翻譯）。
+		// 「找不到目前回合」與 round.ts 的 MATCH_NOT_FOUND（回合存在但 matchId 過期）是不同情境：
+		// 這些操作只會在畫面已渲染出對應元件（只存在於 round !== null 的畫面）時被呼叫，
+		// 所以此分支在目前的 UI 接線下不可達，純為型別安全而設。
+		// 各處借用的 code 只是型別上相對貼切的成員，不代表情境真的是該 code 的語意：
+		// setTargetScore／setTimerDuration 只有 SCORING_STARTED 一個成員；
+		// startTimer 的 ALREADY_STARTED 隱含計時已在跑，與回合不存在矛盾，故用 NOT_CONFIGURED；
+		// swapMatchPlayer 與 submitScore 同樣借用 MATCH_NOT_FOUND。
 		if (state.round === null) {
-			return { ok: false, code: SUBMIT_SCORE_FAILURE_CODE.MATCH_NOT_FOUND, message: NO_ROUND_TO_SUBMIT_MESSAGE };
+			return { ok: false, code: SUBMIT_SCORE_FAILURE_CODE.MATCH_NOT_FOUND, messageKey: "noActiveRound" };
 		}
 
 		const result = submitScorePure({
@@ -346,7 +321,7 @@ export function useLocalRoundStore(options: UseRoundStoreOptions): LocalRoundSto
 			return {
 				ok: false,
 				code: SET_TARGET_SCORE_FAILURE_CODE.SCORING_STARTED,
-				message: NO_ROUND_TO_SET_TARGET_SCORE_MESSAGE,
+				messageKey: "noActiveRound",
 			};
 		}
 
@@ -366,7 +341,7 @@ export function useLocalRoundStore(options: UseRoundStoreOptions): LocalRoundSto
 			return {
 				ok: false,
 				code: SET_TIMER_DURATION_FAILURE_CODE.SCORING_STARTED,
-				message: NO_ROUND_TO_SET_TIMER_DURATION_MESSAGE,
+				messageKey: "noActiveRound",
 			};
 		}
 
@@ -387,7 +362,7 @@ export function useLocalRoundStore(options: UseRoundStoreOptions): LocalRoundSto
 			return {
 				ok: false,
 				code: START_TIMER_FAILURE_CODE.NOT_CONFIGURED,
-				message: NO_ROUND_TO_START_TIMER_MESSAGE,
+				messageKey: "noActiveRound",
 			};
 		}
 
@@ -407,7 +382,7 @@ export function useLocalRoundStore(options: UseRoundStoreOptions): LocalRoundSto
 			return {
 				ok: false,
 				code: SWAP_MATCH_PLAYER_FAILURE_CODE.MATCH_NOT_FOUND,
-				message: NO_ROUND_TO_SWAP_MATCH_PLAYER_MESSAGE,
+				messageKey: "noActiveRound",
 			};
 		}
 

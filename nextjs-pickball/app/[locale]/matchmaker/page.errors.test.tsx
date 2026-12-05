@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import MatchmakerPage from "./page";
 import en from "@/messages/en.json";
+import zhTW from "@/messages/zh-TW.json";
 import { CJK_PATTERN } from "@/tests/cjk";
 import { setTestLocale } from "@/tests/i18n-mock";
 import { STORAGE_KEY as ROSTER_KEY } from "@/lib/matchmaker/storage";
@@ -70,7 +71,10 @@ const scenario = await vi.hoisted(async () => {
 		matchId,
 		failures,
 		// 測試可覆寫 generateRound 的回傳值，模擬 hooks 自行組成的失敗
-		generateOverride: null as null | { ok: false; code: string; message: string },
+		generateOverride: null as
+			| null
+			| { ok: false; code: string; message: string }
+			| { ok: false; code: string; messageKey: "cloudNotReady" | "noActiveRound" | "rosterNotReady" | "submitInProgress" },
 	};
 });
 
@@ -212,5 +216,56 @@ describe("對戰頁的失敗訊息語系", () => {
 		fireEvent.click(screen.getByTestId("trigger-generate"));
 
 		expect(screen.getByRole("alert").textContent).toBe(message);
+	});
+
+	// hooks 自組的失敗只帶 messageKey，文案要跟著目前語系走
+	it("hooks 自組的失敗依語系顯示 roundStore 的文案", () => {
+		scenario.generateOverride = { ok: false, code: "empty-roster", messageKey: "cloudNotReady" };
+		setTestLocale("en");
+		const { unmount } = render(<MatchmakerPage />);
+
+		fireEvent.click(screen.getByTestId("trigger-generate"));
+		const englishAlert = screen.getByRole("alert").textContent ?? "";
+		expect(englishAlert).toBe(en.roundStore.cloudNotReady);
+		expect(englishAlert).not.toMatch(CJK_PATTERN);
+		unmount();
+
+		setTestLocale("zh-TW");
+		const { unmount: unmount2 } = render(<MatchmakerPage />);
+		fireEvent.click(screen.getByTestId("trigger-generate"));
+		expect(screen.getByRole("alert").textContent).toBe("雲端資料尚未載入完成，請稍後再試。");
+		unmount2();
+
+		// 重排、送出比分、換人三個 handler 也要走同一條翻譯路徑：
+		// 暫時把替身回傳的失敗換成只帶 messageKey 的結果，結束後還原
+		const original = { ...scenario.failures };
+		const withKey = (code: string, messageKey: "cloudNotReady" | "noActiveRound" | "rosterNotReady") =>
+			({ ok: false, code, messageKey }) as never;
+		try {
+			scenario.failures.reset = withKey("no-round", "cloudNotReady");
+			scenario.failures.submit = withKey("scoring-failed", "rosterNotReady");
+			scenario.failures.swap = withKey("match-not-found", "noActiveRound");
+
+			setTestLocale("en");
+			const english = render(<MatchmakerPage />);
+			fireEvent.click(screen.getByTestId("trigger-reset"));
+			fireEvent.click(screen.getByTestId("trigger-submit"));
+			fireEvent.click(screen.getByTestId("trigger-swap"));
+			expect(screen.getByRole("alert").textContent).toBe(en.roundStore.cloudNotReady);
+			expect(textOf("submit-error")).toBe(en.roundStore.rosterNotReady);
+			expect(textOf("swap-error")).toBe(en.roundStore.noActiveRound);
+			english.unmount();
+
+			setTestLocale("zh-TW");
+			render(<MatchmakerPage />);
+			fireEvent.click(screen.getByTestId("trigger-reset"));
+			fireEvent.click(screen.getByTestId("trigger-submit"));
+			fireEvent.click(screen.getByTestId("trigger-swap"));
+			expect(screen.getByRole("alert").textContent).toBe(zhTW.roundStore.cloudNotReady);
+			expect(textOf("submit-error")).toBe(zhTW.roundStore.rosterNotReady);
+			expect(textOf("swap-error")).toBe(zhTW.roundStore.noActiveRound);
+		} finally {
+			Object.assign(scenario.failures, original);
+		}
 	});
 });

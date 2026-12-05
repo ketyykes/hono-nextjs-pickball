@@ -41,7 +41,7 @@
 
 #### Scenario: 英文參賽者頁在窄螢幕不溢出
 
-- **GIVEN** 同「英文參賽者頁」的名單
+- **GIVEN** 前後端 dev server 皆已啟動；訪客的本機名單有 2 位英文姓名的參賽者
 - **WHEN** 以 320px 與 375px 寬開啟 `/en/matchmaker/players`，並開啟新增參賽者 Dialog
 - **THEN** 兩種寬度下頁面都沒有水平捲動，也就是 `document.documentElement.scrollWidth` 不大於 `clientWidth`；參賽者卡片的按鈕與三顆快速帶入按鈕都沒有文字溢出
 - **驗收**：`nextjs-pickball/tests/e2e/i18n/matchmaker-play.spec.ts`，test 名稱「英文參賽者頁在 320 與 375 寬度下不產生水平捲動且按鈕文字不溢出」（E2E 驗收，合併前 gate）

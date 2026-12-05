@@ -3,6 +3,7 @@
 
 import { useId, useState } from "react";
 import type { FormEvent } from "react";
+import { useTranslations } from "next-intl";
 import type { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -54,43 +55,49 @@ interface PlayerFormProps {
 	onCancel: () => void;
 }
 
-const GENDER_OPTIONS: { value: Gender; label: string }[] = [
-	{ value: "male", label: "男" },
-	{ value: "female", label: "女" },
-	{ value: "other", label: "其他" },
-];
+const GENDER_VALUES: Gender[] = ["male", "female", "other"];
 
 // 強度分數快速帶入的三個常見級距。級別名稱刻意對齊首頁「實力分級參考」
-// 同分數的分類名稱，讓使用者在表單與分級表看到同一套說法。
-const RATING_PRESETS: { label: string; value: number }[] = [
-	{ label: "新手 1.00", value: 1 },
-	{ label: "初中階 3.00", value: 3 },
-	{ label: "半職業 5.00", value: 5 },
-];
+// 同分數的分類名稱，讓使用者在表單與分級表看到同一套說法；
+// 名稱放在翻譯檔而不直接讀分級資料，避免整份分級說明進到 client bundle，
+// 一致性改由測試對照分級資料綁住。
+const RATING_PRESETS = [
+	{ nameKey: "form.presetBeginner", value: 1 },
+	{ nameKey: "form.presetLowerIntermediate", value: 3 },
+	{ nameKey: "form.presetSemiPro", value: 5 },
+] as const;
+
+type ErrorKey =
+	| "form.errorName"
+	| "form.errorRatingRange"
+	| "form.errorRatingNotNumber"
+	| "form.errorColor"
+	| "form.errorGender"
+	| "form.errorInvalid";
 
 const DEFAULT_COLOR_FROM = "#0E6B63";
 const DEFAULT_COLOR_TO = "#134E4A";
 
-// 依 zod issue 的欄位路徑，轉譯為繁體中文、且說明可採取修正動作的錯誤訊息
-// （prd.md 11：不得只顯示技術錯誤碼）。
-function describeIssuePath(path: PropertyKey | undefined): string {
+// 依 zod issue 的欄位路徑，對應到說明可採取修正動作的錯誤訊息 key
+// （prd.md 11：不得只顯示技術錯誤碼）。文字由元件依語系翻譯。
+function describeIssuePath(path: PropertyKey | undefined): ErrorKey {
 	switch (path) {
 		case "name":
-			return "請輸入姓名，不可留空或僅有空白字元";
+			return "form.errorName";
 		case "rating":
-			return "強度分數需介於 1.00 至 8.00 之間，請重新輸入";
+			return "form.errorRatingRange";
 		case "colorFrom":
 		case "colorTo":
-			return "顏色格式不正確，請重新選擇顏色";
+			return "form.errorColor";
 		case "gender":
-			return "請選擇性別";
+			return "form.errorGender";
 		default:
-			return "表單資料有誤，請確認後再試一次";
+			return "form.errorInvalid";
 	}
 }
 
 // 新增／編輯共用表單。送出前以 PlayerFormSchema（PlayerSchema 的子集）驗證，
-// 失敗時把 zod issues 轉為繁中且可據以修正的訊息列表（見 describeIssuePath）。
+// 失敗時把 zod issues 轉為可據以修正的錯誤訊息列表（見 describeIssuePath）。
 export function PlayerForm({
 	mode,
 	initialPlayer,
@@ -100,6 +107,8 @@ export function PlayerForm({
 	onCancel,
 }: PlayerFormProps) {
 	const formId = useId();
+	const t = useTranslations("players");
+	const tLabels = useTranslations("matchmakerLabels");
 	const [name, setName] = useState(initialPlayer?.name ?? "");
 	const [gender, setGender] = useState<Gender>(initialPlayer?.gender ?? "male");
 	// 強度分數用字串狀態保留使用者輸入中的小數點，送出時才轉數字，
@@ -116,7 +125,7 @@ export function PlayerForm({
 	// 新增模式下，只有使用者實際動過顏色選擇器才視為「手動指定」並一併送出；
 	// 兩個欄位同進同出，呼應 roster.ts AddPlayerInput 的 JSDoc 約定。
 	const [colorCustomized, setColorCustomized] = useState(mode === "edit");
-	const [errors, setErrors] = useState<string[]>([]);
+	const [errors, setErrors] = useState<ErrorKey[]>([]);
 
 	function handleColorFromChange(value: string) {
 		setColorFrom(value);
@@ -135,7 +144,7 @@ export function PlayerForm({
 		// 空字串／純空白會被 Number() 轉成 0，仍落在 1~8 範圍之外，交給下方
 		// zod 驗證統一處理即可；這裡只攔截真正的 NaN（例如貼上非數字內容）。
 		if (Number.isNaN(ratingNumber)) {
-			setErrors(["強度分數需為數字，請重新輸入"]);
+			setErrors(["form.errorRatingNotNumber"]);
 			return;
 		}
 
@@ -148,10 +157,10 @@ export function PlayerForm({
 		});
 
 		if (!result.success) {
-			const messages = Array.from(
+			const errorKeys = Array.from(
 				new Set(result.error.issues.map((issue) => describeIssuePath(issue.path[0]))),
 			);
-			setErrors(messages);
+			setErrors(errorKeys);
 			return;
 		}
 
@@ -179,34 +188,34 @@ export function PlayerForm({
 					className="rounded-md border border-destructive/50 bg-destructive/10 p-3 text-sm text-destructive"
 				>
 					<ul className="list-inside list-disc space-y-1">
-						{errors.map((message) => (
-							<li key={message}>{message}</li>
+						{errors.map((errorKey) => (
+							<li key={errorKey}>{t(errorKey)}</li>
 						))}
 					</ul>
 				</div>
 			)}
 
 			<div className="flex flex-col gap-2">
-				<Label htmlFor={`${formId}-name`}>姓名</Label>
+				<Label htmlFor={`${formId}-name`}>{t("form.name")}</Label>
 				<Input
 					id={`${formId}-name`}
 					value={name}
 					onChange={(e) => setName(e.target.value)}
-					placeholder="輸入參賽者姓名"
+					placeholder={t("form.namePlaceholder")}
 					autoComplete="off"
 				/>
 			</div>
 
 			<div className="flex flex-col gap-2">
-				<Label htmlFor={`${formId}-gender`}>性別</Label>
+				<Label htmlFor={`${formId}-gender`}>{t("form.gender")}</Label>
 				<Select value={gender} onValueChange={(v) => setGender(v as Gender)}>
-					<SelectTrigger id={`${formId}-gender`} className="w-full" aria-label="性別">
+					<SelectTrigger id={`${formId}-gender`} className="w-full" aria-label={t("form.gender")}>
 						<SelectValue />
 					</SelectTrigger>
 					<SelectContent position="popper">
-						{GENDER_OPTIONS.map((option) => (
-							<SelectItem key={option.value} value={option.value}>
-								{option.label}
+						{GENDER_VALUES.map((value) => (
+							<SelectItem key={value} value={value}>
+								{tLabels(`gender.${value}`)}
 							</SelectItem>
 						))}
 					</SelectContent>
@@ -215,31 +224,31 @@ export function PlayerForm({
 
 			<div className="grid grid-cols-2 gap-4">
 				<div className="flex flex-col gap-2">
-					<Label htmlFor={`${formId}-color-from`}>漸層起始色</Label>
+					<Label htmlFor={`${formId}-color-from`}>{t("form.colorFrom")}</Label>
 					<input
 						id={`${formId}-color-from`}
 						type="color"
 						value={colorFrom}
 						onChange={(e) => handleColorFromChange(e.target.value)}
 						className="h-9 w-full cursor-pointer rounded-md border border-input"
-						aria-label="漸層起始色"
+						aria-label={t("form.colorFrom")}
 					/>
 				</div>
 				<div className="flex flex-col gap-2">
-					<Label htmlFor={`${formId}-color-to`}>漸層結束色</Label>
+					<Label htmlFor={`${formId}-color-to`}>{t("form.colorTo")}</Label>
 					<input
 						id={`${formId}-color-to`}
 						type="color"
 						value={colorTo}
 						onChange={(e) => handleColorToChange(e.target.value)}
 						className="h-9 w-full cursor-pointer rounded-md border border-input"
-						aria-label="漸層結束色"
+						aria-label={t("form.colorTo")}
 					/>
 				</div>
 			</div>
 
 			<div className="flex flex-col gap-2">
-				<Label htmlFor={`${formId}-rating`}>強度分數</Label>
+				<Label htmlFor={`${formId}-rating`}>{t("form.rating")}</Label>
 				<Input
 					id={`${formId}-rating`}
 					type="number"
@@ -254,39 +263,43 @@ export function PlayerForm({
 				<div className="flex flex-wrap gap-2">
 					{RATING_PRESETS.map((preset) => (
 						<Button
-							key={preset.label}
+							key={preset.nameKey}
 							type="button"
 							variant="outline"
 							size="sm"
 							onClick={() => setRatingText(preset.value.toFixed(2))}
 						>
-							{preset.label}
+							{`${t(preset.nameKey)} ${preset.value.toFixed(2)}`}
 						</Button>
 					))}
 				</div>
 				{mode === "add" && (
 					// 表單在 Dialog 內，原分頁跳轉會遺失已輸入的內容，所以連結以新分頁開啟。
 					<p className="text-xs text-muted-foreground">
-						第一次不知道填多少？可參考
-						<Link
-							href="/#levels"
-							target="_blank"
-							rel="noopener noreferrer"
-							className="font-medium underline underline-offset-4"
-						>
-							實力分級表
-							<span className="sr-only">（另開分頁）</span>
-						</Link>
-						估個起點，之後會依比賽勝負自動調整
+						{t.rich("form.levelsHint", {
+							link: (chunks) => (
+								<Link
+									href="/#levels"
+									target="_blank"
+									rel="noopener noreferrer"
+									className="font-medium underline underline-offset-4"
+								>
+									{chunks}
+								</Link>
+							),
+							srOnly: (chunks) => <span className="sr-only">{chunks}</span>,
+						})}
 					</p>
 				)}
 			</div>
 
 			<div className="flex justify-end gap-2 pt-2">
 				<Button type="button" variant="outline" onClick={onCancel}>
-					取消
+					{t("form.cancel")}
 				</Button>
-				<Button type="submit">{mode === "add" ? "新增參賽者" : "儲存變更"}</Button>
+				<Button type="submit">
+					{mode === "add" ? t("form.submitAdd") : t("form.submitEdit")}
+				</Button>
 			</div>
 		</form>
 	);

@@ -5,6 +5,8 @@ import {
 	createRound,
 	submitScore,
 	SUBMIT_SCORE_FAILURE_CODE,
+	SET_TARGET_SCORE_FAILURE_CODE,
+	SET_TIMER_DURATION_FAILURE_CODE,
 	SWAP_MATCH_PLAYER_FAILURE_CODE,
 	START_TIMER_FAILURE_CODE,
 } from "@pickball/core/matchmaker/round";
@@ -17,12 +19,13 @@ import type {
 	SetTimerDurationResult,
 	StartTimerResult,
 	SwapMatchPlayerResult,
-} from "@pickball/core/matchmaker/round";
+} from "@/lib/matchmaker/round-store-failure";
 import type { Player } from "@pickball/core/matchmaker/types";
 import { writeMatchSlot, readMatchSlot } from "@/lib/scoreboard/match-slots";
 import { createInitialState } from "@pickball/core/scoreboard/reducer";
 import { useSession } from "@/hooks/useSession";
 import { ROUND_STORAGE_KEY, HISTORY_STORAGE_KEY } from "@/lib/matchmaker/storage-keys";
+import zhTW from "@/messages/zh-TW.json";
 
 // 預設為訪客本機快照，既有的 it 因此一律走本機實作；雲端模式的 it 自行覆寫回傳值
 vi.mock("@/hooks/useSession", () => ({
@@ -689,6 +692,39 @@ describe("useRoundStore", () => {
 		expect(droppedCount).toBe(0);
 		expect(entries).toHaveLength(1);
 		expect(entries[0]).toEqual(submitResult.historyEntry);
+	});
+
+	// 本機回合不存在時的失敗只帶翻譯 key，不帶中文訊息；顯示由元件層依語系翻譯
+	it("沒有回合時的失敗回傳 roundStore 的 noActiveRound key 而非中文訊息", () => {
+		const { result } = renderHook(() => useRoundStore({ players: [], updatePlayer: vi.fn() }));
+
+		const messageKeyOf = (outcome: object): unknown => ("messageKey" in outcome ? outcome.messageKey : undefined);
+		let outcomes: Array<{ ok: boolean; code?: string }> = [];
+		act(() => {
+			outcomes = [
+				result.current.submitScore("m1", "11", "7"),
+				result.current.setTargetScore(15),
+				result.current.setTimerDuration(10),
+				result.current.startTimer(),
+				result.current.swapMatchPlayer("m1", "p1", "p2"),
+			];
+		});
+
+		const expectedCodes = [
+			SUBMIT_SCORE_FAILURE_CODE.MATCH_NOT_FOUND,
+			SET_TARGET_SCORE_FAILURE_CODE.SCORING_STARTED,
+			SET_TIMER_DURATION_FAILURE_CODE.SCORING_STARTED,
+			START_TIMER_FAILURE_CODE.NOT_CONFIGURED,
+			SWAP_MATCH_PLAYER_FAILURE_CODE.MATCH_NOT_FOUND,
+		];
+		expect(outcomes).toHaveLength(expectedCodes.length);
+		outcomes.forEach((outcome, index) => {
+			expect(outcome.ok, `第 ${index} 個結果應為失敗`).toBe(false);
+			expect(outcome.code, `第 ${index} 個結果的 code`).toBe(expectedCodes[index]);
+			expect(messageKeyOf(outcome), `第 ${index} 個結果的 messageKey`).toBe("noActiveRound");
+			expect("message" in outcome, `第 ${index} 個結果不應帶 message`).toBe(false);
+		});
+		expect(Object.keys(zhTW.roundStore)).toContain("noActiveRound");
 	});
 });
 

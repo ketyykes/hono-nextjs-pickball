@@ -1,6 +1,7 @@
 // components/matchmaker/MatchStage.tsx
 "use client";
 
+import { useTranslations } from "next-intl";
 import { CourtCard } from "./CourtCard";
 import { EmptyMatches } from "./EmptyMatches";
 import { RestingPanel } from "./RestingPanel";
@@ -65,6 +66,7 @@ export function MatchStage({
 	onSwapPlayer,
 	swapError,
 }: MatchStageProps) {
+	const t = useTranslations("matchStage.resting");
 	const resting = round.restingPlayerIds
 		.map((id) => players.find((player) => player.id === id))
 		.filter((player): player is Player => player !== undefined);
@@ -100,7 +102,7 @@ export function MatchStage({
 				</div>
 			)}
 			<aside data-testid="match-stage-resting" className="flex flex-col gap-2 lg:w-72 lg:shrink-0">
-				<h2 className="text-sm font-semibold">休息名單</h2>
+				<h2 className="text-sm font-semibold">{t("title")}</h2>
 				<RestingPanel resting={resting} hasActivePlayers={hasActivePlayers} />
 			</aside>
 		</div>

@@ -3,6 +3,7 @@
 
 import { useRef, useState } from "react";
 import type { MouseEvent } from "react";
+import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -10,13 +11,6 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { buildCourtTiles } from "@/lib/matchmaker/stage-layout";
-import {
-	DOUBLES_COMPOSITION_LABEL,
-	DRAW_LABEL,
-	SWAP_PLAYER_LABEL,
-	SWAP_PLAYER_NO_CANDIDATE_LABEL,
-	TEAM_LABELS,
-} from "@pickball/core/matchmaker/labels";
 import type { CourtTileSource } from "@/lib/matchmaker/stage-layout";
 import type { Player } from "@pickball/core/matchmaker/types";
 import type { Round, RoundMatch } from "@pickball/core/matchmaker/round-types";
@@ -85,6 +79,8 @@ export function CourtCard({
 	swapError,
 	remoteNavigate,
 }: CourtCardProps) {
+	const t = useTranslations("matchStage.court");
+	const tLabels = useTranslations("matchmakerLabels");
 	const [enterError, setEnterError] = useState<string | null>(null);
 	// 建立分槽屬於觸發當下的登入帳號；帳號已被其他分頁換掉時伺服器會回 401，此時刷新 session
 	const session = useSession();
@@ -100,7 +96,7 @@ export function CourtCard({
 	// effect 一旦完成會清槽並讓 match.status 轉為 completed，不需要在本元件另外特判。
 	const inProgress = matchSlot !== null;
 	const liveScore = matchSlot ? mapTeamScores(matchSlot.scores, "round") : null;
-	const entryLabel = inProgress ? "繼續計分" : "進入計分板";
+	const entryLabel = inProgress ? t("continueScoring") : t("openScoreboard");
 
 	// 換人操作的顯示條件與候選人（spec「場地區塊的換人操作」）：
 	// 「尚未於計分板開始計分」重用既有的 inProgress 變數，不另立第二個判斷；候選人為
@@ -128,7 +124,7 @@ export function CourtCard({
 		event.preventDefault();
 		if (remoteNavigate === undefined || enteringRef.current) return;
 		if (userId === null) {
-			setEnterError("無法建立計分板，請稍後再試");
+			setEnterError(t("scoreboardFailed"));
 			return;
 		}
 		enteringRef.current = true;
@@ -141,7 +137,7 @@ export function CourtCard({
 				return;
 			}
 			if (result.kind === "unauthorized") void session.refresh();
-			setEnterError("無法建立計分板，請稍後再試");
+			setEnterError(t("scoreboardFailed"));
 		} finally {
 			enteringRef.current = false;
 		}
@@ -181,7 +177,7 @@ export function CourtCard({
 	// 的資訊必須一致，disabled 才算真的解釋了自己（prd.md 12.3）。
 	function renderSwapTrigger(outPlayer: Player) {
 		const noCandidate = swapCandidates.length === 0;
-		const triggerLabel = `替 ${outPlayer.name} ${SWAP_PLAYER_LABEL}`;
+		const triggerLabel = t("swapTrigger", { name: outPlayer.name });
 		return (
 			<Select
 				value=""
@@ -191,10 +187,10 @@ export function CourtCard({
 				<SelectTrigger
 					className="w-full"
 					aria-label={
-						noCandidate ? `${triggerLabel}（${SWAP_PLAYER_NO_CANDIDATE_LABEL}）` : triggerLabel
+						noCandidate ? t("swapTriggerNoCandidate", { name: outPlayer.name }) : triggerLabel
 					}
 				>
-					<SelectValue placeholder={noCandidate ? SWAP_PLAYER_NO_CANDIDATE_LABEL : SWAP_PLAYER_LABEL} />
+					<SelectValue placeholder={noCandidate ? t("noCandidate") : t("swap")} />
 				</SelectTrigger>
 				<SelectContent position="popper">
 					{swapCandidates.map((candidate) => (
@@ -212,20 +208,19 @@ export function CourtCard({
 	// 雙打上下分排，故貼在各自那一排旁——若沿用單打的左右並列，
 	// 「第二隊」會落在第一隊色塊的正上方，讀者仍得靠顏色把標籤連回色塊。
 	function renderTeamLabel(team: "a" | "b") {
-		const index = team === "a" ? 0 : 1;
 		const winnerKey = team === "a" ? "teamA" : "teamB";
 		return (
 			<div
 				data-testid={`court-${match.id}-team-${team}`}
 				className="flex items-center gap-1 text-xs text-muted-foreground"
 			>
-				<span>{TEAM_LABELS[index]}</span>
+				<span>{tLabels(`team.${winnerKey}`)}</span>
 				{/* match.winner === winnerKey 在 winnerKey 為 "teamA"／"teamB" 時對 "draw"
 				    自然為 false，不需要為平局另外新增分支；「平手」標籤改顯示於已完成場次的
 				    比分列（見下方 data-testid="court-${match.id}-score" 附近），不在這裡。 */}
 				{completed && match.winner === winnerKey && (
 					<Badge variant="outline" className="border-current bg-transparent text-current">
-						勝
+						{t("win")}
 					</Badge>
 				)}
 			</div>
@@ -236,9 +231,9 @@ export function CourtCard({
 		<Card className="gap-3 py-4" data-testid={`court-${match.id}`}>
 			<CardContent className="flex flex-col gap-3 px-4">
 				<div className="flex items-center justify-between gap-2">
-					<h3 className="text-sm font-semibold">第 {match.courtNumber} 場地</h3>
+					<h3 className="text-sm font-semibold">{t("title", { number: match.courtNumber })}</h3>
 					{isDoubles && match.doublesComposition && (
-						<Badge variant="secondary">{DOUBLES_COMPOSITION_LABEL[match.doublesComposition]}</Badge>
+						<Badge variant="secondary">{tLabels(`doublesComposition.${match.doublesComposition}`)}</Badge>
 					)}
 				</div>
 
@@ -258,7 +253,7 @@ export function CourtCard({
 					<div className="flex items-center justify-between gap-2 text-sm">
 						{inProgress && liveScore ? (
 							<div className="flex items-center gap-2">
-								<Badge variant="secondary">計分中</Badge>
+								<Badge variant="secondary">{t("scoring")}</Badge>
 								<span className="font-semibold">{`${liveScore.first}:${liveScore.second}`}</span>
 							</div>
 						) : (
@@ -307,12 +302,10 @@ export function CourtCard({
 						style={{ gridColumn: "1 / 3", gridRow: scoreEntryGridRow }}
 					>
 						<ScoreEntry
-							teamALabel={TEAM_LABELS[0]}
-							teamBLabel={TEAM_LABELS[1]}
 							disabled={completed}
 							onSubmitScore={handleScoreSubmit}
 							submitError={submitError}
-							groupLabel={`第 ${match.courtNumber} 場地比分`}
+							groupLabel={t("scoreGroup", { number: match.courtNumber })}
 						/>
 					</div>
 					{isDoubles && <div style={{ gridColumn: "1 / 3", gridRow: 5 }}>{renderTeamLabel("b")}</div>}
@@ -340,7 +333,7 @@ export function CourtCard({
 									    比照 renderTeamLabel 既有的「勝」Badge。 */}
 									{match.winner === "draw" && (
 										<Badge variant="outline" className="border-current bg-transparent text-current">
-											{DRAW_LABEL}
+											{tLabels("draw")}
 										</Badge>
 									)}
 								</div>

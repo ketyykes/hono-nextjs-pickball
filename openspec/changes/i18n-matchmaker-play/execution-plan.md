@@ -225,7 +225,7 @@ k. **不得新增或升級任何相依**。以下路徑不得改動：
 
    需要改動時回報 `BLOCKED`。
 
-l. **既有測試檔只允許改 design「既有測試檔變動清單」的 6 項**，且各項只能做表內描述的改動。
+l. **既有測試檔只允許改 design「既有測試檔變動清單」的 7 項**（第 7 項為第 1 輪 verify 授權追加），且各項只能做表內描述的改動。
    - 既有 it／test 的名稱一律不得修改，唯一的例外是第 1 項。
    - 中文文案逐字不變：`zh-TW.json` 的值與 `git show main:<原檔>` 的字面量相同；帶參數者渲染後相同。
    - 英文以 design「英文文案」表逐字為準。
@@ -273,7 +273,7 @@ p. 派出 subagent 之後不可結束回合。脈絡將盡時，在派下一組*
     - 設 `timeZone`、用 `useFormatter`。
     - 把 page 改成 server 外框。
     - 把 hook 訊息放進 `errors`。
-  - [ ] 既有測試檔的變動 ⊆ design 清單 6 項，且各項只改表內所述
+  - [ ] 既有測試檔的變動 ⊆ design 清單 7 項（第 7 項為第 1 輪 verify 授權追加），且各項只改表內所述
   - [ ] 英文譯文與 design「英文文案」表、術語表、「新譯名」一致；`en` 與 `zh-TW` 的 key 集合與 ICU 參數一致；zh 值與原字面量逐字相同
 - **SHALL NOT**：評論命名與結構。
 
@@ -303,7 +303,7 @@ p. 派出 subagent 之後不可結束回合。脈絡將盡時，在派下一組*
   - [ ] 同一個中文標籤只對應一個 key（例如「取消」在 `players.form`、`players.list`、`players.reset` 各一份，屬刻意分屬不同元件，但不得有兩個 namespace 都定義隊名或性別）
   - [ ] `matchmakerLabels` 的 key 命名可直接給 L6 沿用；`nextjs-pickball/CLAUDE.md` 已記載
   - [ ] `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball diff main...HEAD --stat` ⊆ proposal Impact；主 spec、schemas、`docs/`、lockfile、`packages/` 皆無改動
-  - [ ] 前端單元測試檔數＝基線＋12、i18n project E2E＝基線＋7（見 tasks 7.2、7.5）；既有測試檔只動 design 清單的 6 項
+  - [ ] 前端單元測試檔數＝基線＋13（apply 期 C 組追加 `PlayerRoster.zh.test.tsx`）、i18n project E2E＝基線＋7（見 tasks 7.2、7.5）；既有測試檔只動 design 清單的 7 項（第 7 項為第 1 輪 verify 授權追加）
 - **SHALL NOT**：重審單一 task 的細節。
 
 ## Escalation

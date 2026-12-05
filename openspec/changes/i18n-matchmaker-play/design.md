@@ -74,7 +74,7 @@
   - `PlayerStatsTable` 11、`PrintSheet` 1、`RemoteHistoryView` 1、`RemoteStatsContent` 2、`RosterCsvImportSection` 7（以上皆 `.tsx`）
   - `local-import-view.ts` 30
 - `lib/matchmaker/`，L6 共 6 檔：`export-scene` 6、`history-csv` 11、`print-guard` 1、`remote-transfer` 8、`roster-csv` 12、`scene-canvas` 3。
-- `lib/matchmaker/scoreboard-binding.ts` 2（第 14 行 `MISSING_PLAYER_NAME`、第 233 行 `TARGET_SCORE_LOCKED_REASON`）：第 14 行由 L4 改為匯入 `lib/scoreboard/missing-player.ts` 的同名常數；第 233 行本棒不改，列為永久逐檔項目（Wave 3 裁定，見 Open Questions 2）。
+- `lib/matchmaker/scoreboard-binding.ts` 1（第 233 行 `TARGET_SCORE_LOCKED_REASON`；propose 時另有第 14 行 `MISSING_PLAYER_NAME`，L4 已改為第 3 行匯入 `lib/scoreboard/missing-player.ts` 的同名常數，apply 1.2 實測）：第 233 行本棒不改，列為永久逐檔項目（Wave 3 裁定，見 Open Questions 2）。
 
 ## Goals
 
@@ -244,14 +244,14 @@ matchmaker: ["sync", "errors", "matchmakerNav", "matchmakerLabels", "matchStage"
 
 **Rationale**
 
-- 主 spec `round-lifecycle`「開始計分後鎖定本輪目標分數」明文規定「輸出為布林值與鎖定原因」，Scenario 也斷言 `reason`。要刪欄位必須 MODIFIED 該 Requirement，但它的本文長 1619 字，遠超 strict validate 的 500 字上限，得先拆分這條 Requirement，屬於另一個 change 的規模（runbook 已列入後續候選）。
+- 主 spec `round-lifecycle`「開始計分後鎖定本輪目標分數」明文規定「輸出為布林值與鎖定原因」，Scenario 也斷言 `reason`。要刪欄位必須 MODIFIED 該 Requirement，屬於另一個 change 的規模（runbook 已列入後續候選）。openspec 1.17.0 只對 ADDED 檢查 500 字，MODIFIED 不檢查，字數不是障礙。
 - `RoundControls` 對計時鎖定本來就只看 `locked`、自帶文案（見該檔第 294 行的註解），目標分數比照同一種做法。
 - 顯示端改用自己的 key 後，`reason` 不再出現在畫面上；它和 `labels.ts` 一樣只是 zh-TW 參考值。
 
 **Alternatives considered**
 
 - 等 `reason` 改成 key 再接：要先改 `scoreboard-binding.ts` 的回傳形狀與主 spec，同上，不在本批範圍。
-- 本棒刪除 `reason` 欄位與 `TARGET_SCORE_LOCKED_REASON`，讓該檔不再含漢字（L4 propose D6 的建議）：Wave 3 裁定不採用。除了上述主 spec 字數問題，`scoreboard-binding.test.ts` 有 8 處 `result.reason` 斷言要刪，違反「斷言不變」原則。
+- 本棒刪除 `reason` 欄位與 `TARGET_SCORE_LOCKED_REASON`，讓該檔不再含漢字（L4 propose D6 的建議）：Wave 3 裁定不採用。理由只剩 `scoreboard-binding.test.ts` 有 8 處 `result.reason` 斷言要刪，違反「斷言不變」原則。
 
 ### Decision: 英文單複數與插值
 
@@ -265,17 +265,19 @@ matchmaker: ["sync", "errors", "matchmakerNav", "matchmakerLabels", "matchStage"
   - 損毀筆數
 - 人數不足說明的對戰方式用 `{format, select, singles {…} other {…}}`，參數只放語言中立值（L3 交接）。
 - 場地編號 `{number}`、刪除確認 `{name}`、換人 `{name}` 用一般插值。
-- 比分欄位標籤 `{team}` 傳入已翻譯的隊名：`ScoreEntry` 的 props 本來就是隊名字串，不改元件介面。
+- 比分欄位標籤以 `{team, select, teamA {…} other {…}}` 取字，`team` 只傳列舉值 `teamA`／`teamB`。`ScoreEntry` 移除 `teamALabel`／`teamBLabel` 兩個 props（只有 `CourtCard` 使用、沒有獨立測試檔），由元件依欄位位置傳入列舉值。
 - 強度一律以 `rating.toFixed(2)` 的**字串**傳給 `{rating}`，不讓 ICU 以數字格式化。若用 `{rating, number}`，`3.00` 會變成 `3`。
-- 性別摘要 `matchmakerLabels.playerSummary` 為 `{gender} · 強度 {rating}`，PlayerCard 與 PlayerTile 共用，`gender` 傳入已翻譯的性別。
+- 性別摘要 `matchmakerLabels.playerSummary` 為 `{gender, select, male {男} female {女} other {其他}} · 強度 {rating}`，PlayerCard 與 PlayerTile 共用，`gender` 只傳列舉值 `male`／`female`／`other`。
 - 快速帶入按鈕的文字是「級別名稱＋半形空白＋兩位小數分數」，兩語系格式相同且由 spec 固定（既有 `PlayerForm.test.tsx` 以 `split(" ")` 解析）。這是標籤與數值並列，不是句子，元件以 `` `${t("form.presetBeginner")} ${value.toFixed(2)}` `` 組合，不另立含 `{rating}` 的 ICU key。
 
 **Rationale**：runbook 規定英文單複數一律用 ICU、不得以字串相加拼句。zh 用簡單參數讓輸出不變，既有中文測試（例如 `getByText(/4 人/)`）照樣綠。
 
+**apply 期修訂（2026-12-05，leader）**：`scoreEntry.teamScore` 與 `matchmakerLabels.playerSummary` 原定把已翻譯的隊名、性別當 `{team}`／`{gender}` 參數傳入，改為列舉值配 ICU `select`。依據是 L4 verify 第 1 輪的教訓（runbook「L4 留給後續各棒」：不要把已翻譯的字串當參數拼句，需要依列舉切換文字時傳列舉值配 `select`），coordinator 派工時要求預先避開。代價是隊名與性別在 `matchmakerLabels` 內各多一份（`team.*`／`gender.*` 給獨立顯示，`select` 分支給句中），兩者的一致性由英文測試以 `team.*`／`gender.*` 的值比對 `select` 渲染結果綁住。
+
 **Alternatives considered**
 
 - 以 `t("rating")` 與 JSX 空白組字：英文語序固定，但仍是拼字串，審查難以判斷。
-- 隊名改用 `{team, select, teamA {…} other {…}}`：要改 `ScoreEntry` 的 props，且同一份隊名會在翻譯檔出現兩次。
+- 隊名以已翻譯字串傳入 `{team}`（propose 時的原選擇）：apply 期依 L4 verify 教訓改採 `select`，見上方「apply 期修訂」。
 
 ### Decision: 分級表提示用 `t.rich`
 
@@ -355,7 +357,7 @@ matchmaker: ["sync", "errors", "matchmakerNav", "matchmakerLabels", "matchStage"
 
 **Choice**（依 Wave 3 裁定定案）
 
-- **刪除四項**：`app/[locale]/matchmaker/page.tsx`、`players/page.tsx`、`hooks/useRoundStore.ts`、`hooks/useRemoteRoundStore.ts`。
+- **刪除四項**：`app/[locale]/matchmaker/page.tsx`、`players/page.tsx`、`hooks/useRoundStore.ts`、`hooks/useRemoteRoundStore.ts`。兩支 hook 的項目在 A 組翻完後即成為過期項目（既有守門會擋），apply 時於 A 組先刪，其餘兩項在 5.4 刪。
 - **`nextjs-pickball/components/matchmaker/` 收窄**：改為上方盤點列出的 18 個逐檔項目，`removeIn: "i18n-matchmaker-data"`，reason 沿用原目錄項目的說法。
 - **`nextjs-pickball/lib/matchmaker/` 收窄**，分三類：
   - L6 的 6 個逐檔項目：`removeIn: "i18n-matchmaker-data"`。
@@ -395,15 +397,20 @@ matchmaker: ["sync", "errors", "matchmakerNav", "matchmakerLabels", "matchStage"
 
 ### Decision: delta 只落在四個 capability
 
-**Choice**：delta 寫在 `i18n`、`round-lifecycle`、`match-stage`、`player-roster`。runbook 列的 `match-allocation`、`match-rating` 不寫 delta。
+**Choice**：delta 寫在 `i18n`、`round-lifecycle`、`match-stage`、`player-roster`（match-stage 另含三條 MODIFIED）。runbook 列的 `match-allocation`、`match-rating` 不寫 delta。
 
 **Rationale**
 
 - `match-allocation` 只規範配對引擎與標示的判定（`pairing.ts`），組成標示的**顯示**屬 `match-stage`「雙打場地的 2x2 色塊呈現」。
 - `match-rating`「邊界 clamp 與觸界標示」明文寫「顯示本身不屬本 capability」，觸頂、觸底標示的顯示屬 `match-stage`「強度分數觸頂與觸底標示」。
 - 兩者的英文呈現都寫在 `match-stage` 的 ADDED。
-- delta 以 ADDED 為主，只在兩處必須改原文時用 MODIFIED：i18n 的 namespace 登記、round-lifecycle 的 hooks 訊息。
-- 兩條 MODIFIED 都以 python 逐行比對主 spec，見 tasks 1.2 ①。
+- delta 以 ADDED 為主，只在必須改原文時用 MODIFIED，共五條，各自理由：
+  - i18n「client 元件只收到所需的 namespace」：matchmaker 範圍追加五個 namespace。
+  - round-lifecycle「回合操作的失敗訊息依語系呈現」：hooks 自組失敗改帶 `roundStore` key。
+  - match-stage「計時器顯示與時間到提示」：時間到文案來源由 `labels.ts` 的 `ROUND_TIMER_EXPIRED_MESSAGE` 改為翻譯檔，否則與本棒 ADDED 的 SHALL NOT 匯入互相矛盾。
+  - match-stage「目標分數選擇器」：鎖定原因改取 `matchStage.controls.targetScoreLocked`（鎖定與否仍委派純函式）。
+  - match-stage「對戰頁路由與 matchmaker 區段動線」：常數 `MATCHMAKER_SECTION_LABELS` 已改名 `MATCHMAKER_SECTION_LABEL_KEYS`。
+- 五條 MODIFIED 一律以主 spec 原文為底、只改必要的句子，並以 python difflib 逐行比對。
 
 **Alternatives considered**
 
@@ -436,7 +443,7 @@ matchmaker: ["sync", "errors", "matchmakerNav", "matchmakerLabels", "matchStage"
 | `doublesComposition.general` | 一般雙打 | Open doubles |
 | `draw` | 平手 | Draw |
 | `gender.male`／`female`／`other` | 男／女／其他 | Male／Female／Other |
-| `playerSummary` | `{gender} · 強度 {rating}` | `{gender} · Rating {rating}` |
+| `playerSummary` | `{gender, select, male {男} female {女} other {其他}} · 強度 {rating}` | `{gender, select, male {Male} female {Female} other {Other}} · Rating {rating}` |
 
 ### `matchStage`
 
@@ -468,7 +475,7 @@ matchmaker: ["sync", "errors", "matchmakerNav", "matchmakerLabels", "matchStage"
 | `court.noCandidate` | 無可換之人 | No one to swap in |
 | `court.swapTrigger` | `替 {name} 換人` | `Swap out {name}` |
 | `court.swapTriggerNoCandidate` | `替 {name} 換人（無可換之人）` | `Swap out {name} (no one to swap in)` |
-| `scoreEntry.teamScore` | `{team}比分` | `{team} score` |
+| `scoreEntry.teamScore` | `{team, select, teamA {第一隊} other {第二隊}}比分` | `{team, select, teamA {Team 1} other {Team 2}} score` |
 | `scoreEntry.submit` | 送出比分 | Submit score |
 | `tile.atUpperBound`／`atLowerBound` | 已達上限／已達下限 | At max／At min |
 | `resting.title` | 休息名單 | Resting players |
@@ -518,7 +525,7 @@ zh 的數量一律用簡單參數（`{count}`、`{minutes}`、`{required}`、`{a
 | `form.presetBeginner` | 新手 | Beginner |
 | `form.presetLowerIntermediate` | 初中階 | Lower Intermediate |
 | `form.presetSemiPro` | 半職業 | Semi-Pro |
-| `form.levelsHint` | `第一次不知道填多少？可參考<link>實力分級表<srOnly>（另開分頁）</srOnly></link>估個起點，之後會依比賽勝負自動調整` | `Not sure what to enter? Use the <link>skill level chart<srOnly> (opens in a new tab)</srOnly></link> to pick a starting point. It adjusts automatically based on match results.` |
+| `form.levelsHint` | `第一次不知道填多少？可參考<link>實力分級表<srOnly>（另開分頁）</srOnly></link>估個起點，之後會依比賽勝負自動調整` | `Not sure what to enter? Use the <link>skill level chart<srOnly> (opens in a new tab)</srOnly></link> to pick a starting point. Your rating then adjusts automatically based on match results.` |
 | `form.errorName` | 請輸入姓名，不可留空或僅有空白字元 | Enter a name. It can't be empty or only spaces. |
 | `form.errorRatingRange` | 強度分數需介於 1.00 至 8.00 之間，請重新輸入 | Rating must be between 1.00 and 8.00. Please enter it again. |
 | `form.errorRatingNotNumber` | 強度分數需為數字，請重新輸入 | Rating must be a number. Please enter it again. |
@@ -549,7 +556,7 @@ zh 的數量一律用簡單參數（`{count}`、`{minutes}`、`{required}`、`{a
 **zh 寫法的注意事項**
 
 - zh 的數量用簡單參數，渲染結果與原字面量逐字相同。
-- `{gender}`、`{team}`、`{name}` 的值由元件傳入，參數名稱兩語系相同。
+- `{gender}`、`{team}` 為列舉值配 `select`（不傳已翻譯字串）；`{name}` 為使用者輸入的姓名；參數名稱兩語系相同。
 - `form.levelsHint` 的標籤 `<link>`、`<srOnly>` 兩語系相同。
 
 **E2E 樣本的選擇**：HTML 序列化樣本選 `matchStage.page.description` 與 `roundStore.cloudNotReady` 的英文值。兩者都不含引號、撇號、角括號與 `&`，序列化進 RSC payload 時不會被跳脫。
@@ -597,6 +604,7 @@ zh 的數量一律用簡單參數（`{count}`、`{minutes}`、`{required}`、`{a
 | 4 | `nextjs-pickball/hooks/useRemoteRoundStore.test.tsx` | — | 檔尾新增一個 it「雲端回合 store 自組的失敗回傳 roundStore 的 key 而非中文訊息」。既有 it 與 harness 零修改 | 雲端 store 的 fetch 替身與 `mountSynced`、`onDeferred` harness 共約 150 行，另開新檔要整段複製。本檔以 `ReturnType<…>` 標注型別，不受放寬影響 |
 | 5 | `nextjs-pickball/app/[locale]/matchmaker/page.errors.test.tsx` | ② ③ | (a) `generateOverride` 的型別標注由 `null \| { ok: false; code: string; message: string }` 改為再聯集 `{ ok: false; code: string; messageKey: "cloudNotReady" \| … }`。(b) 新增一個 it「hooks 自組的失敗依語系顯示 roundStore 的文案」。既有四個 it 零修改（「沒有錯誤碼的失敗在英文語系仍顯示原訊息」仍以中文 message 驗證 `describeError` 的退回路徑，照樣綠） | 本檔已有 `setTestLocale("en")`，以 data-testid 操作替身，不依賴中文。但 override 的型別容不下 `messageKey`。新 it 沿用同檔替身，避免複製約 200 行 |
 | 6 | `nextjs-pickball/tests/e2e/i18n/routing.spec.ts` | ① | test「英文語系的實力分級表連結帶 /en 前綴」（第 138～147 行）的三處中文查詢改用英文值：`getByRole("button", { name: en.players.page.add, exact: true })`、`getByRole("dialog", { name: en.players.dialog.addTitle })`，連結以 `en.players.form.levelsHint` 中 `<link>` 與 `<srOnly>` 之間的文字建立正規式查找。href、target 斷言與 test 名稱不動 | 該 test 在 `/en/matchmaker/players` 以「新增參賽者」「實力分級表」查元素，翻譯後必失敗（L2 交接提醒的同一類問題）。檔案已 `import en from "@/messages/en.json"` |
+| 7 | `nextjs-pickball/tests/e2e/specs/visual-export.spec.ts` | ① | 列印 media 下的區段導覽斷言，改以 `nav[data-section-nav="matchmaker"]` 定位並先 `toHaveCount(1)` 再 `toBeHidden()`；其餘斷言與 test 名稱零修改 | 類別為定位方式。原先以會翻譯的 `aria-label`（中文）定位，英文化後選擇器對不到元素，`toBeHidden()` 會在元素不存在時空洞通過 |
 
 **已檢查、確認不受影響**（zh 文案逐字不變，或不依賴文案）：
 
@@ -649,6 +657,7 @@ zh 的數量一律用簡單參數（`{count}`、`{minutes}`、`{required}`、`{a
 
 - [Risk] 英文字串較長，`RoundControls` 的按鈕列（Generate round、Reset and reshuffle）與換人觸發器在 320px 寬時可能換行或溢出。
   → Mitigation：E2E 檢查 `scrollWidth`。全瀏覽器 gate 若失敗，以 CSS（`flex-wrap`、`min-w-0`、`truncate`）修正，不縮短譯文。
+  → 已處置（verify C1）：計時 radiogroup 的四顆按鈕英文約 376px，已於 `RoundControls.tsx` 加 `flex-wrap`；區段導覽 `MatchmakerTabs` 的五個英文分頁在 320px 右緣 368px，也是溢出來源，已加 `flex-wrap`（不用 `overflow-x-auto`，避免分頁藏在畫面外；每個連結自帶 `border-b-2`，換行不會錯位）。`ScoreEntry` 的「Submit score」在 320 寬超出群組 1.5px，已加 `shrink-0` 與 `min-w-0`。對戰方式與目標分數兩個 radiogroup 的選項短，不加。以 E2E（合併前 gate）驗收。區段導覽加 `flex-wrap` 後，中文在 337px 以下也會把「統計」換到第二列（中文分頁合計 290px、320 寬可用 288px）；低於 match-stage 主 spec 支援下限 390px，版面正常且文字不變，接受。
 - [Risk] 巢狀 provider 漏列 namespace 時，單元測試抓不到：全域替身直接讀完整翻譯檔。
   → Mitigation：`matchmaker-play.spec.ts` 以 HTTP 檢查 `/en/matchmaker`、`/en/matchmaker/players` 的 HTML 含新 namespace 的樣本（L2 交接）。
 - [Risk] `t.rich` 的 `<srOnly>` 標籤名或巢狀寫法，在 `icuArgumentNames` 自寫解析器下被誤判為參數。
@@ -678,8 +687,61 @@ R9 持久化盤點：本棒範圍內沒有被存進 LocalStorage／D1 的 UI 文
 1～5 已依 runbook「Wave 3 交叉檢查與裁定」（2026-12-05）全部結案，結論如下。
 
 1. **【結案】`round-storage.ts`、`storage.ts` 的 `console.warn`**：開發者 log 維持中文，兩檔列為允許清單 `removeIn: null` 的逐檔永久項目（與 L4 的 `lib/scoreboard/{storage,match-slots}.ts` 一致）。見 Decision「允許清單的最終狀態」。
-2. **【結案】`lib/matchmaker/scoreboard-binding.ts` 的收尾**：採本棒立場。該檔列為逐檔永久項目（主 spec `round-lifecycle`「開始計分後鎖定本輪目標分數」要求輸出中文鎖定原因，該 Requirement 本文 1619 字，無法在 strict 下 MODIFIED）；`RoundControls` 改顯示 `controls.targetScoreLocked`。本棒不刪 `reason` 與 `TARGET_SCORE_LOCKED_REASON`，`scoreboard-binding.test.ts` 不動。L4 只把「已離開名單」常數移到 `lib/scoreboard/missing-player.ts`；L6 不處理該檔項目、不得假設該檔已無漢字。刪 `reason` 欄位列為後續候選。
+2. **【結案】`lib/matchmaker/scoreboard-binding.ts` 的收尾**：採本棒立場。該檔列為逐檔永久項目（主 spec `round-lifecycle`「開始計分後鎖定本輪目標分數」要求輸出中文鎖定原因；openspec 1.17.0 只對 ADDED 檢查 500 字，MODIFIED 不受限，故字數不是理由）；`RoundControls` 改顯示 `controls.targetScoreLocked`。本棒不刪 `reason` 與 `TARGET_SCORE_LOCKED_REASON`，`scoreboard-binding.test.ts` 不動。L4 只把「已離開名單」常數移到 `lib/scoreboard/missing-player.ts`；L6 不處理該檔項目、不得假設該檔已無漢字。刪 `reason` 欄位列為後續候選，理由只剩 `scoreboard-binding.test.ts` 的 8 處 `reason` 斷言要同步改。
 3. **【結案】合併順序**：固定 L4 → L5 → L6 → L7 → L8 → L9。本棒 tasks 1.2 以 L4 封存後的主 spec 與 `main` 現況重寫 delta 與盤點；前提不成立（L4 尚未合併封存，或形狀與 design「跨棒協調」不符）就 BLOCKED 回報。
 4. **【結案】「client 元件只收到所需的 namespace」本文字數**：全波採 L7 結構，本文只寫原則、不逐項列範圍，範圍清單放在 Scenario「登記的範圍」；第一個合併的 L4 改本文結構，本棒只在該 Scenario 的 `matchmaker` 追加五個 namespace 並新增自己的 Scenario。`client-namespaces.test.ts` 的 it 名稱不寫數量：「matchmaker 範圍含 sync、errors 與對戰分配各頁的 namespace，其他範圍不含 errors」，由本棒改名，L6 不再改名。本 delta 已以 L4 改完後的形狀撰寫（本文 415 字）。
 5. **【結案】新譯名**：已整合進 runbook 術語表「Wave 3 追加」；術語整合裁定確認本棒譯名皆不需改（「一般雙打」為 Open doubles、「實力分級表」為 skill level chart、實力分級名稱由本棒的 `skillLevelsEn` 建立、L7 沿用）。
-6. （apply 期回填）tasks 1.2 對齊結果、1.3 Context7 查證結論。
+6. **apply 期對齊與查證（2026-12-05，leader）**
+   - **1.2 對齊 main**：`main@2c0fa65` 的 log 確認 L4 已合併（`3446e89`）並封存（`eb7990d`），L6、L7、L8 皆未合併，前提成立。
+     - ① 兩條 MODIFIED 以 python 逐行比對 L4 封存後的主 spec：i18n「client 元件只收到所需的 namespace」只差「登記的範圍」的 matchmaker 成員、「errors 只登記在對戰分配範圍」的 THEN 與 it 名稱、新增 Scenario「對戰頁與參賽者頁的翻譯只進入對戰分配區段的頁面」三處；round-lifecycle「回合操作的失敗訊息依語系呈現」只差本文 hooks 一句與新增三個 Scenario。主 spec 的 Scenario 皆未遺失；本文字數 415、456（≤ 500）。delta 已是 L4 封存後的形狀，不需重寫。
+     - ② 跨棒檔案與「跨棒協調」表相符：`client-namespaces.ts` 的 `scoreboard` 為 `["sync","scoreboard","recording"]`、`client-namespaces-scoreboard.test.ts` 存在、`client-namespaces.test.ts` 的 matchmaker it 仍為舊名；允許清單的兩個 matchmaker 目錄項目與四個 `removeIn: "i18n-matchmaker-play"` 項目仍在；`scoreboard-binding.ts` 第 3 行匯入 `MISSING_PLAYER_NAME`、第 233 行仍為 `TARGET_SCORE_LOCKED_REASON`、`reason` 欄位仍在（`scoreboard-binding.test.ts` 8 處 `reason` 斷言）；翻譯檔無本棒五個 namespace；`data/guide/` 只有 `skillLevels.ts`／`.test.ts`；L6 的 18＋6 個檔案與漢字行數與盤點相同。
+     - ③ AST 盤點（`/tmp/l5ast.cjs`）重算：本棒 20 檔與 `round-storage`、`storage`、`skillLevels` 的行數與行號與盤點表完全相同；唯一漂移為 `scoreboard-binding.ts` 由 2 行降為 1 行（L4 所致，已更新上方說明）。
+     - ④ Open Questions 1～5 的結案內容與 `main` 實況一致。
+   - **1.3 Context7 查證**（`/amannn/next-intl`，文件為現行版，非 4.16.3 專屬索引）：
+     - ① `t.rich` 標籤可任意巢狀；暫存測試以 `createTranslator` 渲染 `levelsHint` 兩語系，DOM 為 `<a>…<span class="sr-only">…</span></a>`，與現況結構相同。
+     - ② plural 先比對 `=value` 再依 `Intl.PluralRules`；實測 `insufficientPlayers` 在 available 0／1／3 依序走 `=0`／`one`／`other`，`restCount` 1／3、`timerOption` 10 皆正確；zh 簡單參數渲染與原字面量相同。
+     - ③ `icuArgumentNames(levelsHint)` 兩語系皆為空集合；`insufficientPlayers` 兩語系皆為 `{available, format, required}`；`restCount` 兩語系皆為 `{count}`。與 design 相同。
+     - 附帶發現：`timerOption` 的 `minutes` 傳字串 `"10"` 時 `createTranslator` 不丟錯、仍輸出「10 minutes」。execution-plan B 組 mutation「計時選項的 minutes 傳成字串」對 10／15／20 屬等價變異，預期維持綠；Stage 2 以此判讀，不視為守門缺口。
+
+7. **【結案】`players.form.levelsHint` 英文第二句的先行詞**（2026-12-05，C 組 Stage 2 提出）：英文 `It adjusts automatically based on…` 的 `It` 可能被讀成「分級表會自動調整」，中文原意是強度分數會自動調整。此句是本 design 文案表的逐字值，apply 期未改；若要改（例如 `Your rating then adjusts automatically…`）需修訂 design 文案表與 en.json，`PlayerForm.en.test.tsx` 期望值取自 en.json，不需改測試。
+   - 結案（coordinator 裁定）：英文第二句改為 `Your rating then adjusts automatically based on match results.`，已同步 design 文案表與 `messages/en.json`；`PlayerForm.en.test.tsx` 與 E2E 皆讀 en.json，不需改。
+8. **【結案】列印時區段導覽的隱藏選擇器綁著中文 aria-label**（2026-12-05，D 組 Stage 2 提出）：`app/globals.css` 以 `nav[aria-label="對戰分配區段導覽"]` 在列印時隱藏區段導覽；A 組把 `MatchmakerTabs` 的 `aria-label` 改為 `matchmakerNav.ariaLabel` 後，英文頁（`Matchmaker sections`）列印時區段導覽不會隱藏，違反主 spec `visual-export`「全站導覽 MUST 隱藏」。本棒盤點未列 `globals.css`，屬本棒造成的回歸，故於 D 組修正：nav 加 `data-section-nav="matchmaker"`，CSS 改用它（`ccfd067`、`8ccaf01`），不改 spec（行為回到主 spec 要求）。既有中文 E2E `visual-export.spec.ts:390` 仍以 `nav[aria-label="對戰分配區段導覽"]` 定位 nav，中文頁可命中，未改；英文列印沒有 E2E，是否在合併前 gate 補一條由 coordinator 決定。結案：第 1 輪 verify 由 coordinator 授權修改 `visual-export.spec.ts`（改以 `nav[data-section-nav="matchmaker"]` 定位並先 `toHaveCount(1)`，既有測試檔變動清單第 7 項）。
+9. **【結案】W1：主 spec 與本棒 ADDED 的文案來源敘述矛盾**：主 spec `match-stage`「計時器顯示與時間到提示」原寫時間到文案取自 `labels.ts` 的 `ROUND_TIMER_EXPIRED_MESSAGE`，與本棒 ADDED「`RoundTimerBanner` SHALL NOT 匯入它」並存會互相矛盾，已改以 MODIFIED 處理（第 1 輪 verify 另追加「目標分數選擇器」與「對戰頁路由與 matchmaker 區段動線」兩條 MODIFIED；本文改指 `matchStage.timer.expiredTitle`／`expiredMessage`，9 個 Scenario 全數保留，僅「時間到顯示大字」一條的 THEN 改指翻譯 key）。`match-stage` 其餘 Requirement、`player-roster`、`round-lifecycle`、`i18n` 的主 spec 無其他「取自 labels.ts 常數」而本棒已改翻譯檔的敘述（`round-lifecycle` 的 `TARGET_SCORE_LOCKED_REASON` 屬 Open Questions 2，本棒刻意保留）。後續候選（維持 Non-Goal，本棒不做）：`labels.ts` 的 JSDoc 已過時；`SWAP_PLAYER_LABEL`、`SWAP_PLAYER_NO_CANDIDATE_LABEL`、`ROUND_TIMER_OFF_LABEL` 三個常數已無使用者。
+
+## Verify 處置紀錄
+
+### 第 1 輪（1／3／4）
+
+- **C1（critical，版面）** 英文計時 radiogroup 約 376px，375／320 寬度整頁水平捲動。處置：加 `flex-wrap`（`21a181a`）。
+- **W1、W3、S1、S2、S4（文件）** 目標分數選擇器 MODIFIED、test-plan 補三節 MODIFIED、「1619 字」說法更正、區段動線常數更名 MODIFIED、player-roster Scenario 的 GIVEN 對齊 E2E。處置：修正（`bc2fcc1`）。
+- **W2、S3（E2E）** 溢出掃描選擇器加 `a`；`visual-export.spec.ts` 改以 `data-section-nav` 定位（既有測試變動第 7 項，coordinator 授權）。處置：修正（`fe4e850`）。
+
+### 第 2 輪（1／1／2）
+
+- **C1（critical，版面）** 英文區段導覽五個分頁在 320px 溢出；**S3** `ScoreEntry` 英文 320 寬「Submit score」超出群組。處置：導覽加 `flex-wrap`、按鈕 `shrink-0` 與欄位 `min-w-0`（`bfe15e3`）。
+- **W1、S1、S2（文件）** Decision 改列五條 MODIFIED 與理由、OQ8 結案、test-plan 溢出斷言描述補 `a`。處置：修正（`991cefe`）。
+
+### 第 3 輪（0／0／3）
+
+- **S1** 區段導覽 `flex-wrap` 對中文 337px 以下的影響未記載。處置：design Risks 與 proposal 補但書。
+- **S2** proposal 的 i18n ADDED 名稱與條數不符、Impact 漏列改動檔。處置：修正。
+- **S3** tasks／execution-plan 的「design 清單 6 項」未計入第 7 項。處置：改為 7 項並註明（本次 docs commit）。
+
+### 第 4 輪（0／0／3，皆文件）
+
+- S1 test-plan 引用不存在的 tasks §8 → 改為 7.6 ①。
+- S2 proposal、overview 的 What Changes 補列 `data-section-nav` 列印隱藏、`visual-export.spec.ts` 定位與英文窄螢幕換行。
+- S3 tasks 7.4、7.5 歷史紀錄後各加「後續更新」一行（不改寫原紀錄）。
+- 以上由 coordinator 直接修正，只改文件，不影響 E2E gate。
+
+### 不改的項目
+
+- `labels.ts` 的 JSDoc 過時與三個無使用者常數：屬 Non-Goal，列後續候選。
+- `droppedNotice` 英文 one／other 無渲染斷言：7.4 機械渲染已確認，純呈現。
+- en 對稱值互換測不到：期望值取自 en.json 的固有限制，中文側有字面量斷言。
+- `PlayerForm` namespace 粒度：風格差異，功能無誤。
+- `describeRoundFailure` 在 `page.tsx`：`page.errors.test.tsx` 完整守住，出現第二個使用者再抽。
+- `ScoreEntry` 英文 320 寬輸入框超出自身欄 0.7px：落在間距內，不重疊。
+- 主 spec 中未綁來源的「顯示繁體中文…」敘述：讀為 zh-TW 語系，不 MODIFIED。
+
+verify 各輪：1／3／4 → 1／1／2 → 0／0／3。
