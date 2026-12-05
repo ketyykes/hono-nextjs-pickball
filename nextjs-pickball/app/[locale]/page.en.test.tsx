@@ -30,10 +30,12 @@ describe("首頁（英文語系）", () => {
 		for (const fragment of cjkFragments(container.textContent ?? "")) {
 			violations.push(`textContent：${fragment}`);
 		}
-		for (const element of container.querySelectorAll("[aria-label]")) {
-			const label = element.getAttribute("aria-label") ?? "";
-			if (CJK_PATTERN.test(label)) {
-				violations.push(`aria-label：${label}`);
+		for (const element of container.querySelectorAll("[aria-label], [title], [alt]")) {
+			for (const attribute of ["aria-label", "title", "alt"]) {
+				const value = element.getAttribute(attribute) ?? "";
+				if (CJK_PATTERN.test(value)) {
+					violations.push(`${attribute}：${value}`);
+				}
 			}
 		}
 
@@ -61,6 +63,16 @@ describe("首頁（英文語系）", () => {
 		]);
 
 		expect(container.querySelector("footer")?.textContent).toBe(guide.footer);
+
+		// 結論三張卡的標題依序為英文翻譯
+		const conclusionCardTitles = Array.from(
+			container.querySelectorAll("h2")[3].parentElement?.querySelectorAll(".grid > div > div:nth-child(2)") ?? [],
+		).map((title) => title.textContent);
+		expect(conclusionCardTitles).toEqual([
+			guide.conclusion.serveTitle,
+			guide.conclusion.bounceTitle,
+			guide.conclusion.kitchenTitle,
+		]);
 
 		// Part 01 五段的標題取自英文翻譯
 		const sectionTitles = {

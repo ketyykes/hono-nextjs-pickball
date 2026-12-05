@@ -28,32 +28,19 @@ import { TwMarketSection } from "./TwMarketSection";
 
 const guide = enMessages.guide;
 
-// 每個術語說明各取一個特徵片段：只和英文模組自己比對，標題與說明一起錯位或兩則說明互換時抓不到
-const EXPECTED_SHOT_DESCRIPTION_HINTS = [
-	"before it bounces",
-	"arcs into",
-	"from deep in the court",
-	"high shot",
-	"overhead",
-	"fast, flat",
-	"third shot",
-	"after it bounces",
-	"forward",
-	"backward",
-];
-
-const EXPECTED_SHOT_TITLES = [
-	"Volley",
-	"Dink",
-	"Drop Shot",
-	"Lob",
-	"Smash",
-	"Drive",
-	"Third Shot Drop",
-	"Groundstroke",
-	"Topspin",
-	"Backspin",
-];
+// 每個術語說明各取一個特徵片段，以英文名稱為 key：它守的是英文模組內兩則說明互換
+const EXPECTED_SHOT_DESCRIPTION_HINTS: Record<string, string> = {
+	Volley: "before it bounces",
+	Dink: "arcs into",
+	"Drop Shot": "from deep in the court",
+	Lob: "high shot",
+	Smash: "overhead",
+	Drive: "fast, flat",
+	"Third Shot Drop": "third shot",
+	Groundstroke: "after it bounces",
+	Topspin: "forward",
+	Backspin: "backward",
+};
 
 /** 段落外框：以 id 錨點定位，不用可翻譯文字當 selector */
 function sectionOf(container: HTMLElement, id: string): HTMLElement {
@@ -108,11 +95,12 @@ describe("指南段落（英文語系）", () => {
 		// 依索引比對：標題與說明各自對得上同一筆，兩筆對調或錯位都會抓到
 		cards.forEach((card, index) => {
 			const term = shotTermsEn[index];
-			expect(card.children[0].textContent, `第 ${index} 張卡片標題`).toBe(EXPECTED_SHOT_TITLES[index]);
+			// 中文模組的 english 是兩語系共用的識別欄位，標題以它為準
+			expect(card.children[0].textContent, `第 ${index} 張卡片標題`).toBe(shotTerms[index].english);
 			expect(card.children[0].textContent, `第 ${index} 張卡片標題`).toBe(term.english);
 			expect(card.querySelector("p")?.textContent, `第 ${index} 張卡片說明`).toBe(term.description);
 			expect(card.querySelector("p")?.textContent, `第 ${index} 張卡片說明的特徵片段`).toContain(
-				EXPECTED_SHOT_DESCRIPTION_HINTS[index],
+				EXPECTED_SHOT_DESCRIPTION_HINTS[shotTerms[index].english],
 			);
 			// 標題與說明之外沒有第三列（中文名稱列）
 			expect(card.children, `第 ${index} 張卡片的子元素數`).toHaveLength(2);

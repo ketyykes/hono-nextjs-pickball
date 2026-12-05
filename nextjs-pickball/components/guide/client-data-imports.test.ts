@@ -20,15 +20,17 @@ function listSourceFiles(directory: string): string[] {
 	return result;
 }
 
-/** 第一個敘述是否為 "use client" 指令 */
+/** 走訪 directive prologue（檔首連續的字串敘述），其中有 "use client" 即為 client 檔 */
 function isClientFile(sourceFile: ts.SourceFile): boolean {
-	const first = sourceFile.statements[0];
-	return (
-		first !== undefined &&
-		ts.isExpressionStatement(first) &&
-		ts.isStringLiteral(first.expression) &&
-		first.expression.text === "use client"
-	);
+	for (const statement of sourceFile.statements) {
+		if (!ts.isExpressionStatement(statement) || !ts.isStringLiteral(statement.expression)) {
+			return false;
+		}
+		if (statement.expression.text === "use client") {
+			return true;
+		}
+	}
+	return false;
 }
 
 /** 把匯入來源換算成相對於 nextjs-pickball/ 的路徑；@/ 別名與相對路徑都涵蓋 */
@@ -42,7 +44,7 @@ function toProjectPath(fromFile: string, specifier: string): string | null {
 	return null;
 }
 
-/** 以值匯入（或值再匯出、動態匯入）指南資料模組的來源清單；import type 不計 */
+/** 以值匯入（或值再匯出、動態匯入）指南資料模組的來源清單；整句 import type 不計 */
 function findGuideDataValueImports(filePath: string, sourceFile: ts.SourceFile): string[] {
 	const found: string[] = [];
 
@@ -56,15 +58,8 @@ function findGuideDataValueImports(filePath: string, sourceFile: ts.SourceFile):
 	function visit(node: ts.Node) {
 		if (ts.isImportDeclaration(node) && ts.isStringLiteral(node.moduleSpecifier)) {
 			const clause = node.importClause;
-			const bindings = clause?.namedBindings;
-			const onlyInlineTypes =
-				clause !== undefined &&
-				clause.name === undefined &&
-				bindings !== undefined &&
-				ts.isNamedImports(bindings) &&
-				bindings.elements.length > 0 &&
-				bindings.elements.every((element) => element.isTypeOnly);
-			if (clause?.isTypeOnly !== true && !onlyInlineTypes) {
+			// 只有整句 import type 會被抹除；import { type X } 在 verbatimModuleSyntax 下仍輸出副作用匯入
+			if (clause?.isTypeOnly !== true) {
 				record(node.moduleSpecifier.text);
 			}
 		} else if (
