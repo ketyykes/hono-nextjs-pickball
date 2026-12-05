@@ -15,7 +15,7 @@ export function MatchmakerTabs() {
 	const tabs = matchmakerSectionTabs(pathname);
 
 	return (
-		<nav aria-label={t("ariaLabel")} className="flex gap-1 border-b border-border px-4 sm:px-6">
+		<nav aria-label={t("ariaLabel")} data-section-nav="matchmaker" className="flex gap-1 border-b border-border px-4 sm:px-6">
 			{tabs.map((tab) => (
 				<Link
 					key={tab.href}

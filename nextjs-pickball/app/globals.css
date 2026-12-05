@@ -243,7 +243,7 @@
   body:has([data-print="sheet"]) > header {
     display: none !important;
   }
-  body:has([data-print="sheet"]) nav[aria-label="對戰分配區段導覽"] {
+  body:has([data-print="sheet"]) nav[data-section-nav="matchmaker"] {
     display: none !important;
   }
 
