@@ -15,7 +15,7 @@ import enMessages from "@/messages/en.json";
 import { resetTestLocale, setTestLocale } from "@/tests/i18n-mock";
 import { TocBar } from "./TocBar";
 
-const home = (enMessages as unknown as { home: Record<string, string> }).home;
+const home = enMessages.home;
 
 // 錨點 id 對應的英文標籤；資料模組內標籤與 id 的配對被對調時，只比對模組自己抓不到。
 const EXPECTED_LABEL_BY_ID: Record<string, string> = {

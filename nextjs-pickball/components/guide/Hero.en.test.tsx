@@ -5,7 +5,7 @@ import enMessages from "@/messages/en.json";
 import { resetTestLocale, setTestLocale } from "@/tests/i18n-mock";
 import { Hero } from "./Hero";
 
-const home = (enMessages as unknown as { home: Record<string, string> }).home;
+const home = enMessages.home;
 
 // 三組統計的 key 前綴；逐組比對 value 與 label，才抓得到兩組之間內容對調。
 const STAT_KEYS = ["statPlayers", "statCourt", "statPoints"] as const;

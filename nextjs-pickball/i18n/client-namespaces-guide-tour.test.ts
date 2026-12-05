@@ -11,10 +11,7 @@ describe("CLIENT_NAMESPACES（首頁與互動體驗頁）", () => {
 	});
 
 	it("首頁範圍恰為 home、互動體驗範圍恰為 tour，兩者都不含 guide", () => {
-		const scopes: Record<string, readonly string[] | undefined> = CLIENT_NAMESPACES;
-		expect(scopes.home).toEqual(["home"]);
-		expect(scopes.tour).toEqual(["tour"]);
-		expect(scopes.home).not.toContain("guide");
-		expect(scopes.tour).not.toContain("guide");
+		expect(CLIENT_NAMESPACES.home).toEqual(["home"]);
+		expect(CLIENT_NAMESPACES.tour).toEqual(["tour"]);
 	});
 });
