@@ -22,11 +22,6 @@ export interface HardcodedHanAllowance {
 // 把目錄項目換成其範圍內的逐檔項目屬於收窄；核心套件刻意保留中文訊息，其項目為逐檔永久項目。
 export const HARDCODED_HAN_ALLOWLIST: readonly HardcodedHanAllowance[] = [
 	{
-		path: "nextjs-pickball/app/[locale]/page.tsx",
-		removeIn: "i18n-guide-tour",
-		reason: "Home page copy is not translated yet",
-	},
-	{
 		path: "nextjs-pickball/app/[locale]/quiz/page.tsx",
 		removeIn: "i18n-quiz",
 		reason: "Quiz page copy is not translated yet",
@@ -65,11 +60,6 @@ export const HARDCODED_HAN_ALLOWLIST: readonly HardcodedHanAllowance[] = [
 		path: "nextjs-pickball/lib/matchmaker/csv-vocabulary.zh-TW.ts",
 		removeIn: null,
 		reason: "File-format vocabulary of the zh-TW CSV; import must recognize Chinese headers and gender spellings under any UI locale, so it is data rather than UI copy, like labels.ts as a zh-TW reference",
-	},
-	{
-		path: "nextjs-pickball/components/guide/Conclusion.tsx",
-		removeIn: "i18n-guide-tour",
-		reason: "Guide component copy is not translated yet",
 	},
 	{
 		path: "nextjs-pickball/components/tour/TourProgressRail.tsx",
