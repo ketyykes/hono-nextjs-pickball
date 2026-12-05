@@ -74,7 +74,7 @@
   - `PlayerStatsTable` 11、`PrintSheet` 1、`RemoteHistoryView` 1、`RemoteStatsContent` 2、`RosterCsvImportSection` 7（以上皆 `.tsx`）
   - `local-import-view.ts` 30
 - `lib/matchmaker/`，L6 共 6 檔：`export-scene` 6、`history-csv` 11、`print-guard` 1、`remote-transfer` 8、`roster-csv` 12、`scene-canvas` 3。
-- `lib/matchmaker/scoreboard-binding.ts` 2（第 14 行 `MISSING_PLAYER_NAME`、第 233 行 `TARGET_SCORE_LOCKED_REASON`）：第 14 行由 L4 改為匯入 `lib/scoreboard/missing-player.ts` 的同名常數；第 233 行本棒不改，列為永久逐檔項目（Wave 3 裁定，見 Open Questions 2）。
+- `lib/matchmaker/scoreboard-binding.ts` 1（第 233 行 `TARGET_SCORE_LOCKED_REASON`；propose 時另有第 14 行 `MISSING_PLAYER_NAME`，L4 已改為第 3 行匯入 `lib/scoreboard/missing-player.ts` 的同名常數，apply 1.2 實測）：第 233 行本棒不改，列為永久逐檔項目（Wave 3 裁定，見 Open Questions 2）。
 
 ## Goals
 
@@ -682,4 +682,14 @@ R9 持久化盤點：本棒範圍內沒有被存進 LocalStorage／D1 的 UI 文
 3. **【結案】合併順序**：固定 L4 → L5 → L6 → L7 → L8 → L9。本棒 tasks 1.2 以 L4 封存後的主 spec 與 `main` 現況重寫 delta 與盤點；前提不成立（L4 尚未合併封存，或形狀與 design「跨棒協調」不符）就 BLOCKED 回報。
 4. **【結案】「client 元件只收到所需的 namespace」本文字數**：全波採 L7 結構，本文只寫原則、不逐項列範圍，範圍清單放在 Scenario「登記的範圍」；第一個合併的 L4 改本文結構，本棒只在該 Scenario 的 `matchmaker` 追加五個 namespace 並新增自己的 Scenario。`client-namespaces.test.ts` 的 it 名稱不寫數量：「matchmaker 範圍含 sync、errors 與對戰分配各頁的 namespace，其他範圍不含 errors」，由本棒改名，L6 不再改名。本 delta 已以 L4 改完後的形狀撰寫（本文 415 字）。
 5. **【結案】新譯名**：已整合進 runbook 術語表「Wave 3 追加」；術語整合裁定確認本棒譯名皆不需改（「一般雙打」為 Open doubles、「實力分級表」為 skill level chart、實力分級名稱由本棒的 `skillLevelsEn` 建立、L7 沿用）。
-6. （apply 期回填）tasks 1.2 對齊結果、1.3 Context7 查證結論。
+6. **apply 期對齊與查證（2026-12-05，leader）**
+   - **1.2 對齊 main**：`main@2c0fa65` 的 log 確認 L4 已合併（`3446e89`）並封存（`eb7990d`），L6、L7、L8 皆未合併，前提成立。
+     - ① 兩條 MODIFIED 以 python 逐行比對 L4 封存後的主 spec：i18n「client 元件只收到所需的 namespace」只差「登記的範圍」的 matchmaker 成員、「errors 只登記在對戰分配範圍」的 THEN 與 it 名稱、新增 Scenario「對戰頁與參賽者頁的翻譯只進入對戰分配區段的頁面」三處；round-lifecycle「回合操作的失敗訊息依語系呈現」只差本文 hooks 一句與新增三個 Scenario。主 spec 的 Scenario 皆未遺失；本文字數 415、456（≤ 500）。delta 已是 L4 封存後的形狀，不需重寫。
+     - ② 跨棒檔案與「跨棒協調」表相符：`client-namespaces.ts` 的 `scoreboard` 為 `["sync","scoreboard","recording"]`、`client-namespaces-scoreboard.test.ts` 存在、`client-namespaces.test.ts` 的 matchmaker it 仍為舊名；允許清單的兩個 matchmaker 目錄項目與四個 `removeIn: "i18n-matchmaker-play"` 項目仍在；`scoreboard-binding.ts` 第 3 行匯入 `MISSING_PLAYER_NAME`、第 233 行仍為 `TARGET_SCORE_LOCKED_REASON`、`reason` 欄位仍在（`scoreboard-binding.test.ts` 8 處 `reason` 斷言）；翻譯檔無本棒五個 namespace；`data/guide/` 只有 `skillLevels.ts`／`.test.ts`；L6 的 18＋6 個檔案與漢字行數與盤點相同。
+     - ③ AST 盤點（`/tmp/l5ast.cjs`）重算：本棒 20 檔與 `round-storage`、`storage`、`skillLevels` 的行數與行號與盤點表完全相同；唯一漂移為 `scoreboard-binding.ts` 由 2 行降為 1 行（L4 所致，已更新上方說明）。
+     - ④ Open Questions 1～5 的結案內容與 `main` 實況一致。
+   - **1.3 Context7 查證**（`/amannn/next-intl`，文件為現行版，非 4.16.3 專屬索引）：
+     - ① `t.rich` 標籤可任意巢狀；暫存測試以 `createTranslator` 渲染 `levelsHint` 兩語系，DOM 為 `<a>…<span class="sr-only">…</span></a>`，與現況結構相同。
+     - ② plural 先比對 `=value` 再依 `Intl.PluralRules`；實測 `insufficientPlayers` 在 available 0／1／3 依序走 `=0`／`one`／`other`，`restCount` 1／3、`timerOption` 10 皆正確；zh 簡單參數渲染與原字面量相同。
+     - ③ `icuArgumentNames(levelsHint)` 兩語系皆為空集合；`insufficientPlayers` 兩語系皆為 `{available, format, required}`；`restCount` 兩語系皆為 `{count}`。與 design 相同。
+     - 附帶發現：`timerOption` 的 `minutes` 傳字串 `"10"` 時 `createTranslator` 不丟錯、仍輸出「10 minutes」。execution-plan B 組 mutation「計時選項的 minutes 傳成字串」對 10／15／20 屬等價變異，預期維持綠；Stage 2 以此判讀，不視為守門缺口。

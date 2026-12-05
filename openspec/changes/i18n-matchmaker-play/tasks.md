@@ -46,7 +46,7 @@
 
 ## 1. 對齊與查證（leader，不寫產品程式碼）
 
-- [ ] 1.1 驗收（指令）：建立基線。
+- [x] 1.1 驗收（指令）：建立基線。
   - 確認分支為 `change/i18n-matchmaker-play`，工作樹除本 change artifact 外乾淨。
   - `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball install` 後 lockfile 零變動。
   - 雙鎖跑以下指令並記錄結果：
@@ -56,7 +56,7 @@
     - `playwright test --list`：記錄各 project 數量。
   - 清 `.next` 後雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball build`，記錄前端路由表。
   - 回填 environment.md Verification 並 commit（`chore:`）。
-- [ ] 1.2 驗收（指令）：**對齊 main**。讀 `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball log main --oneline`，確認合併順序前提：**L4 `i18n-scoreboard` 已合併並封存**，L6、L7、L8 都尚未合併（Wave 3 裁定順序 L4 → L5 → L6 → L7 → L8 → L9）。前提不成立就停下，以 BLOCKED 回報 coordinator。然後做以下五件事。
+- [x] 1.2 驗收（指令）：**對齊 main**。讀 `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball log main --oneline`，確認合併順序前提：**L4 `i18n-scoreboard` 已合併並封存**，L6、L7、L8 都尚未合併（Wave 3 裁定順序 L4 → L5 → L6 → L7 → L8 → L9）。前提不成立就停下，以 BLOCKED 回報 coordinator。然後做以下五件事。
 
   ① **以 L4 封存後的主 spec 原文重寫兩條 MODIFIED**：
   - 範圍：`specs/i18n/spec.md`「client 元件只收到所需的 namespace」、`specs/round-lifecycle/spec.md`「回合操作的失敗訊息依語系呈現」。
@@ -86,7 +86,7 @@
   ④ **核對已結案的裁決**：design Open Questions 1～5 已依 Wave 3 裁定結案。只核對 `main` 實況與結案內容一致；不一致時停下回報，不得自行改設計。
 
   ⑤ **驗證並提交**：`DO_NOT_TRACK=1 openspec validate i18n-matchmaker-play --strict` exit 0 後 commit（`docs(openspec):`），對齊結果記入 design Open Questions 6。
-- [ ] 1.3 驗收（指令）：**Context7 查證** next-intl 4.16.3。
+- [x] 1.3 驗收（指令）：**Context7 查證** next-intl 4.16.3。
   - 步驟：先 `resolve-library-id`，再 `query-docs`，結論記入 design Open Questions 6。
   - ① `t.rich` 的巢狀標籤（`<link>…<srOnly>…</srOnly></link>`），在 `useTranslations` 與 `createTranslator`（測試替身）下的渲染與型別。
   - ② ICU `{minutes, plural, one {…} other {…}}`、`{format, select, singles {…} other {…}}`，以及 `=0` 精確分支在 `createTranslator` 下的渲染。
