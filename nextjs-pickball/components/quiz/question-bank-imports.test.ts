@@ -1,0 +1,101 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { dirname, join, relative, resolve } from "node:path";
+import { describe, expect, it } from "vitest";
+import ts from "typescript";
+
+const ROOT = process.cwd();
+const QUIZ_COMPONENTS_DIR = join(ROOT, "components/quiz");
+const BANK_DIR = "data/quiz";
+
+// 受檢檔：hook、client wrapper，以及 components/quiz/ 下所有非測試檔。
+// 以目錄走訪取得，日後新增元件自動納入。
+function collectComponentFiles(dir: string): string[] {
+	const files: string[] = [];
+	for (const entry of readdirSync(dir, { withFileTypes: true })) {
+		const full = join(dir, entry.name);
+		if (entry.isDirectory()) {
+			files.push(...collectComponentFiles(full));
+		} else if (/\.tsx?$/.test(entry.name) && !/\.test\./.test(entry.name)) {
+			files.push(full);
+		}
+	}
+	return files;
+}
+
+function inspectedFiles(): string[] {
+	return [
+		join(ROOT, "hooks/useQuiz.ts"),
+		join(ROOT, "app/[locale]/quiz/QuizClient.tsx"),
+		...collectComponentFiles(QUIZ_COMPONENTS_DIR),
+	];
+}
+
+// 把 "@/…" 與相對路徑都解析成相對專案根目錄的路徑，才抓得到 "../../data/quiz/x" 這類寫法。
+function resolvesIntoBank(filePath: string, modulePath: string): boolean {
+	let target: string;
+	if (modulePath.startsWith("@/")) {
+		target = modulePath.slice(2);
+	} else if (modulePath.startsWith(".")) {
+		target = relative(ROOT, resolve(dirname(filePath), modulePath));
+	} else {
+		return false;
+	}
+	const normalized = target.split("\\").join("/");
+	return normalized === BANK_DIR || normalized.startsWith(`${BANK_DIR}/`);
+}
+
+function isTypeOnlyImport(node: ts.ImportDeclaration): boolean {
+	const clause = node.importClause;
+	// 沒有 importClause 是 side-effect import，仍會載入模組
+	if (!clause) return false;
+	if (clause.isTypeOnly) return true;
+	// 預設匯入與 namespace 匯入在非 type-only 的句子裡一定是值
+	if (clause.name) return false;
+	const bindings = clause.namedBindings;
+	if (!bindings || ts.isNamespaceImport(bindings)) return false;
+	return bindings.elements.length > 0 && bindings.elements.every((el) => el.isTypeOnly);
+}
+
+describe("client 端測驗模組的題庫匯入", () => {
+	it("client 端的測驗模組只以型別匯入題庫模組", () => {
+		const files = inspectedFiles();
+		expect(files.length).toBeGreaterThan(0);
+
+		const violations: string[] = [];
+
+		for (const filePath of files) {
+			const source = readFileSync(filePath, "utf-8");
+			const sourceFile = ts.createSourceFile(filePath, source, ts.ScriptTarget.Latest, true);
+			const displayName = relative(ROOT, filePath);
+
+			const visit = (node: ts.Node) => {
+				if (ts.isImportDeclaration(node) && ts.isStringLiteral(node.moduleSpecifier)) {
+					if (resolvesIntoBank(filePath, node.moduleSpecifier.text) && !isTypeOnlyImport(node)) {
+						violations.push(`${displayName}: ${node.getText(sourceFile)}`);
+					}
+				} else if (
+					ts.isExportDeclaration(node) &&
+					node.moduleSpecifier &&
+					ts.isStringLiteral(node.moduleSpecifier)
+				) {
+					// export … from 不算型別匯入的替代，指向題庫就是違規
+					if (resolvesIntoBank(filePath, node.moduleSpecifier.text)) {
+						violations.push(`${displayName}: ${node.getText(sourceFile)}`);
+					}
+				} else if (
+					ts.isCallExpression(node) &&
+					node.expression.kind === ts.SyntaxKind.ImportKeyword
+				) {
+					const [arg] = node.arguments;
+					if (arg && ts.isStringLiteralLike(arg) && resolvesIntoBank(filePath, arg.text)) {
+						violations.push(`${displayName}: ${node.getText(sourceFile)}`);
+					}
+				}
+				ts.forEachChild(node, visit);
+			};
+			visit(sourceFile);
+		}
+
+		expect(violations, `違規敘述：\n${violations.join("\n")}`).toEqual([]);
+	});
+});

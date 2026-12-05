@@ -57,9 +57,10 @@ Depends on: §1
 
 Depends on: §2
 
-- [ ] 3.1 RED（TDD）：新增 `nextjs-pickball/hooks/useQuiz.bank.test.ts`，it「以傳入的題庫抽題」「restart 後仍從同一份題庫重新抽題」（測試題庫在檔內產生 12 題 `fixture-01`～`fixture-12`，單選、是非各 6；`useQuiz(bank)` 呼叫在 RED 時是多傳一個參數：tsc 報 TS2554，vitest 執行期仍可跑並以斷言轉紅）；
+- [x] 3.1 RED（TDD）：新增 `nextjs-pickball/hooks/useQuiz.bank.test.ts`，it「以傳入的題庫抽題」「restart 後仍從同一份題庫重新抽題」（測試題庫在檔內產生 12 題 `fixture-01`～`fixture-12`，單選、是非各 6；`useQuiz(bank)` 呼叫在 RED 時是多傳一個參數：tsc 報 TS2554，vitest 執行期仍可跑並以斷言轉紅）；
   新增 `nextjs-pickball/components/quiz/question-bank-imports.test.ts`，it「client 端的測驗模組只以型別匯入題庫模組」（AST 寫法照 `lib/sync/sync-status.keys.test.ts`；受檢檔與判定規則照 design「測試位置與 TDD 紅燈來源」；目錄走訪 `components/quiz/` 時排除 `*.test.*`）；
   兩檔單檔執行貼出紅燈（前者題目 id 不屬於測試題庫；後者列出 `hooks/useQuiz.ts` 的 `import { QUESTION_BANK } …`）
+  - 紀錄：`useQuiz.bank.test.ts` 紅燈（Test Files 1 failed、Tests 2 failed，抽出 court-03 等不屬於測試題庫的中文題目）；`question-bank-imports.test.ts` 紅燈（Test Files 1 failed，列出 `hooks/useQuiz.ts: import { QUESTION_BANK } from "@/data/quiz/questions";`）
 - [ ] 3.2 RED（型別；既有測試變動清單第 1 項）：`nextjs-pickball/hooks/useQuiz.test.ts` 第 8、13、21、27、33、39、45、52、59、68、77、89、99、110、121、140 行的 `useQuiz()` 改為 `useQuiz(QUESTION_BANK)`，**其他一字不改**（it 名稱、斷言、import 皆不動）；貼出 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball -r exec tsc --noEmit` 的 TS2554（Expected 0 arguments）作為紅燈證據，vitest 執行期仍綠屬預期（多傳參數被忽略）；`git diff` 確認恰為 16 行；單獨 commit（`test:`）。**3.1～3.3 MUST 在同一個 subagent 任務內連續完成**（3.1 的 `useQuiz(bank)` 與 3.2 都會讓 tsc 報 TS2554，Stop hook 會擋）
 - [ ] 3.3 GREEN（TDD）：
   ① `hooks/useQuiz.ts`：`useQuiz(bank: readonly Question[])`，`buildShuffledQuestions(bank)`、`createInitialState(bank)` 改收參數，`useState(() => createInitialState(bank))`、`restart()` 以同一份 `bank` 重建；匯入改為 `import type { Question, ShuffledQuestion, MultipleChoiceQuestion } from "@/data/quiz/questions"`（不得以值匯入）；檔內註解同步說明題庫由呼叫端傳入的理由；
