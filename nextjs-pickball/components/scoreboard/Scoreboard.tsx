@@ -2,7 +2,7 @@
 "use client";
 
 import { useState } from "react";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { splitLocalePrefix } from "@/i18n/locale-path";
 import { useScoreboardStore } from "@/hooks/useScoreboardStore";
@@ -25,16 +25,22 @@ import { LeaveConfirmDialog } from "@/components/scoreboard/recording/LeaveConfi
 import { SyncStatusNotice } from "@/components/sync/SyncStatusNotice";
 import { isContentBlocked } from "@/lib/sync/sync-status";
 import { cn } from "@/lib/utils";
+import type { MessageDescriptor } from "@/i18n/message-descriptor";
+import type zhTW from "@/messages/zh-TW.json";
 import type { ScoreboardState } from "@pickball/core/scoreboard/types";
+
+// 提示可用的翻譯 key（限定在 scoreboard.feedback namespace 內）
+type FeedbackKey = keyof (typeof zhTW)["scoreboard"]["feedback"];
 
 // 偵測 RALLY_WON 後 state 的轉換類型，回傳要顯示的 toast 訊息。
 // - 加分（既有分數動畫已夠）→ 不顯示
 // - side-out（servingTeam 換邊）→ 提示換發
 // - server-switch（雙打 serverNumber 1↔2）→ 提示換發球員
+// 這裡只決定 key 與語言中立的參數，由元件以當下語系翻譯：中英文語序不同，不能在此拼字串。
 function deriveRallyFeedback(
 	prev: ScoreboardState,
 	next: ScoreboardState,
-): string | null {
+): MessageDescriptor<FeedbackKey> | null {
 	// 僅關注 RALLY_WON 造成的轉換（history 長度 +1）；UNDO / RESET / HYDRATE 跳過
 	if (next.history.length !== prev.history.length + 1) return null;
 
@@ -45,13 +51,12 @@ function deriveRallyFeedback(
 
 	// servingTeam 換邊 → side-out
 	if (prev.servingTeam !== next.servingTeam) {
-		const target = next.servingTeam === "us" ? "我方" : "對方";
-		return `Side Out · 換${target}發球`;
+		return { key: "sideOut", params: { team: next.servingTeam } };
 	}
 
 	// 同隊但發球員編號變了 → 雙打 #1 → #2
 	if (prev.serverNumber !== next.serverNumber) {
-		return `換發球員 #${next.serverNumber}`;
+		return { key: "serverSwitch", params: { serverNumber: next.serverNumber } };
 	}
 
 	return null;
@@ -65,6 +70,8 @@ export interface ScoreboardProps {
 
 // 計分器主容器：組合所有子元件，依 orientation 切換橫/直式排版
 export function Scoreboard({ matchId = null }: ScoreboardProps) {
+	const t = useTranslations("scoreboard");
+	const tFeedback = useTranslations("scoreboard.feedback");
 	const [state, dispatch, bindingStatus, syncStatus] = useScoreboardStore(matchId);
 	const orientation = useOrientation();
 	const { isSupported, isFullscreen, toggle } = useFullscreen();
@@ -124,15 +131,15 @@ export function Scoreboard({ matchId = null }: ScoreboardProps) {
 
 	// 用 React 認可的 "previous render state" pattern 偵測轉換，無需 useEffect
 	const [prevState, setPrevState] = useState(state);
-	const [feedback, setFeedback] = useState<{ msg: string; key: number } | null>(
+	const [feedback, setFeedback] = useState<{ message: MessageDescriptor<FeedbackKey>; key: number } | null>(
 		null,
 	);
 
 	if (prevState !== state) {
-		const msg = deriveRallyFeedback(prevState, state);
+		const message = deriveRallyFeedback(prevState, state);
 		setPrevState(state);
-		if (msg !== null) {
-			setFeedback({ msg, key: (feedback?.key ?? 0) + 1 });
+		if (message !== null) {
+			setFeedback({ message, key: (feedback?.key ?? 0) + 1 });
 		}
 	}
 
@@ -197,7 +204,7 @@ export function Scoreboard({ matchId = null }: ScoreboardProps) {
 					size="icon"
 					onClick={handleToggleFocus}
 					aria-pressed={focusMode}
-					aria-label="退出專注模式"
+					aria-label={t("focus.exit")}
 					className="fixed top-2 right-2 z-40"
 				>
 					<Minimize className="size-4" />
@@ -233,14 +240,14 @@ export function Scoreboard({ matchId = null }: ScoreboardProps) {
 			>
 				<TeamPanel
 					team="us"
-					label="我方"
+					label={t("teams.us")}
 					state={state}
 					disabled={buttonsDisabled}
 					onWinRally={() => dispatch({ type: "RALLY_WON", winner: "us" })}
 				/>
 				<TeamPanel
 					team="them"
-					label="對方"
+					label={t("teams.them")}
 					state={state}
 					disabled={buttonsDisabled}
 					onWinRally={() => dispatch({ type: "RALLY_WON", winner: "them" })}
@@ -285,7 +292,7 @@ export function Scoreboard({ matchId = null }: ScoreboardProps) {
 					aria-live="polite"
 					className="pointer-events-none fixed top-20 left-1/2 z-[120] animate-rally-feedback rounded-full bg-lime-400 px-6 py-2 font-outfit text-sm font-bold tracking-wider text-slate-900 uppercase shadow-lg"
 				>
-					{feedback.msg}
+					{tFeedback(feedback.message.key, feedback.message.params)}
 				</div>
 			)}
 		</div>
