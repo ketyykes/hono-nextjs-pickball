@@ -4,15 +4,54 @@
 
 ### Requirement: 計時器顯示與時間到提示
 
-對戰頁 SHALL 提供「開始計時」操作入口與倒數顯示，實作為 `nextjs-pickball/components/matchmaker/RoundTimerBanner.tsx`，由 `nextjs-pickball/app/[locale]/matchmaker/page.tsx` 掛載並傳入 `round?.timer ?? null`，掛載 SHALL NOT 外包「目前回合是否存在」的條件式（避免 unmount／remount 清掉「同一次到期只播一次」的 `useRef` 旗標）。
+對戰頁 SHALL 提供「開始計時」操作入口與倒數顯示，實作為新元件
+`nextjs-pickball/components/matchmaker/RoundTimerBanner.tsx`，由
+`nextjs-pickball/app/[locale]/matchmaker/page.tsx` 掛載並傳入 `round?.timer ?? null`。
+掛載 SHALL NOT 外包一層「目前回合是否存在」的條件式——該元件自行處理 `timer` 為 `null`
+（不計時）與 `startedAt` 為 `null`（尚未開始）兩種早退並回傳 `null`，畫面結果相同；
+而外包條件式會在回合有無之間製造 unmount／remount，把「同一次到期只播一次」所倚賴的
+`useRef` 旗標清掉。
 
-「開始計時」按鈕 MUST 位於 `RoundControls.tsx`，**僅在** `timer !== null` 且 `timer.startedAt === null` 時顯示且可點擊，點擊委派 `startTimer`；其餘情況 MUST **不顯示**，SHALL NOT 顯示恆為 `disabled` 的按鈕。
+「開始計時」按鈕 MUST 位於 `RoundControls.tsx` 的計時設定區塊，**僅在**本輪已設定計時長度
+（`timer !== null`）且尚未開始（`timer.startedAt === null`）時才顯示且可點擊，點擊 MUST
+委派 `round-lifecycle` 的 `startTimer` 入口（經 `hooks/useRoundStore.ts` 接線）。`timer`
+為 `null`（不計時）或已開始時，MUST **不顯示**該按鈕，SHALL NOT 顯示一顆恆為 `disabled`
+且無說明文字的按鈕——這與目標分數選擇器「`disabled` 必須解釋原因」的精神不同：「開始計時」
+是一次性操作而非持續可見的設定，不計時模式下永遠沒有「開始」這個動作可做，顯示一顆說明不出
+理由的 `disabled` 按鈕反而製造疑惑。
 
-倒數 MUST 呈現 `mm:ss`（`formatRemaining`），每秒更新，來源 MUST 為 `hooks/useRoundTimer.ts`，其餘模組 SHALL NOT 另起計時器。倒數期間 SHALL NOT 使用 `aria-live`。
+倒數顯示 MUST 呈現剩餘時間的 `mm:ss`（`nextjs-pickball/lib/matchmaker/round-timer.ts` 的
+`formatRemaining`），每秒更新一次，更新來源 MUST 為
+`nextjs-pickball/hooks/useRoundTimer.ts`——本 hook 是本 change 唯一以 `setInterval`
+持續取樣目前時間的位置，`round-timer.ts` 與其餘元件 SHALL NOT 各自另起計時器或直接讀取
+目前時間。`startTimer` 的一次性 `now` 由 `useRoundStore` 注入（比照既有
+`generateRound`／`submitScore`），不受本條約束。
 
-時間到（剩餘 `0`）MUST 顯示大字與提示文案，兩者 SHALL 取自翻譯檔 `matchStage.timer.expiredTitle` 與 `matchStage.timer.expiredMessage`（`RoundTimerBanner` SHALL NOT 匯入 `labels.ts` 的 `ROUND_TIMER_EXPIRED_MESSAGE`），並 MUST 以 `role="alert"` 呈現。`zh-TW` 文案為「時間到：領先者勝，同分可直接送出平手」，「時間到：」前綴 MUST 保留，且 SHALL NOT 要求再加賽。
+倒數期間的畫面更新 SHALL NOT 使用 `aria-live`——每秒宣讀一次剩餘秒數對螢幕報讀器使用者是
+干擾而非幫助。時間到（剩餘秒數為 `0`）時 MUST 改為顯示大字「時間到」與繁體中文提示文案
+「時間到：領先者勝，同分可直接送出平手」（兩者 SHALL 取自翻譯檔 `matchStage.timer.expiredTitle` 與
+`matchStage.timer.expiredMessage`，英文語系顯示對應英文；`RoundTimerBanner` SHALL NOT 匯入
+`packages/pickball-core/src/matchmaker/labels.ts` 的 `ROUND_TIMER_EXPIRED_MESSAGE`），並 MUST 以 `role="alert"` 呈現使讀屏能即時播報。
 
-時間到 MUST 播放一次 Web Audio 提示音（`lib/matchmaker/round-timer-sound.ts`，不加音檔資產），視覺 MUST 為靜態文字，且 MUST NOT 自動結束任何場次或改變 `status`。
+該提示文案 MUST 與 `round-lifecycle` 目前實際接受的送出行為一致：計時回合的同分**可以直接
+送出並永久記為平手**，因此文案 SHALL NOT 要求主持人再加賽（例如「平手請再打一球」）——
+再打一球會讓最終送出的比分不再是時間到當下的比分，與計時制的意義相反。文案開頭的
+「時間到：」前綴 MUST 保留，既有 E2E 以該子字串定位此區塊。文案中的「平手」二字是句子的一
+部分，SHALL NOT 以樣板字串或翻譯參數拼接 `DRAW_LABEL`——`DRAW_LABEL` 的語意是「某一場的結果標籤」，
+與本句的敘述用字不是同一件事，綁在一起會讓其中一邊改字時意外波及另一邊。
+
+時間到的瞬間 MUST 播放一段由 Web Audio API 產生的短提示音，實作為例外層純瀏覽器 API 呼叫
+`nextjs-pickball/lib/matchmaker/round-timer-sound.ts`（無分支決策，比照
+`nextjs-pickball/lib/matchmaker/scene-canvas.ts` 的既有分層先例，以 E2E 驗收），SHALL NOT
+加入任何音檔資產或第三方音效相依。同一次時間到 MUST 只播放一次，SHALL NOT 隨每次畫面重新
+渲染而重複播放。
+
+時間到的視覺呈現 MUST 為**靜態**文字，SHALL NOT 使用任何閃爍或脈動動畫——不製造動畫即完整
+滿足「動態效果須尊重使用者的 `prefers-reduced-motion` 偏好」的精神（`prd.md` 12.5），
+優於「先加一個動畫、再想辦法在 reduced motion 下關掉」的做法。
+
+時間到 MUST NOT 自動結束任何場次或改變任何場次的 `status`——時間到只是提示，勝負仍由主持人
+送出比分決定，`round-lifecycle` 既有的完成流程（手動輸入與計分板回填皆同）不受影響。
 
 #### Scenario: 已設定計時長度且尚未開始時顯示開始計時按鈕
 
