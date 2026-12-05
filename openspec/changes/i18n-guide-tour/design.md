@@ -568,3 +568,8 @@ coordinator 直接修正（同一 commit）。第 2 輪兩項處置經確認正�
 - **S-1**：test-plan「英文版的台灣價位標示為台灣行情」段補列 Scenario「英文品牌段標題標示台灣價位」（與「指南資料每語系一個模組」段同一個 it）。
 - **S-2**：test-plan 台灣市場段 E2E 列的段落標題 `h2` 更正為 `h3`（`Section.tsx` 渲染 `<h3>`，E2E 以 level 3 定位）。
 
+### 合併前 gate 發現（coordinator）
+
+- **比較表儲存格缺 key**：段落改 server component 後，`MaterialsSection`、`SpecsSection`、`TwMarketSection` 把含 JSX 元素（無 key 的 Fragment、`<strong>`）的 `rows` 經 RSC 序列化傳給 client 的 `ComparisonTable`；React 開發模式對 props 陣列內的元素做 key 檢查，每張表在瀏覽器 console 報一次「Each child in a list should have a unique "key" prop」（三張表三筆）。`main` 的段落是 client component、不經序列化，所以沒有這個警告。gate 首跑由既有 `quiz.spec.ts`「A. 從 Navbar 點「測驗」連結進入 /quiz」在 chromium、firefox、mobile-chrome 抓到（該 test 從 `/` 出發並斷言 console 無錯誤）；本棒 E2E 的 `collectBrowserErrors` 只過濾 `MISSING_MESSAGE`，沒抓到。
+- 處置：新增 `components/guide/comparison-table-keys.test.tsx`（攔截傳給 `ComparisonTable` 的 `rows`，兩語系四張表逐格檢查元素帶 key），真紅燈 `ef0154b5`（Materials、Specs、TwMarket 兩語系 6 個 it 紅，Court 只有字串為綠）；三個段落改用帶 key 的 `Fragment` 與 `<strong key>` 轉綠。中文渲染結果不變（中文快照綠）；dev server 上 `/`、`/en` 的 console 不再有缺 key 錯誤。
+

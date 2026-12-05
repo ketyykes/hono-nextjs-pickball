@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { getGuideData } from "@/data/guide/guide-data";
@@ -14,17 +15,18 @@ export function SpecsSection() {
 			<ComparisonTable
 				headers={paddleWeights.headers}
 				rows={paddleWeights.rows.map((row) => [
-					<>
+					// rows 經 RSC 序列化傳給 client 表格，陣列內的元素都要有 key，否則開發模式會報缺 key
+					<Fragment key={`${row.tier}-tier`}>
 						{row.tier}
 						{row.recommended && (
 							<Badge className="ml-2 bg-lime-400 text-slate-900 hover:bg-lime-400">
 								{t("common.recommended")}
 							</Badge>
 						)}
-					</>,
-					row.recommended ? <strong>{row.range}</strong> : row.range,
-					row.recommended ? <strong>{row.feature}</strong> : row.feature,
-					row.recommended ? <strong>{row.target}</strong> : row.target,
+					</Fragment>,
+					row.recommended ? <strong key={`${row.tier}-range`}>{row.range}</strong> : row.range,
+					row.recommended ? <strong key={`${row.tier}-feature`}>{row.feature}</strong> : row.feature,
+					row.recommended ? <strong key={`${row.tier}-target`}>{row.target}</strong> : row.target,
 				])}
 			/>
 
