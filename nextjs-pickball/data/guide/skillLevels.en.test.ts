@@ -41,14 +41,22 @@ describe("skillLevelsEn", () => {
 		const violations: string[] = [];
 
 		// 逐行比對擋不住多行匯入與 export from，所以走 AST 檢查每個宣告。
+		// 以路徑樣式比對，連 `@/data/guide/skillLevels` 這類別名匯入也攔得到（skillLevels.en 自身不算）。
+		const isChineseModule = (modulePath: string) => /(^|\/)skillLevels(\.ts)?$/.test(modulePath);
+
 		const visit = (node: ts.Node) => {
 			if (ts.isImportDeclaration(node) && ts.isStringLiteral(node.moduleSpecifier)) {
-				const isChineseModule = node.moduleSpecifier.text === "./skillLevels";
-				if (isChineseModule && node.importClause?.isTypeOnly !== true) {
+				if (isChineseModule(node.moduleSpecifier.text) && node.importClause?.isTypeOnly !== true) {
 					violations.push(node.getText(sourceFile));
 				}
 			} else if (ts.isExportDeclaration(node) && node.moduleSpecifier) {
 				violations.push(node.getText(sourceFile));
+			} else if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword) {
+				// 動態 import 一律是值匯入
+				const [arg] = node.arguments;
+				if (arg && ts.isStringLiteralLike(arg) && isChineseModule(arg.text)) {
+					violations.push(node.getText(sourceFile));
+				}
 			}
 			ts.forEachChild(node, visit);
 		};

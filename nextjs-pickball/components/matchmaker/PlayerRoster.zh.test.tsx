@@ -91,8 +91,11 @@ describe("參賽者元件中文語系", () => {
 
 		expect(screen.getByLabelText("姓名")).toBeTruthy();
 		expect(screen.getByPlaceholderText("輸入參賽者姓名")).toBeTruthy();
-		expect(screen.getByLabelText("漸層起始色")).toBeTruthy();
-		expect(screen.getByLabelText("漸層結束色")).toBeTruthy();
+		// 兩個色彩欄位以預設色區分，標籤互換時會轉紅
+		const colorFrom = screen.getByLabelText("漸層起始色") as HTMLInputElement;
+		const colorTo = screen.getByLabelText("漸層結束色") as HTMLInputElement;
+		expect(colorFrom.value.toLowerCase()).toBe("#0e6b63");
+		expect(colorTo.value.toLowerCase()).toBe("#134e4a");
 		expect(screen.getByLabelText("強度分數")).toBeTruthy();
 		expect(screen.getByRole("button", { name: "取消" })).toBeTruthy();
 		expect(screen.getByRole("button", { name: "新增參賽者" })).toBeTruthy();

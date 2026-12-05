@@ -42,7 +42,9 @@ describe("PlayerList 英文語系", () => {
 
 		const dialog = await screen.findByRole("alertdialog");
 		expect(within(dialog).getByText(en.players.list.deleteTitle)).toBeTruthy();
-		expect(within(dialog).getByText(tList("deleteConfirm", { name: "Alex" }))).toBeTruthy();
+		const description = within(dialog).getByText(tList("deleteConfirm", { name: "Alex" }));
+		// 期望值由同一份翻譯檔算出，翻譯漏掉 {name} 時兩邊同樣缺姓名，所以另外直接斷言姓名
+		expect(description.textContent).toContain("Alex");
 		expect(within(dialog).getByRole("button", { name: en.players.list.cancel })).toBeTruthy();
 		expect(
 			within(dialog).getByRole("button", { name: en.players.list.confirmDelete }),

@@ -50,7 +50,7 @@ describe("PlayerCard 英文語系", () => {
 		// 暫停出場、female、3.25：恢復出場按鈕與暫停出場徽章
 		const paused = renderCard(buildPlayer());
 		const summary = tLabels("playerSummary", { gender: "female", rating: "3.25" });
-		expect(summary).toContain(en.matchmakerLabels.gender.female);
+		expect(summary.startsWith(en.matchmakerLabels.gender.female)).toBe(true);
 		expect(summary).toContain("3.25");
 		expect(screen.getByText(summary)).toBeTruthy();
 		expect(screen.getByText(card.sittingOut)).toBeTruthy();
@@ -76,7 +76,7 @@ describe("PlayerCard 英文語系", () => {
 		for (const gender of genders) {
 			const { container, unmount } = renderCard(buildPlayer({ gender, rating: 3 }));
 			const summary = tLabels("playerSummary", { gender, rating: "3.00" });
-			expect(summary).toContain(en.matchmakerLabels.gender[gender]);
+			expect(summary.startsWith(en.matchmakerLabels.gender[gender])).toBe(true);
 			expect(screen.getByText(summary), `性別 ${gender}`).toBeTruthy();
 			expect(textWithoutName(container, "Alex")).not.toMatch(CJK_PATTERN);
 			unmount();

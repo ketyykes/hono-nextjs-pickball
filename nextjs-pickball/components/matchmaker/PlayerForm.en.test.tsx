@@ -39,8 +39,11 @@ describe("PlayerForm 英文語系", () => {
 
 		expect(screen.getByLabelText(form.name)).toBeTruthy();
 		expect(screen.getByLabelText(form.gender)).toBeTruthy();
-		expect(screen.getByLabelText(form.colorFrom)).toBeTruthy();
-		expect(screen.getByLabelText(form.colorTo)).toBeTruthy();
+		// 兩個色彩欄位以預設色區分，標籤互換時會轉紅
+		const colorFrom = screen.getByLabelText(form.colorFrom) as HTMLInputElement;
+		const colorTo = screen.getByLabelText(form.colorTo) as HTMLInputElement;
+		expect(colorFrom.value.toLowerCase()).toBe("#0e6b63");
+		expect(colorTo.value.toLowerCase()).toBe("#134e4a");
 		expect(screen.getByLabelText(form.rating)).toBeTruthy();
 		expect(screen.getByPlaceholderText(form.namePlaceholder)).toBeTruthy();
 		expect(screen.getByRole("button", { name: form.cancel })).toBeTruthy();
