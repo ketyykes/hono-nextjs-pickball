@@ -408,4 +408,26 @@ key 結構（深度 ≤ 3）：
 
 ## Verify 處置紀錄
 
-（apply 後 verify 各輪結果寫在這裡。）
+### 第 1 輪（0／0／3）
+
+- **S1（suggestion，實作）** D7 例外「面板只知道 label」不成立：`TeamPanel` 本來就有 `team` prop，`label` 只來自 `Scoreboard` 的 `t("teams.us")`／`t("teams.them")`。處置：修正，`scoreLabel`／`winRallyLabel` 改 `{team, select, us {…} other {…}}`，D7 與英文文案表同步（`6aa0714`、`4697d5d`）。
+- **S2（suggestion，en.json）** 兩句英文缺句尾句點，`limit`、`insecureContext` 措辭不順。處置：修正（`0e4a99d`），不動 `zh-TW.json`。
+- **S3（suggestion，test-plan）** 缺「分數為 1 分時使用單數」一列。處置：修正，標為 TDD 紅燈（`4697d5d`）。
+
+### 第 2 輪（0／1／2）
+
+- **W1（warning，測試）** S1 的 refactor 後 `Scoreboard.en` 抓不到 `teams.us`／`teams.them` 對調。處置：修正，改以所屬面板同時斷言名稱行與 aria-label（含 Them 分支）；mutation 實跑轉紅後還原，標為 regression guard（`8867bf2`；紀錄 `2bee498`）。
+- **S1（suggestion，文件）** execution-plan 與 design §8 ② 仍提 D7 的 `label` 例外。處置：修正（`2bee498`）。
+- **S2（suggestion，註解）** `TeamPanel.tsx` 註解指向舊的 `MISSING_PLAYER_NAME` 位置。處置：改指 `lib/scoreboard/missing-player.ts`（`aa9d4bb`）。
+
+### 第 3 輪（0／0／2）
+
+- **S1（suggestion，測試）** 中文隊伍面板測試只覆蓋 `us` 分支。處置：修正，追加 `team="them"` 的逐字斷言；mutation（`other {對方}` 改 `{對手}`）轉紅後還原，標為 regression guard（`f748502`）。
+- **S2（suggestion，文件）** 本節仍為預設文字。處置：補三輪紀錄（本次 docs commit）。
+
+### 不改的項目
+
+- 英文短提示（如「No camera found」）不加句點，狀態說明（兩句以上）加句點：刻意的風格分法，與既有英文文案一致。
+- 範圍外交接：L6 四檔寫死「已離開名單」、`ServeIndicator.tsx` 未標 `"use client"`，由 coordinator 記入 runbook。
+
+verify 各輪：0／0／3 → 0／1／2 → 0／0／2。

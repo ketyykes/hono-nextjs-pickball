@@ -104,6 +104,7 @@ Depends on: §2、§3
 > Stage 1（sonnet）APPROVED：it 名稱逐字；4.9 RED 在副本實跑為真紅；30 個中文純文字值與原字面量逐字相同；既有測試零修改。
 > Stage 2（opus）首輪 CHANGES_REQUESTED 1 項（`Scoreboard.en` 未確認標籤掛在哪一隊，兩面板 `label` 對調時全綠）→ 修正 `918583f`（以「Rally to Us, 2 points」「Rally to Them, 3 points」定位；並依 leader 指示補中文「換我方發球」、ActionBar 英文可見文字、TeamPanel 目標分數 15）、`cc57632`（可見「Reset」「Record」改字面量）、`b9e7ac7`（JSX 縮排，`GameOverDialog` 另把 `<span>` 包進括號，渲染等價）→ 複審 APPROVED（原存活 M13、X5、X6、X11、X12 皆轉紅）。**已知接受的存活**：中文值「既有空白加倍」類（Testing Library 預設合併連續空白；畫面與 accessible name 本就合併空白，搬移時已由 2.2 機械核對驗過）。版面風險（留給合併前 gate）：390 寬 `MatchBindingNotice` 兩個出口按鈕估約 370px，超出內容區；TeamPanel 名稱行 `uppercase tracking-[3px]` 在雙打綁定可能折行；綁定設定列「Round: play to 15」可能多折一行。REFACTOR：無壞味道，skipped。
 > 第 2 輪 verify W1（regression guard，非 TDD 紅燈）：`6aa0714` 讓 `scoreLabel`／`winRallyLabel` 改由 `team` select 產生後，原以按鈕 accessible name 定位標籤的斷言抓不到 `teams.us`／`teams.them` 對調；`Scoreboard.en` 改為以所屬面板同時斷言名稱行與 aria-label（含 Them 分支）。mutation 驗證 guard 有效：暫時對調 `Scoreboard.tsx` 兩處 `label`，該 it 紅（名稱行 startsWith 斷言失敗），還原後綠；實作原本已正確。
+> 第 3 輪 verify S1（regression guard，非 TDD 紅燈）：`TeamPanel.en` 的中文 it 追加 `team="them"`、`label="對方"` 渲染，斷言「對方贏這一球，當前 0 分」「對方目前 0 分」（`f748502`）。mutation 驗證：暫改 `zh-TW.json` 兩 key 的 `other {對方}` 為 `{對手}`，該 it 紅（找不到名稱「對方贏這一球，當前 0 分」的 button），還原後綠；實作原本已正確。
 
 ## 5. 錄影元件（scoreboard-recording）
 
