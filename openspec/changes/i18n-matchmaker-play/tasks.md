@@ -156,8 +156,8 @@ Depends on: §1
 
 Depends on: §2
 
-- [ ] 3.1 RED（TDD）：新增 `components/matchmaker/RoundControls.en.test.tsx`，三個 it 照 test-plan。單檔執行貼出紅燈。
-- [ ] 3.2 GREEN（TDD）：
+- [x] 3.1 RED（TDD）：新增 `components/matchmaker/RoundControls.en.test.tsx`，三個 it 照 test-plan。單檔執行貼出紅燈。
+- [x] 3.2 GREEN（TDD）：
   - `messages/*.json` 新增 `matchStage.controls`，以及 `matchmakerLabels.format`。
   - `RoundControls.tsx`：
     - 移除 `FORMAT_LABEL`、`ROUND_TIMER_LOCKED_REASON`、`ROUND_TIMER_OFF_LABEL` 的匯入。
@@ -166,8 +166,8 @@ Depends on: §2
     - 目標分數鎖定原因改為 `controls.targetScoreLocked`，不再顯示 `lockResult.reason`。
   - 驗收：3.1 綠；既有 `RoundControls.test.tsx` 零修改且全綠（中文 regression guard）；tsc exit 0。
   - commit：`test:`、`feat:`。
-- [ ] 3.3 RED（TDD）：新增 `components/matchmaker/CourtCard.en.test.tsx`，四個 it 照 test-plan，球員姓名用英文。單檔執行貼出紅燈。
-- [ ] 3.4 GREEN（TDD）：
+- [x] 3.3 RED（TDD）：新增 `components/matchmaker/CourtCard.en.test.tsx`，四個 it 照 test-plan，球員姓名用英文。單檔執行貼出紅燈。
+- [x] 3.4 GREEN（TDD）：
   - `messages/*.json` 新增：
     - `matchStage.court`、`matchStage.scoreEntry`、`matchStage.tile`。
     - `matchmakerLabels` 的 `team`、`doublesComposition`、`draw`、`gender`、`playerSummary`。
@@ -175,17 +175,24 @@ Depends on: §2
   - `ScoreEntry.tsx`、`PlayerTile.tsx`：`rating` 以 `toFixed(2)` 的字串傳入。
   - 驗收：3.3 綠；既有 `CourtCard.test.tsx` 零修改且全綠；tsc exit 0。
   - commit：`test:`、`feat:`。
-- [ ] 3.5 RED（TDD）：單檔執行貼出兩檔紅燈。
+- [x] 3.5 RED（TDD）：單檔執行貼出兩檔紅燈。
   - 新增 `components/matchmaker/RestingPanel.en.test.tsx`（兩個 it）。
   - 新增 `RoundTimerBanner.en.test.tsx`（一個 it）。
-- [ ] 3.6 GREEN（TDD）：
+- [x] 3.6 GREEN（TDD）：
   - `messages/*.json` 新增 `matchStage.resting`、`matchStage.timer`。
   - `RestingPanel.tsx`、`RoundTimerBanner.tsx`（移除 `ROUND_TIMER_EXPIRED_MESSAGE` 匯入）、`MatchStage.tsx`（休息名單標題）。
   - 驗收：3.5 綠；既有 `RestingPanel.test.tsx`、`RoundTimerBanner.test.tsx` 零修改且全綠；tsc exit 0。
   - commit：`test:`、`feat:`。
   - REFACTOR：檢查三個 `*.en.test.tsx` 有無重複的 `createTranslator` 建立邏輯。超過兩處且寫法相同時，抽成 `tests/` 下的 helper；否則 skipped。
 
-> **B 組紀錄（leader）**：（apply 時回填）
+> **B 組紀錄（leader）**
+> - commits：3.1 `30ed02f`、3.2 `164756e`、3.3 `2448901`、3.4 `e58b4b5`、3.5 `52274c8`、3.6 `5e87004`；Stage 2 修正 `8b1c364`（test，regression guard：`teamScore` 的 `select` 分支以 `startsWith(en.matchmakerLabels.team.*)` 綁住兩份隊名）、`febc319`（refactor：minutes 註解、`locked` 直接取 `.locked`、`RestingPanel` 註解分段）。
+> - 依 apply 期修訂，`scoreEntry.teamScore`、`matchmakerLabels.playerSummary` 以列舉值配 `select`；`ScoreEntry` 移除 `teamALabel`／`teamBLabel`。
+> - 紅燈複驗：三個 RED commit 只含新測試檔，`^` 不存在該檔；Stage 1 以 `git archive` 副本在 RED 狀態實跑，英文 it 皆紅（缺 key／參數由替身 `onError` 擋下），三個中文 guard 綠（預期）。既有測試檔零修改。
+> - 追加的中文分支 regression guard（L4 verify 教訓）：「中文語系下 RoundControls 的人數不足說明各分支與變更前逐字相同」「中文語系下 CourtCard 的球員格與比分欄位各分支與變更前逐字相同」「中文語系下 CourtCard 的計分板入口與換人觸發器各分支與變更前逐字相同」，已補入 test-plan（`74034c0`）。英文 `insufficientPlayers` 的 `=0`／`one`／`other`、`playerSummary` 三支、`restCount` 兩支皆有斷言；`timerOption` 的 `one` 分支在 UI 不可達（選項只有 10／15／20）。
+> - mutation：`minutes`、`count` 傳字串為等價變異（next-intl 會把數字字串照樣判 plural），兩次獨立實測皆維持綠；其餘必做變異皆轉紅。Stage 2 另指出 `MatchStage` 休息名單標題改回中文時單元測試存活（無單元測試，test-plan 未安排），由 D 組收窄允許清單後的 `hardcodedHan` 守住，D 組完成後確認。
+> - REFACTOR（3.6 後）：skipped，5 處 `createTranslator` 皆為只差 namespace 的單行，抽 helper 偏離 L3 `core-error-messages.test.ts` 範式。
+> - Stage 1（sonnet）：APPROVED。Stage 2（opus）：CHANGES_REQUESTED（1 必修＋3 建議）→ 修正後複審 APPROVED。
 
 ## 4. 實力分級英文模組與參賽者元件（C 組）
 
