@@ -4,7 +4,8 @@ import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useSession } from "@/hooks/useSession";
 import type { UseSessionResult } from "@/hooks/useSession";
-import { REMOTE_TRANSFER_MESSAGES, buildRemoteHistoryCsv } from "@/lib/matchmaker/remote-transfer";
+import { REMOTE_TRANSFER_DESCRIPTORS, buildRemoteHistoryCsv } from "@/lib/matchmaker/remote-transfer";
+import { REMOTE_TRANSFER_MESSAGES } from "@/tests/zh-text/remote-transfer";
 import type { RemoteHistoryCsvResult } from "@/lib/matchmaker/remote-transfer";
 import { downloadTextFile } from "./downloadTextFile";
 import { HistoryCsvSection } from "./HistoryCsvSection";
@@ -44,7 +45,7 @@ function mockPendingSession(): void {
 
 // 與真實 unauthorizedFailure() 相同：unauthorized 是不可列舉屬性，元件仍須讀得到
 function buildUnauthorizedFailure(): RemoteHistoryCsvResult {
-	const failure = { ok: false, message: REMOTE_TRANSFER_MESSAGES.unauthorized };
+	const failure = { ok: false, message: REMOTE_TRANSFER_DESCRIPTORS.unauthorized };
 	return Object.defineProperty(failure, "unauthorized", {
 		value: true,
 		enumerable: false,
@@ -90,7 +91,7 @@ describe("HistoryCsvSection 雲端分支", () => {
 		mockRemoteSession("user-a");
 		vi.mocked(buildRemoteHistoryCsv).mockResolvedValue({
 			ok: false,
-			message: REMOTE_TRANSFER_MESSAGES.historyCsvFetchFailed,
+			message: REMOTE_TRANSFER_DESCRIPTORS.historyCsvFetchFailed,
 		});
 
 		render(<HistoryCsvSection />);

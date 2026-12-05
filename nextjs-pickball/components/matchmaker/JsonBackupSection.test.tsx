@@ -15,8 +15,8 @@ import {
 	describeAppendMatchedPlayers,
 	describeAppendNewPlayers,
 	describeAppendPreview,
-} from "./local-import-view";
-import { REMOTE_TRANSFER_MESSAGES } from "@/lib/matchmaker/remote-transfer";
+} from "@/tests/zh-text/local-import-view";
+import { REMOTE_TRANSFER_MESSAGES } from "@/tests/zh-text/remote-transfer";
 import { HISTORY_STORAGE_KEY, ROSTER_STORAGE_KEY, ROUND_STORAGE_KEY } from "@/lib/matchmaker/storage-keys";
 import { MATCH_SLOTS_KEY, STORAGE_KEY as SCOREBOARD_CURRENT_KEY } from "@/lib/scoreboard/storage-keys";
 import { JsonBackupSection } from "./JsonBackupSection";

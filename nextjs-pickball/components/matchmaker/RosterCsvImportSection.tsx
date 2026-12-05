@@ -11,7 +11,7 @@ import { applyRosterImport, parseRosterCsv } from "@/lib/matchmaker/roster-csv";
 import type { ParseRosterCsvResult } from "@/lib/matchmaker/roster-csv";
 import { SyncStatusNotice } from "@/components/sync/SyncStatusNotice";
 import { useSession } from "@/hooks/useSession";
-import { REMOTE_TRANSFER_MESSAGES, importRemoteRoster } from "@/lib/matchmaker/remote-transfer";
+import { REMOTE_TRANSFER_DESCRIPTORS, importRemoteRoster } from "@/lib/matchmaker/remote-transfer";
 import { readRoster } from "@/lib/matchmaker/storage";
 import { writeRosterPlayers } from "@/lib/matchmaker/transfer-storage";
 import { pendingDataStatus, resolveStorageMode } from "@/lib/sync/storage-mode";
@@ -68,7 +68,7 @@ export function RosterCsvImportSection() {
 	// 雲端分支：名單在雲端，不讀寫本機 roster；成功後比照本機分支 reload，頁面重載會重新 GET。
 	async function handleRemoteConfirm(parsed: Extract<ParseRosterCsvResult, { ok: true }>) {
 		if (userId === null) {
-			setMessage(REMOTE_TRANSFER_MESSAGES.unauthorized);
+			setMessage(t(REMOTE_TRANSFER_DESCRIPTORS.unauthorized.key));
 			return;
 		}
 		const ids = parsed.rows.map(() => crypto.randomUUID());
@@ -78,7 +78,7 @@ export function RosterCsvImportSection() {
 		if (!imported.ok) {
 			// 失敗時恢復可按；成功會 reload，不需要恢復
 			setIsImporting(false);
-			setMessage(imported.message);
+			setMessage(t(imported.message.key, imported.message.params));
 			if (imported.unauthorized) void session.refresh();
 			return;
 		}

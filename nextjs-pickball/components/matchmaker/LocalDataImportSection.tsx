@@ -1,6 +1,7 @@
 // components/matchmaker/LocalDataImportSection.tsx
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useReducer } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -13,7 +14,7 @@ import {
 } from "@/components/matchmaker/local-import-view";
 import type { ImportResultView } from "@/components/matchmaker/local-import-view";
 import { useSession } from "@/hooks/useSession";
-import { REMOTE_TRANSFER_MESSAGES } from "@/lib/matchmaker/remote-transfer";
+import { REMOTE_TRANSFER_DESCRIPTORS } from "@/lib/matchmaker/remote-transfer";
 import { resolveStorageMode } from "@/lib/sync/storage-mode";
 import { buildLocalImportPayload, importLocalData } from "@/lib/sync/local-import";
 import type { LocalImportPreview } from "@/lib/sync/local-import";
@@ -52,6 +53,7 @@ function reducer(state: ImportSectionState, action: ImportSectionAction): Import
 // 匯入成功後本機資料保留不動（使用者定案），本元件不寫入也不清除任何本機 key、不 reload；
 // 失敗不自動重試，重送交給使用者決定（後端的拒絕規則保證不會重複匯入）。
 export function LocalDataImportSection() {
+	const t = useTranslations("matchmakerData");
 	const session = useSession();
 	const isRemote = resolveStorageMode(session) === "remote";
 	// 以觸發當下畫面所見的帳號送出；帳號被其他分頁換掉時伺服器回 401，下面會刷新 session
@@ -70,7 +72,7 @@ export function LocalDataImportSection() {
 		if (userId === null) {
 			dispatch({
 				type: "rejected-before-submit",
-				result: { tone: "error", text: REMOTE_TRANSFER_MESSAGES.unauthorized },
+				result: { tone: "error", text: REMOTE_TRANSFER_DESCRIPTORS.unauthorized },
 			});
 			return;
 		}
@@ -81,6 +83,8 @@ export function LocalDataImportSection() {
 	}
 
 	const { preview } = state;
+	const summary = preview === null ? null : describeLocalSummary(preview.summary);
+	const summaryText = summary === null ? null : t(summary.key, summary.params);
 
 	return (
 		<Card id={LOCAL_IMPORT_ANCHOR_ID} data-testid="local-import-section">
@@ -93,20 +97,20 @@ export function LocalDataImportSection() {
 			<CardContent className="flex flex-col gap-3">
 				{preview !== null && preview.isEmpty && (
 					<p data-testid="local-import-empty" className="text-sm text-muted-foreground">
-						{LOCAL_IMPORT_MESSAGES.empty}
+						{t(LOCAL_IMPORT_MESSAGES.empty.key)}
 					</p>
 				)}
 				{preview !== null && !preview.isEmpty && preview.oversize && (
 					<p data-testid="local-import-oversize" role="alert" className="text-sm text-destructive">
-						{LOCAL_IMPORT_MESSAGES.oversize}
+						{t(LOCAL_IMPORT_MESSAGES.oversize.key)}
 					</p>
 				)}
 				{preview !== null && !preview.isEmpty && !preview.oversize && (
 					<>
 						<p data-testid="local-import-summary" className="text-sm">
-							{describeLocalSummary(preview.summary)}
+							{summaryText}
 						</p>
-						<p className="text-sm text-muted-foreground">{LOCAL_IMPORT_MESSAGES.hint}</p>
+						<p className="text-sm text-muted-foreground">{t(LOCAL_IMPORT_MESSAGES.hint.key)}</p>
 						<div>
 							<Button disabled={state.isSubmitting} onClick={() => void handleImport()}>
 								匯入本機資料到雲端

@@ -6,7 +6,7 @@ import { EXPECTED_USER_ID_HEADER } from "@pickball/core/api/headers";
 import { createInitialState } from "@pickball/core/scoreboard/reducer";
 import { useSession } from "@/hooks/useSession";
 import type { UseSessionResult } from "@/hooks/useSession";
-import { REMOTE_TRANSFER_MESSAGES } from "@/lib/matchmaker/remote-transfer";
+import { REMOTE_TRANSFER_MESSAGES } from "@/tests/zh-text/remote-transfer";
 import { HISTORY_STORAGE_KEY, ROSTER_STORAGE_KEY, ROUND_STORAGE_KEY } from "@/lib/matchmaker/storage-keys";
 import { MATCH_SLOTS_KEY, STORAGE_KEY as SCOREBOARD_CURRENT_KEY } from "@/lib/scoreboard/storage-keys";
 import { LocalDataImportSection } from "./LocalDataImportSection";

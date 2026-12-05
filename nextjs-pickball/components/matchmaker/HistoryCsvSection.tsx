@@ -10,7 +10,7 @@ import { downloadTextFile } from "@/components/matchmaker/downloadTextFile";
 import { SyncStatusNotice } from "@/components/sync/SyncStatusNotice";
 import { useSession } from "@/hooks/useSession";
 import { historyCsvFileName, historyToCsv } from "@/lib/matchmaker/history-csv";
-import { REMOTE_TRANSFER_MESSAGES, buildRemoteHistoryCsv } from "@/lib/matchmaker/remote-transfer";
+import { REMOTE_TRANSFER_DESCRIPTORS, buildRemoteHistoryCsv } from "@/lib/matchmaker/remote-transfer";
 import { readSnapshot } from "@/lib/matchmaker/transfer-storage";
 import { pendingDataStatus, resolveStorageMode } from "@/lib/sync/storage-mode";
 
@@ -38,13 +38,13 @@ export function HistoryCsvSection() {
 
 	async function handleRemoteExport() {
 		if (userId === null) {
-			setMessage(REMOTE_TRANSFER_MESSAGES.unauthorized);
+			setMessage(t(REMOTE_TRANSFER_DESCRIPTORS.unauthorized.key));
 			return;
 		}
 		const exportedAt = new Date().toISOString();
 		const result = await buildRemoteHistoryCsv(userId, locale);
 		if (!result.ok) {
-			setMessage(result.message);
+			setMessage(t(result.message.key, result.message.params));
 			if (result.unauthorized) void session.refresh();
 			return;
 		}

@@ -1,6 +1,7 @@
 // components/matchmaker/JsonBackupSection.tsx
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import type { ReactNode } from "react";
 import type { AppendImportRequest } from "@pickball/core/api/import";
@@ -21,12 +22,12 @@ import {
 	describeAppendPreview,
 	describeImportOutcome,
 } from "@/components/matchmaker/local-import-view";
-import type { ImportResultView } from "@/components/matchmaker/local-import-view";
+import type { ImportResultView, LocalImportDescriptor } from "@/components/matchmaker/local-import-view";
 import { downloadTextFile } from "@/components/matchmaker/downloadTextFile";
 import { SyncStatusNotice } from "@/components/sync/SyncStatusNotice";
 import { useSession } from "@/hooks/useSession";
 import { backupFileName, buildBackup, parseBackup } from "@/lib/matchmaker/backup";
-import { REMOTE_TRANSFER_MESSAGES, buildRemoteBackupSnapshot } from "@/lib/matchmaker/remote-transfer";
+import { REMOTE_TRANSFER_DESCRIPTORS, buildRemoteBackupSnapshot } from "@/lib/matchmaker/remote-transfer";
 import { readSnapshot, writeBackup } from "@/lib/matchmaker/transfer-storage";
 import {
 	appendBackupToCloud,
@@ -48,8 +49,7 @@ import { pendingDataStatus, resolveStorageMode } from "@/lib/sync/storage-mode";
 // exportedAt MUST 直接來自 new Date().toISOString()（spec「JSON 完整備份的匯出內容」），
 // SHALL NOT 由使用者輸入或其他來源取得。
 //
-// parseBackup／writeBackup 的失敗分支只有 message，沒有機器可讀的 code：語法／版本／結構三種失敗一律原樣顯示 message，不做分類、
-// 不用字串比對 message 內容判斷類別。
+// parseBackup／writeBackup 的失敗結果顯示核心 message；不用字串比對 message 內容判斷類別。
 
 // 附加確認的狀態：確認顯示中與請求進行中共用同一份內容，只差按鈕是否停用
 type AppendState =
@@ -58,6 +58,11 @@ type AppendState =
 	| { kind: "appending"; request: AppendImportRequest; preview: AppendPlayersPreview };
 
 export function JsonBackupSection() {
+	const t = useTranslations("matchmakerData");
+	// 訊息在設定當下翻成目前語系的字串；換語系是整頁導向，不會留下舊語系的訊息
+	function translate(descriptor: LocalImportDescriptor): string {
+		return t(descriptor.key, descriptor.params);
+	}
 	const [message, setMessage] = useState<string | null>(null);
 	// 雲端匯入成功的結果；失敗與驗證錯誤沿用 message
 	const [cloudImportResult, setCloudImportResult] = useState<ImportResultView | null>(null);
@@ -72,13 +77,13 @@ export function JsonBackupSection() {
 
 	async function handleRemoteExport() {
 		if (userId === null) {
-			setMessage(REMOTE_TRANSFER_MESSAGES.unauthorized);
+			setMessage(translate(REMOTE_TRANSFER_DESCRIPTORS.unauthorized));
 			return;
 		}
 		const exportedAt = new Date().toISOString();
 		const result = await buildRemoteBackupSnapshot(userId);
 		if (!result.ok) {
-			setMessage(result.message);
+			setMessage(translate(result.message));
 			if (result.unauthorized) void session.refresh();
 			return;
 		}
@@ -119,7 +124,7 @@ export function JsonBackupSection() {
 	function showImportView(view: ImportResultView) {
 		if (view.tone === "error") {
 			setCloudImportResult(null);
-			setMessage(view.text);
+			setMessage(translate(view.text));
 			return;
 		}
 		setMessage(null);
@@ -130,7 +135,7 @@ export function JsonBackupSection() {
 	async function prepareAppend(expectedUserId: string, backup: Backup, selection: number) {
 		const request = backupToAppendRequest(backup);
 		if (request.players.length === 0 && request.history.length === 0) {
-			setMessage(LOCAL_IMPORT_MESSAGES.appendNothing);
+			setMessage(translate(LOCAL_IMPORT_MESSAGES.appendNothing));
 			return;
 		}
 
@@ -138,11 +143,11 @@ export function JsonBackupSection() {
 		if (selection !== selectionRef.current) return;
 		if (previewOutcome.kind === "unauthorized") {
 			void session.refresh();
-			setMessage(REMOTE_TRANSFER_MESSAGES.unauthorized);
+			setMessage(translate(REMOTE_TRANSFER_DESCRIPTORS.unauthorized));
 			return;
 		}
 		if (previewOutcome.kind === "failed") {
-			setMessage(LOCAL_IMPORT_MESSAGES.appendPreviewFailed);
+			setMessage(translate(LOCAL_IMPORT_MESSAGES.appendPreviewFailed));
 			return;
 		}
 		setAppendState({ kind: "confirm", request, preview: previewOutcome.preview });
@@ -163,7 +168,7 @@ export function JsonBackupSection() {
 			return;
 		}
 		if (userId === null) {
-			setMessage(REMOTE_TRANSFER_MESSAGES.unauthorized);
+			setMessage(translate(REMOTE_TRANSFER_DESCRIPTORS.unauthorized));
 			return;
 		}
 
@@ -183,7 +188,7 @@ export function JsonBackupSection() {
 		const { request, preview } = appendState;
 		if (userId === null) {
 			setAppendState({ kind: "idle" });
-			setMessage(REMOTE_TRANSFER_MESSAGES.unauthorized);
+			setMessage(translate(REMOTE_TRANSFER_DESCRIPTORS.unauthorized));
 			return;
 		}
 
@@ -201,7 +206,7 @@ export function JsonBackupSection() {
 		// 雲端資料不能被備份檔覆蓋：雲端為空時整份匯入，已有資料時改由使用者確認後只附加參賽者與歷史
 		importPicker = (
 			<>
-				<p className="w-full text-sm text-muted-foreground">{LOCAL_IMPORT_MESSAGES.jsonCloudImportHint}</p>
+				<p className="w-full text-sm text-muted-foreground">{translate(LOCAL_IMPORT_MESSAGES.jsonCloudImportHint)}</p>
 				<FileTextPicker
 					label="選擇備份檔匯入雲端…"
 					accept="application/json"
@@ -240,10 +245,10 @@ export function JsonBackupSection() {
 						data-testid="json-backup-append-confirm"
 						className="flex w-full flex-col gap-3 rounded-md border p-4 text-sm"
 					>
-						<p>{describeAppendPreview(appendState.request.players.length, appendState.request.history.length)}</p>
+						<p>{translate(describeAppendPreview(appendState.request.players.length, appendState.request.history.length))}</p>
 						{appendState.preview.added.length > 0 && (
 							<div className="flex flex-col gap-1">
-								<p>{describeAppendNewPlayers(appendState.preview.added.length)}</p>
+								<p>{translate(describeAppendNewPlayers(appendState.preview.added.length))}</p>
 								<ul data-testid="json-backup-append-new-players" className="list-disc pl-5">
 									{appendState.preview.added.map((name) => (
 										<li key={name}>{name}</li>
@@ -252,11 +257,11 @@ export function JsonBackupSection() {
 							</div>
 						)}
 						{appendState.preview.added.length === 0 && (
-							<p data-testid="json-backup-append-no-new-players">{LOCAL_IMPORT_MESSAGES.appendNoNewPlayers}</p>
+							<p data-testid="json-backup-append-no-new-players">{translate(LOCAL_IMPORT_MESSAGES.appendNoNewPlayers)}</p>
 						)}
 						{appendState.preview.matched.length > 0 && (
 							<div className="flex flex-col gap-1">
-								<p>{describeAppendMatchedPlayers(appendState.preview.matched.length)}</p>
+								<p>{translate(describeAppendMatchedPlayers(appendState.preview.matched.length))}</p>
 								<ul data-testid="json-backup-append-matched-players" className="list-disc pl-5">
 									{appendState.preview.matched.map((name) => (
 										<li key={name}>{name}</li>
@@ -264,15 +269,15 @@ export function JsonBackupSection() {
 								</ul>
 							</div>
 						)}
-						{appendState.preview.added.length > 0 && <p>{APPEND_NAME_CHECK_HINT}</p>}
+						{appendState.preview.added.length > 0 && <p>{translate(APPEND_NAME_CHECK_HINT)}</p>}
 						<ul data-testid="json-backup-append-rules" className="list-disc pl-5 text-muted-foreground">
 							{APPEND_RULES.map((rule) => (
-								<li key={rule}>{rule}</li>
+								<li key={rule.key}>{translate(rule)}</li>
 							))}
 						</ul>
-						<div className="flex gap-2">
+						<div className="flex flex-wrap gap-2">
 							<Button type="button" onClick={handleAppend} disabled={appendState.kind === "appending"}>
-								{APPEND_ACTION_LABEL}
+								{translate(APPEND_ACTION_LABEL)}
 							</Button>
 							<Button
 								type="button"
@@ -280,7 +285,7 @@ export function JsonBackupSection() {
 								onClick={() => setAppendState({ kind: "idle" })}
 								disabled={appendState.kind === "appending"}
 							>
-								{APPEND_CANCEL_LABEL}
+								{translate(APPEND_CANCEL_LABEL)}
 							</Button>
 						</div>
 					</div>
