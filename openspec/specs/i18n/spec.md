@@ -125,7 +125,7 @@ TBD - created by archiving change i18n-routing-foundation. Update Purpose after 
 
 ### Requirement: client 元件只收到所需的 namespace
 
-`NextIntlClientProvider` SHALL NOT 把全部翻譯序列化進每一頁。client 元件用的 namespace 依範圍登記於 `i18n/client-namespaces.ts` 的 `CLIENT_NAMESPACES`：`shell`（`navbar`、`account`、`localFallback`）、`login`（`account`、`login`）、`matchmaker`（`sync`）、`scoreboard`（`sync`）。`app/site-document.tsx` 的 provider MUST 傳 `pickMessages(messages, CLIENT_NAMESPACES.shell)`；其餘範圍由登入頁、matchmaker layout、計分板頁以巢狀 provider 經 `pickMessages` 傳入。巢狀 provider 整包取代上層，範圍 MUST 列出該範圍內 client 元件用到的全部 namespace；server 專用的 namespace SHALL NOT 列入。
+`NextIntlClientProvider` SHALL NOT 把全部翻譯序列化進每一頁。client 元件用的 namespace 依範圍登記於 `i18n/client-namespaces.ts` 的 `CLIENT_NAMESPACES`：`shell`（`navbar`、`account`、`localFallback`）、`login`（`account`、`login`）、`matchmaker`（`sync`、`errors`）、`scoreboard`（`sync`）。`app/site-document.tsx` 的 provider MUST 傳 `pickMessages(messages, CLIENT_NAMESPACES.shell)`；其餘範圍由登入頁、matchmaker layout、計分板頁以巢狀 provider 經 `pickMessages` 傳入。巢狀 provider 整包取代上層，範圍 MUST 列出該範圍內 client 元件用到的全部 namespace；server 專用的 namespace SHALL NOT 列入。
 
 #### Scenario: pickMessages 只保留指定的 namespace
 
@@ -153,6 +153,19 @@ TBD - created by archiving change i18n-routing-foundation. Update Purpose after 
 - **WHEN** 以 HTTP 請求取得 `/`、`/en` 與 `/en/login` 的 HTML
 - **THEN** `/` 與 `/en` 的 HTML 都不含 `login.googleSignIn` 與 `sync.loading` 在兩個語系的值（例如「使用 Google 登入」「Sign in with Google」「正在載入雲端資料…」「Loading cloud data…」）；`/en/login` 的 HTML 含「Sign in with Google」（登入頁範圍確實送出，檢查不是空轉）
 - **驗收**：`nextjs-pickball/tests/e2e/i18n/namespaces.spec.ts`，test 名稱「首頁 HTML 不含登入頁與同步提示的翻譯文案，登入頁含登入文案」
+
+#### Scenario: errors 只登記在對戰分配範圍
+
+- **WHEN** 讀取 `CLIENT_NAMESPACES`
+- **THEN** `matchmaker` 恰為 `["sync", "errors"]`；`shell`、`login`、`scoreboard` 皆不含 `errors`
+- **驗收**：`nextjs-pickball/i18n/client-namespaces.test.ts`，it 名稱「matchmaker 範圍恰為 sync 與 errors，其他範圍不含 errors」
+
+#### Scenario: errors 翻譯只進入對戰分配區段的頁面
+
+- **GIVEN** 前後端 dev server 皆已啟動
+- **WHEN** 以 HTTP 請求取得 `/en` 與 `/en/matchmaker` 的 HTML
+- **THEN** `/en` 不含 `errors.score.emptyField` 的英文值；`/en/matchmaker` 含該值
+- **驗收**：`nextjs-pickball/tests/e2e/i18n/core-errors.spec.ts`，test 名稱「errors 翻譯只序列化進對戰分配區段的頁面」（E2E 驗收，合併前 gate）
 
 ### Requirement: 站內導覽保留目前語系
 
@@ -249,7 +262,7 @@ TBD - created by archiving change i18n-routing-foundation. Update Purpose after 
 
 ### Requirement: 寫死漢字的允許清單只減不增
 
-允許清單為 `nextjs-pickball/i18n/hardcoded-han-allowlist.ts` 匯出的陣列，每項為 `{ path, removeIn, reason }`：`path` 為 repo root 相對路徑（以 `/` 結尾為目錄前綴，否則為單一檔案）；`removeIn` 為負責移除的後續 change id，永久保留者為 `null`；`reason` 非空。初始清單為本 change 開始時所有含漢字介面文字的路徑（`app/` 以檔案為單位，其餘以第二層目錄或單一檔案為單位），本 change 已翻譯的三個檔 SHALL NOT 列入。清單 SHALL 只減不增：不得新增項目，也不得放寬既有項目。
+允許清單為 `nextjs-pickball/i18n/hardcoded-han-allowlist.ts` 匯出的陣列，每項為 `{ path, removeIn, reason }`：`path` 為 repo root 相對路徑（以 `/` 結尾為目錄前綴，否則為單一檔案）；`removeIn` 為負責移除的後續 change id，永久保留者為 `null`；`reason` 非空。初始清單為 change `i18n-routing-foundation` 開始時所有含漢字介面文字的路徑（`app/` 以檔案為單位，其餘以第二層目錄或單一檔案為單位），該 change 已翻譯的三個檔 SHALL NOT 列入。清單 SHALL 只減不增，以**涵蓋範圍**判定：不得擴大涵蓋範圍，也不得放寬既有項目；把目錄項目換成其範圍內的逐檔項目屬於收窄，允許，負責的 change 可在 design 寫明理由後將收窄後的項目設為永久。`packages/pickball-core/src` 下的項目 MUST 以單一檔案為單位。
 
 #### Scenario: 允許清單沒有過期項目
 
@@ -268,6 +281,12 @@ TBD - created by archiving change i18n-routing-foundation. Update Purpose after 
 - **WHEN** 讀取允許清單
 - **THEN** 沒有任何項目涵蓋 `nextjs-pickball/app/[locale]/layout.tsx`、`nextjs-pickball/app/[locale]/not-found.tsx`、`nextjs-pickball/app/[locale]/health/page.tsx`
 - **驗收**：`nextjs-pickball/i18n/hardcodedHan.test.ts`，it 名稱「原始碼中寫死的漢字都在允許清單內」（三個檔含漢字時即失敗）與 tasks.md 指令驗收 C13 的允許清單閱讀紀錄
+
+#### Scenario: 核心套件的項目為逐檔永久項目
+
+- **WHEN** 讀取允許清單中 `path` 以 `packages/pickball-core/src/` 開頭的項目
+- **THEN** 沒有任何一項以 `/` 結尾；每項的 `removeIn` 皆為 `null`；項目恰為 `api/{import,history,players}.ts` 與 `matchmaker/{round,round-types,allocation,rating,transfer-types,labels}.ts` 共 9 個檔；整份清單沒有 `removeIn` 為 `core-error-codes` 的項目
+- **驗收**：`nextjs-pickball/i18n/hardcoded-han-core.test.ts`，it 名稱「核心套件的允許項目為 9 個逐檔永久項目且沒有待 core-error-codes 移除的項目」
 
 ### Requirement: 各頁 metadata 依語系產生
 
@@ -331,3 +350,58 @@ TBD - created by archiving change i18n-routing-foundation. Update Purpose after 
 - **WHEN** 以不跟隨轉址的 HTTP 請求取得預產頁（`/`、`/en`、`/login`、`/en/login`、`/tour`、`/en/tour`、`/quiz`、`/matchmaker`、`/en/matchmaker`、`/matchmaker/history`、`/en/matchmaker/stats`）、動態頁（`/scoreboard?match=m1`、`/en/scoreboard`、`/health`、`/en/health`）、`/zh-TW` 與 `/zh-TW/matchmaker`、未知網址（`/no-such-page`、`/en/no-such-page`、`/en/matchmaker/xyz`、`/foo.txt`）、`/api/health` 與 `/icon.svg`
 - **THEN** 預產頁與動態頁皆 200，`<html lang>` 與 `<title>` 符合該網址的語系；`/zh-TW` 開頭的兩者為 307；未知網址皆 404，且 HTML 為完整的 404 頁（不含 `__next_error__`）；`/api/health` 與 `/icon.svg` 為 200；所有回應皆不含 `Set-Cookie`
 - **驗收**：tasks.md 指令驗收 C15 紀錄
+
+### Requirement: 錯誤訊息依錯誤碼取當前語系文案
+
+前端顯示可能來自核心套件的錯誤時 SHALL 經單一入口 `nextjs-pickball/i18n/describe-error.ts` 的 `describeError(t, error)`：`t` 為 `errors` namespace 的翻譯函式，`error` 為帶 `message` 與可選 `errorCode`、`errorParams` 的物件。有 `errorCode` 且 `t.has(errorCode)` 為真時 MUST 回傳 `t(errorCode, errorParams)`；否則 MUST 回傳 `message`。`lib/**`、`hooks/**` 與核心套件 SHALL NOT 自行翻譯錯誤，也 SHALL NOT 匯入 next-intl。
+
+#### Scenario: 有錯誤碼時回傳目前語系的文案
+
+- **GIVEN** 以 next-intl 的 `createTranslator` 載入 `en.json` 的 `errors` namespace
+- **WHEN** 以 `{ errorCode: "round.emptyRoster", message: "目前名單尚無任何參賽者，請先新增參賽者後再產生本輪對戰。" }` 呼叫 `describeError`
+- **THEN** 回傳 `en.json` 的 `errors.round.emptyRoster`，不含中日韓字元
+- **驗收**：`nextjs-pickball/i18n/describe-error.test.ts`，it 名稱「有錯誤碼時回傳目前語系的文案」
+
+#### Scenario: 帶參數的錯誤碼以參數渲染且英文單複數正確
+
+- **GIVEN** 同上的英文翻譯函式
+- **WHEN** 以 `errorCode: "round.insufficientPlayers"` 分別搭配 `errorParams` `{ format: "singles", required: 2 }` 與 `{ format: "doubles", required: 4 }` 呼叫
+- **THEN** 前者含「a singles match」與「at least 2 players」，後者含「a doubles match」與「at least 4 players」
+- **驗收**：`nextjs-pickball/i18n/describe-error.test.ts`，it 名稱「帶參數的錯誤碼以參數渲染且英文單複數正確」
+
+#### Scenario: 沒有錯誤碼時回傳 message
+
+- **WHEN** 以 `{ message: "雲端資料尚未載入完成，請稍後再試。" }`（沒有 `errorCode`）呼叫 `describeError`
+- **THEN** 回傳值恰為該 `message`
+- **驗收**：`nextjs-pickball/i18n/describe-error.test.ts`，it 名稱「沒有錯誤碼時回傳 message」
+
+#### Scenario: 翻譯檔查不到錯誤碼時回傳 message
+
+- **GIVEN** 以 `createTranslator` 載入 `{ errors: {} }`（不含任何錯誤碼）的翻譯函式
+- **WHEN** 以 `{ errorCode: "score.tie", message: "<任一中文訊息>" }` 呼叫 `describeError`
+- **THEN** 回傳值恰為該 `message`，且不拋出例外
+- **驗收**：`nextjs-pickball/i18n/describe-error.test.ts`，it 名稱「翻譯檔查不到錯誤碼時回傳 message」
+
+### Requirement: 核心錯誤碼與 errors 翻譯一致
+
+兩個翻譯檔的 `errors` namespace SHALL 恰好涵蓋 `@pickball/core/api/errors` 的 `CORE_ERROR_CODES`：每個錯誤碼 `<領域>.<原因>` 對應 key `errors.<領域>.<原因>`，兩檔皆 SHALL NOT 缺漏，也 SHALL NOT 有對不到錯誤碼的 key。`zh-TW` 的值以失敗結果的 `errorParams` 渲染後 MUST 與核心 `message` 逐字相同（含全形標點）；ICU 參數名稱 MUST 與 `errorParams` 的鍵一致。英文譯名依 runbook 術語表。
+
+#### Scenario: 每個核心錯誤碼都有翻譯且沒有多餘的 key
+
+- **WHEN** 比對 `CORE_ERROR_CODES` 與兩個翻譯檔 `errors` 底下攤平後的 key 路徑
+- **THEN** 三個集合完全相同
+- **驗收**：`nextjs-pickball/i18n/core-error-messages.test.ts`，it 名稱「每個核心錯誤碼在兩個翻譯檔都有 key 且沒有多餘的 key」
+
+#### Scenario: 中文翻譯以參數渲染後與核心訊息逐字相同
+
+- **GIVEN** 呼叫核心純函式取得 23 條失敗路徑的失敗結果（`round.insufficientPlayers` 單打與雙打各取一則，共 24 則），另以 `TRANSFER_MESSAGES`、`TRANSFER_ERROR_CODE` 與 `missingRosterCsvHeadersParams(["名稱", "性別"])` 組成 6 則匯入匯出錯誤；樣本涵蓋的錯誤碼集合等於 `CORE_ERROR_CODES`
+- **WHEN** 以 `zh-TW.json` 的翻譯函式對每則樣本呼叫 `describeError`
+- **THEN** 每則回傳值與樣本的 `message` 逐字相同，且皆取自翻譯檔（`t.has` 為真）而非退回
+- **驗收**：`nextjs-pickball/i18n/core-error-messages.test.ts`，it 名稱「中文翻譯以參數渲染後與核心訊息逐字相同」
+
+#### Scenario: 英文翻譯以參數渲染後不含中日韓字元
+
+- **GIVEN** 同上的樣本，但 `transfer.missingRosterCsvHeaders` 的參數改為 `{ headers: "Name" }`
+- **WHEN** 以 `en.json` 的翻譯函式對每則樣本呼叫 `describeError`
+- **THEN** 每則回傳值都不含中日韓字元，且不等於樣本的 `message`
+- **驗收**：`nextjs-pickball/i18n/core-error-messages.test.ts`，it 名稱「英文翻譯以參數渲染後不含中日韓字元」
