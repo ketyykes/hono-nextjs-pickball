@@ -1,7 +1,9 @@
-"use client";
+import { useTranslations } from "next-intl";
 
 // 對應原型 .court-diagram：球場俯視 SVG，emerald 底色 + 廚房 lime 半透明區。
 export function CourtDiagram() {
+	const t = useTranslations("guide");
+
 	return (
 		<div className="relative my-10 overflow-hidden rounded-2xl bg-emerald-700 px-10 py-10">
 			<div className="mx-auto max-w-[500px]">
@@ -10,7 +12,7 @@ export function CourtDiagram() {
 					xmlns="http://www.w3.org/2000/svg"
 					className="h-auto w-full"
 					role="img"
-					aria-label="標準匹克球場地俯視圖"
+					aria-label={t("court.diagramLabel")}
 				>
 					{/* 場地外框 */}
 					<rect
@@ -34,7 +36,7 @@ export function CourtDiagram() {
 						strokeDasharray="8 4"
 					/>
 					<text x="380" y="344" fill="rgba(255,255,255,0.7)" fontSize="11">
-						球網
+						{t("court.diagramNet")}
 					</text>
 					{/* 廚房 */}
 					<rect
@@ -63,7 +65,7 @@ export function CourtDiagram() {
 						textAnchor="middle"
 						fontWeight="700"
 					>
-						廚房 (NVZ)
+						{t("court.diagramKitchen")}
 					</text>
 					<text
 						x="200"
@@ -82,7 +84,7 @@ export function CourtDiagram() {
 						textAnchor="middle"
 						fontWeight="700"
 					>
-						廚房 (NVZ)
+						{t("court.diagramKitchen")}
 					</text>
 					<text
 						x="200"
@@ -104,7 +106,7 @@ export function CourtDiagram() {
 						fontSize="11"
 						textAnchor="middle"
 					>
-						左發球區
+						{t("court.diagramLeftServiceCourt")}
 					</text>
 					<text
 						x="285"
@@ -113,7 +115,7 @@ export function CourtDiagram() {
 						fontSize="11"
 						textAnchor="middle"
 					>
-						右發球區
+						{t("court.diagramRightServiceCourt")}
 					</text>
 					<text
 						x="115"
@@ -122,7 +124,7 @@ export function CourtDiagram() {
 						fontSize="11"
 						textAnchor="middle"
 					>
-						右發球區
+						{t("court.diagramRightServiceCourt")}
 					</text>
 					<text
 						x="285"
@@ -131,7 +133,7 @@ export function CourtDiagram() {
 						fontSize="11"
 						textAnchor="middle"
 					>
-						左發球區
+						{t("court.diagramLeftServiceCourt")}
 					</text>
 					{/* 尺寸 */}
 					<text
@@ -160,12 +162,12 @@ export function CourtDiagram() {
 						fontSize="10"
 						textAnchor="middle"
 					>
-						底線
+						{t("court.diagramBaseline")}
 					</text>
 				</svg>
 			</div>
 			<div className="mt-4 text-center text-xs text-white/70">
-				▲ 標準匹克球場地俯視圖（綠色區域為非截擊區 / 廚房）
+				{t("court.diagramCaption")}
 			</div>
 		</div>
 	);
