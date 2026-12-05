@@ -120,14 +120,14 @@ Depends on: §2
 
 Depends on: §2
 
-- [ ] 7.1 RED（TDD）：新增 `components/matchmaker/export-scene-text.test.ts`，it「英文語系的匯出標題、場地標示、比分狀態與替代姓名為英文」「中文語系的場地標示與畫布原本繪製的文字相同」；單檔執行貼出紅燈
-- [ ] 7.2 GREEN（TDD）：依 Decision 7 改 `export-scene.ts`（`ExportSceneText`、`buildExportScene(round, players, text)`、`ExportCourt.label`，移除中文常數與 `labels.ts` 匯入）、新增 `components/matchmaker/export-scene-text.ts`、`tests/zh-text/export-scene.ts`；`app/[locale]/matchmaker/page.tsx` 只改 `buildExportScene` 呼叫處；既有測試第 3 項與第 10、11 項的 fixture；7.1 綠，`export-scene.test.ts`、`ExportActions.test.tsx`、`PrintSheet.test.tsx`、`app/[locale]/matchmaker/page.test.tsx`、`page.errors.test.tsx` 綠；commit（`test:`、`feat:`）
-- [ ] 7.3 例外層：`lib/matchmaker/scene-canvas.ts` 改畫 `court.label`，兩則 `throw new Error` 訊息改為英文（只給開發者看）；以兩段型別檢查與 8.3 的 E2E 驗收；commit（`feat:`）
-- [ ] 7.4 RED（TDD）：新增 `components/matchmaker/ExportActions.en.test.tsx`、`PrintSheet.en.test.tsx`，it 名稱照 test-plan；單檔執行貼出紅燈
-- [ ] 7.5 GREEN（TDD）：`print-guard.ts` 回傳 descriptor、新增 `tests/zh-text/print-guard.ts`、既有測試第 4 項與第 10 項的 import；`ExportActions`、`PrintSheet`（移除 `labels.ts` 匯入）以 `matchmakerExport`、`matchmakerLabels` 取字；7.4 綠，`print-guard.test.ts`、`ExportActions.test.tsx`、`PrintSheet.test.tsx` 綠；commit（`test:`、`feat:`）
-- [ ] 7.6 驗收（指令）：兩段型別檢查 exit 0；逐組掃描（`export-scene.ts`、`scene-canvas.ts`、`print-guard.ts`、`export-scene-text.ts`、`ExportActions.tsx`、`PrintSheet.tsx`）
+- [x] 7.1 RED（TDD）：新增 `components/matchmaker/export-scene-text.test.ts`，it「英文語系的匯出標題、場地標示、比分狀態與替代姓名為英文」「中文語系的場地標示與畫布原本繪製的文字相同」；單檔執行貼出紅燈
+- [x] 7.2 GREEN（TDD）：依 Decision 7 改 `export-scene.ts`（`ExportSceneText`、`buildExportScene(round, players, text)`、`ExportCourt.label`，移除中文常數與 `labels.ts` 匯入）、新增 `components/matchmaker/export-scene-text.ts`、`tests/zh-text/export-scene.ts`；`app/[locale]/matchmaker/page.tsx` 只改 `buildExportScene` 呼叫處；既有測試第 3 項與第 10、11 項的 fixture；7.1 綠，`export-scene.test.ts`、`ExportActions.test.tsx`、`PrintSheet.test.tsx`、`app/[locale]/matchmaker/page.test.tsx`、`page.errors.test.tsx` 綠；commit（`test:`、`feat:`）
+- [x] 7.3 例外層：`lib/matchmaker/scene-canvas.ts` 改畫 `court.label`，兩則 `throw new Error` 訊息改為英文（只給開發者看）；以兩段型別檢查與 8.3 的 E2E 驗收；commit（`feat:`）
+- [x] 7.4 RED（TDD）：新增 `components/matchmaker/ExportActions.en.test.tsx`、`PrintSheet.en.test.tsx`，it 名稱照 test-plan；單檔執行貼出紅燈
+- [x] 7.5 GREEN（TDD）：`print-guard.ts` 回傳 descriptor、新增 `tests/zh-text/print-guard.ts`、既有測試第 4 項與第 10 項的 import；`ExportActions`、`PrintSheet`（移除 `labels.ts` 匯入）以 `matchmakerExport`、`matchmakerLabels` 取字；7.4 綠，`print-guard.test.ts`、`ExportActions.test.tsx`、`PrintSheet.test.tsx` 綠；commit（`test:`、`feat:`）
+- [x] 7.6 驗收（指令）：兩段型別檢查 exit 0；逐組掃描（`export-scene.ts`、`scene-canvas.ts`、`print-guard.ts`、`export-scene-text.ts`、`ExportActions.tsx`、`PrintSheet.tsx`）
 
-> **F 組紀錄（leader）**：
+> **F 組紀錄（leader）**：7.1 RED `04fc2545`（`./export-scene-text` 不存在；另補 A 組交接：兩語系單打標題、en「Team 2 wins」、每個 select 分支兩語系皆渲染）→ 既有測試第 3、10、11 項 `1c00641b` → 7.2 GREEN `ae39a528`（`export-scene.test.ts` 綠屬 regression guard）；7.3 例外層 `c9fdcd60`（畫 `court.label`、兩則 throw 改英文，由合併前 E2E 驗收）；7.4 RED `0f479a32`（找不到「Export JPG」、h2 為「第 1 場地」）→ 既有測試第 4、10 項 `ad0e26b3` → 7.5 GREEN `69ebc187`（`print-guard.test.ts` 綠屬 regression guard）。`1c00641b`、`ad0e26b3` 匯入 GREEN 才建立的 zh-text 檔，單獨 checkout 時 tsc 紅（過渡 commit，只影響 bisect）。7.6：兩段型別 exit 0、逐組掃描只剩 `PrintSheet.tsx` 的 `{/* … */}` 續行、`playwright test --list tests/e2e/specs/visual-export.spec.ts` 50 條。畫布英文字寬見 design Open Questions 19（標題約 731px／800px，不加 `maxWidth`，由 E2E `measureText` 守門）。Stage 1（sonnet）APPROVED。Stage 2（opus）CHANGES_REQUESTED：必修為 `ExportCourt.label`、`appName` 註解與畫布／列印實際分工不符（獨立 mutation 25 次）→ `0c5e18e8`（註解更正、`format` 以 `satisfies Record<MatchFormat, string>` 窮舉）、`ec145e25`（新增 `ExportActions.zh.test.tsx`「中文語系的停用說明與列印被阻擋提示逐字維持原句」，**regression guard**，補 main 既有的同源比對缺口；`tests/zh-text/print-guard.ts` 改經 `createTranslator`）→ 複審（opus）APPROVED（核心 `MatchFormat` 加值時 tsc 紅）。可選未採：標題 `fillText` 加 `maxWidth`（超出 7.3 範圍，記於 Open Questions 19）。
 
 ## 8. 允許清單收窄與 E2E（G 組）
 
