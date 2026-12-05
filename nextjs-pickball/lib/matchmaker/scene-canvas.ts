@@ -78,7 +78,7 @@ function drawCourtHeader(
 
 	ctx.font = `700 ${COURT_HEADER_FONT_SIZE}px ${fontFamily}`;
 	ctx.textAlign = "left";
-	ctx.fillText(`場地 ${court.courtNumber}`, COURT_HEADER_HORIZONTAL_PADDING, headerCenterY);
+	ctx.fillText(court.label, COURT_HEADER_HORIZONTAL_PADDING, headerCenterY);
 
 	ctx.font = `400 ${STATUS_FONT_SIZE}px ${fontFamily}`;
 	ctx.textAlign = "right";
@@ -172,7 +172,7 @@ export async function downloadSceneAsJpeg(scene: ExportScene, fileName: string):
 
 	const ctx = canvas.getContext("2d");
 	if (ctx === null) {
-		throw new Error("瀏覽器不支援 2D canvas，無法匯出 JPG");
+		throw new Error("2D canvas is not supported, cannot export JPG");
 	}
 	ctx.scale(EXPORT_BITMAP_SCALE, EXPORT_BITMAP_SCALE);
 
@@ -186,7 +186,7 @@ export async function downloadSceneAsJpeg(scene: ExportScene, fileName: string):
 		canvas.toBlob(resolve, "image/jpeg", EXPORT_JPEG_QUALITY);
 	});
 	if (blob === null) {
-		throw new Error("canvas 編碼 JPEG 失敗");
+		throw new Error("Failed to encode canvas as JPEG");
 	}
 
 	const url = URL.createObjectURL(blob);
