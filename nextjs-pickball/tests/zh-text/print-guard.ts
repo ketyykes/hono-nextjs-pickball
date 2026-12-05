@@ -5,7 +5,7 @@ import zhTW from "@/messages/zh-TW.json";
 
 const t = createTranslator({ locale: "zh-TW", messages: zhTW, namespace: "matchmakerExport" });
 
-export const PRINT_BLOCKED_MESSAGE = zhTW.matchmakerExport.printBlocked;
+export const PRINT_BLOCKED_MESSAGE = t("printBlocked");
 
 export type RequestPrintResult =
 	| { readonly ok: true }
