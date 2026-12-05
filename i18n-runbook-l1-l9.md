@@ -9,7 +9,7 @@
 > **每完成一棒（合併、刪分支、或中斷）就把狀態寫回本檔並 commit**（使用者硬性要求；
 > 跨 session 唯一的狀態來源就是本檔）。全部完成後依「歸檔不刪除」慣例搬到 `docs/` 並於頁首標註。
 
-## 狀態快照（最後更新 2026-12-05，**L1、L2 完成；L3 apply 進行中**）
+## 狀態快照（最後更新 2026-12-05，**L1～L3 完成；Wave 3（L4～L9）propose 進行中**）
 
 | 項目 | 值 |
 |---|---|
@@ -18,9 +18,9 @@
 | 待裁決 | 無：D1 經 S0 定案為 ②；D2～D4 使用者確認採建議值；D5～D7 由 coordinator 採建議值 |
 | 開工 | 使用者 2026-12-04 指示「先做 S0 即可」；同日稍晚以 `/goal` 指示「完成這份手冊」＝**明示開工，L1～L9、S1 一路執行** |
 | S0 spike | **完成（2026-12-04）**，結果見「S0 結果」；`spike/i18n-routing` 分支已刪除 |
-| propose | Wave 1（L1）完成；Wave 2（L2、L3）propose 完成（`b9a79d2`，各兩輪審查）；Wave 3（L4～L9）待 L3 封存後 |
-| apply | L1 完成（`cecb1d8`／`f918806`）；L2 完成（合併 `487d4fb`、封存見各棒紀錄，2026-12-05，含 L1 的 OpenNext 迴歸修正，`main` 已無此迴歸）；**L3 進行中**（分支 `change/core-error-codes`） |
-| `main` 品質基線 | 2026-12-05 L2 合併後實測，見「`main` 品質基線」 |
+| propose | Wave 1（L1）完成；Wave 2（L2、L3）propose 完成（`b9a79d2`，各兩輪審查）；**Wave 3（L4～L9）進行中** |
+| apply | L1 完成（`cecb1d8`／`f918806`）；L2 完成（合併 `487d4fb`、封存見各棒紀錄，2026-12-05，含 L1 的 OpenNext 迴歸修正，`main` 已無此迴歸）；L3 完成（合併 `99ddad7`、封存 `59d20f2`，2026-12-05） |
+| `main` 品質基線 | 2026-12-05 L3 合併後實測，見「`main` 品質基線」 |
 | push | 本批全程不 push（D3）；由使用者決定何時 push |
 | 終點 | 使用者 2026-12-04 指示：**做到 push 前為止**；**S1 由 coordinator 代驗**（含英文文案審查），不等使用者瀏覽 `/en` |
 | E2E 時機 | 使用者 2026-12-05 指示：**E2E 只在合併前跑一次全瀏覽器 gate**，實作期間不跑（原因：整個過程太慢）。細則見「verify 規則」3、4 與「標準流程」5a。L1 的 leader 當時已在執行，實作階段沿用舊規則；自 L1 的 coordinator 驗證階段起適用 |
@@ -679,6 +679,9 @@ change/<change-id> 分支上，依 /opsx:apply 流程與該 change 的 execution
 > 每棒合併後重量一次，數字只能增加不能減少（skipped 數不變）。
 
 ```
+（2026-12-05 L3 合併後於 main@99ddad7：前端 166 檔／1326 測試、後端 29／240、核心 13／36；E2E 949 tests（i18n 26）；tsc 三段 exit 0；
+ validate --all --strict 24 份主 spec 中 23 份失敗皆 warning（無 error）；重複標題仍只有基線兩組）
+
 （2026-12-05 L2 合併後於 main@487d4fb：前端 161 檔／1313 測試、後端 28／238、核心 10／31；E2E 947 tests（i18n 24），全瀏覽器 gate 全綠；
  validate --all --strict 23 份主 spec 失敗皆 warning，與 L1 後相同；重複標題仍只有基線兩組）
 
@@ -725,6 +728,16 @@ spec       validate --all --strict：1 passed／23 failed（皆 warning；基線
 - **L9**：README「部署前手動檢查清單」第 7 步補「preview 下 `/`、`/en` 皆 200」、第 8 步補「push 後 `nextjs-pickball` deploy log 有 Populating Workers static assets...、正式站 `/`、`/en` 200」；
   `tests/e2e/i18n/routing.spec.ts:127` 過時註解（navbar 在 L1 仍為中文）順手更正。
 
+**L3 留給後續各棒（2026-12-05）**
+- **propose 盤點既有測試時，除了 `toEqual`／`toStrictEqual`，也要 grep `Object.keys(…).sort()` 這類鍵集合比對**：在結果物件加欄位會讓它轉紅（L3 因 `round.test.ts:1791` BLOCKED 一次）。
+- **前端顯示核心錯誤一律 `describeError(useTranslations("errors"), result)`**，不直接顯示 `result.message`、不自寫 `t(result.errorCode)`。matchmaker 以外的範圍要顯示核心錯誤時，把 `errors` 加進該範圍的 `CLIENT_NAMESPACES`，並以 delta MODIFIED 同步 `i18n/client-namespaces.test.ts`（它斷言其他範圍不含 `errors`）；漏登記時單元測試抓不到、畫面默默退回中文，只有 E2E 驗得出來。
+- **新增核心錯誤碼必改既有測試**：同步 `CORE_ERROR_CODES`、`core-error-codes.test.ts`（`EXPECTED_CODES`、`toHaveLength(28)`、領域清單）、`round-error-codes`／`transfer-error-codes` 測試表、前端 `core-error-messages.test.ts` 樣本、兩份翻譯檔 `errors`，以及 `pickball-core` 主 spec 寫死的「共 28 個、四種領域」（delta MODIFIED）。propose 時就列進 design「既有測試檔變動清單」。只漏核心表格不會轉紅，靠審查。
+- **後端 body 的 `code` 是 `CoreErrorCode`（取自 `result.errorCode`），與核心結果的 kebab `code` 同名不同義**：轉送寫 `code: result.errorCode`、body 標 `ApiErrorBody`。`ApiErrorBody` 尚無 params 欄位、前端 `requestJson` 尚不解析錯誤 body；要轉送帶 `errorParams` 的失敗前先擴充契約。
+- **參數只放語言中立值**（列舉值配 ICU `select`／`plural`），不傳 `FORMAT_LABEL`。`labels.ts` 是永久允許檔，元件匯入它的中文標籤不會被守門擋下：L5、L6 翻譯元件時主動拿掉這類匯入，最後由 L9 的 `/en` 無中日韓字元 E2E 把關。
+- **L5**：`app/[locale]/matchmaker/layout.tsx:14` 註解只寫 sync，順手補 `errors`。
+- **L6**：`transfer.*` 前端接線（`TRANSFER_ERROR_CODE`＋`missingRosterCsvHeadersParams`；`JsonBackupSection`、`RosterCsvImportSection` 目前仍直接顯示 `message`）；`headers` 參數以「、」連接中文欄位名，英文介面會夾中日韓標點，依 D4 決定是否改由前端組參數；`transfer-types.ts` 的 `join("、")` 重複。
+- 在 `/tmp` 用 `git archive` 副本做 mutation 時，`node_modules` 要 `cp -RP` 並確認 `@pickball/core` 的 realpath 落在副本內，否則解析回原 repo 得假綠。
+
 **Wave 2 交叉檢查與裁定（2026-12-05，coordinator）**
 - **順序：L2 先、L3 後**。L3 apply 以 L2 合併後的 `main` 為底，i18n delta（MODIFIED「寫死漢字的允許清單只減不增」）以 L2 封存後的主 spec 原文重寫。
 - **matchmaker namespace**：最終形狀 `CLIENT_NAMESPACES.matchmaker = ["sync", "errors"]`。L2 建 `app/[locale]/matchmaker/layout.tsx` 的巢狀 provider 並定 `["sync"]`；L3 只追加 `"errors"`、不建 `SHELL` 常數。`scoreboard: ["sync"]` 由 L2 建立。
@@ -735,11 +748,21 @@ spec       validate --all --strict：1 passed／23 failed（皆 warning；基線
 - **labels.ts**：內容不改、成為 zh-TW 參考值並轉為允許清單永久逐檔項目；顯示標籤由消費端以列舉值向翻譯檔取字——**L5** 處理 CourtCard／RoundControls／RoundTimerBanner，**L6** 處理其餘 5 個消費者。不加「前端不得匯入 labels」守門，由 L9 的 `/en` 無中日韓字元 E2E 兜底。
 - **匯入匯出錯誤（transfer.*）的前端接線全部留給 L6**（L3 只在核心配碼）。
 - **允許清單檢查**：自 L3 起「相對 main 只減不增」改以**涵蓋範圍**判定（目錄項目可收窄為多個逐檔永久項目，項目數可增加）。
-- 既有測試檔變動核可：L2 共 16 項（it 名稱與斷言不變；第 16 項 `LoginForm.locale.test.tsx` 為 apply 期追加）、L3 一項（`hono-pickball/test/matchmaker-score.test.ts` 期望值加 `code`）。
+- 既有測試檔變動核可：L2 共 16 項（it 名稱與斷言不變；第 16 項 `LoginForm.locale.test.tsx` 為 apply 期追加）、L3 共 2 項（`hono-pickball/test/matchmaker-score.test.ts` 期望值加 `code`；apply 期追加 `nextjs-pickball/lib/matchmaker/round.test.ts:1791` 鍵集合比對加 `errorCode`）。
 
 ## 各棒紀錄
 
 （每棒完成後追加：合併與封存的 commit、tasks 數、測試數、verify 各輪數字、遺留事項。）
+
+### L3 core-error-codes（2026-12-05 完成）
+
+- apply 由 opus leader 執行，A～E 五組皆 Stage 1 sonnet／Stage 2 opus APPROVED（A、D 組各退回一次已修），Final APPROVED。
+- 2.4 BLOCKED 一次：`round.test.ts:1791` 以鍵集合比對失敗結果，coordinator 核可第 2 項既有測試變動。
+- 合併 `99ddad7`；archive 為 `openspec/changes/archive/2026-12-05-core-error-codes/`；tasks 全勾。
+- 測試：前端 161／1313 → 166／1326、後端 28／238 → 29／240、核心 10／31 → 13／36；E2E 947 → 949（i18n 24 → 26）。
+- **verify 兩輪：0／1／5 → 0／0／0**（全為文件與四則英文措辭）。
+- 全瀏覽器 gate：WebKit 系 shard 3 首跑與重跑皆因既有測試 `tour.spec.ts:31` 計時問題失敗，乾淨狀態整份重跑 57 passed；判定與本棒無關（見後續候選）。
+- 最終 HEAD 的 preview curl 矩陣 24 網址全符合（教訓 13 首次照做）。
 
 ### L2 i18n-site-shell（2026-12-05 完成）
 
@@ -781,6 +804,9 @@ spec       validate --all --strict：1 passed／23 failed（皆 warning；基線
   主 spec 有三個方向性過場 Scenario 與實際不符，需另開 change 修正（非本批範圍）。
 - **既有 spec 品質**：22 份主 spec 在 `validate --strict` 下有 warning（超長 Requirement、Purpose 佔位）；
   `backend-database`「user_id 必須參照既有使用者」、`player-roster`「刪除參賽者」各有重複 Scenario 標題。
+- **E2E 既有計時問題**：`tests/e2e/specs/tour.spec.ts:31`「首頁有 CTA 並能導向 /tour」緊接 `site-not-found.spec.ts` 時，dev 模式首次站內導覽到 `/tour` 要冷編譯（約 2.5 秒，含頁面載入 3.8～6.2 秒），貼近 `toHaveURL` 5 秒預設逾時，WebKit 系 shard 3 偶發失敗（L1、L3 gate 皆遇過；與 `main` 同條件量測耗時相同）。可改為該斷言帶較長 timeout 或先 `waitForURL`（需動既有測試，另開 change）。
+- `hardcodedHan.test.ts` 的過期檢查擋不下允許清單加入 `nextjs-pickball/` 這類上層目錄項目（L3 只補了核心套件段）。
+- 後端「回合不存在」「整批守衛／主鍵衝突」未斷言 `code` 不存在；`toSample` 錯誤訊息未帶樣本索引（L3 Final 可選建議）。
 - `I18nChangeId` 聯集與 `hardcodedHan.test.ts` 的 `VALID_REMOVE_IN` 裡已封存的 change id（如 `i18n-site-shell`）可一併清除（需動既有測試，L2 未做）。
 - OpenNext 靜態資源快取為唯讀：日後若加 revalidate／ISR 頁面，需改用 R2（要建遠端資源，另開 change）。
 - sitemap、robots、Open Graph 圖片與 `metadataBase`。
