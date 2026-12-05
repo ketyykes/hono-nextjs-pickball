@@ -29,10 +29,10 @@ function stripTags(value: string): string {
 	return value.replace(TAG_PATTERN, "");
 }
 
-// 目錄列：Hero 之後唯一一個不在 header 內的 <nav>（components/guide/TocBar.tsx）；
-// 站台導覽列的 <nav> 在 <header> 裡，用 :not(header nav) 排除
+// 目錄列：含指向第一個錨點 #court 連結的 <nav>（components/guide/TocBar.tsx 以 tocItems 的 id 產生 href）；
+// 以產品自己的錨點定位，不依賴頁面上其他 <nav>（navbar、開發工具等）的有無或位置
 function tocBar(page: Page): Locator {
-	return page.locator("nav:not(header nav)");
+	return page.locator('nav:has(a[href="#court"])');
 }
 
 // Hero 沒有 id 可定位，以唯一的 h1 往上找最近的 <section>（components/guide/Hero.tsx）
