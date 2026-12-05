@@ -29,7 +29,7 @@
 
 ## 1. 對齊與查證（leader，不寫產品程式碼）
 
-- [ ] 1.1 驗收（指令）：確認分支為 `change/i18n-matchmaker-data`、工作樹除本 change artifact 外乾淨；`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball install` 後 lockfile 零變動；
+- [x] 1.1 驗收（指令）：確認分支為 `change/i18n-matchmaker-data`、工作樹除本 change artifact 外乾淨；`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball install` 後 lockfile 零變動；
   雙鎖跑 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball test`（記錄三組檔數／測試數）、兩段型別檢查、`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball lint`（errors／warnings）、`playwright test --list`（各 project 數量）；
   清 `.next` 後雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball build`，記錄前端路由表；以 `next start`（或 preview）量 `/matchmaker`、`/en/matchmaker`、`/matchmaker/data` HTML 的 gzip 大小作為 payload 基線；回填 environment.md Verification 並 commit（`chore:`）
 - [x] 1.2 驗收（指令）：對齊 L4、L5 合併後的 `main`（`git -C /Users/m2_24gb/Desktop/project/nextjs-pickball log main --oneline` 找不到 L4、L5 的合併與封存 commit 即停下回報 coordinator，不得開工）：
