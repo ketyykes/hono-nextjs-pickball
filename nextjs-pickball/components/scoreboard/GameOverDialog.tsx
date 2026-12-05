@@ -2,6 +2,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { Trophy } from "lucide-react";
 import {
@@ -39,6 +40,8 @@ export function GameOverDialog({
 	recording = false,
 	onStopRecording,
 }: GameOverDialogProps) {
+	const t = useTranslations("scoreboard.gameOver");
+	const tRecording = useTranslations("recording.gameOver");
 	const [dismissed, setDismissed] = useState(false);
 	const [prevStatus, setPrevStatus] = useState(state.status);
 
@@ -51,7 +54,8 @@ export function GameOverDialog({
 
 	const isBound = matchId !== null;
 	const open = state.status === "finished" && !dismissed;
-	const winnerLabel = state.winner === "us" ? "我方獲勝" : "對方獲勝";
+	// 勝方以列舉值交給 ICU select，不先把隊名翻成字串再拼句
+	const winnerLabel = t("winner", { winner: state.winner === "us" ? "us" : "them" });
 
 	return (
 		<Dialog
@@ -68,7 +72,9 @@ export function GameOverDialog({
 					</DialogTitle>
 					<DialogDescription>
 						{state.scores.us} – {state.scores.them}
-						{recording && <span className="mt-1 block font-medium">錄影仍在進行中</span>}
+						{recording && <span className="mt-1 block font-medium">
+								{tRecording("stillRecording")}
+							</span>}
 					</DialogDescription>
 				</DialogHeader>
 				<DialogFooter>
@@ -80,18 +86,18 @@ export function GameOverDialog({
 								setDismissed(true);
 							}}
 						>
-							停止錄影並存檔
+							{tRecording("stopAndSave")}
 						</Button>
 					)}
 					<Button variant="outline" onClick={() => setDismissed(true)}>
-						關閉
+						{t("close")}
 					</Button>
 					{isBound ? (
 						<Button asChild>
-							<Link href={MATCHMAKER_ROUTE}>返回對戰</Link>
+							<Link href={MATCHMAKER_ROUTE}>{t("backToMatchmaker")}</Link>
 						</Button>
 					) : (
-						<Button onClick={onPlayAgain}>再來一局</Button>
+						<Button onClick={onPlayAgain}>{t("playAgain")}</Button>
 					)}
 				</DialogFooter>
 			</DialogContent>

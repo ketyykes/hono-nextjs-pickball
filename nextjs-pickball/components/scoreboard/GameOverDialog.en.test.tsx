@@ -7,6 +7,14 @@ import { CJK_PATTERN } from "@/tests/cjk";
 import { setTestLocale } from "@/tests/i18n-mock";
 import en from "@/messages/en.json";
 
+// shadcn 的 DialogContent 右上角另有一顆 sr-only 的 "Close" 叉叉鈕，與頁尾的關閉鈕同名，
+// 所以以 data-slot 排除叉叉鈕，才驗得到頁尾那顆有沒有翻譯
+function getFooterCloseButtons(dialog: HTMLElement, name: string) {
+	return within(dialog)
+		.getAllByRole("button", { name })
+		.filter((button) => button.getAttribute("data-slot") !== "dialog-close");
+}
+
 function buildFinishedState(winner: Team) {
 	return {
 		...createInitialState(),
@@ -27,8 +35,8 @@ describe("GameOverDialog 英文語系", () => {
 		expect(screen.getByRole("heading").textContent).toContain("We win");
 		expect(within(dialog).getByRole("button", { name: en.scoreboard.gameOver.playAgain })).toBeTruthy();
 		expect(within(dialog).getByRole("button", { name: "Play again" })).toBeTruthy();
-		expect(within(dialog).getByRole("button", { name: en.scoreboard.gameOver.close })).toBeTruthy();
-		expect(within(dialog).getByRole("button", { name: "Close" })).toBeTruthy();
+		expect(getFooterCloseButtons(dialog, en.scoreboard.gameOver.close)).toHaveLength(1);
+		expect(getFooterCloseButtons(dialog, "Close")).toHaveLength(1);
 		expect(dialog.textContent).not.toMatch(CJK_PATTERN);
 		standalone.unmount();
 
@@ -40,7 +48,7 @@ describe("GameOverDialog 英文語系", () => {
 			within(dialog).getByRole("link", { name: en.scoreboard.gameOver.backToMatchmaker }),
 		).toBeTruthy();
 		expect(within(dialog).getByRole("link", { name: "Back to matches" })).toBeTruthy();
-		expect(within(dialog).getByRole("button", { name: "Close" })).toBeTruthy();
+		expect(getFooterCloseButtons(dialog, "Close")).toHaveLength(1);
 		expect(within(dialog).queryByRole("button", { name: "Play again" })).toBeNull();
 		expect(dialog.textContent).not.toMatch(CJK_PATTERN);
 		bound.unmount();
