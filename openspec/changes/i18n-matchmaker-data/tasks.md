@@ -32,13 +32,13 @@
 - [ ] 1.1 驗收（指令）：確認分支為 `change/i18n-matchmaker-data`、工作樹除本 change artifact 外乾淨；`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball install` 後 lockfile 零變動；
   雙鎖跑 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball test`（記錄三組檔數／測試數）、兩段型別檢查、`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball lint`（errors／warnings）、`playwright test --list`（各 project 數量）；
   清 `.next` 後雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball build`，記錄前端路由表；以 `next start`（或 preview）量 `/matchmaker`、`/en/matchmaker`、`/matchmaker/data` HTML 的 gzip 大小作為 payload 基線；回填 environment.md Verification 並 commit（`chore:`）
-- [ ] 1.2 驗收（指令）：對齊 L4、L5 合併後的 `main`（`git -C /Users/m2_24gb/Desktop/project/nextjs-pickball log main --oneline` 找不到 L4、L5 的合併與封存 commit 即停下回報 coordinator，不得開工）：
+- [x] 1.2 驗收（指令）：對齊 L4、L5 合併後的 `main`（`git -C /Users/m2_24gb/Desktop/project/nextjs-pickball log main --oneline` 找不到 L4、L5 的合併與封存 commit 即停下回報 coordinator，不得開工）：
   ① **前提掃描**：以逐組掃描的 grep 指令掃 design「兩個目錄項目涵蓋、但屬其他棒的檔案」全表，結果必須只剩註解（已列為 `removeIn: null` 永久逐檔項目的檔案除外）；`round-storage.ts`、`storage.ts`、`scoreboard-binding.ts` MUST 已是 L5 的 `removeIn: null` 永久逐檔項目，三檔**仍含漢字屬預期**（`scoreboard-binding.ts` 的 `TARGET_SCORE_LOCKED_REASON`），本棒不動、不以「已無漢字」為前提；有殘留或上述三檔不是永久項目即 BLOCKED 回報 coordinator（不得代為翻譯）；
   ② 讀 L5 封存後的主 spec `openspec/specs/i18n/spec.md`「client 元件只收到所需的 namespace」（propose 時的 delta 依「L5 改完後的形狀」撰寫：本文只寫原則、範圍清單在 Scenario「登記的範圍」）：本 change `specs/i18n/spec.md` 的 MODIFIED **以當時主 spec 原文為底重寫**，只在 Scenario「登記的範圍」的 `matchmaker` 成員尾端追加本棒四項（`matchmakerHistory`、`matchmakerStats`、`matchmakerData`、`matchmakerExport`），並在末尾保留本棒新增的 Scenario「歷史、統計與資料頁的翻譯只進入對戰分配區段的頁面」；本文與其他 Scenario 不改；以 python 逐段比對確認其餘與主 spec 逐字相同；量本文字數（>500 字 `--strict` 會失敗，超過時回報 coordinator）；
   ③ 依 design「與 L4／L5 重疊的檔案」逐列核對：`CLIENT_NAMESPACES` 與 `client-namespaces.test.ts`（L5 應已把 it 改為「matchmaker 範圍含 sync、errors 與對戰分配各頁的 namespace，其他範圍不含 errors」；本棒只追加期望值，不改名）、`messages/*.json`（L5 應已建立 `matchmakerLabels`，含 `format`、`team`、`doublesComposition`、`draw`；沒有即 BLOCKED）、`i18n/message-descriptor.ts`（L4 應已建立，形狀同 design Decision 5；不存在或不同即 BLOCKED，不得自行建立）、`i18n/request.ts` 是否已設 `timeZone`（已設時確認 `HistoryRecordCard` 不讀它、卡片時間與 CSV 仍用裝置時區）、`app/[locale]/matchmaker/page.tsx` 的 `buildExportScene` 呼叫處、`nextjs-pickball/CLAUDE.md` 多語系段；與 design 不符處先改 delta 與 design；
   ④ 以 python 重算 design 盤點表本棒檔案的行數，行數漂移只更新表格；
   `DO_NOT_TRACK=1 openspec validate i18n-matchmaker-data --strict` exit 0 後 commit（`docs(openspec):`），對齊結果記入 design.md Open Questions 第 9 點
-- [ ] 1.3 驗收（指令）：Context7 查證 next-intl 4.16.3（`resolve-library-id` → `query-docs`），結論記入 design.md Open Questions 第 10 點：
+- [x] 1.3 驗收（指令）：Context7 查證 next-intl 4.16.3（`resolve-library-id` → `query-docs`），結論記入 design.md Open Questions 第 10 點：
   ① `createTranslator` 的簡單參數 `{n}` 不加千分位、`plural` 的 `#` 依語系格式化（propose 時以 node 實測：`歷史 12345 筆`、`12,345 records`）；
   ② client 元件的 `useLocale()` 與 server page 的 `getTranslations`（搭配 `setRequestLocale`）用法；
   ③ 以 descriptor 的 key 呼叫 `useTranslations("matchmakerData")` 回傳的 `t` 時的型別寫法（寫一個不 commit 的暫存 `.ts`，以 `tsc --noEmit` 確認 `MessageDescriptor` 的 key 型別能直接傳給 `t`）；

@@ -353,5 +353,16 @@
 6. **歷史、統計、資料三頁的頁面 metadata**（已裁定）：不在本批，列 runbook 後續候選。
 7. **英文 CSV 的比分分隔符**（已裁定，審查後改定）：英文用 en dash `–`（U+2013，`11–7`；全形「：」屬中日韓字元，半形 `:` 與 `-` 會被試算表轉型），中文維持「：」（Decision 2）。目前沒有歷史 CSV 匯入功能，不為匯入定規格。
 8. **「一般雙打」譯名**（已裁定）：Open doubles（大寫 O）。
-9. **apply 對齊結果**（tasks 1.2 回填）：L4／L5 合併與封存 commit、前提掃描結果、i18n MODIFIED 重寫與字數、與 L5 重疊項的核對結論。
-10. **Context7 查證結論**（tasks 1.3 回填）。
+9. **apply 對齊結果**（tasks 1.2，2026-12-05，leader；分支起點 `main@a2408ea`）
+   - L4 合併 `3446e89`、封存 `eb7990d`；L5 合併 `0473c9f`、封存 `9779fa0`，皆在 `main` 上，前提成立。
+   - ① **前提掃描**：design「兩個目錄項目涵蓋、但屬其他棒的檔案」全表（L5 的 15 個元件、`section-nav.ts`、`app/[locale]/matchmaker/{page,players/page}.tsx`）以逐組掃描的 grep 指令掃描，殘留行全為 `{/* … */}` 區塊註解的續行（`CourtCard`、`PlayerCard`、`RestingPanel`、`RoundControls`、`page.tsx`），無寫死漢字。`round-storage.ts`、`storage.ts`、`scoreboard-binding.ts` 為 `removeIn: null` 逐檔永久項目（三檔仍含漢字，屬預期）。允許清單在三個前綴內**沒有任何目錄項目**；`removeIn: "i18n-matchmaker-data"` 恰為 26 項（2 個頁面＋`components/matchmaker/` 18 檔＋`lib/matchmaker/` 6 檔：`export-scene`、`history-csv`、`print-guard`、`remote-transfer`、`roster-csv`、`scene-canvas`），與 Decision 9 的推估相同。
+   - ② **i18n MODIFIED**：以 python（`difflib`）逐行比對 L5 封存後主 spec「client 元件只收到所需的 namespace」與本 delta：差異只有 Scenario「登記的範圍」`matchmaker` 成員尾端追加本棒四項，以及末尾新增 Scenario「歷史、統計與資料頁的翻譯只進入對戰分配區段的頁面」；本文與其他 9 個 Scenario 逐字相同。delta 已是 L5 封存後的形狀，**不需重寫**。本文 415 字（≤ 500）。
+   - ③ **重疊檔核對**：`CLIENT_NAMESPACES.matchmaker` 為 `["sync","errors","matchmakerNav","matchmakerLabels","matchStage","roundStore","players"]`；`client-namespaces.test.ts` 的 it 已是「matchmaker 範圍含 sync、errors 與對戰分配各頁的 namespace，其他範圍不含 errors」；`matchmakerLabels` 已有 `format.{singles,doubles}`、`team.{teamA,teamB}`、`doublesComposition.{mixed,mens,womens,general}`、`draw`、`gender.*`、`playerSummary`（**一般雙打的 key 是 `general`**，CSV 詞彙與 select 分支沿用此列舉值）；`i18n/message-descriptor.ts` 形狀與 Decision 5 相同；`i18n/request.ts` 未設 `timeZone`；`app/[locale]/matchmaker/page.tsx` 的 `buildExportScene(round, players)` 唯一呼叫點在第 207～208 行的 `useMemo`；`nextjs-pickball/CLAUDE.md` 多語系段「對戰分配共用標籤」「核心錯誤訊息」兩條各留有 L6 待辦註記（9.1 一併更新）。皆與 design 相符。
+   - ④ **盤點行數**：以 AST（字串、樣板、JSX 文字與屬性）重算本棒 26 個產品檔，行數與盤點表**完全相同**，無漂移。
+   - 補充：runbook L4 交接提到 `player-stats.ts`、`LocalStatsContent`、`PlayerStatsTable` 寫死「已離開名單」——實測三檔只在註解出現，唯一的程式碼字面量是 `export-scene.ts` 的區域常數，由 Decision 7 的 `missingPlayerName` 取代。
+10. **Context7 查證結論**（tasks 1.3，2026-12-05，leader；`/amannn/next-intl`，Context7 無 4.16.3 專屬索引、提供現行文件，另以本機安裝的 4.16.3 實測）
+   - ① 本機 `createTranslator` 實測：`zh-TW` 簡單參數 `歷史 {n} 筆` 以 12345 渲染為「歷史 12345 筆」（不加千分位）；`plural` 的 `#` 依語系格式化（`12,345 筆`、`12,345 records`、`1 record`）。文件（`icu-minify` 的 `formatPlural`）同：`#` 走 `getNumberFormat(locale)`，先比對 `=value` 再依 `Intl.PluralRules`。與 Decision 5 相同。
+   - ② 文件：client 元件以 `useLocale()` 取語系；async server component 以 `getTranslations(namespace)`，layout／page 以 `setRequestLocale(locale)` 啟用靜態產出。與 design 相同（本棒兩個 server page 照 L5 的 `getTranslations` 寫法）。
+   - ③ 暫存 `.tsx`（已刪、未 commit）：以 `import type zhTW` 遞迴推導 `matchStage` 的「點分路徑」葉節點聯集作為 `MessageDescriptor<K>` 的 `K`，`t(d.key, d.params)`（`t = useTranslations("matchStage")`）`tsc --noEmit` exit 0，且不存在的 key 被擋（`@ts-expect-error` 成立）。巢狀 key 可直接傳給 `t`。
+   - ④ 文件：`NextIntlClientProvider` 由 server component 渲染時繼承 `locale`、`messages`、`now`、`timeZone`、`formats`；`timeZone` 預設為伺服器執行環境的時區，在 `request.ts` 設定後 client 端沿用它（覆蓋瀏覽器時區）；未設時 `createFormatter` 的日期格式化發出 `ENVIRONMENT_FALLBACK`。Decision 8 的前提成立。另實測 Node 22：`Intl.DateTimeFormat("zh-TW", {…, hourCycle: "h23"})` 對 2026-03-04 05:06 輸出「2026/03/04 05:06」、00:06 輸出「2026/03/04 00:06」，`en` 為「03/04/2026, 05:06」。
+   - 結論：四項皆與 design 相同，不需改設計。
