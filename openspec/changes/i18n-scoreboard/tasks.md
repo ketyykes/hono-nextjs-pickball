@@ -123,10 +123,14 @@ Depends on: §2、§3
 
 Depends on: §4、§5
 
-- [ ] 6.1 RED（regression guard）：新增 `nextjs-pickball/i18n/hardcoded-han-scoreboard.test.ts`，it「計分板的允許項目只剩 3 個逐檔永久項目且沒有待 i18n-scoreboard 移除的項目」；§3～§5 已逐檔刪完，執行即綠，**誠實標註 regression guard**（固定收窄結果，防止日後改回目錄項目）；並跑 `i18n/hardcodedHan.test.ts`、`i18n/hardcoded-han-core.test.ts` 綠；commit（`test:`）
-- [ ] 6.2 E2E 驗收（合併前 gate）：新增 `nextjs-pickball/tests/e2e/i18n/scoreboard.spec.ts`，六個 test，名稱逐字照 test-plan（「計分板與錄影的翻譯只序列化進計分板頁」「英文計分板的面板、設定列與對話框為英文且不含中日韓字元」「英文計分板與專注模式在四種 viewport 皆零捲動且核心按鈕完整可見」「英文計分板在 390x664 面板內容保留邊界餘量」「英文綁定模式含雙打球員姓名色塊時多 viewport 零捲動」「英文綁定失效畫面多 viewport 零捲動」）；綁定資料以 `addInitScript` 寫 `scoreboard:matches:v1`（沿用 `tests/e2e/specs/scoreboard-binding.spec.ts` 慣例）；SSR 檢查用 `request.get()`；期望文字取自 `@/messages/en.json`；不得用 `waitForTimeout`；只跑 tsc 與 `--list`
-- [ ] 6.3 E2E 驗收（合併前 gate）：新增 `nextjs-pickball/tests/e2e/recording/i18n-scoreboard-recording.spec.ts`，test「英文錄影懸浮框在直向與橫向皆完整可見、不遮住贏球鈕且文字不溢出」「英文錄影停止後下載的字幕檔為英文」（量測與下載寫法參考既有 `scoreboard-recording.spec.ts`）；只跑 tsc 與 `--list`
-- [ ] 6.4 E2E 驗收（合併前 gate）：既有 `nextjs-pickball/tests/e2e/recording/i18n-leave.spec.ts` 的中文選取器改為 `@/messages/en.json` 的值、`RECORDING_TIMER` 改為 `/Recording \d{2}:\d{2} \/ \d{2}:\d{2}/`（既有測試檔變動清單第 4 項；test 名稱、導向與 404 排除斷言不變）；只跑 tsc 與 `--list`；commit（`test:`，6.2～6.4 可合併為一個）
+- [x] 6.1 RED（regression guard）：新增 `nextjs-pickball/i18n/hardcoded-han-scoreboard.test.ts`，it「計分板的允許項目只剩 3 個逐檔永久項目且沒有待 i18n-scoreboard 移除的項目」；§3～§5 已逐檔刪完，執行即綠，**誠實標註 regression guard**（固定收窄結果，防止日後改回目錄項目）；並跑 `i18n/hardcodedHan.test.ts`、`i18n/hardcoded-han-core.test.ts` 綠；commit（`test:`）
+  > regression guard：新檔加入即綠（§3～§5 已逐檔刪完），非 TDD 紅燈；`i18n/hardcoded-han-scoreboard.test.ts`、`i18n/hardcodedHan.test.ts`、`i18n/hardcoded-han-core.test.ts` 共 3 檔 7 tests 全綠。
+- [x] 6.2 E2E 驗收（合併前 gate）：新增 `nextjs-pickball/tests/e2e/i18n/scoreboard.spec.ts`，六個 test，名稱逐字照 test-plan（「計分板與錄影的翻譯只序列化進計分板頁」「英文計分板的面板、設定列與對話框為英文且不含中日韓字元」「英文計分板與專注模式在四種 viewport 皆零捲動且核心按鈕完整可見」「英文計分板在 390x664 面板內容保留邊界餘量」「英文綁定模式含雙打球員姓名色塊時多 viewport 零捲動」「英文綁定失效畫面多 viewport 零捲動」）；綁定資料以 `addInitScript` 寫 `scoreboard:matches:v1`（沿用 `tests/e2e/specs/scoreboard-binding.spec.ts` 慣例）；SSR 檢查用 `request.get()`；期望文字取自 `@/messages/en.json`；不得用 `waitForTimeout`；只跑 tsc 與 `--list`
+  > E2E 驗收（合併前 gate），未執行：tsc exit 0；`playwright test --list tests/e2e/i18n/scoreboard.spec.ts` 列出 6 條，皆為 `[i18n]` project。
+- [x] 6.3 E2E 驗收（合併前 gate）：新增 `nextjs-pickball/tests/e2e/recording/i18n-scoreboard-recording.spec.ts`，test「英文錄影懸浮框在直向與橫向皆完整可見、不遮住贏球鈕且文字不溢出」「英文錄影停止後下載的字幕檔為英文」（量測與下載寫法參考既有 `scoreboard-recording.spec.ts`）；只跑 tsc 與 `--list`
+  > E2E 驗收（合併前 gate），未執行：tsc exit 0；`--list` 列出 2 條，皆為 `[recording]` project。
+- [x] 6.4 E2E 驗收（合併前 gate）：既有 `nextjs-pickball/tests/e2e/recording/i18n-leave.spec.ts` 的中文選取器改為 `@/messages/en.json` 的值、`RECORDING_TIMER` 改為 `/Recording \d{2}:\d{2} \/ \d{2}:\d{2}/`（既有測試檔變動清單第 4 項；test 名稱、導向與 404 排除斷言不變）；只跑 tsc 與 `--list`；commit（`test:`，6.2～6.4 可合併為一個）
+  > E2E 驗收（合併前 gate），未執行：tsc exit 0；`--list tests/e2e/recording/i18n-scoreboard-recording.spec.ts tests/e2e/recording/i18n-leave.spec.ts` 共 3 條（2 + 1），皆為 `[recording]` project。
 
 ## 7. 文件（設定層，leader）
 
