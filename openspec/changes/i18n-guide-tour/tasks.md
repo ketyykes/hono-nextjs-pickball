@@ -30,7 +30,7 @@
 - [x] 1.1 驗收（指令）C1：確認分支為 `change/i18n-guide-tour`、工作樹除本 change artifact 外乾淨；`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball install` 後 lockfile 零變動；
   雙鎖跑 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball test`（記錄三組檔數／測試數）、三段型別檢查、`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball lint`（errors／warnings）、`playwright test --list`（各 project 數量）；
   清 `.next` 後雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball build`，記錄前端路由表，並以 `grep -rlF` 記錄中文 `shotTerms[0].description` 在 `nextjs-pickball/.next/static/chunks` 的命中（C11 對照組）；回填 environment.md Verification 並 commit（`chore:`）
-- [ ] 1.2 驗收（指令）C2：對齊 `main`（若 `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball log main --oneline` 找不到 L5 `i18n-matchmaker-play` 的合併與封存 commit，停下回報 coordinator，不得開工）：
+- [x] 1.2 驗收（指令）C2：對齊 `main`（若 `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball log main --oneline` 找不到 L5 `i18n-matchmaker-play` 的合併與封存 commit，停下回報 coordinator，不得開工）：
   ① **L5 的 skillLevels**：依 design「`skillLevels` 沿用 L5 的雙語模組」三點核對（`data/guide/skillLevels.en.ts` 的 `skillLevelsEn` 存在且型別為 `SkillLevel`、含 10 級說明、L5 的 `skillLevels.en.test.ts` 存在；允許清單中 `data/guide/skillLevels.ts` 仍被涵蓋）；不同時停下回報 coordinator；另核對 L8 若已合併，其 `.en.ts`／選取器寫法與 design 一致，差異記入 Open Questions 第 2 點；
   ② **主 spec**：讀 L6 封存後的 `openspec/specs/i18n/spec.md`「client 元件只收到所需的 namespace」（依 coordinator 裁定，L4 已把本文改為只寫原則並建立 Scenario「登記的範圍」，L5、L6 已在該 Scenario 追加）；本 change 的 MODIFIED **以該主 spec 原文為底重寫**，只做三處追加：Scenario「登記的範圍」的 THEN 追加 `home`（`home`，`app/[locale]/page.tsx`）、`tour`（`tour`，`app/[locale]/tour/page.tsx`）兩個範圍與「`guide` 為 server 專用，不在任何範圍內」並把範圍總數由四改六（其驗收句為各棒逐字相同的中性寫法，不改）；最後加「首頁與互動體驗頁的範圍」（含 it「guide namespace 不登記在任何範圍」）「首頁與互動體驗頁的 HTML 只含該頁的翻譯」兩個 Scenario；**本文不改**，L4～L6 的 Scenario（含 L5 改名後的 errors it 名稱）逐字保留。以 python difflib 確認除此之外逐字相同、本文 ≤ 500 字；主 spec 本文仍逐項列範圍或沒有 Scenario「登記的範圍」時停下回報 coordinator，不得自行改寫其他棒的句子；`pickleball-guide-page`、`tour-experience` 主 spec 若有新 Requirement 與本 change 的 ADDED 重名或矛盾，停下回報；
   ③ **檔案**：依 design「與其他棒重疊的檔案」逐列核對 `i18n/client-namespaces.ts`（其他棒新增的範圍）、`messages/*.json`（`guide`、`home` 未被占用；`tour` 只有 `metaTitle`／`metaDescription`）、`i18n/hardcoded-han-allowlist.ts`（四項 `removeIn: "i18n-guide-tour"` 仍在）、`nextjs-pickball/CLAUDE.md` 多語系段；
@@ -39,7 +39,7 @@
   ⑥ **術語表**：design「新譯名」已整合進 runbook 術語表「Wave 3 追加」（含術語整合裁定與「Kitchen 全稱規則」）；兩者若仍有出入，以 runbook 為準改 design 的 key 表與英文資料模組表；
   ⑦ **既有 rich 值**：列出 L5 封存後（含 L4、L6）`messages/{zh-TW,en}.json` 中所有含標籤的值（預期至少 `players.form.levelsHint` 的 `<link>`、`<srOnly>`），確認兩語系標籤集合一致、本棒 `rich-tags.test.ts` 的標籤擷取規則（`/<\/?([a-zA-Z][\w-]*)>/g`）不會誤判它們，且沒有其他棒已建立同名測試或同名 Requirement；有衝突時停下回報；
   `DO_NOT_TRACK=1 openspec validate i18n-guide-tour --strict` exit 0 後 commit（`docs(openspec):`），對齊結果記入 design.md Open Questions
-- [ ] 1.3 驗收（指令）C3：Context7 查證 next-intl 4.16.3（`resolve-library-id` → `query-docs`），design Open Questions 第 6 點的五項逐一記錄結論：
+- [x] 1.3 驗收（指令）C3：Context7 查證 next-intl 4.16.3（`resolve-library-id` → `query-docs`），design Open Questions 第 6 點的五項逐一記錄結論：
   ① 同步 server component 內的 `useTranslations`／`useLocale`，在 server `page.tsx` 包了巢狀 `NextIntlClientProvider` 之下仍取得 request 語系與完整 messages；
   ② server 端 `t.rich` 回傳的 ReactNode 可作為 `children`／props 傳給 client 元件；
   ③ 測試替身（`tests/i18n-mock.ts` 的 `createTranslator`）支援 `t.rich`，標籤缺處理函式時經 `onError` 丟錯（寫一個不 commit 的暫存測試確認）；
