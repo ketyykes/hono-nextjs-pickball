@@ -100,6 +100,10 @@ Depends on: §2、§3
 - [x] 4.10 GREEN（TDD）：`Scoreboard.tsx` 的 `deriveRallyFeedback` 改回傳 `MessageDescriptor`（`feedback.sideOut` 以 `team` select、`feedback.serverSwitch` 帶 `serverNumber`），渲染時翻譯；兩個 `TeamPanel` 的 `label` 改為 `t("teams.us")`／`t("teams.them")`；專注模式退出鈕用 `focus.exit`；4.9 全綠，既有 `Scoreboard.test.tsx` 綠（零修改）；commit（`test:`、`feat:`）
   > Stage 2 退回 1 項並補強 a～d（b9e7ac7 style、918583f 與 cc57632 test，皆為 regression guard，實作原本已正確）：Scoreboard.en 以分數斷言兩隊標籤未對調；中文 Side Out guard 補「換我方發球」；ActionBar.en 補重置與錄影入口的可見文字（含字面量）；TeamPanel.en 補目標分數 15；JSX 縮排統一。mutation：兩個 label 對調、zh sideOut us 分支改字、en actions.reset 改字、TeamPanel 目標分數寫死 11，皆轉紅，還原後綠。
 
+> **C 組紀錄（leader）**：Implementer（sonnet）五對 RED／GREEN（`68cddfe`／`cd856f1`、`c18b738`／`352454b`、`40e33a2`／`2fcbe23`、`20cb895`／`4006458`、`64dd016`／`48709eb`）＋補強 `65901d7`（中文發球指示四種場邊）。偏離（Stage 1 判定可接受）：`TeamPanel.en` 多一個 it「英文語系的隊伍面板分數為 1 分時使用單數」以渲染 plural `one` 分支；`GameOverDialog.en` 在 GREEN commit 內以 `data-slot="dialog-close"` 排除 shadcn `DialogContent` 寫死英文 sr-only「Close」叉叉鈕（RED 時該斷言為假綠，修改為加強）。
+> Stage 1（sonnet）APPROVED：it 名稱逐字；4.9 RED 在副本實跑為真紅；30 個中文純文字值與原字面量逐字相同；既有測試零修改。
+> Stage 2（opus）首輪 CHANGES_REQUESTED 1 項（`Scoreboard.en` 未確認標籤掛在哪一隊，兩面板 `label` 對調時全綠）→ 修正 `918583f`（以「Rally to Us, 2 points」「Rally to Them, 3 points」定位；並依 leader 指示補中文「換我方發球」、ActionBar 英文可見文字、TeamPanel 目標分數 15）、`cc57632`（可見「Reset」「Record」改字面量）、`b9e7ac7`（JSX 縮排，`GameOverDialog` 另把 `<span>` 包進括號，渲染等價）→ 複審 APPROVED（原存活 M13、X5、X6、X11、X12 皆轉紅）。**已知接受的存活**：中文值「既有空白加倍」類（Testing Library 預設合併連續空白；畫面與 accessible name 本就合併空白，搬移時已由 2.2 機械核對驗過）。版面風險（留給合併前 gate）：390 寬 `MatchBindingNotice` 兩個出口按鈕估約 370px，超出內容區；TeamPanel 名稱行 `uppercase tracking-[3px]` 在雙打綁定可能折行；綁定設定列「Round: play to 15」可能多折一行。REFACTOR：無壞味道，skipped。
+
 ## 5. 錄影元件（scoreboard-recording）
 
 Depends on: §2、§3
