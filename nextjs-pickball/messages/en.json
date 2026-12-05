@@ -189,6 +189,10 @@
     "tocLabel": "Contents"
   },
   "guide": {
+    "part01Title": "The Rules, Explained",
+    "part02Title": "Paddle Buying Guide and Market Overview",
+    "part03Title": "Shots, Habits and Skill Levels",
+    "footer": "This guide is for reference only; market information and rules may change over time. Always check the official USA Pickleball rulebook and each brand's website.",
     "common": {
       "recommended": "Recommended",
       "priceStars": "Taiwan price level: {stars}/10 stars",
@@ -294,6 +298,16 @@
       "tag": "Skill Levels",
       "title": "Skill Level Guide (for Self-Assessment)",
       "intro": "This table is a self-assessment guide based on skills. DUPR is a dynamic rating calculated from actual match results (2.000 to 8.000); the two are different systems."
+    },
+    "conclusion": {
+      "title": "Conclusion: Key Decisions from Rules to Gear",
+      "text": "The core of pickleball's rules comes down to three key ideas. Master these three and you are ready to play. When choosing a paddle, the best bet for beginners is a midweight, wide-body paddle with a polypropylene honeycomb core and a fiberglass or carbon fiber face. In the Taiwan market, an entry-level budget already gets you a reliable paddle, and a two-paddle set is the most economical way to start with a friend.",
+      "serveTitle": "Serve underhand, crosscourt",
+      "serveText": "You get one try; beginners can use the drop serve to make it easier",
+      "bounceTitle": "Let the first two shots bounce",
+      "bounceText": "The Two-Bounce Rule takes away the serving side's head start",
+      "kitchenTitle": "No volleys in the Kitchen",
+      "kitchenText": "You can step in, but you can't hit the ball out of the air there"
     }
   },
   "quiz": {
