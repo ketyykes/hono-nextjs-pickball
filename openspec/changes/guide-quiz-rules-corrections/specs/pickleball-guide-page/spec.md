@@ -94,7 +94,7 @@
 
 ### Requirement: 指南的規則敘述與 2026 USA Pickleball 規則書一致
 
-首頁指南（翻譯檔的 `guide` namespace 與 `nextjs-pickball/data/guide/brands{,.en}.ts`）下列內容 SHALL 中英同步，規則敘述與 2026 USA Pickleball Official Rulebook 一致、器材與品牌敘述與規則書圖說及品牌官方資料一致，且 SHALL NOT 再出現已勘誤的舊說法：`starter.tip`（室內球孔洞較大、室外球孔洞較小且較多）、JOOLA 的 `origin`（美國，源自德國桌球品牌）、`scoring.p1`（接球方贏得回合不得分，結果依單打與雙打發球員而定）、`scoring.tip`（拉力計分含決勝分皆由回合勝方得分，屬暫行規則）、`serve.p1`（凌空發球三項限制依規則原文）、`serve.p2`（擊球瞬間判定、至少一腳著地）、`serve.p3`（每局開始時、發球員與隊友互換）、`serve.tip`（落地發球彈跳次數不限）、`kitchen.p2`（動量犯規以動量結束為限）。勘誤 SHALL NOT 改變 key 集合與 rich text 標籤。
+首頁指南（翻譯檔的 `guide` namespace 與 `nextjs-pickball/data/guide/brands{,.en}.ts`）下列內容 SHALL 中英同步，規則敘述與 2026 USA Pickleball Official Rulebook 一致、器材與品牌敘述與規則書圖說及品牌官方資料一致，且 SHALL NOT 再出現已勘誤的舊說法：`starter.tip`（室內球孔洞較大、室外球孔洞較小且較多）、JOOLA 的 `origin`（美國，源自德國桌球品牌）、`scoring.p1`（接球方贏得回合不得分，結果依單打與雙打發球員而定）、`scoring.tip`（拉力計分含決勝分皆由回合勝方得分，屬暫行規則）、`serve.p1`（下手方式與三項限制只適用凌空發球）、`serve.p2`（擊球瞬間判定、至少一腳著地）、`serve.p3`（每局開始時、發球員與隊友互換）、`serve.tip`（落地發球彈跳次數不限）、`kitchen.p2`（動量犯規以動量結束為限）。勘誤 SHALL NOT 改變 key 集合與 rich text 標籤。
 
 #### Scenario: 器材與品牌敘述正確
 
@@ -111,8 +111,8 @@
 #### Scenario: 發球敘述正確
 
 - **WHEN** 讀取兩語系的 `guide.serve.p1`、`serve.p2`、`serve.p3`、`serve.tip`
-- **THEN** `serve.p1` 的三項限制為球拍呈明顯向上弧線、球不得高於腰部、拍頭最高點不得高於手腕關節最高處，不再出現「手臂揮動」「擊球點必須低於腰部」與 `the arm must swing`、`contact must be below the waist`；`serve.p2` 以擊球瞬間判定並要求至少一腳著地；`serve.p3` 中文為「每局開始時」「發球員與隊友互換」，不再出現「每場比賽開始時」「雙方互換」；`serve.tip` 寫明彈跳次數不限，不再出現「彈跳一次」與 `bounce once`
-- **驗收**：`nextjs-pickball/messages/guide-rules.test.ts`，it 名稱「serve.p1 凌空發球三項限制依規則原文」「serve.p2 發球站位只在擊球瞬間判定且至少一腳著地」「serve.p3 每局開始且由發球員與隊友互換位置」「serve.tip 落地發球彈跳次數不限」
+- **THEN** `serve.p1` 把下手方式限定為凌空發球的要求，三項限制為球拍呈明顯向上弧線、球不得高於腰部、拍頭最高點不得高於手腕關節最高處，不再出現「匹克球的發球必須以」「手臂揮動」「擊球點必須低於腰部」與 `Every pickleball serve must be hit`、`the arm must swing`、`contact must be below the waist`；`serve.p2` 以擊球瞬間判定並要求至少一腳著地；`serve.p3` 中文為「每局開始時」「發球員與隊友互換」，不再出現「每場比賽開始時」「雙方互換」；`serve.tip` 寫明彈跳次數不限，不再出現「彈跳一次」與 `bounce once`
+- **驗收**：`nextjs-pickball/messages/guide-rules.test.ts`，it 名稱「serve.p1 下手方式與三項限制只適用凌空發球」「serve.p2 發球站位只在擊球瞬間判定且至少一腳著地」「serve.p3 每局開始且由發球員與隊友互換位置」「serve.tip 落地發球彈跳次數不限」
 
 #### Scenario: 動量規則敘述正確
 

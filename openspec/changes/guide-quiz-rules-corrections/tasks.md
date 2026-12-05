@@ -33,7 +33,7 @@
   ② 以 python difflib 比對本 change 的 `specs/quiz/spec.md`、`specs/pickleball-guide-page/spec.md` 三條 MODIFIED 與分支起點的主 spec 原文：除 design Decision「delta spec」列出的句子外逐字相同，主 spec 的 Scenario 無一遺失（`quiz`「題庫依語系分為資料模組」4 個、`pickleball-guide-page`「首頁的英文語系呈現」6 個、「指南資料每語系一個模組並以結構一致性綁住」6 個）；量兩條 ADDED 的本文字數（上限 500）；
   ③ 依 design「既有測試檔盤點與變動清單」的關鍵字重新 grep `nextjs-pickball/` 下所有測試檔、E2E spec、快照與 `tests/**`，確認沒有清單外的新命中；
   ④ 確認舊值在中文首頁快照中各出現恰好 2 次（八個中文 key 去 `<strong>` 標籤後的舊值與 JOOLA 舊 `origin`）。
-  任一項不符：停下回報 coordinator，不得自行改寫定稿或 delta。結果記入 design.md Open Questions 第 5 點並 commit（`docs:`）
+  任一項不符：停下回報 coordinator，不得自行改寫定稿或 delta。結果記入 design.md Open Questions「待 apply 回填」第 1 點並 commit（`docs:`）
 
 ## 2. 測驗題庫勘誤（quiz）
 
@@ -48,7 +48,7 @@ Depends on: §1
 
 Depends on: §2
 
-- [ ] 3.1 RED（TDD）：新增 `nextjs-pickball/messages/guide-rules.test.ts`，九個 it 名稱逐字照 test-plan（「starter.tip 室內球孔洞較大、室外球孔洞較小」「JOOLA 產地兩語系皆為美國並註明源自德國桌球品牌」「scoring.p1 接球方贏得回合不得分且結果依單打與雙打發球員而定」「scoring.tip 拉力計分的決勝分不限發球方且屬暫行規則」「serve.p1 凌空發球三項限制依規則原文」「serve.p2 發球站位只在擊球瞬間判定且至少一腳著地」「serve.p3 每局開始且由發球員與隊友互換位置」「serve.tip 落地發球彈跳次數不限」「kitchen.p2 動量犯規以動量結束為限」），斷言片段逐項照 design「斷言片段」表；以值匯入 `@/messages/zh-TW.json`、`@/messages/en.json`、`@/data/guide/brands`（`brands`）、`@/data/guide/brands.en`（`brandsEn`）；JOOLA 以 `name === "JOOLA"` 取筆，找不到時明確失敗；失敗訊息帶 key 路徑與語系。
+- [ ] 3.1 RED（TDD）：新增 `nextjs-pickball/messages/guide-rules.test.ts`，九個 it 名稱逐字照 test-plan（「starter.tip 室內球孔洞較大、室外球孔洞較小」「JOOLA 產地兩語系皆為美國並註明源自德國桌球品牌」「scoring.p1 接球方贏得回合不得分且結果依單打與雙打發球員而定」「scoring.tip 拉力計分的決勝分不限發球方且屬暫行規則」「serve.p1 下手方式與三項限制只適用凌空發球」「serve.p2 發球站位只在擊球瞬間判定且至少一腳著地」「serve.p3 每局開始且由發球員與隊友互換位置」「serve.tip 落地發球彈跳次數不限」「kitchen.p2 動量犯規以動量結束為限」），斷言片段逐項照 design「斷言片段」表；以值匯入 `@/messages/zh-TW.json`、`@/messages/en.json`、`@/data/guide/brands`（`brands`）、`@/data/guide/brands.en`（`brandsEn`）；JOOLA 以 `name === "JOOLA"` 取筆，找不到時明確失敗；失敗訊息帶 key 路徑與語系。
   單檔執行貼出紅燈：九個 it 全部失敗（列出 it 名稱）。commit（`test:`）
 - [ ] 3.2 GREEN（TDD）：
   ① 依 design「查證依據」G1、G3～G9 的定稿逐字修改 `nextjs-pickball/messages/zh-TW.json` 的 `guide.starter.tip`、`guide.scoring.p1`、`guide.scoring.tip`、`guide.serve.p1`、`guide.serve.p2`、`guide.serve.p3`、`guide.serve.tip`、`guide.kitchen.p2`（8 個值）與 `messages/en.json` 的同名 key（`guide.serve.p3` 不動，7 個值）；依 G2 修改 `data/guide/brands.ts`、`data/guide/brands.en.ts` 中 JOOLA 的 `origin`；

@@ -22,7 +22,7 @@
 ## Non-Goals
 
 - 不改「未唱報即發球屬犯規」（`guide.scoring.calloutRule`、`guide.fouls.serveFaults`）與 JOOLA「在台灣沒有正式代理」（`guide.twMarket.tip`）：查無定論，見「不在範圍」。
-- 不改 `guide.serve.p1` 第一句「必須以下手方式（underhand）進行」、`guide.serve.title`、結論卡「下手發球打對角」：runbook 對 `serve.p1` 的範圍只到「三項限制用詞」，見 Open Questions 第 1 點。
+- 不改 `guide.serve.title`（「發球必須「由下往上」」／`Serve underhand, …`）與結論卡「下手發球打對角」：見「不在範圍」第 3 點（coordinator 2026-12-06 裁決）。`guide.serve.p1` 第一句則納入本 change（G5）。
 - 不改查證報告標為正確的其他題目與段落（`serve-04`、`foul-01`、`equip-*`、兩跳規則三題、`guide.court`、`guide.fouls.p2` 等）。
 - 不改互動體驗（`tour` namespace、`data/guide/kitchenMyths.ts` 等）、測驗介面文案（`quiz` namespace）、版面與互動。
 - 不改 runbook（術語表新增只列建議，由 coordinator 收錄）；不新增、不修改 E2E。
@@ -218,16 +218,19 @@
   - 中文：「新增了<strong>拉力計分法（Rally Scoring）</strong>作為選擇性規則，每回合勝方皆可得分，決勝分也不例外。此制度屬暫行規則，一般比賽都可以選用。」
   - 英文：`<strong>Rally scoring</strong> has been added as an optional rule: the winner of every rally scores a point, including the game-winning point. It is a provisional rule that any match may choose to use.`
 
-### G5 指南 `guide.serve.p1`：凌空發球三項限制的用詞
+### G5 指南 `guide.serve.p1`：下手方式與三項限制只適用凌空發球
 
 - **現有原文**
   - 中文：「匹克球的發球必須以<strong>下手方式（underhand）</strong>進行，且只有一次發球機會——沒有「第二發」。標準凌空發球有三項限制：手臂揮動必須呈向上弧線、擊球點必須低於腰部、擊球瞬間球拍頭必須低於手腕最高處。」
   - 英文：`Every pickleball serve must be hit <strong>underhand</strong>, and you get only one attempt; there is no second serve. A standard volley serve has three requirements: the arm must swing in an upward arc, contact must be below the waist, and the paddle head must be below the highest part of the wrist at contact.`
-- **錯在哪**：7.C.1 已把「手臂」改為「球拍」呈向上弧線；7.C.3 規定的是「球不得高於腰部」而非擊球點低於腰部；7.C.2 是「拍頭最高點不得高於手腕關節最高處」。小幅用詞修正。
-- **條號**：7.C.1、7.C.2、7.C.3（原文見 Q2）
-- **定稿**（第一句不改，見 Non-Goals 與 Open Questions 第 1 點）
-  - 中文：「匹克球的發球必須以<strong>下手方式（underhand）</strong>進行，且只有一次發球機會——沒有「第二發」。標準凌空發球有三項限制：擊球時球拍須呈明顯的向上弧線、擊球瞬間球不得高於腰部、拍頭最高點不得高於手腕關節最高處。」
-  - 英文：`Every pickleball serve must be hit <strong>underhand</strong>, and you get only one attempt; there is no second serve. A standard volley serve has three requirements at contact: the paddle must be moving in a clear upward arc, the ball must be no higher than the waist, and the highest point of the paddle head must not be above the highest part of the wrist joint.`
+- **錯在哪**
+  1. 第一句把「下手方式」寫成所有發球的要求；2026 規則書沒有 underhand 一詞，7.C 的三項動作要求只適用凌空發球，落地發球（7.D）不受限。依 coordinator 2026-12-06 裁決納入範圍：把下手方式限定為凌空發球，並以「也就是同時符合三項限制」把口語的「下手」對應到 7.C 的三項要求。落地發球不受限的例外留給緊接其後的 `serve.tip` 說明，本段不重複。
+  2. 7.C.1 已把「手臂」改為「球拍」呈向上弧線；7.C.3 規定的是「球不得高於腰部」而非擊球點低於腰部；7.C.2 是「拍頭最高點不得高於手腕關節最高處」。
+  3. 「只有一次發球機會」適用所有發球，獨立成第一句，不再和下手方式綁在一起。
+- **條號**：7.C、7.C.1、7.C.2、7.C.3（原文見 Q2）；7.D（落地發球不受 7.C 限制，由 `serve.tip` 說明）
+- **定稿**（`<strong>` 包住的文字「下手方式（underhand）」／`underhand` 不變，中文首頁快照的 `emphasis` 因此不變）
+  - 中文：「匹克球每次發球只有一次機會——沒有「第二發」。凌空發球（球未落地就擊球）必須以<strong>下手方式（underhand）</strong>進行，也就是同時符合三項限制：擊球時球拍須呈明顯的向上弧線、擊球瞬間球不得高於腰部、拍頭最高點不得高於手腕關節最高處。」
+  - 英文：`You get only one serve attempt; there is no second serve. A volley serve (hitting the ball before it bounces) must be hit <strong>underhand</strong>, which means meeting three requirements at contact: the paddle must be moving in a clear upward arc, the ball must be no higher than the waist, and the highest point of the paddle head must not be above the highest part of the wrist joint.`
 
 ### G6 指南 `guide.serve.p2`：發球站位
 
@@ -280,6 +283,8 @@
 1. **「未唱報即發球屬犯規」**（`guide.scoring.calloutRule`：「比賽必須在發球前唱報比分，未唱報即發球屬於犯規。」；`guide.fouls.serveFaults` 的「未唱報比分」）：2026 6.C 只要求「The entire score must be called before the server hits the serve.」，6.C.1 的犯規條文是「When the server hits the serve while the score is being called, it is a fault against the server.」（邊報邊發）；「完全沒報分就發球」在 2026 規則書找不到明文犯規條文，附錄 A 的犯規列表也沒有列。查證報告建議保守改寫為「須報完比分才能發球，邊報邊發屬犯規」，但屬有待確認，本 change 不改。
 2. **JOOLA「在台灣沒有正式代理」可能過時**（`guide.twMarket.tip`）：momo 上的 JOOLA 匹克球拍標示「全新正品公司貨保證」（例如 https://www.momoshop.com.tw/product/15190370 ），但頁面沒寫代理商，無法證實或否定，本 change 不改。
 
+3. **`guide.serve.title`（「發球必須「由下往上」」／`Serve underhand, …`）與結論卡「下手發球打對角」**（coordinator 2026-12-06 裁決不改）：標題描述的是凌空發球的揮拍弧線，結論卡是打法建議，兩者都不是規則陳述；改了會連動既有 `components/guide/Conclusion.test.tsx` 與 `emoji-free-ui` 主 spec，擴大範圍不划算。規則陳述的修正集中在 `serve.p1`（G5）。
+
 查證報告另列為「與 2026 規則書一致、不必改」：`serve-04`（讓球已廢除）、`foul-01`、`equip-03` 的球拍尺寸（3.D.2：長加寬不超過 24 吋、長度不超過 17 吋）、`equip-02` 的 26～40 孔、兩跳規則三題、`guide.court` 的場地尺寸與網高。
 
 ## 修正項目總表
@@ -298,7 +303,7 @@
 | G2 | `brands{,.en}.ts` JOOLA `origin` | 🇩🇪 德國（原桌球品牌）→ 🇺🇸 美國（源自德國桌球品牌） | 同步 | JOOLA 官網、WTOP |
 | G3 | `guide.scoring.p1` | 只是拿回發球權 → 不得分，分單打／雙打 1、2 號 | 同步 | 4.A、5.A.3、5.B.5、5.B.6 |
 | G4 | `guide.scoring.tip` | 決勝分仍須發球方、僅限部分錦標賽 → 決勝分也不例外、暫行規則 | 同步 | 14.A、14.A.2 |
-| G5 | `guide.serve.p1` 第二句 | 手臂弧線、擊球點低於腰、拍頭低於手腕 → 球拍明顯向上弧線、球不高於腰、拍頭最高點不高於手腕關節最高處 | 同步 | 7.C.1～3 |
+| G5 | `guide.serve.p1` | 所有發球須下手 → 只有凌空發球須下手；手臂弧線、擊球點低於腰、拍頭低於手腕 → 球拍明顯向上弧線、球不高於腰、拍頭最高點不高於手腕關節最高處 | 同步 | 7.C、7.C.1～3、7.D |
 | G6 | `guide.serve.p2` 第一句 | 補「擊球瞬間」「著地」「場內」 | 同步 | 7.A、7.A.1～3、3.A.4.g |
 | G7 | `guide.serve.p3` | 每場比賽 → 每局；雙方互換 → 發球員與隊友互換 | 不變 | 5.B、5.B.2、5.B.5、6.B.2 |
 | G8 | `guide.serve.tip` | 彈跳一次 → 彈跳後（幾次都可以） | 同步 | 7.D.3 |
@@ -350,7 +355,7 @@
 | JOOLA 產地兩語系皆為美國並註明源自德國桌球品牌 | `brands` 中 `name === "JOOLA"` 的 `origin` `toBe`「🇺🇸 美國（源自德國桌球品牌）」；`guide.twMarket.tip` includes「JOOLA 等美國品牌」 | `brandsEn` 同位置 `origin` `toBe` `🇺🇸 USA (originally a German table tennis brand)`；`guide.twMarket.tip` includes `JOOLA and other American brands` |
 | scoring.p1 接球方贏得回合不得分且結果依單打與雙打發球員而定 | includes「也不得分」「第一發球員」「第二發球員」；excludes「只是拿回發球權」 | includes `scores nothing`、`side out`、`first server`、`second server`；excludes `wins back the serve` |
 | scoring.tip 拉力計分的決勝分不限發球方且屬暫行規則 | includes「決勝分也不例外」「暫行規則」；excludes「決勝分仍須由發球方取得」「僅限部分錦標賽」 | includes `including the game-winning point`、`provisional rule`；excludes `must still be won by the serving side`、`only in some tournaments` |
-| serve.p1 凌空發球三項限制依規則原文 | includes「球拍須呈明顯的向上弧線」「球不得高於腰部」「拍頭最高點不得高於手腕關節最高處」；excludes「手臂揮動」「擊球點必須低於腰部」 | includes `the paddle must be moving in a clear upward arc`、`the ball must be no higher than the waist`、`highest part of the wrist joint`；excludes `the arm must swing`、`contact must be below the waist` |
+| serve.p1 下手方式與三項限制只適用凌空發球 | includes「凌空發球（球未落地就擊球）必須以」「球拍須呈明顯的向上弧線」「球不得高於腰部」「拍頭最高點不得高於手腕關節最高處」；excludes「匹克球的發球必須以」「手臂揮動」「擊球點必須低於腰部」 | includes `A volley serve (hitting the ball before it bounces) must be hit`、`the paddle must be moving in a clear upward arc`、`the ball must be no higher than the waist`、`highest part of the wrist joint`；excludes `Every pickleball serve must be hit`、`the arm must swing`、`contact must be below the waist` |
 | serve.p2 發球站位只在擊球瞬間判定且至少一腳著地 | includes「擊球瞬間」「著地」「不得觸碰底線或場內」 | includes `At the moment the serve is hit`、`on the ground behind the baseline` |
 | serve.p3 每局開始且由發球員與隊友互換位置 | includes「每局開始時」「發球員與隊友互換左右位置」；excludes「每場比賽開始時」「雙方互換」 | includes `At the start of each game`、`partners swap`（守門） |
 | serve.tip 落地發球彈跳次數不限 | includes「彈跳幾次都可以」；excludes「彈跳一次」 | includes `as many times as you like`；excludes `bounce once` |
@@ -390,14 +395,16 @@ it 名稱「中文首頁的文字與無障礙名稱與變更前逐字相同」�
 **Rationale**：題庫屬 `quiz`、指南屬 `pickleball-guide-page`，各自的主 spec 擁有自己的內容規範；合成一條「指南與測驗…」的 Requirement 會讓其中一個 capability 規範另一個 capability 的檔案。
 
 **Alternatives considered**：
-- 單一 Requirement「指南與測驗的規則敘述與 2026 USA Pickleball 規則書一致」放在 `pickleball-guide-page`：跨 capability 規範題庫，`quiz` 主 spec 讀者找不到；見 Open Questions 第 2 點。
+- 單一 Requirement「指南與測驗的規則敘述與 2026 USA Pickleball 規則書一致」放在 `pickleball-guide-page`：跨 capability 規範題庫，`quiz` 主 spec 讀者找不到。coordinator 2026-12-06 已接受拆成兩條。
 - 不 MODIFIED、只 ADDED：主 spec 會同時寫「內容不變」與「內容依勘誤修改」，自相矛盾。
 
 ### Decision: 不修改 `i18n`「翻譯檔的命名與型別」
 
 **Choice**：該 Requirement 的「中文值 MUST 與搬移前的字面量逐字相同」規範的是**把字面量搬進翻譯檔**這個動作；R1 不是搬移，而是搬移完成後的內容勘誤，不構成衝突，不列入 delta。
 
-**Alternatives considered**：MODIFIED 加註「搬移後的勘誤不在此限」——多動一個 capability，且 L9 的 `i18n` delta 已在排隊（雖然不動這條），徒增封存順序的風險；見 Open Questions 第 3 點。
+coordinator 2026-12-06 接受此解讀，不另開 `i18n` delta。
+
+**Alternatives considered**：MODIFIED 加註「搬移後的勘誤不在此限」——多動一個 capability，且 L9 的 `i18n` delta 已在排隊（雖然不動這條），徒增封存順序的風險。
 
 ### Decision: 英文措辭照術語表，新譯名列為建議
 
@@ -415,6 +422,8 @@ it 名稱「中文首頁的文字與無障礙名稱與變更前逐字相同」�
 | 決勝分 | game-winning point | 拉力計分段落 |
 | 暫行規則 | provisional rule | 14.A（Provisional Rule） |
 | 動量結束 | the momentum ends | 第 2 節 Momentum 定義 |
+
+發球員編號兩種寫法並存（coordinator 2026-12-06 確認）：測驗沿用 L8 的 server 1／server 2，指南沿用 L7 的 first server／second server，兩者都在術語表內，不統一。
 
 **Alternatives considered**：沿用 L7 寫法 serving area 表示發球站位區——與術語表「發球區＝service court」衝突，故避開。
 
@@ -465,7 +474,7 @@ propose 時以 `git ls-files` 取 `nextjs-pickball/` 下所有 `*.test.ts(x)`、
 - [Risk] 翻譯檔被格式化工具整檔重排 → Mitigation：只以精準字串替換修改，tasks 4.4 檢查 `git diff --stat` 的行數（`zh-TW.json` 8 行增刪、`en.json` 7 行增刪）。
 - [Risk] 英文定稿撇號後接 `{`、`}`、`<` 會被 ICU 當跳脫 → Mitigation：翻譯檔定稿不含撇號；題庫不經 ICU。
 - [Risk] 是非題改寫題目後真假意外翻轉 → Mitigation：`serve-02` 新題目「擊球瞬間雙腳都不得踩到底線或場內」仍為真（7.A.2）；regression guard 斷言 `correct` 為 `true`；Stage 1 逐題核對語意。
-- [Risk] `serve.p1` 第一句「下手方式（underhand）」仍與落地發球不受限的說法有張力 → Mitigation：本 change 不擴大範圍，列入 Open Questions 第 1 點交 coordinator 裁決。
+- [Risk] 標題「發球必須「由下往上」」與結論卡「下手發球打對角」仍未區分凌空與落地發球 → Mitigation：coordinator 裁決不改（標題與結論卡非規則陳述），規則陳述以 `serve.p1` 與 `serve.tip` 為準；見「不在範圍」第 3 點。
 - [Risk] 查證報告的次要來源（Equipment Standards Manual 2021 版、零售商孔數、拉力計分 2026 變更的次要來源）日後有新版 → Mitigation：定稿只寫規則書可直接支持的敘述（孔洞「較大／較小」、14.A.2 的得分方式），不寫具體孔數與取消年份。
 
 ## Migration Plan
@@ -474,8 +483,14 @@ propose 時以 `git ls-files` 取 `nextjs-pickball/` 下所有 `*.test.ts(x)`、
 
 ## Open Questions
 
-1. **（coordinator 裁決）`guide.serve.p1` 第一句與標題**：「匹克球的發球必須以下手方式（underhand）進行」與英文 `Every pickleball serve must be hit underhand`、標題「發球必須「由下往上」」／`Serve underhand, …`、結論卡「下手發球打對角」，都把「下手」寫成所有發球的要求；2026 規則書沒有 underhand 一詞，落地發球也不受 7.C 限制。runbook 對 `serve.p1` 只列「三項限制用詞對齊規則原文」，本 change 維持不改。若要一併修正，需擴大範圍（含 `serve.title`、`conclusion` 與既有 `Conclusion.test.tsx`、`emoji-free-ui` 主 spec 的「下手發球打對角」）。
-2. **（coordinator 確認）ADDED Requirement 分成兩條**：派工指示的名稱為「指南與測驗的規則敘述與 2026 USA Pickleball 規則書一致」；本 change 依 capability 分為 `quiz`「測驗題庫的規則敘述…」與 `pickleball-guide-page`「指南的規則敘述…」兩條（理由見 Decision「delta spec」）。若要合為一條，需選定放在哪一個 capability。
-3. **（coordinator 確認）`i18n`「翻譯檔的命名與型別」不 MODIFIED**：理由見 Decision；若認為「中文值 MUST 與搬移前的字面量逐字相同」應補例外，需新增 `i18n` delta。
-4. **（coordinator 收錄）術語表新增建議**：見 Decision「英文措辭照術語表」的表格，含既有「換邊發球（失去發球權）」括註的補註建議。
-5. **（apply §1.2 回填）對齊 main**：分支起點若已有其他 commit 動到本檔列出的檔案或主 spec 的三條 Requirement，以當時原文重做 difflib 比對與「現有原文」核對，不一致時停下回報。
+coordinator 2026-12-06 對 propose 時的待裁決事項結論（已併入上文）：
+
+1. ADDED 依 capability 拆成兩條：接受（Decision「delta spec」）。
+2. `guide.serve.p1` 第一句納入範圍，限定為凌空發球（G5）；`serve.title` 與結論卡不改，理由記於「不在範圍」第 3 點。
+3. `i18n`「翻譯檔的命名與型別」不另開 delta：接受（Decision「不修改 `i18n`…」）。
+4. 術語表新增建議由 coordinator 收進 runbook；本檔保留建議表（Decision「英文措辭照術語表」）。server 1／server 2 與 first server／second server 並存：接受。
+5. 「不在範圍」第 1、2 點不另開 change，已列在 runbook 後續候選。
+
+待 apply 回填：
+
+1. **（apply §1.2 回填）對齊 main**：分支起點若已有其他 commit 動到本檔列出的檔案或主 spec 的三條 Requirement，以當時原文重做 difflib 比對與「現有原文」核對，不一致時停下回報。

@@ -94,7 +94,7 @@ p. 派出 subagent 之後不可結束回合；脈絡將盡就在派下一組**�
   - [ ] RED 對應正確 Scenario 且為真紅（依 e 機械複驗）；regression guard 有標註
   - [ ] **定稿逐字核對**：每個改動值與 design「查證依據」定稿完全相同（以 python 比對）；中文全形標點、`<strong>` 位置與原值一致
   - [ ] **語意核對**：中英兩語系說法一致；是非題真假未翻轉；英文譯名與術語表（含「Wave 3 追加」）及 design 的新譯名表一致
-  - [ ] 沒有做 spec 沒要求的事：未改 `serve.p1` 第一句、`calloutRule`、`serveFaults`、`twMarket.tip`、其他題目、互動體驗；既有測試檔變動 ⊆ 授權的 1 項
+  - [ ] 沒有做 spec 沒要求的事：未改 `serve.title`、結論卡、`calloutRule`、`serveFaults`、`twMarket.tip`、其他題目、互動體驗；既有測試檔變動 ⊆ 授權的 1 項
 - **SHALL NOT**：評論命名與結構。
 
 ### Code-Quality Reviewer（Stage 2）
@@ -131,7 +131,7 @@ p. 派出 subagent 之後不可結束回合；脈絡將盡就在派下一組**�
   - 1.2 發現 design「現有原文」與分支起點的檔案內容不同，或主 spec 三條 MODIFIED 的 Requirement 原文已被其他 change 改動 → 停止並回報 coordinator，不得自行改寫定稿或主 spec
   - 任一 reviewer 認為定稿與規則書不符 → 停止並回報 coordinator（定稿屬 design，不在 apply 期間改寫）
   - 需要修改「既有測試檔變動清單」以外的既有測試才能綠 → 停止回報，屬範圍變更
-  - 需要擴大範圍（例如 `serve.p1` 第一句、`calloutRule`）→ 不做，記入 design Open Questions 後回報
+  - 需要擴大範圍（例如 `serve.title`、結論卡、`calloutRule`）→ 不做，記入 design Open Questions 後回報
 
 ## 合併前流程（coordinator）
 
