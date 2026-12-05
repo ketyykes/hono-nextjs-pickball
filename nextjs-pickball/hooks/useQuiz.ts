@@ -19,7 +19,7 @@ function shuffleArray<T>(arr: T[]): T[] {
 /**
  * 從傳入的題庫抽 QUIZ_SIZE 題並洗牌：
  * - multiple-choice：選項 Fisher-Yates 洗牌，shuffledCorrectIndex 同步更新。
- * - true-false：選項固定為 ["正確", "錯誤"]，shuffledCorrectIndex = correct ? 0 : 1。
+ * - true-false：選項固定為「正確在前、錯誤在後」（文字由 QuestionCard 依語系帶入），shuffledCorrectIndex = correct ? 0 : 1。
  */
 function buildShuffledQuestions(bank: readonly Question[]): ShuffledQuestion[] {
 	const picked = shuffleArray([...bank]).slice(0, QUIZ_SIZE);
