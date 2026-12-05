@@ -1,17 +1,19 @@
-"use client";
-
 import { Check, X } from "lucide-react";
-import { playHabits } from "@/data/guide/playHabits";
+import { useLocale, useTranslations } from "next-intl";
+import { getGuideData } from "@/data/guide/guide-data";
 import { HighlightBox } from "./shared/HighlightBox";
 import { Section } from "./shared/Section";
 
 export function PlayHabitsSection() {
+	const t = useTranslations("guide");
+	const { playHabits } = getGuideData(useLocale());
+
 	return (
-		<Section id="habits" tag="該做與不該做" title="好習慣比大力更能贏球">
+		<Section id="habits" tag={t("habits.tag")} title={t("habits.title")}>
 			<div className="grid gap-8 md:grid-cols-2">
 				<div>
-					<h4 className="mb-3 text-lg font-bold text-foreground">該做</h4>
-					<ul className="space-y-3">
+					<h4 className="mb-3 text-lg font-bold text-foreground">{t("habits.dosHeading")}</h4>
+					<ul data-habit-list="do" className="space-y-3">
 						{playHabits.dos.map((item) => (
 							<li key={item} className="flex items-start gap-3">
 								<Check
@@ -24,8 +26,8 @@ export function PlayHabitsSection() {
 					</ul>
 				</div>
 				<div>
-					<h4 className="mb-3 text-lg font-bold text-foreground">不該做</h4>
-					<ul className="space-y-3">
+					<h4 className="mb-3 text-lg font-bold text-foreground">{t("habits.dontsHeading")}</h4>
+					<ul data-habit-list="dont" className="space-y-3">
 						{playHabits.donts.map((item) => (
 							<li key={item} className="flex items-start gap-3">
 								<X
@@ -39,8 +41,8 @@ export function PlayHabitsSection() {
 				</div>
 			</div>
 
-			<HighlightBox title="聰明打球。正確打球。掌握比賽。">
-				<p>好習慣贏得分數。好態度贏得尊重。</p>
+			<HighlightBox title={t("habits.calloutTitle")}>
+				<p>{t("habits.calloutText")}</p>
 			</HighlightBox>
 		</Section>
 	);

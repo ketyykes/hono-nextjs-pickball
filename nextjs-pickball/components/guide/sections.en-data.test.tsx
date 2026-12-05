@@ -126,9 +126,12 @@ describe("指南段落（英文語系）", () => {
 			expect(starsLabelOf(card), `品牌 ${index} 星級`).toBe(priceStarsLabel(brand.priceStars));
 		});
 		expect(brandCards[4].children[0].textContent).toBe("JNICE");
-		for (const brand of brands) {
-			expect(screen.queryByText(brand.name), `中文品牌名 ${brand.name}`).toBeNull();
-		}
+		// 品牌名在兩語系有些相同（Selkirk 等），只檢查中文版多了中文名稱的品牌
+		brands.forEach((brand, index) => {
+			if (brand.name !== brandsEn[index].name) {
+				expect(screen.queryByText(brand.name), `中文品牌名 ${brand.name}`).toBeNull();
+			}
+		});
 		expect(headingOf(brandsSection)).toEqual({ tag: guide.brands.tag, title: guide.brands.title });
 		brandsView.unmount();
 
@@ -230,10 +233,11 @@ describe("指南段落（英文語系）", () => {
 		expect(playHabitsEn.donts).toHaveLength(10);
 		expect(doItems).toEqual([...playHabitsEn.dos]);
 		expect(dontItems).toEqual([...playHabitsEn.donts]);
-		expect(Array.from(habitsSection.querySelectorAll("h4")).map((heading) => heading.textContent)).toEqual([
-			guide.habits.dosHeading,
-			guide.habits.dontsHeading,
-		]);
+		// 兩個清單各自的標題（提示框的標題也是 h4，所以從清單往前找）
+		const listHeadings = Array.from(habitsSection.querySelectorAll("[data-habit-list]")).map(
+			(list) => list.previousElementSibling?.textContent,
+		);
+		expect(listHeadings).toEqual([guide.habits.dosHeading, guide.habits.dontsHeading]);
 		expect(habitsSection.textContent).toContain(guide.habits.calloutTitle);
 		expect(habitsSection.textContent).toContain(guide.habits.calloutText);
 		expect(headingOf(habitsSection)).toEqual({ tag: guide.habits.tag, title: guide.habits.title });

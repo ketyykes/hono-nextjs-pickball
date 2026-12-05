@@ -249,12 +249,51 @@
       "p2": "The <strong>momentum rule</strong> is the most overlooked trap: if you volley from outside the Kitchen but your momentum carries you into it, it is still a fault. Stricter still, there is no time limit: even if your opponent has already returned the ball, the point has been decided, or the game is over, entering the Kitchen because of the momentum from your volley is still ruled a fault.",
       "p3": "If you enter the Kitchen for any reason, you must <strong>step out with both feet and touch the ground outside the Kitchen</strong> before you can volley again."
     },
+    "materials": {
+      "tag": "Paddle Faces and Cores",
+      "title": "Three face materials shape how your paddle feels",
+      "p1": "The core matters just as much. A <strong>polypropylene honeycomb core</strong> is the most common choice today: soft, quiet, with a large sweet spot and plenty of forgiveness, so it suits beginners best. Nomex cores are harder and more powerful but also louder, while newer <strong>foam cores</strong> offer exceptional control and are a fresh option for advanced players."
+    },
+    "specs": {
+      "tag": "Weight, Grip and Shape",
+      "title": "Midweight, a wide face and the right grip: the ideal beginner combination",
+      "p1": "<strong>Grip size</strong> is often overlooked. To measure, open your dominant hand and measure from the middle crease of your palm to the tip of your ring finger; that length is your ideal grip circumference. Common sizes are 4\" (small hands), 4.25\" (most adults) and 4.5\" (large hands). If in doubt, go smaller: you can build a grip up with an overgrip, but making it smaller is nearly impossible.",
+      "p2": "For <strong>paddle shape</strong>, beginners should start with a <strong>standard (wide-body) paddle</strong>, about 8 inches wide or more, with the largest sweet spot and the most forgiveness. Elongated paddles give you more reach but a smaller sweet spot, so wait until your strokes are consistent."
+    },
+    "brands": {
+      "tag": "Brands",
+      "title": "Well-known brands, each with its own strengths"
+    },
     "twMarket": {
       "tag": "Taiwan Market",
       "title": "Where to Buy in Taiwan: Taiwan Market Prices (NT$)",
       "p1": "In Taiwan, the main places to buy are <strong>momo shop</strong> (the most complete online store), <strong>Shopee</strong> (JNICE has an official flagship store there), <strong>Decathlon</strong> (the easiest way to get started), and brand websites such as HEAD Taiwan and MARC. For in-person shopping, JellySport and other specialist venues also sell on site.",
       "tipLabel": "Money-saving tip",
       "tip": "Selkirk, JOOLA and other American brands have no official distributor in Taiwan. Buying from the US through a forwarding service such as BuyAndShip is usually <strong>40–60% cheaper</strong> than buying locally in Taiwan."
+    },
+    "starter": {
+      "tag": "Starter Sets",
+      "title": "Starter sets are good value, if you pick the right contents",
+      "p1": "A starter set usually includes 2 paddles, 2–4 balls and 1 carry bag, and buying the set <strong>saves about 20–30%</strong> compared with buying each item separately, making it the most recommended way to get started.",
+      "tipLabel": "What to look for",
+      "tip": "Choose <strong>USA Pickleball (USAPA) approved</strong> paddles (so you can play sanctioned events later), look for a paddle weight of <strong>7.3–8.4 oz</strong>, make sure the balls suit your court (indoor balls have smaller holes; outdoor balls have larger holes to resist wind), and avoid all-wood sets."
+    },
+    "shots": {
+      "tag": "Shot Terms",
+      "title": "Learn the lingo: ten common shot terms"
+    },
+    "habits": {
+      "tag": "Dos and Don'ts",
+      "title": "Good habits win more points than power",
+      "dosHeading": "Do",
+      "dontsHeading": "Don't",
+      "calloutTitle": "Play smart. Play right. Own the game.",
+      "calloutText": "Good habits win points. A good attitude wins respect."
+    },
+    "levels": {
+      "tag": "Skill Levels",
+      "title": "Skill Level Guide (for Self-Assessment)",
+      "intro": "This table is a self-assessment guide based on skills. DUPR is a dynamic rating calculated from actual match results (2.000 to 8.000); the two are different systems."
     }
   },
   "quiz": {
