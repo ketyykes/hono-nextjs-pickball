@@ -57,6 +57,12 @@
 - **THEN** 題目與解說合併後同時含 `let serve`（不分大小寫）與 `eliminated` 或 `no longer` 其中之一，不得回退為舊規
 - **驗收**：`nextjs-pickball/data/quiz/questions.en.test.ts`，it 名稱「英文題庫 serve-04 同樣反映廢除 Let serve 的新規」
 
+#### Scenario: 英文題庫只以型別匯入中文題庫
+
+- **WHEN** 以 TypeScript 編譯器 API 解析 `nextjs-pickball/data/quiz/questions.en.ts` 的匯入、`export … from` 與動態 `import()`
+- **THEN** 指向 `data/quiz/` 的宣告皆為整句 `import type`；違規者以「檔案: 宣告原文」列出並失敗
+- **驗收**：`nextjs-pickball/components/quiz/question-bank-imports.test.ts`，it 名稱「英文題庫只以型別匯入中文題庫」
+
 ### Requirement: 題庫依語系由伺服器端選定並傳入
 
 `nextjs-pickball/data/quiz/question-bank.ts` 的 `getQuestionBank(locale)` SHALL 以 `Record<Locale, readonly Question[]>` 查表回傳該語系的題庫。`nextjs-pickball/app/[locale]/quiz/page.tsx`（server component）MUST 以它取當前語系題庫，經 `QuizClient`、`QuizShell` 的 `questionBank` prop 傳給 `useQuiz`。client 端的測驗模組（`hooks/useQuiz.ts`、`components/quiz/**`、`app/[locale]/quiz/QuizClient.tsx`）SHALL NOT 以值匯入 `data/quiz/` 下的模組（只可 `import type`），使每一頁只帶當前語系的題庫。
@@ -70,7 +76,7 @@
 #### Scenario: client 端只以型別匯入題庫模組
 
 - **WHEN** 以 TypeScript 編譯器 API 解析 `hooks/useQuiz.ts`、`components/quiz/` 下的非測試 `.ts`／`.tsx` 與 `app/[locale]/quiz/QuizClient.tsx` 的匯入與 `export … from` 宣告
-- **THEN** 模組路徑落在 `data/quiz/`（`@/data/quiz/…` 或相對路徑）者，每一個都是 `import type`（整句或每個具名匯入皆為型別）；違規者以「檔案: 宣告原文」列出並失敗；受檢檔案數大於 0
+- **THEN** 模組路徑落在 `data/quiz/`（`@/data/quiz/…` 或相對路徑）者，每一個都是整句 `import type`（`import { type X }` 在 `verbatimModuleSyntax` 下仍輸出副作用匯入，不算合格）；違規者以「檔案: 宣告原文」列出並失敗；受檢檔案數大於 0
 - **驗收**：`nextjs-pickball/components/quiz/question-bank-imports.test.ts`，it 名稱「client 端的測驗模組只以型別匯入題庫模組」
 
 #### Scenario: 頁面 HTML 只帶當前語系題庫

@@ -158,7 +158,7 @@
 | `i18n/hardcoded-han-quiz.test.ts` | 三個 `i18n-quiz` 項目仍在 |
 
 - `useQuiz.bank.test.ts` 的測試題庫在檔內以程式產生 12 題（id `fixture-01`～`fixture-12`，單選與是非各半），不依賴任一語系的題庫內容。
-- `question-bank-imports.test.ts` 的受檢檔：`hooks/useQuiz.ts`、`app/[locale]/quiz/QuizClient.tsx`、`components/quiz/` 下所有非測試 `.ts`／`.tsx`（以目錄走訪，日後新增元件自動納入）；模組路徑以 `@/data/quiz/` 開頭或相對路徑解析後落在 `data/quiz/` 即受檢；`import type …` 或每個具名匯入皆帶 `type` 才算合格，`export … from` 指向題庫一律違規。
+- `question-bank-imports.test.ts` 的受檢檔：`hooks/useQuiz.ts`、`app/[locale]/quiz/QuizClient.tsx`、`components/quiz/` 下所有非測試 `.ts`／`.tsx`（以目錄走訪，日後新增元件自動納入）；模組路徑以 `@/data/quiz/` 開頭或相對路徑解析後落在 `data/quiz/` 即受檢；只有整句 `import type …` 算合格（`import { type X }` 在 `verbatimModuleSyntax` 下仍輸出 `import {} from`，模組照樣載入；與 L7 `client-data-imports.test.ts` 一致，verify 第 2 輪 W1 收緊），`export … from` 指向題庫一律違規。
 - 英文元件測試以 `setTestLocale("en")`（`tests/i18n-mock.ts`）切語系，期望值讀自 `@/messages/en.json`（`QuestionCard` 的「Question 3 of 10」「Explanation: 」等以字面值寫死，同時守住譯文）；`CJK_PATTERN` 取自 `tests/cjk.ts`。替身的 `Link` 不補 `/en` 前綴（`nextjs-pickball/CLAUDE.md` 已知落差），「回到指南」導向 `/en` 由 E2E 驗收。
 - `messages.test.ts`（key 與 ICU 參數一致、en 無中日韓字元）在 4.2 隨翻譯一起加入時全程綠，屬 regression guard；它是 ICU 參數名稱不一致的唯一守門。
 - 純呈現的 `QuizShell`、`QuizClient` 與入口 `page.tsx` 屬 TDD 例外層，以 E2E 與 tsc 驗收。
@@ -318,7 +318,7 @@ propose 時以 `grep -rln` 掃 `nextjs-pickball/` 下所有測試檔與 E2E spec
 
 1. **（已結案，Wave 3 交叉檢查）資料模組命名**：定案 `data/quiz/questions.en.ts`／`QUESTION_BANK_EN`／`data/quiz/question-bank.ts` 的 `getQuestionBank(locale)`，與 L5（`skillLevels.en.ts`／`skillLevelsEn`）、L7（`data/guide/*.en.ts`＋`guide-data.ts` 的 `getGuideData(locale)`）同一套慣例；L7 已放棄子目錄 `data/guide/en/` 寫法。§1.2 只核對 L5、L7 合併後的實際寫法，不一致時停下回報。
 2. **（已結案，Wave 3 交叉檢查）i18n MODIFIED 的寫法**：全波採 L7 結構——本文只寫原則、範圍清單在 Scenario「登記的範圍」。本 delta 已改以 L7 草稿為底（本文不動），只在「登記的範圍」追加 `quiz`、範圍總數由六改七，並附「quiz 範圍只含 quiz namespace」「測驗翻譯只進入測驗頁」兩個 Scenario；「errors 只登記在對戰分配範圍」不改（既有測試走訪 matchmaker 以外所有範圍，自動涵蓋 `quiz`）。L4～L6 在同一 Requirement 追加的 Scenario 已依 Wave 3 交叉檢查併入本 delta（L7 delta 同），本棒 §1.2 以 L7 封存後的主 spec 原文重寫時一併保留。
-3. **（已結案，Wave 3 術語整合）新譯名收錄**：已收錄進 runbook 術語表「Wave 3 追加」；「落地球」規則語境用 a ball that has bounced／off the bounce（L7 擊球術語卡才用 groundstroke）、「回合」規則語境為 rally、「發球方／接球方」為 serving side／receiving side。審查時依術語表修正逐字稿 5 處（serve-05、score-04 解說改用 side out 與 each team；foul-01 解說補 Kitchen 全稱；foul-02 選項與 two-bounce-03 解說改用落地球的定案譯法）。中文只有 `other` 的 plural、英文 `Explanation: ` 結尾空白、Kitchen 全稱以「每一題」至少一次，皆經 Wave 3 裁定接受。
+3. **（已結案，Wave 3 術語整合）新譯名收錄**：已收錄進 runbook 術語表「Wave 3 追加」；「落地球」規則語境用 a ball that has bounced／off the bounce（L7 擊球術語卡才用 groundstroke）、「回合」規則語境為 rally、「發球方／接球方」為 serving side／receiving side。審查時依術語表修正逐字稿 5 處（serve-05、score-04 解說改用 side out 與 each team；foul-01 解說補 Kitchen 全稱；foul-02 選項與 two-bounce-03 解說改用落地球的定案譯法）。中文只有 `other` 的 plural、英文 `Explanation: ` 結尾空白、Kitchen 全稱以「每一題」至少一次，皆經 Wave 3 裁定接受。（其後 serve-05 於 verify 第 1 輪 W1 改為 loss of serve）
 4. **（leader，apply §1.3 回填，2026-12-06）** Context7 查證結論——**三項皆與 design 一致，不需改設計**。專案版本 next-intl 4.16.3、next 16.2.9（Context7 `/amannn/next-intl` 未收錄 4.16.3 專屬版本，回傳現行文件；以下以實跑補強）：
    - ① **ICU**：文件說明 plural 依 `Intl.PluralRules` 選類別（中文只有一種形式、英文 `one`／`other`）。以 repo 外暫存檔 `/tmp/l8-icu/check.mjs`（不 commit）用 next-intl 套件內的 `createTranslator`（`onError` 直接丟出）實跑：zh `{count, plural, other {答對題數}}` 在 `count` 0／1／6／9／10 皆渲染「答對題數」；en `{count, plural, one {correct answer} other {correct answers}}` 在 1 為「correct answer」、0／6／9／10 為「correct answers」；`Amazing! You're already a rules expert`、`Nice work! A few more tries and you'll have the rules down` 原樣渲染（撇號後接字母不是跳脫，文件只把 `'{…}'` 列為跳脫）；`Explanation: ` 結尾空白保留；`第 {current} 題，共 {total} 題` 渲染「第 3 題，共 10 題」與原 JSX 逐字相同、英文為「Question 3 of 10」。
    - ② **巢狀 provider**：文件（configuration「NextIntlClientProvider」）寫明由 Server Component 渲染的 `NextIntlClientProvider` 自動繼承 `locale`、`messages`、`now`、`timeZone`、`formats`，巢狀實例繼承祖先設定，但各 prop 為**原子**（`messages` 整包取代、不合併）——與 `scoreboard/page.tsx` 只傳 `messages` 的寫法相同，client 端 `useLocale()` 與 `@/i18n/navigation` 的 `Link` 取得的是請求語系。`getTranslations({ locale, namespace })` 為文件列出的第二種呼叫簽章（locale 進入 `cache()` 的鍵），`setRequestLocale` 須在任何 next-intl 函式之前於每個要靜態產出的 page／layout 呼叫——與 design 的 page 寫法一致。
@@ -353,6 +353,14 @@ coordinator 直接修正。
 - **C1**（`two-bounce-03` 解說重犯 L7 C1 的雙彈跳錯譯）：`the first two shots must be hit off the bounce` 以「發球為第一拍」的算法讀，等於要求發球也在落地後擊出。改為 runbook 定案句型「the first two shots of every rally (the serve and the return) must bounce before they are hit」，與 L7 `guide.fouls.p1` 及 `shotTerms` Third Shot Drop 一致；逐字稿同步，中文不動。
 - **W1**（`serve-05`「Fault, side out」在雙打不精確，且與 `score-04` 英文解說「server 2 也失分才 side out」矛盾）：採 (a)。英文選項改 `Fault, loss of serve`、解說改 `It is a service fault, and the server loses the serve.`；同類簡化的 `score-01` 解說改 `it does not score a point; at most, it earns the serve`。中文「換邊發球」須逐字不變，屬中文題庫既有的簡化，列入 runbook 後續候選（與 S1 一起修中文題庫）。本 design 的術語裁定與術語表列已補註，runbook 術語表由 coordinator 在各棒紀錄時補。正解索引不變。
 - **S1**（`serve-01` 解說「發球必須為下手式」只適用凌空發球）：中文原文的問題，英文為忠實翻譯；列入 runbook 後續候選（中文題庫內容修訂，兩語系同步）。
-- **S2**（「英文題庫 SHALL NOT 以值匯入中文題庫」無測試）：`question-bank-imports.test.ts` 抽出 `findBankValueImports` 並新增 it「英文題庫只以型別匯入中文題庫」。現況已合規，屬 regression guard；/tmp 外的 mutation（改為值匯入 `QUESTION_BANK`）實測轉紅、還原後綠。
+- **S2**（「英文題庫 SHALL NOT 以值匯入中文題庫」無測試）：`question-bank-imports.test.ts` 抽出 `findBankValueImports` 並新增 it「英文題庫只以型別匯入中文題庫」。現況已合規，屬 regression guard；/tmp 副本以外、工作樹內暫改後立即還原的 mutation（改為值匯入 `QUESTION_BANK`）實測轉紅、還原後綠。
 - **S3**（主 spec「結果頁按鈕」Scenario 寫「連回 `/`」）：英文頁導向 `/en` 由本 change 新增的「測驗介面依語系呈現」Requirement 規範，兩者為補充而非矛盾（`/` 經 `@/i18n/navigation` 的 `Link` 依語系補前綴）；不新增 MODIFIED，以免擴大 delta。
+
+### 第 2 輪（0／1／2）
+
+coordinator 直接修正。第 1 輪五項處置經確認正確（25 題逐字稿與 `questions.en.ts` 逐欄一致、四類規則題逐題無誤、新 it 對四種值匯入寫法皆轉紅）。
+
+- **W1**（題庫匯入判定接受行內 `import { type X }`，但它在 `verbatimModuleSyntax` 下仍載入模組，且與 L7 作法不一致）：`isTypeOnlyImport` 改為只認整句 `import type`；delta spec Scenario「client 端只以型別匯入題庫模組」THEN 與本 design 受檢規則同步改寫。現況皆為整句寫法，屬 regression guard；工作樹內暫改後立即還原的 mutation（`useQuiz.ts`、`questions.en.ts` 改為行內 `type`）皆轉紅。
+- **S1**（`serve-02`「雙腳都必須在底線後方」、`score-04` 未提每局首發方 0-0-2 特例）：中文題庫既有簡化，英文為忠實翻譯；併入第 1 輪 S1 的 runbook 後續候選（中文題庫內容修訂，兩語系同步）。
+- **S2**：① 第 1 輪 S2 處置的 mutation 措辭更正（實為工作樹內暫改後立即還原）；② OQ3 句尾加註 serve-05 後改 loss of serve；③ delta spec 新增 Scenario「英文題庫只以型別匯入中文題庫」，驗收指向同名 it，test-plan 同步。
 
