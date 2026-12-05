@@ -425,6 +425,10 @@ key 結構（深度 ≤ 3）：
 - **S1（suggestion，測試）** 中文隊伍面板測試只覆蓋 `us` 分支。處置：修正，追加 `team="them"` 的逐字斷言；mutation（`other {對方}` 改 `{對手}`）轉紅後還原，標為 regression guard（`f748502`）。
 - **S2（suggestion，文件）** 本節仍為預設文字。處置：補三輪紀錄（本次 docs commit）。
 
+### 第 4 輪（0／0／1）
+
+- S1（suggestion，test-plan）：兩列既有 regression guard 的 Test name 欄寫成主 spec 的 Scenario 名稱而非實際 it 名稱 → 改為 `TeamPanel.contract.test.ts`「剝除註解後的原始碼不存在任何寬度斷點字級 class（…）」與 `scoreboard-binding.test.ts`「名單中找不到該球員時球員顯示資訊以替代文字呈現且不拋錯」（coordinator 直接修正，只改文件）。
+
 ### 不改的項目
 
 - 英文短提示（如「No camera found」）不加句點，狀態說明（兩句以上）加句點：刻意的風格分法，與既有英文文案一致。

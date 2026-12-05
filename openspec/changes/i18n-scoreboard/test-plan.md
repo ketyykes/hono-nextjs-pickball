@@ -63,7 +63,7 @@
 | 英文綁定模式含雙打球員姓名色塊時多 viewport 零捲動 | 英文綁定模式含球員姓名色塊時零捲動 | `addInitScript` 寫入雙打計分板槽（一隊含佔位值「已離開名單」）；四種 viewport 開 `/en/scoreboard?match=<id>`：零捲動、四顆按鈕完整可見、名稱行含 `en.scoreboard.missingPlayer` | E2E 驗收（合併前 gate） | e2e |
 | 英文綁定失效畫面多 viewport 零捲動 | 英文綁定失效畫面零捲動 | 390x844、844x390 以不存在的 matchId 開啟：零捲動；「Back to matches」「Use standalone scoreboard」完整在 viewport 內 | E2E 驗收（合併前 gate） | e2e |
 | 面板內容不得貼齊邊界：底部餘量須保留安全值等既有 RWD test（`scoreboard.spec.ts`、`scoreboard-binding.spec.ts`，既有，不改檔） | 英文計分板多 viewport 零捲動 | 中文網址照舊通過 | E2E 驗收（合併前 gate）：regression guard | e2e |
-| 分數字級隨面板高度縮放而非寬度斷點（`TeamPanel.contract.test.ts`，既有，不改檔） | 英文計分板多 viewport 零捲動 | `TeamPanel.tsx` 改動後仍無 `sm|md|lg|xl:text-` → 全程綠：**regression guard** | regression guard：D11 的備案不得走寬度斷點 | unit |
+| 剝除註解後的原始碼不存在任何寬度斷點字級 class（sm:text- / md:text- / lg:text- / xl:text- / 2xl:text-）（`TeamPanel.contract.test.ts`，既有，不改檔） | 英文計分板多 viewport 零捲動 | `TeamPanel.tsx` 改動後仍無 `sm|md|lg|xl:text-` → 全程綠：**regression guard** | regression guard：D11 的備案不得走寬度斷點 | unit |
 
 ### Requirement: 已離開名單的球員依語系顯示
 
@@ -71,7 +71,7 @@
 |-----------|----------|-----------|-----------|------|
 | 綁定 seed 中查無此人的球員名稱會被辨識為已離開名單的佔位值 | 綁定 seed 的佔位名稱可被辨識 | 以 `buildMatchSlotSeed` 建立雙打 seed（`p2` 不在名單）：`isMissingPlayerName(seed.teamPlayers.us[1].name)` 為 `true`，`isMissingPlayerName("陳小美")` 為 `false` → 實作前 `@/lib/scoreboard/missing-player` 不存在即紅 | golden path：鎖住兩個 capability 的字面量一致 | unit |
 | 已離開名單的球員依語系顯示佔位文字 | 佔位名稱依語系顯示 | `teamPlayers.us = [陳小美, 佔位值]`：`en` 下色塊文字為「陳小美」與「Left the roster」、第二個色塊 `title` 為「Left the roster」；預設語系下為「已離開名單」 → 實作前英文仍顯示「已離開名單」即紅 | golden path | unit |
-| 綁定模式兩隊面板顯示球員姓名色塊等既有 it（`scoreboard-binding.test.ts` 第 300 行附近，既有，不改檔） | 綁定 seed 的佔位名稱可被辨識 | 儲存值仍為「已離開名單」 → 全程綠：**regression guard** | regression guard：零遷移 | unit |
+| 名單中找不到該球員時球員顯示資訊以替代文字呈現且不拋錯（`scoreboard-binding.test.ts`，既有，不改檔） | 綁定 seed 的佔位名稱可被辨識 | 儲存值仍為「已離開名單」 → 全程綠：**regression guard** | regression guard：零遷移 | unit |
 
 ## scoreboard-recording
 
