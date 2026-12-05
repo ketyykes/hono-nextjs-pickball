@@ -695,3 +695,5 @@ R9 持久化盤點：本棒範圍內沒有被存進 LocalStorage／D1 的 UI 文
      - ② plural 先比對 `=value` 再依 `Intl.PluralRules`；實測 `insufficientPlayers` 在 available 0／1／3 依序走 `=0`／`one`／`other`，`restCount` 1／3、`timerOption` 10 皆正確；zh 簡單參數渲染與原字面量相同。
      - ③ `icuArgumentNames(levelsHint)` 兩語系皆為空集合；`insufficientPlayers` 兩語系皆為 `{available, format, required}`；`restCount` 兩語系皆為 `{count}`。與 design 相同。
      - 附帶發現：`timerOption` 的 `minutes` 傳字串 `"10"` 時 `createTranslator` 不丟錯、仍輸出「10 minutes」。execution-plan B 組 mutation「計時選項的 minutes 傳成字串」對 10／15／20 屬等價變異，預期維持綠；Stage 2 以此判讀，不視為守門缺口。
+
+7. **【待 coordinator 判斷】`players.form.levelsHint` 英文第二句的先行詞**（2026-12-05，C 組 Stage 2 提出）：英文 `It adjusts automatically based on…` 的 `It` 可能被讀成「分級表會自動調整」，中文原意是強度分數會自動調整。此句是本 design 文案表的逐字值，apply 期未改；若要改（例如 `Your rating then adjusts automatically…`）需修訂 design 文案表與 en.json，`PlayerForm.en.test.tsx` 期望值取自 en.json，不需改測試。

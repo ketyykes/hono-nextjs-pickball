@@ -198,17 +198,17 @@ Depends on: §2
 
 Depends on: §2
 
-- [ ] 4.1 RED（TDD）：新增 `nextjs-pickball/data/guide/skillLevels.en.test.ts`，三個 it 照 test-plan。單檔執行貼出紅燈：模組不存在。
-- [ ] 4.2 GREEN（TDD）：新增 `data/guide/skillLevels.en.ts`。
+- [x] 4.1 RED（TDD）：新增 `nextjs-pickball/data/guide/skillLevels.en.test.ts`，三個 it 照 test-plan。單檔執行貼出紅燈：模組不存在。
+- [x] 4.2 GREEN（TDD）：新增 `data/guide/skillLevels.en.ts`。
   - 匯出 `skillLevelsEn`；以 `import type { SkillLevel } from "./skillLevels"` 取型別。
   - 10 筆的 name 照 design 表。description 由中文翻譯，譯名依術語表；Kitchen 依術語表「Kitchen 全稱規則」：整份模組是一個閱讀單位，第一處提到 Kitchen 的 description 寫 `the Kitchen (Non-Volley Zone)`，其餘寫 `the Kitchen`，兩個名稱並提時 Kitchen 在前。
   - 驗收：4.1 綠；既有 `skillLevels.test.ts`、`shotTerms.test.ts` 綠（中文模組零修改）。
   - commit：`test:`、`feat:`。
-- [ ] 4.3 RED（TDD）：新增 `components/matchmaker/PlayerForm.en.test.tsx`。
+- [x] 4.3 RED（TDD）：新增 `components/matchmaker/PlayerForm.en.test.tsx`。
   - 四個 it 照 test-plan：表單欄位、驗證錯誤、分級表提示、快速帶入名稱對照 `skillLevelsEn`。
   - 連結文字由 `en.players.form.levelsHint` 中 `<link>` 與 `<srOnly>` 之間的文字取得。
   - 單檔執行貼出紅燈。
-- [ ] 4.4 GREEN（TDD）：
+- [x] 4.4 GREEN（TDD）：
   - `messages/*.json` 新增 `players.form` 與 `matchmakerLabels.gender`。後者若 §3 已加入則沿用，不重複。
   - `PlayerForm.tsx`：
     - 性別選項、驗證訊息、欄位、按鈕改取翻譯。
@@ -216,17 +216,23 @@ Depends on: §2
     - 分級表提示改用 `t.rich`，`link`、`srOnly` 兩個標籤。
   - 驗收：4.3 綠；既有 `PlayerForm.test.tsx` 零修改且 9 個 it 全綠（DOM 結構不變）；tsc exit 0。
   - commit：`test:`、`feat:`。
-- [ ] 4.5 RED（TDD）：單檔執行貼出兩檔紅燈。
+- [x] 4.5 RED（TDD）：單檔執行貼出兩檔紅燈。
   - 新增 `components/matchmaker/PlayerCard.en.test.tsx`。
   - 新增 `PlayerList.en.test.tsx`。
-- [ ] 4.6 GREEN（TDD）：
+- [x] 4.6 GREEN（TDD）：
   - `messages/*.json` 新增 `players.card`、`players.list`。
   - `PlayerCard.tsx`（摘要沿用 `matchmakerLabels.playerSummary`）、`PlayerList.tsx`（`{name}` 參數）。
   - 驗收：4.5 綠；tsc exit 0。
   - commit：`test:`、`feat:`。
   - REFACTOR：skipped 或記錄理由。
 
-> **C 組紀錄（leader）**：（apply 時回填）
+> **C 組紀錄（leader）**
+> - commits：4.1 `1663b00`、4.2 `a3a3373`、4.3 `8b05d71`、4.4 `64bafee`、4.5 `a4ae6e6`、4.6 `9e42393`；中文分支 regression guard `fd3d32b`（新檔 `PlayerRoster.zh.test.tsx`，加入即綠，test-plan 已補列）；Stage 2 修正 `812f0f9`（test，regression guard：刪除對話框斷言含姓名、起始／結束色以預設值綁定欄位、只以型別匯入的檢查改以路徑樣式比對並涵蓋別名與動態 `import()`、性別摘要改 `startsWith`）、`b5a3b62`（fix：1.5、3.5、4.0、4.5、5.5+ 的英文說明措辭）。
+> - 紅燈複驗：三個 RED commit 只含新測試檔；英文 it 因模組不存在或 `en.players.*` 缺 key 而紅。既有測試檔零修改。
+> - Stage 1（sonnet）PASS with notes；Stage 2（opus）APPROVED with fixes，於 /tmp 副本做 30 餘項變異，修正後漏網項目全數轉紅。
+> - 不做渲染斷言的分支：`players.form.errorColor`、`errorGender`、`errorInvalid` 沒有 UI 觸發路徑（色彩由 color input 保證格式、性別由 Select 限定列舉值、`errorInvalid` 為 default 分支），由 `ErrorKey` 型別與 tsc 守住 key 拼寫。
+> - 已知限制（記錄不修）：英文測試的期望值取自 en.json，en.json 內兩個對稱值互換（`card.edit`／`card.delete`、`form.colorFrom`／`form.colorTo`）測不到；英文值正確性靠審查對照 design 文案表。中文側以字面量斷言，可抓到。
+> - REFACTOR：skipped，元件改動限於取字串，無壞味道。
 
 ## 5. 收尾：namespace 登記、允許清單收窄、純呈現元件與 E2E（D 組）
 
