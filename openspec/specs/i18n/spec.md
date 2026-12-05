@@ -130,7 +130,7 @@ TBD - created by archiving change i18n-routing-foundation. Update Purpose after 
 #### Scenario: 登記的範圍
 
 - **WHEN** 讀取 `CLIENT_NAMESPACES`
-- **THEN** 恰有六個範圍：`shell`（`navbar`、`account`、`localFallback`，由 `app/site-document.tsx` 傳）、`login`（`account`、`login`，登入頁）、`matchmaker`（`sync`、`errors`、`matchmakerNav`、`matchmakerLabels`、`matchStage`、`roundStore`、`players`、`matchmakerHistory`、`matchmakerStats`、`matchmakerData`、`matchmakerExport`，`app/[locale]/matchmaker/layout.tsx`）、`scoreboard`（`sync`、`scoreboard`、`recording`，計分板頁 `app/[locale]/scoreboard/page.tsx`）、`home`（`home`，`app/[locale]/page.tsx`）、`tour`（`tour`，`app/[locale]/tour/page.tsx`）；`guide` 為 server 專用，不在任何範圍內
+- **THEN** 恰有七個範圍：`shell`（`navbar`、`account`、`localFallback`，由 `app/site-document.tsx` 傳）、`login`（`account`、`login`，登入頁）、`matchmaker`（`sync`、`errors`、`matchmakerNav`、`matchmakerLabels`、`matchStage`、`roundStore`、`players`、`matchmakerHistory`、`matchmakerStats`、`matchmakerData`、`matchmakerExport`，`app/[locale]/matchmaker/layout.tsx`）、`scoreboard`（`sync`、`scoreboard`、`recording`，計分板頁 `app/[locale]/scoreboard/page.tsx`）、`home`（`home`，`app/[locale]/page.tsx`）、`tour`（`tour`，`app/[locale]/tour/page.tsx`）、`quiz`（`quiz`，`app/[locale]/quiz/page.tsx`）；`guide` 為 server 專用，不在任何範圍內
 - **驗收**：以閱讀 `nextjs-pickball/i18n/client-namespaces.ts` 對照確認範圍總數、各範圍成員與傳入位置，閱讀紀錄記在該 change 的指令驗收；部分範圍的成員另由本 Requirement 其他 Scenario 的單元測試鎖定（後續 change 合併後範圍會增加，不以單元測試寫死總數）
 
 #### Scenario: pickMessages 只保留指定的 namespace
@@ -212,6 +212,19 @@ TBD - created by archiving change i18n-routing-foundation. Update Purpose after 
 - **WHEN** 以 HTTP 請求取得 `/`、`/en`、`/tour`、`/en/tour` 的 HTML
 - **THEN** `/` 與 `/en` 不含 `tour.closingTitle` 的純文字部分（兩語系各自的值）；`/tour` 與 `/en/tour` 不含 `guide.court.p1` 的開頭片段（兩語系各自的值）；`/en` 不含任何中文資料模組的獨有字串（例如 `shotTerms` 第一則的中文說明），`/` 不含英文資料模組的獨有字串（例如英文 `shotTerms` 第一則的說明）
 - **驗收**：`nextjs-pickball/tests/e2e/i18n/guide.spec.ts`，test 名稱「首頁 HTML 只含當前語系的指南內容，不含互動體驗的翻譯」；`nextjs-pickball/tests/e2e/i18n/tour.spec.ts`，test 名稱「關閉 JavaScript 時英文互動體驗的伺服器輸出為英文，且 HTML 不含指南散文」（E2E 驗收，合併前 gate）
+
+#### Scenario: quiz 範圍只含 quiz namespace
+
+- **WHEN** 讀取 `CLIENT_NAMESPACES`
+- **THEN** `quiz` 恰為 `["quiz"]`（不含 `errors`、`sync`）
+- **驗收**：`nextjs-pickball/i18n/client-namespaces-quiz.test.ts`，it 名稱「quiz 範圍恰為 quiz namespace」
+
+#### Scenario: 測驗翻譯只進入測驗頁
+
+- **GIVEN** 前後端 dev server 皆已啟動
+- **WHEN** 以 HTTP 請求取得 `/en` 與 `/en/quiz` 的 HTML
+- **THEN** `/en` 不含 `quiz.result.encouragementHigh` 的英文值；`/en/quiz` 含該值（測驗頁範圍確實送出，檢查不是空轉）
+- **驗收**：`nextjs-pickball/tests/e2e/i18n/quiz.spec.ts`，test 名稱「測驗翻譯只序列化進測驗頁」（E2E 驗收，合併前 gate）
 
 ### Requirement: 站內導覽保留目前語系
 
