@@ -53,6 +53,10 @@ Depends on: §1
   > D12 第 1 層中文來源機械核對：含漢字片段 106 個／全部命中（直接逐字出現 101 個；另 5 個為 ICU 分支內由原始碼樣板拼成的片段，拆成原始碼內的多段後全部命中：`sideOut` 的「換我方發球」「換對方發球」、`servingDoubles` 的「發球 #」、`servingSingles` 的「發球 · 」，以及 `leave.descriptionRecording` ＝「離開後錄影會停止。」＋ `descriptionStopped`，與原始碼的 `KEEP_NOTICE` 樣板相同），未命中 0；2.1 綠，六個單檔測試 6 檔 15 條全綠
 - [x] 2.3 設定層：`i18n/hardcoded-han-allowlist.ts` 把 `nextjs-pickball/components/scoreboard/` 與 `nextjs-pickball/lib/scoreboard/` 兩個目錄項目收窄為 14 個逐檔項目：design 盤點表 10 個元件檔與 `lib/scoreboard/recording/{captions,support}.ts` 為 `removeIn: "i18n-scoreboard"`（reason 沿用原英文理由）；`lib/scoreboard/{storage,match-slots}.ts` 為 `removeIn: null`、reason「Developer console warnings, not shown in the UI」；`i18n/hardcodedHan.test.ts` 單檔全綠（過期檢查確認 14 檔都還有漢字：**regression guard**）；commit（`refactor:`）
 
+> **A 組紀錄（leader）**：Implementer（sonnet）`3b618c3`（2.1 RED：單檔 1 failed，`expected [ 'sync' ] to deeply equal [ 'sync', 'scoreboard', 'recording' ]`）、`493b4b5`（2.2）、`493c767`（2.3，regression guard）。
+> Stage 1（sonnet）APPROVED：88 個 key 與 design 表中英逐字一致、中文以邊界比對零缺漏、RED 在 `git archive` 副本實跑為真紅。
+> Stage 2（opus）APPROVED：獨立 mutation 13＋2 對照組；存活者皆屬後續組守備（select 分支名、ICU 語法、句尾標點由 C／D 組英文測試與中文 regression guard 接手；目錄項目加回與 `removeIn` 改值由 E 組 `hardcoded-han-scoreboard.test.ts` 接手）。D12 第 1 層子字串核對抓不到句尾少標點與需人工拆段的 key（`resetDialog.description`、`leave.descriptionRecording`），留給 Final 確認 C、D 組中文 guard 有涵蓋。REFACTOR：無壞味道，skipped。
+
 ## 3. 字幕、支援偵測與佔位名稱（scoreboard-recording、scoreboard）
 
 Depends on: §2
