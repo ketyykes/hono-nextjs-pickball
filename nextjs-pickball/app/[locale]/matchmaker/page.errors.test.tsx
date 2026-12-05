@@ -70,7 +70,10 @@ const scenario = await vi.hoisted(async () => {
 		matchId,
 		failures,
 		// 測試可覆寫 generateRound 的回傳值，模擬 hooks 自行組成的失敗
-		generateOverride: null as null | { ok: false; code: string; message: string },
+		generateOverride: null as
+			| null
+			| { ok: false; code: string; message: string }
+			| { ok: false; code: string; messageKey: "cloudNotReady" | "noActiveRound" | "rosterNotReady" | "submitInProgress" },
 	};
 });
 
@@ -212,5 +215,23 @@ describe("對戰頁的失敗訊息語系", () => {
 		fireEvent.click(screen.getByTestId("trigger-generate"));
 
 		expect(screen.getByRole("alert").textContent).toBe(message);
+	});
+
+	// hooks 自組的失敗只帶 messageKey，文案要跟著目前語系走
+	it("hooks 自組的失敗依語系顯示 roundStore 的文案", () => {
+		scenario.generateOverride = { ok: false, code: "empty-roster", messageKey: "cloudNotReady" };
+		setTestLocale("en");
+		const { unmount } = render(<MatchmakerPage />);
+
+		fireEvent.click(screen.getByTestId("trigger-generate"));
+		const englishAlert = screen.getByRole("alert").textContent ?? "";
+		expect(englishAlert).toBe(en.roundStore.cloudNotReady);
+		expect(englishAlert).not.toMatch(CJK_PATTERN);
+		unmount();
+
+		setTestLocale("zh-TW");
+		render(<MatchmakerPage />);
+		fireEvent.click(screen.getByTestId("trigger-generate"));
+		expect(screen.getByRole("alert").textContent).toBe("雲端資料尚未載入完成，請稍後再試。");
 	});
 });
