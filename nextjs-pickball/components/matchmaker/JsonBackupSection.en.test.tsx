@@ -128,4 +128,30 @@ describe("JsonBackupSection 英文語系", () => {
 		expect(screen.getByRole("button", { name: "Append to cloud" })).not.toBeNull();
 		expect(screen.getByRole("button", { name: "Cancel" })).not.toBeNull();
 	});
+
+	// regression guard：實作已存在，補上錯誤碼接線的其餘兩條路徑（雲端選檔解析、寫入配額）
+	it("regression guard：英文語系的雲端選檔解析失敗與本機寫入配額超出皆依錯誤碼顯示英文", async () => {
+		const user = userEvent.setup();
+		mockRemoteSession("user-a");
+		const { unmount } = render(<JsonBackupSection />);
+		await user.upload(
+			screen.getByTestId("json-backup-cloud-import-input"),
+			new File(["{"], "bad.json", { type: "application/json" }),
+		);
+		expect((await screen.findByRole("alert")).textContent).toBe(enMessages.errors.transfer.invalidJson);
+		unmount();
+
+		mockGuestSession();
+		render(<JsonBackupSection />);
+		const backup = { version: 1, players: [makePlayer("b1", "Amy")], currentRound: null, history: [] };
+		const setItem = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+			throw new DOMException("full", "QuotaExceededError");
+		});
+		await user.upload(
+			screen.getByTestId("json-backup-import-input"),
+			new File([JSON.stringify(backup)], "backup.json", { type: "application/json" }),
+		);
+		expect((await screen.findByRole("alert")).textContent).toBe(enMessages.errors.transfer.quotaExceeded);
+		setItem.mockRestore();
+	});
 });

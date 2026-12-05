@@ -1,9 +1,10 @@
 // components/matchmaker/local-import-view.descriptors.test.ts
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createTranslator } from "next-intl";
+import { MAX_PLAYERS_PER_IMPORT } from "@pickball/core/api/players";
 import enMessages from "@/messages/en.json";
 import zhMessages from "@/messages/zh-TW.json";
-import { importRemoteRoster } from "@/lib/matchmaker/remote-transfer";
+import { REMOTE_TRANSFER_DESCRIPTORS, importRemoteRoster } from "@/lib/matchmaker/remote-transfer";
 import { parseRosterCsv } from "@/lib/matchmaker/roster-csv";
 import type { ParseRosterCsvResult } from "@/lib/matchmaker/roster-csv";
 import { describeAppendOutcome, describeImportOutcome } from "./local-import-view";
@@ -71,6 +72,8 @@ describe("local-import-view descriptors", () => {
 		expect(remote.message.key).toBe("transfer.unauthorized");
 		expect(existsInMatchmakerData(remote.message.key)).toBe(true);
 		expect(remote.unauthorized).toBe(true);
+		// 結果的列舉形狀維持 ok、message：unauthorized 必須是不可列舉屬性
+		expect(Object.keys(remote).sort()).toEqual(["message", "ok"]);
 	});
 
 	it("匯入結果的 current 參數依核心列舉值決定句尾是否加獨立計分板", () => {
@@ -86,5 +89,16 @@ describe("local-import-view descriptors", () => {
 		);
 		expect(render("skipped")).toBe("Imported 1 player, 2 match records, 0 rounds, 1 match scoreboard.");
 		expect(render("none")).toBe("Imported 1 player, 2 match records, 0 rounds, 1 match scoreboard.");
+	});
+
+	// regression guard：實作已存在，鎖住每個失敗名稱與翻譯 key 一一對應（包裝與正式實作共用 descriptor，其他測試看不出錯指）
+	it("regression guard：雲端轉移的 8 個 descriptor 各自指向同名的 transfer key", () => {
+		const entries = Object.entries(REMOTE_TRANSFER_DESCRIPTORS);
+		expect(entries).toHaveLength(8);
+		for (const [name, descriptor] of entries) {
+			expect(descriptor.key).toBe(`transfer.${name}`);
+			expect(existsInMatchmakerData(descriptor.key)).toBe(true);
+		}
+		expect(REMOTE_TRANSFER_DESCRIPTORS.importTooLarge.params).toEqual({ max: MAX_PLAYERS_PER_IMPORT });
 	});
 });
