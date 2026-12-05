@@ -17,6 +17,23 @@ import { TocBar } from "./TocBar";
 
 const home = (enMessages as unknown as { home: Record<string, string> }).home;
 
+// 錨點 id 對應的英文標籤；資料模組內標籤與 id 的配對被對調時，只比對模組自己抓不到。
+const EXPECTED_LABEL_BY_ID: Record<string, string> = {
+	court: "Court",
+	serve: "Serve",
+	scoring: "Scoring",
+	fouls: "Faults",
+	kitchen: "Kitchen",
+	materials: "Materials",
+	specs: "Specs",
+	brands: "Brands",
+	"tw-market": "Taiwan Market",
+	starter: "Starter Sets",
+	shots: "Shot Terms",
+	habits: "Good Habits",
+	levels: "Skill Levels",
+};
+
 describe("TocBar（英文語系）", () => {
 	afterEach(() => {
 		resetTestLocale();
@@ -36,6 +53,9 @@ describe("TocBar（英文語系）", () => {
 		links.forEach((link, index) => {
 			expect(link.textContent, `第 ${index} 個連結名稱`).toBe(tocItemsEn[index].label);
 			expect(link.getAttribute("href"), `第 ${index} 個連結 href`).toBe(`#${tocItems[index].id}`);
+			expect(link.textContent, `#${tocItems[index].id} 的英文標籤`).toBe(
+				EXPECTED_LABEL_BY_ID[tocItems[index].id],
+			);
 		});
 	});
 });
