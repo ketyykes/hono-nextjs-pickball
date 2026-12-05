@@ -75,6 +75,10 @@ Depends on: §2
   > 紅燈：`Failed to resolve import "./missing-player" from "lib/scoreboard/missing-player.test.ts". Does the file exist?`（Failed Suites 1，0 test）。
 - [x] 3.6 GREEN（TDD）：新增 `lib/scoreboard/missing-player.ts`（`MISSING_PLAYER_NAME`、`isMissingPlayerName`，design D4，註解說明這是儲存佔位值、顯示時翻譯）；`lib/matchmaker/scoreboard-binding.ts` 刪除自己的 `MISSING_PLAYER_NAME` 字面量、改從 `@/lib/scoreboard/missing-player` 匯入，並改寫檔頭該段註解（`TARGET_SCORE_LOCKED_REASON` 與 `isTargetScoreLocked` 不動，design D6）；允許清單新增 `nextjs-pickball/lib/scoreboard/missing-player.ts` 永久項目，reason「Persisted sentinel stored in LocalStorage and D1 match slots; translated at render time」；3.5 綠、`i18n/hardcodedHan.test.ts` 綠、`lib/matchmaker/scoreboard-binding.test.ts` 單檔綠（零修改）；commit（`test:`、`feat:`）
 
+> **B 組紀錄（leader）**：Implementer（sonnet）`100e483`／`6960c63`（3.1／3.2）、`17575b0`／`893e0b3`（3.3／3.4）、`67a0099`／`4459a57`（3.5／3.6）；三個 RED 紅燈摘要見各 task 引言。
+> Stage 1（sonnet）APPROVED：it 名稱逐字一致；3.1 RED 在 `git archive` 副本實跑為真紅（3 檔 failed、4 個 it）；既有測試三檔 diff 只有 import 行；`scoreboard-binding.ts` 只改佔位常數匯入與檔頭註解。
+> Stage 2（opus）APPROVED：獨立 mutation 14 項＋對照組，13 項轉紅；**存活 1 項（已知、接受）**：`start()` 不更新 `translatorRef`（永遠用首次 render 的翻譯函式）——D2「下一段錄影改用當時語系」目前無測試；實務上換語系會重新掛載 `[locale]` 以下整棵樹，首次 render 的翻譯函式即開始錄影當下的語系，此路徑碰不到，記錄不補。可選建議（`missing-player.test.ts` 先斷言 `seed.teamPlayers` 非 null）留給 Final。REFACTOR：無壞味道，skipped。
+
 ## 4. 計分板元件（scoreboard）
 
 Depends on: §2、§3
