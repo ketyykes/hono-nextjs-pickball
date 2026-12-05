@@ -94,7 +94,7 @@ matchmaker 區段導覽（`MatchmakerTabs`）的 `aria-label` 與五個分頁名
 
 - **GIVEN** 測試語系為 `en`；一場 pending 單打，其中一位球員強度為 8.00
 - **WHEN** 渲染 `CourtCard`
-- **THEN** 兩個比分欄位的標籤為以隊名渲染 `matchStage.scoreEntry.teamScore` 的英文結果，送出按鈕為英文；球員格的性別、強度字樣與已達上限標示為英文，強度數字仍為 `8.00`
+- **THEN** 兩個比分欄位的標籤依序為以 `team` 為 `teamA`、`teamB` 渲染 `matchStage.scoreEntry.teamScore` 的英文結果，送出按鈕為英文；球員格的性別、強度字樣與已達上限標示為英文，強度數字仍為 `8.00`
 - **驗收**：`nextjs-pickball/components/matchmaker/CourtCard.en.test.tsx`，it 名稱「英文語系下比分輸入與球員格的性別、強度與觸頂標示為英文」
 
 #### Scenario: 中文場地卡逐字不變

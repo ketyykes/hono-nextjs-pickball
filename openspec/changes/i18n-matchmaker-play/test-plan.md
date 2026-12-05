@@ -100,7 +100,7 @@
 | 英文語系下場地標題、隊名、勝與平手標籤為英文（`components/matchmaker/CourtCard.en.test.tsx`） | 英文語系下場地標題、隊名與勝負標籤 | 已完成單打（teamA 勝）：標題為以 `{number}` 渲染的 `court.title`；兩隊名為 `matchmakerLabels.team.{teamA,teamB}`；`court.win` 可見；平手場次可見 `matchmakerLabels.draw`；卡片文字移除球員姓名後不命中 `CJK_PATTERN`（球員姓名用英文） | TDD（真紅） | unit |
 | 英文語系下雙打組成標示為英文（同檔） | 英文語系下雙打組成標示 | 依序以 `mixed`、`mens`、`womens`、`general` 渲染，可見文字依序為 `matchmakerLabels.doublesComposition.*` 的英文值 | TDD（真紅） | unit |
 | 英文語系下計分板入口、計分中標示與換人操作為英文（同檔） | 英文語系下計分板入口、計分中標示與換人操作 | 有槽：`court.scoring` 與 `court.continueScoring`；無槽：`court.openScoreboard`；休息名單無 active 時換人 combobox 的 `aria-label` `toBe` 以 `{name}` 渲染的 `court.swapTriggerNoCandidate` | TDD（真紅） | unit |
-| 英文語系下比分輸入與球員格的性別、強度與觸頂標示為英文（同檔） | 英文語系下比分輸入與球員格 | 比分欄 label 為以 `{team}` 渲染的 `scoreEntry.teamScore`；送出按鈕 `scoreEntry.submit`；強度 8.00 的球員格含以 `{gender, rating:"8.00"}` 渲染的 `matchmakerLabels.playerSummary` 與 `matchStage.tile.atUpperBound` | TDD（真紅） | unit |
+| 英文語系下比分輸入與球員格的性別、強度與觸頂標示為英文（同檔） | 英文語系下比分輸入與球員格 | 兩個比分欄 label 依序為以 `{team:"teamA"}`、`{team:"teamB"}` 渲染的 `scoreEntry.teamScore`（各自分別斷言，能抓到兩隊對調）；送出按鈕 `scoreEntry.submit`；強度 8.00 的球員格含以 `{gender:<該員列舉值>, rating:"8.00"}` 渲染的 `matchmakerLabels.playerSummary` 與 `matchStage.tile.atUpperBound` | TDD（真紅） | unit |
 | 雙打場次顯示男雙女雙混雙或一般雙打的組成標示；休息名單無 active 球員可換時換人操作停用並顯示無可換之人（`CourtCard.test.tsx`） | 中文場地卡逐字不變 | 既有斷言不變 | regression guard（既有、零修改） | unit |
 
 ### Requirement: 休息名單與計時提示依語系呈現
@@ -125,7 +125,7 @@
 
 | Test name | Scenario | Assertion | Why first | Tier |
 |-----------|----------|-----------|-----------|------|
-| 英文語系下參賽者卡片的性別、強度與操作按鈕為英文（`components/matchmaker/PlayerCard.en.test.tsx`） | 英文語系下參賽者卡片 | 暫停出場、female、3.25：含以 `{gender: en.matchmakerLabels.gender.female, rating:"3.25"}` 渲染的 `playerSummary`；`players.card.sittingOut` 可見；按鈕 `bringBack`、`edit`、`delete`；卡片文字移除姓名後不命中 `CJK_PATTERN` | TDD（真紅） | unit |
+| 英文語系下參賽者卡片的性別、強度與操作按鈕為英文（`components/matchmaker/PlayerCard.en.test.tsx`） | 英文語系下參賽者卡片 | 暫停出場、female、3.25：含以 `{gender:"female", rating:"3.25"}` 渲染的 `playerSummary`，且含 `en.matchmakerLabels.gender.female` 的值；`players.card.sittingOut` 可見；按鈕 `bringBack`、`edit`、`delete`；卡片文字移除姓名後不命中 `CJK_PATTERN` | TDD（真紅） | unit |
 | 英文語系下刪除確認對話框為英文並帶入參賽者姓名（`components/matchmaker/PlayerList.en.test.tsx`） | 英文語系下刪除確認對話框 | 點 `Alex` 的刪除按鈕後 `alertdialog` 標題 `players.list.deleteTitle`、說明為以 `{name:"Alex"}` 渲染的 `deleteConfirm`、按鈕 `cancel`／`confirmDelete`；對話框文字不命中 `CJK_PATTERN` | TDD（真紅） | unit |
 | 英文參賽者頁的標題、人數、新增與重置對話框為英文（`tests/e2e/i18n/matchmaker-play.spec.ts`） | 英文參賽者頁 | 1 位英文姓名參賽者：`h1` 為 `players.page.title`；人數為 `count`=1 的英文單數形；開新增 Dialog 標題／說明為 `players.dialog.addTitle`／`addDescription`；開重置對話框標題 `players.reset.title`；`main` 與兩個對話框 `innerText` 不命中 `CJK_PATTERN` | E2E 驗收（合併前 gate） | e2e |
 | 英文參賽者頁的空名單狀態為英文（同檔） | 英文空名單 | 空名單：`players.empty.title`、`description`、`addFirst` 可見；人數為 `count`=0 的英文 | E2E 驗收（合併前 gate） | e2e |

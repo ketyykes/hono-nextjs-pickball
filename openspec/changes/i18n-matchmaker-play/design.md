@@ -265,17 +265,19 @@ matchmaker: ["sync", "errors", "matchmakerNav", "matchmakerLabels", "matchStage"
   - 損毀筆數
 - 人數不足說明的對戰方式用 `{format, select, singles {…} other {…}}`，參數只放語言中立值（L3 交接）。
 - 場地編號 `{number}`、刪除確認 `{name}`、換人 `{name}` 用一般插值。
-- 比分欄位標籤 `{team}` 傳入已翻譯的隊名：`ScoreEntry` 的 props 本來就是隊名字串，不改元件介面。
+- 比分欄位標籤以 `{team, select, teamA {…} other {…}}` 取字，`team` 只傳列舉值 `teamA`／`teamB`。`ScoreEntry` 移除 `teamALabel`／`teamBLabel` 兩個 props（只有 `CourtCard` 使用、沒有獨立測試檔），由元件依欄位位置傳入列舉值。
 - 強度一律以 `rating.toFixed(2)` 的**字串**傳給 `{rating}`，不讓 ICU 以數字格式化。若用 `{rating, number}`，`3.00` 會變成 `3`。
-- 性別摘要 `matchmakerLabels.playerSummary` 為 `{gender} · 強度 {rating}`，PlayerCard 與 PlayerTile 共用，`gender` 傳入已翻譯的性別。
+- 性別摘要 `matchmakerLabels.playerSummary` 為 `{gender, select, male {男} female {女} other {其他}} · 強度 {rating}`，PlayerCard 與 PlayerTile 共用，`gender` 只傳列舉值 `male`／`female`／`other`。
 - 快速帶入按鈕的文字是「級別名稱＋半形空白＋兩位小數分數」，兩語系格式相同且由 spec 固定（既有 `PlayerForm.test.tsx` 以 `split(" ")` 解析）。這是標籤與數值並列，不是句子，元件以 `` `${t("form.presetBeginner")} ${value.toFixed(2)}` `` 組合，不另立含 `{rating}` 的 ICU key。
 
 **Rationale**：runbook 規定英文單複數一律用 ICU、不得以字串相加拼句。zh 用簡單參數讓輸出不變，既有中文測試（例如 `getByText(/4 人/)`）照樣綠。
 
+**apply 期修訂（2026-12-05，leader）**：`scoreEntry.teamScore` 與 `matchmakerLabels.playerSummary` 原定把已翻譯的隊名、性別當 `{team}`／`{gender}` 參數傳入，改為列舉值配 ICU `select`。依據是 L4 verify 第 1 輪的教訓（runbook「L4 留給後續各棒」：不要把已翻譯的字串當參數拼句，需要依列舉切換文字時傳列舉值配 `select`），coordinator 派工時要求預先避開。代價是隊名與性別在 `matchmakerLabels` 內各多一份（`team.*`／`gender.*` 給獨立顯示，`select` 分支給句中），兩者的一致性由英文測試以 `team.*`／`gender.*` 的值比對 `select` 渲染結果綁住。
+
 **Alternatives considered**
 
 - 以 `t("rating")` 與 JSX 空白組字：英文語序固定，但仍是拼字串，審查難以判斷。
-- 隊名改用 `{team, select, teamA {…} other {…}}`：要改 `ScoreEntry` 的 props，且同一份隊名會在翻譯檔出現兩次。
+- 隊名以已翻譯字串傳入 `{team}`（propose 時的原選擇）：apply 期依 L4 verify 教訓改採 `select`，見上方「apply 期修訂」。
 
 ### Decision: 分級表提示用 `t.rich`
 
@@ -436,7 +438,7 @@ matchmaker: ["sync", "errors", "matchmakerNav", "matchmakerLabels", "matchStage"
 | `doublesComposition.general` | 一般雙打 | Open doubles |
 | `draw` | 平手 | Draw |
 | `gender.male`／`female`／`other` | 男／女／其他 | Male／Female／Other |
-| `playerSummary` | `{gender} · 強度 {rating}` | `{gender} · Rating {rating}` |
+| `playerSummary` | `{gender, select, male {男} female {女} other {其他}} · 強度 {rating}` | `{gender, select, male {Male} female {Female} other {Other}} · Rating {rating}` |
 
 ### `matchStage`
 
@@ -468,7 +470,7 @@ matchmaker: ["sync", "errors", "matchmakerNav", "matchmakerLabels", "matchStage"
 | `court.noCandidate` | 無可換之人 | No one to swap in |
 | `court.swapTrigger` | `替 {name} 換人` | `Swap out {name}` |
 | `court.swapTriggerNoCandidate` | `替 {name} 換人（無可換之人）` | `Swap out {name} (no one to swap in)` |
-| `scoreEntry.teamScore` | `{team}比分` | `{team} score` |
+| `scoreEntry.teamScore` | `{team, select, teamA {第一隊} other {第二隊}}比分` | `{team, select, teamA {Team 1} other {Team 2}} score` |
 | `scoreEntry.submit` | 送出比分 | Submit score |
 | `tile.atUpperBound`／`atLowerBound` | 已達上限／已達下限 | At max／At min |
 | `resting.title` | 休息名單 | Resting players |
@@ -549,7 +551,7 @@ zh 的數量一律用簡單參數（`{count}`、`{minutes}`、`{required}`、`{a
 **zh 寫法的注意事項**
 
 - zh 的數量用簡單參數，渲染結果與原字面量逐字相同。
-- `{gender}`、`{team}`、`{name}` 的值由元件傳入，參數名稱兩語系相同。
+- `{gender}`、`{team}` 為列舉值配 `select`（不傳已翻譯字串）；`{name}` 為使用者輸入的姓名；參數名稱兩語系相同。
 - `form.levelsHint` 的標籤 `<link>`、`<srOnly>` 兩語系相同。
 
 **E2E 樣本的選擇**：HTML 序列化樣本選 `matchStage.page.description` 與 `roundStore.cloudNotReady` 的英文值。兩者都不含引號、撇號、角括號與 `&`，序列化進 RSC payload 時不會被跳脫。
