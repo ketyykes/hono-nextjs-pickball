@@ -1,5 +1,9 @@
 # 中英雙語系 L1～L9 執行手冊（runbook）
 
+> **已歸檔（2026-12-06）**：L1～L9、R1、R2 與 S1 全部完成，2026-12-06 依「歸檔不刪除」慣例自 repo root 搬到 `docs/`。
+> 本檔其餘內容為歷史紀錄；**唯一仍現行的是「術語表」一節**（root `CLAUDE.md`「新增使用者可見文案」第 5 點），可追加。
+> 推送（push）與正式站驗證留給使用者，步驟見「S1 全站雙語驗收」第 4 點。
+
 > 給接手的 coordinator agent。目標：讓**整個專案**同時支援繁體中文（預設）與英文兩種語系，
 > 以 openspec change 流程（schema `tdd-subagent-worktree`）分九棒序列完成。
 >
@@ -9,7 +13,7 @@
 > **每完成一棒（合併、刪分支、或中斷）就把狀態寫回本檔並 commit**（使用者硬性要求；
 > 跨 session 唯一的狀態來源就是本檔）。全部完成後依「歸檔不刪除」慣例搬到 `docs/` 並於頁首標註。
 
-## 狀態快照（最後更新 2026-12-06，**L1～L9、R1 完成；下一步 S1**）
+## 狀態快照（最後更新 2026-12-06，**全部完成（L1～L9、R1、R2、S1），已歸檔；待使用者 push**）
 
 | 項目 | 值 |
 |---|---|
@@ -19,8 +23,8 @@
 | 開工 | 使用者 2026-12-04 指示「先做 S0 即可」；同日稍晚以 `/goal` 指示「完成這份手冊」＝**明示開工，L1～L9、S1 一路執行** |
 | S0 spike | **完成（2026-12-04）**，結果見「S0 結果」；`spike/i18n-routing` 分支已刪除 |
 | propose | Wave 1（L1）完成；Wave 2（L2、L3）propose 完成（`b9a79d2`，各兩輪審查）；Wave 3（L4～L9）propose 完成（各兩輪審查＋術語整合＋跨棒交叉檢查，見「Wave 3 交叉檢查與裁定」） |
-| apply | L1 完成（`cecb1d8`／`f918806`）；L2 完成（合併 `487d4fb`、封存見各棒紀錄，2026-12-05，含 L1 的 OpenNext 迴歸修正，`main` 已無此迴歸）；L3 完成（合併 `99ddad7`、封存 `59d20f2`，2026-12-05）；L4 完成（合併 `3446e89`、封存 `eb7990d`，2026-12-05）；L5 完成（合併 `0473c9f`、封存 `9779fa0`，2026-12-05）；L6 完成（合併 `bf906d7d`、封存 `5bc659cc`，2026-12-05）；L7 完成（合併 `423e2979`、封存 `175cfb16`，2026-12-06）；L8 完成（合併 `fae43705`、封存 `730cda74`，2026-12-06）；**R1 內容勘誤**（使用者 2026-12-06 追加）完成（合併 `0d0b674d`、封存 `d64b5900`，2026-12-06）；L9 完成（合併 `f8da42de`、封存 `aac297d5`，2026-12-06） |
-| `main` 品質基線 | 2026-12-06 L9 合併後實測，見「`main` 品質基線」 |
+| apply | L1 完成（`cecb1d8`／`f918806`）；L2 完成（合併 `487d4fb`、封存見各棒紀錄，2026-12-05，含 L1 的 OpenNext 迴歸修正，`main` 已無此迴歸）；L3 完成（合併 `99ddad7`、封存 `59d20f2`，2026-12-05）；L4 完成（合併 `3446e89`、封存 `eb7990d`，2026-12-05）；L5 完成（合併 `0473c9f`、封存 `9779fa0`，2026-12-05）；L6 完成（合併 `bf906d7d`、封存 `5bc659cc`，2026-12-05）；L7 完成（合併 `423e2979`、封存 `175cfb16`，2026-12-06）；L8 完成（合併 `fae43705`、封存 `730cda74`，2026-12-06）；**R1 內容勘誤**（使用者 2026-12-06 追加）完成（合併 `0d0b674d`、封存 `d64b5900`，2026-12-06）；L9 完成（合併 `f8da42de`、封存 `aac297d5`，2026-12-06）；**R2 英文文案驗收修正**（S1 審出，coordinator 開）完成（合併 `77162282`、封存 `79ec0adb`，2026-12-06）；**S1 完成**（見「S1 結果」） |
+| `main` 品質基線 | 2026-12-06 R2 合併後實測，見「`main` 品質基線」 |
 | push | 本批全程不 push（D3）；由使用者決定何時 push |
 | 終點 | 使用者 2026-12-04 指示：**做到 push 前為止**；**S1 由 coordinator 代驗**（含英文文案審查），不等使用者瀏覽 `/en` |
 | E2E 時機 | 使用者 2026-12-05 指示：**E2E 只在合併前跑一次全瀏覽器 gate**，實作期間不跑（原因：整個過程太慢）。細則見「verify 規則」3、4 與「標準流程」5a。L1 的 leader 當時已在執行，實作階段沿用舊規則；自 L1 的 coordinator 驗證階段起適用 |
@@ -406,6 +410,21 @@ hreflang 與 `og:locale`；`hardcodedHan` 允許清單收斂到最終狀態；`i
 3. ~~請使用者瀏覽 `/en` 全站審英文文案~~ → **由 coordinator 代驗**（使用者 2026-12-04 指示）：以術語表逐頁審 `/en` 文案，意見記入本檔「後續候選」。
 4. 使用者決定 push（**本批終點在此之前**；push 與正式站 curl 驗證留給使用者）。push 後另查 CF Dashboard 上 `nextjs-pickball` 的 deploy log 有「Populating Workers static assets...」（OpenNext 靜態資源快取，L2 起；沒填入時所有預產頁 404）。push 後以 curl 驗證正式站 `/`、`/en`、`/en/matchmaker` 回 200，`/api/health` 正常。
 5. 本檔搬到 `docs/` 並於頁首標註歸檔；更新 root `CLAUDE.md` 結構圖中的 `docs/` 說明。
+
+### S1 結果（2026-12-06，coordinator 代驗）
+
+**整批完成判準**（main `77162282`／封存 `79ec0adb`）：
+1. 中文零迴歸：以本批開始前 `54563c8` 與最新 main 的 APFS 複本各起 dev server，瀏覽器擷取 12 個中文頁可見文字逐行比對；差異只有切換鈕「English」、health 頁時間戳與延遲、測驗首題隨機（`useQuiz` 洗牌），以及 R1 授權的勘誤文字。既有單元測試與 E2E 全過（各棒 gate）；既有測試檔變動皆在各棒 design 清單內。**成立**
+2. 英文無殘留中文：`tests/e2e/i18n/no-cjk.spec.ts` 13 個路由全過（L9、R2 gate）。**成立**
+3. 寫死漢字：`i18n/hardcoded-han-final.test.ts` 釘住最終允許清單，全套單元測試綠。**成立**
+4. 中英 key 一致：`messages/messages.test.ts`、`i18n/icu-arguments.test.ts` 綠。**成立**
+5. 靜態產出：build 路由表除 `/[locale]/health`、`/[locale]/scoreboard`、`/_not-found`、`/api` 外皆 ●（兩語系）。**成立**
+6. strict：本批開始前 0 ERROR／164 WARNING；R2 後 0 ERROR／164 WARNING（L9 後曾為 165：R1 使一條 Requirement 超過 500 字，R2 修正；`i18n` 的 Purpose 佔位為新 capability 必然，主 spec 不可直接改，L1 已記錄）；觸及 capability 零新增重複標題。**成立**
+7. verify 各輪數字皆記於「各棒紀錄」，最終回合無 critical，未解項目已列後續候選。**成立**
+
+**preview 走查**（`/tmp/s1/walk.cjs`）：兩語系各 12 頁（含計分板綁定失效頁、404、登入）× 1280／390 寬，48 次皆 200／404 正確、`lang` 正確、無水平溢出、無 console 錯誤；名單中→英、英→中切換後仍在；錄影（假攝影機）存檔畫面 390 寬「Download captions (SRT)」未截斷；`MatchBindingNotice` 兩顆按鈕在視口內（略超內距，目視可接受）。
+
+**英文文案審查**：0／6／9，處置見「各棒紀錄」R2 與「後續候選」。
 
 ## verify 規則（使用者硬性要求）
 
@@ -850,6 +869,14 @@ change/<change-id> 分支上，依 /opsx:apply 流程與該 change 的 execution
 | 動量結束 | the momentum ends | 11.A.2、第 2 節 Momentum 定義 |
 | 第一／第二發球員 | 測驗：server 1／server 2；指南：first server／second server | 兩種並存（L8 測驗、L7 指南各自沿用），R1 coordinator 裁定 |
 
+#### R2 追加（2026-12-06 S1 英文文案驗收）
+
+| 中文 | 英文 | 備註 |
+|---|---|---|
+| 名單頁／參賽者名單／參賽者頁（指稱或前往參賽者分頁時） | the Players page；按鈕 Go to Players | 與分頁標籤 Players、the Matches page 平行；「roster」只用於名單本身（R2） |
+| 價位中高／便宜（材質卡的相對價位） | mid-to-high price in Taiwan／Affordable in Taiwan | 台灣在地相對價位也標示 Taiwan（R2） |
+| 指南段落標題 | sentence case | 含 `twMarket`、`levels`、`conclusion` 標題（R2） |
+
 **Kitchen 全稱規則（術語整合裁定，補充既有「首次出現寫全稱」）**：「首次」以**使用者可能直接進入的閱讀單位**計——
 指南首頁與互動體驗各為一頁、測驗為每一題、實力分級說明（`skillLevelsEn`，可經 `/#levels` 錨點直接抵達）為一個單位。
 單位內第一處**內文**寫 `the Kitchen (Non-Volley Zone)`，其餘寫 `the Kitchen`；標題、目錄、按鈕、圖中標示等短標籤不計（可用 `Kitchen`／`Kitchen (NVZ)`）。
@@ -884,6 +911,9 @@ change/<change-id> 分支上，依 /opsx:apply 流程與該 change 的 execution
 > 每棒合併後重量一次，數字只能增加不能減少（skipped 數不變）。
 
 ```
+（2026-12-06 R2 合併後於 main@77162282（封存 79ec0adb 實測）：前端 254 檔／1535 測試、後端 29／240、核心 13／36；E2E 1019 tests（同 L9）；
+ tsc 三段 exit 0；lint 0／3；validate --all 24/24、--specs --strict 0 ERROR／164 WARNING（= 本批開始前 main@54563c8 的 164）)
+
 （2026-12-06 L9 合併後於 main@f8da42de（封存 aac297d5 實測）：前端 253 檔／1530 測試、後端 29／240、核心 13／36；E2E 1019 tests／50 files
  （chromium／firefox／webkit／mobile-chrome／mobile-safari 各 175、user-data 50、recording 12、i18n 82）；tsc 三段 exit 0；lint 0／3；
  validate --all 24/24、--strict 0 ERROR／165 WARNING（封存前 168）；7 個觸及 capability 零重複標題）
@@ -1057,6 +1087,15 @@ spec       validate --all --strict：1 passed／23 failed（皆 warning；基線
 
 （每棒完成後追加：合併與封存的 commit、tasks 數、測試數、verify 各輪數字、遺留事項。）
 
+### R2 i18n-acceptance-fixes（2026-12-06 完成，S1 審出）
+
+- S1 英文文案審查（opus 唯讀）0／6／9；coordinator 裁定 11 項修、5 項延後（見後續候選），另把 R1 撐到 510 字的「首頁的英文語系呈現」縮到 496 字，使判準 6 回到基線。apply 由 opus leader 從 propose 一路做完：A3 原定稿「no second serve」與 R1 守門測試及主 spec 衝突，leader 停下回報，改「unlike tennis, there is no second attempt」；第二輪追加 A13～A16（conclusion 標題、fiberglass 標 Taiwan、品牌標題與迪卡儂措辭、匯入錯誤句構）。只改英文，中文零差異。
+- 合併 `77162282`；封存 `79ec0adb`；tasks 17／17。主 spec：`i18n` ADDED「英文文案與中文原意及站內稱呼一致」（464 字）、`pickleball-guide-page` MODIFIED。新增 `messages/en-acceptance.test.ts`（5 it，兩次真紅燈）；既有測試檔零修改。
+- 測試：前端 253／1530 → 254／1535。
+- **verify 一輪：0／0／2（收斂）**：Scenario 標題與 it 名稱逐字一致；`localStorageUnavailable` 的 so 句構維持定稿。
+- 全瀏覽器 gate：11 段全綠；i18n 兩次各 1 條 `metadata.spec.ts:56` 30 秒逾時。診斷：單獨跑 4～5 秒；整個 i18n project 一起跑 main 31.8 秒**失敗**、本分支 28.7 秒通過（82/82）——main 既有、順序相關的計時問題（L8 3.4 秒 → L9 19.5 秒），列後續候選。
+- 最終 preview：11.4 矩陣 ①～⑥ 全符；S1 走查 48 次全 OK。
+
 ### L9 i18n-launch（2026-12-06 完成）
 
 - apply 由 opus leader 執行（第一個 leader 脈絡將盡時於 `659807f2` 乾淨停止，續派 leader 完成 E／F 組）。新增語系切換鈕 `LocaleSwitcher`（原生 `<a>`，整頁載入；`i18n/locale-switch.ts`、`i18n/locale-names.ts`）、`/en` 移除 noindex、hreflang 與 `og:locale`；`ReloadOnPathnameChange` 改用原始 `usePathname`（帶理由的 lint 例外）；允許清單收斂為最終狀態。新增 E2E：`specs/navbar-locale-switcher`、`i18n/{locale-switcher,seo,no-cjk}`、`recording/i18n-locale-switch`、`user-data/locale-switch`。既有測試檔只改授權的 7 個。
@@ -1157,7 +1196,7 @@ spec       validate --all --strict：1 passed／23 failed（皆 warning；基線
 
 - **shadcn `components/ui/dialog.tsx` 的 sr-only「Close」寫死英文**：中文介面也會念出 Close（L4 發現；L4 英文測試已排除 `data-slot="dialog-close"`）。
 - **`ServeIndicator.tsx` 用 hook 卻未標 `"use client"`**：目前只被 client 元件匯入，無影響（L4 Final 建議）。
-- **L4 英文版面待目視**：390px 寬 `MatchBindingNotice` 兩顆出口按鈕約 356px 超出內距；錄影存檔畫面橫向「Download captions (SRT)」為 nowrap（gate 量不到，S1 時目視）。
+- ~~L4 英文版面待目視~~ → S1 已目視（`MatchBindingNotice` 按鈕在視口內、略超內距；SRT 按鈕未截斷）。
 
 - **框架升級後改用 `proxy.ts`**：Next 升到 16.4.5 以上、wrangler 升到 4.148 以上、OpenNext 升到 1.20.19 以上，再把
   `middleware.ts` 改名 `proxy.ts`（S0 發現；目前每次 dev／build 都有棄用警告）。建議 L9 之後另開 change。
@@ -1192,6 +1231,9 @@ spec       validate --all --strict：1 passed／23 failed（皆 warning；基線
 - OpenNext 靜態資源快取為唯讀：日後若加 revalidate／ISR 頁面，需改用 R2（要建遠端資源，另開 change）。
 - **`site-navbar` 主 spec 括註未隨切換鈕更新**（L9 verify 第 1 輪 S1 延後）：括註改為「（header 內層容器中緊接在 `<nav>` 之後的元素，即帳號入口；其後的語系切換鈕不在此列）」。
 - **user-data E2E 偶發 `ECONNRESET`**（L9 gate）：`seedCloudPlayers` 的第一個 `request.get("/api/session")` 偶爾在 dev server 收到連線重設，每次落在不同測試；預熱後未重現。可考慮在 helper 對 `ECONNRESET` 重試一次，或查 Next dev server 的 keep-alive 行為（需動既有 helper，另開 change）。
+- **測驗 court-04 網高量測位置**（S1 審查）：中英都寫「柱子兩側 36 英吋」，規則書 3.B.6 是在**邊線外緣**量（網柱在邊線外），與指南 `guide.court.p3` 的 at the sidelines 不一致；需改中文，待使用者授權。
+- **S1 英文審查延後項**：`Player Roster` 與同層頁面標題大小寫不一（術語表定案）；`scoreboard.feedback.serverSwitch`「server #N」小寫（主 spec 與 `Scoreboard.en.test.tsx` 釘住）；錄影字幕 `servingDoubles`「Our serve #2」易讀成第二次發球；Oxford comma 全站不一；`localStorageUnavailable` 推測句接 so 語意略跳（R2 verify S2）。
+- **`tests/e2e/i18n/metadata.spec.ts:56` 順序相關逾時**（R2 gate）：一個 test 內 10 次導覽，單獨跑 4～5 秒，整個 i18n project 一起跑時 28～32 秒、貼近 30 秒上限（main 同樣失敗；L9 起由 3.4 秒升到 19.5 秒）。可比照 `seo.spec` 加 `test.setTimeout`，或查 dev server 何以在長序列後變慢（需動既有測試，另開 change）。
 - sitemap、robots、Open Graph 圖片與 `metadataBase`。
 - 第三種語系（架構已可容納，只需新增 `messages/<locale>.json` 與資料模組）。
 - 依瀏覽器語言自動導向（若 D2 採建議值而日後想開）。
