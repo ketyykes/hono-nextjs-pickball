@@ -192,6 +192,7 @@ next-intl 的 `usePathname` 回傳去前綴的路徑、`window.location` 回傳�
 
 **Rationale**：Context7 查證 Next.js 16 文件：metadata 在 segment 間**淺層合併**，頁面一設 `openGraph` 就整個取代 layout 的（`og:locale` 會消失）；Next 16.2.9 型別有 `openGraph.locale` 與 `alternateLocale`，渲染端（`next/dist/lib/metadata/metadata.js`）輸出 `og:locale` 與逐筆 `og:locale:alternate`。
 因此規則是「layout 給、頁面不給」，以 `app/[locale]/layout.metadata.test.ts` 對 §1 盤點出的所有 `generateMetadata` 頁面斷言不含 `openGraph` 鍵。
+**頁面清單（tasks §1.2 ④ 寫定，2026-12-06）**：`grep -rl generateMetadata app/[locale]` 的非測試檔扣除 `layout.tsx` 為 `health/page.tsx`、`login/page.tsx`、`not-found.tsx`、`quiz/page.tsx`、`scoreboard/page.tsx`、`tour/page.tsx` 共 6 個，與 propose 時相同；`app/` 下沒有任何 `export const metadata` 或 `openGraph`。
 `en_US`：Open Graph 的語系值格式為 `language_TERRITORY`，英文文案依術語表以美式 USA Pickleball 用語為準。
 
 **Alternatives considered**：
@@ -220,6 +221,38 @@ E2E「英文版頁面帶 noindex，中文版公開頁不帶」自 `routing.spec.
   - L8 1 項：`nextjs-pickball/data/quiz/questions.ts`
   - 本棒 1 項：`nextjs-pickball/i18n/locale-names.ts`
   §1.2 盤點與此預估不同（多或少任何一項）時照實寫定並記入 Open Questions，不得為了吻合預估而改他棒的項目。
+- **`FINAL_PATHS`（tasks §1.2 ② 寫定，2026-12-06，`main@8dd5d1ce`）**：讀當時允許清單共 27 項，全部 `removeIn: null`、無以 `/` 結尾的項目；加上 `locale-names.ts` 排序後 28 項，與上方預估完全一致：
+  ```
+  nextjs-pickball/data/guide/brands.ts
+  nextjs-pickball/data/guide/courtComparison.ts
+  nextjs-pickball/data/guide/kitchenMyths.ts
+  nextjs-pickball/data/guide/paddleMaterials.ts
+  nextjs-pickball/data/guide/paddleWeights.ts
+  nextjs-pickball/data/guide/playHabits.ts
+  nextjs-pickball/data/guide/shotTerms.ts
+  nextjs-pickball/data/guide/skillLevels.ts
+  nextjs-pickball/data/guide/tocItems.ts
+  nextjs-pickball/data/guide/twMarketPrices.ts
+  nextjs-pickball/data/quiz/questions.ts
+  nextjs-pickball/i18n/locale-names.ts
+  nextjs-pickball/lib/matchmaker/csv-vocabulary.zh-TW.ts
+  nextjs-pickball/lib/matchmaker/round-storage.ts
+  nextjs-pickball/lib/matchmaker/scoreboard-binding.ts
+  nextjs-pickball/lib/matchmaker/storage.ts
+  nextjs-pickball/lib/scoreboard/match-slots.ts
+  nextjs-pickball/lib/scoreboard/missing-player.ts
+  nextjs-pickball/lib/scoreboard/storage.ts
+  packages/pickball-core/src/api/history.ts
+  packages/pickball-core/src/api/import.ts
+  packages/pickball-core/src/api/players.ts
+  packages/pickball-core/src/matchmaker/allocation.ts
+  packages/pickball-core/src/matchmaker/labels.ts
+  packages/pickball-core/src/matchmaker/rating.ts
+  packages/pickball-core/src/matchmaker/round-types.ts
+  packages/pickball-core/src/matchmaker/round.ts
+  packages/pickball-core/src/matchmaker/transfer-types.ts
+  ```
+  （以 JavaScript 預設的字串排序 `[...].sort()` 為準；上列即該排序結果。）
 - 主 spec MODIFIED「寫死漢字的允許清單只減不增」加一句唯一例外（`locale-names.ts`）。主 spec 本文 470 字，加例外後超過 strict 的 500 字上限，因此同時精簡兩處而不改語意：刪去初始清單粒度的括註「（`app/` 以檔案為單位，其餘以第二層目錄或單一檔案為單位）」（屬 L1 的歷史描述，最終狀態已全為逐檔項目）、把「不得擴大涵蓋範圍，也不得放寬既有項目；…屬於收窄，允許，…將收窄後的項目設為永久」縮寫為同義短句並去粗體。§1.2 ① 以當時原文重貼時沿用同一精簡方式。
 
 **Rationale**：
@@ -250,6 +283,7 @@ E2E「英文版頁面帶 noindex，中文版公開頁不帶」自 `routing.spec.
 **Rationale**：`innerText` 只含渲染可見的文字，`sr-only` 文字也會計入（`clip` 不影響 `innerText`），正好涵蓋可及名稱；屬性另收是因為按鈕名稱常只在 `aria-label`。
 種資料讓對戰分配各頁呈現非空狀態（空狀態只驗到一半文案）。本 E2E 是整批的總驗收，命中的文案多半屬 L4～L8 的範圍：gate 失敗時 coordinator 判斷歸屬，屬本棒者修、屬他棒者回報（Risk）。
 對話框、Toast 等互動後才出現的文字不在本測試範圍（由各棒的 E2E 負責），spec 寫明「初始渲染完成後」。
+**路由清單與種資料（tasks §1.2 ⑤ 寫定，2026-12-06）**：`app/[locale]/**/page.tsx` 共 11 個（首頁、tour、quiz、scoreboard、matchmaker 與其 players／history／stats／data、login、health），加上綁定場次的 `/en/scoreboard?match=<id>` 與 404，恰為上列 13 條，無增減。LocalStorage key（`lib/matchmaker/storage-keys.ts`）：名單 `matchmaker:roster:v1`、回合 `matchmaker:round:v1`、歷史 `matchmaker:history:v1`；種資料的值結構與等待條件沿用 `tests/e2e/i18n/core-errors.spec.ts`、`matchmaker-play.spec.ts`、`matchmaker-data.spec.ts` 的既有寫法（E 組讀檔取用，不另發明）。
 
 **Alternatives considered**：
 - 只查 `main`：漏 navbar、頁尾、404 外殼。不採。
@@ -386,3 +420,22 @@ E2E 6 檔一律「E2E 驗收（合併前 gate）」，實作期間只跑 tsc 與
 5. **（已裁決 2026-12-05）上層目錄漏洞**：以 `hardcoded-han-final.test.ts` 的完整清單比對＋禁止目錄項目堵住（Decision 11），不改 `hardcodedHan.test.ts`。
 6. **（已裁決 2026-12-05：核可）`navbar-account-entry.spec.ts` 第 259～260 行註解**：只改註解，列為「既有測試檔變動清單」第 7 項。
 7. **（已裁決 2026-12-05）術語表位置**：留在 runbook；S1 隨 runbook 歸檔至 `docs/`；root `CLAUDE.md`「新增使用者可見文案」指向 `docs/i18n-runbook-l1-l9.md` 的「術語表」節（Decision 16）。不獨立成 `nextjs-pickball/i18n/` 下的文件。
+8. **apply 對齊紀錄（tasks §1.2、§1.3，2026-12-06，`main@8dd5d1ce`）**：
+   - **前提**：`git log main` 與 `openspec/changes/archive/` 確認 L4～L8 五棒皆已合併封存（`2026-12-05-i18n-scoreboard`、`2026-12-05-i18n-matchmaker-play`、`2026-12-05-i18n-matchmaker-data`、`2026-12-06-i18n-guide-tour`、`2026-12-06-i18n-quiz`）；其後另有 R1（`guide-quiz-rules-corrections`）封存，未觸及本棒檔案。
+   - **① 主 spec 重貼**：以 `/tmp` 腳本逐段比對，`i18n`「寫死漢字的允許清單只減不增」、`site-navbar`「窄螢幕導航呈現」「英文語系的 navbar 與帳號入口」、`dev-workflow`「站內導覽 API 一律經 @/i18n/navigation」「英文 E2E 以 i18n project 執行」的 MODIFIED 除本棒增修外與當時主 spec 逐字相同（主 spec 自 propose 後未變動），Scenario 無缺漏；本文字數依序 499、486、481、466、422，ADDED 各條皆 ≤ 500；REMOVED「英文版上線前不進搜尋索引」名稱仍在主 spec。delta 不需重寫。
+   - **② 允許清單**：27 項全為 `removeIn: null`、無目錄項目；`FINAL_PATHS` 28 項寫入 Decision 11，與預估一致。
+   - **③ 其他 capability 的括註**：新增 `specs/{quiz,scoreboard,tour-experience,api-connectivity}/spec.md` 各一條 MODIFIED，以當時主 spec 原文為底，Scenario 數（1、1、2、3）與名稱逐一相同。精簡紀錄見下方 9。
+   - **④ metadata 頁面清單**：6 頁，寫入 Decision 9。
+   - **⑤ E2E 路由**：13 條無增減、storage key 寫入 Decision 13。
+   - **⑥ 離開確認文案**：`en.recording.leave.title`（"Recording not saved"）、`.stay`（"Stay on this page"）、`.leave`（"Leave anyway"），寫入 test-plan 該列；英文 404 標題為 `en.notFound.title`（"Page not found"）。
+   - **⑦ 既有測試盤點重跑**：三類搜尋（中文／數量、完整比對、noindex）結果與「既有測試檔變動清單」相同，無新增受影響檔；行號未漂移（`metadata.test.ts` 97～98、`routing.spec.ts` 104～121 與 127、`navbar-account-entry.spec.ts` 259～260、`SiteNavbar.test.tsx` 190）。L7／L8 的 `tests/e2e/i18n/{guide,tour,quiz}.spec.ts` 中日韓檢查皆先移除 `header, [role='banner'], script, style, noscript`；`guide`／`tour` 對整個 `body.innerText` 的斷言只比對缺漏翻譯的 key 路徑樣式（不涉中日韓）；`i18n/scoreboard.spec.ts` 以 `closest("header")` 排除；其餘 i18n spec 只掃 `main` 或特定區塊。以 Tab 走訪的 E2E 仍只有 `match-stage.spec.ts`（2 處）與 `visual-export.spec.ts`（1 處），皆以上限迴圈而非寫死次數。裁定前提成立。
+   - **⑧ 重疊檔案**：自 propose（`56dcc98`）至今 `components/layout/**`、`i18n/seo.ts`、`i18n/locale-path.ts`、`middleware.ts`、`README.md` 無任何 commit；表格無須更新。
+   - **⑨ navbar 空間實測**：L4～L8 未改 navbar 文案與 `AccountEntry`（同上），不重量。
+   - **§1.3 Context7**（`/amannn/next-intl`，Context7 無 4.16.3 版索引、回傳現行文件；另以本機 `node_modules/next-intl@4.16.3` 原始碼對照）：`Link` 帶 `locale` prop 時 `forcePrefix`，`as-needed` 下預設語系也帶前綴——與 Decision 3 相同；切換語系建議 `useRouter().replace/push(pathname, { locale })`；`usePathname` 回傳去前綴路徑（`/en` → `/`）；中間件 `alternateLinks` 預設 `true`（`routing/config.js`：`input.alternateLinks ?? true`），`Link` 標頭格式 `<url>; rel="alternate"; hreflang="…"`，`as-needed` 下預設語系不帶前綴、另附 `x-default`。`/vercel/next.js`（v16 文件）：metadata 於 segment 間淺層合併，頁面設 `openGraph` 會整個取代 layout 的；`openGraph.locale` 輸出 `og:locale`；`alternateLocale` 文件未列，本機 `next@16.2.9` 型別含 `alternateLocale` 且 `dist/lib/metadata/metadata.js` 輸出 `og:locale:alternate`。ESLint 探針：`<a href="/en/quiz">` 報 1 個 `@next/next/no-html-link-for-pages` error、`<a href={href}>` 0 error。**全部與 design 相同，無需回報。**
+9. **§1.2 ③ 精簡紀錄（Q3）**：`quiz`、`scoreboard` 只把 Scenario 內括註改為「（layout 兩語系皆不設定 robots，見 `i18n`「兩個語系的公開頁開放搜尋索引並宣告語系對應」）」，本文 425、441 字未動。`tour-experience` 括註改為「（兩個語系皆同，layout 亦不設定 robots，見 `i18n`；本頁 SHALL NOT 自行設定 robots）」，本文 506 → 477 字，未另精簡。`api-connectivity` 刪去「（英文版上線前的語系層 noindex 見 `i18n`，與此無關）」後仍 676 字，為降到 500 字做了以下不改語意的精簡：
+   - 刪 build 期預渲染的理由括註「（屆時無 binding 的 runtime context）」，並把 `export const dynamic = …` 寫成「宣告 `dynamic = "force-dynamic"`」（Scenario「不於 build 期預渲染」仍逐字斷言 `dynamic === "force-dynamic"`）；
+   - 獨立段落「`/health` SHALL NOT 列入 `SiteNavbar` 的 `NAV_LINKS`」併入第一段；
+   - noindex 段刪去理由長句「—— 這是內部診斷頁，不應進搜尋索引」改為括註「（內部診斷頁）」，刪去與後句重複的「此 noindex 要求只對 `/health` 成立」，保留「公開內容頁（`/quiz`、`/scoreboard`、`/tour`）不得比照」；
+   - `title` 段併入 noindex 段，`nextjs-pickball/i18n/page-metadata.ts` 寫為 `i18n/page-metadata.ts`，「原始碼 SHALL NOT 寫死，也 SHALL NOT 以匯入整份翻譯檔的方式取靜態值」改為「SHALL NOT 寫死或匯入整份翻譯檔」；中英文 title 值逐字保留；
+   - 末段「頁面 MUST 在後端不可用時仍正常 render」改為「後端不可用時 MUST 仍正常 render」、「E2E 依賴的對外契約」改為「E2E 依賴的契約」。
+   精簡後 500 字；3 個 Scenario 原文逐字保留。

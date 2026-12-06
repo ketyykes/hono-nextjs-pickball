@@ -30,7 +30,7 @@
 - [ ] 1.1 驗收（指令）：確認分支為 `change/i18n-launch`、工作樹除本 change artifact 外乾淨；`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball install` 後 lockfile 零變動；
   雙鎖跑 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball test`（記錄三組檔數／測試數）、三段型別檢查、`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball lint`（errors／warnings）、`playwright test --list`（各 project 條數）；
   清 `.next` 後雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball build`，記錄前端路由表；回填 environment.md Verification 並 commit（`chore:`）
-- [ ] 1.2 驗收（指令）：**對齊 `main`**。先以 `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball log main --oneline` 確認 L4～L8 五棒（`i18n-scoreboard`、`i18n-matchmaker-play`、`i18n-matchmaker-data`、`i18n-guide-tour`、`i18n-quiz`）都已合併且封存（`openspec/changes/archive/` 下有五個目錄）；任一棒缺，停下回報 coordinator，不得開工。接著依序：
+- [x] 1.2 驗收（指令）：**對齊 `main`**。先以 `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball log main --oneline` 確認 L4～L8 五棒（`i18n-scoreboard`、`i18n-matchmaker-play`、`i18n-matchmaker-data`、`i18n-guide-tour`、`i18n-quiz`）都已合併且封存（`openspec/changes/archive/` 下有五個目錄）；任一棒缺，停下回報 coordinator，不得開工。接著依序：
   ① **主 spec 重貼**：讀當時的 `openspec/specs/{i18n,site-navbar,dev-workflow}/spec.md`，本 change 每條 MODIFIED 以**當時主 spec 原文為底**重寫（只保留本棒的增修）；以 python 逐段比對確認除本棒增修外與主 spec 逐字相同（腳本只寫在 `/tmp`），並量每條 Requirement 本文（第一個 Scenario 之前）字數 ≤ 500；REMOVED「英文版上線前不進搜尋索引」確認名稱仍存在；
   ② **允許清單**：讀 `nextjs-pickball/i18n/hardcoded-han-allowlist.ts`；若仍有 `removeIn` 非 `null` 的項目或以 `/` 結尾的項目，停下回報；把當時全部 `path` 加上 `nextjs-pickball/i18n/locale-names.ts` 排序後寫進 design Decision 11 作為 `FINAL_PATHS`；
   ③ **其他 capability 的過時括註**（Open Questions Q3，已裁決照提案）：讀 `openspec/specs/{quiz,scoreboard,tour-experience}/spec.md` 的「之 metadata」三條與 `openspec/specs/api-connectivity/spec.md`「`/health` 為內部診斷路由」；在本 change 新增 `specs/{quiz,scoreboard,tour-experience,api-connectivity}/spec.md` 的 MODIFIED，以當時原文為底只改「英文版上線前…noindex」括註，同樣腳本比對（Scenario 一條都不得少）與量字數；本文超過 500 字者（propose 時 `tour-experience` 506、`api-connectivity` 710）在不改語意下精簡，精簡內容逐條記入 design Open Questions Q3；
@@ -41,7 +41,7 @@
   ⑧ **重疊檔案**：依 design「與 L4～L8 重疊的檔案」表逐列核對，行號漂移只更新表格；
   ⑨ 重算 design「navbar 空間實測」（選做：L4～L8 若改了 navbar 文案或 `AccountEntry`，以一次性腳本在 `/tmp` 重量 320～1280 的剩餘空間；結果寫回 design）。
   `DO_NOT_TRACK=1 openspec validate i18n-launch --strict` exit 0 後 commit（`docs(openspec):`），對齊結果記入 design.md Open Questions 新增一點
-- [ ] 1.3 驗收（指令）：**Context7 查證**（`resolve-library-id` → `query-docs`），結論記入 design.md Open Questions 第 1 點：
+- [x] 1.3 驗收（指令）：**Context7 查證**（`resolve-library-id` → `query-docs`），結論記入 design.md Open Questions 第 1 點：
   ① next-intl 4.16.3：`Link` 帶 `locale` 時 `localePrefix: "as-needed"` 下預設語系的 `href` 是否帶 `/zh-TW` 前綴；`useRouter().push(href, { locale })` 的參數語意；中間件 `alternateLinks` 預設值與 `Link` 標頭格式；`usePathname` 是否去掉語系前綴；
   ② Next.js 16：metadata 淺層合併對 `openGraph` 的行為；`openGraph.locale`／`alternateLocale` 的輸出 tag；
   ③ 以 `printf '<元件原始碼>' | pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball exec eslint --stdin --stdin-filename components/layout/Probe.tsx` 重跑兩個探針：`<a href="/en/quiz">` 應報 `@next/next/no-html-link-for-pages`、`<a href={href}>` 應 0 error。
