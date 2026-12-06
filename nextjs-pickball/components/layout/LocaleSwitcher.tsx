@@ -7,7 +7,6 @@ import { usePathname } from "@/i18n/navigation";
 import { htmlLangOf } from "@/i18n/html-lang";
 import { LOCALE_NATIVE_NAMES } from "@/i18n/locale-names";
 import { localeSwitchHref, switchTargetLocale } from "@/i18n/locale-switch";
-import type { Locale } from "@/i18n/routing";
 import { NAV_ITEM_BASE, navItemTone } from "@/components/layout/navItemStyles";
 import { cn } from "@/lib/utils";
 
@@ -24,7 +23,7 @@ interface OperatedHref {
 // 切換鈕是原生連結，點擊交給瀏覽器整頁載入：next-intl 的 Link 在預設語系仍會帶
 // /zh-TW 前綴，useLeaveConfirm 讀 href 屬性時認不得。
 export function LocaleSwitcher({ solid }: LocaleSwitcherProps) {
-	const locale = useLocale() as Locale;
+	const locale = useLocale();
 	const pathname = usePathname();
 	const target = switchTargetLocale(locale);
 	const [operated, setOperated] = useState<OperatedHref | null>(null);
