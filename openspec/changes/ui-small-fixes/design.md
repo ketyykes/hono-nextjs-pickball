@@ -279,3 +279,7 @@ GREEN 後（verify 第 1 輪 S1）改回檔頭靜態匯入，讓 tsc 涵蓋路�
 - S1（SUGGESTION）`metadata.test.ts` 新 it 以變數路徑動態載入並 `as` 硬轉，tsc 抓不到路徑／匯出名稱錯誤（Final review 亦提出）→ **已修正**（`ed8a48e7`）：改檔頭靜態匯入，`MATCHMAKER_PAGE_CASES` 改放 `generate`，D9 補記；it 名稱與斷言不變，4／4 綠，mutation 轉紅。
 - S2（SUGGESTION）`tests/e2e/helpers/tour-narrow-layout.ts` 註解提到 repo 外的一次性腳本、`Rect`／`NarrowStageArgs`／`inspectNarrowStage` 無外部使用者卻 export（Final review 亦提出）→ **已修正**（`62c87a4b`）：刪該句、拿掉三個 export；`--list` 41 條不變。
 - S3（SUGGESTION）design Context 與 proposal 的 stage 數描述有誤（實為三個 360px、兩個 334／336px，材質 stage 無圖）→ **已修正**：兩處改寫。
+
+### 第 2 輪（0／0／1）
+
+- S1（SUGGESTION）test-plan 第 40 行與 tasks 4.1 紀錄仍描述第 1 輪修正前的狀態（動態載入、`inspectNarrowStage` export）→ **已修正**：兩處行尾補括號註記，不改寫歷史紀錄。

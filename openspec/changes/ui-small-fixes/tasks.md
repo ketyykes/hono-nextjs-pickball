@@ -81,7 +81,7 @@ Depends on: §3
 
 - [x] 4.1 RED：不適用——純呈現（TDD 例外層），E2E 驗收（合併前 gate）。依 design D7 新增 `nextjs-pickball/tests/e2e/helpers/tour-narrow-layout.ts`，並新增 test「320px 寬時互動體驗不裁切且不與跳過按鈕重疊」（`tests/e2e/specs/tour.spec.ts`，`/tour`，名稱取 `zhTw.tour.skip`／`zhTw.tour.backToGuide`；檔頭 case 數同步）與「320px 寬時英文互動體驗不裁切且不與跳過按鈕重疊」（`tests/e2e/i18n/tour.spec.ts`，`/en/tour`）。
   不執行、不宣稱紅燈；tsc exit 0、ESLint 0 errors、`--list` 五個瀏覽器 project 各加 1、i18n 加 1。commit（`test(e2e):`）
-  - 紀錄：E2E 驗收（合併前 gate），未執行、不宣稱紅燈。helper 匯出 `NARROW_VIEWPORT`、`expectTourFitsNarrowViewport(page, { skipName, backToGuideName })` 與可交給 `locator.evaluate` 的 `inspectNarrowStage`；hydration 以唯一的 `[role="progressbar"]` `aria-valuenow` 到 6 判定。tsc exit 0、ESLint 0 errors；`--list` 1021 → 1027（五瀏覽器各 176、i18n 85）。commit `a1a6d784`
+  - 紀錄：E2E 驗收（合併前 gate），未執行、不宣稱紅燈。helper 匯出 `NARROW_VIEWPORT`、`expectTourFitsNarrowViewport(page, { skipName, backToGuideName })` 與可交給 `locator.evaluate` 的 `inspectNarrowStage`（verify 第 1 輪 S2 已取消其 export）；hydration 以唯一的 `[role="progressbar"]` `aria-valuenow` 到 6 判定。tsc exit 0、ESLint 0 errors；`--list` 1021 → 1027（五瀏覽器各 176、i18n 85）。commit `a1a6d784`
 - [x] 4.2 GREEN：依 design D6 表逐檔加入 `max-[375px]:` token（`TourSkipButton.tsx` 與六個 stage 檔），不刪改任何既有 token、不改其他屬性。
   以腳本比對 `git diff main -- nextjs-pickball/components/tour`：刪除 token 數為 0、新增 token 全部以 `max-[375px]:` 開頭（結果記入紀錄）；tsc exit 0；改動檔 ESLint 0 errors；`app/[locale]/tour/page.en.test.tsx`、`app/[locale]/tour/page.zh-text.test.tsx`（中文快照）皆綠。commit（`fix:`）
   - 紀錄：token 比對（`/tmp/f2-apply/token-diff.py main`）`files=7 removed_tokens=0 added_tokens=45 violations=0`（D6 表合計 45）；tsc exit 0、ESLint 0 errors；`tour/page.en.test.tsx`、`tour/page.zh-text.test.tsx` 2 檔 3 測試綠。commit `8b6e3fdc`
