@@ -47,6 +47,16 @@ test.describe("英文 navbar", () => {
 		let body: SessionBody = GUEST;
 		await routeSession(page, () => body);
 		const banner = page.getByRole("banner");
+		// 語系切換鈕上的「繁體中文」是各語言以自己的文字書寫的名稱；暫時隱藏它再取 innerText，取完還原
+		const readBannerTextWithoutSwitcher = () =>
+			banner.evaluate((element: HTMLElement) => {
+				const switcher = element.querySelector<HTMLElement>("[data-locale-switcher]");
+				const previousDisplay = switcher?.style.display ?? "";
+				if (switcher) switcher.style.display = "none";
+				const text = element.innerText;
+				if (switcher) switcher.style.display = previousDisplay;
+				return text;
+			});
 
 		for (const path of ["/en", "/en/matchmaker"]) {
 			await page.setViewportSize({ width: 1280, height: 800 });
@@ -64,14 +74,14 @@ test.describe("英文 navbar", () => {
 				});
 				await expect(navLink, `${path} 的「${link.name}」`).toHaveAttribute("href", link.href);
 			}
-			expect(await banner.innerText(), `${path} 未登入`).not.toMatch(CJK_PATTERN);
+			expect(await readBannerTextWithoutSwitcher(), `${path} 未登入`).not.toMatch(CJK_PATTERN);
 
 			body = USER;
 			await page.goto(path);
 			await expect(banner.getByRole("button", { name: "Sign out", exact: true })).toBeVisible({
 				timeout: SESSION_TIMEOUT,
 			});
-			expect(await banner.innerText(), `${path} 已登入`).not.toMatch(CJK_PATTERN);
+			expect(await readBannerTextWithoutSwitcher(), `${path} 已登入`).not.toMatch(CJK_PATTERN);
 		}
 	});
 
