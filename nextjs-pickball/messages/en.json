@@ -197,7 +197,7 @@
     "materialsLabel": "The paddle material spectrum",
     "materialsTitle": "The paddle <accent>material spectrum</accent>",
     "fiberglassName": "Fiberglass",
-    "fiberglassDesc": "Affordable, durable, powerful",
+    "fiberglassDesc": "Affordable in Taiwan, durable, powerful",
     "carbonName": "Carbon",
     "carbonDesc": "Responsive, great control, mid-to-high price in Taiwan",
     "kevlarName": "Kevlar",
@@ -298,12 +298,12 @@
     },
     "brands": {
       "tag": "Brands",
-      "title": "Top global brands, each with its own strengths (stars show Taiwan price levels)"
+      "title": "Well-known global brands, each with its own strengths (stars show Taiwan price levels)"
     },
     "twMarket": {
       "tag": "Taiwan Market",
       "title": "Where to buy in Taiwan: Taiwan market prices (NT$)",
-      "p1": "In Taiwan, the main places to buy are <strong>momo shop</strong> (the widest online selection), <strong>Shopee</strong> (JNICE has an official flagship store there), <strong>Decathlon</strong> (the most convenient place to buy), and brand websites such as HEAD Taiwan and MARC. For in-person shopping, JellySport and other specialist venues also sell on site.",
+      "p1": "In Taiwan, the main places to buy are <strong>momo shop</strong> (the widest online selection), <strong>Shopee</strong> (JNICE has an official flagship store there), <strong>Decathlon</strong> (the most convenient option), and brand websites such as HEAD Taiwan and MARC. For in-person shopping, JellySport and other specialist venues also sell on site.",
       "tipLabel": "Money-saving tip",
       "tip": "Selkirk, JOOLA and other American brands have no official distributor in Taiwan. Buying from the US through a forwarding service such as BuyAndShip is usually <strong>40–60% cheaper</strong> than buying locally in Taiwan."
     },
@@ -332,7 +332,7 @@
       "intro": "This table is a self-assessment guide based on skills. DUPR is a dynamic rating calculated from actual match results (2.000 to 8.000); the two are different systems."
     },
     "conclusion": {
-      "title": "Conclusion: Key Decisions from Rules to Gear",
+      "title": "Conclusion: key decisions from rules to gear",
       "text": "The core of pickleball's rules comes down to three key ideas. Master these three and you are ready to play. When choosing a paddle, the best bet for beginners is a midweight, wide-body paddle with a polypropylene honeycomb core and a fiberglass or carbon fiber face. In the Taiwan market, an entry-level budget already gets you a reliable paddle, and a two-paddle set is the most economical way to start with a friend.",
       "serveTitle": "Serve underhand, crosscourt",
       "serveText": "You get one try; beginners can use the drop serve to make it easier",
@@ -420,9 +420,9 @@
     },
     "transfer": {
       "invalidJson": "The backup file is not valid JSON. It may have been damaged or edited by hand, so no data was imported. Make sure the file is intact, or export a new backup and try again.",
-      "unsupportedVersion": "This backup version is not supported. Only version 1 backups can be read, and no data was imported. Use a backup in the current format, or export a new backup now.",
+      "unsupportedVersion": "This backup version is not supported. Only version 1 backups can be read, so no data was imported. Use a backup in the current format, or export a new backup now.",
       "invalidStructure": "The backup file does not have the expected structure. It may be missing required fields, contain an invalid player, current round, or history record, or not be a backup exported from this site, so no data was imported. Make sure you are importing a backup exported from this site and that fields such as players are complete (for example, ratings must be between 1.00 and 8.00). Export a new backup if needed, then try again.",
-      "localStorageUnavailable": "This browser cannot use LocalStorage right now. It may be in private browsing mode or blocking storage, and no data was imported. Switch to normal browsing or another browser and try again.",
+      "localStorageUnavailable": "This browser cannot use LocalStorage right now. It may be in private browsing mode or blocking storage, so no data was imported. Switch to normal browsing or another browser and try again.",
       "quotaExceeded": "Saving to this device exceeded the browser's storage limit. This data was not saved, but your backup file is unchanged. Clear old data or import fewer records, then try again.",
       "missingRosterCsvHeaders": "The CSV header row is missing required columns: {headers}. The missing columns cannot be mapped to any row, so the CSV was not imported. Add the missing column names to the header row and import again."
     }
