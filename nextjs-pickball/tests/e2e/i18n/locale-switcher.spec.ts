@@ -142,8 +142,12 @@ test.describe("英文頁的語系切換鈕", () => {
 		const requestedUrls: string[] = [];
 		page.on("response", (response) => requestedUrls.push(response.url()));
 
+		await routeGuestSession(page);
 		await page.goto("/en/matchmaker/players?x=1#a");
 		await expect(page.locator("html")).toHaveAttribute("lang", "en");
+		await expect(
+			page.getByRole("banner").getByRole("link", { name: en.account.signIn, exact: true }),
+		).toBeVisible({ timeout: SESSION_TIMEOUT });
 
 		await page.getByRole("banner").getByRole("link", { name: LOCALE_NATIVE_NAMES["zh-TW"] }).click();
 
@@ -160,8 +164,12 @@ test.describe("英文頁的語系切換鈕", () => {
 	});
 
 	test("以鍵盤操作切換鈕也保留查詢字串與錨點", async ({ page }) => {
+		await routeGuestSession(page);
 		await page.goto("/en/matchmaker/players?x=1#a");
 		await expect(page.locator("html")).toHaveAttribute("lang", "en");
+		await expect(
+			page.getByRole("banner").getByRole("link", { name: en.account.signIn, exact: true }),
+		).toBeVisible({ timeout: SESSION_TIMEOUT });
 		const switcher = switcherIn(page);
 		await expect(switcher).toBeVisible();
 

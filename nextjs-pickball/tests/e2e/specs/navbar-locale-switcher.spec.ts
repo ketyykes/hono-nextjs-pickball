@@ -103,8 +103,15 @@ test.describe("中文頁的語系切換鈕", () => {
 	});
 
 	test("中文頁的語系切換鈕前往英文版同一路徑並保留查詢字串與錨點", async ({ page }) => {
+		await page.route("**/api/session", async (route: Route) => {
+			await route.fulfill({ json: { authEnabled: true, user: null } });
+		});
 		await page.goto("/quiz?x=1#top");
 		await expect(page.locator("html")).toHaveAttribute("lang", "zh-Hant");
+		// 帳號入口出現代表 hydration 與 session 都已完成，之後點擊才不會落在尚未掛上事件的 DOM
+		await expect(
+			page.getByRole("banner").getByRole("link", { name: zh.account.signIn, exact: true }),
+		).toBeVisible({ timeout: SESSION_TIMEOUT });
 
 		await page.getByRole("banner").getByRole("link", { name: LOCALE_NATIVE_NAMES.en }).click();
 
