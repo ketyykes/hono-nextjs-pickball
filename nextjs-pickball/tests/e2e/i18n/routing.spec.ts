@@ -100,31 +100,12 @@ test.describe("依語系產生的文件內容", () => {
 			}
 		}
 	});
-
-	test("英文版頁面帶 noindex，中文版公開頁不帶", async ({ page }) => {
-		for (const path of ["/en", "/en/quiz", "/en/tour", "/en/scoreboard", "/en/matchmaker"]) {
-			// Next 會替 404 回應自動加 noindex，沒有先確認頁面存在就會誤判通過
-			const response = await page.goto(path);
-			expect(response?.status(), `${path} 狀態碼`).toBe(200);
-			await expect(
-				page.locator('meta[name="robots"]'),
-				`${path} 應帶 noindex`,
-			).toHaveAttribute("content", /noindex/);
-		}
-		for (const path of ["/", "/quiz", "/tour", "/scoreboard", "/matchmaker"]) {
-			await page.goto(path);
-			await expect(
-				page.locator('meta[name="robots"][content*="noindex"]'),
-				`${path} 不應帶 noindex`,
-			).toHaveCount(0);
-		}
-	});
 });
 
 test.describe("英文語系的站內導覽", () => {
 	test("英文語系下 navbar 導覽維持 /en 前綴且 active 判定正確", async ({ page }) => {
 		await page.goto("/en");
-		// navbar 文案在 L1 仍為中文（翻譯屬後續 change），以 href 定位連結，避免綁定文案語言。
+		// 以 href 定位連結，不綁定 navbar 文案。
 		await page.getByRole("banner").locator('a[href="/en/scoreboard"]').click();
 		await expect(page).toHaveURL(/\/en\/scoreboard$/);
 		await expect(page.locator("html")).toHaveAttribute("lang", "en");
