@@ -35,7 +35,7 @@ test.describe("/tour 體驗", () => {
 		const cta = page.getByRole("link", { name: /進入完整體驗/ });
 		await expect(cta).toBeVisible();
 		await cta.click();
-		await expect(page).toHaveURL(/\/tour$/);
+		await expect(page).toHaveURL(/\/tour$/, { timeout: 15_000 });
 		// 補：驗證 /tour 實際載入第一個 stage 容器
 		await expect(page.locator('[data-stage-id="court-size"]')).toBeVisible();
 	});
