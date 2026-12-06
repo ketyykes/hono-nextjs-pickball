@@ -70,6 +70,8 @@ Depends on: §1
 - [x] 3.3 驗收（指令）：確認 `I18nChangeId` 與 `hardcodedHan.test.ts` 的 `VALID_REMOVE_IN` 未被改動（Open Questions Q4 已裁決不清），於本 task 註明
   - 紀錄：`git diff main -- nextjs-pickball/i18n/hardcodedHan.test.ts` 無輸出；`I18nChangeId` 聯集仍為 8 個 id（allowlist 檔只新增一個項目，未動型別）。
 
+> **A 組（§2、§3）審查紀錄**：commit `70b130dd`（test 2.1）、`0c1286d2`（feat 2.2）、`c9e98334`（test 3.1）、`8476bfb6`（feat 3.2／3.3）、`ff495c0d`（test：最終清單比對兩邊皆 `.sort()`，讓對照組「換順序」維持綠；RED 時 `FINAL_PATHS` 已排序，語意等價）。Stage 1（sonnet）APPROVED：it 名稱逐字一致、兩個 RED 以 `git show <commit>^:<path>` 複驗為真紅、既有測試檔零修改。Stage 2（opus）APPROVED：獨立 mutation 19＋9 項，指定變異全紅、兩個對照組維持綠；存活 5 項（`find` fallback、`prefix` 寫死、首頁判斷等價寫法、以 `currentPath` 取代 `href` 的兩項）判定為等價或在兩語系設定下不可達，不補測試；上層目錄項目（`nextjs-pickball/`、`nextjs-pickball/i18n/`）只有新守門測試抓得到，漏洞已堵。
+
 ## 4. 切換鈕元件與 navbar 版面（site-navbar）
 
 Depends on: §2、§3
