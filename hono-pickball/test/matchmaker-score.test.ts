@@ -252,6 +252,7 @@ describe("POST /api/matchmaker/round/matches/:matchId/score", () => {
 
 			expect(afterReadCalled).toBe(true);
 			expect(result.kind).toBe("conflict");
+			expect(result).not.toHaveProperty("code");
 			const after = await snapshot(userId);
 			expect(after.matchmaker_players.map((row) => [row.id, row.version])).toEqual(
 				[...ids.map((id): [string, number] => [id, id === target ? 2 : 1]), ["p5", 1]],
@@ -285,6 +286,7 @@ describe("POST /api/matchmaker/round/matches/:matchId/score", () => {
 		);
 
 		expect(result.kind).toBe("conflict");
+		expect(result).not.toHaveProperty("code");
 		const after = await snapshot(userId);
 		expect(after.matchmaker_history).toEqual([]);
 		expect(after.matchmaker_round[0].version).toBe(3);
@@ -310,6 +312,7 @@ describe("POST /api/matchmaker/round/matches/:matchId/score", () => {
 		);
 
 		expect(result.kind).toBe("conflict");
+		expect(result).not.toHaveProperty("code");
 		const after = await snapshot(userId);
 		expect(after.matchmaker_history).toEqual([]);
 		expect(after.matchmaker_round).toEqual([]);
@@ -340,6 +343,7 @@ describe("POST /api/matchmaker/round/matches/:matchId/score", () => {
 		);
 
 		expect(result.kind).toBe("conflict");
+		expect(result).not.toHaveProperty("code");
 		const after = await snapshot(userId);
 		expect(after.matchmaker_round[0].version).toBe(4);
 		expect(JSON.parse(after.matchmaker_round[0].data as string).matches[0].status).toBe("pending");
@@ -362,6 +366,7 @@ describe("POST /api/matchmaker/round/matches/:matchId/score", () => {
 		);
 
 		expect(result.kind).toBe("conflict");
+		expect(result).not.toHaveProperty("code");
 		const after = await snapshot(userId);
 		expect(after.matchmaker_history).toHaveLength(1);
 		expect(JSON.parse(after.matchmaker_history[0].data as string)).toEqual(makeHistoryEntry("m1"));
@@ -533,6 +538,7 @@ describe("POST /api/matchmaker/round/matches/:matchId/score", () => {
 		const missingPlayer = await postScore(cookie, "m1", scoreBody(1));
 
 		expect(noRound.status).toBe(409);
+		expect(await noRound.json()).toEqual({ error: "VERSION_CONFLICT" });
 		expect(missingPlayer.status).toBe(409);
 		expect(await snapshot(userId)).toEqual(before);
 	});
