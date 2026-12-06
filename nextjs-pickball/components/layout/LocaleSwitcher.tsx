@@ -20,8 +20,8 @@ interface OperatedHref {
 	href: string;
 }
 
-// 切換鈕是原生連結，點擊交給瀏覽器整頁載入：next-intl 的 Link 在預設語系仍會帶
-// /zh-TW 前綴，useLeaveConfirm 讀 href 屬性時認不得。
+// 切換鈕是原生連結，點擊交給瀏覽器整頁載入：next-intl 的 Link 帶 locale 時預設語系也會
+// 輸出 /zh-TW 前綴；錄影保護確認離開後，Scoreboard 以 splitLocalePrefix 拆前綴時認不得。
 export function LocaleSwitcher({ solid }: LocaleSwitcherProps) {
 	const locale = useLocale();
 	const pathname = usePathname();
