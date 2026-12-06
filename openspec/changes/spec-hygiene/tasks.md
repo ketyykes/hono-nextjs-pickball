@@ -52,7 +52,10 @@ Depends on: §1
 
 Depends on: §2
 
-- [ ] 3.1 驗收（指令，取代全瀏覽器 E2E gate，design D7）：在 verify 收斂後的最新 HEAD 執行 `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball diff ed24983b HEAD -- nextjs-pickball hono-pickball packages`，**無輸出**即視為 E2E gate 通過（產品與測試程式碼樹與 F3 gate 已驗證的 `ed24983b` 完全相同）。有任何輸出則此條件不成立，改跑正常的全瀏覽器 gate（比照 F3 封存 tasks 6.6）。結果記入本 task
-- [ ] 3.2 preview（coordinator）：本 change 不改路由、metadata、middleware 與任何程式碼，**不跑**；記錄理由
-- [ ] 3.3 verify（coordinator）：`/opsx:verify` 的 critical／warning／suggestion 全部處理後才封存（重跑最多四輪），各輪數字記入本 task，處置記入 design「Verify 處置紀錄」（首輪時新增該節）
+- [x] 3.1 驗收（指令，取代全瀏覽器 E2E gate，design D7）：在 verify 收斂後的最新 HEAD 執行 `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball diff ed24983b HEAD -- nextjs-pickball hono-pickball packages`，**無輸出**即視為 E2E gate 通過（產品與測試程式碼樹與 F3 gate 已驗證的 `ed24983b` 完全相同）。有任何輸出則此條件不成立，改跑正常的全瀏覽器 gate（比照 F3 封存 tasks 6.6）。結果記入本 task
+  - 紀錄（HEAD `694366c1`）：`git diff ed24983b HEAD -- nextjs-pickball hono-pickball packages` 輸出 0 bytes，產品與測試程式碼樹與 F3 gate 已驗證者相同，視為 E2E gate 通過
+- [x] 3.2 preview（coordinator）：本 change 不改路由、metadata、middleware 與任何程式碼，**不跑**；記錄理由
+  - 紀錄：不跑——無任何程式碼、路由、metadata 或 middleware 變更（同 3.1）
+- [x] 3.3 verify（coordinator）：`/opsx:verify` 的 critical／warning／suggestion 全部處理後才封存（重跑最多四輪），各輪數字記入本 task，處置記入 design「Verify 處置紀錄」（首輪時新增該節）
+  - 紀錄：verify 三輪（critical／warning／suggestion）：第 1 輪 0／0／3（`5858895e` 處置）、第 2 輪 0／0／1（`694366c1` 處置）、第 3 輪 0／0／0 收斂；另於 verify 前由 coordinator 修正 D2 預演數字（`b265bb7c`）。處置見 design「Verify 處置紀錄」
 - [ ] 3.4 合併封存（coordinator）：合併後 archive；封存後實測 `DO_NOT_TRACK=1 openspec validate --specs --strict` 0 ERROR、WARNING ≤ 164，`site-navbar`、`player-roster`、`i18n`、`backend-database` 以 root `CLAUDE.md` 的 python 計數法回報「無重複」；本 change 無新增翻譯用語，術語表不追加；runbook「狀態快照」與「各棒紀錄」更新（含 design D4 的 strict 例外、Open Questions 2 列入暫緩清單）後 commit

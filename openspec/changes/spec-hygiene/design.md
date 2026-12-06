@@ -146,6 +146,7 @@ archive 的套用順序為 RENAMED → REMOVED → MODIFIED → ADDED，暫名�
   S2 D5 Rationale 易讀成五頁也受「`page.tsx`」「與變更前逐字相同」約束：補一句代表頁與 F2 Requirement 的適用關係，並把「規則對五頁同樣成立」限縮為 `pageMetadata` 取值規則（spec 本文已 500 字，不改）；
   S3 overview「tasks 約 10 項」改為「12 項（leader 8、coordinator 4）」
 - 第 2 輪（HEAD `5858895e`）：0 CRITICAL／0 WARNING／1 SUGGESTION，已處理——S1 D5 Rationale 新增句易讓人以為「與變更前逐字相同」也在括號內：改為「本文末句『中文值 MUST 與變更前逐字相同』」
+- 第 3 輪（HEAD `694366c1`）：0 CRITICAL／0 WARNING／0 SUGGESTION，收斂
 
 ## Open Questions
 
