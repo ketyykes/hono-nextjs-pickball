@@ -451,3 +451,16 @@ E2E 6 檔一律「E2E 驗收（合併前 gate）」，實作期間只跑 tsc 與
    - **E 組 gate 注意事項（C 組 Stage 2 提出）**：8.2「從 404 頁切換語系」需確認停留在 `/no-such-page`、`/en/no-such-page` 時沒有 reload 迴圈；8.6 錄影確認離開後的跨 `[locale]` soft navigation（`router.push(href, { locale })`）仍是 Risks 所列未經瀏覽器實測的路徑，以落地網址與 `<html lang>` 為準。
    - **接手方式**：下一位 leader 從 `change/i18n-launch` 目前 HEAD 依 execution-plan 自 E 組續派（派工單必帶 a～p、硬規則與術語表原樣貼入）；E 組依賴 B～D 已完成的 `LocaleSwitcher.tsx`（`data-locale-switcher`）、`ReloadOnPathnameChange.tsx`、`seo.ts`。
    - **Q7 提醒**：runbook（`i18n-runbook-l1-l9.md`）由 coordinator 在 S1 歸檔至 `docs/`；本輪未移動、未編輯該檔，F 組寫 root `CLAUDE.md` 時指向 `docs/i18n-runbook-l1-l9.md`「術語表」節（Decision 16）。
+
+12. **apply 完成狀態與交 coordinator 事項（2026-12-06，接手 leader）**：
+   - **已完成**：E 組（§8，E2E 6 檔＋既有 E2E 第 3、4、7 項；只寫、只 `--list`，未執行）、F 組（§9 文件）、§10 指令驗收 C1～C14、Final Code Review（opus）；各組審查紀錄見 tasks.md §8、§9 前與 10.5。合併前 gate（11.1～11.5）留給 coordinator。
+   - **leader 追加（非 tasks 明列）**：F 組依 runbook「前一棒提醒」L9 條在 `nextjs-pickball/CLAUDE.md` 的 server→client props 規則補「陣列元素帶穩定 key」一句（L7 verify S1 指派 L9 的文件收尾），規則與 `comparison-table-keys.test.tsx` 實際守門範圍（只檢查元素儲存格帶 key）分開寫；Final Code Review 採納 W1、S1、S2、S4（見 tasks 10.5）。`LocaleSwitcher.tsx` 只改註解兩行。
+   - **交 coordinator 裁決**：
+     ① **delta spec 理由句事實錯誤**：`specs/dev-workflow/spec.md`「部署前檢查清單涵蓋英文版」本文「理由：`/en` 由中間件改寫到預先產生的頁面，靜態資產沒上傳或中間件沒生效時，中文首頁照常而英文版整組 404」與 Decision 16 Rationale 寫反——next-intl 4.16.3 是 `/` 改寫到 `/zh-TW`、`/en` 走 `NextResponse.next()`；靜態資產沒填入時兩語系所有預產頁皆 404；中間件沒生效時是 `/` 404、`/en` 200。README 已更正（F 組 Stage 2），delta 會在 archive 時逐字進主 spec，建議 verify 時一併修正。
+     ② 主 spec `site-navbar`「帳號入口：session 回應前後導航連結位置不變」的「header 內層容器中 `<nav>` 之後的元素」在切換鈕加入後有兩個，可補 MODIFIED 改為「第一個」（Final Code Review S3，不影響行為）。
+     ③ `proposal.md` Capabilities 段仍寫 quiz／scoreboard／tour-experience／api-connectivity「暫不放 delta」，§1.2 ③ 已補（Final S5）。
+     ④ root `CLAUDE.md`「新增使用者可見文案」五點未提 client 元件新 namespace 須登記 `i18n/client-namespaces.ts` 的 `CLIENT_NAMESPACES`（F 組 Stage 2 建議，超出 spec 五點，未改）；第 5 點「表內沒有的新術語先補表再寫」在 runbook 歸檔到 `docs/` 後等於要求編輯歷史紀錄目錄，S1 歸檔時可一併說明術語表是 `docs/` 中仍可追加的段落。
+     ⑤ `nextjs-pickball/CLAUDE.md` i18n project 句尾「既有五個瀏覽器 project 維持中文」與 `specs/navbar-locale-switcher.spec.ts` 點切換鈕前往英文頁略有出入，可改「以中文頁為主」（不擋）。
+     ⑥ runbook L9 提醒「移除 `/en` noindex 後，L7 tasks 10.8 矩陣的 noindex 斷言要跟著改」：屬已封存 change 的紀錄，本棒不改；tasks 11.4 ② 的 preview 矩陣已改為 `/en` 公開頁不含 noindex。
+   - **E2E gate 注意事項**（E 組 Stage 2，詳見 tasks §8 審查紀錄）：點切換鈕前未等 hydration 訊號；webkit／mobile-safari 的 `navbar-locale-switcher.spec.ts` 第 2 條建議納入 `--repeat-each` 競態清單；`seo.spec.ts` 第 1 條 14 次 `goto` 的時間預算；404 test 的 `load` 計數可能因 dev server 整頁 reload 多 1；8.6 錄影確認離開後的跨 `[locale]` soft navigation 以落地網址、`<html lang>` 與中文計分板按鈕為準。
+
