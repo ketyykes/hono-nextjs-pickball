@@ -103,12 +103,16 @@ Depends on: §4
 
 Depends on: §5
 
-- [ ] 6.1 驗收（指令）：`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball -r exec tsc --noEmit` exit 0；雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball lint` errors／warnings 與 1.1 相同
-- [ ] 6.2 驗收（指令）：雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball test` 三個 workspace 全綠，前端檔數／測試數＝1.1 實測值 +1 檔／+3 測試（依 environment.md 基線預期為 255／1538），後端、核心與 1.1 相同
-- [ ] 6.3 驗收（指令）：`git -C /Users/m2_24gb/Desktop/project/nextjs-pickball diff main --stat -- nextjs-pickball hono-pickball packages` ⊆ proposal Impact；
+- [x] 6.1 驗收（指令）：`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball -r exec tsc --noEmit` exit 0；雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball lint` errors／warnings 與 1.1 相同
+  - 紀錄：tsc exit 0；lint 0 errors／3 warnings（與 1.1 相同）
+- [x] 6.2 驗收（指令）：雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball test` 三個 workspace 全綠，前端檔數／測試數＝1.1 實測值 +1 檔／+3 測試（依 environment.md 基線預期為 255／1538），後端、核心與 1.1 相同
+  - 紀錄：前端 255 檔／1538 測試（1.1 的 254／1535 ＋1 檔／＋3 測試）、後端 29／240、核心 13／36 全綠（雙鎖，load 3.1～3.8）
+- [x] 6.3 驗收（指令）：`git -C /Users/m2_24gb/Desktop/project/nextjs-pickball diff main --stat -- nextjs-pickball hono-pickball packages` ⊆ proposal Impact；
   `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball diff main -- openspec/specs openspec/schemas docs followup-runbook-f1-f4.md pnpm-lock.yaml package.json '**/package.json' nextjs-pickball/playwright.config.ts nextjs-pickball/i18n/hardcoded-han-allowlist.ts` 無輸出；
   4.2 的 token 比對在最終 HEAD 重跑仍成立；`playwright test --list` ＝1.1 實測值 +8 tests、+1 file（五瀏覽器各 +1、i18n +3；依基線預期為 1027 tests in 51 files：五瀏覽器各 176、i18n 85、user-data 50、recording 12），並記下 `tour.spec.ts` 首頁 CTA test 在 webkit／mobile-safari 的分片位置供 6.6 使用
-- [ ] 6.4 驗收（指令）：先停 dev server、`rm -rf /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball/.next`，雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball build`：路由表 `/[locale]/matchmaker`、`/matchmaker/players`、`/matchmaker/history`、`/matchmaker/stats`、`/matchmaker/data` 皆 ●、預產路徑含 zh-TW 與 en；ƒ 清單與主 spec「頁面維持靜態產出」相同。紀錄路由表相關列；build 後再清 `.next`
+  - 紀錄：`diff main --stat` 32 檔全在 proposal Impact 內；禁止路徑 diff 0 行；token 比對在最終 HEAD 重跑 `files=7 removed_tokens=0 added_tokens=45 violations=0`；`--list` 1027 tests in 51 files（五瀏覽器各 176、i18n 85、user-data 50、recording 12）；「首頁有 CTA 並能導向 /tour」在 webkit 與 mobile-safari 皆位於 `--shard=3/3`
+- [x] 6.4 驗收（指令）：先停 dev server、`rm -rf /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball/.next`，雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball build`：路由表 `/[locale]/matchmaker`、`/matchmaker/players`、`/matchmaker/history`、`/matchmaker/stats`、`/matchmaker/data` 皆 ●、預產路徑含 zh-TW 與 en；ƒ 清單與主 spec「頁面維持靜態產出」相同。紀錄路由表相關列；build 後再清 `.next`
+  - 紀錄：第一次 build 失敗於 Turbopack 下載 `next/font/google`（Noto Sans TC，`next/font/google queries have exactly one entry`，與本 change 無關；Google Fonts 連線正常），清 `.next` 後重跑 exit 0。路由表：● `/[locale]`、`/[locale]/login`、`/[locale]/matchmaker`、`/[locale]/matchmaker/data`、`/[locale]/matchmaker/history`、`/[locale]/matchmaker/players`、`/[locale]/matchmaker/stats`、`/[locale]/quiz`、`/[locale]/tour`，各含 `/zh-TW/…` 與 `/en/…` 預產路徑；ƒ 只有 `/_not-found`、`/[locale]/health`、`/[locale]/scoreboard`、`/api/[[...route]]`、`Proxy (Middleware)`，與主 spec「頁面維持靜態產出」相同。build 後已清 `.next`，工作樹乾淨
 - [ ] 6.5 驗收（指令）：`DO_NOT_TRACK=1 openspec validate ui-small-fixes --strict` 通過且 0 WARNING；以 `openspec show ui-small-fixes --json --deltas-only` 量測各 Requirement 本文 ≤ 500；Stage 1（sonnet）、Stage 2（opus）各組結論與 Final（opus）結論記於本 task 後方；本檔勾選數與 `git log main..HEAD` 對得上；commit 本檔（`chore:`）
 - [ ] 6.6 E2E 驗收（合併前 gate，coordinator）：verify 收斂後的最新 HEAD，清 `.next`、雙鎖、預熱後執行——
   ① **全瀏覽器 gate 全綠**（chromium、firefox、webkit 三分片、mobile-chrome、mobile-safari 三分片、i18n、user-data、recording）；
