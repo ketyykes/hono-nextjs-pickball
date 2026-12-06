@@ -165,6 +165,8 @@ Depends on: §2～§8
 - [x] 9.4 驗收（指令）：C7、C8（見 §10）通過；commit（`docs:`）
   - 紀錄：C7 `grep -n '皆 200\|Populating Workers static assets' README.md` 命中第 69、79 行，編號步驟 1～8；C8 `grep -n '新增使用者可見文案\|docs/i18n-runbook-l1-l9.md' CLAUDE.md` 命中第 58、66 行，結構圖第 10～12 行含三路徑；`grep -c '上線前\|noindex' nextjs-pickball/CLAUDE.md` 為 0；切換鈕、`hardcoded-han-final`、`openGraph`、`eslint-disable-next-line no-restricted-imports` 皆已記載。
 
+> **F 組（§9）審查紀錄**（設定層，以 C7、C8 驗收）：commit `75ad360c`（docs）、`6ef1fa79`（chore）、`6c70dd1b`（docs：Stage 1 措辭修正）、`6bc332f3`（chore）、`f87fe35d`（docs：Stage 2 事實更正）、`01775974`（chore）。Stage 1（sonnet）第一輪 CHANGES_REQUESTED：comparison-table-keys 那句把「穩定、不用 index」說成由測試守住（測試只檢查元素儲存格帶 key）→ 規則與守門範圍拆開寫；切換鈕條目的「英文 E2E 須先排除 header」漏寫 `no-cjk`／`navbar.spec.ts`／`SiteNavbar.en.test.tsx` 只移除切換鈕的例外 → 補上；其餘 C7、C8 子項全符合、只改本棒相關句、不改清單未動；wrangler 埠註記以 wrangler 4.99.0 原始碼查證屬實（`DEFAULT_LOCAL_PORT = 8787`，被占用時往後探測）。Stage 2（opus）第一輪 CHANGES_REQUESTED，五項事實錯誤：① README 第 8 步理由寫反（實為 `/` 改寫到 `/zh-TW`、`/en` 不改寫；靜態資產沒填入時所有預產頁皆 404，與前端 CLAUDE.md 既有描述矛盾）；② curl 多網址只有第一個 `-o` 生效、第二頁 HTML 會印到終端機（本機 curl 8.7.1 實測）→ 每網址各一個 `-o /dev/null` 並印 `%{url_effective}`；③ 切換鈕採原生 `<a>` 的理由（只有帶 `locale` prop 的 `Link` 強制加前綴；`useLeaveConfirm` 攔所有 `a[href]`，問題在確認後 `splitLocalePrefix` 認不得 `/zh-TW`）；④ `ReloadOnPathnameChange` 理由誤寫成切換鈕依賴它（切換鈕整頁載入不經此元件）；⑤ 既有「開發者訊息」條仍叫人新增逐檔永久項目，與最終狀態矛盾 → 改為新訊息用英文、不得新增項目；另採納兩項建議（收窄時同步刪 `FINAL_PATHS`、兩個新測試檔的用途補述）。複審 APPROVED。**交 coordinator**：delta spec `specs/dev-workflow/spec.md`「部署前檢查清單涵蓋英文版」本文的理由句與 design Decision 16 Rationale 有同一個錯誤（「`/en` 由中間件改寫…中文首頁照常而英文版整組 404」；「中間件沒生效時」其實是 `/` 404、`/en` 200），封存時會逐字進主 spec，見 design Open Questions 第 12 點。
+
 ## 10. 指令驗收（leader）
 
 Depends on: §2～§9
