@@ -39,24 +39,36 @@
 
 Depends on: §1
 
-- [ ] 2.1 RED（TDD）：新增 `nextjs-pickball/messages/en-acceptance.test.ts`，五個 it 名稱逐字照 test-plan（「名單頁的英文稱呼統一為 the Players page」「台灣在地價位與全球品牌的英文描述與中文一致」「指南段落標題使用 sentence case」「指南與測驗的英文敘述不弱化或漏譯中文原意」「資料工具的英文說明與錯誤訊息符合中文所述條件」），斷言片段逐項照 design「斷言片段」表；以值匯入 `@/messages/en.json` 與 `@/data/quiz/questions.en`（`QUESTION_BANK_EN`）；key 路徑 helper 與 id 取題 helper 寫在檔內，找不到或非字串時以帶 key／id 的訊息失敗；每個斷言的失敗訊息帶 key 路徑或題目 id。
+- [x] 2.1 RED（TDD）：新增 `nextjs-pickball/messages/en-acceptance.test.ts`，五個 it 名稱逐字照 test-plan（「名單頁的英文稱呼統一為 the Players page」「台灣在地價位與全球品牌的英文描述與中文一致」「指南段落標題使用 sentence case」「指南與測驗的英文敘述不弱化或漏譯中文原意」「資料工具的英文說明與錯誤訊息符合中文所述條件」），斷言片段逐項照 design「斷言片段」表；以值匯入 `@/messages/en.json` 與 `@/data/quiz/questions.en`（`QUESTION_BANK_EN`）；key 路徑 helper 與 id 取題 helper 寫在檔內，找不到或非字串時以帶 key／id 的訊息失敗；每個斷言的失敗訊息帶 key 路徑或題目 id。
   單檔執行貼出紅燈：五個 it 全部失敗（列出 it 名稱）。commit（`test:`）
-- [ ] 2.2 GREEN（TDD）：依 design「修正項目與定稿」A1～A11 逐字修改 `nextjs-pickball/messages/en.json` 的 13 個值（`guide.twMarket.title`、`guide.levels.title`、`guide.serve.p1`、`guide.scoring.tip`、`guide.brands.title`、`guide.twMarket.p1`、`tour.carbonDesc`、`matchStage.controls.insufficientPlayers`、`matchStage.emptyStage.noPlayersDescription`、`matchStage.emptyMatches.description`、`matchStage.emptyMatches.goToRoster`、`matchmakerData.appendRuleSamePerson`、`errors.transfer.invalidJson`）與 `data/quiz/questions.en.ts` 的 `score-04` 解說。
+  - 紀錄：`ebefb33f` test: 新增英文文案驗收的內容守門測試（只新增 1 檔，104 行；五個 it 在 `describe("英文文案驗收")` 下）。單檔 `Tests 5 failed (5)`，五個 it 全紅，失敗皆為斷言層級（例如 `guide.twMarket.title: expected 'Where to Buy…' to be 'Where to buy…'`）。機械複驗：`git show ebefb33f^:nextjs-pickball/messages/en-acceptance.test.ts` 回 `exists on disk, but not in 'ebefb33f^'`（RED 前不存在）；`git diff main ebefb33f -- nextjs-pickball/messages/en.json nextjs-pickball/data` 為 0 位元組（產品檔未動）；Stage 1 以 `git archive ebefb33f` 副本實跑 5 failed，Stage 2 以 `git show 3abd0d2f^:` 還原產品檔實跑 5 failed。五個 it 皆為真紅燈，無 regression guard。
+- [x] 2.2 GREEN（TDD）：依 design「修正項目與定稿」A1～A11 逐字修改 `nextjs-pickball/messages/en.json` 的 13 個值（`guide.twMarket.title`、`guide.levels.title`、`guide.serve.p1`、`guide.scoring.tip`、`guide.brands.title`、`guide.twMarket.p1`、`tour.carbonDesc`、`matchStage.controls.insufficientPlayers`、`matchStage.emptyStage.noPlayersDescription`、`matchStage.emptyMatches.description`、`matchStage.emptyMatches.goToRoster`、`matchmakerData.appendRuleSamePerson`、`errors.transfer.invalidJson`）與 `data/quiz/questions.en.ts` 的 `score-04` 解說。
   單檔跑 2.1 轉綠；另單檔跑既有 `messages/messages.test.ts`、`messages/rich-tags.test.ts`、`messages/guide-rules.test.ts`、`messages/tw-market-label.test.ts`、`data/quiz/questions.rules.test.ts`、`data/quiz/questions.en.test.ts`、`components/guide/sections.en-data.test.tsx`、`"app/[locale]/tour/page.en.test.tsx"`、`components/matchmaker/RoundControls.en.test.tsx`、`components/matchmaker/JsonBackupSection.en.test.tsx`、`"app/[locale]/page.zh-text.test.tsx"` 皆綠；
   以 python 比對 `git show main:` 與工作樹：`en.json` 除上列 13 個 key 外完全相同、13 個值與 design 定稿逐字相同；`questions.en.ts` 只差 `score-04` 解說；`zh-TW.json`、`questions.ts` 無差異（輸出記於本 task 後方）；`pnpm -r exec tsc --noEmit` exit 0。commit（`fix(i18n):`）
-- [ ] 2.3 REFACTOR：檢查新測試有無可抽出的重複樣板（限檔內，不新增共用模組、不改既有測試）；無壞味道註記 skipped
+  - 紀錄：`3abd0d2f` fix(i18n): 修正英文文案的稱呼、價位標示與漏譯（`en.json` 13／13、`questions.en.ts` 1／1）。單檔：`en-acceptance` 5、`messages` 6、`rich-tags` 1、`guide-rules` 9、`tw-market-label` 2、`questions.rules` 9、`questions.en` 3、`sections.en-data` 2、`tour/page.en` 2、`RoundControls.en` 4、`JsonBackupSection.en` 6、`page.zh-text` 1，皆綠；tsc exit 0；新測試檔 eslint 0 errors。
+  - python 比對（Implementer；leader 以 `/tmp/r2-scripts/simulate.py` 的 EDITS 對 `git show main:` 套用定稿後獨立重算）：`en.json` 工作樹與「main＋13 項定稿替換」完全相等（True）、key 集合相同、值不同的 key 恰為 13 個；`questions.en.ts` 與「main＋A8 替換」完全相等（True）；`zh-TW.json`、`questions.ts` 對 main 0 位元組差異。撇號與 `<strong>` 保留字面、無轉義。
+  - mutation：Implementer 20 次（13 key＋`score-04` 各改回舊值、全檔插入 `roster page`、helper 找不到 key／id 兩種，皆依預期轉紅；`guide.court.p1` 對照組維持綠）；Stage 2 獨立 29 次（每個正向片段、負向片段（保留定稿另插舊片段）、`toBe`、`startsWith` 開頭定位、全檔走訪三種深度與大小寫、helper 找不到 key／非字串（數字、物件）／找不到 id、對照組、以 parent 產品檔複驗紅燈），全部依預期；三重落地檢查全通過，結束時工作樹乾淨。
+  - 審查：Stage 1（sonnet）PASS，無必修；Stage 2（opus）PASS，無必修。非阻擋建議：① `score-04` 的斷言訊息用語意描述而非「應含「片段」」格式；② `toBe` 的自訂訊息只帶 key，vitest 摘要行會截斷長字串（下方完整 diff 仍可辨識）——兩者不影響定位，交 2.3 評估後維持現狀。
+- [x] 2.3 REFACTOR：檢查新測試有無可抽出的重複樣板（限檔內，不新增共用模組、不改既有測試）；無壞味道註記 skipped
+  - 紀錄：skipped。key 路徑 helper、id 取題 helper、`mustInclude`／`mustExclude`、`findKeysMatching` 皆單一用途、無重複樣板；`score-04` 與 `appendRuleSamePerson` 首句各只一處使用，行內 `expect` 較清楚。Stage 2 的兩項非阻擋建議屬訊息格式偏好，維持現狀（既有範本 `guide-rules.test.ts` 的 `toBe` 同樣只帶 key）。
 
 ## 3. 指令驗收（leader；3.5～3.8 由 coordinator）
 
 Depends on: §2
 
-- [ ] 3.1 驗收（指令）：`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball -r exec tsc --noEmit` exit 0；雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball lint` 0 errors、warning 不多於 1.1 基線
-- [ ] 3.2 驗收（指令）：雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball test` 三個 workspace 全綠；前端檔數＝1.1 基線＋1、測試數＝基線＋5；後端、核心與基線相同
-- [ ] 3.3 驗收（指令）：
+- [x] 3.1 驗收（指令）：`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball -r exec tsc --noEmit` exit 0；雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball lint` 0 errors、warning 不多於 1.1 基線
+  - 紀錄（HEAD `3abd0d2f`）：`pnpm -r exec tsc --noEmit` exit 0；雙鎖 lint exit 0、0 errors／3 warnings（＝1.1 基線）。
+- [x] 3.2 驗收（指令）：雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball test` 三個 workspace 全綠；前端檔數＝1.1 基線＋1、測試數＝基線＋5；後端、核心與基線相同
+  - 紀錄（HEAD `3abd0d2f`，雙鎖）：前端 254 檔／1535 測試（基線 253／1530，＋1 檔、＋5 測試）、後端 29／240、核心 13／36，全綠，exit 0。
+- [x] 3.3 驗收（指令）：
   `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball diff main --stat -- '*.test.ts' '*.test.tsx' '*.snap' 'nextjs-pickball/tests/**'` 只有新增的 `messages/en-acceptance.test.ts`；
   `git diff main -- nextjs-pickball/messages/zh-TW.json nextjs-pickball/data/quiz/questions.ts` 無輸出；`git diff main --stat -- pnpm-lock.yaml '**/package.json'` 無輸出；`git diff main -- openspec/specs openspec/schemas docs i18n-runbook-l1-l9.md` 無輸出；
   `git diff main --numstat` 的產品檔恰為 `messages/en.json`（13／13）、`data/quiz/questions.en.ts`（1／1）；`messages/en.json` 的值不含中日韓字元；`playwright test --list` 總數與各 project 數量與 1.1 相同
-- [ ] 3.4 驗收（指令）：`DO_NOT_TRACK=1 openspec validate i18n-acceptance-fixes --strict` 通過；以 openspec parser 模擬封存後主 spec，「首頁的英文語系呈現」本文 496、「英文文案與中文原意及站內稱呼一致」本文 ≤ 500，`--specs --strict` 預期 WARNING 165 → 164 且無 capability 增加；Final Code Review（opus）結論記於本 task 後方；本檔勾選數與 `git log main..HEAD` 對得上；commit 本檔（`chore:`）
+  - 紀錄（HEAD `3abd0d2f`）：測試檔 diff 只有新增的 `messages/en-acceptance.test.ts`（104 行）；`zh-TW.json`、`questions.ts`、`pnpm-lock.yaml`／`**/package.json`、`openspec/specs`、`openspec/schemas`、`docs`、`i18n-runbook-l1-l9.md` 對 main 皆 0 位元組；產品檔 numstat 恰為 `en.json` 13／13、`questions.en.ts` 1／1；`en.json` 含中日韓字元的值 0 個；`playwright test --list` 為 1019 tests in 50 files（＝基線）。
+- [x] 3.4 驗收（指令）：`DO_NOT_TRACK=1 openspec validate i18n-acceptance-fixes --strict` 通過；以 openspec parser 模擬封存後主 spec，「首頁的英文語系呈現」本文 496、「英文文案與中文原意及站內稱呼一致」本文 ≤ 500，`--specs --strict` 預期 WARNING 165 → 164 且無 capability 增加；Final Code Review（opus）結論記於本 task 後方；本檔勾選數與 `git log main..HEAD` 對得上；commit 本檔（`chore:`）
+  - 紀錄（HEAD `3abd0d2f`）：`openspec validate i18n-acceptance-fixes --strict` 為 valid；暫存副本 `/tmp/r2-sim2` 實跑 `openspec archive` 後 `validate --specs --strict` WARNING 164（主 repo 現為 165），只有 `pickleball-guide-page` 9 → 8、其他 capability 不變；openspec parser 量測「首頁的英文語系呈現」本文 496、「英文文案與中文原意及站內稱呼一致」本文 479。
+  - 勾選數對照 `git log main..HEAD`：勾選 9 項（1.1～1.2、2.1～2.3、3.1～3.4），對應 commit——propose `4bd8779c`、1.1～1.2 `3ca0bf7c`、2.1 `ebefb33f`、2.2 `3abd0d2f`、2.3 skipped（無 commit）、3.1～3.4 為本 commit；3.5～3.8 留給 coordinator。
+  - Final Code Review（opus）：PASS，無必修。the Players page 在 `en.json` 5 處一致、其餘 roster 皆指名單本身；`serve.p1` 符合 R1 守門；`score-04` 新句尾與中文、`serve.p3`、`scoring.p1`、`score-01` 一致；`scoring.tip` 文法正確；三個標題的渲染元件無長度或大小寫相依；`carbonDesc` 手機卡片估算 2 行仍在 `h-[120px]` 內（以 E2E 窄螢幕 gate 為準）；新測試 helper 與既有守門一致、無矛盾；diff 13 檔皆在範圍內；ADDED／MODIFIED 與實作一致。非阻擋建議：`findKeysMatching` 與 `tw-market-label.test.ts` 的 `collectStrings` 功能重疊（repo 慣例各檔自帶 helper，維持現狀）。範圍外觀察見 design「Open Questions／交 coordinator」。Final 自述一次單檔測試指令誤加 `cd` 到主 repo 目錄（無狀態變動）。
 - [ ] 3.5 E2E 驗收（合併前 gate）：coordinator 在 verify 收斂後的最新 HEAD 雙鎖跑全瀏覽器 gate；本 change 不新增 E2E，重點為零迴歸——`i18n` project 的 `guide.spec.ts`、`tour.spec.ts`、`matchmaker-play.spec.ts` 全綠，英文窄螢幕不溢出的測試全綠
 - [ ] 3.6 preview 矩陣（coordinator）：在最終 HEAD 跑 preview（workerd）curl 矩陣；勘誤內容：`/en` 的 HTML 含 `Where to buy in Taiwan: Taiwan market prices (NT$)`、`it is not allowed in some events`、不含 `may not.`；`/en/tour` 含 `mid-to-high price in Taiwan`；`/` 與 `/tour` 的中文內容不變
 - [ ] 3.7 verify（coordinator）：`/opsx:verify` 的 critical／warning／suggestion 全部處理後才封存

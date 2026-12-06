@@ -184,6 +184,16 @@ propose 時以 grep 掃 `nextjs-pickball/`（排除 `node_modules`、`.next`、`
    - `select`／`plural` 寫法（`{format, select, ...}`、`{count, plural, =0 {...} one {...} other {# ...}}`）與 `insufficientPlayers` 現行結構一致；本 change 只改 `available.` 之後的字面句子，不動 ICU 結構。
    - 結論：查證結果與 design 假設相同，無需調整。
 
+### 交 coordinator 裁決或列入後續候選（apply 完成時彙整，本 change 不修改）
+
+1. `guide.conclusion.title`（`Conclusion: Key Decisions from Rules to Gear`）仍為 Title Case：是否追加為 A13（propose 審查第 1 輪 W1）。
+2. `tour.fiberglassDesc`（`Affordable, durable, powerful`／「便宜、耐打、力道大」）屬價位描述但未標示 Taiwan；同組三張材質卡目前只有 carbon 標示（propose 審查 S1、Final 觀察 1）。
+3. A5 `Top global brands` 比中文「全球知名品牌」多了「頂尖」之意，可考慮 `Well-known global brands`；A6 `the most convenient place to buy` 與同句 `the main places to buy` 用字重複，可考慮 `the most convenient option`（propose 審查 S4，定稿屬 coordinator）。
+4. `errors.transfer` 同組句構不一：`invalidJson`、`invalidStructure` 為 `, so no data was imported`，`localStorageUnavailable`、`unsupportedVersion` 仍為 `, and no data was imported`（Final 觀察 2）。
+5. `score-04` 英文解說 `it is a side out` 與新句尾 `is a side out` 用語重複，語意正確（Final 觀察 4）。
+6. 中文 `guide.brands.title` 沒有英文的 `(stars show Taiwan price levels)` 括註，兩語系本就不對稱（Final 觀察 3，非本 change 造成）。
+7. 新增用語「名單頁／參賽者名單／參賽者頁（指稱或前往參賽者分頁時）＝the Players page」待合併時追加到 runbook 術語表（Decision「新增翻譯用語」）。
+
 ## 審查處置紀錄
 
 ### 第 1 輪（2026-12-06，opus；CRITICAL 0／WARNING 1／SUGGESTION 5）
