@@ -25,17 +25,6 @@ const SCAN_TARGETS = [
 
 const HAN_PATTERN = /\p{Script=Han}/u;
 
-const VALID_REMOVE_IN = [
-	"i18n-site-shell",
-	"core-error-codes",
-	"i18n-scoreboard",
-	"i18n-matchmaker-play",
-	"i18n-matchmaker-data",
-	"i18n-guide-tour",
-	"i18n-quiz",
-	"i18n-launch",
-];
-
 /**
  * 找出原始碼中「介面文字」含漢字的行號（1-based，去重並由小到大排序）。
  * @param source 原始碼內容
@@ -192,9 +181,7 @@ describe("hardcodedHan 守門", () => {
 		expect(new Set(paths).size).toBe(paths.length);
 		for (const item of HARDCODED_HAN_ALLOWLIST) {
 			expect(item.reason.trim()).not.toBe("");
-			if (item.removeIn !== null) {
-				expect(VALID_REMOVE_IN).toContain(item.removeIn);
-			}
+			expect(item.removeIn, `${item.path} 應為永久項目`).toBeNull();
 		}
 	});
 });

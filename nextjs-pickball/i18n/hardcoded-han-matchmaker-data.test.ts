@@ -24,7 +24,7 @@ function touchesMatchmaker(allowedPath: string): boolean {
 describe("hardcodedHan 允許清單的對戰分配資料項目", () => {
 	it("對戰分配區段沒有待本棒移除的允許項目且 CSV 中文詞彙為永久逐檔項目", () => {
 		const pending = HARDCODED_HAN_ALLOWLIST.filter(
-			(item) => item.removeIn === "i18n-matchmaker-data",
+			(item) => item.removeIn !== null,
 		);
 		expect(pending).toEqual([]);
 

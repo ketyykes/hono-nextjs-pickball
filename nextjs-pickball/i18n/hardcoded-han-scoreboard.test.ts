@@ -32,7 +32,7 @@ describe("hardcodedHan 允許清單的計分板項目", () => {
 			coversPrefix(item.path, LIB_PREFIX),
 		);
 
-		expect(HARDCODED_HAN_ALLOWLIST.filter((item) => item.removeIn === "i18n-scoreboard")).toEqual(
+		expect(HARDCODED_HAN_ALLOWLIST.filter((item) => item.removeIn !== null)).toEqual(
 			[],
 		);
 		expect(componentItems).toEqual([]);

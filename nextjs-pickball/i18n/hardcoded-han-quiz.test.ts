@@ -37,7 +37,7 @@ describe("hardcodedHan 允許清單的測驗項目", () => {
 			{ path: "nextjs-pickball/data/quiz/questions.ts", removeIn: null },
 		]);
 
-		const pending = HARDCODED_HAN_ALLOWLIST.filter((item) => item.removeIn === "i18n-quiz");
+		const pending = HARDCODED_HAN_ALLOWLIST.filter((item) => item.removeIn !== null);
 		expect(pending.map((item) => item.path)).toEqual([]);
 	});
 });
