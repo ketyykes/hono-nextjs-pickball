@@ -1,5 +1,8 @@
 # 雙語系後續修補 F1～F4 執行手冊（runbook）
 
+> **已歸檔（2026-12-07）**：F1～F4 全部合併封存，2026-12-07 依「歸檔不刪除」慣例自 repo root 搬到 `docs/`。本檔為歷史紀錄；
+> 未完成的只有「需要使用者決定的」V1～V5 與「不建議現在做的」各項，要做時另開 change。
+
 > 給接手的 coordinator agent。來源是 `docs/i18n-runbook-l1-l9.md` 原「後續候選」一節（2026-12-06 盤點 36 項）。
 > 該節相關內容已搬到本檔並自原處刪除；原處只留已處理完的歷史項與指向本檔的說明。
 >
@@ -10,13 +13,13 @@
 > **每完成一個 change（合併、刪分支、或中斷）就把狀態寫回本檔並 commit**；跨 session 唯一的狀態來源就是本檔。
 > 全部完成後依「歸檔不刪除」慣例搬到 `docs/` 並於頁首標註。
 
-## 狀態快照（最後更新 2026-12-07，**F1、F2、F3 完成，F4 進行中**）
+## 狀態快照（最後更新 2026-12-07，**F1～F4 全部完成**）
 
 | 項目 | 值 |
 |---|---|
 | 開工 | **已開工**：使用者 2026-12-06 以 /goal「照這裡開 openspec change」明示開工，依序 F1 → F2 → F3 → F4 |
-| 已完成 | F1 `e2e-timing-stability`（2026-12-06 合併封存）、F2 `ui-small-fixes`（2026-12-07 合併封存）、F3 `post-i18n-cleanup`（2026-12-07 合併封存） |
-| 進行中 | F4 `spec-hygiene`：propose |
+| 已完成 | F1 `e2e-timing-stability`（2026-12-06 合併封存）、F2 `ui-small-fixes`（2026-12-07 合併封存）、F3 `post-i18n-cleanup`（2026-12-07 合併封存）、F4 `spec-hygiene`（2026-12-07 合併封存） |
+| 進行中 | 無；本批完成，`main` 未 push，交使用者決定 |
 | `main` | 撰寫時比 `origin/main` 多 613 個 commit（雙語系 L1～L9 未 push）；push 由使用者決定，與本批是否開工無關 |
 | 待裁決 | 見「需要使用者決定的」：V1～V5（V5 為 F3 移出的 `reason` 欄位） |
 | 可直接開的 change | F1～F4（建議順序 F1 → F2 → F3 → F4，一次只開一個） |
@@ -165,6 +168,7 @@ F3 propose 實測範圍過大而移出，建議另開 `target-score-lock-reason`
 | **L1 殘留的 404 邊角**：`/foo.txt/health`、`/foo.txt/scoreboard` 這類「非法語系值＋ƒ 子路由」在 build 下 SSR 仍是 `__next_error__` 外殼（`main` 上原為完整 404，屬小迴歸）；`/en/foo.html` 這類帶副檔名的 `/en` 路徑不經 middleware，404 以中文渲染 | 要刻意構造網址才碰得到，效益低；改 middleware matcher 風險高於收益 |
 | `ExportActions` 存 descriptor、render 時翻譯；三個資料區段元件在 setState 當下翻譯，作法不一 | 行為正確（換語系為整頁導向），只是風格不一 |
 | **F3 殘留註解措辭**（F3 design Open Questions 6、7）：`hardcoded-han-allowlist.ts` 第 2 行 `path` JSDoc「以 / 結尾為目錄前綴」與第 10 行「各 change 翻譯完成後刪除對應項目」；`packages/pickball-core/src/matchmaker/labels.ts` 檔頭「單一來源」敘述、`TEAM_LABELS`／`FORMAT_LABEL`／`DOUBLES_COMPOSITION_LABEL` JSDoc 仍寫「顯示文案」 | 只是註解歷史描述，不影響行為；下次有 change 動到這兩檔時順手改 |
+| **`navbar-account-entry.spec.ts:42` 註解理由不完整**（F4 design Open Questions 2）：註解說 `:last-child` 在帳號入口不存在時會取到 `<nav>`，L9 加語系切換鈕後 `:last-child` 其實是切換鈕；選擇器 `nav ~ *` 本身正確 | 只是測試註解；下次動到該檔時順手改 |
 | **既有 spec 品質**：22 份主 spec 在 `validate --strict` 下共 164 則 warning（超長 Requirement、Purpose 佔位） | 量大且多為格式；新 capability 的 Purpose 佔位無法經 delta 修正。重複標題已拆進 F4 |
 
 ---
@@ -197,6 +201,14 @@ F3 propose 實測範圍過大而移出，建議另開 `target-score-lock-reason`
 - gate（HEAD `ed24983b`）：i18n 85、chromium 176、firefox 163＋13 skipped、mobile-chrome 173＋3 skipped、user-data 50、recording 12、webkit 54／51／58、mobile-safari 54／51／58，第 3 片 webkit、mobile-safari 各再跑一次 58／58；guide/tour console 檢查每次 13／0。i18n 第 2 次 84／1 failed（`routing.spec.ts:165` 404 頁第 3 次直接開啟時 `global-not-found` chunk 載入失敗，同時段 dev log 有 Google 字型逾時，與 F2 mobile-chrome 失敗同型）；網路恢復後第 3 次 85／85，以第 1、3 次為連跑兩次全過。metadata 17.4、8.3、4.0 秒。preview 不需跑（路由表與 F2 相同）。中文可見文字 12 頁比對：只有測驗首題隨機、health 時間戳與延遲（F3 擷取首次也因字型逾時卡住，補擷取）。
 - 合併 `93dfb070`；合併後 tsc exit 0；單元前端 255／1538、後端 29／240、核心 13／36 全綠；封存後 strict 0 ERROR／164 WARNING，`i18n` 無重複標題；術語表不追加。
 
+### F4 spec-hygiene（2026-12-07 完成）
+
+- 改動：只改 spec。`site-navbar`「navbar 帳號入口於各寬度可見且預留固定寬度」MODIFIED 括註改為「緊接在 `<nav>` 之後的元素，即帳號入口；其後的語系切換鈕不在此列」；`i18n`「各頁 metadata 依語系產生」MODIFIED 括號加「例如」（補列五頁會超過 500 字）；`player-roster` Scenario「刪除參賽者」（純函式）改名「刪除參賽者後其餘參賽者順序不變」、`backend-database`「user_id 必須參照既有使用者」改名「matchmaker_players 的 user_id 必須參照既有使用者」。
+- **openspec 1.17 沒有 Scenario 改名語法**：MODIFIED 少了任何舊 Scenario 名稱就被 validate／archive 拒絕，改用 RENAMED（暫名）→ REMOVED → ADDED（原名）三步；代價是該 Requirement 封存後移到主 spec 檔尾。`backend-database` 該 Requirement 本文 826 字，ADDED 會讓 change 層級 `--strict` 多 1 個 WARNING（exit 1）——coordinator 裁決接受（design D4 記錄在案），封存後主 spec 仍 0 ERROR／164 WARNING，淨增 0。
+- TDD 不適用（無程式碼）。E2E：`git diff ed24983b HEAD -- nextjs-pickball hono-pickball packages` 0 bytes，產品與測試程式碼樹與 F3 gate 已驗證者相同，取代全瀏覽器 gate（design D7）；preview 不跑。
+- apply 審查：Stage 1（sonnet）PASS、Final（opus）PASS，皆無必修。verify 三輪：0／0／3 → 0／0／1 → 0／0／0。
+- 合併 `796513fd`；合併後 tsc exit 0；封存後 strict 0 ERROR／164 WARNING，`site-navbar`、`player-roster`、`i18n`、`backend-database` 皆無重複標題（整批完成判準 3 達成）。
+
 ## 教訓
 
 沿用 `docs/i18n-runbook-l1-l9.md`「教訓」1～18，特別是：14／15／17（清 `.next` 後要預熱、gate 偵測 webServer 逾時自動重來）、
@@ -206,3 +218,4 @@ F3 propose 實測範圍過大而移出，建議另開 `target-score-lock-reason`
 20. **Stop hook 報 `.next/dev/types/routes.d.ts` 型別錯誤**：多半是 webServer 逾時留下的過期檔，`rm -rf nextjs-pickball/.next` 後重跑 tsc。
 21. **關 dev server 要用 cwd 判斷，不用指令字串**（F2）：`next-server (v16.2.9)` 的指令列不含路徑，`ps -o command= | grep <repo>` 會漏掉，下一個 dev server 撞 port 只回 500；改用 `lsof -a -p <pid> -d cwd -Fn` 比對 repo 路徑。
 22. **dev server 卡在 Google 字型時單一 test 會跑到幾十分鐘**（F2）：log 大量 `Error while requesting resource`／`next/font: warning` 時直接中止、確認網路後清 `.next` 重跑，不要等。
+23. **openspec 改 Scenario 標題要用三步**（F4）：MODIFIED 以 Scenario 名稱比對、會拒絕「少了舊名」；改名須 RENAMED 暫名 → REMOVED → ADDED 原名，Requirement 會移到檔尾，ADDED 也會量 500 字上限。
