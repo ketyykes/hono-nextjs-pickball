@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { usePathname } from "@/i18n/navigation";
+// eslint-disable-next-line no-restricted-imports -- 需要含語系前綴的實際網址：去前綴後 /en/x 與 /x 相同，跨語系離開 404 時不會重新載入
+import { usePathname } from "next/navigation";
 
 // 只掛在 app/global-not-found.tsx。
 //
