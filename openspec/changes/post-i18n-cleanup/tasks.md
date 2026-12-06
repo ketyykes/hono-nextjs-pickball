@@ -23,12 +23,13 @@
   雙鎖跑 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball test`（記錄三組檔數／測試數）、`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball -r exec tsc --noEmit`、`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/packages/pickball-core typecheck`、`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/hono-pickball typecheck`、雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball lint`（errors／warnings）、`playwright test --list`（總數與各 project 數量）；
   回填 environment.md Verification（含 `git rev-parse` 的完整起點 SHA）並 commit（`chore:`）
   - 紀錄：前端 255／1538、後端 29／240、核心 13／36 全綠；tsc 三段 exit 0；lint 0 errors／3 warnings；`--list` 1027 tests in 51 files（五瀏覽器各 176、i18n 85、user-data 50、recording 12）；install 後工作樹乾淨。細節見 environment.md Verification。本批依使用者硬規則**不用 git worktree**，在主 repo `change/post-i18n-cleanup` 分支上 apply
-- [ ] 1.2 驗收（指令）：**對齊 main 與重新查證**——
+- [x] 1.2 驗收（指令）：**對齊 main 與重新查證**——
   ① `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball log --oneline bce9ba37..main` 若有新 commit，以 `git diff bce9ba37 main --stat` 確認未動 proposal Impact 所列檔案；有動到就停下回報 coordinator；
   ② 逐列核對 design「Context」表與「既有測試檔變動清單」的行號與原文（`ServeIndicator.tsx` 無 directive；`hardcoded-han-allowlist.ts:2-10`；`hardcodedHan.test.ts:28-37`、`:195-197`；五個逐 change 測試的行號；`core-error-messages.test.ts:108`、`:152`；`guide.spec.ts:50`、`:146-149`；`tour.spec.ts:59`、`:292-295`；`matchmaker-data-transfer.spec.ts:5-9`；`matchmaker-score.test.ts:254`、`:287`、`:312`、`:342`、`:364`、`:535`；`nextjs-pickball/CLAUDE.md:144`）；
   ③ 重跑 test-plan「4 個常數零引用」grep：除 `labels.ts` 定義處外無輸出；以 `messages/zh-TW.json` 逐字比對 design Open Questions 3 的四個 key 未變；
   ④ `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball grep -n 'removeIn === "' -- nextjs-pickball` 恰為 design 所列五處。
   任一項不符：停下回報 coordinator，不得自行改寫修法或 delta。結果記入 design.md Open Questions 並 commit（`docs:`）
+  - 紀錄：四項皆與 design 相符（細節見 design.md Open Questions 5）
 
 ## 2. 允許清單型別與 `toSample`（A 組，i18n）
 
