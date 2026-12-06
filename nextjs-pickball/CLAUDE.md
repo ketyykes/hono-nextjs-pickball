@@ -93,7 +93,7 @@ matchmaker 的儲存依登入態分流（引擎的分配、評分等純邏輯仍
     - state 路徑與 skip 原因的單一來源是 `tests/e2e/helpers/storage-state.ts`
   - **`user-data` project**（第六個，Desktop Chrome、`testDir` 為 `tests/e2e/user-data/`、單 worker）：使用者資料（雲端同步）spec 只放 `tests/e2e/user-data/`，既有五個 project 維持訪客且不設 `storageState`；spec 以 `test.use({ storageState })` 取用登入態，`beforeEach` 呼叫 `tests/e2e/helpers/user-data.ts` 的 `clearTestAccountUserData()` 清空測試帳號的雲端資料（依 `USER_DATA_TABLES` 逐表刪除，含第二帳號）。spec 直接打 API 時用同檔的 `expectedUserHeaders()` 帶預期帳號標頭；換帳號 spec 為 `tests/e2e/user-data/account-switch.spec.ts`，使用 seed 衍生的第二帳號。驗收迴圈要多跑一次 `--project=user-data`（名單同步 spec 為 `tests/e2e/user-data/roster-sync.spec.ts`，回合與分槽同步 spec 為 `tests/e2e/user-data/round-sync.spec.ts`；訪客守護為 `tests/e2e/specs/matchmaker-local-mode.spec.ts`）
   - **`recording` project**（第七個，Desktop Chrome、`testDir` 為 `tests/e2e/recording/`、Chromium 假攝影機與麥克風旗標、不設 `storageState`）：錄影 E2E 只放這裡，假裝置旗標不能帶進其他瀏覽器；驗收迴圈要多跑一次 `--project=recording`
-  - **`i18n` project**（第八個，Desktop Chrome、`testDir` 為 `tests/e2e/i18n/`、不設 `storageState`）：語系路由與英文介面的 E2E 放這裡；例外：需要假攝影機者放 `recording/`（如 `i18n-leave.spec.ts`、`i18n-locale-switch.spec.ts`）、需要登入態者放 `user-data/`（如 `locale-switch.spec.ts`）、中文頁 navbar 版面放 `specs/`（如 `navbar-locale-switcher.spec.ts`），既有五個瀏覽器 project 維持中文；驗收迴圈要多跑一次 `--project=i18n`
+  - **`i18n` project**（第八個，Desktop Chrome、`testDir` 為 `tests/e2e/i18n/`、不設 `storageState`）：語系路由與英文介面的 E2E 放這裡；例外：需要假攝影機者放 `recording/`（如 `i18n-leave.spec.ts`、`i18n-locale-switch.spec.ts`）、需要登入態者放 `user-data/`（如 `locale-switch.spec.ts`）、中文頁的切換鈕版面與導覽放 `specs/`（如 `navbar-locale-switcher.spec.ts`），既有五個瀏覽器 project 以中文頁為主（`navbar-locale-switcher.spec.ts` 只驗切換後落地英文頁的網址與 `lang`）；驗收迴圈要多跑一次 `--project=i18n`
 
 ### 目錄約定
 

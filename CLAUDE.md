@@ -60,10 +60,10 @@ environment 等 artifact，apply 階段強制 git worktree 隔離與 subagent �
 細節與規則見 [`nextjs-pickball/CLAUDE.md`](./nextjs-pickball/CLAUDE.md)「多語系（i18n）」。
 
 1. 文案放進 `nextjs-pickball/messages/zh-TW.json` 與 `en.json` 的**同一個 key**，兩檔 key 集合與 ICU 參數須一致
-2. 元件以 next-intl 取用（`useTranslations`／`getTranslations`），不在元件內寫死中文或英文
+2. 元件以 next-intl 取用（`useTranslations`／`getTranslations`），不在元件內寫死中文或英文；client 元件用到的 namespace 須登記在 `nextjs-pickball/i18n/client-namespaces.ts` 的 `CLIENT_NAMESPACES`（漏列時單元測試抓不到，只有 `i18n` project 的 E2E 會出現 `MISSING_MESSAGE`）
 3. 單元測試以翻譯替身取文案（要測英文用 `setTestLocale("en")`）；E2E 以匯入 `messages/*.json` 取文案，不寫死字面量
 4. 不得新增 `nextjs-pickball/i18n/hardcoded-han-allowlist.ts` 的項目（清單只減不增，最終狀態由 `hardcoded-han-final.test.ts` 釘住）
-5. 英文用語依術語表，位置在 `docs/i18n-runbook-l1-l9.md` 的「術語表」節；表內沒有的新術語先補表再寫
+5. 英文用語依術語表（`docs/i18n-runbook-l1-l9.md` 的「術語表」節；runbook 已歸檔，但術語表仍是現行用語的唯一來源，是 `docs/` 中唯一可追加的段落）。表內沒有的新術語，先在該 change design 的「新增翻譯用語」列出，合併時追加到術語表
 
 ## 環境
 
