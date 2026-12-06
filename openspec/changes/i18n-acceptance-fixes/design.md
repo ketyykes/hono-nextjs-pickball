@@ -14,7 +14,7 @@
 
 ## Goals
 
-1. A1～A11 的英文值逐字等於本檔「修正項目與定稿」，中文值零變動。
+1. A1～A11 與 A13～A16 的英文值逐字等於本檔「修正項目與定稿」（`guide.brands.title`、`guide.twMarket.p1` 以 A15 定稿為最終值，取代 A5、A6），中文值零變動。
 2. 每一處修正都有單元測試守住：新片段存在、舊片段不再出現（先紅後綠）。
 3. A12：「首頁的英文語系呈現」本文 ≤ 500 字、語意不變、六個 Scenario 原文不變；封存後 strict WARNING 總數 165 → 164，其他 capability 不增加。
 4. 既有測試檔零修改；翻譯檔 key 集合、ICU 參數與 rich text 標籤不變。
@@ -33,7 +33,7 @@
 
 | # | 位置 | 現有原文（被替換片段） | 定稿（替換後片段） | 理由 |
 |---|---|---|---|---|
-| A1 | `en.json` `guide.twMarket.title`（整值） | `Where to Buy in Taiwan: Taiwan Market Prices (NT$)` | `Where to buy in Taiwan: Taiwan market prices (NT$)` | 其他段落標題（不含結論）皆為 sentence case；術語表「台灣市場價格＝Taiwan market prices (NT$)」 |
+| A1 | `en.json` `guide.twMarket.title`（整值） | `Where to Buy in Taiwan: Taiwan Market Prices (NT$)` | `Where to buy in Taiwan: Taiwan market prices (NT$)` | 其他段落標題（結論標題由 A13 一併改為 sentence case）皆為 sentence case；術語表「台灣市場價格＝Taiwan market prices (NT$)」 |
 | A2 | `en.json` `guide.levels.title`（整值） | `Skill Level Guide (for Self-Assessment)` | `Skill level guide (for self-assessment)` | 同上；術語表「實力分級／自評＝skill levels／self-assessment」 |
 | A3 | `en.json` `guide.serve.p1`（首句） | `You get only one serve attempt; there is no second attempt (unlike tennis).` | `You get only one serve attempt; unlike tennis, there is no second attempt.` | 括號後置讀起來突兀；沿用 attempt 避開規則書 Second Serve 術語（見 Decision「A3 沿用 attempt」） |
 | A4 | `en.json` `guide.scoring.tip`（句尾） | `though some events (such as double-elimination doubles and the USA Pickleball National Championships) may not.` | `though it is not allowed in some events (such as double-elimination doubles and the USA Pickleball National Championships).` | 規則書 15.C.2 是禁止；`may not` 可讀成「可能不」，中文原文是「不得採用」 |
@@ -173,8 +173,8 @@ propose 時以 grep 掃 `nextjs-pickball/`（排除 `node_modules`、`.next`、`
 
 ## Risks / Trade-offs
 
-- [Risk] `tour.carbonDesc` 加長（+9 字元）、`guide.brands.title` 改字，可能讓英文窄螢幕版面換行或溢出 → Mitigation：既有 E2E「英文互動體驗在窄螢幕不溢出」「英文首頁在窄螢幕不溢出」由 coordinator 合併前 gate 跑；失敗時回報 coordinator 決定，不在 apply 期間改版面。
-- [Risk] 精準替換的片段在檔內出現不只一次（例如 `on the roster page` 在兩個 key 各出現一次）→ Mitigation：以「key 路徑定位後在該值內替換」或含足夠前後文的片段替換，並以 `git diff main` 的行數核對（`en.json` 13 行、`questions.en.ts` 1 行）。
+- [Risk] `tour.carbonDesc` 加長（+9 字元）、`tour.fiberglassDesc` 加長（A14，+9 字元，仍比 carbon 短）、`guide.brands.title` 改字，可能讓英文窄螢幕版面換行或溢出 → Mitigation：既有 E2E「英文互動體驗在窄螢幕不溢出」「英文首頁在窄螢幕不溢出」由 coordinator 合併前 gate 跑；失敗時回報 coordinator 決定，不在 apply 期間改版面。
+- [Risk] 精準替換的片段在檔內出現不只一次（例如 `on the roster page` 在兩個 key 各出現一次）→ Mitigation：以「key 路徑定位後在該值內替換」或含足夠前後文的片段替換，並以 `git diff main` 的行數核對（`en.json` 13 行，§4 後 17 行；`questions.en.ts` 1 行）。
 - [Risk] `/roster page/i` 全檔掃描日後誤擋合理用法 → Mitigation：spec 已明文「SHALL NOT 出現 `roster page`」，屬刻意約束；指名單本身仍可用 roster。
 - [Risk] A12 量測方式與 openspec 不同 → Mitigation：以 openspec 1.17.0 自身的 `MarkdownParser.parseSpec` 對模擬封存後的主 spec 計算（496），封存後以 `validate --specs --strict` 實測。
 
@@ -222,7 +222,7 @@ propose 時以 grep 掃 `nextjs-pickball/`（排除 `node_modules`、`.next`、`
 ### 第 1 輪（2026-12-06，opus；CRITICAL 0／WARNING 1／SUGGESTION 5）
 
 - **W1**（ADDED 的「`guide.*.title` SHALL 用 sentence case」會被既有 `guide.conclusion.title` 違反）：採縮窄。ADDED 本文只點名 `guide.twMarket.title`、`guide.levels.title`；Non-Goals 更正並把 `guide.conclusion.title` 交 coordinator 列為後續候選。縮窄不增減 A 範圍，leader 自行處置；是否追加為 A13 由 coordinator 決定。
-- **S1**（ADDED 本文有適用全站、無法驗證的 SHALL）：採納。本文改為「下列英文文案」，台灣標示限定為 `tour.carbonDesc` 的價位等級描述與品牌段標題（本文 370 → 464 字，第 2 輪再改為 479 字，仍 ≤ 500）。`tour.fiberglassDesc`（`Affordable, durable, powerful`／「便宜、耐打、力道大」）是否也應標示 Taiwan 交 coordinator 判斷，本 change 不改。
+- **S1**（ADDED 本文有適用全站、無法驗證的 SHALL）：採納。本文改為「下列英文文案」，台灣標示限定為 `tour.carbonDesc` 的價位等級描述與品牌段標題（本文 370 → 464 字，第 2 輪再改為 479 字，仍 ≤ 500）。`tour.fiberglassDesc`（`Affordable, durable, powerful`／「便宜、耐打、力道大」）是否也應標示 Taiwan 交 coordinator 判斷，本 change 不改（後經 coordinator 第 2 輪裁決追加為 A14）。
 - **S2**（「恰好 1 次」前後不一致，mutation harness 照字面會卡住）：採納。design、tasks 1.2①、execution-plan d 統一為「在該 key 值內恰好 1 次；檔案層級替換須帶唯一定位的前後文」。
 - **S3**（新增用語列不完整）：採納。改列三種中文說法，並註明頁面標題仍為 Player Roster。
 - **S4**（A5 `Top global brands` 多了「頂尖」之意，可考慮 `Well-known global brands`；A6 `the most convenient place to buy` 與同句 `the main places to buy` 重複，可考慮 `the most convenient option`）：定稿屬 coordinator 裁定，依 Escalation 不自改，轉交 coordinator。

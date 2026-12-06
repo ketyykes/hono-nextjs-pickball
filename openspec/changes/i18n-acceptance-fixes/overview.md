@@ -2,9 +2,9 @@
 
 ## Scope
 
-修正 S1 全站驗收審出的十一處英文文案（只改英文、中文一字不動），並把一條超過 500 字的主 spec Requirement 縮短，讓 strict validate 的 warning 回到本批開始前的數量。
+修正 S1 全站驗收審出的十一處英文文案（coordinator 第 2 輪再追加 A13～A16 四項）（只改英文、中文一字不動），並把一條超過 500 字的主 spec Requirement 縮短，讓 strict validate 的 warning 回到本批開始前的數量。
 
-**Size**: medium — tasks 13 項（leader 與 Implementer 9 項、coordinator 4 項），落在 9～20 區間；但只動靜態文案，沒有程式邏輯、相依或架構變更。
+**Size**: medium — tasks 17 項（leader 與 Implementer 13 項、coordinator 4 項；§4 為第 2 輪追加），落在 9～20 區間；但只動靜態文案，沒有程式邏輯、相依或架構變更。
 **Frontend involved**: yes — 改的是 `/en` 各頁看得到的文字；版面與互動不變，只畫文字對照，不畫 UI 狀態圖。
 **DB schema touched**: no — 只有靜態翻譯檔。
 **Data migration**: no — 無既有資料需要轉換。
