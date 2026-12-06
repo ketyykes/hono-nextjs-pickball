@@ -66,7 +66,7 @@ Depends on: §2
   ① **全瀏覽器 gate 全綠**（chromium、firefox、webkit 三分片、mobile-chrome、mobile-safari 三分片、i18n、user-data、recording）；
   ② **i18n project 整組連跑兩次**（`--project=i18n`）皆全過，每跑完一次即從 list reporter 該列的 `(xx.xs)` 記下 `metadata.spec.ts:56` 的秒數（不依賴事後的 `results.json`）；
   ③ **webkit shard 3/3 連跑兩次**（`--project=webkit --shard=3/3`）皆全過；
-  ④ user-data project 0 failed（重試成功時不留輸出；若出現 `Failed after 2 attempt(s)` 代表連續兩次重設，照實記錄）。
+  ④ user-data project 0 failed（重試成功時不留輸出；若訊息為 `Failed after 2 attempt(s): …`，代表首次 ECONNRESET 後重試仍失敗，照實記錄冒號後的第二次錯誤（為 ECONNRESET 即連續兩次重設））。
   本 change 不跑 preview 矩陣（產品與建置設定零變動）。
   數字記入本 task 紀錄（coordinator 另寫回 runbook「各棒紀錄」）；design Open Questions 的觀察項若出現逾時，交 coordinator 決定處置
 - [ ] 3.6 verify（coordinator）：`/opsx:verify` 的 critical／warning／suggestion 全部處理後才封存（重跑最多四輪）

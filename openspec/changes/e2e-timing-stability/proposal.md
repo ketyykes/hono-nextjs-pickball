@@ -23,7 +23,7 @@ README「部署前手動檢查清單」要求推送前跑完整 E2E，但多個 
 
 ## Impact
 
-- **測試基礎設施修改**（皆為既有檔，逐檔理由見 design「既有測試檔變動清單」）：`nextjs-pickball/tests/e2e/i18n/metadata.spec.ts`（+1 行）、`nextjs-pickball/tests/e2e/specs/tour.spec.ts`（1 行）、`nextjs-pickball/tests/e2e/helpers/user-data.ts`（1 行）
+- **測試基礎設施修改**（皆為既有檔，逐檔理由見 design「既有測試檔變動清單」）：`nextjs-pickball/tests/e2e/i18n/metadata.spec.ts`（+1 行）、`nextjs-pickball/tests/e2e/specs/tour.spec.ts`（1 行）、`nextjs-pickball/tests/e2e/helpers/user-data.ts`（1 行替換＋JSDoc 1 行）
 - **產品程式碼**：零變動（`app/**`、`components/**`、`hooks/**`、`lib/**`、`messages/**`、`middleware.ts`、後端、核心套件皆不動）
 - **測試數**：單元測試不變（前端 254／1535、後端 29／240、核心 13／36）；`playwright test --list` 仍為 1019 tests in 50 files
 - **TDD**：三項皆屬 `tests/**` 測試基礎建設（`nextjs-pickball/CLAUDE.md` TDD 例外層），沒有產品行為可紅燈；以 regression guard／E2E 驗收（合併前 gate）驗證，不安排紅燈

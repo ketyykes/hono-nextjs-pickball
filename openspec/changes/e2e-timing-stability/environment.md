@@ -51,7 +51,7 @@ git -C /Users/m2_24gb/Desktop/project/nextjs-pickball branch -d change/e2e-timin
 
 ## 注意事項
 
-- 本 change 只改三個既有測試檔各一行（design「既有測試檔變動清單」），**無新相依、無 migration、不改產品程式碼、不新增或刪除 test**。
+- 本 change 只改三個既有測試檔各一行（另加一行 JSDoc 說明；design「既有測試檔變動清單」），**無新相依、無 migration、不改產品程式碼、不新增或刪除 test**。
 - 型別：`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball -r exec tsc --noEmit`（Stop hook 同款），以 exit code 為準，編輯器診斷不可信。
 - 重負載（全套 eslint、全套 vitest）一律雙鎖：`/tmp/lock-fast.sh nextjspickball "<說明>"` → `uptime` 確認 load < 20 → `python3 /Users/m2_24gb/Desktop/project/mini4wd/app/scripts/heavy.py --label nextjspickball -- <指令>` → `/tmp/heavy-lock.sh release nextjspickball`。
 - **實作期間不執行 E2E**（使用者指示）：只做 `playwright test --list`；執行由 coordinator 在合併前一次跑。

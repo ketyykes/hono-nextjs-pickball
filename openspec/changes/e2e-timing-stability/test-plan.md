@@ -20,7 +20,7 @@
 |-----------|----------|-----------|-----------|------|
 | 既有 test「英文各頁的標題為英文且不含中日韓字元，中文各頁維持原文」（`nextjs-pickball/tests/e2e/i18n/metadata.spec.ts:56`） | 多頁 metadata test 在整組 i18n project 執行下通過 | 預熱後 `--project=i18n` 整組連跑兩次 → 兩次皆 82 passed，此 test 無 `Test timeout of 30000ms exceeded`；每跑完一次即從 list reporter 該列的 `(xx.xs)` 記下秒數（不依賴事後的 `results.json`，`--list` 會覆寫它） | regression guard（L9 起整組 28～32 秒撞上限） | e2e |
 | 既有 test「首頁有 CTA 並能導向 /tour」（`nextjs-pickball/tests/e2e/specs/tour.spec.ts:31`） | 首頁 CTA 導向 /tour 在 WebKit 分片執行下通過 | 預熱後 `--project=webkit --shard=3/3` 連跑兩次 → 兩次皆全數通過（58 tests 中 skipped 數與基線相同），此 test 無 `toHaveURL` 逾時 | regression guard（多個 change 的 gate 在 WebKit 系 shard 3 偶發、chromium 亦曾發生，失敗點為此網址斷言） | e2e |
-| 既有 user-data project 全部 test（其中 7 個 spec 的 6 個經 `expectedUserHeaders()` 取標頭，含 `history-sync.spec.ts` 的 `seedCloudPlayers`；`scoreboard-sync.spec.ts` 不使用） | session 請求只對 ECONNRESET 重試 | 合併前 gate `--project=user-data` → 50 passed、0 failed；程式碼審查：`request.get("/api/session", { maxRetries: 1 })`，函式內無其他 try／catch 或重試迴圈。重試成功時不留輸出；若失敗訊息為 `Failed after 2 attempt(s)` 代表連續兩次重設，照實記錄 | regression guard（L9 gate 偶發 `read ECONNRESET`，無法在本機穩定重現） | e2e |
+| 既有 user-data project 全部 test（其中 7 個 spec 的 6 個經 `expectedUserHeaders()` 取標頭，含 `history-sync.spec.ts` 的 `seedCloudPlayers`；`scoreboard-sync.spec.ts` 不使用） | session 請求只對 ECONNRESET 重試 | 合併前 gate `--project=user-data` → 50 passed、0 failed；程式碼審查：`request.get("/api/session", { maxRetries: 1 })`，函式內無其他 try／catch 或重試迴圈。重試成功時不留輸出；若訊息為 `Failed after 2 attempt(s): …`，代表首次 ECONNRESET 後重試仍失敗，照實記錄冒號後的第二次錯誤（為 ECONNRESET 即連續兩次重設） | regression guard（L9 gate 偶發 `read ECONNRESET`，無法在本機穩定重現） | e2e |
 
 ### 指令驗收（實作期間，免跑 E2E）
 

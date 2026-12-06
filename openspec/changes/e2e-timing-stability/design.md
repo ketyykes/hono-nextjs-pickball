@@ -137,3 +137,10 @@ apply §1 重新查一次，確認與此一致。
   ② `metadata.spec.ts:56` 為該 test 且檔內無 `setTimeout`、`tour.spec.ts:38` 為 `await expect(page).toHaveURL(/\/tour$/);`、`helpers/user-data.ts:51` 為 `const response = await request.get("/api/session");`；`playwright.config.ts` 未設 test／expect／navigation 逾時（僅 webServer 120 秒），預設 30 秒與 5 秒成立；
   ③ `--list --project=webkit --shard=3/3` 與 `--project=mobile-safari --shard=3/3` 皆含 `tour.spec.ts:31`（各 58 tests in 6 files）；
   ④ Context7（`/websites/playwright_dev`，無 1.60.0 索引，取現行文件）：(a) `test.setTimeout` 在 test 內呼叫改變該 test 上限、0 為不限，預設 test 上限 30,000 毫秒，範例即 `test.setTimeout(120_000)`；(b) page assertion 的 `timeout` 為「Time to retry the assertion for in milliseconds. Defaults to `timeout` in `TestConfig.expect`」，expect 預設 5,000 毫秒；本機 `playwright/types/test.d.ts` 的 `toHaveURL` 有 `timeout?: number`；(c) `page.waitForURL` 的 `waitUntil` 預設 `load`，`timeout` 預設受 `navigationTimeout`／`setDefaultNavigationTimeout` 影響——不採用的取捨理由仍成立；(d) `APIRequestContext.get` 的 `maxRetries`（v1.46 起）「Currently only `ECONNRESET` error is retried. Does not retry based on HTTP response codes」，預設 0；未設 `failOnStatusCode` 時所有狀態碼皆回傳 response 物件、不 throw。本機 `@playwright/test` 1.60.0，`playwright-core/types/types.d.ts` 的 `get(` 選項含 `maxRetries?: number`；`coreBundle.js` 的 `_sendRequestWithRetries` 與上文「Context7 查證」所述一致（非 `ECONNRESET` 直接拋原錯誤、250 毫秒起倍增退避、超過次數拋 `Failed after N attempt(s)`）
+
+## Verify 處置紀錄
+
+### 第 1 輪（0／0／2）
+
+- S1（SUGGESTION）proposal Impact 寫 `user-data.ts`「1 行」、overview 與 environment 寫「三個測試檔各一行」，實際 `user-data.ts` 為 +2／−1（多一行 JSDoc）→ **已修正**：三處補記 JSDoc 一行。
+- S2（SUGGESTION）test-plan 與 tasks 3.5 ④ 把 `Failed after 2 attempt(s)` 解讀為「連續兩次重設」；依 Playwright 1.60.0 `_sendRequestWithRetries`，最後一次嘗試不論錯誤種類都包成此訊息 → **已修正**：改為「首次 ECONNRESET 後重試仍失敗，照實記錄冒號後的第二次錯誤」。

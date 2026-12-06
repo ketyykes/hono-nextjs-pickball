@@ -2,7 +2,7 @@
 
 ## Scope
 
-修掉合併前 E2E gate 反覆出現的三個計時假失敗：一條多頁導覽的 metadata test 撞 30 秒上限、首頁 CTA 導向 `/tour` 的網址斷言貼近 5 秒預設、取得預期帳號標頭的 `GET /api/session` 偶發 `ECONNRESET`。只改三個測試檔各一行，產品零變動。
+修掉合併前 E2E gate 反覆出現的三個計時假失敗：一條多頁導覽的 metadata test 撞 30 秒上限、首頁 CTA 導向 `/tour` 的網址斷言貼近 5 秒預設、取得預期帳號標頭的 `GET /api/session` 偶發 `ECONNRESET`。只改三個測試檔各一行（另加一行 JSDoc 說明），產品零變動。
 
 **Size**: small — 影響 1 個 capability（`dev-workflow`），tasks 少於 8 項實作步驟，無新依賴、無架構變更
 **Frontend involved**: no — 只改 E2E 測試與測試 helper，沒有使用者介面或互動變更
