@@ -36,17 +36,25 @@
 
 Depends on: §1
 
-- [ ] 2.1 regression guard（RED 前置）：依 design D3 修改既有測試——`nextjs-pickball/components/scoreboard/GameOverDialog.test.tsx` 第 38、48、60 行的「關閉」按鈕查詢改在 `[data-slot="dialog-footer"]` 範圍內；`nextjs-pickball/components/scoreboard/GameOverDialog.en.test.tsx` 的 `getFooterCloseButtons` 改為頁尾範圍查詢並改寫第 10～11 行註解；
+- [x] 2.1 regression guard（RED 前置）：依 design D3 修改既有測試——`nextjs-pickball/components/scoreboard/GameOverDialog.test.tsx` 第 38、48、60 行的「關閉」按鈕查詢改在 `[data-slot="dialog-footer"]` 範圍內；`nextjs-pickball/components/scoreboard/GameOverDialog.en.test.tsx` 的 `getFooterCloseButtons` 改為頁尾範圍查詢並改寫第 10～11 行註解；
   `nextjs-pickball/tests/e2e/specs/scoreboard-binding.spec.ts:574` 與 `nextjs-pickball/tests/e2e/user-data/round-sync.spec.ts:198` 改為 `page.getByRole("dialog").locator('[data-slot="dialog-footer"]').getByRole("button", { name: "關閉" })`。
   兩個 GameOverDialog 測試檔改動前後皆綠（照實寫「加入即綠」）；E2E 只做 `--list`（數量不變）。commit（`test:`）
-- [ ] 2.2 RED（真紅燈）：新增 `nextjs-pickball/components/ui/dialog.test.tsx`，it「中文語系的對話框關閉鈕名稱為關閉」與「英文語系的對話框關閉鈕名稱為 Close」（斷言見 test-plan）。執行該檔：中文 it 必須紅（名稱為「關閉」的按鈕為 0 個），英文 it 綠（regression guard，照實寫）。記下失敗摘要。commit（`test:`）
-- [ ] 2.3 GREEN：`messages/zh-TW.json` 與 `messages/en.json` 新增頂層 `ui`：`{ "dialog": { "close": "關閉" } }`／`{ "dialog": { "close": "Close" } }`；
+  - 紀錄：regression guard，加入即綠——兩個 GameOverDialog 測試檔改前改後皆 2 檔 10 測試綠；兩個 E2E 只做 `--list`（數量不變）。commit `fd33a143`
+- [x] 2.2 RED（真紅燈）：新增 `nextjs-pickball/components/ui/dialog.test.tsx`，it「中文語系的對話框關閉鈕名稱為關閉」與「英文語系的對話框關閉鈕名稱為 Close」（斷言見 test-plan）。執行該檔：中文 it 必須紅（名稱為「關閉」的按鈕為 0 個），英文 it 綠（regression guard，照實寫）。記下失敗摘要。commit（`test:`）
+  - 紀錄：真紅燈——「中文語系的對話框關閉鈕名稱為關閉」`TestingLibraryElementError: Unable to find an accessible element with the role "button" and name "關閉"`（1 failed／1 passed）；英文 it 為 regression guard（加入即綠）。leader 以 `git show ccbf5871^:` 還原 `dialog.tsx` 與兩個翻譯檔重放，同樣紅。commit `b7784a45`
+- [x] 2.3 GREEN：`messages/zh-TW.json` 與 `messages/en.json` 新增頂層 `ui`：`{ "dialog": { "close": "關閉" } }`／`{ "dialog": { "close": "Close" } }`；
   `nextjs-pickball/components/ui/dialog.tsx` 的 `DialogContent`、`DialogFooter` 各以 `useTranslations("ui.dialog")` 取 `t("close")` 取代兩處 `Close`，檔頭加一行註解說明關閉文字取自翻譯檔（重跑 shadcn add 會覆寫）。
   執行 `dialog.test.tsx`、兩個 GameOverDialog 測試檔、`messages/messages.test.ts`、`i18n/hardcodedHan.test.ts` 皆綠。commit（`feat:`）
-- [ ] 2.4 RED（真紅燈）：`nextjs-pickball/i18n/client-namespaces.test.ts` 的 `matchmaker` 期望陣列末尾加 `"ui"`（it 名稱不變）；`nextjs-pickball/i18n/client-namespaces-scoreboard.test.ts` 期望改為 `["sync", "scoreboard", "recording", "ui"]`、it 名稱改為「scoreboard 範圍恰為 sync、scoreboard、recording 與 ui，其他範圍不含 scoreboard 與 recording」。執行兩檔必須紅，記下失敗摘要。commit（`test:`）
-- [ ] 2.5 GREEN：`nextjs-pickball/i18n/client-namespaces.ts` 的 `matchmaker` 末尾加 `"ui"`、`scoreboard` 改為 `["sync", "scoreboard", "recording", "ui"]`，並同步兩段範圍註解（說明 `ui` 給對話框關閉鈕）。執行 `i18n/client-namespaces.test.ts`、`i18n/client-namespaces-scoreboard.test.ts`、`messages/messages.test.ts` 皆綠。commit（`feat:`）
-- [ ] 2.6 E2E 驗收（合併前 gate）：新增 `nextjs-pickball/tests/e2e/i18n/dialog-close.spec.ts`，test「參賽者頁對話框右上角的關閉鈕依語系命名」與「英文計分板結束對話框右上角的關閉鈕為英文」（斷言見 test-plan；文案一律取自 `@/messages/en.json`、`@/messages/zh-TW.json`）。不執行；tsc exit 0、ESLint 0 errors、`--list` 的 i18n project 增加 2。commit（`test(e2e):`）
-- [ ] 2.7 REFACTOR：檢查 2.1 兩個 GameOverDialog 測試檔的頁尾定位寫法是否一致、`dialog.tsx` 兩處 hook 是否可再簡化（不得改 shadcn 結構）；無壞味道註記 skipped
+  - 紀錄：`dialog.test.tsx`、兩個 GameOverDialog 測試、`messages.test.ts`、`hardcodedHan.test.ts` 共 5 檔 23 測試綠。commit `ccbf5871`
+- [x] 2.4 RED（真紅燈）：`nextjs-pickball/i18n/client-namespaces.test.ts` 的 `matchmaker` 期望陣列末尾加 `"ui"`（it 名稱不變）；`nextjs-pickball/i18n/client-namespaces-scoreboard.test.ts` 期望改為 `["sync", "scoreboard", "recording", "ui"]`、it 名稱改為「scoreboard 範圍恰為 sync、scoreboard、recording 與 ui，其他範圍不含 scoreboard 與 recording」。執行兩檔必須紅，記下失敗摘要。commit（`test:`）
+  - 紀錄：真紅燈——兩檔各 1 failed（期望陣列含 `ui`，實際無）。leader 以 `git show f695014c^:nextjs-pickball/i18n/client-namespaces.ts` 還原重放，2 failed。commit `094d47c1`
+- [x] 2.5 GREEN：`nextjs-pickball/i18n/client-namespaces.ts` 的 `matchmaker` 末尾加 `"ui"`、`scoreboard` 改為 `["sync", "scoreboard", "recording", "ui"]`，並同步兩段範圍註解（說明 `ui` 給對話框關閉鈕）。執行 `i18n/client-namespaces.test.ts`、`i18n/client-namespaces-scoreboard.test.ts`、`messages/messages.test.ts` 皆綠。commit（`feat:`）
+  - 紀錄：三檔 8 測試綠。commit `f695014c`
+- [x] 2.6 E2E 驗收（合併前 gate）：新增 `nextjs-pickball/tests/e2e/i18n/dialog-close.spec.ts`，test「參賽者頁對話框右上角的關閉鈕依語系命名」與「英文計分板結束對話框右上角的關閉鈕為英文」（斷言見 test-plan；文案一律取自 `@/messages/en.json`、`@/messages/zh-TW.json`）。不執行；tsc exit 0、ESLint 0 errors、`--list` 的 i18n project 增加 2。commit（`test(e2e):`）
+  - 紀錄：E2E 驗收（合併前 gate），未執行、不宣稱紅燈；tsc exit 0、ESLint 0 errors；`--list` 1019 → 1021（i18n 82 → 84）。commit `c278f0bf`
+  - A 組審查：Stage 1（sonnet）PASS（7 項全過）；Stage 2（opus）PASS（8 項全過，獨立 mutation 5 次全部轉紅：dialog 兩處、範圍兩處、GameOverDialog 頁尾文字），無必修項
+- [x] 2.7 REFACTOR：檢查 2.1 兩個 GameOverDialog 測試檔的頁尾定位寫法是否一致、`dialog.tsx` 兩處 hook 是否可再簡化（不得改 shadcn 結構）；無壞味道註記 skipped
+  - 紀錄：skipped——兩檔皆以 `querySelector('[data-slot="dialog-footer"]')`＋`within(footer)` 定位，單複數 helper 差異源於呼叫端（英文檔有 `toHaveLength(1)` 與兩種名稱）；`dialog.tsx` 兩處 hook 分屬兩個函式元件，不可共用。無改動、無 commit；REFACTOR 無 diff，Stage 2 結論沿用 A 組 Stage 2（checklist 1、2 已就這兩點判 PASS）
 
 ## 3. 對戰分配五頁的頁面標題（i18n）
 
