@@ -69,9 +69,11 @@ Depends on: §2（3.5～3.8 另須等 §4 完成）
   - 紀錄（HEAD `3abd0d2f`）：`openspec validate i18n-acceptance-fixes --strict` 為 valid；暫存副本 `/tmp/r2-sim2` 實跑 `openspec archive` 後 `validate --specs --strict` WARNING 164（主 repo 現為 165），只有 `pickleball-guide-page` 9 → 8、其他 capability 不變；openspec parser 量測「首頁的英文語系呈現」本文 496、「英文文案與中文原意及站內稱呼一致」本文 479。
   - 勾選數對照 `git log main..HEAD`：勾選 9 項（1.1～1.2、2.1～2.3、3.1～3.4），對應 commit——propose `4bd8779c`、1.1～1.2 `3ca0bf7c`、2.1 `ebefb33f`、2.2 `3abd0d2f`、2.3 skipped（無 commit）、3.1～3.4 為本 commit；3.5～3.8 留給 coordinator。
   - Final Code Review（opus）：PASS，無必修。the Players page 在 `en.json` 5 處一致、其餘 roster 皆指名單本身；`serve.p1` 符合 R1 守門；`score-04` 新句尾與中文、`serve.p3`、`scoring.p1`、`score-01` 一致；`scoring.tip` 文法正確；三個標題的渲染元件無長度或大小寫相依；`carbonDesc` 手機卡片估算 2 行仍在 `h-[120px]` 內（以 E2E 窄螢幕 gate 為準）；新測試 helper 與既有守門一致、無矛盾；diff 13 檔皆在範圍內；ADDED／MODIFIED 與實作一致。非阻擋建議：`findKeysMatching` 與 `tw-market-label.test.ts` 的 `collectStrings` 功能重疊（repo 慣例各檔自帶 helper，維持現狀）。範圍外觀察見 design「Open Questions／交 coordinator」。Final 自述一次單檔測試指令誤加 `cd` 到主 repo 目錄（無狀態變動）。
-- [ ] 3.5 E2E 驗收（合併前 gate）：coordinator 在 verify 收斂後的最新 HEAD 雙鎖跑全瀏覽器 gate；本 change 不新增 E2E，重點為零迴歸——`i18n` project 的 `guide.spec.ts`、`tour.spec.ts`、`matchmaker-play.spec.ts` 全綠，英文窄螢幕不溢出的測試全綠
+- [x] 3.5 E2E 驗收（合併前 gate）：coordinator 在 verify 收斂後的最新 HEAD 雙鎖跑全瀏覽器 gate；本 change 不新增 E2E，重點為零迴歸——`i18n` project 的 `guide.spec.ts`、`tour.spec.ts`、`matchmaker-play.spec.ts` 全綠，英文窄螢幕不溢出的測試全綠
+  - 紀錄：HEAD `e0d90738`（其後只改文件），雙鎖、預熱：chromium 175 passed；mobile-chrome 172 passed／3 skipped；firefox 162 passed／13 skipped；user-data 50 passed；recording 12 passed；webkit 三份 54＋50＋58、mobile-safari 三份 54＋50＋58 passed（skipped 5＋8）。i18n 兩次 81 passed／1 failed，皆為 `metadata.spec.ts:56`「英文各頁的標題…」30 秒逾時（無斷言失敗）。診斷（同條件、預熱、load 11～14）：單獨跑 main 4.2s／本分支 4.9s；整個 i18n project 一起跑 main 31.8s **失敗**、本分支 28.7s 通過（82 passed）。判定為 main（L9 起）既有的順序相關計時問題（L8 3.4s → L9 19.5s），非本 change 迴歸，列 runbook 後續候選；本分支最終 HEAD 的 i18n 已有一次全綠
 - [ ] 3.6 preview 矩陣（coordinator）：在最終 HEAD 跑 preview（workerd）curl 矩陣；勘誤內容：`/en` 的 HTML 含 `Where to buy in Taiwan: Taiwan market prices (NT$)`、`it is not allowed in some events`、不含 `may not.`；`/en/tour` 含 `mid-to-high price in Taiwan`、`Affordable in Taiwan`；`/en` 另含 `Conclusion: key decisions from rules to gear`、`Well-known global brands`、`the most convenient option`；`/` 與 `/tour` 的中文內容不變
-- [ ] 3.7 verify（coordinator）：`/opsx:verify` 的 critical／warning／suggestion 全部處理後才封存
+- [x] 3.7 verify（coordinator）：`/opsx:verify` 的 critical／warning／suggestion 全部處理後才封存
+  - 紀錄：verify 第 1 輪 0／0／2：S1 Scenario 標題與 it 名稱逐字一致（`d34a5fba`）、S2 維持 A16 定稿不改；收斂。處置見 design「Verify 處置紀錄」
 - [ ] 3.8 合併封存（coordinator）：合併後 archive，封存後實測 `DO_NOT_TRACK=1 openspec validate --specs --strict` 的 WARNING 總數為 164、無 capability 增加
 
 ## 4. coordinator 第 2 輪追加：A13～A16（只改英文）
