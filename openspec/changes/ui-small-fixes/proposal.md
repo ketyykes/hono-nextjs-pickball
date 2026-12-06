@@ -8,7 +8,7 @@
 
 - **對話框關閉鈕依語系**：`nextjs-pickball/components/ui/dialog.tsx` 的 `DialogContent` 右上角關閉鈕（sr-only 文字）與 `DialogFooter` 的 `showCloseButton` 按鈕改用 next-intl 取 `ui.dialog.close`（中文「關閉」、英文 `Close`）；新增 server／client 共用的 `ui` namespace，登記到用到對話框的 `CLIENT_NAMESPACES.matchmaker` 與 `CLIENT_NAMESPACES.scoreboard`。
 - **`/tour` 320px 寬版面**：只在視窗寬度小於 375px 時（Tailwind `max-[375px]:`）縮小五個 stage 的圖與六個 stage 的標題字級、間距（材質 stage 為卡片、無圖），保留「跳過」按鈕的區域；375px 以上版面一律不變。
-- **對戰分配五頁的頁面標題**：`/matchmaker`、`/matchmaker/players`、`/matchmaker/history`、`/matchmaker/stats`、`/matchmaker/data` 依語系輸出 `<頁名> | 匹克球指南`／`<Page Name> | Pickleball Guide`。兩個 client page 由新增的區段 layout（`players/layout.tsx`、`stats/layout.tsx`）與既有 `matchmaker/layout.tsx` 承載 `generateMetadata`；兩語系仍為靜態產出（●）。
+- **對戰分配五頁的頁面標題**：`/matchmaker`、`/matchmaker/players`、`/matchmaker/history`、`/matchmaker/stats`、`/matchmaker/data` 依語系輸出 `<頁名> | 匹克球指南`／`<Page Name> | Pickleball Guide`。三個 client page（對戰頁、參賽者頁、統計頁）由既有 `matchmaker/layout.tsx` 與新增的 `players/layout.tsx`、`stats/layout.tsx` 承載 `generateMetadata`；兩語系仍為靜態產出（●）。
 - **連帶的既有測試調整**：右上角關閉鈕在中文也叫「關閉」後，與比賽結束對話框頁尾的「關閉」同名——`GameOverDialog` 兩個單元測試與兩個 E2E 改以頁尾範圍定位；`metadata.spec.ts` 的頁數由 5 增為 10，test 上限由 120 秒調為 240 秒（`dev-workflow` 既有 Requirement 寫明 120 秒，以 MODIFIED 同步）。
 - 中文可見文字除新增的五個頁面標題與「關閉」外逐字不變；沒有 **BREAKING** 變更。
 
