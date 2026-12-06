@@ -35,14 +35,20 @@
 
 Depends on: §1
 
-- [ ] 2.1 RED（regression guard）：依 design D5 修改五個逐 change 守門測試——`nextjs-pickball/i18n/hardcoded-han-core.test.ts:32`、`hardcoded-han-guide.test.ts:53`、`hardcoded-han-matchmaker-data.test.ts:27`、`hardcoded-han-quiz.test.ts:40`、`hardcoded-han-scoreboard.test.ts:35` 的 `item.removeIn === "<id>"` 改為 `item.removeIn !== null`，期望值與 it 名稱不變；
+- [x] 2.1 RED（regression guard）：依 design D5 修改五個逐 change 守門測試——`nextjs-pickball/i18n/hardcoded-han-core.test.ts:32`、`hardcoded-han-guide.test.ts:53`、`hardcoded-han-matchmaker-data.test.ts:27`、`hardcoded-han-quiz.test.ts:40`、`hardcoded-han-scoreboard.test.ts:35` 的 `item.removeIn === "<id>"` 改為 `item.removeIn !== null`，期望值與 it 名稱不變；
   `nextjs-pickball/i18n/hardcodedHan.test.ts` 刪除 `VALID_REMOVE_IN`（第 28～37 行），第 195～197 行改為 ``expect(item.removeIn, `${item.path} 應為永久項目`).toBeNull()``。
   執行六檔：改動前後皆綠（照實寫「加入即綠」，記下檔數／測試數）；tsc exit 0。commit（`test:`）
-- [ ] 2.2 GREEN：依 design D5，`nextjs-pickball/i18n/hardcoded-han-allowlist.ts` 刪除 `I18nChangeId`，`HardcodedHanAllowance.removeIn` 型別改為 `null` 並改寫其 JSDoc；資料陣列不動（`git diff` 該檔只在型別宣告區）。
+  - 紀錄：regression guard，加入即綠——六檔 11 測試全綠（未宣稱紅燈）；tsc exit 0、ESLint 0 errors。commit `d24ec291`
+- [x] 2.2 GREEN：依 design D5，`nextjs-pickball/i18n/hardcoded-han-allowlist.ts` 刪除 `I18nChangeId`，`HardcodedHanAllowance.removeIn` 型別改為 `null` 並改寫其 JSDoc；資料陣列不動（`git diff` 該檔只在型別宣告區）。
   執行 test-plan 指令驗收「change id 已清除」無輸出、tsc exit 0；`nextjs-pickball/i18n/` 下全部 `hardcoded*` 測試與 `hardcodedHan.test.ts` 皆綠。commit（`refactor:`）
-- [ ] 2.3 RED（不適用 TDD）：確立 `nextjs-pickball/i18n/core-error-messages.test.ts` 現況全綠（記下測試數），作為 2.4 的對照
-- [ ] 2.4 GREEN：依 design D9，`toSample` 加 `index: number` 參數與 JSDoc 一句，拋錯訊息改為 `` `第 ${index} 則樣本必須是核心的失敗結果` ``；`results.map(toSample)` 與 it 不變。執行該檔全綠、測試數與 2.3 相同；ESLint 0 errors。commit（`test:`）
-- [ ] 2.5 REFACTOR：檢查五個逐 change 測試改寫後是否與同檔既有 `removeIn !== null` 斷言重複到可合併（不得刪 it、不得改名）；無壞味道註記 skipped
+  - 紀錄：「change id 已清除」grep 無輸出；`git diff -U0` 該檔不含 `path:` 行；tsc exit 0；`nextjs-pickball/i18n/` 整目錄 23 檔 44 測試綠。commit `43d019e4`
+- [x] 2.3 RED（不適用 TDD）：確立 `nextjs-pickball/i18n/core-error-messages.test.ts` 現況全綠（記下測試數），作為 2.4 的對照
+  - 紀錄：不適用 TDD——1 檔 3 測試全綠
+- [x] 2.4 GREEN：依 design D9，`toSample` 加 `index: number` 參數與 JSDoc 一句，拋錯訊息改為 `` `第 ${index} 則樣本必須是核心的失敗結果` ``；`results.map(toSample)` 與 it 不變。執行該檔全綠、測試數與 2.3 相同；ESLint 0 errors。commit（`test:`）
+  - 紀錄：1 檔 3 測試全綠（與 2.3 相同）；ESLint 0 errors、tsc exit 0。commit `5d7de454`
+- [x] 2.5 REFACTOR：檢查五個逐 change 測試改寫後是否與同檔既有 `removeIn !== null` 斷言重複到可合併（不得刪 it、不得改名）；無壞味道註記 skipped
+  - 紀錄：skipped——`hardcoded-han-core.test.ts`、`-scoreboard.test.ts` 同 it 內已有「本區段項目 `removeIn !== null` 為空」的斷言，改寫後那一行是全清單版本，範圍不同；合併須刪斷言，與「不刪 it、不改名」衝突。無改動、無 commit
+  - A 組審查：Stage 1（sonnet）PASS（4 項全過，自跑 grep 無輸出、tsc exit 0、9 檔 17 測試綠）；Stage 2（opus）PASS（5 項全過，無必修；建議 S1、S2 為 `hardcoded-han-allowlist.ts` 的 `path` JSDoc 與陣列上方註解偏歷史描述，不在本 change 範圍，記入 design Open Questions 6）
 
 ## 3. 整理項與英文頁 console 檢查（B 組）
 

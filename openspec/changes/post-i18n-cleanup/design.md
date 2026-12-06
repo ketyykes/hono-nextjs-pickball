@@ -205,6 +205,7 @@
 3. **（propose 已確認）D2 JSDoc 對應的翻譯 key**：以 `messages/zh-TW.json` 逐字比對，四個保留常數的中文值分別等於 `matchmakerLabels.notOnRoster`、`matchStage.controls.timerLocked`、`matchStage.timer.expiredMessage`、`matchmakerLabels.draw`；apply §1.2 只需重跑同一比對確認未變。
 4. **（合併前 gate 再判）D7 白名單**：propose 預期不需要白名單；gate 若出現非產品錯誤而加入白名單，條目與理由記在此處。
 5. **（apply §1.2 已確認，2026-12-07，HEAD `ed255422`）對齊 main 與重新查證**：① `git log bce9ba37..main` 無新 commit；② Context 表與「既有測試檔變動清單」行號、原文全部相符（`ServeIndicator.tsx` 第 1 行為 import、無 directive；`hardcoded-han-allowlist.ts:2-10`；`hardcodedHan.test.ts:28-37`、`:195-197`；五個逐 change 測試 `:32`、`:53`、`:27`、`:40`、`:35`；`core-error-messages.test.ts:108`、`:152`；`guide.spec.ts:50`、`:146-149`；`tour.spec.ts:59`、`:292-295`；`matchmaker-data-transfer.spec.ts:5-9`；`matchmaker-score.test.ts:254`、`:287`、`:312`、`:342`、`:364` 皆為 `expect(result.kind).toBe("conflict")`、`:535` 為 `expect(noRound.status).toBe(409)`；`nextjs-pickball/CLAUDE.md:144`）；③ 4 個常數 grep 只剩 `labels.ts` 定義處（全 repo 排除封存目錄另只見 runbook 與本 change artifact）；四個保留常數與 `matchmakerLabels.notOnRoster`、`matchStage.controls.timerLocked`、`matchStage.timer.expiredMessage`、`matchmakerLabels.draw` 逐字相同；④ `removeIn === "` 恰為五處。無不符
+6. **（apply A 組 Stage 2 建議，未處理，交 coordinator 判斷是否列暫緩）**：`nextjs-pickball/i18n/hardcoded-han-allowlist.ts` 第 2 行 `path` 的 JSDoc 仍寫「以 / 結尾為目錄前綴」（比對函式仍支援此語意，但與最終狀態「`path` SHALL NOT 以 `/` 結尾」並列易誤讀）、第 10 行陣列上方註解「各 change 翻譯完成後刪除對應項目」已屬歷史描述。design D5 只定稿 `removeIn` 的 JSDoc，本 change 不改；`followup-runbook-f1-f4.md` 第 89 行的待辦由 coordinator 於封存時更新
 
 ## Verify 處置紀錄
 
