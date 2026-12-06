@@ -9,7 +9,7 @@
 > **每完成一棒（合併、刪分支、或中斷）就把狀態寫回本檔並 commit**（使用者硬性要求；
 > 跨 session 唯一的狀態來源就是本檔）。全部完成後依「歸檔不刪除」慣例搬到 `docs/` 並於頁首標註。
 
-## 狀態快照（最後更新 2026-12-06，**L1～L8、R1 完成；下一棒 L9**）
+## 狀態快照（最後更新 2026-12-06，**L1～L9、R1 完成；下一步 S1**）
 
 | 項目 | 值 |
 |---|---|
@@ -19,8 +19,8 @@
 | 開工 | 使用者 2026-12-04 指示「先做 S0 即可」；同日稍晚以 `/goal` 指示「完成這份手冊」＝**明示開工，L1～L9、S1 一路執行** |
 | S0 spike | **完成（2026-12-04）**，結果見「S0 結果」；`spike/i18n-routing` 分支已刪除 |
 | propose | Wave 1（L1）完成；Wave 2（L2、L3）propose 完成（`b9a79d2`，各兩輪審查）；Wave 3（L4～L9）propose 完成（各兩輪審查＋術語整合＋跨棒交叉檢查，見「Wave 3 交叉檢查與裁定」） |
-| apply | L1 完成（`cecb1d8`／`f918806`）；L2 完成（合併 `487d4fb`、封存見各棒紀錄，2026-12-05，含 L1 的 OpenNext 迴歸修正，`main` 已無此迴歸）；L3 完成（合併 `99ddad7`、封存 `59d20f2`，2026-12-05）；L4 完成（合併 `3446e89`、封存 `eb7990d`，2026-12-05）；L5 完成（合併 `0473c9f`、封存 `9779fa0`，2026-12-05）；L6 完成（合併 `bf906d7d`、封存 `5bc659cc`，2026-12-05）；L7 完成（合併 `423e2979`、封存 `175cfb16`，2026-12-06）；L8 完成（合併 `fae43705`、封存 `730cda74`，2026-12-06）；**R1 內容勘誤**（使用者 2026-12-06 追加）完成（合併 `0d0b674d`、封存 `d64b5900`，2026-12-06） |
-| `main` 品質基線 | 2026-12-06 R1 合併後實測，見「`main` 品質基線」 |
+| apply | L1 完成（`cecb1d8`／`f918806`）；L2 完成（合併 `487d4fb`、封存見各棒紀錄，2026-12-05，含 L1 的 OpenNext 迴歸修正，`main` 已無此迴歸）；L3 完成（合併 `99ddad7`、封存 `59d20f2`，2026-12-05）；L4 完成（合併 `3446e89`、封存 `eb7990d`，2026-12-05）；L5 完成（合併 `0473c9f`、封存 `9779fa0`，2026-12-05）；L6 完成（合併 `bf906d7d`、封存 `5bc659cc`，2026-12-05）；L7 完成（合併 `423e2979`、封存 `175cfb16`，2026-12-06）；L8 完成（合併 `fae43705`、封存 `730cda74`，2026-12-06）；**R1 內容勘誤**（使用者 2026-12-06 追加）完成（合併 `0d0b674d`、封存 `d64b5900`，2026-12-06）；L9 完成（合併 `f8da42de`、封存 `aac297d5`，2026-12-06） |
+| `main` 品質基線 | 2026-12-06 L9 合併後實測，見「`main` 品質基線」 |
 | push | 本批全程不 push（D3）；由使用者決定何時 push |
 | 終點 | 使用者 2026-12-04 指示：**做到 push 前為止**；**S1 由 coordinator 代驗**（含英文文案審查），不等使用者瀏覽 `/en` |
 | E2E 時機 | 使用者 2026-12-05 指示：**E2E 只在合併前跑一次全瀏覽器 gate**，實作期間不跑（原因：整個過程太慢）。細則見「verify 規則」3、4 與「標準流程」5a。L1 的 leader 當時已在執行，實作階段沿用舊規則；自 L1 的 coordinator 驗證階段起適用 |
@@ -621,6 +621,8 @@ change/<change-id> 分支上，依 /opsx:apply 流程與該 change 的 execution
 
 ## 術語表（初稿，L1、L2 propose 時以實際文案校正；之後只增不改，改動需記入各棒紀錄）
 
+> 歸檔後本節仍為現行術語表，可追加（root `CLAUDE.md`「新增使用者可見文案」第 5 點）；新術語先列在該 change design 的「新增翻譯用語」，合併時追加到本節。
+
 | 中文 | 英文 | 備註 |
 |---|---|---|
 | 匹克球 | pickleball | 小寫，句首才大寫 |
@@ -882,6 +884,10 @@ change/<change-id> 分支上，依 /opsx:apply 流程與該 change 的 execution
 > 每棒合併後重量一次，數字只能增加不能減少（skipped 數不變）。
 
 ```
+（2026-12-06 L9 合併後於 main@f8da42de（封存 aac297d5 實測）：前端 253 檔／1530 測試、後端 29／240、核心 13／36；E2E 1019 tests／50 files
+ （chromium／firefox／webkit／mobile-chrome／mobile-safari 各 175、user-data 50、recording 12、i18n 82）；tsc 三段 exit 0；lint 0／3；
+ validate --all 24/24、--strict 0 ERROR／165 WARNING（封存前 168）；7 個觸及 capability 零重複標題）
+
 （2026-12-06 R1 合併後於 main（最終 HEAD e8af883a 實測）：前端 245 檔／1510 測試、後端 29／240、核心 13／36；E2E 986 tests（i18n 61、recording 11）；
  tsc 三段 exit 0；lint 0／3；validate --specs --strict 1 passed／23 failed 皆 warning（同 L8）；build 路由表與 L8 後相同）
 
@@ -1051,6 +1057,15 @@ spec       validate --all --strict：1 passed／23 failed（皆 warning；基線
 
 （每棒完成後追加：合併與封存的 commit、tasks 數、測試數、verify 各輪數字、遺留事項。）
 
+### L9 i18n-launch（2026-12-06 完成）
+
+- apply 由 opus leader 執行（第一個 leader 脈絡將盡時於 `659807f2` 乾淨停止，續派 leader 完成 E／F 組）。新增語系切換鈕 `LocaleSwitcher`（原生 `<a>`，整頁載入；`i18n/locale-switch.ts`、`i18n/locale-names.ts`）、`/en` 移除 noindex、hreflang 與 `og:locale`；`ReloadOnPathnameChange` 改用原始 `usePathname`（帶理由的 lint 例外）；允許清單收斂為最終狀態。新增 E2E：`specs/navbar-locale-switcher`、`i18n/{locale-switcher,seo,no-cjk}`、`recording/i18n-locale-switch`、`user-data/locale-switch`。既有測試檔只改授權的 7 個。
+- 合併 `f8da42de`；archive 為 `openspec/changes/archive/2026-12-06-i18n-launch/`（封存 `aac297d5`）；tasks 45／45。主 spec 觸及 `i18n`、`site-navbar`、`dev-workflow`、`quiz`、`scoreboard`、`tour-experience`、`api-connectivity`（+9／~9／−1，REMOVED「英文版上線前不進搜尋索引」）。
+- 測試：前端 245／1510 → 253／1530；後端、核心不變；E2E 986 → 1019。
+- **verify 兩輪：0／3／8 → 0／0／1（收斂）**，全部處理。W1 dev-workflow 的改寫方向敘述（`/` 改寫到 `/zh-TW`、`/en` 不改寫）；W2 三條 E2E 點切換鈕前先等登入連結（hydration 訊號）；W3 封存判準改為「不惡化」。S1（`site-navbar` 括註）延後，見後續候選；第 2 輪 S-1 統一 `specs/` 目錄用語。
+- 全瀏覽器 gate：11 段一次全綠（navbar 相關 spec 五個瀏覽器全過）；user-data 首跑 2 條在第一個 `request.get("/api/session")` 收到 `ECONNRESET`（未進入斷言）。本棒未動 `/api` 轉發路徑，預熱後同條件對照 main 49 ×2、本分支 50 ×2 全過，判定環境性（見後續候選）。repeat-each（webkit／mobile-safari ×30，三條）分支 90／90、main 60／60。preview 矩陣 11.4 ①～⑥ 全符（22 頁、404、307、切換鈕 `href`）。
+- 對照 main 改用 APFS 複本 `/tmp/pickball-main`（`cp -cR`），主資料夾不切分支（使用者要求避免切分支期間誤改）。
+
 ### R1 guide-quiz-rules-corrections（2026-12-06 完成）
 
 - 使用者 2026-12-06 追加（明確授權改中文、中英同步）。propose 由 opus 撰寫，coordinator 裁決 6 項（含 `serve.p1` 首句「下手方式」限定凌空發球；`serve.title`、結論卡不改），提案審查兩輪 2／3／5 → 0／1／1。
@@ -1175,6 +1190,8 @@ spec       validate --all --strict：1 passed／23 failed（皆 warning；基線
 - **英文頁 E2E 的 console 檢查只看 `MISSING_MESSAGE`**（`tests/e2e/i18n/{guide,tour}.spec.ts`）：可改為斷言 console 無任何 error 並以白名單排除已知雜訊（L7 verify 第 4 輪 S2）。
 - `I18nChangeId` 聯集與 `hardcodedHan.test.ts` 的 `VALID_REMOVE_IN` 裡已封存的 change id（如 `i18n-site-shell`）可一併清除（需動既有測試，L2 未做）。
 - OpenNext 靜態資源快取為唯讀：日後若加 revalidate／ISR 頁面，需改用 R2（要建遠端資源，另開 change）。
+- **`site-navbar` 主 spec 括註未隨切換鈕更新**（L9 verify 第 1 輪 S1 延後）：括註改為「（header 內層容器中緊接在 `<nav>` 之後的元素，即帳號入口；其後的語系切換鈕不在此列）」。
+- **user-data E2E 偶發 `ECONNRESET`**（L9 gate）：`seedCloudPlayers` 的第一個 `request.get("/api/session")` 偶爾在 dev server 收到連線重設，每次落在不同測試；預熱後未重現。可考慮在 helper 對 `ECONNRESET` 重試一次，或查 Next dev server 的 keep-alive 行為（需動既有 helper，另開 change）。
 - sitemap、robots、Open Graph 圖片與 `metadataBase`。
 - 第三種語系（架構已可容納，只需新增 `messages/<locale>.json` 與資料模組）。
 - 依瀏覽器語言自動導向（若 D2 採建議值而日後想開）。
