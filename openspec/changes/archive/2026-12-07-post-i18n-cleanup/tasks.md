@@ -121,4 +121,5 @@ Depends on: §5
   - 紀錄：不執行——6.4 路由表與 F2 封存紀錄完全相同，依本 task 規則預設不跑
 - [x] 6.8 verify（coordinator）：`/opsx:verify` 的 critical／warning／suggestion 全部處理後才封存（重跑最多四輪），各輪數字記入本 task，處置記入 design「Verify 處置紀錄」
   - 紀錄：verify 四輪（critical／warning／suggestion）：第 1 輪 0／1／2、第 2 輪 0／1／2、第 3 輪 0／0／1、第 4 輪 0／0／0，處置 commit `5577da03`、`7b279109`、`104b02bc`、`ed24983b`，逐項處置見 design「Verify 處置紀錄」
-- [ ] 6.9 合併封存（coordinator）：合併後 archive；封存後實測 `DO_NOT_TRACK=1 openspec validate --specs --strict` 0 ERROR、WARNING 不多於 164，`i18n` 以 root `CLAUDE.md` 的 python 計數法回報無重複標題；本 change 無新增翻譯用語，術語表不追加；把 design Open Questions 1（`reason` 欄位另開 change 的建議）與 2（過期檢查漏洞結案）寫回 runbook，「狀態快照」與「各棒紀錄」更新後 commit
+- [x] 6.9 合併封存（coordinator）：合併後 archive；封存後實測 `DO_NOT_TRACK=1 openspec validate --specs --strict` 0 ERROR、WARNING 不多於 164，`i18n` 以 root `CLAUDE.md` 的 python 計數法回報無重複標題；本 change 無新增翻譯用語，術語表不追加；把 design Open Questions 1（`reason` 欄位另開 change 的建議）與 2（過期檢查漏洞結案）寫回 runbook，「狀態快照」與「各棒紀錄」更新後 commit
+  - 紀錄：合併 `93dfb070`（`--no-ff`）；合併後 tsc exit 0、雙鎖 `pnpm test` 前端 255／1538、後端 29／240、核心 13／36 全綠；archive 後 `openspec validate --specs --strict` 0 ERROR／164 WARNING，`i18n` 無重複標題；術語表不追加；Open Questions 1、2 與 6、7 已寫回 runbook
