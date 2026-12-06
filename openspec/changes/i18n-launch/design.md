@@ -441,3 +441,13 @@ E2E 6 檔一律「E2E 驗收（合併前 gate）」，實作期間只跑 tsc 與
    - 末段「頁面 MUST 在後端不可用時仍正常 render」改為「後端不可用時 MUST 仍正常 render」、「E2E 依賴的對外契約」改為「E2E 依賴的契約」。
    精簡後 500 字；3 個 Scenario 原文逐字保留。
 10. **apply 發現（2026-12-06，leader 依 tasks 1.2 判定為不改設計意圖的更正）**：Decision 11 原寫的 `reason` 是中文字串，但 `hardcodedHan.test.ts` 的掃描範圍含 `nextjs-pickball/i18n/`，`hardcoded-han-allowlist.ts` 本身不在允許清單內——`reason` 字串含漢字會讓「原始碼中寫死的漢字都在允許清單內」轉紅（既有 27 項的 `reason` 全為英文即此故）。因此 `locale-names.ts` 項目的 `reason` 改為英文 "Locale switcher label: each language name is written in that language itself, so the zh-TW name stays in Chinese; not translated per the glossary"，語意與原文相同；tasks 3.2 的「`reason: <design Decision 11 原文>`」即指此更正後的英文值。不影響 spec 與其他 task。
+
+11. **apply 中途停止狀態（2026-12-06，leader 脈絡將盡，於派 E 組之前乾淨停止）**：
+   - **已完成並通過兩階段審查**：A 組（§2、§3）、B 組（§4）、C 組（§5、§7）、D 組（§6）；各組 commit、RED 機械複驗、審查結論與存活變異判斷記於 tasks.md 各節前的「審查紀錄」引言區塊。
+   - **B 組審查中的追加**：Stage 1 退回一次（`SiteNavbar.test.tsx` 第 190 行註解舉例新舊混用，已改為「px-1 與 max-[375px]:px-1」）；Stage 2 退回一次，補兩條 regression guard（英文語系操作更新、換頁不沿用舊目標網址）並在 test-plan 補列兩列，另移除多餘的 `as Locale` 轉型、`navItemStyles.ts` 註解列入 LocaleSwitcher。均未逾越授權範圍。
+   - **事件時序補充（B 組 Stage 2，不改結論）**：React 19.2.4 離散事件的 SyncLane 更新在監聽器返回後的 microtask 提交，不是派送內同步；真實使用者操作時 pointerdown／keydown 與 click 分屬不同 task，`useLeaveConfirm` 讀得到新 `href`。只有程式化同步連發（pointerdown 後立刻 `el.click()`）會讀到舊值，等同已接受的「只派送 click」退化。Decision 4 結論成立。
+   - **C 組偏離判定**：7.1 沿用 `Scoreboard.test.tsx` 既有的「場次失效」替身（binding `missing`，不渲染錄影面板）＋保護快照；兩階段審查判定為沿用、非偏離。完整計分板替身會噴 `MISSING_MESSAGE: recording.stopReason.undefined`，原因是既有替身快照缺 `stopReason`（真實型別必填），非產品 bug。
+   - **尚未進行**：E 組（§8 E2E 六檔與既有 E2E 第 3、4、7 項，只寫、只 `--list`）、F 組（§9 文件）、§10 leader 指令驗收 C1～C14（前端測試檔數應為 245＋8＝253；目前 A～D 已新增 8 個單元測試檔：`locale-switch`、`hardcoded-han-final`、`LocaleSwitcher`、`SiteNavbar.locale-switcher`、`ReloadOnPathnameChange.locale`、`Scoreboard.locale-switch`、`layout.metadata`、`hreflang`）、Final Code Review（opus）。全套 vitest、全套 eslint、build 尚未在本分支跑過。
+   - **E 組 gate 注意事項（C 組 Stage 2 提出）**：8.2「從 404 頁切換語系」需確認停留在 `/no-such-page`、`/en/no-such-page` 時沒有 reload 迴圈；8.6 錄影確認離開後的跨 `[locale]` soft navigation（`router.push(href, { locale })`）仍是 Risks 所列未經瀏覽器實測的路徑，以落地網址與 `<html lang>` 為準。
+   - **接手方式**：下一位 leader 從 `change/i18n-launch` 目前 HEAD 依 execution-plan 自 E 組續派（派工單必帶 a～p、硬規則與術語表原樣貼入）；E 組依賴 B～D 已完成的 `LocaleSwitcher.tsx`（`data-locale-switcher`）、`ReloadOnPathnameChange.tsx`、`seo.ts`。
+   - **Q7 提醒**：runbook（`i18n-runbook-l1-l9.md`）由 coordinator 在 S1 歸檔至 `docs/`；本輪未移動、未編輯該檔，F 組寫 root `CLAUDE.md` 時指向 `docs/i18n-runbook-l1-l9.md`「術語表」節（Decision 16）。
