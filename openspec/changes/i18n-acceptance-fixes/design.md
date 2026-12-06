@@ -174,6 +174,16 @@ propose 時以 grep 掃 `nextjs-pickball/`（排除 `node_modules`、`.next`、`
 
 （propose 時無。apply 期間的對齊與查證結果、阻擋事項記於此。）
 
+### apply 1.2 對齊與查證結果（2026-12-06，分支 HEAD `4bd8779c`，產品檔與 `main@e0c33983` 相同）
+
+1. **現有原文**：`/tmp/r2-scripts/simulate.py` 對工作樹的 `messages/en.json`、`data/quiz/questions.en.ts` 重跑：A1～A11 的被替換片段各在該 key 值內恰好 1 次、`score-04` 解說句尾恰好 1 次；套用定稿前五個 it 全不成立、套用後全成立；design「替換後的完整值」9 項逐字相符。
+2. **MODIFIED 對齊**：python difflib 比對 delta 與主 spec「首頁的英文語系呈現」：只差 1 行（被刪括註），刪掉括註後兩者完全相同；Scenario 皆 6 個。暫存副本 `/tmp/r2-sim2` 實跑 `openspec archive` 後以 openspec parser 量測：本文 496、ADDED 本文 479；`validate --specs --strict` WARNING 164（主 repo 現為 165），只有 `pickleball-guide-page` 由 9 降為 8。
+3. **既有測試盤點**：以 design 列出的 14 個舊片段重新 grep `nextjs-pickball/`（排除 `node_modules`、`.next`、`.open-next`）與 `openspec/specs/`，除 `en.json`、`questions.en.ts` 外零命中，與 propose 時相同。
+4. **Context7 查證**（`/amannn/next-intl`，現行文件；專案為 `next-intl ^4.16.3`，Context7 無該版本索引，取現行版）：
+   - 單引號只在包住大括號等語法字元時才是跳脫（文件「Escape curly braces with single quotes (e.g. '{name}')」）；`use-intl` 的 `getPlainMessage` 只在 `/'[{}<#|']/` 命中時才當作 ICU 跳脫序列編譯，一般撇號為字面文字（官方範例 `"{firstName}'s profile"`）。A10 的 `cloud player's,` 撇號後接 `s`，不構成跳脫，與 design 假設一致。
+   - `select`／`plural` 寫法（`{format, select, ...}`、`{count, plural, =0 {...} one {...} other {# ...}}`）與 `insufficientPlayers` 現行結構一致；本 change 只改 `available.` 之後的字面句子，不動 ICU 結構。
+   - 結論：查證結果與 design 假設相同，無需調整。
+
 ## 審查處置紀錄
 
 ### 第 1 輪（2026-12-06，opus；CRITICAL 0／WARNING 1／SUGGESTION 5）

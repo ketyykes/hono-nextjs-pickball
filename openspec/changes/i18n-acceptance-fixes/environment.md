@@ -33,7 +33,12 @@ python3 /Users/m2_24gb/Desktop/project/mini4wd/app/scripts/heavy.py --label next
 
 ## Verification
 
-- **Baseline tests**：（apply tasks 1.1 回填）
+- **Baseline tests**（apply tasks 1.1，2026-12-06 於分支 HEAD `4bd8779c`（產品檔＝`main@e0c33983`）實測）：PASS
+  - `pnpm install`：Done，`git status --porcelain` 為空（lockfile 零變動）
+  - 雙鎖 `pnpm test`：前端 253 檔／1530 測試、核心 13／36 全綠；後端首跑 1 failed（`test/version-floor.test.ts`「其他使用者有較高版本的同 id 資料時逐筆刪除路徑只依本人的資料提高下限」`Test timed out in 5000ms`，當時 load 升到 20）→ 單檔重跑 13／13 綠 → 雙鎖重跑後端全套 29 檔／240 測試全綠。判定為高負載下的逾時，與本 change 無關
+  - `pnpm -r exec tsc --noEmit`：exit 0
+  - 雙鎖 `pnpm --dir …/nextjs-pickball lint`：0 errors／3 warnings（exit 0）
+  - `playwright test --list`：1019 tests in 50 files；chromium、firefox、webkit、mobile-chrome、mobile-safari 各 175，i18n 82，user-data 50，recording 12
 - **Initial commit hash**：`e0c33983830d49a0bc817a7ef0c8e9a12faebdb1`（`main` HEAD＝分支起點）
 - **Worktree path** (absolute): `/Users/m2_24gb/Desktop/project/nextjs-pickball`（主 repo，非 linked worktree）
 

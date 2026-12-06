@@ -23,15 +23,17 @@
 
 ## 1. 對齊與查證（leader，不寫產品程式碼）
 
-- [ ] 1.1 驗收（指令）：確認分支為 `change/i18n-acceptance-fixes`、工作樹乾淨；`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball install` 後 `git status --porcelain` 仍為空；
+- [x] 1.1 驗收（指令）：確認分支為 `change/i18n-acceptance-fixes`、工作樹乾淨；`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball install` 後 `git status --porcelain` 仍為空；
   雙鎖跑 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball test`（記錄三組檔數／測試數）、`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball -r exec tsc --noEmit`、雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball lint`（errors／warnings）、`playwright test --list`（總數與各 project 數量）；
   回填 environment.md Verification 並 commit（`chore:`）
-- [ ] 1.2 驗收（指令）：**對齊 main**——
+  - 紀錄：見 environment.md Verification（前端 253／1530、後端 29／240（首跑一則高負載逾時，重跑全綠）、核心 13／36；tsc exit 0；lint 0／3；E2E list 1019）。
+- [x] 1.2 驗收（指令）：**對齊 main**——
   ① 以 python 從 design「修正項目與定稿」取出 A1～A11 的「現有原文」，逐字確認存在於分支起點的 `messages/en.json` 對應 key 值內（在該值內恰好 1 次；檔案層級可能多次，如 `on the roster page` 全檔 2 次）與 `data/quiz/questions.en.ts` 的 `score-04` 解說內；
   ② 以 python 比對 `specs/pickleball-guide-page/spec.md` 的 MODIFIED 與分支起點主 spec 原文：除被刪的括註外逐字相同，六個 Scenario 無一遺失；以 openspec parser（`/tmp/r2-scripts/reqlen.mjs`）量測模擬封存後的兩條 Requirement 本文字數（預期 496、479）；
   ③ 以 design「既有測試檔盤點」的舊片段關鍵字重新 grep `nextjs-pickball/`、`openspec/specs/`，確認沒有清單外的新命中；
   ④ **Context7 查證**：以 Context7 查 next-intl 現行文件，確認 (a) 訊息中的單引號（如 `player's`）在 ICU 語法下不需跳脫、(b) `select`／`plural` 子訊息的寫法，與 design 假設「只改字面文字、不動 ICU 結構與撇號寫法即安全」一致。
   任一項不符：停下回報 coordinator，不得自行改寫定稿或 delta。結果記入 design.md Open Questions 並 commit（`docs:`）
+  - 紀錄：①～④ 全部相符，詳見 design.md「Open Questions／apply 1.2 對齊與查證結果」；Context7 查證與 design 假設一致，無需調整。
 
 ## 2. 英文文案修正（i18n）
 
