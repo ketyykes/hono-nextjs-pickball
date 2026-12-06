@@ -18,6 +18,11 @@ import { generateMetadata as generateTourMetadata } from "./tour/page";
 import { generateMetadata as generateQuizMetadata } from "./quiz/page";
 import { generateMetadata as generateHealthMetadata } from "./health/page";
 import { generateMetadata as generateNotFoundMetadata } from "./not-found";
+import { generateMetadata as generateMatchmakerMetadata } from "./matchmaker/layout";
+import { generateMetadata as generateMatchmakerPlayersMetadata } from "./matchmaker/players/layout";
+import { generateMetadata as generateMatchmakerHistoryMetadata } from "./matchmaker/history/page";
+import { generateMetadata as generateMatchmakerStatsMetadata } from "./matchmaker/stats/layout";
+import { generateMetadata as generateMatchmakerDataMetadata } from "./matchmaker/data/page";
 
 type PageGenerateMetadata = (props: { params: Promise<{ locale: Locale }> }) => Promise<Metadata>;
 
@@ -28,6 +33,11 @@ const PAGE_GENERATORS: ReadonlyArray<readonly [string, PageGenerateMetadata]> = 
 	["quiz", generateQuizMetadata],
 	["health", generateHealthMetadata],
 	["not-found", generateNotFoundMetadata],
+	["matchmaker", generateMatchmakerMetadata],
+	["matchmaker/players", generateMatchmakerPlayersMetadata],
+	["matchmaker/history", generateMatchmakerHistoryMetadata],
+	["matchmaker/stats", generateMatchmakerStatsMetadata],
+	["matchmaker/data", generateMatchmakerDataMetadata],
 ];
 
 function paramsFor(locale: Locale) {
