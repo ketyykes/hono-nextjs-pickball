@@ -92,7 +92,7 @@
 
 **Alternatives considered**：
 - 只刪 `VALID_REMOVE_IN`、型別保留：型別與測試對有效值的說法不一致。
-- 連 `removeIn` 欄位一起刪：主 spec「寫死漢字的允許清單只減不增」本文定義了 `{ path, removeIn, reason }` 形狀，該 Requirement 超過 500 字，MODIFIED 會帶進一則超長 WARNING；欄位保留成本為零。
+- 連 `removeIn` 欄位一起刪：主 spec「寫死漢字的允許清單只減不增」本文定義了 `{ path, removeIn, reason }` 形狀，該 Requirement 本文 499 字、接近上限，連形狀一起改寫容易超長；欄位保留成本為零。
 - 5 個逐 change 測試改用 `as` 轉型保留原比較：為了保留過時寫法而繞過型別檢查。
 - 5 個逐 change 測試直接刪掉該行斷言：主 spec 有 Scenario（例如「核心套件的項目為逐檔永久項目」的「整份清單沒有 `removeIn` 為 `core-error-codes` 的項目」）以這些 it 驗收，刪掉會讓 THEN 失去執行期斷言。
 
@@ -211,12 +211,14 @@
 
 ## Verify 處置紀錄
 
-（verify 後由 coordinator 填寫）
-
-## Verify 處置紀錄
-
 ### 第 1 輪（0／1／2）
 
-- W1（WARNING）主 spec「寫死漢字的允許清單只減不增」的本文與 Scenario「路徑不重複且永久項目寫明理由」仍列舉 8 個 change id、允許 `removeIn` 非 `null`，封存後與本 change MODIFIED「允許清單的最終狀態」新 Scenario（同一個 it）矛盾 → **已修正**：delta 加 MODIFIED「寫死漢字的允許清單只減不增」，只改 `removeIn` 說明與該 THEN，本文改寫後 ≤ 500 字。D5 Alternatives 所說「該 Requirement 超過 500 字」指的是連 `{ path, removeIn, reason }` 形狀一起改寫的情形，本次只替換一句，未超長。
+- W1（WARNING）主 spec「寫死漢字的允許清單只減不增」的本文與 Scenario「路徑不重複且永久項目寫明理由」仍列舉 8 個 change id、允許 `removeIn` 非 `null`，封存後與本 change MODIFIED「允許清單的最終狀態」新 Scenario（同一個 it）矛盾 → **已修正**：delta 加 MODIFIED「寫死漢字的允許清單只減不增」，只改 `removeIn` 說明與該 THEN，本文改寫後 496 字（原文 499 字）。
 - S1（SUGGESTION）delta「SHALL NOT 再列舉任何 change id」與刻意保留、名稱含 change id 的既有 it 字面衝突 → **已修正**：改為「SHALL NOT 再以 change id 篩選項目或保留有效 change id 清單（主 spec 以名稱引用的既有 it 名稱沿用）」。
 - S2（SUGGESTION）D10 Rationale 引用「同檔第 145 行」的三個 client page 說法不存在 → **已修正**：改為 tasks 5.1 的實測依據。
+
+### 第 2 輪（0／1／2）
+
+- W1（WARNING）tasks 6.5 紀錄的 Requirement 字數只列 ADDED 263、MODIFIED 373，未含第 1 輪處置後的新數字 → **已修正**：6.5 紀錄後補重量結果（ADDED 263、MODIFIED「允許清單的最終狀態」418、MODIFIED「寫死漢字的允許清單只減不增」496），原紀錄保留。
+- S1（SUGGESTION）D5 Alternatives 稱該 Requirement「超過 500 字」與實測 499 字不符，第 1 輪處置紀錄的補充說明也解釋不通 → **已修正**：D5 改為「本文 499 字、接近上限」，第 1 輪補充說明改為實際字數。
+- S2（SUGGESTION）`## Verify 處置紀錄` 標題重複、其一只剩模板佔位文字 → **已修正**：刪除佔位那一份。
