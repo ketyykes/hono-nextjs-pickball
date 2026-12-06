@@ -23,13 +23,14 @@
   雙鎖跑 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball test`（記錄三組檔數／測試數）、`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball -r exec tsc --noEmit`、雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball lint`（errors／warnings）、`playwright test --list`（總數與各 project 數量）；
   回填 environment.md Verification（含 `git rev-parse` 的完整起點 SHA）並 commit（`chore:`）
   - 紀錄：前端 254／1535、後端 29／240、核心 13／36 全綠；tsc exit 0；lint 0 errors／3 warnings；`--list` 1019 tests in 50 files（五瀏覽器各 175、i18n 82、user-data 50、recording 12）；install 後工作樹乾淨。細節見 environment.md Verification
-- [ ] 1.2 驗收（指令）：**對齊 main**——
+- [x] 1.2 驗收（指令）：**對齊 main**——
   ① `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball log --oneline f1e7a45c..main` 若有新 commit，以 `git diff f1e7a45c main --stat` 確認未動 proposal Impact 所列檔案與 `messages/*.json`；有動到就停下回報 coordinator；
   ② 逐列核對 design「Context」、D6 表與「既有測試檔變動清單」的行號與原文（`dialog.tsx:76`、`:114`；`TourSkipButton.tsx:22`；六個 stage 檔的行號；`GameOverDialog.test.tsx` 第 38、48、60 行；`scoreboard-binding.spec.ts:574`；`round-sync.spec.ts:198`）；
   ③ 以 grep 重新確認單元與 E2E 測試中以名稱「關閉」或 `Close` 查詢按鈕者恰為 design 所列四檔，且 `components/ui/dialog` 的匯入者仍只有參賽者頁與 `GameOverDialog`；
   ④ **Context7 查證**：以 Context7 查 next-intl 現行文件，確認 `generateMetadata` 內 `getTranslations({ locale, namespace })` 的寫法、`setRequestLocale` 須在 page 與 layout 呼叫且早於 next-intl API；讀本機 `nextjs-pickball/node_modules/next/dist/docs/01-app/03-api-reference/04-functions/generate-metadata.md` 確認 layout 可匯出 `generateMetadata`、只支援 Server Component；
   ⑤ 以本機 `tailwindcss` 的 `compile().build()`（腳本放 `/tmp`）重跑 design D6 的排序實測：`max-[375px]:w-[288px]` 排在 `max-md:w-[360px]` 之前、加 `!` 後輸出 `!important`。
   任一項不符：停下回報 coordinator，不得自行改寫修法或 delta。結果記入 design.md Open Questions 並 commit（`docs:`）
+  - 紀錄：五項皆與 design 相符（細節見 design.md Open Questions「apply §1.2」條）
 
 ## 2. 對話框關閉鈕（i18n）
 

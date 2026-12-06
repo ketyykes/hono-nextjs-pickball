@@ -257,3 +257,9 @@
 - （propose 判定，coordinator 可改判）runbook「Hero CTA 超出視窗底部」以 `/tour` 最後一個 stage 的「回到完整指南」完整可見落實；首頁 Hero CTA 在 320×568 位於首屏之下但未裁切、可捲動抵達，且英文 375×667 同樣在首屏之下，本 change 不處理。
 - （propose 判定）英文 375×667 court-size 計數列與跳過按鈕的行框重疊 1px（字形未相交），依「375px 以上版面不變」不處理；若 coordinator 要處理，需另開 change 並放寬 Goals。
 - （F4 候選）主 spec i18n「各頁 metadata 依語系產生」本文以括號列出有 metadata 的頁面（`login`、`scoreboard`、`tour`、`quiz`、`health`）、其 Scenario「英文各頁的文件標題」列 5 頁；本 change 依「優先 ADDED」不 MODIFIED 該 Requirement，改以 ADDED「對戰分配五頁各有依語系的頁面標題」補充，兩條 Scenario 共用 `metadata.spec.ts` 同一個 test 名稱。封存後該列舉不再是完整清單，建議由 coordinator 列入 F4 `spec-hygiene` 候選（把括號改為「例如」或補列對戰分配五頁）。
+- （apply §1.2 對齊與查證，2026-12-06，leader）結論：與 design 全部相符，修法與 delta 不需調整。
+  ① `git log f1e7a45c..main` 無新 commit（`main` 仍為 `f1e7a45c`）。
+  ② 行號與原文逐列相符：`dialog.tsx:76`（sr-only `Close`）、`:114`（`<Button variant="outline">Close</Button>`）；`TourSkipButton.tsx:22`；六個 stage 檔 D6 表所列行號（外層容器、置中欄、`h2`、圖、材質欄／格線／卡片）皆為表中元素；`GameOverDialog.test.tsx` 第 38、48、60 行；`scoreboard-binding.spec.ts:574`；`round-sync.spec.ts:198`。
+  ③ grep：以名稱「關閉」／`Close` 查詢按鈕者恰為 design 所列四檔（兩個 GameOverDialog 單元測試、兩個 E2E）；`@/components/ui/dialog` 匯入者仍只有 `app/[locale]/matchmaker/players/page.tsx` 與 `components/scoreboard/GameOverDialog.tsx`。
+  ④ Context7（`/amannn/next-intl`，伺服器回傳現行文件，未索引 4.16.3）：`generateMetadata` 內 `const { locale } = await params; getTranslations({ locale, namespace })` 為支援 metadata 靜態產出的寫法；`setRequestLocale` 須在每個要靜態產出的 page 與 layout 呼叫、且早於任何 next-intl API。本機 `generate-metadata.md`（next 16.2.9）：metadata 可由 `layout.js` 與 `page.js` 匯出，`metadata`／`generateMetadata` 只支援 Server Component。
+  ⑤ 本機 tailwindcss 4.3.0 `compile().build()`（`/tmp/f2-apply/tw-order.mjs`）：輸出順序為 `px-8` → `max-[375px]:h-[160px]!`（`height: 160px !important`）→ `max-[375px]:w-[288px]` → `max-[375px]:px-4` → `max-md:h-[200px]` → `max-md:w-[360px]`；即 `max-[375px]:w-[288px]` 排在 `max-md:w-[360px]` 之前、加 `!` 輸出 `!important`、變體 `px-4` 在基本 `px-8` 之後，與 D6 相同。
