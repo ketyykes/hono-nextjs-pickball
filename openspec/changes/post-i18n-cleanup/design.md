@@ -53,7 +53,7 @@
 **Choice**：
 - 刪除 `TEAM_LABELS_BY_KEY`、`SWAP_PLAYER_LABEL`、`SWAP_PLAYER_NO_CANDIDATE_LABEL`、`ROUND_TIMER_OFF_LABEL` 及其 JSDoc。
 - 檔頭第 1 行 `// lib/matchmaker/labels.ts` 改為 `// matchmaker/labels.ts`（核心套件內的相對位置，與套件其他檔一致）；檔頭說明補一句「前端介面文案改取翻譯檔；本檔保留 zh-TW 參考值，供核心訊息（`FORMAT_LABEL`）、中文 CSV 詞彙與既有測試錨點使用，不再新增標籤」（與 `packages/pickball-core/CLAUDE.md`「`matchmaker/labels.ts` 是 zh-TW 參考值」一致）。
-- `PLAYER_NOT_ON_ROSTER_LABEL`、`ROUND_TIMER_LOCKED_REASON`、`ROUND_TIMER_EXPIRED_MESSAGE`、`DRAW_LABEL` 的 JSDoc 把「元件顯示／SHALL NOT 在元件內寫死」的敘述改為「zh-TW 參考值，與翻譯檔 `<key>` 的中文逐字相同」，對應 key（propose 時以 `messages/zh-TW.json` 逐字比對確認）：`matchmakerLabels.notOnRoster`、`matchStage.controls.timerLocked`、`matchStage.timer.expiredMessage`、`matchmakerLabels.draw`；`DRAW_LABEL` 保留「SHALL NOT 以樣板字串拼接」的語意說明（主 spec `match-stage` 仍引用）。字串值一律不動。
+- `PLAYER_NOT_ON_ROSTER_LABEL`、`ROUND_TIMER_LOCKED_REASON`、`ROUND_TIMER_EXPIRED_MESSAGE`、`DRAW_LABEL` 的 JSDoc 把「元件顯示／SHALL NOT 在元件內寫死」的敘述改為「zh-TW 參考值，與翻譯檔 `<key>` 的中文逐字相同」，對應 key（propose 時以 `messages/zh-TW.json` 逐字比對確認）：`matchmakerLabels.notOnRoster`、`matchStage.controls.timerLocked`、`matchStage.timer.expiredMessage`、`matchmakerLabels.draw`；`DRAW_LABEL` 另寫明主 spec `match-stage` 的結果標籤語意（SHALL NOT 以樣板字串或翻譯參數拼接）——舊 JSDoc 原無此句，apply B 組 Stage 2 依主 spec 補寫（`0f16ee80`，見 tasks 3.4）。字串值一律不動。
 
 **Rationale**：runbook 要求「刪除前全 repo 再盤點」，盤點結果多出 `TEAM_LABELS_BY_KEY`，同屬 L5 之後失去使用者的常數，一併刪除才符合「已無使用者」的整理目的。保留的常數仍有測試錨點或核心使用者，刪除會改到測試或核心訊息。
 
@@ -222,3 +222,7 @@
 - W1（WARNING）tasks 6.5 紀錄的 Requirement 字數只列 ADDED 263、MODIFIED 373，未含第 1 輪處置後的新數字 → **已修正**：6.5 紀錄後補重量結果（ADDED 263、MODIFIED「允許清單的最終狀態」418、MODIFIED「寫死漢字的允許清單只減不增」496），原紀錄保留。
 - S1（SUGGESTION）D5 Alternatives 稱該 Requirement「超過 500 字」與實測 499 字不符，第 1 輪處置紀錄的補充說明也解釋不通 → **已修正**：D5 改為「本文 499 字、接近上限」，第 1 輪補充說明改為實際字數。
 - S2（SUGGESTION）`## Verify 處置紀錄` 標題重複、其一只剩模板佔位文字 → **已修正**：刪除佔位那一份。
+
+### 第 3 輪（0／0／1）
+
+- S1（SUGGESTION）D2 稱 `DRAW_LABEL`「保留」樣板字串拼接的語意說明，但 main 版 JSDoc 原無此句，實為 Stage 2 新寫 → **已修正**：D2 改寫並註明來由（`0f16ee80`）。
