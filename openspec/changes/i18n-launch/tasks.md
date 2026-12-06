@@ -182,6 +182,9 @@ Depends on: §2～§9
 - [x] 10.5 驗收（指令）：Final Code Review（opus）結論記於本 task 後方；採納的修正走 Implementer → Stage 1 → Stage 2
   - 紀錄：Final Code Review（opus）第一輪 CHANGES_REQUESTED：checklist 六項（文件與實作一致、無跨組重複、diff ⊆ Impact 且禁改清單零改動、前端測試檔 245→253、既有測試檔恰 7 檔且只在授權處、收尾無殘留）除下列 W1 外全過。**W1（warning）**：`nextjs-pickball/CLAUDE.md`「`i18n` project…英文介面的 E2E 只放這裡」與 dev-workflow MODIFIED 及實作（`recording/`、`user-data/`、`specs/` 例外）衝突 → 補例外。採納 suggestion：S1 `LocaleSwitcher.tsx` 註解更正為與 CLAUDE.md 同一說法（只改註解兩行）、S2 CLAUDE.md 補「新增頁面一併加入 `layout.metadata.test.ts` 的 `PAGE_GENERATORS`」、S4「只移除」改「只排除」。修正 commit `1b4adb89`（docs）、`8bba7ffd`（refactor），經 Stage 1（sonnet）與 Stage 2（opus）皆 APPROVED。未採納、交 coordinator：S3 主 spec `site-navbar`「帳號入口：session 回應前後導航連結位置不變」的「`<nav>` 之後的元素」在切換鈕加入後有兩個（可在 verify 補 MODIFIED 改為「第一個」，不影響行為）；S5 `proposal.md` Capabilities 段仍寫四個 capability「暫不放 delta」（§1.2 ③ 已補）。見 design Open Questions 第 12 點。
 
+- [x] 10.6 verify 第 1 輪處置（CRITICAL 0／WARNING 3／SUGGESTION 8，處置方式由 coordinator 裁定；逐項見 design.md「Verify 處置紀錄」第 1 輪）
+  - 紀錄：commit `ffb1fbc9`（W1、W3、S2、S7、11.3 清單）、`3dd256c6`（W2）、`55c528b2`（S5、S6）、`dab201dd`（S8）、`158f620f`（S3、S4）、`3eb71cc4`（補回 11.5 的 `→`）、`96a3e09e`（處置紀錄＋Final 建議 2、3）；S1 延後，最終文字交 coordinator 寫入 runbook 後續候選。審查：Stage 1（sonnet）退回一次後 APPROVED、Stage 2（opus）APPROVED、Final（opus）APPROVED（不擋建議 1、4 交 coordinator）。驗收：`pnpm -r exec tsc --noEmit` exit 0；`app/[locale]/metadata.test.ts` 單檔 3 passed；`playwright test --list` 1019 tests／50 files（與 10.3 相同，只 `--list` 未執行）；雙鎖前端全套 253 檔／1530 tests 全綠、exit 0；`DO_NOT_TRACK=1 openspec validate i18n-launch --strict` valid
+
 ## 11. 合併前 gate（coordinator）
 
 Depends on: §10
