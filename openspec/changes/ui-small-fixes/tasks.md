@@ -117,12 +117,19 @@ Depends on: §5
   - 紀錄：`openspec validate ui-small-fixes --strict` valid、issues 0（0 WARNING）；Requirement 本文字數：dev-workflow MODIFIED 496、i18n ADDED 361／430、i18n MODIFIED 469、tour-experience ADDED 333，皆 ≤ 500。
   - 審查結論：A 組 Stage 1（sonnet）PASS、Stage 2（opus）PASS；2.7 REFACTOR skipped（Stage 2 沿用 A 組結論）。B 組 Stage 1（sonnet）PASS、Stage 2（opus）PASS；3.5 REFACTOR 改寫兩個新 layout 註解（`c7f793b1`），Stage 2（opus）PASS。C 組 Stage 1（sonnet）PASS、Stage 2（opus）PASS。無任何退回、無 Escalation、Implementer 皆為 sonnet。Final Code Review（opus）PASS、無必修；兩項「合併前建議處理」記入 design.md Open Questions 交 coordinator 裁定。
   - 勾選對帳：§1～§5 與 6.1～6.5 共 23 項勾選（6.6～6.9 屬 coordinator，未勾）；`git log main..HEAD` 在本 commit 前為 22 個：propose 1、實作 14（A 組 2.1～2.6 各 1＝6；B 組 3.1～3.4 各 1＋3.5 refactor 1＝5；C 組 4.1、4.2 各 1＝2；5.1 docs 1）、leader 紀錄 7（1.1、1.2、§2、§3、§4、§5、6.1～6.4）；2.7 skipped 無 commit，4.3 量測結果併入 §4 紀錄 commit
-- [ ] 6.6 E2E 驗收（合併前 gate，coordinator）：verify 收斂後的最新 HEAD，清 `.next`、雙鎖、預熱後執行——
+- [x] 6.6 E2E 驗收（合併前 gate，coordinator）：verify 收斂後的最新 HEAD，清 `.next`、雙鎖、預熱後執行——
   ① **全瀏覽器 gate 全綠**（chromium、firefox、webkit 三分片、mobile-chrome、mobile-safari 三分片、i18n、user-data、recording）；
   ② 新增的四條 test（`dialog-close.spec.ts` 兩條、兩條 320px test）與 `metadata.spec.ts` 該 test 皆通過；**i18n project 整組連跑兩次**皆全過，記下 `metadata.spec.ts` 該 test 兩次秒數；
   ③ 6.3 記下的首頁 CTA test 所在 webkit／mobile-safari 分片連跑兩次皆全過；
   ④ 依 runbook「整批完成判準」4，以兩份 APFS 複本（`main` 與最終 HEAD）各起 dev server 比對中文頁可見文字：差異只有五個頁面標題與對話框的「關閉」。
   數字記入本 task 紀錄（coordinator 另寫回 runbook「各棒紀錄」）
-- [ ] 6.7 preview 矩陣（coordinator）：在最終 HEAD（含 verify 修正）清 `.next` 後 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball preview`（workerd），請求 `/matchmaker`、`/matchmaker/players`、`/matchmaker/history`、`/matchmaker/stats`、`/matchmaker/data` 與各自的 `/en` 版本共 10 頁：皆 200、`<title>` 為 design 對照表的定稿值；`/tour`、`/en/tour` 皆 200。結果記入本 task
-- [ ] 6.8 verify（coordinator）：`/opsx:verify` 的 critical／warning／suggestion 全部處理後才封存（重跑最多四輪），各輪數字記入本 task
+  - 紀錄（2026-12-06～07，產品程式碼與 gate 起跑時 HEAD `8ce10cfb` 相同，之後只有 openspec 文件 commit）：
+    ① 第一次整組：i18n 85、chromium 176、firefox 163＋13 skipped、user-data 50、recording 12、webkit 三片 54／51／58、mobile-safari 第 1、3 片 54／58 全過；**mobile-chrome 1 failed**（`site-not-found.spec.ts` 標題，dev server 同時報 `ChunkLoadError`）、**mobile-safari 第 2 片 37 failed**（對戰分配四子頁內容未出現）。重跑：mobile-chrome 該檔 2／2 過；mobile-safari 第 2 片 50 passed、1 failed（`player-roster.spec.ts`「實力分級表連結」新分頁首頁 30 秒內未渲染，load 27～45）。該 test 再以同負載輪流對照 `main` 與 HEAD 各兩輪 ×3 次：main 6／6（2.9～4.9s）、HEAD 6／6（3.0～8.6s），判定為負載與 dev server 狀態造成，非本 change 迴歸。
+    ② 新增 test：`dialog-close.spec.ts` 兩條、五瀏覽器 320px test 皆過；i18n 整組第二次 85 passed（第一次補跑因 Google 字型下載失敗使 dev server 卡住而中止，網路恢復後重跑）；`metadata.spec.ts` 兩次 29.8s／14.3s。
+    ③ 首頁 CTA test（第 3 片）連跑兩次：webkit 58／58 兩次、mobile-safari 58／58 兩次，CTA test 3.1～5.7s。
+    ④ 中文可見文字（`main` 與 HEAD 各起 dev server，12 頁 1280 寬 innerText 逐行比對）：差異只有五個對戰分配頁標題、測驗首題隨機、health 時間戳與延遲；對話框「關閉」因對話框預設未開不在擷取範圍，由 ② 的 E2E 涵蓋。
+- [x] 6.7 preview 矩陣（coordinator）：在最終 HEAD（含 verify 修正）清 `.next` 後 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball preview`（workerd），請求 `/matchmaker`、`/matchmaker/players`、`/matchmaker/history`、`/matchmaker/stats`、`/matchmaker/data` 與各自的 `/en` 版本共 10 頁：皆 200、`<title>` 為 design 對照表的定稿值；`/tour`、`/en/tour` 皆 200。結果記入本 task
+  - 紀錄：`/tmp/f2-preview-check.py` L9 檢查①～⑥ FAILS 無、check_exit=0；十頁標題與 design 對照表相同（`對戰分配 | 匹克球指南`／`Matchmaker | Pickleball Guide` 等五組）
+- [x] 6.8 verify（coordinator）：`/opsx:verify` 的 critical／warning／suggestion 全部處理後才封存（重跑最多四輪），各輪數字記入本 task
+  - 紀錄：第 1 輪 0／0／3、第 2 輪 0／0／1、第 3 輪 0／0／2、第 4 輪 0／0／1，全部修正，處置見 design「Verify 處置紀錄」；四輪用滿，最後一輪僅文件補註
 - [ ] 6.9 合併封存（coordinator）：合併後 archive；把 design「新增翻譯用語」追加到 `docs/i18n-runbook-l1-l9.md` 術語表（新開「F2 追加」小節）；封存後實測 `DO_NOT_TRACK=1 openspec validate --specs --strict` 0 ERROR、WARNING 不多於 164，`i18n`、`tour-experience`、`dev-workflow` 以 root `CLAUDE.md` 的 python 計數法回報無重複標題；runbook「狀態快照」與「各棒紀錄」更新後 commit
