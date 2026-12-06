@@ -187,7 +187,7 @@ describe("SiteNavbar", () => {
 		const { container } = render(<SiteNavbar />);
 
 		// 帳號入口在窄螢幕也顯示，空間靠連結內距與容器間距逐階讓出；
-		// 以精確 token 比對，避免 px-1 與 max-[375px]:px-1.5 之類的子字串互相誤判。
+		// 以精確 token 比對，避免 px-1 與 max-[375px]:px-1 之類的子字串互相誤判。
 		const navLinks = within(screen.getByRole("navigation")).getAllByRole("link");
 		expect(navLinks).toHaveLength(5);
 		for (const link of navLinks) {
