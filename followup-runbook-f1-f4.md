@@ -185,6 +185,6 @@ L1 8.10 以 CDP 實測，正式站三個操作皆 0 次。推測 `app/site-docum
 16（溢出掃描限定產品範圍）、13（preview 在最終 HEAD 重跑）。另加：
 
 19. **對照 `main` 用 APFS 複本，不在主資料夾切分支**（2026-12-06 雙語系 S1）：複本內 pnpm 的相對 symlink 可直接用；用完刪除。
+20. **Stop hook 報 `.next/dev/types/routes.d.ts` 型別錯誤**：多半是 webServer 逾時留下的過期檔，`rm -rf nextjs-pickball/.next` 後重跑 tsc。
 21. **關 dev server 要用 cwd 判斷，不用指令字串**（F2）：`next-server (v16.2.9)` 的指令列不含路徑，`ps -o command= | grep <repo>` 會漏掉，下一個 dev server 撞 port 只回 500；改用 `lsof -a -p <pid> -d cwd -Fn` 比對 repo 路徑。
 22. **dev server 卡在 Google 字型時單一 test 會跑到幾十分鐘**（F2）：log 大量 `Error while requesting resource`／`next/font: warning` 時直接中止、確認網路後清 `.next` 重跑，不要等。
-20. **Stop hook 報 `.next/dev/types/routes.d.ts` 型別錯誤**：多半是 webServer 逾時留下的過期檔，`rm -rf nextjs-pickball/.next` 後重跑 tsc。
