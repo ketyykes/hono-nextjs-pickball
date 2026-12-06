@@ -29,7 +29,7 @@ describe("hardcodedHan 允許清單的核心套件項目", () => {
 		expect(coreItems.map((item) => item.path).sort()).toEqual([...EXPECTED_CORE_PATHS].sort());
 		expect(coreItems.filter((item) => item.path.endsWith("/"))).toEqual([]);
 		expect(coreItems.filter((item) => item.removeIn !== null)).toEqual([]);
-		expect(HARDCODED_HAN_ALLOWLIST.filter((item) => item.removeIn === "core-error-codes")).toEqual(
+		expect(HARDCODED_HAN_ALLOWLIST.filter((item) => item.removeIn !== null)).toEqual(
 			[],
 		);
 	});

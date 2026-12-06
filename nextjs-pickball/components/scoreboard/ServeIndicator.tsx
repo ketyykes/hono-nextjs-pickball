@@ -1,3 +1,5 @@
+"use client";
+
 import { useTranslations } from "next-intl";
 import { getServeSide } from "@pickball/core/scoreboard/rules";
 import type { ServerNumber } from "@pickball/core/scoreboard/types";

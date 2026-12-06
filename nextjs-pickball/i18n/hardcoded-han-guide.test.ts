@@ -50,7 +50,7 @@ describe("hardcodedHan 允許清單的指南資料項目", () => {
 	});
 
 	it("允許清單沒有待 i18n-guide-tour 移除的項目", () => {
-		const pending = HARDCODED_HAN_ALLOWLIST.filter((item) => item.removeIn === "i18n-guide-tour");
+		const pending = HARDCODED_HAN_ALLOWLIST.filter((item) => item.removeIn !== null);
 		expect(pending.map((item) => item.path)).toEqual([]);
 
 		// 失敗時直接列出被誤涵蓋的路徑
