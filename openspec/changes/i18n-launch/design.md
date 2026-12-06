@@ -302,7 +302,7 @@ E2E「英文版頁面帶 noindex，中文版公開頁不帶」自 `routing.spec.
 **Choice**：
 - 中文頁的切換鈕版面與導覽（`tests/e2e/specs/navbar-locale-switcher.spec.ts`）放在 `specs/`，由五個瀏覽器 project 執行：寬度矩陣 320、375、390、640、700、768、1024、1280 逐一斷言五連結＋帳號入口＋切換鈕 `toBeInViewport({ ratio: 1 })`、切換鈕右緣不超出內容框、連結高度不高於 1280 下＋4px、容器不橫向溢出；另一條驗點擊後前往 `/en/quiz?x=1#top`。
 - 英文頁的同款寬度矩陣與其他英文情境放 `tests/e2e/i18n/`（只 chromium）。寬度矩陣的 640、700 落在既有英文溢出區間（640～719px，L2 起），改動前必失敗、改動後為修正的驗收；768、1024 分別是中文品牌名（`md`）與英文品牌名（`lg`）出現的斷點。
-- 合併前 gate 的五瀏覽器範圍：所有 navbar 相關 spec（`navbar-rwd`、`navbar-account-entry`、`navbar-active`、`navbar-locale-switcher`）全過；另對 webkit 與 mobile-safari 以 `--repeat-each=30` 跑歷史上的競態測試 `quiz.spec.ts`「點 navbar 測驗」與 `scoreboard.spec.ts`「點 navbar 計分板」（行號以 §1 時為準）。
+- 合併前 gate 的五瀏覽器範圍：所有 navbar 相關 spec（`navbar-rwd`、`navbar-account-entry`、`navbar-active`、`navbar-locale-switcher`）全過；另對 webkit 與 mobile-safari 以 `--repeat-each=30` 跑歷史上的競態測試 `quiz.spec.ts`「點 navbar 測驗」、`scoreboard.spec.ts`「點 navbar 計分板」與 `navbar-locale-switcher.spec.ts`「中文頁的語系切換鈕前往英文版同一路徑並保留查詢字串與錨點」（行號以當時為準，以 `-g` 指定 test 名稱）。
 
 **Rationale**：runbook 指出 navbar 在 webkit 有既有的寬度競態（B 批次 `quiz.spec.ts:49`、`scoreboard.spec.ts:22`：`AccountEntry` 載入後 navbar 位移，點擊落空；`site-navbar-account-entry` 以預留寬度修掉，repeat 60/60）。
 切換鈕沒有載入狀態、hydration 前後寬度不變（Decision 4），理論上不重新引入位移；`navbar-account-entry.spec.ts` 既有的「載入中與放行後連結位置不變」斷言在新版面下仍會量到，加上 repeat-each 實證。版面與引擎相關，所以中文頁的版面 spec 要五個瀏覽器跑；英文只差字串寬度，chromium 足夠（dev-workflow「英文 E2E 以 i18n project 執行」的理由）。
@@ -354,7 +354,7 @@ E2E 6 檔一律「E2E 驗收（合併前 gate）」，實作期間只跑 tsc 與
 | 3 | `nextjs-pickball/tests/e2e/i18n/navbar.spec.ts` | ① | 只改 test「英文語系的 navbar 與帳號入口為英文且不含中日韓字元」的 `banner.innerText()` 斷言：改為在頁內移除（或排除）`[data-locale-switcher]` 後取 `innerText`；其他 test 不動 | 同上 |
 | 4 | `nextjs-pickball/tests/e2e/i18n/routing.spec.ts` | ③ | 刪除 test「英文版頁面帶 noindex，中文版公開頁不帶」整條（約第 104～121 行）；第 127 行註解「navbar 文案在 L1 仍為中文（翻譯屬後續 change），以 href 定位連結，避免綁定文案語言」改為「以 href 定位連結，不綁定 navbar 文案」；其他 test 不動 | REMOVED「英文版上線前不進搜尋索引」，其 E2E 驗收隨之移除，改由新 `seo.spec.ts` 驗相反行為；註解自 L2 翻譯 navbar 後即過時（L1 交接） |
 | 5 | `nextjs-pickball/i18n/seo.test.ts` | ②③ | 整檔改寫：刪兩條 `robotsForLocale` it（「英文語系在上線前回傳 noindex 與 nofollow」「預設語系不設定 robots」），新增兩條 `openGraphFor` it（名稱見 spec） | 受測函式刪除；兩條舊 it 是 REMOVED Requirement 的驗收 |
-| 6 | `nextjs-pickball/app/[locale]/metadata.test.ts` | ③ | 只改第 97～98 行註解：「會蓋掉 layout 依語系給的 robots」改為「會蓋掉 layout 的 description 等欄位；`openGraph` 只能由 layout 給」；斷言不動 | 註解描述的 layout robots 不再存在；it「公開內容頁的 generateMetadata 不設定 robots」本身仍成立（login／health 以外不得帶 robots） |
+| 6 | `nextjs-pickball/app/[locale]/metadata.test.ts` | ③ | 只改第 97～98 行註解，合併為一行「公開內容頁不得回傳 robots key：兩個語系的公開頁都要可被索引（noindex 只給 login、health）；openGraph 只能由 layout 給。此條守的是邊界，屬 guard 性質。」；斷言不動 | 註解描述的 layout robots 不再存在；it「公開內容頁的 generateMetadata 不設定 robots」本身仍成立（login／health 以外不得帶 robots） |
 | 7 | `nextjs-pickball/tests/e2e/specs/navbar-account-entry.spec.ts` | 註解 | 只改第 259～260 行註解（「入口靠 nav 的 ml-auto 貼齊容器內容框右緣…」改為說明入口之後還有語系切換鈕、右緣不超出內容框仍是溢出的偵測點）；斷言、test 名稱與其他行不動 | 切換鈕加入後入口不再是最後一個元素，註解不精確（斷言仍成立）；coordinator 2026-12-05 核可（Open Questions Q6） |
 
 **逐檔確認不受影響**（零修改）：
@@ -462,5 +462,36 @@ E2E 6 檔一律「E2E 驗收（合併前 gate）」，實作期間只跑 tsc 與
      ④ root `CLAUDE.md`「新增使用者可見文案」五點未提 client 元件新 namespace 須登記 `i18n/client-namespaces.ts` 的 `CLIENT_NAMESPACES`（F 組 Stage 2 建議，超出 spec 五點，未改）；第 5 點「表內沒有的新術語先補表再寫」在 runbook 歸檔到 `docs/` 後等於要求編輯歷史紀錄目錄，S1 歸檔時可一併說明術語表是 `docs/` 中仍可追加的段落。
      ⑤ `nextjs-pickball/CLAUDE.md` i18n project 句尾「既有五個瀏覽器 project 維持中文」與 `specs/navbar-locale-switcher.spec.ts` 點切換鈕前往英文頁略有出入，可改「以中文頁為主」（不擋）。
      ⑥ runbook L9 提醒「移除 `/en` noindex 後，L7 tasks 10.8 矩陣的 noindex 斷言要跟著改」：屬已封存 change 的紀錄，本棒不改；tasks 11.4 ② 的 preview 矩陣已改為 `/en` 公開頁不含 noindex。
+   - **後續**：上列 ①③④⑤⑥ 與下列 E2E gate 注意事項的 hydration、時間預算、repeat-each 三項已於 verify 第 1 輪處置；② 延後，不在本棒補 MODIFIED。見「Verify 處置紀錄」。
    - **E2E gate 注意事項**（E 組 Stage 2，詳見 tasks §8 審查紀錄）：點切換鈕前未等 hydration 訊號；webkit／mobile-safari 的 `navbar-locale-switcher.spec.ts` 第 2 條建議納入 `--repeat-each` 競態清單；`seo.spec.ts` 第 1 條 14 次 `goto` 的時間預算；404 test 的 `load` 計數可能因 dev server 整頁 reload 多 1；8.6 錄影確認離開後的跨 `[locale]` soft navigation 以落地網址、`<html lang>` 與中文計分板按鈕為準。
 
+
+## Verify 處置紀錄
+
+### 第 1 輪（2026-12-06）：CRITICAL 0／WARNING 3／SUGGESTION 8，全部處置
+
+處置方式由 coordinator 裁定；leader 依原流程派工（Implementer sonnet → Stage 1 sonnet → Stage 2 opus → Final opus）。
+
+| 項目 | 處置 | commit |
+|---|---|---|
+| W1 | delta `specs/dev-workflow/spec.md`「部署前檢查清單涵蓋英文版」的理由句改正（`/` 經中間件改寫到 `/zh-TW`、`/en` 不改寫；中間件沒生效時只有 `/` 404；靜態資產快取沒填入時兩語系預產頁全部 404）；Decision 16 Rationale 括註同步改正 | `ffb1fbc9` |
+| W2 | `i18n/locale-switcher.spec.ts` 兩條、`specs/navbar-locale-switcher.spec.ts` 一條，點切換鈕或按 Tab 前先等 banner 內的登入連結可見（hydration 與 session 都完成的訊號） | `3dd256c6` |
+| W3 | tasks 11.5 改寫：`validate --all` 全過、`--strict` 無 ERROR 且 WARNING 不多於封存前 168 則、python 逐標題計數只針對本棒觸及的 7 個 capability | `ffb1fbc9`、`3eb71cc4`（補回 Stage 1 抓到漏掉的 `→`） |
+| S1 | **延後**：本棒不補 `site-navbar` MODIFIED。最終文字交 coordinator 寫入 runbook 後續候選：括註改為「（header 內層容器中緊接在 `<nav>` 之後的元素，即帳號入口；其後的語系切換鈕不在此列）」 | — |
+| S2 | `proposal.md` Capabilities 段四個 capability 改為已有 MODIFIED 的敘述 | `ffb1fbc9` |
+| S3 | root `CLAUDE.md`「新增使用者可見文案」第 2 點補 `CLIENT_NAMESPACES` 登記、第 5 點改為新術語先列在 design「新增翻譯用語」、合併時追加到術語表；runbook 未動 | `158f620f` |
+| S4 | `nextjs-pickball/CLAUDE.md` 第 96 行 i18n project 句：`specs/` 例外寫為「中文頁的切換鈕版面與導覽」，五個瀏覽器 project 改「以中文頁為主」 | `158f620f` |
+| S5 | `seo.spec.ts` 兩條逐頁測試加 `test.setTimeout(120_000)` | `55c528b2` |
+| S6 | `no-cjk.spec.ts` 在 `waitReady` 後等 banner 登入連結可見再掃描 | `55c528b2` |
+| S7 | Risks 的 soft navigation 項補一句：帶 `locale` 時強制加前綴，實際經 `/zh-TW/...` 307 到無前綴網址 | `ffb1fbc9` |
+| S8 | `app/[locale]/metadata.test.ts` 第 97～98 行註解改正；兩行合併為一行，Stage 1 判定可接受，斷言未動 | `dab201dd` |
+| 其他 | tasks 11.3 的 repeat-each 清單加入 `navbar-locale-switcher.spec.ts` 第 2 條（webkit／mobile-safari） | `ffb1fbc9` |
+| 其他 | runbook L7 10.8：已封存 change 的紀錄，11.4 ② 已改為 `/en` 不含 noindex，不需處理 | — |
+
+**審查結論**：Stage 1（sonnet）先退回一次（`ffb1fbc9` 把 11.5 的 `→` 刪掉了，`3eb71cc4` 補回），之後 APPROVED；Stage 2（opus）APPROVED；Final（opus）APPROVED，五項不擋的建議如下：
+
+1. delta `dev-workflow` 第 45 行「版面」可改「版面與切換鈕導覽」，與 S4 用語一致。涉及 delta spec，**交 coordinator**。
+2. Decision 15 的 repeat-each 清單未同步 11.3。**已採納**，與本紀錄同一個 commit。
+3. 「既有測試檔變動清單」第 6 項的目標註解文字與 S8 後的實際註解不符。**已採納**，與本紀錄同一個 commit。
+4. root `CLAUDE.md` 第 5 點「runbook 已歸檔」與結構圖 `docs/` 那行，在 runbook 實際歸檔前並不成立。**交 coordinator**，於 S1 歸檔時一併確認。
+5. Open Questions 12 仍寫「交 coordinator」，且缺本紀錄與 11.1 的數字。本紀錄補上，Open Questions 12 已加「後續」一行；11.1 的各輪數字由 coordinator 記錄。
