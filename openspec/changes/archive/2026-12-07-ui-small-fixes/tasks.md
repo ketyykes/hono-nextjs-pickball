@@ -132,4 +132,5 @@ Depends on: §5
   - 紀錄：`/tmp/f2-preview-check.py` L9 檢查①～⑥ FAILS 無、check_exit=0；十頁標題與 design 對照表相同（`對戰分配 | 匹克球指南`／`Matchmaker | Pickleball Guide` 等五組）
 - [x] 6.8 verify（coordinator）：`/opsx:verify` 的 critical／warning／suggestion 全部處理後才封存（重跑最多四輪），各輪數字記入本 task
   - 紀錄：第 1 輪 0／0／3、第 2 輪 0／0／1、第 3 輪 0／0／2、第 4 輪 0／0／1，全部修正，處置見 design「Verify 處置紀錄」；四輪用滿，最後一輪僅文件補註
-- [ ] 6.9 合併封存（coordinator）：合併後 archive；把 design「新增翻譯用語」追加到 `docs/i18n-runbook-l1-l9.md` 術語表（新開「F2 追加」小節）；封存後實測 `DO_NOT_TRACK=1 openspec validate --specs --strict` 0 ERROR、WARNING 不多於 164，`i18n`、`tour-experience`、`dev-workflow` 以 root `CLAUDE.md` 的 python 計數法回報無重複標題；runbook「狀態快照」與「各棒紀錄」更新後 commit
+- [x] 6.9 合併封存（coordinator）：合併後 archive；把 design「新增翻譯用語」追加到 `docs/i18n-runbook-l1-l9.md` 術語表（新開「F2 追加」小節）；封存後實測 `DO_NOT_TRACK=1 openspec validate --specs --strict` 0 ERROR、WARNING 不多於 164，`i18n`、`tour-experience`、`dev-workflow` 以 root `CLAUDE.md` 的 python 計數法回報無重複標題；runbook「狀態快照」與「各棒紀錄」更新後 commit
+  - 紀錄：合併 `87d3fda0`（`--no-ff`）；合併後 `pnpm -r exec tsc --noEmit` exit 0、雙鎖 `pnpm test` 前端 255／1538、後端 29／240、核心 13／36 全綠；封存後 `openspec validate --specs --strict` 0 ERROR／164 WARNING，`i18n`、`tour-experience`、`dev-workflow` 無重複標題；術語表追加「F2 追加」小節

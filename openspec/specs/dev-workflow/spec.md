@@ -675,7 +675,7 @@ root `CLAUDE.md` SHALL 有一節「新增使用者可見文案」：文案進 `n
 
 下列在正常負載（load < 20）的合併前 gate 跨多次重現、與產品行為無關的 E2E 計時假失敗，SHALL 只在該 test、該斷言或該請求層級處理，不改全域設定：
 
-- 單一 test 依序導覽多個頁面、整組執行時實測接近 Playwright 預設 30 秒上限者，SHALL 在 test 開頭以 `test.setTimeout` 自訂上限（`nextjs-pickball/tests/e2e/i18n/metadata.spec.ts` 的各頁 metadata test 為 120 秒）。
+- 單一 test 依序導覽多個頁面、整組執行時實測接近 Playwright 預設 30 秒上限者，SHALL 在 test 開頭以 `test.setTimeout` 自訂上限（`nextjs-pickball/tests/e2e/i18n/metadata.spec.ts` 的各頁 metadata test 為 240 秒）。
 - 實測曾因冷編譯超過 5 秒預設而失敗的網址斷言 SHALL 帶明確逾時（`nextjs-pickball/tests/e2e/specs/tour.spec.ts` 首頁 CTA 導向 `/tour` 為 15 秒）。
 - `expectedUserHeaders()` 的 `GET /api/session` SHALL 帶 `maxRetries: 1`：只對 `ECONNRESET` 重試一次；其他錯誤與非 2xx 回應照常失敗，SHALL NOT 另寫重試迴圈。
 

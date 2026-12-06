@@ -878,6 +878,15 @@ change/<change-id> 分支上，依 /opsx:apply 流程與該 change 的 execution
 | 價位中高／便宜（材質卡的相對價位） | mid-to-high price in Taiwan／Affordable in Taiwan | 台灣在地相對價位也標示 Taiwan（R2） |
 | 指南段落標題 | sentence case | 含 `twMarket`、`levels`、`conclusion` 標題（R2） |
 
+#### F2 追加（2026-12-07 `ui-small-fixes`）
+
+| 中文 | 英文 | 備註 |
+|---|---|---|
+| 關閉（對話框關閉鈕） | Close | 對話框右上角與頁尾的關閉按鈕（F2） |
+| 球員統計 | Player stats（頁面 `h1`）／Player Stats（文件標題） | 統計頁標題；分頁名稱仍為 Stats（F2） |
+| 資料匯入匯出 | Data import & export（`h1`）／Data Import & Export（文件標題） | 資料頁標題；分頁名稱仍為 Data（F2） |
+| 頁面文件標題（`metaTitle`） | Title Case＋` \| Pickleball Guide` | 既有頁慣例明文化：`h1` 用 sentence case 時文件標題仍用 Title Case，例如 Match history／Match History（F2） |
+
 **Kitchen 全稱規則（術語整合裁定，補充既有「首次出現寫全稱」）**：「首次」以**使用者可能直接進入的閱讀單位**計——
 指南首頁與互動體驗各為一頁、測驗為每一題、實力分級說明（`skillLevelsEn`，可經 `/#levels` 錨點直接抵達）為一個單位。
 單位內第一處**內文**寫 `the Kitchen (Non-Volley Zone)`，其餘寫 `the Kitchen`；標題、目錄、按鈕、圖中標示等短標籤不計（可用 `Kitchen`／`Kitchen (NVZ)`）。
