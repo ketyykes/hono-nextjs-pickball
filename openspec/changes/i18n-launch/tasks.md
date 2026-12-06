@@ -106,12 +106,17 @@ Depends on: §1
 
 Depends on: §1
 
-- [ ] 6.1 RED（TDD）：依清單第 5 項改寫 `nextjs-pickball/i18n/seo.test.ts`：刪兩條 `robotsForLocale` it，新增 it「中文語系的 Open Graph 語系為 zh_TW 並宣告英文替代語系」「英文語系的 Open Graph 語系為 en_US 並宣告中文替代語系」；新增 `nextjs-pickball/app/[locale]/layout.metadata.test.ts`，it「全站預設 metadata 兩個語系皆不設定 robots 並依語系輸出 Open Graph 語系」（`vi.mock("../site-document")` 隔離字型與 CSS）；兩檔單檔執行貼出紅燈
-- [ ] 6.2 GREEN（TDD）：`i18n/seo.ts` 刪除 `robotsForLocale`／`LocaleRobots`，新增 `openGraphFor`；`app/[locale]/layout.tsx` 的 `generateMetadata` 改回傳 `openGraph: openGraphFor(locale)`、不再有 `robots`；`i18n/page-metadata.ts` 的淺層合併註解改為「`openGraph` 只能由 layout 提供」；依清單第 6 項只改 `app/[locale]/metadata.test.ts` 第 97～98 行註解；
+- [x] 6.1 RED（TDD）：依清單第 5 項改寫 `nextjs-pickball/i18n/seo.test.ts`：刪兩條 `robotsForLocale` it，新增 it「中文語系的 Open Graph 語系為 zh_TW 並宣告英文替代語系」「英文語系的 Open Graph 語系為 en_US 並宣告中文替代語系」；新增 `nextjs-pickball/app/[locale]/layout.metadata.test.ts`，it「全站預設 metadata 兩個語系皆不設定 robots 並依語系輸出 Open Graph 語系」（`vi.mock("../site-document")` 隔離字型與 CSS）；兩檔單檔執行貼出紅燈
+  - 紀錄：RED 真紅燈：`seo.test.ts` 兩條皆 `TypeError: openGraphFor is not a function`；`layout.metadata.test.ts` 失敗於 `zh-TW: expected true to be false`（`robots` 鍵仍存在）。以 `git show 8b4df7f9^:<path>` 複驗：兩個新測試檔／舊版 `seo.ts` 與 `layout.tsx` 在 RED 前後內容相同，新檔 RED 前不存在。commit `8b4df7f9`
+- [x] 6.2 GREEN（TDD）：`i18n/seo.ts` 刪除 `robotsForLocale`／`LocaleRobots`，新增 `openGraphFor`；`app/[locale]/layout.tsx` 的 `generateMetadata` 改回傳 `openGraph: openGraphFor(locale)`、不再有 `robots`；`i18n/page-metadata.ts` 的淺層合併註解改為「`openGraph` 只能由 layout 提供」；依清單第 6 項只改 `app/[locale]/metadata.test.ts` 第 97～98 行註解；
   6.1 綠、`metadata.test.ts`、`page-metadata.test.ts`、`login/page.test.ts`、`health/page.test.ts` 綠；`grep -rn robotsForLocale nextjs-pickball` 無命中；commit（`test:` 6.1、`feat:` 6.2 各一）
-- [ ] 6.3 regression guard：在 `layout.metadata.test.ts` 新增 it「各頁 generateMetadata 不回傳 openGraph」（頁面清單照 §1.2 ④）；加入即綠，誠實標註；commit（`test:`）
-- [ ] 6.4 regression guard：新增 `nextjs-pickball/i18n/hreflang.test.ts`（`// @vitest-environment node`），it「中間件回應帶兩個語系與 x-default 的 hreflang Link 標頭」；加入即綠，誠實標註；若 node 與 happy-dom 環境皆無法載入中間件，停下回報（design Risks 備案）；commit（`test:`）
-- [ ] 6.5 REFACTOR：檢視 `openGraphFor` 的對照表寫法；無壞味道註記 skipped
+  - 紀錄：GREEN 完成；單檔 `seo.test.ts`、`layout.metadata.test.ts`、`metadata.test.ts`、`page-metadata.test.ts`、`login/page.test.ts`、`health/page.test.ts` 皆綠；`robotsForLocale` 無命中；`metadata.test.ts` 只改第 97～98 行註解。commit `02456292`
+- [x] 6.3 regression guard：在 `layout.metadata.test.ts` 新增 it「各頁 generateMetadata 不回傳 openGraph」（頁面清單照 §1.2 ④）；加入即綠，誠實標註；commit（`test:`）
+  - 紀錄：regression guard（加入即綠，非 TDD 紅燈）：目前沒有頁面回傳 `openGraph`。commit `e91c67e4`
+- [x] 6.4 regression guard：新增 `nextjs-pickball/i18n/hreflang.test.ts`（`// @vitest-environment node`），it「中間件回應帶兩個語系與 x-default 的 hreflang Link 標頭」；加入即綠，誠實標註；若 node 與 happy-dom 環境皆無法載入中間件，停下回報（design Risks 備案）；commit（`test:`）
+  - 紀錄：regression guard（加入即綠，非 TDD 紅燈）：`// @vitest-environment node` 可直接載入 `middleware.ts`，無需備案。commit `376b6b21`
+- [x] 6.5 REFACTOR：檢視 `openGraphFor` 的對照表寫法；無壞味道註記 skipped
+  - 紀錄：skipped：`openGraphFor` 以 `OPEN_GRAPH_LOCALES` 對照表加過濾推導替代語系，無壞味道
 
 ## 7. 離開保護的跨語系分支（i18n）
 
