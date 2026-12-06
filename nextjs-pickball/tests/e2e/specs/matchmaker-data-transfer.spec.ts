@@ -2,11 +2,10 @@ import { Buffer } from "node:buffer";
 import { readFileSync } from "node:fs";
 import { test, expect } from "@playwright/test";
 import type { Page } from "@playwright/test";
-// 歷史 CSV 標題列 MUST 直接比對 lib 層的單一真相來源，
-// SHALL NOT 在本檔另抄一份「日期,時間,對戰方式,…」字面值——常數改了測試也要一起改。
+// 歷史 CSV 標題列取自 tests/zh-text/csv-vocabulary（值來自 zh-TW CSV 詞彙資料模組），
+// 不在本檔另抄「日期,時間,對戰方式,…」字面值。
 import { HISTORY_CSV_HEADERS } from "@/tests/zh-text/csv-vocabulary";
-// roster CSV 標題列比照上面 HISTORY_CSV_HEADERS，同樣 import 單一真相來源，
-// 不在本檔另抄一份「名稱,性別,強度分數,…」字面值——同一條 SHALL NOT 規則一致套用。
+// roster CSV 標題列同上取自同一模組，不另抄「名稱,性別,強度分數,…」字面值。
 import { ROSTER_CSV_HEADERS } from "@/tests/zh-text/csv-vocabulary";
 
 // /matchmaker/data 資料工具頁的 E2E 驗收：兩個入口驗收 test，以及 JSON／CSV 匯出入與
