@@ -447,7 +447,7 @@ section 的捲入淡入不再由 hook 提供，改由 motion `whileInView` 負�
 
 ### Requirement: 首頁的英文語系呈現
 
-`/en` 首頁 SHALL 以英文呈現 Hero（標章、標題、副標、三項統計、互動體驗 CTA）、目錄列、三個 Part 標題、13 個段落（標籤、標題、散文、表格、提示卡）、結論與頁尾，以及所有無障礙名稱（球場示意圖、價位星級）；英文譯名依 runbook 術語表。段落散文取自 `guide` namespace、Hero 與目錄標籤取自 `home` namespace、列表與表格內容取自英文資料模組。英文版擊球術語卡片只顯示英文名稱與說明，SHALL NOT 顯示中文名稱列。中文首頁 SHALL 與變更前逐字相同（含空白、全形標點、強調範圍與無障礙名稱）。主 spec 其他 Requirement 寫明的中文文案（如 `PriceStars` 的 `aria-label="價位 N／10 顆星"`、擊球術語「畫面上三者皆可見」、Part 03 的 `PartDivider` 標題「技術與實力進階」與好習慣段的標語）指 `zh-TW` 語系，英文依本 Requirement（英文術語卡不顯示中文名稱）。
+`/en` 首頁 SHALL 以英文呈現 Hero（標章、標題、副標、三項統計、互動體驗 CTA）、目錄列、三個 Part 標題、13 個段落（標籤、標題、散文、表格、提示卡）、結論與頁尾，以及所有無障礙名稱（球場示意圖、價位星級）；英文譯名依 runbook 術語表。段落散文取自 `guide` namespace、Hero 與目錄標籤取自 `home` namespace、列表與表格內容取自英文資料模組。英文版擊球術語卡片只顯示英文名稱與說明，SHALL NOT 顯示中文名稱列。中文首頁 SHALL 與變更前逐字相同（含空白、全形標點、強調範圍與無障礙名稱），唯一例外是「指南的規則敘述與 2026 USA Pickleball 規則書一致」列出的勘誤內容。主 spec 其他 Requirement 寫明的中文文案（如 `PriceStars` 的 `aria-label="價位 N／10 顆星"`、擊球術語「畫面上三者皆可見」、Part 03 的 `PartDivider` 標題「技術與實力進階」與好習慣段的標語）指 `zh-TW` 語系，英文依本 Requirement（英文術語卡不顯示中文名稱）。
 
 #### Scenario: 英文首頁不含中日韓字元
 
@@ -474,8 +474,8 @@ section 的捲入淡入不再由 hook 提供，改由 motion `whileInView` 負�
 
 - **GIVEN** 測試語系為 `zh-TW`
 - **WHEN** 渲染首頁元件，取出 `textContent`、所有 `aria-label` 與強調片段（`strong` 及標題、段落內 accent `span` 的文字）
-- **THEN** 與實作開始前拍下的快照完全相同
-- **驗收**：`nextjs-pickball/app/[locale]/page.zh-text.test.tsx`，it 名稱「中文首頁的文字與無障礙名稱與變更前逐字相同」（regression guard，快照於任何產品程式碼變動前提交）
+- **THEN** 與快照完全相同；快照只隨「指南的規則敘述與 2026 USA Pickleball 規則書一致」的勘誤更新，差異限於勘誤內容的文字，強調片段與無障礙名稱不變
+- **驗收**：`nextjs-pickball/app/[locale]/page.zh-text.test.tsx`，it 名稱「中文首頁的文字與無障礙名稱與變更前逐字相同」（regression guard；快照只隨勘誤在指南內容修正的同一 commit 以 `-u` 更新）
 
 #### Scenario: 英文首頁在瀏覽器中沒有中文與缺漏翻譯
 
@@ -493,7 +493,7 @@ section 的捲入淡入不再由 hook 提供，改由 motion `whileInView` 負�
 
 ### Requirement: 指南資料每語系一個模組並以結構一致性綁住
 
-`nextjs-pickball/data/guide/` 的 10 個中文資料模組 SHALL 原地保留、內容與匯出不變；英文版 SHALL 放在同目錄的 `<模組>.en.ts`，匯出名加 `En`，型別只以 `import type` 取自中文模組（可省略中文專屬欄位）。兩語系 SHALL 筆數與順序相同，識別欄位（目錄 id、術語英文名）、星級、推薦標記與數值欄位相同；英文模組 SHALL NOT 含中日韓字元或金額字樣。資料 SHALL 只在 server 端經 `data/guide/guide-data.ts` 的 `getGuideData(locale)` 選取；client 元件 SHALL NOT 匯入指南資料模組，唯一例外是 `TocBar` 匯入兩語系的 `tocItems`。
+`nextjs-pickball/data/guide/` 的 10 個中文資料模組 SHALL 原地保留、匯出不變，內容除「指南的規則敘述與 2026 USA Pickleball 規則書一致」列出的勘誤外不變；英文版 SHALL 放在同目錄的 `<模組>.en.ts`，匯出名加 `En`，型別只以 `import type` 取自中文模組（可省略中文專屬欄位）。兩語系 SHALL 筆數與順序相同，識別欄位（目錄 id、術語英文名）、星級、推薦標記與數值欄位相同；英文模組 SHALL NOT 含中日韓字元或金額字樣。資料 SHALL 只在 server 端經 `data/guide/guide-data.ts` 的 `getGuideData(locale)` 選取；client 元件 SHALL NOT 匯入指南資料模組，唯一例外是 `TocBar` 匯入兩語系的 `tocItems`。
 
 #### Scenario: 兩語系的筆數、順序與識別欄位一致
 
@@ -587,3 +587,31 @@ section 的捲入淡入不再由 hook 提供，改由 motion `whileInView` 負�
 - **WHEN** 開啟 `/en` 並捲到 `#court`
 - **THEN** 示意圖每個 `<text>` 的 `getBoundingClientRect()`（已含旋轉）都在該 `<svg>` 的 `getBoundingClientRect()` 內（容差 1px）
 - **驗收**：`nextjs-pickball/tests/e2e/i18n/guide.spec.ts`，test 名稱「英文首頁的球場示意圖文字都在圖框內」（E2E 驗收，合併前 gate）
+
+### Requirement: 指南的規則敘述與 2026 USA Pickleball 規則書一致
+
+首頁指南（翻譯檔的 `guide` namespace 與 `nextjs-pickball/data/guide/brands{,.en}.ts`）下列內容 SHALL 中英同步，規則敘述與 2026 USA Pickleball Official Rulebook 一致、器材與品牌敘述與規則書圖說及品牌官方資料一致，且 SHALL NOT 再出現已勘誤的舊說法：`starter.tip`（室內球孔洞較大、室外球孔洞較小且較多）、JOOLA 的 `origin`（美國，源自德國桌球品牌）、`scoring.p1`（接球方贏得回合不得分，結果依單打與雙打發球員而定）、`scoring.tip`（拉力計分含決勝分皆由回合勝方得分，屬暫行規則）、`serve.p1`（下手方式與三項限制只適用凌空發球）、`serve.p2`（擊球瞬間判定、至少一腳著地）、`serve.p3`（每局開始時、發球員與隊友互換）、`serve.tip`（落地發球彈跳次數不限）、`kitchen.p2`（動量犯規以動量結束為限）。勘誤 SHALL NOT 改變 key 集合與 rich text 標籤。
+
+#### Scenario: 器材與品牌敘述正確
+
+- **WHEN** 讀取兩語系的 `guide.starter.tip`、`guide.twMarket.tip`，以及 `brands`、`brandsEn` 中 JOOLA 的 `origin`
+- **THEN** `starter.tip` 寫室內球孔洞較大、室外球孔洞較小（英文含 `indoor balls have larger holes` 與 `outdoor balls have smaller`），不再出現相反的舊說法；JOOLA 的 `origin` 分別為美國國旗加「美國（源自德國桌球品牌）」與美國國旗加 `USA (originally a German table tennis brand)`；`twMarket.tip` 仍稱 JOOLA 為美國品牌
+- **驗收**：`nextjs-pickball/messages/guide-rules.test.ts`，it 名稱「starter.tip 室內球孔洞較大、室外球孔洞較小」「JOOLA 產地兩語系皆為美國並註明源自德國桌球品牌」
+
+#### Scenario: 計分敘述正確
+
+- **WHEN** 讀取兩語系的 `guide.scoring.p1` 與 `guide.scoring.tip`
+- **THEN** `scoring.p1` 寫明接球方贏得回合不得分，並區分單打、雙打第一發球員與第二發球員的結果，且以「發球員」失去發球權為主詞，不再出現「只是拿回發球權」與 `wins back the serve`；`scoring.tip` 寫明決勝分同樣由回合勝方取得、屬暫行規則（`provisional`）且錦標賽由主辦單位決定是否採用，不再出現「決勝分仍須由發球方取得」「僅限部分錦標賽」與 `must still be won by the serving side`、`only in some tournaments`
+- **驗收**：`nextjs-pickball/messages/guide-rules.test.ts`，it 名稱「scoring.p1 接球方贏得回合不得分且結果依單打與雙打發球員而定」「scoring.tip 拉力計分的決勝分不限發球方且屬暫行規則」
+
+#### Scenario: 發球敘述正確
+
+- **WHEN** 讀取兩語系的 `guide.serve.p1`、`serve.p2`、`serve.p3`、`serve.tip`
+- **THEN** `serve.p1` 以「不像網球有第二發」說明只有一次發球機會（不再出現「沒有「第二發」」與 `there is no second serve`），把下手方式限定為凌空發球的要求，三項限制為球拍呈明顯向上弧線、球不得高於腰部、拍頭最高點不得高於手腕關節最高處，不再出現「匹克球的發球必須以」「手臂揮動」「擊球點必須低於腰部」與 `Every pickleball serve must be hit`、`the arm must swing`、`contact must be below the waist`；`serve.p2` 以擊球瞬間判定並要求至少一腳著地，不再出現「踏出邊線及中線的延長線外」與 `When serving, at least one foot must be behind the baseline`；`serve.p3` 中文為「每局開始時」「發球員與隊友互換」，不再出現「每場比賽開始時」「雙方互換」；`serve.tip` 寫明彈跳次數不限，不再出現「彈跳一次」與 `bounce once`
+- **驗收**：`nextjs-pickball/messages/guide-rules.test.ts`，it 名稱「serve.p1 下手方式與三項限制只適用凌空發球」「serve.p2 發球站位只在擊球瞬間判定且至少一腳著地」「serve.p3 每局開始且由發球員與隊友互換位置」「serve.tip 落地發球彈跳次數不限」
+
+#### Scenario: 動量規則敘述正確
+
+- **WHEN** 讀取兩語系的 `guide.kitchen.p2`
+- **THEN** 內容寫明動量犯規以截擊產生的動量結束為限，並說明動量未結束是尚未恢復平衡與控制、且仍朝廚房移動（英文 `before you regain your balance and control or stop moving toward the Kitchen`），不再出現「甚至比賽已結束」「沒有時間限制」與 `the game is over`、`there is no time limit`
+- **驗收**：`nextjs-pickball/messages/guide-rules.test.ts`，it 名稱「kitchen.p2 動量犯規以動量結束為限」
