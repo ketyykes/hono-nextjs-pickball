@@ -45,14 +45,14 @@ test.describe("錄影中切換語系", () => {
 		// 第一次：先確認，按留下後網址不變、錄影繼續
 		await switcher.click();
 		await expect(dialog).toBeVisible();
-		const timerBefore = await recordingRegion(page).getByText(RECORDING_TIMER).innerText();
 		await dialog.getByRole("button", { name: en.recording.leave.stay }).click();
 		await expect(dialog).toBeHidden();
 		await expect(page).toHaveURL((url) => url.pathname === "/en/scoreboard" && url.search === "?x=1");
+		// 對話框開著時 Radix 會把頁面其餘節點標成 aria-hidden，錄影面板要等關閉後才讀得到
+		const timer = recordingRegion(page).getByText(RECORDING_TIMER);
+		const timerBefore = await timer.innerText();
 		await expect
-			.poll(() => recordingRegion(page).getByText(RECORDING_TIMER).innerText(), {
-				message: "按留下後錄影計時應繼續走",
-			})
+			.poll(() => timer.innerText(), { message: "按留下後錄影計時應繼續走" })
 			.not.toBe(timerBefore);
 
 		// 第二次：確認離開後前往中文版同一路徑，帶上操作時更新過的查詢字串
@@ -70,6 +70,11 @@ test.describe("錄影中切換語系", () => {
 			)
 			.toEqual({ pathname: "/scoreboard", search: "?x=1" });
 		await expect(page.locator("html"), "落地頁的 <html lang>").toHaveAttribute("lang", "zh-Hant");
+		// 先正面確認中文計分板已渲染，下面兩條「不是 404」才不會在畫面還沒換好時空洞通過
+		await expect(
+			page.getByRole("button", { name: zh.scoreboard.focus.enter }),
+			"落地頁應為中文計分板",
+		).toBeVisible();
 		await expect(page.getByText(en.notFound.title, { exact: true }), "不應是英文 404 頁").toHaveCount(0);
 		await expect(page.getByText(zh.notFound.title, { exact: true }), "不應是中文 404 頁").toHaveCount(0);
 	});
