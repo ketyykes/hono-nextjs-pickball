@@ -7,12 +7,12 @@ import { CJK_PATTERN } from "@/tests/cjk";
 import { setTestLocale } from "@/tests/i18n-mock";
 import en from "@/messages/en.json";
 
-// shadcn 的 DialogContent 右上角另有一顆 sr-only 的 "Close" 叉叉鈕，與頁尾的關閉鈕同名，
-// 所以以 data-slot 排除叉叉鈕，才驗得到頁尾那顆有沒有翻譯
+// shadcn 的 DialogContent 右上角另有一顆 sr-only 的關閉叉叉鈕，與頁尾的關閉鈕在兩個語系都同名，
+// 所以以頁尾範圍定位，才驗得到頁尾那顆有沒有翻譯
 function getFooterCloseButtons(dialog: HTMLElement, name: string) {
-	return within(dialog)
-		.getAllByRole("button", { name })
-		.filter((button) => button.getAttribute("data-slot") !== "dialog-close");
+	const footer = dialog.querySelector<HTMLElement>('[data-slot="dialog-footer"]');
+	if (!footer) throw new Error("找不到對話框頁尾");
+	return within(footer).getAllByRole("button", { name });
 }
 
 function buildFinishedState(winner: Team) {

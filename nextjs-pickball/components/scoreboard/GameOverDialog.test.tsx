@@ -4,6 +4,13 @@ import userEvent from "@testing-library/user-event";
 import { GameOverDialog } from "./GameOverDialog";
 import { createInitialState } from "@pickball/core/scoreboard/reducer";
 
+// 右上角關閉鈕與頁尾關閉鈕同名，以頁尾範圍定位才是測頁尾那顆
+function getFooterCloseButton(dialog: HTMLElement) {
+	const footer = dialog.querySelector<HTMLElement>('[data-slot="dialog-footer"]');
+	if (!footer) throw new Error("找不到對話框頁尾");
+	return within(footer).getByRole("button", { name: "關閉" });
+}
+
 describe("GameOverDialog", () => {
 	it("獲勝標題以 lucide 獎盃圖示搭配勝方文字", () => {
 		const state = {
@@ -35,7 +42,7 @@ describe("GameOverDialog", () => {
 		const dialog = screen.getByRole("dialog");
 		const link = within(dialog).getByRole("link", { name: "返回對戰" });
 		expect(link.getAttribute("href")).toBe("/matchmaker");
-		expect(within(dialog).getByRole("button", { name: "關閉" })).toBeTruthy();
+		expect(getFooterCloseButton(dialog)).toBeTruthy();
 		expect(within(dialog).queryByRole("button", { name: "再來一局" })).toBeNull();
 	});
 
@@ -45,7 +52,7 @@ describe("GameOverDialog", () => {
 		render(<GameOverDialog state={finishedState} onPlayAgain={onPlayAgain} matchId="m1" />);
 
 		const dialog = screen.getByRole("dialog");
-		await user.click(within(dialog).getByRole("button", { name: "關閉" }));
+		await user.click(getFooterCloseButton(dialog));
 
 		expect(screen.queryByRole("dialog")).toBeNull();
 		expect(onPlayAgain).toHaveBeenCalledTimes(0);
@@ -57,7 +64,7 @@ describe("GameOverDialog", () => {
 		render(<GameOverDialog state={finishedState} onPlayAgain={onPlayAgain} />);
 
 		const dialog = screen.getByRole("dialog");
-		expect(within(dialog).getByRole("button", { name: "關閉" })).toBeTruthy();
+		expect(getFooterCloseButton(dialog)).toBeTruthy();
 		expect(within(dialog).getByRole("button", { name: "再來一局" })).toBeTruthy();
 		expect(within(dialog).queryByRole("link", { name: "返回對戰" })).toBeNull();
 
