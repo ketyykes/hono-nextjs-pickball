@@ -10,12 +10,13 @@
 > **每完成一個 change（合併、刪分支、或中斷）就把狀態寫回本檔並 commit**；跨 session 唯一的狀態來源就是本檔。
 > 全部完成後依「歸檔不刪除」慣例搬到 `docs/` 並於頁首標註。
 
-## 狀態快照（最後更新 2026-12-06，**F1 進行中**）
+## 狀態快照（最後更新 2026-12-06，**F1 完成，F2 進行中**）
 
 | 項目 | 值 |
 |---|---|
 | 開工 | **已開工**：使用者 2026-12-06 以 /goal「照這裡開 openspec change」明示開工，依序 F1 → F2 → F3 → F4 |
-| 進行中 | F1 `e2e-timing-stability`：propose |
+| 已完成 | F1 `e2e-timing-stability`（2026-12-06 合併封存） |
+| 進行中 | F2 `ui-small-fixes`：propose |
 | `main` | 撰寫時比 `origin/main` 多 613 個 commit（雙語系 L1～L9 未 push）；push 由使用者決定，與本批是否開工無關 |
 | 待裁決 | 見「需要使用者決定的」：V1～V4 |
 | 可直接開的 change | F1～F4（建議順序 F1 → F2 → F3 → F4，一次只開一個） |
@@ -159,7 +160,13 @@ L1 8.10 以 CDP 實測，正式站三個操作皆 0 次。推測 `app/site-docum
 
 ## 各棒紀錄
 
-（尚無）
+### F1 e2e-timing-stability（2026-12-06 完成）
+
+- 改動：三個既有測試檔共 +4／−2——`metadata.spec.ts` 加 `test.setTimeout(120_000)`、`tour.spec.ts:38` 的 `toHaveURL` 帶 `timeout: 15_000`、`helpers/user-data.ts` 的 `GET /api/session` 帶 Playwright 內建 `maxRetries: 1`（只重試 `ECONNRESET`；runbook 原寫 `history-sync.spec.ts:54`，實際發請求的是 6 個 user-data spec 共用的 `expectedUserHeaders()`）。delta：`dev-workflow` ADDED「E2E 測試的等待上限須涵蓋實際負載」。
+- TDD：無真紅燈（tests/** 例外層），標 regression guard／E2E 驗收。
+- verify 兩輪：0／0／2 → 0／0／0（兩條皆文件措辭）。
+- gate（HEAD `f7f11ec3`）全綠；i18n 連跑兩次 82／82，`metadata.spec.ts:56` 42.4 秒、7.8 秒（首跑超過原 30 秒上限）；webkit 3/3 連跑兩次 58／58，`tour.spec.ts:31` 3.5、13.3 秒；user-data 無 `ECONNRESET`。i18n 首段 webServer 啟動逾時兩次，重新預熱後通過（教訓 14／17）。
+- 封存後 strict 0 ERROR／164 WARNING；`dev-workflow` 無重複標題。合併後 tsc exit 0；單元前端 254／1535、核心 13／36 全綠，後端首跑 `expected-user-guard.test.ts` 一條 5 秒逾時（load 24，他專案佔用），單檔 6／6、雙鎖重跑整套 29／240 全綠。
 
 ## 教訓
 
