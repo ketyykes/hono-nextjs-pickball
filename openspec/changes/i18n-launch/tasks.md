@@ -118,6 +118,8 @@ Depends on: §1
 - [x] 6.5 REFACTOR：檢視 `openGraphFor` 的對照表寫法；無壞味道註記 skipped
   - 紀錄：skipped：`openGraphFor` 以 `OPEN_GRAPH_LOCALES` 對照表加過濾推導替代語系，無壞味道
 
+> **D 組（§6）審查紀錄**：commit `8b4df7f9`（test 6.1）、`02456292`（feat 6.2）、`e91c67e4`（test 6.3，regression guard）、`376b6b21`（test 6.4，regression guard）、`296773c8`（chore）。Stage 1（sonnet）APPROVED：it 名稱逐字一致、6.1 RED 以 `git show 8b4df7f9^:<path>` 複驗為真紅、既有測試檔只動清單第 5、6 項（`metadata.test.ts` 只改第 98 行註解）、無 `alternates`／`metadataBase`、`robotsForLocale` 無殘留。Stage 2（opus）APPROVED：還原 RED 前實作重跑確認 `Test Files 2 failed`、`Tests 3 failed`；獨立 mutation 20 項（6 頁逐一加 `openGraph: {}`、`alternateLinks: false`、layout `title`／`description`／`icons`／`robots` 各項）全紅，對照組（鍵順序對調）綠，無存活；hreflang 斷言比對含 `<url>` 的完整片段，x-default 指錯網址抓得到；layout `generateMetadata` 未讀 cookie／header，SSG 不受影響。
+
 ## 7. 離開保護的跨語系分支（i18n）
 
 Depends on: §1
