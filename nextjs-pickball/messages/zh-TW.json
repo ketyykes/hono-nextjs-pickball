@@ -469,6 +469,7 @@
     "court": "第 {number} 場地"
   },
   "matchStage": {
+    "metaTitle": "對戰分配 | 匹克球指南",
     "page": {
       "title": "對戰分配",
       "description": "安排場地、產生本輪對戰並記錄比分。"
@@ -535,6 +536,7 @@
     }
   },
   "players": {
+    "metaTitle": "參賽者名單 | 匹克球指南",
     "page": {
       "title": "參賽者名單",
       "count": "共 {count} 位參賽者",
@@ -595,6 +597,7 @@
     }
   },
   "matchmakerHistory": {
+    "metaTitle": "對戰歷史 | 匹克球指南",
     "page": {
       "title": "對戰歷史",
       "description": "檢視已完成的對戰紀錄與分數變化。"
@@ -623,6 +626,7 @@
     "droppedNotice": "有 {count} 筆損毀的歷史紀錄已略過，其餘歷史紀錄不受影響。"
   },
   "matchmakerStats": {
+    "metaTitle": "球員統計 | 匹克球指南",
     "page": {
       "title": "球員統計",
       "description": "依區間排名每位球員的表現與強度消長。"
@@ -642,6 +646,7 @@
     }
   },
   "matchmakerData": {
+    "metaTitle": "資料匯入匯出 | 匹克球指南",
     "page": {
       "title": "資料匯入匯出",
       "description": "CSV 匯出的是歷史賽果、匯入的是參賽者名單，兩者不構成 round-trip。需要完整還原請使用 JSON。"

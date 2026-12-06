@@ -3,7 +3,18 @@ import { getTranslations } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
 
 /** 有 metaTitle 的 namespace；新增頁面時在此加一筆 */
-type PageNamespace = "login" | "scoreboard" | "tour" | "quiz" | "health" | "notFound";
+type PageNamespace =
+	| "login"
+	| "scoreboard"
+	| "tour"
+	| "quiz"
+	| "health"
+	| "notFound"
+	| "matchStage"
+	| "players"
+	| "matchmakerHistory"
+	| "matchmakerStats"
+	| "matchmakerData";
 
 /**
  * 依語系產生頁面 metadata。

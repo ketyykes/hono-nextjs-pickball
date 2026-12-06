@@ -469,6 +469,7 @@
     "court": "Court {number}"
   },
   "matchStage": {
+    "metaTitle": "Matchmaker | Pickleball Guide",
     "page": {
       "title": "Matchmaker",
       "description": "Set up courts, generate matches for this round, and record scores."
@@ -535,6 +536,7 @@
     }
   },
   "players": {
+    "metaTitle": "Player Roster | Pickleball Guide",
     "page": {
       "title": "Player Roster",
       "count": "{count, plural, one {# player} other {# players}}",
@@ -595,6 +597,7 @@
     }
   },
   "matchmakerHistory": {
+    "metaTitle": "Match History | Pickleball Guide",
     "page": {
       "title": "Match history",
       "description": "Review completed matches and rating changes."
@@ -623,6 +626,7 @@
     "droppedNotice": "{count, plural, one {# damaged history record was skipped.} other {# damaged history records were skipped.}} Other records are not affected."
   },
   "matchmakerStats": {
+    "metaTitle": "Player Stats | Pickleball Guide",
     "page": {
       "title": "Player stats",
       "description": "Players ranked by performance and rating changes in the selected period."
@@ -642,6 +646,7 @@
     }
   },
   "matchmakerData": {
+    "metaTitle": "Data Import & Export | Pickleball Guide",
     "page": {
       "title": "Data import & export",
       "description": "CSV export contains match results and CSV import reads a player roster, so the two do not round-trip. Use JSON for a full restore."

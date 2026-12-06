@@ -1,4 +1,5 @@
 // app/[locale]/matchmaker/data/page.tsx
+import type { Metadata } from "next";
 import { ClearLocalDataSection } from "@/components/matchmaker/ClearLocalDataSection";
 import { HistoryCsvSection } from "@/components/matchmaker/HistoryCsvSection";
 import { JsonBackupSection } from "@/components/matchmaker/JsonBackupSection";
@@ -6,6 +7,7 @@ import { LocalDataImportSection } from "@/components/matchmaker/LocalDataImportS
 import { RosterCsvImportSection } from "@/components/matchmaker/RosterCsvImportSection";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
+import { pageMetadata } from "@/i18n/page-metadata";
 
 // 資料工具頁入口：集中放置 JSON 完整備份、歷史賽果 CSV 匯出、
 // 參賽者名單 CSV 匯入與清除本機資料四個功能區塊
@@ -19,6 +21,11 @@ import type { Locale } from "@/i18n/routing";
 // 匯入的是參賽者名單，兩者不構成 round-trip；完整還原需使用 JSON 備份。
 interface MatchmakerDataPageProps {
 	params: Promise<{ locale: Locale }>;
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }): Promise<Metadata> {
+	const { locale } = await params;
+	return pageMetadata(locale, "matchmakerData");
 }
 
 export default async function MatchmakerDataPage({ params }: MatchmakerDataPageProps) {
