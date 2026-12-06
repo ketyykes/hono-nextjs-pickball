@@ -15,6 +15,7 @@ describe("CLIENT_NAMESPACES", () => {
 			"matchmakerStats",
 			"matchmakerData",
 			"matchmakerExport",
+			"ui",
 		]);
 
 		// 巢狀 provider 整包取代上層，errors 多列會序列化進不需要的頁面
