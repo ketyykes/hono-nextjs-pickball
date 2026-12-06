@@ -233,3 +233,13 @@ propose 時以 grep 掃 `nextjs-pickball/`（排除 `node_modules`、`.next`、`
 - S1（本文列舉未涵蓋 Scenario 4、5 的 `serve.p1`、`twMarket.p1`、`invalidJson`）：採納，本文改為「下列與各 Scenario 所列的英文文案」。
 - S2（A1 理由「同層段落標題皆為 sentence case」與 `guide.conclusion.title` 不符）：採納，改為「其他段落標題（不含結論）」。
 - S3（proposal「指南段落標題大小寫」易被讀成全部標題）：採納，改為「兩個指南段落標題的大小寫」。
+
+## Verify 處置紀錄
+
+### 第 1 輪（2026-12-06，coordinator 派 opus 唯讀）：CRITICAL 0／WARNING 0／SUGGESTION 2
+
+| 項目 | 處置 |
+|---|---|
+| S1 | delta `specs/i18n/spec.md` 的 Scenario 標題與 test-plan 兩處 Scenario 欄改為「台灣在地價位與全球品牌的英文描述與中文一致」，與 it 名稱逐字一致（coordinator 直接修改） |
+| S2 | 不改：`localStorageUnavailable` 的 `…blocking storage, so no data was imported.` 文法正確，維持 A16「同組句構一致」定稿 |
+

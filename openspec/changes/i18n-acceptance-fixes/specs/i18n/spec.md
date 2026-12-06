@@ -12,7 +12,7 @@
 - **THEN** 前兩者含 `on the Players page`，第三者含 `Go to the Players page`，按鈕文字為 `Go to Players`；沒有任何值含 `roster page`（不分大小寫）
 - **驗收**：`nextjs-pickball/messages/en-acceptance.test.ts`，it 名稱「名單頁的英文稱呼統一為 the Players page」
 
-#### Scenario: 台灣在地價位與全球品牌的英文描述
+#### Scenario: 台灣在地價位與全球品牌的英文描述與中文一致
 
 - **WHEN** 讀取 `en.json` 的 `tour.carbonDesc`、`tour.fiberglassDesc` 與 `guide.brands.title`
 - **THEN** `tour.carbonDesc` 為 `Responsive, great control, mid-to-high price in Taiwan`；`tour.fiberglassDesc` 為 `Affordable in Taiwan, durable, powerful`；`guide.brands.title` 為 `Well-known global brands, each with its own strengths (stars show Taiwan price levels)`
