@@ -21,12 +21,13 @@
   雙鎖跑 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball test`（記錄三組檔數／測試數）、`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball -r exec tsc --noEmit`、雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball lint`（errors／warnings）、`playwright test --list`（總數與各 project 數量）；
   回填 environment.md Verification 並 commit（`chore:`）
   - 紀錄（2026-12-06，leader）：分支與工作樹確認無誤，install 後仍乾淨；`pnpm test` 前端 254／1535、後端 29／240、核心 13／36 全綠；tsc exit 0；lint 0 errors／3 warnings；`--list` 1019 tests in 50 files（五瀏覽器各 175、i18n 82、user-data 50、recording 12）。已回填 environment.md
-- [ ] 1.2 驗收（指令）：**對齊 main**——
+- [x] 1.2 驗收（指令）：**對齊 main**——
   ① `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball diff af56c897 main -- nextjs-pickball/tests nextjs-pickball/playwright.config.ts` 無輸出（`main` 未在分支建立後改動測試）；
   ② 確認 design「Context」與「既有測試檔變動清單」的行號與原文仍成立：`metadata.spec.ts:56` 為該 test 且無 `setTimeout`、`tour.spec.ts:38` 為 `await expect(page).toHaveURL(/\/tour$/);`、`helpers/user-data.ts:51` 為 `const response = await request.get("/api/session");`；
   ③ `playwright test --list --project=webkit --shard=3/3` 與 `--project=mobile-safari --shard=3/3` 皆含 `tour.spec.ts:31`；
   ④ **Context7 查證**：以 Context7 查 Playwright 現行文件，確認 (a) `test.setTimeout` 在 test 內呼叫只改目前 test 的上限、(b) `expect(page).toHaveURL` 的 `timeout` 選項與預設 5 秒、(c) `page.waitForURL` 的 `timeout`／`waitUntil` 行為（design 未採用，確認取捨理由仍成立）、(d) `APIRequestContext` 的 `maxRetries` 只重試 `ECONNRESET`、HTTP 非 2xx 不 throw；並以本機 `@playwright/test` 版本與型別確認 `maxRetries` 存在。
   任一項不符：停下回報 coordinator，不得自行改寫修法或 delta。結果記入 design.md Open Questions 並 commit（`docs:`）
+  - 紀錄（2026-12-06，leader）：①～④ 全數相符，詳見 design.md Open Questions「apply §1.2 對齊與查證結果」
 
 ## 2. 測試基礎設施修正（dev-workflow）
 

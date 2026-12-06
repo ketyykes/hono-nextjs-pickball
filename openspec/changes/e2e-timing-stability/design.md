@@ -131,3 +131,9 @@ apply §1 重新查一次，確認與此一致。
 ## Open Questions
 
 - 觀察項（不在本 change 範圍）：`i18n/matchmaker-data.spec.ts:206` 最近一次 17.3 秒、`i18n/tour.spec.ts:298` test 內第 303 行同型 `toHaveURL` 預設逾時。合併前 gate 若其中任一出現逾時，coordinator 決定擴大本 change 或另開。
+
+- apply §1.2 對齊與查證結果（2026-12-06，leader）：**全部與 design 一致，無需改寫修法或 delta**。
+  ① `git diff af56c897 main -- nextjs-pickball/tests nextjs-pickball/playwright.config.ts` 無輸出（`main` 仍為 `af56c897`）；
+  ② `metadata.spec.ts:56` 為該 test 且檔內無 `setTimeout`、`tour.spec.ts:38` 為 `await expect(page).toHaveURL(/\/tour$/);`、`helpers/user-data.ts:51` 為 `const response = await request.get("/api/session");`；`playwright.config.ts` 未設 test／expect／navigation 逾時（僅 webServer 120 秒），預設 30 秒與 5 秒成立；
+  ③ `--list --project=webkit --shard=3/3` 與 `--project=mobile-safari --shard=3/3` 皆含 `tour.spec.ts:31`（各 58 tests in 6 files）；
+  ④ Context7（`/websites/playwright_dev`，無 1.60.0 索引，取現行文件）：(a) `test.setTimeout` 在 test 內呼叫改變該 test 上限、0 為不限，預設 test 上限 30,000 毫秒，範例即 `test.setTimeout(120_000)`；(b) page assertion 的 `timeout` 為「Time to retry the assertion for in milliseconds. Defaults to `timeout` in `TestConfig.expect`」，expect 預設 5,000 毫秒；本機 `playwright/types/test.d.ts` 的 `toHaveURL` 有 `timeout?: number`；(c) `page.waitForURL` 的 `waitUntil` 預設 `load`，`timeout` 預設受 `navigationTimeout`／`setDefaultNavigationTimeout` 影響——不採用的取捨理由仍成立；(d) `APIRequestContext.get` 的 `maxRetries`（v1.46 起）「Currently only `ECONNRESET` error is retried. Does not retry based on HTTP response codes」，預設 0；未設 `failOnStatusCode` 時所有狀態碼皆回傳 response 物件、不 throw。本機 `@playwright/test` 1.60.0，`playwright-core/types/types.d.ts` 的 `get(` 選項含 `maxRetries?: number`；`coreBundle.js` 的 `_sendRequestWithRetries` 與上文「Context7 查證」所述一致（非 `ECONNRESET` 直接拋原錯誤、250 毫秒起倍增退避、超過次數拋 `Failed after N attempt(s)`）
