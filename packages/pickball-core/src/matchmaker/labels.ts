@@ -51,6 +51,7 @@ export const ROUND_TIMER_EXPIRED_MESSAGE = "時間到：領先者勝，同分可
 
 /**
  * zh-TW 參考值，與翻譯檔 `matchmakerLabels.draw` 的中文逐字相同。
- * 計時回合平局時的顯示文案；中文文案 SHALL NOT 以樣板字串拼接，各處一律取同一個值。
+ * 語意是「某一場的結果標籤」（計時回合平局）；其他句子（如時間到提示）裡的「平手」是句子的
+ * 一部分，SHALL NOT 以樣板字串或翻譯參數拼接本常數，以免一邊改字時波及另一邊。
  */
 export const DRAW_LABEL = "平手";
