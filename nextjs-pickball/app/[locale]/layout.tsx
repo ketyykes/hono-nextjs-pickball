@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
-import { robotsForLocale } from "@/i18n/seo";
+import { openGraphFor } from "@/i18n/seo";
 import { SiteDocument } from "../site-document";
 
 interface LocaleLayoutProps {
@@ -35,7 +35,7 @@ export async function generateMetadata({
     icons: {
       icon: "/icon.svg",
     },
-    robots: robotsForLocale(locale),
+    openGraph: openGraphFor(locale),
   };
 }
 
