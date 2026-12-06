@@ -120,6 +120,8 @@ Depends on: §1
 - [x] 7.1 regression guard：新增 `nextjs-pickball/components/scoreboard/Scoreboard.locale-switch.test.tsx`，it「錄影離開確認後前往另一語系的連結以該語系導覽」（替身沿用 `Scoreboard.test.tsx`：`next/navigation` 的 `useRouter`、`@/hooks/useScoreboardStore`、`@/hooks/useRecordingSession` 保護狀態；對話框與按鈕文案依 L4 封存後的寫法）；加入即綠，誠實標註；`Scoreboard.tsx` 與 `Scoreboard.test.tsx` 零修改；commit（`test:`）
   - 紀錄：regression guard（跨語系分支 L1 已實作，加入即綠）；commit 27dc9166；變異（Scoreboard 跨語系分支不帶 locale）轉紅後已還原，Scoreboard.tsx 零改動
 
+> **C 組（§5、§7）審查紀錄**：commit `01534055`（test 5.1）、`c20ee618`（fix 5.2）、`27dc9166`（test 7.1，regression guard）、`8970d802`（chore）。Stage 1（sonnet）APPROVED：it 名稱逐字一致、5.1 RED 以 `git show 01534055^:<path>` 複驗為真紅、既有測試檔與 `Scoreboard.tsx` 零修改、C3 唯一命中 `ReloadOnPathnameChange.tsx`；7.1 沿用 `Scoreboard.test.tsx` 既有的「場次失效」替身（不渲染錄影面板）＋保護快照，GIVEN「錄影有未存檔的成果」仍成立，判定為沿用而非偏離；`MISSING_MESSAGE: recording.stopReason.undefined` 為替身快照缺 `stopReason`，非產品 bug。Stage 2（opus）APPROVED：獨立 mutation 11 項，指定兩項皆紅、對照組（`useRef`→`useState`）綠；存活的「移除 `useEffect` 依賴陣列」為等價變異、「同語系分支也帶 locale」由既有 `Scoreboard.test.tsx` 抓到；以 `--report-unused-disable-directives-severity error` 確認 disable 註解有效；Next 16.2.9 client 端 `usePathname` 取自瀏覽器網址（rewrite 只影響 server），首次渲染不會誤觸 reload。E2E gate 注意：8.2 從 404 頁切換時確認沒有 reload 迴圈；8.6 錄影確認離開後的跨 `[locale]` soft navigation 以落地網址與 `<html lang>` 為準（design Risks）。
+
 ## 8. E2E（只寫、只 `--list`，不執行）
 
 Depends on: §4、§5、§6、§7
