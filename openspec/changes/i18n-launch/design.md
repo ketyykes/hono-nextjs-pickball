@@ -211,7 +211,7 @@ E2E「英文版頁面帶 noindex，中文版公開頁不帶」自 `routing.spec.
 ### Decision 11: 允許清單最終狀態以完整清單比對釘住
 
 **Choice**：
-- 允許清單新增永久項目 `{ path: "nextjs-pickball/i18n/locale-names.ts", removeIn: null, reason: "語系切換鈕上以各語言自身書寫的語言名稱（「繁體中文」），依術語表不翻譯" }`。
+- 允許清單新增永久項目 `{ path: "nextjs-pickball/i18n/locale-names.ts", removeIn: null, reason: "Locale switcher label: each language name is written in that language itself, so the zh-TW name stays in Chinese; not translated per the glossary" }`（apply 時更正：`reason` 改為英文，理由見 Open Questions 10）。
 - 新守門測試 `i18n/hardcoded-han-final.test.ts`：① 每項 `removeIn === null`；② 每項 `path` 不以 `/` 結尾；③ `path` 集合（排序後）與檔內 `FINAL_PATHS` 常數**完全相同**。`FINAL_PATHS` 由 tasks §1.2 ② 在 L4～L8 封存後盤點寫定。依 Wave 3 裁定的預估為 **28 項**：
   - 核心 9 項：`packages/pickball-core/src/api/{import,history,players}.ts`、`packages/pickball-core/src/matchmaker/{round,round-types,allocation,rating,transfer-types,labels}.ts`（`labels.ts` 已在清單內，L3 起為永久項目）
   - L4 3 項：`nextjs-pickball/lib/scoreboard/{storage,match-slots,missing-player}.ts`
@@ -413,6 +413,7 @@ E2E 6 檔一律「E2E 驗收（合併前 gate）」，實作期間只跑 tsc 與
 
 1. **Context7 查證（propose 時已做、審查時抽查一次，apply §1.3 再確認）**：next-intl——`Link` 帶 `locale` prop 時一律強制加前綴（`forcePrefix`），`localePrefix: "as-needed"` 下預設語系也是 `/zh-TW/...`（2026-12-05 審查以 Context7 `/amannn/next-intl` 再確認）；切換語系建議用 `useRouter().push(pathname, { locale })`；中間件預設附加 hreflang `Link` 標頭（`alternateLinks`），含 `x-default`。
    Next.js 16——metadata 淺層合併、`openGraph.locale` 輸出 `og:locale`；本機 `next@16.2.9` 型別含 `alternateLocale` 且渲染 `og:locale:alternate`。apply 時若 Context7 回傳的行為與此不同，停下回報。
+   **apply §1.3 再確認（2026-12-06）**：Context7（`/amannn/next-intl`、`/vercel/next.js`）與本機原始碼皆與上述一致，ESLint 兩個探針結果亦同；細節見第 8 點。
 2. **（已裁決 2026-12-05）hreflang 不加 HTML `<link rel="alternate">`**：沿用 next-intl 中間件的 `Link` 回應標頭（Decision 8）。
 3. **（已裁決 2026-12-05：照提案）其他 capability 的過時括註**：§1.2 ③ 在 L4、L7、L8 封存後，以當時主 spec 原文為底各補一條 MODIFIED，只改括註，不動其他文字。範圍：`quiz`「`/quiz` 之 metadata」、`scoreboard`「`/scoreboard` 之 metadata」、`tour-experience`「`/tour` 之 metadata」（三者括註「英文版上線前的 noindex 由 layout 依語系提供」；`tour-experience` 更引用本棒 REMOVED 的 Requirement 名稱）。
    **審查追加**：`api-connectivity`「`/health` 為內部診斷路由」本文同樣有「（英文版上線前的語系層 noindex 見 `i18n`，與此無關）」，上線後失效，一併納入 §1.2 ③（L4～L8 都不改該 capability，但為與另三條同一時點、同一腳本處理，仍在 §1.2 寫）。本文長度（propose 時主 spec）：`quiz` 425、`scoreboard` 441、`tour-experience` 506、`api-connectivity` 710 字——後兩者超過 strict 的 500 字上限，MODIFIED 時須在不改語意的前提下精簡（例如把歷史說明改為指向 design），精簡內容逐條寫進本點，Scenario 一條都不得少。
@@ -439,3 +440,4 @@ E2E 6 檔一律「E2E 驗收（合併前 gate）」，實作期間只跑 tsc 與
    - `title` 段併入 noindex 段，`nextjs-pickball/i18n/page-metadata.ts` 寫為 `i18n/page-metadata.ts`，「原始碼 SHALL NOT 寫死，也 SHALL NOT 以匯入整份翻譯檔的方式取靜態值」改為「SHALL NOT 寫死或匯入整份翻譯檔」；中英文 title 值逐字保留；
    - 末段「頁面 MUST 在後端不可用時仍正常 render」改為「後端不可用時 MUST 仍正常 render」、「E2E 依賴的對外契約」改為「E2E 依賴的契約」。
    精簡後 500 字；3 個 Scenario 原文逐字保留。
+10. **apply 發現（2026-12-06，leader 依 tasks 1.2 判定為不改設計意圖的更正）**：Decision 11 原寫的 `reason` 是中文字串，但 `hardcodedHan.test.ts` 的掃描範圍含 `nextjs-pickball/i18n/`，`hardcoded-han-allowlist.ts` 本身不在允許清單內——`reason` 字串含漢字會讓「原始碼中寫死的漢字都在允許清單內」轉紅（既有 27 項的 `reason` 全為英文即此故）。因此 `locale-names.ts` 項目的 `reason` 改為英文 "Locale switcher label: each language name is written in that language itself, so the zh-TW name stays in Chinese; not translated per the glossary"，語意與原文相同；tasks 3.2 的「`reason: <design Decision 11 原文>`」即指此更正後的英文值。不影響 spec 與其他 task。
