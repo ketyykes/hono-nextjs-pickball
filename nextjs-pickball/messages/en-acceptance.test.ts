@@ -64,8 +64,9 @@ describe("英文文案驗收", () => {
 
 	it("台灣在地價位與全球品牌的英文描述與中文一致", () => {
 		expect(getEn("tour.carbonDesc"), "tour.carbonDesc").toBe("Responsive, great control, mid-to-high price in Taiwan");
+		expect(getEn("tour.fiberglassDesc"), "tour.fiberglassDesc").toBe("Affordable in Taiwan, durable, powerful");
 		expect(getEn("guide.brands.title"), "guide.brands.title").toBe(
-			"Top global brands, each with its own strengths (stars show Taiwan price levels)",
+			"Well-known global brands, each with its own strengths (stars show Taiwan price levels)",
 		);
 	});
 
@@ -74,6 +75,9 @@ describe("英文文案驗收", () => {
 			"Where to buy in Taiwan: Taiwan market prices (NT$)",
 		);
 		expect(getEn("guide.levels.title"), "guide.levels.title").toBe("Skill level guide (for self-assessment)");
+		expect(getEn("guide.conclusion.title"), "guide.conclusion.title").toBe(
+			"Conclusion: key decisions from rules to gear",
+		);
 	});
 
 	it("指南與測驗的英文敘述不弱化或漏譯中文原意", () => {
@@ -83,8 +87,8 @@ describe("英文文案驗收", () => {
 			"though it is not allowed in some events (such as double-elimination doubles and the USA Pickleball National Championships).",
 		]);
 		mustExclude("guide.scoring.tip", ["may not"]);
-		mustInclude("guide.twMarket.p1", ["<strong>Decathlon</strong> (the most convenient place to buy)"]);
-		mustExclude("guide.twMarket.p1", ["the easiest way to get started"]);
+		mustInclude("guide.twMarket.p1", ["<strong>Decathlon</strong> (the most convenient option)"]);
+		mustExclude("guide.twMarket.p1", ["the easiest way to get started", "the most convenient place to buy"]);
 		const explanation = getEnQuestionExplanation("score-04");
 		expect(
 			explanation.includes("so the score is called 0-0-2, and losing one rally is a side out."),
@@ -100,5 +104,9 @@ describe("英文文案驗收", () => {
 		mustExclude("matchmakerData.appendRuleSamePerson", ["whose name matches one already in the cloud exactly"]);
 		mustInclude("errors.transfer.invalidJson", ["It may have been damaged or edited by hand, so no data was imported."]);
 		mustExclude("errors.transfer.invalidJson", ["It may be damaged"]);
+		["errors.transfer.localStorageUnavailable", "errors.transfer.unsupportedVersion"].forEach((key) => {
+			mustInclude(key, [", so no data was imported."]);
+			mustExclude(key, [", and no data was imported"]);
+		});
 	});
 });
