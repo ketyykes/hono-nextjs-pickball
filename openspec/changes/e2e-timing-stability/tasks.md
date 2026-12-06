@@ -62,12 +62,18 @@ Depends on: §2
     Stage 2（opus）：APPROVED，Critical／Important／Minor 皆無——`test.setTimeout` 位於 test 本體第一行同 `seo.spec.ts`；`maxRetries` 只出現在 `GET /api/session`，選項名稱以本機 `playwright-core` 1.60.0 型別確認；格式符合；JSDoc 對 `_sendRequestWithRetries` 與 `response.ok()` 行為描述正確。
     Final（opus）：APPROVED，Critical／Important 無；Minor 兩項不擋合併：① proposal Impact 寫 `user-data.ts`「1 行」，實際 +2／-1（多的是 design 允許的 JSDoc 補句，2.2 已如實記錄），未改 proposal ② 實際效果待 3.5 gate 驗證，請 coordinator 記下 `metadata.spec.ts:56` 兩次秒數與兩個觀察項（`i18n/matchmaker-data.spec.ts:206`、`i18n/tour.spec.ts:303`）是否逾時。
     勾選 9 項對應 `git log main..HEAD`：1.1 → `2fc9f771`；1.2 → `4ca9d8d3`；2.1～2.3 → `c88eeb3a`（實作）＋`818d6e6e`（勾選紀錄）；3.1～3.3 → `bf27e2ff`；3.4 → 本 commit。3.5～3.7 屬 coordinator，維持未勾
-- [ ] 3.5 E2E 驗收（合併前 gate）：coordinator 在 verify 收斂後的最新 HEAD，雙鎖、預熱後執行——
+- [x] 3.5 E2E 驗收（合併前 gate）：coordinator 在 verify 收斂後的最新 HEAD，雙鎖、預熱後執行——
   ① **全瀏覽器 gate 全綠**（chromium、firefox、webkit 三分片、mobile-chrome、mobile-safari 三分片、i18n、user-data、recording）；
   ② **i18n project 整組連跑兩次**（`--project=i18n`）皆全過，每跑完一次即從 list reporter 該列的 `(xx.xs)` 記下 `metadata.spec.ts:56` 的秒數（不依賴事後的 `results.json`）；
   ③ **webkit shard 3/3 連跑兩次**（`--project=webkit --shard=3/3`）皆全過；
   ④ user-data project 0 failed（重試成功時不留輸出；若訊息為 `Failed after 2 attempt(s): …`，代表首次 ECONNRESET 後重試仍失敗，照實記錄冒號後的第二次錯誤（為 ECONNRESET 即連續兩次重設））。
   本 change 不跑 preview 矩陣（產品與建置設定零變動）。
   數字記入本 task 紀錄（coordinator 另寫回 runbook「各棒紀錄」）；design Open Questions 的觀察項若出現逾時，交 coordinator 決定處置
-- [ ] 3.6 verify（coordinator）：`/opsx:verify` 的 critical／warning／suggestion 全部處理後才封存（重跑最多四輪）
-- [ ] 3.7 合併封存（coordinator）：合併後 archive，封存後實測 `DO_NOT_TRACK=1 openspec validate --specs --strict` 0 ERROR、WARNING 不多於 164，`dev-workflow` 以 root `CLAUDE.md` 的 python 計數法回報無重複標題
+  - **紀錄（coordinator，2026-12-06，HEAD `f7f11ec3`，load 約 3）**：
+    ① 全瀏覽器 gate 全綠：i18n 82、chromium 175、firefox 162＋13 skipped、mobile-chrome 172＋3 skipped、user-data 50、recording 12、webkit 54＋5／50＋8／58、mobile-safari 54＋5／50＋8／58，皆 0 failed（i18n 首段 webServer 兩次啟動逾時，依教訓 17 重新預熱後通過，非測試失敗）；
+    ② i18n 連跑兩次皆 82 passed；`metadata.spec.ts:56` 為 42.4 秒、7.8 秒（第一次超過原 30 秒上限，證實 T1 必要）；
+    ③ webkit 3/3 連跑兩次皆 58 passed；`tour.spec.ts:31` 為 3.5 秒、13.3 秒（mobile-safari 3/3 為 9.8 秒）；
+    ④ user-data 0 failed，log 無 `ECONNRESET`、無 `Failed after 2 attempt(s)`；觀察項 `matchmaker-data.spec.ts:206`、`i18n/tour.spec.ts:298` 兩次皆通過（14.7／2.1 秒、2.7／4.1 秒）
+- [x] 3.6 verify（coordinator）：`/opsx:verify` 的 critical／warning／suggestion 全部處理後才封存（重跑最多四輪）
+  - **紀錄**：verify 兩輪：0／0／2 → 0／0／0（處置見 design「Verify 處置紀錄」）
+- [x] 3.7 合併封存（coordinator）：合併後 archive，封存後實測 `DO_NOT_TRACK=1 openspec validate --specs --strict` 0 ERROR、WARNING 不多於 164，`dev-workflow` 以 root `CLAUDE.md` 的 python 計數法回報無重複標題
