@@ -51,7 +51,8 @@
 
 Depends on: §1
 
-- [ ] 2.1 RED（TDD）：新增 `nextjs-pickball/i18n/locale-switch.test.ts`，三條 it「中文網址切換到英文時加上 /en 前綴並保留查詢字串與錨點」「英文網址切換到中文時去掉 /en 前綴並保留查詢字串與錨點」「切換目標為另一個語系」（斷言照 test-plan）；單檔執行貼出紅燈（模組不存在）
+- [x] 2.1 RED（TDD）：新增 `nextjs-pickball/i18n/locale-switch.test.ts`，三條 it「中文網址切換到英文時加上 /en 前綴並保留查詢字串與錨點」「英文網址切換到中文時去掉 /en 前綴並保留查詢字串與錨點」「切換目標為另一個語系」（斷言照 test-plan）；單檔執行貼出紅燈（模組不存在）
+  - 紀錄：單檔執行 `Test Files  1 failed (1)`、`Tests  no tests`，原因為 `@/i18n/locale-switch` 無法解析（模組不存在）；真紅燈。
 - [ ] 2.2 GREEN（TDD）：新增 `nextjs-pickball/i18n/locale-switch.ts`：`switchTargetLocale`、`localeSwitchHref`（經 `splitLocalePrefix`，只依賴 `i18n/routing.ts` 與 `i18n/locale-path.ts`，不匯入 next-intl 與 React）；2.1 綠；commit（`test:` 2.1、`feat:` 2.2 各一）
 - [ ] 2.3 REFACTOR：檢視前綴組合的分支是否可讀；無壞味道註記 skipped
 
