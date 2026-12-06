@@ -347,6 +347,10 @@ test.describe("英文版各路由不含中日韓字元", () => {
 			await page.goto(route);
 			await expect(page.locator("html")).toHaveAttribute("lang", "en");
 			await waitReady(page);
+			// 帳號入口從佔位換成登入連結代表 /api/session 已回應、狀態已更新，之後才掃描文字
+			await expect(
+				page.getByRole("banner").getByRole("link", { name: en.account.signIn, exact: true }),
+			).toBeVisible({ timeout: SESSION_TIMEOUT });
 
 			const hits = await collectCjkHits(page);
 			expect(hits, `${route} 含中日韓字元的片段：\n${hits.join("\n")}`).toEqual([]);

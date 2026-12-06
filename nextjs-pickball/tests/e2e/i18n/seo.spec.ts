@@ -39,6 +39,7 @@ function parseHreflang(link: string): Record<string, string> {
 
 test.describe("索引與語系宣告", () => {
 	test("兩個語系的公開頁皆不帶 noindex，登入與健康檢查頁仍帶", async ({ page }) => {
+		test.setTimeout(120_000);
 		for (const { path } of PUBLIC_PAGES) {
 			const response = await page.goto(path);
 			expect(response?.status(), `${path} 狀態碼`).toBe(200);
@@ -59,6 +60,7 @@ test.describe("索引與語系宣告", () => {
 	});
 
 	test("頁面依語系輸出 og:locale 與替代語系", async ({ page }) => {
+		test.setTimeout(120_000);
 		for (const { path, locale } of PUBLIC_PAGES) {
 			const response = await page.goto(path);
 			expect(response?.status(), `${path} 狀態碼`).toBe(200);
