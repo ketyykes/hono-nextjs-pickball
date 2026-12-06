@@ -20,6 +20,23 @@
 |---|---|---|
 | 只改一個括註 | 以 python 從主 spec 取出該 Requirement 整段，與 delta 的 MODIFIED 區塊逐行比對 | 恰 1 行不同，且只差括註字句 |
 
+## backend-database
+
+### Requirement: 對戰分配機參賽者資料表由 migration 建立（RENAMED 暫名 → REMOVED → ADDED 原名）
+
+| Test name | Scenario | Assertion | Why first | Tier |
+|-----------|----------|-----------|-----------|------|
+| matchmaker_players 的 user_id 必須參照既有使用者（既有 `hono-pickball/test/d1-schema.test.ts`，不改檔） | matchmaker_players 的 user_id 必須參照既有使用者（原「user_id 必須參照既有使用者」，只改標題） | 不變 | regression guard（不重跑）：Scenario 改名不影響 it | integration |
+| matchmaker_players 可由 migration 建立並寫入讀回、同一使用者的參賽者 id 不可重複，不同使用者可使用相同 id、刪除使用者時其 matchmaker_players 一併刪除（既有 `d1-schema.test.ts`，不改檔） | matchmaker_players 可寫入並讀回、參賽者 id 只在同一使用者內唯一、刪除使用者時連帶刪除其參賽者（原文照抄） | 不變 | regression guard（不重跑） | integration |
+
+指令驗收（tasks 2.1、2.4）：
+
+| 檢查 | 方法 | 期望 |
+|---|---|---|
+| ADDED 與原 block 只差一個標題 | 以 python 取出主 spec 原 block，與 delta 的 ADDED 區塊逐行比對 | 恰 1 行不同（`#### Scenario:` 標題） |
+| 封存後無重複 | `/tmp` APFS 複本 archive 後跑 python 計數法 | `backend-database`：無重複 |
+| 封存後位置與內容 | 複本中 `git diff -- openspec/specs/backend-database/spec.md` | 只有該 Requirement 由第 4 條移到檔尾、一個 Scenario 標題 |
+
 ## player-roster
 
 ### Requirement: 參賽者的新增、編輯與刪除（RENAMED 暫名 → REMOVED → ADDED 原名）
@@ -58,11 +75,11 @@
 
 | 檢查 | 指令 | 期望 |
 |---|---|---|
-| strict validate | `DO_NOT_TRACK=1 openspec validate spec-hygiene --strict` | `Change 'spec-hygiene' is valid`（0 WARNING） |
-| 字數 | `DO_NOT_TRACK=1 openspec show spec-hygiene --json --deltas-only` | `site-navbar` MODIFIED 1,525（與主 spec 原文相同，原本即 > 500、已計入基線 WARNING）；`player-roster` ADDED 359；`i18n` MODIFIED 500 |
+| strict validate | `DO_NOT_TRACK=1 openspec validate spec-hygiene --strict`；另跑不帶 `--strict` | 0 ERROR，恰 1 個 WARNING：`backend-database` ADDED「對戰分配機參賽者資料表由 migration 建立」Requirement text is very long（design D4 記錄在案的例外；strict 下回報 `has issues`、exit 1）；不帶 `--strict` 為 `Change 'spec-hygiene' is valid` |
+| 字數 | `DO_NOT_TRACK=1 openspec show spec-hygiene --json --deltas-only` | `site-navbar` MODIFIED 1,525（與主 spec 原文相同，原本即 > 500、已計入基線 WARNING）；`backend-database` ADDED 826（與主 spec 原文逐字相同；原本即 > 500、已計入基線 WARNING）；`player-roster` ADDED 359；`i18n` MODIFIED 500 |
 | 改動範圍 | `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball diff main --stat` | 只含 `openspec/changes/spec-hygiene/` |
 | 程式碼樹與 F3 gate 相同 | `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball diff ed24983b HEAD -- nextjs-pickball hono-pickball packages` | 無輸出 |
-| 封存預演 | `/tmp` APFS 複本 `openspec archive spec-hygiene -y` 後跑 python 計數法與 `openspec validate --specs --strict` | archive 成功；`player-roster`、`site-navbar`、`i18n` 無重複；0 ERROR、WARNING ≤ 164 |
+| 封存預演 | `/tmp` APFS 複本 `openspec archive spec-hygiene -y` 後跑 python 計數法與 `openspec validate --specs --strict` | archive 成功（Totals: + 2, ~ 2, - 2, → 2）；四份主 spec 皆無重複；0 ERROR、WARNING 164 |
 
 ---
 

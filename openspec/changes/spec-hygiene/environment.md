@@ -31,7 +31,7 @@ cd /Users/m2_24gb/Desktop/project/nextjs-pickball && DO_NOT_TRACK=1 openspec val
 ## Verification
 
 - **Baseline**（propose 時實測，2026-12-07，HEAD `b16f83f7`）：`DO_NOT_TRACK=1 openspec validate --specs --strict` **0 ERROR／164 WARNING**（`site-navbar` 3、`player-roster` 7、`backend-database` 7、`i18n` 1，其中「navbar 帳號入口於各寬度可見且預留固定寬度」本文 1,525 字已計入）；python 計數法：`backend-database`、`player-roster` 各 1 組重複，`site-navbar`、`i18n` 無重複；`git diff ed24983b HEAD -- nextjs-pickball hono-pickball packages` 無輸出
-- **propose 時實測**（2026-12-07）：`DO_NOT_TRACK=1 openspec validate spec-hygiene --strict` valid；`/tmp` APFS 複本 `openspec archive spec-hygiene -y` 成功，封存後 `player-roster`、`site-navbar`、`i18n` 無重複，`validate --specs --strict` 0 ERROR／164 WARNING（`backend-database` 仍 1 組重複，design D4）
+- **propose 時實測**（2026-12-07，納入 `backend-database` 後重跑）：`DO_NOT_TRACK=1 openspec validate spec-hygiene --strict` 0 ERROR、1 WARNING（`backend-database` ADDED 本文 826 字 > 500，design D4 記錄在案的例外；strict 下 `has issues`、exit 1），不帶 `--strict` 為 valid（exit 0）；`/tmp` APFS 複本 `openspec archive spec-hygiene -y` 成功（Totals: + 2, ~ 2, - 2, → 2），封存後四份主 spec 皆無重複，`validate --specs --strict` 0 ERROR／164 WARNING；`backend-database` diff 只有該 Requirement 移到檔尾與一個 Scenario 標題
 - **單元測試、E2E**：不執行（沒有程式碼變更；design D6、D7）
 - **Initial commit hash**：`b16f83f73e1338c71879d885444eb2acd7605108`（`main` HEAD＝分支起點）
 - **Worktree path** (absolute): `/Users/m2_24gb/Desktop/project/nextjs-pickball`（主 repo，非 linked worktree）

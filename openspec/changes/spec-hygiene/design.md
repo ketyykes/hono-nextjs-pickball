@@ -8,7 +8,7 @@
 |---|---|---|---|
 | 1 | `site-navbar` 括註 | 第 310 行 Scenario「帳號入口：session 回應前後導航連結位置不變」的 WHEN 寫「帳號入口根元素（header 內層容器中 `<nav>` 之後的元素）」。L9 起 header 內層容器在 `<nav>` 之後有**兩個**元素（帳號入口、語系切換鈕；第 447 行 Requirement「navbar 語系切換鈕」），括註不再能唯一指出帳號入口。對應 E2E `nextjs-pickball/tests/e2e/specs/navbar-account-entry.spec.ts:56` 以 `document.querySelector("header > div > nav ~ *")` 取「第一個」後續兄弟元素，即緊接在 `<nav>` 之後的帳號入口，與新括註一致 | **納入**（D1） |
 | 1' | 同檔其他「`<nav>` 之後」 | 全檔 `<nav>` 共 7 處：第 232 行（同一 Requirement 本文「`SiteNavbar` SHALL 在 `<nav>` 之後渲染 `AccountEntry.tsx`」）、第 320 行（同一 Requirement 另一個 Scenario 的 THEN「帳號入口右緣不小於『對戰分配』右緣（位於 `<nav>` 之後）」）屬同類敘述；第 100、169、346、449、487 行講的是 `<nav>` 本身的間距、區段導覽或切換鈕位置，與本項無關 | 232、320 **不改**（D1） |
-| 2 | 重複 Scenario 標題 | 以 root `CLAUDE.md` 的 python 計數法：`backend-database`「user_id 必須參照既有使用者」×2（第 95 行屬「計分板目前比賽資料表由 migration 建立」、第 141 行屬「對戰分配機參賽者資料表由 migration 建立」）；`player-roster`「刪除參賽者」×2（第 109 行屬「參賽者的新增、編輯與刪除」、第 590 行屬「登入時名單以雲端為準」）。其餘兩份 spec（`site-navbar`、`i18n`）無重複 | `player-roster` **納入**（D2、D3）；`backend-database` **本 change 未納入，交 coordinator 決定**（D4、Open Questions 1） |
+| 2 | 重複 Scenario 標題 | 以 root `CLAUDE.md` 的 python 計數法：`backend-database`「user_id 必須參照既有使用者」×2（第 95 行屬「計分板目前比賽資料表由 migration 建立」、第 141 行屬「對戰分配機參賽者資料表由 migration 建立」）；`player-roster`「刪除參賽者」×2（第 109 行屬「參賽者的新增、編輯與刪除」、第 590 行屬「登入時名單以雲端為準」）。其餘兩份 spec（`site-navbar`、`i18n`）無重複 | 兩者皆**納入**：`player-roster`（D2、D3）、`backend-database`（D2、D4；coordinator 裁決採 Open Questions 1 選項 A） |
 | 2' | openspec 對 Scenario 改名的限制 | openspec 1.17.0：MODIFIED 區塊少了主 spec 既有的任一 Scenario 名稱時，`validate` 回 ERROR「MODIFIED … omits scenario(s) the current spec still has」，`archive` 也以同一比對拒絕套用（`dist/core/specs-apply.js`、`validation/validator.js` 的 `diffScenarioNames`）。propose 時實測：直接以 MODIFIED 改標題，`backend-database`、`player-roster` 兩份 delta 皆 ERROR。另外 ADDED 區塊的本文 > 500 字時，`validate <change> --strict` 會報 WARNING 而判定失敗（MODIFIED 不量） | 改用 D2 的三步寫法 |
 | 2'' | 改名對象是否被引用 | `git grep` 兩個舊標題（排除 `openspec/changes/archive/`）：測試檔只以 it 名稱對應（`hono-pickball/test/d1-schema.test.ts:206`、`:288` 的 it 名稱本來就帶表名前綴；`nextjs-pickball/lib/matchmaker/roster.test.ts` 的 it 為「removePlayer 移除指定 id 並保持其餘順序」），沒有測試以 Scenario 名稱引用。文件只有歷史紀錄 `docs/backend-scoring-runbook-b1-b9.md:613-614`、`docs/i18n-runbook-l1-l9.md:946`（記錄「有重複」這件事，不需改）與 runbook 本身。其他命中（`hono-pickball/test/matchmaker-players.test.ts:352`、`version-floor.test.ts` 的 it、`messages/zh-TW.json` 的 `deleteTitle`、`user-data-sync` 主 spec 的「版本下限：刪除參賽者…」）只是字串含「刪除參賽者」，與這兩個 Scenario 無關 | 改名不連動任何檔案 |
 | 3 | `i18n` metadata 列舉 | 第 335 行 Requirement「各頁 metadata 依語系產生」本文括號列 `login`、`scoreboard`、`tour`、`quiz`、`health` 的 `page.tsx`；第 350 行 Scenario「英文各頁的文件標題」列同 5 頁。F2 以 ADDED「對戰分配五頁各有依語系的頁面標題」（第 788 行）補五頁，其 `generateMetadata` 同樣以 `params` 的語系呼叫 `pageMetadata`（3 頁放在區段 `layout.tsx`），五個 namespace 只有 `metaTitle`、沒有 `metaDescription`，與本 Requirement 的規則相容。本文以 `openspec show i18n --type spec --json` 量測 **497 字** | **納入**（D5） |
@@ -20,17 +20,16 @@
 ## Goals
 
 - `site-navbar` 括註能唯一指出帳號入口。
-- `player-roster` 封存後以 python 計數法回報「無重複」。
+- `backend-database`、`player-roster` 封存後以 python 計數法回報「無重複」。
 - `i18n`「各頁 metadata 依語系產生」不再被誤讀為完整清單。
 - 封存後 `DO_NOT_TRACK=1 openspec validate --specs --strict` 0 ERROR、WARNING 維持 164（不增加）。
-- `DO_NOT_TRACK=1 openspec validate spec-hygiene --strict` 通過。
+- `DO_NOT_TRACK=1 openspec validate spec-hygiene --strict` 0 ERROR，WARNING 只有 D4 記錄的那 1 個（記錄在案的例外）。
 
 ## Non-Goals
 
 - 不改任何程式碼、測試檔、翻譯檔、`docs/`、`CLAUDE.md`（**本 change 不改任何既有測試檔**）。
 - 不拆分或縮短任何 Requirement 本文，不處理主 spec 既有的 164 個 WARNING。
 - 不改 `navbar-account-entry.spec.ts:42` 的註解（「`:last-child` 在入口不存在時會取到 `<nav>` 本身」——L9 後 `:last-child` 實為語系切換鈕，註解理由已不完整，但屬測試檔，見 Open Questions 2）。
-- `backend-database` 的重複標題（D4）。
 
 ## Decisions
 
@@ -82,13 +81,20 @@ archive 的套用順序為 RENAMED → REMOVED → MODIFIED → ADDED，暫名�
 - 改第 590 行（重複是 B6 加入雲端版時產生的，照理改後到者）：ADDED 本文 2,395 字，strict 失敗；且要整段複製 20 個 Scenario。
 - 新標題「removePlayer 移除指定參賽者並保持其餘順序」：與 it 名稱貼近，但同一 Requirement 其他 Scenario 標題（「新增參賽者」「編輯既有參賽者」）都不以函式名開頭。
 
-### Decision D4：`backend-database` 不納入本 change 的 delta，交 coordinator 決定
+### Decision D4：`backend-database` 改「對戰分配機參賽者資料表由 migration 建立」中的那一個，新標題「matchmaker_players 的 user_id 必須參照既有使用者」；接受 change 層級 strict 的 1 個 WARNING（記錄在案的例外）
 
-**Choice**：本 change 不含 `backend-database` delta；選項與實測證據列在 Open Questions 1。
+**Choice**：依 D2 三步寫法（暫名「對戰分配機參賽者資料表由 migration 建立（Scenario 改名前的暫名）」），ADDED 以原名整段複製主 spec 第 108～152 行的 Requirement（本文、表格與 4 個 Scenario），只把第 141 行 `#### Scenario: user_id 必須參照既有使用者` 改為 `#### Scenario: matchmaker_players 的 user_id 必須參照既有使用者`。第 95 行（計分板表）維持原標題。coordinator 裁決採 Open Questions 1 的選項 A。
 
-**Rationale**：重複的兩個 Scenario 分屬「計分板目前比賽資料表由 migration 建立」（本文 **636 字**）與「對戰分配機參賽者資料表由 migration 建立」（本文 **826 字**），兩者都 > 500。依 D2 改名必須以 ADDED 重新加入整個 Requirement，而 ADDED 本文 > 500 會讓 `validate spec-hygiene --strict` 報 WARNING 而失敗——與派工規則「strict 必須通過」衝突；要通過只能拆分或縮短 Requirement 本文，超出「只改標題」的範圍。兩條規則（strict 通過、`backend-database` 封存後無重複）無法同時滿足，屬需要上層裁決的取捨。
+**Rationale**：
+- 新標題與該 Scenario 的 WHEN（以不存在的 `user_id` 插入一位**參賽者**）及 it 名稱「matchmaker_players 的 user_id 必須參照既有使用者」逐字一致；重複是 B6 加入參賽者表時產生，改後到者；同一 Requirement 的「matchmaker_players 可寫入並讀回」已用同樣前綴。
+- 兩個所屬 Requirement 本文都 > 500（計分板 **636 字**、參賽者 **826 字**），改哪一個都得以 ADDED 重新加入超長本文，不拆分就不可能讓 change 層級 strict 0 WARNING。
+- **記錄在案的例外**：change 層級 strict 有 1 個 WARNING，來源是主 spec 原本就超過 500 字的本文（該 Requirement 在基線 164 個 WARNING 中本來就佔 1 個）；封存後主 spec 維持 **0 ERROR／164 WARNING**，淨增 0（舊 block 連同其 WARNING 移除、內容相同的新 block 帶回同一個 WARNING）。propose 時 `/tmp` APFS 複本預演實測如此（tasks 2.4）。
+- 封存後該 Requirement 由 `backend-database` 第 4 條移到檔尾（第 7 條）；原 block 沒有結尾分隔線，無 `---` 遺失。
 
-**Alternatives considered**：見 Open Questions 1 的 A～C。
+**Alternatives considered**：
+- 改第 95 行（計分板表，本文 636 字）：同樣超過 500，且不是後到者。
+- 拆分 Requirement 讓本文 ≤ 500（Open Questions 1 選項 B）：strict 可 0 WARNING，但改寫主 spec 結構、要重新安排 Scenario 歸屬，超出「只改標題」。
+- 不處理（選項 C）：runbook 整批完成判準 3 無法達成。
 
 ### Decision D5：`i18n` 本文括號改為「例如」，不補列
 
@@ -123,10 +129,11 @@ archive 的套用順序為 RENAMED → REMOVED → MODIFIED → ADDED，暫名�
 
 ## Risks / Trade-offs
 
-- [Risk] D2 的三步寫法非 openspec 慣用法，verify 或日後讀者可能誤以為 Requirement 被刪除 → Mitigation：REMOVED 的 Reason／Migration 寫明用途；tasks 2.4 以 `/tmp` APFS 複本實跑 archive，確認主 spec 的 diff 只有「Requirement 移到檔尾＋一個 Scenario 標題＋移除一條 `---`」。
-- [Risk] `player-roster`「參賽者的新增、編輯與刪除」移到檔尾，與「參賽者資料模型」分開 → 取捨：內容與名稱不變、以名稱查找不受影響；要回到原位只能直接編輯主 spec，違反規則。
+- [Risk] D2 的三步寫法非 openspec 慣用法，verify 或日後讀者可能誤以為 Requirement 被刪除 → Mitigation：REMOVED 的 Reason／Migration 寫明用途；tasks 2.4 以 `/tmp` APFS 複本實跑 archive，確認主 spec 的 diff 只有「Requirement 移到檔尾＋一個 Scenario 標題」（`player-roster` 另移除一條 `---`）。
+- [Risk] change 層級 strict 帶 1 個 WARNING，verify 或日後讀者可能當成新增的超長 Requirement → Mitigation：D4 記錄為例外並附預演數字；tasks 2.2 明定「0 ERROR、只有這 1 個 WARNING」，出現任何其他 WARNING 即不通過。
+- [Risk] `player-roster`「參賽者的新增、編輯與刪除」、`backend-database`「對戰分配機參賽者資料表由 migration 建立」移到檔尾，與相鄰 Requirement 分開 → 取捨：內容與名稱不變、以名稱查找不受影響；要回到原位只能直接編輯主 spec，違反規則。
 - [Risk] 「例如」讓 Requirement 適用範圍較寬鬆 → 取捨：規則本身對所有「有自有 metadata 的頁面」皆成立，五頁另有專屬 Requirement 釘住細節。
-- [Risk] `main` 在分支期間有新 commit 動到 `openspec/specs/{site-navbar,player-roster,i18n}` → Mitigation：tasks 1.1 對齊 main；delta 是從 `b16f83f7` 的主 spec 整段複製，主 spec 若變動須重新複製，否則 archive 會把新內容蓋掉（或因 Scenario 缺漏被拒）。
+- [Risk] `main` 在分支期間有新 commit 動到 `openspec/specs/{site-navbar,player-roster,i18n,backend-database}` → Mitigation：tasks 1.1 對齊 main；delta 是從 `b16f83f7` 的主 spec 整段複製，主 spec 若變動須重新複製，否則 archive 會把新內容蓋掉（或因 Scenario 缺漏被拒）。
 
 ## Migration Plan
 
@@ -134,9 +141,9 @@ archive 的套用順序為 RENAMED → REMOVED → MODIFIED → ADDED，暫名�
 
 ## Open Questions
 
-1. **（需 coordinator 決定）`backend-database` 的重複 Scenario 標題**。建議改「對戰分配機參賽者資料表由 migration 建立」中的「user_id 必須參照既有使用者」為「matchmaker_players 的 user_id 必須參照既有使用者」（與 it 名稱逐字相同；重複是 B6 加入該表時產生，改後到者；同一 Requirement 其他 Scenario 已帶 `matchmaker_players` 前綴）。依 D2 寫法，可選：
+1. **（已裁決：coordinator 採選項 A，並接受 D2 三步寫法；落實見 D4）`backend-database` 的重複 Scenario 標題**。建議改「對戰分配機參賽者資料表由 migration 建立」中的「user_id 必須參照既有使用者」為「matchmaker_players 的 user_id 必須參照既有使用者」（與 it 名稱逐字相同；重複是 B6 加入該表時產生，改後到者；同一 Requirement 其他 Scenario 已帶 `matchmaker_players` 前綴）。依 D2 寫法，可選：
    - **A（建議）**：照 D2 三步加入 `specs/backend-database/spec.md`，接受 `validate spec-hygiene --strict` 的 1 個 WARNING（ADDED 本文 826 字 > 500）。propose 時已在 `/tmp` APFS 複本實測：四份 delta 一起 archive 成功，封存後 `backend-database`、`player-roster` python 計數法皆「無重複」，`validate --specs --strict` **0 ERROR／164 WARNING**（舊 block 的 WARNING 被移除、新 block 的 WARNING 補上，淨增 0）。這個 WARNING 指的是主 spec 原本就有的超長本文，不是新增的超長 Requirement。
    - **B**：同 A，但把該 Requirement 拆成數條 ≤ 500 字的 Requirement（例如表格欄位、複合主鍵、migration 產生方式各一條），strict 0 WARNING，封存後 WARNING 減少；代價是改寫主 spec 結構，需要重新設計各 Scenario 的歸屬，超出「只改 spec 措辭」。
    - **C**：本 change 不處理，runbook「整批完成判準」3 改為只要求 `player-roster` 無重複，`backend-database` 另列待辦。
-   選 A 時：delta 寫法與 `player-roster` 完全相同（暫名為「對戰分配機參賽者資料表由 migration 建立（Scenario 改名前的暫名）」），proposal、本 design D4、test-plan、tasks 2.1／2.3／2.4 的預期值需同步更新；Requirement 會移到 `backend-database` 檔尾。
+   已依選項 A 加入 `specs/backend-database/spec.md`，proposal、D4、test-plan、tasks 2.1～2.4 已同步更新；重跑預演結果記於 tasks 2.4 的預期值與 environment.md。
 2. **（範圍外附記，交 coordinator 判斷是否列待辦）** `nextjs-pickball/tests/e2e/specs/navbar-account-entry.spec.ts:42` 註解「入口根元素用 `nav ~ *` 取得：`:last-child` 在入口不存在時會取到 `<nav>` 本身」——L9 後 `:last-child` 是語系切換鈕，註解所述理由已不完整（選擇器本身正確）。本 change 不改測試檔。

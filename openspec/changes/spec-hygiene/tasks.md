@@ -26,16 +26,16 @@
 
 Depends on: §1
 
-- [ ] 2.1 驗收（指令）：以 python 從主 spec 取出三個原 Requirement 整段（`site-navbar`「navbar 帳號入口於各寬度可見且預留固定寬度」、`player-roster`「參賽者的新增、編輯與刪除」、`i18n`「各頁 metadata 依語系產生」），與 delta 的 MODIFIED／ADDED 區塊逐行比對：
-  各恰 1 行不同，且差異恰為 design D1（括註）、D3（`#### Scenario: 刪除參賽者` → `刪除參賽者後其餘參賽者順序不變`）、D5（`（` → `（例如 `）的定稿字句；`player-roster` 原 block 結尾的 `---` 不在 ADDED 內。
-  另確認 `player-roster` delta 的 RENAMED `TO`、REMOVED 標題皆為「參賽者的新增、編輯與刪除（Scenario 改名前的暫名）」，REMOVED 附 Reason 與 Migration。結果記入本 task
-- [ ] 2.2 驗收（指令）：`DO_NOT_TRACK=1 openspec validate spec-hygiene --strict` 輸出 `Change 'spec-hygiene' is valid`（0 WARNING）
+- [ ] 2.1 驗收（指令）：以 python 從主 spec 取出四個原 Requirement 整段（`site-navbar`「navbar 帳號入口於各寬度可見且預留固定寬度」、`backend-database`「對戰分配機參賽者資料表由 migration 建立」、`player-roster`「參賽者的新增、編輯與刪除」、`i18n`「各頁 metadata 依語系產生」），與 delta 的 MODIFIED／ADDED 區塊逐行比對：
+  各恰 1 行不同，且差異恰為 design D1（括註）、D4（`#### Scenario: user_id 必須參照既有使用者` → `matchmaker_players 的 user_id 必須參照既有使用者`）、D3（`#### Scenario: 刪除參賽者` → `刪除參賽者後其餘參賽者順序不變`）、D5（`（` → `（例如 `）的定稿字句；`player-roster` 原 block 結尾的 `---` 不在 ADDED 內。
+  另確認 `backend-database`、`player-roster` 兩份 delta 的 RENAMED `TO` 與 REMOVED 標題皆為「<原名>（Scenario 改名前的暫名）」，REMOVED 附 Reason 與 Migration。結果記入本 task
+- [ ] 2.2 驗收（指令）：`DO_NOT_TRACK=1 openspec validate spec-hygiene --strict` 0 ERROR、恰 1 個 WARNING（`backend-database` ADDED「對戰分配機參賽者資料表由 migration 建立」本文 826 字 > 500；strict 下因此回報 `has issues`、exit 1），不帶 `--strict` 為 valid（exit 0）；不得有其他 WARNING 或任何 ERROR（design D4 記錄在案的例外）
 - [ ] 2.3 驗收（指令）：`DO_NOT_TRACK=1 openspec show spec-hygiene --json --deltas-only` 量測各 delta Requirement 本文（`requirement.text`）字數，記錄：
-  `site-navbar` MODIFIED 1,525（與主 spec 原文逐字相同；原本即 > 500，已計入基線 164 WARNING，MODIFIED 後仍是同一條，封存後 WARNING 不增加）、`player-roster` ADDED 359、`i18n` MODIFIED 500（原 497）；後兩者 ≤ 500
+  `site-navbar` MODIFIED 1,525（與主 spec 原文逐字相同；原本即 > 500，已計入基線 164 WARNING，MODIFIED 後仍是同一條，封存後 WARNING 不增加）、`backend-database` ADDED 826（同理：與原文逐字相同、原本即 > 500，即 2.2 那 1 個 WARNING 的來源，封存後淨增 0）、`player-roster` ADDED 359、`i18n` MODIFIED 500（原 497）；後兩者 ≤ 500
 - [ ] 2.4 驗收（指令）：封存預演——在 `/tmp` APFS 複本執行 `DO_NOT_TRACK=1 openspec archive spec-hygiene -y`：
-  ① archive 成功；② 對 `site-navbar`、`player-roster`、`i18n`、`backend-database` 四份主 spec 跑 python 計數法——前三份「無重複」，`backend-database` 仍為 1 組（design D4，未納入）；
-  ③ 複本內 `DO_NOT_TRACK=1 openspec validate --specs --strict` 0 ERROR、WARNING ≤ 164；
-  ④ 複本內 `git diff --stat -- openspec/specs` 只有三份 spec，且 `player-roster` 的 diff 只有「該 Requirement 移到檔尾＋一個 Scenario 標題＋移除一條 `---`」；
+  ① archive 成功（預期 Totals: + 2, ~ 2, - 2, → 2）；② 對 `site-navbar`、`player-roster`、`i18n`、`backend-database` 四份主 spec 跑 python 計數法——四份皆「無重複」；
+  ③ 複本內 `DO_NOT_TRACK=1 openspec validate --specs --strict` 0 ERROR、WARNING 164（淨增 0）；
+  ④ 複本內 `git diff --stat -- openspec/specs` 只有四份 spec；`player-roster` 的 diff 只有「該 Requirement 移到檔尾＋一個 Scenario 標題＋移除一條 `---`」，`backend-database` 的 diff 只有「該 Requirement 移到檔尾＋一個 Scenario 標題」；
   跑完刪除複本。結果記入本 task
 - [ ] 2.5 驗收（指令）：`git -C /Users/m2_24gb/Desktop/project/nextjs-pickball diff main --stat` 只含 `openspec/changes/spec-hygiene/`；`git -C /Users/m2_24gb/Desktop/project/nextjs-pickball diff ed24983b HEAD -- nextjs-pickball hono-pickball packages` 無輸出
 - [ ] 2.6 不適用 TDD：派 Spec Reviewer（Stage 1，sonnet）依 execution-plan 核對 §2；Stage 2 不派（無程式碼）；Stage 1 PASS 後派 Final Code Reviewer（opus）。兩者結論記於本 task 後方；本檔勾選數與 `git log main..HEAD` 對得上；commit 本檔（`chore:`）
@@ -47,4 +47,4 @@ Depends on: §2
 - [ ] 3.1 驗收（指令，取代全瀏覽器 E2E gate，design D7）：在 verify 收斂後的最新 HEAD 執行 `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball diff ed24983b HEAD -- nextjs-pickball hono-pickball packages`，**無輸出**即視為 E2E gate 通過（產品與測試程式碼樹與 F3 gate 已驗證的 `ed24983b` 完全相同）。有任何輸出則此條件不成立，改跑正常的全瀏覽器 gate（比照 F3 封存 tasks 6.6）。結果記入本 task
 - [ ] 3.2 preview（coordinator）：本 change 不改路由、metadata、middleware 與任何程式碼，**不跑**；記錄理由
 - [ ] 3.3 verify（coordinator）：`/opsx:verify` 的 critical／warning／suggestion 全部處理後才封存（重跑最多四輪），各輪數字記入本 task，處置記入 design「Verify 處置紀錄」（首輪時新增該節）
-- [ ] 3.4 合併封存（coordinator）：合併後 archive；封存後實測 `DO_NOT_TRACK=1 openspec validate --specs --strict` 0 ERROR、WARNING ≤ 164，`site-navbar`、`player-roster`、`i18n` 以 root `CLAUDE.md` 的 python 計數法回報「無重複」（`backend-database` 依 design Open Questions 1 的裁決結果判定）；本 change 無新增翻譯用語，術語表不追加；runbook「狀態快照」與「各棒紀錄」更新（含 Open Questions 1、2 的裁決）後 commit
+- [ ] 3.4 合併封存（coordinator）：合併後 archive；封存後實測 `DO_NOT_TRACK=1 openspec validate --specs --strict` 0 ERROR、WARNING ≤ 164，`site-navbar`、`player-roster`、`i18n`、`backend-database` 以 root `CLAUDE.md` 的 python 計數法回報「無重複」；本 change 無新增翻譯用語，術語表不追加；runbook「狀態快照」與「各棒紀錄」更新（含 design D4 的 strict 例外、Open Questions 2 列入暫緩清單）後 commit
