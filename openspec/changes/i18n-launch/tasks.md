@@ -156,10 +156,14 @@ Depends on: §4、§5、§6、§7
 
 Depends on: §2～§8
 
-- [ ] 9.1 設定層：`README.md`「部署前手動檢查清單」：第 7 步註解改為「workerd runtime 整合驗證：`/`、`/en` 皆 200」，code block 後補一行 curl 確認方式（preview 埠以 `opennextjs-cloudflare preview` 實際輸出為準）；第 8 步在部署順序後補「push 後確認 `nextjs-pickball` 的 deploy log 有 `Populating Workers static assets...`，且正式站 `/`、`/en` 皆 200」；步數仍為 8
-- [ ] 9.2 設定層：root `CLAUDE.md`：結構圖 `nextjs-pickball/` 下補 `messages/`、`i18n/`、`middleware.ts` 三行；新增「新增使用者可見文案」一節：① 文案進 `messages/zh-TW.json` 與 `en.json` 的同一個 key；② 元件以 next-intl 取用；③ 單元測試以翻譯替身（`setTestLocale`）、E2E 以匯入 `messages/*.json` 取文案；④ 不得新增 `hardcoded-han-allowlist.ts` 項目；⑤ 英文依術語表，位置寫 `docs/i18n-runbook-l1-l9.md` 的「術語表」節（Q7 裁決：S1 歸檔後的路徑；本棒合併時該檔仍在 repo root，不得因此改寫成 root 路徑）
-- [ ] 9.3 設定層：`nextjs-pickball/CLAUDE.md`「多語系（i18n）」段：刪 `/en` noindex 的描述與「`robots: undefined` 會蓋掉 layout 給 `/en` 的 noindex」，改為「`openGraph`（`og:locale`）只能由 layout 提供，頁面回傳會整個蓋掉」；補語系切換鈕（位置、原生連結整頁載入、名稱來源）、允許清單最終狀態、`ReloadOnPathnameChange` 的導覽 API 例外；「目錄約定」與「測試架構」補新模組與新測試檔；以 L4～L8 寫入後的內容為底，只改本棒相關句
-- [ ] 9.4 驗收（指令）：C7、C8（見 §10）通過；commit（`docs:`）
+- [x] 9.1 設定層：`README.md`「部署前手動檢查清單」：第 7 步註解改為「workerd runtime 整合驗證：`/`、`/en` 皆 200」，code block 後補一行 curl 確認方式（preview 埠以 `opennextjs-cloudflare preview` 實際輸出為準）；第 8 步在部署順序後補「push 後確認 `nextjs-pickball` 的 deploy log 有 `Populating Workers static assets...`，且正式站 `/`、`/en` 皆 200」；步數仍為 8
+  - 紀錄：README 第 7 步註解改為「workerd runtime 整合驗證：`/`、`/en` 皆 200」，code block 後補 curl 確認（preview 沒有固定埠：`opennextjs-cloudflare preview` 轉給 wrangler dev，未指定埠，網址以輸出為準，文中以 `<preview 網址>` 表示）；第 8 步補 `Populating Workers static assets...` 與正式站 `/`、`/en` 200；仍為 8 步；commit `75ad360c`。
+- [x] 9.2 設定層：root `CLAUDE.md`：結構圖 `nextjs-pickball/` 下補 `messages/`、`i18n/`、`middleware.ts` 三行；新增「新增使用者可見文案」一節：① 文案進 `messages/zh-TW.json` 與 `en.json` 的同一個 key；② 元件以 next-intl 取用；③ 單元測試以翻譯替身（`setTestLocale`）、E2E 以匯入 `messages/*.json` 取文案；④ 不得新增 `hardcoded-han-allowlist.ts` 項目；⑤ 英文依術語表，位置寫 `docs/i18n-runbook-l1-l9.md` 的「術語表」節（Q7 裁決：S1 歸檔後的路徑；本棒合併時該檔仍在 repo root，不得因此改寫成 root 路徑）
+  - 紀錄：root `CLAUDE.md` 結構圖補 `messages/`、`i18n/`、`middleware.ts`；新增「新增使用者可見文案」五點，術語表位置寫 `docs/i18n-runbook-l1-l9.md`（Q7，刻意為歸檔後路徑）；未動 runbook；commit `75ad360c`。
+- [x] 9.3 設定層：`nextjs-pickball/CLAUDE.md`「多語系（i18n）」段：刪 `/en` noindex 的描述與「`robots: undefined` 會蓋掉 layout 給 `/en` 的 noindex」，改為「`openGraph`（`og:locale`）只能由 layout 提供，頁面回傳會整個蓋掉」；補語系切換鈕（位置、原生連結整頁載入、名稱來源）、允許清單最終狀態、`ReloadOnPathnameChange` 的導覽 API 例外；「目錄約定」與「測試架構」補新模組與新測試檔；以 L4～L8 寫入後的內容為底，只改本棒相關句
+  - 紀錄：`nextjs-pickball/CLAUDE.md` 刪 `/en` noindex 與 `robots: undefined` 描述，改 `openGraph` 規則；補語系切換鈕、允許清單最終狀態、`ReloadOnPathnameChange` 例外、目錄約定與測試架構（8 個新測試檔）；另依 runbook 提醒在 server→client props 規則補「陣列元素帶穩定 key」一句（已讀 `comparison-table-keys.test.tsx`，確實檢查傳給 ComparisonTable 的 rows 元素皆有 key）；commit `75ad360c`。
+- [x] 9.4 驗收（指令）：C7、C8（見 §10）通過；commit（`docs:`）
+  - 紀錄：C7 `grep -n '皆 200\|Populating Workers static assets' README.md` 命中第 69、79 行，編號步驟 1～8；C8 `grep -n '新增使用者可見文案\|docs/i18n-runbook-l1-l9.md' CLAUDE.md` 命中第 58、66 行，結構圖第 10～12 行含三路徑；`grep -c '上線前\|noindex' nextjs-pickball/CLAUDE.md` 為 0；切換鈕、`hardcoded-han-final`、`openGraph`、`eslint-disable-next-line no-restricted-imports` 皆已記載。
 
 ## 10. 指令驗收（leader）
 
