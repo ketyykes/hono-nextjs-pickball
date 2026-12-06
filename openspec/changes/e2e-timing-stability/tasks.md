@@ -1,0 +1,60 @@
+# Tasks: e2e-timing-stability
+
+> **TDD 例外**：三項皆為 `nextjs-pickball/tests/**` 測試基礎建設（`nextjs-pickball/CLAUDE.md` TDD 例外層），沒有產品行為可紅燈，前端 Vitest 亦排除 `**/e2e/**`。
+> 本 change **沒有真紅燈**：守門 test 皆為既有 E2E（test-plan），標「regression guard／E2E 驗收（合併前 gate）」；**SHALL NOT 以改斷言、縮短逾時等方式偽造紅燈**，任何角色不得宣稱看過紅燈。
+>
+> **實作期間不執行 E2E**（使用者指示）：leader 與所有 subagent 都不跑 `playwright test`，只做 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball exec playwright test --list` 載入檢查。E2E 由 coordinator 在合併前 gate 一次跑（3.5）。
+>
+> **重負載雙鎖**（全套 eslint、全套 vitest）：`/tmp/lock-fast.sh nextjspickball "<說明>"` → 取鎖後 `uptime` 確認 load < 20 →
+> `python3 /Users/m2_24gb/Desktop/project/mini4wd/app/scripts/heavy.py --label nextjspickball -- <指令>` → `/tmp/heavy-lock.sh release nextjspickball`；不得在 heavy.py 內再包 heavy.py。
+>
+> **標註**：`regression guard`；`E2E 驗收（合併前 gate）`；`驗收（指令）`。
+>
+> **範圍**：見 proposal Impact。**不新增或升級任何相依**、無 migration、不改產品程式碼與 `playwright.config.ts`、禁止任何遠端 CF 操作、**不 push**。
+>
+> **授權改動的既有測試**：恰為 design「既有測試檔變動清單」三檔（`tests/e2e/i18n/metadata.spec.ts`、`tests/e2e/specs/tour.spec.ts`、`tests/e2e/helpers/user-data.ts`），其他測試檔零修改；既有 test 名稱一律不得修改。
+> **授權改動的主 spec**：無（delta ADDED，archive 時同步）。
+
+## 1. 對齊與查證（leader，不寫程式碼）
+
+- [ ] 1.1 驗收（指令）：確認分支為 `change/e2e-timing-stability`、工作樹乾淨；`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball install` 後 `git status --porcelain` 仍為空；
+  雙鎖跑 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball test`（記錄三組檔數／測試數）、`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball -r exec tsc --noEmit`、雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball lint`（errors／warnings）、`playwright test --list`（總數與各 project 數量）；
+  回填 environment.md Verification 並 commit（`chore:`）
+- [ ] 1.2 驗收（指令）：**對齊 main**——
+  ① `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball diff af56c897 main -- nextjs-pickball/tests nextjs-pickball/playwright.config.ts` 無輸出（`main` 未在分支建立後改動測試）；
+  ② 確認 design「Context」與「既有測試檔變動清單」的行號與原文仍成立：`metadata.spec.ts:56` 為該 test 且無 `setTimeout`、`tour.spec.ts:38` 為 `await expect(page).toHaveURL(/\/tour$/);`、`helpers/user-data.ts:51` 為 `const response = await request.get("/api/session");`；
+  ③ `playwright test --list --project=webkit --shard=3/3` 與 `--project=mobile-safari --shard=3/3` 皆含 `tour.spec.ts:31`；
+  ④ **Context7 查證**：以 Context7 查 Playwright 現行文件，確認 (a) `test.setTimeout` 在 test 內呼叫只改目前 test 的上限、(b) `expect(page).toHaveURL` 的 `timeout` 選項與預設 5 秒、(c) `page.waitForURL` 的 `timeout`／`waitUntil` 行為（design 未採用，確認取捨理由仍成立）、(d) `APIRequestContext` 的 `maxRetries` 只重試 `ECONNRESET`、HTTP 非 2xx 不 throw；並以本機 `@playwright/test` 版本與型別確認 `maxRetries` 存在。
+  任一項不符：停下回報 coordinator，不得自行改寫修法或 delta。結果記入 design.md Open Questions 並 commit（`docs:`）
+
+## 2. 測試基礎設施修正（dev-workflow）
+
+Depends on: §1
+
+- [ ] 2.1 RED：不適用——regression guard／E2E 驗收（合併前 gate）。守門 test 為 test-plan 列出的三組既有 E2E（`metadata.spec.ts:56`、`tour.spec.ts:31`、user-data project），本 task 不寫新測試、不跑 E2E、不製造紅燈；只在紀錄寫明「無紅燈，理由：tests/** TDD 例外層」
+- [ ] 2.2 GREEN：依 design「既有測試檔變動清單」逐字修改三檔各一行——
+  `nextjs-pickball/tests/e2e/i18n/metadata.spec.ts` 第 56 行 test 本體第一行加 `test.setTimeout(120_000);`；
+  `nextjs-pickball/tests/e2e/specs/tour.spec.ts` 第 38 行改為 `await expect(page).toHaveURL(/\/tour$/, { timeout: 15_000 });`；
+  `nextjs-pickball/tests/e2e/helpers/user-data.ts` 第 51 行改為 `const response = await request.get("/api/session", { maxRetries: 1 });`（JSDoc 可補一句只對 `ECONNRESET` 重試一次的原因）。
+  `pnpm -r exec tsc --noEmit` exit 0；三檔 ESLint 0 errors；`playwright test --list` 為 1019 tests in 50 files。commit（`test(e2e):`）
+- [ ] 2.3 REFACTOR：檢查三處改動有無需抽出的重複數值（限檔內）；無壞味道註記 skipped
+
+## 3. 驗收
+
+Depends on: §2
+
+- [ ] 3.1 驗收（指令）：`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball -r exec tsc --noEmit` exit 0；雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball lint` errors／warnings 與 1.1 相同
+- [ ] 3.2 驗收（指令）：雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball test` 三個 workspace 全綠，檔數與測試數與 1.1 相同
+- [ ] 3.3 驗收（指令）：`git -C /Users/m2_24gb/Desktop/project/nextjs-pickball diff main --numstat -- nextjs-pickball hono-pickball packages` 恰為三個授權檔；
+  `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball diff main -- openspec/specs openspec/schemas docs followup-runbook-f1-f4.md pnpm-lock.yaml package.json '**/package.json' nextjs-pickball/playwright.config.ts` 無輸出；
+  `playwright test --list` 總數與各 project 數量與 1.1 相同；design「同模式盤點」排除項的檔案無改動
+- [ ] 3.4 驗收（指令）：`DO_NOT_TRACK=1 openspec validate e2e-timing-stability --strict` 通過且 0 WARNING；以 openspec parser 量測 ADDED 本文 ≤ 500；Stage 1（sonnet）、Stage 2（opus）、Final（opus）結論記於本 task 後方；本檔勾選數與 `git log main..HEAD` 對得上；commit 本檔（`chore:`）
+- [ ] 3.5 E2E 驗收（合併前 gate）：coordinator 在 verify 收斂後的最新 HEAD，雙鎖、預熱後執行——
+  ① **全瀏覽器 gate 全綠**（chromium、firefox、webkit 三分片、mobile-chrome、mobile-safari 三分片、i18n、user-data、recording）；
+  ② **i18n project 整組連跑兩次**（`--project=i18n`）皆全過，每跑完一次即從 list reporter 該列的 `(xx.xs)` 記下 `metadata.spec.ts:56` 的秒數（不依賴事後的 `results.json`）；
+  ③ **webkit shard 3/3 連跑兩次**（`--project=webkit --shard=3/3`）皆全過；
+  ④ user-data project 0 failed（重試成功時不留輸出；若出現 `Failed after 2 attempt(s)` 代表連續兩次重設，照實記錄）。
+  本 change 不跑 preview 矩陣（產品與建置設定零變動）。
+  數字記入本 task 紀錄（coordinator 另寫回 runbook「各棒紀錄」）；design Open Questions 的觀察項若出現逾時，交 coordinator 決定處置
+- [ ] 3.6 verify（coordinator）：`/opsx:verify` 的 critical／warning／suggestion 全部處理後才封存（重跑最多四輪）
+- [ ] 3.7 合併封存（coordinator）：合併後 archive，封存後實測 `DO_NOT_TRACK=1 openspec validate --specs --strict` 0 ERROR、WARNING 不多於 164，`dev-workflow` 以 root `CLAUDE.md` 的 python 計數法回報無重複標題
