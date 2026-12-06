@@ -18,10 +18,10 @@
 | Test name | Scenario | Assertion | Why first | Tier |
 |-----------|----------|-----------|-----------|------|
 | 名單頁的英文稱呼統一為 the Players page | 名單頁的英文稱呼統一為 the Players page | `insufficientPlayers`、`noPlayersDescription` 含 `on the Players page`；`emptyMatches.description` 含 `Go to the Players page`；`goToRoster` `toBe` `Go to Players`；`en.json` 所有字串值命中 `/roster page/i` 的 key 清單 `toEqual([])` → 改前三個值含 `roster page` 即紅 | golden path：同一頁面兩種叫法 | unit |
-| 台灣在地價位與全球品牌的英文描述與中文一致 | 台灣在地價位與全球品牌的英文描述 | `tour.carbonDesc` `toBe` `Responsive, great control, mid-to-high price in Taiwan`；`guide.brands.title` `toBe` `Top global brands, each with its own strengths (stars show Taiwan price levels)` → 改前紅 | golden path：台灣在地價位必須標示台灣 | unit |
-| 指南段落標題使用 sentence case | 指南段落標題使用 sentence case | `guide.twMarket.title` `toBe` `Where to buy in Taiwan: Taiwan market prices (NT$)`；`guide.levels.title` `toBe` `Skill level guide (for self-assessment)` → 改前為 Title Case 即紅 | golden path | unit |
-| 指南與測驗的英文敘述不弱化或漏譯中文原意 | 指南與測驗的英文敘述不弱化或漏譯中文原意 | `serve.p1` 含 A3 定稿首句、不含 `(unlike tennis)`；`scoring.tip` 含 A4 定稿句尾、不含 `may not`；`twMarket.p1` 含 A6 定稿、不含 `the easiest way to get started`；`score-04` 英文解說含 `so the score is called 0-0-2, and losing one rally is a side out.` → 改前紅 | golden path：規則語意（15.C.2 禁止）與漏譯 | unit |
-| 資料工具的英文說明與錯誤訊息符合中文所述條件 | 資料工具的英文說明與錯誤訊息符合中文所述條件 | `appendRuleSamePerson` 以 A10 定稿首句開頭、不含 `whose name matches one already in the cloud exactly`；`invalidJson` 含 A11 定稿、不含 `It may be damaged` → 改前紅 | golden path：說明與實作條件（id 或名稱）一致 | unit |
+| 台灣在地價位與全球品牌的英文描述與中文一致 | 台灣在地價位與全球品牌的英文描述 | `tour.carbonDesc` `toBe` `Responsive, great control, mid-to-high price in Taiwan`；`tour.fiberglassDesc` `toBe` `Affordable in Taiwan, durable, powerful`；`guide.brands.title` `toBe` `Well-known global brands, each with its own strengths (stars show Taiwan price levels)` → 改前紅 | golden path：台灣在地價位必須標示台灣 | unit |
+| 指南段落標題使用 sentence case | 指南段落標題使用 sentence case | `guide.twMarket.title` `toBe` `Where to buy in Taiwan: Taiwan market prices (NT$)`；`guide.levels.title` `toBe` `Skill level guide (for self-assessment)`；`guide.conclusion.title` `toBe` `Conclusion: key decisions from rules to gear` → 改前為 Title Case 即紅 | golden path | unit |
+| 指南與測驗的英文敘述不弱化或漏譯中文原意 | 指南與測驗的英文敘述不弱化或漏譯中文原意 | `serve.p1` 含 A3 定稿首句、不含 `(unlike tennis)`；`scoring.tip` 含 A4 定稿句尾、不含 `may not`；`twMarket.p1` 含 A15b 定稿 `<strong>Decathlon</strong> (the most convenient option)`、不含 `the easiest way to get started` 與 `the most convenient place to buy`；`score-04` 英文解說含 `so the score is called 0-0-2, and losing one rally is a side out.` → 改前紅 | golden path：規則語意（15.C.2 禁止）與漏譯 | unit |
+| 資料工具的英文說明與錯誤訊息符合中文所述條件 | 資料工具的英文說明與錯誤訊息符合中文所述條件 | `appendRuleSamePerson` 以 A10 定稿首句開頭、不含 `whose name matches one already in the cloud exactly`；`invalidJson` 含 A11 定稿、不含 `It may be damaged`；`localStorageUnavailable`、`unsupportedVersion` 各含 `, so no data was imported.`、不含 `, and no data was imported` → 改前紅 | golden path：說明與實作條件（id 或名稱）一致 | unit |
 | zh-TW 與 en 的 key 集合完全相同／每個 key 在兩個語系的 ICU 參數名稱相同／en 翻譯不含中日韓字元／每個值都是非空字串且不含 TODO（既有 `messages/messages.test.ts`，不改檔） | 名單頁的英文稱呼統一為 the Players page（ICU 結構不動） | 不變 → **regression guard** | 定稿不破壞 key、ICU 與字元守門 | unit |
 | 每個 key 在兩個語系使用相同的 rich text 標籤（既有 `messages/rich-tags.test.ts`，不改檔） | 指南與測驗的英文敘述不弱化或漏譯中文原意（`<strong>` 保留） | 不變 → **regression guard** | `serve.p1`、`scoring.tip`、`twMarket.p1` 保留原 `<strong>` | unit |
 | serve.p1 下手方式與三項限制只適用凌空發球／scoring.tip 拉力計分的決勝分不限發球方且屬暫行規則（既有 `messages/guide-rules.test.ts`，不改檔） | 指南與測驗的英文敘述不弱化或漏譯中文原意 | 不變；新定稿仍含 `unlike tennis`、不含 `there is no second serve`，仍含 `provisional rule` 等 → **regression guard** | 守住 R1 規則勘誤不被翻譯驗收回退 | unit |
@@ -52,11 +52,11 @@
 |---|---|
 | `pnpm --dir <repo> -r exec tsc --noEmit` | exit 0 |
 | `pnpm --dir <repo>/nextjs-pickball lint`（雙鎖） | 0 errors，warning ≤ tasks 1.1 基線 |
-| `pnpm --dir <repo> test`（雙鎖） | 三個 workspace 全綠；前端檔數＝1.1 基線＋1、測試數＝基線＋5；後端、核心不變 |
+| `pnpm --dir <repo> test`（雙鎖） | 三個 workspace 全綠；前端檔數＝1.1 基線＋1、測試數＝基線＋5；後端、核心不變（§4 追加 A13～A16 不新增 it，數量不變） |
 | `playwright test --list` | 總數與各 project 數量與 1.1 基線相同 |
 | `git diff main --stat -- '*.test.ts' '*.test.tsx' '*.snap' 'nextjs-pickball/tests/**'` | 只有新增的 `messages/en-acceptance.test.ts`；既有檔零變動 |
 | `git diff main -- nextjs-pickball/messages/zh-TW.json nextjs-pickball/data/quiz/questions.ts` | 無輸出（中文逐字不變） |
-| `git diff main --numstat -- nextjs-pickball/messages/en.json nextjs-pickball/data/quiz/questions.en.ts` | `en.json` 13／13、`questions.en.ts` 1／1；python 比對 `en.json` 除 design 表列 13 個 key 外完全相同，13 個值與 design 定稿逐字相同 |
+| `git diff main --numstat -- nextjs-pickball/messages/en.json nextjs-pickball/data/quiz/questions.en.ts` | `en.json` 13／13、`questions.en.ts` 1／1；python 比對 `en.json` 除 design 表列 13 個 key 外完全相同，13 個值與 design 定稿逐字相同（§4 後：`en.json` 17／17，除 17 個 key 外完全相同，A15 的兩個 key 以最終定稿為準） |
 | `git diff main --stat -- pnpm-lock.yaml '**/package.json'` | 無變動 |
 | `DO_NOT_TRACK=1 openspec validate i18n-acceptance-fixes --strict` | valid |
 | openspec parser 模擬封存後主 spec（`/tmp/r2-scripts/reqlen.mjs`） | 「首頁的英文語系呈現」本文 496（≤ 500）；新 Requirement「英文文案與中文原意及站內稱呼一致」本文 ≤ 500 |

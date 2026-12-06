@@ -54,7 +54,7 @@ Depends on: §1
 
 ## 3. 指令驗收（leader；3.5～3.8 由 coordinator）
 
-Depends on: §2
+Depends on: §2（3.5～3.8 另須等 §4 完成）
 
 - [x] 3.1 驗收（指令）：`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball -r exec tsc --noEmit` exit 0；雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball lint` 0 errors、warning 不多於 1.1 基線
   - 紀錄（HEAD `3abd0d2f`）：`pnpm -r exec tsc --noEmit` exit 0；雙鎖 lint exit 0、0 errors／3 warnings（＝1.1 基線）。
@@ -73,3 +73,17 @@ Depends on: §2
 - [ ] 3.6 preview 矩陣（coordinator）：在最終 HEAD 跑 preview（workerd）curl 矩陣；勘誤內容：`/en` 的 HTML 含 `Where to buy in Taiwan: Taiwan market prices (NT$)`、`it is not allowed in some events`、不含 `may not.`；`/en/tour` 含 `mid-to-high price in Taiwan`；`/` 與 `/tour` 的中文內容不變
 - [ ] 3.7 verify（coordinator）：`/opsx:verify` 的 critical／warning／suggestion 全部處理後才封存
 - [ ] 3.8 合併封存（coordinator）：合併後 archive，封存後實測 `DO_NOT_TRACK=1 openspec validate --specs --strict` 的 WARNING 總數為 164、無 capability 增加
+
+## 4. coordinator 第 2 輪追加：A13～A16（只改英文）
+
+Depends on: §3.4
+
+> 裁決全文見 design「Open Questions／coordinator 第 2 輪裁決」；定稿見 design「修正項目與定稿」A13～A16。只擴充本 change 新增的 `messages/en-acceptance.test.ts`（不新增 it、不改 it 名稱），既有測試檔仍零修改；中文逐字不變。
+
+- [ ] 4.1 RED（TDD）：依 design「斷言片段」表擴充 `messages/en-acceptance.test.ts`：第 2 個 it 加 `tour.fiberglassDesc` `toBe`、`guide.brands.title` 改為 A15a 定稿；第 3 個 it 加 `guide.conclusion.title` `toBe`；第 4 個 it 的 `guide.twMarket.p1` 正向片段改為 A15b 定稿並加排除 `the most convenient place to buy`；第 5 個 it 加 `localStorageUnavailable`、`unsupportedVersion` 各含 `, so no data was imported.`、不含 `, and no data was imported`。
+  單檔執行貼出紅燈：第 2～5 個 it 失敗、第 1 個 it 綠（列出 it 名稱與失敗訊息）。commit（`test:`）
+- [ ] 4.2 GREEN（TDD）：依 design A13～A16 逐字修改 `messages/en.json` 6 個值（`guide.conclusion.title`、`tour.fiberglassDesc`、`guide.brands.title`、`guide.twMarket.p1`、`errors.transfer.localStorageUnavailable`、`errors.transfer.unsupportedVersion`），精準字串替換。
+  單檔跑 4.1 轉綠；另單檔跑 2.2 列出的既有測試、`"app/[locale]/page.en.test.tsx"`、`lib/matchmaker/backup-error-codes.test.ts`、`lib/matchmaker/backup.test.ts`、`lib/matchmaker/transfer-storage.test.ts`、`i18n/core-error-messages.test.ts` 皆綠；
+  python 比對：工作樹 `en.json` 與「`96fb39fa`＋6 項定稿替換」完全相等、值不同的 key 恰為 6 個；與 `main` 相比值不同的 key 恰為 17 個；`zh-TW.json`、`questions.ts`、`questions.en.ts` 對 `96fb39fa` 無差異；`pnpm -r exec tsc --noEmit` exit 0。commit（`fix(i18n):`）
+- [ ] 4.3 REFACTOR：檢查擴充後的測試有無重複樣板（限檔內）；無壞味道註記 skipped
+- [ ] 4.4 驗收（指令）：`pnpm -r exec tsc --noEmit` exit 0；雙鎖全套前端單元測試全綠（檔數 254、測試數 1535，與 3.2 相同）；`DO_NOT_TRACK=1 openspec validate i18n-acceptance-fixes --strict` 通過；openspec parser 量測 ADDED 本文 ≤ 500；暫存副本實跑 archive 後 `--specs --strict` WARNING 164；Stage 1（sonnet）、Stage 2（opus）、Final（opus）結論記於本 task 後方；commit 本檔（`chore:`）

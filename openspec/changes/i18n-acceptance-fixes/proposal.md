@@ -12,6 +12,7 @@
 - **測驗題庫（`data/quiz/questions.en.ts`，1 題）**：`score-04` 解說補上中文已有的「輸一球即換邊發球」
 - **對戰分配（`matchStage` 4 個 key、`matchmakerData` 1 個 key）**：「名單頁」統一為 the Players page（按鈕 `Go to Players`），ICU 結構不變；`appendRuleSamePerson` 首句補上中文的「或已在雲端」
 - **錯誤訊息（`errors.transfer.invalidJson`）**：時態與因果改為 `It may have been damaged or edited by hand, so no data was imported.`
+- **coordinator 第 2 輪追加（A13～A16，只改英文）**：`guide.conclusion.title` 改 sentence case；`tour.fiberglassDesc` 標示 `in Taiwan`；`guide.brands.title` 改為 `Well-known global brands…`、`guide.twMarket.p1` 迪卡儂括註改為 `(the most convenient option)`；`errors.transfer.localStorageUnavailable`、`unsupportedVersion` 的 `, and no data was imported` 改為 `, so no data was imported`
 - **主 spec 縮短**：`pickleball-guide-page`「首頁的英文語系呈現」本文由 510 字縮為 496 字（刪除與第三句重複的括註），語意不變，Scenario 原文不動
 - **新增一支內容守門測試** `nextjs-pickball/messages/en-acceptance.test.ts`：斷言修正後英文片段存在、舊片段不存在（先寫、先看到紅燈，再改文案）
 
@@ -28,7 +29,7 @@
 
 ## Impact
 
-- **前端修改**：`nextjs-pickball/messages/en.json`（13 個 key 的值：`guide` 6、`tour` 1、`matchStage` 4、`matchmakerData` 1、`errors` 1）、`nextjs-pickball/data/quiz/questions.en.ts`（`score-04` 解說）
+- **前端修改**：`nextjs-pickball/messages/en.json`（17 個 key 的值：`guide` 7、`tour` 2、`matchStage` 4、`matchmakerData` 1、`errors` 3；含第 2 輪追加的 A13～A16）、`nextjs-pickball/data/quiz/questions.en.ts`（`score-04` 解說）
 - **測試**：新增前端單元 1 檔（`messages/en-acceptance.test.ts`，5 個 it）；**既有測試檔零修改**（已以 grep 確認沒有既有測試、快照或 E2E 寫死被改的英文字串；動態取值者自動跟上）；不新增、不修改 E2E
 - **spec**：delta 兩份；封存後 `DO_NOT_TRACK=1 openspec validate --specs --strict` 的 WARNING 由 165 降為 164，其他 capability 不增加
 - **不改**：`zh-TW.json`、`questions.ts`（中文逐字不變）；翻譯檔 key 集合、ICU 參數與 rich text 標籤；`hardcodedHan` 允許清單；後端、核心套件；相依（`pnpm-lock.yaml` 與各 `package.json` 零變動）；無 migration、不新增路由檔

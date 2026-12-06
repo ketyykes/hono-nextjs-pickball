@@ -14,6 +14,7 @@ subagents and assign models.
 | 組 | tasks | 內容 | 範圍 |
 |---|---|---|---|
 | A | §2 | 英文文案十一項修正與內容守門測試 | `messages/en.json`（design 表列 13 個 key 的值）、`data/quiz/questions.en.ts`（`score-04` 解說）、新增 `messages/en-acceptance.test.ts` |
+| B | §4 | coordinator 第 2 輪追加 A13～A16（組 A 完成後） | `messages/en.json`（design 表列 A13～A16 的 6 個 key 的值）、擴充本 change 新增的 `messages/en-acceptance.test.ts`（不新增 it） |
 
 組完成後跑 Stage 1 → Stage 2，再由 Final Code Review 一次看完整個 diff。§1、§3.1～3.4 由 leader 自己執行；3.5（E2E gate）、3.6（preview 矩陣）、3.7（verify）、3.8（合併封存）由 coordinator 執行。
 **不用 git worktree**：在主 repo 的 `change/i18n-acceptance-fixes` 分支上進行。

@@ -3,9 +3,9 @@
 ## Context
 
 - 現況（propose 時 `main@e0c33983`，L9 `i18n-launch` 合併 `f8da42de`、封存 `aac297d5` 之後）：兩個語系全站上線，`/en` 已開放切換鈕與搜尋索引。
-- 中英雙語系批次 S1 全站驗收審查出英文文案問題；coordinator 裁定本 change 修 A1～A12 共十二項（簡報「A. 本 change 要修的項目」），B 類五項不在範圍。A3 的原定稿與既有測試、主 spec 衝突，coordinator 第 1 輪裁決改採「選項 1」（見 Decision「A3 沿用 attempt」）。
+- 中英雙語系批次 S1 全站驗收審查出英文文案問題；coordinator 裁定本 change 修 A1～A12 共十二項（簡報「A. 本 change 要修的項目」），B 類五項不在範圍。A3 的原定稿與既有測試、主 spec 衝突，coordinator 第 1 輪裁決改採「選項 1」（見 Decision「A3 沿用 attempt」）。apply 完成後 coordinator 第 2 輪裁決追加 A13～A16（只改英文，見「修正項目與定稿」與 Open Questions「coordinator 第 2 輪裁決」），在同一分支以同一套 TDD 流程完成（tasks §4）。
 - 文案位置：
-  - 翻譯檔：`nextjs-pickball/messages/en.json`（`guide`、`tour`、`matchStage`、`matchmakerData`、`errors` 五個 namespace 共 13 個 key）。key 集合、ICU 參數、rich text 標籤分別由 `messages/messages.test.ts`、`messages/rich-tags.test.ts` 綁住。
+  - 翻譯檔：`nextjs-pickball/messages/en.json`（`guide`、`tour`、`matchStage`、`matchmakerData`、`errors` 五個 namespace 共 17 個 key：A1～A11 的 13 個，加上 A13～A16 新增的 `guide.conclusion.title`、`tour.fiberglassDesc`、`errors.transfer.localStorageUnavailable`、`errors.transfer.unsupportedVersion`；A15 再改 A5、A6 已改過的 `guide.brands.title`、`guide.twMarket.p1`）。key 集合、ICU 參數、rich text 標籤分別由 `messages/messages.test.ts`、`messages/rich-tags.test.ts` 綁住。
   - 英文題庫：`nextjs-pickball/data/quiz/questions.en.ts`（`QUESTION_BANK_EN`）的 `score-04` 解說。
 - 中文來源（**本 change 不改**）：`messages/zh-TW.json`、`data/quiz/questions.ts`。中文首頁快照 `app/[locale]/__snapshots__/page.zh-text.test.tsx.snap` 因此不受影響。
 - A10 的語意依據：`nextjs-pickball/lib/sync/local-import.ts` 的附加預覽「id 或名稱已在雲端者略過」（第 185、204 行），與中文「與雲端名稱完全相同或已在雲端」一致；舊英文只講名稱相同，漏了「已在雲端」（id 相同）。
@@ -23,7 +23,7 @@
 
 - 不改中文（`zh-TW.json`、`questions.ts`）。
 - 不改 B 類五項：court-04 網高量測位置（中英都寫柱子，改中文需使用者授權）、`Player Roster` 大小寫（術語表定案）、`scoreboard.feedback.serverSwitch` 大小寫（被 scoreboard 主 spec 與 `Scoreboard.en.test.tsx` 釘住）、錄影字幕 `servingDoubles` 句構、Oxford comma 統一。
-- 不改其他 `guide.*.title` 的大小寫：審查只點出 A1、A2 兩處；`guide.conclusion.title`（`Conclusion: Key Decisions from Rules to Gear`）仍為 Title Case，不在 A 範圍，交 coordinator 列為後續候選（propose 審查第 1 輪 W1）。ADDED Requirement 的 sentence case 條款因此只點名 `guide.twMarket.title`、`guide.levels.title`，不寫「所有標題」的通用約束與斷言。
+- 不改其他 `guide.*.title` 的大小寫：審查只點出 A1、A2 兩處；`guide.conclusion.title` 原為 Title Case，propose 時不在 A 範圍（propose 審查第 1 輪 W1），coordinator 第 2 輪裁決追加為 A13。ADDED Requirement 的 sentence case 條款因此只點名 `guide.twMarket.title`、`guide.levels.title`、`guide.conclusion.title` 三個標題，不寫「所有標題」的通用約束與斷言。
 - 不改 key 名稱（`matchStage.emptyMatches.goToRoster` 的 key 保留，只改值）。
 - 不新增、不修改 E2E；不改 runbook（新增用語只列建議，由 coordinator 收錄）。
 
@@ -47,6 +47,12 @@
 | A9d | `en.json` `matchStage.emptyMatches.goToRoster`（整值） | `Go to roster` | `Go to Players` | 按鈕文字與分頁名稱 Players 一致 |
 | A10 | `en.json` `matchmakerData.appendRuleSamePerson`（首句） | `A player whose name matches one already in the cloud exactly is treated as the same person: they are not added again and the cloud data is not overwritten.` | `A player whose name exactly matches a cloud player's, or who is already in the cloud, is treated as the same person: they are not added again and the cloud data is not overwritten.` | 中文「與雲端名稱完全相同或已在雲端」；實作為 id 或名稱任一相同即略過 |
 | A11 | `en.json` `errors.transfer.invalidJson`（片段） | `It may be damaged or edited by hand, and no data was imported.` | `It may have been damaged or edited by hand, so no data was imported.` | 時態（損毀發生在過去）與因果（因此未匯入） |
+| A13 | `en.json` `guide.conclusion.title`（整值） | `Conclusion: Key Decisions from Rules to Gear` | `Conclusion: key decisions from rules to gear` | 與其他段落標題一致用 sentence case（coordinator 第 2 輪裁決） |
+| A14 | `en.json` `tour.fiberglassDesc`（整值） | `Affordable, durable, powerful` | `Affordable in Taiwan, durable, powerful` | 相對價位同樣是台灣在地價位，與 A7 carbon 一致標示 Taiwan（coordinator 第 2 輪裁決） |
+| A15a | `en.json` `guide.brands.title`（整值；現有原文為 A5 定稿） | `Top global brands, each with its own strengths (stars show Taiwan price levels)` | `Well-known global brands, each with its own strengths (stars show Taiwan price levels)` | 中文「全球知名品牌」沒有「頂尖」之意（coordinator 第 2 輪裁決，取代 A5 定稿） |
+| A15b | `en.json` `guide.twMarket.p1`（片段；現有原文為 A6 定稿） | `<strong>Decathlon</strong> (the most convenient place to buy)` | `<strong>Decathlon</strong> (the most convenient option)` | 避免與同句 `the main places to buy` 重複（coordinator 第 2 輪裁決，取代 A6 定稿） |
+| A16a | `en.json` `errors.transfer.localStorageUnavailable`（片段） | `, and no data was imported` | `, so no data was imported` | 與 `invalidJson`、`invalidStructure` 同組句構一致，表達因果（coordinator 第 2 輪裁決）；其餘文字不變 |
+| A16b | `en.json` `errors.transfer.unsupportedVersion`（片段） | `, and no data was imported` | `, so no data was imported` | 同上 |
 | A12 | 主 spec `pickleball-guide-page`「首頁的英文語系呈現」本文（以 delta MODIFIED） | `英文依本 Requirement（英文術語卡不顯示中文名稱）。` | `英文依本 Requirement。` | 本文 510 → 496 字；括註與同一 Requirement 第三句「英文版擊球術語卡片只顯示英文名稱與說明，SHALL NOT 顯示中文名稱列」重複，且有 Scenario「英文擊球術語卡片不顯示中文名稱列」守住，刪除不改語意 |
 
 替換後的完整值（供逐字比對；未列者見上表「整值」列）：
@@ -60,6 +66,12 @@
 - `matchStage.emptyMatches.description`：`Not enough players to form a match. Go to the Players page to change who is sitting out or add players.`
 - `matchmakerData.appendRuleSamePerson`：`A player whose name exactly matches a cloud player's, or who is already in the cloud, is treated as the same person: they are not added again and the cloud data is not overwritten. Appended history is credited to that cloud player. Leading and trailing spaces are ignored, but differences in letter case, full-width versus half-width characters, or spaces in the middle make them different players.`
 - `errors.transfer.invalidJson`：`The backup file is not valid JSON. It may have been damaged or edited by hand, so no data was imported. Make sure the file is intact, or export a new backup and try again.`
+
+A13～A16 的現有原文取自分支 HEAD `96fb39fa`（A13、A14、A16 與 `main@e0c33983` 相同；A15 為 A5、A6 定稿）。A15 生效後，上列 `guide.twMarket.p1` 為中間值，最終值以下列為準：
+
+- `guide.twMarket.p1`（最終）：`In Taiwan, the main places to buy are <strong>momo shop</strong> (the widest online selection), <strong>Shopee</strong> (JNICE has an official flagship store there), <strong>Decathlon</strong> (the most convenient option), and brand websites such as HEAD Taiwan and MARC. For in-person shopping, JellySport and other specialist venues also sell on site.`
+- `errors.transfer.localStorageUnavailable`：`This browser cannot use LocalStorage right now. It may be in private browsing mode or blocking storage, so no data was imported. Switch to normal browsing or another browser and try again.`
+- `errors.transfer.unsupportedVersion`：`This backup version is not supported. Only version 1 backups can be read, so no data was imported. Use a backup in the current format, or export a new backup now.`
 
 ## Decisions
 
@@ -91,12 +103,12 @@
 | it 名稱 | 斷言 |
 |---|---|
 | 名單頁的英文稱呼統一為 the Players page | `matchStage.controls.insufficientPlayers` 含 `on the Players page`；`matchStage.emptyStage.noPlayersDescription` 含 `on the Players page`；`matchStage.emptyMatches.description` 含 `Go to the Players page`；`matchStage.emptyMatches.goToRoster` `toBe` `Go to Players`；走訪 `en.json` 所有字串值，命中 `/roster page/i` 的 key 路徑清單 `toEqual([])` |
-| 台灣在地價位與全球品牌的英文描述與中文一致 | `tour.carbonDesc` `toBe` `Responsive, great control, mid-to-high price in Taiwan`；`guide.brands.title` `toBe` `Top global brands, each with its own strengths (stars show Taiwan price levels)` |
-| 指南段落標題使用 sentence case | `guide.twMarket.title` `toBe` `Where to buy in Taiwan: Taiwan market prices (NT$)`；`guide.levels.title` `toBe` `Skill level guide (for self-assessment)` |
-| 指南與測驗的英文敘述不弱化或漏譯中文原意 | `guide.serve.p1` 含 `You get only one serve attempt; unlike tennis, there is no second attempt.`、不含 `(unlike tennis)`；`guide.scoring.tip` 含 `though it is not allowed in some events (such as double-elimination doubles and the USA Pickleball National Championships).`、不含 `may not`；`guide.twMarket.p1` 含 `<strong>Decathlon</strong> (the most convenient place to buy)`、不含 `the easiest way to get started`；`score-04` 英文解說含 `so the score is called 0-0-2, and losing one rally is a side out.` |
-| 資料工具的英文說明與錯誤訊息符合中文所述條件 | `matchmakerData.appendRuleSamePerson` `startsWith` A10 定稿首句、不含 `whose name matches one already in the cloud exactly`；`errors.transfer.invalidJson` 含 `It may have been damaged or edited by hand, so no data was imported.`、不含 `It may be damaged` |
+| 台灣在地價位與全球品牌的英文描述與中文一致 | `tour.carbonDesc` `toBe` `Responsive, great control, mid-to-high price in Taiwan`；`tour.fiberglassDesc` `toBe` `Affordable in Taiwan, durable, powerful`；`guide.brands.title` `toBe` `Well-known global brands, each with its own strengths (stars show Taiwan price levels)` |
+| 指南段落標題使用 sentence case | `guide.twMarket.title` `toBe` `Where to buy in Taiwan: Taiwan market prices (NT$)`；`guide.levels.title` `toBe` `Skill level guide (for self-assessment)`；`guide.conclusion.title` `toBe` `Conclusion: key decisions from rules to gear` |
+| 指南與測驗的英文敘述不弱化或漏譯中文原意 | `guide.serve.p1` 含 `You get only one serve attempt; unlike tennis, there is no second attempt.`、不含 `(unlike tennis)`；`guide.scoring.tip` 含 `though it is not allowed in some events (such as double-elimination doubles and the USA Pickleball National Championships).`、不含 `may not`；`guide.twMarket.p1` 含 `<strong>Decathlon</strong> (the most convenient option)`、不含 `the easiest way to get started` 與 `the most convenient place to buy`；`score-04` 英文解說含 `so the score is called 0-0-2, and losing one rally is a side out.` |
+| 資料工具的英文說明與錯誤訊息符合中文所述條件 | `matchmakerData.appendRuleSamePerson` `startsWith` A10 定稿首句、不含 `whose name matches one already in the cloud exactly`；`errors.transfer.invalidJson` 含 `It may have been damaged or edited by hand, so no data was imported.`、不含 `It may be damaged`；`errors.transfer.localStorageUnavailable` 與 `errors.transfer.unsupportedVersion` 各含 `, so no data was imported.`、不含 `, and no data was imported` |
 
-propose 時以定稿對 `main@e0c33983` 模擬：五個 it 改前皆不成立（真紅燈）、改後皆成立。
+propose 時以定稿對 `main@e0c33983` 模擬：五個 it 改前皆不成立（真紅燈）、改後皆成立。A13～A16 不新增 it，斷言併入上表對應的四個 it（it 名稱不變，與 delta Scenario 一一對應）；對 `96fb39fa` 而言，第 2～5 個 it 改前不成立（真紅燈），第 1 個 it 不受影響、維持綠。
 
 **Rationale**：與 R1 同一套寫法，reviewer 可直接比對；`/roster page/i` 的全檔掃描守住「名單頁」稱呼不再分裂，比逐 key 斷言多一層防回歸；中文不變屬本 change 的過程約束，以指令驗收（`git diff main` 無輸出）把關，不寫成永久測試，避免日後中文勘誤時還要改這支測試。
 
@@ -107,7 +119,7 @@ propose 時以定稿對 `main@e0c33983` 模擬：五個 it 改前皆不成立（
 ### Decision: delta spec——一條 ADDED 放在 `i18n`，一條 MODIFIED 只縮短本文
 
 **Choice**：
-- `i18n` ADDED「英文文案與中文原意及站內稱呼一致」（本文 479 字，五個 Scenario 皆以新測試驗收；本文只約束列出的 key，不寫全站通用的 SHALL，見審查第 1 輪 W1、S1）。放在 `i18n` 而非各頁 capability：修正橫跨指南、互動體驗、測驗、對戰分配、資料工具五個 capability，共同點是「翻譯品質」，與既有「中英翻譯一致」同屬 `i18n`。
+- `i18n` ADDED「英文文案與中文原意及站內稱呼一致」（本文 479 字；第 2 輪追加 A13～A16 後改為 464 字：台灣標示句不再列舉 key（細節移到 Scenario），sentence case 句加上 `guide.conclusion.title`；五個 Scenario 皆以新測試驗收；本文只約束列出的 key，不寫全站通用的 SHALL，見審查第 1 輪 W1、S1）。放在 `i18n` 而非各頁 capability：修正橫跨指南、互動體驗、測驗、對戰分配、資料工具五個 capability，共同點是「翻譯品質」，與既有「中英翻譯一致」同屬 `i18n`。
 - `pickleball-guide-page` MODIFIED「首頁的英文語系呈現」：只刪除括註「（英文術語卡不顯示中文名稱）」，本文 510 → 496 字；六個 Scenario 與其餘本文逐字照主 spec。不改標題，archive 時以標題比對整段替換。
 - 封存後預期：`pickleball-guide-page` WARNING 少 1、`i18n` 不增加（新 Requirement 本文 ≤ 500 且有 Scenario），總數 165 → 164。
 
@@ -193,6 +205,17 @@ propose 時以 grep 掃 `nextjs-pickball/`（排除 `node_modules`、`.next`、`
 5. `score-04` 英文解說 `it is a side out` 與新句尾 `is a side out` 用語重複，語意正確（Final 觀察 4）。
 6. 中文 `guide.brands.title` 沒有英文的 `(stars show Taiwan price levels)` 括註，兩語系本就不對稱（Final 觀察 3，非本 change 造成）。
 7. 新增用語「名單頁／參賽者名單／參賽者頁（指稱或前往參賽者分頁時）＝the Players page」待合併時追加到 runbook 術語表（Decision「新增翻譯用語」）。
+
+### coordinator 第 2 輪裁決（2026-12-06，對 apply 回報的 7 個交 coordinator 項目；編號依回報）
+
+- **回報第 1 項 → A13**：`guide.conclusion.title` 改為 `Conclusion: key decisions from rules to gear`。
+- **回報第 2 項 → A14**：`tour.fiberglassDesc` 改為 `Affordable in Taiwan, durable, powerful`，與 carbon 的相對價位標示一致。
+- **回報第 3 項 → A15**：`guide.brands.title` 改為 `Well-known global brands, each with its own strengths (stars show Taiwan price levels)`；`guide.twMarket.p1` 的 `(the most convenient place to buy)` 改為 `(the most convenient option)`。
+- **回報第 4 項 → A16**：`errors.transfer.localStorageUnavailable` 與 `errors.transfer.unsupportedVersion` 的 `, and no data was imported` 改為 `, so no data was imported`，兩句其餘文字不變。
+- **回報第 5 項**（`score-04` 用語重複，上列第 5 項）：維持現狀。
+- **回報第 6 項**（新用語 the Players page，上列第 7 項）：由 coordinator 在合併時追加到 runbook 術語表。上列第 6 項（中文標題無星號括註）非本 change 造成，不修改。
+- **回報第 7 項**（材質卡高度；Final 對 `carbonDesc` 手機卡片的觀察）：由 coordinator 的合併前 E2E gate 驗證。
+- A13～A16 只改英文，中文不動；delta ADDED 的 Scenario 2～5 與本文已同步更新（本文 464 字，≤ 500）；封存後 strict WARNING 須維持 164。
 
 ## 審查處置紀錄
 

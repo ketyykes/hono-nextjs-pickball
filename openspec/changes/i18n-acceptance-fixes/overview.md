@@ -19,6 +19,7 @@
 - 測驗：`score-04` 解說補上「開局輸一球即換邊」
 - 對戰分配：「名單頁」統一叫 the Players page，按鈕改 `Go to Players`；附加匯入規則補上「或已在雲端」
 - 錯誤訊息：備份檔損毀的說明改為過去式與因果句
+- coordinator 第 2 輪追加（A13～A16）：結論標題改 sentence case；玻纖拍價位標示 `in Taiwan`；品牌段標題與迪卡儂括註改字；另兩則匯入錯誤訊息改為因果句
 - 主 spec：刪除一段重複括註，本文 510 → 496 字
 - 新增 `messages/en-acceptance.test.ts`（5 個 it）守住以上修正
 
