@@ -147,7 +147,7 @@ export const QUESTION_BANK_EN: readonly Question[] = [
     ],
     correctIndex: 0,
     explanation:
-      "The third number is the server number. After each side out, the player who should be on the right according to the team's score serves first as server 1; when the team loses a rally, the partner serves as server 2, and when server 2 loses a rally, it is a side out. At the start of each game, the first serving team gets only one server, so the score is called 0-0-2.",
+      "The third number is the server number. After each side out, the player who should be on the right according to the team's score serves first as server 1; when the team loses a rally, the partner serves as server 2, and when server 2 loses a rally, it is a side out. At the start of each game, the first serving team gets only one server, so the score is called 0-0-2, and losing one rally is a side out.",
   },
   // 違規與犯規（5 題）
   {

@@ -199,7 +199,7 @@
     "fiberglassName": "Fiberglass",
     "fiberglassDesc": "Affordable, durable, powerful",
     "carbonName": "Carbon",
-    "carbonDesc": "Responsive, great control, mid-to-high price",
+    "carbonDesc": "Responsive, great control, mid-to-high price in Taiwan",
     "kevlarName": "Kevlar",
     "kevlarDesc": "Extremely strong, a top pick for advanced players",
     "closingLabel": "Ready to get started?",
@@ -248,7 +248,7 @@
     "serve": {
       "tag": "Serving Rules",
       "title": "Serve underhand, and you get only one try",
-      "p1": "You get only one serve attempt; there is no second attempt (unlike tennis). A volley serve (hitting the ball before it bounces) must be hit <strong>underhand</strong>, which means meeting three requirements at contact: the paddle must be moving in a clear upward arc, the ball must be no higher than the waist, and the highest point of the paddle head must not be above the highest part of the wrist joint.",
+      "p1": "You get only one serve attempt; unlike tennis, there is no second attempt. A volley serve (hitting the ball before it bounces) must be hit <strong>underhand</strong>, which means meeting three requirements at contact: the paddle must be moving in a clear upward arc, the ball must be no higher than the waist, and the highest point of the paddle head must not be above the highest part of the wrist joint.",
       "p2": "At the moment the serve is hit, at least one foot must be on the ground behind the baseline, neither foot may touch the baseline or the court, and neither foot may touch the ground outside the imaginary extensions of the sideline and centerline. The serve must go to the <strong>diagonally opposite service court</strong> and may not land in the Kitchen or touch the Kitchen line.",
       "tipLabel": "Beginner-friendly option",
       "tip": "The <strong>drop serve</strong> is now a permanent legal option. Just drop the ball, let it bounce (as many times as you like), then hit it; none of the three requirements above apply, which makes serving much easier for beginners.",
@@ -266,7 +266,7 @@
       "calloutRule": "The score must be called before every serve; serving without calling it is a fault.",
       "p2": "A standard game is played to <strong>11 points</strong>, and you must <strong>win by 2</strong>. Tournaments may play to 15 or 21 points, but you must still win by 2. There is no point cap: at 10-10, play continues until one side leads by 2.",
       "tipLabel": "New rule",
-      "tip": "<strong>Rally scoring</strong> has been added as an optional rule: the winner of every rally scores a point, including the game-winning point. It is a provisional rule for singles and doubles; tournament directors decide whether to use it, though some events (such as double-elimination doubles and the USA Pickleball National Championships) may not."
+      "tip": "<strong>Rally scoring</strong> has been added as an optional rule: the winner of every rally scores a point, including the game-winning point. It is a provisional rule for singles and doubles; tournament directors decide whether to use it, though it is not allowed in some events (such as double-elimination doubles and the USA Pickleball National Championships)."
     },
     "fouls": {
       "tag": "Faults and Violations",
@@ -298,12 +298,12 @@
     },
     "brands": {
       "tag": "Brands",
-      "title": "Well-known brands, each with its own strengths (stars show Taiwan price levels)"
+      "title": "Top global brands, each with its own strengths (stars show Taiwan price levels)"
     },
     "twMarket": {
       "tag": "Taiwan Market",
-      "title": "Where to Buy in Taiwan: Taiwan Market Prices (NT$)",
-      "p1": "In Taiwan, the main places to buy are <strong>momo shop</strong> (the widest online selection), <strong>Shopee</strong> (JNICE has an official flagship store there), <strong>Decathlon</strong> (the easiest way to get started), and brand websites such as HEAD Taiwan and MARC. For in-person shopping, JellySport and other specialist venues also sell on site.",
+      "title": "Where to buy in Taiwan: Taiwan market prices (NT$)",
+      "p1": "In Taiwan, the main places to buy are <strong>momo shop</strong> (the widest online selection), <strong>Shopee</strong> (JNICE has an official flagship store there), <strong>Decathlon</strong> (the most convenient place to buy), and brand websites such as HEAD Taiwan and MARC. For in-person shopping, JellySport and other specialist venues also sell on site.",
       "tipLabel": "Money-saving tip",
       "tip": "Selkirk, JOOLA and other American brands have no official distributor in Taiwan. Buying from the US through a forwarding service such as BuyAndShip is usually <strong>40–60% cheaper</strong> than buying locally in Taiwan."
     },
@@ -328,7 +328,7 @@
     },
     "levels": {
       "tag": "Skill Levels",
-      "title": "Skill Level Guide (for Self-Assessment)",
+      "title": "Skill level guide (for self-assessment)",
       "intro": "This table is a self-assessment guide based on skills. DUPR is a dynamic rating calculated from actual match results (2.000 to 8.000); the two are different systems."
     },
     "conclusion": {
@@ -419,7 +419,7 @@
       "inPlayerNotActive": "The player to swap in is sitting out. Bring them back first, then try again."
     },
     "transfer": {
-      "invalidJson": "The backup file is not valid JSON. It may be damaged or edited by hand, and no data was imported. Make sure the file is intact, or export a new backup and try again.",
+      "invalidJson": "The backup file is not valid JSON. It may have been damaged or edited by hand, so no data was imported. Make sure the file is intact, or export a new backup and try again.",
       "unsupportedVersion": "This backup version is not supported. Only version 1 backups can be read, and no data was imported. Use a backup in the current format, or export a new backup now.",
       "invalidStructure": "The backup file does not have the expected structure. It may be missing required fields, contain an invalid player, current round, or history record, or not be a backup exported from this site, so no data was imported. Make sure you are importing a backup exported from this site and that fields such as players are complete (for example, ratings must be between 1.00 and 8.00). Export a new backup if needed, then try again.",
       "localStorageUnavailable": "This browser cannot use LocalStorage right now. It may be in private browsing mode or blocking storage, and no data was imported. Switch to normal browsing or another browser and try again.",
@@ -485,7 +485,7 @@
       "startTimer": "Start timer",
       "generate": "Generate round",
       "reset": "Reset and reshuffle",
-      "insufficientPlayers": "{format, select, singles {Singles} other {Doubles}} needs {required, plural, one {# player} other {# players}} per match, but {available, plural, =0 {no players are} one {only # player is} other {only # players are}} available. Change who is sitting out on the roster page or add players.",
+      "insufficientPlayers": "{format, select, singles {Singles} other {Doubles}} needs {required, plural, one {# player} other {# players}} per match, but {available, plural, =0 {no players are} one {only # player is} other {only # players are}} available. Change who is sitting out on the Players page or add players.",
       "targetScoreLocked": "Scoring has started in this round, so the target score can't be changed.",
       "timerLocked": "Scoring has started in this round, so the timer can't be changed."
     },
@@ -522,7 +522,7 @@
     },
     "emptyStage": {
       "noPlayersTitle": "No players available",
-      "noPlayersDescription": "Add players or bring sitting-out players back on the roster page before arranging matches.",
+      "noPlayersDescription": "Add players or bring sitting-out players back on the Players page before arranging matches.",
       "readyTitle": "No rounds yet",
       "readyDescription": "Press \"Create first round\" to generate matches with the current settings.",
       "createFirstRound": "Create first round",
@@ -530,8 +530,8 @@
     },
     "emptyMatches": {
       "title": "No matches this round",
-      "description": "Not enough players to form a match. Go to the roster page to change who is sitting out or add players.",
-      "goToRoster": "Go to roster"
+      "description": "Not enough players to form a match. Go to the Players page to change who is sitting out or add players.",
+      "goToRoster": "Go to Players"
     }
   },
   "players": {
@@ -708,7 +708,7 @@
     "appendNoNewPlayers": "No players will be added to the cloud.",
     "appendPreviewFailed": "Could not get the player roster from the cloud, so nothing was imported. Check your connection and try again.",
     "appendNameCheckHint": "Names must match exactly to count as the same person. If a player to be added is actually already in the cloud under a different spelling, cancel first, change the name on this device to match the cloud, export the backup again, and then import it again. Duplicate players cannot be merged in the cloud.",
-    "appendRuleSamePerson": "A player whose name matches one already in the cloud exactly is treated as the same person: they are not added again and the cloud data is not overwritten. Appended history is credited to that cloud player. Leading and trailing spaces are ignored, but differences in letter case, full-width versus half-width characters, or spaces in the middle make them different players.",
+    "appendRuleSamePerson": "A player whose name exactly matches a cloud player's, or who is already in the cloud, is treated as the same person: they are not added again and the cloud data is not overwritten. Appended history is credited to that cloud player. Leading and trailing spaces are ignored, but differences in letter case, full-width versus half-width characters, or spaces in the middle make them different players.",
     "appendRuleDuplicateHistory": "A match record that is already in the cloud is not added again.",
     "appendRuleUnfinishedRound": "A round that is not finished in the backup is not carried over. End the round on this device before exporting the backup.",
     "appendRuleRatingUnchanged": "Ratings of players already in the cloud stay the same, and appended history does not change them. Adjust them manually on the Players page if needed.",
