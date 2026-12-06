@@ -9,7 +9,7 @@ import {
 import en from "@/messages/en.json";
 import { CJK_PATTERN } from "@/tests/cjk";
 
-// 英文版各路由初始渲染完成後，可見文字與可及名稱不得含中日韓字元（整批的總驗收）。
+// 英文版各路由初始渲染完成後，可見文字與可及名稱不得含中日韓字元。
 // 與其他英文 spec 不同：header 不整段排除，只移除語系切換鈕（它上面的「繁體中文」是各語言以自己的文字
 // 書寫的名稱），讓 navbar 與帳號入口逐路由受檢。使用者資料以英文字母種入。
 // 本檔不是資料保留測試，所以用 addInitScript 種 LocalStorage（每次導覽都會重寫，是預期行為）。
