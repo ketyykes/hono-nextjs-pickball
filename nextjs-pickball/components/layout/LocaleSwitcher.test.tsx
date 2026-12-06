@@ -72,6 +72,35 @@ describe("LocaleSwitcher", () => {
 		}
 	});
 
+	// regression guard：現行實作即綠；英文語系的 window 路徑帶 /en 前綴，與 usePathname 不同。
+	it("英文語系下操作切換鈕時以目前網址的查詢字串與錨點更新目標網址", () => {
+		setTestLocale("en");
+		usePathname.mockReturnValue("/scoreboard");
+		window.history.pushState({}, "", "/en/scoreboard?match=m1#top");
+		render(<LocaleSwitcher solid />);
+
+		const link = screen.getByRole("link", { name: "繁體中文" });
+		expect(link.getAttribute("href")).toBe("/scoreboard");
+		fireEvent.pointerDown(link);
+		expect(link.getAttribute("href")).toBe("/scoreboard?match=m1#top");
+	});
+
+	// regression guard：現行實作即綠；守的是換頁後不沿用前一頁的查詢字串。
+	it("換頁後不沿用前一頁操作時算出的目標網址", () => {
+		usePathname.mockReturnValue("/scoreboard");
+		window.history.pushState({}, "", "/scoreboard?match=m1#top");
+		const { rerender } = render(<LocaleSwitcher solid />);
+
+		const link = screen.getByRole("link", { name: "English" });
+		fireEvent.pointerDown(link);
+		expect(link.getAttribute("href")).toBe("/en/scoreboard?match=m1#top");
+
+		usePathname.mockReturnValue("/quiz");
+		window.history.pushState({}, "", "/quiz");
+		rerender(<LocaleSwitcher solid />);
+		expect(screen.getByRole("link", { name: "English" }).getAttribute("href")).toBe("/en/quiz");
+	});
+
 	it("切換鈕是原生連結且不攔截點擊", () => {
 		render(<LocaleSwitcher solid />);
 
