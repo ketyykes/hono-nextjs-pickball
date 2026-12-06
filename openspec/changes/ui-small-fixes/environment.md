@@ -34,10 +34,10 @@ python3 /Users/m2_24gb/Desktop/project/mini4wd/app/scripts/heavy.py --label next
 
 ## Verification
 
-- **Baseline tests**：（apply 1.1 回填實測結果）
+- **Baseline tests**（apply 1.1 實測，HEAD `b3fe1a76`，2026-12-06，雙鎖、load 2.6～9.7）：前端 254 檔／1535 測試、後端 29／240、核心 13／36 全綠（exit 0）；`pnpm -r exec tsc --noEmit` exit 0；lint 0 errors／3 warnings；`playwright test --list` 1019 tests in 50 files（chromium、firefox、webkit、mobile-chrome、mobile-safari 各 175，i18n 82，user-data 50，recording 12）；`pnpm install` 後 `git status --porcelain` 為空；`git log f1e7a45c..main` 無新 commit
 - **Baseline 預期值**（propose 時記錄；F1 只改 E2E 檔，單元數字沿用 runbook 起點基線）：前端 254 檔／1535 測試、後端 29／240、核心 13／36 全綠；`pnpm -r exec tsc --noEmit` exit 0；lint 0 errors／3 warnings；`playwright test --list` 1019 tests in 50 files（propose 時已實測：chromium、firefox、webkit、mobile-chrome、mobile-safari 各 175，i18n 82，user-data 50，recording 12）
 - **完成後預期值**（供 §5 對照）：前端 255 檔／1538 測試（新增 `dialog.test.tsx` 2 個 it、`metadata.test.ts` 1 個 it）；後端、核心不變；`--list` 1027 tests in 51 files（五瀏覽器各 176、i18n 85、user-data 50、recording 12）
-- **Initial commit hash**：`f1e7a45c`（`main` HEAD＝分支起點；apply 1.1 以 `git rev-parse` 補完整 SHA）
+- **Initial commit hash**：`f1e7a45c66968cfa084f227a06a1b383c2ee2568`（`main` HEAD＝分支起點；propose artifact commit 為 `b3fe1a7628499569b9ac7b007a2eed3d8f7beb21`）
 - **Worktree path** (absolute): `/Users/m2_24gb/Desktop/project/nextjs-pickball`（主 repo，非 linked worktree）
 
 ## Teardown
