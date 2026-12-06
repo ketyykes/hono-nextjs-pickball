@@ -256,8 +256,8 @@ test.describe("帳號入口各寬度呈現", () => {
 								.toBeGreaterThanOrEqual(matchmakerBox.x + matchmakerBox.width);
 						}
 
-						// 入口靠 nav 的 ml-auto 貼齊容器內容框右緣；內容溢出時會先吃掉容器右內距，
-						// toBeInViewport 與 scrollWidth 都還看不出來，只有右緣超出內容框才抓得到。
+						// 入口之後還有語系切換鈕，nav 的 ml-auto 讓兩者一起貼齊容器內容框右緣；內容溢出時會先吃掉
+						// 容器右內距，toBeInViewport 與 scrollWidth 都還看不出來，入口右緣超出內容框仍是偵測溢出的依據。
 						const contentRight = await page.locator("header > div").evaluate((el) => {
 							const rect = el.getBoundingClientRect();
 							return rect.right - Number.parseFloat(getComputedStyle(el).paddingRight);
