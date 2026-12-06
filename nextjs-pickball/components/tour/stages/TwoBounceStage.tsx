@@ -23,15 +23,15 @@ export function TwoBounceStage() {
 
 	return (
 		<TourStage id="two-bounce" ariaLabel={t("twoBounceLabel")} stageRef={ref}>
-			<div className="flex h-full w-full items-center justify-center bg-slate-900 text-white">
-				<div className="flex flex-col items-center gap-12">
-					<h2 className="text-center text-[clamp(2rem,5vw,4rem)] font-black">
+			<div className="flex h-full w-full items-center justify-center bg-slate-900 text-white max-[375px]:px-4 max-[375px]:pb-14">
+				<div className="flex flex-col items-center gap-12 max-[375px]:gap-6">
+					<h2 className="text-center text-[clamp(2rem,5vw,4rem)] font-black max-[375px]:text-[1.75rem] max-[375px]:text-balance">
 						{t.rich("twoBounceTitle", {
 							accent: (chunks) => <span className="text-lime-400">{chunks}</span>,
 						})}
 					</h2>
 
-					<svg viewBox="0 0 600 300" className="h-[300px] w-[600px] max-md:h-[200px] max-md:w-[360px]">
+					<svg viewBox="0 0 600 300" className="h-[300px] w-[600px] max-md:h-[200px] max-md:w-[360px] max-[375px]:h-[160px]! max-[375px]:w-[288px]!">
 						<line x1="0" y1="280" x2="600" y2="280" stroke="#475569" strokeWidth="2" />
 						<motion.path
 							d="M 60 200 Q 130 80 200 260 Q 270 80 340 200 Q 410 80 480 260 Q 510 200 540 200"

@@ -195,7 +195,7 @@ test.describe("matchmaker 對戰回合雲端同步", () => {
 
 		// 11 分制下我方連贏 11 球（side-out：對方全程未曾發球）後出現結束對話框
 		await scoreUs(page, 11);
-		await page.getByRole("button", { name: "關閉" }).click();
+		await page.getByRole("dialog").locator('[data-slot="dialog-footer"]').getByRole("button", { name: "關閉" }).click();
 		// 本機分槽是訪客時期的資料：雲端模式的回填不得動它（分槽由後端送出比分的 batch 刪除）
 		await page.evaluate(
 			({ key, id }) => window.localStorage.setItem(key, JSON.stringify({ [id]: { sentinel: true } })),

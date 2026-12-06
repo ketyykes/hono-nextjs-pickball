@@ -4,7 +4,8 @@ import en from "@/messages/en.json";
 import { CJK_PATTERN } from "@/tests/cjk";
 
 // 各頁 <title> 與 meta description 依語系產生。英文期望值取自翻譯檔，
-// 中文期望值寫死為變更前的字面值，才能證明中文零差異。
+// 中文期望值寫死為變更前的字面值，才能證明中文零差異；
+// 對戰分配五頁為新增的標題，寫死為定稿值。
 
 interface PageCase {
 	path: string;
@@ -50,11 +51,46 @@ const PAGE_CASES: readonly PageCase[] = [
 		zhPath: "/health",
 		zhTitle: "API 連線狀態 | 匹克球指南",
 	},
+	{
+		path: "/en/matchmaker",
+		enTitle: en.matchStage.metaTitle,
+		enDescription: undefined,
+		zhPath: "/matchmaker",
+		zhTitle: "對戰分配 | 匹克球指南",
+	},
+	{
+		path: "/en/matchmaker/players",
+		enTitle: en.players.metaTitle,
+		enDescription: undefined,
+		zhPath: "/matchmaker/players",
+		zhTitle: "參賽者名單 | 匹克球指南",
+	},
+	{
+		path: "/en/matchmaker/history",
+		enTitle: en.matchmakerHistory.metaTitle,
+		enDescription: undefined,
+		zhPath: "/matchmaker/history",
+		zhTitle: "對戰歷史 | 匹克球指南",
+	},
+	{
+		path: "/en/matchmaker/stats",
+		enTitle: en.matchmakerStats.metaTitle,
+		enDescription: undefined,
+		zhPath: "/matchmaker/stats",
+		zhTitle: "球員統計 | 匹克球指南",
+	},
+	{
+		path: "/en/matchmaker/data",
+		enTitle: en.matchmakerData.metaTitle,
+		enDescription: undefined,
+		zhPath: "/matchmaker/data",
+		zhTitle: "資料匯入匯出 | 匹克球指南",
+	},
 ];
 
 test.describe("各頁 metadata", () => {
 	test("英文各頁的標題為英文且不含中日韓字元，中文各頁維持原文", async ({ page }) => {
-		test.setTimeout(120_000);
+		test.setTimeout(240_000);
 		for (const pageCase of PAGE_CASES) {
 			await page.goto(pageCase.path);
 			await expect(page, pageCase.path).toHaveTitle(pageCase.enTitle);

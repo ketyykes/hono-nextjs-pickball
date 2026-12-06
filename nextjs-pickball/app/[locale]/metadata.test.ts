@@ -10,6 +10,11 @@ import { generateMetadata as generateTourMetadata } from "./tour/page";
 import { generateMetadata as generateQuizMetadata } from "./quiz/page";
 import { generateMetadata as generateHealthMetadata } from "./health/page";
 import { generateMetadata as generateNotFoundMetadata } from "./not-found";
+import { generateMetadata as generateMatchmakerMetadata } from "./matchmaker/layout";
+import { generateMetadata as generateMatchmakerPlayersMetadata } from "./matchmaker/players/layout";
+import { generateMetadata as generateMatchmakerHistoryMetadata } from "./matchmaker/history/page";
+import { generateMetadata as generateMatchmakerStatsMetadata } from "./matchmaker/stats/layout";
+import { generateMetadata as generateMatchmakerDataMetadata } from "./matchmaker/data/page";
 
 type GenerateMetadata = (props: { params: Promise<{ locale: Locale }> }) => Promise<Metadata>;
 
@@ -67,6 +72,47 @@ const PAGE_CASES: readonly PageCase[] = [
 	},
 ];
 
+interface MatchmakerPageCase {
+	name: string;
+	generate: GenerateMetadata;
+	zhTitle: string;
+	enTitle: string;
+}
+
+// 對戰分配五頁的標題為新定稿值，中英文皆寫死
+const MATCHMAKER_PAGE_CASES: readonly MatchmakerPageCase[] = [
+	{
+		name: "matchmaker",
+		generate: generateMatchmakerMetadata,
+		zhTitle: "對戰分配 | 匹克球指南",
+		enTitle: "Matchmaker | Pickleball Guide",
+	},
+	{
+		name: "matchmaker/players",
+		generate: generateMatchmakerPlayersMetadata,
+		zhTitle: "參賽者名單 | 匹克球指南",
+		enTitle: "Player Roster | Pickleball Guide",
+	},
+	{
+		name: "matchmaker/history",
+		generate: generateMatchmakerHistoryMetadata,
+		zhTitle: "對戰歷史 | 匹克球指南",
+		enTitle: "Match History | Pickleball Guide",
+	},
+	{
+		name: "matchmaker/stats",
+		generate: generateMatchmakerStatsMetadata,
+		zhTitle: "球員統計 | 匹克球指南",
+		enTitle: "Player Stats | Pickleball Guide",
+	},
+	{
+		name: "matchmaker/data",
+		generate: generateMatchmakerDataMetadata,
+		zhTitle: "資料匯入匯出 | 匹克球指南",
+		enTitle: "Data Import & Export | Pickleball Guide",
+	},
+];
+
 function paramsFor(locale: Locale) {
 	return { params: Promise.resolve({ locale }) };
 }
@@ -115,6 +161,19 @@ describe("各頁 generateMetadata", () => {
 				const metadata = await pageCase.generate(paramsFor(locale));
 				expect(metadata.robots, `${pageCase.name} ${locale}`).toMatchObject({ index: false });
 			}
+		}
+	});
+
+	it("對戰分配五頁的 generateMetadata 依語系回傳頁面標題", async () => {
+		for (const pageCase of MATCHMAKER_PAGE_CASES) {
+			const zhMetadata = await pageCase.generate(paramsFor("zh-TW"));
+			expect(zhMetadata.title, pageCase.name).toBe(pageCase.zhTitle);
+			expect(Object.keys(zhMetadata), pageCase.name).toEqual(["title"]);
+
+			const enMetadata = await pageCase.generate(paramsFor("en"));
+			expect(enMetadata.title, pageCase.name).toBe(pageCase.enTitle);
+			expect(String(enMetadata.title), pageCase.name).not.toMatch(CJK_PATTERN);
+			expect(Object.keys(enMetadata), pageCase.name).toEqual(["title"]);
 		}
 	});
 });

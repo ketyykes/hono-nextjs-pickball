@@ -146,9 +146,9 @@ export function KitchenViolationStage() {
 			ariaLabel={t("kitchenLabel")}
 			stageRef={ref}
 		>
-			<div className="flex h-full w-full items-center justify-center bg-slate-900 text-white">
-				<div className="flex flex-col items-center gap-8">
-					<h2 className="text-center text-[clamp(2rem,5vw,4rem)] font-black">
+			<div className="flex h-full w-full items-center justify-center bg-slate-900 text-white max-[375px]:px-4 max-[375px]:pb-14">
+				<div className="flex flex-col items-center gap-8 max-[375px]:gap-6">
+					<h2 className="text-center text-[clamp(2rem,5vw,4rem)] font-black max-[375px]:text-[1.75rem] max-[375px]:text-balance">
 						{t.rich("kitchenTitle", {
 							accent: (chunks) => <span className="text-orange-500">{chunks}</span>,
 						})}
@@ -157,7 +157,7 @@ export function KitchenViolationStage() {
 					{/* 側視場景 SVG：球網 + 廚房警戒區 + 球員凌空攔截 + 幽靈落點 + 犯規印章 */}
 					<svg
 						viewBox="0 0 460 270"
-						className="h-[270px] w-[460px] max-md:h-[196px] max-md:w-[334px]"
+						className="h-[270px] w-[460px] max-md:h-[196px] max-md:w-[334px] max-[375px]:h-[169px]! max-[375px]:w-[288px]!"
 					>
 						<defs>
 							{/* 廚房區的空氣感漸層：貼地最濃、向上淡出 */}

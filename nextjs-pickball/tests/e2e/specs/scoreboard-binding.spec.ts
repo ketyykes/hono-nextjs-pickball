@@ -571,7 +571,7 @@ test.describe("/matchmaker 對戰頁的計分板接線", () => {
 		await expect(page).toHaveURL(new RegExp(`/scoreboard\\?match=${matchId}$`));
 		// 11 分制下我方連贏 11 球（side-out：對方全程未曾發球，得 0 分）觸發 GameOverDialog。
 		await clickWin(page, "us", 11);
-		await page.getByRole("button", { name: "關閉" }).click();
+		await page.getByRole("dialog").locator('[data-slot="dialog-footer"]').getByRole("button", { name: "關閉" }).click();
 		await page.getByRole("link", { name: "返回對戰" }).click();
 		await expect(page).toHaveURL(/\/matchmaker$/);
 

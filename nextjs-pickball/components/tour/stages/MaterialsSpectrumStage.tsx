@@ -37,7 +37,7 @@ function CardItem({ card, source, index }: CardItemProps) {
 	return (
 		<motion.div
 			style={{ opacity, y, borderColor: card.color }}
-			className="flex h-[280px] flex-col items-center justify-center gap-4 rounded-2xl border-2 bg-slate-800 p-8 max-md:h-[120px] max-md:gap-2 max-md:p-4"
+			className="flex h-[280px] flex-col items-center justify-center gap-4 rounded-2xl border-2 bg-slate-800 p-8 max-md:h-[120px] max-md:gap-2 max-md:p-4 max-[375px]:h-auto! max-[375px]:p-3!"
 		>
 			<div
 				className="font-bebas text-5xl max-md:text-3xl"
@@ -63,14 +63,14 @@ export function MaterialsSpectrumStage() {
 
 	return (
 		<TourStage id="materials-spectrum" ariaLabel={t("materialsLabel")} stageRef={ref}>
-			<div className="flex h-full w-full flex-col items-center justify-center gap-12 bg-slate-900 px-8 text-white max-md:gap-6">
-				<h2 className="text-center text-[clamp(2rem,5vw,4rem)] font-black">
+			<div className="flex h-full w-full flex-col items-center justify-center gap-12 bg-slate-900 px-8 text-white max-md:gap-6 max-[375px]:gap-4! max-[375px]:px-4 max-[375px]:pb-14">
+				<h2 className="text-center text-[clamp(2rem,5vw,4rem)] font-black max-[375px]:text-[1.75rem] max-[375px]:text-balance">
 					{t.rich("materialsTitle", {
 						accent: (chunks) => <span className="text-lime-400">{chunks}</span>,
 					})}
 				</h2>
 
-				<div className="grid w-full max-w-[1100px] grid-cols-3 gap-6 max-md:grid-cols-1 max-md:gap-3">
+				<div className="grid w-full max-w-[1100px] grid-cols-3 gap-6 max-md:grid-cols-1 max-md:gap-3 max-[375px]:gap-2!">
 					{cards.map((card, i) => (
 						<CardItem key={card.id} card={card} source={source} index={i} />
 					))}

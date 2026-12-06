@@ -4,9 +4,10 @@ import type { Browser, Page } from "@playwright/test";
 import en from "@/messages/en.json";
 import zhTw from "@/messages/zh-TW.json";
 import { CJK_PATTERN } from "@/tests/cjk";
+import { NARROW_VIEWPORT, expectTourFitsNarrowViewport } from "../helpers/tour-narrow-layout";
 
 // 英文互動體驗（/en/tour）的瀏覽器驗收：stage 的區域名稱與標題、缺漏翻譯、入口與返回、
-// 關閉 JavaScript 的伺服器輸出，以及 375px 窄螢幕下的版面。期望值取自翻譯檔，不寫死英文。
+// 關閉 JavaScript 的伺服器輸出，以及 375px 與 320px 窄螢幕下的版面。期望值取自翻譯檔，不寫死英文。
 // 不使用 waitForTimeout：等待一律靠可見性、屬性狀態或 document.fonts.ready。
 
 const TAG_PATTERN = /<\/?[a-zA-Z][\w-]*>/g;
@@ -382,5 +383,15 @@ test("375px 寬時英文互動體驗的 stage 內容與圖中文字不超出範�
 		expect(skipBox, "跳過按鈕應有外框").not.toBeNull();
 		expect(skipBox!.x).toBeGreaterThanOrEqual(-TOLERANCE_PX);
 		expect(skipBox!.x + skipBox!.width).toBeLessThanOrEqual(MOBILE_VIEWPORT.width + TOLERANCE_PX);
+	});
+});
+
+test("320px 寬時英文互動體驗不裁切且不與跳過按鈕重疊", async ({ browser }) => {
+	await withContext(browser, { reducedMotion: "reduce", viewport: NARROW_VIEWPORT }, async (page) => {
+		await page.goto("/en/tour");
+		await expectTourFitsNarrowViewport(page, {
+			skipName: en.tour.skip,
+			backToGuideName: en.tour.backToGuide,
+		});
 	});
 });
