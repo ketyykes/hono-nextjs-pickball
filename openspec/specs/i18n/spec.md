@@ -332,7 +332,7 @@ TBD - created by archiving change i18n-routing-foundation. Update Purpose after 
 
 ### Requirement: 各頁 metadata 依語系產生
 
-`nextjs-pickball/app/[locale]/` 下有自有 metadata 的頁面（`login`、`scoreboard`、`tour`、`quiz`、`health` 的 `page.tsx`）與 `not-found.tsx` SHALL 匯出 `generateMetadata`，以 `params` 的語系（not-found 拿不到時改用 `getLocale()`）呼叫 `nextjs-pickball/i18n/page-metadata.ts` 的 `pageMetadata(locale, namespace, extra)`：`title` 取該 namespace 的 `metaTitle`；namespace 有 `metaDescription` 時才輸出 `description`；`extra` 原樣併入；沒有值的欄位 SHALL NOT 以 `undefined` 出現在回傳物件。SHALL NOT 以匯入整份翻譯檔的方式取靜態 metadata。中文值 MUST 與變更前逐字相同，英文值依 `messages/en.json`。
+`nextjs-pickball/app/[locale]/` 下有自有 metadata 的頁面（例如 `login`、`scoreboard`、`tour`、`quiz`、`health` 的 `page.tsx`）與 `not-found.tsx` SHALL 匯出 `generateMetadata`，以 `params` 的語系（not-found 拿不到時改用 `getLocale()`）呼叫 `nextjs-pickball/i18n/page-metadata.ts` 的 `pageMetadata(locale, namespace, extra)`：`title` 取該 namespace 的 `metaTitle`；namespace 有 `metaDescription` 時才輸出 `description`；`extra` 原樣併入；沒有值的欄位 SHALL NOT 以 `undefined` 出現在回傳物件。SHALL NOT 以匯入整份翻譯檔的方式取靜態 metadata。中文值 MUST 與變更前逐字相同，英文值依 `messages/en.json`。
 
 #### Scenario: helper 依語系取標題與描述
 

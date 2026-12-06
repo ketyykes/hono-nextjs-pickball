@@ -58,4 +58,5 @@ Depends on: §2
   - 紀錄：不跑——無任何程式碼、路由、metadata 或 middleware 變更（同 3.1）
 - [x] 3.3 verify（coordinator）：`/opsx:verify` 的 critical／warning／suggestion 全部處理後才封存（重跑最多四輪），各輪數字記入本 task，處置記入 design「Verify 處置紀錄」（首輪時新增該節）
   - 紀錄：verify 三輪（critical／warning／suggestion）：第 1 輪 0／0／3（`5858895e` 處置）、第 2 輪 0／0／1（`694366c1` 處置）、第 3 輪 0／0／0 收斂；另於 verify 前由 coordinator 修正 D2 預演數字（`b265bb7c`）。處置見 design「Verify 處置紀錄」
-- [ ] 3.4 合併封存（coordinator）：合併後 archive；封存後實測 `DO_NOT_TRACK=1 openspec validate --specs --strict` 0 ERROR、WARNING ≤ 164，`site-navbar`、`player-roster`、`i18n`、`backend-database` 以 root `CLAUDE.md` 的 python 計數法回報「無重複」；本 change 無新增翻譯用語，術語表不追加；runbook「狀態快照」與「各棒紀錄」更新（含 design D4 的 strict 例外、Open Questions 2 列入暫緩清單）後 commit
+- [x] 3.4 合併封存（coordinator）：合併後 archive；封存後實測 `DO_NOT_TRACK=1 openspec validate --specs --strict` 0 ERROR、WARNING ≤ 164，`site-navbar`、`player-roster`、`i18n`、`backend-database` 以 root `CLAUDE.md` 的 python 計數法回報「無重複」；本 change 無新增翻譯用語，術語表不追加；runbook「狀態快照」與「各棒紀錄」更新（含 design D4 的 strict 例外、Open Questions 2 列入暫緩清單）後 commit
+  - 紀錄：合併 `796513fd`（`--no-ff`）；合併後 tsc exit 0（無程式碼變更，未重跑 `pnpm test`）；archive Totals: + 2, ~ 2, - 2, → 2；封存後 `validate --specs --strict` 0 ERROR／164 WARNING；`site-navbar`、`player-roster`、`i18n`、`backend-database` python 計數法皆「無重複」，主 spec 無「暫名」殘留；術語表不追加；runbook 已更新
