@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import { LogoMark } from "@/components/icons";
 import { AccountEntry } from "@/components/layout/AccountEntry";
+import { LocaleSwitcher } from "@/components/layout/LocaleSwitcher";
 import { NAV_ITEM_BASE, navItemTone } from "@/components/layout/navItemStyles";
 import { useScrolledPast } from "@/hooks/useScrolledPast";
 import { isNavLinkActive } from "@/lib/navActive";
@@ -27,6 +28,10 @@ const NAV_LINKS: readonly NavLink[] = [
 // 英文連結字數比中文多，窄螢幕需再縮字級與字距才能維持單行；中文不套用。
 const EN_NARROW_LINK_CLASS = "max-sm:text-xs max-sm:tracking-tight";
 
+// 品牌名在英文（Pickleball Guide）比中文長，要更寬的視窗才放得下；較窄時只留 LogoMark。
+const ZH_BRAND_CLASS = "hidden md:inline";
+const EN_BRAND_CLASS = "hidden lg:inline";
+
 // 全域 navbar：fixed top，捲離首頁 Hero 後切換為白底；
 // 在首頁以外的路由一律白底樣式。
 export function SiteNavbar() {
@@ -49,11 +54,12 @@ export function SiteNavbar() {
 					: "border-white/5 bg-slate-900/20 backdrop-blur-sm",
 			)}
 		>
-			{/* 窄螢幕：收合 logo 文字並縮小間距，讓 5 個連結與帳號入口維持單行。
-			    容器 gap-1、連結 px-1.5（內距定義在 NAV_ITEM_BASE，入口共用）：
-			    帳號入口在窄螢幕也顯示，要在五個連結之後再放下一格圖示的寬度。
+			{/* 窄螢幕：收合 logo 文字並縮小間距，讓 5 個連結、帳號入口與語系切換鈕維持單行。
+			    容器 gap-1、<nav> 連結間距 gap-0、連結 px-1（內距定義在 NAV_ITEM_BASE，入口與切換鈕共用）：
+			    帳號入口與切換鈕在窄螢幕也顯示，要在五個連結之後再放下兩格圖示的寬度。
+			    品牌名中文自 md、英文自 lg 才顯示，以下只留 LogoMark。
 			    視口 < 375px（max-[375px]，不含 375）再多讓一層：整個 logo 隱藏、
-			    容器 px-3、連結 px-1——320px 下只靠 sm 以下的收合，仍會把最後一個連結或入口推出視口。
+			    容器 px-3、連結 px-0.5——320px 下只靠 sm 以下的收合，仍會把最後一個連結或入口推出視口。
 			    首頁連結與 logo 同路由，隱藏 logo 不會少一個入口。
 			    不做漢堡選單——只有 5 個連結，藏起來等於替每次導航多加一次點擊。 */}
 			<div className="mx-auto flex h-full max-w-[1200px] items-center gap-1 px-4 max-[375px]:px-3 sm:gap-6 sm:px-6">
@@ -66,9 +72,9 @@ export function SiteNavbar() {
 					)}
 				>
 					<LogoMark className="size-4" />
-					<span className="hidden sm:inline">{t("brand")}</span>
+					<span className={locale === "en" ? EN_BRAND_CLASS : ZH_BRAND_CLASS}>{t("brand")}</span>
 				</Link>
-				<nav className="ml-auto flex items-center gap-0.5 sm:gap-1">
+				<nav className="ml-auto flex items-center gap-0 sm:gap-1">
 					{NAV_LINKS.map((link) => {
 						const active = isNavLinkActive(link.href, pathname);
 						return (
@@ -90,6 +96,7 @@ export function SiteNavbar() {
 					})}
 				</nav>
 				<AccountEntry solid={solid} />
+				<LocaleSwitcher solid={solid} />
 			</div>
 		</header>
 	);

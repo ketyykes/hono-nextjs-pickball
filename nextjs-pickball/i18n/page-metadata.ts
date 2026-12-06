@@ -8,8 +8,8 @@ type PageNamespace = "login" | "scoreboard" | "tour" | "quiz" | "health" | "notF
 /**
  * 依語系產生頁面 metadata。
  * 沒有值的欄位不能以 undefined 出現：Next 的 metadata 是淺層合併，
- * undefined 會蓋掉 layout 依語系給的 robots，
- * description: undefined 也會把 layout 的 description 蓋成空值。
+ * undefined 會蓋掉 layout 給的欄位（如 description 會被蓋成空值）；
+ * openGraph 只能由 layout 提供，頁面一設就會整個取代。
  */
 export async function pageMetadata(
 	locale: Locale,

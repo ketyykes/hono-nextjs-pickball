@@ -4,7 +4,7 @@
 
 ### Requirement: 部署前檢查清單涵蓋英文版
 
-root `README.md`「部署前手動檢查清單」第 7 步（`preview`）SHALL 寫明要確認 `/` 與 `/en` 皆回 200；第 8 步 SHALL 在部署順序之外寫明 push 後的確認：`nextjs-pickball` 的 deploy log 出現 `Populating Workers static assets...`，且正式站 `/` 與 `/en` 皆回 200。理由：`/en` 由中間件改寫到預先產生的頁面，靜態資產沒上傳或中間件沒生效時，中文首頁照常而英文版整組 404，只看 `/` 驗不出來。清單仍為八步，順序不變。
+root `README.md`「部署前手動檢查清單」第 7 步（`preview`）SHALL 寫明要確認 `/` 與 `/en` 皆回 200；第 8 步 SHALL 在部署順序之外寫明 push 後的確認：`nextjs-pickball` 的 deploy log 出現 `Populating Workers static assets...`，且正式站 `/` 與 `/en` 皆回 200。理由：兩語系首頁都是預先產生的頁面，`/` 經中間件改寫到 `/zh-TW`、`/en` 不改寫直接對應，各驗一條路徑（中間件沒生效時只有 `/` 404）；部署若沒經 OpenNext 填入靜態資產快取，兩語系的預產頁全部 404，而 CF Dashboard 的 deploy 設定在本機驗不出來。清單仍為八步，順序不變。
 
 #### Scenario: 檢查清單寫明兩個語系的確認
 
@@ -42,7 +42,7 @@ root `CLAUDE.md` SHALL 有一節「新增使用者可見文案」：文案進 `n
 
 ### Requirement: 英文 E2E 以 i18n project 執行
 
-語系路由與英文介面的 E2E spec SHALL 放在 `nextjs-pickball/tests/e2e/i18n/`，只由第八個 Playwright project 執行：`name: "i18n"`、`testDir: "./tests/e2e/i18n"`、`use: { ...devices["Desktop Chrome"] }`，SHALL NOT 設定 `storageState`。既有七個 project 與 `webServer` 設定 SHALL NOT 修改。理由：英文版驗的是語系路由與翻譯是否接上，與瀏覽器引擎無關，放進五個瀏覽器 project 會讓測試數乘以五。需要假攝影機的英文情境放在既有 `tests/e2e/recording/`，需要登入態的放在 `tests/e2e/user-data/`；涉及 navbar 版面（瀏覽器引擎相關）的中文頁情境放在 `tests/e2e/specs/`。
+語系路由與英文介面的 E2E spec SHALL 放在 `nextjs-pickball/tests/e2e/i18n/`，只由第八個 Playwright project 執行：`name: "i18n"`、`testDir: "./tests/e2e/i18n"`、`use: { ...devices["Desktop Chrome"] }`，SHALL NOT 設定 `storageState`。既有七個 project 與 `webServer` 設定 SHALL NOT 修改。理由：英文版驗的是語系路由與翻譯是否接上，與瀏覽器引擎無關，放進五個瀏覽器 project 會讓測試數乘以五。需要假攝影機的英文情境放在既有 `tests/e2e/recording/`，需要登入態的放在 `tests/e2e/user-data/`；涉及 navbar 版面與切換鈕導覽（瀏覽器引擎相關）的中文頁情境放在 `tests/e2e/specs/`。
 
 #### Scenario: 英文 spec 只在 i18n project 執行
 

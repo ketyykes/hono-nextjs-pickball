@@ -57,6 +57,11 @@ export const HARDCODED_HAN_ALLOWLIST: readonly HardcodedHanAllowance[] = [
 		reason: "File-format vocabulary of the zh-TW CSV; import must recognize Chinese headers and gender spellings under any UI locale, so it is data rather than UI copy, like labels.ts as a zh-TW reference",
 	},
 	{
+		path: "nextjs-pickball/i18n/locale-names.ts",
+		removeIn: null,
+		reason: "Locale switcher label: each language name is written in that language itself, so the zh-TW name stays in Chinese; not translated per the glossary",
+	},
+	{
 		path: "nextjs-pickball/data/guide/brands.ts",
 		removeIn: null,
 		reason: "zh-TW guide data module; each locale has its own module (English: brands.en.ts)",

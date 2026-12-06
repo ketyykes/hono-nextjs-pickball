@@ -41,8 +41,7 @@ L1～L8 已把全站翻成中英雙語，但英文版仍是「後門」：`/en` 
 - `site-navbar`：ADDED「navbar 語系切換鈕」；MODIFIED「窄螢幕導航呈現」（內距、間距、logo 文字斷點與切換鈕的空間）、「英文語系的 navbar 與帳號入口」（品牌名斷點、切換鈕上的中文為唯一例外）。
 - `dev-workflow`：MODIFIED「站內導覽 API 一律經 @/i18n/navigation」（`ReloadOnPathnameChange` 的唯一例外）、「英文 E2E 以 i18n project 執行」（需登入態的語系情境放 `user-data`）；
   ADDED 部署前檢查清單涵蓋英文版與部署後確認、多語系開發流程記載於 CLAUDE.md。
-- `quiz`、`scoreboard`、`tour-experience`、`api-connectivity`：**本 propose 暫不放 delta**。前三者的「之 metadata」Requirement 與 `api-connectivity`「`/health` 為內部診斷路由」各有一段「英文版上線前的 noindex」的引用（`tour-experience` 還引用了本棒 REMOVED 的 Requirement 名稱），本棒上線後即失效；
-  但 L4／L7／L8 可能在 apply 時改到前三者的同一條 Requirement，現在貼原文會在封存時蓋掉它們的變更。依 coordinator 裁決（design Open Questions Q3），由 tasks §1.2 ③ 在 L4～L8 封存後以當時主 spec 原文補 MODIFIED delta，只改括註；`api-connectivity` 為審查追加，同一時點處理。
+- `quiz`、`scoreboard`、`tour-experience`、`api-connectivity`：MODIFIED「`/quiz` 之 metadata」「`/scoreboard` 之 metadata」「`/tour` 之 metadata」「`/health` 為內部診斷路由」，只改「英文版上線前的 noindex」括註（`tour-experience` 原本還引用本棒 REMOVED 的 Requirement 名稱）。propose 時因 L4／L7／L8 可能改到同一條 Requirement 而暫緩，依 coordinator 裁決（design Open Questions Q3）於 tasks §1.2 ③ 在 L4～L8 封存後以當時主 spec 原文補上；`tour-experience`、`api-connectivity` 本文原超過 500 字，精簡內容見 design Open Questions 9。
 
 ## Impact
 

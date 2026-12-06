@@ -94,8 +94,7 @@ describe("各頁 generateMetadata", () => {
 		}
 	});
 
-	// 公開內容頁不得回傳 robots key：Next 的 metadata 淺層合併，
-	// 會蓋掉 layout 依語系給的 robots。此條守的是邊界，屬 guard 性質。
+	// 公開內容頁不得回傳 robots key：兩個語系的公開頁都要可被索引（noindex 只給 login、health）；openGraph 只能由 layout 給。此條守的是邊界，屬 guard 性質。
 	it("公開內容頁的 generateMetadata 不設定 robots", async () => {
 		const publicPages = PAGE_CASES.filter((pageCase) =>
 			["scoreboard", "tour", "quiz"].includes(pageCase.name),
