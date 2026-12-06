@@ -48,11 +48,14 @@ Depends on: §1
 
 Depends on: §2
 
-- [ ] 3.1 驗收（指令）：`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball -r exec tsc --noEmit` exit 0；雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball lint` errors／warnings 與 1.1 相同
-- [ ] 3.2 驗收（指令）：雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball test` 三個 workspace 全綠，檔數與測試數與 1.1 相同
-- [ ] 3.3 驗收（指令）：`git -C /Users/m2_24gb/Desktop/project/nextjs-pickball diff main --numstat -- nextjs-pickball hono-pickball packages` 恰為三個授權檔；
+- [x] 3.1 驗收（指令）：`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball -r exec tsc --noEmit` exit 0；雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball lint` errors／warnings 與 1.1 相同
+  - 紀錄（2026-12-06，leader，HEAD `818d6e6e`）：tsc exit 0；lint 0 errors／3 warnings（與 1.1 相同）
+- [x] 3.2 驗收（指令）：雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball test` 三個 workspace 全綠，檔數與測試數與 1.1 相同
+  - 紀錄（2026-12-06，leader，load 約 2.7）：前端 254／1535、後端 29／240、核心 13／36 全綠，與 1.1 相同（`pnpm test` exit 0）
+- [x] 3.3 驗收（指令）：`git -C /Users/m2_24gb/Desktop/project/nextjs-pickball diff main --numstat -- nextjs-pickball hono-pickball packages` 恰為三個授權檔；
   `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball diff main -- openspec/specs openspec/schemas docs followup-runbook-f1-f4.md pnpm-lock.yaml package.json '**/package.json' nextjs-pickball/playwright.config.ts` 無輸出；
   `playwright test --list` 總數與各 project 數量與 1.1 相同；design「同模式盤點」排除項的檔案無改動
+  - 紀錄（2026-12-06，leader）：numstat 恰三檔（`user-data.ts` 2／1、`metadata.spec.ts` 1／0、`tour.spec.ts` 1／1）；禁改路徑 diff 0 行；`--list` Total 1019 tests in 50 files，各 project 數量與 1.1 相同，且清單逐列與 1.1 完全一致；同模式盤點排除項的檔案皆不在 diff 內
 - [ ] 3.4 驗收（指令）：`DO_NOT_TRACK=1 openspec validate e2e-timing-stability --strict` 通過且 0 WARNING；以 openspec parser 量測 ADDED 本文 ≤ 500；Stage 1（sonnet）、Stage 2（opus）、Final（opus）結論記於本 task 後方；本檔勾選數與 `git log main..HEAD` 對得上；commit 本檔（`chore:`）
 - [ ] 3.5 E2E 驗收（合併前 gate）：coordinator 在 verify 收斂後的最新 HEAD，雙鎖、預熱後執行——
   ① **全瀏覽器 gate 全綠**（chromium、firefox、webkit 三分片、mobile-chrome、mobile-safari 三分片、i18n、user-data、recording）；
