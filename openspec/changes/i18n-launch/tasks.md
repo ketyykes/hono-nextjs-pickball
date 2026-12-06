@@ -97,8 +97,10 @@ Depends on: §2、§3
 
 Depends on: §1
 
-- [ ] 5.1 RED（TDD）：新增 `nextjs-pickball/components/layout/ReloadOnPathnameChange.locale.test.tsx`，兩條 it「去掉語系前綴後相同但實際網址不同的 pathname 改變也會整頁重新載入」「實際網址未改變時不重新載入」（`vi.unmock("next-intl")`、`vi.unmock("@/i18n/navigation")`、`NextIntlClientProvider locale="en"`，寫法照 `i18n/navigation.test.tsx`）；單檔執行貼出第一條紅燈；第二條改前即綠，標 regression guard
-- [ ] 5.2 GREEN（TDD）：`ReloadOnPathnameChange.tsx` 改為從 `next/navigation` 匯入 `usePathname`，上一行 `// eslint-disable-next-line no-restricted-imports -- <design Decision 6 的理由>`；5.1 兩條綠、既有 `ReloadOnPathnameChange.test.tsx` 綠（零修改）；該檔 ESLint 0 error；commit（`test:` 5.1、`fix:` 5.2 各一）；REFACTOR skipped（單行改動）
+- [x] 5.1 RED（TDD）：新增 `nextjs-pickball/components/layout/ReloadOnPathnameChange.locale.test.tsx`，兩條 it「去掉語系前綴後相同但實際網址不同的 pathname 改變也會整頁重新載入」「實際網址未改變時不重新載入」（`vi.unmock("next-intl")`、`vi.unmock("@/i18n/navigation")`、`NextIntlClientProvider locale="en"`，寫法照 `i18n/navigation.test.tsx`）；單檔執行貼出第一條紅燈；第二條改前即綠，標 regression guard
+  - 紀錄：真紅燈 commit 01534055：第一條 `expected "vi.fn()" to be called 1 times, but got 0 times`（Tests 1 failed | 1 passed）；第二條「實際網址未改變時不重新載入」改前即綠，標 regression guard
+- [x] 5.2 GREEN（TDD）：`ReloadOnPathnameChange.tsx` 改為從 `next/navigation` 匯入 `usePathname`，上一行 `// eslint-disable-next-line no-restricted-imports -- <design Decision 6 的理由>`；5.1 兩條綠、既有 `ReloadOnPathnameChange.test.tsx` 綠（零修改）；該檔 ESLint 0 error；commit（`test:` 5.1、`fix:` 5.2 各一）；REFACTOR skipped（單行改動）
+  - 紀錄：commit c20ee618；`ReloadOnPathnameChange.test.tsx` 零修改仍綠、5.1 兩條綠、ESLint 0 error；變異（改回 @/i18n/navigation）5.1 第一條轉紅；對照組 useRef→useState 維持綠；REFACTOR skipped（單行改動）
 
 ## 6. 搜尋索引與語系宣告（i18n）
 
@@ -115,7 +117,8 @@ Depends on: §1
 
 Depends on: §1
 
-- [ ] 7.1 regression guard：新增 `nextjs-pickball/components/scoreboard/Scoreboard.locale-switch.test.tsx`，it「錄影離開確認後前往另一語系的連結以該語系導覽」（替身沿用 `Scoreboard.test.tsx`：`next/navigation` 的 `useRouter`、`@/hooks/useScoreboardStore`、`@/hooks/useRecordingSession` 保護狀態；對話框與按鈕文案依 L4 封存後的寫法）；加入即綠，誠實標註；`Scoreboard.tsx` 與 `Scoreboard.test.tsx` 零修改；commit（`test:`）
+- [x] 7.1 regression guard：新增 `nextjs-pickball/components/scoreboard/Scoreboard.locale-switch.test.tsx`，it「錄影離開確認後前往另一語系的連結以該語系導覽」（替身沿用 `Scoreboard.test.tsx`：`next/navigation` 的 `useRouter`、`@/hooks/useScoreboardStore`、`@/hooks/useRecordingSession` 保護狀態；對話框與按鈕文案依 L4 封存後的寫法）；加入即綠，誠實標註；`Scoreboard.tsx` 與 `Scoreboard.test.tsx` 零修改；commit（`test:`）
+  - 紀錄：regression guard（跨語系分支 L1 已實作，加入即綠）；commit 27dc9166；變異（Scoreboard 跨語系分支不帶 locale）轉紅後已還原，Scoreboard.tsx 零改動
 
 ## 8. E2E（只寫、只 `--list`，不執行）
 
