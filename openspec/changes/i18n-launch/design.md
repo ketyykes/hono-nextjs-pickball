@@ -490,8 +490,17 @@ E2E 6 檔一律「E2E 驗收（合併前 gate）」，實作期間只跑 tsc 與
 
 **審查結論**：Stage 1（sonnet）先退回一次（`ffb1fbc9` 把 11.5 的 `→` 刪掉了，`3eb71cc4` 補回），之後 APPROVED；Stage 2（opus）APPROVED；Final（opus）APPROVED，五項不擋的建議如下：
 
-1. delta `dev-workflow` 第 45 行「版面」可改「版面與切換鈕導覽」，與 S4 用語一致。涉及 delta spec，**交 coordinator**。
+1. delta `dev-workflow` 第 45 行「版面」可改「版面與切換鈕導覽」，與 S4 用語一致。涉及 delta spec，**交 coordinator**，第 2 輪 S-1 採納。
 2. Decision 15 的 repeat-each 清單未同步 11.3。**已採納**，與本紀錄同一個 commit。
 3. 「既有測試檔變動清單」第 6 項的目標註解文字與 S8 後的實際註解不符。**已採納**，與本紀錄同一個 commit。
 4. root `CLAUDE.md` 第 5 點「runbook 已歸檔」與結構圖 `docs/` 那行，在 runbook 實際歸檔前並不成立。**交 coordinator**，於 S1 歸檔時一併確認。
 5. Open Questions 12 仍寫「交 coordinator」，且缺本紀錄與 11.1 的數字。本紀錄補上，Open Questions 12 已加「後續」一行；11.1 的各輪數字由 coordinator 記錄。
+
+### 第 2 輪（2026-12-06）：CRITICAL 0／WARNING 0／SUGGESTION 1，全部處置
+
+第 1 輪各項確認已落實，修正 commit 未引入新問題。
+
+| 項目 | 處置 | commit |
+|---|---|---|
+| S-1 | delta `specs/dev-workflow/spec.md`「英文 E2E 以 i18n project 執行」末句改為「涉及 navbar 版面與切換鈕導覽（瀏覽器引擎相關）的中文頁情境放在 `tests/e2e/specs/`」，與 `nextjs-pickball/CLAUDE.md` S4 用語一致（即 Final 不擋建議 1）；coordinator 直接修改 | 本紀錄同一 commit |
+| 裁定 | root `CLAUDE.md` 指向 `docs/i18n-runbook-l1-l9.md` 在 runbook 歸檔前懸空：可接受（Q7、Decision 16、tasks 9.2 明定寫歸檔後路徑；合併不 push）。S1 歸檔時確認檔案已搬、結構圖 `docs/` 說明列入此 runbook、`git grep` 路徑皆為 `docs/` | — |

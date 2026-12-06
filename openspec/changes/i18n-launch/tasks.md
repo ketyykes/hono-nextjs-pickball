@@ -191,7 +191,8 @@ Depends on: §10
 
 順序固定（runbook「verify 規則」4）：獨立驗證 → verify 收斂 → 最新 HEAD 全瀏覽器 gate 與 repeat-each → 最終 HEAD preview curl 矩陣 → 合併封存。gate 或 preview 期間改過程式碼，就在新 HEAD 重跑失敗的 project＋chromium 全套與 11.4 的矩陣；改變 spec 所述行為時才重跑 verify。
 
-- [ ] 11.1 驗收（指令）：coordinator 獨立驗證（runbook「標準流程」4，不含 E2E）後跑 `/opsx:verify`，critical／warning／suggestion 全部處理（最多四輪，未解項目寫入 design.md `## Verify 處置紀錄`）；各輪數字記於本 task 後方
+- [x] 11.1 驗收（指令）：coordinator 獨立驗證（runbook「標準流程」4，不含 E2E）後跑 `/opsx:verify`，critical／warning／suggestion 全部處理（最多四輪，未解項目寫入 design.md `## Verify 處置紀錄`）；各輪數字記於本 task 後方
+  - 紀錄：第 1 輪 0/3/8（S1 延後至 runbook 後續候選，其餘修正，見 10.6）→ 第 2 輪 0/0/1（S-1 dev-workflow 用語，coordinator 直接修正）；全部處置，收斂。處置明細見 design.md `## Verify 處置紀錄`
 - [ ] 11.2 E2E 驗收（合併前 gate）：verify 收斂後的最新 HEAD，雙鎖依 runbook「標準流程」5a 跑全瀏覽器 gate（chromium、firefox、mobile-chrome、user-data、recording、i18n 各一次；webkit、mobile-safari 各分 3 份，每份 ≤ 64 條）；所有 navbar 相關 spec（`navbar-rwd`、`navbar-account-entry`、`navbar-active`、`navbar-locale-switcher`）在五個瀏覽器全過；結果記於本 task 後方
 - [ ] 11.3 E2E 驗收（合併前 gate）：webkit 與 mobile-safari 各以 `--repeat-each=30` 跑歷史競態測試：`tests/e2e/specs/quiz.spec.ts` 點 navbar「測驗」、`tests/e2e/specs/scoreboard.spec.ts` 點 navbar「計分板」與 `tests/e2e/specs/navbar-locale-switcher.spec.ts`「中文頁的語系切換鈕前往英文版同一路徑並保留查詢字串與錨點」（行號以當時為準，以 `-g` 指定 test 名稱）；同條件在 `main` 對照；失敗率不得高於 `main`
 - [ ] 11.4 驗收（指令）：**最終 HEAD 的 preview（workerd）curl 矩陣**：後端 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/hono-pickball dev`（:8787）、前端 `opennextjs-cloudflare build && opennextjs-cloudflare preview --port 8790`；對 `http://localhost:8790` 逐一 `curl -sI`／`curl -s`：

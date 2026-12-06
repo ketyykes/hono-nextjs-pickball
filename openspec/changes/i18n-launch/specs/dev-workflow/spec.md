@@ -42,7 +42,7 @@ root `CLAUDE.md` SHALL 有一節「新增使用者可見文案」：文案進 `n
 
 ### Requirement: 英文 E2E 以 i18n project 執行
 
-語系路由與英文介面的 E2E spec SHALL 放在 `nextjs-pickball/tests/e2e/i18n/`，只由第八個 Playwright project 執行：`name: "i18n"`、`testDir: "./tests/e2e/i18n"`、`use: { ...devices["Desktop Chrome"] }`，SHALL NOT 設定 `storageState`。既有七個 project 與 `webServer` 設定 SHALL NOT 修改。理由：英文版驗的是語系路由與翻譯是否接上，與瀏覽器引擎無關，放進五個瀏覽器 project 會讓測試數乘以五。需要假攝影機的英文情境放在既有 `tests/e2e/recording/`，需要登入態的放在 `tests/e2e/user-data/`；涉及 navbar 版面（瀏覽器引擎相關）的中文頁情境放在 `tests/e2e/specs/`。
+語系路由與英文介面的 E2E spec SHALL 放在 `nextjs-pickball/tests/e2e/i18n/`，只由第八個 Playwright project 執行：`name: "i18n"`、`testDir: "./tests/e2e/i18n"`、`use: { ...devices["Desktop Chrome"] }`，SHALL NOT 設定 `storageState`。既有七個 project 與 `webServer` 設定 SHALL NOT 修改。理由：英文版驗的是語系路由與翻譯是否接上，與瀏覽器引擎無關，放進五個瀏覽器 project 會讓測試數乘以五。需要假攝影機的英文情境放在既有 `tests/e2e/recording/`，需要登入態的放在 `tests/e2e/user-data/`；涉及 navbar 版面與切換鈕導覽（瀏覽器引擎相關）的中文頁情境放在 `tests/e2e/specs/`。
 
 #### Scenario: 英文 spec 只在 i18n project 執行
 
