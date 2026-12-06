@@ -314,7 +314,7 @@ E2E「英文版頁面帶 noindex，中文版公開頁不帶」自 `routing.spec.
 - root `CLAUDE.md`：結構圖在 `nextjs-pickball/` 下補 `messages/`、`i18n/`、`middleware.ts` 三行；新增「新增使用者可見文案」一節（五點：同 key 進兩份翻譯檔、元件以 next-intl 取用、測試取文案方式、不得新增允許清單項目、英文依術語表）。術語表位置寫 **`docs/i18n-runbook-l1-l9.md` 的「術語表」節**（coordinator 裁決 Q7：術語表留在 runbook，S1 隨 runbook 歸檔至 `docs/`；本棒合併到 S1 歸檔之間該檔仍在 repo root，S1 第 5 步搬移後路徑即成立）。
 - `nextjs-pickball/CLAUDE.md`「多語系（i18n）」段：刪去 `/en` noindex 的描述與「`robots: undefined` 會蓋掉 layout 給 `/en` 的 noindex」，改為 `openGraph` 規則；補語系切換鈕、允許清單最終狀態（只剩逐檔永久項目、新文案一律進翻譯檔）、`ReloadOnPathnameChange` 的導覽 API 例外；「目錄約定」與「測試架構」補 `i18n/locale-switch.ts`、`locale-names.ts` 與新測試檔位置。
 
-**Rationale**：runbook L9 範圍與 L1／L2 交接項目。README 第 7、8 步的內容來自 L2 的教訓（OpenNext 靜態資產沒填入時所有預產頁 404，而只看 `/` 驗不出英文版整組 404）。
+**Rationale**：runbook L9 範圍與 L1／L2 交接項目。README 第 7、8 步的內容來自 L2 的教訓（OpenNext 靜態資產快取沒填入時，兩語系所有預產頁皆 404，CF Dashboard 的 deploy 設定只能在 push 後從 deploy log 確認；`/` 經中間件改寫到 `/zh-TW`、`/en` 不改寫，兩個首頁各驗一條路徑）。
 
 ### Decision 17: TDD 紅燈來源
 
@@ -397,7 +397,7 @@ E2E 6 檔一律「E2E 驗收（合併前 gate）」，實作期間只跑 tsc 與
 - [Risk] 其他棒的 E2E 以整個 `body` 文字斷言無中日韓字元，與切換鈕的「繁體中文」衝突 → Mitigation：Wave 3 裁定③要求一律先排除 `header`，L7、L8 的 delta 已照做；§1.2 ⑦ 核對，不符則停下回報。
 - [Risk] 觸控目標在 `< 375px` 只有約 21×36px，略低於 WCAG 2.5.8 的 24px → Mitigation：與現況 `max-[375px]:px-1` 同級（既有取捨，見 change `navbar-narrow-viewport-fit`）；記入後續候選，不在本棒擴大。
 - [Risk] 整頁載入會中斷 view transition 動畫、重新下載頁面 → Mitigation：切換語系是低頻操作；根 layout 參數改變時 soft navigation 本來就整樹重掛，可見差異只有載入時間。
-- [Risk] 錄影保護下確認離開後走 soft navigation 跨語系（`Scoreboard` 既有分支），未曾在瀏覽器實測 → Mitigation：recording project E2E 驗落地頁 URL、`lang` 與非 404；失敗時備案為改 `Scoreboard.tsx` 整頁載入（需 coordinator 裁決，與 L4 協調）。
+- [Risk] 錄影保護下確認離開後走 soft navigation 跨語系（`Scoreboard` 既有分支），未曾在瀏覽器實測；next-intl 帶 `locale` 時強制加前綴，實際經 `/zh-TW/...` 307 到無前綴網址 → Mitigation：recording project E2E 驗落地頁 URL、`lang` 與非 404；失敗時備案為改 `Scoreboard.tsx` 整頁載入（需 coordinator 裁決，與 L4 協調）。
 - [Risk] `i18n/hreflang.test.ts` 在 node 環境載入 `tests/setup.ts`（全域替身與 jest-dom）可能失敗 → Mitigation：先嘗試 `// @vitest-environment node`；不行則以 happy-dom 環境並自行建 `NextRequest`；兩者皆不可行時停下回報，hreflang 改由 E2E 與 preview curl 守（需 coordinator 同意刪去該單元測試的 Scenario 驗收）。
 - [Risk] `app/[locale]/layout.tsx` 匯入 `site-document.tsx` → `./fonts`（`next/font/google`）與 `globals.css`，vitest 無法載入 → Mitigation：`layout.metadata.test.ts` 以 `vi.mock("../site-document", () => ({ SiteDocument: () => null }))` 隔離；`generateMetadata` 只用 `getTranslations`（全域替身已涵蓋）。
 - [Risk] 品牌名在 `sm～md`（中文）與 `sm～lg`（英文）不再顯示，品牌辨識度下降 → Mitigation：`LogoMark` 仍在；實測顯示不這樣做英文版在 640～719 溢出。

@@ -4,7 +4,7 @@
 
 ### Requirement: 部署前檢查清單涵蓋英文版
 
-root `README.md`「部署前手動檢查清單」第 7 步（`preview`）SHALL 寫明要確認 `/` 與 `/en` 皆回 200；第 8 步 SHALL 在部署順序之外寫明 push 後的確認：`nextjs-pickball` 的 deploy log 出現 `Populating Workers static assets...`，且正式站 `/` 與 `/en` 皆回 200。理由：`/en` 由中間件改寫到預先產生的頁面，靜態資產沒上傳或中間件沒生效時，中文首頁照常而英文版整組 404，只看 `/` 驗不出來。清單仍為八步，順序不變。
+root `README.md`「部署前手動檢查清單」第 7 步（`preview`）SHALL 寫明要確認 `/` 與 `/en` 皆回 200；第 8 步 SHALL 在部署順序之外寫明 push 後的確認：`nextjs-pickball` 的 deploy log 出現 `Populating Workers static assets...`，且正式站 `/` 與 `/en` 皆回 200。理由：兩語系首頁都是預先產生的頁面，`/` 經中間件改寫到 `/zh-TW`、`/en` 不改寫直接對應，各驗一條路徑（中間件沒生效時只有 `/` 404）；部署若沒經 OpenNext 填入靜態資產快取，兩語系的預產頁全部 404，而 CF Dashboard 的 deploy 設定在本機驗不出來。清單仍為八步，順序不變。
 
 #### Scenario: 檢查清單寫明兩個語系的確認
 

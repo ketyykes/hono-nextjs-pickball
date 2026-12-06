@@ -190,7 +190,7 @@ Depends on: §10
 
 - [ ] 11.1 驗收（指令）：coordinator 獨立驗證（runbook「標準流程」4，不含 E2E）後跑 `/opsx:verify`，critical／warning／suggestion 全部處理（最多四輪，未解項目寫入 design.md `## Verify 處置紀錄`）；各輪數字記於本 task 後方
 - [ ] 11.2 E2E 驗收（合併前 gate）：verify 收斂後的最新 HEAD，雙鎖依 runbook「標準流程」5a 跑全瀏覽器 gate（chromium、firefox、mobile-chrome、user-data、recording、i18n 各一次；webkit、mobile-safari 各分 3 份，每份 ≤ 64 條）；所有 navbar 相關 spec（`navbar-rwd`、`navbar-account-entry`、`navbar-active`、`navbar-locale-switcher`）在五個瀏覽器全過；結果記於本 task 後方
-- [ ] 11.3 E2E 驗收（合併前 gate）：webkit 與 mobile-safari 各以 `--repeat-each=30` 跑歷史競態測試：`tests/e2e/specs/quiz.spec.ts` 點 navbar「測驗」與 `tests/e2e/specs/scoreboard.spec.ts` 點 navbar「計分板」（行號以當時為準，以 `-g` 指定 test 名稱）；同條件在 `main` 對照；失敗率不得高於 `main`
+- [ ] 11.3 E2E 驗收（合併前 gate）：webkit 與 mobile-safari 各以 `--repeat-each=30` 跑歷史競態測試：`tests/e2e/specs/quiz.spec.ts` 點 navbar「測驗」、`tests/e2e/specs/scoreboard.spec.ts` 點 navbar「計分板」與 `tests/e2e/specs/navbar-locale-switcher.spec.ts`「中文頁的語系切換鈕前往英文版同一路徑並保留查詢字串與錨點」（行號以當時為準，以 `-g` 指定 test 名稱）；同條件在 `main` 對照；失敗率不得高於 `main`
 - [ ] 11.4 驗收（指令）：**最終 HEAD 的 preview（workerd）curl 矩陣**：後端 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/hono-pickball dev`（:8787）、前端 `opennextjs-cloudflare build && opennextjs-cloudflare preview --port 8790`；對 `http://localhost:8790` 逐一 `curl -sI`／`curl -s`：
   ① `/`、`/tour`、`/quiz`、`/scoreboard`、`/matchmaker`、`/matchmaker/players`、`/matchmaker/history`、`/matchmaker/stats`、`/matchmaker/data`、`/login`、`/health` 與各自的 `/en` 版本（`/en`、`/en/tour`…）全部 200，`<html lang>` 中文 `zh-Hant`、英文 `en`；
   ② `/en` 開頭的公開頁 HTML **不含** `<meta name="robots" content="noindex`；`/login`、`/en/login`、`/health`、`/en/health` 仍含；
@@ -199,4 +199,4 @@ Depends on: §10
   ⑤ `/api/health` 200；所有回應無 `Set-Cookie`；
   ⑥ **伺服器輸出的切換鈕 `href`（無 JS 情境）**：含 `data-locale-switcher` 的 `<a>`，`/` 為 `href="/en"`、`/en` 為 `href="/"`、`/matchmaker/players` 為 `href="/en/matchmaker/players"`、`/en/quiz?x=1` 為 `href="/quiz"`、`/no-such-page` 為 `href="/en/no-such-page"`、`/en/no-such-page` 為 `href="/no-such-page"`；任何回應都沒有以 `/zh-TW` 開頭的切換鈕 `href`。
   結果記於本 task 後方
-- [ ] 11.5 驗收（指令）：`git merge --no-ff change/i18n-launch`（在 `main`）→ 合併後複驗 `pnpm -r exec tsc --noEmit` 與 `pnpm test` → archive → `DO_NOT_TRACK=1 openspec validate --all --strict` 與 python 逐標題計數確認主 spec 零重複標題；**不 push**（D3）
+- [ ] 11.5 驗收（指令）：`git merge --no-ff change/i18n-launch`（在 `main`）→ 合併後複驗 `pnpm -r exec tsc --noEmit` 與 `pnpm test` archive → `DO_NOT_TRACK=1 openspec validate --all` 全過；`--strict` 無 ERROR 且 WARNING 數不多於封存前（`main@8dd5d1ce` 為 168 則）；python 逐標題計數確認本棒觸及的 7 個 capability（`i18n`、`site-navbar`、`dev-workflow`、`quiz`、`scoreboard`、`tour-experience`、`api-connectivity`）零重複標題（`backend-database`、`player-roster` 各一組既有重複不在本棒範圍，見 runbook 整批完成判準 6）；**不 push**（D3）
