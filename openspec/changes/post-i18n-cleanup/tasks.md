@@ -78,16 +78,21 @@ Depends on: §2
 
 Depends on: §3
 
-- [ ] 4.1 RED（regression guard）：依 design D8，`hono-pickball/test/matchmaker-score.test.ts` 第 254、287、312、342、364 行的 `expect(result.kind).toBe("conflict")` 之後各加 `expect(result).not.toHaveProperty("code")`；第 535 行之後加 `expect(await noRound.json()).toEqual({ error: "VERSION_CONFLICT" })`；it 名稱不變。
+- [x] 4.1 RED（regression guard）：依 design D8，`hono-pickball/test/matchmaker-score.test.ts` 第 254、287、312、342、364 行的 `expect(result.kind).toBe("conflict")` 之後各加 `expect(result).not.toHaveProperty("code")`；第 535 行之後加 `expect(await noRound.json()).toEqual({ error: "VERSION_CONFLICT" })`；it 名稱不變。
   執行該檔：加入即綠（照實寫，記下測試數）；`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/hono-pickball typecheck` exit 0。commit（`test:`）
-- [ ] 4.2 GREEN：不適用——實作（`hono-pickball/src/matchmaker/score-repository.ts`）已省略 `code`，SHALL NOT 改 `src/**`；記錄「無實作變更」
-- [ ] 4.3 REFACTOR：檢查 6 處斷言位置與同檔既有寫法一致；無壞味道註記 skipped
+  - 紀錄：regression guard，加入即綠——1 檔 18 測試綠（未宣稱紅燈）；只新增 6 行（插入後位於第 255、289、315、346、369、541 行，第 255 行在迴圈內）；hono typecheck、根目錄 tsc exit 0。commit `fa629359`
+- [x] 4.2 GREEN：不適用——實作（`hono-pickball/src/matchmaker/score-repository.ts`）已省略 `code`，SHALL NOT 改 `src/**`；記錄「無實作變更」
+  - 紀錄：無實作變更（`src/**` 零 diff）
+- [x] 4.3 REFACTOR：檢查 6 處斷言位置與同檔既有寫法一致；無壞味道註記 skipped
+  - 紀錄：skipped——6 處緊接原斷言、縮排與同檔一致，HTTP 層寫法同第 218 行。無改動
+  - C 組審查：Stage 1（sonnet）PASS（3 項全過，自跑 1 檔 18 測試綠）；Stage 2（opus）PASS（4 項全過，於 /tmp 以 vitest 4.1.8 實測 `not.toHaveProperty("code")` 可擋 `code: undefined`、`toEqual` 會放過，D8 理由成立；`SubmitScoreOutcome` conflict 分支 `code?` 為選用鍵，斷言非空）
 
 ## 5. 文件（leader）
 
 Depends on: §4
 
-- [ ] 5.1 依 design D10，`nextjs-pickball/CLAUDE.md` 第 144 行「兩個 page 都是 client component」改為「對戰頁、參賽者頁、統計頁三個 page 是 client component」，只改這一句；test-plan「文件」指令驗收為 0。commit（`docs:`）
+- [x] 5.1 依 design D10，`nextjs-pickball/CLAUDE.md` 第 144 行「兩個 page 都是 client component」改為「對戰頁、參賽者頁、統計頁三個 page 是 client component」，只改這一句；test-plan「文件」指令驗收為 0。commit（`docs:`）
+  - 紀錄：只改這一句；`grep -c` 為 0；實測 `matchmaker/page.tsx`、`players/page.tsx`、`stats/page.tsx` 有 directive，`history/page.tsx` 只在註解提及、`data/page.tsx` 無。commit `4eaca52d`
 
 ## 6. 驗收
 
