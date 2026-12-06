@@ -54,16 +54,25 @@ Depends on: §1
 
 Depends on: §2
 
-- [ ] 3.1 RED（regression guard）：執行 `nextjs-pickball/components/scoreboard/ServeIndicator.en.test.tsx`、`TeamPanel.en.test.tsx`、`TeamPanel.contract.test.ts`，記下現況全綠（不改檔）
-- [ ] 3.2 GREEN：依 design D1，`nextjs-pickball/components/scoreboard/ServeIndicator.tsx` 第 1 行加 `"use client";`、第 2 行空行。3.1 的測試仍綠；tsc exit 0；ESLint 0 errors。commit（`refactor:`）
-- [ ] 3.3 RED（regression guard）：執行匯入 `labels.ts` 的六個既有測試（`components/matchmaker/CourtCard.test.tsx`、`PlayerStatsTable.test.tsx`、`RoundControls.test.tsx`、`RoundTimerBanner.test.tsx`、`lib/matchmaker/export-scene.test.ts`、`lib/matchmaker/csv-vocabulary.test.ts`）與 `i18n/hardcodedHan.test.ts`，記下現況全綠（不改檔）
-- [ ] 3.4 GREEN：依 design D2，`packages/pickball-core/src/matchmaker/labels.ts` 刪除 `TEAM_LABELS_BY_KEY`、`SWAP_PLAYER_LABEL`、`SWAP_PLAYER_NO_CANDIDATE_LABEL`、`ROUND_TIMER_OFF_LABEL`；改寫檔頭與四個保留常數的 JSDoc；保留常數的字串值不動。
+- [x] 3.1 RED（regression guard）：執行 `nextjs-pickball/components/scoreboard/ServeIndicator.en.test.tsx`、`TeamPanel.en.test.tsx`、`TeamPanel.contract.test.ts`，記下現況全綠（不改檔）
+  - 紀錄：regression guard，加入即綠——3 檔 10 測試綠（未宣稱紅燈）
+- [x] 3.2 GREEN：依 design D1，`nextjs-pickball/components/scoreboard/ServeIndicator.tsx` 第 1 行加 `"use client";`、第 2 行空行。3.1 的測試仍綠；tsc exit 0；ESLint 0 errors。commit（`refactor:`）
+  - 紀錄：3 檔 10 測試仍綠；tsc exit 0、ESLint 0 errors。commit `f937297d`
+- [x] 3.3 RED（regression guard）：執行匯入 `labels.ts` 的六個既有測試（`components/matchmaker/CourtCard.test.tsx`、`PlayerStatsTable.test.tsx`、`RoundControls.test.tsx`、`RoundTimerBanner.test.tsx`、`lib/matchmaker/export-scene.test.ts`、`lib/matchmaker/csv-vocabulary.test.ts`）與 `i18n/hardcodedHan.test.ts`，記下現況全綠（不改檔）
+  - 紀錄：regression guard，加入即綠——7 檔 100 測試綠
+- [x] 3.4 GREEN：依 design D2，`packages/pickball-core/src/matchmaker/labels.ts` 刪除 `TEAM_LABELS_BY_KEY`、`SWAP_PLAYER_LABEL`、`SWAP_PLAYER_NO_CANDIDATE_LABEL`、`ROUND_TIMER_OFF_LABEL`；改寫檔頭與四個保留常數的 JSDoc；保留常數的字串值不動。
   執行 test-plan「4 個常數零引用」grep 無輸出；`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/packages/pickball-core typecheck` 與根目錄 tsc exit 0；3.3 的測試仍綠（`labels.ts` 仍含漢字，允許清單項目不得變過期）；核心套件單元測試全綠。commit（`refactor:`）
-- [ ] 3.5 RED（不適用 TDD）：只改註解——確立 `--list` 總數 1027（記錄）
-- [ ] 3.6 GREEN：依 design D4，改寫 `nextjs-pickball/tests/e2e/specs/matchmaker-data-transfer.spec.ts` 第 5～6、8～9 行註解，程式碼不動。tsc exit 0、ESLint 0 errors、`--list` 仍 1027。commit（`docs:`）
-- [ ] 3.7 RED（E2E 驗收（合併前 gate））：依 design D7，`nextjs-pickball/tests/e2e/i18n/guide.spec.ts` 第 50 行與 `tour.spec.ts` 第 59 行註解改寫；斷言（`guide.spec.ts:146-149`、`tour.spec.ts:292-295`）改為 `expect(errors, "console 不應有任何錯誤或未捕捉的例外").toEqual([])`；test 名稱不變；**不建立白名單**。
+  - 紀錄：「4 個常數零引用」grep 無輸出；核心 `typecheck` 與根目錄 tsc exit 0；3.3 的 7 檔 100 測試仍綠；核心 13 檔 36 測試綠；保留常數字串值 diff 為 0。commit `42832079`。Stage 2 必修（`DRAW_LABEL` JSDoc 未對齊主 spec `match-stage`「結果標籤 SHALL NOT 以樣板字串或翻譯參數拼接」）由 leader 修正，commit `0f16ee80`（核心 typecheck exit 0、核心 13／36、`hardcodedHan.test.ts` 5 測試綠）
+- [x] 3.5 RED（不適用 TDD）：只改註解——確立 `--list` 總數 1027（記錄）
+  - 紀錄：不適用 TDD——`--list` 1027 tests in 51 files（i18n 85）
+- [x] 3.6 GREEN：依 design D4，改寫 `nextjs-pickball/tests/e2e/specs/matchmaker-data-transfer.spec.ts` 第 5～6、8～9 行註解，程式碼不動。tsc exit 0、ESLint 0 errors、`--list` 仍 1027。commit（`docs:`）
+  - 紀錄：只改註解（roster 兩行縮為一行，語意依 D4）；tsc exit 0、ESLint 0 errors、`--list` 1027。commit `6824466c`
+- [x] 3.7 RED（E2E 驗收（合併前 gate））：依 design D7，`nextjs-pickball/tests/e2e/i18n/guide.spec.ts` 第 50 行與 `tour.spec.ts` 第 59 行註解改寫；斷言（`guide.spec.ts:146-149`、`tour.spec.ts:292-295`）改為 `expect(errors, "console 不應有任何錯誤或未捕捉的例外").toEqual([])`；test 名稱不變；**不建立白名單**。
   不執行；tsc exit 0、ESLint 0 errors、`--list` 仍 1027（i18n 85）。commit（`test(e2e):`）
-- [ ] 3.8 REFACTOR：檢查 `labels.ts` 新 JSDoc 與 `packages/pickball-core/CLAUDE.md`、`nextjs-pickball/CLAUDE.md`「對戰分配共用標籤」的敘述一致；兩個 E2E 檔的斷言訊息一致；無壞味道註記 skipped
+  - 紀錄：E2E 驗收（合併前 gate），未執行、不宣稱紅燈；未建白名單；tsc exit 0、ESLint 0 errors、`--list` 1027（i18n 85）。commit `d047998e`
+- [x] 3.8 REFACTOR：檢查 `labels.ts` 新 JSDoc 與 `packages/pickball-core/CLAUDE.md`、`nextjs-pickball/CLAUDE.md`「對戰分配共用標籤」的敘述一致；兩個 E2E 檔的斷言訊息一致；無壞味道註記 skipped
+  - 紀錄：skipped——`labels.ts` 新 JSDoc 與兩份 CLAUDE.md 敘述一致；兩個 E2E 檔斷言訊息逐字相同。無改動
+  - B 組審查：Stage 1（sonnet）PASS（5 項全過，建議 `DRAW_LABEL` JSDoc 比主 spec 籠統）；Stage 2（opus）第 1 輪 FAIL（必修 1：同一點），leader 修正 `0f16ee80` 後複審 PASS；Stage 2 其餘建議（檔頭「單一來源」改過去式、`TEAM_LABELS` 等三常數 JSDoc 仍寫「顯示文案」）不在 D2 範圍，記入 design Open Questions 7
 
 ## 4. 後端錯誤碼斷言（C 組）
 
