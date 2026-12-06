@@ -195,15 +195,11 @@ root path（`GET /`）SHALL 回傳 404，且此為**刻意行為**。文件與�
 
 ### Requirement: `/health` 為內部診斷路由
 
-`/health` SHALL 於每次 request 即時經 `HONO_API` binding 檢查通路，MUST 宣告 `export const dynamic = "force-dynamic"`，SHALL NOT 於 build 期預渲染（屆時無 binding 的 runtime context）。
+`/health` SHALL 每次 request 經 `HONO_API` binding 即時檢查通路（MUST 宣告 `dynamic = "force-dynamic"`，SHALL NOT 於 build 期預渲染），SHALL NOT 列入 `SiteNavbar` 的 `NAV_LINKS`。
 
-`/health` MUST 匯出依語系的 `generateMetadata`，回傳的 `robots.index` MUST 為 `false` —— 這是內部診斷頁，不應進搜尋索引。此 noindex 要求**只對 `/health` 成立**，`/quiz`、`/scoreboard`、`/tour` 是公開內容頁不得比照（英文版上線前的語系層 noindex 見 `i18n`，與此無關）。
+依語系的 `generateMetadata` MUST 回傳 `robots.index: false`（內部診斷頁），公開內容頁（`/quiz`、`/scoreboard`、`/tour`）不得比照；`title` 經 `i18n/page-metadata.ts` 取 `health.metaTitle`（中文「API 連線狀態 | 匹克球指南」、英文「API Connection Status | Pickleball Guide」），SHALL NOT 寫死或匯入整份翻譯檔。
 
-`title` 依語系取自翻譯檔的 `health.metaTitle`（中文「API 連線狀態 | 匹克球指南」、英文「API Connection Status | Pickleball Guide」，經 `nextjs-pickball/i18n/page-metadata.ts`），原始碼 SHALL NOT 寫死，也 SHALL NOT 以匯入整份翻譯檔的方式取靜態值。
-
-`/health` SHALL NOT 列入 `SiteNavbar` 的 `NAV_LINKS`。
-
-頁面 MUST 在後端不可用時仍正常 render；`data-testid="health-status"` 與 `data-status` 為 E2E 依賴的對外契約，SHALL NOT 隨意更名。
+後端不可用時 MUST 仍正常 render；`data-testid="health-status"` 與 `data-status` 為 E2E 依賴的契約，SHALL NOT 隨意更名。
 
 #### Scenario: 匯出 noindex metadata
 

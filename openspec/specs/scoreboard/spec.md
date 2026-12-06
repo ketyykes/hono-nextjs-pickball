@@ -429,7 +429,7 @@ UNDO 同樣 MUST 保留 `targetScore` 與 `matchId`：`UNDO` 以「重建初始 
 #### Scenario: `/scoreboard` 匯出 metadata 且開放索引
 
 - **WHEN** 以 `params` 為 `{ locale: "zh-TW" }` 呼叫 `nextjs-pickball/app/[locale]/scoreboard/page.tsx` 匯出的 `generateMetadata`
-- **THEN** 回傳值的 title 與 description 如上；回傳值不含 `robots` key（英文版上線前的 noindex 由 layout 依語系提供，見 `i18n`）
+- **THEN** 回傳值的 title 與 description 如上；回傳值不含 `robots` key（layout 兩語系皆不設定 robots，見 `i18n`「兩個語系的公開頁開放搜尋索引並宣告語系對應」）
 - **驗收**：`nextjs-pickball/app/[locale]/metadata.test.ts`，it 名稱「各頁 generateMetadata 在中文語系回傳原有的標題與描述」與「公開內容頁的 generateMetadata 不設定 robots」
 
 ### Requirement: 對戰場次綁定與失效處理

@@ -168,7 +168,7 @@
 
 ### Requirement: `/tour` 之 metadata
 
-系統 SHALL 為 `nextjs-pickball/app/[locale]/tour/page.tsx` 提供獨立 metadata：title 為「匹克球新手完全入門 · 互動體驗 | 匹克球指南」、description 為「用捲動的方式快速看完匹克球規則與器材重點，6 個互動場景帶你 5 分鐘上手」。`/tour` 為公開內容頁，SHALL 對搜尋引擎開放索引，SHALL NOT 設定 `robots.index: false`（指中文版；`/en/tour` 在英文版上線前依 `i18n`「英文版上線前不進搜尋索引」帶 noindex，那是語系層的設定，本頁 SHALL NOT 自行設定 robots）。
+系統 SHALL 為 `nextjs-pickball/app/[locale]/tour/page.tsx` 提供獨立 metadata：title 為「匹克球新手完全入門 · 互動體驗 | 匹克球指南」、description 為「用捲動的方式快速看完匹克球規則與器材重點，6 個互動場景帶你 5 分鐘上手」。`/tour` 為公開內容頁，SHALL 對搜尋引擎開放索引，SHALL NOT 設定 `robots.index: false`（兩個語系皆同，layout 亦不設定 robots，見 `i18n`；本頁 SHALL NOT 自行設定 robots）。
 
 本站目前不提供 `sitemap.xml`（`nextjs-pickball/app/` 下無 `sitemap.ts` 亦無 `robots.ts`）。若日後新增，`/tour` 不給高 priority。
 
