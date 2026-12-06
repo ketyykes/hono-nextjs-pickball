@@ -66,15 +66,17 @@ pnpm --filter ./nextjs-pickball test --run       # 3. 前端單元測試
 pnpm --filter ./packages/pickball-core test --run # 4. 核心套件單元測試
 pnpm test:api --run                              # 5. 後端單元測試（workerd；--run 停用 watch）
 pnpm test:e2e                                    # 6. Playwright E2E（會自動帶起前後端）
-pnpm --filter ./nextjs-pickball preview          # 7. workerd runtime 整合驗證
+pnpm --filter ./nextjs-pickball preview          # 7. workerd runtime 整合驗證：`/`、`/en` 皆 200
 ```
+
+第 7 步另開終端機確認（網址以 preview 輸出為準；wrangler 預設埠 8787 若被後端佔用會改用其他埠）：`curl -s -o /dev/null -w "%{http_code}\n" <preview 網址>/ <preview 網址>/en`，兩個都應為 200。
 
 > ⚠️ 第 6 步的 Playwright 設定會重用既有 dev server（`reuseExistingServer`）。若 dev server
 > 已連續運行很久（隔夜以上），陳舊的 dev chunk 快取可能噴 `ChunkLoadError` 造成假失敗
 > （2026-09-03 於 webkit 實測，隔離重跑即過）。跑本清單前請先重啟 dev server，
 > 或先停掉它讓 Playwright 自行帶起乾淨的前後端。
 
-8. 確認部署順序：先 hono-pickball，後 nextjs-pickball；首次上線，以及日後改動 secrets 或正式 D1 時，另依下方「正式站上線步驟」逐步執行與驗收
+8. 確認部署順序：先 hono-pickball，後 nextjs-pickball；首次上線，以及日後改動 secrets 或正式 D1 時，另依下方「正式站上線步驟」逐步執行與驗收。push 後確認 `nextjs-pickball` 的 deploy log 有 `Populating Workers static assets...`，且正式站 `/`、`/en` 皆 200（`/en` 由中間件改寫到預先產生的頁面，靜態資產沒上傳時中文首頁照常而英文版整組 404，只看 `/` 驗不出來）
 
 ### 正式站上線步驟
 

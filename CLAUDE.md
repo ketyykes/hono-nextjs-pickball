@@ -7,6 +7,9 @@
 ```
 hono-nextjs-pickball/     ← repo 與 root package 名稱
 ├─ nextjs-pickball/   ← 前端：Next.js 16 + React 19，經 OpenNext 部署為 Cloudflare Worker
+│   ├─ messages/      ← 翻譯檔 `zh-TW.json`、`en.json`（key 的唯一定義在 `zh-TW.json`）
+│   ├─ i18n/          ← next-intl 語系設定、導覽 API、語系切換與寫死漢字守門
+│   └─ middleware.ts  ← next-intl 中間件（`/en/*` 語系路由、hreflang `Link` 標頭）
 ├─ hono-pickball/     ← 後端：Hono API on Cloudflare Workers，所有後端邏輯都放這裡
 ├─ packages/pickball-core/ ← 前後端共用的純邏輯核心套件 `@pickball/core`（零瀏覽器 API、無建置產物）；細節見其 CLAUDE.md
 │                       被搬入的 18 個模組，其既有單元測試刻意留在 `nextjs-pickball/lib/{scoreboard,matchmaker}/*.test.ts` 原位
@@ -51,6 +54,16 @@ environment 等 artifact，apply 階段強制 git worktree 隔離與 subagent �
 
 **紅燈要是真的**。若某項行為早已實作，先寫測試會直接綠燈 —— 那是 regression guard 不是 TDD，
 請在 tasks.md 誠實標註，**不要用 mutation check（改斷言看紅再改回）偽造紅燈**。
+
+## 新增使用者可見文案
+
+細節與規則見 [`nextjs-pickball/CLAUDE.md`](./nextjs-pickball/CLAUDE.md)「多語系（i18n）」。
+
+1. 文案放進 `nextjs-pickball/messages/zh-TW.json` 與 `en.json` 的**同一個 key**，兩檔 key 集合與 ICU 參數須一致
+2. 元件以 next-intl 取用（`useTranslations`／`getTranslations`），不在元件內寫死中文或英文
+3. 單元測試以翻譯替身取文案（要測英文用 `setTestLocale("en")`）；E2E 以匯入 `messages/*.json` 取文案，不寫死字面量
+4. 不得新增 `nextjs-pickball/i18n/hardcoded-han-allowlist.ts` 的項目（清單只減不增，最終狀態由 `hardcoded-han-final.test.ts` 釘住）
+5. 英文用語依術語表，位置在 `docs/i18n-runbook-l1-l9.md` 的「術語表」節；表內沒有的新術語先補表再寫
 
 ## 環境
 
