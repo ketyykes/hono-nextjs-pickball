@@ -16,11 +16,13 @@
 
 ## 1. 對齊與查證（leader）
 
-- [ ] 1.1 驗收（指令）：確認分支為 `change/spec-hygiene`、工作樹乾淨；
+- [x] 1.1 驗收（指令）：確認分支為 `change/spec-hygiene`、工作樹乾淨；
   `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball log --oneline b16f83f7..main` 若有新 commit，以 `git diff b16f83f7 main --stat -- openspec/specs nextjs-pickball hono-pickball packages` 確認沒有動到 `openspec/specs/{site-navbar,player-roster,i18n,backend-database}` 與三個程式碼目錄——有動到就停下回報 coordinator；
   `DO_NOT_TRACK=1 openspec validate --specs --strict` 記錄 ERROR／WARNING（預期 0／164）；以 python 計數法記錄四份 spec 的重複標題（預期 `backend-database`、`player-roster` 各 1 組，`site-navbar`、`i18n` 無重複）。
   結果回填 environment.md Verification 並 commit（`chore:`）
-- [ ] 1.2 驗收（指令）：重跑 design Context 2'' 的引用盤點——`git -C /Users/m2_24gb/Desktop/project/nextjs-pickball grep -n -e "user_id 必須參照既有使用者" -e "刪除參賽者" -- ':!openspec/changes/archive'`，確認沒有測試檔或現行文件以 Scenario 名稱引用「刪除參賽者」（`player-roster` 第 109 行那一個）；命中清單與 design 相同。不符時停下回報。結果記入本 task
+  - 紀錄：分支 `change/spec-hygiene`、`status --porcelain` 為空；`log b16f83f7..main` 無輸出（main 未前進，免比對 diff）；`validate --specs --strict` 0 ERROR／164 WARNING（exit 1）；python 計數法：`backend-database`「user_id 必須參照既有使用者」×2、`player-roster`「刪除參賽者」×2，`site-navbar`、`i18n` 無重複——皆與預期相同，已回填 environment.md Verification
+- [x] 1.2 驗收（指令）：重跑 design Context 2'' 的引用盤點——`git -C /Users/m2_24gb/Desktop/project/nextjs-pickball grep -n -e "user_id 必須參照既有使用者" -e "刪除參賽者" -- ':!openspec/changes/archive'`，確認沒有測試檔或現行文件以 Scenario 名稱引用「刪除參賽者」（`player-roster` 第 109 行那一個）；命中清單與 design 相同。不符時停下回報。結果記入本 task
+  - 紀錄：沒有任何測試檔或現行文件以 Scenario 名稱引用兩個舊標題。design 點名的命中全數出現（`d1-schema.test.ts:206`、`:288` 的 it 名稱本就帶表名前綴；`docs/backend-scoring-runbook-b1-b9.md:613-614`、`docs/i18n-runbook-l1-l9.md:946` 為歷史紀錄；`followup-runbook-f1-f4.md:104`；`matchmaker-players.test.ts:352`、`version-floor.test.ts:294`、`:312`、`:406`、`messages/zh-TW.json:574` `deleteTitle`、`user-data-sync` 主 spec `:964`、`:971` 的「版本下限：刪除參賽者…」；兩份主 spec 的重複標題本身）。另有 design 未逐一列出、但同屬「只是字串含『刪除參賽者』」的命中：`docs/prd.md:70`、`:508`（PRD 敘述「刪除參賽者」）、`PlayerRoster.zh.test.tsx:80`（對話框標題文字，即 `deleteTitle`）、`tests/e2e/user-data/roster-sync.spec.ts:224` 的 test 名稱「刪除參賽者後重新整理不再出現」與 `player-roster` 主 spec `:654`、`:785` 引用它及 `matchmaker-players.test.ts:352` 的驗收行——皆與被改名的兩個 Scenario 無關，判定與 design 結論一致，未停下
 
 ## 2. delta 核對與驗收（leader）
 
