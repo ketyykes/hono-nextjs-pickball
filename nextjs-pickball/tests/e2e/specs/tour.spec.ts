@@ -1,8 +1,11 @@
 import { test, expect } from "@playwright/test";
 
+import zhTw from "@/messages/zh-TW.json";
+import { NARROW_VIEWPORT, expectTourFitsNarrowViewport } from "../helpers/tour-narrow-layout";
+
 // /tour 體驗 + Hero CTA 的端對端驗收
 // - 對應 spec: tour-experience › 對應 E2E 驗收
-// - 6 條 case 涵蓋：CTA 導向、Stage 1 標題、6 個 stage 容器排序、ClosingStage 返回鈕、Skip 跳過、reduced-motion 可讀性
+// - 7 條 case 涵蓋：CTA 導向、Stage 1 標題、6 個 stage 容器排序、ClosingStage 返回鈕、Skip 跳過、reduced-motion 可讀性、320px 寬版面不裁切
 
 // 6 個 stage 的 data-stage-id 與對應的 aria-label（與 stage 元件保持同步）
 // 用於 reduced-motion 案例：逐一捲到並斷言對應 region + 內部代表性元素可見
@@ -100,5 +103,19 @@ test.describe("/tour 體驗", () => {
 		}
 
 		await context.close();
+	});
+
+	test("320px 寬時互動體驗不裁切且不與跳過按鈕重疊", async ({ browser }) => {
+		const context = await browser.newContext({ viewport: NARROW_VIEWPORT, reducedMotion: "reduce" });
+		try {
+			const page = await context.newPage();
+			await page.goto("/tour");
+			await expectTourFitsNarrowViewport(page, {
+				skipName: zhTw.tour.skip,
+				backToGuideName: zhTw.tour.backToGuide,
+			});
+		} finally {
+			await context.close();
+		}
 	});
 });
