@@ -1,7 +1,7 @@
 # 雙語系後續修補 F1～F4 執行手冊（runbook）
 
-> **已歸檔（2026-12-07）**：F1～F4 全部合併封存，2026-12-07 依「歸檔不刪除」慣例自 repo root 搬到 `docs/`。本檔為歷史紀錄；
-> 未完成的只有「需要使用者決定的」V1～V5 與「不建議現在做的」各項，要做時另開 change。
+> **2026-12-07 F1～F4 完成後，使用者裁決 V1～V5**：V1 選 A（修程式）、V2 開 change、V5 開 change，V3、V4 暫不處理。
+> 本檔因此續用於 V5 → V2 → V1 三個 change，全部完成後再歸檔到 `docs/`。
 
 > 給接手的 coordinator agent。來源是 `docs/i18n-runbook-l1-l9.md` 原「後續候選」一節（2026-12-06 盤點 36 項）。
 > 該節相關內容已搬到本檔並自原處刪除；原處只留已處理完的歷史項與指向本檔的說明。
@@ -13,15 +13,15 @@
 > **每完成一個 change（合併、刪分支、或中斷）就把狀態寫回本檔並 commit**；跨 session 唯一的狀態來源就是本檔。
 > 全部完成後依「歸檔不刪除」慣例搬到 `docs/` 並於頁首標註。
 
-## 狀態快照（最後更新 2026-12-07，**F1～F4 全部完成**）
+## 狀態快照（最後更新 2026-12-07，**F1～F4 完成；V5 → V2 → V1 進行中**）
 
 | 項目 | 值 |
 |---|---|
 | 開工 | **已開工**：使用者 2026-12-06 以 /goal「照這裡開 openspec change」明示開工，依序 F1 → F2 → F3 → F4 |
 | 已完成 | F1 `e2e-timing-stability`（2026-12-06 合併封存）、F2 `ui-small-fixes`（2026-12-07 合併封存）、F3 `post-i18n-cleanup`（2026-12-07 合併封存）、F4 `spec-hygiene`（2026-12-07 合併封存） |
-| 進行中 | 無；本批完成，`main` 未 push，交使用者決定 |
+| 進行中 | V5 `target-score-lock-reason`：propose；之後 V2、V1 |
 | `main` | 撰寫時比 `origin/main` 多 613 個 commit（雙語系 L1～L9 未 push）；push 由使用者決定，與本批是否開工無關 |
-| 待裁決 | 見「需要使用者決定的」：V1～V5（V5 為 F3 移出的 `reason` 欄位） |
+| 裁決 | 2026-12-07：V1 修程式（選項 A）、V2 開 change、V5 開 change；V3、V4 暫不處理 |
 | 可直接開的 change | F1～F4（建議順序 F1 → F2 → F3 → F4，一次只開一個） |
 | push | 本批全程不 push，停在 push 前交給使用者 |
 | E2E 時機 | 沿用 2026-12-05 指示：**E2E 只在合併前跑一次全瀏覽器 gate**，實作期間不跑 |
@@ -116,6 +116,8 @@ tsc 三段 exit 0；lint 0／3；validate `--specs --strict` 0 ERROR／164 WARNI
 
 ### V1 換頁過場動畫從未觸發
 
+**裁決（2026-12-07）：選項 A，修程式讓動畫運作。**
+
 L1 8.10 以 CDP 實測，正式站三個操作皆 0 次。推測 `app/site-document.tsx` 的 `<ViewTransition>` 只對應 `enter`／`exit` 並設 `default="none"`，
 換頁屬 `update` 被關閉。主 spec 有三個方向性過場 Scenario 與實際不符。
 
@@ -123,6 +125,8 @@ L1 8.10 以 CDP 實測，正式站三個操作皆 0 次。推測 `app/site-docum
 - 選項 B：改 spec 與現況一致（刪或改那三個 Scenario），程式不動。
 
 ### V2 中文內容勘誤（需授權改中文，中英同步）
+
+**裁決（2026-12-07）：開 change，三項中英同步修改。**
 
 依據 2026 USA Pickleball Official Rulebook，比照 R1 開一個 change：
 
@@ -134,6 +138,8 @@ L1 8.10 以 CDP 實測，正式站三個操作皆 0 次。推測 `app/site-docum
 
 ### V3 英文風格取捨（S1 審查延後項，R2 verify S2）
 
+**裁決（2026-12-07）：暫不處理。**
+
 - `Player Roster` 與同層頁面標題大小寫不一（術語表已定案，要改需連術語表一起改）。
 - `scoreboard.feedback.serverSwitch` 的「server #N」小寫（主 spec 與 `Scoreboard.en.test.tsx` 釘住，要改需動 spec）。
 - 錄影字幕 `servingDoubles` 的「Our serve #2」易被讀成「第二次發球」。
@@ -143,10 +149,14 @@ L1 8.10 以 CDP 實測，正式站三個操作皆 0 次。推測 `app/site-docum
 
 ### V4 查無定論，需可靠來源才改
 
+**裁決（2026-12-07）：暫不處理。**
+
 - 「未唱報即發球屬犯規」（`guide.scoring.calloutRule`、`guide.fouls.serveFaults`）：2026 規則書 6.C.1 只明文「邊報邊發」犯規，完全未報是否犯規查無條文（R1 查證）。
 - 「JOOLA 在台灣沒有正式代理」可能過時（momo 有公司貨標示但未載代理商，R1 查證）。
 
 ### V5 `reason` 欄位另開 change（F3 移出）
+
+**裁決（2026-12-07）：開 change `target-score-lock-reason`。**
 
 F3 propose 實測範圍過大而移出，建議另開 `target-score-lock-reason`（細節見封存 `2026-12-07-post-i18n-cleanup` design Open Questions 1）：
 刪 `TargetScoreLockResult.reason` 與 `TARGET_SCORE_LOCKED_REASON`（`scoreboard-binding.test.ts` 8 處斷言、`RoundControls.tsx:104`）；
