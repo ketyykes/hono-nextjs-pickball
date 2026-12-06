@@ -33,13 +33,16 @@
 
 Depends on: §1
 
-- [ ] 2.1 RED：不適用——regression guard／E2E 驗收（合併前 gate）。守門 test 為 test-plan 列出的三組既有 E2E（`metadata.spec.ts:56`、`tour.spec.ts:31`、user-data project），本 task 不寫新測試、不跑 E2E、不製造紅燈；只在紀錄寫明「無紅燈，理由：tests/** TDD 例外層」
-- [ ] 2.2 GREEN：依 design「既有測試檔變動清單」逐字修改三檔各一行——
+- [x] 2.1 RED：不適用——regression guard／E2E 驗收（合併前 gate）。守門 test 為 test-plan 列出的三組既有 E2E（`metadata.spec.ts:56`、`tour.spec.ts:31`、user-data project），本 task 不寫新測試、不跑 E2E、不製造紅燈；只在紀錄寫明「無紅燈，理由：tests/** TDD 例外層」
+  - 紀錄（2026-12-06）：無紅燈，理由：tests/** TDD 例外層。未寫新測試、未跑 E2E；任何角色皆未宣稱看過紅燈
+- [x] 2.2 GREEN：依 design「既有測試檔變動清單」逐字修改三檔各一行——
   `nextjs-pickball/tests/e2e/i18n/metadata.spec.ts` 第 56 行 test 本體第一行加 `test.setTimeout(120_000);`；
   `nextjs-pickball/tests/e2e/specs/tour.spec.ts` 第 38 行改為 `await expect(page).toHaveURL(/\/tour$/, { timeout: 15_000 });`；
   `nextjs-pickball/tests/e2e/helpers/user-data.ts` 第 51 行改為 `const response = await request.get("/api/session", { maxRetries: 1 });`（JSDoc 可補一句只對 `ECONNRESET` 重試一次的原因）。
   `pnpm -r exec tsc --noEmit` exit 0；三檔 ESLint 0 errors；`playwright test --list` 為 1019 tests in 50 files。commit（`test(e2e):`）
-- [ ] 2.3 REFACTOR：檢查三處改動有無需抽出的重複數值（限檔內）；無壞味道註記 skipped
+  - 紀錄（2026-12-06，Implementer sonnet，commit `c88eeb3a`）：self-review ① `diff main --numstat -- nextjs-pickball` 恰三檔：`metadata.spec.ts` 1／0、`tour.spec.ts` 1／1、`user-data.ts` 2／1（多 1 行為 JSDoc 補句「session 請求偶發連線被重設（ECONNRESET），只對此錯誤重試一次，其他錯誤與非 2xx 照常失敗。」）② 三處文字與派工單 d 逐字相同 ③ tsc exit 0、三檔 ESLint exit 0 無輸出、`--list` Total 1019 tests in 50 files（Stage 1 另核各 project 數量與基線相同）
+- [x] 2.3 REFACTOR：檢查三處改動有無需抽出的重複數值（限檔內）；無壞味道註記 skipped
+  - 紀錄：skipped——三個數值在各自檔內皆只出現一次，無重複可抽；design 亦要求不新增常數（Stage 2 同意，`15_000` 不具名不列為問題）
 
 ## 3. 驗收
 
