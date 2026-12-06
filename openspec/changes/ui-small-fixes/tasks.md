@@ -79,13 +79,19 @@ Depends on: §2
 
 Depends on: §3
 
-- [ ] 4.1 RED：不適用——純呈現（TDD 例外層），E2E 驗收（合併前 gate）。依 design D7 新增 `nextjs-pickball/tests/e2e/helpers/tour-narrow-layout.ts`，並新增 test「320px 寬時互動體驗不裁切且不與跳過按鈕重疊」（`tests/e2e/specs/tour.spec.ts`，`/tour`，名稱取 `zhTw.tour.skip`／`zhTw.tour.backToGuide`；檔頭 case 數同步）與「320px 寬時英文互動體驗不裁切且不與跳過按鈕重疊」（`tests/e2e/i18n/tour.spec.ts`，`/en/tour`）。
+- [x] 4.1 RED：不適用——純呈現（TDD 例外層），E2E 驗收（合併前 gate）。依 design D7 新增 `nextjs-pickball/tests/e2e/helpers/tour-narrow-layout.ts`，並新增 test「320px 寬時互動體驗不裁切且不與跳過按鈕重疊」（`tests/e2e/specs/tour.spec.ts`，`/tour`，名稱取 `zhTw.tour.skip`／`zhTw.tour.backToGuide`；檔頭 case 數同步）與「320px 寬時英文互動體驗不裁切且不與跳過按鈕重疊」（`tests/e2e/i18n/tour.spec.ts`，`/en/tour`）。
   不執行、不宣稱紅燈；tsc exit 0、ESLint 0 errors、`--list` 五個瀏覽器 project 各加 1、i18n 加 1。commit（`test(e2e):`）
-- [ ] 4.2 GREEN：依 design D6 表逐檔加入 `max-[375px]:` token（`TourSkipButton.tsx` 與六個 stage 檔），不刪改任何既有 token、不改其他屬性。
+  - 紀錄：E2E 驗收（合併前 gate），未執行、不宣稱紅燈。helper 匯出 `NARROW_VIEWPORT`、`expectTourFitsNarrowViewport(page, { skipName, backToGuideName })` 與可交給 `locator.evaluate` 的 `inspectNarrowStage`；hydration 以唯一的 `[role="progressbar"]` `aria-valuenow` 到 6 判定。tsc exit 0、ESLint 0 errors；`--list` 1021 → 1027（五瀏覽器各 176、i18n 85）。commit `a1a6d784`
+- [x] 4.2 GREEN：依 design D6 表逐檔加入 `max-[375px]:` token（`TourSkipButton.tsx` 與六個 stage 檔），不刪改任何既有 token、不改其他屬性。
   以腳本比對 `git diff main -- nextjs-pickball/components/tour`：刪除 token 數為 0、新增 token 全部以 `max-[375px]:` 開頭（結果記入紀錄）；tsc exit 0；改動檔 ESLint 0 errors；`app/[locale]/tour/page.en.test.tsx`、`app/[locale]/tour/page.zh-text.test.tsx`（中文快照）皆綠。commit（`fix:`）
-- [ ] 4.3 驗收（指令，leader；版面量測，非 E2E）：雙鎖取鎖、load < 20 後在背景起 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball dev`，預熱 `/tour`、`/en/tour`；以 `/tmp` 下的一次性 Playwright 腳本（不 commit），在 **Chromium、Firefox、WebKit** 三個引擎、320×568、`reducedMotion: "reduce"` 下對兩語系執行與 helper 相同的五項檢查並截圖；截圖確認中文標題在 `text-balance` 下沒有單字孤行（court-size 的「烈」）、各 stage `scrollHeight` 仍等於 `clientHeight`；另在 Chromium 375×667 量跳過按鈕與 court-size 圖外框，須與 design「320 寬量測」記錄的變更前值相同（中文：按鈕 `[274, 607, 351, 643]`、court-size 圖 `[8, 228, 368, 408]`、two-bounce 圖 `[8, 310, 368, 510]`）。
+  - 紀錄：token 比對（`/tmp/f2-apply/token-diff.py main`）`files=7 removed_tokens=0 added_tokens=45 violations=0`（D6 表合計 45）；tsc exit 0、ESLint 0 errors；`tour/page.en.test.tsx`、`tour/page.zh-text.test.tsx` 2 檔 3 測試綠。commit `8b6e3fdc`
+  - C 組審查：Stage 1（sonnet）PASS（D6 表 45 token 逐列核對一致）；Stage 2（opus）PASS（6 項全過；token 比對腳本獨立 mutation 3 次皆報錯，另探出腳本不檢查同行重排與重複 token，已以目視 diff 確認本次無此情形）；建議項（helper 註解提及一次性腳本、`describe` 區域函式命名、320 test 未設 `setTimeout`）列入 Final review 參考
+- [x] 4.3 驗收（指令，leader；版面量測，非 E2E）：雙鎖取鎖、load < 20 後在背景起 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball dev`，預熱 `/tour`、`/en/tour`；以 `/tmp` 下的一次性 Playwright 腳本（不 commit），在 **Chromium、Firefox、WebKit** 三個引擎、320×568、`reducedMotion: "reduce"` 下對兩語系執行與 helper 相同的五項檢查並截圖；截圖確認中文標題在 `text-balance` 下沒有單字孤行（court-size 的「烈」）、各 stage `scrollHeight` 仍等於 `clientHeight`；另在 Chromium 375×667 量跳過按鈕與 court-size 圖外框，須與 design「320 寬量測」記錄的變更前值相同（中文：按鈕 `[274, 607, 351, 643]`、court-size 圖 `[8, 228, 368, 408]`、two-bounce 圖 `[8, 310, 368, 510]`）。
   結束後只 kill 路徑含本 repo 的 dev server PID、還原 `next-env.d.ts`（若有變動）、釋放鎖。任一引擎不過：交回 C 組 Implementer（升 `opus`）只在 `max-[375px]:` 範圍內調整數值、同步 design D6 表後重量；兩輪仍不過即停下回報 coordinator。結果（各引擎是否通過、調整內容）記入本 task 並 commit（`chore:`）
 
+  - 紀錄（2026-12-06，雙鎖、load 1.8，dev server :3005，Playwright 1.60 腳本 `/tmp/f2-apply/measure.mjs`，截圖 `/tmp/f2-apply/shots/`）：Chromium、Firefox、WebKit × `/tour`、`/en/tour` 於 320×568 **全部通過**——六個 stage 皆 `scrollHeight` = `clientHeight` = 512、無水平捲動、無左右／上下超出、無與跳過按鈕相交（中文跳過 `[231, 520, 308, 556]`、英文 `[229, 520, 308, 556]`）、「回到完整指南」完整在 `<main>` 內；court-size 中文標題斷行為「比網球更小，」／「但同樣激烈」（無「烈」孤字，三引擎相同）。未調整任何 D6 數值。
+  - 375×667：Chromium 中文跳過按鈕 `[274, 607, 351, 643]`、two-bounce 圖 `[8, 310, 368, 510]` 與 design 記錄相同；court-size 以 `[class*="max-md:w-[360px]"]` 量到 `[8, 228, 368, 428]`（design 記為 `408`，推測 propose 量的是另一個元素）。為排除疑義，另以 `/tmp/f2-apply/m375.mjs` 在三引擎 × 兩語系、375×667 量六個 stage 內**每個元素**的外框，HEAD 與暫時切回 `main` 版 `components/tour` 的結果**逐一相同**（量完即 `git checkout HEAD --` 還原，工作樹乾淨）。
+  - 收尾：只 kill 路徑含本 repo 的 dev server PID、port 3005 已釋放、`next-env.d.ts` 未變動、鎖已釋放
 ## 5. 文件（leader）
 
 Depends on: §4
