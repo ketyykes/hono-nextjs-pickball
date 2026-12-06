@@ -10,13 +10,13 @@
 > **每完成一個 change（合併、刪分支、或中斷）就把狀態寫回本檔並 commit**；跨 session 唯一的狀態來源就是本檔。
 > 全部完成後依「歸檔不刪除」慣例搬到 `docs/` 並於頁首標註。
 
-## 狀態快照（最後更新 2026-12-06，**F1 完成，F2 進行中**）
+## 狀態快照（最後更新 2026-12-07，**F1、F2 完成，F3 進行中**）
 
 | 項目 | 值 |
 |---|---|
 | 開工 | **已開工**：使用者 2026-12-06 以 /goal「照這裡開 openspec change」明示開工，依序 F1 → F2 → F3 → F4 |
-| 已完成 | F1 `e2e-timing-stability`（2026-12-06 合併封存） |
-| 進行中 | F2 `ui-small-fixes`：propose |
+| 已完成 | F1 `e2e-timing-stability`（2026-12-06 合併封存）、F2 `ui-small-fixes`（2026-12-07 合併封存） |
+| 進行中 | F3 `post-i18n-cleanup`：propose |
 | `main` | 撰寫時比 `origin/main` 多 613 個 commit（雙語系 L1～L9 未 push）；push 由使用者決定，與本批是否開工無關 |
 | 待裁決 | 見「需要使用者決定的」：V1～V4 |
 | 可直接開的 change | F1～F4（建議順序 F1 → F2 → F3 → F4，一次只開一個） |
@@ -91,6 +91,7 @@ tsc 三段 exit 0；lint 0／3；validate `--specs --strict` 0 ERROR／164 WARNI
 | 英文頁 console 檢查 | `nextjs-pickball/tests/e2e/i18n/{guide,tour}.spec.ts` | 目前只看 `MISSING_MESSAGE`；改為斷言 console 無任何 error，並以白名單排除已知雜訊（L7 verify 第 4 輪 S2；L7 教訓 18 就是這種檢查才抓得到） |
 | 後端測試斷言 | `hono-pickball` 的「回合不存在」「整批守衛／主鍵衝突」測試 | 補斷言 `code` 不存在（L3 Final 可選建議） |
 | `toSample` 錯誤訊息 | `nextjs-pickball/i18n/core-error-messages.test.ts` | 錯誤訊息補上樣本索引，失敗時才知道是哪一筆（L3 Final 可選建議） |
+| 過時文件描述 | `nextjs-pickball/CLAUDE.md` 對戰分配一節 | 「兩個 page 都是 client component」實為三個（對戰頁、參賽者頁、統計頁）；`9c4c2df5` 留下的舊描述（F2 verify 第 4 輪範圍外附記） |
 
 - 多數項目改既有測試檔，逐檔列入 design；`hardcodedHan` 過期檢查與後端斷言若會先紅，照真紅燈走，否則標 regression guard。
 - `reason` 欄位牽涉 `round-lifecycle` 主 spec 的 MODIFIED，若 propose 時發現拆分範圍過大，可從 F3 移出另列。
@@ -101,6 +102,7 @@ tsc 三段 exit 0；lint 0／3；validate `--specs --strict` 0 ERROR／164 WARNI
 |---|---|
 | `site-navbar` 括註 | 主 spec 的括註未隨語系切換鈕更新（L9 verify 第 1 輪 S1 延後）。改為「（header 內層容器中緊接在 `<nav>` 之後的元素，即帳號入口；其後的語系切換鈕不在此列）」 |
 | 重複 Scenario 標題 | `backend-database`「user_id 必須參照既有使用者」、`player-roster`「刪除參賽者」各有一組重複；以 MODIFIED 改其中一個 Scenario 標題使其可區分 |
+| `i18n` metadata 頁面列舉 | 主 spec「各頁 metadata 依語系產生」本文括號只列 `login`、`scoreboard`、`tour`、`quiz`、`health`，Scenario「英文各頁的文件標題」列 5 頁；F2 以 ADDED 補對戰分配五頁後，該列舉已非完整清單。改為「例如」或補列五頁（F2 Open Questions） |
 
 - 沒有程式碼變更；tasks 只有 spec 與驗證，TDD 不適用（design 寫明）。
 - 封存後跑 python 計數法確認兩份主 spec「無重複」，strict WARNING 不增加（MODIFIED 的 Requirement 內文不得超過 500 字）。
@@ -168,10 +170,21 @@ L1 8.10 以 CDP 實測，正式站三個操作皆 0 次。推測 `app/site-docum
 - gate（HEAD `f7f11ec3`）全綠；i18n 連跑兩次 82／82，`metadata.spec.ts:56` 42.4 秒、7.8 秒（首跑超過原 30 秒上限）；webkit 3/3 連跑兩次 58／58，`tour.spec.ts:31` 3.5、13.3 秒；user-data 無 `ECONNRESET`。i18n 首段 webServer 啟動逾時兩次，重新預熱後通過（教訓 14／17）。
 - 封存後 strict 0 ERROR／164 WARNING；`dev-workflow` 無重複標題。合併後 tsc exit 0；單元前端 254／1535、核心 13／36 全綠，後端首跑 `expected-user-guard.test.ts` 一條 5 秒逾時（load 24，他專案佔用），單檔 6／6、雙鎖重跑整套 29／240 全綠。
 
+### F2 ui-small-fixes（2026-12-07 完成）
+
+- 改動：`components/ui/dialog.tsx` 兩處關閉鈕改取 `ui.dialog.close`（`ui` 登記於 matchmaker、scoreboard 兩範圍）；對戰分配五頁加 `generateMetadata`（新增 `players/layout.tsx`、`stats/layout.tsx`），標題 `<頁名> | 匹克球指南`／`<Page Name> | Pickleball Guide`；`/tour` 窄版 45 個 `max-[375px]:` token（`TourSkipButton` 與六個 stage，375 以上不變）；`metadata.spec.ts` 上限 120→240 秒。delta：`i18n` ADDED ×2＋MODIFIED「client 元件只收到所需的 namespace」、`tour-experience` ADDED 320px、`dev-workflow` MODIFIED。既有測試檔改 11 個、新增 3 個，皆列於 design。
+- TDD：`metadata.test.ts` 五頁 it 真紅燈（`generate is not a function`）；`dialog` 單元測試真紅燈；E2E 屬驗收。
+- **使用者裁決**：首頁 Hero CTA「進入完整體驗 →」在 320×568 位於首屏之下（中文差 18px、英文差 210px）但未裁切、可捲動抵達——2026-12-07 使用者決定**不修**，結案。英文 375 寬計數列與跳過鈕 1px 行框重疊不處理。
+- verify 四輪：0／0／3 → 0／0／1 → 0／0／2 → 0／0／1，全部修正（皆測試寫法或文件描述），處置見封存 design「Verify 處置紀錄」。
+- gate：第一次整組 mobile-chrome 1 failed（404 頁標題，伴隨 `ChunkLoadError`）、mobile-safari 第 2 片 37 failed（對戰分配四子頁內容未出現），其餘全過；重跑 mobile-chrome 該檔 2／2、mobile-safari 第 2 片 50 passed／1 failed（`player-roster.spec.ts`「實力分級表連結」新分頁首頁 30 秒內未渲染，load 27～45）；該 test 同負載輪流對照 `main` 與 HEAD 各 6／6（2.9～4.9s 對 3.0～8.6s），判定負載與 dev server 狀態造成，非迴歸。i18n 連跑兩次 85／85，`metadata.spec.ts` 29.8 秒、14.3 秒（補跑第一次因 Google 字型下載失敗卡住 34 分鐘，中止後重跑）；首頁 CTA 所在第 3 片 webkit、mobile-safari 各連跑兩次 58／58。preview 十頁標題正確、L9 檢查 check_exit=0。中文可見文字 12 頁比對：差異只有五個頁面標題、測驗首題隨機、health 時間戳與延遲。
+- 合併 `87d3fda0`；合併後 tsc exit 0；單元前端 255／1538、後端 29／240、核心 13／36 全綠；封存後 strict 0 ERROR／164 WARNING，`i18n`、`tour-experience`、`dev-workflow` 無重複標題；術語表追加「F2 追加」4 列。
+
 ## 教訓
 
 沿用 `docs/i18n-runbook-l1-l9.md`「教訓」1～18，特別是：14／15／17（清 `.next` 後要預熱、gate 偵測 webServer 逾時自動重來）、
 16（溢出掃描限定產品範圍）、13（preview 在最終 HEAD 重跑）。另加：
 
 19. **對照 `main` 用 APFS 複本，不在主資料夾切分支**（2026-12-06 雙語系 S1）：複本內 pnpm 的相對 symlink 可直接用；用完刪除。
+21. **關 dev server 要用 cwd 判斷，不用指令字串**（F2）：`next-server (v16.2.9)` 的指令列不含路徑，`ps -o command= | grep <repo>` 會漏掉，下一個 dev server 撞 port 只回 500；改用 `lsof -a -p <pid> -d cwd -Fn` 比對 repo 路徑。
+22. **dev server 卡在 Google 字型時單一 test 會跑到幾十分鐘**（F2）：log 大量 `Error while requesting resource`／`next/font: warning` 時直接中止、確認網路後清 `.next` 重跑，不要等。
 20. **Stop hook 報 `.next/dev/types/routes.d.ts` 型別錯誤**：多半是 webServer 逾時留下的過期檔，`rm -rf nextjs-pickball/.next` 後重跑 tsc。
