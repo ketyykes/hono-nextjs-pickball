@@ -15,7 +15,7 @@ export const CLIENT_NAMESPACES = {
 	// matchmaker 區段：同步提示用 sync，核心錯誤訊息用 errors，區段導覽用 matchmakerNav，
 	// 隊名與性別等共用標籤用 matchmakerLabels，對戰頁用 matchStage，hooks 回傳的失敗 key 用 roundStore，
 	// 參賽者頁用 players，歷史頁與統計頁共用 matchmakerHistory（區間篩選與空狀態），統計頁另用 matchmakerStats，資料頁與參賽者頁的匯入提示用 matchmakerData，
-	// 對戰頁的匯出與列印用 matchmakerExport；巢狀 provider 整包取代上層，範圍內用到的 namespace 要逐項列出
+	// 對戰頁的匯出與列印用 matchmakerExport，參賽者頁的對話框關閉鈕用 ui；巢狀 provider 整包取代上層，範圍內用到的 namespace 要逐項列出
 	matchmaker: [
 		"sync",
 		"errors",
@@ -28,9 +28,10 @@ export const CLIENT_NAMESPACES = {
 		"matchmakerStats",
 		"matchmakerData",
 		"matchmakerExport",
+		"ui",
 	],
-	// 計分板：sync 給同步提示，scoreboard 給計分板元件，recording 給錄影元件與字幕；巢狀 provider 整包取代上層，所以三者都要列
-	scoreboard: ["sync", "scoreboard", "recording"],
+	// 計分板：sync 給同步提示，scoreboard 給計分板元件，recording 給錄影元件與字幕，ui 給結束對話框的關閉鈕；巢狀 provider 整包取代上層，所以四者都要列
+	scoreboard: ["sync", "scoreboard", "recording", "ui"],
 	// 首頁：只有 Hero 與目錄列這兩個 client 元件要翻譯；指南散文的 guide 由 server 元件渲染，不登記，避免整份序列化進 HTML
 	home: ["home"],
 	// 互動體驗頁：六個 stage、進度條與跳過按鈕的文案（含既有的 metaTitle／metaDescription，量很小）
