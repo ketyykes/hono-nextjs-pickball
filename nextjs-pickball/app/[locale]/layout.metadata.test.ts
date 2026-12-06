@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { describe, it, expect, vi } from "vitest";
 
 import { openGraphFor } from "@/i18n/seo";
@@ -11,6 +12,23 @@ vi.mock("../site-document", () => ({
 }));
 
 import { generateMetadata } from "./layout";
+import { generateMetadata as generateLoginMetadata } from "./login/page";
+import { generateMetadata as generateScoreboardMetadata } from "./scoreboard/page";
+import { generateMetadata as generateTourMetadata } from "./tour/page";
+import { generateMetadata as generateQuizMetadata } from "./quiz/page";
+import { generateMetadata as generateHealthMetadata } from "./health/page";
+import { generateMetadata as generateNotFoundMetadata } from "./not-found";
+
+type PageGenerateMetadata = (props: { params: Promise<{ locale: Locale }> }) => Promise<Metadata>;
+
+const PAGE_GENERATORS: ReadonlyArray<readonly [string, PageGenerateMetadata]> = [
+	["login", generateLoginMetadata],
+	["scoreboard", generateScoreboardMetadata],
+	["tour", generateTourMetadata],
+	["quiz", generateQuizMetadata],
+	["health", generateHealthMetadata],
+	["not-found", generateNotFoundMetadata],
+];
 
 function paramsFor(locale: Locale) {
 	return { params: Promise.resolve({ locale }) };
@@ -29,6 +47,16 @@ describe("全站預設 metadata", () => {
 			expect(metadata.title, locale).toBe(expectedSite[locale].metaTitle);
 			expect(metadata.description, locale).toBe(expectedSite[locale].metaDescription);
 			expect(metadata.icons, locale).toEqual({ icon: "/icon.svg" });
+		}
+	});
+
+	// Next 的 metadata 淺層合併：頁面一回傳 openGraph 就會整個取代 layout 的，og:locale 會消失
+	it("各頁 generateMetadata 不回傳 openGraph", async () => {
+		for (const [name, generate] of PAGE_GENERATORS) {
+			for (const locale of ["zh-TW", "en"] as const) {
+				const metadata = await generate(paramsFor(locale));
+				expect("openGraph" in metadata, `${name} ${locale}`).toBe(false);
+			}
 		}
 	});
 });
