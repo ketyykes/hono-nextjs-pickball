@@ -7,7 +7,7 @@
 | 項目 | 現況 | 位置 |
 |---|---|---|
 | 對話框關閉鈕 | `DialogContent` 右上角關閉鈕的 sr-only 文字寫死 `Close`，中文介面的螢幕報讀也念 Close；同檔 `DialogFooter` 的 `showCloseButton` 按鈕也寫死 `Close`（全站目前沒有使用者，見 Decision D1） | `nextjs-pickball/components/ui/dialog.tsx:76`、`:114` |
-| `/tour` 320 寬 | 六個 stage 中有四個在 `max-md` 用寬 360px、兩個用 334／336px 的圖，320 寬時整個置中欄被撐到 360px 寬，標題與圖被 stage 的 `overflow-hidden` 左右裁切；右下角固定的「跳過」按鈕與 stage 底部內容重疊（量測見下節） | `nextjs-pickball/components/tour/TourSkipButton.tsx`、`nextjs-pickball/components/tour/stages/*.tsx` |
+| `/tour` 320 寬 | 五個有圖的 stage 中三個（CourtSize、PlayerGrowth、TwoBounce）在 `max-md` 用寬 360px、兩個（Kitchen、Closing）用 334／336px 的圖（MaterialsSpectrum 為卡片、無圖），320 寬時整個置中欄被撐到 360px 寬，標題與圖被 stage 的 `overflow-hidden` 左右裁切；右下角固定的「跳過」按鈕與 stage 底部內容重疊（量測見下節） | `nextjs-pickball/components/tour/TourSkipButton.tsx`、`nextjs-pickball/components/tour/stages/*.tsx` |
 | 對戰分配頁面標題 | `app/[locale]/matchmaker/` 下 `layout.tsx` 與五頁都沒有 `metadata`／`generateMetadata`，五頁兩語系都沿用 `[locale]/layout.tsx` 的全站標題；其中 `page.tsx`（對戰頁）、`players/page.tsx`、`stats/page.tsx` 是 client component，Next 規定 `generateMetadata` 只能由 server component 匯出 | `nextjs-pickball/app/[locale]/matchmaker/**` |
 
 ### 對話框的使用者與翻譯範圍
@@ -271,3 +271,11 @@ GREEN 後（verify 第 1 輪 S1）改回檔頭靜態匯入，讓 tsc 涵蓋路�
 - （apply 4.3 量測附記）design「320 寬量測」記錄的 375×667 court-size 圖 `[8, 228, 368, 408]`，apply 以 `[class*="max-md:w-[360px]"]` 量到 `[8, 228, 368, 428]`；以三引擎 × 兩語系逐元素比對 HEAD 與 `main` 版 `components/tour` 結果完全相同，判定為 propose 時量測對象不同，非版面變動。
 - （apply 6.4 附記）第一次 `next build` 因 Turbopack 下載 `next/font/google`（Noto Sans TC）失敗（`next/font/google queries have exactly one entry`），清 `.next` 重跑即成功；與本 change 無關，若 6.7 preview 前 build 再遇到，重跑即可。
 - （apply 6.5 附記）`dev-workflow` MODIFIED Requirement 本文 496 字（Final review 以另一算法得 497），距 500 上限僅 3～4 字；之後修改該 Requirement 需留意。
+
+## Verify 處置紀錄
+
+### 第 1 輪（0／0／3）
+
+- S1（SUGGESTION）`metadata.test.ts` 新 it 以變數路徑動態載入並 `as` 硬轉，tsc 抓不到路徑／匯出名稱錯誤（Final review 亦提出）→ **已修正**（`ed8a48e7`）：改檔頭靜態匯入，`MATCHMAKER_PAGE_CASES` 改放 `generate`，D9 補記；it 名稱與斷言不變，4／4 綠，mutation 轉紅。
+- S2（SUGGESTION）`tests/e2e/helpers/tour-narrow-layout.ts` 註解提到 repo 外的一次性腳本、`Rect`／`NarrowStageArgs`／`inspectNarrowStage` 無外部使用者卻 export（Final review 亦提出）→ **已修正**（`62c87a4b`）：刪該句、拿掉三個 export；`--list` 41 條不變。
+- S3（SUGGESTION）design Context 與 proposal 的 stage 數描述有誤（實為三個 360px、兩個 334／336px，材質 stage 無圖）→ **已修正**：兩處改寫。
