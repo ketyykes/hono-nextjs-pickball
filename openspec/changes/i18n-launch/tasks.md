@@ -76,13 +76,18 @@ Depends on: §1
 
 Depends on: §2、§3
 
-- [ ] 4.1 RED（TDD）：新增 `nextjs-pickball/components/layout/LocaleSwitcher.test.tsx`，五條 it「中文語系的切換鈕指向英文版同一路徑且以英文書寫語言名稱」「英文語系的切換鈕指向中文版同一路徑且以繁體中文書寫語言名稱」「操作切換鈕時以目前網址的查詢字串與錨點更新目標網址」「切換鈕是原生連結且不攔截點擊」「切換鈕共用導航項目的版面 class 且不帶 aria-current」（替身：`next/navigation` 的 `usePathname`、`useRouter`；語系以 `setTestLocale`）；單檔執行貼出紅燈（元件不存在）
-- [ ] 4.2 GREEN（TDD）：新增 `nextjs-pickball/components/layout/LocaleSwitcher.tsx`（`"use client"`，props `{ solid: boolean }`；`useLocale`、`@/i18n/navigation` 的 `usePathname`、`switchTargetLocale`、`localeSwitchHref`、`LOCALE_NATIVE_NAMES`、`htmlLangOf`；`Languages` 圖示 `size-4 aria-hidden`；名稱 `sr-only lg:not-sr-only`；`onPointerDown`／`onFocus`／`onKeyDown`／`onMouseEnter` 以 `window.location` 更新 `href`；不攔截點擊、不用 `useSearchParams`、不加 `aria-label`）；4.1 綠；commit（`test:` 4.1、`feat:` 4.2 各一）
-- [ ] 4.3 RED（TDD）：新增 `nextjs-pickball/components/layout/SiteNavbar.locale-switcher.test.tsx`，三條 it「語系切換鈕位於帳號入口之後且在導航連結區塊之外」「窄螢幕下導航連結之間不留間距」「logo 文字在中文語系自 md、英文語系自 lg 起顯示」；並依 design「既有測試檔變動清單」第 1 項只改 `SiteNavbar.test.tsx` it「窄螢幕下導航連結內距與容器間距依斷點遞減」的 token 期望與第 190 行註解舉例；兩檔單檔執行貼出紅燈（四條 it 皆紅）
-- [ ] 4.4 GREEN（TDD）：`navItemStyles.ts` 的 `NAV_ITEM_BASE` 改為 `px-1 … max-[375px]:px-0.5 sm:px-3`；`SiteNavbar.tsx`：`<nav>` 改 `gap-0 sm:gap-1`、品牌名中文 `hidden md:inline`／英文 `hidden lg:inline`、在 `<AccountEntry />` 之後渲染 `<LocaleSwitcher solid={solid} />`；
+- [x] 4.1 RED（TDD）：新增 `nextjs-pickball/components/layout/LocaleSwitcher.test.tsx`，五條 it「中文語系的切換鈕指向英文版同一路徑且以英文書寫語言名稱」「英文語系的切換鈕指向中文版同一路徑且以繁體中文書寫語言名稱」「操作切換鈕時以目前網址的查詢字串與錨點更新目標網址」「切換鈕是原生連結且不攔截點擊」「切換鈕共用導航項目的版面 class 且不帶 aria-current」（替身：`next/navigation` 的 `usePathname`、`useRouter`；語系以 `setTestLocale`）；單檔執行貼出紅燈（元件不存在）
+  - 紀錄：紅燈：單檔執行 `Test Files 1 failed`、`Failed to resolve import "./LocaleSwitcher"`（元件不存在，commit 442aad63）；GREEN 後 5 條皆綠
+- [x] 4.2 GREEN（TDD）：新增 `nextjs-pickball/components/layout/LocaleSwitcher.tsx`（`"use client"`，props `{ solid: boolean }`；`useLocale`、`@/i18n/navigation` 的 `usePathname`、`switchTargetLocale`、`localeSwitchHref`、`LOCALE_NATIVE_NAMES`、`htmlLangOf`；`Languages` 圖示 `size-4 aria-hidden`；名稱 `sr-only lg:not-sr-only`；`onPointerDown`／`onFocus`／`onKeyDown`／`onMouseEnter` 以 `window.location` 更新 `href`；不攔截點擊、不用 `useSearchParams`、不加 `aria-label`）；4.1 綠；commit（`test:` 4.1、`feat:` 4.2 各一）
+  - 紀錄：GREEN（ae51371b）：LocaleSwitcher.test.tsx 5 passed；ESLint 0 error，無 eslint-disable
+- [x] 4.3 RED（TDD）：新增 `nextjs-pickball/components/layout/SiteNavbar.locale-switcher.test.tsx`，三條 it「語系切換鈕位於帳號入口之後且在導航連結區塊之外」「窄螢幕下導航連結之間不留間距」「logo 文字在中文語系自 md、英文語系自 lg 起顯示」；並依 design「既有測試檔變動清單」第 1 項只改 `SiteNavbar.test.tsx` it「窄螢幕下導航連結內距與容器間距依斷點遞減」的 token 期望與第 190 行註解舉例；兩檔單檔執行貼出紅燈（四條 it 皆紅）
+  - 紀錄：紅燈（f79242de）：`Test Files 2 failed`、`Tests 4 failed`——語系切換鈕位置（無 data-locale-switcher）、nav `gap-0`、品牌名 `md:inline`、SiteNavbar.test.tsx 的 `px-1` 四條皆紅；SiteNavbar.tsx／navItemStyles.ts 於該 commit 未動
+- [x] 4.4 GREEN（TDD）：`navItemStyles.ts` 的 `NAV_ITEM_BASE` 改為 `px-1 … max-[375px]:px-0.5 sm:px-3`；`SiteNavbar.tsx`：`<nav>` 改 `gap-0 sm:gap-1`、品牌名中文 `hidden md:inline`／英文 `hidden lg:inline`、在 `<AccountEntry />` 之後渲染 `<LocaleSwitcher solid={solid} />`；
+  - 紀錄：GREEN（a9acc52c）：LocaleSwitcher、SiteNavbar.locale-switcher、SiteNavbar、SiteNavbar.en、AccountEntry、AccountEntry.en、hardcodedHan 共 7 檔 39 passed；SiteNavbar.en.test.tsx 為配合改動（非 RED）；mutation 10 項皆轉紅、對照組（Languages 換 Globe）維持綠
   同一 commit 依清單第 2 項只改 `SiteNavbar.en.test.tsx` it「英文語系的 navbar 顯示英文品牌與五個英文連結」的最後一個斷言（複製 header、移除 `[data-locale-switcher]` 後比對）——配合改動，非 RED；
   4.3、`SiteNavbar.test.tsx`、`SiteNavbar.en.test.tsx`、`AccountEntry.test.tsx`、`AccountEntry.en.test.tsx` 全綠；改動檔 ESLint 0 error；commit（`test:` 4.3、`feat:` 4.4 各一）
-- [ ] 4.5 REFACTOR：檢視 `LocaleSwitcher` 四個事件處理是否可合併為單一 handler、品牌名的語系 class 是否與 `EN_NARROW_LINK_CLASS` 寫法一致；無壞味道註記 skipped
+- [x] 4.5 REFACTOR：檢視 `LocaleSwitcher` 四個事件處理是否可合併為單一 handler、品牌名的語系 class 是否與 `EN_NARROW_LINK_CLASS` 寫法一致；無壞味道註記 skipped
+  - 紀錄：REFACTOR：skipped——四個事件處理已共用單一 `refreshHref`；品牌名 class 以 `ZH_BRAND_CLASS`／`EN_BRAND_CLASS` 常數、`locale === "en"` 切換，與 `EN_NARROW_LINK_CLASS` 寫法一致，無壞味道
 
 ## 5. 離開 404 頁的跨語系重新載入（i18n、dev-workflow）
 
