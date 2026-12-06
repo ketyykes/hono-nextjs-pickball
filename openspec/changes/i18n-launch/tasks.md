@@ -83,13 +83,15 @@ Depends on: §2、§3
 - [x] 4.3 RED（TDD）：新增 `nextjs-pickball/components/layout/SiteNavbar.locale-switcher.test.tsx`，三條 it「語系切換鈕位於帳號入口之後且在導航連結區塊之外」「窄螢幕下導航連結之間不留間距」「logo 文字在中文語系自 md、英文語系自 lg 起顯示」；並依 design「既有測試檔變動清單」第 1 項只改 `SiteNavbar.test.tsx` it「窄螢幕下導航連結內距與容器間距依斷點遞減」的 token 期望與第 190 行註解舉例；兩檔單檔執行貼出紅燈（四條 it 皆紅）
   - 紀錄：紅燈（f79242de）：`Test Files 2 failed`、`Tests 4 failed`——語系切換鈕位置（無 data-locale-switcher）、nav `gap-0`、品牌名 `md:inline`、SiteNavbar.test.tsx 的 `px-1` 四條皆紅；SiteNavbar.tsx／navItemStyles.ts 於該 commit 未動
 - [x] 4.4 GREEN（TDD）：`navItemStyles.ts` 的 `NAV_ITEM_BASE` 改為 `px-1 … max-[375px]:px-0.5 sm:px-3`；`SiteNavbar.tsx`：`<nav>` 改 `gap-0 sm:gap-1`、品牌名中文 `hidden md:inline`／英文 `hidden lg:inline`、在 `<AccountEntry />` 之後渲染 `<LocaleSwitcher solid={solid} />`；
-  - 紀錄：GREEN（a9acc52c）：LocaleSwitcher、SiteNavbar.locale-switcher、SiteNavbar、SiteNavbar.en、AccountEntry、AccountEntry.en、hardcodedHan 共 7 檔 39 passed；SiteNavbar.en.test.tsx 為配合改動（非 RED）；mutation 10 項皆轉紅、對照組（Languages 換 Globe）維持綠
   同一 commit 依清單第 2 項只改 `SiteNavbar.en.test.tsx` it「英文語系的 navbar 顯示英文品牌與五個英文連結」的最後一個斷言（複製 header、移除 `[data-locale-switcher]` 後比對）——配合改動，非 RED；
   4.3、`SiteNavbar.test.tsx`、`SiteNavbar.en.test.tsx`、`AccountEntry.test.tsx`、`AccountEntry.en.test.tsx` 全綠；改動檔 ESLint 0 error；commit（`test:` 4.3、`feat:` 4.4 各一）
+  - 紀錄：GREEN（a9acc52c）：LocaleSwitcher、SiteNavbar.locale-switcher、SiteNavbar、SiteNavbar.en、AccountEntry、AccountEntry.en、hardcodedHan 共 7 檔 39 passed；SiteNavbar.en.test.tsx 為配合改動（非 RED）；mutation 10 項皆轉紅、對照組（Languages 換 Globe）維持綠
 - [x] 4.5 REFACTOR：檢視 `LocaleSwitcher` 四個事件處理是否可合併為單一 handler、品牌名的語系 class 是否與 `EN_NARROW_LINK_CLASS` 寫法一致；無壞味道註記 skipped
   - 紀錄：REFACTOR：skipped——四個事件處理已共用單一 `refreshHref`；品牌名 class 以 `ZH_BRAND_CLASS`／`EN_BRAND_CLASS` 常數、`locale === "en"` 切換，與 `EN_NARROW_LINK_CLASS` 寫法一致，無壞味道
   - Stage 2 退回：補兩條 regression guard（英文語系操作更新、換頁不沿用舊目標網址），現行實作即綠，非 TDD；mutation（operated 存 window 路徑、拿掉 pathname 比對）各自轉紅
   - refactor：拿掉 LocaleSwitcher 多餘的 `useLocale() as Locale` 轉型與 Locale 型別匯入；navItemStyles.ts 註解列入 LocaleSwitcher
+
+> **B 組（§4）審查紀錄**：commit `442aad63`（test 4.1）、`ae51371b`（feat 4.2）、`f79242de`（test 4.3）、`a9acc52c`（feat 4.4）、`0a8145f0`（chore）、`5c3de6e0`（test：第 190 行註解舉例改為新 token）、`a0d74204`（test：兩條 regression guard）、`f2199315`（docs：test-plan 補列）、`3305f9f8`（refactor：拿掉多餘 `as Locale`、navItemStyles 註解列入 LocaleSwitcher）、`4f7b1c33`（chore）。Stage 1（sonnet）第一輪 CHANGES_REQUESTED：`SiteNavbar.test.tsx` 第 190 行註解舉例新舊混用（`max-[375px]:px-1.5`）→ 改為「px-1 與 max-[375px]:px-1」後 APPROVED；兩個 RED 以 `git show <commit>^:<path>` 複驗為真紅、既有測試檔只動授權處。Stage 2（opus）第一輪 CHANGES_REQUESTED：獨立 mutation 37 項，存活的「拿掉 `operated.pathname === pathname`」（換頁後指向上一頁的另一語系版本）與「operated 改存 window 路徑」（英文版操作更新失效）無測試守住 → 補兩條 regression guard 後兩者皆被殺，APPROVED；其餘存活（`onMouseEnter`、`gap-1.5`、圖示 `aria-hidden` 等價、`solid` 寫死）判定不補。事件時序：React 19 離散事件的 SyncLane 更新在 microtask 提交（非事件派送內同步），真實使用者操作時 pointerdown／keydown 與 click 分屬不同 task，`useLeaveConfirm` 讀得到新 `href`；只有程式化同步連發會讀到舊值，等同已接受的「只派送 click」退化——design Decision 4 結論成立，措辭較精確的版本記於此。
 
 ## 5. 離開 404 頁的跨語系重新載入（i18n、dev-workflow）
 
