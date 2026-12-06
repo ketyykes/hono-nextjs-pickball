@@ -56,7 +56,7 @@
 
 archive 的套用順序為 RENAMED → REMOVED → MODIFIED → ADDED，暫名只存在於 delta，封存後主 spec 不會出現。
 
-**Rationale**：openspec 1.17 的 MODIFIED 以 Scenario 名稱比對，少了任何舊名都會被 validate 與 archive 拒絕（Context 2'），這是防止誤刪 Scenario 的保護，沒有「改名」專用語法。ADDED 與 REMOVED 同名會被判為衝突（`Requirement present in both ADDED and REMOVED`），所以先 RENAMED 讓舊 block 換名、再移除，最後以原名 ADDED。propose 時在 `/tmp` APFS 複本實測 `openspec archive spec-hygiene -y` 成功（Totals: + 1, ~ 2, - 1, → 1）。
+**Rationale**：openspec 1.17 的 MODIFIED 以 Scenario 名稱比對，少了任何舊名都會被 validate 與 archive 拒絕（Context 2'），這是防止誤刪 Scenario 的保護，沒有「改名」專用語法。ADDED 與 REMOVED 同名會被判為衝突（`Requirement present in both ADDED and REMOVED`），所以先 RENAMED 讓舊 block 換名、再移除，最後以原名 ADDED。propose 時在 `/tmp` APFS 複本實測 `openspec archive spec-hygiene -y` 成功（納入 `backend-database` 後為 Totals: + 2, ~ 2, - 2, → 2；納入前為 + 1, ~ 2, - 1, → 1）。
 
 **代價（已實測）**：
 - ADDED 的 Requirement 會被放到主 spec 檔尾（archive 只對既有 block 保留原順序）。`player-roster`「參賽者的新增、編輯與刪除」由第 2 條移到最後一條，內容不變。
