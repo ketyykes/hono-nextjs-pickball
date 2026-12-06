@@ -62,7 +62,8 @@ Depends on: §1
 
 Depends on: §1
 
-- [ ] 3.1 RED（TDD）：新增 `nextjs-pickball/i18n/hardcoded-han-final.test.ts`，it「允許清單只剩永久項目且與最終清單完全相同」：`FINAL_PATHS` 為 §1.2 ② 寫定的排序陣列（含 `nextjs-pickball/i18n/locale-names.ts`），斷言每項 `removeIn === null`、`path` 不以 `/` 結尾、排序後 `path` 陣列 `toEqual(FINAL_PATHS)`；單檔執行貼出紅燈（清單尚無 `locale-names.ts`）
+- [x] 3.1 RED（TDD）：新增 `nextjs-pickball/i18n/hardcoded-han-final.test.ts`，it「允許清單只剩永久項目且與最終清單完全相同」：`FINAL_PATHS` 為 §1.2 ② 寫定的排序陣列（含 `nextjs-pickball/i18n/locale-names.ts`），斷言每項 `removeIn === null`、`path` 不以 `/` 結尾、排序後 `path` 陣列 `toEqual(FINAL_PATHS)`；單檔執行貼出紅燈（清單尚無 `locale-names.ts`）
+  - 紀錄：單檔執行 `Test Files  1 failed (1)`、`Tests  1 failed (1)`；差異為預期陣列多出 `nextjs-pickball/i18n/locale-names.ts`（清單尚無該項）；真紅燈。
 - [ ] 3.2 GREEN（TDD）：新增 `nextjs-pickball/i18n/locale-names.ts`（`LOCALE_NATIVE_NAMES: Record<Locale, string>`，`zh-TW` 為「繁體中文」、`en` 為「English」，註解寫明依術語表不翻譯）；`hardcoded-han-allowlist.ts` 加入 `{ path: "nextjs-pickball/i18n/locale-names.ts", removeIn: null, reason: <design Decision 11 原文> }`；
   先只建檔、不加項目，單檔跑既有 `i18n/hardcodedHan.test.ts` 確認轉紅且列出的檔案只有 `locale-names.ts`（核對用，貼出輸出，不另計 TDD 循環），再加項目；3.1、`hardcodedHan.test.ts`、`hardcoded-han-core.test.ts` 與 L4～L8 的 `hardcoded-han-*.test.ts` 皆綠（零修改）；commit（`test:` 3.1、`feat:` 3.2 各一）；REFACTOR skipped（無壞味道）
 - [ ] 3.3 驗收（指令）：確認 `I18nChangeId` 與 `hardcodedHan.test.ts` 的 `VALID_REMOVE_IN` 未被改動（Open Questions Q4 已裁決不清），於本 task 註明
