@@ -96,7 +96,8 @@ Depends on: §3
 
 Depends on: §4
 
-- [ ] 5.1 `nextjs-pickball/CLAUDE.md` 多語系節：client namespace 範圍清單的 `matchmaker`、`scoreboard` 加入 `ui`；加一句「`components/ui/dialog.tsx` 的關閉文字取 `ui.dialog.close`，用到對話框的範圍 MUST 含 `ui`」；「key 命名與 metadata」補一句「client page 的 `generateMetadata` 放在該區段的 `layout.tsx`（例：`matchmaker/players/layout.tsx`），同樣加入 `layout.metadata.test.ts` 的 `PAGE_GENERATORS`」。只改這三處。commit（`docs:`）
+- [x] 5.1 `nextjs-pickball/CLAUDE.md` 多語系節：client namespace 範圍清單的 `matchmaker`、`scoreboard` 加入 `ui`；加一句「`components/ui/dialog.tsx` 的關閉文字取 `ui.dialog.close`，用到對話框的範圍 MUST 含 `ui`」；「key 命名與 metadata」補一句「client page 的 `generateMetadata` 放在該區段的 `layout.tsx`（例：`matchmaker/players/layout.tsx`），同樣加入 `layout.metadata.test.ts` 的 `PAGE_GENERATORS`」。只改這三處。commit（`docs:`）
+  - 紀錄：範圍清單 `matchmaker`、`scoreboard` 末尾加 `ui`；client namespace 段末加「`components/ui/dialog.tsx` 的關閉文字取 `ui.dialog.close`，用到對話框的範圍 MUST 含 `ui`」；key 命名與 metadata 段補 client page 的 `generateMetadata` 放區段 `layout.tsx` 並加入 `PAGE_GENERATORS`。commit `c15a55cc`
 
 ## 6. 驗收
 
