@@ -71,17 +71,18 @@ Depends on: §2（3.5～3.8 另須等 §4 完成）
   - Final Code Review（opus）：PASS，無必修。the Players page 在 `en.json` 5 處一致、其餘 roster 皆指名單本身；`serve.p1` 符合 R1 守門；`score-04` 新句尾與中文、`serve.p3`、`scoring.p1`、`score-01` 一致；`scoring.tip` 文法正確；三個標題的渲染元件無長度或大小寫相依；`carbonDesc` 手機卡片估算 2 行仍在 `h-[120px]` 內（以 E2E 窄螢幕 gate 為準）；新測試 helper 與既有守門一致、無矛盾；diff 13 檔皆在範圍內；ADDED／MODIFIED 與實作一致。非阻擋建議：`findKeysMatching` 與 `tw-market-label.test.ts` 的 `collectStrings` 功能重疊（repo 慣例各檔自帶 helper，維持現狀）。範圍外觀察見 design「Open Questions／交 coordinator」。Final 自述一次單檔測試指令誤加 `cd` 到主 repo 目錄（無狀態變動）。
 - [x] 3.5 E2E 驗收（合併前 gate）：coordinator 在 verify 收斂後的最新 HEAD 雙鎖跑全瀏覽器 gate；本 change 不新增 E2E，重點為零迴歸——`i18n` project 的 `guide.spec.ts`、`tour.spec.ts`、`matchmaker-play.spec.ts` 全綠，英文窄螢幕不溢出的測試全綠
   - 紀錄：HEAD `e0d90738`（其後只改文件），雙鎖、預熱：chromium 175 passed；mobile-chrome 172 passed／3 skipped；firefox 162 passed／13 skipped；user-data 50 passed；recording 12 passed；webkit 三份 54＋50＋58、mobile-safari 三份 54＋50＋58 passed（skipped 5＋8）。i18n 兩次 81 passed／1 failed，皆為 `metadata.spec.ts:56`「英文各頁的標題…」30 秒逾時（無斷言失敗）。診斷（同條件、預熱、load 11～14）：單獨跑 main 4.2s／本分支 4.9s；整個 i18n project 一起跑 main 31.8s **失敗**、本分支 28.7s 通過（82 passed）。判定為 main（L9 起）既有的順序相關計時問題（L8 3.4s → L9 19.5s），非本 change 迴歸，列 runbook 後續候選；本分支最終 HEAD 的 i18n 已有一次全綠
-- [ ] 3.6 preview 矩陣（coordinator）：在最終 HEAD 跑 preview（workerd）curl 矩陣；勘誤內容：`/en` 的 HTML 含 `Where to buy in Taiwan: Taiwan market prices (NT$)`、`it is not allowed in some events`、不含 `may not.`；`/en/tour` 含 `mid-to-high price in Taiwan`、`Affordable in Taiwan`；`/en` 另含 `Conclusion: key decisions from rules to gear`、`Well-known global brands`、`the most convenient option`；`/` 與 `/tour` 的中文內容不變
+- [x] 3.6 preview 矩陣（coordinator）：在最終 HEAD 跑 preview（workerd）curl 矩陣；勘誤內容：`/en` 的 HTML 含 `Where to buy in Taiwan: Taiwan market prices (NT$)`、`it is not allowed in some events`、不含 `may not.`；`/en/tour` 含 `mid-to-high price in Taiwan`、`Affordable in Taiwan`；`/en` 另含 `Conclusion: key decisions from rules to gear`、`Well-known global brands`、`the most convenient option`；`/` 與 `/tour` 的中文內容不變
+  - 紀錄：main `77162282` OpenNext preview（:8790）＋後端 :8787：L9 11.4 矩陣 ①～⑥ 全符（FAILS 為空）；S1 走查兩語系各 12 頁 × 1280／390 寬共 48 次全 OK（狀態碼、lang、無水平溢出、無 console 錯誤）；名單切換語系（中→英、英→中）資料仍在；錄影存檔畫面 390 寬「Download captions (SRT)」未截斷
 - [x] 3.7 verify（coordinator）：`/opsx:verify` 的 critical／warning／suggestion 全部處理後才封存
   - 紀錄：verify 第 1 輪 0／0／2：S1 Scenario 標題與 it 名稱逐字一致（`d34a5fba`）、S2 維持 A16 定稿不改；收斂。處置見 design「Verify 處置紀錄」
-- [ ] 3.8 合併封存（coordinator）：合併後 archive，封存後實測 `DO_NOT_TRACK=1 openspec validate --specs --strict` 的 WARNING 總數為 164、無 capability 增加
+- [x] 3.8 合併封存（coordinator）：合併後 archive，封存後實測 `DO_NOT_TRACK=1 openspec validate --specs --strict` 的 WARNING 總數為 164、無 capability 增加
 
 ## 4. coordinator 第 2 輪追加：A13～A16（只改英文）
 
 Depends on: §3.4
 
 > 裁決全文見 design「Open Questions／coordinator 第 2 輪裁決」；定稿見 design「修正項目與定稿」A13～A16。只擴充本 change 新增的 `messages/en-acceptance.test.ts`（不新增 it、不改 it 名稱），既有測試檔仍零修改；中文逐字不變。
-
+  - 紀錄：merge `77162282`；合併後 `pnpm -r exec tsc --noEmit` exit 0、`pnpm test` 核心 13／36、前端 254／1535、後端 29／240 全綠；archive 後 `validate --all` 24/24、`--specs --strict` 0 ERROR／164 WARNING（= 本批開始前基線 164）；`i18n`、`pickleball-guide-page` 零重複標題；未 push
 - [x] 4.1 RED（TDD）：依 design「斷言片段」表擴充 `messages/en-acceptance.test.ts`：第 2 個 it 加 `tour.fiberglassDesc` `toBe`、`guide.brands.title` 改為 A15a 定稿；第 3 個 it 加 `guide.conclusion.title` `toBe`；第 4 個 it 的 `guide.twMarket.p1` 正向片段改為 A15b 定稿並加排除 `the most convenient place to buy`；第 5 個 it 加 `localStorageUnavailable`、`unsupportedVersion` 各含 `, so no data was imported.`、不含 `, and no data was imported`。
   單檔執行貼出紅燈：第 2～5 個 it 失敗、第 1 個 it 綠（列出 it 名稱與失敗訊息）。commit（`test:`）
   - 紀錄：`bf9f967b` test: 擴充英文文案驗收（只改 `messages/en-acceptance.test.ts`，+11／−3；it 數仍 5、名稱不變）。單檔 `Tests 4 failed | 1 passed (5)`：第 2～5 個 it 紅（`tour.fiberglassDesc`、`guide.conclusion.title` 的 `toBe` 與 `twMarket.p1`、`localStorageUnavailable` 的 mustInclude 失敗），第 1 個 it 綠。機械複驗：`git diff bf9f967b^ bf9f967b -- nextjs-pickball/messages/en.json` 為 0 位元組（`bf9f967b^`＝`48eac299`）；leader 與 Stage 2 各自以 `git show bf9f967b^:nextjs-pickball/messages/en.json` 暫時覆蓋工作樹實跑，皆得 `4 failed | 1 passed (5)` 後還原。四個 it 的新斷言皆為真紅燈，無 regression guard。
