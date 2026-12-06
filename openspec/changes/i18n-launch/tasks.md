@@ -88,6 +88,8 @@ Depends on: §2、§3
   4.3、`SiteNavbar.test.tsx`、`SiteNavbar.en.test.tsx`、`AccountEntry.test.tsx`、`AccountEntry.en.test.tsx` 全綠；改動檔 ESLint 0 error；commit（`test:` 4.3、`feat:` 4.4 各一）
 - [x] 4.5 REFACTOR：檢視 `LocaleSwitcher` 四個事件處理是否可合併為單一 handler、品牌名的語系 class 是否與 `EN_NARROW_LINK_CLASS` 寫法一致；無壞味道註記 skipped
   - 紀錄：REFACTOR：skipped——四個事件處理已共用單一 `refreshHref`；品牌名 class 以 `ZH_BRAND_CLASS`／`EN_BRAND_CLASS` 常數、`locale === "en"` 切換，與 `EN_NARROW_LINK_CLASS` 寫法一致，無壞味道
+  - Stage 2 退回：補兩條 regression guard（英文語系操作更新、換頁不沿用舊目標網址），現行實作即綠，非 TDD；mutation（operated 存 window 路徑、拿掉 pathname 比對）各自轉紅
+  - refactor：拿掉 LocaleSwitcher 多餘的 `useLocale() as Locale` 轉型與 Locale 型別匯入；navItemStyles.ts 註解列入 LocaleSwitcher
 
 ## 5. 離開 404 頁的跨語系重新載入（i18n、dev-workflow）
 
