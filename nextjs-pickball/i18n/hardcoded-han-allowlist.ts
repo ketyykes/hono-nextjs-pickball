@@ -1,19 +1,8 @@
-/** 負責移除允許項目的後續 change id */
-export type I18nChangeId =
-	| "i18n-site-shell"
-	| "core-error-codes"
-	| "i18n-scoreboard"
-	| "i18n-matchmaker-play"
-	| "i18n-matchmaker-data"
-	| "i18n-guide-tour"
-	| "i18n-quiz"
-	| "i18n-launch";
-
 export interface HardcodedHanAllowance {
 	/** repo root 相對路徑；以 / 結尾為目錄前綴，否則為單一檔案 */
 	readonly path: string;
-	/** 負責移除本項的 change；null 代表永久保留 */
-	readonly removeIn: I18nChangeId | null;
+	/** 負責移除的 change 皆已封存，所有項目皆為永久項目；欄位保留以維持 { path, removeIn, reason } 的形狀 */
+	readonly removeIn: null;
 	/** 為何仍含漢字（永久項必須說明為何不翻譯） */
 	readonly reason: string;
 }
