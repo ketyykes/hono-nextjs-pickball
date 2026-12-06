@@ -38,6 +38,6 @@ describe("hardcodedHan 允許清單的最終狀態", () => {
 	it("允許清單只剩永久項目且與最終清單完全相同", () => {
 		expect(HARDCODED_HAN_ALLOWLIST.filter((item) => item.removeIn !== null)).toEqual([]);
 		expect(HARDCODED_HAN_ALLOWLIST.filter((item) => item.path.endsWith("/"))).toEqual([]);
-		expect(HARDCODED_HAN_ALLOWLIST.map((item) => item.path).sort()).toEqual(FINAL_PATHS);
+		expect(HARDCODED_HAN_ALLOWLIST.map((item) => item.path).sort()).toEqual([...FINAL_PATHS].sort());
 	});
 });
