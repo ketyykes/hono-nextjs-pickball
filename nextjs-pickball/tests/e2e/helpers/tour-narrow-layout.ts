@@ -18,23 +18,22 @@ const STAGE_IDS = [
 	"closing",
 ] as const;
 
-export interface Rect {
+interface Rect {
 	left: number;
 	top: number;
 	right: number;
 	bottom: number;
 }
 
-export interface NarrowStageArgs {
+interface NarrowStageArgs {
 	viewportWidth: number;
 	tolerance: number;
 	skipRect: Rect;
 }
 
 // 在瀏覽器內檢查一個已捲到定位的 stage，回傳違規描述（空陣列代表通過）。
-// 函式必須自成一體（不引用外部變數），才能直接交給 page.evaluate／locator.evaluate 序列化執行，
-// 讓一次性的量測腳本也能重用同一份邏輯。
-export function inspectNarrowStage(stage: Element, args: NarrowStageArgs): string[] {
+// 函式必須自成一體（不引用外部變數），才能直接交給 page.evaluate／locator.evaluate 序列化執行。
+function inspectNarrowStage(stage: Element, args: NarrowStageArgs): string[] {
 	const { viewportWidth, tolerance, skipRect } = args;
 	const violations: string[] = [];
 	const stageId = stage.getAttribute("data-stage-id");
