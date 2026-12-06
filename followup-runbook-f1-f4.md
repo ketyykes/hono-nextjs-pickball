@@ -10,15 +10,15 @@
 > **每完成一個 change（合併、刪分支、或中斷）就把狀態寫回本檔並 commit**；跨 session 唯一的狀態來源就是本檔。
 > 全部完成後依「歸檔不刪除」慣例搬到 `docs/` 並於頁首標註。
 
-## 狀態快照（最後更新 2026-12-07，**F1、F2 完成，F3 進行中**）
+## 狀態快照（最後更新 2026-12-07，**F1、F2、F3 完成，F4 進行中**）
 
 | 項目 | 值 |
 |---|---|
 | 開工 | **已開工**：使用者 2026-12-06 以 /goal「照這裡開 openspec change」明示開工，依序 F1 → F2 → F3 → F4 |
-| 已完成 | F1 `e2e-timing-stability`（2026-12-06 合併封存）、F2 `ui-small-fixes`（2026-12-07 合併封存） |
-| 進行中 | F3 `post-i18n-cleanup`：propose |
+| 已完成 | F1 `e2e-timing-stability`（2026-12-06 合併封存）、F2 `ui-small-fixes`（2026-12-07 合併封存）、F3 `post-i18n-cleanup`（2026-12-07 合併封存） |
+| 進行中 | F4 `spec-hygiene`：propose |
 | `main` | 撰寫時比 `origin/main` 多 613 個 commit（雙語系 L1～L9 未 push）；push 由使用者決定，與本批是否開工無關 |
-| 待裁決 | 見「需要使用者決定的」：V1～V4 |
+| 待裁決 | 見「需要使用者決定的」：V1～V5（V5 為 F3 移出的 `reason` 欄位） |
 | 可直接開的 change | F1～F4（建議順序 F1 → F2 → F3 → F4，一次只開一個） |
 | push | 本批全程不 push，停在 push 前交給使用者 |
 | E2E 時機 | 沿用 2026-12-05 指示：**E2E 只在合併前跑一次全瀏覽器 gate**，實作期間不跑 |
@@ -84,10 +84,10 @@ tsc 三段 exit 0；lint 0／3；validate `--specs --strict` 0 ERROR／164 WARNI
 |---|---|---|
 | `"use client"` | `nextjs-pickball/components/scoreboard/ServeIndicator.tsx` | 用了 hook 卻未標 `"use client"`；目前只被 client 元件匯入，無實際影響（L4 Final 建議） |
 | 無人使用的 labels | `packages/pickball-core/src/matchmaker/labels.ts` | `SWAP_PLAYER_LABEL`、`SWAP_PLAYER_NO_CANDIDATE_LABEL`、`ROUND_TIMER_OFF_LABEL` 已無使用者；JSDoc 仍寫元件為使用者（L5 Final W1）。刪除前全 repo 再盤點一次 |
-| `reason` 欄位 | `nextjs-pickball/lib/matchmaker/scoreboard-binding.ts` | `reason` 欄位與 `TARGET_SCORE_LOCKED_REASON` 自 L5 起 UI 不再顯示；需先拆分 `round-lifecycle`「開始計分後鎖定本輪目標分數」Requirement 再刪（L4 只把佔位常數移到 `lib/scoreboard/missing-player.ts`） |
+| `reason` 欄位 | `nextjs-pickball/lib/matchmaker/scoreboard-binding.ts` | **F3 移出，改列 V5**。原描述：`reason` 欄位與 `TARGET_SCORE_LOCKED_REASON` 自 L5 起 UI 不再顯示；需先拆分 `round-lifecycle`「開始計分後鎖定本輪目標分數」Requirement 再刪（L4 只把佔位常數移到 `lib/scoreboard/missing-player.ts`） |
 | 過時註解 | `nextjs-pickball/tests/e2e/specs/matchmaker-data-transfer.spec.ts` 第 5～6 行 | 註解內容已過時（L6 只授權改 import） |
-| 已封存的 change id | `nextjs-pickball/i18n/hardcoded-han-allowlist.ts` 的 `I18nChangeId`、`i18n/hardcodedHan.test.ts:28` 的 `VALID_REMOVE_IN` | 已封存的 id（如 `i18n-site-shell`）可清除；允許清單維持「只減不增」 |
-| 過期檢查漏洞 | `nextjs-pickball/i18n/hardcodedHan.test.ts` | 過期檢查擋不下允許清單加入 `nextjs-pickball/` 這類上層目錄項目（L3 只補了核心套件段）；這項是**行為邏輯**，走真紅燈 TDD |
+| 已封存的 change id | `nextjs-pickball/i18n/hardcoded-han-allowlist.ts` 的 `I18nChangeId`、`i18n/hardcodedHan.test.ts:28` 的 `VALID_REMOVE_IN` | **F3 已完成**：`I18nChangeId` 刪除、`removeIn` 收窄為 `null`；允許清單維持「只減不增」 |
+| 過期檢查漏洞 | `nextjs-pickball/i18n/hardcodedHan.test.ts` | **F3 結案（不處理）**：L9 的 `hardcoded-han-final.test.ts`（禁止 `/` 結尾項目＋完整清單比對）已在套件層級堵住，propose 實測加入 `nextjs-pickball/` 時整套會紅。原描述：過期檢查擋不下允許清單加入 `nextjs-pickball/` 這類上層目錄項目（L3 只補了核心套件段）；這項是**行為邏輯**，走真紅燈 TDD |
 | 英文頁 console 檢查 | `nextjs-pickball/tests/e2e/i18n/{guide,tour}.spec.ts` | 目前只看 `MISSING_MESSAGE`；改為斷言 console 無任何 error，並以白名單排除已知雜訊（L7 verify 第 4 輪 S2；L7 教訓 18 就是這種檢查才抓得到） |
 | 後端測試斷言 | `hono-pickball` 的「回合不存在」「整批守衛／主鍵衝突」測試 | 補斷言 `code` 不存在（L3 Final 可選建議） |
 | `toSample` 錯誤訊息 | `nextjs-pickball/i18n/core-error-messages.test.ts` | 錯誤訊息補上樣本索引，失敗時才知道是哪一筆（L3 Final 可選建議） |
@@ -143,6 +143,14 @@ L1 8.10 以 CDP 實測，正式站三個操作皆 0 次。推測 `app/site-docum
 - 「未唱報即發球屬犯規」（`guide.scoring.calloutRule`、`guide.fouls.serveFaults`）：2026 規則書 6.C.1 只明文「邊報邊發」犯規，完全未報是否犯規查無條文（R1 查證）。
 - 「JOOLA 在台灣沒有正式代理」可能過時（momo 有公司貨標示但未載代理商，R1 查證）。
 
+### V5 `reason` 欄位另開 change（F3 移出）
+
+F3 propose 實測範圍過大而移出，建議另開 `target-score-lock-reason`（細節見封存 `2026-12-07-post-i18n-cleanup` design Open Questions 1）：
+刪 `TargetScoreLockResult.reason` 與 `TARGET_SCORE_LOCKED_REASON`（`scoreboard-binding.test.ts` 8 處斷言、`RoundControls.tsx:104`）；
+`round-lifecycle`「開始計分後鎖定本輪目標分數」（1,602 字）MODIFIED 並拆成至少 4 條各 ≤ 500 字；`match-stage`「目標分數選擇器」MODIFIED；
+允許清單刪 `scoreboard-binding.ts` 一項，連動 `i18n`「對戰頁與參賽者頁不在寫死漢字的允許清單內」MODIFIED、`hardcoded-han-final.test.ts` 的 `FINAL_PATHS`、`hardcoded-han-matchmaker.test.ts`。
+屬 spec 結構調整加允許清單收窄，產品行為不變；**要不要開、何時開由使用者決定**。開的話一併改 `labels.ts` 中 `ROUND_TIMER_LOCKED_REASON` 提及 reason 的 JSDoc。
+
 ---
 
 ## 不建議現在做的
@@ -156,6 +164,7 @@ L1 8.10 以 CDP 實測，正式站三個操作皆 0 次。推測 `app/site-docum
 | 依瀏覽器語言自動導向 | 新功能；雙語系 D2 已定案不做，要開需使用者重新裁決 |
 | **L1 殘留的 404 邊角**：`/foo.txt/health`、`/foo.txt/scoreboard` 這類「非法語系值＋ƒ 子路由」在 build 下 SSR 仍是 `__next_error__` 外殼（`main` 上原為完整 404，屬小迴歸）；`/en/foo.html` 這類帶副檔名的 `/en` 路徑不經 middleware，404 以中文渲染 | 要刻意構造網址才碰得到，效益低；改 middleware matcher 風險高於收益 |
 | `ExportActions` 存 descriptor、render 時翻譯；三個資料區段元件在 setState 當下翻譯，作法不一 | 行為正確（換語系為整頁導向），只是風格不一 |
+| **F3 殘留註解措辭**（F3 design Open Questions 6、7）：`hardcoded-han-allowlist.ts` 第 2 行 `path` JSDoc「以 / 結尾為目錄前綴」與第 10 行「各 change 翻譯完成後刪除對應項目」；`packages/pickball-core/src/matchmaker/labels.ts` 檔頭「單一來源」敘述、`TEAM_LABELS`／`FORMAT_LABEL`／`DOUBLES_COMPOSITION_LABEL` JSDoc 仍寫「顯示文案」 | 只是註解歷史描述，不影響行為；下次有 change 動到這兩檔時順手改 |
 | **既有 spec 品質**：22 份主 spec 在 `validate --strict` 下共 164 則 warning（超長 Requirement、Purpose 佔位） | 量大且多為格式；新 capability 的 Purpose 佔位無法經 delta 修正。重複標題已拆進 F4 |
 
 ---
@@ -178,6 +187,15 @@ L1 8.10 以 CDP 實測，正式站三個操作皆 0 次。推測 `app/site-docum
 - verify 四輪：0／0／3 → 0／0／1 → 0／0／2 → 0／0／1，全部修正（皆測試寫法或文件描述），處置見封存 design「Verify 處置紀錄」。
 - gate：第一次整組 mobile-chrome 1 failed（404 頁標題，伴隨 `ChunkLoadError`）、mobile-safari 第 2 片 37 failed（對戰分配四子頁內容未出現），其餘全過；重跑 mobile-chrome 該檔 2／2、mobile-safari 第 2 片 50 passed／1 failed（`player-roster.spec.ts`「實力分級表連結」新分頁首頁 30 秒內未渲染，load 27～45）；該 test 同負載輪流對照 `main` 與 HEAD 各 6／6（2.9～4.9s 對 3.0～8.6s），判定負載與 dev server 狀態造成，非迴歸。i18n 連跑兩次 85／85，`metadata.spec.ts` 29.8 秒、14.3 秒（補跑第一次因 Google 字型下載失敗卡住 34 分鐘，中止後重跑）；首頁 CTA 所在第 3 片 webkit、mobile-safari 各連跑兩次 58／58。preview 十頁標題正確、L9 檢查 check_exit=0。中文可見文字 12 頁比對：差異只有五個頁面標題、測驗首題隨機、health 時間戳與延遲。
 - 合併 `87d3fda0`；合併後 tsc exit 0；單元前端 255／1538、後端 29／240、核心 13／36 全綠；封存後 strict 0 ERROR／164 WARNING，`i18n`、`tour-experience`、`dev-workflow` 無重複標題；術語表追加「F2 追加」4 列。
+
+### F3 post-i18n-cleanup（2026-12-07 完成）
+
+- 改動：`ServeIndicator.tsx` 加 `"use client"`；`labels.ts` 刪 4 個零使用者常數（`TEAM_LABELS_BY_KEY`、`SWAP_PLAYER_LABEL`、`SWAP_PLAYER_NO_CANDIDATE_LABEL`、`ROUND_TIMER_OFF_LABEL`），保留者 JSDoc 改為「zh-TW 參考值」；允許清單刪 `I18nChangeId`、`removeIn` 收窄為 `null`（五個逐 change 守門測試改斷言 `null`）；`guide`／`tour` 英文 E2E 改斷言 console error 與 pageerror 全空（無白名單）；後端 `matchmaker-score.test.ts` 補 6 處不帶 `code` 斷言；`toSample` 訊息帶索引；`matchmaker-data-transfer.spec.ts` 過時註解改寫；`nextjs-pickball/CLAUDE.md:144` 改為三個 client page。delta：`i18n` ADDED「英文首頁與互動體驗頁在瀏覽器中沒有 console 錯誤」＋MODIFIED ×2。既有測試檔改 11 個，皆列於 design。
+- 移出／結案：`reason` 欄位改列 V5；過期檢查漏洞已由 L9 最終清單測試堵住，結案。
+- TDD：無真紅燈，regression guard 為 2.1、3.1、3.3、4.1，E2E 屬驗收。
+- verify 四輪：0／1／2 → 0／1／2 → 0／0／1 → 0／0／0，處置見封存 design「Verify 處置紀錄」。
+- gate（HEAD `ed24983b`）：i18n 85、chromium 176、firefox 163＋13 skipped、mobile-chrome 173＋3 skipped、user-data 50、recording 12、webkit 54／51／58、mobile-safari 54／51／58，第 3 片 webkit、mobile-safari 各再跑一次 58／58；guide/tour console 檢查每次 13／0。i18n 第 2 次 84／1 failed（`routing.spec.ts:165` 404 頁第 3 次直接開啟時 `global-not-found` chunk 載入失敗，同時段 dev log 有 Google 字型逾時，與 F2 mobile-chrome 失敗同型）；網路恢復後第 3 次 85／85，以第 1、3 次為連跑兩次全過。metadata 17.4、8.3、4.0 秒。preview 不需跑（路由表與 F2 相同）。中文可見文字 12 頁比對：只有測驗首題隨機、health 時間戳與延遲（F3 擷取首次也因字型逾時卡住，補擷取）。
+- 合併 `93dfb070`；合併後 tsc exit 0；單元前端 255／1538、後端 29／240、核心 13／36 全綠；封存後 strict 0 ERROR／164 WARNING，`i18n` 無重複標題；術語表不追加。
 
 ## 教訓
 
