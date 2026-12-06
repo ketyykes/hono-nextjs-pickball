@@ -1,0 +1,170 @@
+# 雙語系後續修補 F1～F4 執行手冊（runbook）
+
+> 給接手的 coordinator agent。來源是 `docs/i18n-runbook-l1-l9.md` 原「後續候選」一節（2026-12-06 盤點 36 項）。
+> 該節相關內容已搬到本檔並自原處刪除；原處只留已處理完的歷史項與指向本檔的說明。
+>
+> 本檔沿用 `docs/i18n-runbook-l1-l9.md` 的流程與教訓，以下各節**直接引用、不重抄**：
+> 「verify 規則」「模型規定」「執行模式」（含雙鎖）「每開一個新 change 的標準流程」「Leader prompt 模板」「教訓」。
+> 凡本檔各段落與「狀態快照」牴觸者，一律以「狀態快照」為準。
+>
+> **每完成一個 change（合併、刪分支、或中斷）就把狀態寫回本檔並 commit**；跨 session 唯一的狀態來源就是本檔。
+> 全部完成後依「歸檔不刪除」慣例搬到 `docs/` 並於頁首標註。
+
+## 狀態快照（最後更新 2026-12-06，**F1 進行中**）
+
+| 項目 | 值 |
+|---|---|
+| 開工 | **已開工**：使用者 2026-12-06 以 /goal「照這裡開 openspec change」明示開工，依序 F1 → F2 → F3 → F4 |
+| 進行中 | F1 `e2e-timing-stability`：propose |
+| `main` | 撰寫時比 `origin/main` 多 613 個 commit（雙語系 L1～L9 未 push）；push 由使用者決定，與本批是否開工無關 |
+| 待裁決 | 見「需要使用者決定的」：V1～V4 |
+| 可直接開的 change | F1～F4（建議順序 F1 → F2 → F3 → F4，一次只開一個） |
+| push | 本批全程不 push，停在 push 前交給使用者 |
+| E2E 時機 | 沿用 2026-12-05 指示：**E2E 只在合併前跑一次全瀏覽器 gate**，實作期間不跑 |
+
+## 沿用的使用者硬規則
+
+1. `/opsx:verify` 的 critical、warning、suggestion **全部處理**才封存；重跑**最多四輪**，跑不乾淨就留紀錄（細則見舊 runbook「verify 規則」）。
+2. 不 push；不對遠端 CF 資源做任何操作（deploy、d1 create、`--remote`、secret put），只允許 `--local` 與 `--dry-run`。
+3. 密碼、secret 不得寫進會被 commit 的檔案或 commit 訊息；commit 訊息不加任何 footer。
+4. 每次 Agent 呼叫都明確帶 `model`；不得使用 fable、haiku 做實作。
+5. 不用 git worktree；apply 在主 repo 切 `change/<id>` 分支。
+6. 重負載指令一律雙鎖（`/tmp/lock-fast.sh` → `heavy.py` → `/tmp/heavy-lock.sh release`），load < 20 才跑。
+7. 清 process 只 kill 路徑含本 repo 的 PID，禁止 `pkill -f`。
+8. 不直接編輯 `openspec/specs/` 主 spec。
+9. **對照 `main` 時不要在主資料夾 `git checkout main`**：用 APFS 複本（`cp -cR <repo> /tmp/pickball-main`、刪 `.next`／`.open-next` 後在複本內切 main），用完刪除。
+10. 改到既有測試檔時，逐檔列入該 change `design.md` 並寫理由。
+
+## 整批完成判準
+
+1. F1～F4 各自合併、封存並刪分支；每個 change 的 verify 各輪數字記在「各棒紀錄」。
+2. 合併前 gate 全綠，**包含 F1 修掉的三個計時問題在整組執行下不再出現**（i18n project 至少整組跑兩次皆全過）。
+3. `main` 品質基線只增不減（起點見下）；`DO_NOT_TRACK=1 openspec validate --all --strict` 0 ERROR，WARNING 不多於 164；
+   F4 之後 `backend-database`、`player-roster` 以 root `CLAUDE.md` 的 python 計數法回報「無重複」。
+4. 中文頁面除 F2 明列的變動（新增頁面標題、`/tour` 320 寬版面）外，可見文字逐字不變（比對方法同舊 runbook S1：兩份 APFS 複本各起 dev server 逐行比對）。
+5. V1～V4 的裁決結果寫回本檔；未裁決者不做。
+
+起點基線（2026-12-06 R2 合併後，`main@77162282`）：前端 254 檔／1535 測試、後端 29／240、核心 13／36；E2E 1019 tests；
+tsc 三段 exit 0；lint 0／3；validate `--specs --strict` 0 ERROR／164 WARNING。
+
+---
+
+## 可以直接開的 change
+
+### F1 `e2e-timing-stability`（建議最先做）
+
+**為什麼先做**：README「部署前手動檢查清單」要求 push 前跑完整 E2E，這三項會讓使用者在推送前看到假失敗。三項都只改測試，不動產品。
+
+| 項目 | 現況 | 建議修法 |
+|---|---|---|
+| `nextjs-pickball/tests/e2e/i18n/metadata.spec.ts:56` | 一個 test 內 10 次導覽。單獨跑 4～5 秒，整個 i18n project 一起跑時 28～32 秒，撞 Playwright 預設 30 秒上限（`main` 同樣失敗；L9 起由 3.4 秒升到 19.5 秒） | 比照 `seo.spec.ts:42` 加 `test.setTimeout(120_000)`。可順便查 dev server 為何在長序列後變慢，但不是必要 |
+| `nextjs-pickball/tests/e2e/specs/tour.spec.ts:31`「首頁有 CTA 並能導向 /tour」 | 緊接 `site-not-found.spec.ts` 時，dev 模式首次站內導覽到 `/tour` 要冷編譯（約 2.5 秒，含頁面載入 3.8～6.2 秒），貼近 `toHaveURL` 5 秒預設逾時；WebKit 系 shard 3 偶發失敗（L1、L3 gate 遇過） | `toHaveURL` 帶較長 `timeout`，或先 `waitForURL` 再斷言 |
+| `nextjs-pickball/tests/e2e/user-data/history-sync.spec.ts:54` `seedCloudPlayers` | 第一個 `request.get("/api/session")` 偶爾在 dev server 收到 `ECONNRESET`，每次落在不同測試；預熱後未重現（L9 gate） | helper 遇 `ECONNRESET` 重試一次（只重試這個錯誤碼），或查 Next dev server 的 keep-alive 行為 |
+
+- **TDD 例外**：三項都是測試基礎設施，沒有產品行為可紅燈；tasks 標「regression guard／E2E 驗收（合併前 gate）」，不得偽造紅燈。
+- **delta spec**：openspec 至少要一個 delta 時，放在 `dev-workflow`（ADDED 一條「多頁導覽的 E2E 測試須自訂逾時上限」之類），propose 時確認既有 Requirement 有無可 MODIFIED 的。
+- **驗收**：gate 全綠；另外 i18n project 整組連跑兩次、webkit shard 3 連跑兩次皆全過，數字記入各棒紀錄。
+
+### F2 `ui-small-fixes`（使用者看得到）
+
+| 項目 | 現況 | 方向 |
+|---|---|---|
+| 對話框關閉鈕 | `nextjs-pickball/components/ui/dialog.tsx:76` 的 `<span className="sr-only">Close</span>` 寫死英文，中文介面的螢幕報讀也念 Close（L4 發現；L4 英文測試已排除 `data-slot="dialog-close"`） | 改用 next-intl 取文案（中文「關閉」，英文 Close）；注意 namespace 要登記在 `CLIENT_NAMESPACES`；L4 測試的排除條件可移除（改既有測試，列入 design） |
+| `/tour` 在 320 寬溢出 | 計數列與「跳過」按鈕（`components/tour/TourSkipButton.tsx`）重疊、Hero CTA 超出視窗底部；中英文、i18n 之前皆同（L7 verify 實測） | 先截圖定位重疊元件再改版面；E2E 補 320 寬中英各一條斷言無重疊、CTA 在視窗內 |
+| matchmaker 各頁沒有自己的頁面標題 | `app/[locale]/matchmaker/` 下 `layout.tsx` 與 `page`、`players`、`history`、`stats`、`data` 都沒有 `metadata`／`generateMetadata`，全部沿用首頁標題 | 各頁加 `generateMetadata`，標題格式比照既有頁（`<頁名> \| 匹克球指南`）；`tests/e2e/i18n/metadata.spec.ts` 的 `PAGE_CASES` 補這五頁（改既有測試，列入 design） |
+
+- **新增中文文案**：五個頁面標題與「關閉」屬新增的使用者可見中文，propose 時在 design 列出完整中英對照；英文依術語表（`docs/i18n-runbook-l1-l9.md`「術語表」：Players 頁已定名 the Players page 等），表內沒有的列入「新增翻譯用語」。
+- **靜態產出**：加 `generateMetadata` 後 build 路由表 matchmaker 五頁兩語系仍須為 ●。
+- **delta spec**：頁面標題可能歸 `i18n` 或各頁所屬 capability，320 寬歸 `tour-experience`，關閉鈕歸 `i18n`；propose 時確認。
+
+### F3 `post-i18n-cleanup`（不改行為）
+
+| 項目 | 位置 | 內容 |
+|---|---|---|
+| `"use client"` | `nextjs-pickball/components/scoreboard/ServeIndicator.tsx` | 用了 hook 卻未標 `"use client"`；目前只被 client 元件匯入，無實際影響（L4 Final 建議） |
+| 無人使用的 labels | `packages/pickball-core/src/matchmaker/labels.ts` | `SWAP_PLAYER_LABEL`、`SWAP_PLAYER_NO_CANDIDATE_LABEL`、`ROUND_TIMER_OFF_LABEL` 已無使用者；JSDoc 仍寫元件為使用者（L5 Final W1）。刪除前全 repo 再盤點一次 |
+| `reason` 欄位 | `nextjs-pickball/lib/matchmaker/scoreboard-binding.ts` | `reason` 欄位與 `TARGET_SCORE_LOCKED_REASON` 自 L5 起 UI 不再顯示；需先拆分 `round-lifecycle`「開始計分後鎖定本輪目標分數」Requirement 再刪（L4 只把佔位常數移到 `lib/scoreboard/missing-player.ts`） |
+| 過時註解 | `nextjs-pickball/tests/e2e/specs/matchmaker-data-transfer.spec.ts` 第 5～6 行 | 註解內容已過時（L6 只授權改 import） |
+| 已封存的 change id | `nextjs-pickball/i18n/hardcoded-han-allowlist.ts` 的 `I18nChangeId`、`i18n/hardcodedHan.test.ts:28` 的 `VALID_REMOVE_IN` | 已封存的 id（如 `i18n-site-shell`）可清除；允許清單維持「只減不增」 |
+| 過期檢查漏洞 | `nextjs-pickball/i18n/hardcodedHan.test.ts` | 過期檢查擋不下允許清單加入 `nextjs-pickball/` 這類上層目錄項目（L3 只補了核心套件段）；這項是**行為邏輯**，走真紅燈 TDD |
+| 英文頁 console 檢查 | `nextjs-pickball/tests/e2e/i18n/{guide,tour}.spec.ts` | 目前只看 `MISSING_MESSAGE`；改為斷言 console 無任何 error，並以白名單排除已知雜訊（L7 verify 第 4 輪 S2；L7 教訓 18 就是這種檢查才抓得到） |
+| 後端測試斷言 | `hono-pickball` 的「回合不存在」「整批守衛／主鍵衝突」測試 | 補斷言 `code` 不存在（L3 Final 可選建議） |
+| `toSample` 錯誤訊息 | `nextjs-pickball/i18n/core-error-messages.test.ts` | 錯誤訊息補上樣本索引，失敗時才知道是哪一筆（L3 Final 可選建議） |
+
+- 多數項目改既有測試檔，逐檔列入 design；`hardcodedHan` 過期檢查與後端斷言若會先紅，照真紅燈走，否則標 regression guard。
+- `reason` 欄位牽涉 `round-lifecycle` 主 spec 的 MODIFIED，若 propose 時發現拆分範圍過大，可從 F3 移出另列。
+
+### F4 `spec-hygiene`（只改 spec）
+
+| 項目 | 內容 |
+|---|---|
+| `site-navbar` 括註 | 主 spec 的括註未隨語系切換鈕更新（L9 verify 第 1 輪 S1 延後）。改為「（header 內層容器中緊接在 `<nav>` 之後的元素，即帳號入口；其後的語系切換鈕不在此列）」 |
+| 重複 Scenario 標題 | `backend-database`「user_id 必須參照既有使用者」、`player-roster`「刪除參賽者」各有一組重複；以 MODIFIED 改其中一個 Scenario 標題使其可區分 |
+
+- 沒有程式碼變更；tasks 只有 spec 與驗證，TDD 不適用（design 寫明）。
+- 封存後跑 python 計數法確認兩份主 spec「無重複」，strict WARNING 不增加（MODIFIED 的 Requirement 內文不得超過 500 字）。
+
+---
+
+## 需要使用者決定的（未裁決不做）
+
+### V1 換頁過場動畫從未觸發
+
+L1 8.10 以 CDP 實測，正式站三個操作皆 0 次。推測 `app/site-document.tsx` 的 `<ViewTransition>` 只對應 `enter`／`exit` 並設 `default="none"`，
+換頁屬 `update` 被關閉。主 spec 有三個方向性過場 Scenario 與實際不符。
+
+- 選項 A：修程式讓動畫真的運作（要先以 Context7 查 React 19 `ViewTransition` 現行 API，並補可量測的 E2E）。
+- 選項 B：改 spec 與現況一致（刪或改那三個 Scenario），程式不動。
+
+### V2 中文內容勘誤（需授權改中文，中英同步）
+
+依據 2026 USA Pickleball Official Rulebook，比照 R1 開一個 change：
+
+| 項目 | 內容 |
+|---|---|
+| 測驗 court-04 網高量測位置 | 中英都寫「柱子兩側 36 英吋」；規則書 3.B.6 是在**邊線外緣**量（網柱在邊線外），與指南 `guide.court.p3` 的 at the sidelines 不一致 |
+| `guide.scoring.tip` 說明不完整 | 未提拉力計分只報兩個數字（14.A.3）、雙打每次換邊前只有一位發球員（14.A.5）（R1 verify 第 1 輪 S6；建議定稿見 R1 封存 design「Verify 處置紀錄」） |
+| `guide.fouls.p2` 主詞不一致 | 以「發球方」為主詞說失去發球權，與 `scoring.p1` 改用「發球員」不一致（非規則錯誤；R1 verify 第 2 輪，建議定稿同上） |
+
+### V3 英文風格取捨（S1 審查延後項，R2 verify S2）
+
+- `Player Roster` 與同層頁面標題大小寫不一（術語表已定案，要改需連術語表一起改）。
+- `scoreboard.feedback.serverSwitch` 的「server #N」小寫（主 spec 與 `Scoreboard.en.test.tsx` 釘住，要改需動 spec）。
+- 錄影字幕 `servingDoubles` 的「Our serve #2」易被讀成「第二次發球」。
+- Oxford comma 全站用法不一。
+- `localStorageUnavailable` 推測句接 so，語意略跳。
+- **英文分隔點 U+00B7 在 Noto Sans TC 下為全形寬**：英文畫面與匯出圖（`matchmakerExport.scene.title`、`scene.status`、`rosterCsv.rowError`）間距偏大，畫布標題多約 46px（已量測未超出 800）。屬全站字型層級，可考慮英文頁改用拉丁字型優先的字型堆疊（L6 verify 第 1 輪 S1）。
+
+### V4 查無定論，需可靠來源才改
+
+- 「未唱報即發球屬犯規」（`guide.scoring.calloutRule`、`guide.fouls.serveFaults`）：2026 規則書 6.C.1 只明文「邊報邊發」犯規，完全未報是否犯規查無條文（R1 查證）。
+- 「JOOLA 在台灣沒有正式代理」可能過時（momo 有公司貨標示但未載代理商，R1 查證）。
+
+---
+
+## 不建議現在做的
+
+| 項目 | 不做的理由 |
+|---|---|
+| **框架升級後改用 `proxy.ts`**：Next 升到 16.4.5 以上、wrangler 4.148 以上、OpenNext 1.20.19 以上，再把 `middleware.ts` 改名 `proxy.ts`（S0 發現；目前每次 dev／build 都有棄用警告） | 等於一次框架升級，需全面重驗 preview、build、E2E 與 CF Workers Builds，規模遠大於修補 |
+| **OpenNext 靜態資源快取為唯讀**：日後若加 revalidate／ISR 頁面，需改用 R2 | 要建遠端資源，違反「不對遠端 CF 資源操作」；目前也沒有 ISR 頁面 |
+| sitemap、robots、Open Graph 圖片與 `metadataBase` | 新功能，不屬修補 |
+| 第三種語系（架構已可容納，只需新增 `messages/<locale>.json` 與資料模組） | 新功能 |
+| 依瀏覽器語言自動導向 | 新功能；雙語系 D2 已定案不做，要開需使用者重新裁決 |
+| **L1 殘留的 404 邊角**：`/foo.txt/health`、`/foo.txt/scoreboard` 這類「非法語系值＋ƒ 子路由」在 build 下 SSR 仍是 `__next_error__` 外殼（`main` 上原為完整 404，屬小迴歸）；`/en/foo.html` 這類帶副檔名的 `/en` 路徑不經 middleware，404 以中文渲染 | 要刻意構造網址才碰得到，效益低；改 middleware matcher 風險高於收益 |
+| `ExportActions` 存 descriptor、render 時翻譯；三個資料區段元件在 setState 當下翻譯，作法不一 | 行為正確（換語系為整頁導向），只是風格不一 |
+| **既有 spec 品質**：22 份主 spec 在 `validate --strict` 下共 164 則 warning（超長 Requirement、Purpose 佔位） | 量大且多為格式；新 capability 的 Purpose 佔位無法經 delta 修正。重複標題已拆進 F4 |
+
+---
+
+## 各棒紀錄
+
+（尚無）
+
+## 教訓
+
+沿用 `docs/i18n-runbook-l1-l9.md`「教訓」1～18，特別是：14／15／17（清 `.next` 後要預熱、gate 偵測 webServer 逾時自動重來）、
+16（溢出掃描限定產品範圍）、13（preview 在最終 HEAD 重跑）。另加：
+
+19. **對照 `main` 用 APFS 複本，不在主資料夾切分支**（2026-12-06 雙語系 S1）：複本內 pnpm 的相對 symlink 可直接用；用完刪除。
+20. **Stop hook 報 `.next/dev/types/routes.d.ts` 型別錯誤**：多半是 webServer 逾時留下的過期檔，`rm -rf nextjs-pickball/.next` 後重跑 tsc。

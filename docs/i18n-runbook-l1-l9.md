@@ -2,6 +2,7 @@
 
 > **已歸檔（2026-12-06）**：L1～L9、R1、R2 與 S1 全部完成，2026-12-06 依「歸檔不刪除」慣例自 repo root 搬到 `docs/`。
 > 本檔其餘內容為歷史紀錄；**唯一仍現行的是「術語表」一節**（root `CLAUDE.md`「新增使用者可見文案」第 5 點），可追加。
+> 原「後續候選」的待辦已於 2026-12-06 移至 root `followup-runbook-f1-f4.md`。
 > 推送（push）與正式站驗證留給使用者，步驟見「S1 全站雙語驗收」第 4 點。
 
 > 給接手的 coordinator agent。目標：讓**整個專案**同時支援繁體中文（預設）與英文兩種語系，
@@ -1194,49 +1195,14 @@ spec       validate --all --strict：1 passed／23 failed（皆 warning；基線
 
 ## 後續候選（不在本批範圍）
 
-- **shadcn `components/ui/dialog.tsx` 的 sr-only「Close」寫死英文**：中文介面也會念出 Close（L4 發現；L4 英文測試已排除 `data-slot="dialog-close"`）。
-- **`ServeIndicator.tsx` 用 hook 卻未標 `"use client"`**：目前只被 client 元件匯入，無影響（L4 Final 建議）。
+> **2026-12-06 起移至 root `followup-runbook-f1-f4.md`**：本節原列的待辦（可開 change 的 F1～F4、需使用者決定的 V1～V4、
+> 不建議現在做的項目）已全數搬過去並自本節刪除；本檔他處寫「列入後續候選」者，現況一律以該 runbook 為準。
+> 以下只保留本批內已處理完的歷史項。
+
 - ~~L4 英文版面待目視~~ → S1 已目視（`MatchBindingNotice` 按鈕在視口內、略超內距；SRT 按鈕未截斷）。
-
-- **框架升級後改用 `proxy.ts`**：Next 升到 16.4.5 以上、wrangler 升到 4.148 以上、OpenNext 升到 1.20.19 以上，再把
-  `middleware.ts` 改名 `proxy.ts`（S0 發現；目前每次 dev／build 都有棄用警告）。建議 L9 之後另開 change。
-
-- **L1 殘留的 404 邊角**（verify 第 1 輪 S1 實測，coordinator 裁定不在 L1 修）：`/foo.txt/health`、`/foo.txt/scoreboard`
-  這類「非法語系值＋ƒ 子路由」在 build 下 SSR 仍是 `__next_error__` 外殼（`main` 上原為完整 404，屬小迴歸）；
-  `/en/foo.html` 這類帶副檔名的 `/en` 路徑不經 middleware，404 以中文渲染。兩者都要刻意構造網址才會碰到。
-- **方向性過場（View Transition）在 main 上從未觸發**（L1 8.10 以 CDP 實測，正式站三個操作皆 0 次）：
-  推測 layout 的 `<ViewTransition>` 只對應 `enter`／`exit` 並設 `default="none"`，換頁屬 `update` 被關閉。
-  主 spec 有三個方向性過場 Scenario 與實際不符，需另開 change 修正（非本批範圍）。
-- **既有 spec 品質**：22 份主 spec 在 `validate --strict` 下有 warning（超長 Requirement、Purpose 佔位）；
-  `backend-database`「user_id 必須參照既有使用者」、`player-roster`「刪除參賽者」各有重複 Scenario 標題。
-- **E2E 既有計時問題**：`tests/e2e/specs/tour.spec.ts:31`「首頁有 CTA 並能導向 /tour」緊接 `site-not-found.spec.ts` 時，dev 模式首次站內導覽到 `/tour` 要冷編譯（約 2.5 秒，含頁面載入 3.8～6.2 秒），貼近 `toHaveURL` 5 秒預設逾時，WebKit 系 shard 3 偶發失敗（L1、L3 gate 皆遇過；與 `main` 同條件量測耗時相同）。可改為該斷言帶較長 timeout 或先 `waitForURL`（需動既有測試，另開 change）。
-- `hardcodedHan.test.ts` 的過期檢查擋不下允許清單加入 `nextjs-pickball/` 這類上層目錄項目（L3 只補了核心套件段）。
-- 後端「回合不存在」「整批守衛／主鍵衝突」未斷言 `code` 不存在；`toSample` 錯誤訊息未帶樣本索引（L3 Final 可選建議）。
-- **英文分隔點 U+00B7 在 Noto Sans TC 下為全形寬**：英文畫面與匯出圖（`matchmakerExport.scene.title`、`scene.status`、`rosterCsv.rowError`）間距偏大，畫布標題多約 46px（已量測未超出 800）。屬全站字型層級，可考慮英文頁改用拉丁字型優先的字型堆疊（L6 verify 第 1 輪 S1）。
-- `tests/e2e/specs/matchmaker-data-transfer.spec.ts` 第 5～6 行註解過時（L6 變動清單只授權改 import）。
-- `ExportActions` 存 descriptor、render 時翻譯；三個資料區段元件在 setState 當下翻譯，作法不一（行為正確，換語系為整頁導向）。
-- 核心 `labels.ts` 的 JSDoc 仍寫元件為使用者，`SWAP_PLAYER_LABEL`、`SWAP_PLAYER_NO_CANDIDATE_LABEL`、`ROUND_TIMER_OFF_LABEL` 已無任何使用者（L5 Final W1；L6 收尾後可再盤點一次）。
-- `lib/matchmaker/scoreboard-binding.ts` 的 `reason` 欄位與 `TARGET_SCORE_LOCKED_REASON`（UI 自 L5 起不再顯示）：拆分 round-lifecycle「開始計分後鎖定本輪目標分數」後刪除。
 - ~~指南 StarterSection 室內／室外球孔洞寫反（L7 發現）~~ → 移入 R1。
-- 歷史、統計、資料頁沒有自己的頁面 metadata（沿用首頁標題）。
-- **`/tour` 在 320 寬既有溢出**：計數列與「跳過」按鈕重疊、Hero CTA 超出視窗底部，中英文、修正前皆同（L7 verify 第 1 輪 S2、第 2 輪實測）。
 - ~~JOOLA 產地敘述前後矛盾（L7 verify 第 1 輪 S5）~~ → 移入 R1。
-- 中文題庫既有規則簡化（L8 verify：serve-01、serve-02、score-01、score-04、「換邊發球」）→ 移入 R1。
-- 「未唱報即發球屬犯規」（`guide.scoring.calloutRule`、`guide.fouls.serveFaults`）：2026 規則書 6.C.1 只明文「邊報邊發」犯規，完全未報是否犯規查無條文，待確認後再改（R1 查證）。
-- 「JOOLA 在台灣沒有正式代理」可能過時（momo 有公司貨標示但未載代理商），待確認（R1 查證）。
-- `guide.scoring.tip` 未提拉力計分只報兩個數字（14.A.3）、雙打每次換邊前只有一位發球員（14.A.5），屬說明不完整（R1 verify 第 1 輪 S6；建議定稿見 R1 封存 design「Verify 處置紀錄」）。
-- `guide.fouls.p2` 以「發球方」為主詞說失去發球權，與 `scoring.p1` 改以「發球員」為主詞不一致（非規則錯誤；R1 verify 第 2 輪，建議定稿見同上）。
-- **英文頁 E2E 的 console 檢查只看 `MISSING_MESSAGE`**（`tests/e2e/i18n/{guide,tour}.spec.ts`）：可改為斷言 console 無任何 error 並以白名單排除已知雜訊（L7 verify 第 4 輪 S2）。
-- `I18nChangeId` 聯集與 `hardcodedHan.test.ts` 的 `VALID_REMOVE_IN` 裡已封存的 change id（如 `i18n-site-shell`）可一併清除（需動既有測試，L2 未做）。
-- OpenNext 靜態資源快取為唯讀：日後若加 revalidate／ISR 頁面，需改用 R2（要建遠端資源，另開 change）。
-- **`site-navbar` 主 spec 括註未隨切換鈕更新**（L9 verify 第 1 輪 S1 延後）：括註改為「（header 內層容器中緊接在 `<nav>` 之後的元素，即帳號入口；其後的語系切換鈕不在此列）」。
-- **user-data E2E 偶發 `ECONNRESET`**（L9 gate）：`seedCloudPlayers` 的第一個 `request.get("/api/session")` 偶爾在 dev server 收到連線重設，每次落在不同測試；預熱後未重現。可考慮在 helper 對 `ECONNRESET` 重試一次，或查 Next dev server 的 keep-alive 行為（需動既有 helper，另開 change）。
-- **測驗 court-04 網高量測位置**（S1 審查）：中英都寫「柱子兩側 36 英吋」，規則書 3.B.6 是在**邊線外緣**量（網柱在邊線外），與指南 `guide.court.p3` 的 at the sidelines 不一致；需改中文，待使用者授權。
-- **S1 英文審查延後項**：`Player Roster` 與同層頁面標題大小寫不一（術語表定案）；`scoreboard.feedback.serverSwitch`「server #N」小寫（主 spec 與 `Scoreboard.en.test.tsx` 釘住）；錄影字幕 `servingDoubles`「Our serve #2」易讀成第二次發球；Oxford comma 全站不一；`localStorageUnavailable` 推測句接 so 語意略跳（R2 verify S2）。
-- **`tests/e2e/i18n/metadata.spec.ts:56` 順序相關逾時**（R2 gate）：一個 test 內 10 次導覽，單獨跑 4～5 秒，整個 i18n project 一起跑時 28～32 秒、貼近 30 秒上限（main 同樣失敗；L9 起由 3.4 秒升到 19.5 秒）。可比照 `seo.spec` 加 `test.setTimeout`，或查 dev server 何以在長序列後變慢（需動既有測試，另開 change）。
-- sitemap、robots、Open Graph 圖片與 `metadataBase`。
-- 第三種語系（架構已可容納，只需新增 `messages/<locale>.json` 與資料模組）。
-- 依瀏覽器語言自動導向（若 D2 採建議值而日後想開）。
+- ~~中文題庫既有規則簡化（L8 verify：serve-01、serve-02、score-01、score-04、「換邊發球」）~~ → 移入 R1。
 
 ## 非目標
 
