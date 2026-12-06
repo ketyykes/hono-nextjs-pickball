@@ -36,6 +36,7 @@ python3 /Users/m2_24gb/Desktop/project/mini4wd/app/scripts/heavy.py --label next
 
 - **Baseline tests**（propose 時未重跑全套單元測試，沿用 F2 合併後的已知基線；apply 1.1 實測後回填）：前端 255 檔／1538 測試、後端 29／240、核心 13／36 全綠；`pnpm -r exec tsc --noEmit` exit 0；lint 0 errors／3 warnings；`DO_NOT_TRACK=1 openspec validate --specs --strict` 0 ERROR／164 WARNING
 - **propose 時實測**（2026-12-07，HEAD `bce9ba37`，load 2.2～2.4）：`playwright test --list` **1027 tests in 51 files**；`pnpm --filter ./nextjs-pickball test --run i18n/hardcodedHan.test.ts i18n/hardcoded-han-final.test.ts` 2 檔 6 測試全綠（另於允許清單暫加 `nextjs-pickball/` 目錄項目實測過期檢查，結果見 design Context 第 6 列，實測後已還原，工作樹乾淨）；`DO_NOT_TRACK=1 openspec validate post-i18n-cleanup --strict` valid
+- **apply 1.1 實測**（2026-12-07，HEAD `4db133a3419f69de00525b6333f0ac53f1cf040b`，分支起點 `bce9ba37218023c865048c19a138e878a218f70c`，load 5.5）：`pnpm install` 後工作樹乾淨；雙鎖 `pnpm test` 前端 255／1538、後端 29／240、核心 13／36 全綠；`pnpm -r exec tsc --noEmit`、核心 `typecheck`、後端 `typecheck` 皆 exit 0；雙鎖 lint 0 errors／3 warnings；`--list` 1027 tests in 51 files（chromium、firefox、webkit、mobile-chrome、mobile-safari 各 176，i18n 85，user-data 50，recording 12）。與基線相同
 - **完成後預期值**（供 §6 對照）：單元測試檔數與測試數**皆不變**（前端 255／1538、後端 29／240、核心 13／36）——本 change 只改既有測試、不新增 it；`--list` 1027 tests in 51 files 不變
 - **Initial commit hash**：`bce9ba37218023c865048c19a138e878a218f70c`（`main` HEAD＝分支起點）
 - **Worktree path** (absolute): `/Users/m2_24gb/Desktop/project/nextjs-pickball`（主 repo，非 linked worktree）
