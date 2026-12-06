@@ -288,3 +288,8 @@ GREEN 後（verify 第 1 輪 S1）改回檔頭靜態匯入，讓 tsc 涵蓋路�
 
 - S1（SUGGESTION）proposal Changes 把承載 `generateMetadata` 的 client page 數寫成兩個，實為三個（對戰頁、參賽者頁、統計頁）→ **已修正**：改寫該句。
 - S2（SUGGESTION）Open Questions「apply 完成時，leader」一條的①②仍為待裁定語氣，未註明已於第 1 輪處理 → **已修正**：兩項行尾補括號註記，不改寫原文。
+
+### 第 4 輪（0／0／1）
+
+- S1（SUGGESTION）tasks 3.1 仍寫「不可靜態匯入」，與第 1 輪 S1 修正後的現況相反 → **已修正**：3.1 紀錄行尾補括號註記，不改寫原文。
+- （範圍外附記）`nextjs-pickball/CLAUDE.md` 對戰分配一節「兩個 page 都是 client component」實為三個，是本 change 之前留下的舊描述、不在 task 5.1 範圍，列為 F3 候選。
