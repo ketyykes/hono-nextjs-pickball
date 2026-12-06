@@ -10,6 +10,11 @@ import { generateMetadata as generateTourMetadata } from "./tour/page";
 import { generateMetadata as generateQuizMetadata } from "./quiz/page";
 import { generateMetadata as generateHealthMetadata } from "./health/page";
 import { generateMetadata as generateNotFoundMetadata } from "./not-found";
+import { generateMetadata as generateMatchmakerMetadata } from "./matchmaker/layout";
+import { generateMetadata as generateMatchmakerPlayersMetadata } from "./matchmaker/players/layout";
+import { generateMetadata as generateMatchmakerHistoryMetadata } from "./matchmaker/history/page";
+import { generateMetadata as generateMatchmakerStatsMetadata } from "./matchmaker/stats/layout";
+import { generateMetadata as generateMatchmakerDataMetadata } from "./matchmaker/data/page";
 
 type GenerateMetadata = (props: { params: Promise<{ locale: Locale }> }) => Promise<Metadata>;
 
@@ -69,7 +74,7 @@ const PAGE_CASES: readonly PageCase[] = [
 
 interface MatchmakerPageCase {
 	name: string;
-	modulePath: string;
+	generate: GenerateMetadata;
 	zhTitle: string;
 	enTitle: string;
 }
@@ -78,38 +83,35 @@ interface MatchmakerPageCase {
 const MATCHMAKER_PAGE_CASES: readonly MatchmakerPageCase[] = [
 	{
 		name: "matchmaker",
-		modulePath: "./matchmaker/layout",
+		generate: generateMatchmakerMetadata,
 		zhTitle: "對戰分配 | 匹克球指南",
 		enTitle: "Matchmaker | Pickleball Guide",
 	},
 	{
 		name: "matchmaker/players",
-		modulePath: "./matchmaker/players/layout",
+		generate: generateMatchmakerPlayersMetadata,
 		zhTitle: "參賽者名單 | 匹克球指南",
 		enTitle: "Player Roster | Pickleball Guide",
 	},
 	{
 		name: "matchmaker/history",
-		modulePath: "./matchmaker/history/page",
+		generate: generateMatchmakerHistoryMetadata,
 		zhTitle: "對戰歷史 | 匹克球指南",
 		enTitle: "Match History | Pickleball Guide",
 	},
 	{
 		name: "matchmaker/stats",
-		modulePath: "./matchmaker/stats/layout",
+		generate: generateMatchmakerStatsMetadata,
 		zhTitle: "球員統計 | 匹克球指南",
 		enTitle: "Player Stats | Pickleball Guide",
 	},
 	{
 		name: "matchmaker/data",
-		modulePath: "./matchmaker/data/page",
+		generate: generateMatchmakerDataMetadata,
 		zhTitle: "資料匯入匯出 | 匹克球指南",
 		enTitle: "Data Import & Export | Pickleball Guide",
 	},
 ];
-
-// 以變數路徑動態載入：模組尚不存在時失敗只落在該 it，不會讓整檔轉譯失敗而拖垮其他 it
-const load = (path: string) => import(/* @vite-ignore */ path);
 
 function paramsFor(locale: Locale) {
 	return { params: Promise.resolve({ locale }) };
@@ -164,13 +166,11 @@ describe("各頁 generateMetadata", () => {
 
 	it("對戰分配五頁的 generateMetadata 依語系回傳頁面標題", async () => {
 		for (const pageCase of MATCHMAKER_PAGE_CASES) {
-			const loaded = await load(pageCase.modulePath);
-			const generate = loaded.generateMetadata as GenerateMetadata;
-			const zhMetadata = await generate(paramsFor("zh-TW"));
+			const zhMetadata = await pageCase.generate(paramsFor("zh-TW"));
 			expect(zhMetadata.title, pageCase.name).toBe(pageCase.zhTitle);
 			expect(Object.keys(zhMetadata), pageCase.name).toEqual(["title"]);
 
-			const enMetadata = await generate(paramsFor("en"));
+			const enMetadata = await pageCase.generate(paramsFor("en"));
 			expect(enMetadata.title, pageCase.name).toBe(pageCase.enTitle);
 			expect(String(enMetadata.title), pageCase.name).not.toMatch(CJK_PATTERN);
 			expect(Object.keys(enMetadata), pageCase.name).toEqual(["title"]);
