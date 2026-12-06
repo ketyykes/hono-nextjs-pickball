@@ -42,8 +42,10 @@ describe("SiteNavbar 語系", () => {
 			.find((link) => !nav.contains(link));
 		expect(logo?.textContent).toBe("Pickleball Guide");
 
-		const header = container.querySelector("header");
-		expect(header?.textContent ?? "").not.toMatch(CJK_PATTERN);
+		// 語系切換鈕上的「繁體中文」是唯一允許的漢字，比對前先移除。
+		const header = container.querySelector("header")?.cloneNode(true) as HTMLElement;
+		header.querySelector("[data-locale-switcher]")?.remove();
+		expect(header.textContent ?? "").not.toMatch(CJK_PATTERN);
 	});
 
 	// regression guard：變更前沒有任何英文專用 class，加入即綠；守的是中文 class 0 變動。
