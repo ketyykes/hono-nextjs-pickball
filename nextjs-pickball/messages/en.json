@@ -248,17 +248,17 @@
     "serve": {
       "tag": "Serving Rules",
       "title": "Serve underhand, and you get only one try",
-      "p1": "Every pickleball serve must be hit <strong>underhand</strong>, and you get only one attempt; there is no second serve. A standard volley serve has three requirements: the arm must swing in an upward arc, contact must be below the waist, and the paddle head must be below the highest part of the wrist at contact.",
-      "p2": "When serving, at least one foot must be behind the baseline, and neither foot may touch the baseline or step outside the imaginary extensions of the sideline and centerline. The serve must go to the <strong>diagonally opposite service court</strong> and may not land in the Kitchen or touch the Kitchen line.",
+      "p1": "You get only one serve attempt; there is no second attempt (unlike tennis). A volley serve (hitting the ball before it bounces) must be hit <strong>underhand</strong>, which means meeting three requirements at contact: the paddle must be moving in a clear upward arc, the ball must be no higher than the waist, and the highest point of the paddle head must not be above the highest part of the wrist joint.",
+      "p2": "At the moment the serve is hit, at least one foot must be on the ground behind the baseline, neither foot may touch the baseline or the court, and neither foot may touch the ground outside the imaginary extensions of the sideline and centerline. The serve must go to the <strong>diagonally opposite service court</strong> and may not land in the Kitchen or touch the Kitchen line.",
       "tipLabel": "Beginner-friendly option",
-      "tip": "The <strong>drop serve</strong> is now a permanent legal option. Just drop the ball, let it bounce once, then hit it; none of the three swing requirements above apply, which makes serving much easier for beginners.",
+      "tip": "The <strong>drop serve</strong> is now a permanent legal option. Just drop the ball, let it bounce (as many times as you like), then hit it; none of the three requirements above apply, which makes serving much easier for beginners.",
       "p3": "<strong>Doubles serving rotation</strong> confuses many beginners. At the start of each game, only one player on the first serving team gets to serve (counted as the second server), so the score is called starting at 0-0-2. After that, each time a team wins back the serve, both partners serve in turn. The first server starts on the right, and partners swap left and right positions after each point they win.",
       "p4": "<strong>Singles</strong> is much simpler: serve from the right when your score is even and from the left when it is odd."
     },
     "scoring": {
       "tag": "Scoring",
       "title": "\"Only the serving side can score\" is the heart of pickleball scoring",
-      "p1": "Pickleball uses <strong>traditional (side-out) scoring</strong>: only the serving side can score. If the receiving side wins the rally, it only wins back the serve and scores nothing.",
+      "p1": "Pickleball uses <strong>traditional (side-out) scoring</strong>: only the serving side can score. If the receiving side wins the rally, it scores nothing and the server loses the serve: in singles, or when the second server loses a rally in doubles, it is a side out; when the first server loses a rally in doubles, the serve passes to their partner.",
       "calloutTitle": "Calling the score",
       "calloutDoubles": "<strong>Doubles</strong> uses three numbers: \"serving team's score, receiving team's score, server number (1 or 2)\"",
       "calloutExample": "For example, \"3-5-2\" means the serving team has 3, the receiving team has 5, and the second server is serving",
@@ -266,7 +266,7 @@
       "calloutRule": "The score must be called before every serve; serving without calling it is a fault.",
       "p2": "A standard game is played to <strong>11 points</strong>, and you must <strong>win by 2</strong>. Tournaments may play to 15 or 21 points, but you must still win by 2. There is no point cap: at 10-10, play continues until one side leads by 2.",
       "tipLabel": "New rule",
-      "tip": "<strong>Rally scoring</strong> has been added as an optional rule: the winner of every rally scores, but the game-winning point must still be won by the serving side. It is currently used only in some tournaments."
+      "tip": "<strong>Rally scoring</strong> has been added as an optional rule: the winner of every rally scores a point, including the game-winning point. It is a provisional rule for singles and doubles; tournament directors decide whether to use it, though some events (such as double-elimination doubles and the USA Pickleball National Championships) may not."
     },
     "fouls": {
       "tag": "Faults and Violations",
@@ -282,7 +282,7 @@
       "tag": "Kitchen Rules",
       "title": "The Kitchen isn't off-limits; you just can't volley in it",
       "p1": "<strong>The Kitchen</strong>, officially the Non-Volley Zone (NVZ), is the area that extends 7 feet from the net on each side and spans the full 20-foot width of the court. The one thing to remember: <strong>you can step into the Kitchen at any time, but you may never volley while standing in it (including touching the Kitchen line).</strong>",
-      "p2": "The <strong>momentum rule</strong> is the most overlooked trap: if you volley from outside the Kitchen but your momentum carries you into it, it is still a fault. Stricter still, there is no time limit: even if your opponent has already returned the ball, the point has been decided, or the game is over, entering the Kitchen because of the momentum from your volley is still ruled a fault.",
+      "p2": "The <strong>momentum rule</strong> is the most overlooked trap: if you volley from outside the Kitchen but your momentum carries you into it, it is still a fault. Stricter still, even if your opponent has already returned the ball or the point has been decided, entering the Kitchen before the momentum from your volley ends (before you regain your balance and control or stop moving toward the Kitchen) is still ruled a fault.",
       "p3": "If you enter the Kitchen for any reason, you must <strong>step out with both feet and touch the ground outside the Kitchen</strong> before you can volley again."
     },
     "materials": {
@@ -312,7 +312,7 @@
       "title": "Starter sets are good value, if you pick the right contents",
       "p1": "A starter set usually includes 2 paddles, 2–4 balls and 1 carry bag, and buying the set <strong>saves about 20–30%</strong> compared with buying each item separately, making it the most recommended way to get started.",
       "tipLabel": "What to look for",
-      "tip": "Choose <strong>USA Pickleball (USAPA) approved</strong> paddles (so you can play sanctioned events later), look for a paddle weight of <strong>7.3–8.4 oz</strong>, make sure the balls suit your court (indoor balls have smaller holes; outdoor balls have larger holes to resist wind), and avoid all-wood sets."
+      "tip": "Choose <strong>USA Pickleball (USAPA) approved</strong> paddles (so you can play sanctioned events later), look for a paddle weight of <strong>7.3–8.4 oz</strong>, make sure the balls suit your court (indoor balls have larger holes and are lighter and softer; outdoor balls have smaller, more numerous holes and a harder shell to handle wind), and avoid all-wood sets."
     },
     "shots": {
       "tag": "Shot Terms",

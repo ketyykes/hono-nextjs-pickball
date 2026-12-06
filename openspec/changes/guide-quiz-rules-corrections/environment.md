@@ -37,9 +37,15 @@ python3 /Users/m2_24gb/Desktop/project/mini4wd/app/scripts/heavy.py --label next
 
 ## Verification
 
-- **Baseline tests**：（apply tasks 1.1 回填：分支起點的 `pnpm test` 三組檔數／測試數、`pnpm -r exec tsc --noEmit`、lint errors／warnings、`playwright test --list` 各 project 數量、清 `.next` 後 `pnpm build` 的前端路由表、`pnpm install` 後 lockfile 是否零變動）
+- **Baseline tests**（apply tasks 1.1，2026-12-06 於分支起點 `a9d63c3b` 實測）：
+  - `pnpm install`：Done，`git status --porcelain` 為空（lockfile 零變動）
+  - 雙鎖 `pnpm test`：前端 243 檔／1492 測試、後端 29／240、核心 13／36，全綠（exit 0）
+  - `pnpm -r exec tsc --noEmit`：exit 0
+  - 雙鎖 `pnpm --dir …/nextjs-pickball lint`：0 errors／3 warnings（exit 0）
+  - `playwright test --list`：986 tests in 44 files；chromium、firefox、webkit、mobile-chrome、mobile-safari 各 173，user-data 49，recording 11，i18n 61
+  - 清 `.next` 後雙鎖 `pnpm build`：exit 0；前端路由表：`ƒ /_not-found`、`● /[locale]`（/zh-TW、/en）、`ƒ /[locale]/health`、`● /[locale]/login`、`● /[locale]/matchmaker`、`● /[locale]/matchmaker/data`、`● /[locale]/matchmaker/history`、`● /[locale]/matchmaker/players`、`● /[locale]/matchmaker/stats`、`● /[locale]/quiz`（/zh-TW/quiz、/en/quiz）、`ƒ /[locale]/scoreboard`、`● /[locale]/tour`、`ƒ /api/[[...route]]`、`ƒ Proxy (Middleware)`；24 個靜態頁
   - propose 時參考值（runbook「`main` 品質基線」，L8 合併後於 `main@fae43705`、最終 HEAD `618defe9` 實測）：前端 243 檔／1492 測試、後端 29／240、核心 13／36；E2E 986 tests（i18n 61、recording 11）；tsc 三段 exit 0；lint 0 errors／3 warnings。以 1.1 實測為準
-- **Initial commit hash**：（apply tasks 1.1 回填：分支起點的 `main` HEAD，應為本 change artifact 的 commit）
+- **Initial commit hash**：`a9d63c3bfc9d77f2ac0b7a9e25702f677827aa25`（`main` HEAD＝分支起點，「docs(openspec): R1 提案依第 2 輪審查修正」）
 - **Worktree path** (absolute): `/Users/m2_24gb/Desktop/project/nextjs-pickball`（主 repo，非 linked worktree）
 
 ## Teardown

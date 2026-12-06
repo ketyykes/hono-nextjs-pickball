@@ -53,19 +53,19 @@ export const QUESTION_BANK_EN: readonly Question[] = [
   {
     id: 'serve-01',
     type: 'multiple-choice',
-    text: 'When serving, the paddle must contact the ball below which part of the body?',
+    text: 'On a volley serve, the ball must be no higher than which part of the body when the paddle contacts it?',
     options: ['Waist', 'Shoulders', 'Chest', 'Elbow'],
     correctIndex: 0,
     explanation:
-      'Pickleball serves must be underhand, and the ball must be contacted below the waist (navel level).',
+      "On a volley serve, the ball must be no higher than the server's waist at contact; the paddle must also be moving in a clear upward arc, and the highest point of the paddle head must not be above the highest part of the wrist joint. A drop serve is exempt from all three requirements.",
   },
   {
     id: 'serve-02',
     type: 'true-false',
-    text: "When serving, both of the server's feet must be behind the baseline without touching it.",
+    text: "At the moment the serve is hit, neither of the server's feet may touch the baseline or the court.",
     correct: true,
     explanation:
-      'When serving, both feet must stay behind the baseline and must not touch or cross the baseline or the imaginary extension of the centerline until the ball is struck.',
+      'At the moment the serve is hit, at least one foot must be on the ground behind the baseline, neither foot may touch the baseline or the court, and neither foot may touch the ground outside the imaginary extensions of the sideline and centerline (touching an extension itself is legal).',
   },
   {
     id: 'serve-03',
@@ -101,7 +101,7 @@ export const QUESTION_BANK_EN: readonly Question[] = [
     ],
     correctIndex: 0,
     explanation:
-      'A serve that lands on any line of the Kitchen (Non-Volley Zone), including the Kitchen line, counts as landing in the Kitchen. It is a service fault, and the server loses the serve.',
+      "A serve that lands on any line of the Kitchen (Non-Volley Zone), including the Kitchen line, counts as landing in the Kitchen. It is a service fault, and the server loses the serve: in singles, that is a side out; in doubles, server 1's fault passes the serve to server 2, and only server 2's fault is a side out.",
   },
   // 計分規則（4 題）
   {
@@ -116,7 +116,7 @@ export const QUESTION_BANK_EN: readonly Question[] = [
     ],
     correctIndex: 0,
     explanation:
-      'In traditional (side-out) scoring, only the serving side can score. When the receiving side wins a rally, it does not score a point; at most, it earns the serve.',
+      'In traditional (side-out) scoring, only the serving side can score. When the receiving side wins a rally, it scores nothing: in singles, it is a side out; in doubles, the serve passes from server 1 to server 2, and only when server 2 loses a rally is it a side out.',
   },
   {
     id: 'score-02',
@@ -147,7 +147,7 @@ export const QUESTION_BANK_EN: readonly Question[] = [
     ],
     correctIndex: 0,
     explanation:
-      'The third number is the server number. Each team has a server 1 and a server 2: server 1 serves first, server 2 serves after server 1 loses the serve, and when server 2 also loses it, it is a side out.',
+      "The third number is the server number. After each side out, the player who should be on the right according to the team's score serves first as server 1; when the team loses a rally, the partner serves as server 2, and when server 2 loses a rally, it is a side out. At the start of each game, the first serving team gets only one server, so the score is called 0-0-2.",
   },
   // 違規與犯規（5 題）
   {
@@ -185,14 +185,14 @@ export const QUESTION_BANK_EN: readonly Question[] = [
     type: 'multiple-choice',
     text: "In doubles, where may the receiver's partner stand before the rally starts?",
     options: [
-      'Any legal position on the court',
+      'Anywhere on their side of the net, on or off the court',
       'Only in the Kitchen (Non-Volley Zone)',
       'Behind the baseline only',
       'Only in their own service court',
     ],
     correctIndex: 0,
     explanation:
-      "The receiver's partner may stand in any legal position on the court. Only the server's position is strictly regulated (behind the baseline).",
+      "Except for the server and the receiver, players may stand anywhere on their side of the net, on or off the court. The server's position is strictly regulated (behind the baseline when the serve is hit).",
   },
   {
     id: 'foul-05',
