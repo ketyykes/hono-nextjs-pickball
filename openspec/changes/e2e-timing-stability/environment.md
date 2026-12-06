@@ -34,7 +34,8 @@ python3 /Users/m2_24gb/Desktop/project/mini4wd/app/scripts/heavy.py --label next
 
 ## Verification
 
-- **Baseline tests**：待 apply 1.1 實測回填。預期值（runbook 起點基線，`main@77162282` 起產品與測試檔未變）：前端 254 檔／1535 測試、後端 29／240、核心 13／36 全綠；`pnpm -r exec tsc --noEmit` exit 0；lint 0 errors／3 warnings；`playwright test --list` 1019 tests in 50 files（propose 時已實測：chromium、firefox、webkit、mobile-chrome、mobile-safari 各 175，i18n 82，user-data 50，recording 12）
+- **Baseline tests**（apply 1.1 實測，2026-12-06，分支 HEAD `df6eef5b`，load 約 2.3）：前端 254 檔／1535 測試、後端 29／240、核心 13／36 全綠（`pnpm test` exit 0）；`pnpm -r exec tsc --noEmit` exit 0；lint 0 errors／3 warnings；`playwright test --list` 1019 tests in 50 files（chromium、firefox、webkit、mobile-chrome、mobile-safari 各 175，i18n 82，user-data 50，recording 12）；`pnpm install` 後 `git status --porcelain` 為空。與下列預期值一致。
+- **Baseline 預期值**（propose 時記錄；runbook 起點基線，`main@77162282` 起產品與測試檔未變）：前端 254 檔／1535 測試、後端 29／240、核心 13／36 全綠；`pnpm -r exec tsc --noEmit` exit 0；lint 0 errors／3 warnings；`playwright test --list` 1019 tests in 50 files（propose 時已實測：chromium、firefox、webkit、mobile-chrome、mobile-safari 各 175，i18n 82，user-data 50，recording 12）
 - **Initial commit hash**：`af56c897a7ed2df28651921061f06dcc945f1e55`（`main` HEAD＝分支起點）
 - **Worktree path** (absolute): `/Users/m2_24gb/Desktop/project/nextjs-pickball`（主 repo，非 linked worktree）
 
