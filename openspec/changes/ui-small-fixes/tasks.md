@@ -60,14 +60,20 @@ Depends on: §1
 
 Depends on: §2
 
-- [ ] 3.1 RED（真紅燈）：`nextjs-pickball/app/[locale]/metadata.test.ts` 新增 it「對戰分配五頁的 generateMetadata 依語系回傳頁面標題」與獨立的五頁案例陣列（取 `./matchmaker/layout`、`./matchmaker/players/layout`、`./matchmaker/history/page`、`./matchmaker/stats/layout`、`./matchmaker/data/page` 的 `generateMetadata`；依 design D9，模組一律在新 it 內以變數路徑動態載入（`const load = (path: string) => import(/* @vite-ignore */ path)`），不可寫檔頂靜態匯入或字串字面值的 `await import("./…")`——後兩者在模組不存在時由 Vite 轉譯階段整檔失敗（`Tests no tests`），既有三個 it 會一起消失；propose 階段已實測變數路徑寫法讓失敗只落在該 it（`Cannot find module`），存在的模組照常載入；期望值為 design「新增中英文案對照」十個字面值；`Object.keys` 恰為 `["title"]`）。既有 `PAGE_CASES` 與三個 it 不動。
+- [x] 3.1 RED（真紅燈）：`nextjs-pickball/app/[locale]/metadata.test.ts` 新增 it「對戰分配五頁的 generateMetadata 依語系回傳頁面標題」與獨立的五頁案例陣列（取 `./matchmaker/layout`、`./matchmaker/players/layout`、`./matchmaker/history/page`、`./matchmaker/stats/layout`、`./matchmaker/data/page` 的 `generateMetadata`；依 design D9，模組一律在新 it 內以變數路徑動態載入（`const load = (path: string) => import(/* @vite-ignore */ path)`），不可寫檔頂靜態匯入或字串字面值的 `await import("./…")`——後兩者在模組不存在時由 Vite 轉譯階段整檔失敗（`Tests no tests`），既有三個 it 會一起消失；propose 階段已實測變數路徑寫法讓失敗只落在該 it（`Cannot find module`），存在的模組照常載入；期望值為 design「新增中英文案對照」十個字面值；`Object.keys` 恰為 `["title"]`）。既有 `PAGE_CASES` 與三個 it 不動。
   執行該檔：新 it 必須紅（`Cannot find module` 或 `generateMetadata` 不是函式）、既有三個 it 綠；若出現 `Tests no tests` 代表寫成了靜態匯入，須改寫。記下失敗摘要。commit（`test:`）
-- [ ] 3.2 GREEN：依 design D4、D5——兩個翻譯檔在 `matchStage`、`players`、`matchmakerHistory`、`matchmakerStats`、`matchmakerData` 各加 `metaTitle`（該 namespace 第一個 key，值逐字依對照表）；
+  - 紀錄：真紅燈——新 it「對戰分配五頁的 generateMetadata 依語系回傳頁面標題」`TypeError: generate is not a function`（首例 `./matchmaker/layout` 已存在但無匯出；test-plan 允許此失敗型態），1 failed／3 passed，無 `Tests no tests`。leader 以 `git show 3c252262^:` 還原五個產品檔、移開兩個新 layout 重放，同樣 1 failed／3 passed。commit `09f598ed`
+- [x] 3.2 GREEN：依 design D4、D5——兩個翻譯檔在 `matchStage`、`players`、`matchmakerHistory`、`matchmakerStats`、`matchmakerData` 各加 `metaTitle`（該 namespace 第一個 key，值逐字依對照表）；
   `nextjs-pickball/i18n/page-metadata.ts` 的 `PageNamespace` 加入五個 namespace；`app/[locale]/matchmaker/layout.tsx` 匯出 `generateMetadata`（`"matchStage"`）；新增 `app/[locale]/matchmaker/players/layout.tsx`、`app/[locale]/matchmaker/stats/layout.tsx`（`generateMetadata` ＋ 接 `params`、`setRequestLocale(locale)`、只回傳 `children` 的 async layout；檔頭註解說明 page 是 client component 所以 metadata 放這裡）；`history/page.tsx`、`data/page.tsx` 匯出 `generateMetadata`。
   執行 `app/[locale]/metadata.test.ts`、`messages/messages.test.ts`、`i18n/page-metadata.test.ts`，以及對戰分配既有五檔 `'app/[locale]/matchmaker/page.test.tsx'`、`'app/[locale]/matchmaker/page.errors.test.tsx'`、`'app/[locale]/matchmaker/stats/page.test.tsx'`、`'app/[locale]/matchmaker/history/page.en.test.tsx'`、`'app/[locale]/matchmaker/data/page.en.test.tsx'` 皆綠（路徑含 `[` `]`，指令中須加單引號）。commit（`feat:`）
-- [ ] 3.3 regression guard：`nextjs-pickball/app/[locale]/layout.metadata.test.ts` 的 `PAGE_GENERATORS` 補五筆（名稱 `matchmaker`、`matchmaker/players`、`matchmaker/history`、`matchmaker/stats`、`matchmaker/data`）。執行該檔，加入即綠（照實寫）。commit（`test:`）
-- [ ] 3.4 E2E 驗收（合併前 gate）：依 design D8 修改 `nextjs-pickball/tests/e2e/i18n/metadata.spec.ts`——`PAGE_CASES` 補五頁（`path` 為 `/en/matchmaker…`、`enTitle` 取 `en.<namespace>.metaTitle`、`enDescription: undefined`、`zhPath`、`zhTitle` 為對照表中文值）；`test.setTimeout(240_000)`；檔頭註解補一句。test 名稱不變。不執行；tsc exit 0、ESLint 0 errors、`--list` 數量不變。commit（`test(e2e):`）
-- [ ] 3.5 REFACTOR：檢查兩個新 layout 與既有 `generateMetadata` 寫法是否一致；無壞味道註記 skipped
+  - 紀錄：`metadata.test.ts`、`messages.test.ts`、`page-metadata.test.ts` 與對戰分配既有五檔 page 測試共 8 檔 22 測試綠。commit `3c252262`
+- [x] 3.3 regression guard：`nextjs-pickball/app/[locale]/layout.metadata.test.ts` 的 `PAGE_GENERATORS` 補五筆（名稱 `matchmaker`、`matchmaker/players`、`matchmaker/history`、`matchmaker/stats`、`matchmaker/data`）。執行該檔，加入即綠（照實寫）。commit（`test:`）
+  - 紀錄：regression guard，加入即綠（2 passed）。commit `a4cb4a09`
+- [x] 3.4 E2E 驗收（合併前 gate）：依 design D8 修改 `nextjs-pickball/tests/e2e/i18n/metadata.spec.ts`——`PAGE_CASES` 補五頁（`path` 為 `/en/matchmaker…`、`enTitle` 取 `en.<namespace>.metaTitle`、`enDescription: undefined`、`zhPath`、`zhTitle` 為對照表中文值）；`test.setTimeout(240_000)`；檔頭註解補一句。test 名稱不變。不執行；tsc exit 0、ESLint 0 errors、`--list` 數量不變。commit（`test(e2e):`）
+  - 紀錄：E2E 驗收（合併前 gate），未執行、不宣稱紅燈；tsc exit 0、ESLint 0 errors；`--list` 1021 不變（該 spec 1 test）。commit `1798972f`
+  - B 組審查：Stage 1（sonnet）PASS（8 項全過）；Stage 2（opus）PASS（9 項全過，獨立 mutation 7 次全部轉紅：metaTitle 兩語系、layout／page namespace 三處、多回傳 description、多回傳 openGraph），無必修項
+- [x] 3.5 REFACTOR：檢查兩個新 layout 與既有 `generateMetadata` 寫法是否一致；無壞味道註記 skipped
+  - 紀錄：寫法一致、不抽共用工廠（Next 要求逐段匯出、單次用途）；唯一壞味道為兩個新 layout 註解第二句寫「做什麼」，改寫為原因。commit `c7f793b1`（`refactor:`，只改註解）；Stage 2（opus）PASS（diff 只有註解、內容屬實、兩檔一致、測試綠、tsc exit 0）
 
 ## 4. `/tour` 320px 寬版面（tour-experience）
 
