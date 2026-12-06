@@ -56,7 +56,12 @@ Depends on: §2
   `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball diff main -- openspec/specs openspec/schemas docs followup-runbook-f1-f4.md pnpm-lock.yaml package.json '**/package.json' nextjs-pickball/playwright.config.ts` 無輸出；
   `playwright test --list` 總數與各 project 數量與 1.1 相同；design「同模式盤點」排除項的檔案無改動
   - 紀錄（2026-12-06，leader）：numstat 恰三檔（`user-data.ts` 2／1、`metadata.spec.ts` 1／0、`tour.spec.ts` 1／1）；禁改路徑 diff 0 行；`--list` Total 1019 tests in 50 files，各 project 數量與 1.1 相同，且清單逐列與 1.1 完全一致；同模式盤點排除項的檔案皆不在 diff 內
-- [ ] 3.4 驗收（指令）：`DO_NOT_TRACK=1 openspec validate e2e-timing-stability --strict` 通過且 0 WARNING；以 openspec parser 量測 ADDED 本文 ≤ 500；Stage 1（sonnet）、Stage 2（opus）、Final（opus）結論記於本 task 後方；本檔勾選數與 `git log main..HEAD` 對得上；commit 本檔（`chore:`）
+- [x] 3.4 驗收（指令）：`DO_NOT_TRACK=1 openspec validate e2e-timing-stability --strict` 通過且 0 WARNING；以 openspec parser 量測 ADDED 本文 ≤ 500；Stage 1（sonnet）、Stage 2（opus）、Final（opus）結論記於本 task 後方；本檔勾選數與 `git log main..HEAD` 對得上；commit 本檔（`chore:`）
+  - 紀錄（2026-12-06，leader）：`openspec validate e2e-timing-stability --strict --json` valid、issues 為空（0 ERROR／0 WARNING）；`openspec show --json --deltas-only` 量得 ADDED 本文 496 字（≤ 500）。
+    Stage 1（sonnet）：APPROVED——Requirement 三點各有對應改動且數值正確、無越界、無宣稱紅燈、`--list` 各 project 數量與基線相同。
+    Stage 2（opus）：APPROVED，Critical／Important／Minor 皆無——`test.setTimeout` 位於 test 本體第一行同 `seo.spec.ts`；`maxRetries` 只出現在 `GET /api/session`，選項名稱以本機 `playwright-core` 1.60.0 型別確認；格式符合；JSDoc 對 `_sendRequestWithRetries` 與 `response.ok()` 行為描述正確。
+    Final（opus）：APPROVED，Critical／Important 無；Minor 兩項不擋合併：① proposal Impact 寫 `user-data.ts`「1 行」，實際 +2／-1（多的是 design 允許的 JSDoc 補句，2.2 已如實記錄），未改 proposal ② 實際效果待 3.5 gate 驗證，請 coordinator 記下 `metadata.spec.ts:56` 兩次秒數與兩個觀察項（`i18n/matchmaker-data.spec.ts:206`、`i18n/tour.spec.ts:303`）是否逾時。
+    勾選 9 項對應 `git log main..HEAD`：1.1 → `2fc9f771`；1.2 → `4ca9d8d3`；2.1～2.3 → `c88eeb3a`（實作）＋`818d6e6e`（勾選紀錄）；3.1～3.3 → `bf27e2ff`；3.4 → 本 commit。3.5～3.7 屬 coordinator，維持未勾
 - [ ] 3.5 E2E 驗收（合併前 gate）：coordinator 在 verify 收斂後的最新 HEAD，雙鎖、預熱後執行——
   ① **全瀏覽器 gate 全綠**（chromium、firefox、webkit 三分片、mobile-chrome、mobile-safari 三分片、i18n、user-data、recording）；
   ② **i18n project 整組連跑兩次**（`--project=i18n`）皆全過，每跑完一次即從 list reporter 該列的 `(xx.xs)` 記下 `metadata.spec.ts:56` 的秒數（不依賴事後的 `results.json`）；
