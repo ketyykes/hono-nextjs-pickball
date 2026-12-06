@@ -105,9 +105,14 @@ function createRoundInput(players: readonly Player[], format: "singles" | "doubl
 /** 核心失敗結果的共同形狀；成功結果沒有 message，不屬於樣本。 */
 type CoreResult = { readonly ok: boolean } & Partial<DescribableError>;
 
-function toSample(result: CoreResult): DescribableError {
+/**
+ * 把核心失敗結果轉成樣本；索引對應 roundSamples 的 results 陣列順序，供拋錯時定位。
+ * @param result 核心回傳的結果
+ * @param index 結果在 results 陣列中的 0 起算位置
+ */
+function toSample(result: CoreResult, index: number): DescribableError {
 	if (result.ok || result.message === undefined) {
-		throw new Error("樣本必須是核心的失敗結果");
+		throw new Error(`第 ${index} 則樣本必須是核心的失敗結果`);
 	}
 	return { message: result.message, errorCode: result.errorCode, errorParams: result.errorParams };
 }
