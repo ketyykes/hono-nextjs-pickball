@@ -15,8 +15,7 @@ import { CJK_PATTERN } from "@/tests/cjk";
 // 本檔不是資料保留測試，所以用 addInitScript 種 LocalStorage（每次導覽都會重寫，是預期行為）。
 // 種資料的值結構沿用 core-errors、matchmaker-play、matchmaker-data 三個 spec；等待一律以斷言為依據。
 //
-// 移除 script、noscript 與切換鈕後讀 body.innerText；style 不移除：innerText 本來就不含它，
-// 而移除內嵌樣式會讓畫面版面改變、連帶改變 innerText 的內容。
+// 移除切換鈕與 script、style、noscript（都不是使用者讀得到的內容）後再讀 body.innerText。
 
 const CREATED_AT = "2026-01-01T00:00:00.000Z";
 const MATCH_ID = "e2e-nocjk-match-1";
@@ -316,7 +315,7 @@ async function collectCjkHits(page: Page): Promise<string[]> {
 			};
 
 			document
-				.querySelectorAll("[data-locale-switcher], script, noscript")
+				.querySelectorAll("[data-locale-switcher], script, style, noscript")
 				.forEach((element) => element.remove());
 
 			check("document.title", document.title);
