@@ -6,7 +6,7 @@ import type { Locale } from "@/i18n/routing";
 import { pageMetadata } from "@/i18n/page-metadata";
 
 // 本區段的 page.tsx 是 client component，無法匯出 generateMetadata，所以頁面標題放在這個 layout。
-// layout 本身不輸出任何 DOM，只回傳 children。
+// 區段外框、導覽與翻譯 provider 已由上層 matchmaker/layout.tsx 提供，這層只為了承載 metadata，所以直接回傳 children。
 export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }): Promise<Metadata> {
 	const { locale } = await params;
 	return pageMetadata(locale, "players");
