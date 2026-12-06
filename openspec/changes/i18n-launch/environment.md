@@ -36,8 +36,14 @@ python3 /Users/m2_24gb/Desktop/project/mini4wd/app/scripts/heavy.py --label next
 
 ## Verification
 
-- **Baseline tests**：（待 tasks 1.1 實測回填：三個 workspace 檔數／測試數、三段型別檢查、lint errors／warnings、`playwright test --list` 各 project 條數、清 `.next` 後 `pnpm build` 的前端路由表）
-- **Initial commit hash**：（待回填：分支建立時的 `main` HEAD，須含 L4～L8 五棒的合併與封存 commit）
+- **Baseline tests**（tasks 1.1，2026-12-06，`change/i18n-launch@384227cc` 起跑；產品程式碼與 `main@8dd5d1ce` 相同）：
+  - `pnpm test`（雙鎖）：前端 245 檔／1510 tests、後端 29 檔／240 tests、核心 13 檔／36 tests，全綠
+  - 三段型別檢查：`pnpm -r exec tsc --noEmit`、`hono-pickball typecheck`、`pickball-core typecheck` 皆 exit 0
+  - `nextjs-pickball lint`（雙鎖）：0 errors、3 warnings（既有的 `_arg` 未使用等）
+  - `playwright test --list`：986 tests／44 files；chromium、firefox、webkit、mobile-chrome、mobile-safari 各 173，i18n 61，user-data 49，recording 11
+  - `pnpm install` 後 lockfile 零變動、工作樹乾淨
+  - 清 `.next` 後 `pnpm build`（雙鎖）exit 0，前端路由表：`ƒ /_not-found`、`● /[locale]`、`ƒ /[locale]/health`、`● /[locale]/login`、`● /[locale]/matchmaker`、`● /[locale]/matchmaker/{data,history,players,stats}`、`● /[locale]/quiz`、`ƒ /[locale]/scoreboard`、`● /[locale]/tour`、`ƒ /api/[[...route]]`、`ƒ Proxy (Middleware)`
+- **Initial commit hash**：`8dd5d1ce`（`main` HEAD；含 L4～L8 五棒與 R1 的合併與封存 commit）
 - **Worktree path** (absolute): `/Users/m2_24gb/Desktop/project/nextjs-pickball`（主 repo，非 linked worktree）
 
 ## Teardown
