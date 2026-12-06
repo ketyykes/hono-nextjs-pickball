@@ -56,7 +56,7 @@ async function waitForTourHydrated(page: Page): Promise<void> {
 	);
 }
 
-// 收集 console error 與未捕捉的例外；next-intl 缺翻譯時以 MISSING_MESSAGE 回報
+// 收集 console error 與未捕捉的例外；任何一則都視為失敗（缺翻譯的 MISSING_MESSAGE 也在其中）
 function collectBrowserErrors(page: Page): string[] {
 	const errors: string[] = [];
 	page.on("console", (message) => {
@@ -289,10 +289,7 @@ test("英文互動體驗可見文字不含中日韓字元且沒有缺漏翻譯",
 		expect(findCjkSnippets([text, ...ariaLabels]), "內容與 aria-label 不應含中日韓字元").toEqual([]);
 		// 提供的範圍傳錯時，stage 會顯示 tour. 開頭的 key 路徑
 		expect(text).not.toMatch(KEY_PATH_FALLBACK_PATTERN);
-		expect(
-			errors.filter((message) => message.includes("MISSING_MESSAGE")),
-			"console 不應有 MISSING_MESSAGE",
-		).toEqual([]);
+		expect(errors, "console 不應有任何錯誤或未捕捉的例外").toEqual([]);
 	});
 });
 

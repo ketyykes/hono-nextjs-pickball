@@ -47,7 +47,7 @@ async function waitForHydratedHero(page: Page): Promise<void> {
 	await expect(page.getByRole("heading", { level: 1 })).toHaveCSS("opacity", "1", { timeout: 15_000 });
 }
 
-// 收集 console error 與未捕捉的例外；next-intl 缺翻譯時以 MISSING_MESSAGE 回報
+// 收集 console error 與未捕捉的例外；任何一則都視為失敗（缺翻譯的 MISSING_MESSAGE 也在其中）
 function collectBrowserErrors(page: Page): string[] {
 	const errors: string[] = [];
 	page.on("console", (message) => {
@@ -143,10 +143,7 @@ test("英文首頁可見文字不含中日韓字元且沒有缺漏翻譯", async
 	expect(text.length, "內容文字不應是空的（避免空轉）").toBeGreaterThan(1000);
 	expect(findCjkSnippets([text, ...ariaLabels]), "內容與 aria-label 不應含中日韓字元").toEqual([]);
 	expect(text).not.toMatch(KEY_PATH_FALLBACK_PATTERN);
-	expect(
-		errors.filter((message) => message.includes("MISSING_MESSAGE")),
-		"console 不應有 MISSING_MESSAGE",
-	).toEqual([]);
+	expect(errors, "console 不應有任何錯誤或未捕捉的例外").toEqual([]);
 });
 
 test("關閉 JavaScript 時英文首頁的伺服器輸出為英文", async ({ browser }) => {
