@@ -743,5 +743,10 @@
       "incomplete": "未完成",
       "missingPlayer": "已離開名單"
     }
+  },
+  "ui": {
+    "dialog": {
+      "close": "關閉"
+    }
   }
 }

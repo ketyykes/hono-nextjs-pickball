@@ -743,5 +743,10 @@
       "incomplete": "Not finished",
       "missingPlayer": "Left the roster"
     }
+  },
+  "ui": {
+    "dialog": {
+      "close": "Close"
+    }
   }
 }
