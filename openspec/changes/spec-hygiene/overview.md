@@ -4,7 +4,7 @@
 
 修四份主 spec 的措辭：`site-navbar` 一個括註改成能唯一指出帳號入口、`backend-database` 與 `player-roster` 各一個重複的 Scenario 標題改名、`i18n` 一個頁面列舉加上「例如」。不改任何程式碼、測試或翻譯檔。
 
-**Size**: large — 影響 4 個 capability（依規則 ≥4 即 large），但 tasks 約 10 項、全部是核對與驗收指令。
+**Size**: large — 影響 4 個 capability（依規則 ≥4 即 large），但 tasks 12 項（leader 8、coordinator 4）、全部是核對與驗收指令。
 **Frontend involved**: no — 沒有介面、互動或版面變更。
 **DB schema touched**: no — 沒有 schema 或 migration 變更。
 **Data migration**: no — 不搬移資料。

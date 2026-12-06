@@ -101,8 +101,8 @@ archive 的套用順序為 RENAMED → REMOVED → MODIFIED → ADDED，暫名�
 **Choice**：MODIFIED「各頁 metadata 依語系產生」，整段複製（本文與 3 個 Scenario），只把「有自有 metadata 的頁面（`login`、…」改為「有自有 metadata 的頁面（例如 `login`、…」。Scenario「英文各頁的文件標題」與「各頁 generateMetadata 依語系回傳」不改。改後本文 **500 字**（原 497 字），未超過上限。
 
 **Rationale**：
-- 本 Requirement 的主詞是「有自有 metadata 的頁面」，規則（以 `params` 語系呼叫 `pageMetadata`、有 `metaDescription` 才輸出 `description`、不輸出 `undefined`）對 F2 的對戰分配五頁同樣成立（Context 第 3 列），括號只是代表例；加「例如」後既不排除五頁，也不必在兩條 Requirement 重複列舉。
-- 補列五頁要加約 80 字以上，本文超過 500，封存後主 spec WARNING 由 164 變 165，違反「WARNING 不增加」。而且五頁中有三頁的 `generateMetadata` 在 `layout.tsx`，括號的「的 `page.tsx`」要跟著改寫；「中文值 MUST 與變更前逐字相同」對五頁（F2 才新增的標題）也不適用，補列會帶出更多改寫。五頁的位置、回傳欄位與驗收已由「對戰分配五頁各有依語系的頁面標題」完整規範。
+- 本 Requirement 的主詞是「有自有 metadata 的頁面」，其中 `pageMetadata` 的取值規則（以 `params` 語系呼叫 `pageMetadata`、有 `metaDescription` 才輸出 `description`、不輸出 `undefined`）對 F2 的對戰分配五頁同樣成立（Context 第 3 列），括號只是代表例；加「例如」後既不排除五頁，也不必在兩條 Requirement 重複列舉。
+- 補列五頁要加約 80 字以上，本文超過 500，封存後主 spec WARNING 由 164 變 165，違反「WARNING 不增加」。而且五頁中有三頁的 `generateMetadata` 在 `layout.tsx`，括號的「的 `page.tsx`」要跟著改寫；「中文值 MUST 與變更前逐字相同」對五頁（F2 才新增的標題）也不適用，補列會帶出更多改寫。五頁的位置、回傳欄位與驗收已由「對戰分配五頁各有依語系的頁面標題」完整規範。括號內的「`page.tsx`」與「與變更前逐字相同」描述的是所列代表頁；對戰分配五頁的檔案位置與回傳欄位以「對戰分配五頁各有依語系的頁面標題」為準，兩者並存時以後者為準。
 - 兩個 Scenario 描述的是本 Requirement 原始代表頁的驗收（`metadata.test.ts` 的 `PAGE_CASES`、`metadata.spec.ts` 的同名 test），內容仍正確；五頁的 Scenario 在 F2 的 Requirement 內。
 
 **Alternatives considered**：
@@ -138,6 +138,13 @@ archive 的套用順序為 RENAMED → REMOVED → MODIFIED → ADDED，暫名�
 ## Migration Plan
 
 無資料或部署遷移；本 change 不影響部署產物。回滾即 revert 本分支的合併 commit 與封存 commit。
+
+## Verify 處置紀錄
+
+- 第 1 輪（HEAD `b265bb7c`）：0 CRITICAL／0 WARNING／3 SUGGESTION，全部處理——
+  S1 tasks 2.6 紀錄稱 D2 預演數字「未處理」：該建議已於 `b265bb7c` 修正，於 tasks 2.6 紀錄後加註；
+  S2 D5 Rationale 易讀成五頁也受「`page.tsx`」「與變更前逐字相同」約束：補一句代表頁與 F2 Requirement 的適用關係，並把「規則對五頁同樣成立」限縮為 `pageMetadata` 取值規則（spec 本文已 500 字，不改）；
+  S3 overview「tasks 約 10 項」改為「12 項（leader 8、coordinator 4）」
 
 ## Open Questions
 
