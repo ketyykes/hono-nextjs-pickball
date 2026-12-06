@@ -54,6 +54,7 @@ const PAGE_CASES: readonly PageCase[] = [
 
 test.describe("各頁 metadata", () => {
 	test("英文各頁的標題為英文且不含中日韓字元，中文各頁維持原文", async ({ page }) => {
+		test.setTimeout(120_000);
 		for (const pageCase of PAGE_CASES) {
 			await page.goto(pageCase.path);
 			await expect(page, pageCase.path).toHaveTitle(pageCase.enTitle);

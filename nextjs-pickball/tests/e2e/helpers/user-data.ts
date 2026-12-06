@@ -44,11 +44,12 @@ export function clearTestAccountUserData(): void {
 /**
  * 以傳入的 request context 目前的 session 取得預期帳號標頭。
  * 直接呼叫使用者資料 API 的 spec 必須帶上它，否則後端守衛回 401 ACCOUNT_MISMATCH。
+ * session 請求偶發連線被重設（ECONNRESET），只對此錯誤重試一次，其他錯誤與非 2xx 照常失敗。
  */
 export async function expectedUserHeaders(
 	request: APIRequestContext,
 ): Promise<Record<string, string>> {
-	const response = await request.get("/api/session");
+	const response = await request.get("/api/session", { maxRetries: 1 });
 	if (!response.ok()) {
 		throw new Error(`取得目前帳號失敗，HTTP ${response.status()}`);
 	}
