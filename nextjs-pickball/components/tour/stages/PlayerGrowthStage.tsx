@@ -64,9 +64,9 @@ export function PlayerGrowthStage() {
 
 	return (
 		<TourStage id="player-growth" ariaLabel={t("playersLabel")} stageRef={ref}>
-			<div className="flex h-full w-full items-center justify-center bg-slate-900 text-white">
-				<div className="flex flex-col items-center gap-10">
-					<h2 className="text-center text-[clamp(2rem,5vw,4rem)] font-black">
+			<div className="flex h-full w-full items-center justify-center bg-slate-900 text-white max-[375px]:px-4 max-[375px]:pb-14">
+				<div className="flex flex-col items-center gap-10 max-[375px]:gap-6">
+					<h2 className="text-center text-[clamp(2rem,5vw,4rem)] font-black max-[375px]:text-[1.75rem] max-[375px]:text-balance">
 						{t.rich("playersTitle", {
 							accent: (chunks) => <span className="text-lime-400">{chunks}</span>,
 						})}
@@ -74,7 +74,7 @@ export function PlayerGrowthStage() {
 
 					<svg
 						viewBox="0 0 800 300"
-						className="h-[300px] w-[800px] max-md:h-[200px] max-md:w-[360px]"
+						className="h-[300px] w-[800px] max-md:h-[200px] max-md:w-[360px] max-[375px]:h-[160px]! max-[375px]:w-[288px]!"
 					>
 						{/* 折線（左 0~560） */}
 						<motion.polyline

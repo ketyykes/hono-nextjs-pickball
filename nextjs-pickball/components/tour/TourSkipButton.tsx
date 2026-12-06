@@ -19,7 +19,7 @@ export function TourSkipButton() {
 		<Button
 			type="button"
 			onClick={onSkip}
-			className="fixed right-6 bottom-6 z-50 h-auto min-h-9 max-w-[calc(100vw-3rem)] whitespace-normal bg-white/10 text-white backdrop-blur hover:bg-white/20"
+			className="fixed right-6 bottom-6 z-50 h-auto min-h-9 max-w-[calc(100vw-3rem)] whitespace-normal bg-white/10 text-white backdrop-blur hover:bg-white/20 max-[375px]:right-3 max-[375px]:bottom-3"
 		>
 			{t("skip")}
 		</Button>
