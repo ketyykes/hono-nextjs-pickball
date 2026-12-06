@@ -86,6 +86,7 @@
 - `nextjs-pickball/i18n/hardcodedHan.test.ts`：刪除 `VALID_REMOVE_IN`（第 28～37 行）；it「允許清單的路徑不重複且永久項目寫明理由」第 195～197 行的 `if (item.removeIn !== null) { expect(VALID_REMOVE_IN).toContain(...) }` 改為 `expect(item.removeIn, \`${item.path} 應為永久項目\`).toBeNull()`。it 名稱不變。
 - 5 個逐 change 守門測試：把 `HARDCODED_HAN_ALLOWLIST.filter((item) => item.removeIn === "<id>")` 改為 `.filter((item) => item.removeIn !== null)`，期望值與 it 名稱不變（見「既有測試檔變動清單」）。
 - `i18n` delta：MODIFIED「允許清單的最終狀態」補一句型別規定並加一個 Scenario（由 `hardcodedHan.test.ts` 該 it 驗收）。
+- `i18n` delta：MODIFIED「寫死漢字的允許清單只減不增」——本文 `removeIn` 說明改為「一律為 `null`」、Scenario「路徑不重複且永久項目寫明理由」的 THEN 去掉 8 個 change id 列舉，其餘原文照抄（verify 第 1 輪 W1：不改則封存後主 spec 有兩個 Scenario 對同一個 it 給出矛盾的期望）；改寫後本文仍 ≤ 500 字，沒有超長 WARNING。
 
 **Rationale**：8 個 id 全部封存，聯集型別只剩誤導作用；型別收窄讓「新增非 null 的 `removeIn`」在編譯期就失敗，比執行期清單更早擋下。逐 change 測試的 `=== "<id>"` 是型別收窄的必然連動（TS2367），改為 `!== null` 的斷言集合是原斷言的超集合（沒有任何待移除項目 ⇒ 沒有待該 change 移除的項目），it 名稱敘述仍成立，不需要改名或刪 it。
 
@@ -141,7 +142,7 @@
 
 **Choice**：第 144 行「兩個 page 都是 client component，無法自包 provider，所以五頁共用這一包」改為「對戰頁、參賽者頁、統計頁三個 page 是 client component，無法自包 provider，所以五頁共用這一包」。其餘文字不動。
 
-**Rationale**：`9c4c2df5` 留下的舊描述，F2 加了 metadata 後已有三個 client page 的說法（同檔第 145 行），兩處要一致。
+**Rationale**：`9c4c2df5` 留下的舊描述；實測 `matchmaker/page.tsx`、`players/page.tsx`、`stats/page.tsx` 三個 page 檔頭有 `"use client"`（tasks 5.1），「兩個」與現況不符。
 
 **Alternatives considered**：列出全部五頁各自的 client／server 屬性：超出這一句的用途。
 
@@ -211,3 +212,11 @@
 ## Verify 處置紀錄
 
 （verify 後由 coordinator 填寫）
+
+## Verify 處置紀錄
+
+### 第 1 輪（0／1／2）
+
+- W1（WARNING）主 spec「寫死漢字的允許清單只減不增」的本文與 Scenario「路徑不重複且永久項目寫明理由」仍列舉 8 個 change id、允許 `removeIn` 非 `null`，封存後與本 change MODIFIED「允許清單的最終狀態」新 Scenario（同一個 it）矛盾 → **已修正**：delta 加 MODIFIED「寫死漢字的允許清單只減不增」，只改 `removeIn` 說明與該 THEN，本文改寫後 ≤ 500 字。D5 Alternatives 所說「該 Requirement 超過 500 字」指的是連 `{ path, removeIn, reason }` 形狀一起改寫的情形，本次只替換一句，未超長。
+- S1（SUGGESTION）delta「SHALL NOT 再列舉任何 change id」與刻意保留、名稱含 change id 的既有 it 字面衝突 → **已修正**：改為「SHALL NOT 再以 change id 篩選項目或保留有效 change id 清單（主 spec 以名稱引用的既有 it 名稱沿用）」。
+- S2（SUGGESTION）D10 Rationale 引用「同檔第 145 行」的三個 client page 說法不存在 → **已修正**：改為 tasks 5.1 的實測依據。

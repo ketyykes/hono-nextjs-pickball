@@ -31,6 +31,13 @@
 | change id 已清除 | `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball grep -n -e I18nChangeId -e VALID_REMOVE_IN -e 'removeIn === "' -- nextjs-pickball` | 無輸出 |
 | 型別 | `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball -r exec tsc --noEmit` | exit 0 |
 
+### Requirement: 寫死漢字的允許清單只減不增（MODIFIED，verify 第 1 輪 W1 補）
+
+| Test name | Scenario | Assertion | Why first | Tier |
+|-----------|----------|-----------|-----------|------|
+| 允許清單的路徑不重複且永久項目寫明理由（既有 `hardcodedHan.test.ts`，即上表第一列的同一個 it） | 路徑不重複且永久項目寫明理由（THEN 改為 `removeIn` 為 `null`） | 同上表第一列 | **regression guard**（同上表，不另改測試） | unit |
+| 允許清單沒有過期項目、本 change 已翻譯的檔案不在清單內、核心套件的項目為逐檔永久項目（既有 it，不改） | 其餘 Scenario 原文照抄 | 不變 | **regression guard** | unit |
+
 ### Requirement: 英文首頁與互動體驗頁在瀏覽器中沒有 console 錯誤（ADDED）
 
 | Test name | Scenario | Assertion | Why first | Tier |

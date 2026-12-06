@@ -27,7 +27,7 @@ propose 階段逐項查證後，10 項中 **8 項納入**、**2 項移出**（�
 
 ### Modified Capabilities
 
-- `i18n`：MODIFIED「允許清單的最終狀態」（`removeIn` 型別只允許 `null`）；ADDED「英文首頁與互動體驗頁在瀏覽器中沒有 console 錯誤」。
+- `i18n`：MODIFIED「允許清單的最終狀態」（`removeIn` 型別只允許 `null`）、MODIFIED「寫死漢字的允許清單只減不增」（`removeIn` 說明與一則 THEN 去掉 change id 列舉）；ADDED「英文首頁與互動體驗頁在瀏覽器中沒有 console 錯誤」。
 
 ## Impact
 
