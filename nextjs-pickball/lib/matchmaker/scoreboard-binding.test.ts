@@ -566,8 +566,7 @@ describe("scoreboard-binding", () => {
 
 		const result = isTargetScoreLocked(round, slots);
 
-		expect(result.locked).toBe(false);
-		expect(result.reason).toBeNull();
+		expect(result).toStrictEqual({ locked: false });
 	});
 
 	it("任一場次的計分板槽非 setup 時目標分數鎖定", () => {
@@ -580,8 +579,7 @@ describe("scoreboard-binding", () => {
 
 		const result = isTargetScoreLocked(round, slots);
 
-		expect(result.locked).toBe(true);
-		expect(result.reason).toBe("本輪已開始計分，目標分數不可更改。");
+		expect(result).toStrictEqual({ locked: true });
 	});
 
 	it("槽存在但仍為 setup 時不視為已開始計分", () => {
@@ -592,8 +590,7 @@ describe("scoreboard-binding", () => {
 
 		const result = isTargetScoreLocked(round, slots);
 
-		expect(result.locked).toBe(false);
-		expect(result.reason).toBeNull();
+		expect(result).toStrictEqual({ locked: false });
 	});
 
 	it("已有場次完成時目標分數鎖定，不論比分來源", () => {
@@ -612,8 +609,7 @@ describe("scoreboard-binding", () => {
 
 		const result = isTargetScoreLocked(round, slots);
 
-		expect(result.locked).toBe(true);
-		expect(result.reason).toBe("本輪已開始計分，目標分數不可更改。");
+		expect(result).toStrictEqual({ locked: true });
 	});
 
 	// 既有四個 lock 的 it 都只有一場或一個槽，因此
@@ -657,8 +653,7 @@ describe("scoreboard-binding", () => {
 
 		const result = isTargetScoreLocked(round, slots);
 
-		expect(result.locked).toBe(false);
-		expect(result.reason).toBeNull();
+		expect(result).toStrictEqual({ locked: false });
 	});
 
 	it("本輪場次的槽仍為 setup 時非本輪的 finished 槽不使其鎖定", () => {
@@ -670,8 +665,7 @@ describe("scoreboard-binding", () => {
 
 		const result = isTargetScoreLocked(round, slots);
 
-		expect(result.locked).toBe(false);
-		expect(result.reason).toBeNull();
+		expect(result).toStrictEqual({ locked: false });
 	});
 
 	it("本輪場次的槽已開始時仍鎖定且不受殘留槽影響", () => {
@@ -685,8 +679,7 @@ describe("scoreboard-binding", () => {
 
 		const result = isTargetScoreLocked(round, slots);
 
-		expect(result.locked).toBe(true);
-		expect(result.reason).toBe("本輪已開始計分，目標分數不可更改。");
+		expect(result).toStrictEqual({ locked: true });
 	});
 
 	it("鎖定判定以槽集合的鍵比對本輪場次而非槽內容的 matchId", () => {
@@ -714,8 +707,15 @@ describe("scoreboard-binding", () => {
 
 		const result = isTargetScoreLocked(round, slots);
 
-		expect(result.locked).toBe(true);
-		expect(result.reason).toBe("本輪已開始計分，目標分數不可更改。");
+		expect(result).toStrictEqual({ locked: true });
+	});
+
+	it("鎖定判定的回傳值只有 locked 欄位", () => {
+		const pendingRound = makeRound({ matches: [makeMatch({ id: "m1", status: "pending" })] });
+		const scoringRound = makeRound({ matches: [makeMatch({ id: "m1", status: "scoring" })] });
+
+		expect(Object.keys(isTargetScoreLocked(pendingRound, {}))).toStrictEqual(["locked"]);
+		expect(Object.keys(isTargetScoreLocked(scoringRound, {}))).toStrictEqual(["locked"]);
 	});
 
 	it("重設本輪只清除未完成場次的槽且不動獨立槽", () => {
