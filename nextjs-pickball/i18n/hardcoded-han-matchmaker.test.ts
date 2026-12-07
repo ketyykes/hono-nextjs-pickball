@@ -33,7 +33,6 @@ const TRANSLATED_PATHS = [
 const PERMANENT_LIB_PATHS = [
 	"nextjs-pickball/lib/matchmaker/round-storage.ts",
 	"nextjs-pickball/lib/matchmaker/storage.ts",
-	"nextjs-pickball/lib/matchmaker/scoreboard-binding.ts",
 ];
 
 // 與 hardcodedHan.test.ts 的 covers 同一語意：以 / 結尾為目錄前綴，否則為同路徑的單一檔案
@@ -60,7 +59,7 @@ describe("hardcodedHan 允許清單的對戰分配項目", () => {
 		expect(violations).toEqual([]);
 	});
 
-	it("matchmaker 目錄項目已收窄且 round-storage、storage 與 scoreboard-binding 為永久逐檔項目", () => {
+	it("matchmaker 目錄項目已收窄、round-storage 與 storage 為永久逐檔項目且 scoreboard-binding 不在清單內", () => {
 		const directoryItems = HARDCODED_HAN_ALLOWLIST.filter(
 			(item) =>
 				item.path === "nextjs-pickball/components/matchmaker/" ||
@@ -73,5 +72,10 @@ describe("hardcodedHan 允許清單的對戰分配項目", () => {
 			expect(items, `${path} 應恰有一個允許項目`).toHaveLength(1);
 			expect(items[0].removeIn, `${path} 應為永久項目`).toBeNull();
 		}
+
+		const scoreboardBindingItems = HARDCODED_HAN_ALLOWLIST.filter(
+			(item) => item.path === "nextjs-pickball/lib/matchmaker/scoreboard-binding.ts",
+		);
+		expect(scoreboardBindingItems).toEqual([]);
 	});
 });
