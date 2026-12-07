@@ -91,7 +91,7 @@
 | Test name | Scenario | Assertion | Why first | Tier |
 |-----------|----------|-----------|-----------|------|
 | `RoundControls.test.tsx` 全部 it（只改第 163、515～517 行註解） | — | 該檔照常全綠、測試數不變 | 不適用 TDD：只改註解 | unit |
-| `packages/pickball-core/src/matchmaker/labels.ts` JSDoc、`RoundControls.tsx:56`、`:100` 註解、`hooks/useRoundStore.ts:133-134`、`:316` 註解（後兩處依 design Open Questions 5 擴大） | — | `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/packages/pickball-core typecheck` 與根目錄 tsc exit 0；`hardcodedHan.test.ts` 綠；改動檔 ESLint 0 errors | 不適用 TDD：只改註解 | unit |
+| `packages/pickball-core/src/matchmaker/labels.ts` JSDoc、`RoundControls.tsx:56`、`:100` 註解、`hooks/useRoundStore.ts:133-134`、`:316` 註解（`RoundControls.tsx:56` 與 `useRoundStore.ts` 兩處依 design Open Questions 5 擴大） | — | `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/packages/pickball-core typecheck` 與根目錄 tsc exit 0；`hardcodedHan.test.ts` 綠；改動檔 ESLint 0 errors | 不適用 TDD：只改註解 | unit |
 
 指令驗收（記入 tasks 紀錄）：
 

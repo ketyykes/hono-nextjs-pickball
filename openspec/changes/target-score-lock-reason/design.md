@@ -119,7 +119,7 @@
 | `hardcoded-han-final.test.ts` 刪 `FINAL_PATHS` 一行；`hardcoded-han-matchmaker.test.ts` 改名並加斷言 | **真紅燈** | 2 failed：清單仍有該項 |
 | 上兩列合計 | — | 3 檔 38 測試：**11 failed／27 passed**（改動前 3 檔 37 測試全綠） |
 | GREEN：刪 `reason`、常數並同時刪允許清單項目 | — | 3 檔 38 測試全綠；`nextjs-pickball/i18n/` 整目錄＋`RoundControls*` 共 26 檔 109 測試全綠（propose 實測；apply 以 `test --run i18n/ components/matchmaker/RoundControls` 量得 25 檔 74、不加斜線 27 檔 81，差異只在 vitest 路徑過濾，皆全綠，見 tasks 2.3）；`pnpm -r exec tsc --noEmit` exit 0 |
-| 註解（`labels.ts` JSDoc、`RoundControls.tsx:56`、`:100`、`RoundControls.test.tsx`、`useRoundStore.ts`、`scoreboard-binding.ts` JSDoc；後三者見 Open Questions 5、Verify 處置紀錄） | 不適用 TDD | 只改註解；以既有測試、核心 `typecheck`、tsc 驗收 |
+| 註解（`labels.ts` JSDoc、`RoundControls.tsx:56`、`:100`、`RoundControls.test.tsx`、`useRoundStore.ts`、`scoreboard-binding.ts` JSDoc；`RoundControls.tsx:56`、`useRoundStore.ts` 見 Open Questions 5，`scoreboard-binding.ts` 第二、三段 JSDoc 見 Verify 處置紀錄第 1 輪 S2） | 不適用 TDD | 只改註解；以既有測試、核心 `typecheck`、tsc 驗收 |
 
 **GREEN 不可拆成兩步**：只刪常數、不刪清單項目時，`hardcodedHan.test.ts`「允許清單的每一項都還涵蓋含漢字的原始碼」轉紅（propose 實測 1 failed／4 passed）；只刪清單項目、不刪常數時，「原始碼中寫死的漢字都在允許清單內」會轉紅（常數仍在、已無項目涵蓋）。所以兩處 RED 先各自 commit，GREEN 在同一個 commit 一起改 `scoreboard-binding.ts` 與允許清單。
 
@@ -186,6 +186,7 @@ propose 時以 `/tmp` APFS 複本（`cp -cR`、刪 `.next`／`.open-next`）實�
   S1 D3 第 697 行「刪去的只有兩個修飾句」不精確：補列另刪的「任何」、括號 `status !== "setup"` 與 scoring 子句改寫；
   S2 `scoreboard-binding.ts` JSDoc 只引用原名 Requirement：第二、三段各加註拆出的 Requirement 名稱（只改註解）
 - 第 2 輪（HEAD `b0847b7f`）：0 CRITICAL／0 WARNING／1 SUGGESTION，已處理——S1 D6 註解列與 D7 末句未反映 Open Questions 5 與第 1 輪 S2 的註解改動：兩處補上
+- 第 3 輪（HEAD `a906f6ef`）：0 CRITICAL／0 WARNING／1 SUGGESTION，已處理——S1 design D6 註解列「後三者」與 test-plan「後兩處」點名的檔案不對：改為逐項點名
 
 ## Open Questions
 
