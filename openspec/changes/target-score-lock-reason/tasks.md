@@ -1,0 +1,72 @@
+# Tasks: target-score-lock-reason
+
+> **TDD 分層**（design「Decision D6」）：**2.1、2.2 是真紅燈**——寫完測試後先在 shell 執行並看到失敗（失敗原因須為「回傳多了 `reason`」或「清單仍有該項」，不是語法或型別錯誤），記下失敗的 it 與 failed／passed 數再 commit。其餘測試列標 **regression guard**（加入即綠，照實寫並記下執行結果）、**E2E 驗收（合併前 gate）** 或 **不適用 TDD**（只改註解）。**SHALL NOT 以改斷言、暫時改實作再改回等 mutation 方式製造或宣稱紅燈**。
+> **GREEN 只有一個（2.3）**，必須在同一個 commit 同時改 `scoreboard-binding.ts` 與允許清單：只做其中一半會讓 `hardcodedHan.test.ts` 的其中一個 it 轉紅（design D6 實測）。2.1～2.3 須在同一次派工內連續完成，不得停在紅燈。
+>
+> **實作期間不執行 E2E**（使用者指示）：leader 與所有 subagent 都不跑 `playwright test`，只做 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball exec playwright test --list` 載入檢查。E2E 由 coordinator 在合併前 gate 一次跑（4.6）。
+>
+> **重負載雙鎖**（全套 eslint、全套 vitest、build、dev server）：`/tmp/lock-fast.sh nextjspickball "<說明>"` → 取鎖後 `uptime` 確認 load < 20 →
+> `python3 /Users/m2_24gb/Desktop/project/mini4wd/app/scripts/heavy.py --label nextjspickball -- <指令>` → `/tmp/heavy-lock.sh release nextjspickball`；不得在 heavy.py 內再包 heavy.py。單檔或單目錄 vitest 不需鎖。
+>
+> **單檔測試**：`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball test --run <path>`（`--run` 前不可加 `--`）。
+>
+> **標註**：`真紅燈`；`regression guard`；`E2E 驗收（合併前 gate）`；`不適用 TDD`；`驗收（指令）`。
+>
+> **範圍**：見 proposal Impact。**不新增或升級任何相依**、無 migration、不改翻譯檔、不改 E2E、不改 `playwright.config.ts`、禁止任何遠端 CF 操作、**不 push**。
+>
+> **授權改動的既有測試**：恰為 design「既有測試檔變動清單」四檔；其他既有測試檔零修改。既有 it 名稱除 `hardcoded-han-matchmaker.test.ts` 那一個（design D5）外一律不改；新增 it 只有「鎖定判定的回傳值只有 locked 欄位」。
+> **授權改動的主 spec**：無（delta 於 archive 時同步）。
+
+## 1. 對齊與查證（leader，不寫程式碼）
+
+- [ ] 1.1 驗收（指令）：確認分支為 `change/target-score-lock-reason`、工作樹乾淨；`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball install` 後 `git status --porcelain` 仍為空；
+  雙鎖跑 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball test`（記錄三組檔數／測試數）、`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball -r exec tsc --noEmit`、`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/packages/pickball-core typecheck`、`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/hono-pickball typecheck`、雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball lint`（errors／warnings）、`playwright test --list`（總數與各 project 數量）；
+  回填 environment.md Verification（含 `git rev-parse` 的完整起點 SHA）並 commit（`chore:`）
+- [ ] 1.2 驗收（指令）：**對齊 main 與重新查證**——
+  ① `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball log --oneline 17950c40..main` 若有新 commit，以 `git diff 17950c40 main --stat` 確認未動 proposal Impact 所列檔案與三份主 spec；有動到就停下回報 coordinator；
+  ② 逐列核對 design「Context」表與「既有測試檔變動清單」的行號與原文（`scoreboard-binding.ts:227-258`；`scoreboard-binding.test.ts` 8 組斷言行；`hardcoded-han-final.test.ts:21`；`hardcoded-han-matchmaker.test.ts:36`、`:63`；`RoundControls.tsx:100`、`:104`；`RoundControls.test.tsx:163`、`:515-517`；`labels.ts:37-39`）；
+  ③ 重跑全 repo grep（排除 `openspec/changes/archive`、`docs/`、runbook）：`TARGET_SCORE_LOCKED_REASON`、`TargetScoreLockResult`、`.reason` 讀取者與 design Context 第 1 列相同；
+  ④ `DO_NOT_TRACK=1 openspec validate target-score-lock-reason --strict` valid、0 WARNING。
+  任一項不符：停下回報 coordinator，不得自行改寫修法或 delta。結果記入 design.md Open Questions 並 commit（`docs:`）
+
+## 2. 鎖定判定與允許清單（A 組）
+
+Depends on: §1
+
+- [ ] 2.1 RED（真紅燈）：依 design D6 與「既有測試檔變動清單」改 `nextjs-pickball/lib/matchmaker/scoreboard-binding.test.ts`——8 處 `expect(result.locked).toBe(X)` 與緊接的 `expect(result.reason)…` 兩行合併為 `expect(result).toStrictEqual({ locked: X })`（第 569～570、583～584、595～596、615～616、660～661、673～674、688～689、717～718 行）；在 it「重設本輪只清除未完成場次的槽且不動獨立槽」之前新增 it「鎖定判定的回傳值只有 locked 欄位」。
+  執行該檔：**預期 9 failed**（8 個改寫的 it＋新 it），其餘綠；失敗訊息須顯示多出 `reason`。tsc exit 0。記錄後 commit（`test:`）
+- [ ] 2.2 RED（真紅燈）：依 design D5，`nextjs-pickball/i18n/hardcoded-han-final.test.ts` 的 `FINAL_PATHS` 刪除第 21 行；`nextjs-pickball/i18n/hardcoded-han-matchmaker.test.ts` 的 `PERMANENT_LIB_PATHS` 刪除第 36 行、第 63 行 it 改名為「matchmaker 目錄項目已收窄、round-storage 與 storage 為永久逐檔項目且 scoreboard-binding 不在清單內」、迴圈之後加「`path` 為 `nextjs-pickball/lib/matchmaker/scoreboard-binding.ts` 的項目為 `[]`」斷言。
+  執行兩檔：**預期 2 failed**（各 1）。連同 2.1 的檔一起執行應為 3 檔 38 測試 **11 failed／27 passed**（design D6）。tsc exit 0。記錄後 commit（`test:`）
+- [ ] 2.3 GREEN：依 design D1、D5、D7，**同一個 commit** 內：`nextjs-pickball/lib/matchmaker/scoreboard-binding.ts` 刪除 `reason` 欄位與 `TARGET_SCORE_LOCKED_REASON`，回傳改為 `{ locked: … }`，`TargetScoreLockResult` 的 JSDoc 改寫；`nextjs-pickball/i18n/hardcoded-han-allowlist.ts` 刪除 `scoreboard-binding.ts` 整個項目。
+  驗收：2.1、2.2 的三檔全綠（38 測試）；`nextjs-pickball/i18n/` 整目錄、`components/matchmaker/RoundControls*` 全綠；test-plan「欄位與常數已清除」「允許清單已收窄」無輸出；tsc exit 0；改動檔 ESLint 0 errors。commit（`refactor:`）
+- [ ] 2.4 REFACTOR：檢查 `isTargetScoreLocked` 回傳寫法與 JSDoc、8 處 `toStrictEqual` 與同檔既有寫法是否一致；無壞味道註記 skipped
+
+## 3. 同步過時註解（B 組）
+
+Depends on: §2
+
+- [ ] 3.1 RED（regression guard）：執行 `nextjs-pickball/components/matchmaker/RoundControls.test.tsx`、`RoundTimerBanner.test.tsx`、`i18n/hardcodedHan.test.ts`，記下現況全綠與測試數（不改檔）
+- [ ] 3.2 GREEN（不適用 TDD，只改註解）：依 design D7 與「既有測試檔變動清單」改 `packages/pickball-core/src/matchmaker/labels.ts` 第 37～39 行 JSDoc、`nextjs-pickball/components/matchmaker/RoundControls.tsx` 第 100 行註解、`RoundControls.test.tsx` 第 163 行與第 515～517 行註解；程式碼與斷言不動（`git diff -U0` 只有註解行）。
+  3.1 的測試仍綠且數量相同；核心 `typecheck` 與根目錄 tsc exit 0；改動的前端檔 ESLint 0 errors。commit（`docs:`）
+- [ ] 3.3 REFACTOR：檢查三處註解與 delta Requirement 名稱、翻譯 key 一致；無壞味道註記 skipped
+
+## 4. 驗收
+
+Depends on: §3
+
+- [ ] 4.1 驗收（指令）：`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball -r exec tsc --noEmit`、核心與後端 `typecheck` 皆 exit 0；雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball lint` errors／warnings 與 1.1 相同
+- [ ] 4.2 驗收（指令）：雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball test` 三個 workspace 全綠；前端檔數與 1.1 相同、測試數為 1.1 **＋1**，後端與核心與 1.1 **完全相同**（依 environment.md 預期為前端 255／1539、後端 29／240、核心 13／36）
+- [ ] 4.3 驗收（指令）：`git -C /Users/m2_24gb/Desktop/project/nextjs-pickball diff main --stat -- nextjs-pickball hono-pickball packages` ⊆ proposal Impact（恰 8 檔：產品 3、`RoundControls.tsx` 註解 1、測試 4）；
+  `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball diff main -- openspec/specs openspec/schemas docs followup-runbook-f1-f4.md pnpm-lock.yaml package.json '**/package.json' nextjs-pickball/playwright.config.ts nextjs-pickball/messages nextjs-pickball/tests/e2e hono-pickball` 無輸出；
+  `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball diff main -U0 -- nextjs-pickball/i18n/hardcoded-han-allowlist.ts` 只刪 `scoreboard-binding.ts` 那一項（5 行）；`playwright test --list` 與 1.1 相同（1027 tests in 51 files）
+- [ ] 4.4 驗收（指令）：先停 dev server、`rm -rf /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball/.next`，雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball build`：路由表的 ●／ƒ 與 F3 封存 tasks 6.4 紀錄相同。紀錄路由表；build 後再清 `.next`
+- [ ] 4.5 驗收（指令）：`DO_NOT_TRACK=1 openspec validate target-score-lock-reason --strict` 通過且 0 WARNING；以 `DO_NOT_TRACK=1 openspec show target-score-lock-reason --json --deltas-only` 量測各 ADDED Requirement 本文 ≤ 500（propose 值見 design D3、D4、D5）；test-plan「delta 驗收錨點」：delta 中每個 it／test 名稱以 `git grep -F` 在對應測試檔各恰出現一次；
+  Stage 1（sonnet）、Stage 2（opus）各組結論與 Final（opus）結論記於本 task 後方；本檔勾選數與 `git log main..HEAD` 對得上；commit 本檔（`chore:`）
+- [ ] 4.6 E2E 驗收（合併前 gate，coordinator）：verify 收斂後的最新 HEAD，清 `.next`、雙鎖、預熱後執行——
+  ① **全瀏覽器 gate 全綠**（chromium、firefox、webkit 三分片、mobile-chrome、mobile-safari 三分片、i18n、user-data、recording）；
+  ② 特別確認 `tests/e2e/specs/scoreboard-binding.spec.ts`「本輪開始計分後目標分數控制項停用並說明原因」「前一輪殘留的計分板進度不鎖定新一輪的目標分數與計時設定」與 `tests/e2e/specs/match-stage.spec.ts`「目標分數 radiogroup 支援方向鍵導覽與 roving tabindex」在各瀏覽器通過；**i18n project 整組連跑兩次**皆全過；
+  ③ 依 runbook「整批完成判準」4，以兩份 APFS 複本（`main` 與最終 HEAD）各起 dev server 比對中文頁可見文字：**無差異**（測驗首題隨機、health 時間戳與延遲除外）。
+  失敗時照 F2、F3 慣例：先判斷是否為產品錯誤；疑似負載或網路造成者對失敗段重跑並以同負載輪流對照 `main` 與 HEAD。數字記入本 task 紀錄（coordinator 另寫回 runbook「各棒紀錄」）
+- [ ] 4.7 preview（coordinator，視需要）：本 change 不改路由、metadata 與 middleware，**預設不跑**；只有 4.4 路由表與 F3 紀錄不同時，才在最終 HEAD 清 `.next` 後 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball preview`（workerd）檢查 `/matchmaker`、`/en/matchmaker` 與首頁皆 200。是否執行與理由記入本 task
+- [ ] 4.8 verify（coordinator）：`/opsx:verify` 的 critical／warning／suggestion 全部處理後才封存（重跑最多四輪），各輪數字記入本 task，處置記入 design「Verify 處置紀錄」
+- [ ] 4.9 合併封存（coordinator）：合併後 archive；封存後實測 `DO_NOT_TRACK=1 openspec validate --specs --strict` **0 ERROR／162 WARNING**（design D9；不得多於 164）；`round-lifecycle`、`match-stage`、`i18n` 以 root `CLAUDE.md` 的 python 計數法回報無重複標題、皆不含「暫名」；Requirement／Scenario 數與 design D9 相同；本 change 無新增翻譯用語，術語表不追加；「狀態快照」與「各棒紀錄」更新後 commit
