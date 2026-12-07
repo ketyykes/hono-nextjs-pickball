@@ -6,7 +6,7 @@
 
 ### Requirement: 全域導航列
 
-全站共享的 fixed top header，高度 h-14（56px），z-index 110，掛在 root layout 的 `<ViewTransition>` 外側，不受路由過場動畫影響。透明態與 solid 態的配色 SHALL 與 TocBar 在首頁堆疊時形成自然視覺階序（同色系不同 alpha），避免兩條 nav 看起來像獨立的橫條切割。
+全站共享的 fixed top header，高度 h-14（56px），z-index 110，掛在文件外殼（`app/site-document.tsx`）的 `<ViewTransition>` 外側，不受路由過場動畫影響。透明態與 solid 態的配色 SHALL 與 TocBar 在首頁堆疊時形成自然視覺階序（同色系不同 alpha），避免兩條 nav 看起來像獨立的橫條切割。
 
 樣式態的判定 SHALL 以「路由是否為 `/`」表述，SHALL NOT 逐一列舉非首頁路由 —— 實作 `nextjs-pickball/components/layout/SiteNavbar.tsx` 為 `const solid = !isHome || pastHero`，任何列舉都會在新增路由時漏列（`/health` 就是如此漏掉的）。
 
@@ -30,7 +30,8 @@
 #### Scenario: 連結點擊帶 view transition
 
 - **WHEN** 使用者點擊「計分板」或「完整體驗」連結
-- **THEN** 觸發 `transitionTypes={["nav-forward"]}`；點擊「首頁」時觸發 `transitionTypes={["nav-back"]}`
+- **THEN** 觸發 `transitionTypes={["nav-forward"]}` 並播放前進過場（新內容由右滑入）；點擊「首頁」時觸發 `transitionTypes={["nav-back"]}` 並播放返回過場（由左滑入）；過場規則見 `tour-experience`「換頁過場依 transition type 播放方向性動畫」
+- **驗收**：`nextjs-pickball/tests/e2e/specs/route-view-transition.spec.ts`，test 名稱「導覽列的計分板與首頁連結播放對應方向的過場」（E2E 驗收，合併前 gate；「完整體驗」與「計分板」同屬 `SiteNavbar.tsx` `NAV_LINKS` 迴圈與同一 type 運算式，以計分板代表）
 
 #### Scenario: 診斷路由不出現在導航列
 
