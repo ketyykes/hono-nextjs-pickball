@@ -13,13 +13,13 @@
 > **每完成一個 change（合併、刪分支、或中斷）就把狀態寫回本檔並 commit**；跨 session 唯一的狀態來源就是本檔。
 > 全部完成後依「歸檔不刪除」慣例搬到 `docs/` 並於頁首標註。
 
-## 狀態快照（最後更新 2026-12-07，**F1～F4、V5 完成；V2 → V1 進行中**）
+## 狀態快照（最後更新 2026-12-07，**F1～F4、V5、V2 完成；V1 進行中**）
 
 | 項目 | 值 |
 |---|---|
 | 開工 | **已開工**：使用者 2026-12-06 以 /goal「照這裡開 openspec change」明示開工，依序 F1 → F2 → F3 → F4 |
-| 已完成 | F1 `e2e-timing-stability`（2026-12-06 合併封存）、F2 `ui-small-fixes`（2026-12-07 合併封存）、F3 `post-i18n-cleanup`（2026-12-07 合併封存）、F4 `spec-hygiene`（2026-12-07 合併封存）、V5 `target-score-lock-reason`（2026-12-07 合併封存） |
-| 進行中 | V2（中文內容勘誤）：propose；之後 V1 |
+| 已完成 | F1 `e2e-timing-stability`（2026-12-06 合併封存）、F2 `ui-small-fixes`（2026-12-07 合併封存）、F3 `post-i18n-cleanup`（2026-12-07 合併封存）、F4 `spec-hygiene`（2026-12-07 合併封存）、V5 `target-score-lock-reason`（2026-12-07 合併封存）、V2 `guide-rule-errata`（2026-12-07 合併封存） |
+| 進行中 | V1（換頁過場動畫，修程式）：propose |
 | `main` | 撰寫時比 `origin/main` 多 613 個 commit（雙語系 L1～L9 未 push）；push 由使用者決定，與本批是否開工無關 |
 | 裁決 | 2026-12-07：V1 修程式（選項 A）、V2 開 change、V5 開 change；V3、V4 暫不處理 |
 | 可直接開的 change | F1～F4（建議順序 F1 → F2 → F3 → F4，一次只開一個） |
@@ -227,6 +227,15 @@ F3 propose 實測範圍過大而移出，建議另開 `target-score-lock-reason`
 - gate：第一次 i18n 85、chromium 176 後，其餘 project 全在 globalSetup 登入逾時；重跑 mobile-chrome 自 `api-health` 起 40 failed，查出 5～7 小時前殘留 22 個 workerd／next-server（含 `/tmp/pickball-main` 複本）——kill 後全部重跑全過（firefox 163＋13、mobile-chrome 173＋3、user-data 50、recording 12、webkit 54／51／58、mobile-safari 54／51／58，第 3 片各再 58）。i18n 第 2 次 67／18 failed（對戰分配子頁未渲染，長序列後 dev server 劣化），重新預熱後第 3 次 85／85。指定三條鎖定相關 E2E 五個 project 皆過。中文可見文字只差測驗首題與 health。
 - 合併 `6175e24f`；合併後 tsc exit 0；單元前端 255／1539、後端 29／240、核心 13／36；封存後 strict 0 ERROR／162 WARNING，三份主 spec 無重複。
 
+### V2 guide-rule-errata（2026-12-07 完成）
+
+- 改動（中英同步，依 2026 USA Pickleball Official Rulebook，https://usapickleball.org/docs/rules/USAP-Official-Rulebook.pdf）：測驗 court-04 解說改為「兩側邊線處 36 英吋」（3.B.6；與 `guide.court.p3` 同用語，使用者未要求寫「外緣」，coordinator 裁決不寫）；`guide.scoring.tip` 補「此制度下報分只報兩個數字（發球方分數—接球方分數），雙打每次換邊前只有一位發球員，發球方輸掉回合即換邊發球」（14.A.3、14.A.5）；`guide.fouls.p2` 主詞改「發球員」並比照 `scoring.p1` 分述單打／雙打。runbook 原稱 R1 封存 design 有建議定稿，實際不存在，措辭為本 change 依條文撰寫。delta：`quiz`、`pickleball-guide-page` 各 MODIFIED 一條（499／498 字）。既有測試檔改 3 個（含中文首頁快照）。
+- TDD：3 個新 it 真紅燈（3 failed／18 passed）；apply 後 coordinator 依審查建議收斂 `scoring.tip` 措辭（限定拉力計分語境、英文改分號），另走一次 RED（1 failed）→ GREEN。
+- verify 四輪：0／2／1 → 0／0／1 → 0／1／0 → 0／0／0。
+- gate：i18n 84／1（`locale-switcher` 從 404 頁切換，`global-not-found` ChunkLoadError）、第 2 次 85／85；其餘全過（webkit 第 2、3 片因腳本錯誤另跑 51、58）。中文可見文字差異只有兩行勘誤、測驗首題、health。
+- **i18n 對照（使用者指示）**：同條件連跑兩次——F3 合併前 main `bce9ba37` 85／85、84／1 failed（404 頁同一 ChunkLoadError）；V2 HEAD 85／85、85／85。**404 頁 `global-not-found` chunk 偶發載入失敗在本批之前就存在**，F2、F3、V2 遇到的都是它，非迴歸。V5 的 18 failed（對戰分配子頁未渲染）未做對照，判定依據為長序列末段 dev server 劣化。
+- 合併 `245e344c`；合併後 tsc exit 0；單元前端 255／1542、後端 29／240、核心 13／36；封存後 strict 0 ERROR／162 WARNING，兩份主 spec 無重複。
+
 ## 教訓
 
 沿用 `docs/i18n-runbook-l1-l9.md`「教訓」1～18，特別是：14／15／17（清 `.next` 後要預熱、gate 偵測 webServer 逾時自動重來）、
@@ -238,3 +247,5 @@ F3 propose 實測範圍過大而移出，建議另開 `target-score-lock-reason`
 22. **dev server 卡在 Google 字型時單一 test 會跑到幾十分鐘**（F2）：log 大量 `Error while requesting resource`／`next/font: warning` 時直接中止、確認網路後清 `.next` 重跑，不要等。
 23. **openspec 改 Scenario 標題要用三步**（F4）：MODIFIED 以 Scenario 名稱比對、會拒絕「少了舊名」；改名須 RENAMED 暫名 → REMOVED → ADDED 原名，Requirement 會移到檔尾，ADDED 也會量 500 字上限。
 24. **gate 前先清光本專案所有殘留 server**（V5）：只看 :3005／:8787 不夠——比對 main 的 `/tmp/pickball-main` 複本與中斷的 run 會留下孤兒 workerd（不佔 port 但仍在 dev registry 註冊同名 Worker），症狀是 globalSetup 登入逾時或 `api-health` 起整片失敗。以 `ps` 找 `workerd|wrangler|next-server`，依 `lsof -a -p <pid> -d cwd` 路徑含 `nextjs-pickball` 或 `pickball-main` 者全數 kill。
+25. **gate 腳本的 shell 函式要用 `local` 變數**（V2）：清程序函式用了全域 `for p in …`，覆寫外層 `for p in webkit mobile-safari` 迴圈變數，後續 shard 以 PID 當 project 名執行；log 名稱出現數字（如 `5100-2`）就是這個症狀。
+26. **「i18n 連跑兩次」遇偶發失敗時，對照 main 再下結論**（V2，使用者指示）：用 APFS 複本在同條件（清 `.next`、預熱、連跑兩次不重啟）跑 main 與 HEAD；main 也失敗才判定非迴歸。
