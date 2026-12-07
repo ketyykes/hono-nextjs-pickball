@@ -224,13 +224,10 @@ export function toSubmitScoreInput(
 	};
 }
 
-/** isTargetScoreLocked 的輸出：布林值與繁體中文鎖定原因（未鎖定時為 null）。 */
+/** isTargetScoreLocked 的輸出：只有是否鎖定；畫面上的鎖定原因由元件取自翻譯檔。 */
 export interface TargetScoreLockResult {
 	readonly locked: boolean;
-	readonly reason: string | null;
 }
-
-const TARGET_SCORE_LOCKED_REASON = "本輪已開始計分，目標分數不可更改。";
 
 /**
  * 判定本輪目標分數是否已鎖定（spec「開始計分後鎖定本輪目標分數」）：
@@ -254,8 +251,7 @@ export function isTargetScoreLocked(round: Round, slots: MatchSlots): TargetScor
 		([matchId, slot]) => currentMatchIds.has(matchId) && slot.status !== "setup",
 	);
 
-	const locked = anyMatchStarted || anySlotStarted;
-	return { locked, reason: locked ? TARGET_SCORE_LOCKED_REASON : null };
+	return { locked: anyMatchStarted || anySlotStarted };
 }
 
 /**

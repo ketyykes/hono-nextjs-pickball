@@ -36,11 +36,6 @@ export const HARDCODED_HAN_ALLOWLIST: readonly HardcodedHanAllowance[] = [
 		reason: "Developer-facing console.warn diagnostics for corrupted localStorage data; never displayed",
 	},
 	{
-		path: "nextjs-pickball/lib/matchmaker/scoreboard-binding.ts",
-		removeIn: null,
-		reason: "zh-TW lock reason required by the round-lifecycle spec as isTargetScoreLocked output; the UI shows matchStage.controls.targetScoreLocked",
-	},
-	{
 		path: "nextjs-pickball/lib/matchmaker/csv-vocabulary.zh-TW.ts",
 		removeIn: null,
 		reason: "File-format vocabulary of the zh-TW CSV; import must recognize Chinese headers and gender spellings under any UI locale, so it is data rather than UI copy, like labels.ts as a zh-TW reference",
