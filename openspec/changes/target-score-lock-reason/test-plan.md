@@ -98,7 +98,7 @@
 | 檢查 | 指令 | 期望 |
 |---|---|---|
 | 欄位與常數已清除 | `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball grep -n TARGET_SCORE_LOCKED_REASON -- nextjs-pickball packages hono-pickball`；`git -C /Users/m2_24gb/Desktop/project/nextjs-pickball grep -n reason -- nextjs-pickball/lib/matchmaker/scoreboard-binding.ts nextjs-pickball/lib/matchmaker/scoreboard-binding.test.ts` | 兩者皆無輸出 |
-| 允許清單已收窄 | `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball grep -n 'lib/matchmaker/scoreboard-binding.ts' -- nextjs-pickball/i18n` | 無輸出 |
+| 允許清單已收窄 | `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball grep -n 'lib/matchmaker/scoreboard-binding.ts' -- nextjs-pickball/i18n/hardcoded-han-allowlist.ts nextjs-pickball/i18n/hardcoded-han-final.test.ts` | 無輸出（`hardcoded-han-matchmaker.test.ts` 的「不在清單內」斷言依 D5 必然含該路徑，不列入；coordinator 依 Open Questions 4 修正） |
 | 型別 | `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball -r exec tsc --noEmit` | exit 0 |
 | delta 驗收錨點 | delta 中每個「it 名稱」「test 名稱」以 `git grep -F` 在對應測試檔各恰出現一次 | 全部恰 1 次 |
 

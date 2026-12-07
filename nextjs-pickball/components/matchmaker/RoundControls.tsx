@@ -53,7 +53,7 @@ export interface RoundControlsProps {
 	onSettingsChange: (settings: RoundSettings) => void;
 	round: Round | null;
 	// 該輪各場次的計分板槽，供 isTargetScoreLocked 判定「是否已開始計分」
-	// （match-stage 的 MODIFIED「目標分數選擇器」）。
+	// （match-stage「目標分數選擇器的鎖定委派與說明」）。
 	matchSlots: MatchSlots;
 	activePlayerCount: number;
 	onGenerate: (settings: RoundSettings) => void;
