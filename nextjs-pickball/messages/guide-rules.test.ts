@@ -107,14 +107,14 @@ describe("指南規則勘誤", () => {
 
 	it("scoring.tip 拉力計分只報兩個數字且雙打換邊前只有一位發球員", () => {
 		mustInclude("zh-TW", "scoring.tip", [
-			"報分只報兩個數字（發球方分數—接球方分數）",
+			"此制度下報分只報兩個數字（發球方分數—接球方分數）",
 			"雙打每次換邊前只有一位發球員",
 			"發球方輸掉回合即換邊發球",
 		]);
 		mustInclude("en", "scoring.tip", [
-			"The score is called as two numbers (the serving side's score, then the receiving side's score)",
+			"Under rally scoring, the score is called as two numbers (the serving side's score, then the receiving side's score)",
 			"in doubles only one player serves before each side out",
-			"once the serving side loses a rally, it is a side out",
+			"side out; once the serving side loses a rally, it is a side out",
 		]);
 	});
 
