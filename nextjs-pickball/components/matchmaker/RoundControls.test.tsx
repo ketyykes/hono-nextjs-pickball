@@ -160,7 +160,7 @@ describe("RoundControls", () => {
 		const checked = radios.filter((radio) => radio.getAttribute("aria-checked") === "true");
 		expect(checked).toHaveLength(1);
 		expect(checked[0].textContent).toBe("15");
-		// 畫面顯示的是 isTargetScoreLocked 回傳的鎖定原因，而非元件自行硬寫的文案。
+		// 畫面顯示的是翻譯檔 matchStage.controls.targetScoreLocked 的鎖定原因，而非元件自行硬寫的文案。
 		expect(screen.getByText("本輪已開始計分，目標分數不可更改。")).not.toBeNull();
 	});
 
@@ -514,7 +514,7 @@ describe("RoundControls", () => {
 
 	// 鎖定與否重用 isTargetScoreLocked 的 locked 布林值（此處以
 	// 「任一場次 completed」這條件觸發），但顯示的原因文案 MUST 是 labels.ts 的
-	// ROUND_TIMER_LOCKED_REASON，而非 isTargetScoreLocked 回傳的 reason。
+	// ROUND_TIMER_LOCKED_REASON，而非目標分數的鎖定原因。
 	it("本輪已開始計分時計時控制項 disabled 並顯示鎖定原因", () => {
 		const round = buildRound({
 			timer: { durationMinutes: 10, startedAt: null },
