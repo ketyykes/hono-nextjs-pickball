@@ -177,6 +177,7 @@ update={{
 - 合併前紅綠確認（coordinator，2026-12-07，雙鎖、chromium＋i18n 兩個新 spec）：HEAD 副本只把 `site-document.tsx` 還原為 main 版——6 failed／1 passed（失敗訊息皆「3 次嘗試皆未量到預期的過場」，通過者為 regression guard「瀏覽器上一頁不播放過場」）；HEAD——7 passed。commit 進來的 E2E 檔在未修正程式上的真紅燈由此實跑確認
 - 第 1 輪（HEAD `80206d5a`）：0 CRITICAL／0 WARNING／3 SUGGESTION，全部處理——S1 site-navbar「連結點擊帶 view transition」的「完整體驗」未測：驗收行註明與計分板同屬 `NAV_LINKS` 迴圈與同一 type 運算式、以計分板代表；S2 reduced motion Requirement「方向判定 SHALL NOT 改變」測試只驗 types：本文改為「transition type SHALL NOT 改變」與測試範圍一致；S3 D6 預期紅燈數字補 project 限定
 - 第 2 輪（HEAD `f76c24dc`）：0 CRITICAL／0 WARNING／3 SUGGESTION，全部處理——S1 刪除重複的「Verify 處置紀錄」標題與佔位；S2 D3 reduced motion Requirement 字數更新為 230；S3 D6 加註紅燈已於合併前 gate 實跑確認
+- 第 3 輪（HEAD `642bfcb0`）：0 CRITICAL／0 WARNING／0 SUGGESTION，收斂
 
 ## Open Questions
 
