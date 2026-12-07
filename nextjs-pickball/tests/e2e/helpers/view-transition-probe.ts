@@ -84,7 +84,15 @@ export async function installViewTransitionProbe(page: Page): Promise<void> {
 			};
 			probe.records.push(record);
 
-			const transition = original.call(this, arg);
+			let transition: ViewTransitionLike;
+			try {
+				transition = original.call(this, arg);
+			} catch (error) {
+				// 原生呼叫同步丟例外時不會有 ready；標記完成，避免測試白等到逾時
+				record.error = String(error);
+				record.settled = true;
+				throw error;
+			}
 			transition.ready.then(
 				() => {
 					for (const animation of document.getAnimations()) {
@@ -114,11 +122,14 @@ export async function installViewTransitionProbe(page: Page): Promise<void> {
 	});
 }
 
+// 探針沒安裝（頁面上沒有 __vtProbe）是測試寫錯，直接丟錯；與「瀏覽器不支援」（supported 為 false）區分
 async function readProbe(page: Page): Promise<ProbeState> {
-	return page.evaluate(() => {
-		const probe = (window as unknown as { __vtProbe?: ProbeState }).__vtProbe;
-		return probe ? { supported: probe.supported, records: probe.records } : { supported: false, records: [] };
+	const probe = await page.evaluate(() => {
+		const state = (window as unknown as { __vtProbe?: ProbeState }).__vtProbe;
+		return state ? { supported: state.supported, records: state.records } : null;
 	});
+	if (!probe) throw new Error("頁面上沒有 __vtProbe：請在 page.goto 之前呼叫 installViewTransitionProbe");
+	return probe;
 }
 
 export async function clearRecords(page: Page): Promise<void> {
@@ -226,13 +237,20 @@ export async function expectTransition(
 		throw new MissedTransitionError(`沒有量到 vt-slide 動畫：${describeRecords(records)}`);
 	}
 	const expected = SLIDE_OFFSETS[direction];
+	let compared = 0;
 	for (const slide of matched.slides) {
 		if (slide.pseudoElement.startsWith("::view-transition-new(")) {
 			expect(slide.offset, `${slide.pseudoElement} 的 --slide-offset（${direction}）`).toBe(expected.entering);
+			compared += 1;
 		}
 		if (slide.pseudoElement.startsWith("::view-transition-old(")) {
 			expect(slide.offset, `${slide.pseudoElement} 的 --slide-offset（${direction}）`).toBe(expected.leaving);
+			compared += 1;
 		}
+	}
+	// vt-slide 動畫存在但沒有任何 new／old 偽元素可比對，代表量測前提不成立，不能零比對就通過
+	if (compared === 0) {
+		throw new Error(`vt-slide 動畫沒有可比對的 ::view-transition-new／old：${describeRecords(records)}`);
 	}
 }
 
@@ -252,7 +270,7 @@ export async function runWithRetries(attempt: () => Promise<void>): Promise<void
 				misses.push(`第 ${index} 次：${error.message}`);
 			}
 		}
-		throw new Error(`${MAX_ATTEMPTS} 次嘗試皆未啟動 view transition：\n${misses.join("\n")}`);
+		throw new Error(`${MAX_ATTEMPTS} 次嘗試皆未量到預期的過場：\n${misses.join("\n")}`);
 	} finally {
 		test.info().annotations.push({ type: "vt-attempts", description: String(attempts) });
 	}

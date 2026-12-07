@@ -18,6 +18,9 @@ const TOUR_URL = /\/tour$/;
 const HOME_URL = /\/$/;
 
 test.describe("換頁過場", () => {
+	// 最多三次嘗試，每次都含整頁載入與 hydration 等待；預設 30 秒會在判定前先逾時
+	test.describe.configure({ timeout: 90_000 });
+
 	test.beforeEach(async ({ page }) => {
 		await installViewTransitionProbe(page);
 	});
@@ -80,6 +83,7 @@ test.describe("換頁過場", () => {
 
 			await navLinks.getByRole("link", { name: zhTw.navbar.links.scoreboard, exact: true }).click();
 			await expect(page).toHaveURL(/\/scoreboard$/);
+			await expect(page.getByText(zhTw.scoreboard.teams.us, { exact: true })).toBeVisible();
 			await expectTransition(page, "nav-forward");
 
 			await clearRecords(page);
@@ -96,9 +100,17 @@ test.describe("換頁過場", () => {
 		await beginAttempt(page, "/");
 		await enterTourViaCta(page, zhTw.home.tourCta, TOUR_URL);
 
+		// 旗標只存在於目前文件；整頁重載會讓它消失，用來確認這是同文件導覽而不是重新載入
+		await page.evaluate(() => {
+			(window as unknown as { __sameDocument?: boolean }).__sameDocument = true;
+		});
 		await page.goBack();
 		await expect(page).toHaveURL(HOME_URL);
 		await expect(page.getByRole("link", { name: zhTw.home.tourCta })).toBeVisible();
+		expect(
+			await page.evaluate(() => (window as unknown as { __sameDocument?: boolean }).__sameDocument === true),
+			"上一頁應為同文件導覽，不是整頁重載",
+		).toBe(true);
 		expect(await countRecords(page), "上一頁不應啟動 view transition").toBe(0);
 	});
 
