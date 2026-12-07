@@ -234,12 +234,12 @@ export interface TargetScoreLockResult {
  * 任一場次已開始（非 `pending`）、或本輪場次的計分板槽存在且非 `"setup"`，兩者為 OR、
  * 任一成立即鎖定。
  *
- * 第二條只計入「槽集合的鍵等於本輪某場 `id`」的槽：前一輪殘留或重排時清除失敗而留下的
+ * 第二條只計入「槽集合的鍵等於本輪某場 `id`」的槽（spec「目標分數鎖定只計入本輪場次的計分板槽」）：前一輪殘留或重排時清除失敗而留下的
  * 非本輪槽，不是本輪任何場地的計分場所，計入只會讓新一輪一產生就被鎖死。比對以鍵為準而非
  * 槽內容的 `matchId` 欄位，與 `collectFinishedSubmissions` 的回填條件同一來源，
  * 避免兩處對同一個槽給出相反的「是否屬於本輪」答案。
  *
- * 第一條與 `setTargetScore`（round.ts）的拒絕條件方向 MUST 一致：該入口以
+ * 第一條與 `setTargetScore`（round.ts）的拒絕條件方向 MUST 一致（spec「目標分數鎖定判定與 setTargetScore 的拒絕條件方向一致」）：該入口以
  * `status !== "pending"` 判定是否拒絕變更，因此本判定同樣採 `!== "pending"`，
  * 而非只認 `"completed"`——spec 明文禁止「該入口拒絕但本判定未鎖」的相反方向，
  * 兩者的差集精確等於 `status === "scoring"`，故 `scoring` 場次同樣視為已開始。

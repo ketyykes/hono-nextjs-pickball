@@ -18,7 +18,7 @@
 - 允許清單刪 `scoreboard-binding.ts`，`FINAL_PATHS` 與對戰頁守門測試同步
 - `round-lifecycle`「開始計分後鎖定本輪目標分數」拆 5 條、`match-stage`「目標分數選擇器」拆 4 條
 - `i18n` 例外檔由三個改為兩個，一個 Scenario 改名
-- `labels.ts`、`RoundControls` 的過時註解
+- `labels.ts`、`RoundControls`、`useRoundStore` 的過時註解（`useRoundStore` 依 design Open Questions 5 擴大）
 
 下圖對照前後狀態（只列有改變的部分）。
 

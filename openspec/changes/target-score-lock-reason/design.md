@@ -77,7 +77,7 @@
 - 691：「MUST 顯示繁體中文說明鎖定原因（形如『…』）」改為「MUST 顯示說明鎖定原因的文字，取自翻譯檔 `matchStage.controls.targetScoreLocked`（`zh-TW` 為『…。』）」，與 `match-stage` 第 1032 行雙語系 Requirement 已規定的現況一致；英文頁顯示英文，行為不變。
 - 693：「輸出為布林值與鎖定原因」改為「輸出 MUST 為只含布林值 `locked` 的物件 `{ locked }`，SHALL NOT 附帶鎖定原因文案」並補理由；刪去「該 Requirement 於本 change 一併 MODIFIED，把鎖定條件由…放寬…」這段歷史敘述（「本 change」封存後會指錯 change），引用改為 `match-stage`「目標分數選擇器的鎖定委派與說明」。
 - 695：「經由本 capability 既有的 `setTargetScore(round, n)`（見『目標分數為每輪設定』Requirement）」去掉「本 capability 既有的」與「Requirement」字樣；規則不變。
-- 697：精簡為「本段**不**為場次 `status` 新增轉換規則：『進行中』由計分板槽表達，`"scoring"` 的產生時機仍如 M4 所載由後續 milestone 定義；場次若進入 `"scoring"`，該值 MUST 同時被納入本判定的第一條。」——原段 179 字與 695 合計會超過 500 字；刪去的只有「若實作為了對戰頁呈現而讓」與「否則兩處會對同一個狀態給出相反答案」兩個修飾句，MUST 條件不變。
+- 697：精簡為「本段**不**為場次 `status` 新增轉換規則：『進行中』由計分板槽表達，`"scoring"` 的產生時機仍如 M4 所載由後續 milestone 定義；場次若進入 `"scoring"`，該值 MUST 同時被納入本判定的第一條。」——原段 179 字與 695 合計會超過 500 字；刪去「若實作為了對戰頁呈現而讓」與「否則兩處會對同一個狀態給出相反答案」兩個修飾句，另刪「任何」與括號內的 `status !== "setup"`（原名 Requirement 的判定條件已寫明），並把 scoring 子句改寫為等義句；MUST 條件不變。
 
 兩個新 Scenario 讓新 Requirement 各有可執行的驗收：「場次為 scoring 時目標分數鎖定」這個 it 已存在（`scoreboard-binding.test.ts:708-719`），原本沒有任何 Scenario 引用，正好是「方向一致」的直接證據；「鎖定判定的回傳值只有 locked 欄位」是本 change 新增的 it（D5）。
 
@@ -178,6 +178,13 @@ propose 時以 `/tmp` APFS 複本（`cp -cR`、刪 `.next`／`.open-next`）實�
 ## Migration Plan
 
 無資料或部署遷移。合併後由使用者決定何時 push；本 change 不改後端，部署順序規則不變。回滾即 revert 本分支的合併 commit。
+
+## Verify 處置紀錄
+
+- 第 1 輪（HEAD `839ef60c`）：0 CRITICAL／1 WARNING／2 SUGGESTION，全部處理——
+  W1 範圍擴大後 environment、overview、test-plan 的範圍敘述未更新：三處補上 `useRoundStore.ts` 與 `RoundControls.tsx:56`（D7 已由 Open Questions 5 補記、execution-plan 為派工當時紀錄，不改）；
+  S1 D3 第 697 行「刪去的只有兩個修飾句」不精確：補列另刪的「任何」、括號 `status !== "setup"` 與 scoring 子句改寫；
+  S2 `scoreboard-binding.ts` JSDoc 只引用原名 Requirement：第二、三段各加註拆出的 Requirement 名稱（只改註解）
 
 ## Open Questions
 

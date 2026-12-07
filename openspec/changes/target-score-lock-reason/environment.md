@@ -58,7 +58,7 @@ git -C /Users/m2_24gb/Desktop/project/nextjs-pickball branch -d change/target-sc
 
 ## 注意事項
 
-- **無新相依、無 migration、不改翻譯檔**；改動限 proposal Impact 所列檔案（產品 3＋`RoundControls.tsx` 註解 1、測試 4）。
+- **無新相依、無 migration、不改翻譯檔**；改動限 proposal Impact 所列檔案（產品 3＋註解 2 檔（`RoundControls.tsx` 第 56、100 行、`nextjs-pickball/hooks/useRoundStore.ts`；後者由 coordinator 依 design Open Questions 5 擴大）、測試 4）。
 - 型別：`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball -r exec tsc --noEmit`（Stop hook 同款）不含 `packages/pickball-core/test/**` 與 `hono-pickball/test/**`，另跑兩者的 `typecheck`。以 exit code 為準，編輯器診斷不可信。
 - 本 change 在主 repo（非 linked worktree）進行，Stop hook 對主 worktree 的 tsc 失敗會擋下：2.1、2.2 的 RED 只讓測試轉紅、不引入型別錯誤（`result.reason` 的讀取在 2.1 一併移除），三個 commit 都必須 tsc exit 0。
 - 重負載（全套 eslint、全套 vitest、build、dev server）一律雙鎖：`/tmp/lock-fast.sh nextjspickball "<說明>"` → `uptime` 確認 load < 20 → `python3 /Users/m2_24gb/Desktop/project/mini4wd/app/scripts/heavy.py --label nextjspickball -- <指令>` → `/tmp/heavy-lock.sh release nextjspickball`。dev server 不經 heavy.py（長駐），取鎖後背景啟動、用完 kill 再釋放鎖。
