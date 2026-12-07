@@ -45,8 +45,8 @@ Depends on: §1
   驗收：2.1、2.2 的三檔全綠（38 測試）；`nextjs-pickball/i18n/` 整目錄、`components/matchmaker/RoundControls*` 全綠；test-plan「欄位與常數已清除」「允許清單已收窄」無輸出；tsc exit 0；改動檔 ESLint 0 errors。commit（`refactor:`）
   - 紀錄：commit `5395b91b`（`scoreboard-binding.ts`＋`hardcoded-han-allowlist.ts` 同一 commit；允許清單刪 5 行）。三檔 38 全綠；`test --run i18n/ components/matchmaker/RoundControls` **25 檔 74 測試**全綠（Implementer 以 `test --run i18n components/matchmaker/RoundControls` 量得 27 檔 81，全綠；design D6 propose 記錄的「26 檔 109」以現行過濾字串無法重現，差異只在 vitest 路徑過濾範圍，兩種範圍皆無失敗，全套結果見 4.2）；`git grep TARGET_SCORE_LOCKED_REASON` 與 `git grep reason`（兩個 scoreboard-binding 檔）無輸出；「允許清單已收窄」`git grep -n 'lib/matchmaker/scoreboard-binding.ts' -- nextjs-pickball/i18n` 有 1 行：`hardcoded-han-matchmaker.test.ts:77`，即 D5 要求新增的「不在清單內」斷言本身，`hardcoded-han-allowlist.ts`、`hardcoded-han-final.test.ts` 已無該路徑（驗收指令字面與 D5 衝突，見 design Open Questions 4）；tsc exit 0；5 個改動檔 ESLint 0 errors。Stage 1（sonnet）PASS 無必修；Stage 2（opus）PASS 無必修（非必修：新斷言用 `toEqual([])` 與同檔一致、不需改）
 - [x] 2.4 REFACTOR：檢查 `isTargetScoreLocked` 回傳寫法與 JSDoc、8 處 `toStrictEqual` 與同檔既有寫法是否一致；無壞味道註記 skipped
-
   - 紀錄：skipped——回傳 `return { locked: anyMatchStarted || anySlotStarted };` 已簡潔、JSDoc 符合 D7，`isTargetScoreLocked` 既有 JSDoc 未提原因；8 處 `toStrictEqual` 與新 it 的寫法（`makeRound`／`makeMatch`）與同檔既有風格一致，無壞味道（Stage 2 同結論）
+
 ## 3. 同步過時註解（B 組）
 
 Depends on: §2
