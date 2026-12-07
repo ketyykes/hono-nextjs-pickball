@@ -20,9 +20,10 @@
 
 ## 1. 對齊與查證（leader，不寫程式碼）
 
-- [ ] 1.1 驗收（指令）：確認分支為 `change/route-view-transition`、工作樹乾淨；`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball install` 後 `git status --porcelain` 仍為空；
+- [x] 1.1 驗收（指令）：確認分支為 `change/route-view-transition`、工作樹乾淨；`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball install` 後 `git status --porcelain` 仍為空；
   雙鎖跑 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball test`（記錄三組檔數／測試數）、`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball -r exec tsc --noEmit`、雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball lint`（errors／warnings）、`playwright test --list`（總數與各 project 數量）；
   回填 environment.md Verification（含 `git rev-parse` 的完整起點 SHA）並 commit（`chore:`）
+  - 紀錄：分支 `change/route-view-transition`、工作樹乾淨，起點 `768105653228996ebaf5e12c2302128949be882e`；`pnpm install` 後 porcelain 為空；:3005／:8787 無監聽；雙鎖 `pnpm test`（exit 0）前端 255／1542、後端 29／240、核心 13／36；tsc exit 0；雙鎖 lint exit 0，0 errors／3 warnings；`--list` 1027 tests in 51 files（五個瀏覽器 project 各 176、i18n 85、user-data 50、recording 12）。已回填 environment.md
 - [ ] 1.2 驗收（指令）：**對齊 main 與重新查證**——
   ① `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball log --oneline 74f09d80..main` 若有新 commit，以 `git diff 74f09d80 main --stat` 確認未動 proposal Impact 所列檔案、design「Context」列的呼叫端與 `tour-experience`、`site-navbar` 兩份主 spec；有動到就停下回報 coordinator；
   ② 核對 design「Context」的行號與現況：`site-document.tsx:40-54`（`<ViewTransition>` 只有 `enter`、`exit`、`default="none"`）、`globals.css:158-163`（過時註解）與 `:209-217`（reduced motion 區塊）、`TourSkipButton.tsx:7-9`（過時註解）；
