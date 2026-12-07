@@ -77,7 +77,7 @@ Depends on: §3
   Stage 1（sonnet）、Stage 2（opus）各組結論與 Final（opus）結論記於本 task 後方；本檔勾選數與 `git log main..HEAD` 對得上；commit 本檔（`chore:`）
   - 紀錄：`DO_NOT_TRACK=1 openspec validate target-score-lock-reason --strict` valid、exit 0、0 WARNING；`openspec show target-score-lock-reason --json --deltas-only` 量得 ADDED 本文 i18n 476；match-stage 337／453／373／254；round-lifecycle 466／329／238／324／414（皆 ≤ 500，與 design D3、D4、D5 相同）；delta 中 19 個 it／test 名稱以 `git grep -cF` 在對應測試檔各恰 1 次。
     審查結論：A 組 Stage 1（sonnet）PASS、Stage 2（opus）PASS，皆無必修；B 組 Stage 1（sonnet）PASS、Stage 2（opus）PASS，皆無必修（Stage 2 指出範圍外同型過時引用，見 design Open Questions 5）；Final（opus，HEAD `59a30374`）PASS 無必修，非必修兩點：① proposal Impact 寫「`RoundControls.tsx` 不改」，與 D7、Open Questions 2、4.3「恰 8 檔」不一致（屬 proposal 措辭，交 coordinator／verify）；② tasks 3.2 與 Open Questions 5 對「是否在 Impact 內」的說法不一致——已統一為「不在授權範圍」。
-    勾選數與 `git log main..HEAD` 對照：leader 項 1.1～4.5 共 15 項全勾；`main..HEAD` 中實作 commit `d6b13a13`（2.1）、`6af31bc8`（2.2）、`5395b91b`（2.3）、`2dd9625c`（3.2），2.4、3.3 skipped 無 commit，3.1、4.1～4.4 為紀錄 commit；4.6～4.9 為 coordinator 項未勾
+    勾選數與 `git log main..HEAD` 對照：leader 項 1.1～4.5 共 14 項全勾；`main..HEAD` 中實作 commit `d6b13a13`（2.1）、`6af31bc8`（2.2）、`5395b91b`（2.3）、`2dd9625c`（3.2），2.4、3.3 skipped 無 commit，3.1、4.1～4.4 為紀錄 commit；4.6～4.9 為 coordinator 項未勾
 - [ ] 4.6 E2E 驗收（合併前 gate，coordinator）：verify 收斂後的最新 HEAD，清 `.next`、雙鎖、預熱後執行——
   ① **全瀏覽器 gate 全綠**（chromium、firefox、webkit 三分片、mobile-chrome、mobile-safari 三分片、i18n、user-data、recording）；
   ② 特別確認 `tests/e2e/specs/scoreboard-binding.spec.ts`「本輪開始計分後目標分數控制項停用並說明原因」「前一輪殘留的計分板進度不鎖定新一輪的目標分數與計時設定」與 `tests/e2e/specs/match-stage.spec.ts`「目標分數 radiogroup 支援方向鍵導覽與 roving tabindex」在各瀏覽器通過；**i18n project 整組連跑兩次**皆全過；
