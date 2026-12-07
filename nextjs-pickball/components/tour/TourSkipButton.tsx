@@ -5,8 +5,8 @@ import { useRouter } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 
 // 右下角 fixed 「跳過 →」按鈕，導向 /#court。
-// 視為「返回完整指南」的反向動作，傳入 transitionTypes: ["nav-back"]
-// 讓 app/layout.tsx 的 <ViewTransition exit={{ "nav-back": "nav-back" }} /> 觸發反向過場。
+// 視為「返回完整指南」的反向動作，傳入 transitionTypes: ["nav-back"]，
+// 由文件外殼的 <ViewTransition> 播放返回過場。
 export function TourSkipButton() {
 	const t = useTranslations("tour");
 	const router = useRouter();
