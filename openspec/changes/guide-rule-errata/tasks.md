@@ -56,12 +56,16 @@ Depends on: §1
 
 Depends on: §2
 
-- [ ] 3.1 驗收（指令）：`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball -r exec tsc --noEmit` exit 0；雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball lint` errors／warnings 與 1.1 相同
-- [ ] 3.2 驗收（指令）：雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball test` 三個 workspace 全綠；前端檔數與 1.1 相同、測試數為 1.1 **＋3**，後端與核心與 1.1 **完全相同**（依 environment.md 預期為前端 255／1542、後端 29／240、核心 13／36）
-- [ ] 3.3 驗收（指令）：`git -C /Users/m2_24gb/Desktop/project/nextjs-pickball diff main --stat -- nextjs-pickball hono-pickball packages` 恰 7 檔（內容 4、測試 2、快照 1，見 proposal Impact）；
+- [x] 3.1 驗收（指令）：`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball -r exec tsc --noEmit` exit 0；雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball lint` errors／warnings 與 1.1 相同
+  - 紀錄：`pnpm -r exec tsc --noEmit` exit 0；雙鎖 `lint`（load 4.3）exit 0，0 errors／3 warnings，與 1.1 相同
+- [x] 3.2 驗收（指令）：雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball test` 三個 workspace 全綠；前端檔數與 1.1 相同、測試數為 1.1 **＋3**，後端與核心與 1.1 **完全相同**（依 environment.md 預期為前端 255／1542、後端 29／240、核心 13／36）
+  - 紀錄：雙鎖 `pnpm test`（load 4.4）exit 0：前端 **255 檔／1542 測試**（1.1 為 255／1539，＋3）、後端 29／240、核心 13／36（與 1.1 完全相同）
+- [x] 3.3 驗收（指令）：`git -C /Users/m2_24gb/Desktop/project/nextjs-pickball diff main --stat -- nextjs-pickball hono-pickball packages` 恰 7 檔（內容 4、測試 2、快照 1，見 proposal Impact）；
   `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball diff main -- openspec/specs openspec/schemas docs followup-runbook-f1-f4.md pnpm-lock.yaml package.json '**/package.json' nextjs-pickball/playwright.config.ts nextjs-pickball/tests/e2e hono-pickball packages` 無輸出；
   `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball diff main -U0 -- nextjs-pickball/data/quiz/questions.ts nextjs-pickball/data/quiz/questions.en.ts nextjs-pickball/messages` 恰為 design「中英對照表」六列的舊→新（各 1 行刪 1 行增，共 6／6）；`playwright test --list` 與 1.1 相同（1027 tests in 51 files）
-- [ ] 3.4 驗收（指令）：先停 dev server、`rm -rf /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball/.next`，雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball build`：路由表的 ●／ƒ 與 V5（`target-score-lock-reason`）封存 tasks 4.4 紀錄相同。紀錄路由表；build 後再清 `.next`
+  - 紀錄：`diff main --stat -- nextjs-pickball hono-pickball packages` 恰 7 檔（51 insertions、9 deletions）；禁區 pathspec 的 `diff main` 0 行；四個內容檔 `diff main -U0` 共 6 刪／6 增，恰為中英對照表六列（指令原文 pathspec `nextjs-pickball/messages` 會一併含 `guide-rules.test.ts` 的新 it，故改以四個內容檔路徑計數）；`playwright test --list` 1027 tests in 51 files，與 1.1 相同
+- [x] 3.4 驗收（指令）：先停 dev server、`rm -rf /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball/.next`，雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball build`：路由表的 ●／ƒ 與 V5（`target-score-lock-reason`）封存 tasks 4.4 紀錄相同。紀錄路由表；build 後再清 `.next`
+  - 紀錄：:3005／:8787 無 listener；依教訓 24 以 `pgrep` 找到 8 個殘留 process（09:52 啟動，早於本次 apply）——4 個 cwd 為已刪除的 `/private/tmp/pickball-main/hono-pickball`、4 個 cwd 為本 repo `hono-pickball`，皆未佔 port，逐 PID kill 後 `pgrep` 無殘留；已清 `.next`；雙鎖 build（load 5.0）exit 0，一次成功。路由表：● `/[locale]`、`/[locale]/login`、`/[locale]/matchmaker`、`/[locale]/matchmaker/data`、`/[locale]/matchmaker/history`、`/[locale]/matchmaker/players`、`/[locale]/matchmaker/stats`、`/[locale]/quiz`、`/[locale]/tour`（各含 `/zh-TW/…`、`/en/…`）；ƒ `/_not-found`、`/[locale]/health`、`/[locale]/scoreboard`、`/api/[[...route]]`、`Proxy (Middleware)`——與 V5 封存 tasks 4.4 紀錄完全相同，3.7 preview 依規則預設不需跑。build 後已清 `.next`，porcelain 空
 - [ ] 3.5 驗收（指令）：`DO_NOT_TRACK=1 openspec validate guide-rule-errata --strict` 通過且 0 WARNING；以 `DO_NOT_TRACK=1 openspec show guide-rule-errata --json --deltas-only` 量測兩條 MODIFIED 本文 ≤ 500（propose 值 `quiz` 499、`pickleball-guide-page` 498，design D2）；delta 中每個 it 名稱以 `git grep -cF` 在對應測試檔各恰 1 次；
   Stage 1（sonnet）、Stage 2（opus）結論與 Final（opus）結論記於本 task 後方；本檔勾選數與 `git log main..HEAD` 對得上；commit 本檔（`chore:`）
 - [ ] 3.6 E2E 驗收（合併前 gate，coordinator）：verify 收斂後的最新 HEAD，依 runbook 教訓 24 清光殘留 server、清 `.next`、雙鎖、預熱後執行——
