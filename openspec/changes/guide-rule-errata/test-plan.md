@@ -23,7 +23,7 @@
 
 | Test name | Scenario | Assertion | Why first | Tier |
 |-----------|----------|-----------|-----------|------|
-| `scoring.tip 拉力計分只報兩個數字且雙打換邊前只有一位發球員`（`messages/guide-rules.test.ts`，新增） | 計分敘述正確 | 中文含「報分只報兩個數字（發球方分數—接球方分數）」「雙打每次換邊前只有一位發球員」「發球方輸掉回合即換邊發球」；英文含 `The score is called as two numbers (the serving side's score, then the receiving side's score)`、`in doubles only one player serves before each side out`、`once the serving side loses a rally, it is a side out` | 真紅燈（HEAD 兩語系皆無這兩點） | unit |
+| `scoring.tip 拉力計分只報兩個數字且雙打換邊前只有一位發球員`（`messages/guide-rules.test.ts`，新增） | 計分敘述正確 | 中文含「此制度下報分只報兩個數字（發球方分數—接球方分數）」「雙打每次換邊前只有一位發球員」「發球方輸掉回合即換邊發球」；英文含 `The score is called as two numbers (the serving side's score, then the receiving side's score)`、`in doubles only one player serves before each side out`、`once the serving side loses a rally, it is a side out` | 真紅燈（HEAD 兩語系皆無這兩點） | unit |
 | `scoring.tip 拉力計分的決勝分不限發球方且屬暫行規則`（既有，不改） | 計分敘述正確 | R1 片段（「決勝分也不例外」「暫行規則」…、`provisional rule` …）仍在 | regression guard（GREEN 後照綠＝既有句保留） | unit |
 | `scoring.p1 接球方贏得回合不得分且結果依單打與雙打發球員而定`（既有，不改） | 計分敘述正確 | 同主 spec | regression guard（不改，照綠） | unit |
 | `fouls.p2 發球方犯規時由發球員失去發球權`（`messages/guide-rules.test.ts`，新增） | 犯規後果敘述正確 | 中文含「發球方犯規時，發球員失去發球權」「單打的發球員或雙打的第二發球員即換邊發球」「雙打的第一發球員則換隊友發球」「接球方犯規則發球方得一分」，不含「發球方犯規則失去發球權」「換下一位發球員」；英文含 `if the serving side faults, the server loses the serve`、`when the second server is serving in doubles, it is a side out`、`the serve passes to their partner`、`if the receiving side faults, the serving side scores a point`，不含 `it loses the serve`、`the serve passes to the next server` | 真紅燈（HEAD 為「發球方犯規則失去發球權」與 `it loses the serve`） | unit |

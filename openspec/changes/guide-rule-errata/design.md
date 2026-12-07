@@ -66,8 +66,8 @@
 
 | | 現有原文 | 定稿 |
 |---|---|---|
-| 中文 `zh-TW.json:269` | 新增了<strong>拉力計分法（Rally Scoring）</strong>作為選擇性規則，每回合勝方皆可得分，決勝分也不例外。此制度屬暫行規則，單打與雙打皆可採用；錦標賽由主辦單位決定是否採用（部分賽事不得採用，例如雙敗淘汰制的雙打與 USA Pickleball 全國錦標賽）。 | 新增了<strong>拉力計分法（Rally Scoring）</strong>作為選擇性規則，每回合勝方皆可得分，決勝分也不例外；報分只報兩個數字（發球方分數—接球方分數），雙打每次換邊前只有一位發球員，發球方輸掉回合即換邊發球。此制度屬暫行規則，單打與雙打皆可採用；錦標賽由主辦單位決定是否採用（部分賽事不得採用，例如雙敗淘汰制的雙打與 USA Pickleball 全國錦標賽）。 |
-| 英文 `en.json:269` | `<strong>Rally scoring</strong> has been added as an optional rule: the winner of every rally scores a point, including the game-winning point. It is a provisional rule for singles and doubles; tournament directors decide whether to use it, though it is not allowed in some events (such as double-elimination doubles and the USA Pickleball National Championships).` | `<strong>Rally scoring</strong> has been added as an optional rule: the winner of every rally scores a point, including the game-winning point. The score is called as two numbers (the serving side's score, then the receiving side's score), and in doubles only one player serves before each side out: once the serving side loses a rally, it is a side out. It is a provisional rule for singles and doubles; tournament directors decide whether to use it, though it is not allowed in some events (such as double-elimination doubles and the USA Pickleball National Championships).` |
+| 中文 `zh-TW.json:269` | 新增了<strong>拉力計分法（Rally Scoring）</strong>作為選擇性規則，每回合勝方皆可得分，決勝分也不例外。此制度屬暫行規則，單打與雙打皆可採用；錦標賽由主辦單位決定是否採用（部分賽事不得採用，例如雙敗淘汰制的雙打與 USA Pickleball 全國錦標賽）。 | 新增了<strong>拉力計分法（Rally Scoring）</strong>作為選擇性規則，每回合勝方皆可得分，決勝分也不例外；此制度下報分只報兩個數字（發球方分數—接球方分數），雙打每次換邊前只有一位發球員，發球方輸掉回合即換邊發球。此制度屬暫行規則，單打與雙打皆可採用；錦標賽由主辦單位決定是否採用（部分賽事不得採用，例如雙敗淘汰制的雙打與 USA Pickleball 全國錦標賽）。 |
+| 英文 `en.json:269` | `<strong>Rally scoring</strong> has been added as an optional rule: the winner of every rally scores a point, including the game-winning point. It is a provisional rule for singles and doubles; tournament directors decide whether to use it, though it is not allowed in some events (such as double-elimination doubles and the USA Pickleball National Championships).` | `<strong>Rally scoring</strong> has been added as an optional rule: the winner of every rally scores a point, including the game-winning point. Under rally scoring, the score is called as two numbers (the serving side's score, then the receiving side's score), and in doubles only one player serves before each side out; once the serving side loses a rally, it is a side out. It is a provisional rule for singles and doubles; tournament directors decide whether to use it, though it is not allowed in some events (such as double-elimination doubles and the USA Pickleball National Championships).` |
 
 （英文值以反引號包住，避免 `<strong>` 被當成 HTML；反引號本身不是值的一部分。）
 
@@ -135,7 +135,7 @@
 
 **Choice**：比照 R1。GREEN（tasks 2.2）改完四個內容檔後，單檔跑 `app/[locale]/page.zh-text.test.tsx` 貼出快照不符的失敗；以 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball test --run "app/[locale]/page.zh-text.test.tsx" -u` 更新，再不帶 `-u` 跑一次確認綠燈；接著以 python 取 `git show HEAD:nextjs-pickball/app/[locale]/__snapshots__/page.zh-text.test.tsx.snap`，把下列兩組舊字串（已去 `<strong>`）逐一替換為新字串，每組舊字串在舊快照**恰好出現 2 次**，替換結果 MUST 與新快照**完全相同**：
 
-1. 「決勝分也不例外。此制度屬暫行規則」→「決勝分也不例外；報分只報兩個數字（發球方分數—接球方分數），雙打每次換邊前只有一位發球員，發球方輸掉回合即換邊發球。此制度屬暫行規則」
+1. 「決勝分也不例外。此制度屬暫行規則」→「決勝分也不例外；此制度下報分只報兩個數字（發球方分數—接球方分數），雙打每次換邊前只有一位發球員，發球方輸掉回合即換邊發球。此制度屬暫行規則」
 2. 「犯規後果：發球方犯規則失去發球權（雙打中換下一位發球員，或換邊）；接球方犯規則發球方得一分。」→「犯規後果：發球方犯規時，發球員失去發球權（單打的發球員或雙打的第二發球員即換邊發球，雙打的第一發球員則換隊友發球）；接球方犯規則發球方得一分。」
 
 propose 實測：兩組各出現 2 次，替換結果與 `-u` 後的新快照完全相同（`mechanical match: True`）；`emphasis`（含 `strong:拉力計分法（Rally Scoring）`）與 `ariaLabels` 無差異。
@@ -175,7 +175,7 @@ propose 實測：兩組各出現 2 次，替換結果與 `-u` 後的新快照完
 | it 名稱 | 中文 | 英文 |
 |---|---|---|
 | court-04 球網兩側高度在邊線處量測 | 解說 includes「兩側邊線處高度為 36 英吋」；excludes「柱子」 | 解說 includes `36 inches (91.44 cm) at the sidelines`；excludes `at the posts` |
-| scoring.tip 拉力計分只報兩個數字且雙打換邊前只有一位發球員 | includes「報分只報兩個數字（發球方分數—接球方分數）」「雙打每次換邊前只有一位發球員」「發球方輸掉回合即換邊發球」 | includes `The score is called as two numbers (the serving side's score, then the receiving side's score)`、`in doubles only one player serves before each side out`、`once the serving side loses a rally, it is a side out` |
+| scoring.tip 拉力計分只報兩個數字且雙打換邊前只有一位發球員 | includes「此制度下報分只報兩個數字（發球方分數—接球方分數）」「雙打每次換邊前只有一位發球員」「發球方輸掉回合即換邊發球」 | includes `The score is called as two numbers (the serving side's score, then the receiving side's score)`、`in doubles only one player serves before each side out`、`once the serving side loses a rally, it is a side out` |
 | fouls.p2 發球方犯規時由發球員失去發球權 | includes「發球方犯規時，發球員失去發球權」「單打的發球員或雙打的第二發球員即換邊發球」「雙打的第一發球員則換隊友發球」「接球方犯規則發球方得一分」（守門）；excludes「發球方犯規則失去發球權」「換下一位發球員」 | includes `if the serving side faults, the server loses the serve`、`when the second server is serving in doubles, it is a side out`、`the serve passes to their partner`、`if the receiving side faults, the serving side scores a point`（守門）；excludes `it loses the serve`、`the serve passes to the next server` |
 
 寫法沿用各檔既有 helper（`getMultipleChoice`、`mustInclude`、`mustExclude`）與格式（`questions.rules.test.ts` 兩格空白、單引號、無分號；`guide-rules.test.ts` tab、雙引號、分號）。`scoring.tip` 新 it 不重複排除既有 it 已排除的片段。
@@ -190,6 +190,10 @@ propose 實測：兩組各出現 2 次，替換結果與 `-u` 後的新快照完
 ## Migration Plan
 
 無資料或結構遷移。回滾：revert 本 change 的 GREEN commit 即恢復原文字與快照。
+
+## Verify 處置紀錄
+
+- verify 前（coordinator，依 apply 審查低嚴重度建議）：`scoring.tip` 的報分句緊接 `calloutDoubles`「三個數字」之後易混淆，中文改為「此制度下報分只報兩個數字」、英文前加「Under rally scoring,」；英文「before each side out: once…」冒號讓通則句讀似只講雙打，改為分號（中文原為逗號，語意即通則）。先改 `guide-rules.test.ts` 片段並見紅燈（1 failed：缺「此制度下…」），再改兩個翻譯檔與中文首頁快照（機械比對：舊快照「決勝分也不例外；報分」2 處替換為「…；此制度下報分」後與新快照完全相同）
 
 ## Open Questions
 
