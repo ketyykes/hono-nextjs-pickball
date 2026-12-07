@@ -51,10 +51,13 @@ Depends on: §1
 
 Depends on: §2
 
-- [ ] 3.1 RED（regression guard）：執行 `nextjs-pickball/components/matchmaker/RoundControls.test.tsx`、`RoundTimerBanner.test.tsx`、`i18n/hardcodedHan.test.ts`，記下現況全綠與測試數（不改檔）
-- [ ] 3.2 GREEN（不適用 TDD，只改註解）：依 design D7 與「既有測試檔變動清單」改 `packages/pickball-core/src/matchmaker/labels.ts` 第 37～39 行 JSDoc、`nextjs-pickball/components/matchmaker/RoundControls.tsx` 第 100 行註解、`RoundControls.test.tsx` 第 163 行與第 515～517 行註解；程式碼與斷言不動（`git diff -U0` 只有註解行）。
+- [x] 3.1 RED（regression guard）：執行 `nextjs-pickball/components/matchmaker/RoundControls.test.tsx`、`RoundTimerBanner.test.tsx`、`i18n/hardcodedHan.test.ts`，記下現況全綠與測試數（不改檔）
+  - 紀錄：regression guard（不改檔，現況即綠）。`pnpm --dir …/nextjs-pickball test --run components/matchmaker/RoundControls.test.tsx components/matchmaker/RoundTimerBanner.test.tsx i18n/hardcodedHan.test.ts`：3 檔 39 測試全綠（GREEN `5395b91b` 之後、改註解之前）
+- [x] 3.2 GREEN（不適用 TDD，只改註解）：依 design D7 與「既有測試檔變動清單」改 `packages/pickball-core/src/matchmaker/labels.ts` 第 37～39 行 JSDoc、`nextjs-pickball/components/matchmaker/RoundControls.tsx` 第 100 行註解、`RoundControls.test.tsx` 第 163 行與第 515～517 行註解；程式碼與斷言不動（`git diff -U0` 只有註解行）。
   3.1 的測試仍綠且數量相同；核心 `typecheck` 與根目錄 tsc exit 0；改動的前端檔 ESLint 0 errors。commit（`docs:`）
-- [ ] 3.3 REFACTOR：檢查三處註解與 delta Requirement 名稱、翻譯 key 一致；無壞味道註記 skipped
+  - 紀錄：commit `2dd9625c`（Implementer，sonnet），3 檔 +5／−5，`git show -U0` 全為註解行（`labels.ts` 依 D7 用字，僅重新分配斷行）；3.1 指令重跑 3 檔 39 全綠；核心 `typecheck` exit 0、`pnpm -r exec tsc --noEmit` exit 0；`eslint RoundControls.tsx RoundControls.test.tsx` 0 errors。Stage 1（sonnet）PASS 無必修；Stage 2（opus）PASS 無必修。審查另指出 `RoundControls.tsx:55-56`、`hooks/useRoundStore.ts:132-134`、`:316` 仍以「match-stage 的 MODIFIED「目標分數選擇器」」指稱鎖定委派與 setTargetScore 委派，封存後會指錯 Requirement；三處不在 proposal Impact，未改，交 coordinator（design Open Questions 5）
+- [x] 3.3 REFACTOR：檢查三處註解與 delta Requirement 名稱、翻譯 key 一致；無壞味道註記 skipped
+  - 紀錄：skipped——三處註解引用的 Requirement「目標分數選擇器的鎖定委派與說明」存在於 match-stage delta；`matchStage.controls.targetScoreLocked`（zh-TW.json 第 490 行「本輪已開始計分，目標分數不可更改。」）與 `timerLocked` 與 JSDoc 敘述一致；無壞味道
 
 ## 4. 驗收
 
