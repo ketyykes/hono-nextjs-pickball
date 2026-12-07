@@ -196,6 +196,7 @@ propose 實測：兩組各出現 2 次，替換結果與 `-u` 後的新快照完
 - verify 前（coordinator，依 apply 審查低嚴重度建議）：`scoring.tip` 的報分句緊接 `calloutDoubles`「三個數字」之後易混淆，中文改為「此制度下報分只報兩個數字」、英文前加「Under rally scoring,」；英文「before each side out: once…」冒號讓通則句讀似只講雙打，改為分號（中文原為逗號，語意即通則）。先改 `guide-rules.test.ts` 片段並見紅燈（1 failed：缺「此制度下…」），再改兩個翻譯檔與中文首頁快照（機械比對：舊快照「決勝分也不例外；報分」2 處替換為「…；此制度下報分」後與新快照完全相同）
 - 第 1 輪（HEAD `c53bf5c1`）：0 CRITICAL／2 WARNING／1 SUGGESTION，全部處理——W1、W2 design 斷言片段表與 test-plan 第 26 行英文片段仍為改措辭前的舊值：改為與 `guide-rules.test.ts` 逐字相同；S1 tasks 未對照措辭調整的 commit：於 3.8 紀錄補 `aa31f6d7`（RED，1 failed）、`b484df7a`、`c53bf5c1`
 - 第 2 輪（HEAD `7e8524ae`）：0 CRITICAL／0 WARNING／1 SUGGESTION，已處理——S1 E2 說明段把新增子句誤寫成含上一子句結尾的 `side out; once…`：改回 `once…side out` 並註明以分號接續
+- 第 3 輪（HEAD `5924098a`）：0 CRITICAL／1 WARNING／0 SUGGESTION，已處理——W1 第 1 輪 S1 稱已補 tasks 3.8 紀錄但實際未落地：於 tasks 3.8 補上措辭調整 commit 與各輪數字
 
 ## Open Questions
 

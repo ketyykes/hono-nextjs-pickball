@@ -87,4 +87,5 @@ Depends on: §2
   失敗時照 F2、F3、V5 慣例：先判斷是否為產品錯誤；疑似負載或網路造成者對失敗段重跑並以同負載輪流對照 `main` 與 HEAD。數字記入本 task 紀錄（coordinator 另寫回 runbook「各棒紀錄」）
 - [ ] 3.7 preview（coordinator，視需要）：本 change 不改路由、metadata 與 middleware，**預設不跑**；只有 3.4 路由表與 V5 紀錄不同時，才在最終 HEAD 清 `.next` 後 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball preview`（workerd）檢查首頁、`/en`、`/quiz` 皆 200。是否執行與理由記入本 task
 - [ ] 3.8 verify（coordinator）：`/opsx:verify` 的 critical／warning／suggestion 全部處理後才封存（重跑最多四輪），各輪數字記入本 task，處置記入 design「Verify 處置紀錄」
+  - 紀錄：verify 前 coordinator 措辭調整 `aa31f6d7`（RED，`guide-rules.test.ts` 1 failed：缺「此制度下報分只報兩個數字…」）→ `b484df7a`（GREEN：兩個翻譯檔＋中文首頁快照，機械比對 True）→ `c53bf5c1`（artifact 同步）。verify：第 1 輪 0／2／1（`7e8524ae`、本紀錄）、第 2 輪 0／0／1（`5924098a`）、第 3 輪 0／1／0（本紀錄補上即處理）
 - [ ] 3.9 合併封存（coordinator）：合併後 archive；封存後實測 `DO_NOT_TRACK=1 openspec validate --specs --strict` **0 ERROR／162 WARNING**（propose 演練值，不得多於 162）；`quiz`、`pickleball-guide-page` 以 root `CLAUDE.md` 的 python 計數法回報無重複標題，Requirement／Scenario 數為 `quiz` 12／40、`pickleball-guide-page` 19／76（propose 演練值）；本 change 無新增翻譯用語，術語表不追加；runbook「狀態快照」與「各棒紀錄」更新後 commit
