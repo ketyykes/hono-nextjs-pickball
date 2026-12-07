@@ -87,7 +87,7 @@
 **Choice**：照上表 E1～E3。
 
 - E1 只換量測位置一詞，與 `guide.court.p3`「球網兩側邊線處高度為」、`at the sidelines` 同用語；不寫「外緣」以免與指南不同步（3.B.6 的 outer edge 是量測細節，對 36 英吋的數值沒有影響）。
-- E2 把兩條新規則接在「決勝分也不例外」之後、以分號連成同一句，後面「此制度屬暫行規則…」與英文 `It is a provisional rule …` 整段逐字保留，讓 `i18n` 主 spec 與 R1 的斷言片段都不受影響。英文 `the serving side's score, then the receiving side's score` 依術語表「發球方＝serving side」，雙打報的是隊伍分數，比規則原文 `server's score` 更貼近雙打情境；補一句 `side out; once the serving side loses a rally, it is a side out` 對應 14.A.5 第二句。
+- E2 把兩條新規則接在「決勝分也不例外」之後、以分號連成同一句，後面「此制度屬暫行規則…」與英文 `It is a provisional rule …` 整段逐字保留，讓 `i18n` 主 spec 與 R1 的斷言片段都不受影響。英文 `the serving side's score, then the receiving side's score` 依術語表「發球方＝serving side」，雙打報的是隊伍分數，比規則原文 `server's score` 更貼近雙打情境；補一句 `once the serving side loses a rally, it is a side out`（以分號接在上一子句後） 對應 14.A.5 第二句。
 - E3 主詞改為「發球方犯規時，發球員失去發球權」：犯規者可能是發球員的隊友（Fault 定義是輸掉 rally），所以前半維持「發球方犯規」，失去發球權的主詞改成「發球員」，括號內的單打／雙打兩種結果與 `scoring.p1`「單打的發球員或雙打的第二發球員輸球時，即換邊發球；雙打的第一發球員輸球時，則換隊友發球」同句構。英文同理沿用 `scoring.p1` 的 `the server loses the serve`、`the serve passes to their partner`。
 
 **Rationale**：只補規則書明文且使用者裁決要補的內容，其他句子逐字不動，可把快照與既有斷言的影響壓到最小。
@@ -195,6 +195,7 @@ propose 實測：兩組各出現 2 次，替換結果與 `-u` 後的新快照完
 
 - verify 前（coordinator，依 apply 審查低嚴重度建議）：`scoring.tip` 的報分句緊接 `calloutDoubles`「三個數字」之後易混淆，中文改為「此制度下報分只報兩個數字」、英文前加「Under rally scoring,」；英文「before each side out: once…」冒號讓通則句讀似只講雙打，改為分號（中文原為逗號，語意即通則）。先改 `guide-rules.test.ts` 片段並見紅燈（1 failed：缺「此制度下…」），再改兩個翻譯檔與中文首頁快照（機械比對：舊快照「決勝分也不例外；報分」2 處替換為「…；此制度下報分」後與新快照完全相同）
 - 第 1 輪（HEAD `c53bf5c1`）：0 CRITICAL／2 WARNING／1 SUGGESTION，全部處理——W1、W2 design 斷言片段表與 test-plan 第 26 行英文片段仍為改措辭前的舊值：改為與 `guide-rules.test.ts` 逐字相同；S1 tasks 未對照措辭調整的 commit：於 3.8 紀錄補 `aa31f6d7`（RED，1 failed）、`b484df7a`、`c53bf5c1`
+- 第 2 輪（HEAD `7e8524ae`）：0 CRITICAL／0 WARNING／1 SUGGESTION，已處理——S1 E2 說明段把新增子句誤寫成含上一子句結尾的 `side out; once…`：改回 `once…side out` 並註明以分號接續
 
 ## Open Questions
 
