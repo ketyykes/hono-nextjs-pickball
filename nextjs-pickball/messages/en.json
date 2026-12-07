@@ -266,7 +266,7 @@
       "calloutRule": "The score must be called before every serve; serving without calling it is a fault.",
       "p2": "A standard game is played to <strong>11 points</strong>, and you must <strong>win by 2</strong>. Tournaments may play to 15 or 21 points, but you must still win by 2. There is no point cap: at 10-10, play continues until one side leads by 2.",
       "tipLabel": "New rule",
-      "tip": "<strong>Rally scoring</strong> has been added as an optional rule: the winner of every rally scores a point, including the game-winning point. It is a provisional rule for singles and doubles; tournament directors decide whether to use it, though it is not allowed in some events (such as double-elimination doubles and the USA Pickleball National Championships)."
+      "tip": "<strong>Rally scoring</strong> has been added as an optional rule: the winner of every rally scores a point, including the game-winning point. Under rally scoring, the score is called as two numbers (the serving side's score, then the receiving side's score), and in doubles only one player serves before each side out; once the serving side loses a rally, it is a side out. It is a provisional rule for singles and doubles; tournament directors decide whether to use it, though it is not allowed in some events (such as double-elimination doubles and the USA Pickleball National Championships)."
     },
     "fouls": {
       "tag": "Faults and Violations",
@@ -276,7 +276,7 @@
       "serveFaults": "<strong>Serving:</strong> serve out, serve short into the Kitchen, serve into the net, foot fault, illegal serving motion, failing to call the score",
       "returnFaults": "<strong>Rallies:</strong> breaking the Two-Bounce Rule, hitting out or into the net, volleying in the Kitchen, momentum carrying you into the Kitchen after a volley",
       "otherFaults": "<strong>Other:</strong> touching the net, being hit by the ball, letting the ball bounce twice on your side, hindering an opponent, dropping a spare ball (for example, from your pocket) onto the court",
-      "p2": "What happens after a fault: if the serving side faults, it loses the serve (in doubles, the serve passes to the next server, or it is a side out); if the receiving side faults, the serving side scores a point."
+      "p2": "What happens after a fault: if the serving side faults, the server loses the serve (in singles, or when the second server is serving in doubles, it is a side out; when the first server is serving in doubles, the serve passes to their partner); if the receiving side faults, the serving side scores a point."
     },
     "kitchen": {
       "tag": "Kitchen Rules",

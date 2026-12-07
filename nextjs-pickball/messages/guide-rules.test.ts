@@ -105,6 +105,19 @@ describe("指南規則勘誤", () => {
 		mustExclude("en", "scoring.tip", ["must still be won by the serving side", "only in some tournaments"]);
 	});
 
+	it("scoring.tip 拉力計分只報兩個數字且雙打換邊前只有一位發球員", () => {
+		mustInclude("zh-TW", "scoring.tip", [
+			"此制度下報分只報兩個數字（發球方分數—接球方分數）",
+			"雙打每次換邊前只有一位發球員",
+			"發球方輸掉回合即換邊發球",
+		]);
+		mustInclude("en", "scoring.tip", [
+			"Under rally scoring, the score is called as two numbers (the serving side's score, then the receiving side's score)",
+			"in doubles only one player serves before each side out",
+			"side out; once the serving side loses a rally, it is a side out",
+		]);
+	});
+
 	it("serve.p1 下手方式與三項限制只適用凌空發球", () => {
 		mustInclude("zh-TW", "serve.p1", [
 			"不像網球有第二發",
@@ -155,6 +168,25 @@ describe("指南規則勘誤", () => {
 		mustExclude("zh-TW", "serve.tip", ["彈跳一次", "三項揮拍限制"]);
 		mustInclude("en", "serve.tip", ["as many times as you like"]);
 		mustExclude("en", "serve.tip", ["bounce once", "swing requirements"]);
+	});
+
+	it("fouls.p2 發球方犯規時由發球員失去發球權", () => {
+		mustInclude("zh-TW", "fouls.p2", [
+			"發球方犯規時，發球員失去發球權",
+			"單打的發球員或雙打的第二發球員即換邊發球",
+			"雙打的第一發球員則換隊友發球",
+			// 改前即成立的守門，守住接球方犯規的後果
+			"接球方犯規則發球方得一分",
+		]);
+		mustExclude("zh-TW", "fouls.p2", ["發球方犯規則失去發球權", "換下一位發球員"]);
+		mustInclude("en", "fouls.p2", [
+			"if the serving side faults, the server loses the serve",
+			"when the second server is serving in doubles, it is a side out",
+			"the serve passes to their partner",
+			// 改前即成立的守門，守住接球方犯規的後果
+			"if the receiving side faults, the serving side scores a point",
+		]);
+		mustExclude("en", "fouls.p2", ["it loses the serve", "the serve passes to the next server"]);
 	});
 
 	it("kitchen.p2 動量犯規以動量結束為限", () => {
