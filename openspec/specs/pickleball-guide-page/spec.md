@@ -590,7 +590,7 @@ section 的捲入淡入不再由 hook 提供，改由 motion `whileInView` 負�
 
 ### Requirement: 指南的規則敘述與 2026 USA Pickleball 規則書一致
 
-首頁指南（翻譯檔的 `guide` namespace 與 `nextjs-pickball/data/guide/brands{,.en}.ts`）下列內容 SHALL 中英同步，規則敘述與 2026 USA Pickleball Official Rulebook 一致、器材與品牌敘述與規則書圖說及品牌官方資料一致，且 SHALL NOT 再出現已勘誤的舊說法：`starter.tip`（室內球孔洞較大、室外球孔洞較小且較多）、JOOLA 的 `origin`（美國，源自德國桌球品牌）、`scoring.p1`（接球方贏得回合不得分，結果依單打與雙打發球員而定）、`scoring.tip`（拉力計分含決勝分皆由回合勝方得分，屬暫行規則）、`serve.p1`（下手方式與三項限制只適用凌空發球）、`serve.p2`（擊球瞬間判定、至少一腳著地）、`serve.p3`（每局開始時、發球員與隊友互換）、`serve.tip`（落地發球彈跳次數不限）、`kitchen.p2`（動量犯規以動量結束為限）。勘誤 SHALL NOT 改變 key 集合與 rich text 標籤。
+首頁指南（`guide` namespace 與 `data/guide/brands{,.en}.ts`）下列內容 SHALL 中英同步，規則敘述與 2026 USA Pickleball Official Rulebook 一致、器材與品牌敘述與規則書及品牌官方資料一致，且 SHALL NOT 再出現已勘誤說法：`starter.tip`（室內球孔洞較大、室外較小且較多）、JOOLA `origin`（美國，源自德國桌球品牌）、`scoring.p1`（接球方贏得回合不得分，結果依單雙打發球員而定）、`scoring.tip`（拉力計分含決勝分皆由回合勝方得分、報兩個數字、雙打換邊前僅一位發球員，屬暫行規則）、`serve.p1`（下手與三項限制只適用凌空發球）、`serve.p2`（擊球瞬間判定、至少一腳著地）、`serve.p3`（每局開始、發球員與隊友互換）、`serve.tip`（落地發球彈跳次數不限）、`kitchen.p2`（動量犯規以動量結束為限）、`fouls.p2`（發球員失去發球權）。勘誤 SHALL NOT 改變 key 集合與 rich text 標籤。
 
 #### Scenario: 器材與品牌敘述正確
 
@@ -601,8 +601,8 @@ section 的捲入淡入不再由 hook 提供，改由 motion `whileInView` 負�
 #### Scenario: 計分敘述正確
 
 - **WHEN** 讀取兩語系的 `guide.scoring.p1` 與 `guide.scoring.tip`
-- **THEN** `scoring.p1` 寫明接球方贏得回合不得分，並區分單打、雙打第一發球員與第二發球員的結果，且以「發球員」失去發球權為主詞，不再出現「只是拿回發球權」與 `wins back the serve`；`scoring.tip` 寫明決勝分同樣由回合勝方取得、屬暫行規則（`provisional`）且錦標賽由主辦單位決定是否採用，不再出現「決勝分仍須由發球方取得」「僅限部分錦標賽」與 `must still be won by the serving side`、`only in some tournaments`
-- **驗收**：`nextjs-pickball/messages/guide-rules.test.ts`，it 名稱「scoring.p1 接球方贏得回合不得分且結果依單打與雙打發球員而定」「scoring.tip 拉力計分的決勝分不限發球方且屬暫行規則」
+- **THEN** `scoring.p1` 寫明接球方贏得回合不得分，並區分單打、雙打第一發球員與第二發球員的結果，且以「發球員」失去發球權為主詞，不再出現「只是拿回發球權」與 `wins back the serve`；`scoring.tip` 寫明決勝分同樣由回合勝方取得、屬暫行規則（`provisional`）且錦標賽由主辦單位決定是否採用，並寫明報分只報兩個數字、雙打每次換邊前只有一位發球員（英文 `called as two numbers`、`only one player serves before each side out`），不再出現「決勝分仍須由發球方取得」「僅限部分錦標賽」與 `must still be won by the serving side`、`only in some tournaments`
+- **驗收**：`nextjs-pickball/messages/guide-rules.test.ts`，it 名稱「scoring.p1 接球方贏得回合不得分且結果依單打與雙打發球員而定」「scoring.tip 拉力計分的決勝分不限發球方且屬暫行規則」「scoring.tip 拉力計分只報兩個數字且雙打換邊前只有一位發球員」
 
 #### Scenario: 發球敘述正確
 
@@ -615,3 +615,9 @@ section 的捲入淡入不再由 hook 提供，改由 motion `whileInView` 負�
 - **WHEN** 讀取兩語系的 `guide.kitchen.p2`
 - **THEN** 內容寫明動量犯規以截擊產生的動量結束為限，並說明動量未結束是尚未恢復平衡與控制、且仍朝廚房移動（英文 `before you regain your balance and control or stop moving toward the Kitchen`），不再出現「甚至比賽已結束」「沒有時間限制」與 `the game is over`、`there is no time limit`
 - **驗收**：`nextjs-pickball/messages/guide-rules.test.ts`，it 名稱「kitchen.p2 動量犯規以動量結束為限」
+
+#### Scenario: 犯規後果敘述正確
+
+- **WHEN** 讀取兩語系的 `guide.fouls.p2`
+- **THEN** 發球方犯規時以「發球員」失去發球權為主詞，並區分單打或雙打第二發球員換邊、雙打第一發球員換隊友（英文 `the server loses the serve`、`the serve passes to their partner`），與 `scoring.p1` 用語一致；接球方犯規則發球方得一分；不再出現「發球方犯規則失去發球權」「換下一位發球員」與 `it loses the serve`、`the serve passes to the next server`
+- **驗收**：`nextjs-pickball/messages/guide-rules.test.ts`，it 名稱「fouls.p2 發球方犯規時由發球員失去發球權」
