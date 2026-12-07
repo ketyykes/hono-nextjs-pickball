@@ -35,11 +35,12 @@
 
 Depends on: §1
 
-- [ ] 2.1 RED（真紅燈）：依 design D3 與「既有測試檔變動清單」——
+- [x] 2.1 RED（真紅燈）：依 design D3 與「既有測試檔變動清單」——
   `nextjs-pickball/data/quiz/questions.rules.test.ts`：第 42 行 `describe('題庫規則勘誤', …)` 內最前面新增 it「court-04 球網兩側高度在邊線處量測」；第 166 行 `multipleChoiceIds` 最前面加 `'court-04'`（regression guard）。
   `nextjs-pickball/messages/guide-rules.test.ts`：第 108 行 it「serve.p1 …」之前新增 it「scoring.tip 拉力計分只報兩個數字且雙打換邊前只有一位發球員」；第 160 行 it「kitchen.p2 …」之前新增 it「fouls.p2 發球方犯規時由發球員失去發球權」。斷言片段逐字照 design 斷言片段表。
   執行兩檔：**預期 2 檔 21 測試 3 failed／18 passed**，失敗恰為三個新 it，首個失敗訊息依序為「應含『兩側邊線處高度為 36 英吋』」「應含『報分只報兩個數字（發球方分數—接球方分數）』」「應含『發球方犯規時，發球員失去發球權』」。tsc exit 0。記錄後 commit（`test:`）
-- [ ] 2.2 GREEN：依 design D1、D4，**同一個 commit** 內——
+  - 紀錄（真紅燈，commit `cc200fa3`）：`pnpm --dir …/nextjs-pickball test --run data/quiz/questions.rules.test.ts messages/guide-rules.test.ts` → Test Files 2 failed (2)、Tests **3 failed／18 passed (21)**，失敗恰為「court-04 球網兩側高度在邊線處量測」「scoring.tip 拉力計分只報兩個數字且雙打換邊前只有一位發球員」「fouls.p2 發球方犯規時由發球員失去發球權」，皆 `expected false to be true`，首個訊息依序為「court-04 zh-TW 解說 應含『兩側邊線處高度為 36 英吋』」「guide.scoring.tip zh-TW 應含『報分只報兩個數字（發球方分數—接球方分數）』」「guide.fouls.p2 zh-TW 應含『發球方犯規時，發球員失去發球權』」；`multipleChoiceIds` 加 `court-04` 為 regression guard（加入即綠）；`pnpm -r exec tsc --noEmit` exit 0
+- [x] 2.2 GREEN：依 design D1、D4，**同一個 commit** 內——
   ① 依「中英對照表」E1～E3 逐字改 `nextjs-pickball/data/quiz/questions.ts:81`、`questions.en.ts:50`、`nextjs-pickball/messages/zh-TW.json:269`、`:279`、`en.json:269`、`:279`；
   ② 2.1 的兩檔全綠（21 測試）；
   ③ 單檔跑 `app/[locale]/page.zh-text.test.tsx` 貼出快照不符的失敗（快照更新，非紅燈），以 `-u` 更新後不帶 `-u` 再跑一次綠燈；
@@ -47,7 +48,9 @@ Depends on: §1
   ⑤ `pnpm --dir …/nextjs-pickball test --run messages/ data/quiz/ "app/[locale]/" components/guide components/quiz i18n/` 全綠（含 `en-acceptance.test.ts`、`messages.test.ts`、`rich-tags.test.ts`、`questions.en.test.ts`）；
   ⑥ 以 python 讀 JSON 與題庫模組，確認六個值與 design 定稿逐字相同，且 `zh-TW.json`、`en.json` 的 `git diff -U0` 各恰 2 行增、2 行刪；tsc exit 0；改動的 `.ts` 檔 ESLint 0 errors。
   commit（`fix:`）
-- [ ] 2.3 REFACTOR：檢查三個新 it 與同檔既有寫法（helper、格式、片段粒度）是否一致、有無與既有 it 重複的斷言；無壞味道註記 skipped
+  - 紀錄（commit `028c92c9`，四個內容檔＋快照同一 commit）：① 六值依 E1～E3 逐字改；② 2.1 兩檔 2 files／21 tests 全綠；③ `page.zh-text.test.tsx` 先 1 failed（快照不符，快照更新非紅燈）→ `-u` Snapshots 1 updated → 不帶 `-u` 1 passed；④ D4 機械比對：兩組舊字串在 `git show HEAD:` 舊快照各 2 次，`mechanical match: True`，`emphasis`、`ariaLabels` same；⑤ `test --run messages/ data/quiz/ "app/[locale]/" components/guide components/quiz i18n/` 62 檔／153 測試全綠；⑥ python 讀 JSON 四值與定稿逐字相同、題庫兩值含定稿句；`zh-TW.json`、`en.json` `git diff -U0` 各 +2／−2；tsc exit 0；`eslint` 改動的四個 `.ts` 檔 0 errors。leader 複核：`git diff main --stat -- nextjs-pickball hono-pickball packages` 恰 7 檔（快照 +2／−2）；三檔單跑 3 files／22 tests 全綠；兩 commit 無 footer
+- [x] 2.3 REFACTOR：檢查三個新 it 與同檔既有寫法（helper、格式、片段粒度）是否一致、有無與既有 it 重複的斷言；無壞味道註記 skipped
+  - 紀錄：skipped（無 commit）——新 it 沿用 `getMultipleChoice`／`mustInclude`／`mustExclude`，格式與各檔既有一致，片段粒度相同；`scoring.tip` 新 it 未重複排除既有片段，`fouls.p2` 內的接球方守門片段為 design 指定。self-review 五項皆通過（範圍 7 檔、RED 紀錄與單一 GREEN commit、機械比對 True、定稿逐字、tsc 0／eslint 0 errors）
 
 ## 3. 驗收
 
