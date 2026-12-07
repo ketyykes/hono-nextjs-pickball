@@ -1,12 +1,9 @@
 # Tasks: route-view-transition
 
-> **TDD 分層**（design「Decision D6」）：本 change 沒有單元測試；**2.1 是 E2E 真紅燈**——寫完 helper 與兩個 spec 後，在**未修正**的 HEAD 上實跑兩個新 spec，看到失敗（失敗訊息須為 helper 的「3 次嘗試皆未啟動 view transition」判定，不是逾時、選擇器或型別錯誤），記下每條結果與 failed／passed 數再 commit。「瀏覽器上一頁不播放過場」是 **regression guard**（HEAD 上即綠）。**SHALL NOT 以暫時拿掉或加回 `update`、改斷言等 mutation 方式製造或宣稱紅燈**。
-> **GREEN 只有一個（2.2）**：只在 `site-document.tsx` 加 `update` prop 與改該處註解。2.1～2.2 須在同一次派工內連續完成，不得停在紅燈。
+> **TDD 分層**（design「Decision D6」）：本 change 沒有單元測試；**2.1 是 E2E 真紅燈**，紅燈證據為 propose 在 `main@74f09d80` APFS 複本 `/tmp/pickball-vt`（已刪除）以等價探針實跑的結果（design D1 表、environment.md「propose 時實測」：中文 CTA、跳過、ClosingStage、導覽列計分板、英文 CTA、reduced motion CTA 六個操作 `startViewTransition` **皆 0 次**，`records: []`）。apply 只 commit RED 檔案並以 `playwright test --list` 確認載入，**apply 不聲稱自己看過紅燈**。「瀏覽器上一頁不播放過場」是 **regression guard**。**SHALL NOT 以暫時拿掉或加回 `update`、改斷言等 mutation 方式製造或宣稱紅燈**。
+> **GREEN 只有一個（2.2）**：只在 `site-document.tsx` 加 `update` prop 與改該處註解。E2E 綠燈由 coordinator 在合併前 gate（3.6）與 preview（3.7）確認。
 >
-> **E2E 限定例外**（design D6；使用者「實作期間不執行 E2E」規則的例外，待 coordinator 確認，見 design Open Questions 2）：只有 2.1、2.2 以雙鎖跑兩個新 spec——
-> `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball exec playwright test tests/e2e/specs/route-view-transition.spec.ts --project=chromium` 與
-> `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball exec playwright test tests/e2e/i18n/route-view-transition.spec.ts --project=i18n`；
-> 跑前跑後依 runbook 教訓 24 清光殘留 server（只 kill cwd 在本 repo 的 PID，`lsof -a -p <pid> -d cwd -Fn`；禁止 `pkill -f`）。**任何角色都不得跑其他 E2E、其他 project 或全套**；其餘時間只做 `playwright test --list` 載入檢查。全瀏覽器 E2E 由 coordinator 在合併前 gate 一次跑（3.6）。
+> **apply 期間不執行任何 E2E**（coordinator 2026-12-07 裁決，design Open Questions 2：「E2E 只在合併前 gate 跑」是使用者規則，不給例外）：任何角色只做 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball exec playwright test --list` 載入檢查；全瀏覽器 E2E 由 coordinator 在合併前 gate 一次跑（3.6）、preview 必跑（3.7）。
 >
 > **重負載雙鎖**（全套 eslint、全套 vitest、build、dev server、E2E）：`/tmp/lock-fast.sh nextjspickball "<說明>"` → 取鎖後 `uptime` 確認 load < 20 →
 > `python3 /Users/m2_24gb/Desktop/project/mini4wd/app/scripts/heavy.py --label nextjspickball -- <指令>` → `/tmp/heavy-lock.sh release nextjspickball`；不得在 heavy.py 內再包 heavy.py。單檔或單目錄 vitest 不需鎖。
@@ -24,12 +21,13 @@
   雙鎖跑 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball test`（記錄三組檔數／測試數）、`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball -r exec tsc --noEmit`、雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball lint`（errors／warnings）、`playwright test --list`（總數與各 project 數量）；
   回填 environment.md Verification（含 `git rev-parse` 的完整起點 SHA）並 commit（`chore:`）
   - 紀錄：分支 `change/route-view-transition`、工作樹乾淨，起點 `768105653228996ebaf5e12c2302128949be882e`；`pnpm install` 後 porcelain 為空；:3005／:8787 無監聽；雙鎖 `pnpm test`（exit 0）前端 255／1542、後端 29／240、核心 13／36；tsc exit 0；雙鎖 lint exit 0，0 errors／3 warnings；`--list` 1027 tests in 51 files（五個瀏覽器 project 各 176、i18n 85、user-data 50、recording 12）。已回填 environment.md
-- [ ] 1.2 驗收（指令）：**對齊 main 與重新查證**——
+- [x] 1.2 驗收（指令）：**對齊 main 與重新查證**——
   ① `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball log --oneline 74f09d80..main` 若有新 commit，以 `git diff 74f09d80 main --stat` 確認未動 proposal Impact 所列檔案、design「Context」列的呼叫端與 `tour-experience`、`site-navbar` 兩份主 spec；有動到就停下回報 coordinator；
   ② 核對 design「Context」的行號與現況：`site-document.tsx:40-54`（`<ViewTransition>` 只有 `enter`、`exit`、`default="none"`）、`globals.css:158-163`（過時註解）與 `:209-217`（reduced motion 區塊）、`TourSkipButton.tsx:7-9`（過時註解）；
   ③ 重跑 grep（排除 `node_modules`、`.next`）：`transitionTypes`、`addTransitionType`、`nav-forward`、`nav-back`、`ViewTransition` 在 `nextjs-pickball/{app,components,lib,hooks,i18n}` 的出現位置與 design「Context」所列相同，且沒有任何直接呼叫 `addTransitionType` 或 `startTransition` 之處；
   ④ `DO_NOT_TRACK=1 openspec validate route-view-transition --strict` valid、0 WARNING。
   任一項不符：停下回報 coordinator，不得自行改寫 design 或 delta。結果與 coordinator 對 design Open Questions 1、2 的裁決記入 design.md Open Questions 並 commit（`docs:`）
+  - 紀錄：① `git log --oneline 74f09d80..main` 無輸出（main 未前進），不需 diff；② `site-document.tsx:40-54` 的 `<ViewTransition>` 只有 `enter`、`exit`、`default="none"`，註解在 35～39 行；`globals.css:158-163` 過時註解（指向 `app/layout.tsx`、只提 `enter`）、`:209-217` reduced motion 區塊；`TourSkipButton.tsx:7-9` 過時註解——皆與 design 相同；③ grep 結果與 design「Context」相同（`HeroTourCta.tsx:21`、`SiteNavbar.tsx:68`／`:85`、`AccountEntry.tsx:51`、`NotFoundActions.tsx:21`／`:26`、`TourSkipButton.tsx:15`、`ClosingStage.tsx:131`），無直接呼叫 `addTransitionType` 或 `startTransition`；④ `openspec validate route-view-transition --strict` valid、0 WARNING。coordinator 裁決：Open Questions 1 接受 propose（3 次重試＋annotation、方向錯立即失敗、產品不繞道、preview 必跑且每條第 1 次通過）；Open Questions 2 不同意 apply 跑 E2E——已記入 design D4、D6 與 Open Questions，並改寫 tasks 檔頭／2.1／2.2、execution-plan（b、c、self-review、Escalation）、environment、test-plan 中要求 apply 實跑 E2E 的文字（理由：與裁決衝突）。另記：propose 跑的是臨時等價探針、複本已刪除，apply 無法逐字比對，差異記於 design D6
 
 ## 2. 換頁過場（A 組）
 
@@ -37,10 +35,10 @@ Depends on: §1
 
 - [ ] 2.1 RED（真紅燈）：依 design D5 新增 `nextjs-pickball/tests/e2e/helpers/view-transition-probe.ts`、`nextjs-pickball/tests/e2e/specs/route-view-transition.spec.ts`（6 條）、`nextjs-pickball/tests/e2e/i18n/route-view-transition.spec.ts`（1 條）；test 名稱與 delta「驗收」行逐字相同，文案取自 `@/messages/zh-TW.json`、`@/messages/en.json`，不使用 `waitForTimeout`。
   `playwright test --list` 為 **1058 tests in 53 files**；tsc exit 0；三個新檔 ESLint 0 errors。
-  在**未修正**的 HEAD 上以雙鎖執行 E2E 限定例外的兩個指令：**預期 specs（chromium）5 failed／1 passed**——失敗恰為「首頁 CTA 進入 /tour 播放前進過場」「跳過按鈕回到首頁播放返回過場」「ClosingStage 返回按鈕回到首頁播放返回過場」「導覽列的計分板與首頁連結播放對應方向的過場」「reduced motion 下換頁過場時長為 0」，通過的是「瀏覽器上一頁不播放過場」（regression guard）；**i18n 1 failed**（「英文首頁 CTA 與跳過按鈕播放與中文相同方向的過場」）。失敗訊息皆為 3 次嘗試皆無 view transition 紀錄（記下訊息首行與每條耗時）。清光殘留 server 後 commit（`test:`）
+  **不執行 E2E**（coordinator 裁決）。RED 證明＝propose 在 `/tmp/pickball-vt`（`main@74f09d80` 複本，已刪除）以等價探針實跑：六個操作 `startViewTransition` 皆 0 次（design D1 表）；依此預期未修正 HEAD 上 specs（chromium）5 failed／1 passed（「瀏覽器上一頁不播放過場」為 regression guard）、i18n 1 failed。紀錄須寫明 propose 跑的是「臨時 spec，未進 repo」，與本 task commit 的檔案**不是同一份**（差異照實記下），本檔案在未修正程式上的紅燈未經實跑。commit（`test:`）
 - [ ] 2.2 GREEN：依 design D1，在 `nextjs-pickball/app/site-document.tsx` 的 `<ViewTransition>` 加 `update={{ "nav-forward": "nav-forward", "nav-back": "nav-back", default: "none" }}`（`enter`、`exit`、`default="none"` 不動），並把第 35～39 行註解改為說明「外殼跨導覽保留，換頁對它是 update；enter／exit 保留給邊界本身掛載或卸載的情況；無 type 的 transition 一律 none」。
-  以雙鎖再跑 E2E 限定例外的兩個指令：**specs 6 passed、i18n 1 passed**；記下每條 test 的 `vt-attempts` annotation（JSON reporter 或 list 輸出）——若任一條用滿 3 次仍失敗或出現方向相反的紀錄，停下回報（execution-plan Escalation）。
-  tsc exit 0；`site-document.tsx` ESLint 0 errors；`git diff HEAD~1 --stat -- nextjs-pickball` 只有 `site-document.tsx`。清光殘留 server 後 commit（`fix:`）
+  **不執行 E2E**（coordinator 裁決）；E2E 綠燈（specs 6 passed、i18n 1 passed 與 `vt-attempts` 分布）由 coordinator 在 3.6 gate 與 3.7 preview 確認。
+  tsc exit 0；`site-document.tsx` ESLint 0 errors；`git diff HEAD~1 --stat -- nextjs-pickball` 只有 `site-document.tsx`；`--list` 仍為 1058 tests in 53 files。commit（`fix:`）
 - [ ] 2.3 REFACTOR：更正過時註解（不改任何規則或邏輯）——`nextjs-pickball/app/globals.css` 第 158～163 行改為指向 `app/site-document.tsx`，說明 `enter`／`exit`／`update` 皆把 `nav-forward`／`nav-back` 對應到同名 class、由 `<Link transitionTypes>` 與 `router.push(href, { transitionTypes })` 帶入；`nextjs-pickball/components/tour/TourSkipButton.tsx` 第 8～9 行改為「傳入 `transitionTypes: ["nav-back"]`，由文件外殼的 `<ViewTransition>` 播放返回過場」。
   `git diff HEAD~1 -U0 -- nextjs-pickball/app/globals.css nextjs-pickball/components/tour/TourSkipButton.tsx` 的增刪行皆為註解行；`TourSkipButton.tsx` ESLint 0 errors；tsc exit 0。同時檢查新 helper 與兩個 spec 有無重複邏輯（例如三條返回 test 的「經 CTA 進入 `/tour`」步驟應共用 helper），有則一併整理；無壞味道則只做註解並註記。commit（`refactor:`）
 

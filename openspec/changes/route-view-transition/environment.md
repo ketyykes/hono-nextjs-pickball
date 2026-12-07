@@ -62,7 +62,7 @@ git -C /Users/m2_24gb/Desktop/project/nextjs-pickball branch -d change/route-vie
 - 型別：`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball -r exec tsc --noEmit`（Stop hook 同款）。以 exit code 為準，編輯器診斷不可信。新 helper 與 spec 在 `nextjs-pickball/tsconfig.json` 的 include 內，RED commit 也必須 tsc exit 0（只讓 E2E 轉紅，不引入型別錯誤）。
 - 本 change 在主 repo（非 linked worktree）進行，Stop hook 對主 worktree 的 tsc 失敗會擋下。
 - 重負載（全套 eslint、全套 vitest、build、dev server、E2E）一律雙鎖：`/tmp/lock-fast.sh nextjspickball "<說明>"` → `uptime` 確認 load < 20 → `python3 /Users/m2_24gb/Desktop/project/mini4wd/app/scripts/heavy.py --label nextjspickball -- <指令>` → `/tmp/heavy-lock.sh release nextjspickball`。dev server 不經 heavy.py（長駐），取鎖後背景啟動、用完 kill 再釋放鎖。
-- **實作期間的 E2E 限定例外**（design D6，待 coordinator 確認）：只有 2.1、2.2 跑兩個新 spec（chromium、i18n project），其他 E2E 只在合併前 gate 跑；任何角色都不得跑全套 E2E。
+- **apply 期間不執行任何 E2E**（coordinator 2026-12-07 裁決，design Open Questions 2）：只做 `playwright test --list`；E2E 只在合併前 gate（3.6）與 preview（3.7）由 coordinator 跑。
 - 清 process 只 kill cwd 在本 repo（或 `/tmp/<複本>`）的 PID（`lsof -a -p <pid> -d cwd -Fn`），**禁止 `pkill -f`**。每次跑完 E2E 依 runbook 教訓 24 清光 cwd 含 `nextjs-pickball` 或 `/tmp/pickball-` 的殘留 workerd／wrangler／next-server。
 - **禁止任何遠端 CF 操作**（deploy、d1 create、`--remote`、secret put）；只允許 `--local`、`--dry-run`。
 - build／preview 前先停 dev server 並 `rm -rf /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball/.next`；dev server 若改動 `next-env.d.ts`，結束後以 `git -C <repo> checkout -- nextjs-pickball/next-env.d.ts` 還原。

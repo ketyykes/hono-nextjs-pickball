@@ -3,7 +3,7 @@
 > RED 階段承諾文件。探針、方向判定、重試與等待的規則見 design D5；漏播與重試上限的理由見 design D4。
 > **Why first** 標「真紅燈」者：在未修正的 HEAD 上，React 根本不呼叫 `document.startViewTransition`（propose 實測六個操作皆 0 次，design D1），三次嘗試必定全部落空。標「regression guard」者在 HEAD 上即為綠燈，照實記錄，不得偽造紅燈。
 > 本 change **沒有單元測試**（design D6：`app/site-document.tsx` 屬 TDD 例外層、`globals.css` 為純樣式，沒有可抽出的行為邏輯）；前端、後端、核心單元測試數不變。
-> 單檔 E2E（只限 2.1、2.2 取得紅綠證據，雙鎖）：`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball exec playwright test tests/e2e/specs/route-view-transition.spec.ts --project=chromium` 與 `… tests/e2e/i18n/route-view-transition.spec.ts --project=i18n`。
+> apply 期間不執行 E2E（coordinator 裁決，design Open Questions 2）；紅燈證據為 propose 在 `main@74f09d80` 複本以等價探針實跑的結果，綠燈於合併前 gate 與 preview 確認。gate 中對應的單檔指令：`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball exec playwright test tests/e2e/specs/route-view-transition.spec.ts --project=chromium` 與 `… tests/e2e/i18n/route-view-transition.spec.ts --project=i18n`。
 
 ## tour-experience
 

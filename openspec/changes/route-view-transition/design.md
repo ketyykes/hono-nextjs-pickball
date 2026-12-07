@@ -92,6 +92,8 @@ update={{
 
 **Rationale**：E2E 跑在 dev server（`playwright.config.ts` 的 webServer），無法避開 dev 才有的競態；有上限的重試只吸收已知、已定位的框架雜訊，不會讓 `main` 變綠，也不會放過方向錯誤。真正的使用者環境由 preview 單次通過把關。
 
+**coordinator 裁決（2026-12-07）**：接受上述作法——每條 E2E 最多 3 次並以 annotation 記嘗試次數；方向錯誤立即失敗；產品程式碼不加繞道；preview 必跑，且每條都須第 1 次就通過。
+
 ### Decision D5: E2E 量測方法
 
 **探針**（新 helper `nextjs-pickball/tests/e2e/helpers/view-transition-probe.ts`）：
@@ -132,7 +134,8 @@ update={{
 
 - `app/site-document.tsx` 屬 `nextjs-pickball/CLAUDE.md` TDD 例外層（入口與配置），`globals.css` 為純樣式；本 change 沒有可抽成純函式的行為邏輯（方向在各呼叫端是常數，判定由 React 與 CSS 完成），**不新增單元測試**。
 - 行為的唯一可測證據是 E2E：2.1 寫好 helper 與兩個 spec 後，**在未修正的 HEAD 上實跑**新 spec（chromium 與 i18n project 各一次），預期 specs 5 failed／1 passed（「瀏覽器上一頁不播放過場」為 regression guard）、i18n 1 failed，失敗訊息須為「3 次嘗試皆未啟動 view transition」，不是逾時或選擇器錯誤。GREEN 後同指令全綠。
-- 這是對「實作期間不執行 E2E」的**限定例外**：只跑這兩個新檔、只跑 chromium 與 i18n project、雙鎖、跑完依教訓 24 清光殘留 server；其他 E2E 與其他 project 仍只在合併前 gate 跑（是否同意由 coordinator 決定，見 Open Questions 2）。
+- ~~這是對「實作期間不執行 E2E」的限定例外~~ **coordinator 裁決（2026-12-07）不同意例外**：「E2E 只在合併前 gate 跑」是使用者規則。apply 期間不執行任何 E2E（`--list` 除外）。RED 證明＝propose 在 `/tmp/pickball-vt`（`main@74f09d80` APFS 複本，已刪除）以等價探針實跑的結果（D1 表：六個操作皆 0 次）；apply 只 commit RED 檔案並跑 `--list`，不聲稱自己看過紅燈。GREEN 由 coordinator 在合併前 gate（tasks 3.6）與 preview（3.7）確認。
+- **與 propose 實跑檔案的差異**：environment.md 記載 propose 跑的是「等價探針（臨時 spec，未進 repo）」，複本已刪除，apply 無從取得原檔逐字比對；2.1 commit 的三個檔案是依本檔 D5 重新撰寫，**與 propose 所跑內容不是同一份**。因此「這三個檔案在未修正程式上會紅」並未經任何人實跑，僅由 D1 的 0 次結果（React 根本不呼叫 `startViewTransition`，任何以其紀錄為判定的探針皆無法成立）推論。tasks 2.1 紀錄同樣寫明。
 - **不得以 mutation（例如暫時拿掉 `update` 再加回、改斷言）製造紅燈**；RED 的證據就是在未修正的程式上實跑。
 
 ### Decision D7: 不影響 404、兩語系與靜態產出
@@ -175,5 +178,5 @@ update={{
 
 ## Open Questions
 
-1. **dev 漏播的處理方式**（D4）：propose 選擇「產品不繞道、E2E 有上限重試、preview 單次必過」。若 coordinator 認為 E2E 不應重試，替代方案是改用自建方向 state（改 7 個呼叫端與 `HeroTourCta`），需另行裁決。
-2. **apply 期間跑新 spec 取得紅綠證據**（D6）：是否同意這個對「實作期間不執行 E2E」的限定例外；不同意時，2.1 的紅燈證據改以 propose 實測（本檔 D1 表）為準，E2E 紅綠只在合併前 gate 以 `main` 與 HEAD 對照呈現。
+1. **dev 漏播的處理方式**（D4）：**已裁決（coordinator，2026-12-07）：接受 propose 作法**——每條最多 3 次並記 annotation、方向錯誤立即失敗、產品不繞道、preview 必跑且每條第 1 次就通過。原問題：propose 選擇「產品不繞道、E2E 有上限重試、preview 單次必過」。若 coordinator 認為 E2E 不應重試，替代方案是改用自建方向 state（改 7 個呼叫端與 `HeroTourCta`），需另行裁決。
+2. **apply 期間跑新 spec 取得紅綠證據**（D6）：**已裁決（coordinator，2026-12-07）：不同意例外**——apply 不執行 E2E（`--list` 除外）；紅燈證據以 propose 實測（D1 表）為準，apply 只 commit RED 與檢查 `--list`；綠燈由 coordinator 在 3.6 gate 與 3.7 preview 確認。tasks 檔頭、2.1、2.2，execution-plan、environment、test-plan 的對應文字已依此改寫（原文要求 apply 實跑兩個新 spec，與裁決衝突）。原問題：是否同意這個對「實作期間不執行 E2E」的限定例外；不同意時，2.1 的紅燈證據改以 propose 實測（本檔 D1 表）為準，E2E 紅綠只在合併前 gate 以 `main` 與 HEAD 對照呈現。

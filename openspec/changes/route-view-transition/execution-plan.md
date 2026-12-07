@@ -17,14 +17,14 @@ subagents and assign models.
 
 §1（對齊與查證）、3.1～3.5 由 leader 自己執行；3.6（E2E gate 與中文可見文字比對）、3.7（preview，**必跑**）、3.8（verify）、3.9（合併封存）由 coordinator 執行。
 **不用 git worktree**：在主 repo 的 `change/route-view-transition` 分支上進行。
-**本 change 的紅燈是 E2E**（design D6）：2.1 必須在未修正的 HEAD 上實跑兩個新 spec，看到 6 failed／1 passed 並記下；「瀏覽器上一頁不播放過場」照實標 regression guard。**不得偽造紅燈**。
-**E2E 限定例外**：只有 2.1、2.2 可跑這兩個新 spec（chromium、i18n project，雙鎖）；任何角色都不跑其他 E2E 或全套。
+**本 change 的紅燈是 E2E**（design D6）：紅燈證據為 propose 在 `main@74f09d80` 複本以等價探針實跑的結果（六個操作皆 0 次）；apply 只 commit RED 檔案並跑 `--list`，不聲稱自己看過紅燈。「瀏覽器上一頁不播放過場」照實標 regression guard。**不得偽造紅燈**。
+**apply 期間不執行任何 E2E**（coordinator 裁決，design Open Questions 2）：任何角色只跑 `playwright test --list`；E2E 綠燈由 coordinator 在 3.6、3.7 確認。
 
 ## Per-task contract
 
 subagent 不繼承主對話 context。派工時 MUST **逐字貼進 prompt**：
 
-1. **tasks.md 該組完整文字**，連同檔頭全部說明（TDD 分層、E2E 限定例外、雙鎖、標註、範圍、授權改動的既有測試）。
+1. **tasks.md 該組完整文字**，連同檔頭全部說明（TDD 分層、apply 期間不執行 E2E、雙鎖、標註、範圍、授權改動的既有測試）。
 2. **test-plan.md** 全文。
 3. **相關 spec 片段**：`specs/tour-experience/spec.md` 與 `specs/site-navbar/spec.md` 全文。
 4. **相關 design 片段**：Context、「查證依據」、Decision D1、D2、D4、D5、D6、「既有測試檔變動清單」、Risks。
@@ -35,8 +35,8 @@ subagent 不繼承主對話 context。派工時 MUST **逐字貼進 prompt**：
 ### 派工單必帶（逐條原樣貼進每一張派工單）
 
 a. **指令裡禁止 `cd`，一律用絕對路徑**（`pnpm --dir <workspace 絕對路徑>`、`git -C <repo>`）。**不要用 `pnpm --dir <root> --filter`**，cwd 不在 root 時會 No projects matched 且 exit 0。
-b. **E2E 限定例外**：只在 2.1、2.2 以雙鎖跑 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball exec playwright test tests/e2e/specs/route-view-transition.spec.ts --project=chromium` 與 `… exec playwright test tests/e2e/i18n/route-view-transition.spec.ts --project=i18n`；跑前跑後依 runbook 教訓 24 清殘留 server（只 kill cwd 在本 repo 的 PID，`lsof -a -p <pid> -d cwd -Fn`），**禁止 `pkill -f`**；**不得跑其他 E2E、其他 project 或全套**。其餘時間只做 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball exec playwright test --list`。
-c. **真紅燈要真的**：2.1 寫完測試後在**未修正**的 HEAD 上實跑，在 shell 看到失敗再 commit；紀錄寫下每條 test 的結果與 failed／passed 數（預期 specs 5 failed／1 passed、i18n 1 failed），失敗訊息必須是「3 次嘗試皆未啟動 view transition」這類 helper 的判定訊息，不是逾時、選擇器或型別錯誤。**不得以暫時拿掉或加回 `update`、改斷言等 mutation 方式製造或宣稱紅燈**。
+b. **apply 期間不執行任何 E2E**（coordinator 裁決）：**禁止 `playwright test`（`--list` 除外）**；只做 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball exec playwright test --list`。E2E 由 coordinator 在合併前 gate 與 preview 跑。
+c. **真紅燈要真的**：2.1 的紅燈證據是 propose 在 `main@74f09d80` 複本以等價探針（臨時 spec，未進 repo）實跑的結果——六個操作 `startViewTransition` 皆 0 次；apply **不跑 E2E、不聲稱看過紅燈**。**不得以暫時拿掉或加回 `update`、改斷言等 mutation 方式製造或宣稱紅燈**。
 d. 改動 MUST 落在該組「範圍」欄的檔案內；`globals.css` 與 `TourSkipButton.tsx` **只改註解**，CSS 規則與程式邏輯一字不改；`site-document.tsx` 只加 `update` prop 並改該處註解，`enter`、`exit`、`default="none"` 不動。既有測試檔零修改。helper 與 spec 的行為逐條照 design D5（探針、方向判定、`MAX_ATTEMPTS = 3`、`vt-attempts` annotation、支援偵測、不使用 `waitForTimeout`）；test 名稱與 delta「驗收」行逐字相同；文案取自 `@/messages/zh-TW.json`、`@/messages/en.json`。
 e. commit 訊息用 Conventional Commits、繁體中文（`test:`、`fix:`、`refactor:`、`chore:`、`docs:`）。註解只寫「為什麼」，繁體中文（台灣用語），不寫 change 名稱、task 編號或審查流程。**commit 訊息不加任何 footer**（不加 Claude-Session、Generated、Co-Authored-By）。
 f. 編輯器診斷不可信，一律以 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball -r exec tsc --noEmit` 的 exit code 為準；**每個 commit 都必須 tsc exit 0**。改動的前端檔 ESLint：`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball exec eslint <檔案…>`，0 errors。
@@ -60,10 +60,10 @@ j. 派出 subagent 之後 leader 不可結束回合；脈絡將盡就在派下�
   - 2.2 GREEN 後 chromium 單檔仍有 test 用完 3 次嘗試，或 annotation 的嘗試次數普遍大於 1
 - **self-review checklist**（結果記入 2.3 的紀錄）：
   - [ ] `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball diff main --stat -- nextjs-pickball` 的檔案恰為範圍欄 6 檔
-  - [ ] 2.1 有 shell 紅燈紀錄（每條 test 結果、failed／passed 數與失敗訊息）；GREEN 只改 `site-document.tsx`
+  - [ ] 2.1 紀錄引用 propose 紅燈證據並寫明與 commit 檔案的差異；GREEN 只改 `site-document.tsx`
   - [ ] `globals.css`、`TourSkipButton.tsx` 的 diff 只在註解行
   - [ ] helper 沒有 `waitForTimeout`；test 名稱與 delta「驗收」行逐字相同；`--list` 為 1058 tests in 53 files
-  - [ ] 每個 commit tsc exit 0；改動的 `.ts`／`.tsx` 檔 ESLint 0 errors；跑完 E2E 後無殘留 server
+  - [ ] 每個 commit tsc exit 0；改動的 `.ts`／`.tsx` 檔 ESLint 0 errors
 
 ### Spec Reviewer（Stage 1）
 
@@ -108,8 +108,8 @@ j. 派出 subagent 之後 leader 不可結束回合；脈絡將盡就在派下�
 - 任一階段 BLOCKED 超過 30 分鐘 → 升級給人類。
 - **本 change 專屬**：
   - 1.2 發現行號、原文或主 spec 與 design 不符 → 停止回報 coordinator，不得自行改寫 delta
-  - 2.1 沒有紅燈（或紅燈數、原因與預期不同）→ 停止回報，不得改斷言遷就
-  - 2.2 後 chromium 單檔有 test 三次皆落空，或出現方向相反的紀錄 → 停止回報（可能是 design D4 以外的新問題）
+  - 2.1 的 `--list` 數量或 tsc／ESLint 與預期不同 → 停止回報，不得改斷言遷就
+  - 3.6 gate 或 3.7 preview 有 test 三次皆落空，或出現方向相反的紀錄 → coordinator 停止查明（可能是 design D4 以外的新問題）
   - 需要改呼叫端、`next.config.ts`、CSS 規則或既有測試 → 停止回報（範圍變更）
 
 ## Model selection principle
