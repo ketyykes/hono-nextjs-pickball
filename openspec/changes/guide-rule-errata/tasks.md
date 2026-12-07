@@ -19,9 +19,10 @@
 
 ## 1. 對齊與查證（leader，不寫程式碼）
 
-- [ ] 1.1 驗收（指令）：確認分支為 `change/guide-rule-errata`、工作樹乾淨；`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball install` 後 `git status --porcelain` 仍為空；
+- [x] 1.1 驗收（指令）：確認分支為 `change/guide-rule-errata`、工作樹乾淨；`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball install` 後 `git status --porcelain` 仍為空；
   雙鎖跑 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball test`（記錄三組檔數／測試數）、`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball -r exec tsc --noEmit`、雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball lint`（errors／warnings）、`playwright test --list`（總數與各 project 數量）；
   回填 environment.md Verification（含 `git rev-parse` 的完整起點 SHA）並 commit（`chore:`）
+  - 紀錄：`git branch --show-current`＝change/guide-rule-errata、`status --porcelain` 空；`pnpm install`（Done in 2.8s）後仍空；`lsof -i :3005 -i :8787` 無輸出；雙鎖 `pnpm test` exit 0：前端 255／1539、後端 29／240、核心 13／36；`pnpm -r exec tsc --noEmit` exit 0；雙鎖 `lint` exit 0，0 errors／3 warnings；`playwright test --list` 1027 tests in 51 files（五個瀏覽器 project 各 176、i18n 85、user-data 50、recording 12）；起點 SHA `483c4f3b3f64d15dd68e95d0e3bf7502a81bbd58` 已回填 environment.md
 - [ ] 1.2 驗收（指令）：**對齊 main 與重新查證**——
   ① `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball log --oneline 483c4f3b..main` 若有新 commit，以 `git diff 483c4f3b main --stat` 確認未動 proposal Impact 所列檔案與 `quiz`、`pickleball-guide-page`、`i18n` 三份主 spec；有動到就停下回報 coordinator；
   ② 逐列核對 design「Context」與「中英對照表」的行號與現有原文（`questions.ts:81`、`questions.en.ts:50`、`zh-TW.json:269`、`:279`、`en.json:269`、`:279`；`questions.rules.test.ts:42`、`:166`；`guide-rules.test.ts:108`、`:160`），以 python 讀值比對逐字相同；
