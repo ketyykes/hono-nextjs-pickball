@@ -40,6 +40,16 @@ function mustExclude(lang: Lang, id: string, field: string, value: string, parts
 
 // 依 2026 USA Pickleball 規則書勘誤的題目：正向片段須存在、舊的錯誤說法不得回來。
 describe('題庫規則勘誤', () => {
+  it('court-04 球網兩側高度在邊線處量測', () => {
+    const zh = getMultipleChoice('zh-TW', 'court-04')
+    mustInclude('zh-TW', 'court-04', '解說', zh.explanation, ['兩側邊線處高度為 36 英吋'])
+    mustExclude('zh-TW', 'court-04', '解說', zh.explanation, ['柱子'])
+
+    const en = getMultipleChoice('en', 'court-04')
+    mustInclude('en', 'court-04', '解說', en.explanation, ['36 inches (91.44 cm) at the sidelines'])
+    mustExclude('en', 'court-04', '解說', en.explanation, ['at the posts'])
+  })
+
   it('serve-05 發球落在 Kitchen 線的結果為失去發球權', () => {
     const zh = getMultipleChoice('zh-TW', 'serve-05')
     expect(zh.options[0], 'serve-05 zh-TW 選項 0').toBe('失誤，失去發球權')
@@ -163,7 +173,7 @@ describe('題庫規則勘誤', () => {
   // regression guard：勘誤前後皆成立，守住題型、選項數與正解不被動到。
   it('勘誤題目的題型、選項數與正解不變', () => {
     const langs: Lang[] = ['zh-TW', 'en']
-    const multipleChoiceIds = ['serve-05', 'serve-01', 'score-01', 'score-04', 'foul-04']
+    const multipleChoiceIds = ['court-04', 'serve-05', 'serve-01', 'score-01', 'score-04', 'foul-04']
     const trueFalseIds = ['serve-02', 'score-03']
     langs.forEach((lang) => {
       multipleChoiceIds.forEach((id) => {
