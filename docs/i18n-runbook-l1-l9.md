@@ -2,7 +2,7 @@
 
 > **已歸檔（2026-12-06）**：L1～L9、R1、R2 與 S1 全部完成，2026-12-06 依「歸檔不刪除」慣例自 repo root 搬到 `docs/`。
 > 本檔其餘內容為歷史紀錄；**唯一仍現行的是「術語表」一節**（root `CLAUDE.md`「新增使用者可見文案」第 5 點），可追加。
-> 原「後續候選」的待辦已於 2026-12-06 移至 root `followup-runbook-f1-f4.md`。
+> 原「後續候選」的待辦已於 2026-12-06 移至 root `followup-runbook-f1-f4.md`（2026-12-07 全部完成，已歸檔為 `docs/followup-runbook-f1-f4.md`）。
 > 推送（push）與正式站驗證留給使用者，步驟見「S1 全站雙語驗收」第 4 點。
 
 > 給接手的 coordinator agent。目標：讓**整個專案**同時支援繁體中文（預設）與英文兩種語系，
@@ -1204,7 +1204,7 @@ spec       validate --all --strict：1 passed／23 failed（皆 warning；基線
 
 ## 後續候選（不在本批範圍）
 
-> **2026-12-06 起移至 root `followup-runbook-f1-f4.md`**：本節原列的待辦（可開 change 的 F1～F4、需使用者決定的 V1～V4、
+> **2026-12-06 起移至 root `followup-runbook-f1-f4.md`（2026-12-07 全部完成，已歸檔為 `docs/followup-runbook-f1-f4.md`）**：本節原列的待辦（可開 change 的 F1～F4、需使用者決定的 V1～V4、
 > 不建議現在做的項目）已全數搬過去並自本節刪除；本檔他處寫「列入後續候選」者，現況一律以該 runbook 為準。
 > 以下只保留本批內已處理完的歷史項。
 

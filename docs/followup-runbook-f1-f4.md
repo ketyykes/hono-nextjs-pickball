@@ -3,6 +3,8 @@
 > **2026-12-07 F1～F4 完成後，使用者裁決 V1～V5**：V1 選 A（修程式）、V2 開 change、V5 開 change，V3、V4 暫不處理。
 > 本檔因此續用於 V5 → V2 → V1 三個 change，全部完成後再歸檔到 `docs/`。
 
+> **已歸檔（2026-12-07）**：F1～F4、V5、V2、V1 全部合併封存，V3、V4 依使用者裁決暫不處理；本檔自 repo root 移至 `docs/`，僅供歷史查閱。
+
 > 給接手的 coordinator agent。來源是 `docs/i18n-runbook-l1-l9.md` 原「後續候選」一節（2026-12-06 盤點 36 項）。
 > 該節相關內容已搬到本檔並自原處刪除；原處只留已處理完的歷史項與指向本檔的說明。
 >
@@ -13,13 +15,13 @@
 > **每完成一個 change（合併、刪分支、或中斷）就把狀態寫回本檔並 commit**；跨 session 唯一的狀態來源就是本檔。
 > 全部完成後依「歸檔不刪除」慣例搬到 `docs/` 並於頁首標註。
 
-## 狀態快照（最後更新 2026-12-07，**F1～F4、V5、V2 完成；V1 進行中**）
+## 狀態快照（最後更新 2026-12-07，**F1～F4、V5、V2、V1 全部完成，本檔已歸檔**）
 
 | 項目 | 值 |
 |---|---|
 | 開工 | **已開工**：使用者 2026-12-06 以 /goal「照這裡開 openspec change」明示開工，依序 F1 → F2 → F3 → F4 |
-| 已完成 | F1 `e2e-timing-stability`（2026-12-06 合併封存）、F2 `ui-small-fixes`（2026-12-07 合併封存）、F3 `post-i18n-cleanup`（2026-12-07 合併封存）、F4 `spec-hygiene`（2026-12-07 合併封存）、V5 `target-score-lock-reason`（2026-12-07 合併封存）、V2 `guide-rule-errata`（2026-12-07 合併封存） |
-| 進行中 | V1（換頁過場動畫，修程式）：propose |
+| 已完成 | F1 `e2e-timing-stability`（2026-12-06 合併封存）、F2 `ui-small-fixes`（2026-12-07 合併封存）、F3 `post-i18n-cleanup`（2026-12-07 合併封存）、F4 `spec-hygiene`（2026-12-07 合併封存）、V5 `target-score-lock-reason`（2026-12-07 合併封存）、V2 `guide-rule-errata`（2026-12-07 合併封存）、V1 `route-view-transition`（2026-12-07 合併封存） |
+| 進行中 | 無；V3、V4 依裁決暫不處理 |
 | `main` | 撰寫時比 `origin/main` 多 613 個 commit（雙語系 L1～L9 未 push）；push 由使用者決定，與本批是否開工無關 |
 | 裁決 | 2026-12-07：V1 修程式（選項 A）、V2 開 change、V5 開 change；V3、V4 暫不處理 |
 | 可直接開的 change | F1～F4（建議順序 F1 → F2 → F3 → F4，一次只開一個） |
@@ -236,6 +238,16 @@ F3 propose 實測範圍過大而移出，建議另開 `target-score-lock-reason`
 - **i18n 對照（使用者指示）**：同條件連跑兩次——F3 合併前 main `bce9ba37` 85／85、84／1 failed（404 頁同一 ChunkLoadError）；V2 HEAD 85／85、85／85。**404 頁 `global-not-found` chunk 偶發載入失敗在本批之前就存在**，F2、F3、V2 遇到的都是它，非迴歸。V5 的 18 failed（對戰分配子頁未渲染）未做對照，判定依據為長序列末段 dev server 劣化。
 - 合併 `245e344c`；合併後 tsc exit 0；單元前端 255／1542、後端 29／240、核心 13／36；封存後 strict 0 ERROR／162 WARNING，兩份主 spec 無重複。
 
+### V1 route-view-transition（2026-12-07 完成）
+
+- 根因：`app/site-document.tsx` 外殼 `<ViewTransition>` 只對應 enter／exit 且 `default="none"`；外殼跨導覽不重新掛載，換頁屬 update，因此過場從未啟動（main 上六個操作 `startViewTransition` 皆 0 次）。修正只在該檔加 `update` 對應；`globals.css`、`TourSkipButton.tsx` 只改註解。delta：`tour-experience` MODIFIED「首頁 CTA 串接並觸發方向性過場」拆出 ADDED「換頁過場依 transition type 播放方向性動畫」「換頁過場尊重 prefers-reduced-motion」，`site-navbar` MODIFIED「全域導航列」。
+- 裁決：dev server 有 4～15% 漏播（Next 內部 deferred commit 吃掉 transition types，`next start` 36／36）——不在產品程式繞道，E2E 每條最多 3 次並記 `vt-attempts`，方向錯立即失敗，preview 必跑且須第 1 次即過；apply 期間不跑 E2E（不開例外）。
+- TDD：新 E2E 探針＋6＋1 條 spec。apply 未實跑；coordinator 於 gate 前在只還原 `site-document.tsx` 的複本實跑 chromium＋i18n 6 failed／1 passed（皆「3 次嘗試皆未量到預期的過場」，通過者為 regression guard「瀏覽器上一頁不播放過場」），HEAD 7 passed。
+- verify 三輪：0／0／3 → 0／0／3 → 0／0／0。
+- gate：i18n 86、chromium 182、mobile-chrome 179＋3、user-data 50、recording 12、webkit 56／53／60、mobile-safari 56／53／60、第 3 片重跑各 60、i18n 第 2 次 86；firefox 168＋13／1 failed（`quiz.spec.ts:49` console 100 筆 Noto Sans TC 字型下載中斷，load 17～22）——firefox `quiz.spec.ts` `--repeat-each=5` HEAD 20／20、main 20／20，判負載偶發。`vt-attempts`：chromium／firefox／mobile-chrome／i18n 全為 1，webkit 2 條、mobile-safari 1 條需第 2 次（dev 漏播只見於 WebKit 系）。中文可見文字無差異（main 首次 dump 404 頁逾時，預熱後重抓）。
+- preview（:8790）：7 passed，6 條 `vt-attempts` 皆 1。
+- 合併 `0f8b19f8`；合併後 tsc exit 0；單元前端 255／1542、後端 29／240、核心 13／36；封存後 strict 0 ERROR／161 WARNING；`tour-experience` 12／35、`site-navbar` 10／60，無重複標題。
+
 ## 教訓
 
 沿用 `docs/i18n-runbook-l1-l9.md`「教訓」1～18，特別是：14／15／17（清 `.next` 後要預熱、gate 偵測 webServer 逾時自動重來）、
@@ -249,3 +261,4 @@ F3 propose 實測範圍過大而移出，建議另開 `target-score-lock-reason`
 24. **gate 前先清光本專案所有殘留 server**（V5）：只看 :3005／:8787 不夠——比對 main 的 `/tmp/pickball-main` 複本與中斷的 run 會留下孤兒 workerd（不佔 port 但仍在 dev registry 註冊同名 Worker），症狀是 globalSetup 登入逾時或 `api-health` 起整片失敗。以 `ps` 找 `workerd|wrangler|next-server`，依 `lsof -a -p <pid> -d cwd` 路徑含 `nextjs-pickball` 或 `pickball-main` 者全數 kill。
 25. **gate 腳本的 shell 函式要用 `local` 變數**（V2）：清程序函式用了全域 `for p in …`，覆寫外層 `for p in webkit mobile-safari` 迴圈變數，後續 shard 以 PID 當 project 名執行；log 名稱出現數字（如 `5100-2`）就是這個症狀。
 26. **「i18n 連跑兩次」遇偶發失敗時，對照 main 再下結論**（V2，使用者指示）：用 APFS 複本在同條件（清 `.next`、預熱、連跑兩次不重啟）跑 main 與 HEAD；main 也失敗才判定非迴歸。
+27. **E2E 測過場要能區分「沒播」與「播錯方向」**（V1）：dev server 有框架層漏播，只對「完全沒呼叫 `startViewTransition`」重試，方向錯誤立即失敗；正式模式（preview）要求第 1 次即過，才能把 dev 偶發與產品錯誤分開。
