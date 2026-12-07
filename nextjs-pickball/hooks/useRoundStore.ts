@@ -130,8 +130,8 @@ export interface UseRoundStoreResult<Status extends DataStatus = SyncStatus> {
 	 * updatePlayer；失敗（`ok: false`）時三者皆不觸碰，不會出現部分更新。 */
 	submitScore: (matchId: string, rawScoreA: string, rawScoreB: string) => SubmitScoreResult;
 	/** 更改本輪目標分數：委派 round.ts 的 setTargetScore（該輪所有場次皆為 pending
-	 * 時才允許），失敗（`ok: false`）時不套用任何變動（match-stage 的 MODIFIED
-	 * 「目標分數選擇器」——8.6 起才有非測試呼叫端接上這個原本懸空的純函式）。 */
+	 * 時才允許），失敗（`ok: false`）時不套用任何變動（match-stage
+	 * 「目標分數選擇器在開始計分前可更改」——8.6 起才有非測試呼叫端接上這個原本懸空的純函式）。 */
 	setTargetScore: (targetScore: RoundTargetScore) => SetTargetScoreResult;
 	/** 更改本輪計時長度：委派 round.ts 的 setTimerDuration（鎖定條件與 setTargetScore 相同，
 	 * 該輪所有場次仍為 pending 時才允許），失敗（`ok: false`）時不套用任何變動；成功時一律
@@ -313,7 +313,7 @@ export function useLocalRoundStore(options: UseRoundStoreOptions): LocalRoundSto
 		return result;
 	}
 
-	// 更改本輪目標分數（match-stage 的 MODIFIED「目標分數選擇器」）：委派 round.ts 的
+	// 更改本輪目標分數（match-stage「目標分數選擇器在開始計分前可更改」）：委派 round.ts 的
 	// 純函式，成功時 dispatch 新回合；失敗（該輪已有場次非 pending）時不套用任何變動，
 	// 形態比照 resetIncompleteMatches 的「呼叫純函式 → 判 ok → dispatch」。
 	function setTargetScore(targetScore: RoundTargetScore): SetTargetScoreResult {

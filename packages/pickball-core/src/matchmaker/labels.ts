@@ -35,8 +35,8 @@ export const PLAYER_NOT_ON_ROSTER_LABEL = "已不在名單";
 /**
  * zh-TW 參考值，與翻譯檔 `matchStage.controls.timerLocked` 的中文逐字相同。
  * 計時控制項因本輪已開始計分而鎖定時的原因文案。鎖定與否重用 isTargetScoreLocked 的 locked 布林值，但文案**不重用**
- * 它回傳的 reason——該字串固定提及「目標分數」，顯示在計時控制項旁會讓使用者誤以為看錯
- * 區塊，因此本常數 SHALL NOT 提及「目標分數」。
+ * 目標分數的鎖定原因（`matchStage.controls.targetScoreLocked`）——該文案固定提及「目標分數」，
+ * 顯示在計時控制項旁會讓使用者誤以為看錯區塊，因此本常數 SHALL NOT 提及「目標分數」。
  */
 export const ROUND_TIMER_LOCKED_REASON = "本輪已開始計分，計時設定不可更改。";
 

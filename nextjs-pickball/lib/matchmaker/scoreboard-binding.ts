@@ -224,25 +224,22 @@ export function toSubmitScoreInput(
 	};
 }
 
-/** isTargetScoreLocked 的輸出：布林值與繁體中文鎖定原因（未鎖定時為 null）。 */
+/** isTargetScoreLocked 的輸出：只有是否鎖定；畫面上的鎖定原因由元件取自翻譯檔。 */
 export interface TargetScoreLockResult {
 	readonly locked: boolean;
-	readonly reason: string | null;
 }
-
-const TARGET_SCORE_LOCKED_REASON = "本輪已開始計分，目標分數不可更改。";
 
 /**
  * 判定本輪目標分數是否已鎖定（spec「開始計分後鎖定本輪目標分數」）：
  * 任一場次已開始（非 `pending`）、或本輪場次的計分板槽存在且非 `"setup"`，兩者為 OR、
  * 任一成立即鎖定。
  *
- * 第二條只計入「槽集合的鍵等於本輪某場 `id`」的槽：前一輪殘留或重排時清除失敗而留下的
+ * 第二條只計入「槽集合的鍵等於本輪某場 `id`」的槽（spec「目標分數鎖定只計入本輪場次的計分板槽」）：前一輪殘留或重排時清除失敗而留下的
  * 非本輪槽，不是本輪任何場地的計分場所，計入只會讓新一輪一產生就被鎖死。比對以鍵為準而非
  * 槽內容的 `matchId` 欄位，與 `collectFinishedSubmissions` 的回填條件同一來源，
  * 避免兩處對同一個槽給出相反的「是否屬於本輪」答案。
  *
- * 第一條與 `setTargetScore`（round.ts）的拒絕條件方向 MUST 一致：該入口以
+ * 第一條與 `setTargetScore`（round.ts）的拒絕條件方向 MUST 一致（spec「目標分數鎖定判定與 setTargetScore 的拒絕條件方向一致」）：該入口以
  * `status !== "pending"` 判定是否拒絕變更，因此本判定同樣採 `!== "pending"`，
  * 而非只認 `"completed"`——spec 明文禁止「該入口拒絕但本判定未鎖」的相反方向，
  * 兩者的差集精確等於 `status === "scoring"`，故 `scoring` 場次同樣視為已開始。
@@ -254,8 +251,7 @@ export function isTargetScoreLocked(round: Round, slots: MatchSlots): TargetScor
 		([matchId, slot]) => currentMatchIds.has(matchId) && slot.status !== "setup",
 	);
 
-	const locked = anyMatchStarted || anySlotStarted;
-	return { locked, reason: locked ? TARGET_SCORE_LOCKED_REASON : null };
+	return { locked: anyMatchStarted || anySlotStarted };
 }
 
 /**

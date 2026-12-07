@@ -18,7 +18,6 @@ const FINAL_PATHS = [
 	"nextjs-pickball/i18n/locale-names.ts",
 	"nextjs-pickball/lib/matchmaker/csv-vocabulary.zh-TW.ts",
 	"nextjs-pickball/lib/matchmaker/round-storage.ts",
-	"nextjs-pickball/lib/matchmaker/scoreboard-binding.ts",
 	"nextjs-pickball/lib/matchmaker/storage.ts",
 	"nextjs-pickball/lib/scoreboard/match-slots.ts",
 	"nextjs-pickball/lib/scoreboard/missing-player.ts",

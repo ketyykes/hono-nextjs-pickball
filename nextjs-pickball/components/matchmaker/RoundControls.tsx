@@ -53,7 +53,7 @@ export interface RoundControlsProps {
 	onSettingsChange: (settings: RoundSettings) => void;
 	round: Round | null;
 	// 該輪各場次的計分板槽，供 isTargetScoreLocked 判定「是否已開始計分」
-	// （match-stage 的 MODIFIED「目標分數選擇器」）。
+	// （match-stage「目標分數選擇器的鎖定委派與說明」）。
 	matchSlots: MatchSlots;
 	activePlayerCount: number;
 	onGenerate: (settings: RoundSettings) => void;
@@ -97,7 +97,7 @@ export function RoundControls({
 	function timerOptionLabel(option: RoundTimerDurationMinutes | null): string {
 		return option === null ? t("timerOff") : t("timerOption", { minutes: option });
 	}
-	// 鎖定與否 MUST 委派 isTargetScoreLocked（match-stage 的 MODIFIED「目標分數選擇器」），
+	// 鎖定與否 MUST 委派 isTargetScoreLocked（match-stage「目標分數選擇器的鎖定委派與說明」），
 	// SHALL NOT 在本元件內以「round 是否存在」判斷——round 為 null 時談不上「已開始計分」，
 	// 這裡的判斷只是型別安全防線（isTargetScoreLocked 要求非 null 的 Round），不是本元件
 	// 自行決定鎖定與否。
