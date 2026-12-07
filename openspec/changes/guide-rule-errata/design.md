@@ -197,6 +197,7 @@ propose 實測：兩組各出現 2 次，替換結果與 `-u` 後的新快照完
 - 第 1 輪（HEAD `c53bf5c1`）：0 CRITICAL／2 WARNING／1 SUGGESTION，全部處理——W1、W2 design 斷言片段表與 test-plan 第 26 行英文片段仍為改措辭前的舊值：改為與 `guide-rules.test.ts` 逐字相同；S1 tasks 未對照措辭調整的 commit：於 3.8 紀錄補 `aa31f6d7`（RED，1 failed）、`b484df7a`、`c53bf5c1`
 - 第 2 輪（HEAD `7e8524ae`）：0 CRITICAL／0 WARNING／1 SUGGESTION，已處理——S1 E2 說明段把新增子句誤寫成含上一子句結尾的 `side out; once…`：改回 `once…side out` 並註明以分號接續
 - 第 3 輪（HEAD `5924098a`）：0 CRITICAL／1 WARNING／0 SUGGESTION，已處理——W1 第 1 輪 S1 稱已補 tasks 3.8 紀錄但實際未落地：於 tasks 3.8 補上措辭調整 commit 與各輪數字
+- 第 4 輪（HEAD `4b471671`）：0 CRITICAL／0 WARNING／0 SUGGESTION，收斂
 
 ## Open Questions
 
