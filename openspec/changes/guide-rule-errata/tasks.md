@@ -23,12 +23,13 @@
   雙鎖跑 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball test`（記錄三組檔數／測試數）、`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball -r exec tsc --noEmit`、雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball lint`（errors／warnings）、`playwright test --list`（總數與各 project 數量）；
   回填 environment.md Verification（含 `git rev-parse` 的完整起點 SHA）並 commit（`chore:`）
   - 紀錄：`git branch --show-current`＝change/guide-rule-errata、`status --porcelain` 空；`pnpm install`（Done in 2.8s）後仍空；`lsof -i :3005 -i :8787` 無輸出；雙鎖 `pnpm test` exit 0：前端 255／1539、後端 29／240、核心 13／36；`pnpm -r exec tsc --noEmit` exit 0；雙鎖 `lint` exit 0，0 errors／3 warnings；`playwright test --list` 1027 tests in 51 files（五個瀏覽器 project 各 176、i18n 85、user-data 50、recording 12）；起點 SHA `483c4f3b3f64d15dd68e95d0e3bf7502a81bbd58` 已回填 environment.md
-- [ ] 1.2 驗收（指令）：**對齊 main 與重新查證**——
+- [x] 1.2 驗收（指令）：**對齊 main 與重新查證**——
   ① `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball log --oneline 483c4f3b..main` 若有新 commit，以 `git diff 483c4f3b main --stat` 確認未動 proposal Impact 所列檔案與 `quiz`、`pickleball-guide-page`、`i18n` 三份主 spec；有動到就停下回報 coordinator；
   ② 逐列核對 design「Context」與「中英對照表」的行號與現有原文（`questions.ts:81`、`questions.en.ts:50`、`zh-TW.json:269`、`:279`、`en.json:269`、`:279`；`questions.rules.test.ts:42`、`:166`；`guide-rules.test.ts:108`、`:160`），以 python 讀值比對逐字相同；
   ③ 重跑 grep（排除 `openspec/changes/archive`、`docs/`、runbook）：`柱子`、`at the posts`、`發球方犯規則失去發球權`、`it loses the serve` 只出現在 design 列的內容檔與快照；
   ④ `DO_NOT_TRACK=1 openspec validate guide-rule-errata --strict` valid、0 WARNING。
   任一項不符：停下回報 coordinator，不得自行改寫定稿或 delta。結果記入 design.md Open Questions 並 commit（`docs:`）
+  - 紀錄：① `git log --oneline 483c4f3b..main` 無輸出；② python 讀值比對六個現有原文逐字相同、四個測試檔行號相符；③ grep 四個舊說法只出現在 design 列的內容檔與快照（`發球方犯規則失去發球權` 在快照 2 次，其餘三者快照 0 次）；④ `openspec validate guide-rule-errata --strict` valid、0 issue。結果與 coordinator 兩項裁決記入 design.md Open Questions 1～3
 
 ## 2. 三處勘誤（A 組）
 

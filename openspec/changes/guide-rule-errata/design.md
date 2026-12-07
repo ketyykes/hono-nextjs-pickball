@@ -194,4 +194,11 @@ propose 實測：兩組各出現 2 次，替換結果與 `-u` 後的新快照完
 ## Open Questions
 
 1. **（交 coordinator）E2、E3 定稿來源**：runbook「V2」說建議定稿在 R1 封存 design「Verify 處置紀錄」，但該節沒有具體文字（見「查證依據」末段）。本檔定稿依規則書 14.A.3、14.A.5、5.A.3、5.B.5、5.B.6 與 `scoring.p1` 現行用語撰寫；請確認可用，或指定其他措辭。
+   - **coordinator 裁決（2026-12-07）**：接受 E2 `scoring.tip`、E3 `fouls.p2` 的中英定稿，apply 逐字照「中英對照表」寫入。runbook 所稱「R1 建議定稿」實際不存在，本 change 的措辭依規則書條文撰寫（見「查證依據」）。
 2. **（交 coordinator）是否在 `court-04` 寫出「外緣」**：本檔選擇與 `guide.court.p3` 同用語「兩側邊線處／at the sidelines」，不寫 3.B.6 的「outer edge」。若要更精確，需連 `guide.court.p3` 一起改（範圍擴大、快照多一處）。
+   - **coordinator 裁決（2026-12-07）**：`court-04` 維持「兩側邊線處／at the sidelines」，與 `guide.court.p3` 同用語；不寫「外緣／outer edge」，不改 `guide.court.p3`。
+3. **apply 1.2 對齊與重新查證（leader，2026-12-07）**：全部相符，無需回報。
+   - ① `git log --oneline 483c4f3b..main` 無輸出（main 未前進）。
+   - ② python 逐字比對：`questions.ts:81`、`questions.en.ts:50`、`zh-TW.json:269`／`:279`、`en.json:269`／`:279` 與「中英對照表」現有原文逐字相同（4 個 JSON 值 `==` 皆 True，2 個題庫字串 `in` 皆 True）；`questions.rules.test.ts:42` 為 `describe('題庫規則勘誤'`、`:166` 為 `multipleChoiceIds`、`guide-rules.test.ts:108` 為 it「serve.p1 …」、`:160` 為 it「kitchen.p2 …」。
+   - ③ grep（排除 archive、`docs/`、runbook、本 change 目錄）：`柱子`、`at the posts` 只在 `questions.ts:81`、`questions.en.ts:50`；`發球方犯規則失去發球權` 只在 `zh-TW.json:279` 與中文首頁快照（2 次）；`it loses the serve` 只在 `en.json:279`。
+   - ④ `DO_NOT_TRACK=1 openspec validate guide-rule-errata --strict` valid，issues 0。
