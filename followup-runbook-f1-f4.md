@@ -13,13 +13,13 @@
 > **每完成一個 change（合併、刪分支、或中斷）就把狀態寫回本檔並 commit**；跨 session 唯一的狀態來源就是本檔。
 > 全部完成後依「歸檔不刪除」慣例搬到 `docs/` 並於頁首標註。
 
-## 狀態快照（最後更新 2026-12-07，**F1～F4 完成；V5 → V2 → V1 進行中**）
+## 狀態快照（最後更新 2026-12-07，**F1～F4、V5 完成；V2 → V1 進行中**）
 
 | 項目 | 值 |
 |---|---|
 | 開工 | **已開工**：使用者 2026-12-06 以 /goal「照這裡開 openspec change」明示開工，依序 F1 → F2 → F3 → F4 |
-| 已完成 | F1 `e2e-timing-stability`（2026-12-06 合併封存）、F2 `ui-small-fixes`（2026-12-07 合併封存）、F3 `post-i18n-cleanup`（2026-12-07 合併封存）、F4 `spec-hygiene`（2026-12-07 合併封存） |
-| 進行中 | V5 `target-score-lock-reason`：propose；之後 V2、V1 |
+| 已完成 | F1 `e2e-timing-stability`（2026-12-06 合併封存）、F2 `ui-small-fixes`（2026-12-07 合併封存）、F3 `post-i18n-cleanup`（2026-12-07 合併封存）、F4 `spec-hygiene`（2026-12-07 合併封存）、V5 `target-score-lock-reason`（2026-12-07 合併封存） |
+| 進行中 | V2（中文內容勘誤）：propose；之後 V1 |
 | `main` | 撰寫時比 `origin/main` 多 613 個 commit（雙語系 L1～L9 未 push）；push 由使用者決定，與本批是否開工無關 |
 | 裁決 | 2026-12-07：V1 修程式（選項 A）、V2 開 change、V5 開 change；V3、V4 暫不處理 |
 | 可直接開的 change | F1～F4（建議順序 F1 → F2 → F3 → F4，一次只開一個） |
@@ -219,6 +219,14 @@ F3 propose 實測範圍過大而移出，建議另開 `target-score-lock-reason`
 - apply 審查：Stage 1（sonnet）PASS、Final（opus）PASS，皆無必修。verify 三輪：0／0／3 → 0／0／1 → 0／0／0。
 - 合併 `796513fd`；合併後 tsc exit 0；封存後 strict 0 ERROR／164 WARNING，`site-navbar`、`player-roster`、`i18n`、`backend-database` 皆無重複標題（整批完成判準 3 達成）。
 
+### V5 target-score-lock-reason（2026-12-07 完成）
+
+- 改動：`scoreboard-binding.ts` 刪 `TargetScoreLockResult.reason` 與 `TARGET_SCORE_LOCKED_REASON`，`isTargetScoreLocked` 改回傳 `{ locked }`（保留物件形狀，主 spec 與呼叫端皆讀 `.locked`）；允許清單刪 `scoreboard-binding.ts`（28→27 項），`FINAL_PATHS`、`hardcoded-han-matchmaker.test.ts` 同步；`labels.ts`、`RoundControls.tsx`、`useRoundStore.ts` 只改註解（後兩者為 coordinator 依 Open Questions 5 擴大）。delta：`round-lifecycle`「開始計分後鎖定本輪目標分數」（1,611 字）拆成原名＋4 條、`match-stage`「目標分數選擇器」（1,498 字）拆成原名＋3 條、`i18n` 例外檔三改二，皆用三步寫法；封存後主 spec WARNING 164→162。既有測試檔改 4 個。
+- TDD：2.1（9 failed：多了 `reason`）、2.2（允許清單守門 2 failed）真紅燈各自 commit；GREEN 同一 commit 刪常數與清單項目。
+- verify 四輪：0／1／2 → 0／0／1 → 0／0／1 → 0／0／0。
+- gate：第一次 i18n 85、chromium 176 後，其餘 project 全在 globalSetup 登入逾時；重跑 mobile-chrome 自 `api-health` 起 40 failed，查出 5～7 小時前殘留 22 個 workerd／next-server（含 `/tmp/pickball-main` 複本）——kill 後全部重跑全過（firefox 163＋13、mobile-chrome 173＋3、user-data 50、recording 12、webkit 54／51／58、mobile-safari 54／51／58，第 3 片各再 58）。i18n 第 2 次 67／18 failed（對戰分配子頁未渲染，長序列後 dev server 劣化），重新預熱後第 3 次 85／85。指定三條鎖定相關 E2E 五個 project 皆過。中文可見文字只差測驗首題與 health。
+- 合併 `6175e24f`；合併後 tsc exit 0；單元前端 255／1539、後端 29／240、核心 13／36；封存後 strict 0 ERROR／162 WARNING，三份主 spec 無重複。
+
 ## 教訓
 
 沿用 `docs/i18n-runbook-l1-l9.md`「教訓」1～18，特別是：14／15／17（清 `.next` 後要預熱、gate 偵測 webServer 逾時自動重來）、
@@ -229,3 +237,4 @@ F3 propose 實測範圍過大而移出，建議另開 `target-score-lock-reason`
 21. **關 dev server 要用 cwd 判斷，不用指令字串**（F2）：`next-server (v16.2.9)` 的指令列不含路徑，`ps -o command= | grep <repo>` 會漏掉，下一個 dev server 撞 port 只回 500；改用 `lsof -a -p <pid> -d cwd -Fn` 比對 repo 路徑。
 22. **dev server 卡在 Google 字型時單一 test 會跑到幾十分鐘**（F2）：log 大量 `Error while requesting resource`／`next/font: warning` 時直接中止、確認網路後清 `.next` 重跑，不要等。
 23. **openspec 改 Scenario 標題要用三步**（F4）：MODIFIED 以 Scenario 名稱比對、會拒絕「少了舊名」；改名須 RENAMED 暫名 → REMOVED → ADDED 原名，Requirement 會移到檔尾，ADDED 也會量 500 字上限。
+24. **gate 前先清光本專案所有殘留 server**（V5）：只看 :3005／:8787 不夠——比對 main 的 `/tmp/pickball-main` 複本與中斷的 run 會留下孤兒 workerd（不佔 port 但仍在 dev registry 註冊同名 Worker），症狀是 globalSetup 登入逾時或 `api-health` 起整片失敗。以 `ps` 找 `workerd|wrangler|next-server`，依 `lsof -a -p <pid> -d cwd` 路徑含 `nextjs-pickball` 或 `pickball-main` 者全數 kill。
