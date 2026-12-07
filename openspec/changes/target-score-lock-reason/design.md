@@ -182,4 +182,7 @@ propose 時以 `/tmp` APFS 複本（`cp -cR`、刪 `.next`／`.open-next`）實�
 ## Open Questions
 
 1. **（coordinator 確認）三步寫法讓 Requirement 移到檔尾**：與 F4 相同代價；若 coordinator 偏好「MODIFIED 保留全部 Scenario＋ADDED 新 Requirement 另造 Scenario」（D2 第一個替代方案，Requirement 不移位但錨點重複），需在 apply 前改 delta。propose 建議維持三步寫法。
+   - **coordinator 裁決（2026-12-07）**：接受三步寫法（Requirement 移到檔尾），delta 不改。
 2. **（coordinator 確認）`RoundControls.tsx:100` 只改一行註解**：brief 要求「更新 `RoundControls.tsx` 的呼叫端」，但呼叫端只讀 `.locked`、程式碼不必改（D1）；本 change 只更新該處引用 Requirement 名稱的註解（D7）。
+   - **coordinator 裁決（2026-12-07）**：只改 `RoundControls.tsx` 的註解即視為「更新呼叫端」，接受。
+3. **apply 1.2 對齊與重新查證（2026-12-07，HEAD `f5013298`）**：① `git log 17950c40..main` 無新 commit，main 未動；② Context 表與「既有測試檔變動清單」的行號與原文逐列相符（`scoreboard-binding.ts` 227～258、`reason` 第 230 行、常數第 233 行、回傳第 258 行；測試 8 組斷言 569／570、583／584、595／596、615／616、660／661、673／674、688／689、717／718；`hardcoded-han-final.test.ts:21`；`hardcoded-han-matchmaker.test.ts:36`、`:63`；`RoundControls.tsx:100`、`:104`；`RoundControls.test.tsx:163`、`:515-517`；`labels.ts:37-39`）；③ 全 repo grep（排除 archive、`docs/`、runbook、本 change 目錄）：`TARGET_SCORE_LOCKED_REASON`、`TargetScoreLockResult` 只在 `scoreboard-binding.ts`；讀 `isTargetScoreLocked(...).reason` 的只有 `scoreboard-binding.test.ts` 8 處（其餘 `.reason` 命中為 `LoginForm`、roster CSV、允許清單 `item.reason` 等無關欄位）；產品呼叫端只有 `RoundControls.tsx:104` 讀 `.locked`，與 Context 第 1 列相同；④ `DO_NOT_TRACK=1 openspec validate target-score-lock-reason --strict` valid、exit 0、0 WARNING。無不符項。
