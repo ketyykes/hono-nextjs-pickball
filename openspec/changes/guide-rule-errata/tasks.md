@@ -73,7 +73,7 @@ Depends on: §2
     Stage 2（opus）：APPROVED，三項皆 PASS（22 片段在新舊值的正負向驗證、中英語意與條文與術語表、格式）；交 coordinator 參考：`scoring.tip` 的「報分只報兩個數字」緊接在 `calloutDoubles`「三個數字」之後，已限定拉力計分語境，屬文案取捨非錯誤。
     Final（opus）：APPROVED，四項皆 PASS（範圍 17 檔＝內容 4、測試 2、快照 1、change 目錄 10；相鄰內容無新矛盾；測試數符合預期；delta 與實作一致、標註與 commit 對得上）；低嚴重度建議（不擋合併，定稿已裁決故不改）：英文 `scoring.tip` 以冒號接「once the serving side loses a rally, it is a side out」讀來像只講雙打，中文用逗號為通則；中文 `fouls.p2` 括號沿用 `scoring.p1` 句型略跳躍。
     勾選數與 `git log main..HEAD` 對照：leader 項 1.1～3.5 共 10 項全勾；1.1 `e69401fb`、1.2 `8c0ee3b8`、2.1 `cc200fa3`、2.2 `028c92c9`、2.1～2.3 紀錄 `2c58e336`、3.1～3.4 紀錄 `48ef5eb1`、3.5 為本 commit；2.3 skipped 無 commit；3.6～3.9 為 coordinator 項未勾
-- [ ] 3.6 E2E 驗收（合併前 gate，coordinator）：verify 收斂後的最新 HEAD，依 runbook 教訓 24 清光殘留 server、清 `.next`、雙鎖、預熱後執行——
+- [x] 3.6 E2E 驗收（合併前 gate，coordinator）：verify 收斂後的最新 HEAD，依 runbook 教訓 24 清光殘留 server、清 `.next`、雙鎖、預熱後執行——
   ① **全瀏覽器 gate 全綠**（chromium、firefox、webkit 三分片、mobile-chrome、mobile-safari 三分片、i18n、user-data、recording）；
   ② 特別確認 `tests/e2e/i18n/guide.spec.ts`（英文首頁無中文、無缺漏翻譯、console 無錯誤）與 `tests/e2e/specs/quiz*.spec.ts` 在各瀏覽器通過；**i18n project 整組連跑兩次**皆全過；
   ③ 依 runbook「整批完成判準」4，以兩份 APFS 複本（`main` 與最終 HEAD）各起 dev server 比對中文頁可見文字：除測驗首題隨機、health 時間戳與延遲外，**差異恰為首頁以下兩行**（`/quiz` 首屏不顯示解說，`court-04` 預期不出現在差異中；可見文字不含 `<strong>` 標籤）：
@@ -85,7 +85,9 @@ Depends on: §2
      ```
      （擷取工具若把「完整犯規清單」提示卡與 `p2` 併成同一行，比對時以包含上列字串為準。）
   失敗時照 F2、F3、V5 慣例：先判斷是否為產品錯誤；疑似負載或網路造成者對失敗段重跑並以同負載輪流對照 `main` 與 HEAD。數字記入本 task 紀錄（coordinator 另寫回 runbook「各棒紀錄」）
-- [ ] 3.7 preview（coordinator，視需要）：本 change 不改路由、metadata 與 middleware，**預設不跑**；只有 3.4 路由表與 V5 紀錄不同時，才在最終 HEAD 清 `.next` 後 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball preview`（workerd）檢查首頁、`/en`、`/quiz` 皆 200。是否執行與理由記入本 task
+  - 紀錄（gate 啟動於 HEAD `c53bf5c1`，其後只改 artifact，`git diff c53bf5c1 HEAD -- nextjs-pickball hono-pickball packages` 0 bytes；gate 開頭先清本專案殘留 workerd／next-server）：① i18n 84／1 failed（`locale-switcher.spec.ts:187` 從 404 頁切換語系，`global-not-found` ChunkLoadError）、chromium 176、firefox 163＋13 skipped、mobile-chrome 173＋3 skipped、user-data 50、recording 12、webkit 第 1 片 54＋5（首次 webServer 逾時自動重新預熱）、mobile-safari 三分片 54／51／58、i18n 第 2 次 85／85，第 3 片 webkit、mobile-safari 再跑各 58；webkit 第 2、3 片因 gate 腳本清程序函式覆寫迴圈變數而以錯誤 project 名執行（腳本錯誤，非測試失敗），另行重跑 51＋8 skipped、58。② **i18n 對照**（使用者指示，2026-12-07）：同條件（清 `.next`、預熱、i18n 連跑兩次不重啟）——F3 合併前 main `bce9ba37`：85／85、84／1 failed（`routing.spec.ts:165` 404 頁，同一 `global-not-found` ChunkLoadError）；本 change HEAD：85／85、85／85。404 頁 chunk 載入失敗在本批之前即存在，非迴歸；本 change 以 HEAD 連跑兩次 85／85 達「連跑兩次全過」。guide/tour console 13／0；metadata 19.9 s、49.3 s。③ 中文可見文字 12 頁：差異只有 `scoring.tip`、`fouls.p2` 兩行（與本 task 預期逐字相同）、測驗首題隨機、health 時間戳與延遲
+- [x] 3.7 preview（coordinator，視需要）：本 change 不改路由、metadata 與 middleware，**預設不跑**；只有 3.4 路由表與 V5 紀錄不同時，才在最終 HEAD 清 `.next` 後 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball preview`（workerd）檢查首頁、`/en`、`/quiz` 皆 200。是否執行與理由記入本 task
+  - 紀錄：不執行——3.4 路由表與 V5／F3 封存紀錄相同
 - [x] 3.8 verify（coordinator）：`/opsx:verify` 的 critical／warning／suggestion 全部處理後才封存（重跑最多四輪），各輪數字記入本 task，處置記入 design「Verify 處置紀錄」
   - 紀錄：verify 前 coordinator 措辭調整 `aa31f6d7`（RED，`guide-rules.test.ts` 1 failed：缺「此制度下報分只報兩個數字…」）→ `b484df7a`（GREEN：兩個翻譯檔＋中文首頁快照，機械比對 True）→ `c53bf5c1`（artifact 同步）。verify：第 1 輪 0／2／1（`7e8524ae`、本紀錄）、第 2 輪 0／0／1（`5924098a`）、第 3 輪 0／1／0（`4b471671` 補上本紀錄即處理）、第 4 輪 0／0／0 收斂；處置見 design「Verify 處置紀錄」
 - [ ] 3.9 合併封存（coordinator）：合併後 archive；封存後實測 `DO_NOT_TRACK=1 openspec validate --specs --strict` **0 ERROR／162 WARNING**（propose 演練值，不得多於 162）；`quiz`、`pickleball-guide-page` 以 root `CLAUDE.md` 的 python 計數法回報無重複標題，Requirement／Scenario 數為 `quiz` 12／40、`pickleball-guide-page` 19／76（propose 演練值）；本 change 無新增翻譯用語，術語表不追加；runbook「狀態快照」與「各棒紀錄」更新後 commit
