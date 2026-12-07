@@ -130,10 +130,10 @@ update={{
 
 **執行時間**：新增 31 條（五個 project × 6、i18n × 1），每條成功時約 3～6 秒；以 gate 的平行 worker 計，各 project 增加約 20～30 秒。
 
-### Decision D6: TDD——E2E 為真紅燈；實作期間只為取得紅綠證據跑這兩個新 spec
+### Decision D6: TDD——E2E 為真紅燈；紅燈證據採 propose 實測，綠燈於合併前 gate 與 preview 確認
 
 - `app/site-document.tsx` 屬 `nextjs-pickball/CLAUDE.md` TDD 例外層（入口與配置），`globals.css` 為純樣式；本 change 沒有可抽成純函式的行為邏輯（方向在各呼叫端是常數，判定由 React 與 CSS 完成），**不新增單元測試**。
-- 行為的唯一可測證據是 E2E：2.1 寫好 helper 與兩個 spec 後，**在未修正的 HEAD 上實跑**新 spec（chromium 與 i18n project 各一次），預期 specs 5 failed／1 passed（「瀏覽器上一頁不播放過場」為 regression guard）、i18n 1 failed，失敗訊息須為「3 次嘗試皆未啟動 view transition」，不是逾時或選擇器錯誤。GREEN 後同指令全綠。
+- 行為的唯一可測證據是 E2E。紅燈證據採 propose 實測（D1 表，六個操作皆 0 次）；依此預期未修正程式上 specs 5 failed／1 passed（「瀏覽器上一頁不播放過場」為 regression guard）、i18n 1 failed，失敗訊息為 helper 的「3 次嘗試皆未量到預期的過場」，不是逾時或選擇器錯誤。GREEN 由合併前 gate 與 preview 確認（原稿要求 apply 實跑，已依下列裁決撤銷）。
 - ~~這是對「實作期間不執行 E2E」的限定例外~~ **coordinator 裁決（2026-12-07）不同意例外**：「E2E 只在合併前 gate 跑」是使用者規則。apply 期間不執行任何 E2E（`--list` 除外）。RED 證明＝propose 在 `/tmp/pickball-vt`（`main@74f09d80` APFS 複本，已刪除）以等價探針實跑的結果（D1 表：六個操作皆 0 次）；apply 只 commit RED 檔案並跑 `--list`，不聲稱自己看過紅燈。GREEN 由 coordinator 在合併前 gate（tasks 3.6）與 preview（3.7）確認。
 - **與 propose 實跑檔案的差異**：environment.md 記載 propose 跑的是「等價探針（臨時 spec，未進 repo）」，複本已刪除，apply 無從取得原檔逐字比對；2.1 commit 的三個檔案是依本檔 D5 重新撰寫，**與 propose 所跑內容不是同一份**。因此「這三個檔案在未修正程式上會紅」並未經任何人實跑，僅由 D1 的 0 次結果（React 根本不呼叫 `startViewTransition`，任何以其紀錄為判定的探針皆無法成立）推論。tasks 2.1 紀錄同樣寫明。
 - **不得以 mutation（例如暫時拿掉 `update` 再加回、改斷言）製造紅燈**；RED 的證據就是在未修正的程式上實跑。
@@ -163,7 +163,7 @@ update={{
 
 ## Risks / Trade-offs
 
-- **[dev 漏播使 E2E 偶發失敗]** → 每條最多 3 次（propose 量得單次漏播最高約 15%，三次皆漏約 0.3%）；gate 若仍因「3 次嘗試皆未啟動」失敗，照 runbook 教訓 26 對失敗段重跑，並檢查 annotation 的嘗試次數分布；若連 preview 也漏播，視為產品問題停下回報。
+- **[dev 漏播使 E2E 偶發失敗]** → 每條最多 3 次（propose 量得單次漏播最高約 15%，三次皆漏約 0.3%）；gate 若仍因「3 次嘗試皆未量到預期的過場」失敗，照 runbook 教訓 26 對失敗段重跑，並檢查 annotation 的嘗試次數分布；若連 preview 也漏播，視為產品問題停下回報。
 - **[既有 E2E 因過場期間的覆蓋層而變慢]** → 過場約 400ms（`vt-slide` 400ms，淡入 150ms 延遲＋210ms），期間點擊目標會被 `::view-transition` 覆蓋；Playwright 的 actionability 會等待元素可接收事件，預期只增加數百毫秒。gate 若出現與導覽後立即點擊相關的新失敗，先比對 `main`（教訓 26）。
 - **[正式站慢速網路時漏播]** → D4 的競態在「目標頁尚未 prefetch 完成就點擊」時理論上也可能發生；導覽列連結與首頁 CTA 都在視口內會被 prefetch，影響有限，且漏播時只是沒有動畫、導覽正常。記為已知限制，不在本 change 處理。
 - **[`history.state.__NA` 是 Next 內部旗標]** → 只用在測試等 hydration；若日後 Next 改名，探針會在等待處逾時、訊息明確，改 helper 一處即可。

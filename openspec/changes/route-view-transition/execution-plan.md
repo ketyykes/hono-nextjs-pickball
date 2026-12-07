@@ -56,8 +56,7 @@ j. 派出 subagent 之後 leader 不可結束回合；脈絡將盡就在派下�
 - **upgrade_to_sonnet_when**：（已是 sonnet）
 - **upgrade_to_opus_when**:
   - 被同一 reviewer 連續退回 3 次（與 Escalation 一致）
-  - 2.1 的失敗數或失敗原因與預期不同（例如逾時、讀不到 `--slide-offset`）
-  - 2.2 GREEN 後 chromium 單檔仍有 test 用完 3 次嘗試，或 annotation 的嘗試次數普遍大於 1
+  - 審查指出探針時序或判定有實質缺陷且 sonnet 修正後仍被退回
 - **self-review checklist**（結果記入 2.3 的紀錄）：
   - [ ] `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball diff main --stat -- nextjs-pickball` 的檔案恰為範圍欄 6 檔
   - [ ] 2.1 紀錄引用 propose 紅燈證據並寫明與 commit 檔案的差異；GREEN 只改 `site-document.tsx`
@@ -72,7 +71,7 @@ j. 派出 subagent 之後 leader 不可結束回合；脈絡將盡就在派下�
 - **required first action**：覆述收到的 spec／test-plan 片段標題；對不上回報 `NEEDS_CONTEXT`。
 - **review checklist**：
   - [ ] 每個 Scenario 與 test-plan 列都有對應 test，test 名稱與 delta「驗收」逐字相同
-  - [ ] RED 紀錄真實：在未修正的 HEAD 上跑、失敗原因是「沒有 view transition」，regression guard 照實標註
+  - [ ] RED 紀錄引用 propose 實測證據並寫明與 commit 檔案的差異，apply 未聲稱看過紅燈；regression guard 照實標註
   - [ ] 探針的方向判定與 design D5 一致（types、new／old 的 offset 正負、reduced motion 的 duration 與 delay）
   - [ ] GREEN 只加 `update` prop；沒有改呼叫端、`next.config.ts`、CSS 規則或既有測試
 - **SHALL NOT**：評論命名與結構。
