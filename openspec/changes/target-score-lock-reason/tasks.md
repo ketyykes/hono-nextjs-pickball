@@ -35,14 +35,18 @@
 
 Depends on: §1
 
-- [ ] 2.1 RED（真紅燈）：依 design D6 與「既有測試檔變動清單」改 `nextjs-pickball/lib/matchmaker/scoreboard-binding.test.ts`——8 處 `expect(result.locked).toBe(X)` 與緊接的 `expect(result.reason)…` 兩行合併為 `expect(result).toStrictEqual({ locked: X })`（第 569～570、583～584、595～596、615～616、660～661、673～674、688～689、717～718 行）；在 it「重設本輪只清除未完成場次的槽且不動獨立槽」之前新增 it「鎖定判定的回傳值只有 locked 欄位」。
+- [x] 2.1 RED（真紅燈）：依 design D6 與「既有測試檔變動清單」改 `nextjs-pickball/lib/matchmaker/scoreboard-binding.test.ts`——8 處 `expect(result.locked).toBe(X)` 與緊接的 `expect(result.reason)…` 兩行合併為 `expect(result).toStrictEqual({ locked: X })`（第 569～570、583～584、595～596、615～616、660～661、673～674、688～689、717～718 行）；在 it「重設本輪只清除未完成場次的槽且不動獨立槽」之前新增 it「鎖定判定的回傳值只有 locked 欄位」。
   執行該檔：**預期 9 failed**（8 個改寫的 it＋新 it），其餘綠；失敗訊息須顯示多出 `reason`。tsc exit 0。記錄後 commit（`test:`）
-- [ ] 2.2 RED（真紅燈）：依 design D5，`nextjs-pickball/i18n/hardcoded-han-final.test.ts` 的 `FINAL_PATHS` 刪除第 21 行；`nextjs-pickball/i18n/hardcoded-han-matchmaker.test.ts` 的 `PERMANENT_LIB_PATHS` 刪除第 36 行、第 63 行 it 改名為「matchmaker 目錄項目已收窄、round-storage 與 storage 為永久逐檔項目且 scoreboard-binding 不在清單內」、迴圈之後加「`path` 為 `nextjs-pickball/lib/matchmaker/scoreboard-binding.ts` 的項目為 `[]`」斷言。
+  - 紀錄：commit `d6b13a13`（Implementer，sonnet）。`pnpm --dir …/nextjs-pickball test --run lib/matchmaker/scoreboard-binding.test.ts`：**9 failed／26 passed（35）**，失敗為 8 個改寫的 it＋新 it；訊息 `expected { locked: false, reason: null } to strictly equal { locked: false }`（鎖定者 diff 為 `+ "reason": "本輪已開始計分…"`）、新 it `expected [ 'locked', 'reason' ] to strictly equal [ 'locked' ]`；`pnpm -r exec tsc --noEmit` exit 0
+- [x] 2.2 RED（真紅燈）：依 design D5，`nextjs-pickball/i18n/hardcoded-han-final.test.ts` 的 `FINAL_PATHS` 刪除第 21 行；`nextjs-pickball/i18n/hardcoded-han-matchmaker.test.ts` 的 `PERMANENT_LIB_PATHS` 刪除第 36 行、第 63 行 it 改名為「matchmaker 目錄項目已收窄、round-storage 與 storage 為永久逐檔項目且 scoreboard-binding 不在清單內」、迴圈之後加「`path` 為 `nextjs-pickball/lib/matchmaker/scoreboard-binding.ts` 的項目為 `[]`」斷言。
   執行兩檔：**預期 2 failed**（各 1）。連同 2.1 的檔一起執行應為 3 檔 38 測試 **11 failed／27 passed**（design D6）。tsc exit 0。記錄後 commit（`test:`）
-- [ ] 2.3 GREEN：依 design D1、D5、D7，**同一個 commit** 內：`nextjs-pickball/lib/matchmaker/scoreboard-binding.ts` 刪除 `reason` 欄位與 `TARGET_SCORE_LOCKED_REASON`，回傳改為 `{ locked: … }`，`TargetScoreLockResult` 的 JSDoc 改寫；`nextjs-pickball/i18n/hardcoded-han-allowlist.ts` 刪除 `scoreboard-binding.ts` 整個項目。
+  - 紀錄：commit `6af31bc8`。`hardcoded-han-final.test.ts` 1 failed（「允許清單只剩永久項目且與最終清單完全相同」）；`hardcoded-han-matchmaker.test.ts` 1 failed／1 passed（改名後的 it）；三檔一起 **3 檔 38 測試 11 failed／27 passed**；tsc exit 0。leader 獨立重現：把兩個實作檔還原為 `6af31bc8` 版本後三檔同為 11 failed／27 passed（失敗 it 清單同上），還原後 HEAD 38 全綠、porcelain 空
+- [x] 2.3 GREEN：依 design D1、D5、D7，**同一個 commit** 內：`nextjs-pickball/lib/matchmaker/scoreboard-binding.ts` 刪除 `reason` 欄位與 `TARGET_SCORE_LOCKED_REASON`，回傳改為 `{ locked: … }`，`TargetScoreLockResult` 的 JSDoc 改寫；`nextjs-pickball/i18n/hardcoded-han-allowlist.ts` 刪除 `scoreboard-binding.ts` 整個項目。
   驗收：2.1、2.2 的三檔全綠（38 測試）；`nextjs-pickball/i18n/` 整目錄、`components/matchmaker/RoundControls*` 全綠；test-plan「欄位與常數已清除」「允許清單已收窄」無輸出；tsc exit 0；改動檔 ESLint 0 errors。commit（`refactor:`）
-- [ ] 2.4 REFACTOR：檢查 `isTargetScoreLocked` 回傳寫法與 JSDoc、8 處 `toStrictEqual` 與同檔既有寫法是否一致；無壞味道註記 skipped
+  - 紀錄：commit `5395b91b`（`scoreboard-binding.ts`＋`hardcoded-han-allowlist.ts` 同一 commit；允許清單刪 5 行）。三檔 38 全綠；`test --run i18n/ components/matchmaker/RoundControls` **25 檔 74 測試**全綠（Implementer 以 `test --run i18n components/matchmaker/RoundControls` 量得 27 檔 81，全綠；design D6 propose 記錄的「26 檔 109」以現行過濾字串無法重現，差異只在 vitest 路徑過濾範圍，兩種範圍皆無失敗，全套結果見 4.2）；`git grep TARGET_SCORE_LOCKED_REASON` 與 `git grep reason`（兩個 scoreboard-binding 檔）無輸出；「允許清單已收窄」`git grep -n 'lib/matchmaker/scoreboard-binding.ts' -- nextjs-pickball/i18n` 有 1 行：`hardcoded-han-matchmaker.test.ts:77`，即 D5 要求新增的「不在清單內」斷言本身，`hardcoded-han-allowlist.ts`、`hardcoded-han-final.test.ts` 已無該路徑（驗收指令字面與 D5 衝突，見 design Open Questions 4）；tsc exit 0；5 個改動檔 ESLint 0 errors。Stage 1（sonnet）PASS 無必修；Stage 2（opus）PASS 無必修（非必修：新斷言用 `toEqual([])` 與同檔一致、不需改）
+- [x] 2.4 REFACTOR：檢查 `isTargetScoreLocked` 回傳寫法與 JSDoc、8 處 `toStrictEqual` 與同檔既有寫法是否一致；無壞味道註記 skipped
 
+  - 紀錄：skipped——回傳 `return { locked: anyMatchStarted || anySlotStarted };` 已簡潔、JSDoc 符合 D7，`isTargetScoreLocked` 既有 JSDoc 未提原因；8 處 `toStrictEqual` 與新 it 的寫法（`makeRound`／`makeMatch`）與同檔既有風格一致，無壞味道（Stage 2 同結論）
 ## 3. 同步過時註解（B 組）
 
 Depends on: §2
