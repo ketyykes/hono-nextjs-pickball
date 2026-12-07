@@ -72,7 +72,7 @@ update={{
 
 ### Decision D3: delta spec——`tour-experience` MODIFIED 拆分＋兩條 ADDED，`site-navbar` MODIFIED
 
-- `tour-experience`「首頁 CTA 串接並觸發方向性過場」原本 1,003 字（已是 WARNING）。MODIFIED 只留入口與導覽方式（**487 字**），外殼 `<ViewTransition>` 與 CSS 的規則移到 ADDED「換頁過場依 transition type 播放方向性動畫」（**458 字**），reduced motion 另立 ADDED「換頁過場尊重 prefers-reduced-motion」（**218 字**）。四個原 Scenario 名稱全部保留，不需三步改名；各補 E2E 驗收行，「Skip 按鈕導向 `/#court`」補上 `nav-back` 過場（本文本來就寫 Skip 帶 `nav-back`）。英文 Scenario 的「手動驗收、探針不可靠」說法刪除。
+- `tour-experience`「首頁 CTA 串接並觸發方向性過場」原本 1,003 字（已是 WARNING）。MODIFIED 只留入口與導覽方式（**487 字**），外殼 `<ViewTransition>` 與 CSS 的規則移到 ADDED「換頁過場依 transition type 播放方向性動畫」（**458 字**），reduced motion 另立 ADDED「換頁過場尊重 prefers-reduced-motion」（**230 字（verify 第 1 輪 S2 後由 218 變為 230）**）。四個原 Scenario 名稱全部保留，不需三步改名；各補 E2E 驗收行，「Skip 按鈕導向 `/#court`」補上 `nav-back` 過場（本文本來就寫 Skip 帶 `nav-back`）。英文 Scenario 的「手動驗收、探針不可靠」說法刪除。
 - `site-navbar`「全域導航列」MODIFIED（**481 字**）：本文「root layout」改為「文件外殼（`app/site-document.tsx`）」，五個 Scenario 名稱全部保留，只有「連結點擊帶 view transition」補上播放方向與 E2E 驗收。
 - 字數以 `DO_NOT_TRACK=1 openspec show route-view-transition --json --deltas-only` 量測，皆 ≤ 500；`openspec validate route-view-transition --strict` valid、0 WARNING。
 - **archive 演練**（`/tmp/pickball-archive` APFS 複本）：`openspec archive route-view-transition -y` 成功（Totals: + 2, ~ 2, - 0, → 0）；封存後 `validate --specs --strict` **0 ERROR／161 WARNING**（基線 162，少的一個就是被拆分的 1,003 字 Requirement）；python 計數法 `tour-experience` 12 Requirement／35 Scenario、`site-navbar` 10／60，皆「無重複」。MODIFIED 的 Requirement 留在原位，兩條 ADDED 接在檔尾。複本已刪除。
@@ -135,7 +135,7 @@ update={{
 - `app/site-document.tsx` 屬 `nextjs-pickball/CLAUDE.md` TDD 例外層（入口與配置），`globals.css` 為純樣式；本 change 沒有可抽成純函式的行為邏輯（方向在各呼叫端是常數，判定由 React 與 CSS 完成），**不新增單元測試**。
 - 行為的唯一可測證據是 E2E。紅燈證據採 propose 實測（D1 表，六個操作皆 0 次）；依此預期未修正程式上（每個瀏覽器 project；以 chromium 為例）specs 5 failed／1 passed（「瀏覽器上一頁不播放過場」為 regression guard）、i18n 1 failed，失敗訊息為 helper 的「3 次嘗試皆未量到預期的過場」，不是逾時或選擇器錯誤。GREEN 由合併前 gate 與 preview 確認（原稿要求 apply 實跑，已依下列裁決撤銷）。
 - ~~這是對「實作期間不執行 E2E」的限定例外~~ **coordinator 裁決（2026-12-07）不同意例外**：「E2E 只在合併前 gate 跑」是使用者規則。apply 期間不執行任何 E2E（`--list` 除外）。RED 證明＝propose 在 `/tmp/pickball-vt`（`main@74f09d80` APFS 複本，已刪除）以等價探針實跑的結果（D1 表：六個操作皆 0 次）；apply 只 commit RED 檔案並跑 `--list`，不聲稱自己看過紅燈。GREEN 由 coordinator 在合併前 gate（tasks 3.6）與 preview（3.7）確認。
-- **與 propose 實跑檔案的差異**：environment.md 記載 propose 跑的是「等價探針（臨時 spec，未進 repo）」，複本已刪除，apply 無從取得原檔逐字比對；2.1 commit 的三個檔案是依本檔 D5 重新撰寫，**與 propose 所跑內容不是同一份**。因此「這三個檔案在未修正程式上會紅」並未經任何人實跑，僅由 D1 的 0 次結果（React 根本不呼叫 `startViewTransition`，任何以其紀錄為判定的探針皆無法成立）推論。tasks 2.1 紀錄同樣寫明。
+- **與 propose 實跑檔案的差異**：environment.md 記載 propose 跑的是「等價探針（臨時 spec，未進 repo）」，複本已刪除，apply 無從取得原檔逐字比對；2.1 commit 的三個檔案是依本檔 D5 重新撰寫，**與 propose 所跑內容不是同一份**。因此「這三個檔案在未修正程式上會紅」並未經任何人實跑，僅由 D1 的 0 次結果（React 根本不呼叫 `startViewTransition`，任何以其紀錄為判定的探針皆無法成立）推論。tasks 2.1 紀錄同樣寫明。（其後已於合併前 gate 階段實跑確認，見「Verify 處置紀錄」。）
 - **不得以 mutation（例如暫時拿掉 `update` 再加回、改斷言）製造紅燈**；RED 的證據就是在未修正的程式上實跑。
 
 ### Decision D7: 不影響 404、兩語系與靜態產出
@@ -174,12 +174,9 @@ update={{
 
 ## Verify 處置紀錄
 
-（apply／verify 階段填寫）
-
-## Verify 處置紀錄
-
 - 合併前紅綠確認（coordinator，2026-12-07，雙鎖、chromium＋i18n 兩個新 spec）：HEAD 副本只把 `site-document.tsx` 還原為 main 版——6 failed／1 passed（失敗訊息皆「3 次嘗試皆未量到預期的過場」，通過者為 regression guard「瀏覽器上一頁不播放過場」）；HEAD——7 passed。commit 進來的 E2E 檔在未修正程式上的真紅燈由此實跑確認
 - 第 1 輪（HEAD `80206d5a`）：0 CRITICAL／0 WARNING／3 SUGGESTION，全部處理——S1 site-navbar「連結點擊帶 view transition」的「完整體驗」未測：驗收行註明與計分板同屬 `NAV_LINKS` 迴圈與同一 type 運算式、以計分板代表；S2 reduced motion Requirement「方向判定 SHALL NOT 改變」測試只驗 types：本文改為「transition type SHALL NOT 改變」與測試範圍一致；S3 D6 預期紅燈數字補 project 限定
+- 第 2 輪（HEAD `f76c24dc`）：0 CRITICAL／0 WARNING／3 SUGGESTION，全部處理——S1 刪除重複的「Verify 處置紀錄」標題與佔位；S2 D3 reduced motion Requirement 字數更新為 230；S3 D6 加註紅燈已於合併前 gate 實跑確認
 
 ## Open Questions
 
