@@ -19,9 +19,10 @@
 
 ## 1. 對齊與查證（leader，不寫程式碼）
 
-- [ ] 1.1 驗收（指令）：確認分支為 `change/target-score-lock-reason`、工作樹乾淨；`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball install` 後 `git status --porcelain` 仍為空；
+- [x] 1.1 驗收（指令）：確認分支為 `change/target-score-lock-reason`、工作樹乾淨；`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball install` 後 `git status --porcelain` 仍為空；
   雙鎖跑 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball test`（記錄三組檔數／測試數）、`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball -r exec tsc --noEmit`、`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/packages/pickball-core typecheck`、`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/hono-pickball typecheck`、雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball lint`（errors／warnings）、`playwright test --list`（總數與各 project 數量）；
   回填 environment.md Verification（含 `git rev-parse` 的完整起點 SHA）並 commit（`chore:`）
+  - 紀錄：分支 `change/target-score-lock-reason`、porcelain 空；`pnpm install`（Done in 2.8s）後 porcelain 仍空；load 2.29 取鎖，雙鎖 `pnpm test` exit 0：前端 255 檔／1538、後端 29／240、核心 13／36；`pnpm -r exec tsc --noEmit` exit 0、核心 typecheck exit 0、後端 typecheck exit 0；雙鎖 lint exit 0（0 errors／3 warnings）；`playwright test --list` 1027 tests in 51 files（chromium／firefox／webkit／mobile-chrome／mobile-safari 各 176、i18n 85、user-data 50、recording 12）；HEAD `1b84e0bed5cb2622de825e4ae337be186b6c7458`、起點 `17950c402724a70062fb208156cca88abe2d5b6a` 已回填 environment.md
 - [ ] 1.2 驗收（指令）：**對齊 main 與重新查證**——
   ① `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball log --oneline 17950c40..main` 若有新 commit，以 `git diff 17950c40 main --stat` 確認未動 proposal Impact 所列檔案與三份主 spec；有動到就停下回報 coordinator；
   ② 逐列核對 design「Context」表與「既有測試檔變動清單」的行號與原文（`scoreboard-binding.ts:227-258`；`scoreboard-binding.test.ts` 8 組斷言行；`hardcoded-han-final.test.ts:21`；`hardcoded-han-matchmaker.test.ts:36`、`:63`；`RoundControls.tsx:100`、`:104`；`RoundControls.test.tsx:163`、`:515-517`；`labels.ts:37-39`）；

@@ -41,6 +41,7 @@ python3 /Users/m2_24gb/Desktop/project/mini4wd/app/scripts/heavy.py --label next
   - `/tmp` APFS 複本（`cp -cR`、刪 `.next`／`.open-next`）內：套用 tasks 2.1、2.2 的測試改動後同 3 檔 38 測試 **11 failed／27 passed**（真紅燈）；再套用 2.3 的實作後同 3 檔全綠，`nextjs-pickball/i18n/` 整目錄＋`components/matchmaker/RoundControls*` 共 26 檔 109 測試全綠，`pnpm -r exec tsc --noEmit` exit 0；只刪常數、不刪清單項目時 `hardcodedHan.test.ts` 1 failed／4 passed（design D6）
   - 同一複本 `openspec archive target-score-lock-reason -y` 成功，封存後 `validate --specs --strict` 0 ERROR／162 WARNING（design D9）。複本已刪除，主 repo 未改動任何程式碼
   - `DO_NOT_TRACK=1 openspec validate target-score-lock-reason --strict` valid（0 WARNING）
+- **apply 1.1 實測**（2026-12-07，HEAD `1b84e0bed5cb2622de825e4ae337be186b6c7458`，分支起點 `17950c402724a70062fb208156cca88abe2d5b6a`，load 2.3）：`pnpm install` 後 `git status --porcelain` 空；雙鎖 `pnpm test` 前端 255 檔／1538、後端 29／240、核心 13／36 全綠；`pnpm -r exec tsc --noEmit`、核心 `typecheck`、後端 `typecheck` 皆 exit 0；雙鎖 lint 0 errors／3 warnings；`playwright test --list` 1027 tests in 51 files（chromium 176、firefox 176、webkit 176、mobile-chrome 176、mobile-safari 176、i18n 85、user-data 50、recording 12）
 - **完成後預期值**（供 §4 對照）：前端 **255 檔／1539 測試**（新增 1 個 it）、後端 29／240、核心 13／36；`--list` 1027 tests in 51 files 不變；lint 0 errors／3 warnings 不變
 - **Initial commit hash**：`17950c402724a70062fb208156cca88abe2d5b6a`（`main` HEAD＝分支起點）
 - **Worktree path** (absolute): `/Users/m2_24gb/Desktop/project/nextjs-pickball`（主 repo，非 linked worktree）
