@@ -29,7 +29,7 @@
 
 - **WHEN** 使用者點擊「計分板」或「完整體驗」連結
 - **THEN** 觸發 `transitionTypes={["nav-forward"]}` 並播放前進過場（新內容由右滑入）；點擊「首頁」時觸發 `transitionTypes={["nav-back"]}` 並播放返回過場（由左滑入）；過場規則見 `tour-experience`「換頁過場依 transition type 播放方向性動畫」
-- **驗收**：`nextjs-pickball/tests/e2e/specs/route-view-transition.spec.ts`，test 名稱「導覽列的計分板與首頁連結播放對應方向的過場」（E2E 驗收，合併前 gate）
+- **驗收**：`nextjs-pickball/tests/e2e/specs/route-view-transition.spec.ts`，test 名稱「導覽列的計分板與首頁連結播放對應方向的過場」（E2E 驗收，合併前 gate；「完整體驗」與「計分板」同屬 `SiteNavbar.tsx` `NAV_LINKS` 迴圈與同一 type 運算式，以計分板代表）
 
 #### Scenario: 診斷路由不出現在導航列
 

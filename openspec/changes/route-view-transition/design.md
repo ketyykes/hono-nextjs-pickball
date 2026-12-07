@@ -133,7 +133,7 @@ update={{
 ### Decision D6: TDD——E2E 為真紅燈；紅燈證據採 propose 實測，綠燈於合併前 gate 與 preview 確認
 
 - `app/site-document.tsx` 屬 `nextjs-pickball/CLAUDE.md` TDD 例外層（入口與配置），`globals.css` 為純樣式；本 change 沒有可抽成純函式的行為邏輯（方向在各呼叫端是常數，判定由 React 與 CSS 完成），**不新增單元測試**。
-- 行為的唯一可測證據是 E2E。紅燈證據採 propose 實測（D1 表，六個操作皆 0 次）；依此預期未修正程式上 specs 5 failed／1 passed（「瀏覽器上一頁不播放過場」為 regression guard）、i18n 1 failed，失敗訊息為 helper 的「3 次嘗試皆未量到預期的過場」，不是逾時或選擇器錯誤。GREEN 由合併前 gate 與 preview 確認（原稿要求 apply 實跑，已依下列裁決撤銷）。
+- 行為的唯一可測證據是 E2E。紅燈證據採 propose 實測（D1 表，六個操作皆 0 次）；依此預期未修正程式上（每個瀏覽器 project；以 chromium 為例）specs 5 failed／1 passed（「瀏覽器上一頁不播放過場」為 regression guard）、i18n 1 failed，失敗訊息為 helper 的「3 次嘗試皆未量到預期的過場」，不是逾時或選擇器錯誤。GREEN 由合併前 gate 與 preview 確認（原稿要求 apply 實跑，已依下列裁決撤銷）。
 - ~~這是對「實作期間不執行 E2E」的限定例外~~ **coordinator 裁決（2026-12-07）不同意例外**：「E2E 只在合併前 gate 跑」是使用者規則。apply 期間不執行任何 E2E（`--list` 除外）。RED 證明＝propose 在 `/tmp/pickball-vt`（`main@74f09d80` APFS 複本，已刪除）以等價探針實跑的結果（D1 表：六個操作皆 0 次）；apply 只 commit RED 檔案並跑 `--list`，不聲稱自己看過紅燈。GREEN 由 coordinator 在合併前 gate（tasks 3.6）與 preview（3.7）確認。
 - **與 propose 實跑檔案的差異**：environment.md 記載 propose 跑的是「等價探針（臨時 spec，未進 repo）」，複本已刪除，apply 無從取得原檔逐字比對；2.1 commit 的三個檔案是依本檔 D5 重新撰寫，**與 propose 所跑內容不是同一份**。因此「這三個檔案在未修正程式上會紅」並未經任何人實跑，僅由 D1 的 0 次結果（React 根本不呼叫 `startViewTransition`，任何以其紀錄為判定的探針皆無法成立）推論。tasks 2.1 紀錄同樣寫明。
 - **不得以 mutation（例如暫時拿掉 `update` 再加回、改斷言）製造紅燈**；RED 的證據就是在未修正的程式上實跑。
@@ -175,6 +175,11 @@ update={{
 ## Verify 處置紀錄
 
 （apply／verify 階段填寫）
+
+## Verify 處置紀錄
+
+- 合併前紅綠確認（coordinator，2026-12-07，雙鎖、chromium＋i18n 兩個新 spec）：HEAD 副本只把 `site-document.tsx` 還原為 main 版——6 failed／1 passed（失敗訊息皆「3 次嘗試皆未量到預期的過場」，通過者為 regression guard「瀏覽器上一頁不播放過場」）；HEAD——7 passed。commit 進來的 E2E 檔在未修正程式上的真紅燈由此實跑確認
+- 第 1 輪（HEAD `80206d5a`）：0 CRITICAL／0 WARNING／3 SUGGESTION，全部處理——S1 site-navbar「連結點擊帶 view transition」的「完整體驗」未測：驗收行註明與計分板同屬 `NAV_LINKS` 迴圈與同一 type 運算式、以計分板代表；S2 reduced motion Requirement「方向判定 SHALL NOT 改變」測試只驗 types：本文改為「transition type SHALL NOT 改變」與測試範圍一致；S3 D6 預期紅燈數字補 project 限定
 
 ## Open Questions
 

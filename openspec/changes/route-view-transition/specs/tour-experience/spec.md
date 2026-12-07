@@ -56,7 +56,7 @@
 
 ### Requirement: 換頁過場尊重 prefers-reduced-motion
 
-使用者啟用 `prefers-reduced-motion: reduce` 時，`nextjs-pickball/app/globals.css` SHALL 將 `::view-transition-old(*)`、`::view-transition-new(*)`、`::view-transition-group(*)` 的動畫時長與延遲設為 0，內容瞬間切換、不做位移。過場是否啟動與方向判定 SHALL NOT 因此改變。
+使用者啟用 `prefers-reduced-motion: reduce` 時，`nextjs-pickball/app/globals.css` SHALL 將 `::view-transition-old(*)`、`::view-transition-new(*)`、`::view-transition-group(*)` 的動畫時長與延遲設為 0，內容瞬間切換、不做位移。過場是否啟動與 transition type SHALL NOT 因此改變。
 
 #### Scenario: reduced motion 下換頁不做位移動畫
 
