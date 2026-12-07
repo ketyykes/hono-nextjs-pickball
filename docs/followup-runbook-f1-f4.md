@@ -246,7 +246,7 @@ F3 propose 實測範圍過大而移出，建議另開 `target-score-lock-reason`
 - verify 三輪：0／0／3 → 0／0／3 → 0／0／0。
 - gate：i18n 86、chromium 182、mobile-chrome 179＋3、user-data 50、recording 12、webkit 56／53／60、mobile-safari 56／53／60、第 3 片重跑各 60、i18n 第 2 次 86；firefox 168＋13／1 failed（`quiz.spec.ts:49` console 100 筆 Noto Sans TC 字型下載中斷，load 17～22）——firefox `quiz.spec.ts` `--repeat-each=5` HEAD 20／20、main 20／20，判負載偶發。`vt-attempts`：chromium／firefox／mobile-chrome／i18n 全為 1，webkit 2 條、mobile-safari 1 條需第 2 次（dev 漏播只見於 WebKit 系）。中文可見文字無差異（main 首次 dump 404 頁逾時，預熱後重抓）。
 - preview（:8790）：7 passed，6 條 `vt-attempts` 皆 1。
-- 合併 `0f8b19f8`；合併後 tsc exit 0；單元前端 255／1542、後端 29／240、核心 13／36；封存後 strict 0 ERROR／161 WARNING；`tour-experience` 12／35、`site-navbar` 10／60，無重複標題。
+- 合併 `0f8b19f8`；合併後 tsc exit 0；單元前端 255／1542、後端 29／240、核心 13／36；封存後 strict 0 ERROR／161 WARNING（文字輸出「24 items：1 passed／23 failed」是 `--strict` 把 WARNING 視為不通過，23 項失敗全為 WARNING、無 ERROR；非 strict 0 項失敗；V1 前 main `74f09d80` 同為 23 failed、162 WARNING）；`tour-experience` 12／35、`site-navbar` 10／60，無重複標題。
 
 ## 教訓
 
