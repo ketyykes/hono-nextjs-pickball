@@ -47,7 +47,7 @@ export const QUESTION_BANK_EN: readonly Question[] = [
     ],
     correctIndex: 0,
     explanation:
-      'The net is 34 inches (about 86 cm) high at the center and 36 inches (91.44 cm) at the posts, so it dips slightly in the middle.',
+      'The net is 34 inches (about 86 cm) high at the center and 36 inches (91.44 cm) at the sidelines, so it dips slightly in the middle.',
   },
   // 發球規則（5 題）
   {

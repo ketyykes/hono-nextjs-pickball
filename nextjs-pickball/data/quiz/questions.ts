@@ -78,7 +78,7 @@ export const QUESTION_BANK: readonly Question[] = [
     ],
     correctIndex: 0,
     explanation:
-      '球網中心高度為 34 英吋（約 86 公分），柱子兩側高度為 36 英吋（91.44 公分），中間稍低。',
+      '球網中心高度為 34 英吋（約 86 公分），兩側邊線處高度為 36 英吋（91.44 公分），中間稍低。',
   },
   // 發球規則（5 題）
   {
