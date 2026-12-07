@@ -33,9 +33,10 @@ export async function SiteDocument({ locale, children }: SiteDocumentProps) {
           <SiteNavbar />
           <LocalFallbackBanner />
           {/*
-            以 React 19 <ViewTransition> 包住路由內容；
-            enter / exit 依 transition type 對應到 globals.css 的 nav-forward / nav-back 動畫。
-            其他 transition（例如初次載入、無 type 的瀏覽器返回）一律 default: "none"，避免不必要的閃動。
+            以 React 19 <ViewTransition> 包住路由內容。外殼跨導覽保留，換頁對它是 update；
+            enter / exit 保留給邊界本身掛載或卸載的情況。三者都依 transition type
+            對應到 globals.css 的 nav-forward / nav-back 動畫。
+            無 type 的 transition（例如初次載入、瀏覽器返回）一律 none，避免不必要的閃動。
           */}
           <ViewTransition
             enter={{
@@ -44,6 +45,11 @@ export async function SiteDocument({ locale, children }: SiteDocumentProps) {
               default: "none",
             }}
             exit={{
+              "nav-forward": "nav-forward",
+              "nav-back": "nav-back",
+              default: "none",
+            }}
+            update={{
               "nav-forward": "nav-forward",
               "nav-back": "nav-back",
               default: "none",

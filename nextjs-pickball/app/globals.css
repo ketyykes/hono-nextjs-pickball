@@ -159,8 +159,8 @@
   / ↔ /tour 之 view transition 方向性過場：
   - nav-forward：往 /tour 推進（內容向左滑出，新內容自右滑入）
   - nav-back：回到 / （反向）
-  搭配 app/layout.tsx 的 <ViewTransition enter={{ "nav-forward": "nav-forward", ... }} />
-  與 router.push(href, { transitionTypes: ["nav-forward"] }) 觸發。
+  由 app/site-document.tsx 的 <ViewTransition> 把 enter／exit／update 的 nav-forward／nav-back
+  對應到同名 class，再由 <Link transitionTypes> 與 router.push(href, { transitionTypes }) 帶入。
 */
 ::view-transition-old(.nav-forward) {
   --slide-offset: -60px;
