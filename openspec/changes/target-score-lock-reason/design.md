@@ -187,6 +187,7 @@ propose 時以 `/tmp` APFS 複本（`cp -cR`、刪 `.next`／`.open-next`）實�
   S2 `scoreboard-binding.ts` JSDoc 只引用原名 Requirement：第二、三段各加註拆出的 Requirement 名稱（只改註解）
 - 第 2 輪（HEAD `b0847b7f`）：0 CRITICAL／0 WARNING／1 SUGGESTION，已處理——S1 D6 註解列與 D7 末句未反映 Open Questions 5 與第 1 輪 S2 的註解改動：兩處補上
 - 第 3 輪（HEAD `a906f6ef`）：0 CRITICAL／0 WARNING／1 SUGGESTION，已處理——S1 design D6 註解列「後三者」與 test-plan「後兩處」點名的檔案不對：改為逐項點名
+- 第 4 輪（HEAD `e5bab19c`）：0 CRITICAL／0 WARNING／0 SUGGESTION，收斂
 
 ## Open Questions
 
