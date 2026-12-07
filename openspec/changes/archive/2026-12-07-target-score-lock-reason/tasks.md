@@ -89,4 +89,5 @@ Depends on: §3
   - 紀錄：不執行——4.4 路由表與 F3 封存紀錄相同
 - [x] 4.8 verify（coordinator）：`/opsx:verify` 的 critical／warning／suggestion 全部處理後才封存（重跑最多四輪），各輪數字記入本 task，處置記入 design「Verify 處置紀錄」
   - 紀錄：verify 四輪（critical／warning／suggestion）：0／1／2 → 0／0／1 → 0／0／1 → 0／0／0，處置 commit `b0847b7f`、`a906f6ef`、`e5bab19c`、`0d9f7a37`；verify 前 coordinator 依 Open Questions 4、5 裁決修正 `f331dc31`、`839ef60c`。處置見 design「Verify 處置紀錄」
-- [ ] 4.9 合併封存（coordinator）：合併後 archive；封存後實測 `DO_NOT_TRACK=1 openspec validate --specs --strict` **0 ERROR／162 WARNING**（design D9；不得多於 164）；`round-lifecycle`、`match-stage`、`i18n` 以 root `CLAUDE.md` 的 python 計數法回報無重複標題、皆不含「暫名」；Requirement／Scenario 數與 design D9 相同；本 change 無新增翻譯用語，術語表不追加；「狀態快照」與「各棒紀錄」更新後 commit
+- [x] 4.9 合併封存（coordinator）：合併後 archive；封存後實測 `DO_NOT_TRACK=1 openspec validate --specs --strict` **0 ERROR／162 WARNING**（design D9；不得多於 164）；`round-lifecycle`、`match-stage`、`i18n` 以 root `CLAUDE.md` 的 python 計數法回報無重複標題、皆不含「暫名」；Requirement／Scenario 數與 design D9 相同；本 change 無新增翻譯用語，術語表不追加；「狀態快照」與「各棒紀錄」更新後 commit
+  - 紀錄：合併 `6175e24f`（`--no-ff`）；合併後 tsc exit 0、雙鎖 `pnpm test` 前端 255／1539、後端 29／240、核心 13／36 全綠；archive Totals: + 10, ~ 0, - 3, → 3；封存後 `validate --specs --strict` 0 ERROR／162 WARNING（由 164 減 2）；`round-lifecycle`、`match-stage`、`i18n` 無重複、無「暫名」殘留；術語表不追加；runbook 已更新
