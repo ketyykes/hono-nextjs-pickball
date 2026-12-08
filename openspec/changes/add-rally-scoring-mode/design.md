@@ -191,3 +191,6 @@ propose 實測（2026-12-08，`/tmp` APFS 複本，只加 schema 欄位、`Match
 ### apply 期間的待決事項
 
 - **`ServeIndicator.tsx` 第 10 行的過時註解**（B 組 Stage 2 Minor）：`showServerNumber` 的行尾註解仍寫「雙打才顯示」，本 change 後呼叫端條件為「雙打且發球得分制」。該檔不在 proposal Impact 與 B 組範圍內，apply 期間不改；建議 coordinator 決定是否於 verify 時納入範圍（只動註解）或留給後續 change。
+- **封存後主 spec 的「三個控制項」計數敘述**（Final Code Review Minor 1）：本 change 以 ADDED 新增「計分方式的設定控制項」「加入計分方式後的版面」，未 MODIFIED 主 spec `scoreboard` 的「RWD 排版」（現行第 123、164 行「三個控制項…」）與「賽前設定與階段鎖定」（第 283、291 行「這三個 action」「三個控制項 MUST 各有 aria-label」）。與實作不衝突，但封存後計數會過時。請 coordinator 於 9.8 verify 決定是否改為 MODIFIED（改成「四個控制項」或不寫數量），或留給後續 change。
+- **E2E「不出現換發提示」的負向斷言偏弱**（Final Code Review Minor 2）：`tests/e2e/specs/scoreboard.spec.ts` 約第 551～554 行在確認比分與發球指示之後才做 `toHaveCount(0)`，提示與比分同一次 commit 渲染，風險低；單元層由 `deriveRallyFeedback` 的分數判斷保護。記為已知限制。
+- **`TeamPanel.test.tsx` 的 `buildState` 刻意組出不一致狀態**（Final Code Review Minor 3）：以發球得分制起手狀態覆寫 `scoringMode: "rally"`，`serverNumber` 仍為 2，用來證明元件依計分方式而非 `serverNumber` 決定是否顯示編號；測試意圖成立，未改。
