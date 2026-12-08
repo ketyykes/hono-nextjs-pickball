@@ -95,7 +95,11 @@ Depends on: §5
   - 紀錄：`git diff main --stat -- nextjs-pickball hono-pickball packages` 共 8 檔，皆在 proposal Impact＋既有測試檔變動清單內；禁改路徑清單 diff 無輸出；指令驗收五項通過（兩個 MODIFIED 區塊各恰一行不同；後端與核心、翻譯檔無 diff；14 個新 it／test 名稱 `git grep -cF` 各 1；`--list` 1122）
 - [x] 6.4 驗收（指令）：先停 dev server、清 `.next`，雙鎖前端 build 成功且路由表的 ●／ƒ 與 `main` 相同。build 後清 `.next`
   - 紀錄：無 dev server 佔用 :3005／:8787；清 `.next` 後雙鎖 build 成功；以 APFS 複本（`cp -cR` 至 `/tmp/pickball-main`，切 `main@a2b514a0`）雙鎖 build 對照，13 條路由的 ●／ƒ 完全相同（`/[locale]` 與 matchmaker 五頁、login、quiz、tour 為 ●；`_not-found`、health、scoreboard、`/api/[[...route]]` 為 ƒ）；build 後清 `.next`、刪除複本
-- [ ] 6.5 驗收（指令）：`DO_NOT_TRACK=1 openspec validate align-setup-slot-with-round --strict` 通過；兩條 ADDED Requirement 本文 ≤ 500；Stage 1、Stage 2 各組結論與 Final 結論記於本 task；本檔勾選數與 `git log main..HEAD` 對得上；commit 本檔（`chore:`）
+- [x] 6.5 驗收（指令）：`DO_NOT_TRACK=1 openspec validate align-setup-slot-with-round --strict` 通過；兩條 ADDED Requirement 本文 ≤ 500；Stage 1、Stage 2 各組結論與 Final 結論記於本 task；本檔勾選數與 `git log main..HEAD` 對得上；commit 本檔（`chore:`）
+  - 紀錄：`openspec validate align-setup-slot-with-round --strict` valid；ADDED 本文 437（match-stage）、492（round-lifecycle）皆 ≤ 500；ADDED 標題與主 spec 無逐字重複
+  - Stage 1／Stage 2：A 組 sonnet APPROVED／opus APPROVED；B 組 sonnet APPROVED（提出 `remoteNavigate` prop 註解漏改，退回一次以 `4de977a8` 修正）／opus APPROVED；C 組 sonnet APPROVED／opus APPROVED（靜態推演）。各組 Minor 已記於 2.3、4.3、5.1，未處理、不構成退回
+  - Final Code Review（opus）：APPROVED，Critical 無；Important 1 項屬 coordinator 職責——`nextjs-pickball/CLAUDE.md` 對戰頁雲端模式條目（「PUT（version 0）結果為 ok 或 conflict 才導向」）已過時，該檔不在 Impact，apply 期間未改，建議合併前由 coordinator 以獨立 `docs:` commit 更新（見 design Open Questions）；Minor：同意 match-stage「計分板入口的 seed 帶入該輪計分方式」一句不需 MODIFIED 的判定
+  - 勾選對照：§1～§5 與 6.1～6.5 共 20 項已勾，6.6～6.9 由 coordinator 執行；`git log main..HEAD` 中實作 commit 為 A `ec914b06`（2.1）、`ae903551`（2.2）；B `c4838b3c`（3.1）、`a08da805`（3.2）、`d7bc1259`（3.3）、`68af2666`（4.1）、`d59ab153`＋`4de977a8`（4.2）；C `7ab0227a`（5.1）；2.3、4.3、5.2 skipped 無 commit；其餘為 leader 的 `chore:`／`docs:` 紀錄 commit
 - [ ] 6.6 E2E 驗收（合併前 gate，coordinator）：verify 收斂後的最新 HEAD，清殘留 process、清 `.next`、雙鎖、預熱後執行全瀏覽器 gate 全綠；特別確認 5.1 的兩個 test、既有的 `scoreboard-binding.spec.ts` 與 `user-data` project（`round-sync.spec.ts`、`account-switch.spec.ts`）通過。失敗不得自行判定為雜訊：隔離重跑 → 看負載 → 以 APFS 複本對照 `main`。數字記入本 task
 - [ ] 6.7 preview（coordinator）：最終 HEAD 清 `.next` 後以 workerd preview 檢查 `/matchmaker` 為 200；產生一輪、進第一場計分板後返回、改目標分數與計分方式、再進同一場，設定列為新的設定。結果記入本 task
 - [ ] 6.8 verify（coordinator）：`/opsx:verify` 的 critical／warning／suggestion 全部處理後才封存（重跑最多四輪），各輪數字記入本 task，處置記入 design「Verify 處置紀錄」
