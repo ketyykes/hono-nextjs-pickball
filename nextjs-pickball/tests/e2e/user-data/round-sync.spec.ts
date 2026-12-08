@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import { test, expect, type Browser, type Page, type Response, type Route } from "@playwright/test";
 import { AUTH_SKIP_REASON, storageStatePath } from "../helpers/storage-state";
 import { clearTestAccountUserData, expectedUserHeaders } from "../helpers/user-data";
+import zhTW from "@/messages/zh-TW.json";
 
 // 登入後的對戰回合與場次分槽以雲端為準。所有等待都以 data-sync-status 或 response 為依據，
 // 不用固定延遲：已登入者在 /api/session 回應前會先看到本機畫面，必須等同步狀態再操作。
@@ -378,6 +379,62 @@ test.describe("matchmaker 對戰回合雲端同步", () => {
 		await expect(page).toHaveURL(new RegExp(`/scoreboard\\?match=${matchId}$`));
 		await expect(page.locator(SYNCED)).toBeVisible();
 		await expect(page.getByLabel(/我方目前 2 分/)).toBeVisible();
+	});
+
+	test("登入時進過計分板但未開打的場次改了本輪設定後再進入採用新設定", async ({ page }) => {
+		await seedCloudPlayers(page, 4);
+		await generateRound(page);
+		const matchId = await courtMatchId(page, 0);
+		const court = page.getByTestId(`court-${matchId}`);
+
+		// 進入後不打球，分槽以 11 分制、發球得分制建立且維持 setup
+		await enterScoreboard(page, matchId);
+		await page.getByRole("link", { name: "返回對戰" }).click();
+		await expect(page).toHaveURL(/\/matchmaker$/);
+		await expect(page.locator(SYNCED)).toBeVisible();
+
+		// 每次改設定都等回合 PUT 完成，才不會在回合尚未同步時就按入口
+		const targetGroup = page.getByRole("radiogroup", { name: zhTW.matchStage.controls.targetScore });
+		await Promise.all([
+			page.waitForResponse((response) => isRoundPut(response) && response.ok()),
+			targetGroup.getByRole("radio", { name: "15" }).click(),
+		]);
+		const modeGroup = page.getByRole("radiogroup", { name: zhTW.matchStage.controls.scoringMode });
+		await Promise.all([
+			page.waitForResponse((response) => isRoundPut(response) && response.ok()),
+			modeGroup.getByRole("radio", { name: zhTW.matchStage.controls.scoringRally }).click(),
+		]);
+		await expect(page.locator(SYNCED)).toBeVisible();
+
+		// 分槽已存在：version 0 的 PUT 回 409 後讀回並以讀回的版本覆寫對齊後的分槽，故等帶版本的 PUT 成功
+		await Promise.all([
+			page.waitForResponse(
+				(response) =>
+					isSlotPut(response) &&
+					response.ok() &&
+					(response.request().postDataJSON() as { version?: number } | null)?.version !== 0,
+			),
+			court
+				.getByRole("link", { name: "進入計分板" })
+				.or(court.getByRole("link", { name: "繼續計分" }))
+				.click(),
+		]);
+		await expect(page).toHaveURL(new RegExp(`/scoreboard\\?match=${matchId}$`));
+		await expect(page.locator(SYNCED)).toBeVisible();
+		await expect(
+			page.getByText(zhTW.scoreboard.setup.roundTargetScoreRally.replace("{targetScore}", "15")),
+		).toBeVisible();
+
+		const slotResponse = await page.request.get(`${SLOTS_API}/${matchId}`, {
+			headers: await expectedUserHeaders(page.request),
+		});
+		expect(slotResponse.ok()).toBe(true);
+		const slot = (await slotResponse.json()) as {
+			data: { targetScore: number; scoringMode: string; status: string };
+		};
+		expect(slot.data.targetScore).toBe(15);
+		expect(slot.data.scoringMode).toBe("rally");
+		expect(slot.data.status).toBe("setup");
 	});
 
 	test("regression guard：產生對戰後休息者的休息次數寫入雲端名單", async ({ page }) => {
