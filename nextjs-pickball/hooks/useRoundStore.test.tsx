@@ -6,6 +6,7 @@ import {
 	submitScore,
 	SUBMIT_SCORE_FAILURE_CODE,
 	SET_TARGET_SCORE_FAILURE_CODE,
+	SET_SCORING_MODE_FAILURE_CODE,
 	SET_TIMER_DURATION_FAILURE_CODE,
 	SWAP_MATCH_PLAYER_FAILURE_CODE,
 	START_TIMER_FAILURE_CODE,
@@ -452,6 +453,32 @@ describe("useRoundStore", () => {
 		expect(successOutcome?.ok).toBe(true);
 		expect(result.current.round?.scoringMode).toBe("rally");
 		expect(readRound()?.scoringMode).toBe("rally");
+	});
+
+	// regression guard：行為與 setTargetScore 的拒絕相同，但既有的 setScoringMode 測試只涵蓋成功與無回合，
+	// 已有場次完成時拒絕且不改動回合與本機儲存這條路徑沒有測試釘住。
+	it("已有場次完成時 setScoringMode 失敗且回合不變", () => {
+		const players: Player[] = [makePlayer({ id: "p1" }), makePlayer({ id: "p2" })];
+		const { result } = renderHook(() => useRoundStore({ players, updatePlayer: vi.fn() }));
+
+		act(() => {
+			result.current.generateRound({ format: "singles", courtCount: 1 });
+		});
+		act(() => {
+			result.current.submitScore(result.current.round!.matches[0].id, "11", "5");
+		});
+		const roundAfterComplete = result.current.round;
+
+		let failResult: SetScoringModeResult | undefined;
+		act(() => {
+			failResult = result.current.setScoringMode("rally");
+		});
+
+		expect(failResult?.ok).toBe(false);
+		expect(failResult).toMatchObject({ code: SET_SCORING_MODE_FAILURE_CODE.SCORING_STARTED });
+		expect(result.current.round).toBe(roundAfterComplete);
+		expect(result.current.round?.scoringMode).toBe("sideOut");
+		expect(readRound()?.scoringMode).toBe("sideOut");
 	});
 
 	// regression guard：generateRound 以 ...input 交給 createRound，核心支援 scoringMode 後即為綠燈。

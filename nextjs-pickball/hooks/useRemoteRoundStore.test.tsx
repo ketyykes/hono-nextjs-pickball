@@ -711,6 +711,30 @@ describe("useRemoteRoundStore", () => {
 		expect(bodiesOf("PUT", ROUND_PATH)[0].data.scoringMode).toBe("rally");
 	});
 
+	// regression guard：列舉所有操作的既有表格未含 setScoringMode，其行為與 setTargetScore 相同
+	// 但沒有測試釘住。選「回合 GET 掛住的載入中」情境：此時 notReady() 為真，且尚無任何寫入管線可誤送 PUT。
+	it("雲端資料尚未就緒時 setScoringMode 回傳 cloudNotReady 且不送出 PUT", async () => {
+		route("GET", ROUND_PATH, () => new Promise<Response>(() => {}));
+		on("GET", SLOTS_PATH, 200, { items: [] });
+		const { result, unmount } = renderRound();
+		const roundBefore = result.current.round;
+		const fetchCountBefore = fetchMock.mock.calls.length;
+
+		let outcome!: ReturnType<typeof result.current.setScoringMode>;
+		act(() => {
+			outcome = result.current.setScoringMode("rally");
+		});
+		await settle();
+
+		expect(outcome.ok).toBe(false);
+		expect(outcome).toMatchObject({ messageKey: "cloudNotReady" });
+		expect(outcome).not.toHaveProperty("message");
+		expect(result.current.round).toBe(roundBefore);
+		expect(callsOf("PUT", ROUND_PATH)).toHaveLength(0);
+		expect(fetchMock.mock.calls.length).toBe(fetchCountBefore);
+		unmount();
+	});
+
 	it("SyncStatus 轉換：saving、retrying、synced", async () => {
 		const players = makePlayers(4);
 		const round = buildRound(players, "doubles", 1);
