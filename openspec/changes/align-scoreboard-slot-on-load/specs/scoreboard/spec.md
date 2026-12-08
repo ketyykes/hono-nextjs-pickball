@@ -28,7 +28,7 @@
 
 ### Requirement: 本機綁定場次的計分板頁對齊本輪設定
 
-本機模式下，重讀 MUST 以 `readRound()` 讀取 `matchmaker:round:v1` 並 dispatch 對齊動作（`match-stage` 的 `applySlotAction` 之 `ALIGN_WITH_ROUND`）；對齊後的狀態 MUST 經既有寫入路徑寫回 `scoreboard:matches:v1` 的該場條目，畫面隨之顯示該輪的目標分數與計分方式。判定在 reducer 內以當下最新狀態進行：先處理的計分動作使狀態離開 `"setup"` 時，對齊 MUST 不改變狀態。重複觸發讀到相同回合時 SHALL NOT 再改變狀態或寫入。回合不存在或損壞時不對齊，計分板照常可用。雲端模式 SHALL NOT 以本機回合對齊，也 SHALL NOT 因對齊改寫 `scoreboard:matches:v1`。
+本機模式下，重讀 MUST 以 `readRound()` 讀取 `matchmaker:round:v1` 並 dispatch 對齊動作（`match-stage` 的 `applySlotAction` 之 `ALIGN_WITH_ROUND`）；對齊後的狀態 MUST 經既有寫入路徑寫回 `scoreboard:matches:v1` 的該場條目，畫面隨之顯示該輪的目標分數與計分方式。判定在 reducer 內以當下最新狀態進行：先處理的計分動作使狀態離開 `"setup"` 時，對齊 MUST 不改變狀態。每次對齊前 MUST 重讀 `scoreboard:matches:v1` 的該場條目，條目不存在或其 `status` 不是 `"setup"` 時 SHALL NOT 對齊或寫入（避免漏收事件的分頁把他處已開打的槽寫回）。重複觸發讀到相同回合時 SHALL NOT 再改變狀態或寫入。回合不存在或損壞時不對齊，計分板照常可用。雲端模式 SHALL NOT 以本機回合對齊，也 SHALL NOT 因對齊改寫 `scoreboard:matches:v1`。
 
 #### Scenario: 本機綁定場次載入時對齊並寫回分槽
 
@@ -43,6 +43,13 @@
 - **WHEN** 分別以 `useScoreboardStore("m1")`、`useScoreboardStore("m2")`、`useScoreboardStore(null)` mount，並各 dispatch `visibilitychange`（`visible`）、`focus` 與回合 key 的 `storage` 事件
 - **THEN** `m1` 的 state 與槽維持 11 分制、3-1；`m2` 為 `missing` 且不建立槽；獨立計分板維持 11 分制
 - **驗收**：`nextjs-pickball/hooks/useScoreboardStore.test.tsx`，it 名稱「已開打、場次失效或獨立計分板時不因本輪設定改變計分狀態也不寫入分槽」
+
+#### Scenario: 本機對齊前分槽已在其他分頁開打或移除時不對齊
+
+- **GIVEN** 訪客；`m1` 的槽為 `"setup"`、11 分制、發球得分制，回合含 `m1` 且設定相同；以 `useScoreboardStore("m1")` mount 後為 `bound`、`"setup"`
+- **WHEN** 不觸發 `storage` 事件，直接把 `m1` 的槽改為 `"playing"`、11 分制、比分 3-1，並把回合改為 15 分制後 dispatch `visibilitychange`（`visible`）；再移除 `m1` 的槽、把回合改為落地得分制後 dispatch `focus`
+- **THEN** 兩次事件後 state 皆維持 11 分制、發球得分制、`"setup"`；第一次後 `m1` 的槽仍為 `"playing"`、11 分制、3-1，第二次後 `scoreboard:matches:v1` 不含 `m1`
+- **驗收**：`nextjs-pickball/hooks/useScoreboardStore.test.tsx`，it 名稱「本機對齊前重讀分槽，分槽已開打或已移除時不對齊也不寫回」
 
 #### Scenario: 直接輸入網址開啟未開打的場次時採用本輪設定
 

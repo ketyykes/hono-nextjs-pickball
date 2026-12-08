@@ -113,3 +113,17 @@ Depends on: §6
 - [ ] 7.7 preview（coordinator）：最終 HEAD 清 `.next` 後以 workerd preview 檢查 `/matchmaker`、`/scoreboard` 為 200；訪客走查：產生一輪、進第一場計分板後返回、改目標分數與計分方式，再以①直接輸入網址②另開分頁停在計分板後於原分頁改設定，兩者的設定列皆為新設定；並以桌機瀏覽器的上一頁回到計分板確認同樣對齊（design Risks 的 bfcache 項）。結果記入本 task
 - [ ] 7.8 verify（coordinator）：`/opsx:verify` 的 critical／warning／suggestion 全部處理後才封存（重跑最多四輪），各輪數字記入本 task，處置記入 design「Verify 處置紀錄」
 - [ ] 7.9 合併封存（coordinator）：合併後複驗 tsc 與單元測試；archive；封存後 `DO_NOT_TRACK=1 openspec validate --specs --strict` 0 ERROR、WARNING 不多於封存前（design D9）；`match-stage`、`scoreboard` 以 root `CLAUDE.md` 的 python 計數法確認無重複標題；proposal「已知限制」（含常亮裝置需由主持人提醒重新整理）告知使用者
+
+## 8. verify 第 1 輪修正（S1、S2、S3、S6）
+
+Depends on: 7.8 第 1 輪（處置見 design「Verify 處置紀錄」）；W1、S4、S5 已由 coordinator 處理，不在本節
+
+- [ ] 8.1 RED（真紅燈，S1）：`nextjs-pickball/hooks/useScoreboardStore.test.tsx` 的「useScoreboardStore 對齊本輪設定」describe 新增 it「本機對齊前重讀分槽，分槽已開打或已移除時不對齊也不寫回」（delta「本機對齊前分槽已在其他分頁開打或移除時不對齊」）。
+  執行該檔：**預期 1 failed**（現況會對齊為 15 並把槽寫回 `setup`），其餘綠。tsc exit 0。記錄後 commit（`test:`）
+- [ ] 8.2 GREEN（S1）：依 design D10，`nextjs-pickball/hooks/useScoreboardStore.ts` 本機 `check` 在讀回合前重讀該場分槽，分槽不存在或 `status !== "setup"` 時不 dispatch。
+  驗收：該檔全綠、既有 it 數量不減；`hooks/`、`lib/matchmaker/` 全綠；tsc exit 0；改動檔 ESLint 0 errors。commit（`feat:`）
+- [ ] 8.3 REFACTOR（S1）：檢查註解說明「為何對齊前要重讀分槽」；無壞味道註記 skipped
+- [ ] 8.4 regression guard（S6）：同一 describe 新增 it「regression guard：雲端綁定場次的回合 GET 回 401 時呼叫 session.refresh」「regression guard：換帳號後前一帳號在途的雲端回合讀取不套用」，加入即綠、照實標註。tsc exit 0。commit（`test:`）
+- [ ] 8.5 E2E 調整（S2，E2E 驗收（合併前 gate），不執行）：`nextjs-pickball/tests/e2e/user-data/round-sync.spec.ts`「登入時已開著的計分板頁重新可見後採用雲端本輪設定」在 dispatch `visibilitychange` 前建立等待對齊 PUT（version 非 0 且 ok）的 `waitForResponse`，dispatch 後 await，再斷言 synced；test 名稱不變。commit（`test:`）
+- [ ] 8.6 E2E 調整（S3，E2E 驗收（合併前 gate），不執行）：`nextjs-pickball/tests/e2e/specs/scoreboard-binding.spec.ts`「計分板頁重新可見時採用另一處改過的本輪設定」的「仍為舊設定」斷言補分槽仍為 11 分制的確認，或註明為前提確認；test 名稱不變。commit（`test:`）
+- [ ] 8.7 驗收（指令）：`DO_NOT_TRACK=1 openspec validate align-scoreboard-slot-on-load --strict` valid；ADDED 標題與主 spec 無重複；ADDED「本機綁定場次的計分板頁對齊本輪設定」本文 ≤ 500；`useScoreboardStore.test.tsx` 全綠（＋3 個 it，前端預期 259 檔／1620）；tsc 三段 exit 0；改動檔 ESLint 0 errors；`playwright test --list` 仍為 1144 tests in 53 files

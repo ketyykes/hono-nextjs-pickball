@@ -201,7 +201,20 @@ export function createRemoteRoundReader(
 
 ### Decision D9: 封存後的 spec 警告數
 
-四條 ADDED Requirement 本文 ≤ 500 字（propose 量測：481、489、378、459）。三條 MODIFIED 皆以 python 從主 spec 複製整個區塊後只改預期的行：`match-stage`「尚未開打的計分板槽對齊該輪設定」改 1 行（本文 437 → 483，仍 ≤ 500，不新增警告）；`scoreboard`「對戰場次綁定與失效處理」改 2 行、「登入時獨立計分板以雲端為準」改 1 行並加 1 行（兩者封存前已超過 500 字、已在警告清單內）。封存後 `openspec validate --specs --strict` 的 WARNING 數 MUST 不多於封存前（161）。verify 第 1 輪（W1）另加 MODIFIED「綁定場次的隊伍標示」：45 行對 45 行、只改 1 行（相依界線半句），該區塊封存前已在警告清單內；以 /tmp 複本模擬封存，WARNING 仍為 161、`scoreboard` 與 `match-stage` 無重複標題。
+四條 ADDED Requirement 本文 ≤ 500 字（propose 量測：481、489、378、459；verify 第 1 輪 S1 補一句後「本機綁定場次的計分板頁對齊本輪設定」為 491）。三條 MODIFIED 皆以 python 從主 spec 複製整個區塊後只改預期的行：`match-stage`「尚未開打的計分板槽對齊該輪設定」改 1 行（本文 437 → 483，仍 ≤ 500，不新增警告）；`scoreboard`「對戰場次綁定與失效處理」改 2 行、「登入時獨立計分板以雲端為準」改 1 行並加 1 行（兩者封存前已超過 500 字、已在警告清單內）。封存後 `openspec validate --specs --strict` 的 WARNING 數 MUST 不多於封存前（161）。verify 第 1 輪（W1）另加 MODIFIED「綁定場次的隊伍標示」：45 行對 45 行、只改 1 行（相依界線半句），該區塊封存前已在警告清單內；以 /tmp 複本模擬封存，WARNING 仍為 161、`scoreboard` 與 `match-stage` 無重複標題。
+
+### Decision D10: 本機對齊前重讀分槽（verify 第 1 輪 S1 補記）
+
+**Choice**: `useRoundRealign` 的本機 `check` 在 `statusRef.current === "setup"` 之外，先以既有的 `lib/scoreboard/storage` 讀取函式重讀 `scoreboard:matches:v1` 的該場條目；條目不存在或其 `status !== "setup"` 時直接返回，不讀回合、不 dispatch。條目仍為 `setup` 時照舊以 `readRound()` 讀回合並 dispatch `ALIGN_WITH_ROUND`。
+
+**Rationale**:
+- 本機的記憶體狀態只在 mount 時讀一次分槽，之後不監聽 `scoreboard:matches:v1` 的 `storage` 事件；分頁凍結或背景期間漏收事件時，另一分頁可能已開打該場。此時只看記憶體的 `setup` 會對齊並經 write effect 把槽寫回 `setup`，蓋掉另一分頁的進度。
+- 只做「不對齊」而不 `HYDRATE` 分槽：重新讀取分槽進度屬 Non-Goals（「計分板頁重新讀取分槽本身」），本修正只關掉覆寫路徑。
+- 雲端模式不需要：對齊寫入走帶 version 的 PUT，另一裝置已開打時 409 重新載入（Risks 第 2 項）。
+
+**Alternatives considered**:
+- 監聽 `scoreboard:matches:v1` 的 `storage` 事件並 `HYDRATE`：等於新增分槽同步行為，超出本 change。
+- 把判定放進 `applySlotAction`：reducer 應維持純函式，不讀 storage。
 
 ## 既有測試檔變動清單
 
@@ -209,9 +222,9 @@ export function createRemoteRoundReader(
 |---|---|---|
 | `nextjs-pickball/lib/matchmaker/scoreboard-binding.test.ts` | 新增 3 個 it；既有 it 不改 | D2、D3 的純函式 |
 | `nextjs-pickball/hooks/useRemoteMatchSlotStore.test.tsx` | 新增 1 個 it；既有 it 與佇列替身不改 | D3 的雲端 reducer 行為；既有 it 不會 dispatch 對齊動作，store 本身不讀回合（D5），佇列不受影響 |
-| `nextjs-pickball/hooks/useScoreboardStore.test.tsx` | 新增 6 個 it；既有 it 不改 | D6 的接線。既有的雲端綁定 it（「已登入且帶 matchId 時改用雲端分槽且不寫入 scoreboard:matches:v1」「選擇器把 session 的 user id 傳給雲端 hook」「regression guard：帶 matchId 的雲端分槽 GET 回 401 時呼叫 session.refresh」）以 `mockImplementation` 依路徑或方法回應：前者對回合 GET 回分槽形狀 → schema 不符為 `failed`、被忽略；中者對非分槽路徑回 `{ data: null, version: 0 }` → 不對齊；後者分槽 GET 即 401、不會進入 `bound`。三者預期不需修改，apply 1.2 實測確認 |
-| `nextjs-pickball/tests/e2e/specs/scoreboard-binding.spec.ts` | 新增 4 個 test | — |
-| `nextjs-pickball/tests/e2e/user-data/round-sync.spec.ts` | 新增 2 個 test | — |
+| `nextjs-pickball/hooks/useScoreboardStore.test.tsx` | 新增 6 個 it（verify 第 1 輪再加 3 個：S1 真紅燈 1、S6 regression guard 2，共 9 個）；既有 it 不改 | D6 的接線。既有的雲端綁定 it（「已登入且帶 matchId 時改用雲端分槽且不寫入 scoreboard:matches:v1」「選擇器把 session 的 user id 傳給雲端 hook」「regression guard：帶 matchId 的雲端分槽 GET 回 401 時呼叫 session.refresh」）以 `mockImplementation` 依路徑或方法回應：前者對回合 GET 回分槽形狀 → schema 不符為 `failed`、被忽略；中者對非分槽路徑回 `{ data: null, version: 0 }` → 不對齊；後者分槽 GET 即 401、不會進入 `bound`。三者預期不需修改，apply 1.2 實測確認 |
+| `nextjs-pickball/tests/e2e/specs/scoreboard-binding.spec.ts` | 新增 4 個 test（verify 第 1 輪 S3 只調整本 change 新增的 test，名稱不變） | — |
+| `nextjs-pickball/tests/e2e/user-data/round-sync.spec.ts` | 新增 2 個 test（verify 第 1 輪 S2 只調整本 change 新增的 test，名稱不變） | — |
 
 新增檔：`nextjs-pickball/lib/matchmaker/slot-round-recheck.ts`、`nextjs-pickball/lib/matchmaker/slot-round-recheck.test.ts`（5 個 it）。
 既有 it／test 的名稱與斷言一律不改。清單之外的既有測試需要修改時，停下回報 coordinator。
