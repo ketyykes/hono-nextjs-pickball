@@ -4,7 +4,7 @@
 
 對戰頁的本輪設定多一個「計分方式」，這一輪所有場地的計分板都照它計分（發球得分或落地得分）。開始計分後鎖定。依賴 `add-rally-scoring-mode`，須在它合併封存後才開始。
 
-**Size**: large — 3 個 capability（`round-lifecycle`、`match-stage`、`scoreboard`），橫跨核心、前端、後端測試，tasks 約 30 項，且有 19 個既有測試檔要補一行。
+**Size**: large — 5 個 capability（`round-lifecycle`、`match-stage`、`scoreboard`；`pickball-core` 只改錯誤碼例外句、`user-data-sync` 只改等待中操作計數），橫跨核心、前端、後端測試，tasks 約 30 項，且有 19 個既有測試檔要補一行。
 **Frontend involved**: yes — 對戰頁新增選擇器、綁定計分板的唯讀文字改變。
 **DB schema touched**: no — 回合整份存成 JSON，新欄位帶預設值。
 **Data migration**: no — 舊的本機回合、雲端回合與備份讀回時補為發球得分制。
