@@ -169,3 +169,7 @@ export async function ensureRemoteMatchSlot(
 - ⑦ `openspec validate align-setup-slot-with-round --strict` valid；ADDED 標題與主 spec 既有標題無逐字重複；ADDED 本文長度 437／492。
 - **主 spec 其他敘述是否過時**：`match-stage`「計分板入口的 seed 帶入該輪計分方式」有一句「已有條目時不覆蓋的規則不變」。判定不需補 MODIFIED：該句指向「場地區塊的計分板入口」的規則，本 change 修改後該規則仍是「SHALL NOT 以 seed 覆蓋」，對齊是同一 Requirement 內明列的例外，讀者循指引即可得到新規則；`scoreboard`「SET_SCORING_MODE 綁定場次一律忽略」講的是計分板頁內的 Action，對齊在入口以 `RESET` 重建、不經該 Action，也不衝突。
 - **預期數字更新**：environment.md 以 propose 時的推算寫 `--list` 1111→1117；1.1 實測基線為 1116，故完成後預期 **1122 tests in 53 files**。前端單元測試基線 257／1589，完成後預期 **258／1601**。
+
+### apply 期間待 coordinator 決定
+
+- `nextjs-pickball/CLAUDE.md`「目錄約定」的「對戰頁雲端模式」條目仍寫 `CourtCard`「先 await 分槽 `PUT`（version 0），結果為 ok 或 conflict 才導向」，與本 change 的新流程（409 後經 `ensureRemoteMatchSlot` 讀回並對齊，GET 失敗不導向）不符。該檔不在 proposal Impact 內，apply 期間未改；建議合併前由 coordinator 決定是否以一個 `docs:` commit 更新該句。

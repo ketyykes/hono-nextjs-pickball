@@ -51,21 +51,27 @@ Depends on: §1
 
 Depends on: §2
 
-- [ ] 3.1 RED（真紅燈）：新增 `nextjs-pickball/lib/matchmaker/remote-slot-entry.ts` 的**骨架**（只有 `RemoteSlotEntryResult` 型別與 `ensureRemoteMatchSlot` 簽章，本體 `return Promise.reject(new Error("not implemented"))`，不含任何分支）；新增 `remote-slot-entry.test.ts`，以 `vi.mock("@/lib/sync/round-api", …)` 替身化 `putRemoteSlot`、`fetchRemoteSlot`，寫入 it「分槽建立成功時不再讀取並回報可導向」「分槽已存在且尚未開打時以讀回的版本寫入對齊後的分槽」「分槽已存在且已開打或設定相同時不寫入直接可導向」「分槽已不存在時仍可導向由計分板頁說明失效」「對齊寫入遇到版本衝突時仍可導向」「任一步驟未授權時回報未授權，其他失敗回報失敗」。
+- [x] 3.1 RED（真紅燈）：新增 `nextjs-pickball/lib/matchmaker/remote-slot-entry.ts` 的**骨架**（只有 `RemoteSlotEntryResult` 型別與 `ensureRemoteMatchSlot` 簽章，本體 `return Promise.reject(new Error("not implemented"))`，不含任何分支）；新增 `remote-slot-entry.test.ts`，以 `vi.mock("@/lib/sync/round-api", …)` 替身化 `putRemoteSlot`、`fetchRemoteSlot`，寫入 it「分槽建立成功時不再讀取並回報可導向」「分槽已存在且尚未開打時以讀回的版本寫入對齊後的分槽」「分槽已存在且已開打或設定相同時不寫入直接可導向」「分槽已不存在時仍可導向由計分板頁說明失效」「對齊寫入遇到版本衝突時仍可導向」「任一步驟未授權時回報未授權，其他失敗回報失敗」。
   執行該檔：**預期 6 failed**（promise 被拒絕）。tsc exit 0。記錄後 commit（`test:`）
-- [ ] 3.2 GREEN：依 design D4 的步驟表實作 `ensureRemoteMatchSlot`。
+  - 紀錄（`c4838b3c`）：6 failed／0 passed，皆 `promise rejected "Error: not implemented"`；骨架無分支（`if (` 0 次）。leader 以 `git checkout c4838b3c -- 兩檔` 重放複驗 6 failed 後還原。tsc exit 0
+- [x] 3.2 GREEN：依 design D4 的步驟表實作 `ensureRemoteMatchSlot`。
   驗收：該檔全綠；tsc exit 0；改動檔 ESLint 0 errors。commit（`feat:`）
-- [ ] 3.3 REFACTOR：檢查三段請求的結果對應是否有可讀性問題（例如把「結果種類 → 回傳值」的重複判斷收斂成一個小函式），註解說明 409 後為何一律 GET、第三步 409 為何視為可導向；無壞味道註記 skipped
+  - 紀錄（`a08da805`）：6 passed；tsc exit 0；ESLint 0 errors
+- [x] 3.3 REFACTOR：檢查三段請求的結果對應是否有可讀性問題（例如把「結果種類 → 回傳值」的重複判斷收斂成一個小函式），註解說明 409 後為何一律 GET、第三步 409 為何視為可導向；無壞味道註記 skipped
+  - 紀錄（`d7bc1259`）：`failureResult` 的參數型別改為 `RequestResult<unknown>["kind"]`；兩段「為什麼」註解已於 3.2 寫入
 
 ## 4. 雲端：CourtCard 改用新流程（B 組）
 
 Depends on: §3
 
-- [ ] 4.1 RED（真紅燈）：`nextjs-pickball/components/matchmaker/CourtCard.test.tsx` 的 `vi.mock("@/lib/sync/round-api", …)` 工廠補上 `fetchRemoteSlot: vi.fn()`、「雲端分槽入口」的 `afterEach` 補 `mockReset`（既有 it 不改）；新增 it「雲端分槽已存在且尚未開打時對齊該輪設定後才導向」「雲端對齊分槽失敗時不導向並提示」。
+- [x] 4.1 RED（真紅燈）：`nextjs-pickball/components/matchmaker/CourtCard.test.tsx` 的 `vi.mock("@/lib/sync/round-api", …)` 工廠補上 `fetchRemoteSlot: vi.fn()`、「雲端分槽入口」的 `afterEach` 補 `mockReset`（既有 it 不改）；新增 it「雲端分槽已存在且尚未開打時對齊該輪設定後才導向」「雲端對齊分槽失敗時不導向並提示」。
   執行該檔：**預期 2 failed**（現況 409 後直接導向），其餘綠。tsc exit 0。記錄後 commit（`test:`）
-- [ ] 4.2 GREEN：依 design D4，`CourtCard.tsx` 的 `handleEnterScoreboardRemote` 改為呼叫 `ensureRemoteMatchSlot` 並依三種結果處理；移除不再使用的 `putRemoteSlot` 匯入；更新該函式上方的註解與 `remoteNavigate` prop 的註解。
+  - 紀錄（`68af2666`）：2 failed／27 passed（「雲端分槽已存在且尚未開打時對齊該輪設定後才導向」`expected "vi.fn()" to be called 2 times, but got 1 times`；「雲端對齊分槽失敗時不導向並提示」現況直接導向）。leader 以 `git checkout 68af2666 -- CourtCard.tsx CourtCard.test.tsx remote-slot-entry.ts` 重放複驗 2 failed | 27 passed 後還原。tsc exit 0
+- [x] 4.2 GREEN：依 design D4，`CourtCard.tsx` 的 `handleEnterScoreboardRemote` 改為呼叫 `ensureRemoteMatchSlot` 並依三種結果處理；移除不再使用的 `putRemoteSlot` 匯入；更新該函式上方的註解與 `remoteNavigate` prop 的註解。
   驗收：`components/matchmaker/`、`lib/matchmaker/` 全綠、既有 it 數量不減（含「雲端建立分槽帶入目前帳號且未授權時刷新 session 並不導向」）；tsc exit 0；改動檔 ESLint 0 errors。commit（`feat:`）
-- [ ] 4.3 REFACTOR：檢查 `CourtCard.tsx` 內不再有分槽 API 結果種類的判斷殘留、註解與實際流程一致；無壞味道註記 skipped
+  - 紀錄（`d59ab153`；`remoteNavigate` prop 註解漏改，Stage 1 後退回一次，以 `4de977a8` 補上）：`CourtCard.test.tsx` 29 passed（27＋2）；leader 複驗 `lib/matchmaker`＋`components/matchmaker` 82 檔／717 測試全綠；tsc exit 0；四檔 ESLint 0 errors
+- [x] 4.3 REFACTOR：檢查 `CourtCard.tsx` 內不再有分槽 API 結果種類的判斷殘留、註解與實際流程一致；無壞味道註記 skipped
+  - skipped：`CourtCard.tsx` 已無 `putRemoteSlot`、`.kind`、`conflict` 殘留，註解與流程一致。B 組 Stage 1（sonnet）APPROVED（提出 prop 註解漏改，已修）；Stage 2（opus）APPROVED，Minor 兩項未處理（`fetchRemoteSlot` 呼叫參數未斷言、GET `ok` 但 `value` 為 `undefined` 的分支無對應測試）
 
 ## 5. E2E 撰寫（C 組，不執行）
 
