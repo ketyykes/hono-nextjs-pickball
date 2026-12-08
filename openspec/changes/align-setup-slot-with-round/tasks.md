@@ -23,7 +23,7 @@
   雙鎖跑 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball test`（記錄三組檔數／測試數）、根目錄 tsc、核心與後端 `typecheck`、雙鎖前端 lint（errors／warnings）、`playwright test --list`（總數與各 project 數量）；
   回填 environment.md Verification（含完整起點 SHA）並 commit（`chore:`）
   - 紀錄：起點 `a2b514a0`；前端 257／1589、後端 29／244、核心 13／36 全綠；tsc、核心與後端 typecheck exit 0；lint 0 errors／3 warnings；`--list` 1116 tests in 53 files（五瀏覽器各 193、i18n 89、recording 12、user-data 50）。完成後預期改為前端 258／1601、`--list` 1122（見 environment.md）
-- [ ] 1.2 驗收（指令）：**前提與現況查證**——
+- [x] 1.2 驗收（指令）：**前提與現況查證**——
   ① `DO_NOT_TRACK=1 openspec list --json` 不含 `add-rally-scoring-mode`、`add-round-scoring-mode`，`openspec/changes/archive/` 有這兩者；
   ② 核對 design「Context」第一段的前提：`ScoreboardStateSchema` 與 `RoundSchema` 皆有 `scoringMode`；`buildMatchSlotSeed` 帶入 `round.scoringMode`；reducer 的 `settingsOf` 含 `scoringMode`（即 `RESET` 會保留它）；落地得分制的初始狀態 `serverNumber` 為 1、`isFirstServiceOfGame` 為 `false`；
   ③ 逐列核對 design「Context」表的位置與現況；
@@ -32,6 +32,7 @@
   ⑥ `git grep -n "ensureMatchSlot\|putRemoteSlot" -- nextjs-pickball ':!*.test.*'` 的呼叫點與 design 所述一致（`CourtCard.tsx`、`useRemoteMatchSlotStore.ts`、定義處）；
   ⑦ `DO_NOT_TRACK=1 openspec validate align-setup-slot-with-round --strict` valid。
   任一項不符（④ 除外）：停下回報 coordinator，不得自行改寫修法或 delta。結果記入 design.md Open Questions 並 commit（`docs:`）
+  - 紀錄：①②③⑤⑥⑦ 相符；④ `round-lifecycle` 區塊因 `add-round-scoring-mode` 封存改了「八個操作」與第 3 點列舉，已從最新主 spec 重新產生、只套用雲端入口一句，複驗恰一行不同；細節見 design Open Questions
 
 ## 2. 本機：alignSetupSlot 與 ensureMatchSlot（A 組）
 

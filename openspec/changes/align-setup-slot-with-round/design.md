@@ -158,4 +158,14 @@ export async function ensureRemoteMatchSlot(
 
 ## Open Questions
 
-（無）
+### apply 1.2 查證紀錄（2026-12-08，分支起點 `a2b514a0`）
+
+- ① `openspec list` 只剩本 change；`changes/archive/` 有 `2026-12-08-add-rally-scoring-mode` 與 `2026-12-08-add-round-scoring-mode`。
+- ② 前提成立：`ScoreboardStateSchema.scoringMode`（`.default("sideOut")`）、`RoundSchema.scoringMode`（`.default(DEFAULT_SCORING_MODE)`）皆存在；`buildMatchSlotSeed` 帶入 `round.scoringMode`；reducer `settingsOf` 含 `scoringMode`，`RESET` 為 `createInitialState(settingsOf(state))`；`createInitialState` 在 `rally` 下 `serverNumber` 1、`isFirstServiceOfGame` false。
+- ③ Context 表逐列相符（`CourtCard.handleEnterScoreboard`／`handleEnterScoreboardRemote`、`ensureMatchSlot`、`round-api` 的 `fetchRemoteSlot`／`putRemoteSlot` 與五種結果、後端 `putSlot` version 0 條件、`isTargetScoreLocked`、`ScoreboardSetup` 綁定模式只有先發球方可選（計分方式下拉在綁定時同樣不渲染）、`useRemoteMatchSlotStore` 409 後 GET＋`HYDRATE`）。
+- ④ `match-stage`「場地區塊的計分板入口」與主 spec 恰一行不同，維持原樣。`round-lifecycle`「登入時回合與場次分槽以雲端為準」與主 spec 差三行：`add-round-scoring-mode` 封存時把主 spec 改為「八個操作」並在第 3 點加入 `setScoringMode`，本 delta 是在那之前複製的。已以腳本從最新主 spec 重新產生整個區塊、只套用 `CourtCard` 雲端入口那一句的修改，複驗為恰一行不同（148 行對 148 行；主 spec 兩個區塊尾端皆無 `---`）。
+- ⑤ `round-sync.spec.ts`、`account-switch.spec.ts` 攔截 `/api/matchmaker/slots` 的 test 已逐一讀過，入口在 409 後多一次 GET 不改變其斷言：「登入時場次計分板的進度在重新整理後由雲端還原且不寫入本機」再次進入時槽為 `playing`，GET 後不需對齊即導向，`waitForResponse(isSlotPut)` 仍抓到第一個 409；「分槽建立失敗時不導向並提示，恢復後可再進入」與 account-switch「本分頁進入計分板不會在 B 建立分槽」都在第一個 PUT 就失敗（500／401），不進入 GET。無疑慮。
+- ⑥ `ensureMatchSlot`／`putRemoteSlot` 的非測試呼叫點為 `CourtCard.tsx`、`useRemoteMatchSlotStore.ts` 與定義處，與 design 相符。
+- ⑦ `openspec validate align-setup-slot-with-round --strict` valid；ADDED 標題與主 spec 既有標題無逐字重複；ADDED 本文長度 437／492。
+- **主 spec 其他敘述是否過時**：`match-stage`「計分板入口的 seed 帶入該輪計分方式」有一句「已有條目時不覆蓋的規則不變」。判定不需補 MODIFIED：該句指向「場地區塊的計分板入口」的規則，本 change 修改後該規則仍是「SHALL NOT 以 seed 覆蓋」，對齊是同一 Requirement 內明列的例外，讀者循指引即可得到新規則；`scoreboard`「SET_SCORING_MODE 綁定場次一律忽略」講的是計分板頁內的 Action，對齊在入口以 `RESET` 重建、不經該 Action，也不衝突。
+- **預期數字更新**：environment.md 以 propose 時的推算寫 `--list` 1111→1117；1.1 實測基線為 1116，故完成後預期 **1122 tests in 53 files**。前端單元測試基線 257／1589，完成後預期 **258／1601**。

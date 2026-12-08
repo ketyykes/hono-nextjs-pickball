@@ -72,7 +72,7 @@
 ### Requirement: 登入時回合與場次分槽以雲端為準
 
 `useRoundStore(options)` SHALL 為選擇器：`resolveStorageMode(useSession())` 為 `"remote"` 時回傳 `hooks/useRemoteRoundStore.ts` 的結果，為 `"local"` 時回傳本機實作
-`useLocalRoundStore`（同檔，函式本體與本 change 前的 `useRoundStore` 相同），為 `"pending"` 時回傳等待中結果（`round` 為 `null`、`history` 為空陣列、`syncStatus` 為 `"pending"`（session 無法確認時為 `"unavailable"`）、`remoteMatchSlots` 為 `null`、操作皆回傳 `ok: false`，見 `user-data-sync`「資料來源確定前的等待中畫面」與「session 無法確認時的阻擋畫面與本機備援」）。回傳物件 MUST 保留既有的 `round`、`history`、`droppedCount` 與七個操作（簽章不變），另加：
+`useLocalRoundStore`（同檔，函式本體與本 change 前的 `useRoundStore` 相同），為 `"pending"` 時回傳等待中結果（`round` 為 `null`、`history` 為空陣列、`syncStatus` 為 `"pending"`（session 無法確認時為 `"unavailable"`）、`remoteMatchSlots` 為 `null`、操作皆回傳 `ok: false`，見 `user-data-sync`「資料來源確定前的等待中畫面」與「session 無法確認時的阻擋畫面與本機備援」）。回傳物件 MUST 保留既有的 `round`、`history`、`droppedCount` 與八個操作（簽章不變），另加：
 
 - `syncStatus: DataStatus`（本機模式在本機回合讀入前為 `"pending"`、讀入後恆為 `"local"`）。
 - `remoteMatchSlots: Record<string, ScoreboardState> | null`：雲端模式為雲端目前回合的分槽；本機模式恆為 `null`（呼叫端沿用既有的 `readMatchSlots()`）。
@@ -83,7 +83,7 @@
 
 1. `enabled` 由 false 變 true 時同時 `GET /api/matchmaker/round` 與 `GET /api/matchmaker/slots`（`loading`）；兩者皆成功後以回應取代狀態（`synced`），SHALL NOT 立即寫回。任一失敗為 `load-failed`，之後所有操作 MUST 不送出請求、不改變狀態。
 2. `history` 恆為空陣列、`droppedCount` 恆為 0（歷史的讀取上雲屬 B8）。
-3. 回合變更操作（`generateRound`、`resetIncompleteMatches`、`setTargetScore`、`setTimerDuration`、`startTimer`、`swapMatchPlayer`）MUST 以既有純函式在目前顯示的回合上計算並**同步**回傳結果；
+3. 回合變更操作（`generateRound`、`resetIncompleteMatches`、`setTargetScore`、`setScoringMode`、`setTimerDuration`、`startTimer`、`swapMatchPlayer`）MUST 以既有純函式在目前顯示的回合上計算並**同步**回傳結果；
    成功時樂觀更新畫面，並把「對回合套用此操作」的**命令**排入命令佇列（`lib/sync/round-command-queue.ts`），SHALL NOT 直接排入計算好的回合資料。
 4. 命令佇列 MUST 單一在途、先進先出；送出時以**最新已確認的雲端回合**重新套用命令（連續的回合變更命令合併為一次 `PUT /api/matchmaker/round`，帶已確認的 version）——
    因此送出比分回應中的回合不會被其後排隊的回合 PUT 以舊資料覆蓋。重新套用失敗（例：換人對象已不在休息名單）的命令 MUST 被丟棄。
