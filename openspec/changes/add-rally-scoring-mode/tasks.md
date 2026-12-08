@@ -31,32 +31,43 @@
 
 Depends on: §1
 
-- [ ] 2.1 RED（真紅燈）：`nextjs-pickball/lib/scoreboard/storage.test.ts` 新增 it「舊版資料缺 scoringMode 時補為 sideOut 且不清除 key」「scoringMode 為未知值時 read 回 null 並清 key」。種子用未標型別的物件、斷言用 `toMatchObject({ scoringMode: "sideOut" })`（不讀 `result.scoringMode`，避免型別錯誤）。執行該檔：**預期 2 failed**，其餘綠。tsc exit 0。記錄後 commit（`test:`）
-- [ ] 2.2 GREEN：依 design D1、D3、D8，`packages/pickball-core/src/scoreboard/types.ts` 新增 `ScoringModeSchema`、`ScoringMode`、`ScoreboardStateSchema.scoringMode`（`.default("sideOut")`，附向後相容的註解）、`MatchSettings.scoringMode`、Action `SET_SCORING_MODE`；`reducer.ts` 的 `createInitialState` 帶入 `overrides.scoringMode ?? "sideOut"`、`settingsOf` 回傳 `scoringMode`（此時尚無落地得分的起手差異與 reducer case）；`nextjs-pickball/lib/scoreboard/rules.test.ts` 四處標了型別的物件與 `nextjs-pickball/hooks/useScoreboardStore.test.tsx` 的 `m1Seed` 補 `scoringMode: "sideOut"`（design「既有測試檔變動清單」，propose 實測 tsc 錯誤恰為這 5 處）。
+- [x] 2.1 RED（真紅燈）：`nextjs-pickball/lib/scoreboard/storage.test.ts` 新增 it「舊版資料缺 scoringMode 時補為 sideOut 且不清除 key」「scoringMode 為未知值時 read 回 null 並清 key」。種子用未標型別的物件、斷言用 `toMatchObject({ scoringMode: "sideOut" })`（不讀 `result.scoringMode`，避免型別錯誤）。執行該檔：**預期 2 failed**，其餘綠。tsc exit 0。記錄後 commit（`test:`）
+  **紀錄**：`a3930a0b`。真紅燈：`test --run lib/scoreboard/storage.test.ts` → **2 failed／16 passed**，失敗為「舊版資料缺 scoringMode 時補為 sideOut 且不清除 key」「scoringMode 為未知值時 read 回 null 並清 key」（AssertionError，行為差異）。tsc exit 0。leader 於 APFS 複本 checkout 該 commit 機械複驗相同。
+- [x] 2.2 GREEN：依 design D1、D3、D8，`packages/pickball-core/src/scoreboard/types.ts` 新增 `ScoringModeSchema`、`ScoringMode`、`ScoreboardStateSchema.scoringMode`（`.default("sideOut")`，附向後相容的註解）、`MatchSettings.scoringMode`、Action `SET_SCORING_MODE`；`reducer.ts` 的 `createInitialState` 帶入 `overrides.scoringMode ?? "sideOut"`、`settingsOf` 回傳 `scoringMode`（此時尚無落地得分的起手差異與 reducer case）；`nextjs-pickball/lib/scoreboard/rules.test.ts` 四處標了型別的物件與 `nextjs-pickball/hooks/useScoreboardStore.test.tsx` 的 `m1Seed` 補 `scoringMode: "sideOut"`（design「既有測試檔變動清單」，propose 實測 tsc 錯誤恰為這 5 處）。
   驗收：2.1 的檔全綠；`lib/scoreboard/`、`hooks/useScoreboardStore.test.tsx` 全綠且既有 it 數量不減；根目錄 tsc、核心 `typecheck`、後端 `typecheck` exit 0。commit（`feat:`）
-- [ ] 2.3 REFACTOR：檢查 `types.ts` 新欄位的註解與同檔 `targetScore`／`matchId` 的向後相容註解寫法一致；無壞味道註記 skipped
+  **紀錄**：`9ac4c733`。`lib/scoreboard/`＋`hooks/useScoreboardStore.test.tsx` 19 檔／144 passed；tsc、核心與後端 typecheck exit 0。既有測試檔只改清單所列 5 處（`rules.test.ts` 4 處、`m1Seed` 1 行）。
+- [x] 2.3 REFACTOR：檢查 `types.ts` 新欄位的註解與同檔 `targetScore`／`matchId` 的向後相容註解寫法一致；無壞味道註記 skipped
+  **紀錄**：skipped：新欄位註解與 `matchId`／`courtNumber`／`teamPlayers` 的向後相容寫法一致（Stage 2 同意）。
 
 ## 3. 核心：落地得分制的規則（A 組）
 
 Depends on: §2
 
-- [ ] 3.1 RED：`nextjs-pickball/lib/scoreboard/rules.test.ts` 新增 it「落地得分制：發球方贏球 +1 且續發」（regression guard）、「落地得分制：接發方贏球 +1 並取得發球權」（真紅燈）、「落地得分制：雙打連續失球都直接換發，發球員編號維持 1」（真紅燈）；`reducer.test.ts` 新增 it「落地得分制雙打起手為發球員 1 且沒有 0-0-2」（真紅燈）、「落地得分制：接發方取得致勝分時比賽結束」（真紅燈）。
+- [x] 3.1 RED：`nextjs-pickball/lib/scoreboard/rules.test.ts` 新增 it「落地得分制：發球方贏球 +1 且續發」（regression guard）、「落地得分制：接發方贏球 +1 並取得發球權」（真紅燈）、「落地得分制：雙打連續失球都直接換發，發球員編號維持 1」（真紅燈）；`reducer.test.ts` 新增 it「落地得分制雙打起手為發球員 1 且沒有 0-0-2」（真紅燈）、「落地得分制：接發方取得致勝分時比賽結束」（真紅燈）。
   執行兩檔：**預期 4 failed**（四個真紅燈），其餘綠。tsc exit 0。記錄後 commit（`test:`）
-- [ ] 3.2 GREEN：依 design D2，`rules.ts` 的 `applyRallyResult` 開頭加入落地得分制分支；`reducer.ts` 的 `createInitialState` 在落地得分制下一律 `serverNumber: 1`、`isFirstServiceOfGame: false`。既有 side-out 邏輯一行不改。
+  **紀錄**：`fef11fce`。`test --run lib/scoreboard/rules.test.ts lib/scoreboard/reducer.test.ts` → **4 failed／44 passed**，失敗為四個真紅燈（接發方贏球 +1 並取得發球權、雙打連續失球都直接換發、雙打起手為發球員 1、接發方取得致勝分），皆 AssertionError；「發球方贏球 +1 且續發」為 regression guard 加入即綠。tsc exit 0。leader 機械複驗相同。
+- [x] 3.2 GREEN：依 design D2，`rules.ts` 的 `applyRallyResult` 開頭加入落地得分制分支；`reducer.ts` 的 `createInitialState` 在落地得分制下一律 `serverNumber: 1`、`isFirstServiceOfGame: false`。既有 side-out 邏輯一行不改。
   驗收：3.1 的兩檔全綠、既有 it 數量不減；tsc 三項 exit 0。commit（`feat:`）
-- [ ] 3.3 RED（regression guard）：`rules.test.ts` 新增 it「落地得分制：取得發球權後依該隊分數決定發球位置」，加入即綠；記錄後 commit（`test:`）
-- [ ] 3.4 GREEN：不需實作（3.3 為 regression guard，行為已由 3.2 與既有 `getServeSide` 提供）；註記 skipped
-- [ ] 3.5 REFACTOR：檢查 `applyRallyResult` 兩個分支的可讀性與註解（只寫「為什麼」）；無壞味道註記 skipped
+  **紀錄**：`94f69c65`。`applyRallyResult` 開頭加入落地得分制分支，side-out 分支一行未改；`lib/scoreboard/`＋hooks 測試 149 passed；tsc 三項 exit 0。
+- [x] 3.3 RED（regression guard）：`rules.test.ts` 新增 it「落地得分制：取得發球權後依該隊分數決定發球位置」，加入即綠；記錄後 commit（`test:`）
+  **紀錄**：`df63f7d7`。regression guard，加入即綠：`rules.test.ts` 21 passed。tsc exit 0。
+- [x] 3.4 GREEN：不需實作（3.3 為 regression guard，行為已由 3.2 與既有 `getServeSide` 提供）；註記 skipped
+  **紀錄**：skipped：3.3 為 regression guard，行為由 3.2 與既有 `getServeSide` 提供。
+- [x] 3.5 REFACTOR：檢查 `applyRallyResult` 兩個分支的可讀性與註解（只寫「為什麼」）；無壞味道註記 skipped
+  **紀錄**：skipped：落地得分制分支提早 return、註解說明 `serverNumber` 固定的理由，可讀性無壞味道（Stage 2 同意）。
 
 ## 4. 核心：SET_SCORING_MODE 與鎖定（A 組）
 
 Depends on: §3
 
-- [ ] 4.1 RED：`reducer.test.ts` 新增 it「setup 階段可切換計分方式並重建起手狀態」（真紅燈）、「playing 與 finished 階段忽略 SET_SCORING_MODE」「綁定對戰場次時任何階段都忽略 SET_SCORING_MODE」「落地得分制下 Undo 與重置後仍為落地得分制」「變更比賽形式、先發球方或目標分數時保留計分方式」（後四個為 regression guard）。
+- [x] 4.1 RED：`reducer.test.ts` 新增 it「setup 階段可切換計分方式並重建起手狀態」（真紅燈）、「playing 與 finished 階段忽略 SET_SCORING_MODE」「綁定對戰場次時任何階段都忽略 SET_SCORING_MODE」「落地得分制下 Undo 與重置後仍為落地得分制」「變更比賽形式、先發球方或目標分數時保留計分方式」（後四個為 regression guard）。
   執行該檔：**預期 1 failed**，其餘綠。tsc exit 0。記錄後 commit（`test:`）
-- [ ] 4.2 GREEN：依 design D3，`reducer.ts` 新增 `SET_SCORING_MODE` case（`status !== "setup" || matchId !== null` 時回傳原 state，否則以 `settingsOf` 重建）。
+  **紀錄**：`678d7fe3`。`test --run lib/scoreboard/reducer.test.ts` → **1 failed／32 passed**，失敗為「setup 階段可切換計分方式並重建起手狀態」（AssertionError）；其餘四個為 regression guard 加入即綠。tsc exit 0。leader 機械複驗相同。
+- [x] 4.2 GREEN：依 design D3，`reducer.ts` 新增 `SET_SCORING_MODE` case（`status !== "setup" || matchId !== null` 時回傳原 state，否則以 `settingsOf` 重建）。
   驗收：`lib/scoreboard/` 全綠；tsc 三項 exit 0。commit（`feat:`）
-- [ ] 4.3 REFACTOR：檢查三個 `SET_*` case 與新 case 的註解是否仍正確（例如「保留現有的模式與先發球隊設定」的敘述）；無壞味道註記 skipped
+  **紀錄**：`cd94b7f2`。`SET_SCORING_MODE` case 的條件與 `SET_TARGET_SCORE` 相同；`lib/scoreboard/` 131 passed；tsc 三項 exit 0。
+- [x] 4.3 REFACTOR：檢查三個 `SET_*` case 與新 case 的註解是否仍正確（例如「保留現有的模式與先發球隊設定」的敘述）；無壞味道註記 skipped
+  **紀錄**：`de70fff8`（refactor，只動註解）：Stage 2 指出三個 `SET_*` case 的「保留現有的…設定」逐項列舉在加入計分方式後已不完整、`createInitialState` 的註解只描述發球得分制，改為「其餘賽前設定由 settingsOf 原樣保留」並區分兩種計分方式。另以 `068e9ada`（test）補強 A 組新增測試的斷言（後端直接斷言 `body.data.scoringMode` 與比分、Undo 後 `toEqual` 兩球後的狀態、致勝分後 `servingTeam`），it 名稱不變，加入即綠。
 
 ## 5. 前端：設定列、發球指示與名稱行（B 組）
 
@@ -81,8 +92,10 @@ Depends on: §5
 
 Depends on: §4
 
-- [ ] 7.1 RED（regression guard）：`hono-pickball/test/scoreboard-current.test.ts` 新增 it「PUT 落地得分制的狀態後 GET 取回 scoringMode 為 rally」「PUT 不含 scoringMode 的狀態仍被接受並視為 sideOut」，加入即綠（後端產品程式碼不改）。執行該檔全綠；後端 `typecheck` exit 0。記錄後 commit（`test:`）
-- [ ] 7.2 GREEN：不需實作（`hono-pickball/src/**` 零修改）；以 `git diff main --stat -- hono-pickball/src` 無輸出為證，註記 skipped
+- [x] 7.1 RED（regression guard）：`hono-pickball/test/scoreboard-current.test.ts` 新增 it「PUT 落地得分制的狀態後 GET 取回 scoringMode 為 rally」「PUT 不含 scoringMode 的狀態仍被接受並視為 sideOut」，加入即綠（後端產品程式碼不改）。執行該檔全綠；後端 `typecheck` exit 0。記錄後 commit（`test:`）
+  **紀錄**：`21481fb2`。regression guard，加入即綠：`hono-pickball test --run test/scoreboard-current.test.ts` 15 passed；後端 typecheck 與根目錄 tsc exit 0。
+- [x] 7.2 GREEN：不需實作（`hono-pickball/src/**` 零修改）；以 `git diff main --stat -- hono-pickball/src` 無輸出為證，註記 skipped
+  **紀錄**：skipped：`git diff main --stat -- hono-pickball/src` 無輸出。
 
 ## 8. E2E 撰寫（C 組，不執行）
 
