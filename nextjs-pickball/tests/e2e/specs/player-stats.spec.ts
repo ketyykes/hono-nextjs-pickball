@@ -76,6 +76,7 @@ function buildRound(matchId: string, teamAId: string, teamBId: string) {
 		format: "singles" as const,
 		courtCount: 1,
 		targetScore: 11,
+		scoringMode: "sideOut" as const,
 		matches: [
 			{
 				id: matchId,

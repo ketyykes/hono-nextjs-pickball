@@ -151,6 +151,8 @@ propose 實測（2026-12-08，`/tmp` APFS 複本，只加 `RoundSchema.scoringMo
 
 未標型別、直接寫進儲存或送 API 的種子（E2E 的回合種子等）**刻意不補**，作為舊資料相容的證據。
 
+**合併前 gate 追記（coordinator）**：例外一檔——`tests/e2e/specs/player-stats.spec.ts` 的 `buildRound` 在 `targetScore` 後補 `scoringMode: "sideOut" as const`。該檔 test「瀏覽統計頁不改動任何持久化資料」逐字比對 `matchmaker:round:v1`，其註解明載前提是「種入的資料已經是 schema 序列化後的正規化形狀」；統計頁 hydrate 後依 `RoundSchema` 回寫，缺欄位的種子會被補上 `"scoringMode":"sideOut"` 而在五個瀏覽器 project 皆失敗（gate HEAD `fe6070b8`）。這正是向後相容的預期行為（舊資料讀回補為發球得分制），故只改 fixture 使其符合目前正規化形狀，斷言與 test 名稱不改；其餘 E2E 回合種子維持不補。
+
 **apply 追記（B 組，leader 確認後記入）**：清單內的檔案另有下列「期望值」層級的改動，都是新增欄位或新增群組的必然結果，未削弱斷言、未改 it 名稱：
 - `lib/matchmaker/round-settings.test.ts`（`bc630dc1`）：4 個既有 `toEqual` 的期望設定物件（`createRoundSettings` 預設值 1 個、`resolveRoundSettings` 3 個）各補一行 `scoringMode: "sideOut"`；另 3 個標了 `RoundSettings` 型別的物件各補一行。
 - `components/matchmaker/RoundControls.test.tsx`（`99e3945a`）：「onSettingsChange 契約：對戰方式／場地數／目標分數變更皆以完整設定物件回呼」4 處與「計時變更契約：尚無回合時以完整設定物件回呼 onSettingsChange，回合存在時委派 setTimerDuration」1 處的期望設定物件各補一行 `scoringMode: "sideOut"`；`buildProps` 補 `setScoringMode` 替身（`29ffb60e`）。
