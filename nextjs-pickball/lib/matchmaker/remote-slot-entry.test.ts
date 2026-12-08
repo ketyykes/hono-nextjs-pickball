@@ -115,6 +115,7 @@ describe("ensureRemoteMatchSlot", () => {
 		});
 
 		await expect(ensureRemoteMatchSlot(USER_ID, seed)).resolves.toBe("ready");
+		expect(putRemoteSlot).toHaveBeenCalledTimes(2);
 	});
 
 	it("任一步驟未授權時回報未授權，其他失敗回報失敗", async () => {
@@ -144,5 +145,26 @@ describe("ensureRemoteMatchSlot", () => {
 		// 第一次 PUT 被拒絕
 		vi.mocked(putRemoteSlot).mockResolvedValueOnce({ kind: "rejected", status: 400 });
 		await expect(ensureRemoteMatchSlot(USER_ID, seed)).resolves.toBe("failed");
+	});
+
+	it("對齊寫入未授權時回報未授權，讀回結果缺少內容時回報失敗", async () => {
+		// 對齊用的第二次 PUT 未授權
+		vi.mocked(putRemoteSlot)
+			.mockResolvedValueOnce({ kind: "conflict" })
+			.mockResolvedValueOnce({ kind: "unauthorized" });
+		vi.mocked(fetchRemoteSlot).mockResolvedValueOnce({
+			kind: "ok",
+			value: { data: buildStaleSlot(), version: 3 },
+		});
+		await expect(ensureRemoteMatchSlot(USER_ID, seed)).resolves.toBe("unauthorized");
+		expect(putRemoteSlot).toHaveBeenCalledTimes(2);
+
+		// GET 成功但沒有內容：不可發出對齊寫入
+		vi.mocked(putRemoteSlot).mockClear();
+		vi.mocked(fetchRemoteSlot).mockClear();
+		vi.mocked(putRemoteSlot).mockResolvedValueOnce({ kind: "conflict" });
+		vi.mocked(fetchRemoteSlot).mockResolvedValueOnce({ kind: "ok", value: undefined });
+		await expect(ensureRemoteMatchSlot(USER_ID, seed)).resolves.toBe("failed");
+		expect(putRemoteSlot).toHaveBeenCalledTimes(1);
 	});
 });
