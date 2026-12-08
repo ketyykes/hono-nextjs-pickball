@@ -336,8 +336,8 @@ export function RoundControls({
 					))}
 				</div>
 				{/* 鎖定與否重用同一個 locked 布林值，但顯示的原因 MUST 是計分方式自己的
-					    scoringModeLocked，否則會顯示成「目標分數」的原因而誤導使用者。 */}
-					{locked && <p className="text-xs text-muted-foreground">{t("scoringModeLocked")}</p>}
+				    scoringModeLocked，否則會顯示成「目標分數」的原因而誤導使用者。 */}
+				{locked && <p className="text-xs text-muted-foreground">{t("scoringModeLocked")}</p>}
 			</div>
 
 			<div className="flex flex-col gap-1">
