@@ -1,5 +1,6 @@
 import { env, exports } from "cloudflare:workers";
 import { createInitialState } from "@pickball/core/scoreboard/reducer";
+import { ScoreboardStateSchema } from "@pickball/core/scoreboard/types";
 import type { ScoreboardState } from "@pickball/core/scoreboard/types";
 import { describe, expect, it, vi } from "vitest";
 import app from "../src/index";
@@ -253,5 +254,31 @@ describe("/api/scoreboard/current", () => {
 
 		expect(res.status).toBe(200);
 		expect(await res.json()).toEqual({ data: scoreState(4, 6), version: 1 });
+	});
+
+	it("PUT 落地得分制的狀態後 GET 取回 scoringMode 為 rally", async () => {
+		const cookie = await seedAndSignIn("sb-rally-mode@example.com");
+		const rallyState = createInitialState({ scoringMode: "rally" });
+		const put = await putCurrent(cookie, { data: rallyState, version: 0 });
+		expect(put.status).toBe(200);
+
+		const res = await getCurrent(cookie);
+		const body = (await res.json()) as { data: ScoreboardState };
+
+		expect(res.status).toBe(200);
+		expect(body.data.scoringMode).toBe("rally");
+	});
+
+	it("PUT 不含 scoringMode 的狀態仍被接受並視為 sideOut", async () => {
+		const cookie = await seedAndSignIn("sb-legacy-no-mode@example.com");
+		// 模擬計分方式欄位加入前的舊版客戶端：請求內沒有 scoringMode
+		const { scoringMode: _omitted, ...legacyState } = scoreState(2, 1);
+		const put = await putCurrent(cookie, { data: legacyState, version: 0 });
+		expect(put.status).toBe(200);
+
+		const res = await getCurrent(cookie);
+		const body = (await res.json()) as { data: unknown };
+
+		expect(ScoreboardStateSchema.parse(body.data).scoringMode).toBe("sideOut");
 	});
 });
