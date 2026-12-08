@@ -116,6 +116,13 @@
 - **THEN** 打一球後「計分方式」下拉為 disabled；重置後恢復可操作且仍為「落地得分」
 - **驗收**：`nextjs-pickball/tests/e2e/specs/scoreboard.spec.ts`，test 名稱「計分方式在比賽開始後鎖定且重置後保留」（E2E 驗收，合併前 gate）
 
+#### Scenario: 計分方式下拉展開時不被 navbar 遮擋
+
+- **GIVEN** viewport 為 1280x800，「計分方式」目前選中第二個選項「落地得分」
+- **WHEN** 再次展開「計分方式」下拉
+- **THEN** 選單面板的上緣不小於 navbar 的下緣
+- **驗收**：`nextjs-pickball/tests/e2e/specs/scoreboard.spec.ts`，test 名稱「計分方式下拉展開時不被 navbar 遮擋」（E2E 驗收，合併前 gate）
+
 ### Requirement: 落地得分制的發球指示與提示
 
 落地得分制下發球指示 SHALL 只顯示發球位置（`scoreboard.serve.sideOnly`），雙打亦 SHALL NOT 顯示發球員編號；發球得分制雙打 MUST 維持顯示發球員編號。「視覺回饋 Toast」的規則不變：落地得分制每一球都會改變分數，因此 SHALL NOT 顯示換發或換發球員提示，發球權的移轉由發球指示與分數顏色表達。

@@ -153,7 +153,7 @@
 | `nextjs-pickball/components/scoreboard/ScoreboardSetup.en.test.tsx` | 既有 it 的 render 補傳 `scoringMode`、`onScoringModeChange`（新的必填 props）；新增 1 個 it | props 為必填，不補會 tsc 失敗；既有斷言不改。「中文語系的設定列與變更前逐字相同」若以整段文字比對而因新控制項失敗，改為在比對前排除計分方式下拉，並把改法記入 tasks |
 | `nextjs-pickball/components/scoreboard/TeamPanel.en.test.tsx` | 新增 1 個 it | 既有 it 不改（以 `createInitialState` 建狀態者自動帶預設值） |
 | `hono-pickball/test/scoreboard-current.test.ts` | 新增 2 個 it | 既有 it 不改 |
-| `nextjs-pickball/tests/e2e/specs/scoreboard.spec.ts` | 新增 6 個 test | 既有 test 不改 |
+| `nextjs-pickball/tests/e2e/specs/scoreboard.spec.ts` | 新增 7 個 test（第 7 個「計分方式下拉展開時不被 navbar 遮擋」為 verify 修正輪補入） | 既有 test 不改（含「下拉選單展開時不被 navbar 遮擋」與其巢狀 helper） |
 | `nextjs-pickball/tests/e2e/i18n/scoreboard.spec.ts` | 新增 2 個 test | 既有 test 不改 |
 
 新增測試檔：`nextjs-pickball/components/scoreboard/ScoreboardSetup.test.tsx`、`nextjs-pickball/components/scoreboard/TeamPanel.test.tsx`。

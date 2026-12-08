@@ -44,7 +44,7 @@ python3 /Users/m2_24gb/Desktop/project/mini4wd/app/scripts/heavy.py --label next
   - `pnpm --dir …/nextjs-pickball exec playwright test --list`：**1058 tests in 53 files**
   - `DO_NOT_TRACK=1 openspec validate add-rally-scoring-mode --strict`：valid、0 issue
   - 各 ADDED Requirement 本文長度：318、354、295、176、172、316、174、163（皆 ≤ 500）
-- **完成後預期值**（相對於 1.1 的實測值，供 §9 對照）：前端 **＋2 檔／＋22 個 it**、後端 **＋0 檔／＋2 個 it**、核心不變；`--list` **＋32**（1090 tests in 53 files）；lint errors／warnings 不變。
+- **完成後預期值**（相對於 1.1 的實測值，供 §9 對照）：前端 **＋2 檔／＋22 個 it**、後端 **＋0 檔／＋2 個 it**、核心不變；`--list` **＋32**（1090 tests in 53 files）；verify 修正輪補 1 個 `specs/` E2E（×5 個瀏覽器 project）後為 **＋37（1095 tests in 53 files）**；lint errors／warnings 不變。
 - **Initial commit hash**: `98e124af394abddcf5c997f44c0afebc354bfe29`（分支實際起點，`main@98e124af`；propose 時的 `main` HEAD 為 `2d891585`）
 - **Worktree path** (absolute): `/Users/m2_24gb/Desktop/project/nextjs-pickball`（主 repo，非 linked worktree）
 

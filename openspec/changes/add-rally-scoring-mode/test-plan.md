@@ -42,6 +42,7 @@
 | 綁定對戰場次時不顯示計分方式下拉 | 綁定對戰場次時不顯示 | `matchId: "m1"` → 查無名稱「計分方式」的控制項 | regression guard：現況本來就沒有 | unit |
 | 落地得分制下接發方贏球直接得分並取得發球權 | 選擇落地得分後依落地得分制計分 | `/scoreboard` 選「落地得分」，按對方贏球 → 對方 1 分、發球指示在對方面板、無 Side Out 提示 | E2E 驗收（合併前 gate） | e2e |
 | 計分方式在比賽開始後鎖定且重置後保留 | 比賽開始後鎖定、重置後保留 | 選「落地得分」打一球 → 下拉 disabled；確認重置 → 可操作且值仍為「落地得分」 | E2E 驗收（合併前 gate） | e2e |
+| 計分方式下拉展開時不被 navbar 遮擋 | 計分方式下拉展開時不被 navbar 遮擋 | 1280x800、先選第二項「落地得分」再展開 → `expect.poll` 量 listbox top − navbar bottom ≥ 0（verify 補） | E2E 驗收（合併前 gate） | e2e |
 
 ### Requirement: 落地得分制的發球指示與提示
 
@@ -134,7 +135,7 @@
 |---|---|---|
 | 翻譯檔 key 一致 | `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball test --run i18n/` | 全綠（`messages.test.ts`、寫死漢字守門） |
 | delta 驗收錨點 | delta 中每個 it／test 名稱以 `git grep -cF` 在對應測試檔各恰 1 次 | 皆為 1 |
-| E2E 載入 | `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball exec playwright test --list` | 1.1 的總數 ＋32（`specs/` 6 個 × 5 個 project＋`i18n/` 2 個），檔數不變 |
+| E2E 載入 | `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball exec playwright test --list` | 1.1 的總數 ＋37（`specs/` 7 個 × 5 個 project＋`i18n/` 2 個；第 7 個為 verify 補的「計分方式下拉展開時不被 navbar 遮擋」），檔數不變（1095 tests in 53 files） |
 
 ---
 
