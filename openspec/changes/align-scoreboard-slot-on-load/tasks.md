@@ -97,10 +97,14 @@ Depends on: §5
 
 Depends on: §6
 
-- [ ] 7.1 驗收（指令）：根目錄 tsc、核心與後端 `typecheck` 皆 exit 0；雙鎖前端 lint 的 errors／warnings 與 1.1 相同
-- [ ] 7.2 驗收（指令）：雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball test` 三個 workspace 全綠；前端為 1.1 的 ＋1 檔／＋15 個 it、後端與核心與 1.1 完全相同
-- [ ] 7.3 驗收（指令）：`git diff main --stat -- nextjs-pickball hono-pickball packages` ⊆ proposal Impact＋design「既有測試檔變動清單」；`git diff main --stat -- hono-pickball packages nextjs-pickball/messages nextjs-pickball/components/scoreboard nextjs-pickball/lib/scoreboard openspec/specs openspec/schemas docs pnpm-lock.yaml '**/package.json' nextjs-pickball/playwright.config.ts` 無輸出；test-plan「指令驗收」七項通過
-- [ ] 7.4 驗收（指令）：先停 dev server、清 `.next`，雙鎖前端 build 成功且路由表的 ●／ƒ 與 `main` 相同（`main` 以 APFS 複本 `cp -cR` 至 `/tmp/pickball-main` 對照，主資料夾不切分支）。build 後清 `.next`、刪除複本
+- [x] 7.1 驗收（指令）：根目錄 tsc、核心與後端 `typecheck` 皆 exit 0；雙鎖前端 lint 的 errors／warnings 與 1.1 相同
+  - 紀錄（HEAD `3851689d`）：`pnpm -r exec tsc --noEmit`、核心 `typecheck`、後端 `typecheck` 皆 exit 0；雙鎖 lint 0 errors／3 warnings（與 1.1 相同，皆既有 `_arg`）
+- [x] 7.2 驗收（指令）：雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball test` 三個 workspace 全綠；前端為 1.1 的 ＋1 檔／＋15 個 it、後端與核心與 1.1 完全相同
+  - 紀錄：exit 0；前端 259 檔／1617（1.1 為 258／1602，＋1／＋15）、後端 29／244、核心 13／36（皆與 1.1 相同）
+- [x] 7.3 驗收（指令）：`git diff main --stat -- nextjs-pickball hono-pickball packages` ⊆ proposal Impact＋design「既有測試檔變動清單」；`git diff main --stat -- hono-pickball packages nextjs-pickball/messages nextjs-pickball/components/scoreboard nextjs-pickball/lib/scoreboard openspec/specs openspec/schemas docs pnpm-lock.yaml '**/package.json' nextjs-pickball/playwright.config.ts` 無輸出；test-plan「指令驗收」七項通過
+  - 紀錄：第一個 stat 為 10 檔（Impact 的 4 個實作檔＋4 個單元測試檔〔含新檔 `slot-round-recheck.test.ts`〕＋2 個 E2E 檔），⊆ Impact＋變動清單；第二個 stat 無輸出。七項：① MODIFIED 比對 `match-stage` 1 行不同、`scoreboard`「對戰場次綁定與失效處理」2 行不同、「登入時獨立計分板以雲端為準」1 行不同＋1 行新增，ADDED 標題與主 spec 無重複；② 後端與核心無輸出；③ 翻譯檔與計分板元件無輸出；④ `hooks/` 無新增檔；⑤ `git grep` 只命中 `lib/scoreboard/storage.test.ts:211` 的既有註解「比照 lib/matchmaker/round-storage.test.ts…」（main 即有，非 import；計分板端無回合模組 import，判定通過，供 verify 參考）；⑥ delta 新增的 26 個驗收錨點（13 unit＋6 E2E＋A、B 組 7 個）以 `git grep -cF` 各為 1；⑦ `--list` 1144 tests in 53 files
+- [x] 7.4 驗收（指令）：先停 dev server、清 `.next`，雙鎖前端 build 成功且路由表的 ●／ƒ 與 `main` 相同（`main` 以 APFS 複本 `cp -cR` 至 `/tmp/pickball-main` 對照，主資料夾不切分支）。build 後清 `.next`、刪除複本
+  - 紀錄：無殘留 dev server（`lsof -i :3005 -i :8787` 無輸出）；第一次 build 因 Google Fonts（`noto_sans_tc`）下載失敗 540 個 Module not found 而 exit 1（網路暫時性，`curl fonts.googleapis.com` 為 200），清 `.next` 重跑 exit 0；`main`（`18460d6b`）的 APFS 複本 build exit 0；兩者路由表 17 行 `diff` 相同（`/[locale]/scoreboard` 等為 ƒ，其餘頁面 ●）。已清 `.next`、刪除 `/tmp/pickball-main`
 - [ ] 7.5 驗收（指令）：`DO_NOT_TRACK=1 openspec validate align-scoreboard-slot-on-load --strict` 通過；四條 ADDED Requirement 本文 ≤ 500；Stage 1、Stage 2 各組結論與 Final 結論記於本 task；本檔勾選數與 `git log main..HEAD` 對得上；commit 本檔（`chore:`）
 - [ ] 7.6 E2E 驗收（合併前 gate，coordinator）：verify 收斂後的最新 HEAD，清殘留 process、清 `.next`、雙鎖、預熱後執行全瀏覽器 gate 全綠；特別確認 6.1 的六個 test、既有的 `scoreboard-binding.spec.ts` 與 `user-data` project（`round-sync.spec.ts`、`account-switch.spec.ts`、`scoreboard-sync.spec.ts`）通過。失敗不得自行判定為雜訊：隔離重跑 → 看負載 → 以 APFS 複本對照 `main`。數字記入本 task
 - [ ] 7.7 preview（coordinator）：最終 HEAD 清 `.next` 後以 workerd preview 檢查 `/matchmaker`、`/scoreboard` 為 200；訪客走查：產生一輪、進第一場計分板後返回、改目標分數與計分方式，再以①直接輸入網址②另開分頁停在計分板後於原分頁改設定，兩者的設定列皆為新設定；並以桌機瀏覽器的上一頁回到計分板確認同樣對齊（design Risks 的 bfcache 項）。結果記入本 task
