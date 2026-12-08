@@ -87,9 +87,11 @@ Depends on: §3、§4
 
 Depends on: §5
 
-- [ ] 6.1 RED（E2E 驗收，合併前 gate）：`nextjs-pickball/tests/e2e/specs/scoreboard-binding.spec.ts` 新增 test「直接輸入網址開啟未開打的場次時採用本輪目前的設定」「計分板頁重新可見時採用另一處改過的本輪設定」「同一瀏覽器另一分頁改了本輪設定時已開著的計分板即時採用」「已開打的場次在計分板頁重讀本輪設定後仍維持原設定與比分」；`nextjs-pickball/tests/e2e/user-data/round-sync.spec.ts` 新增 test「登入時直接輸入網址開啟未開打的場次採用雲端本輪設定並寫回分槽」「登入時已開著的計分板頁重新可見後採用雲端本輪設定」。文案取自 `messages/*.json`；種子、登入狀態與等待同步的輔助函式比照同檔既有 test；第二分頁以同一 context 的 `newPage()` 開啟並在 test 結束前關閉；雲端 test 結束時的清理方式比照同檔。
+- [x] 6.1 RED（E2E 驗收，合併前 gate）：`nextjs-pickball/tests/e2e/specs/scoreboard-binding.spec.ts` 新增 test「直接輸入網址開啟未開打的場次時採用本輪目前的設定」「計分板頁重新可見時採用另一處改過的本輪設定」「同一瀏覽器另一分頁改了本輪設定時已開著的計分板即時採用」「已開打的場次在計分板頁重讀本輪設定後仍維持原設定與比分」；`nextjs-pickball/tests/e2e/user-data/round-sync.spec.ts` 新增 test「登入時直接輸入網址開啟未開打的場次採用雲端本輪設定並寫回分槽」「登入時已開著的計分板頁重新可見後採用雲端本輪設定」。文案取自 `messages/*.json`；種子、登入狀態與等待同步的輔助函式比照同檔既有 test；第二分頁以同一 context 的 `newPage()` 開啟並在 test 結束前關閉；雲端 test 結束時的清理方式比照同檔。
   **不執行**，只跑 `playwright test --list`：總數為 1.1 的值 ＋22、檔數不變。tsc exit 0；改動檔 ESLint 0 errors。commit（`test:`）
-- [ ] 6.2 GREEN：不需實作（行為已由 §2～§5 提供）；註記 skipped
+  - 紀錄：`99ef2c38`；未執行（E2E 驗收，合併前 gate），未宣稱紅燈；`--list` 為 1144 tests in 53 files（1122＋22），`specs/` 四個 test 各 5 次、`user-data/` 兩個各 1 次；tsc exit 0；兩檔 ESLint 0 errors
+- [x] 6.2 GREEN：不需實作（行為已由 §2～§5 提供）；註記 skipped
+  - 紀錄：skipped
 
 ## 7. 驗收
 
