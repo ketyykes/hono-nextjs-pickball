@@ -26,7 +26,7 @@
 
 | Test name | Scenario | Assertion | Why first | Tier |
 |-----------|----------|-----------|-----------|------|
-| 所有場次皆為 pending 時可改計分方式，已有場次離開 pending 時拒絕 | 尚未開始計分時可更改，已開始後拒絕 | 全 `pending` → `ok: true`、`round.scoringMode` 為 `"rally"`、其餘欄位 `toStrictEqual` 原值、原回合未變；有 `completed` → `ok: false`、`code: "scoring-started"` | **真紅燈**：`setScoringMode` 尚不存在 | unit |
+| 所有場次皆為 pending 時可改計分方式，已有場次離開 pending 時拒絕 | 尚未開始計分時可改計分方式，已開始後拒絕 | 全 `pending` → `ok: true`、`round.scoringMode` 為 `"rally"`、其餘欄位 `toStrictEqual` 原值、原回合未變；有 `completed` → `ok: false`、`code: "scoring-started"` | **真紅燈**：`setScoringMode` 尚不存在 | unit |
 | setScoringMode 的失敗結果不帶 errorCode | 失敗結果不帶錯誤碼 | 有 `scoring` 場次 → `message` 為非空字串；`Object.keys(result)` 不含 `errorCode`、`errorParams` | **真紅燈**：同上 | unit |
 
 ### Requirement: 回合計分方式欄位的向後相容
@@ -55,13 +55,13 @@
 | Test name | Scenario | Assertion | Why first | Tier |
 |-----------|----------|-----------|-----------|------|
 | 計分方式選項為發球得分與落地得分且預設選中發球得分 | 選項與預設值 | 無回合 → `radiogroup`「計分方式」內兩顆 `radio`，`aria-checked="true"` 者為「發球得分」 | **真紅燈**：現況沒有這個群組 | unit |
-| 計分方式 radiogroup 支援方向鍵導覽與 roving tabindex | 方向鍵導覽與 roving tabindex | 右鍵 → `onSettingsChange` 收到 `scoringMode: "rally"`；再右鍵循環回 `"sideOut"`；僅選中項 `tabIndex` 為 0 | **真紅燈**：同上 | unit |
+| 計分方式 radiogroup 支援方向鍵導覽與 roving tabindex | 計分方式方向鍵導覽與 roving tabindex | 右鍵 → `onSettingsChange` 收到 `scoringMode: "rally"`；再右鍵循環回 `"sideOut"`；僅選中項 `tabIndex` 為 0 | **真紅燈**：同上 | unit |
 
 ### Requirement: 計分方式選擇器的鎖定與變更委派
 
 | Test name | Scenario | Assertion | Why first | Tier |
 |-----------|----------|-----------|-----------|------|
-| 本輪已開始計分時計分方式選擇器 disabled 並顯示鎖定原因 | 本輪已開始計分時鎖定 | 落地得分制回合、一場 `completed` → 兩顆 `disabled`、選中「落地得分」、顯示「本輪已開始計分，計分方式不可更改。」 | **真紅燈** | unit |
+| 本輪已開始計分時計分方式選擇器 disabled 並顯示鎖定原因 | 本輪已開始計分時鎖定計分方式 | 落地得分制回合、一場 `completed` → 兩顆 `disabled`、選中「落地得分」、顯示「本輪已開始計分，計分方式不可更改。」 | **真紅燈** | unit |
 | 回合存在但尚未開始計分時變更計分方式委派 setScoringMode | 尚未開始計分時變更委派回合 store | 全 `pending` 回合，點「落地得分」→ `setScoringMode` 以 `"rally"` 被呼叫一次、`onSettingsChange` 未被呼叫 | **真紅燈** | unit |
 | 尚無回合時變更計分方式只更新本輪設定 | 尚無回合時只更新本輪設定 | 無回合，點「落地得分」→ `onSettingsChange` 收到 `scoringMode: "rally"`、`setScoringMode` 未被呼叫 | **真紅燈** | unit |
 | 本輪開始計分後計分方式控制項停用並說明原因 | 開始計分後對戰頁鎖定計分方式 | 落地得分制回合，某場槽為 `playing` → 對戰頁兩顆選項 disabled、顯示鎖定原因 | E2E 驗收（合併前 gate） | e2e |

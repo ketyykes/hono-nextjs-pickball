@@ -35,7 +35,7 @@
 
 本 capability SHALL 提供 `setScoringMode(round, scoringMode)`：該輪所有場次皆為 `pending` 時回傳更新後的新回合，否則 MUST 拒絕並回傳失敗結果（`code` 為 `"scoring-started"`、繁體中文 `message`），原回合 SHALL NOT 被修改。失敗結果 SHALL NOT 帶 `errorCode`：畫面以停用控制項與翻譯檔文案表達鎖定，不顯示這則核心訊息。UI 的鎖定判定 MUST 重用 `isTargetScoreLocked` 的結果（見「開始計分後鎖定本輪目標分數」），SHALL NOT 另立一套判定。
 
-#### Scenario: 尚未開始計分時可更改，已開始後拒絕
+#### Scenario: 尚未開始計分時可改計分方式，已開始後拒絕
 
 - **GIVEN** 一個場次皆為 `pending` 的發球得分制回合，以及一個有場次為 `completed` 的回合
 - **WHEN** 分別呼叫 `setScoringMode(round, "rally")`

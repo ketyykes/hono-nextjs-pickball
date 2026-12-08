@@ -12,7 +12,7 @@
 - **THEN** 顯示「發球得分」「落地得分」兩個選項，`aria-checked="true"` 者為「發球得分」
 - **驗收**：`nextjs-pickball/components/matchmaker/RoundControls.test.tsx`，it 名稱「計分方式選項為發球得分與落地得分且預設選中發球得分」
 
-#### Scenario: 方向鍵導覽與 roving tabindex
+#### Scenario: 計分方式方向鍵導覽與 roving tabindex
 
 - **GIVEN** 尚無目前回合、計分方式為發球得分
 - **WHEN** 焦點在選中項時按下方向鍵右鍵，再按一次
@@ -23,7 +23,7 @@
 
 選擇器是否鎖定 MUST 重用目標分數選擇器所委派的 `isTargetScoreLocked` 的同一個結果，SHALL NOT 在元件內另判。鎖定時兩顆選項 MUST 為 `disabled`、顯示該輪的計分方式，並顯示取自翻譯檔 `matchStage.controls.scoringModeLocked` 的原因（`zh-TW` 為「本輪已開始計分，計分方式不可更改。」）。未鎖定且回合存在時，變更 MUST 委派回合 store 的 `setScoringMode`，SHALL NOT 在 UI 層改寫回合物件；尚無回合時只更新本輪設定。
 
-#### Scenario: 本輪已開始計分時鎖定
+#### Scenario: 本輪已開始計分時鎖定計分方式
 
 - **GIVEN** 目前回合為落地得分制，且已有一場完成
 - **WHEN** 檢視計分方式選擇器
