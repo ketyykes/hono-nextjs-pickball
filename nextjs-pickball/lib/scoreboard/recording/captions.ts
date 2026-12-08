@@ -35,7 +35,8 @@ export function describeScoreCaption(
 	}
 
 	const side = getServeSide(state.scores[state.servingTeam]);
-	if (state.mode === "doubles") {
+	// 落地得分制沒有發球員編號，單雙打都只顯示發球位置
+	if (state.mode === "doubles" && state.scoringMode === "sideOut") {
 		return [
 			scoreLine,
 			{
