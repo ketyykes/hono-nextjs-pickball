@@ -27,7 +27,7 @@ interface ScoreboardSetupProps {
 	locked: boolean;
 	isFocusMode: boolean;
 	// 綁定對戰場次時（matchId !== null）設定列改為唯讀目標分數 + 場地標示 + 返回對戰，
-	// 不渲染比賽形式下拉與目標分數 radiogroup。
+	// 不渲染比賽形式與計分方式下拉、目標分數 radiogroup。
 	matchId: string | null;
 	// 綁定模式下顯示的場地標示來源；null 時不渲染場地標示（見 courtNumber 為 null 時
 	// 的呈現決策：與其顯示「場地 -」等佔位文字誤導使用者，不如乾脆不顯示這塊）。
@@ -131,7 +131,7 @@ export function ScoreboardSetup({
 					<SelectItem value="them">{t("setup.firstServerThem")}</SelectItem>
 				</SelectContent>
 			</Select>
-			{/* 綁定場次的計分方式由該輪決定，設定列不提供切換，故只在獨立計分板渲染 */}
+			{/* 同一輪各場地須用相同計分方式，回填的比分才可比，故單一場地不提供切換，只在獨立計分板渲染 */}
 			{!isBound && (
 				<Select
 					value={scoringMode}
