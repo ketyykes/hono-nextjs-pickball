@@ -434,11 +434,11 @@ UNDO 同樣 MUST 保留 `targetScore` 與 `matchId`：`UNDO` 以「重建初始 
 
 `matchId` MUST 由頁面（server component）自 `searchParams` 讀出後以 prop 傳入計分板元件，SHALL NOT 於 client 端以 `useSearchParams()` 取得 —— prop 注入使綁定值可在單元測試直接餵入而不需 mock `next/navigation`，也不必為靜態預渲染補 Suspense 邊界（見 design Decision 3）。
 
-**綁定的建立**：計分板 SHALL NOT 自行讀取回合資料（`matchmaker:round:v1`）來推導目標分數或場次是否存在。該場次的初始狀態（`mode`、`targetScore`、`matchId`）MUST 由對戰頁在導向前寫入分槽（seed，見 `match-stage` capability）。因此對計分板而言：
+**綁定的建立**：計分板 SHALL NOT 以回合資料（本機 `matchmaker:round:v1` 或雲端回合）推導場次是否存在，也 SHALL NOT 以它建立初始狀態。該場次的初始狀態（`mode`、`targetScore`、`matchId`）MUST 由對戰頁在導向前寫入分槽（seed，見 `match-stage` capability）。唯一的回合讀取是綁定有效且分槽仍為 `"setup"` 時，依「綁定場次的計分板頁重讀本輪設定的時機」對齊目標分數與計分方式；回合中找不到該場時不對齊，綁定是否有效仍只看分槽。因此對計分板而言：
 
 > **該 `matchId` 在 `scoreboard:matches:v1` 有條目 ⟺ 綁定有效。**
 
-此等價關係 MUST 由「重排本輪或重置名單時清除對應計分板進度」維持（見 `round-lifecycle` capability）。採此不變式而非反查回合資料，是為了不讓 `scoreboard` capability 反向相依於 matchmaker 的回合模型——該相依會使回合 schema 的任何調整都波及獨立計分板（見 design Decision 2）。
+此等價關係 MUST 由「重排本輪或重置名單時清除對應計分板進度」維持（見 `round-lifecycle` capability）。採此不變式而非反查回合資料，是為了不讓 `scoreboard` capability 反向相依於 matchmaker 的回合模型——該相依會使回合 schema 的任何調整都波及獨立計分板（見 design Decision 2）。對齊的判定 MUST 集中於 `nextjs-pickball/lib/matchmaker/scoreboard-binding.ts`，頁面事件訂閱與雲端回合讀取 MUST 集中於 `nextjs-pickball/lib/matchmaker/slot-round-recheck.ts`；回合讀取（本機 `readRound`、雲端經上述讀取器）只由 `nextjs-pickball/hooks/useScoreboardStore.ts` 發起，`nextjs-pickball/hooks/useRemoteMatchSlotStore.ts` 只以 `applySlotAction` 套用對齊動作、不讀取回合；`nextjs-pickball/lib/scoreboard/` 與 `nextjs-pickball/components/scoreboard/` SHALL NOT import 回合模型，獨立計分板不讀取回合。
 
 **失效處理**（`prd.md` §11「由計分板返回時該場次已被刪除或該輪已重設」）：以 `?match=<matchId>` 開啟但該 `matchId` 無對應條目時，系統 MUST 顯示繁體中文說明，指出可能原因（該輪已重設或該場次已被刪除）並提供兩個出口：「回到對戰頁」與「改用獨立計分板」。訊息 SHALL NOT 顯示技術錯誤碼、SHALL NOT 顯示空白畫面，也 SHALL NOT 靜默退回獨立計分板——靜默退回會讓使用者以為自己仍在計那一場，最後把分數計在無人接收的獨立槽裡。
 
@@ -504,7 +504,7 @@ UNDO 同樣 MUST 保留 `targetScore` 與 `matchId`：`UNDO` 以「重建初始 
 
 `teamPlayers` 為 `null` 時（獨立 `/scoreboard`，或本次變更前已建立的舊版計分板槽）MUST 維持既有的「我方」／「對方」純文字呈現，SHALL NOT 因本 Requirement 而改變任何既有互動——這是為既有的獨立計分板使用者與已在使用中的綁定場次保留的向後相容路徑，也是本 Requirement 唯一涉及的行為分歧點。
 
-計分板 SHALL NOT 自行計算球員姓名色塊的前景文字色，MUST 直接採用 `teamPlayers` 內已算好的 `foreground` 欄位——`scoreboard` capability 不得 import `lib/matchmaker/`（`matchmaker-scoreboard-binding` design Decision 2 的單向相依）。若計分板自行判斷亮度，日後 `pickTextColor` 的公式調整將只影響對戰頁而不影響計分板，兩處的文字可讀性會逐漸分歧。
+計分板 SHALL NOT 自行計算球員姓名色塊的前景文字色，MUST 直接採用 `teamPlayers` 內已算好的 `foreground` 欄位——`nextjs-pickball/lib/scoreboard/` 與 `nextjs-pickball/components/scoreboard/` 不得 import `lib/matchmaker/` 的計算邏輯（`matchmaker-scoreboard-binding` design Decision 2 的單向相依；綁定場次的回合對齊例外見「對戰場次綁定與失效處理」）。若計分板自行判斷亮度，日後 `pickTextColor` 的公式調整將只影響對戰頁而不影響計分板，兩處的文字可讀性會逐漸分歧。
 
 `teamPlayers` 為 seed 建立當下的**快照**：球員之後改名或改色不會回頭同步既有分槽內容，需等該場次重新走一次「進入計分板」的 seed 建立流程才會更新（且該流程 SHALL NOT 覆蓋既有進度，見 `match-stage` capability 的「已有進度時再次進入不覆蓋」Scenario，因此進行中的場次即使重新進入也不會更新已顯示的姓名色塊）。此為刻意接受的限制：與 `match-history` capability「姓名快照優先於即時查表」的既有設計精神一致（球員被刪除或改名後，快照仍需完整呈現當時狀態），但兩者各自獨立實作、不共用 schema。
 
@@ -547,7 +547,7 @@ UNDO 同樣 MUST 保留 `targetScore` 與 `matchId`：`UNDO` 以「重建初始 
 ### Requirement: 登入時獨立計分板以雲端為準
 
 `useScoreboardStore(matchId)` SHALL 為選擇器：`resolveStorageMode(useSession())` 為 `"remote"` 時，`matchId === null` 回傳
-`hooks/useRemoteScoreboardStore.ts` 的狀態、`matchId` 非 `null` 回傳 `hooks/useRemoteMatchSlotStore.ts` 的狀態；`"pending"` 時回傳等待中結果（初始狀態、不做事的 `dispatch`、`bindingStatus` 為 `standalone`／`pending`、`syncStatus` 為 `"pending"`（session 無法確認時為 `"unavailable"`），見 `user-data-sync`「資料來源確定前的等待中畫面」與「session 無法確認時的阻擋畫面與本機備援」）；本機模式回傳本機實作（`hooks/useScoreboardStore.ts` 內的 `useLocalScoreboardStore`，程式碼與 B5 前的
+`hooks/useRemoteScoreboardStore.ts` 的狀態、`matchId` 非 `null` 回傳 `hooks/useRemoteMatchSlotStore.ts` 的狀態；`"pending"` 時回傳等待中結果（初始狀態、不做事的 `dispatch`、`bindingStatus` 為 `standalone`／`pending`、`syncStatus` 為 `"pending"`（session 無法確認時為 `"unavailable"`），見 `user-data-sync`「資料來源確定前的等待中畫面」與「session 無法確認時的阻擋畫面與本機備援」）；本機模式回傳本機實作（`hooks/useScoreboardStore.ts` 內的 `useLocalScoreboardStore`，除改以 `applySlotAction` 接受「本機綁定場次的計分板頁對齊本輪設定」的對齊動作外，程式碼與 B5 前的
 `useScoreboardStore` 相同）。回傳值 MUST 為 `[state, dispatch, bindingStatus, syncStatus]`：前三個元素語意不變，`syncStatus` 型別為 `DataStatus`，本機模式在本機計分讀入前為 `"pending"`、讀入後恆為 `"local"`。
 
 雲端實作 `useRemoteScoreboardStore({ enabled, onUnauthorized })` MUST：
@@ -567,6 +567,7 @@ UNDO 同樣 MUST 保留 `targetScore` 與 `matchId`：`UNDO` 以「重建初始 
 - 寫入為 `PUT /api/matchmaker/slots/:matchId`，body `{ data: state, version }`。
 - 409 時重新 GET：回 `null`（該場已被送出比分或重排）時 `bindingStatus` 轉為 `missing`，畫面顯示既有的失效說明；非 `null` 時以雲端狀態取代並回報 `conflict`。
 - 分槽的**建立**不由本 hook 負責：由 `CourtCard` 在導向前完成（`round-lifecycle`「登入時回合與場次分槽以雲端為準」）。
+- 載入為 `bound` 後，「雲端綁定場次的計分板頁對齊本輪設定」dispatch 的對齊動作若改變狀態，MUST 視為使用者變更並以目前 version 寫入；對齊動作未改變狀態時 SHALL NOT 寫入。第 1 點「載入成功後 SHALL NOT 立即把狀態寫回雲端」只禁止把載入結果原樣寫回，不適用於與雲端內容不同的對齊結果。
 
 後端 `PUT /api/scoreboard/current` 只存獨立計分板：`data.matchId` 非 `null` 時 MUST 回 `400 { "error": "INVALID_BODY" }`（場次分槽走 `/api/matchmaker/slots/*`，見 `round-lifecycle`「回合與送出比分的雲端 API」）。
 
@@ -1300,3 +1301,146 @@ UNDO 同樣 MUST 保留 `targetScore` 與 `matchId`：`UNDO` 以「重建初始 
 - **WHEN** 開啟 `/scoreboard?match=<有效 matchId>`
 - **THEN** 零捲動，兩顆贏球鈕與 Undo、重置按鈕完整落在 viewport 內，名稱行含「落地」
 - **驗收**：`nextjs-pickball/tests/e2e/specs/scoreboard-binding.spec.ts`，test 名稱「綁定落地得分制含球員姓名色塊時多 viewport 仍零捲動」（E2E 驗收，合併前 gate）
+
+### Requirement: 綁定場次的計分板頁重讀本輪設定的時機
+
+綁定模式下，`bindingStatus` 為 `bound` 且計分狀態為 `"setup"` 時，計分板頁 SHALL 在下列時機讀取本輪設定並 dispatch 對齊動作：綁定判定完成時、`visibilitychange` 後 `document.visibilityState` 為 `"visible"` 時、`window` 的 `focus` 時；本機模式另含 key 為 `matchmaker:round:v1` 的 `storage` 事件，雲端模式 SHALL NOT 回應 `storage` 事件。其餘情況（含已開打、未判定或失效的綁定）SHALL NOT 讀取；SHALL NOT 定時輪詢或訂閱推播。事件訂閱 MUST 由 `nextjs-pickball/lib/matchmaker/slot-round-recheck.ts` 的 `subscribePageRevisit(onRevisit, { watchLocalRound })` 提供，`useScoreboardStore` 於卸載或綁定、儲存模式、帳號改變時以其回傳值取消。
+
+#### Scenario: 頁面重新可見或取得焦點時通知重讀
+
+- **GIVEN** 以 `subscribePageRevisit(onRevisit, { watchLocalRound: false })` 訂閱
+- **WHEN** 依序在 `visibilityState` 為 `"visible"` 時 dispatch `visibilitychange`、在 `"hidden"` 時 dispatch `visibilitychange`、dispatch `window` 的 `focus`，之後呼叫取消函式並再 dispatch 一次 `focus`
+- **THEN** `onRevisit` 共被呼叫 2 次（可見與焦點各 1 次；隱藏與取消後皆不呼叫）
+- **驗收**：`nextjs-pickball/lib/matchmaker/slot-round-recheck.test.ts`，it 名稱「頁面重新可見或取得焦點時通知重讀，隱藏或取消訂閱後不通知」
+
+#### Scenario: 只有監看本機回合時回應 storage 事件
+
+- **WHEN** 分別以 `watchLocalRound: true` 與 `false` 訂閱，各 dispatch key 為 `matchmaker:round:v1` 與 key 為 `scoreboard:matches:v1` 的 `storage` 事件
+- **THEN** 只有 `watchLocalRound: true` 且 key 為 `matchmaker:round:v1` 的那一次呼叫 `onRevisit`
+- **驗收**：`nextjs-pickball/lib/matchmaker/slot-round-recheck.test.ts`，it 名稱「只在監看本機回合時回應回合 key 的 storage 事件」
+
+#### Scenario: 本機綁定場次在切回頁面或其他分頁改設定時重讀
+
+- **GIVEN** 訪客；`scoreboard:matches:v1` 有 `m1` 的 `"setup"` 槽（11 分制、發球得分制），`matchmaker:round:v1` 的回合含 `m1` 且設定相同；以 `useScoreboardStore("m1")` mount
+- **WHEN** 把回合改為 15 分制後 dispatch `visibilitychange`（`visible`）；再改為落地得分制後 dispatch `focus`；再改為 21 分制後 dispatch key 為 `matchmaker:round:v1` 的 `storage` 事件
+- **THEN** 每次事件後 state 與 `scoreboard:matches:v1` 的 `m1` 依序為 15 分制、15 分制落地得分制、21 分制落地得分制，`status` 仍為 `"setup"`
+- **驗收**：`nextjs-pickball/hooks/useScoreboardStore.test.tsx`，it 名稱「本機綁定場次在頁面重新可見、取得焦點或其他分頁改了回合時對齊」
+
+### Requirement: 本機綁定場次的計分板頁對齊本輪設定
+
+本機模式下，重讀 MUST 以 `readRound()` 讀取 `matchmaker:round:v1` 並 dispatch 對齊動作（`match-stage` 的 `applySlotAction` 之 `ALIGN_WITH_ROUND`）；對齊後的狀態 MUST 經既有寫入路徑寫回 `scoreboard:matches:v1` 的該場條目，畫面隨之顯示該輪的目標分數與計分方式。判定在 reducer 內以當下最新狀態進行：先處理的計分動作使狀態離開 `"setup"` 時，對齊 MUST 不改變狀態。每次對齊前 MUST 重讀 `scoreboard:matches:v1` 的該場條目，條目不存在或其 `status` 不是 `"setup"` 時 SHALL NOT 讀取回合、對齊或寫入（避免漏收事件的分頁把他處已開打的槽寫回）。重複觸發讀到相同回合時 SHALL NOT 再改變狀態或寫入。回合不存在或損壞時不對齊，計分板照常可用。雲端模式 SHALL NOT 以本機回合對齊，也 SHALL NOT 因對齊改寫 `scoreboard:matches:v1`。
+
+#### Scenario: 本機綁定場次載入時對齊並寫回分槽
+
+- **GIVEN** 訪客；`m1` 的槽為 `"setup"`、11 分制、發球得分制、先發球方為對方；`matchmaker:round:v1` 的回合含 `m1`，為 15 分制、落地得分制
+- **WHEN** 以 `useScoreboardStore("m1")` mount
+- **THEN** `bindingStatus` 為 `bound`；state 與 `scoreboard:matches:v1` 的 `m1` 皆為 15 分制、`"rally"`、`serverNumber` 1、`firstServer` `"them"`、`"setup"`
+- **驗收**：`nextjs-pickball/hooks/useScoreboardStore.test.tsx`，it 名稱「本機綁定場次載入時依本機回合對齊尚未開打的槽並寫回分槽」
+
+#### Scenario: 已開打、場次失效或獨立計分板時不受本輪設定影響
+
+- **GIVEN** 訪客；回合含 `m1`、`m2`，為 15 分制、落地得分制；`m1` 的槽為 `"playing"`、11 分制、比分 3-1；`m2` 沒有槽；`scoreboard:current:v1` 為 11 分制的 `"setup"`
+- **WHEN** 分別以 `useScoreboardStore("m1")`、`useScoreboardStore("m2")`、`useScoreboardStore(null)` mount，並各 dispatch `visibilitychange`（`visible`）、`focus` 與回合 key 的 `storage` 事件
+- **THEN** `m1` 的 state 與槽維持 11 分制、3-1；`m2` 為 `missing` 且不建立槽；獨立計分板維持 11 分制
+- **驗收**：`nextjs-pickball/hooks/useScoreboardStore.test.tsx`，it 名稱「已開打、場次失效或獨立計分板時不因本輪設定改變計分狀態也不寫入分槽」
+
+#### Scenario: 本機對齊前分槽已在其他分頁開打或移除時不對齊
+
+- **GIVEN** 訪客；`m1` 的槽為 `"setup"`、11 分制、發球得分制，回合含 `m1` 且設定相同；以 `useScoreboardStore("m1")` mount 後為 `bound`、`"setup"`
+- **WHEN** 不觸發 `storage` 事件，直接把 `m1` 的槽改為 `"playing"`、11 分制、比分 3-1，並把回合改為 15 分制後 dispatch `visibilitychange`（`visible`）；再移除 `m1` 的槽、把回合改為落地得分制後 dispatch `focus`
+- **THEN** 兩次事件後 state 皆維持 11 分制、發球得分制、`"setup"`；第一次後 `m1` 的槽仍為 `"playing"`、11 分制、3-1，第二次後 `scoreboard:matches:v1` 不含 `m1`
+- **驗收**：`nextjs-pickball/hooks/useScoreboardStore.test.tsx`，it 名稱「本機對齊前重讀分槽，分槽已開打或已移除時不對齊也不寫回」
+
+#### Scenario: 直接輸入網址開啟未開打的場次時採用本輪設定
+
+- **GIVEN** 訪客產生 11 分制、發球得分制的一輪，進入第一場的計分板後不打球，返回對戰頁，把本輪改為 15 分制、落地得分
+- **WHEN** 不經場地卡，以 `page.goto` 直接開啟該場的 `/scoreboard?match=<id>`
+- **THEN** 設定列顯示「本輪落地 15 分制」，隊伍面板名稱行含「落地 15 分制」；`scoreboard:matches:v1` 的該場為 15 分制、`"rally"`、`"setup"`
+- **驗收**：`nextjs-pickball/tests/e2e/specs/scoreboard-binding.spec.ts`，test 名稱「直接輸入網址開啟未開打的場次時採用本輪目前的設定」（E2E 驗收，合併前 gate）
+
+#### Scenario: 計分板頁重新可見時採用改過的本輪設定
+
+- **GIVEN** 訪客已開著某場未開打的計分板（本輪 11 分制、發球得分制）
+- **WHEN** 在同一頁以 `page.evaluate` 把 `matchmaker:round:v1` 的回合改為 15 分制、落地得分（同一頁的寫入不觸發 `storage` 事件），確認畫面仍為「本輪 11 分制」後 dispatch `visibilitychange`
+- **THEN** 設定列改為「本輪落地 15 分制」
+- **驗收**：`nextjs-pickball/tests/e2e/specs/scoreboard-binding.spec.ts`，test 名稱「計分板頁重新可見時採用另一處改過的本輪設定」（E2E 驗收，合併前 gate）
+
+#### Scenario: 同一瀏覽器另一分頁改了本輪設定時即時採用
+
+- **GIVEN** 訪客在分頁 A 開著某場未開打的計分板（本輪 11 分制、發球得分制），同一 context 的分頁 B 開著對戰頁
+- **WHEN** 在分頁 B 把本輪改為 15 分制、落地得分，分頁 A 不做任何操作
+- **THEN** 分頁 A 的設定列改為「本輪落地 15 分制」
+- **驗收**：`nextjs-pickball/tests/e2e/specs/scoreboard-binding.spec.ts`，test 名稱「同一瀏覽器另一分頁改了本輪設定時已開著的計分板即時採用」（E2E 驗收，合併前 gate）
+
+#### Scenario: 已開打的場次重讀後仍維持原設定與比分
+
+- **GIVEN** 訪客已開著某場計分板（本輪 11 分制、發球得分制）並得 1 分
+- **WHEN** 在同一頁以 `page.evaluate` 把回合改為 15 分制、落地得分，dispatch `visibilitychange`，再得 1 分
+- **THEN** 比分為 2:0，設定列仍為「本輪 11 分制」且頁面不含「本輪落地 15 分制」；`scoreboard:matches:v1` 的該場仍為 11 分制、`"sideOut"`
+- **驗收**：`nextjs-pickball/tests/e2e/specs/scoreboard-binding.spec.ts`，test 名稱「已開打的場次在計分板頁重讀本輪設定後仍維持原設定與比分」（E2E 驗收，合併前 gate）
+
+### Requirement: 雲端綁定場次的計分板頁對齊本輪設定
+
+雲端模式下，重讀 MUST 經 `nextjs-pickball/lib/matchmaker/slot-round-recheck.ts` 的 `createRemoteRoundReader(userId, { onRound, onUnauthorized })` 以 `fetchRemoteRound` 讀取：同一時間只允許一個在途請求，在途期間的觸發 MUST 忽略。成功且 `data` 非 `null` 時以該回合 dispatch 對齊動作；狀態因此改變時 MUST 視為使用者變更，經分槽既有的最新優先儲存以目前 version PUT，409 沿用既有衝突重載。讀取失敗、被拒絕或 `data` 為 `null` 時 SHALL NOT 改變狀態、`syncStatus` 或顯示提示；401 時呼叫 `onUnauthorized`。讀取器以該世代的 `userId` 建立，`userId`、`matchId`、儲存模式改變或卸載時 MUST 釋放，之後到達的結果 SHALL NOT 套用。
+
+#### Scenario: 雲端回合讀取同一時間只有一個在途請求
+
+- **GIVEN** 以 `createRemoteRoundReader("user-a", handlers)` 建立讀取器，`fetchRemoteRound` 的回應由測試決定何時完成
+- **WHEN** 連續呼叫 `read()` 兩次（模擬 `focus` 與 `visibilitychange` 同時發生），完成回應後再呼叫一次
+- **THEN** 前兩次只發出 1 個請求且參數為 `"user-a"`；完成後的第三次發出第 2 個請求
+- **驗收**：`nextjs-pickball/lib/matchmaker/slot-round-recheck.test.ts`，it 名稱「雲端回合讀取同一時間只有一個在途請求」
+
+#### Scenario: 雲端回合讀取成功才交出回合
+
+- **WHEN** `fetchRemoteRound` 分別回傳 `ok`（`data` 為回合）、`ok`（`data` 為 `null`）、`ok`（`value` 為 `undefined`）、`failed`、`rejected`、`unauthorized`
+- **THEN** 只有第一種呼叫 `onRound` 且參數為該回合；`unauthorized` 呼叫 `onUnauthorized` 一次；其餘皆不呼叫任何處理函式
+- **驗收**：`nextjs-pickball/lib/matchmaker/slot-round-recheck.test.ts`，it 名稱「雲端回合讀取成功才交出回合，失敗不交出，未授權時通知」
+
+#### Scenario: 釋放後才到達的讀取結果被忽略
+
+- **GIVEN** 已呼叫 `read()` 且請求在途
+- **WHEN** 呼叫 `dispose()` 後請求才以成功回應完成，之後再呼叫 `read()`
+- **THEN** 釋放前發出 1 個請求；`onRound` 未被呼叫；釋放後的 `read()` 不發出請求
+- **驗收**：`nextjs-pickball/lib/matchmaker/slot-round-recheck.test.ts`，it 名稱「釋放後才到達的雲端回合讀取結果被忽略」
+
+#### Scenario: 分槽 store 只在對齊改變狀態時寫入
+
+- **GIVEN** `useRemoteMatchSlotStore` 已載入 version 4 的 `m1`（`"setup"`、11 分制、發球得分制）
+- **WHEN** dispatch 以 15 分制、落地得分制回合的對齊動作，PUT 回 version 5；再 dispatch 同一個對齊動作
+- **THEN** 只有一次 PUT，`version` 為 4、資料 `targetScore` 15、`scoringMode` `"rally"`；state 為對齊結果、`syncStatus` 為 `synced`
+- **驗收**：`nextjs-pickball/hooks/useRemoteMatchSlotStore.test.tsx`，it 名稱「對齊動作只在分槽改變時以目前 version 寫入」
+
+#### Scenario: 雲端綁定場次載入後對齊並以目前版本寫入
+
+- **GIVEN** 已登入；`GET /api/matchmaker/slots/m1` 回 version 4 的 `"setup"` 槽（11 分制、發球得分制）；`GET /api/matchmaker/round` 回含 `m1` 的回合（15 分制、落地得分制）；本機另有 `m1` 的舊槽與舊回合
+- **WHEN** 以 `useScoreboardStore("m1")` mount，之後 dispatch key 為 `matchmaker:round:v1` 的 `storage` 事件
+- **THEN** 分槽 PUT 一次、`version` 為 4、資料為 15 分制 `"rally"`；state 為對齊結果、`syncStatus` 為 `synced`；回合 GET 帶 `X-Expected-User-Id` 且 `storage` 事件不增加回合 GET；本機兩個 key 的內容不變
+- **驗收**：`nextjs-pickball/hooks/useScoreboardStore.test.tsx`，it 名稱「雲端綁定場次載入後讀取雲端回合並以目前版本寫入對齊後的分槽，且不讀寫本機回合與分槽」
+
+#### Scenario: 讀取回合期間開打則不覆寫
+
+- **GIVEN** 已登入；分槽為 `"setup"`、11 分制；回合 GET 在途
+- **WHEN** dispatch `RALLY_WON`，之後回合 GET 才以 15 分制、落地得分制完成，再 dispatch `focus`
+- **THEN** state 為 `"playing"`、11 分制、比分 1-0；所有分槽 PUT 的資料皆為 11 分制、`"playing"`；回合 GET 只有載入時那 1 次
+- **驗收**：`nextjs-pickball/hooks/useScoreboardStore.test.tsx`，it 名稱「雲端回合讀取在途時開打則不覆寫已開打的分槽，之後也不再讀取回合」
+
+#### Scenario: 雲端回合讀取失敗時計分板照常可用
+
+- **GIVEN** 已登入；分槽載入成功（`"setup"`），`GET /api/matchmaker/round` 回 500
+- **WHEN** mount 後等回合 GET 完成，再 dispatch `RALLY_WON`
+- **THEN** 回合 GET 被發出 1 次；`syncStatus` 維持 `synced`（不為 `load-failed`）；計分後分槽 PUT 照常送出
+- **驗收**：`nextjs-pickball/hooks/useScoreboardStore.test.tsx`，it 名稱「雲端回合讀取失敗時計分板照常可用且不改變同步狀態」
+
+#### Scenario: 登入時直接輸入網址開啟未開打的場次採用雲端本輪設定
+
+- **GIVEN** 已登入，產生 11 分制、發球得分制的一輪，進入第一場的計分板後不打球，返回對戰頁，把本輪改為 15 分制、落地得分並等到同步完成
+- **WHEN** 不經場地卡，以 `page.goto` 直接開啟該場的 `/scoreboard?match=<id>`，等到帶非 0 version 的分槽 PUT 成功
+- **THEN** 設定列顯示「本輪落地 15 分制」；`GET /api/matchmaker/slots/<id>` 的分槽 `targetScore` 為 15、`scoringMode` 為 `"rally"`、`status` 為 `"setup"`；本機 `scoreboard:matches:v1` 不存在
+- **驗收**：`nextjs-pickball/tests/e2e/user-data/round-sync.spec.ts`，test 名稱「登入時直接輸入網址開啟未開打的場次採用雲端本輪設定並寫回分槽」（E2E 驗收，合併前 gate）
+
+#### Scenario: 登入時已開著的計分板頁重新可見後採用新設定
+
+- **GIVEN** 已登入，產生 11 分制、發球得分制的一輪；同一 context 的第二個分頁經場地卡進入第一場的計分板後停留
+- **WHEN** 在第一個分頁把本輪改為 15 分制、落地得分並等到同步完成，之後在第二個分頁 dispatch `visibilitychange`
+- **THEN** 第二個分頁的設定列改為「本輪落地 15 分制」，且回到 `synced`
+- **驗收**：`nextjs-pickball/tests/e2e/user-data/round-sync.spec.ts`，test 名稱「登入時已開著的計分板頁重新可見後採用雲端本輪設定」（E2E 驗收，合併前 gate）

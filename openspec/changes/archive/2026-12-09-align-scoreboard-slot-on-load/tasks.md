@@ -117,7 +117,8 @@ Depends on: §6
   - 紀錄（`47481b1a`，埠 8796）：OpenNext build 前三次因 Google 字型下載逾時（`fonts.gstatic.com` Connection timed out、`next/font/google queries have exactly one entry`）失敗，第四次成功；7 條路徑皆 200。訪客走查：連結進入「本輪 11 分制」→ 返回改 15 分、落地得分 → ①直接輸入網址「本輪落地 15 分制」→ ②另開分頁停在計分板，原分頁改 21 分、發球得分，另一分頁即時顯示「本輪 21 分制」→ ③上一頁回對戰頁改 11 分、落地得分後下一頁回計分板「本輪落地 11 分制」，再一次改 15 分、發球得分後下一頁「本輪 15 分制」；console error 0
 - [x] 7.8 verify（coordinator）：`/opsx:verify` 的 critical／warning／suggestion 全部處理後才封存（重跑最多四輪），各輪數字記入本 task，處置記入 design「Verify 處置紀錄」
   - 紀錄：第 1 輪 0 critical／1 warning／6 suggestion，全部處理（W1、S4、S5 由 coordinator `94602609`；S1 真紅燈＋實作、S2、S3、S6 由 leader；註解用詞 `95f799f8`）；第 2 輪 0／0／6，全部處理（文件與紀錄 `47481b1a`、E2E 文案改取翻譯檔 `30b4023a`）。第 2 輪無 critical 與 warning，收斂不再跑第 3 輪；第 2 輪唯一的程式改動為 E2E 文案，已由 7.6 gate 實際執行通過
-- [ ] 7.9 合併封存（coordinator）：合併後複驗 tsc 與單元測試；archive；封存後 `DO_NOT_TRACK=1 openspec validate --specs --strict` 0 ERROR、WARNING 不多於封存前（design D9）；`match-stage`、`scoreboard` 以 root `CLAUDE.md` 的 python 計數法確認無重複標題；proposal「已知限制」（含常亮裝置需由主持人提醒重新整理）告知使用者
+- [x] 7.9 合併封存（coordinator）：合併後複驗 tsc 與單元測試；archive；封存後 `DO_NOT_TRACK=1 openspec validate --specs --strict` 0 ERROR、WARNING 不多於封存前（design D9）；`match-stage`、`scoreboard` 以 root `CLAUDE.md` 的 python 計數法確認無重複標題；proposal「已知限制」（含常亮裝置需由主持人提醒重新整理）告知使用者
+  - 紀錄：合併 `3800a02e`；合併後複驗 tsc 三段 exit 0、lint 0 errors／3 warnings、單元測試前端 259／1620、後端 29／244、核心 13／36 全綠、build 成功。封存後 `openspec validate --specs --strict` 0 ERROR、161 WARNING（與封存前相同）；`match-stage`、`scoreboard` 無重複標題；無新增翻譯用語
 
 ## 8. verify 第 1 輪修正（S1、S2、S3、S6）
 
