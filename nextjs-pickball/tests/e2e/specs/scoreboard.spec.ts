@@ -577,6 +577,43 @@ test.describe("/scoreboard 計分器", () => {
 		await expect(scoringCombobox).toHaveText(setup.scoringRally);
 	});
 
+	// 計分方式是第三個下拉，同樣必須以 popper 展開：選中第二項時 item-aligned
+	// 會把面板上移壓進 navbar，但點擊仍會通過，只能比較幾何座標。
+	// 面板有進場動畫，以 expect.poll 讓每次重試都重新讀取 boundingBox。
+	test("計分方式下拉展開時不被 navbar 遮擋", async ({ page }) => {
+		await page.setViewportSize({ width: 1280, height: 800 });
+		await page.goto("/scoreboard");
+
+		const navbar = page.locator("header").first();
+		const listbox = page.getByRole("listbox");
+
+		// 先選第二個選項（落地得分）再重新展開，重現選中項對齊觸發器的上移條件
+		await selectRallyScoring(page);
+		await page
+			.getByRole("combobox", { name: setup.scoringModeLabel })
+			.click();
+		await expect(listbox).toBeVisible();
+
+		await expect
+			.poll(
+				async () => {
+					const [panelBox, navBox] = await Promise.all([
+						listbox.boundingBox(),
+						navbar.boundingBox(),
+					]);
+					if (!panelBox || !navBox) return null;
+					return panelBox.y - (navBox.y + navBox.height);
+				},
+				{
+					message: `${setup.scoringModeLabel} 下拉面板的 top 不得小於 navbar 的 bottom`,
+				},
+			)
+			.toBeGreaterThanOrEqual(0);
+
+		await page.keyboard.press("Escape");
+		await expect(listbox).toBeHidden();
+	});
+
 	test("重新整理後保留落地得分制", async ({ page }) => {
 		await page.goto("/scoreboard");
 		await selectRallyScoring(page);
