@@ -1,4 +1,7 @@
 import { test, expect } from "@playwright/test";
+import type { Page } from "@playwright/test";
+
+import zh from "@/messages/zh-TW.json";
 
 // /scoreboard 計分器頁的 E2E 驗收
 // 對應 plan Task 26：navbar 進入、完整比賽到結束、Undo、二次確認重置、持久化、直式提示橫幅
@@ -517,5 +520,191 @@ test.describe("/scoreboard 計分器", () => {
 
 		await assertPanelBelowNavbar("比賽形式", "單打");
 		await assertPanelBelowNavbar("先發球方", "先發：對方");
+	});
+
+	// 落地得分制（scoringMode === "rally"）的 E2E 驗收：計分方式在賽前選擇，
+	// 文案一律取自翻譯檔，避免字面量與翻譯檔漂移。
+	const setup = zh.scoreboard.setup;
+
+	async function selectRallyScoring(page: Page): Promise<void> {
+		await page.getByRole("combobox", { name: setup.scoringModeLabel }).click();
+		await page.getByRole("option", { name: setup.scoringRally }).click();
+		await expect(
+			page.getByRole("combobox", { name: setup.scoringModeLabel }),
+		).toHaveText(setup.scoringRally);
+	}
+
+	test("落地得分制下接發方贏球直接得分並取得發球權", async ({ page }) => {
+		await page.goto("/scoreboard");
+		await selectRallyScoring(page);
+
+		// 我方先發；對方（接發方）贏球
+		await page.getByRole("button", { name: /對方贏這一球/ }).click();
+
+		// 對方直接得分，且發球指示（分數轉為 lime）移到對方面板
+		const themScore = page.getByLabel(/對方目前 1 分/);
+		await expect(themScore).toBeVisible();
+		await expect(themScore).toHaveClass(/text-lime-400/);
+		await expect(page.getByLabel(/我方目前 0 分/)).not.toHaveClass(
+			/text-lime-400/,
+		);
+
+		// 落地得分制每球都改變分數，不顯示換發提示
+		const sideOutText = zh.scoreboard.feedback.sideOut.split(" · ")[0];
+		const serverSwitchText = zh.scoreboard.feedback.serverSwitch.split("#")[0].trim();
+		await expect(page.getByText(sideOutText)).toHaveCount(0);
+		await expect(page.getByText(serverSwitchText)).toHaveCount(0);
+	});
+
+	test("計分方式在比賽開始後鎖定且重置後保留", async ({ page }) => {
+		await page.goto("/scoreboard");
+		await selectRallyScoring(page);
+		const scoringCombobox = page.getByRole("combobox", {
+			name: setup.scoringModeLabel,
+		});
+
+		await page.getByRole("button", { name: /我方贏這一球/ }).click();
+		await expect(scoringCombobox).toBeDisabled();
+
+		await page.getByRole("button", { name: zh.scoreboard.actions.resetLabel }).click();
+		const alert = page.getByRole("alertdialog");
+		await expect(alert).toBeVisible();
+		await alert.getByRole("button", { name: "確定重置" }).click();
+		await expect(alert).toBeHidden();
+
+		await expect(scoringCombobox).toBeEnabled();
+		await expect(scoringCombobox).toHaveText(setup.scoringRally);
+	});
+
+	test("重新整理後保留落地得分制", async ({ page }) => {
+		await page.goto("/scoreboard");
+		await selectRallyScoring(page);
+
+		// 我方得 1 分後，對方贏球取得發球權並得 1 分
+		await page.getByRole("button", { name: /我方贏這一球/ }).click();
+		await expect(page.getByLabel(/我方目前 1 分/)).toBeVisible();
+		await page.getByRole("button", { name: /對方贏這一球/ }).click();
+		await expect(page.getByLabel(/對方目前 1 分/)).toBeVisible();
+
+		await page.reload();
+
+		await expect(
+			page.getByRole("combobox", { name: setup.scoringModeLabel }),
+		).toHaveText(setup.scoringRally);
+		await expect(page.getByLabel(/我方目前 1 分/)).not.toHaveClass(
+			/text-lime-400/,
+		);
+		await expect(page.getByLabel(/對方目前 1 分/)).toHaveClass(/text-lime-400/);
+	});
+
+	test("專注模式下名稱行仍顯示落地得分制", async ({ page }) => {
+		await page.goto("/scoreboard");
+		await selectRallyScoring(page);
+		await page.getByRole("radio", { name: "21" }).click();
+		await page.getByRole("button", { name: zh.scoreboard.focus.enter }).click();
+
+		// 設定列已隱藏
+		await expect(page.getByRole("combobox", { name: "比賽形式" })).toBeHidden();
+
+		const rallyText = zh.scoreboard.panel.targetScoreRally.replace(
+			"{targetScore}",
+			"21",
+		);
+		await expect(page.getByText(rallyText)).toHaveCount(2);
+	});
+
+	test("加入計分方式後 390 寬設定列仍為兩列", async ({ page }) => {
+		await page.setViewportSize({ width: 390, height: 844 });
+		await page.goto("/scoreboard");
+		await expect(page.getByText("我方", { exact: true })).toBeVisible();
+
+		// 抽成函式讓 expect.poll 每次重試都重新讀取版面
+		const measureRows = async () => {
+			const [mode, scoring, target, focus] = await Promise.all([
+				page.getByRole("combobox", { name: setup.modeLabel }).boundingBox(),
+				page.getByRole("combobox", { name: setup.scoringModeLabel }).boundingBox(),
+				page.getByRole("radiogroup", { name: setup.targetScoreLabel }).boundingBox(),
+				page.getByRole("button", { name: zh.scoreboard.focus.enter }).boundingBox(),
+			]);
+			if (!mode || !scoring || !target || !focus) return null;
+			const overlaps = (
+				a: { y: number; height: number },
+				b: { y: number; height: number },
+			) => a.y < b.y + b.height && b.y < a.y + a.height;
+			const modeBottom = mode.y + mode.height;
+			return {
+				scoringTarget: overlaps(scoring, target),
+				scoringFocus: overlaps(scoring, focus),
+				targetFocus: overlaps(target, focus),
+				belowMode: [scoring, target, focus].every((box) => box.y > modeBottom - 1),
+			};
+		};
+
+		await expect
+			.poll(async () => (await measureRows())?.scoringTarget, {
+				message: "計分方式與目標分數應在同一列",
+			})
+			.toBe(true);
+		await expect
+			.poll(async () => (await measureRows())?.scoringFocus, {
+				message: "計分方式與專注模式按鈕應在同一列",
+			})
+			.toBe(true);
+		await expect
+			.poll(async () => (await measureRows())?.targetFocus, {
+				message: "目標分數與專注模式按鈕應在同一列",
+			})
+			.toBe(true);
+		await expect
+			.poll(async () => (await measureRows())?.belowMode, {
+				message: "三者應位於比賽形式下拉的下方",
+			})
+			.toBe(true);
+	});
+
+	test("落地得分制在 390x664 面板內容保留邊界餘量", async ({ page }) => {
+		const SAFE_MARGIN_PX = 4;
+		await page.setViewportSize({ width: 390, height: 664 });
+		await page.goto("/scoreboard");
+		await expect(page.getByText("我方", { exact: true })).toBeVisible();
+		await selectRallyScoring(page);
+
+		// 抽成函式讓 expect.poll 每次重試都重新讀取 DOM
+		const measureMargins = () =>
+			page.evaluate(() => {
+				const panels = Array.from(document.querySelectorAll(".\\@container-size"));
+				return panels.map((panel) => {
+					const wrapper = panel.firstElementChild as HTMLElement;
+					const labelRow = wrapper.firstElementChild as HTMLElement;
+					const button = panel.querySelector("button") as HTMLElement;
+					const panelBox = panel.getBoundingClientRect();
+					return {
+						topMargin: labelRow.getBoundingClientRect().top - panelBox.top,
+						bottomMargin: panelBox.bottom - button.getBoundingClientRect().bottom,
+					};
+				});
+			});
+
+		const initial = await measureMargins();
+		expect(initial, "應找到兩個 TeamPanel 容器").toHaveLength(2);
+
+		for (let i = 0; i < initial.length; i++) {
+			await expect
+				.poll(async () => (await measureMargins())[i].topMargin, {
+					message: "名稱行與面板頂部的餘量",
+				})
+				.toBeGreaterThanOrEqual(SAFE_MARGIN_PX);
+			await expect
+				.poll(async () => (await measureMargins())[i].bottomMargin, {
+					message: "贏球鈕與面板底部的餘量",
+				})
+				.toBeGreaterThanOrEqual(SAFE_MARGIN_PX);
+		}
+
+		const { scrollHeight, clientHeight } = await page.evaluate(() => ({
+			scrollHeight: document.scrollingElement!.scrollHeight,
+			clientHeight: document.scrollingElement!.clientHeight,
+		}));
+		expect(scrollHeight, "不應有垂直捲動").toBeLessThanOrEqual(clientHeight + 1);
 	});
 });

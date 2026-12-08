@@ -305,4 +305,37 @@ test.describe("英文計分板", () => {
 			await expectInsideViewport(standalone, viewport, `${tag} 改用獨立計分板`);
 		}
 	});
+
+	async function selectRally(page: Page): Promise<void> {
+		const combobox = page.getByRole("combobox", {
+			name: en.scoreboard.setup.scoringModeLabel,
+		});
+		await combobox.click();
+		await page.getByRole("option", { name: en.scoreboard.setup.scoringRally }).click();
+		await expect(combobox).toHaveText(en.scoreboard.setup.scoringRally);
+	}
+
+	test("英文計分板切換為 Rally 後名稱行顯示 Rally to", async ({ page }) => {
+		await page.goto("/en/scoreboard");
+		await expect(page.getByRole("button", { name: RALLY_US })).toBeVisible();
+		await selectRally(page);
+
+		const rallyText = en.scoreboard.panel.targetScoreRally.replace("{targetScore}", "11");
+		await expect(page.getByText(rallyText)).toHaveCount(2);
+		expect(await visibleTextOutsideHeader(page), "header 以外的可見文字").not.toMatch(CJK_PATTERN);
+	});
+
+	test("英文落地得分制在四種 viewport 皆零捲動且核心按鈕完整可見", async ({ page }) => {
+		for (const viewport of VIEWPORTS) {
+			const tag = `${viewport.width}x${viewport.height}`;
+			await page.setViewportSize(viewport);
+			await page.goto("/en/scoreboard");
+			await expect(page.getByRole("button", { name: RALLY_US })).toBeVisible();
+			await selectRally(page);
+			await waitForStableLayout(page, viewport);
+
+			await expectNoScroll(page, `${tag} 落地得分制`);
+			await expectCoreButtonsInside(page, viewport, `${tag} 落地得分制`);
+		}
+	});
 });
