@@ -125,7 +125,7 @@ Depends on: 7.8 第 1 輪（處置見 design「Verify 處置紀錄」）；W1、
   驗收：該檔全綠、既有 it 數量不減；`hooks/`、`lib/matchmaker/` 全綠；tsc exit 0；改動檔 ESLint 0 errors。commit（`feat:`）
   - 紀錄：`56634f32`；以 `lib/scoreboard/match-slots.ts` 的 `readMatchSlot` 重讀（與 mount 時 `readScoreboard` 同一條讀取路徑）；該檔 31 passed、`hooks/` 26 檔 278、`lib/matchmaker/` 39 檔 471；tsc exit 0；ESLint 0 errors（1 個既有 `_arg` warning）
 - [x] 8.3 REFACTOR（S1）：檢查註解說明「為何對齊前要重讀分槽」；無壞味道註記 skipped
-  - 紀錄：skipped（為何重讀分槽的註解已於 `56634f32` 寫入）。Stage 2 Minor：註解「分頁凍結或背景期間可能漏收事件」可更精準為「本 hook 不監聽分槽的 storage 事件」，未處理（不影響行為）
+  - 紀錄：skipped（為何重讀分槽的註解已於 `56634f32` 寫入）。Stage 2 Minor：註解「分頁凍結或背景期間可能漏收事件」可更精準為「本 hook 不監聽分槽的 storage 事件」，coordinator 已於 `95f799f8` 修正註解用詞
 - [x] 8.4 regression guard（S6）：同一 describe 新增 it「regression guard：雲端綁定場次的回合 GET 回 401 時呼叫 session.refresh」「regression guard：換帳號後前一帳號在途的雲端回合讀取不套用」，加入即綠、照實標註。tsc exit 0。commit（`test:`）
   - 紀錄：`295edf40`；regression guard，加入即綠：該檔 33 passed／0 failed（31＋2），未製造紅燈；401 的 it 先確認回合 GET 已發出再斷言 `refresh` 1 次、分槽無 PUT；換帳號的 it 確認 user-a 回合 GET 在換帳號前發出、user-b 世代 bound 後才完成，state 仍 11 `sideOut`、無 15 的分槽 PUT。Stage 2 以閱讀推論兩者對「未接 refresh」「未 dispose」皆有鑑別力；tsc exit 0
 - [x] 8.5 E2E 調整（S2，E2E 驗收（合併前 gate），不執行）：`nextjs-pickball/tests/e2e/user-data/round-sync.spec.ts`「登入時已開著的計分板頁重新可見後採用雲端本輪設定」在 dispatch `visibilitychange` 前建立等待對齊 PUT（version 非 0 且 ok）的 `waitForResponse`，dispatch 後 await，再斷言 synced；test 名稱不變。commit（`test:`）
@@ -134,4 +134,4 @@ Depends on: 7.8 第 1 輪（處置見 design「Verify 處置紀錄」）；W1、
   - 紀錄：`c3947363`；選「補斷言」：`readMatchSlot` 確認分槽仍為 `targetScore` 11、`setup`、`scoringMode` 非 `rally`（型別上 `scoringMode` 為選填，未寫死 `sideOut`）；理由：畫面斷言立即成立，補持久化確認才能把之後的 15 歸因於重新可見的對齊；未執行（E2E 驗收，合併前 gate）
 - [x] 8.7 驗收（指令）：`DO_NOT_TRACK=1 openspec validate align-scoreboard-slot-on-load --strict` valid；ADDED 標題與主 spec 無重複；ADDED「本機綁定場次的計分板頁對齊本輪設定」本文 ≤ 500；`useScoreboardStore.test.tsx` 全綠（＋3 個 it，前端預期 259 檔／1620）；tsc 三段 exit 0；改動檔 ESLint 0 errors；`playwright test --list` 仍為 1144 tests in 53 files
   - 紀錄：validate valid；ADDED 標題與主 spec、delta 內皆無重複；該 Requirement 本文 491；`useScoreboardStore.test.tsx` 33 passed；根目錄 tsc、後端與核心 `typecheck` exit 0；四個改動檔 ESLint 0 errors／1 warning（既有 `_arg`）；`--list` 1144 tests in 53 files。全套 vitest 由 coordinator 跑（預期前端 259 檔／1620）
-  - 審查結論：S1 Stage 1 APPROVED、Stage 2 APPROVED（Minor 3：註解用詞、移除後斷言可改用 `readMatchSlot`、check 到 write effect 間約一個 frame 的跨分頁空檔屬 localStorage 既有通性，皆未處理）；S6／S2／S3 Stage 1 三項 APPROVED、Stage 2 三項 APPROVED（Minor 1：S3 的 `scoringMode` 斷言比 `toMatchObject` 寬，型別為選填，可接受）
+  - 審查結論：S1 Stage 1 APPROVED、Stage 2 APPROVED（Minor 3：註解用詞已由 coordinator 於 `95f799f8` 修正；移除後斷言可改用 `readMatchSlot`、check 到 write effect 間約一個 frame 的跨分頁空檔屬 localStorage 既有通性，兩項未處理）；S6／S2／S3 Stage 1 三項 APPROVED、Stage 2 三項 APPROVED（Minor 1：S3 的 `scoringMode` 斷言比 `toMatchObject` 寬，型別為選填，可接受）

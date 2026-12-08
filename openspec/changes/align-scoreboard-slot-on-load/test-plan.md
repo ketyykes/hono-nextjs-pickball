@@ -70,11 +70,15 @@
 
 只改本機實作的一句（接受對齊動作）並在雲端分槽的差異清單加一條（對齊寫入是「載入後不立即寫回」的例外）；既有 Scenario 與其測試不變（「雲端分槽載入後為 bound 並以目前 version 儲存」的「載入後沒有立即寫回」在該 hook 單獨測試時仍成立：分槽 store 本身不讀回合）。
 
+### Requirement: 綁定場次的隊伍標示（MODIFIED）
+
+只改相依界線半句（verify 第 1 輪 W1）；既有 4 個 Scenario 與其測試不變。
+
 ## 指令驗收
 
 | 檢查 | 指令 | 預期 |
 |---|---|---|
-| MODIFIED 區塊只改預期行 | tasks 1.2 的比對腳本（delta 的三個 MODIFIED 區塊對主 spec） | `match-stage`「尚未開打的計分板槽對齊該輪設定」1 行不同；`scoreboard`「對戰場次綁定與失效處理」2 行不同；「登入時獨立計分板以雲端為準」1 行不同＋1 行新增 |
+| MODIFIED 區塊只改預期行 | tasks 1.2 的比對腳本（delta 的四個 MODIFIED 區塊對主 spec） | `match-stage`「尚未開打的計分板槽對齊該輪設定」1 行不同；`scoreboard`「對戰場次綁定與失效處理」2 行不同；「登入時獨立計分板以雲端為準」1 行不同＋1 行新增；「綁定場次的隊伍標示」1 行不同 |
 | 後端與核心未改 | `git diff main --stat -- hono-pickball packages` | 無輸出 |
 | 翻譯檔與計分板元件未改 | `git diff main --stat -- nextjs-pickball/messages nextjs-pickball/components/scoreboard nextjs-pickball/lib/scoreboard` | 無輸出 |
 | 未新增 hook 檔 | `git diff main --stat --diff-filter=A -- nextjs-pickball/hooks` | 無輸出 |

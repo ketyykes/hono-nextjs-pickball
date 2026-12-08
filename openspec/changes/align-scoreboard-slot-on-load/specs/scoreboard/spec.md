@@ -28,7 +28,7 @@
 
 ### Requirement: 本機綁定場次的計分板頁對齊本輪設定
 
-本機模式下，重讀 MUST 以 `readRound()` 讀取 `matchmaker:round:v1` 並 dispatch 對齊動作（`match-stage` 的 `applySlotAction` 之 `ALIGN_WITH_ROUND`）；對齊後的狀態 MUST 經既有寫入路徑寫回 `scoreboard:matches:v1` 的該場條目，畫面隨之顯示該輪的目標分數與計分方式。判定在 reducer 內以當下最新狀態進行：先處理的計分動作使狀態離開 `"setup"` 時，對齊 MUST 不改變狀態。每次對齊前 MUST 重讀 `scoreboard:matches:v1` 的該場條目，條目不存在或其 `status` 不是 `"setup"` 時 SHALL NOT 對齊或寫入（避免漏收事件的分頁把他處已開打的槽寫回）。重複觸發讀到相同回合時 SHALL NOT 再改變狀態或寫入。回合不存在或損壞時不對齊，計分板照常可用。雲端模式 SHALL NOT 以本機回合對齊，也 SHALL NOT 因對齊改寫 `scoreboard:matches:v1`。
+本機模式下，重讀 MUST 以 `readRound()` 讀取 `matchmaker:round:v1` 並 dispatch 對齊動作（`match-stage` 的 `applySlotAction` 之 `ALIGN_WITH_ROUND`）；對齊後的狀態 MUST 經既有寫入路徑寫回 `scoreboard:matches:v1` 的該場條目，畫面隨之顯示該輪的目標分數與計分方式。判定在 reducer 內以當下最新狀態進行：先處理的計分動作使狀態離開 `"setup"` 時，對齊 MUST 不改變狀態。每次對齊前 MUST 重讀 `scoreboard:matches:v1` 的該場條目，條目不存在或其 `status` 不是 `"setup"` 時 SHALL NOT 讀取回合、對齊或寫入（避免漏收事件的分頁把他處已開打的槽寫回）。重複觸發讀到相同回合時 SHALL NOT 再改變狀態或寫入。回合不存在或損壞時不對齊，計分板照常可用。雲端模式 SHALL NOT 以本機回合對齊，也 SHALL NOT 因對齊改寫 `scoreboard:matches:v1`。
 
 #### Scenario: 本機綁定場次載入時對齊並寫回分槽
 
