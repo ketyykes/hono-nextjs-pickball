@@ -152,6 +152,28 @@ function makePendingPlayerRating(
 }
 
 describe("createRound", () => {
+	it("產生本輪時決定計分方式，未指定時採發球得分制", () => {
+		const players = [makePlayer({ id: "p1" }), makePlayer({ id: "p2" })];
+		const baseInput = {
+			players,
+			format: "singles" as const,
+			courtCount: 1,
+			previousRound: null,
+			now: FIXED_NOW,
+			newMatchId: makeIdGenerator("m"),
+		};
+
+		// scoringMode 在 GREEN 前尚未存在於輸入型別，以展開物件傳入避免型別錯誤。
+		const rallyResult = createRound({ ...baseInput, ...{ scoringMode: "rally" } });
+		const defaultResult = createRound(baseInput);
+
+		expect(rallyResult.ok).toBe(true);
+		expect(defaultResult.ok).toBe(true);
+		if (!rallyResult.ok || !defaultResult.ok) return;
+		expect(rallyResult.round).toMatchObject({ scoringMode: "rally" });
+		expect(defaultResult.round).toMatchObject({ scoringMode: "sideOut" });
+	});
+
 	it("首輪回合編號為 1，基準為空且所有場次為 pending", () => {
 		const players = [makePlayer({ id: "p1" }), makePlayer({ id: "p2" })];
 

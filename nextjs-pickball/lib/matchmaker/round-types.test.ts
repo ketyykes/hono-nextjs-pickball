@@ -316,4 +316,26 @@ describe("RoundSchema", () => {
 		);
 		expect(teamBResult.success).toBe(true);
 	});
+
+	it("scoringMode 僅接受 sideOut 與 rally", () => {
+		// 欄位在 GREEN 前尚未存在於型別，以展開物件帶入避免型別錯誤。
+		const withMode = (scoringMode: unknown) => ({ ...makeRound(), scoringMode });
+
+		expect(RoundSchema.safeParse(withMode("sideOut")).success).toBe(true);
+		expect(RoundSchema.safeParse(withMode("rally")).success).toBe(true);
+		expect(RoundSchema.safeParse(withMode("freeze")).success).toBe(false);
+		expect(RoundSchema.safeParse(withMode(1)).success).toBe(false);
+	});
+
+	it("缺少 scoringMode 的回合資料補為 sideOut", () => {
+		// 模擬欄位加入前寫入的舊資料：完全沒有 scoringMode 這個鍵。
+		const legacyRound: Record<string, unknown> = { ...makeRound() };
+		delete legacyRound.scoringMode;
+
+		const result = RoundSchema.safeParse(legacyRound);
+
+		expect(result.success).toBe(true);
+		if (!result.success) return;
+		expect(result.data).toMatchObject({ scoringMode: "sideOut" });
+	});
 });

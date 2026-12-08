@@ -507,4 +507,18 @@ describe("backup", () => {
 			expect(message).not.toMatch(/Invalid input|Expected|Required/i);
 		}
 	});
+
+	it("不含 scoringMode 的舊備份可被還原且回合為發球得分制", () => {
+		const backup = buildBackup(makeSnapshot(), { exportedAt: "2026-08-23T01:02:03.000Z" });
+		// 模擬欄位加入前匯出的備份：回合裡沒有 scoringMode 這個鍵。
+		const legacyRound: Record<string, unknown> = { ...backup.currentRound };
+		delete legacyRound.scoringMode;
+		const legacyBackup = { ...backup, currentRound: legacyRound };
+
+		const result = parseBackup(JSON.stringify(legacyBackup));
+
+		expect(result.ok).toBe(true);
+		if (!result.ok) return;
+		expect(result.backup.currentRound).toMatchObject({ scoringMode: "sideOut" });
+	});
 });
