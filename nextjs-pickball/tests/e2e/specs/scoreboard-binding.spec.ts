@@ -933,6 +933,151 @@ test.describe("/matchmaker 對戰頁的計分板接線", () => {
 		).toBeVisible();
 	});
 
+	// 同一頁的 localStorage 寫入不會觸發 storage 事件，用來模擬「另一處改過本輪設定」；
+	// 只改兩個設定欄位，其餘沿用目前的容器內容。
+	async function rewriteRoundSettings(page: Page): Promise<void> {
+		await page.evaluate((key) => {
+			const raw = window.localStorage.getItem(key);
+			if (!raw) throw new Error("本輪回合不存在");
+			const container = JSON.parse(raw) as { round: { targetScore: number; scoringMode: string } };
+			container.round.targetScore = 15;
+			container.round.scoringMode = "rally";
+			window.localStorage.setItem(key, JSON.stringify(container));
+		}, ROUND_STORAGE_KEY);
+	}
+
+	async function dispatchVisibilityChange(page: Page): Promise<void> {
+		await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+	}
+
+	async function readMatchSlot(
+		page: Page,
+		matchId: string,
+	): Promise<{ targetScore: number; scoringMode?: string; status: string } | null> {
+		return page.evaluate(
+			([key, id]) => {
+				const raw = window.localStorage.getItem(key);
+				if (!raw) return null;
+				const slots = JSON.parse(raw) as Record<string, unknown>;
+				return (slots[id] ?? null) as { targetScore: number; scoringMode?: string; status: string } | null;
+			},
+			[MATCH_SLOTS_KEY, matchId],
+		);
+	}
+
+	// 進入第一場計分板後不打球即返回對戰頁，把本輪改為 15 分制、落地得分。
+	async function enterThenChangeRoundSettings(page: Page, matchId: string): Promise<void> {
+		const court = page.getByTestId(`court-${matchId}`);
+		await court.getByRole("link", { name: "進入計分板" }).click();
+		await expect(page).toHaveURL(new RegExp(`/scoreboard\\?match=${matchId}$`));
+		await expect(
+			page.getByText(withTargetScore(zhTW.scoreboard.setup.roundTargetScore, 11)),
+		).toBeVisible();
+		await page.getByRole("link", { name: "返回對戰" }).click();
+		await expect(page).toHaveURL(/\/matchmaker$/);
+		await changeRoundSettings(page);
+	}
+
+	async function changeRoundSettings(page: Page): Promise<void> {
+		const targetOption = page
+			.getByRole("radiogroup", { name: zhTW.matchStage.controls.targetScore })
+			.getByRole("radio", { name: "15" });
+		await targetOption.click();
+		await expect(targetOption).toHaveAttribute("aria-checked", "true");
+		await selectRallyScoring(page);
+	}
+
+	test("直接輸入網址開啟未開打的場次時採用本輪目前的設定", async ({ page }) => {
+		await seedRoster(page, 4);
+		await generateRound(page, 1);
+		const matchId = await courtMatchId(page, 0);
+		await enterThenChangeRoundSettings(page, matchId);
+
+		await page.goto(`/scoreboard?match=${matchId}`);
+		await expect(
+			page.getByText(withTargetScore(zhTW.scoreboard.setup.roundTargetScoreRally, 15)),
+		).toBeVisible();
+		await expect(
+			page.getByText(`· ${withTargetScore(zhTW.scoreboard.panel.targetScoreRally, 15)}`).first(),
+		).toBeVisible();
+
+		await expect
+			.poll(() => readMatchSlot(page, matchId))
+			.toMatchObject({ targetScore: 15, scoringMode: "rally", status: "setup" });
+	});
+
+	test("計分板頁重新可見時採用另一處改過的本輪設定", async ({ page }) => {
+		await seedRoster(page, 4);
+		await generateRound(page, 1);
+		const matchId = await courtMatchId(page, 0);
+		await page.getByTestId(`court-${matchId}`).getByRole("link", { name: "進入計分板" }).click();
+		await expect(page).toHaveURL(new RegExp(`/scoreboard\\?match=${matchId}$`));
+		await expect(
+			page.getByText(withTargetScore(zhTW.scoreboard.setup.roundTargetScore, 11)),
+		).toBeVisible();
+
+		await rewriteRoundSettings(page);
+		// 同一頁的寫入不觸發 storage 事件，畫面應仍為舊設定
+		await expect(
+			page.getByText(withTargetScore(zhTW.scoreboard.setup.roundTargetScore, 11)),
+		).toBeVisible();
+
+		await dispatchVisibilityChange(page);
+		await expect(
+			page.getByText(withTargetScore(zhTW.scoreboard.setup.roundTargetScoreRally, 15)),
+		).toBeVisible();
+	});
+
+	test("同一瀏覽器另一分頁改了本輪設定時已開著的計分板即時採用", async ({ page }) => {
+		await seedRoster(page, 4);
+		await generateRound(page, 1);
+		const matchId = await courtMatchId(page, 0);
+		await page.getByTestId(`court-${matchId}`).getByRole("link", { name: "進入計分板" }).click();
+		await expect(page).toHaveURL(new RegExp(`/scoreboard\\?match=${matchId}$`));
+		await expect(
+			page.getByText(withTargetScore(zhTW.scoreboard.setup.roundTargetScore, 11)),
+		).toBeVisible();
+
+		const pageB = await page.context().newPage();
+		try {
+			await pageB.goto("/matchmaker");
+			await changeRoundSettings(pageB);
+			// 分頁 A 不做任何操作，只等 storage 事件帶來的新設定
+			await expect(
+				page.getByText(withTargetScore(zhTW.scoreboard.setup.roundTargetScoreRally, 15)),
+			).toBeVisible();
+		} finally {
+			await pageB.close();
+		}
+	});
+
+	test("已開打的場次在計分板頁重讀本輪設定後仍維持原設定與比分", async ({ page }) => {
+		await seedRoster(page, 4);
+		await generateRound(page, 1);
+		const matchId = await courtMatchId(page, 0);
+		await page.getByTestId(`court-${matchId}`).getByRole("link", { name: "進入計分板" }).click();
+		await expect(page).toHaveURL(new RegExp(`/scoreboard\\?match=${matchId}$`));
+		await clickWin(page, "us", 1);
+		await expect(page.getByLabel(/我方目前 1 分/)).toBeVisible();
+
+		await rewriteRoundSettings(page);
+		await dispatchVisibilityChange(page);
+		// 再得一分，確保前面的事件已被處理才斷言，不用固定等待
+		await clickWin(page, "us", 1);
+		await expect(page.getByLabel(/我方目前 2 分/)).toBeVisible();
+
+		await expect(
+			page.getByText(withTargetScore(zhTW.scoreboard.setup.roundTargetScore, 11)),
+		).toBeVisible();
+		await expect(
+			page.getByText(withTargetScore(zhTW.scoreboard.setup.roundTargetScoreRally, 15)),
+		).toHaveCount(0);
+
+		const slot = await readMatchSlot(page, matchId);
+		expect(slot?.targetScore).toBe(11);
+		expect(slot?.scoringMode ?? "sideOut").toBe("sideOut");
+	});
+
 	test("手動輸入比分的路徑仍可獨立完成一場", async ({ page }) => {
 		await seedRoster(page, 4);
 		await generateRound(page, 1);
