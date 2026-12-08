@@ -34,23 +34,31 @@
 
 Depends on: §1
 
-- [ ] 2.1 RED（真紅燈）：`nextjs-pickball/lib/matchmaker/round-types.test.ts` 新增 it「scoringMode 僅接受 sideOut 與 rally」「缺少 scoringMode 的回合資料補為 sideOut」；`round.test.ts` 新增 it「產生本輪時決定計分方式，未指定時採發球得分制」（`scoringMode` 以展開物件傳入 `createRound`）；`backup.test.ts` 新增 it「不含 scoringMode 的舊備份可被還原且回合為發球得分制」。回合物件不標型別、斷言用 `toMatchObject`。
+- [x] 2.1 RED（真紅燈）：`nextjs-pickball/lib/matchmaker/round-types.test.ts` 新增 it「scoringMode 僅接受 sideOut 與 rally」「缺少 scoringMode 的回合資料補為 sideOut」；`round.test.ts` 新增 it「產生本輪時決定計分方式，未指定時採發球得分制」（`scoringMode` 以展開物件傳入 `createRound`）；`backup.test.ts` 新增 it「不含 scoringMode 的舊備份可被還原且回合為發球得分制」。回合物件不標型別、斷言用 `toMatchObject`。
   執行三檔：**預期 4 failed**，其餘綠。tsc exit 0。記錄後 commit（`test:`）
-- [ ] 2.2 GREEN：依 design D1、D2，`packages/pickball-core/src/matchmaker/round-types.ts` 新增 `RoundScoringModeSchema`、`RoundScoringMode`、`ROUND_SCORING_MODE_OPTIONS`、`DEFAULT_SCORING_MODE`、`RoundSchema.scoringMode`（附向後相容的註解）；`round.ts` 的 `CreateRoundInput` 與 `createRound` 帶入 `scoringMode`；design「既有測試檔變動清單」中因 `Round` 型別而報錯的既有 fixture 各補一行（`RoundSettings` 相關的留到 4.2）。
+  - 紀錄：`73b76d18`。三檔 **4 failed／89 passed**（失敗：「scoringMode 僅接受 sideOut 與 rally」「缺少 scoringMode 的回合資料補為 sideOut」「不含 scoringMode 的舊備份可被還原且回合為發球得分制」「產生本輪時決定計分方式，未指定時採發球得分制」；原因為欄位不存在、`"freeze"` 被接受）。leader 以 APFS 複本 checkout 該 commit 實跑複驗相符
+- [x] 2.2 GREEN：依 design D1、D2，`packages/pickball-core/src/matchmaker/round-types.ts` 新增 `RoundScoringModeSchema`、`RoundScoringMode`、`ROUND_SCORING_MODE_OPTIONS`、`DEFAULT_SCORING_MODE`、`RoundSchema.scoringMode`（附向後相容的註解）；`round.ts` 的 `CreateRoundInput` 與 `createRound` 帶入 `scoringMode`；design「既有測試檔變動清單」中因 `Round` 型別而報錯的既有 fixture 各補一行（`RoundSettings` 相關的留到 4.2）。
   驗收：2.1 的三檔全綠；`lib/matchmaker/`、`components/matchmaker/`、`lib/sync/`、`i18n/` 全綠且既有 it 數量不減；根目錄 tsc、核心 `typecheck`、後端 `typecheck` exit 0（`round-settings.ts` 此時不應有錯誤，若有則把 4.1、4.2 提前）。commit（`feat:`）
-- [ ] 2.3 RED（regression guard）：`round-types.test.ts` 新增 it「計分方式選項與 scoreboard 的 ScoringModeSchema 值域一致」；`round.test.ts` 新增 it「重排未完成場次與臨時換人時保留計分方式」。加入即綠；記錄後 commit（`test:`）
-- [ ] 2.4 GREEN：不需實作（2.3 為 regression guard）；註記 skipped
-- [ ] 2.5 REFACTOR：檢查 `round-types.ts` 新欄位的註解與同檔 `timer` 的向後相容註解寫法一致、與 `targetScore`「不帶預設」的差異有說明；無壞味道註記 skipped
+  - 紀錄：`3f42ec5e`。補一行的既有檔 19 檔（與 design 清單一致；`round-settings.test.ts` 只補 `buildRound`，`RoundSettings` 留 4.2）；三檔 93 passed、`lib/matchmaker/` 445、`components/matchmaker/` 247、`lib/sync/` 60、`i18n/` 51；tsc 三項 exit 0
+- [x] 2.3 RED（regression guard）：`round-types.test.ts` 新增 it「計分方式選項與 scoreboard 的 ScoringModeSchema 值域一致」；`round.test.ts` 新增 it「重排未完成場次與臨時換人時保留計分方式」。加入即綠；記錄後 commit（`test:`）
+  - 紀錄：`ffc734bc`，regression guard，加入即綠（兩檔 78 passed，leader 複驗）
+- [x] 2.4 GREEN：不需實作（2.3 為 regression guard）；註記 skipped
+  - skipped
+- [x] 2.5 REFACTOR：檢查 `round-types.ts` 新欄位的註解與同檔 `timer` 的向後相容註解寫法一致、與 `targetScore`「不帶預設」的差異有說明；無壞味道註記 skipped
+  - skipped：`scoringMode` 註解與 `timer` 寫法一致並說明與 `targetScore` 的差異
 
 ## 3. 核心：setScoringMode（A 組）
 
 Depends on: §2
 
-- [ ] 3.1 RED（真紅燈）：`round.test.ts` 新增 it「所有場次皆為 pending 時可改計分方式，已有場次離開 pending 時拒絕」「setScoringMode 的失敗結果不帶 errorCode」。`setScoringMode` 以 `import * as` 取用後轉型呼叫，使 tsc 在函式尚未匯出時仍為 exit 0。
+- [x] 3.1 RED（真紅燈）：`round.test.ts` 新增 it「所有場次皆為 pending 時可改計分方式，已有場次離開 pending 時拒絕」「setScoringMode 的失敗結果不帶 errorCode」。`setScoringMode` 以 `import * as` 取用後轉型呼叫，使 tsc 在函式尚未匯出時仍為 exit 0。
   執行該檔：**預期 2 failed**（執行期 TypeError：不是函式），其餘綠。記錄後 commit（`test:`）
-- [ ] 3.2 GREEN：依 design D2 在 `round.ts` 新增 `SET_SCORING_MODE_FAILURE_CODE`、結果型別與 `setScoringMode`（不帶 `errorCode`）；把 3.1 的轉型呼叫改為直接匯入。
+  - 紀錄：`4f6dd5af`。**2 failed／65 passed**（`TypeError: setScoringMode is not a function`），leader 複驗相符
+- [x] 3.2 GREEN：依 design D2 在 `round.ts` 新增 `SET_SCORING_MODE_FAILURE_CODE`、結果型別與 `setScoringMode`（不帶 `errorCode`）；把 3.1 的轉型呼叫改為直接匯入。
   驗收：`lib/matchmaker/round.test.ts` 全綠；核心 `test --run test/api/core-error-codes.test.ts` 全綠（仍為 28 個）；`i18n/` 全綠（寫死漢字守門）；tsc 三項 exit 0。commit（`feat:`）
-- [ ] 3.3 REFACTOR：檢查 `setScoringMode` 與 `setTargetScore`、`setTimerDuration` 三者的 JSDoc 一致且各自說明差異；無壞味道註記 skipped
+  - 紀錄：`671ec8ac`。`round.test.ts` 全綠、核心錯誤碼測試仍 28 個、`i18n/` 全綠、tsc 三項 exit 0；轉型已改回直接匯入
+- [x] 3.3 REFACTOR：檢查 `setScoringMode` 與 `setTargetScore`、`setTimerDuration` 三者的 JSDoc 一致且各自說明差異；無壞味道註記 skipped
+  - skipped：三者 JSDoc 一致且各自說明差異
 
 ## 4. 前端：本輪設定與回合 store（B 組）
 
@@ -88,8 +96,11 @@ Depends on: §5
 
 Depends on: §2
 
-- [ ] 7.1 RED（regression guard）：`hono-pickball/test/matchmaker-round.test.ts` 新增 it「PUT 落地得分制的回合後 GET 取回 scoringMode 為 rally」「PUT 不含 scoringMode 的回合仍被接受並補為 sideOut」，加入即綠。執行該檔全綠；後端 `typecheck` exit 0。記錄後 commit（`test:`）
-- [ ] 7.2 GREEN：不需實作（`hono-pickball/src/**` 零修改）；以 `git diff main --stat -- hono-pickball/src` 無輸出為證，註記 skipped
+- [x] 7.1 RED（regression guard）：`hono-pickball/test/matchmaker-round.test.ts` 新增 it「PUT 落地得分制的回合後 GET 取回 scoringMode 為 rally」「PUT 不含 scoringMode 的回合仍被接受並補為 sideOut」，加入即綠。執行該檔全綠；後端 `typecheck` exit 0。記錄後 commit（`test:`）
+  - 紀錄：`5cbdf32b`，regression guard，加入即綠（該檔 22 passed）；後端 typecheck exit 0
+- [x] 7.2 GREEN：不需實作（`hono-pickball/src/**` 零修改）；以 `git diff main --stat -- hono-pickball/src` 無輸出為證，註記 skipped
+  - skipped：`git diff main --stat -- hono-pickball/src` 無輸出
+  - A 組審查：Stage 1（sonnet）✅ PASS；Stage 2（opus）✅ PASS，Minor 4 項不修（見 design Open Questions 4）
 
 ## 8. E2E 撰寫（D 組，不執行）
 
