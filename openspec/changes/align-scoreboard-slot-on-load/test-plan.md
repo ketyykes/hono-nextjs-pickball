@@ -75,7 +75,7 @@
 | 後端與核心未改 | `git diff main --stat -- hono-pickball packages` | 無輸出 |
 | 翻譯檔與計分板元件未改 | `git diff main --stat -- nextjs-pickball/messages nextjs-pickball/components/scoreboard nextjs-pickball/lib/scoreboard` | 無輸出 |
 | 未新增 hook 檔 | `git diff main --stat --diff-filter=A -- nextjs-pickball/hooks` | 無輸出 |
-| 計分板端不 import 回合 | `git grep -n -e round-storage -e round-api -e slot-round-recheck -- nextjs-pickball/components/scoreboard nextjs-pickball/lib/scoreboard` | 無輸出 |
+| 計分板端不 import 回合 | `git grep -nE "from ['\"].*(round-storage|round-api|slot-round-recheck)" -- nextjs-pickball/components/scoreboard nextjs-pickball/lib/scoreboard` | 無輸出 |
 | delta 驗收錨點 | 新增的 it／test 名稱以 `git grep -cF` 在對應測試檔各恰 1 次 | 皆為 1 |
 | E2E 載入 | `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball exec playwright test --list` | 1.1 的總數 ＋22（`specs/` 4 個 × 5 個 project＋`user-data/` 2 個），檔數不變 |
 

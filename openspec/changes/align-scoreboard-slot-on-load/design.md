@@ -201,7 +201,7 @@ export function createRemoteRoundReader(
 
 ### Decision D9: 封存後的 spec 警告數
 
-四條 ADDED Requirement 本文 ≤ 500 字（propose 量測：481、489、378、459）。三條 MODIFIED 皆以 python 從主 spec 複製整個區塊後只改預期的行：`match-stage`「尚未開打的計分板槽對齊該輪設定」改 1 行（本文 437 → 483，仍 ≤ 500，不新增警告）；`scoreboard`「對戰場次綁定與失效處理」改 2 行、「登入時獨立計分板以雲端為準」改 1 行並加 1 行（兩者封存前已超過 500 字、已在警告清單內）。封存後 `openspec validate --specs --strict` 的 WARNING 數 MUST 不多於封存前（161）。
+四條 ADDED Requirement 本文 ≤ 500 字（propose 量測：481、489、378、459）。三條 MODIFIED 皆以 python 從主 spec 複製整個區塊後只改預期的行：`match-stage`「尚未開打的計分板槽對齊該輪設定」改 1 行（本文 437 → 483，仍 ≤ 500，不新增警告）；`scoreboard`「對戰場次綁定與失效處理」改 2 行、「登入時獨立計分板以雲端為準」改 1 行並加 1 行（兩者封存前已超過 500 字、已在警告清單內）。封存後 `openspec validate --specs --strict` 的 WARNING 數 MUST 不多於封存前（161）。verify 第 1 輪（W1）另加 MODIFIED「綁定場次的隊伍標示」：45 行對 45 行、只改 1 行（相依界線半句），該區塊封存前已在警告清單內；以 /tmp 複本模擬封存，WARNING 仍為 161、`scoreboard` 與 `match-stage` 無重複標題。
 
 ## 既有測試檔變動清單
 
@@ -269,3 +269,17 @@ export function createRemoteRoundReader(
 - **給 7.8 verify**：test-plan「計分板端不 import 回合」的 `git grep -e round-storage …` 會命中 `lib/scoreboard/storage.test.ts:211` 的既有註解（main 即有、非 import）；建議改用 `git grep -nE "from ['\"].*(round-storage|round-api|slot-round-recheck)" -- nextjs-pickball/components/scoreboard nextjs-pickball/lib/scoreboard`（無輸出）。
 - **未處理的 minor（各組 Stage 2，不阻擋）**：A 組 golden path 未斷言 `isFirstServiceOfGame`、`makeBoundSlot` 重複寫 `matchId`；C 組「在途開打」it 放行回合後固定等 20ms 再 `focus`；分槽 PUT 401 後 `versionRef` 為 null 時對齊只改畫面不寫入（既有寫入守衛）；D 組新 helper 與既有 test 的內聯步驟重複、「計分板頁重新可見…」中「仍為舊設定」的斷言會立即通過。
 - **7.4 build**：第一次 build 因 Google Fonts 下載失敗（暫時性網路）exit 1，重跑 exit 0。
+
+## Verify 處置紀錄
+
+### 第 1 輪（HEAD `3580e908`）：critical 0／warning 1／suggestion 6
+
+| 編號 | 類別 | 問題 | 處置 |
+|---|---|---|---|
+| W1 | WARNING | 主 spec `scoreboard`「綁定場次的隊伍標示」寫「`scoreboard` capability 不得 import `lib/matchmaker/`」，與 MODIFIED「綁定的建立」改成的界線（`lib/scoreboard/`、`components/scoreboard/` 不 import 回合模型）矛盾 | coordinator 修正：delta 新增 MODIFIED「綁定場次的隊伍標示」，以腳本從主 spec 整段複製、只改該半句為「`nextjs-pickball/lib/scoreboard/` 與 `nextjs-pickball/components/scoreboard/` 不得 import `lib/matchmaker/` 的計算邏輯（…；綁定場次的回合對齊例外見「對戰場次綁定與失效處理」）」；D9、proposal 同步；模擬封存 161 WARNING、無重複 |
+| S1 | SUGGESTION | 本機模式只以記憶體狀態判定，漏收 `storage` 事件的分頁重新可見時可能把另一分頁已開打的分槽寫回為 `setup` | 交 leader 修正（TDD）：本機對齊前重讀 storage 中的分槽，非 `setup` 時不對齊 |
+| S2 | SUGGESTION | `round-sync.spec.ts`「登入時已開著的計分板頁重新可見後採用雲端本輪設定」最後的 synced 斷言可能比對到對齊前，且未驗證雲端分槽寫回 | 交 leader 修正：等待對齊 PUT 回應後再斷言 |
+| S3 | SUGGESTION | `scoreboard-binding.spec.ts`「仍為舊設定」斷言立即通過、不具鑑別力 | 交 leader 修正：改為確認分槽內容未變，或註明為前提確認 |
+| S4 | SUGGESTION | test-plan「計分板端不 import 回合」的 grep 會命中既有註解，與預期「無輸出」不符 | coordinator 修正：改為只抓 `from '…'` 的 import 樣式（實跑無輸出） |
+| S5 | SUGGESTION | `nextjs-pickball/CLAUDE.md` 第 27、113、118 行未反映計分板頁重讀本輪設定 | coordinator 修正：三處補上新行為與「本機 hook 不因雲端功能改動」的例外 |
+| S6 | SUGGESTION | 雲端回合 GET 401 呼叫 `session.refresh`、換帳號丟棄在途讀取，只在讀取器層級有測試，hook 接線未釘住 | 交 leader 補兩個 regression guard |
