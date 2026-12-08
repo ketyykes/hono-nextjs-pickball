@@ -28,15 +28,17 @@ export function createInitialState(
 	const teamPlayers: TeamPlayers | null = overrides.teamPlayers ?? null;
 	const scoringMode: ScoringMode = overrides.scoringMode ?? "sideOut";
 	const isDoubles = mode === "doubles";
+	// 落地得分制沒有第二發球員，也沒有 0-0-2 起手
+	const isRally = scoringMode === "rally";
 
 	return {
 		mode,
 		scores: { us: 0, them: 0 },
 		servingTeam: firstServer,
 		// 雙打：2 號伺服員起手；單打：1 號伺服員起手
-		serverNumber: isDoubles ? 2 : 1,
+		serverNumber: isDoubles && !isRally ? 2 : 1,
 		// 雙打才有「本局第一發」的特殊規則
-		isFirstServiceOfGame: isDoubles,
+		isFirstServiceOfGame: isDoubles && !isRally,
 		history: [],
 		status: "setup",
 		winner: null,
