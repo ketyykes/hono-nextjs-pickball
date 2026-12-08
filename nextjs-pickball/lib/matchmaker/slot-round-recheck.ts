@@ -56,26 +56,29 @@ export function createRemoteRoundReader(
 
 	async function readOnce(): Promise<void> {
 		inFlight = true;
+		let result: Awaited<ReturnType<typeof fetchRemoteRound>>;
 		try {
-			const result = await fetchRemoteRound(userId);
-			// 世代結束後才到達的結果不得套用
-			if (disposed) {
-				return;
-			}
-			if (result.kind === "ok") {
-				const round = result.value?.data;
-				if (round) {
-					handlers.onRound(round);
-				}
-				return;
-			}
-			if (result.kind === "unauthorized") {
-				handlers.onUnauthorized();
-			}
+			result = await fetchRemoteRound(userId);
 		} catch {
 			// 網路例外視同讀取失敗，維持目前畫面
+			return;
 		} finally {
 			inFlight = false;
+		}
+		// 世代結束後才到達的結果不得套用
+		if (disposed) {
+			return;
+		}
+		// 處理函式在 try 之外呼叫，它們丟出的錯不會被當成讀取失敗而吞掉
+		if (result.kind === "ok") {
+			const round = result.value?.data;
+			if (round) {
+				handlers.onRound(round);
+			}
+			return;
+		}
+		if (result.kind === "unauthorized") {
+			handlers.onUnauthorized();
 		}
 	}
 
