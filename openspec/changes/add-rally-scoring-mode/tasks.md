@@ -23,7 +23,7 @@
 - [x] 1.2 驗收（指令）：**對齊 main 與重新查證**——
   ① `git log --oneline <environment 的起點>..main` 若有新 commit，確認未動 proposal Impact 所列檔案與 `scoreboard`、`scoreboard-recording` 主 spec；有動到就停下回報 coordinator；
   ② 逐列核對 design「Context」表的位置與現況；
-  ③ `git grep -n "isFirstServiceOfGame:" -- nextjs-pickball hono-pickball packages` 的檔案清單與 propose 時相同（`useScoreboardStore.test.tsx`、`rules.test.ts`、`storage.test.ts`、四個 E2E 檔、核心 `rules.ts`／`types.ts`），design「既有測試檔變動清單」的 5 處仍在原位；
+  ③ `git grep -n "isFirstServiceOfGame:" -- nextjs-pickball hono-pickball packages` 的檔案清單與 propose 時相同（`useScoreboardStore.test.tsx`、`rules.test.ts`、`storage.test.ts`、四個 E2E 檔、核心 `rules.ts`／`types.ts`、核心 `reducer.ts`（漏列，查證結果見 design Open Questions 1.2 ③）），design「既有測試檔變動清單」的 5 處仍在原位；
   ④ `DO_NOT_TRACK=1 openspec validate add-rally-scoring-mode --strict` valid。
   任一項不符：停下回報 coordinator，不得自行改寫修法或 delta。結果記入 design.md Open Questions 並 commit（`docs:`）
 
