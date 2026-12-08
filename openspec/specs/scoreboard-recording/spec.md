@@ -242,8 +242,8 @@ TBD - created by archiving change add-scoreboard-recording. Update Purpose after
 **字幕文字**（兩行，以「我方」「對方」稱呼，SHALL NOT 帶球員姓名）：
 - 第一行：「我方 {我方分數} : {對方分數} 對方」
 - 第二行：
-  - 比賽未結束且為雙打：「{我方|對方}發球 #{發球員編號} · {右場|左場}」
-  - 比賽未結束且為單打：「{我方|對方}發球 · {右場|左場}」
+  - 比賽未結束、雙打且為發球得分制：「{我方|對方}發球 #{發球員編號} · {右場|左場}」
+  - 比賽未結束且為單打，或為落地得分制（`scoringMode === "rally"`，單雙打皆同，落地得分制沒有發球員編號）：「{我方|對方}發球 · {右場|左場}」
   - 比賽結束：「比賽結束 · {我方|對方}獲勝」
 - 發球位置沿用核心 `getServeSide`（發球方分數偶數為右場、奇數為左場）
 
@@ -300,7 +300,12 @@ TBD - created by archiving change add-scoreboard-recording. Update Purpose after
 - **THEN** 時間軸只有開始錄影當下的一則
 - **驗收**：`nextjs-pickball/hooks/useRecordingSession.test.tsx`，it 名稱「未錄影時計分狀態改變不記錄字幕」
 
----
+#### Scenario: 落地得分制雙打字幕不顯示發球員編號
+
+- **GIVEN** 雙打、落地得分制、我方 7 分、對方 5 分、對方發球、比賽進行中
+- **WHEN** 產生字幕文字
+- **THEN** 結果為「我方 7 : 5 對方」換行「對方發球 · 左場」；`describeScoreCaption` 的第二項為 `{ key: "servingSingles", params: { team: "them", side: "left" } }`
+- **驗收**：`nextjs-pickball/lib/scoreboard/recording/captions.test.ts`，it 名稱「落地得分制雙打字幕不顯示發球員編號」
 
 ### Requirement: 停止後存檔
 

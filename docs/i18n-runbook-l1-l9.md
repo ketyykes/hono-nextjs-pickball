@@ -887,6 +887,14 @@ change/<change-id> 分支上，依 /opsx:apply 流程與該 change 的 execution
 | 資料匯入匯出 | Data import & export（`h1`）／Data Import & Export（文件標題） | 資料頁標題；分頁名稱仍為 Data（F2） |
 | 頁面文件標題（`metaTitle`） | Title Case＋` \| Pickleball Guide` | 既有頁慣例明文化：`h1` 用 sentence case 時文件標題仍用 Title Case，例如 Match history／Match History（F2） |
 
+#### C1 追加（2026-12-08 `add-rally-scoring-mode`）
+
+| 中文 | 英文 | 備註 |
+|---|---|---|
+| 落地得分制 | rally scoring | 計分板 UI 選項寫「Rally」、名稱行寫「Rally to N」（C1） |
+| 發球得分制 | side-out scoring | 與既有「Traditional 計分＝traditional (side-out) scoring」同義；計分板 UI 選項寫「Side-out」（C1） |
+| 計分方式 | scoring | 設定列下拉的名稱（C1） |
+
 **Kitchen 全稱規則（術語整合裁定，補充既有「首次出現寫全稱」）**：「首次」以**使用者可能直接進入的閱讀單位**計——
 指南首頁與互動體驗各為一頁、測驗為每一題、實力分級說明（`skillLevelsEn`，可經 `/#levels` 錨點直接抵達）為一個單位。
 單位內第一處**內文**寫 `the Kitchen (Non-Volley Zone)`，其餘寫 `the Kitchen`；標題、目錄、按鈕、圖中標示等短標籤不計（可用 `Kitchen`／`Kitchen (NVZ)`）。
