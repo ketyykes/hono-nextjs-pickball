@@ -113,9 +113,9 @@
 
 #### Scenario: 雲端資料尚未就緒時拒絕更改
 
-- **GIVEN** 雲端回合仍在載入中
+- **GIVEN** 雲端回合已有畫面上的回合，但因衝突正在重新載入（資料尚未就緒）
 - **WHEN** 呼叫 `setScoringMode("rally")`
-- **THEN** 結果 `ok` 為 `false`、`messageKey` 為 `cloudNotReady` 且沒有 `message` 欄位，回合不變且不送出任何請求
+- **THEN** 結果 `ok` 為 `false`、`code` 為 `"scoring-started"`、`messageKey` 為 `cloudNotReady` 且沒有 `message` 欄位，畫面上的回合不變且不送出回合 PUT
 - **驗收**：`nextjs-pickball/hooks/useRemoteRoundStore.test.tsx`，it 名稱「雲端資料尚未就緒時 setScoringMode 回傳 cloudNotReady 且不送出 PUT」
 
 ## MODIFIED Requirements
