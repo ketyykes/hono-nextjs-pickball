@@ -9,6 +9,7 @@ import {
 	isTargetScoreLocked,
 	clearDiscardedMatchSlots,
 } from "./scoreboard-binding";
+import * as bindingModule from "./scoreboard-binding";
 import { writeMatchSlot, readMatchSlot } from "../scoreboard/match-slots";
 import type { MatchSlots } from "../scoreboard/match-slots";
 import { createInitialState } from "@pickball/core/scoreboard/reducer";
@@ -17,6 +18,7 @@ import { resetMatchmakerData } from "./storage";
 import { STORAGE_KEY as SCOREBOARD_STORAGE_KEY } from "../scoreboard/storage";
 import { pickTextColor } from "./colors";
 import type { Player } from "@pickball/core/matchmaker/types";
+import type { ScoreboardState } from "@pickball/core/scoreboard/types";
 
 // 測試專用的最小合法 Round／RoundMatch 建構——逐欄手寫，不放寬型別（不使用 as any）。
 function makeRound(overrides: Partial<Round> = {}): Round {
@@ -59,6 +61,14 @@ function makeMatch(overrides: Partial<RoundMatch> = {}): RoundMatch {
 		...overrides,
 	};
 }
+
+type AlignFn = (
+	existing: ScoreboardState,
+	seed: ScoreboardState & { matchId: string },
+) => (ScoreboardState & { matchId: string }) | null;
+
+// 函式尚未存在時以轉型取用，呼叫時才會在執行期失敗（而非型別錯誤）。
+const alignSetupSlot = (bindingModule as unknown as { alignSetupSlot: AlignFn }).alignSetupSlot;
 
 describe("scoreboard-binding", () => {
 	beforeEach(() => {
@@ -172,6 +182,110 @@ describe("scoreboard-binding", () => {
 		// 竄改 mode／matchId 的實作不會紅。
 		expect(result).toEqual(existing);
 		expect(readMatchSlot("match-1")?.scores).toEqual({ us: 8, them: 5 });
+	});
+
+	describe("尚未開打的槽對齊該輪設定", () => {
+		it("尚未開打的槽再次進入時對齊該輪的目標分數與計分方式", () => {
+			writeMatchSlot({
+				...createInitialState({
+					targetScore: 11,
+					scoringMode: "sideOut",
+					mode: "doubles",
+					matchId: "match-1",
+				}),
+				matchId: "match-1",
+			});
+			const seed = buildMatchSlotSeed(
+				makeRound({ targetScore: 15, scoringMode: "rally" }),
+				makeMatch({ id: "match-1" }),
+				[],
+			);
+
+			const result = ensureMatchSlot(seed);
+
+			for (const slot of [result, readMatchSlot("match-1")]) {
+				expect(slot?.targetScore).toBe(15);
+				expect(slot?.scoringMode).toBe("rally");
+				expect(slot?.serverNumber).toBe(1);
+				expect(slot?.isFirstServiceOfGame).toBe(false);
+				expect(slot?.status).toBe("setup");
+				expect(slot?.scores).toEqual({ us: 0, them: 0 });
+			}
+		});
+
+		it("對齊時保留先發球方、球員顯示資訊與場地編號", () => {
+			const players = makeDistinctPlayers();
+			const originalTeamPlayers = buildMatchSlotSeed(
+				makeRound(),
+				makeMatch({ id: "match-1" }),
+				players,
+			).teamPlayers;
+			const existing = {
+				...createInitialState({
+					targetScore: 11,
+					mode: "doubles",
+					firstServer: "them",
+					courtNumber: 3,
+					teamPlayers: originalTeamPlayers,
+					matchId: "match-1",
+				}),
+				matchId: "match-1",
+			};
+			writeMatchSlot(existing);
+			const otherPlayers = players.map((player) => ({ ...player, name: `${player.name}乙` }));
+			const seed = buildMatchSlotSeed(
+				makeRound({ targetScore: 21 }),
+				makeMatch({ id: "match-1", courtNumber: 1 }),
+				otherPlayers,
+			);
+
+			const result = ensureMatchSlot(seed);
+
+			expect(result.firstServer).toBe("them");
+			expect(result.servingTeam).toBe("them");
+			expect(result.teamPlayers).toEqual(existing.teamPlayers);
+			expect(result.courtNumber).toBe(3);
+			expect(result.mode).toBe(existing.mode);
+			expect(result.matchId).toBe("match-1");
+			expect(result.targetScore).toBe(21);
+		});
+
+		// regression guard：現況設定相同即不寫入，加入即綠。
+		it("該輪設定與槽相同時不重寫槽", () => {
+			const seed = buildMatchSlotSeed(
+				makeRound({ targetScore: 15, scoringMode: "rally" }),
+				makeMatch({ id: "match-1" }),
+				[],
+			);
+			writeMatchSlot(seed);
+			const setItemSpy = vi.spyOn(Storage.prototype, "setItem");
+			try {
+				const result = ensureMatchSlot(seed);
+
+				expect(result).toEqual(seed);
+				expect(setItemSpy).not.toHaveBeenCalled();
+			} finally {
+				setItemSpy.mockRestore();
+			}
+		});
+
+		it("alignSetupSlot 對已開打或設定相同的槽回傳 null", () => {
+			const seed = buildMatchSlotSeed(
+				makeRound({ targetScore: 15, scoringMode: "rally" }),
+				makeMatch({ id: "match-1" }),
+				[],
+			);
+			const different = createInitialState({
+				targetScore: 11,
+				scoringMode: "sideOut",
+				mode: "doubles",
+				matchId: "match-1",
+			});
+
+			expect(alignSetupSlot({ ...different, status: "playing" }, seed)).toBeNull();
+			expect(alignSetupSlot({ ...different, status: "finished" }, seed)).toBeNull();
+			expect(alignSetupSlot(seed, seed)).toBeNull();
+		});
 	});
 
 	// ensureMatchSlot 的「無條目 → 寫入 seed」分支
