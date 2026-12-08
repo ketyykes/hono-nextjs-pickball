@@ -17,6 +17,7 @@ function singlesInitial(overrides: Partial<ScoreboardState> = {}): ScoreboardSta
 		matchId: null,
 		courtNumber: null,
 		teamPlayers: null,
+		scoringMode: "sideOut",
 		...overrides,
 	};
 }
@@ -98,6 +99,7 @@ function doublesPlaying(overrides: Partial<ScoreboardState> = {}): ScoreboardSta
 		matchId: null,
 		courtNumber: null,
 		teamPlayers: null,
+		scoringMode: "sideOut",
 		...overrides,
 	};
 }
@@ -162,6 +164,7 @@ describe("applyRallyResult — 雙打 0-0-2 起手", () => {
 			matchId: null,
 			courtNumber: null,
 			teamPlayers: null,
+			scoringMode: "sideOut",
 		};
 		const next = applyRallyResult(state, "them");
 		expect(next.servingTeam).toBe("them");
@@ -184,6 +187,7 @@ describe("applyRallyResult — 雙打 0-0-2 起手", () => {
 			matchId: null,
 			courtNumber: null,
 			teamPlayers: null,
+			scoringMode: "sideOut",
 		};
 		const next = applyRallyResult(state, "us");
 		expect(next.scores).toEqual({ us: 1, them: 0 });

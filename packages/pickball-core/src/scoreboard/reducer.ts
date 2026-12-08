@@ -3,6 +3,7 @@ import type {
 	Mode,
 	MatchSettings,
 	ScoreboardState,
+	ScoringMode,
 	Team,
 	TargetScore,
 	TeamPlayers,
@@ -25,6 +26,7 @@ export function createInitialState(
 	const matchId: string | null = overrides.matchId ?? null;
 	const courtNumber: number | null = overrides.courtNumber ?? null;
 	const teamPlayers: TeamPlayers | null = overrides.teamPlayers ?? null;
+	const scoringMode: ScoringMode = overrides.scoringMode ?? "sideOut";
 	const isDoubles = mode === "doubles";
 
 	return {
@@ -43,10 +45,11 @@ export function createInitialState(
 		matchId,
 		courtNumber,
 		teamPlayers,
+		scoringMode,
 	};
 }
 
-// 從 state 取出六項賽前設定，供重建初始狀態時原樣帶入
+// 從 state 取出七項賽前設定，供重建初始狀態時原樣帶入
 function settingsOf(state: ScoreboardState): MatchSettings {
 	return {
 		mode: state.mode,
@@ -55,6 +58,7 @@ function settingsOf(state: ScoreboardState): MatchSettings {
 		matchId: state.matchId,
 		courtNumber: state.courtNumber,
 		teamPlayers: state.teamPlayers,
+		scoringMode: state.scoringMode,
 	};
 }
 

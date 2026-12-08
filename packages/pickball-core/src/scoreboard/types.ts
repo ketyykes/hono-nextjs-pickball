@@ -13,6 +13,9 @@ export const TargetScoreSchema = z
 	.union([z.literal(11), z.literal(15), z.literal(21)])
 	.default(11);
 
+// 計分方式：sideOut 為發球得分制（僅發球方得分），rally 為落地得分制（贏球方皆得分）。
+export const ScoringModeSchema = z.enum(["sideOut", "rally"]);
+
 export const ScoreEventSchema = z.object({
 	type: z.literal("RALLY_WON"),
 	winner: TeamSchema,
@@ -60,6 +63,9 @@ export const ScoreboardStateSchema = z.object({
 	// .default(null) 使本欄位加入前寫入的資料被補為 null（維持我方／對方純文字呈現），
 	// 而非判為損壞。
 	teamPlayers: TeamPlayersSchema.nullable().default(null),
+	// 計分方式：與 targetScore／matchId 同構的向後相容理由——本欄位加入前寫入的資料不含它，
+	// .default("sideOut") 使其被補為發球得分制，而非判為損壞清除；未知字串仍驗證失敗。
+	scoringMode: ScoringModeSchema.default("sideOut"),
 });
 
 export type Mode = z.infer<typeof ModeSchema>;
@@ -69,6 +75,7 @@ export type ServerNumber = z.infer<typeof ServerNumberSchema>;
 export type ServeSide = z.infer<typeof ServeSideSchema>;
 export type ScoreEvent = z.infer<typeof ScoreEventSchema>;
 export type ScoreboardState = z.infer<typeof ScoreboardStateSchema>;
+export type ScoringMode = z.infer<typeof ScoringModeSchema>;
 export type TargetScore = z.infer<typeof TargetScoreSchema>;
 export type PlayerBadge = z.infer<typeof PlayerBadgeSchema>;
 export type TeamPlayers = z.infer<typeof TeamPlayersSchema>;
@@ -82,6 +89,7 @@ export interface MatchSettings {
 	matchId: string | null;
 	courtNumber: number | null;
 	teamPlayers: TeamPlayers | null;
+	scoringMode: ScoringMode;
 }
 
 // Action 為純記憶體型別，不會落 localStorage，無需 zod 驗證
@@ -89,6 +97,7 @@ export type Action =
 	| { type: "SET_MODE"; mode: Mode }
 	| { type: "SET_FIRST_SERVER"; team: Team }
 	| { type: "SET_TARGET_SCORE"; targetScore: TargetScore }
+	| { type: "SET_SCORING_MODE"; scoringMode: ScoringMode }
 	| { type: "RALLY_WON"; winner: Team }
 	| { type: "UNDO" }
 	| { type: "RESET" }
