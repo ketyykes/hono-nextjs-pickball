@@ -7,7 +7,7 @@ import type { ServerNumber } from "@pickball/core/scoreboard/types";
 interface ServeIndicatorProps {
 	servingTeamScore: number;
 	serverNumber: ServerNumber;
-	showServerNumber: boolean; // 雙打才顯示
+	showServerNumber: boolean; // 由呼叫端決定：雙打且發球得分制才顯示
 }
 
 // 顯示 ● 與「Server #N · 左/右場」文字；展示用元件
