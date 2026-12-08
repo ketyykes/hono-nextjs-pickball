@@ -45,6 +45,7 @@ export function makeRound(matches: RoundMatch[], roundNumber = 1): Round {
 		format: "singles",
 		courtCount: 2,
 		targetScore: 11,
+		scoringMode: "sideOut",
 		matches,
 		restingPlayerIds: [],
 		seenSignatures: { teammateKeys: [], opponentKeys: [], fullMatchKeys: [] },

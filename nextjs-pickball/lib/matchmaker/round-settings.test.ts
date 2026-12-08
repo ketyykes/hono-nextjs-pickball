@@ -139,6 +139,7 @@ function buildRound(
 		matches: [],
 		restingPlayerIds: [],
 		seenSignatures: { teammateKeys: [], opponentKeys: [], fullMatchKeys: [] },
+		scoringMode: "sideOut",
 		...fields,
 	};
 }

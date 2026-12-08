@@ -26,6 +26,7 @@ function makeRound(overrides: Partial<Round> = {}): Round {
 		format: "doubles",
 		courtCount: 2,
 		targetScore: 15,
+		scoringMode: "sideOut",
 		matches: [],
 		restingPlayerIds: [],
 		seenSignatures: {

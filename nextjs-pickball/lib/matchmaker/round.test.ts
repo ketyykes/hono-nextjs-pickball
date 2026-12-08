@@ -97,6 +97,7 @@ function makeRound(overrides: Partial<Round> = {}): Round {
 		format: "singles",
 		courtCount: 1,
 		targetScore: 11,
+		scoringMode: "sideOut",
 		matches: [],
 		restingPlayerIds: [],
 		seenSignatures: {
@@ -163,8 +164,7 @@ describe("createRound", () => {
 			newMatchId: makeIdGenerator("m"),
 		};
 
-		// scoringMode 在 GREEN 前尚未存在於輸入型別，以展開物件傳入避免型別錯誤。
-		const rallyResult = createRound({ ...baseInput, ...{ scoringMode: "rally" } });
+		const rallyResult = createRound({ ...baseInput, scoringMode: "rally" });
 		const defaultResult = createRound(baseInput);
 
 		expect(rallyResult.ok).toBe(true);

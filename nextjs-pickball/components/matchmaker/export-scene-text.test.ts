@@ -80,6 +80,7 @@ function makeRound(roundNumber: number, format: MatchFormat, matches: RoundMatch
 		format,
 		courtCount: matches.length,
 		targetScore: 11,
+		scoringMode: "sideOut",
 		matches,
 		restingPlayerIds: [],
 		seenSignatures: { teammateKeys: [], opponentKeys: [], fullMatchKeys: [] },

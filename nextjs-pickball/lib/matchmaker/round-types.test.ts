@@ -39,6 +39,7 @@ function makeRound(overrides: Partial<Round> = {}): Round {
 		format: "singles",
 		courtCount: 1,
 		targetScore: 11,
+		scoringMode: "sideOut",
 		matches: [],
 		restingPlayerIds: [],
 		seenSignatures: {
@@ -318,7 +319,7 @@ describe("RoundSchema", () => {
 	});
 
 	it("scoringMode 僅接受 sideOut 與 rally", () => {
-		// 欄位在 GREEN 前尚未存在於型別，以展開物件帶入避免型別錯誤。
+		// 以 unknown 帶入才能測到型別之外的非法值。
 		const withMode = (scoringMode: unknown) => ({ ...makeRound(), scoringMode });
 
 		expect(RoundSchema.safeParse(withMode("sideOut")).success).toBe(true);

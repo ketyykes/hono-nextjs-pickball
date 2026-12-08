@@ -27,6 +27,7 @@ const round: Round = {
 	format: "doubles",
 	courtCount: 2,
 	targetScore: 11,
+	scoringMode: "sideOut",
 	matches: [],
 	restingPlayerIds: [],
 	seenSignatures: { teammateKeys: [], opponentKeys: [], fullMatchKeys: [] },

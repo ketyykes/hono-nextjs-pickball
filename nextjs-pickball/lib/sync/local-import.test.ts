@@ -97,6 +97,7 @@ function makeRound(matches: RoundMatch[]): Round {
 		format: "singles",
 		courtCount: matches.length,
 		targetScore: 11,
+		scoringMode: "sideOut",
 		matches,
 		restingPlayerIds: [],
 		seenSignatures: { teammateKeys: [], opponentKeys: [], fullMatchKeys: [] },

@@ -9,7 +9,7 @@ import { buildSignatureIndex } from "./duplication";
 import { labelDoublesComposition } from "./pairing";
 import { roundRating } from "./rating-math";
 import { updateRatings } from "./rating";
-import { DEFAULT_TARGET_SCORE } from "./round-types";
+import { DEFAULT_SCORING_MODE, DEFAULT_TARGET_SCORE } from "./round-types";
 import { FORMAT_LABEL } from "./labels";
 import type { CoreErrorCode, CoreErrorParams } from "../api/errors";
 import type { Match, MatchFormat, RoundAllocation, SignatureIndex, Team } from "./allocation-types";
@@ -20,6 +20,7 @@ import type {
 	PlayerRating,
 	Round,
 	RoundMatch,
+	RoundScoringMode,
 	RoundTargetScore,
 	RoundTeam,
 	RoundTimerDurationMinutes,
@@ -67,6 +68,8 @@ export interface CreateRoundInput {
 	 * RoundSchema 刻意不帶 .default()，否則一份 targetScore 損壞的回合資料會被靜默補成 11
 	 * 而不是被判為損壞。 */
 	readonly targetScore?: RoundTargetScore;
+	/** 本輪的計分方式，省略時採 DEFAULT_SCORING_MODE（發球得分制）。 */
+	readonly scoringMode?: RoundScoringMode;
 	/** 本輪的計時長度，省略或為 null 時採不計時（計時比照目標分數的
 	 * 每輪設定模式）。與 targetScore 不同，這裡刻意允許顯式傳入 null——「不計時」是
 	 * RoundTimerDurationMinutes 值域外的合法選項，不能用「省略」與「顯式選擇不計時」
@@ -273,6 +276,7 @@ export function createRound(input: CreateRoundInput): CreateRoundResult {
 		now,
 		newMatchId,
 		targetScore = DEFAULT_TARGET_SCORE,
+		scoringMode = DEFAULT_SCORING_MODE,
 		timerDurationMinutes = null,
 	} = input;
 
@@ -331,6 +335,7 @@ export function createRound(input: CreateRoundInput): CreateRoundResult {
 		format,
 		courtCount,
 		targetScore,
+		scoringMode,
 		matches,
 		restingPlayerIds: allocation.resting.map((p) => p.id),
 		seenSignatures: toArrays(ownSignatures),
