@@ -239,6 +239,11 @@ describe("scoreboard-binding", () => {
 			expect(result.mode).toBe(existing.mode);
 			expect(result.matchId).toBe("match-1");
 			expect(result.targetScore).toBe(21);
+
+			// 對戰方式取自原槽：seed 改為單打時，結果仍須維持雙打
+			const aligned = alignSetupSlot(existing, { ...seed, mode: "singles" });
+			expect(aligned).not.toBeNull();
+			expect(aligned?.mode).toBe("doubles");
 		});
 
 		// regression guard：現況設定相同即不寫入，加入即綠。
