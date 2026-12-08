@@ -34,13 +34,18 @@ python3 /Users/m2_24gb/Desktop/project/mini4wd/app/scripts/heavy.py --label next
 
 ## Verification
 
-- **Baseline tests**: 未執行 — propose 時（2026-12-08，HEAD `2d891585`）沒有跑全套單元測試；apply 1.1 實測後回填三個 workspace 的檔數／測試數、tsc、lint 與 `--list` 結果。
+- **Baseline tests**（apply 1.1 實測，2026-12-08，分支起點 `98e124af394abddcf5c997f44c0afebc354bfe29`；雙鎖執行）：
+  - `pnpm test`：前端 **255 檔／1542 tests**、後端 **29 檔／240 tests**、核心 **13 檔／36 tests**，全綠（exit 0）
+  - `pnpm -r exec tsc --noEmit`、核心 `typecheck`、後端 `typecheck`：皆 exit 0
+  - 前端 `lint`：**0 errors／3 warnings**（皆為既有的 `@typescript-eslint/no-unused-vars`）
+  - `playwright test --list`：**1058 tests in 53 files**（chromium／firefox／webkit／mobile-chrome／mobile-safari 各 182、i18n 86、user-data 50、recording 12）
+  - `pnpm install` 後 `git status --porcelain` 仍為空；`/tmp/lock-fast.sh`、`/tmp/heavy-lock.sh` 皆存在；`:3005`／`:8787` 無殘留 process
 - **propose 時實測**：
   - `pnpm --dir …/nextjs-pickball exec playwright test --list`：**1058 tests in 53 files**
   - `DO_NOT_TRACK=1 openspec validate add-rally-scoring-mode --strict`：valid、0 issue
   - 各 ADDED Requirement 本文長度：318、354、295、176、172、316、174、163（皆 ≤ 500）
 - **完成後預期值**（相對於 1.1 的實測值，供 §9 對照）：前端 **＋2 檔／＋22 個 it**、後端 **＋0 檔／＋2 個 it**、核心不變；`--list` **＋32**（1090 tests in 53 files）；lint errors／warnings 不變。
-- **Initial commit hash**: `2d891585d89f75702e4652d38b35142d77118367`（propose 時的 `main` HEAD；coordinator 建立分支後以實際起點覆寫）
+- **Initial commit hash**: `98e124af394abddcf5c997f44c0afebc354bfe29`（分支實際起點，`main@98e124af`；propose 時的 `main` HEAD 為 `2d891585`）
 - **Worktree path** (absolute): `/Users/m2_24gb/Desktop/project/nextjs-pickball`（主 repo，非 linked worktree）
 
 ## Teardown
