@@ -88,7 +88,8 @@ describe("scoreboard-binding", () => {
 		expect(seed.matchId).toBe("match-1");
 		expect(seed.scores).toEqual({ us: 0, them: 0 });
 		expect(seed.status).toBe("setup");
-		// 整體比對：除上述三個來源欄位外，其餘（firstServer 的預設值、servingTeam、
+		// 整體比對：除上述來源欄位（targetScore、mode、matchId；scoringMode 由「seed 帶入該輪的
+		// 計分方式」專測，此處 makeRound 預設的 sideOut 恰等於預設值）外，其餘（firstServer 的預設值、servingTeam、
 		// serverNumber、空 history、courtNumber…）一律等同 createInitialState。逐欄斷言
 		// 漏掉的欄位被 seed 偷偷覆寫時不會紅，整體比對才擋得住。
 		// teamPlayers 改採 seed.teamPlayers 自身代入：本測試的偵測目標是「其餘欄位」，
