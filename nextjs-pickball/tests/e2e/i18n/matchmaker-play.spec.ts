@@ -124,6 +124,23 @@ async function expectNoPageOverflow(page: Page, width: number): Promise<void> {
 	expect(overflow.scrollWidth, `${width}px 寬度下頁面不應水平捲動`).toBeLessThanOrEqual(overflow.clientWidth);
 }
 
+// 排除 header：語系切換鈕「繁體中文」在 header 內；逐一走訪文字節點並跳過 script，
+// 避免 RSC 序列化內容被當成畫面文字
+async function visibleTextOutsideHeader(page: Page): Promise<string> {
+	return page.evaluate(() => {
+		const texts: string[] = [];
+		const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+		for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+			const parent = node.parentElement;
+			if (!parent) continue;
+			if (parent.closest("header, script, style, noscript")) continue;
+			if (!parent.checkVisibility()) continue;
+			texts.push(node.textContent ?? "");
+		}
+		return texts.join("\n");
+	});
+}
+
 function controlsRegion(page: Page): Locator {
 	return page
 		.locator('main > div[data-print="hide"]')
@@ -284,7 +301,6 @@ test.describe("英文對戰頁與參賽者頁", () => {
 
 		const roundText = en.scoreboard.setup.roundTargetScoreRally.replace("{targetScore}", "11");
 		await expect(page.getByText(roundText)).toBeVisible();
-		// header 內的語系切換鈕帶「繁體中文」，故只掃 main
-		await expectNoCjk(page.getByRole("main"), "計分板 main");
+		expect(await visibleTextOutsideHeader(page), "計分板 header 以外的可見文字").not.toMatch(CJK_PATTERN);
 	});
 });
