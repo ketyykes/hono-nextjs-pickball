@@ -62,6 +62,8 @@ describe("ensureRemoteMatchSlot", () => {
 
 		await expect(ensureRemoteMatchSlot(USER_ID, seed)).resolves.toBe("ready");
 
+		expect(fetchRemoteSlot).toHaveBeenCalledTimes(1);
+		expect(fetchRemoteSlot).toHaveBeenCalledWith(USER_ID, MATCH_ID);
 		expect(putRemoteSlot).toHaveBeenCalledTimes(2);
 		const [userId, matchId, aligned, version] = vi.mocked(putRemoteSlot).mock.calls[1];
 		expect(userId).toBe(USER_ID);
