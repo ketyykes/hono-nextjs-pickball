@@ -17,6 +17,7 @@ function singlesInitial(overrides: Partial<ScoreboardState> = {}): ScoreboardSta
 		matchId: null,
 		courtNumber: null,
 		teamPlayers: null,
+		scoringMode: "sideOut",
 		...overrides,
 	};
 }
@@ -98,6 +99,7 @@ function doublesPlaying(overrides: Partial<ScoreboardState> = {}): ScoreboardSta
 		matchId: null,
 		courtNumber: null,
 		teamPlayers: null,
+		scoringMode: "sideOut",
 		...overrides,
 	};
 }
@@ -162,6 +164,7 @@ describe("applyRallyResult — 雙打 0-0-2 起手", () => {
 			matchId: null,
 			courtNumber: null,
 			teamPlayers: null,
+			scoringMode: "sideOut",
 		};
 		const next = applyRallyResult(state, "them");
 		expect(next.servingTeam).toBe("them");
@@ -184,10 +187,48 @@ describe("applyRallyResult — 雙打 0-0-2 起手", () => {
 			matchId: null,
 			courtNumber: null,
 			teamPlayers: null,
+			scoringMode: "sideOut",
 		};
 		const next = applyRallyResult(state, "us");
 		expect(next.scores).toEqual({ us: 1, them: 0 });
 		expect(next.serverNumber).toBe(2);
 		expect(next.isFirstServiceOfGame).toBe(false);
+	});
+});
+
+describe("applyRallyResult — 落地得分制", () => {
+	it("落地得分制：發球方贏球 +1 且續發", () => {
+		const state = doublesPlaying({ scoringMode: "rally", serverNumber: 1 });
+		const next = applyRallyResult(state, "us");
+		expect(next.scores).toEqual({ us: 4, them: 2 });
+		expect(next.servingTeam).toBe("us");
+	});
+
+	it("落地得分制：接發方贏球 +1 並取得發球權", () => {
+		const state = doublesPlaying({ scoringMode: "rally", serverNumber: 1 });
+		const next = applyRallyResult(state, "them");
+		expect(next.scores).toEqual({ us: 3, them: 3 });
+		expect(next.servingTeam).toBe("them");
+	});
+
+	it("落地得分制：雙打連續失球都直接換發，發球員編號維持 1", () => {
+		const state = doublesPlaying({ scoringMode: "rally", serverNumber: 1 });
+		const afterFirst = applyRallyResult(state, "them");
+		const afterSecond = applyRallyResult(afterFirst, "us");
+		expect(afterFirst.servingTeam).toBe("them");
+		expect(afterFirst.serverNumber).toBe(1);
+		expect(afterSecond.servingTeam).toBe("us");
+		expect(afterSecond.serverNumber).toBe(1);
+	});
+
+	it("落地得分制：取得發球權後依該隊分數決定發球位置", () => {
+		const state = doublesPlaying({
+			scoringMode: "rally",
+			serverNumber: 1,
+			scores: { us: 2, them: 0 },
+		});
+		const next = applyRallyResult(state, "them");
+		expect(next.servingTeam).toBe("them");
+		expect(getServeSide(next.scores.them)).toBe("left");
 	});
 });

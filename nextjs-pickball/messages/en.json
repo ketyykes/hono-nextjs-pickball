@@ -40,6 +40,7 @@
     "missingPlayer": "Left the roster",
     "panel": {
       "targetScore": "Play to {targetScore}",
+      "targetScoreRally": "Rally to {targetScore}",
       "scoreLabel": "{team, select, us {Us} other {Them}}: {score, plural, one {# point} other {# points}}",
       "winRallyLabel": "Rally to {team, select, us {Us} other {Them}}, {score, plural, one {# point} other {# points}}",
       "winRally": "Won rally +"
@@ -88,6 +89,9 @@
       "firstServerLabel": "Serving first",
       "firstServerUs": "Serve: Us",
       "firstServerThem": "Serve: Them",
+      "scoringModeLabel": "Scoring",
+      "scoringSideOut": "Side-out",
+      "scoringRally": "Rally",
       "roundTargetScore": "Round: play to {targetScore}",
       "targetScoreLabel": "Target score",
       "backToMatchmaker": "Back to matches"

@@ -129,7 +129,7 @@
 
 ### Decision D9: 封存後的 spec 警告數
 
-本 change 的八條 ADDED Requirement 本文皆 ≤ 500 字（propose 量測：318、354、295、176、172、316、174、163）；兩條 MODIFIED 的原文本來就超過 500（修改後 638、814），封存後 `openspec validate --specs --strict` 的 WARNING 數 MUST 不多於封存前。
+本 change 的八條 ADDED Requirement 本文皆 ≤ 500 字（propose 量測：318、354、295、176、172、316、174、163）；兩條 MODIFIED 的原文本來就超過 500（修改後 652、814；以 openspec validator 的本文擷取規則量測）；verify 補上的三條 MODIFIED 中「RWD 排版」「賽前設定與階段鎖定」原文已超過 500（2045→2071、2757→2825），「計分板英文語系呈現」本文未改（318），封存後 `openspec validate --specs --strict` 的 WARNING 數 MUST 不多於封存前。
 
 ## 新增翻譯用語
 
@@ -153,7 +153,7 @@
 | `nextjs-pickball/components/scoreboard/ScoreboardSetup.en.test.tsx` | 既有 it 的 render 補傳 `scoringMode`、`onScoringModeChange`（新的必填 props）；新增 1 個 it | props 為必填，不補會 tsc 失敗；既有斷言不改。「中文語系的設定列與變更前逐字相同」若以整段文字比對而因新控制項失敗，改為在比對前排除計分方式下拉，並把改法記入 tasks |
 | `nextjs-pickball/components/scoreboard/TeamPanel.en.test.tsx` | 新增 1 個 it | 既有 it 不改（以 `createInitialState` 建狀態者自動帶預設值） |
 | `hono-pickball/test/scoreboard-current.test.ts` | 新增 2 個 it | 既有 it 不改 |
-| `nextjs-pickball/tests/e2e/specs/scoreboard.spec.ts` | 新增 6 個 test | 既有 test 不改 |
+| `nextjs-pickball/tests/e2e/specs/scoreboard.spec.ts` | 新增 7 個 test（第 7 個「計分方式下拉展開時不被 navbar 遮擋」為 verify 修正輪補入） | 既有 test 不改（含「下拉選單展開時不被 navbar 遮擋」與其巢狀 helper） |
 | `nextjs-pickball/tests/e2e/i18n/scoreboard.spec.ts` | 新增 2 個 test | 既有 test 不改 |
 
 新增測試檔：`nextjs-pickball/components/scoreboard/ScoreboardSetup.test.tsx`、`nextjs-pickball/components/scoreboard/TeamPanel.test.tsx`。
@@ -180,3 +180,37 @@ propose 實測（2026-12-08，`/tmp` APFS 複本，只加 schema 欄位、`Match
 ## Open Questions
 
 （propose 時無；apply 階段的阻礙與 1.2 的查證結果記於此）
+
+### apply 1.2 查證結果（2026-12-08，分支起點 `98e124af`）
+
+- ① `git log --oneline 2d891585..main` 只有 `98e124af`（提出本 change 與 C2、C3 的 openspec 文件）；`git diff --stat 2d891585 main -- packages nextjs-pickball hono-pickball openspec/specs` 無輸出，proposal Impact 所列檔案與兩份主 spec 未被動到。
+- ② Context 表九列逐列核對與現況一致：`types.ts` 無計分方式欄位、`MatchSettings` 六項、Action 七種；`applyRallyResult` 只有 side-out；`createInitialState`／`settingsOf`／UNDO replay 如述；`ScoreboardSetup.tsx` 比賽形式 `w-32`、先發球方 `w-36`、`isBound` 分支；`TeamPanel.tsx` 第 125 行 `showServerNumber={state.mode === "doubles"}`、第 97 行 `panel.targetScore`；`deriveRallyFeedback` 位於 `Scoreboard.tsx`；`captions.ts` 第 38 行雙打分支；`storage.ts` 以 `safeParse` 失敗清 key；後端以 `versionedWriteSchema(ScoreboardStateSchema)` 驗證。
+- ③ `git grep -n "isFirstServiceOfGame:"` 的檔案清單：`useScoreboardStore.test.tsx`、`rules.test.ts`、`storage.test.ts`、四個 E2E 檔（`no-cjk`、i18n `scoreboard`、`data-pending`、`scoreboard-binding`）、核心 `rules.ts`／`types.ts`，**另有核心 `reducer.ts`**（第 37 行 `createInitialState` 的 `isFirstServiceOfGame: isDoubles`）。以 `git grep ... 2d891585` 對照，propose 時的結果與現況**逐檔逐筆相同**，差異僅是 tasks 1.2 的文字漏列 `reducer.ts`（本來就是 design D2 要改的檔案），非現況變動，不阻擋。既有測試檔變動清單的 5 處仍在原位：`rules.test.ts` 第 5、86 行（`singlesInitial`、`doublesPlaying`）與第 151、173 行（兩個 `const state: ScoreboardState`）；`useScoreboardStore.test.tsx` 第 141 行起的 `m1Seed`。
+- ④ `DO_NOT_TRACK=1 openspec validate add-rally-scoring-mode --strict`：valid。
+
+### apply 期間的待決事項
+
+- **`ServeIndicator.tsx` 第 10 行的過時註解**（B 組 Stage 2 Minor；verify S2 已修正，見「Verify 處置紀錄」）：`showServerNumber` 的行尾註解仍寫「雙打才顯示」，本 change 後呼叫端條件為「雙打且發球得分制」。該檔不在 proposal Impact 與 B 組範圍內，apply 期間不改；建議 coordinator 決定是否於 verify 時納入範圍（只動註解）或留給後續 change。
+- **封存後主 spec 的「三個控制項」計數敘述**（Final Code Review Minor 1；verify W2 已改為 MODIFIED，見「Verify 處置紀錄」）：本 change 以 ADDED 新增「計分方式的設定控制項」「加入計分方式後的版面」，未 MODIFIED 主 spec `scoreboard` 的「RWD 排版」（現行第 123、164 行「三個控制項…」）與「賽前設定與階段鎖定」（第 283、291 行「這三個 action」「三個控制項 MUST 各有 aria-label」）。與實作不衝突，但封存後計數會過時。請 coordinator 於 9.8 verify 決定是否改為 MODIFIED（改成「四個控制項」或不寫數量），或留給後續 change。
+- **E2E「不出現換發提示」的負向斷言偏弱**（Final Code Review Minor 2）：`tests/e2e/specs/scoreboard.spec.ts` 約第 551～554 行在確認比分與發球指示之後才做 `toHaveCount(0)`，提示與比分同一次 commit 渲染，風險低；單元層由 `deriveRallyFeedback` 的分數判斷保護。記為已知限制。
+- **`TeamPanel.test.tsx` 的 `buildState` 刻意組出不一致狀態**（Final Code Review Minor 3）：以發球得分制起手狀態覆寫 `scoringMode: "rally"`，`serverNumber` 仍為 2，用來證明元件依計分方式而非 `serverNumber` 決定是否顯示編號；測試意圖成立，未改。
+
+## Verify 處置紀錄
+
+verify 第 1 輪結果 0 CRITICAL／2 WARNING／3 SUGGESTION，coordinator 裁決五條全部修正。
+
+| 編號 | 等級 | 原文摘要 | 處置 |
+|---|---|---|---|
+| W1 | WARNING | delta MODIFIED「計分規則 — Traditional Side-Out」的實作位置仍寫 `nextjs-pickball/lib/scoreboard/{rules,reducer}.ts`，違反主 spec `pickball-core`「既有規格中舊模組路徑的對照」：MODIFIED 改寫引用舊路徑的 Requirement 時 MUST 同步改為新位置 | 修正：實作位置改為 `packages/pickball-core/src/scoreboard/rules.ts` 與 `reducer.ts`，驗收錨點不動；以 openspec validator 的本文擷取規則重新量測，D9 由「638」改為「652」（`cdd510e1`） |
+| W2 | WARNING | 主 spec「RWD 排版」「賽前設定與階段鎖定」仍寫「三個控制項」，封存後與 ADDED「加入計分方式後的版面」矛盾 | 修正：以腳本從主 spec 整段複製「RWD 排版」（8 個 Scenario）、「賽前設定與階段鎖定」（14 個）、「計分板英文語系呈現」（8 個）為 MODIFIED，只改計數相關文字並補列計分方式。逐行比對的差異行（主 spec 行號）：RWD 123、164、167；賽前設定 283、285、291、295、299、378、391、400、401；英文 924、925。既有測試名稱錨點一律不改（含「比賽開始後三個賽前設定控制項皆為 disabled」），只在其後追加計分方式的另一個錨點。test-plan 補三條 MODIFIED 的對應表，D9 補記長度（`a85434e5`）。Spec Reviewer（sonnet）✅ PASS |
+| S1 | SUGGESTION | tasks 1.2 ③ 的清單漏列核心 `reducer.ts` | 修正：清單後補「核心 `reducer.ts`（漏列，查證結果見 design Open Questions 1.2 ③）」（`498b6f32`） |
+| S2 | SUGGESTION | `ServeIndicator.tsx:10` 註解「雙打才顯示」過時（呼叫端條件為雙打且發球得分制） | 修正：改為「由呼叫端決定：雙打且發球得分制才顯示」（`ed309ed8`）。此檔不在 proposal Impact，屬 verify 擴大範圍；只改註解，TDD 不適用 |
+| S3 | SUGGESTION | 計分方式下拉 `position="popper"` 沒有對應 Scenario 與測試；既有 E2E 只測比賽形式與先發球方 | 修正：新增 E2E test「計分方式下拉展開時不被 navbar 遮擋」（`d441b895`，既有 test 與巢狀 helper 未改，量測手法相同）；delta「計分方式的設定控制項」補同名 Scenario，test-plan、environment、tasks 的 `--list` 預期改為 1095（＋37），既有測試檔變動清單改為新增 7 個 test（`1985c129`）。E2E 驗收（合併前 gate），未執行；`--list` 1095 tests in 53 files。Stage 1（sonnet）✅ PASS；Stage 2（opus）✅ PASS（Minor 2 項未改：click 鏈拆三行的風格、註解「第三個下拉」只在獨立計分板成立） |
+
+verify 第 2 輪結果 0 CRITICAL／0 WARNING／1 SUGGESTION。
+
+| 編號 | 等級 | 原文摘要 | 處置 |
+|---|---|---|---|
+| S1（第 2 輪） | SUGGESTION | `test-plan.md:112` 的 Scenario 欄寫「比賽開始後鎖定設定（計分方式部分）」，delta 與主 spec 沒有此名稱；該 test 實際掛在 Scenario「目標分數控制項於比賽中為 disabled」的驗收 | 修正：Scenario 欄改為「目標分數控制項於比賽中為 disabled（計分方式部分）」。只改文件；改後剩餘項目皆已在本紀錄或 Open Questions，依 verify 規則提前收斂，不再跑第 3 輪 |
+
+verify 各輪：0／2／3 → 0／0／1 → 收斂。

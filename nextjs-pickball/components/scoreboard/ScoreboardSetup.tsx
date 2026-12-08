@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Maximize, Minimize } from "lucide-react";
 import { nextRadioIndex } from "@/lib/scoreboard/radio-navigation";
 import { MATCHMAKER_ROUTE } from "@/lib/matchmaker/section-nav";
-import type { Mode, Team, TargetScore } from "@pickball/core/scoreboard/types";
+import type { Mode, ScoringMode, Team, TargetScore } from "@pickball/core/scoreboard/types";
 
 // 2026 USA Pickleball 的三種官方分制，皆為 win by 2
 const TARGET_SCORE_OPTIONS = [11, 15, 21] as const;
@@ -23,22 +23,24 @@ interface ScoreboardSetupProps {
 	mode: Mode;
 	firstServer: Team;
 	targetScore: TargetScore;
+	scoringMode: ScoringMode;
 	locked: boolean;
 	isFocusMode: boolean;
 	// 綁定對戰場次時（matchId !== null）設定列改為唯讀目標分數 + 場地標示 + 返回對戰，
-	// 不渲染比賽形式下拉與目標分數 radiogroup。
+	// 不渲染比賽形式與計分方式下拉、目標分數 radiogroup。
 	matchId: string | null;
 	// 綁定模式下顯示的場地標示來源；null 時不渲染場地標示（見 courtNumber 為 null 時
 	// 的呈現決策：與其顯示「場地 -」等佔位文字誤導使用者，不如乾脆不顯示這塊）。
 	courtNumber: number | null;
 	onModeChange: (mode: Mode) => void;
 	onFirstServerChange: (team: Team) => void;
+	onScoringModeChange: (scoringMode: ScoringMode) => void;
 	onTargetScoreChange: (targetScore: TargetScore) => void;
 	onToggleFocus: () => void;
 }
 
-// 頂部設定列：mode、firstServer 兩個 Select 與 targetScore radiogroup，比賽中三者皆為
-// disabled（賽中變更設定會使已累積的分數失去意義，見 scoreboard spec）；右側專注模式按鈕。
+// 頂部設定列：mode、firstServer、scoringMode 三個 Select 與 targetScore radiogroup，
+// 比賽中四者皆為 disabled（賽中變更設定會使已累積的分數失去意義，見 scoreboard spec）；右側專注模式按鈕。
 // targetScore 以 role="radio" on button 實作而非 Radix ToggleGroup，因此自行補上 WAI-ARIA
 // APG radio group pattern 的 roving tabindex 與方向鍵導覽（見下方 onKeyDown 與
 // lib/scoreboard/radio-navigation.ts）：Tab 進入群組落在選中項，方向鍵在選項間移動並選取。
@@ -50,12 +52,14 @@ export function ScoreboardSetup({
 	mode,
 	firstServer,
 	targetScore,
+	scoringMode,
 	locked,
 	isFocusMode,
 	matchId,
 	courtNumber,
 	onModeChange,
 	onFirstServerChange,
+	onScoringModeChange,
 	onTargetScoreChange,
 	onToggleFocus,
 }: ScoreboardSetupProps) {
@@ -127,6 +131,23 @@ export function ScoreboardSetup({
 					<SelectItem value="them">{t("setup.firstServerThem")}</SelectItem>
 				</SelectContent>
 			</Select>
+			{/* 同一輪各場地須用相同計分方式，回填的比分才可比，故單一場地不提供切換，只在獨立計分板渲染 */}
+			{!isBound && (
+				<Select
+					value={scoringMode}
+					onValueChange={(v) => onScoringModeChange(v as ScoringMode)}
+					disabled={locked}
+				>
+					<SelectTrigger className="w-28" aria-label={t("setup.scoringModeLabel")}>
+						<SelectValue />
+					</SelectTrigger>
+					{/* 同上：避免選到第二項時面板上移被 navbar 遮擋 */}
+					<SelectContent position="popper">
+						<SelectItem value="sideOut">{t("setup.scoringSideOut")}</SelectItem>
+						<SelectItem value="rally">{t("setup.scoringRally")}</SelectItem>
+					</SelectContent>
+				</Select>
+			)}
 			{isBound ? (
 				// 唯讀文字取代 radiogroup：disabled 的互動控制項會暗示「這裡本來可以改」，
 				// 但綁定模式下永遠不會解鎖，唯讀文字才誠實

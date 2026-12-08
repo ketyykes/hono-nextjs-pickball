@@ -61,6 +61,51 @@ describe("storage", () => {
 		expect(loaded?.history).toHaveLength(1);
 	});
 
+	it("舊版資料缺 scoringMode 時補為 sideOut 且不清除 key", () => {
+		// 模擬計分方式欄位加入前寫入的資料：欄位皆合法，但沒有 scoringMode
+		const legacyState = {
+			mode: "doubles",
+			scores: { us: 7, them: 5 },
+			servingTeam: "us",
+			serverNumber: 1,
+			isFirstServiceOfGame: false,
+			history: [{ type: "RALLY_WON", winner: "us" }],
+			status: "playing",
+			winner: null,
+			firstServer: "us",
+			targetScore: 11,
+		};
+		localStorage.setItem(STORAGE_KEY, JSON.stringify(legacyState));
+
+		const loaded = readScoreboard();
+
+		expect(loaded).toMatchObject({ scoringMode: "sideOut", scores: { us: 7, them: 5 } });
+		// 舊資料不得被清除——否則使用者進行中的比賽會在重整後歸零
+		expect(localStorage.getItem(STORAGE_KEY)).not.toBeNull();
+	});
+
+	it("scoringMode 為未知值時 read 回 null 並清 key", () => {
+		const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+		const corrupted = {
+			mode: "doubles",
+			scores: { us: 7, them: 5 },
+			servingTeam: "us",
+			serverNumber: 1,
+			isFirstServiceOfGame: false,
+			history: [],
+			status: "playing",
+			winner: null,
+			firstServer: "us",
+			targetScore: 11,
+			scoringMode: "freeze",
+		};
+		localStorage.setItem(STORAGE_KEY, JSON.stringify(corrupted));
+
+		expect(readScoreboard()).toBeNull();
+		expect(localStorage.getItem(STORAGE_KEY)).toBeNull();
+		warnSpy.mockRestore();
+	});
+
 	it("舊版資料缺 matchId 時補為 null 且不清除 key", () => {
 		// 模擬本次變更前寫入的資料：欄位皆合法，但沒有 matchId
 		const legacyState = {

@@ -297,3 +297,91 @@ describe("scoreboardReducer — HYDRATE", () => {
 		expect(next.scores).toEqual({ us: 3, them: 2 });
 	});
 });
+
+describe("scoreboardReducer — 落地得分制", () => {
+	it("落地得分制雙打起手為發球員 1 且沒有 0-0-2", () => {
+		const state = createInitialState({ mode: "doubles", scoringMode: "rally" });
+		expect(state.serverNumber).toBe(1);
+		expect(state.isFirstServiceOfGame).toBe(false);
+	});
+
+	it("落地得分制：接發方取得致勝分時比賽結束", () => {
+		const state: ScoreboardState = {
+			...createInitialState({ mode: "singles", firstServer: "them", scoringMode: "rally" }),
+			scores: { us: 10, them: 9 },
+			status: "playing",
+		};
+		const next = scoreboardReducer(state, { type: "RALLY_WON", winner: "us" });
+		expect(next.scores).toEqual({ us: 11, them: 9 });
+		expect(next.status).toBe("finished");
+		expect(next.winner).toBe("us");
+		expect(next.servingTeam).toBe("us");
+	});
+});
+
+describe("scoreboardReducer — SET_SCORING_MODE", () => {
+	it("setup 階段可切換計分方式並重建起手狀態", () => {
+		const state = createInitialState({ mode: "doubles", firstServer: "them", targetScore: 15 });
+		const rally = scoreboardReducer(state, { type: "SET_SCORING_MODE", scoringMode: "rally" });
+		expect(rally.scoringMode).toBe("rally");
+		expect(rally.serverNumber).toBe(1);
+		expect(rally.isFirstServiceOfGame).toBe(false);
+
+		const back = scoreboardReducer(rally, { type: "SET_SCORING_MODE", scoringMode: "sideOut" });
+		expect(back.scoringMode).toBe("sideOut");
+		expect(back.serverNumber).toBe(2);
+		expect(back.isFirstServiceOfGame).toBe(true);
+		expect(back.mode).toBe("doubles");
+		expect(back.firstServer).toBe("them");
+		expect(back.targetScore).toBe(15);
+	});
+
+	it("playing 與 finished 階段忽略 SET_SCORING_MODE", () => {
+		const base = createInitialState();
+		const playing: ScoreboardState = { ...base, status: "playing", scores: { us: 3, them: 2 } };
+		const finished: ScoreboardState = {
+			...base,
+			status: "finished",
+			scores: { us: 11, them: 5 },
+			winner: "us",
+		};
+		const action = { type: "SET_SCORING_MODE", scoringMode: "rally" } as const;
+		expect(scoreboardReducer(playing, action)).toBe(playing);
+		expect(scoreboardReducer(finished, action)).toBe(finished);
+	});
+
+	it("綁定對戰場次時任何階段都忽略 SET_SCORING_MODE", () => {
+		const bound = createInitialState({ matchId: "m1" });
+		const next = scoreboardReducer(bound, { type: "SET_SCORING_MODE", scoringMode: "rally" });
+		expect(next).toBe(bound);
+	});
+
+	it("落地得分制下 Undo 與重置後仍為落地得分制", () => {
+		let state = createInitialState({ mode: "singles", scoringMode: "rally" });
+		state = scoreboardReducer(state, { type: "RALLY_WON", winner: "us" });
+		state = scoreboardReducer(state, { type: "RALLY_WON", winner: "them" });
+		const afterTwo = state;
+		state = scoreboardReducer(state, { type: "RALLY_WON", winner: "them" });
+
+		const undone = scoreboardReducer(state, { type: "UNDO" });
+		expect(undone.scoringMode).toBe("rally");
+		expect(undone.scores).toEqual(afterTwo.scores);
+		expect(undone.servingTeam).toBe(afterTwo.servingTeam);
+		expect(undone).toEqual(afterTwo);
+
+		const reset = scoreboardReducer(state, { type: "RESET" });
+		expect(reset.scoringMode).toBe("rally");
+		expect(reset.scores).toEqual({ us: 0, them: 0 });
+		expect(reset.status).toBe("setup");
+	});
+
+	it("變更比賽形式、先發球方或目標分數時保留計分方式", () => {
+		let state = createInitialState({ scoringMode: "rally" });
+		state = scoreboardReducer(state, { type: "SET_MODE", mode: "singles" });
+		expect(state.scoringMode).toBe("rally");
+		state = scoreboardReducer(state, { type: "SET_FIRST_SERVER", team: "them" });
+		expect(state.scoringMode).toBe("rally");
+		state = scoreboardReducer(state, { type: "SET_TARGET_SCORE", targetScore: 21 });
+		expect(state.scoringMode).toBe("rally");
+	});
+});

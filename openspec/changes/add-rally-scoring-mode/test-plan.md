@@ -42,6 +42,7 @@
 | 綁定對戰場次時不顯示計分方式下拉 | 綁定對戰場次時不顯示 | `matchId: "m1"` → 查無名稱「計分方式」的控制項 | regression guard：現況本來就沒有 | unit |
 | 落地得分制下接發方贏球直接得分並取得發球權 | 選擇落地得分後依落地得分制計分 | `/scoreboard` 選「落地得分」，按對方贏球 → 對方 1 分、發球指示在對方面板、無 Side Out 提示 | E2E 驗收（合併前 gate） | e2e |
 | 計分方式在比賽開始後鎖定且重置後保留 | 比賽開始後鎖定、重置後保留 | 選「落地得分」打一球 → 下拉 disabled；確認重置 → 可操作且值仍為「落地得分」 | E2E 驗收（合併前 gate） | e2e |
+| 計分方式下拉展開時不被 navbar 遮擋 | 計分方式下拉展開時不被 navbar 遮擋 | 1280x800、先選第二項「落地得分」再展開 → `expect.poll` 量 listbox top − navbar bottom ≥ 0（verify 補） | E2E 驗收（合併前 gate） | e2e |
 
 ### Requirement: 落地得分制的發球指示與提示
 
@@ -93,6 +94,32 @@
 |-----------|----------|-----------|-----------|------|
 | `rules.test.ts`、`reducer.test.ts` 的全部既有 it（不改斷言） | 該 Requirement 的 11 個既有 Scenario | 兩檔既有 it 在每個 GREEN 之後全綠、數量不減 | regression guard：預設值為發球得分制，既有行為不得改變 | unit |
 
+### Requirement: RWD 排版（MODIFIED）
+
+只把「三個控制項」的計數敘述改為未綁定時的設定控制項組成（verify W2），8 個 Scenario 與其驗收錨點不變；加入計分方式後的版面另由「加入計分方式後的版面」的 E2E 驗收。
+
+| Test name | Scenario | Assertion | Why first | Tier |
+|-----------|----------|-----------|-----------|------|
+| 該 Requirement 既有驗收錨點的全部 test／it（不改） | 該 Requirement 的 8 個既有 Scenario | 合併前 gate 全瀏覽器全綠（含「多 viewport 零捲動：整頁不可垂直捲動且核心按鈕完整可見」「面板內容不得貼齊邊界：底部餘量須保留安全值」） | regression guard：只改計數文字，行為不變 | e2e |
+
+### Requirement: 賽前設定與階段鎖定（MODIFIED）
+
+只改計數相關文字並補列計分方式（aria-label、popper、RESET 保留清單；verify W2），14 個 Scenario 與其驗收錨點不變；計分方式本身的設定與鎖定由「計分方式設定與階段鎖定」「計分方式的設定控制項」驗收。
+
+| Test name | Scenario | Assertion | Why first | Tier |
+|-----------|----------|-----------|-----------|------|
+| `reducer.test.ts`、`radio-navigation.test.ts` 與 `scoreboard.spec.ts`、`scoreboard-binding.spec.ts` 中該 Requirement 既有錨點的全部 it／test（不改） | 該 Requirement 的 14 個既有 Scenario | 單元測試全綠；E2E 於合併前 gate 全綠 | regression guard：只改計數文字，行為不變 | unit／e2e |
+| 計分方式在比賽開始後鎖定且重置後保留 | 目標分數控制項於比賽中為 disabled（計分方式部分） | 見「計分方式的設定控制項」 | E2E 驗收（合併前 gate） | e2e |
+
+### Requirement: 計分板英文語系呈現（MODIFIED）
+
+只在「英文設定列」的 accessible name 清單補「Scoring」（verify W2），8 個 Scenario 與其驗收錨點不變。
+
+| Test name | Scenario | Assertion | Why first | Tier |
+|-----------|----------|-----------|-----------|------|
+| 英文語系的設定列控制項與綁定模式標示為英文 | 英文設定列 | 既有斷言不改 | regression guard | unit |
+| 英文計分方式下拉的名稱為 Scoring | 英文設定列（計分方式部分） | 見「落地得分制的英文呈現」 | 已於 tasks 5.1 寫成（真紅燈）；此處只是補錨點 | unit |
+
 ## scoreboard-recording
 
 ### Requirement: 比分字幕檔（MODIFIED）
@@ -108,7 +135,7 @@
 |---|---|---|
 | 翻譯檔 key 一致 | `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball test --run i18n/` | 全綠（`messages.test.ts`、寫死漢字守門） |
 | delta 驗收錨點 | delta 中每個 it／test 名稱以 `git grep -cF` 在對應測試檔各恰 1 次 | 皆為 1 |
-| E2E 載入 | `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball exec playwright test --list` | 1.1 的總數 ＋32（`specs/` 6 個 × 5 個 project＋`i18n/` 2 個），檔數不變 |
+| E2E 載入 | `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball exec playwright test --list` | 1.1 的總數 ＋37（`specs/` 7 個 × 5 個 project＋`i18n/` 2 個；第 7 個為 verify 補的「計分方式下拉展開時不被 navbar 遮擋」），檔數不變（1095 tests in 53 files） |
 
 ---
 

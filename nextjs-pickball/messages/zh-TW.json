@@ -40,6 +40,7 @@
     "missingPlayer": "已離開名單",
     "panel": {
       "targetScore": "{targetScore} 分制",
+      "targetScoreRally": "落地 {targetScore} 分制",
       "scoreLabel": "{team, select, us {我方} other {對方}}目前 {score} 分",
       "winRallyLabel": "{team, select, us {我方} other {對方}}贏這一球，當前 {score} 分",
       "winRally": "贏這球 +"
@@ -88,6 +89,9 @@
       "firstServerLabel": "先發球方",
       "firstServerUs": "先發：我方",
       "firstServerThem": "先發：對方",
+      "scoringModeLabel": "計分方式",
+      "scoringSideOut": "發球得分",
+      "scoringRally": "落地得分",
       "roundTargetScore": "本輪 {targetScore} 分制",
       "targetScoreLabel": "目標分數",
       "backToMatchmaker": "返回對戰"

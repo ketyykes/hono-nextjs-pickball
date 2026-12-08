@@ -11,12 +11,14 @@ function buildProps(overrides: Partial<React.ComponentProps<typeof ScoreboardSet
 		mode: "doubles" as const,
 		firstServer: "us" as const,
 		targetScore: 11 as const,
+		scoringMode: "sideOut" as const,
 		locked: false,
 		isFocusMode: false,
 		matchId: null,
 		courtNumber: null,
 		onModeChange: vi.fn(),
 		onFirstServerChange: vi.fn(),
+		onScoringModeChange: vi.fn(),
 		onTargetScoreChange: vi.fn(),
 		onToggleFocus: vi.fn(),
 		...overrides,
@@ -81,5 +83,12 @@ describe("ScoreboardSetup 英文語系", () => {
 		expect(screen.getByRole("combobox", { name: "先發球方" })).toBeTruthy();
 		expect(screen.getByRole("radiogroup", { name: "目標分數" })).toBeTruthy();
 		expect(screen.getByRole("button", { name: "進入專注模式" })).toBeTruthy();
+	});
+
+	it("英文計分方式下拉的名稱為 Scoring", () => {
+		setTestLocale("en");
+		render(<ScoreboardSetup {...buildProps()} />);
+		const select = screen.getByRole("combobox", { name: "Scoring" });
+		expect(select.textContent).toContain("Side-out");
 	});
 });

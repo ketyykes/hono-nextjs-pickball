@@ -152,6 +152,7 @@ describe("useScoreboardStore", () => {
 			matchId: "m1",
 			courtNumber: null,
 			teamPlayers: null,
+			scoringMode: "sideOut" as const,
 		};
 		writeMatchSlot(m1Seed);
 

@@ -28,6 +28,17 @@ export function applyRallyResult(
 	state: ScoreboardState,
 	rallyWinner: Team,
 ): ScoreboardState {
+	// 落地得分制：贏球方一律 +1 並保有／取得發球權；沒有第二發球員，serverNumber 恆為 1，
+	// 讓字幕與提示讀到的發球員編號不會是殘留的錯值
+	if (state.scoringMode === "rally") {
+		return {
+			...state,
+			scores: { ...state.scores, [rallyWinner]: state.scores[rallyWinner] + 1 },
+			servingTeam: rallyWinner,
+			serverNumber: 1,
+			isFirstServiceOfGame: false,
+		};
+	}
 	// 發球方贏 → 該方 +1
 	if (rallyWinner === state.servingTeam) {
 		return {
