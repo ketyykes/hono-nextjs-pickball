@@ -42,9 +42,9 @@
 
 #### Scenario: 未授權與其他失敗
 
-- **WHEN** 分別讓 version 0 的 PUT 回 401、GET 回 401、GET 失敗、對齊的 PUT 失敗、version 0 的 PUT 被拒絕（`rejected`）
-- **THEN** 前兩者結果為 `"unauthorized"`，後三者為 `"failed"`
-- **驗收**：`nextjs-pickball/lib/matchmaker/remote-slot-entry.test.ts`，it 名稱「任一步驟未授權時回報未授權，其他失敗回報失敗」
+- **WHEN** 分別讓 version 0 的 PUT 回 401、GET 回 401、對齊的 PUT 回 401、GET 失敗、GET 成功但沒有內容、對齊的 PUT 失敗、version 0 的 PUT 被拒絕（`rejected`）
+- **THEN** 前三者結果為 `"unauthorized"`，後四者為 `"failed"`；GET 沒有內容時不發出對齊的 PUT
+- **驗收**：`nextjs-pickball/lib/matchmaker/remote-slot-entry.test.ts`，it 名稱「任一步驟未授權時回報未授權，其他失敗回報失敗」與「對齊寫入未授權時回報未授權，讀回結果缺少內容時回報失敗」
 
 #### Scenario: 場地卡片對齊後才導向
 
