@@ -1045,4 +1045,88 @@ describe("useScoreboardStore 對齊本輪設定", () => {
 		await waitFor(() => expect(callsTo(SLOT_PATH, "PUT")).toHaveLength(1));
 		await waitFor(() => expect(result.current[3]).toBe("synced"));
 	});
+
+	// regression guard：行為已存在（讀取器層級已測，這裡釘 hook 接線），加入即綠
+	it("regression guard：雲端綁定場次的回合 GET 回 401 時呼叫 session.refresh", async () => {
+		const refresh = vi.fn();
+		vi.mocked(useSession).mockReturnValue({ ...loggedIn, refresh });
+		fetchMock.mockImplementation((input, init) => {
+			const path = String(input);
+			if (path === SLOT_PATH && init?.method === "PUT") {
+				return Promise.resolve(jsonResponse({ data: setupSlot("m1"), version: 5 }));
+			}
+			if (path === SLOT_PATH) {
+				return Promise.resolve(jsonResponse({ data: setupSlot("m1"), version: 4 }));
+			}
+			if (path === ROUND_PATH) {
+				return Promise.resolve(jsonResponse({}, 401));
+			}
+			return Promise.reject(new Error(`unexpected fetch ${path}`));
+		});
+
+		const { result } = renderHook(() => useScoreboardStore("m1"));
+
+		// 先確認回合 GET 確實發出，否則 refresh 未被呼叫的斷言沒有鑑別力
+		await waitFor(() => expect(callsTo(ROUND_PATH, "GET")).toHaveLength(1));
+		await waitFor(() => expect(refresh).toHaveBeenCalledTimes(1));
+		await settle();
+		expect(refresh).toHaveBeenCalledTimes(1);
+		expect(callsTo(SLOT_PATH, "PUT")).toHaveLength(0);
+		expect(result.current[0].targetScore).toBe(11);
+	});
+
+	// regression guard：行為已存在（讀取器以世代 dispose），加入即綠
+	it("regression guard：換帳號後前一帳號在途的雲端回合讀取不套用", async () => {
+		const userA = { ...loggedIn, user: { id: "user-a", email: "a@example.com", name: "A" } };
+		const userB = { ...loggedIn, user: { id: "user-b", email: "b@example.com", name: "B" } };
+		vi.mocked(useSession).mockReturnValue(userA);
+		function requestUser(init: RequestInit | undefined): string | null {
+			return new Headers(init?.headers).get("X-Expected-User-Id");
+		}
+		let releaseRoundA: (response: Response) => void = () => {};
+		fetchMock.mockImplementation((input, init) => {
+			const path = String(input);
+			if (path === SLOT_PATH && init?.method === "PUT") {
+				return Promise.resolve(jsonResponse({ data: setupSlot("m1"), version: 5 }));
+			}
+			if (path === SLOT_PATH) {
+				return Promise.resolve(jsonResponse({ data: setupSlot("m1"), version: 4 }));
+			}
+			if (path === ROUND_PATH) {
+				if (requestUser(init) === "user-a") {
+					return new Promise<Response>((resolve) => {
+						releaseRoundA = resolve;
+					});
+				}
+				return Promise.resolve(jsonResponse({ data: null, version: 0 }));
+			}
+			return Promise.reject(new Error(`unexpected fetch ${path}`));
+		});
+
+		const { result, rerender } = renderHook(() => useScoreboardStore("m1"));
+		await waitFor(() => expect(result.current[2]).toBe("bound"));
+		// user-a 的回合讀取在換帳號前已發出且仍在途
+		await waitFor(() => expect(callsTo(ROUND_PATH, "GET")).toHaveLength(1));
+		expect(requestUser(callsTo(ROUND_PATH, "GET")[0][1])).toBe("user-a");
+
+		vi.mocked(useSession).mockReturnValue(userB);
+		rerender();
+		await waitFor(() => expect(callsTo(ROUND_PATH, "GET")).toHaveLength(2));
+		expect(requestUser(callsTo(ROUND_PATH, "GET")[1][1])).toBe("user-b");
+		await waitFor(() => expect(result.current[2]).toBe("bound"));
+
+		// 換帳號之後 user-a 的讀取才完成
+		await act(async () => {
+			releaseRoundA(jsonResponse({ data: makeRound(["m1"], 15, "rally"), version: 2 }));
+			await new Promise((resolve) => setTimeout(resolve, 20));
+		});
+		await settle();
+
+		expect(result.current[0].targetScore).toBe(11);
+		expect(result.current[0].scoringMode).toBe("sideOut");
+		for (const [, init] of callsTo(SLOT_PATH, "PUT")) {
+			const body = JSON.parse(String(init?.body));
+			expect(body.data.targetScore).not.toBe(15);
+		}
+	});
 });
