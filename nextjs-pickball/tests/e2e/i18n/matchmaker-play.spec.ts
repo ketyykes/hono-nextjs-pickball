@@ -284,7 +284,7 @@ test.describe("英文對戰頁與參賽者頁", () => {
 
 		const roundText = en.scoreboard.setup.roundTargetScoreRally.replace("{targetScore}", "11");
 		await expect(page.getByText(roundText)).toBeVisible();
-		const bodyText = await page.locator("body").innerText();
-		expect(bodyText, "英文計分板頁面不應含中日韓字元").not.toMatch(CJK_PATTERN);
+		// header 內的語系切換鈕帶「繁體中文」，故只掃 main
+		await expectNoCjk(page.getByRole("main"), "計分板 main");
 	});
 });
