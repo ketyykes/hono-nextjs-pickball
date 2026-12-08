@@ -49,14 +49,14 @@
 #### Scenario: 場地卡片對齊後才導向
 
 - **GIVEN** 已登入；version 0 的 PUT 回 409，GET 回 version 2、設定與該輪不同的 `"setup"` 分槽，第二次 PUT 成功
-- **WHEN** 按下「繼續計分」
+- **WHEN** 按下該場的計分板入口
 - **THEN** PUT 共兩次且第二次帶 version 2，之後才以 `/scoreboard?match=<id>` 導向
 - **驗收**：`nextjs-pickball/components/matchmaker/CourtCard.test.tsx`，it 名稱「雲端分槽已存在且尚未開打時對齊該輪設定後才導向」
 
 #### Scenario: 對齊失敗時不導向
 
 - **GIVEN** 已登入；version 0 的 PUT 回 409，GET 失敗
-- **WHEN** 按下「繼續計分」
+- **WHEN** 按下該場的計分板入口
 - **THEN** 顯示「無法建立計分板，請稍後再試」，沒有導向
 - **驗收**：`nextjs-pickball/components/matchmaker/CourtCard.test.tsx`，it 名稱「雲端對齊分槽失敗時不導向並提示」
 

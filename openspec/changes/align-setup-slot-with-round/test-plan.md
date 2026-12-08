@@ -37,7 +37,7 @@
 | 分槽已不存在時仍可導向由計分板頁說明失效 | 分槽已不存在時仍可導向 | PUT① `conflict`；GET 回 `{ data: null, version: 0 }` → `"ready"`、`putRemoteSlot` 1 次 | **真紅燈** | unit |
 | 對齊寫入遇到版本衝突時仍可導向 | 對齊寫入遇到版本衝突 | PUT① `conflict`；GET 回需對齊的槽；PUT② `conflict` → `"ready"` | **真紅燈** | unit |
 | 任一步驟未授權時回報未授權，其他失敗回報失敗 | 未授權與其他失敗 | PUT① `unauthorized` → `"unauthorized"`；GET `unauthorized` → `"unauthorized"`；GET `failed` → `"failed"`；PUT② `failed` → `"failed"`；PUT① `rejected` → `"failed"` | **真紅燈** | unit |
-| 雲端分槽已存在且尚未開打時對齊該輪設定後才導向 | 場地卡片對齊後才導向 | 已登入；`putRemoteSlot` 依序回 `conflict`、`ok`；`fetchRemoteSlot` 回 version 2、設定不同的 `setup` 槽；點「繼續計分」→ `putRemoteSlot` 共 2 次、第二次 version 2；`remoteNavigate` 以 `/scoreboard?match=<id>` 被呼叫 1 次 | **真紅燈**：現況 409 後直接導向、只有 1 次 PUT | unit |
+| 雲端分槽已存在且尚未開打時對齊該輪設定後才導向 | 場地卡片對齊後才導向 | 已登入；`putRemoteSlot` 依序回 `conflict`、`ok`；`fetchRemoteSlot` 回 version 2、設定不同的 `setup` 槽；點該場的計分板入口 → `putRemoteSlot` 共 2 次、第二次 version 2；`remoteNavigate` 以 `/scoreboard?match=<id>` 被呼叫 1 次 | **真紅燈**：現況 409 後直接導向、只有 1 次 PUT | unit |
 | 雲端對齊分槽失敗時不導向並提示 | 對齊失敗時不導向 | `putRemoteSlot` 回 `conflict`、`fetchRemoteSlot` 回 `failed` → 顯示「無法建立計分板，請稍後再試」；`remoteNavigate` 未被呼叫 | **真紅燈**：現況直接導向 | unit |
 | 登入時進過計分板但未開打的場次改了本輪設定後再進入採用新設定 | 登入時改設定後再進入採用新設定 | 已登入：產生一輪 → 進第一場計分板 → 返回 → 改 15 分、落地得分並等同步完成 → 再進 → 設定列含「本輪落地 15 分制」；以 API 讀該分槽 `targetScore` 15、`scoringMode` `"rally"`、`status` `"setup"` | E2E 驗收（合併前 gate） | e2e |
 
