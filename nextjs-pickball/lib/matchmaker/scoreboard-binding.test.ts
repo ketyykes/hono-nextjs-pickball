@@ -10,9 +10,11 @@ import {
 	isTargetScoreLocked,
 	clearDiscardedMatchSlots,
 } from "./scoreboard-binding";
+import * as bindingModule from "./scoreboard-binding";
 import { writeMatchSlot, readMatchSlot } from "../scoreboard/match-slots";
 import type { MatchSlots } from "../scoreboard/match-slots";
-import { createInitialState } from "@pickball/core/scoreboard/reducer";
+import { createInitialState, scoreboardReducer } from "@pickball/core/scoreboard/reducer";
+import type { Action, ScoreboardState } from "@pickball/core/scoreboard/types";
 import { submitScore } from "@pickball/core/matchmaker/round";
 import { resetMatchmakerData } from "./storage";
 import { STORAGE_KEY as SCOREBOARD_STORAGE_KEY } from "../scoreboard/storage";
@@ -969,4 +971,83 @@ describe("scoreboard-binding", () => {
 		expect(localStorage.getItem(SCOREBOARD_STORAGE_KEY)).toBe(JSON.stringify({ untouched: true }));
 	});
 
+	describe("依目前回合對齊綁定槽", () => {
+		// 函式尚未存在時以轉型取用，讓執行期失敗於「不是函式」而非型別錯誤。
+		const binding = bindingModule as unknown as {
+			alignSlotWithRound: (
+				existing: ScoreboardState,
+				round: Round | null,
+			) => (ScoreboardState & { matchId: string }) | null;
+			applySlotAction: (
+				state: ScoreboardState,
+				action: Action | { type: "ALIGN_WITH_ROUND"; round: Round },
+			) => ScoreboardState;
+		};
+
+		function makeBoundSlot(): ScoreboardState & { matchId: string } {
+			return {
+				...createInitialState({
+					targetScore: 11,
+					scoringMode: "sideOut",
+					mode: "doubles",
+					firstServer: "them",
+					matchId: "m1",
+				}),
+				matchId: "m1",
+			};
+		}
+
+		function makeRoundWithMatch(overrides: Partial<Round> = {}): Round {
+			return makeRound({
+				targetScore: 15,
+				scoringMode: "rally",
+				matches: [makeMatch({ id: "m1" })],
+				...overrides,
+			});
+		}
+
+		it("依目前回合對齊尚未開打的綁定槽", () => {
+			const aligned = binding.alignSlotWithRound(makeBoundSlot(), makeRoundWithMatch());
+
+			expect(aligned).not.toBeNull();
+			expect(aligned?.targetScore).toBe(15);
+			expect(aligned?.scoringMode).toBe("rally");
+			expect(aligned?.serverNumber).toBe(1);
+			expect(aligned?.firstServer).toBe("them");
+			expect(aligned?.matchId).toBe("m1");
+			expect(aligned?.status).toBe("setup");
+			expect(aligned?.scores).toEqual({ us: 0, them: 0 });
+		});
+
+		it("回合為空、槽未綁定、場次不在回合中、已開打或設定相同時不對齊", () => {
+			const slot = makeBoundSlot();
+			const round = makeRoundWithMatch();
+
+			expect(binding.alignSlotWithRound(slot, null)).toBeNull();
+			expect(binding.alignSlotWithRound({ ...slot, matchId: null }, round)).toBeNull();
+			expect(
+				binding.alignSlotWithRound(slot, makeRoundWithMatch({ matches: [makeMatch({ id: "other" })] })),
+			).toBeNull();
+			expect(binding.alignSlotWithRound({ ...slot, status: "playing" }, round)).toBeNull();
+			expect(
+				binding.alignSlotWithRound(slot, makeRoundWithMatch({ targetScore: 11, scoringMode: "sideOut" })),
+			).toBeNull();
+		});
+
+		it("對齊動作只在需要對齊時改變狀態，其餘動作交給計分板 reducer", () => {
+			const round = makeRoundWithMatch();
+			const align = { type: "ALIGN_WITH_ROUND" as const, round };
+			const playing: ScoreboardState = { ...makeBoundSlot(), status: "playing" };
+			const needsAlign = makeBoundSlot();
+			const rallyWon: Action = { type: "RALLY_WON", winner: "us" };
+
+			expect(binding.applySlotAction(playing, align)).toBe(playing);
+			expect(binding.applySlotAction(needsAlign, align)).toEqual(
+				binding.alignSlotWithRound(needsAlign, round),
+			);
+			expect(binding.applySlotAction(needsAlign, rallyWon)).toEqual(
+				scoreboardReducer(needsAlign, rallyWon),
+			);
+		});
+	});
 });
