@@ -823,6 +823,8 @@ describe("RoundControls", () => {
 		expect(onSettingsChange).toHaveBeenLastCalledWith(
 			expect.objectContaining({ scoringMode: "rally" }),
 		);
+		// focus 也 MUST 落在新選中的那一顆。
+		expect(document.activeElement?.textContent).toBe("落地得分");
 
 		// settings 由父層控制，換成落地得分後再按一次應循環回發球得分。
 		view.rerender(
@@ -834,6 +836,7 @@ describe("RoundControls", () => {
 		expect(onSettingsChange).toHaveBeenLastCalledWith(
 			expect.objectContaining({ scoringMode: "sideOut" }),
 		);
+		expect(document.activeElement?.textContent).toBe("發球得分");
 	});
 
 	it("本輪已開始計分時計分方式選擇器 disabled 並顯示鎖定原因", () => {
