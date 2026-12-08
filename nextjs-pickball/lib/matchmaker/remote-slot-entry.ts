@@ -1,5 +1,6 @@
 import type { ScoreboardState } from "@pickball/core/scoreboard/types";
 import { fetchRemoteSlot, putRemoteSlot } from "@/lib/sync/round-api";
+import type { RequestResult } from "@/lib/sync/api-client";
 import { alignSetupSlot } from "./scoreboard-binding";
 
 export type RemoteSlotEntryResult = "ready" | "unauthorized" | "failed";
@@ -38,6 +39,6 @@ export async function ensureRemoteMatchSlot(
 }
 
 // 非成功結果的對應：未授權要讓呼叫端刷新 session，其餘（含被拒絕）一律視為失敗
-function failureResult(kind: "unauthorized" | "rejected" | "failed" | "ok" | "conflict"): RemoteSlotEntryResult {
+function failureResult(kind: RequestResult<unknown>["kind"]): RemoteSlotEntryResult {
 	return kind === "unauthorized" ? "unauthorized" : "failed";
 }
