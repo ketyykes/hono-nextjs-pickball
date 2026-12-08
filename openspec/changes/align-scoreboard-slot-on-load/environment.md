@@ -39,13 +39,21 @@ python3 /Users/m2_24gb/Desktop/project/mini4wd/app/scripts/heavy.py --label next
   - 前端 lint：**0 errors／3 warnings**
   - `playwright test --list`：**1122 tests in 53 files**（propose 時實測）
   - `DO_NOT_TRACK=1 openspec validate --specs --strict`：**0 ERROR／161 WARNING**（propose 時實測；150 則為 Requirement 本文超過 500 字、11 則為 Purpose 佔位）
+- **apply 1.1 實測**（2026-12-09，分支起點 `main@18460d6b538817a47f4b005a1b3eda08e717e46c`，雙鎖、load < 20）：
+  - `pnpm install` 後 `git status --porcelain` 為空；`/tmp/lock-fast.sh`、`/tmp/heavy-lock.sh` 皆存在
+  - `pnpm test`：前端 **258 檔／1602 測試**、後端 **29／244**、核心 **13／36**，全綠（後端未出現 `listen EPERM`）
+  - 根目錄 `pnpm -r exec tsc --noEmit`、核心 `typecheck`、後端 `typecheck`：皆 exit 0
+  - 前端 lint：**0 errors／3 warnings**
+  - `playwright test --list`：**1122 tests in 53 files**（chromium、firefox、webkit、mobile-chrome、mobile-safari 各 194；i18n 89；user-data 51；recording 12）
+  - `DO_NOT_TRACK=1 openspec validate --specs --strict`：**0 ERROR／161 WARNING**
+  - 與 propose 基線完全相同，「完成後預期值」不需重算
 - **propose 時實測**：
   - `DO_NOT_TRACK=1 openspec validate align-scoreboard-slot-on-load --strict`：valid、0 issue
   - 各 ADDED Requirement 本文長度：match-stage「依目前回合判定綁定槽是否需要對齊」481；scoreboard「綁定場次的計分板頁重讀本輪設定的時機」489、「本機綁定場次的計分板頁對齊本輪設定」378、「雲端綁定場次的計分板頁對齊本輪設定」459（皆 ≤ 500）
   - MODIFIED 區塊（python 從主 spec 整段複製後比對）：match-stage「尚未開打的計分板槽對齊該輪設定」37 行對 37 行、1 行不同（本文 483 ≤ 500）；scoreboard「對戰場次綁定與失效處理」69 對 69、2 行不同；「登入時獨立計分板以雲端為準」167 對 168、1 行不同＋1 行新增；三個區塊尾端皆無 `---`
   - ADDED 的 Requirement 與 Scenario 標題和主 spec 既有標題無逐字重複；delta 內無重複標題
 - **完成後預期值**（相對於 1.1 的實測值，供 §7 對照）：前端 **＋1 檔／＋15 個 it**（§2 3、§3 5、§4 1、§5 6），後端與核心不變——以上述基線為準即 **259 檔／1617 測試**；`--list` **＋22**（`specs/` 4 個 × 5 個瀏覽器 project＋`user-data/` 2 個），即 **1144 tests in 53 files**；lint errors／warnings 不變；封存後 spec 警告數不多於 161。
-- **Initial commit hash**: `ce83ba7b3e8100a9a70e45e2f8fbdf5fc06dd46f`（propose 時 `main` HEAD；本 change 的 artifact commit 在其上，apply 1.1 以實際分支起點覆寫）
+- **Initial commit hash**: `18460d6b538817a47f4b005a1b3eda08e717e46c`（apply 1.1 確認的實際分支起點，含本 change 的 artifact commit；propose 時 `main` HEAD 為 `ce83ba7b3e8100a9a70e45e2f8fbdf5fc06dd46f`）
 - **Worktree path** (absolute): `/Users/m2_24gb/Desktop/project/nextjs-pickball`（主 repo，非 linked worktree）
 
 ## Teardown

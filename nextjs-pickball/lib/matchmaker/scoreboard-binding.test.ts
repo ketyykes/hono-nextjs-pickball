@@ -4,15 +4,19 @@ import {
 	buildMatchSlotSeed,
 	ensureMatchSlot,
 	alignSetupSlot,
+	alignSlotWithRound,
+	applySlotAction,
 	mapTeamScores,
 	collectFinishedSubmissions,
 	toSubmitScoreInput,
 	isTargetScoreLocked,
 	clearDiscardedMatchSlots,
 } from "./scoreboard-binding";
+import type { SlotAction } from "./scoreboard-binding";
 import { writeMatchSlot, readMatchSlot } from "../scoreboard/match-slots";
 import type { MatchSlots } from "../scoreboard/match-slots";
-import { createInitialState } from "@pickball/core/scoreboard/reducer";
+import { createInitialState, scoreboardReducer } from "@pickball/core/scoreboard/reducer";
+import type { Action, ScoreboardState } from "@pickball/core/scoreboard/types";
 import { submitScore } from "@pickball/core/matchmaker/round";
 import { resetMatchmakerData } from "./storage";
 import { STORAGE_KEY as SCOREBOARD_STORAGE_KEY } from "../scoreboard/storage";
@@ -969,4 +973,71 @@ describe("scoreboard-binding", () => {
 		expect(localStorage.getItem(SCOREBOARD_STORAGE_KEY)).toBe(JSON.stringify({ untouched: true }));
 	});
 
+	describe("依目前回合對齊綁定槽", () => {
+		function makeBoundSlot(): ScoreboardState & { matchId: string } {
+			return {
+				...createInitialState({
+					targetScore: 11,
+					scoringMode: "sideOut",
+					mode: "doubles",
+					firstServer: "them",
+					matchId: "m1",
+				}),
+				matchId: "m1",
+			};
+		}
+
+		function makeRoundWithMatch(overrides: Partial<Round> = {}): Round {
+			return makeRound({
+				targetScore: 15,
+				scoringMode: "rally",
+				matches: [makeMatch({ id: "m1" })],
+				...overrides,
+			});
+		}
+
+		it("依目前回合對齊尚未開打的綁定槽", () => {
+			const aligned = alignSlotWithRound(makeBoundSlot(), makeRoundWithMatch());
+
+			expect(aligned).not.toBeNull();
+			expect(aligned?.targetScore).toBe(15);
+			expect(aligned?.scoringMode).toBe("rally");
+			expect(aligned?.serverNumber).toBe(1);
+			expect(aligned?.firstServer).toBe("them");
+			expect(aligned?.matchId).toBe("m1");
+			expect(aligned?.status).toBe("setup");
+			expect(aligned?.scores).toEqual({ us: 0, them: 0 });
+		});
+
+		it("回合為空、槽未綁定、場次不在回合中、已開打或設定相同時不對齊", () => {
+			const slot = makeBoundSlot();
+			const round = makeRoundWithMatch();
+
+			expect(alignSlotWithRound(slot, null)).toBeNull();
+			expect(alignSlotWithRound({ ...slot, matchId: null }, round)).toBeNull();
+			expect(
+				alignSlotWithRound(slot, makeRoundWithMatch({ matches: [makeMatch({ id: "other" })] })),
+			).toBeNull();
+			expect(alignSlotWithRound({ ...slot, status: "playing" }, round)).toBeNull();
+			expect(
+				alignSlotWithRound(slot, makeRoundWithMatch({ targetScore: 11, scoringMode: "sideOut" })),
+			).toBeNull();
+		});
+
+		it("對齊動作只在需要對齊時改變狀態，其餘動作交給計分板 reducer", () => {
+			const round = makeRoundWithMatch();
+			const align: SlotAction = { type: "ALIGN_WITH_ROUND", round };
+			const playing: ScoreboardState = { ...makeBoundSlot(), status: "playing" };
+			const needsAlign = makeBoundSlot();
+			const rallyWon: Action = { type: "RALLY_WON", winner: "us" };
+
+			expect(applySlotAction(playing, align)).toBe(playing);
+			expect(applySlotAction(needsAlign, align)).toEqual(
+				alignSlotWithRound(needsAlign, round),
+			);
+			expect(applySlotAction(needsAlign, rallyWon)).toEqual(
+				scoreboardReducer(needsAlign, rallyWon),
+			);
+		});
+	});
 });

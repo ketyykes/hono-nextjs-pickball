@@ -3,7 +3,10 @@ import { StrictMode } from "react";
 import { renderHook, act } from "@testing-library/react";
 import { useScoreboardStore, type ScoreboardBindingStatus } from "./useScoreboardStore";
 import { STORAGE_KEY } from "@/lib/scoreboard/storage";
-import { MATCH_SLOTS_KEY, writeMatchSlot } from "@/lib/scoreboard/match-slots";
+import { MATCH_SLOTS_KEY, readMatchSlot, writeMatchSlot } from "@/lib/scoreboard/match-slots";
+import { readRound, writeRound } from "@/lib/matchmaker/round-storage";
+import { ROUND_STORAGE_KEY } from "@/lib/matchmaker/storage-keys";
+import type { Round } from "@pickball/core/matchmaker/round-types";
 import { createInitialState } from "@pickball/core/scoreboard/reducer";
 import { waitFor } from "@testing-library/react";
 import { useSession } from "@/hooks/useSession";
@@ -689,5 +692,441 @@ describe("useScoreboardStore 儲存模式選擇器", () => {
 		expect(bound.result.current[2]).toBe("pending");
 		expect(bound.result.current[3]).toBe("unavailable");
 		expect(fetchMock).not.toHaveBeenCalled();
+	});
+});
+
+// 綁定且尚未開打的計分板頁會重讀本輪設定並對齊（本機讀 localStorage，雲端讀回合 API）。
+describe("useScoreboardStore 對齊本輪設定", () => {
+	const loggedIn = {
+		status: "ready",
+		authEnabled: true,
+		user: { id: "u1", email: "a@example.com", name: "A" },
+		refresh: vi.fn(),
+	} as const;
+	const fetchMock = vi.fn<typeof fetch>();
+	const ROUND_PATH = "/api/matchmaker/round";
+	const SLOT_PATH = "/api/matchmaker/slots/m1";
+
+	function makeRound(
+		matchIds: string[],
+		targetScore: 11 | 15 | 21,
+		scoringMode: "sideOut" | "rally",
+	): Round {
+		return {
+			roundNumber: 1,
+			createdAt: "2026-08-27T00:00:00.000Z",
+			format: "doubles",
+			courtCount: matchIds.length,
+			targetScore,
+			scoringMode,
+			matches: matchIds.map((id, index) => ({
+				id,
+				courtNumber: index + 1,
+				format: "doubles" as const,
+				doublesComposition: "general" as const,
+				teams: [
+					{ playerIds: ["p1", "p2"], rating: 1000 },
+					{ playerIds: ["p3", "p4"], rating: 1000 },
+				] as [
+					{ playerIds: string[]; rating: number },
+					{ playerIds: string[]; rating: number },
+				],
+				status: "pending" as const,
+				scores: null,
+				winner: null,
+				completedAt: null,
+				playerRatings: [],
+			})),
+			restingPlayerIds: [],
+			seenSignatures: { teammateKeys: [], opponentKeys: [], fullMatchKeys: [] },
+			timer: null,
+		};
+	}
+
+	function setupSlot(matchId: string) {
+		return {
+			...createInitialState({ targetScore: 11, firstServer: "them" }),
+			matchId,
+		};
+	}
+
+	function jsonResponse(body: unknown, status = 200): Response {
+		return new Response(JSON.stringify(body), {
+			status,
+			headers: { "Content-Type": "application/json" },
+		});
+	}
+
+	function fireRevisit(): void {
+		act(() => {
+			document.dispatchEvent(new Event("visibilitychange"));
+		});
+	}
+
+	function fireFocus(): void {
+		act(() => {
+			window.dispatchEvent(new Event("focus"));
+		});
+	}
+
+	function fireRoundStorage(): void {
+		act(() => {
+			window.dispatchEvent(new StorageEvent("storage", { key: ROUND_STORAGE_KEY }));
+		});
+	}
+
+	function callsTo(path: string, method: string) {
+		return fetchMock.mock.calls.filter(
+			([input, init]) => String(input) === path && (init?.method ?? "GET") === method,
+		);
+	}
+
+	async function settle(ms = 50): Promise<void> {
+		await act(async () => {
+			await new Promise((resolve) => setTimeout(resolve, ms));
+		});
+	}
+
+	beforeEach(() => {
+		localStorage.clear();
+		fetchMock.mockReset();
+		vi.stubGlobal("fetch", fetchMock);
+		Object.defineProperty(document, "visibilityState", {
+			configurable: true,
+			get: () => "visible",
+		});
+	});
+
+	afterEach(() => {
+		vi.unstubAllGlobals();
+		Reflect.deleteProperty(document, "visibilityState");
+		vi.mocked(useSession).mockReturnValue({
+			status: "ready",
+			authEnabled: false,
+			user: null,
+			refresh: vi.fn(),
+		});
+	});
+
+	it("本機綁定場次載入時依本機回合對齊尚未開打的槽並寫回分槽", () => {
+		writeMatchSlot(setupSlot("m1"));
+		writeRound(makeRound(["m1"], 15, "rally"));
+
+		const { result } = renderHook(() => useScoreboardStore("m1"));
+
+		expect(result.current[2]).toBe("bound");
+		const stored = readMatchSlot("m1");
+		for (const aligned of [result.current[0], stored]) {
+			expect(aligned?.targetScore).toBe(15);
+			expect(aligned?.scoringMode).toBe("rally");
+			expect(aligned?.serverNumber).toBe(1);
+			expect(aligned?.firstServer).toBe("them");
+			expect(aligned?.status).toBe("setup");
+		}
+	});
+
+	it("本機綁定場次在頁面重新可見、取得焦點或其他分頁改了回合時對齊", () => {
+		writeMatchSlot(setupSlot("m1"));
+		writeRound(makeRound(["m1"], 11, "sideOut"));
+		const { result } = renderHook(() => useScoreboardStore("m1"));
+		expect(result.current[2]).toBe("bound");
+		expect(result.current[0].targetScore).toBe(11);
+
+		writeRound(makeRound(["m1"], 15, "sideOut"));
+		fireRevisit();
+		expect(result.current[0].targetScore).toBe(15);
+		expect(result.current[0].scoringMode).toBe("sideOut");
+		expect(readMatchSlot("m1")?.targetScore).toBe(15);
+
+		writeRound(makeRound(["m1"], 15, "rally"));
+		fireFocus();
+		expect(result.current[0].targetScore).toBe(15);
+		expect(result.current[0].scoringMode).toBe("rally");
+		expect(readMatchSlot("m1")?.scoringMode).toBe("rally");
+
+		writeRound(makeRound(["m1"], 21, "rally"));
+		fireRoundStorage();
+		expect(result.current[0].targetScore).toBe(21);
+		expect(result.current[0].scoringMode).toBe("rally");
+		expect(readMatchSlot("m1")?.targetScore).toBe(21);
+		expect(result.current[0].status).toBe("setup");
+	});
+
+	it("本機對齊前重讀分槽，分槽已開打或已移除時不對齊也不寫回", () => {
+		writeMatchSlot(setupSlot("m1"));
+		writeRound(makeRound(["m1"], 11, "sideOut"));
+		const { result } = renderHook(() => useScoreboardStore("m1"));
+		expect(result.current[2]).toBe("bound");
+		expect(result.current[0].status).toBe("setup");
+
+		// 同一文件寫入不觸發 storage 事件，模擬分頁漏收他處開打的事件
+		writeMatchSlot({
+			...createInitialState({ targetScore: 11 }),
+			matchId: "m1",
+			status: "playing",
+			scores: { us: 3, them: 1 },
+		});
+		writeRound(makeRound(["m1"], 15, "sideOut"));
+		fireRevisit();
+		expect(result.current[0].targetScore).toBe(11);
+		expect(result.current[0].scoringMode).toBe("sideOut");
+		expect(result.current[0].status).toBe("setup");
+		const playing = readMatchSlot("m1");
+		expect(playing?.status).toBe("playing");
+		expect(playing?.targetScore).toBe(11);
+		expect(playing?.scores).toEqual({ us: 3, them: 1 });
+
+		localStorage.removeItem(MATCH_SLOTS_KEY);
+		writeRound(makeRound(["m1"], 11, "rally"));
+		fireFocus();
+		expect(result.current[0].targetScore).toBe(11);
+		expect(result.current[0].scoringMode).toBe("sideOut");
+		expect(result.current[0].status).toBe("setup");
+		expect(localStorage.getItem(MATCH_SLOTS_KEY) ?? "").not.toContain("m1");
+	});
+
+	// regression guard：現況即不讀回合，加入即綠
+	it("已開打、場次失效或獨立計分板時不因本輪設定改變計分狀態也不寫入分槽", () => {
+		writeRound(makeRound(["m1", "m2"], 15, "rally"));
+		writeMatchSlot({
+			...createInitialState({ targetScore: 11 }),
+			matchId: "m1",
+			status: "playing",
+			scores: { us: 3, them: 1 },
+		});
+		localStorage.setItem(STORAGE_KEY, JSON.stringify(createInitialState({ targetScore: 11 })));
+		const standaloneBefore = localStorage.getItem(STORAGE_KEY);
+
+		const playing = renderHook(() => useScoreboardStore("m1"));
+		const missing = renderHook(() => useScoreboardStore("m2"));
+		const standalone = renderHook(() => useScoreboardStore(null));
+		expect(missing.result.current[2]).toBe("missing");
+
+		fireRevisit();
+		fireFocus();
+		fireRoundStorage();
+
+		expect(playing.result.current[0].status).toBe("playing");
+		expect(playing.result.current[0].targetScore).toBe(11);
+		expect(playing.result.current[0].scores).toEqual({ us: 3, them: 1 });
+		expect(readMatchSlot("m1")?.targetScore).toBe(11);
+		expect(readMatchSlot("m1")?.scores).toEqual({ us: 3, them: 1 });
+		expect(missing.result.current[2]).toBe("missing");
+		expect(readMatchSlot("m2")).toBeNull();
+		expect(standalone.result.current[0].targetScore).toBe(11);
+		expect(localStorage.getItem(STORAGE_KEY)).toBe(standaloneBefore);
+		expect(readRound()?.targetScore).toBe(15);
+	});
+
+	it("雲端綁定場次載入後讀取雲端回合並以目前版本寫入對齊後的分槽，且不讀寫本機回合與分槽", async () => {
+		vi.mocked(useSession).mockReturnValue(loggedIn);
+		// 本機的舊槽與舊回合：雲端模式不得讀來對齊，也不得被改寫
+		writeMatchSlot(setupSlot("m1"));
+		writeRound(makeRound(["m1"], 21, "sideOut"));
+		const localSlotsBefore = localStorage.getItem(MATCH_SLOTS_KEY);
+		const localRoundBefore = localStorage.getItem(ROUND_STORAGE_KEY);
+
+		fetchMock.mockImplementation((input, init) => {
+			const path = String(input);
+			if (path === SLOT_PATH && init?.method === "PUT") {
+				return Promise.resolve(jsonResponse({ data: setupSlot("m1"), version: 5 }));
+			}
+			if (path === SLOT_PATH) {
+				return Promise.resolve(jsonResponse({ data: setupSlot("m1"), version: 4 }));
+			}
+			if (path === ROUND_PATH) {
+				return Promise.resolve(
+					jsonResponse({ data: makeRound(["m1"], 15, "rally"), version: 2 }),
+				);
+			}
+			return Promise.reject(new Error(`unexpected fetch ${path}`));
+		});
+
+		const { result } = renderHook(() => useScoreboardStore("m1"));
+
+		await waitFor(() => expect(callsTo(SLOT_PATH, "PUT")).toHaveLength(1));
+		await waitFor(() => expect(result.current[3]).toBe("synced"));
+		const put = JSON.parse(String(callsTo(SLOT_PATH, "PUT")[0][1]?.body));
+		expect(put.version).toBe(4);
+		expect(put.data.targetScore).toBe(15);
+		expect(put.data.scoringMode).toBe("rally");
+		expect(result.current[0].targetScore).toBe(15);
+		expect(result.current[0].scoringMode).toBe("rally");
+
+		expect(callsTo(ROUND_PATH, "GET")).toHaveLength(1);
+		expect(new Headers(callsTo(ROUND_PATH, "GET")[0][1]?.headers).get("X-Expected-User-Id")).toBe(
+			"u1",
+		);
+		fireRoundStorage();
+		await settle();
+		expect(callsTo(ROUND_PATH, "GET")).toHaveLength(1);
+		expect(localStorage.getItem(MATCH_SLOTS_KEY)).toBe(localSlotsBefore);
+		expect(localStorage.getItem(ROUND_STORAGE_KEY)).toBe(localRoundBefore);
+	});
+
+	it("雲端回合讀取在途時開打則不覆寫已開打的分槽，之後也不再讀取回合", async () => {
+		vi.mocked(useSession).mockReturnValue(loggedIn);
+		// 此 it 以我方先發球，讓一次 RALLY_WON 的比分為 1-0
+		const usServeSlot = { ...setupSlot("m1"), firstServer: "us" as const, servingTeam: "us" as const };
+		let releaseRound: (response: Response) => void = () => {};
+		fetchMock.mockImplementation((input, init) => {
+			const path = String(input);
+			if (path === SLOT_PATH && init?.method === "PUT") {
+				return Promise.resolve(jsonResponse({ data: usServeSlot, version: 5 }));
+			}
+			if (path === SLOT_PATH) {
+				return Promise.resolve(jsonResponse({ data: usServeSlot, version: 4 }));
+			}
+			if (path === ROUND_PATH) {
+				return new Promise<Response>((resolve) => {
+					releaseRound = resolve;
+				});
+			}
+			return Promise.reject(new Error(`unexpected fetch ${path}`));
+		});
+
+		const { result } = renderHook(() => useScoreboardStore("m1"));
+		await waitFor(() => expect(result.current[2]).toBe("bound"));
+		// 載入時發出一次回合讀取，且仍在途
+		await waitFor(() => expect(callsTo(ROUND_PATH, "GET")).toHaveLength(1));
+
+		act(() => {
+			result.current[1]({ type: "RALLY_WON", winner: "us" });
+		});
+		expect(result.current[0].status).toBe("playing");
+
+		await act(async () => {
+			releaseRound(jsonResponse({ data: makeRound(["m1"], 15, "rally"), version: 2 }));
+			await new Promise((resolve) => setTimeout(resolve, 20));
+		});
+		fireFocus();
+		await settle();
+
+		expect(result.current[0].status).toBe("playing");
+		expect(result.current[0].scores).toEqual({ us: 1, them: 0 });
+		expect(result.current[0].targetScore).toBe(11);
+		expect(result.current[0].scoringMode).toBe("sideOut");
+		// 空迴圈會讓下列斷言失去鑑別力，所以先確認 RALLY_WON 確實觸發了分槽 PUT
+		await waitFor(() => expect(callsTo(SLOT_PATH, "PUT").length).toBeGreaterThanOrEqual(1));
+		for (const [, init] of callsTo(SLOT_PATH, "PUT")) {
+			const body = JSON.parse(String(init?.body));
+			expect(body.data.status).toBe("playing");
+			expect(body.data.targetScore).toBe(11);
+		}
+		expect(callsTo(ROUND_PATH, "GET")).toHaveLength(1);
+	});
+
+	it("雲端回合讀取失敗時計分板照常可用且不改變同步狀態", async () => {
+		vi.mocked(useSession).mockReturnValue(loggedIn);
+		fetchMock.mockImplementation((input, init) => {
+			const path = String(input);
+			if (path === SLOT_PATH && init?.method === "PUT") {
+				return Promise.resolve(jsonResponse({ data: setupSlot("m1"), version: 5 }));
+			}
+			if (path === SLOT_PATH) {
+				return Promise.resolve(jsonResponse({ data: setupSlot("m1"), version: 4 }));
+			}
+			if (path === ROUND_PATH) {
+				return Promise.resolve(jsonResponse({}, 500));
+			}
+			return Promise.reject(new Error(`unexpected fetch ${path}`));
+		});
+
+		const { result } = renderHook(() => useScoreboardStore("m1"));
+		await waitFor(() => expect(callsTo(ROUND_PATH, "GET")).toHaveLength(1));
+		await settle();
+		expect(callsTo(ROUND_PATH, "GET")).toHaveLength(1);
+		expect(result.current[2]).toBe("bound");
+		expect(result.current[3]).toBe("synced");
+
+		act(() => {
+			result.current[1]({ type: "RALLY_WON", winner: "them" });
+		});
+		await waitFor(() => expect(callsTo(SLOT_PATH, "PUT")).toHaveLength(1));
+		await waitFor(() => expect(result.current[3]).toBe("synced"));
+	});
+
+	// regression guard：行為已存在（讀取器層級已測，這裡釘 hook 接線），加入即綠
+	it("regression guard：雲端綁定場次的回合 GET 回 401 時呼叫 session.refresh", async () => {
+		const refresh = vi.fn();
+		vi.mocked(useSession).mockReturnValue({ ...loggedIn, refresh });
+		fetchMock.mockImplementation((input, init) => {
+			const path = String(input);
+			if (path === SLOT_PATH && init?.method === "PUT") {
+				return Promise.resolve(jsonResponse({ data: setupSlot("m1"), version: 5 }));
+			}
+			if (path === SLOT_PATH) {
+				return Promise.resolve(jsonResponse({ data: setupSlot("m1"), version: 4 }));
+			}
+			if (path === ROUND_PATH) {
+				return Promise.resolve(jsonResponse({}, 401));
+			}
+			return Promise.reject(new Error(`unexpected fetch ${path}`));
+		});
+
+		const { result } = renderHook(() => useScoreboardStore("m1"));
+
+		// 先確認回合 GET 確實發出，否則 refresh 未被呼叫的斷言沒有鑑別力
+		await waitFor(() => expect(callsTo(ROUND_PATH, "GET")).toHaveLength(1));
+		await waitFor(() => expect(refresh).toHaveBeenCalledTimes(1));
+		await settle();
+		expect(refresh).toHaveBeenCalledTimes(1);
+		expect(callsTo(SLOT_PATH, "PUT")).toHaveLength(0);
+		expect(result.current[0].targetScore).toBe(11);
+	});
+
+	// regression guard：行為已存在（讀取器以世代 dispose），加入即綠
+	it("regression guard：換帳號後前一帳號在途的雲端回合讀取不套用", async () => {
+		const userA = { ...loggedIn, user: { id: "user-a", email: "a@example.com", name: "A" } };
+		const userB = { ...loggedIn, user: { id: "user-b", email: "b@example.com", name: "B" } };
+		vi.mocked(useSession).mockReturnValue(userA);
+		function requestUser(init: RequestInit | undefined): string | null {
+			return new Headers(init?.headers).get("X-Expected-User-Id");
+		}
+		let releaseRoundA: (response: Response) => void = () => {};
+		fetchMock.mockImplementation((input, init) => {
+			const path = String(input);
+			if (path === SLOT_PATH && init?.method === "PUT") {
+				return Promise.resolve(jsonResponse({ data: setupSlot("m1"), version: 5 }));
+			}
+			if (path === SLOT_PATH) {
+				return Promise.resolve(jsonResponse({ data: setupSlot("m1"), version: 4 }));
+			}
+			if (path === ROUND_PATH) {
+				if (requestUser(init) === "user-a") {
+					return new Promise<Response>((resolve) => {
+						releaseRoundA = resolve;
+					});
+				}
+				return Promise.resolve(jsonResponse({ data: null, version: 0 }));
+			}
+			return Promise.reject(new Error(`unexpected fetch ${path}`));
+		});
+
+		const { result, rerender } = renderHook(() => useScoreboardStore("m1"));
+		await waitFor(() => expect(result.current[2]).toBe("bound"));
+		// user-a 的回合讀取在換帳號前已發出且仍在途
+		await waitFor(() => expect(callsTo(ROUND_PATH, "GET")).toHaveLength(1));
+		expect(requestUser(callsTo(ROUND_PATH, "GET")[0][1])).toBe("user-a");
+
+		vi.mocked(useSession).mockReturnValue(userB);
+		rerender();
+		await waitFor(() => expect(callsTo(ROUND_PATH, "GET")).toHaveLength(2));
+		expect(requestUser(callsTo(ROUND_PATH, "GET")[1][1])).toBe("user-b");
+		await waitFor(() => expect(result.current[2]).toBe("bound"));
+
+		// 換帳號之後 user-a 的讀取才完成
+		await act(async () => {
+			releaseRoundA(jsonResponse({ data: makeRound(["m1"], 15, "rally"), version: 2 }));
+			await new Promise((resolve) => setTimeout(resolve, 20));
+		});
+		await settle();
+
+		expect(result.current[0].targetScore).toBe(11);
+		expect(result.current[0].scoringMode).toBe("sideOut");
+		for (const [, init] of callsTo(SLOT_PATH, "PUT")) {
+			const body = JSON.parse(String(init?.body));
+			expect(body.data.targetScore).not.toBe(15);
+		}
 	});
 });

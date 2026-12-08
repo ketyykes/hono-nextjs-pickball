@@ -123,6 +123,22 @@ async function scoreUs(page: Page, times: number) {
 	}
 }
 
+// 在對戰頁把本輪改為 15 分制、落地得分；每次改動都等回合 PUT 完成再等 synced
+async function changeRoundSettings(page: Page) {
+	await expect(page.locator(SYNCED)).toBeVisible();
+	const targetGroup = page.getByRole("radiogroup", { name: zhTW.matchStage.controls.targetScore });
+	await Promise.all([
+		page.waitForResponse((response) => isRoundPut(response) && response.ok()),
+		targetGroup.getByRole("radio", { name: "15" }).click(),
+	]);
+	const modeGroup = page.getByRole("radiogroup", { name: zhTW.matchStage.controls.scoringMode });
+	await Promise.all([
+		page.waitForResponse((response) => isRoundPut(response) && response.ok()),
+		modeGroup.getByRole("radio", { name: zhTW.matchStage.controls.scoringRally }).click(),
+	]);
+	await expect(page.locator(SYNCED)).toBeVisible();
+}
+
 async function readLocal(page: Page, key: string) {
 	return page.evaluate((storageKey) => window.localStorage.getItem(storageKey), key);
 }
@@ -435,6 +451,78 @@ test.describe("matchmaker 對戰回合雲端同步", () => {
 		expect(slot.data.targetScore).toBe(15);
 		expect(slot.data.scoringMode).toBe("rally");
 		expect(slot.data.status).toBe("setup");
+	});
+
+	test("登入時直接輸入網址開啟未開打的場次採用雲端本輪設定並寫回分槽", async ({ page }) => {
+		await seedCloudPlayers(page, 4);
+		await generateRound(page);
+		const matchId = await courtMatchId(page, 0);
+
+		await enterScoreboard(page, matchId);
+		await page.getByRole("link", { name: zhTW.scoreboard.setup.backToMatchmaker }).click();
+		await expect(page).toHaveURL(/\/matchmaker$/);
+		await expect(page.locator(SYNCED)).toBeVisible();
+		await changeRoundSettings(page);
+
+		// 不經場地卡直接開啟：等帶非 0 version 的分槽 PUT 成功，才代表對齊結果已寫回
+		const alignedPut = page.waitForResponse(
+			(response) =>
+				isSlotPut(response) &&
+				response.ok() &&
+				(response.request().postDataJSON() as { version?: number } | null)?.version !== 0,
+		);
+		await page.goto(`/scoreboard?match=${matchId}`);
+		await alignedPut;
+		await expect(page.locator(SYNCED)).toBeVisible();
+		await expect(
+			page.getByText(zhTW.scoreboard.setup.roundTargetScoreRally.replace("{targetScore}", "15")),
+		).toBeVisible();
+
+		const slotResponse = await page.request.get(`${SLOTS_API}/${matchId}`, {
+			headers: await expectedUserHeaders(page.request),
+		});
+		expect(slotResponse.ok()).toBe(true);
+		const slot = (await slotResponse.json()) as {
+			data: { targetScore: number; scoringMode: string; status: string };
+		};
+		expect(slot.data.targetScore).toBe(15);
+		expect(slot.data.scoringMode).toBe("rally");
+		expect(slot.data.status).toBe("setup");
+		expect(await readLocal(page, MATCH_SLOTS_KEY)).toBeNull();
+	});
+
+	test("登入時已開著的計分板頁重新可見後採用雲端本輪設定", async ({ page }) => {
+		await seedCloudPlayers(page, 4);
+		await generateRound(page);
+		const matchId = await courtMatchId(page, 0);
+
+		const pageB = await page.context().newPage();
+		try {
+			await pageB.goto(MATCHMAKER_PAGE);
+			await expect(pageB.locator(SYNCED)).toBeVisible();
+			await enterScoreboard(pageB, matchId);
+			await expect(
+				pageB.getByText(zhTW.scoreboard.setup.roundTargetScore.replace("{targetScore}", "11")),
+			).toBeVisible();
+
+			await changeRoundSettings(page);
+
+			// 先等對齊結果以非 0 version 寫回雲端分槽，之後的 synced 才不會是對齊前就已成立的舊狀態
+			const alignedPut = pageB.waitForResponse(
+				(response) =>
+					isSlotPut(response) &&
+					response.ok() &&
+					(response.request().postDataJSON() as { version?: number } | null)?.version !== 0,
+			);
+			await pageB.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+			await alignedPut;
+			await expect(
+				pageB.getByText(zhTW.scoreboard.setup.roundTargetScoreRally.replace("{targetScore}", "15")),
+			).toBeVisible();
+			await expect(pageB.locator(SYNCED)).toBeVisible();
+		} finally {
+			await pageB.close();
+		}
 	});
 
 	test("regression guard：產生對戰後休息者的休息次數寫入雲端名單", async ({ page }) => {

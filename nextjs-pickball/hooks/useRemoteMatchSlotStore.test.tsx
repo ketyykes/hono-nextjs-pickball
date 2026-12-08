@@ -2,7 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { createInitialState } from "@pickball/core/scoreboard/reducer";
 import type { MatchSlot } from "@pickball/core/api/round";
+import type { Round } from "@pickball/core/matchmaker/round-types";
 import type { SyncStatus } from "@/lib/sync/sync-status";
+import type { SlotAction } from "@/lib/matchmaker/scoreboard-binding";
 import { useRemoteMatchSlotStore } from "./useRemoteMatchSlotStore";
 import type { ScoreboardBindingStatus } from "./useScoreboardStore";
 
@@ -254,6 +256,65 @@ describe("useRemoteMatchSlotStore", () => {
 		await settle();
 		expect(fetchMock).not.toHaveBeenCalled();
 		expect(disabled.result.current[3]).toBe("local");
+	});
+
+	it("對齊動作只在分槽改變時以目前 version 寫入", async () => {
+		enqueue(200, { data: slotWithScores(0, 0), version: 4 });
+		const { result } = renderSlot({ enabled: true });
+		await waitFor(() => expect(result.current[2]).toBe("bound"));
+		expect(result.current[0].targetScore).toBe(11);
+		expect(result.current[0].scoringMode).toBe("sideOut");
+
+		const round: Round = {
+			roundNumber: 1,
+			createdAt: "2026-08-27T00:00:00.000Z",
+			format: "doubles",
+			courtCount: 1,
+			targetScore: 15,
+			scoringMode: "rally",
+			matches: [
+				{
+					id: "m1",
+					courtNumber: 1,
+					format: "doubles",
+					doublesComposition: "general",
+					teams: [
+						{ playerIds: ["p1", "p2"], rating: 1000 },
+						{ playerIds: ["p3", "p4"], rating: 1000 },
+					],
+					status: "pending",
+					scores: null,
+					winner: null,
+					completedAt: null,
+					playerRatings: [],
+				},
+			],
+			restingPlayerIds: [],
+			seenSignatures: { teammateKeys: [], opponentKeys: [], fullMatchKeys: [] },
+			timer: null,
+		};
+		const align: SlotAction = { type: "ALIGN_WITH_ROUND", round };
+
+		enqueue(200, { data: slotWithScores(0, 0), version: 5 });
+		act(() => {
+			result.current[1](align);
+		});
+		await waitFor(() => expect(putCalls()).toHaveLength(1));
+		expect(putVersions()).toEqual([4]);
+		const body = JSON.parse(String(putCalls()[0][1]?.body));
+		expect(body.data.targetScore).toBe(15);
+		expect(body.data.scoringMode).toBe("rally");
+		expect(result.current[0].targetScore).toBe(15);
+		expect(result.current[0].scoringMode).toBe("rally");
+		await waitFor(() => expect(result.current[3]).toBe("synced"));
+
+		// 同一個對齊動作不再改變狀態，因此不得再寫入
+		act(() => {
+			result.current[1](align);
+		});
+		await settle();
+		expect(putCalls()).toHaveLength(1);
+		expect(result.current[3]).toBe("synced");
 	});
 
 	// 以下為 regression guard：實作先於測試存在，寫入當下即綠燈
