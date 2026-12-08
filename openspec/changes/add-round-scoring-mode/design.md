@@ -191,7 +191,7 @@ propose 實測（2026-12-08，`/tmp` APFS 複本，只加 `RoundSchema.scoringMo
    - ④ `git grep -c "seenSignatures:"` 的檔案清單涵蓋「既有測試檔變動清單」的 19 檔。
    - ⑤ `openspec validate add-round-scoring-mode --strict` valid。
    - **主 spec 計數／列舉敘述的稽核**（沿用前一個 change verify W2 的教訓）：
-     - 會過時、已補 MODIFIED：`round-lifecycle`「回合資料模型」的欄位表（補 `scoringMode` 列與向後相容一段；「實作位於」依 `pickball-core`「既有規格中舊模組路徑的對照」改為 `packages/pickball-core/src/matchmaker/round-types.ts`）；`match-stage`「本輪設定跟隨目前回合」的設定列列舉「（對戰方式、場地數、目標分數、計時）」與「這兩個控制項」（改為含計分方式、「這三個控制項」）。兩者皆以主 spec 完整區塊為底（5 個與 7 個既有 Scenario 逐字保留，錨點不改），逐行比對只有上述差異。兩條在主 spec 已是 >500 字的既有 WARNING，封存後 WARNING 數不增加（封存前 `openspec validate --specs --strict` 共 161 個 WARNING）。
+     - 會過時、已補 MODIFIED：`round-lifecycle`「回合資料模型」的欄位表（補 `scoringMode` 列與向後相容一段；「實作位於」依 `pickball-core`「既有規格中舊模組路徑的對照」改為 `packages/pickball-core/src/matchmaker/round-types.ts`）；`match-stage`「本輪設定跟隨目前回合」的設定列列舉「（對戰方式、場地數、目標分數、計時）」與「這兩個控制項」（改為含計分方式、「這三個控制項」）。兩者皆以主 spec 完整區塊為底（5 個與 7 個既有 Scenario 逐字保留，錨點不改），逐行比對只有上述差異（「回合資料模型」區塊尾端的分隔線 `---` 於 verify 第 3 輪 S1 補回，封存後保留）。兩條在主 spec 已是 >500 字的既有 WARNING，封存後 WARNING 數不增加（封存前 `openspec validate --specs --strict` 共 161 個 WARNING）。
      - 判定不會過時、不改：`match-stage`「本輪設定控制項的預設值與範圍」第一句「對戰方式、場地數、計時」本就不是窮舉（目標分數另有 Requirement）；「本輪設定控制項依語系呈現」的 Scenario「對戰方式、目標分數、計時三個 radiogroup」描述既有英文測試檢查的三個群組，加入第四個群組後仍為真，計分方式的英文呈現由 ADDED「計分方式選擇器依語系呈現」規範；「產生本輪與重設／再排的操作入口」的 Scenario「帶入目前的對戰方式、場地數與目標分數」本就未列計時；「對戰頁的響應式三斷點」「英文對戰頁在手機寬度不溢出」未列舉控制項；`scoreboard`「賽前設定與階段鎖定」的唯讀文字以「形如『本輪 15 分制』」舉例，發球得分制下的 Scenario（含英文「Round: play to 15」）仍成立。
        **verify 補記**：`match-stage`「場地區塊的計分板入口」（主 spec 約第 503 行）與 `scoreboard`「對戰場次綁定與失效處理」（主 spec 約第 437 行）列舉 seed 欄位時沒有 `scoringMode`；兩者為舉例式、非窮舉語氣，且 ADDED「計分板入口的 seed 帶入該輪計分方式」已明文規範並互相參照，判定不會過時、不改。
      - test-plan 補「MODIFIED Requirements」對應表（沿用既有錨點）。
@@ -226,3 +226,11 @@ propose 實測（2026-12-08，`/tmp` APFS 複本，只加 `RoundSchema.scoringMo
 | S2 | SUGGESTION | tasks 9.9 沒有列出合併後要把新用語追加到術語表的步驟 | 修正（`c4910320`）：9.9 加入「合併後於 `docs/i18n-runbook-l1-l9.md`『術語表』新增 `#### C2 追加（2026-12-08 add-round-scoring-mode）`：計分方式（句中受詞）→ scoring method」，未勾選，`docs/` 由 coordinator 修改；同時把 9.9 的重複標題檢查範圍擴及 `pickball-core`、`user-data-sync`，與 W2 一致 |
 
 文件修改另經 Spec Reviewer（sonnet）核對，五項皆 ✅ PASS：W1 無重名且錨點未動、W2 逐行 diff 只差預期三行且「八個」與 `UseRoundStoreResult` 相符、validate 0 issue、各文件一致、禁區無改動。無 Critical／Important／Minor。
+
+### 第 3 輪
+
+結果 0 CRITICAL／0 WARNING／1 SUGGESTION。
+
+| 編號 | 等級 | 原文摘要 | 處置 |
+|---|---|---|---|
+| S1 | SUGGESTION | round-lifecycle MODIFIED「回合資料模型」少了主 spec 區塊尾端的分隔線 `---`，封存後會被刪掉（只影響排版） | 修正：delta 補回 `---`，Open Questions 3 補記（coordinator 直接修，本 commit） |

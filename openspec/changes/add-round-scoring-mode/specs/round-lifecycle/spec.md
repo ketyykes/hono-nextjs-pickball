@@ -201,6 +201,8 @@
 - **AND** `winner` 為 `"tie"` 這類未列舉的字面量時驗證失敗
 - **驗收**：`nextjs-pickball/lib/matchmaker/round-types.test.ts`，it 名稱「winner 欄位新增 draw 列舉值且 completed 場次可帶 draw」
 
+---
+
 ### Requirement: 登入時回合與場次分槽以雲端為準
 
 `useRoundStore(options)` SHALL 為選擇器：`resolveStorageMode(useSession())` 為 `"remote"` 時回傳 `hooks/useRemoteRoundStore.ts` 的結果，為 `"local"` 時回傳本機實作
