@@ -138,7 +138,11 @@ Depends on: §7, §8
   - 紀錄：禁區路徑 diff 無輸出；`nextjs-pickball hono-pickball packages` 變動 38 檔，皆在 proposal Impact＋design「既有測試檔變動清單」（含 apply 追記）內；補一行的 fixture 檔 `git diff -U0` 皆只有一行 `+scoringMode: "sideOut",`；`i18n/` 只有 `core-error-messages.test.ts` 的 fixture 一行；`core-error-codes.test.ts` 綠（28 碼不變，`setScoringMode` 無 errorCode）；delta spec 42 個驗收錨點在對應檔各恰 1 處；`--list` **1116 tests in 53 files**
 - [x] 9.4 驗收（指令）：先停 dev server、清 `.next`，雙鎖前端 build 成功且路由表的 ●／ƒ 與 `main` 相同；雙鎖後端 build（`wrangler deploy --dry-run`）成功。build 後清 `.next`
   - 紀錄：dev server 未啟動（`lsof -i :3005 -i :8787` 無輸出），清 `.next` 後雙鎖前端 build exit 0、後端 build（`tsc --noEmit && wrangler deploy --dry-run`）exit 0；以 APFS 複本 `/tmp/pickball-red` checkout `95150c85` 雙鎖 build 取得 `main` 路由表，兩者 14 行 ●／ƒ 完全相同（`diff` 無輸出）；build 後清 `.next`，`next-env.d.ts` 無變動
-- [ ] 9.5 驗收（指令）：`DO_NOT_TRACK=1 openspec validate add-round-scoring-mode --strict` 通過；各 ADDED Requirement 本文 ≤ 500；Stage 1、Stage 2 各組結論與 Final 結論記於本 task；本檔勾選數與 `git log main..HEAD` 對得上；commit 本檔（`chore:`）
+- [x] 9.5 驗收（指令）：`DO_NOT_TRACK=1 openspec validate add-round-scoring-mode --strict` 通過；各 ADDED Requirement 本文 ≤ 500；Stage 1、Stage 2 各組結論與 Final 結論記於本 task；本檔勾選數與 `git log main..HEAD` 對得上；commit 本檔（`chore:`）
+  - 紀錄：`openspec validate add-round-scoring-mode --strict` valid；ADDED Requirement 本文長度 match-stage 339／276／318／148／192、round-lifecycle 415／306／244／344、scoreboard 262，皆 ≤ 500。
+    各組審查：A 組 Stage 1 ✅ PASS／Stage 2 ✅ PASS（Minor 4 不修，design OQ4）；B 組 Stage 1 ✅ PASS／Stage 2 ✅ PASS（Minor 1、2、4 於 5.3 處理，5.3 REFACTOR Stage 2 ✅ PASS）；C 組 Stage 1 ✅ PASS／Stage 2 ✅ PASS（Minor 1 不修，design OQ6）；D 組 Stage 1 ✅ PASS／Stage 2 ✅ PASS（Minor 1、2 已修 `4eff364a`）。B 組的 commit 順序瑕疵見 design OQ5。
+    Final Code Review（opus）：⚠️ APPROVED WITH MINORS，無 Critical／Important；M2 已修（`3e182977`），其餘記入 design OQ7。審查者寫入的 agent memory 另以 `2d15d61f` commit。
+    勾選 30／34（未勾 9.6～9.9 屬 coordinator）；各 task 紀錄引用的 commit 皆在 `git log main..HEAD` 內
 - [ ] 9.6 E2E 驗收（合併前 gate，coordinator）：verify 收斂後的最新 HEAD，清殘留 process、清 `.next`、雙鎖、預熱後執行全瀏覽器 gate 全綠；特別確認 8.1 的五個 test 與既有的 `scoreboard-binding.spec.ts`、`match-stage.spec.ts`、`i18n` project 在各 project 通過。失敗不得自行判定為雜訊：隔離重跑 → 看負載 → 以 APFS 複本對照 `main`。數字記入本 task
 - [ ] 9.7 preview（coordinator）：最終 HEAD 清 `.next` 後以 workerd preview 檢查 `/matchmaker`、`/en/matchmaker` 皆 200；選「落地得分」產生本輪、進計分板打兩球、返回對戰頁，計分方式為鎖定狀態。結果記入本 task
 - [ ] 9.8 verify（coordinator）：`/opsx:verify` 的 critical／warning／suggestion 全部處理後才封存（重跑最多四輪），各輪數字記入本 task，處置記入 design「Verify 處置紀錄」
