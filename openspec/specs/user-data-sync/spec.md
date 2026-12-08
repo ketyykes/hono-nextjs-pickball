@@ -1040,7 +1040,7 @@ batch 本身拋出的其他錯誤（非整批守衛違規）MUST 照常回 500�
 
 - 儲存模式為 `"pending"` 時三者皆不啟用雲端 hook（`enabled` 為 false、`userId` 為 `null`），回傳的 `syncStatus` 為 `pendingDataStatus(session)`（`"pending"`，session 無法確認時為 `"unavailable"`；下列「`syncStatus` 為 `"pending"`」皆依此）：
   - `useRosterStore()`：`players` MUST 為空陣列（即使同一個 mount 先前在雲端模式已載入名單——已登入使用中轉為無法確認時，未啟用的雲端名單 hook 仍保有先前的名單，選擇器 SHALL NOT 沿用它）、`droppedCount` 為 0、`syncStatus` 為 `"pending"`；`addPlayer`、`updatePlayer`、`removePlayer`、`togglePlayerActive`、`resetRoster`、`applyRemotePlayers`、`reloadRemotePlayers` 皆不改變回傳的名單、不寫入本機、不發請求。
-  - `useRoundStore(options)`：`round` 為 `null`、`history` 為空陣列、`droppedCount` 為 0、`syncStatus` 為 `"pending"`、`remoteMatchSlots` 為 `null`；七個操作皆回傳 `ok: false` 且不改變回合、不寫入本機、不發請求。
+  - `useRoundStore(options)`：`round` 為 `null`、`history` 為空陣列、`droppedCount` 為 0、`syncStatus` 為 `"pending"`、`remoteMatchSlots` 為 `null`；八個操作皆回傳 `ok: false` 且不改變回合、不寫入本機、不發請求。
     因 `round` 為 `null`，對戰頁的分槽回填 effect 在等待中不會讀取或清除本機分槽、不會把本機比分送進本機歷史。
   - `useScoreboardStore(matchId)`：`state` 為計分板初始狀態（多次 render 間 MUST 為同一個參考：`Scoreboard` 以 state 參考變化在 render 中更新衍生狀態，每次給新物件會無限 re-render）、`dispatch` 不改變狀態也不寫入本機、`syncStatus` 為 `"pending"`；`bindingStatus` 在 `matchId === null` 時為 `"standalone"`，否則為 `"pending"`——SHALL NOT 為 `"missing"`，否則已登入者開啟 `/scoreboard?match=` 會先閃「場次已失效」。
 - 儲存模式為 `"local"` 時，三個本機 hook MUST 各自回報本機資料是否已讀入（在既有讀取 effect 內，**無論有沒有本機資料**都標記為已讀入）；讀入前選擇器回傳本機結果、`syncStatus` 為 `"pending"`，讀入後為 `"local"`。既有「沒有本機資料時不 dispatch `HYDRATE`」與寫入守門不變。

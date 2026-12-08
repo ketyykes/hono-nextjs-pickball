@@ -156,7 +156,7 @@ SHALL NOT 為了改路徑而單獨大量 MODIFIED 既有 Requirement（MODIFIED 
 
 ### Requirement: 核心錯誤帶穩定錯誤碼
 
-核心套件中會顯示給使用者的錯誤 SHALL 帶語言中立的穩定錯誤碼。`packages/pickball-core/src/api/errors.ts` MUST 匯出 `CORE_ERROR_CODES`（全部錯誤碼的唯讀陣列）與型別 `CoreErrorCode`、`CoreErrorParams`。錯誤碼 MUST 為 `<領域>.<原因>`，兩段皆 lowerCamelCase。`matchmaker/round.ts` 每條失敗結果 MUST 帶 `errorCode`，訊息含變數者另帶 `errorParams`（值為字串或數字，SHALL NOT 為已翻譯的文字）；既有 `code` 與 `message` MUST 逐字不變。`TRANSFER_MESSAGES` 每則 MUST 由 `TRANSFER_ERROR_CODE` 對應一個錯誤碼。只給開發者看的訊息（zod refine、被呼叫端攔下的不變式例外）SHALL NOT 配碼。
+核心套件中會顯示給使用者的錯誤 SHALL 帶語言中立的穩定錯誤碼。`packages/pickball-core/src/api/errors.ts` MUST 匯出 `CORE_ERROR_CODES`（全部錯誤碼的唯讀陣列）與型別 `CoreErrorCode`、`CoreErrorParams`。錯誤碼 MUST 為 `<領域>.<原因>`，兩段皆 lowerCamelCase。`matchmaker/round.ts` 每條失敗結果 MUST 帶 `errorCode`，訊息含變數者另帶 `errorParams`（值為字串或數字，SHALL NOT 為已翻譯的文字）；既有 `code` 與 `message` MUST 逐字不變。`TRANSFER_MESSAGES` 每則 MUST 由 `TRANSFER_ERROR_CODE` 對應一個錯誤碼。只給開發者看的訊息（zod refine、被呼叫端攔下的不變式例外，以及畫面以停用控制項與翻譯檔文案表達、不顯示其 `message` 的設定類失敗——目前為 `setScoringMode`）SHALL NOT 配碼。
 
 #### Scenario: 錯誤碼目錄為點分隔且不重複
 
