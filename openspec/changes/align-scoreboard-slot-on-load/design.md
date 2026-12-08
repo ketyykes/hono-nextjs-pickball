@@ -260,3 +260,12 @@ export function createRemoteRoundReader(
 - ⑤ `git grep -n "useReducer(scoreboardReducer\|trackedReducer" -- nextjs-pickball/hooks ':!*.test.*'` 只命中 `useRemoteMatchSlotStore.ts`（38、92 行）與 `useRemoteScoreboardStore.ts`（40、86 行）。`useLocalScoreboardStore` 的 `useReducer(` 與 `scoreboardReducer` 分在兩行（`useScoreboardStore.ts`），因此第一個樣式不命中；`useRemoteScoreboardStore.ts` 的同名 `trackedReducer` 屬獨立計分板雲端 store，不在本 change 範圍、不改。位置與 design 所述一致。
 - ⑥ `openspec validate align-scoreboard-slot-on-load --strict` valid；ADDED 標題與主 spec 既有標題無逐字重複、delta 內無重複；四條 ADDED 本文 481／489／378／459（≤ 500）。
 
+
+### apply 階段紀錄（leader，2026-12-09）
+
+- **Final review 後修正 delta 一句**：`specs/scoreboard/spec.md` MODIFIED「對戰場次綁定與失效處理」中「對齊所需的回合讀取與判定 MUST 集中於兩檔，只由 `useScoreboardStore.ts` 呼叫」範圍比實作與 D7 窄（`useRemoteMatchSlotStore.ts` 也以 `applySlotAction` 套用對齊；本機以 `readRound` 讀取），改為「判定集中於 `scoreboard-binding.ts`，頁面事件訂閱與雲端回合讀取集中於 `slot-round-recheck.ts`；回合讀取只由 `useScoreboardStore.ts` 發起，`useRemoteMatchSlotStore.ts` 只以 `applySlotAction` 套用對齊、不讀取回合」。同一行內改寫，D9 的差異行數不變（2 行不同），`validate --strict` valid。
+- **後續評估（不在本 change 處理）**：`alignSlotWithRound` 未檢查回合中該場 `status` 是否為 `pending`。本機分頁凍結漏收 `storage` 事件、期間另一處改設定又手動送出該場比分，解凍後 `visibilitychange` 可能重寫已完成場次的槽；實務上設定在任一場開始後即鎖定，與「停在舊畫面的分頁計分也會寫回」屬同類既有問題，雲端有樂觀鎖。
+- **給 7.6 gate**：`scoreboard-binding.spec.ts`「同一瀏覽器另一分頁改了本輪設定時已開著的計分板即時採用」是 repo 第一個依賴同 context 跨分頁 `storage` 事件的 E2E，請特別看 webkit／mobile-safari；`round-sync.spec.ts`「登入時已開著的計分板頁重新可見後採用雲端本輪設定」最後的 synced 斷言可能比中對齊前的舊值（不會 flaky，只是鑑別力弱）。失敗依 7.6 流程隔離重跑，不直接判為雜訊。
+- **給 7.8 verify**：test-plan「計分板端不 import 回合」的 `git grep -e round-storage …` 會命中 `lib/scoreboard/storage.test.ts:211` 的既有註解（main 即有、非 import）；建議改用 `git grep -nE "from ['\"].*(round-storage|round-api|slot-round-recheck)" -- nextjs-pickball/components/scoreboard nextjs-pickball/lib/scoreboard`（無輸出）。
+- **未處理的 minor（各組 Stage 2，不阻擋）**：A 組 golden path 未斷言 `isFirstServiceOfGame`、`makeBoundSlot` 重複寫 `matchId`；C 組「在途開打」it 放行回合後固定等 20ms 再 `focus`；分槽 PUT 401 後 `versionRef` 為 null 時對齊只改畫面不寫入（既有寫入守衛）；D 組新 helper 與既有 test 的內聯步驟重複、「計分板頁重新可見…」中「仍為舊設定」的斷言會立即通過。
+- **7.4 build**：第一次 build 因 Google Fonts 下載失敗（暫時性網路）exit 1，重跑 exit 0。

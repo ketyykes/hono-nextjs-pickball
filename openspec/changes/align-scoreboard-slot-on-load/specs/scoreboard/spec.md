@@ -150,7 +150,7 @@
 
 > **該 `matchId` 在 `scoreboard:matches:v1` 有條目 ⟺ 綁定有效。**
 
-此等價關係 MUST 由「重排本輪或重置名單時清除對應計分板進度」維持（見 `round-lifecycle` capability）。採此不變式而非反查回合資料，是為了不讓 `scoreboard` capability 反向相依於 matchmaker 的回合模型——該相依會使回合 schema 的任何調整都波及獨立計分板（見 design Decision 2）。對齊所需的回合讀取與判定 MUST 集中於 `nextjs-pickball/lib/matchmaker/scoreboard-binding.ts` 與 `nextjs-pickball/lib/matchmaker/slot-round-recheck.ts`，只由 `nextjs-pickball/hooks/useScoreboardStore.ts` 呼叫；`nextjs-pickball/lib/scoreboard/` 與 `nextjs-pickball/components/scoreboard/` SHALL NOT import 回合模型，獨立計分板不讀取回合。
+此等價關係 MUST 由「重排本輪或重置名單時清除對應計分板進度」維持（見 `round-lifecycle` capability）。採此不變式而非反查回合資料，是為了不讓 `scoreboard` capability 反向相依於 matchmaker 的回合模型——該相依會使回合 schema 的任何調整都波及獨立計分板（見 design Decision 2）。對齊的判定 MUST 集中於 `nextjs-pickball/lib/matchmaker/scoreboard-binding.ts`，頁面事件訂閱與雲端回合讀取 MUST 集中於 `nextjs-pickball/lib/matchmaker/slot-round-recheck.ts`；回合讀取（本機 `readRound`、雲端經上述讀取器）只由 `nextjs-pickball/hooks/useScoreboardStore.ts` 發起，`nextjs-pickball/hooks/useRemoteMatchSlotStore.ts` 只以 `applySlotAction` 套用對齊動作、不讀取回合；`nextjs-pickball/lib/scoreboard/` 與 `nextjs-pickball/components/scoreboard/` SHALL NOT import 回合模型，獨立計分板不讀取回合。
 
 **失效處理**（`prd.md` §11「由計分板返回時該場次已被刪除或該輪已重設」）：以 `?match=<matchId>` 開啟但該 `matchId` 無對應條目時，系統 MUST 顯示繁體中文說明，指出可能原因（該輪已重設或該場次已被刪除）並提供兩個出口：「回到對戰頁」與「改用獨立計分板」。訊息 SHALL NOT 顯示技術錯誤碼、SHALL NOT 顯示空白畫面，也 SHALL NOT 靜默退回獨立計分板——靜默退回會讓使用者以為自己仍在計那一場，最後把分數計在無人接收的獨立槽裡。
 
