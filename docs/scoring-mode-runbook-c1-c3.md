@@ -84,7 +84,7 @@
 - gate（HEAD `fe6070b8`）：五個瀏覽器 project 共同失敗 `player-stats.spec.ts:543`（逐字比對回合儲存，種子缺 `scoringMode` 被正規化回寫）→ `c15700bc` 只補該 fixture，重跑 40／40；mobile-chrome `route-view-transition.spec.ts:79` 偶發，分支與 main 隔離各 30／30，判定環境性。其餘全過（webkit／mobile-safari 分 4 片）。
 - preview（:8796）：7 條路徑 200；落地得分產生本輪 → 計分板「本輪落地 11 分制」→ 打兩球 → 回對戰頁計分方式鎖定並顯示原因；console 0 錯誤。
 - 合併 `1eca4877` → 複驗全過 → 封存（＋10／~5，含 pickball-core、user-data-sync 各 ~1）→ strict 前後 0／161、五份主 spec 無重複 → 術語表「C2 追加」→ `2d1200cd`、刪分支。
-- 交給使用者：`packages/pickball-core/CLAUDE.md:46` 的錯誤碼例外描述與新的 pickball-core 主 spec 不一致（未改，待使用者決定）。
+- 交給使用者：`packages/pickball-core/CLAUDE.md:46` 的錯誤碼例外描述與新的 pickball-core 主 spec 不一致；2026-12-09 使用者決定修改，已補上 `setScoringMode` 這類設定類失敗。
 - C3 起點基線：前端 257／1589、後端 29／244、核心 13／36；`--list` 1116。
 
 ### C3 `align-setup-slot-with-round`（2026-12-08 完成）
