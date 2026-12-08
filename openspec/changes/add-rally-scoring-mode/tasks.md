@@ -73,20 +73,26 @@ Depends on: §3
 
 Depends on: §4
 
-- [ ] 5.1 RED：新增 `nextjs-pickball/components/scoreboard/ScoreboardSetup.test.tsx`（it「未綁定時顯示計分方式下拉並在比賽開始後停用」真紅燈、「綁定對戰場次時不顯示計分方式下拉」regression guard）與 `TeamPanel.test.tsx`（it「落地得分制雙打的發球指示不顯示發球員編號」真紅燈、「發球得分制雙打的發球指示仍顯示發球員編號」regression guard、「落地得分制的名稱行顯示落地與目標分數」真紅燈、「發球得分制的名稱行維持只顯示目標分數」regression guard）；`ScoreboardSetup.en.test.tsx` 新增 it「英文計分方式下拉的名稱為 Scoring」（真紅燈）；`TeamPanel.en.test.tsx` 新增 it「英文落地得分制的名稱行顯示 Rally to 與目標分數」（真紅燈）。
+- [x] 5.1 RED：新增 `nextjs-pickball/components/scoreboard/ScoreboardSetup.test.tsx`（it「未綁定時顯示計分方式下拉並在比賽開始後停用」真紅燈、「綁定對戰場次時不顯示計分方式下拉」regression guard）與 `TeamPanel.test.tsx`（it「落地得分制雙打的發球指示不顯示發球員編號」真紅燈、「發球得分制雙打的發球指示仍顯示發球員編號」regression guard、「落地得分制的名稱行顯示落地與目標分數」真紅燈、「發球得分制的名稱行維持只顯示目標分數」regression guard）；`ScoreboardSetup.en.test.tsx` 新增 it「英文計分方式下拉的名稱為 Scoring」（真紅燈）；`TeamPanel.en.test.tsx` 新增 it「英文落地得分制的名稱行顯示 Rally to 與目標分數」（真紅燈）。
   新 props 以展開物件傳入（`<ScoreboardSetup {...props} />`），使 tsc 在 props 尚未宣告時仍為 exit 0；測試的渲染包裝比照同目錄 `*.en.test.tsx`。
   執行四檔：**預期 5 failed**（五個真紅燈），其餘綠。tsc exit 0。記錄後 commit（`test:`）
-- [ ] 5.2 GREEN：依 design D4、D5、D7，同一個 commit 內：`messages/zh-TW.json` 與 `en.json` 新增四個 key；`ScoreboardSetup.tsx` 新增計分方式 Select 與 props；`Scoreboard.tsx` 傳入 `scoringMode` 並 dispatch `SET_SCORING_MODE`；`TeamPanel.tsx` 改 `showServerNumber` 與名稱行；`ScoreboardSetup.en.test.tsx` 既有 render 補傳新的必填 props（斷言不改；逐字比對若因新控制項失敗，依 design「既有測試檔變動清單」的限定改法處理並記錄）。
+  **紀錄**：`a0a866d9`。四檔 → **5 failed／9 passed**，失敗為五個真紅燈（未綁定時顯示計分方式下拉並在比賽開始後停用：找不到 combobox「計分方式」；英文計分方式下拉的名稱為 Scoring：找不到 combobox「Scoring」；落地得分制雙打的發球指示不顯示發球員編號：面板含「Server #」；落地得分制的名稱行顯示落地與目標分數：「我方 · 15 分制」不含「落地 15 分制」；英文落地得分制的名稱行：「Us · Play to 15」不含「Rally to 15」），皆為行為差異；其餘 4 個 regression guard 加入即綠。tsc exit 0。`ScoreboardSetup.en.test.tsx` 既有 `buildProps` 的兩個新 props 在此 commit 先補（展開傳入不影響 tsc）。leader 於 APFS 複本機械複驗相同。
+- [x] 5.2 GREEN：依 design D4、D5、D7，同一個 commit 內：`messages/zh-TW.json` 與 `en.json` 新增四個 key；`ScoreboardSetup.tsx` 新增計分方式 Select 與 props；`Scoreboard.tsx` 傳入 `scoringMode` 並 dispatch `SET_SCORING_MODE`；`TeamPanel.tsx` 改 `showServerNumber` 與名稱行；`ScoreboardSetup.en.test.tsx` 既有 render 補傳新的必填 props（斷言不改；逐字比對若因新控制項失敗，依 design「既有測試檔變動清單」的限定改法處理並記錄）。
   驗收：`components/scoreboard/`、`i18n/` 全綠、既有 it 數量不減；tsc exit 0；改動檔 ESLint 0 errors。commit（`feat:`）
-- [ ] 5.3 REFACTOR：檢查設定列註解（「三者皆為 disabled」等敘述）與實際控制項數一致、名稱行條件用 if/else 而非巢狀三元；無壞味道註記 skipped
+  **紀錄**：`c5c1aeed`。四個 key 兩語系同步；Select `w-28`／`position="popper"`／`disabled={locked}`、綁定時不渲染；`Scoreboard.tsx` dispatch `SET_SCORING_MODE`；`TeamPanel` 的 `showServerNumber` 與名稱行（if/else）。`components/scoreboard`＋`i18n`＋`messages` 48 檔／129 tests 全綠；tsc exit 0、ESLint 0 errors。`ScoreboardSetup.en.test.tsx` 既有 it 未因新控制項失敗，**未使用**限定改法。
+- [x] 5.3 REFACTOR：檢查設定列註解（「三者皆為 disabled」等敘述）與實際控制項數一致、名稱行條件用 if/else 而非巢狀三元；無壞味道註記 skipped
+  **紀錄**：`4c9d7a5c`（refactor，只動註解）：Stage 2 指出設定列兩處過時註解（綁定時不渲染的控制項清單漏列計分方式下拉；「計分方式由該輪決定」與本 change 行為不符），改寫為完整清單與「同一輪各場地須用相同計分方式，回填的比分才可比」。名稱行為 if/else。另以 `119f0227`（test）把兩個新測試檔的 overrides 型別由 `Record<string, unknown>` 收緊為與 en 測試相同的 `Partial<…>`，斷言不變。
 
 ## 6. 前端：錄影字幕（B 組）
 
 Depends on: §5
 
-- [ ] 6.1 RED（真紅燈）：`nextjs-pickball/lib/scoreboard/recording/captions.test.ts` 新增 it「落地得分制雙打字幕不顯示發球員編號」。執行該檔：**預期 1 failed**。tsc exit 0。記錄後 commit（`test:`）
-- [ ] 6.2 GREEN：依 design D6 改 `captions.ts` 的分支條件。驗收：`lib/scoreboard/recording/` 全綠、既有 it 數量不減；tsc exit 0；改動檔 ESLint 0 errors。commit（`feat:`）
-- [ ] 6.3 REFACTOR：檢查 `describeScoreCaption` 的註解與分支條件一致；無壞味道註記 skipped
+- [x] 6.1 RED（真紅燈）：`nextjs-pickball/lib/scoreboard/recording/captions.test.ts` 新增 it「落地得分制雙打字幕不顯示發球員編號」。執行該檔：**預期 1 failed**。tsc exit 0。記錄後 commit（`test:`）
+  **紀錄**：`8b509e21`。`captions.test.ts` → **1 failed／5 passed**，失敗為「落地得分制雙打字幕不顯示發球員編號」（回傳 `servingDoubles`，預期 `servingSingles`）。新 it 以別名匯入描述物件版 `describeScoreCaption`（檔頭既有同名匯入為 zh-text 字串版）。tsc exit 0。leader 機械複驗相同。
+- [x] 6.2 GREEN：依 design D6 改 `captions.ts` 的分支條件。驗收：`lib/scoreboard/recording/` 全綠、既有 it 數量不減；tsc exit 0；改動檔 ESLint 0 errors。commit（`feat:`）
+  **紀錄**：`55550f2a`。分支條件改為 `mode === "doubles" && scoringMode === "sideOut"`；`lib/scoreboard/recording/` 12 檔／37 tests、`i18n/` 25 檔／51 tests 全綠；tsc exit 0、ESLint 0 errors。
+- [x] 6.3 REFACTOR：檢查 `describeScoreCaption` 的註解與分支條件一致；無壞味道註記 skipped
+  **紀錄**：skipped：分支旁註解與條件一致，JSDoc 描述的兩行結構仍正確（Stage 2 同意）。
 
 ## 7. 後端：雲端保存（A 組延伸，只加測試）
 

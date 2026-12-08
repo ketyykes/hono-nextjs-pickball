@@ -187,3 +187,7 @@ propose 實測（2026-12-08，`/tmp` APFS 複本，只加 schema 欄位、`Match
 - ② Context 表九列逐列核對與現況一致：`types.ts` 無計分方式欄位、`MatchSettings` 六項、Action 七種；`applyRallyResult` 只有 side-out；`createInitialState`／`settingsOf`／UNDO replay 如述；`ScoreboardSetup.tsx` 比賽形式 `w-32`、先發球方 `w-36`、`isBound` 分支；`TeamPanel.tsx` 第 125 行 `showServerNumber={state.mode === "doubles"}`、第 97 行 `panel.targetScore`；`deriveRallyFeedback` 位於 `Scoreboard.tsx`；`captions.ts` 第 38 行雙打分支；`storage.ts` 以 `safeParse` 失敗清 key；後端以 `versionedWriteSchema(ScoreboardStateSchema)` 驗證。
 - ③ `git grep -n "isFirstServiceOfGame:"` 的檔案清單：`useScoreboardStore.test.tsx`、`rules.test.ts`、`storage.test.ts`、四個 E2E 檔（`no-cjk`、i18n `scoreboard`、`data-pending`、`scoreboard-binding`）、核心 `rules.ts`／`types.ts`，**另有核心 `reducer.ts`**（第 37 行 `createInitialState` 的 `isFirstServiceOfGame: isDoubles`）。以 `git grep ... 2d891585` 對照，propose 時的結果與現況**逐檔逐筆相同**，差異僅是 tasks 1.2 的文字漏列 `reducer.ts`（本來就是 design D2 要改的檔案），非現況變動，不阻擋。既有測試檔變動清單的 5 處仍在原位：`rules.test.ts` 第 5、86 行（`singlesInitial`、`doublesPlaying`）與第 151、173 行（兩個 `const state: ScoreboardState`）；`useScoreboardStore.test.tsx` 第 141 行起的 `m1Seed`。
 - ④ `DO_NOT_TRACK=1 openspec validate add-rally-scoring-mode --strict`：valid。
+
+### apply 期間的待決事項
+
+- **`ServeIndicator.tsx` 第 10 行的過時註解**（B 組 Stage 2 Minor）：`showServerNumber` 的行尾註解仍寫「雙打才顯示」，本 change 後呼叫端條件為「雙打且發球得分制」。該檔不在 proposal Impact 與 B 組範圍內，apply 期間不改；建議 coordinator 決定是否於 verify 時納入範圍（只動註解）或留給後續 change。
