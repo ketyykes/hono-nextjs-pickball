@@ -23,6 +23,13 @@ export function TeamPanel({ team, label, state, disabled, onWinRally }: TeamPane
 		isMissingPlayerName(name) ? t("missingPlayer") : name;
 	const score = state.scores[team];
 	const isServing = state.servingTeam === team;
+	// 落地得分制的名稱行要帶出計分方式，專注模式下才看得出目前規則
+	let targetScoreText: string;
+	if (state.scoringMode === "rally") {
+		targetScoreText = t("panel.targetScoreRally", { targetScore: state.targetScore });
+	} else {
+		targetScoreText = t("panel.targetScore", { targetScore: state.targetScore });
+	}
 	return (
 		// @container-size（需 tailwindcss >= 4.3）：panel 為 size container，
 		// 「後代」的 cqh/cqw 以 panel 內容盒為基準——分數字級因此跟隨面板實際
@@ -94,7 +101,7 @@ export function TeamPanel({ team, label, state, disabled, onWinRally }: TeamPane
 							))}
 						</span>
 					)}
-					<span className="opacity-70"> · {t("panel.targetScore", { targetScore: state.targetScore })}</span>
+					<span className="opacity-70"> · {targetScoreText}</span>
 				</div>
 				<div
 					aria-live="polite"
@@ -122,7 +129,7 @@ export function TeamPanel({ team, label, state, disabled, onWinRally }: TeamPane
 					<ServeIndicator
 						servingTeamScore={score}
 						serverNumber={state.serverNumber}
-						showServerNumber={state.mode === "doubles"}
+						showServerNumber={state.mode === "doubles" && state.scoringMode === "sideOut"}
 					/>
 				</div>
 				<Button

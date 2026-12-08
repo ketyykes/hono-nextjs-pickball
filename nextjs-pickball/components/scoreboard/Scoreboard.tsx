@@ -214,6 +214,7 @@ export function Scoreboard({ matchId = null }: ScoreboardProps) {
 					mode={state.mode}
 					firstServer={state.firstServer}
 					targetScore={state.targetScore}
+					scoringMode={state.scoringMode}
 					locked={locked}
 					isFocusMode={focusMode}
 					// 綁定模式的判斷用頁面傳入的 matchId prop 而非 state.matchId：
@@ -224,6 +225,9 @@ export function Scoreboard({ matchId = null }: ScoreboardProps) {
 					courtNumber={state.courtNumber}
 					onModeChange={(mode) => dispatch({ type: "SET_MODE", mode })}
 					onFirstServerChange={(team) => dispatch({ type: "SET_FIRST_SERVER", team })}
+					onScoringModeChange={(scoringMode) =>
+						dispatch({ type: "SET_SCORING_MODE", scoringMode })
+					}
 					onTargetScoreChange={(targetScore) =>
 						dispatch({ type: "SET_TARGET_SCORE", targetScore })
 					}
