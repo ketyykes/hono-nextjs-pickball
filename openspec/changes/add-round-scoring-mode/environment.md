@@ -34,14 +34,19 @@ python3 /Users/m2_24gb/Desktop/project/mini4wd/app/scripts/heavy.py --label next
 
 ## Verification
 
-- **Baseline tests**: 未執行 — propose 時（2026-12-08，HEAD `2d891585`）沒有跑全套單元測試；apply 1.1 實測後回填三個 workspace 的檔數／測試數、tsc、lint 與 `--list` 結果。
+- **Baseline tests**（apply 1.1 實測，2026-12-08，分支起點 `95150c850c77da73311c2f57d8adbe7efc451f44`，雙鎖 `pnpm test` exit 0）：
+  - 前端 **257 檔／1564 tests**、後端 **29 檔／242 tests**、核心 **13 檔／36 tests**，全綠
+  - 根目錄 `pnpm -r exec tsc --noEmit` exit 0；核心 `typecheck` exit 0；後端 `typecheck` exit 0
+  - 雙鎖前端 lint：**0 errors／3 warnings**
+  - `playwright test --list`：**1095 tests in 53 files**（chromium／firefox／webkit／mobile-chrome／mobile-safari 各 189、i18n 88、user-data 50、recording 12）
+  - `pnpm install` 後 `git status --porcelain` 為空
 - **propose 時實測**：
   - `pnpm --dir …/nextjs-pickball exec playwright test --list`：**1058 tests in 53 files**
   - `DO_NOT_TRACK=1 openspec validate add-round-scoring-mode --strict`：valid、0 issue
   - 各 ADDED Requirement 本文長度：round-lifecycle 415、306、244、344；match-stage 339、276、318、148、192；scoreboard 262（皆 ≤ 500）
   - `/tmp` APFS 複本內只加回合欄位與 `RoundSettings` 欄位後跑 tsc：19 個既有測試／fixture 檔報錯（design「既有測試檔變動清單」），複本已刪除
-- **完成後預期值**（相對於 1.1 的實測值，供 §9 對照）：前端 **＋0 檔／＋23 個 it**、後端 **＋0 檔／＋2 個 it**、核心不變；`--list` **＋21**（`add-rally-scoring-mode` 合併後應為 1090，本 change 完成後 1111 tests in 53 files）；lint errors／warnings 不變。
-- **Initial commit hash**: `2d891585d89f75702e4652d38b35142d77118367`（propose 時的 `main` HEAD；實際起點為 `add-rally-scoring-mode` 合併封存後的 `main`，coordinator 建立分支後覆寫）
+- **完成後預期值**（相對於 1.1 的實測值，供 §9 對照）：前端 **＋0 檔／＋23 個 it**、後端 **＋0 檔／＋2 個 it**、核心不變；`--list` **＋21**；lint errors／warnings 不變。依 1.1 實測重算：前端 **257 檔／1587**、後端 **29 檔／244**、核心 **13 檔／36**、`--list` **1116 tests in 53 files**（propose 時推算的 1090→1111 以 `add-rally-scoring-mode` 合併前的預估為底；其 verify 多補 1 個 E2E，實際合併後為 1095，見 design Open Questions 2）。
+- **Initial commit hash**: `95150c850c77da73311c2f57d8adbe7efc451f44`（分支起點，`main` 已含 `add-rally-scoring-mode` 的合併與封存；propose 時的 `main` HEAD 為 `2d891585d89f75702e4652d38b35142d77118367`）
 - **Worktree path** (absolute): `/Users/m2_24gb/Desktop/project/nextjs-pickball`（主 repo，非 linked worktree）
 
 ## Teardown
