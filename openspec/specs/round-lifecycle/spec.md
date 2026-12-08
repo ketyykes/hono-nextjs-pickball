@@ -1241,7 +1241,7 @@ MUST 隨 `timer` 為 `null` 一併消失，SHALL NOT 另行保留任何計時狀
 `isContentBlocked(syncStatus)`（`pending`、`unavailable`、`loading`／`load-failed`）時以 `SyncStatusNotice` 取代主要內容，其餘非 `local` 狀態疊加提示；`local` 時不渲染任何同步元素（與 B6 相同）。
 
 `CourtCard` 在雲端模式導向 `/scoreboard?match=<id>` 前 MUST 先以 `PUT /api/matchmaker/slots/:matchId`（version 0，種子資料沿用 `buildMatchSlotSeed`）建立分槽並等待結果：
-成功或 409（分槽已存在）即導向；其他結果 MUST 顯示繁體中文錯誤且不導向。本機模式沿用既有 `ensureMatchSlot`。
+成功即導向；409（分槽已存在）時 MUST 先依「雲端模式進入計分板時對齊尚未開打的分槽」處理，完成後才導向；其他結果 MUST 顯示繁體中文錯誤且不導向。本機模式沿用既有 `ensureMatchSlot`。
 
 回合、分槽與送出比分的請求 MUST 經 `nextjs-pickball/lib/sync/round-api.ts` 的薄包裝（一律經 `requestJson`）。
 
@@ -1648,3 +1648,68 @@ MUST 隨 `timer` 為 `null` 一併消失，SHALL NOT 另行保留任何計時狀
 - **WHEN** 呼叫 `setScoringMode("rally")`
 - **THEN** 結果 `ok` 為 `false`、`code` 為 `"scoring-started"`、`messageKey` 為 `cloudNotReady` 且沒有 `message` 欄位，畫面上的回合不變且不送出回合 PUT
 - **驗收**：`nextjs-pickball/hooks/useRemoteRoundStore.test.tsx`，it 名稱「雲端資料尚未就緒時 setScoringMode 回傳 cloudNotReady 且不送出 PUT」
+
+### Requirement: 雲端模式進入計分板時對齊尚未開打的分槽
+
+雲端模式的計分板入口 SHALL 由 `nextjs-pickball/lib/matchmaker/remote-slot-entry.ts` 的 `ensureRemoteMatchSlot(userId, seed)` 完成，回傳 `"ready"`、`"unauthorized"` 或 `"failed"`；`CourtCard` 只在 `"ready"` 時導向，`"unauthorized"` 時刷新 session，後兩者皆顯示既有的建立失敗文案。流程 MUST 為：以 version 0 PUT seed，成功即 `"ready"`；回 409 時 GET 該分槽——不存在（`data` 為 `null`）即 `"ready"`；存在時以 `match-stage` 的 `alignSetupSlot` 判定，不需對齊即 `"ready"`，需對齊則以讀回的 version PUT 對齊後的分槽，成功或 409 皆為 `"ready"`。任一請求回 401 為 `"unauthorized"`；其餘結果為 `"failed"`，SHALL NOT 導向。
+
+#### Scenario: 分槽建立成功時不再讀取
+
+- **WHEN** version 0 的 PUT 成功
+- **THEN** 結果為 `"ready"`，沒有發出 GET，PUT 只有一次
+- **驗收**：`nextjs-pickball/lib/matchmaker/remote-slot-entry.test.ts`，it 名稱「分槽建立成功時不再讀取並回報可導向」
+
+#### Scenario: 分槽已存在且尚未開打時寫入對齊後的分槽
+
+- **GIVEN** version 0 的 PUT 回 409；GET 回 version 3 的 `"setup"` 分槽（11 分制、發球得分制、先發球方為對方）；seed 為 15 分制、落地得分制
+- **WHEN** 呼叫 `ensureRemoteMatchSlot`
+- **THEN** 第二次 PUT 以 version 3 送出，資料的 `targetScore` 為 15、`scoringMode` 為 `"rally"`、`firstServer` 為 `"them"`；結果為 `"ready"`
+- **驗收**：`nextjs-pickball/lib/matchmaker/remote-slot-entry.test.ts`，it 名稱「分槽已存在且尚未開打時以讀回的版本寫入對齊後的分槽」
+
+#### Scenario: 已開打或設定相同時不寫入
+
+- **GIVEN** version 0 的 PUT 回 409；GET 回 `"playing"` 的分槽（另一情境為設定與 seed 相同的 `"setup"` 分槽）
+- **WHEN** 呼叫 `ensureRemoteMatchSlot`
+- **THEN** 兩個情境皆只有一次 PUT，結果為 `"ready"`
+- **驗收**：`nextjs-pickball/lib/matchmaker/remote-slot-entry.test.ts`，it 名稱「分槽已存在且已開打或設定相同時不寫入直接可導向」
+
+#### Scenario: 分槽已不存在時仍可導向
+
+- **GIVEN** version 0 的 PUT 回 409；GET 回 `{ data: null, version: 0 }`
+- **WHEN** 呼叫 `ensureRemoteMatchSlot`
+- **THEN** 結果為 `"ready"`，只有一次 PUT
+- **驗收**：`nextjs-pickball/lib/matchmaker/remote-slot-entry.test.ts`，it 名稱「分槽已不存在時仍可導向由計分板頁說明失效」
+
+#### Scenario: 對齊寫入遇到版本衝突
+
+- **GIVEN** version 0 的 PUT 回 409；GET 回需要對齊的 `"setup"` 分槽；第二次 PUT 回 409
+- **WHEN** 呼叫 `ensureRemoteMatchSlot`
+- **THEN** 結果為 `"ready"`
+- **驗收**：`nextjs-pickball/lib/matchmaker/remote-slot-entry.test.ts`，it 名稱「對齊寫入遇到版本衝突時仍可導向」
+
+#### Scenario: 未授權與其他失敗
+
+- **WHEN** 分別讓 version 0 的 PUT 回 401、GET 回 401、對齊的 PUT 回 401、GET 失敗、GET 成功但沒有內容、對齊的 PUT 失敗、version 0 的 PUT 被拒絕（`rejected`）
+- **THEN** 前三者結果為 `"unauthorized"`，後四者為 `"failed"`；GET 沒有內容時不發出對齊的 PUT
+- **驗收**：`nextjs-pickball/lib/matchmaker/remote-slot-entry.test.ts`，it 名稱「任一步驟未授權時回報未授權，其他失敗回報失敗」與「對齊寫入未授權時回報未授權，讀回結果缺少內容時回報失敗」
+
+#### Scenario: 場地卡片對齊後才導向
+
+- **GIVEN** 已登入；version 0 的 PUT 回 409，GET 回 version 2、設定與該輪不同的 `"setup"` 分槽，第二次 PUT 成功
+- **WHEN** 按下該場的計分板入口
+- **THEN** PUT 共兩次且第二次帶 version 2，之後才以 `/scoreboard?match=<id>` 導向
+- **驗收**：`nextjs-pickball/components/matchmaker/CourtCard.test.tsx`，it 名稱「雲端分槽已存在且尚未開打時對齊該輪設定後才導向」
+
+#### Scenario: 對齊失敗時不導向
+
+- **GIVEN** 已登入；version 0 的 PUT 回 409，GET 失敗
+- **WHEN** 按下該場的計分板入口
+- **THEN** 顯示「無法建立計分板，請稍後再試」，沒有導向
+- **驗收**：`nextjs-pickball/components/matchmaker/CourtCard.test.tsx`，it 名稱「雲端對齊分槽失敗時不導向並提示」
+
+#### Scenario: 登入時改設定後再進入採用新設定
+
+- **GIVEN** 已登入，產生 11 分制、發球得分制的一輪，進入第一場的計分板後不打球，返回對戰頁
+- **WHEN** 把本輪改為 15 分制、落地得分並等到同步完成，再進入同一場的計分板
+- **THEN** 設定列顯示「本輪落地 15 分制」；`GET /api/matchmaker/slots/<id>` 的分槽 `targetScore` 為 15、`scoringMode` 為 `"rally"`、`status` 為 `"setup"`
+- **驗收**：`nextjs-pickball/tests/e2e/user-data/round-sync.spec.ts`，test 名稱「登入時進過計分板但未開打的場次改了本輪設定後再進入採用新設定」（E2E 驗收，合併前 gate）

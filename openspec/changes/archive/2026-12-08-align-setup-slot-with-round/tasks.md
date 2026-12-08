@@ -109,4 +109,5 @@ Depends on: §5
   - 紀錄（`54a03f7c`，埠 8796）：OpenNext build exit 0；`/`、`/en`、`/matchmaker`、`/en/matchmaker`、`/scoreboard`、`/en/scoreboard`、`/api/health` 皆 200。訪客走查：第一次進入顯示「本輪 11 分制」→ 返回改為 15 分、落地得分 → 再進同一場顯示「本輪落地 15 分制」，舊設定文字不存在；console error 0
 - [x] 6.8 verify（coordinator）：`/opsx:verify` 的 critical／warning／suggestion 全部處理後才封存（重跑最多四輪），各輪數字記入本 task，處置記入 design「Verify 處置紀錄」
   - 紀錄：第 1 輪 0 critical／1 warning／5 suggestion，全部處理（W1 由 coordinator 更新 `nextjs-pickball/CLAUDE.md`）；第 2 輪 0／0／2，兩項皆為文件敘述，已修正（`54a03f7c`）。第 2 輪無 critical 與 warning、修正僅動文件，收斂不再跑第 3 輪
-- [ ] 6.9 合併封存（coordinator）：合併後複驗 tsc 與單元測試；archive；封存後 `DO_NOT_TRACK=1 openspec validate --specs --strict` 0 ERROR、WARNING 不多於封存前（design D6）；`match-stage`、`round-lifecycle` 以 root `CLAUDE.md` 的 python 計數法確認無重複標題；proposal「已知限制」兩點告知使用者
+- [x] 6.9 合併封存（coordinator）：合併後複驗 tsc 與單元測試；archive；封存後 `DO_NOT_TRACK=1 openspec validate --specs --strict` 0 ERROR、WARNING 不多於封存前（design D6）；`match-stage`、`round-lifecycle` 以 root `CLAUDE.md` 的 python 計數法確認無重複標題；proposal「已知限制」兩點告知使用者
+  - 紀錄：合併 `6595320b`；合併後複驗 tsc 三段 exit 0、lint 0 errors／3 warnings、單元測試前端 258／1602、後端 29／244、核心 13／36 全綠；build 首次因 Google 字型下載暫時失敗（`Error while requesting resource`），清 `.next` 重跑成功。封存後 `openspec validate --specs --strict` 0 ERROR、161 WARNING（與封存前相同）；`match-stage`、`round-lifecycle` 無重複標題；「已知限制」兩點已告知使用者

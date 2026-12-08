@@ -500,7 +500,7 @@ MUST 有文字隊伍標籤（例如「第一隊」／「第二隊」），球員
 
 點擊入口時系統 MUST 依序完成兩件事，且順序不可對調：
 
-1. **寫入該場的計分板初始狀態（seed）** 至分槽 `scoreboard:matches:v1`：`matchId` 為該場次 id、`targetScore` 取自**該輪**的 `targetScore`、`mode` 取自該輪的對戰方式（單打／雙打）、`firstServer` 為預設值、`teamPlayers` 為兩隊球員的姓名與雙色漸層顯示資訊（見下方「隊伍球員顯示資訊」段落）。**該 `matchId` 已有條目時 MUST 原樣保留、SHALL NOT 覆蓋**——覆蓋會讓「未完成的計分進度可離開後再進入接續」（`prd.md` 13.4）失效，且失效方式是靜默的分數歸零。
+1. **寫入該場的計分板初始狀態（seed）** 至分槽 `scoreboard:matches:v1`：`matchId` 為該場次 id、`targetScore` 取自**該輪**的 `targetScore`、`mode` 取自該輪的對戰方式（單打／雙打）、`firstServer` 為預設值、`teamPlayers` 為兩隊球員的姓名與雙色漸層顯示資訊（見下方「隊伍球員顯示資訊」段落）。**該 `matchId` 已有條目時 SHALL NOT 以 seed 覆蓋**——覆蓋會讓「未完成的計分進度可離開後再進入接續」（`prd.md` 13.4）失效，且失效方式是靜默的分數歸零。條目已開始計分（`status !== "setup"`）時 MUST 原樣保留；仍為 `"setup"` 時只依「尚未開打的計分板槽對齊該輪設定」對齊該輪的目標分數與計分方式。
 2. **導向 `/scoreboard?match=<matchId>`**。
 
 先寫 seed 再導向是**必要順序**：計分板以「分槽有無該條目」判定綁定是否有效（見 `scoreboard` capability 的「對戰場次綁定與失效處理」Requirement），先導向會讓使用者看到一瞬間的「場次已失效」畫面。
@@ -1215,7 +1215,7 @@ matchmaker 區段導覽（`MatchmakerTabs`）的 `aria-label` 與五個分頁名
 
 ### Requirement: 計分板入口的 seed 帶入該輪計分方式
 
-進入計分板時建立的 seed（`buildMatchSlotSeed`，見「場地區塊的計分板入口」）MUST 以該輪的 `scoringMode` 作為計分板初始狀態的 `scoringMode`，使同一輪所有場地以相同的計分方式計分。已有條目時不覆蓋的規則不變。回填比分的流程不因計分方式而異。
+進入計分板時建立的 seed（`buildMatchSlotSeed`，見「場地區塊的計分板入口」）MUST 以該輪的 `scoringMode` 作為計分板初始狀態的 `scoringMode`，使同一輪所有場地以相同的計分方式計分。已有條目時依「場地區塊的計分板入口」處理：已開始計分者原樣保留，仍為 `"setup"` 者依「尚未開打的計分板槽對齊該輪設定」對齊目標分數與計分方式。回填比分的流程不因計分方式而異。
 
 #### Scenario: seed 帶入計分方式
 
@@ -1247,3 +1247,41 @@ matchmaker 區段導覽（`MatchmakerTabs`）的 `aria-label` 與五個分頁名
 - **WHEN** 在 `/en/matchmaker` 選「Rally」產生本輪，進入第一場的計分板
 - **THEN** 設定列顯示「Round: rally to 11」，頁面沒有中文字；對戰頁在 390 寬下沒有水平捲動
 - **驗收**：`nextjs-pickball/tests/e2e/i18n/matchmaker-play.spec.ts`，test 名稱「英文對戰頁選擇 Rally 後進入計分板顯示 Round: rally to」（E2E 驗收，合併前 gate）
+
+### Requirement: 尚未開打的計分板槽對齊該輪設定
+
+進入計分板時，若該場已有計分板槽且 `status === "setup"`（與「開始計分後鎖定本輪目標分數」判定「尚未開始」的條件相同），而槽的 `targetScore` 或 `scoringMode` 與該輪不同，系統 MUST 在導向前把這兩項換成該輪的值並重建初始狀態（發球員編號等衍生欄位隨之重算）；先發球方、球員顯示資訊、場地編號與對戰方式 MUST 保留。兩項皆相同時 SHALL NOT 重寫；`status !== "setup"` 的槽 SHALL NOT 變更。判定與重建 MUST 由 `nextjs-pickball/lib/matchmaker/scoreboard-binding.ts` 的純函式 `alignSetupSlot(existing, seed)` 提供（不需對齊時回傳 `null`），本機的 `ensureMatchSlot` 與雲端入口共用，SHALL NOT 各寫一份。對齊只發生在入口，已開著的計分板頁不會自動更新。
+
+#### Scenario: 未開打的槽對齊目標分數與計分方式
+
+- **GIVEN** 某場的槽為 `"setup"`、11 分制、發球得分制、雙打；該輪已改為 15 分制、落地得分制
+- **WHEN** 以該輪建立的 seed 呼叫 `ensureMatchSlot`
+- **THEN** 回傳值與 `scoreboard:matches:v1` 內該場的 `targetScore` 為 15、`scoringMode` 為 `"rally"`、`serverNumber` 為 1、`isFirstServiceOfGame` 為 `false`，`status` 仍為 `"setup"`、比分 0-0
+- **驗收**：`nextjs-pickball/lib/matchmaker/scoreboard-binding.test.ts`，it 名稱「尚未開打的槽再次進入時對齊該輪的目標分數與計分方式」
+
+#### Scenario: 對齊時保留先發球方與球員顯示資訊
+
+- **GIVEN** 某場的槽為 `"setup"`、先發球方已改為對方、場地編號 3、含球員顯示資訊；該輪的目標分數已不同，seed 的球員顯示資訊為另一組內容
+- **WHEN** 呼叫 `ensureMatchSlot`
+- **THEN** 結果的 `firstServer` 與 `servingTeam` 皆為 `"them"`，`teamPlayers`、`courtNumber`、`mode`、`matchId` 與原槽相同，`targetScore` 為該輪的值
+- **驗收**：`nextjs-pickball/lib/matchmaker/scoreboard-binding.test.ts`，it 名稱「對齊時保留先發球方、球員顯示資訊與場地編號」
+
+#### Scenario: 設定相同時不重寫
+
+- **GIVEN** 某場的槽為 `"setup"`，目標分數與計分方式與該輪相同
+- **WHEN** 呼叫 `ensureMatchSlot`
+- **THEN** 回傳原槽的內容，且沒有對 `scoreboard:matches:v1` 進行寫入
+- **驗收**：`nextjs-pickball/lib/matchmaker/scoreboard-binding.test.ts`，it 名稱「該輪設定與槽相同時不重寫槽」
+
+#### Scenario: 不需對齊時 alignSetupSlot 回傳 null
+
+- **WHEN** 分別以「已開打（`"playing"`）且設定不同」「已結束（`"finished"`）且設定不同」「`"setup"` 且設定相同」的槽呼叫 `alignSetupSlot`
+- **THEN** 三者皆回傳 `null`
+- **驗收**：`nextjs-pickball/lib/matchmaker/scoreboard-binding.test.ts`，it 名稱「alignSetupSlot 對已開打或設定相同的槽回傳 null」
+
+#### Scenario: 進過計分板但未開打的場次改設定後再進入採用新設定
+
+- **GIVEN** 訪客產生 11 分制、發球得分制的一輪，進入第一場的計分板後不打球，返回對戰頁
+- **WHEN** 把本輪改為 15 分制、落地得分，再進入同一場的計分板
+- **THEN** 設定列顯示「本輪落地 15 分制」，隊伍面板名稱行含「落地 15 分制」
+- **驗收**：`nextjs-pickball/tests/e2e/specs/scoreboard-binding.spec.ts`，test 名稱「進過計分板但未開打的場次改了本輪設定後再進入採用新設定」（E2E 驗收，合併前 gate）
