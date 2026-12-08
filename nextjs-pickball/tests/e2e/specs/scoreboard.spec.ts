@@ -527,11 +527,12 @@ test.describe("/scoreboard 計分器", () => {
 	const setup = zh.scoreboard.setup;
 
 	async function selectRallyScoring(page: Page): Promise<void> {
-		await page.getByRole("combobox", { name: setup.scoringModeLabel }).click();
+		const combobox = page.getByRole("combobox", {
+			name: setup.scoringModeLabel,
+		});
+		await combobox.click();
 		await page.getByRole("option", { name: setup.scoringRally }).click();
-		await expect(
-			page.getByRole("combobox", { name: setup.scoringModeLabel }),
-		).toHaveText(setup.scoringRally);
+		await expect(combobox).toHaveText(setup.scoringRally);
 	}
 
 	test("落地得分制下接發方贏球直接得分並取得發球權", async ({ page }) => {
@@ -569,7 +570,7 @@ test.describe("/scoreboard 計分器", () => {
 		await page.getByRole("button", { name: zh.scoreboard.actions.resetLabel }).click();
 		const alert = page.getByRole("alertdialog");
 		await expect(alert).toBeVisible();
-		await alert.getByRole("button", { name: "確定重置" }).click();
+		await alert.getByRole("button", { name: zh.scoreboard.resetDialog.confirm }).click();
 		await expect(alert).toBeHidden();
 
 		await expect(scoringCombobox).toBeEnabled();
@@ -585,6 +586,13 @@ test.describe("/scoreboard 計分器", () => {
 		await expect(page.getByLabel(/我方目前 1 分/)).toBeVisible();
 		await page.getByRole("button", { name: /對方贏這一球/ }).click();
 		await expect(page.getByLabel(/對方目前 1 分/)).toBeVisible();
+
+		// 確認已寫進 localStorage
+		const stored = await page.evaluate(
+			(key) => window.localStorage.getItem(key),
+			LS_KEY,
+		);
+		expect(stored).toContain('"scoringMode":"rally"');
 
 		await page.reload();
 
@@ -604,7 +612,7 @@ test.describe("/scoreboard 計分器", () => {
 		await page.getByRole("button", { name: zh.scoreboard.focus.enter }).click();
 
 		// 設定列已隱藏
-		await expect(page.getByRole("combobox", { name: "比賽形式" })).toBeHidden();
+		await expect(page.getByRole("combobox", { name: setup.modeLabel })).toBeHidden();
 
 		const rallyText = zh.scoreboard.panel.targetScoreRally.replace(
 			"{targetScore}",
@@ -616,7 +624,7 @@ test.describe("/scoreboard 計分器", () => {
 	test("加入計分方式後 390 寬設定列仍為兩列", async ({ page }) => {
 		await page.setViewportSize({ width: 390, height: 844 });
 		await page.goto("/scoreboard");
-		await expect(page.getByText("我方", { exact: true })).toBeVisible();
+		await expect(page.getByText(zh.scoreboard.teams.us, { exact: true })).toBeVisible();
 
 		// 抽成函式讓 expect.poll 每次重試都重新讀取版面
 		const measureRows = async () => {
@@ -666,7 +674,7 @@ test.describe("/scoreboard 計分器", () => {
 		const SAFE_MARGIN_PX = 4;
 		await page.setViewportSize({ width: 390, height: 664 });
 		await page.goto("/scoreboard");
-		await expect(page.getByText("我方", { exact: true })).toBeVisible();
+		await expect(page.getByText(zh.scoreboard.teams.us, { exact: true })).toBeVisible();
 		await selectRallyScoring(page);
 
 		// 抽成函式讓 expect.poll 每次重試都重新讀取 DOM

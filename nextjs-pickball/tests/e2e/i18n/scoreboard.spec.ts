@@ -153,6 +153,15 @@ async function expectNoCjkInButtons(container: Locator, label: string): Promise<
 	}
 }
 
+async function selectRally(page: Page): Promise<void> {
+	const combobox = page.getByRole("combobox", {
+		name: en.scoreboard.setup.scoringModeLabel,
+	});
+	await combobox.click();
+	await page.getByRole("option", { name: en.scoreboard.setup.scoringRally }).click();
+	await expect(combobox).toHaveText(en.scoreboard.setup.scoringRally);
+}
+
 test.describe("英文計分板", () => {
 	test.beforeEach(async ({ page }) => {
 		await page.goto("/en");
@@ -305,15 +314,6 @@ test.describe("英文計分板", () => {
 			await expectInsideViewport(standalone, viewport, `${tag} 改用獨立計分板`);
 		}
 	});
-
-	async function selectRally(page: Page): Promise<void> {
-		const combobox = page.getByRole("combobox", {
-			name: en.scoreboard.setup.scoringModeLabel,
-		});
-		await combobox.click();
-		await page.getByRole("option", { name: en.scoreboard.setup.scoringRally }).click();
-		await expect(combobox).toHaveText(en.scoreboard.setup.scoringRally);
-	}
 
 	test("英文計分板切換為 Rally 後名稱行顯示 Rally to", async ({ page }) => {
 		await page.goto("/en/scoreboard");
