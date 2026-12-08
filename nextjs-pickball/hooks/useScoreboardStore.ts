@@ -9,6 +9,7 @@ import { useRemoteScoreboardStore } from "@/hooks/useRemoteScoreboardStore";
 import { useRemoteMatchSlotStore } from "@/hooks/useRemoteMatchSlotStore";
 import { pendingDataStatus, resolveStorageMode } from "@/lib/sync/storage-mode";
 import { localDataStatus, type DataStatus } from "@/lib/sync/sync-status";
+import { readMatchSlot } from "@/lib/scoreboard/match-slots";
 import { readRound } from "@/lib/matchmaker/round-storage";
 import { applySlotAction, type SlotAction } from "@/lib/matchmaker/scoreboard-binding";
 import {
@@ -163,6 +164,11 @@ function useRoundRealign({
 		if (source === "local") {
 			check = () => {
 				if (statusRef.current !== "setup") return;
+				// 記憶體狀態只在 mount 時讀過分槽；分頁凍結或背景期間可能漏收事件，
+				// 他處已開打或移除該槽時若仍對齊，write effect 會把槽寫回 setup 蓋掉進度，
+				// 所以對齊前先重讀分槽，不是 setup 就不動。
+				const slot = readMatchSlot(matchId);
+				if (slot === null || slot.status !== "setup") return;
 				const round = readRound();
 				if (round !== null) dispatch({ type: "ALIGN_WITH_ROUND", round });
 			};
