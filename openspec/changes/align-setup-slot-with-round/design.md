@@ -182,7 +182,7 @@ export async function ensureRemoteMatchSlot(
 
 | 編號 | 等級 | 原文摘要 | 處置與 commit |
 |---|---|---|---|
-| W1 | WARNING | `nextjs-pickball/CLAUDE.md:119` 對戰頁雲端模式條目仍寫「PUT（version 0）結果為 ok 或 conflict 才導向」，已過時 | coordinator 處理（本輪 leader 未改） |
+| W1 | WARNING | `nextjs-pickball/CLAUDE.md:119` 對戰頁雲端模式條目仍寫「PUT（version 0）結果為 ok 或 conflict 才導向」，已過時 | 修正（coordinator，獨立 `docs:` commit）：改寫為 `ensureRemoteMatchSlot` 的流程（409 後 GET、需要時以讀回版本 PUT 對齊、`ready` 才導向、`unauthorized` 時 `refresh()`、GET 失敗不導向）。依使用者 /goal「warning 都幫我處理」處理；該檔不在 proposal Impact，屬 verify 擴大 |
 | S1 | SUGGESTION | 主 spec `match-stage`「計分板入口的 seed 帶入該輪計分方式」的「已有條目時不覆蓋的規則不變」封存後與 ADDED「尚未開打的計分板槽對齊該輪設定」字面衝突 | 以腳本從主 spec 整段複製該 Requirement（17 行、2 個 Scenario、尾端無 `---`）加入 delta 的 MODIFIED，只把該句改為「已有條目時依「場地區塊的計分板入口」處理：已開始計分者原樣保留，仍為 `"setup"` 者依「尚未開打的計分板槽對齊該輪設定」對齊目標分數與計分方式。」；腳本比對恰一行不同；同步 D6、Open Questions 的判定、proposal 與 test-plan。`98806068`。tasks 1.2 ④（「兩個 MODIFIED 區塊」）與 6.3、6.5 的紀錄（含 Final Review「同意不需 MODIFIED」）為當時事實，保留原文，以本紀錄取代 |
 | S2 | SUGGESTION | `remote-slot-entry.test.ts` 的 it「分槽已存在且尚未開打時以讀回的版本寫入對齊後的分槽」未斷言 GET 的呼叫參數 | 補 `fetchRemoteSlot` 呼叫 1 次且參數為 `(USER_ID, MATCH_ID)`；regression guard，加入即綠。`6fa43775` |
 | S3 | SUGGESTION | `remote-slot-entry.ts` 的「GET 成功但 `value` 為 `undefined` → `"failed"`」與「對齊 PUT 回 401 → `"unauthorized"`」無測試；「對齊寫入遇到版本衝突時仍可導向」未斷言 PUT 次數 | 新增 it「對齊寫入未授權時回報未授權，讀回結果缺少內容時回報失敗」（不改既有 it），並在版本衝突 it 補 `putRemoteSlot` 2 次；regression guard，加入即綠。測試 `977c658c`；delta「未授權與其他失敗」Scenario 擴為七種情況並加入新 it 錨點、test-plan 新增列 `8e652894` |
