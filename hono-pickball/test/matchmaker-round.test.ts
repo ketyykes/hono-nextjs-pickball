@@ -201,6 +201,28 @@ describe("/api/matchmaker/round", () => {
 		expect(stored.data.timer).toBeNull();
 	});
 
+	it("PUT 落地得分制的回合後 GET 取回 scoringMode 為 rally", async () => {
+		const cookie = await seedAndSignIn("mr-rally@example.com");
+		const rallyRound = { ...makeRound([makeMatch("m1")]), scoringMode: "rally" };
+
+		const created = await request(cookie, "PUT", "/round", { data: rallyRound, version: 0 });
+		const stored = (await getRound(cookie)) as Versioned<{ scoringMode: unknown }>;
+
+		expect(created.status).toBe(200);
+		expect(stored.data.scoringMode).toBe("rally");
+	});
+
+	it("PUT 不含 scoringMode 的回合仍被接受並補為 sideOut", async () => {
+		const cookie = await seedAndSignIn("mr-no-scoring-mode@example.com");
+		// 模擬舊版請求：缺少後來才加入、帶 default 的 scoringMode 欄位
+		const { scoringMode: _omitted, ...withoutScoringMode } = makeRound([makeMatch("m1")]);
+
+		const created = await request(cookie, "PUT", "/round", { data: withoutScoringMode, version: 0 });
+
+		expect(created.status).toBe(200);
+		expect(((await created.json()) as Versioned<{ scoringMode: unknown }>).data.scoringMode).toBe("sideOut");
+	});
+
 	it("回合 PUT 的 body 不合 RoundSchema 時回 400", async () => {
 		const cookie = await seedAndSignIn("mr-badbody@example.com");
 
