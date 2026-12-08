@@ -93,6 +93,7 @@
       "scoringSideOut": "Side-out",
       "scoringRally": "Rally",
       "roundTargetScore": "Round: play to {targetScore}",
+      "roundTargetScoreRally": "Round: rally to {targetScore}",
       "targetScoreLabel": "Target score",
       "backToMatchmaker": "Back to matches"
     },
@@ -492,7 +493,11 @@
       "reset": "Reset and reshuffle",
       "insufficientPlayers": "{format, select, singles {Singles} other {Doubles}} needs {required, plural, one {# player} other {# players}} per match, but {available, plural, =0 {no players are} one {only # player is} other {only # players are}} available. Change who is sitting out on the Players page or add players.",
       "targetScoreLocked": "Scoring has started in this round, so the target score can't be changed.",
-      "timerLocked": "Scoring has started in this round, so the timer can't be changed."
+      "timerLocked": "Scoring has started in this round, so the timer can't be changed.",
+      "scoringMode": "Scoring",
+      "scoringSideOut": "Side-out",
+      "scoringRally": "Rally",
+      "scoringModeLocked": "Scoring has started in this round, so the scoring method can't be changed."
     },
     "court": {
       "title": "Court {number}",

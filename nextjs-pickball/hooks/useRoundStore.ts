@@ -7,11 +7,13 @@ import {
 	resetIncompleteMatches as resetIncompleteMatchesPure,
 	submitScore as submitScorePure,
 	setTargetScore as setTargetScorePure,
+	setScoringMode as setScoringModePure,
 	setTimerDuration as setTimerDurationPure,
 	startTimer as startTimerPure,
 	swapMatchPlayer as swapMatchPlayerPure,
 	SUBMIT_SCORE_FAILURE_CODE,
 	SET_TARGET_SCORE_FAILURE_CODE,
+	SET_SCORING_MODE_FAILURE_CODE,
 	SET_TIMER_DURATION_FAILURE_CODE,
 	START_TIMER_FAILURE_CODE,
 	SWAP_MATCH_PLAYER_FAILURE_CODE,
@@ -23,6 +25,7 @@ import type {
 	ResetIncompleteMatchesResult,
 	SubmitScoreResult,
 	SetTargetScoreResult,
+	SetScoringModeResult,
 	SetTimerDurationResult,
 	StartTimerResult,
 	SwapMatchPlayerResult,
@@ -30,7 +33,12 @@ import type {
 import { readRound, writeRound, readHistory, writeHistory } from "@/lib/matchmaker/round-storage";
 import type { UpdatePlayerPatch } from "@/lib/matchmaker/roster";
 import type { MatchHistoryEntry } from "@pickball/core/matchmaker/history";
-import type { Round, RoundTargetScore, RoundTimerDurationMinutes } from "@pickball/core/matchmaker/round-types";
+import type {
+	Round,
+	RoundScoringMode,
+	RoundTargetScore,
+	RoundTimerDurationMinutes,
+} from "@pickball/core/matchmaker/round-types";
 import type { Player } from "@pickball/core/matchmaker/types";
 import type { ScoreboardState } from "@pickball/core/scoreboard/types";
 import { useSession } from "@/hooks/useSession";
@@ -59,6 +67,7 @@ type RoundStoreAction =
 	| { type: "RESET_INCOMPLETE_MATCHES"; round: Round }
 	| { type: "SUBMIT_SCORE"; round: Round; historyEntry: MatchHistoryEntry }
 	| { type: "SET_TARGET_SCORE"; round: Round }
+	| { type: "SET_SCORING_MODE"; round: Round }
 	| { type: "SET_TIMER_DURATION"; round: Round }
 	| { type: "START_TIMER"; round: Round }
 	| { type: "SWAP_MATCH_PLAYER"; round: Round };
@@ -78,6 +87,8 @@ function roundStoreReducer(state: RoundStoreState, action: RoundStoreAction): Ro
 		case "SUBMIT_SCORE":
 			return { ...state, round: action.round, history: [...state.history, action.historyEntry] };
 		case "SET_TARGET_SCORE":
+			return { ...state, round: action.round };
+		case "SET_SCORING_MODE":
 			return { ...state, round: action.round };
 		case "SET_TIMER_DURATION":
 			return { ...state, round: action.round };
@@ -133,6 +144,9 @@ export interface UseRoundStoreResult<Status extends DataStatus = SyncStatus> {
 	 * 時才允許），失敗（`ok: false`）時不套用任何變動（match-stage
 	 * 「目標分數選擇器在開始計分前可更改」——8.6 起才有非測試呼叫端接上這個原本懸空的純函式）。 */
 	setTargetScore: (targetScore: RoundTargetScore) => SetTargetScoreResult;
+	/** 更改本輪計分方式：委派 round.ts 的 setScoringMode（鎖定條件與 setTargetScore 相同，
+	 * 該輪所有場次皆為 pending 時才允許），失敗（`ok: false`）時不套用任何變動。 */
+	setScoringMode: (scoringMode: RoundScoringMode) => SetScoringModeResult;
 	/** 更改本輪計時長度：委派 round.ts 的 setTimerDuration（鎖定條件與 setTargetScore 相同，
 	 * 該輪所有場次仍為 pending 時才允許），失敗（`ok: false`）時不套用任何變動；成功時一律
 	 * 得到全新的 timer 物件（`startedAt` 重置為 `null`，見 round.ts 該函式的註解）；傳入 `null`
@@ -287,7 +301,7 @@ export function useLocalRoundStore(options: UseRoundStoreOptions): LocalRoundSto
 		// 這些操作只會在畫面已渲染出對應元件（只存在於 round !== null 的畫面）時被呼叫，
 		// 所以此分支在目前的 UI 接線下不可達，純為型別安全而設。
 		// 各處借用的 code 只是型別上相對貼切的成員，不代表情境真的是該 code 的語意：
-		// setTargetScore／setTimerDuration 只有 SCORING_STARTED 一個成員；
+		// setTargetScore／setScoringMode／setTimerDuration 只有 SCORING_STARTED 一個成員；
 		// startTimer 的 ALREADY_STARTED 隱含計時已在跑，與回合不存在矛盾，故用 NOT_CONFIGURED；
 		// swapMatchPlayer 與 submitScore 同樣借用 MATCH_NOT_FOUND。
 		if (state.round === null) {
@@ -328,6 +342,26 @@ export function useLocalRoundStore(options: UseRoundStoreOptions): LocalRoundSto
 		const result = setTargetScorePure(state.round, targetScore);
 		if (result.ok) {
 			dispatch({ type: "SET_TARGET_SCORE", round: result.round });
+		}
+
+		return result;
+	}
+
+	// 更改本輪計分方式：委派 round.ts 的純函式，成功時 dispatch 新回合；失敗（該輪已有
+	// 場次非 pending）時不套用任何變動，形態比照 setTargetScore 的
+	// 「呼叫純函式 → 判 ok → dispatch」。
+	function setScoringMode(scoringMode: RoundScoringMode): SetScoringModeResult {
+		if (state.round === null) {
+			return {
+				ok: false,
+				code: SET_SCORING_MODE_FAILURE_CODE.SCORING_STARTED,
+				messageKey: "noActiveRound",
+			};
+		}
+
+		const result = setScoringModePure(state.round, scoringMode);
+		if (result.ok) {
+			dispatch({ type: "SET_SCORING_MODE", round: result.round });
 		}
 
 		return result;
@@ -402,6 +436,7 @@ export function useLocalRoundStore(options: UseRoundStoreOptions): LocalRoundSto
 		resetIncompleteMatches,
 		submitScore,
 		setTargetScore,
+		setScoringMode,
 		setTimerDuration,
 		startTimer,
 		swapMatchPlayer,

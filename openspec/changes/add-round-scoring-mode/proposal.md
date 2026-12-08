@@ -23,11 +23,13 @@
 
 ### Modified Capabilities
 
-- `round-lifecycle`：新增「計分方式為每輪設定」、開始計分後鎖定、欄位向後相容與雲端保存、回合 store 的變更入口等 Requirement。
+- `round-lifecycle`：新增「計分方式為每輪設定」、開始計分後鎖定、欄位向後相容與雲端保存、回合 store 的變更入口等 Requirement；MODIFIED「回合資料模型」補 `scoringMode` 欄位，「登入時回合與場次分槽以雲端為準」把回傳物件的「七個操作」改為「八個操作」、第 3 點的回合變更操作列舉納入 `setScoringMode`（其餘條文與 Scenario 不變）。
 - `match-stage`：新增計分方式選擇器（選項、鍵盤操作、鎖定委派與說明、變更委派）、本輪設定跟隨回合、計分板入口的 seed 帶入計分方式、英文呈現等 Requirement。
 - `scoreboard`：新增「綁定場次顯示該輪的計分方式」Requirement。
+- `user-data-sync`：「資料來源確定前的等待中畫面」只把「選擇器的等待中結果」中 `useRoundStore` 的「七個操作皆回傳 `ok: false`」改為「八個操作」；其餘條文與 Scenario 不變。
+- `pickball-core`：「核心錯誤帶穩定錯誤碼」只改「只給開發者看的訊息 SHALL NOT 配碼」的例外句，納入畫面以停用控制項與翻譯檔文案表達、不顯示核心訊息的設定類失敗（目前為 `setScoringMode`）；錯誤碼數量、路徑數與其餘條文與 Scenario 不變。
 
-`pickball-core`、`i18n`、`data-transfer`、`user-data-sync`、`match-history`、`match-rating` 的 Requirement 不變：不新增核心錯誤碼（鎖定時 UI 以 disabled 與翻譯檔文案表達，不顯示核心訊息）；歷史紀錄與積分只看最終比分，與計分方式無關。
+`i18n`、`data-transfer`、`match-history`、`match-rating` 的 Requirement 不變：不新增核心錯誤碼（鎖定時 UI 以 disabled 與翻譯檔文案表達，不顯示核心訊息，因此 `setScoringMode` 的失敗不帶 `errorCode`，由上述 `pickball-core` 例外句涵蓋）；歷史紀錄與積分只看最終比分，與計分方式無關。
 
 ## Impact
 
@@ -41,7 +43,7 @@
   - 單元測試與 E2E；因 `Round`、`RoundSettings` 型別多一個必填欄位，19 個既有測試／fixture 檔要補一行（清單見 design「既有測試檔變動清單」）
 - 後端 `hono-pickball/`：產品程式碼不改（回合 PUT 以核心的 `RoundSchema` 驗證並存成 JSON）；`test/helpers/matchmaker-fixtures.ts` 補欄位、`test/matchmaker-round.test.ts` 新增測試。
 - 部署順序：與 `add-rally-scoring-mode` 相同，前端先於後端上線時雲端回合會掉了計分方式；須先 `hono-pickball` 後 `nextjs-pickball`。
-- 英文用語：沿用 `add-rally-scoring-mode` 已追加的術語，不新增。
+- 英文用語：新增 1 個翻譯用語（計分方式〔句中受詞〕→ scoring method），見 design「新增翻譯用語」；其餘沿用 `add-rally-scoring-mode` 已追加的術語。
 - 不受影響：歷史紀錄、積分、名單、匯出圖、計時。
 
 ## 已知限制（沿用現況，不在本 change 修正）

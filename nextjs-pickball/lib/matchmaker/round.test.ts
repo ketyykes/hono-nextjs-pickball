@@ -3,6 +3,7 @@ import { describe, it, expect } from "vitest";
 import {
 	createRound,
 	resetIncompleteMatches,
+	setScoringMode,
 	setTargetScore,
 	setTimerDuration,
 	startTimer,
@@ -97,6 +98,7 @@ function makeRound(overrides: Partial<Round> = {}): Round {
 		format: "singles",
 		courtCount: 1,
 		targetScore: 11,
+		scoringMode: "sideOut",
 		matches: [],
 		restingPlayerIds: [],
 		seenSignatures: {
@@ -152,6 +154,27 @@ function makePendingPlayerRating(
 }
 
 describe("createRound", () => {
+	it("產生本輪時決定計分方式，未指定時採發球得分制", () => {
+		const players = [makePlayer({ id: "p1" }), makePlayer({ id: "p2" })];
+		const baseInput = {
+			players,
+			format: "singles" as const,
+			courtCount: 1,
+			previousRound: null,
+			now: FIXED_NOW,
+			newMatchId: makeIdGenerator("m"),
+		};
+
+		const rallyResult = createRound({ ...baseInput, scoringMode: "rally" });
+		const defaultResult = createRound(baseInput);
+
+		expect(rallyResult.ok).toBe(true);
+		expect(defaultResult.ok).toBe(true);
+		if (!rallyResult.ok || !defaultResult.ok) return;
+		expect(rallyResult.round).toMatchObject({ scoringMode: "rally" });
+		expect(defaultResult.round).toMatchObject({ scoringMode: "sideOut" });
+	});
+
 	it("首輪回合編號為 1，基準為空且所有場次為 pending", () => {
 		const players = [makePlayer({ id: "p1" }), makePlayer({ id: "p2" })];
 
@@ -853,6 +876,50 @@ describe("setTargetScore", () => {
 			expect(rejected.message).toContain("目標分數");
 			expect(lockedRound).toEqual(lockedRoundSnapshot);
 		}
+	});
+});
+
+describe("setScoringMode", () => {
+	it("所有場次皆為 pending 時可改計分方式，已有場次離開 pending 時拒絕", () => {
+		const pendingRound = makeRound({
+			matches: [makeRoundMatch({ id: "m-1" }), makeRoundMatch({ id: "m-2", courtNumber: 2 })],
+		});
+		const pendingRoundSnapshot = structuredClone(pendingRound);
+
+		const changed = setScoringMode(pendingRound, "rally");
+
+		expect(changed.ok).toBe(true);
+		if (!changed.ok) return;
+		expect(changed.round).toMatchObject({ scoringMode: "rally" });
+		// 其餘欄位不變：把 scoringMode 改回原值後應與原回合完全相等。
+		expect({ ...changed.round, scoringMode: pendingRound.scoringMode }).toStrictEqual(pendingRound);
+		expect(pendingRound).toEqual(pendingRoundSnapshot);
+
+		const lockedRound = makeRound({
+			matches: [makeRoundMatch({ id: "m-1" }), makeCompletedRoundMatch({ id: "m-2", courtNumber: 2 })],
+		});
+		const lockedRoundSnapshot = structuredClone(lockedRound);
+
+		const rejected = setScoringMode(lockedRound, "rally");
+
+		expect(rejected.ok).toBe(false);
+		if (rejected.ok) return;
+		expect(rejected.code).toBe("scoring-started");
+		expect(lockedRound).toEqual(lockedRoundSnapshot);
+	});
+
+	it("setScoringMode 的失敗結果不帶 errorCode", () => {
+		const scoringRound = makeRound({
+			matches: [makeRoundMatch({ id: "m-1", status: "scoring" })],
+		});
+
+		const rejected = setScoringMode(scoringRound, "rally");
+
+		expect(rejected.ok).toBe(false);
+		if (rejected.ok) return;
+		expect(rejected.message.length).toBeGreaterThan(0);
+		expect(Object.keys(rejected)).not.toContain("errorCode");
+		expect(Object.keys(rejected)).not.toContain("errorParams");
 	});
 });
 
@@ -2345,5 +2412,36 @@ describe("swapMatchPlayer", () => {
 		if (result.ok) return;
 		expect(result.code).toBe(SWAP_MATCH_PLAYER_FAILURE_CODE.IN_PLAYER_NOT_ACTIVE);
 		expect(round).toEqual(roundSnapshot);
+	});
+
+	it("重排未完成場次與臨時換人時保留計分方式", () => {
+		const players = [
+			makePlayer({ id: "p1" }),
+			makePlayer({ id: "p2" }),
+			makePlayer({ id: "p3" }),
+			makePlayer({ id: "p4" }),
+		];
+		const round = makeRound({
+			scoringMode: "rally",
+			restingPlayerIds: ["p3"],
+			matches: [
+				makeRoundMatch({
+					id: "m-1",
+					teams: [
+						{ playerIds: ["p1"], rating: 3 },
+						{ playerIds: ["p2"], rating: 3 },
+					],
+				}),
+			],
+		});
+
+		const reset = resetIncompleteMatches(round, players, { newMatchId: makeIdGenerator("r") });
+		const swapped = swapMatchPlayer(round, "m-1", "p1", "p3", players);
+
+		expect(reset.ok).toBe(true);
+		expect(swapped.ok).toBe(true);
+		if (!reset.ok || !swapped.ok) return;
+		expect(reset.round.scoringMode).toBe("rally");
+		expect(swapped.round.scoringMode).toBe("rally");
 	});
 });

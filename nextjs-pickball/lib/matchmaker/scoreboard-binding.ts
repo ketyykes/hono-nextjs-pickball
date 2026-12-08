@@ -64,7 +64,7 @@ function buildTeamPlayers(match: RoundMatch, players: readonly Player[]): TeamPl
 }
 
 /**
- * 建立場地區塊「進入計分板」入口所需的 seed：帶入該輪的目標分數與對戰方式，
+ * 建立場地區塊「進入計分板」入口所需的 seed：帶入該輪的目標分數、計分方式與對戰方式，
  * 分數與 history 一律自 0-0、空白起手（見 spec「場地區塊的計分板入口」）。
  *
  * courtNumber 取自 match.courtNumber（唯一決定處）：計分板 SHALL NOT 反查
@@ -83,6 +83,7 @@ export function buildMatchSlotSeed(
 		...createInitialState({
 			mode: round.format,
 			targetScore: round.targetScore,
+			scoringMode: round.scoringMode,
 			teamPlayers: buildTeamPlayers(match, players),
 		}),
 		// matchId 只在這裡決定一次：createInitialState 的 matchId 型別為 string | null，

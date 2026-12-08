@@ -5,6 +5,7 @@ import type { TeamPlayers } from "@pickball/core/scoreboard/types";
 // 用，不違反 components/scoreboard/、lib/scoreboard/ 的單向相依限制（該限制只及於這兩個
 // 目錄本身，不含 tests/）。
 import { pickTextColor } from "@/lib/matchmaker/colors";
+import zhTW from "@/messages/zh-TW.json";
 
 // /scoreboard?match=<matchId> 對戰場次綁定的 E2E 驗收。
 // 驗收範圍：失效說明與出口、
@@ -32,6 +33,15 @@ const VIEWPORTS = [
 	{ width: 768, height: 1024 },
 	{ width: 1024, height: 600 },
 ] as const;
+
+// 計分方式相關文案一律取自翻譯檔；含 ICU 參數的字串以字串替換組出，不寫死字面量。
+const SCORING_MODE_GROUP_NAME = zhTW.matchStage.controls.scoringMode;
+const RALLY_OPTION_NAME = zhTW.matchStage.controls.scoringRally;
+const SCORING_MODE_LOCKED_TEXT = zhTW.matchStage.controls.scoringModeLocked;
+
+function withTargetScore(template: string, targetScore: number): string {
+	return template.replace("{targetScore}", String(targetScore));
+}
 
 // 姓名色塊斷言用：瀏覽器讀出的 getComputedStyle().backgroundImage 一律把 hex 正規化為
 // rgb()（無論讀 inline style 或 computed style 皆同），故不能直接用 hex 字串比對，
@@ -67,6 +77,7 @@ function seedMatchSlot(
 		targetScore?: 11 | 15 | 21;
 		courtNumber?: number | null;
 		teamPlayers?: TeamPlayers | null;
+		scoringMode?: "sideOut" | "rally";
 	} = {},
 ) {
 	// courtNumber 用 in 判斷而非 ??：`?? 3` 會把明確傳入的 null 一併吃成 3，
@@ -75,17 +86,20 @@ function seedMatchSlot(
 	// teamPlayers 同理用 in 判斷：未傳入時維持既有測試「無球員姓名色塊」的既有行為
 	// （schema .default(null) 涵蓋的向後相容路徑），而非誤把「明確傳 null」與「未傳」混為一談。
 	const teamPlayers = "teamPlayers" in overrides ? overrides.teamPlayers : null;
+	const isRally = overrides.scoringMode === "rally";
 	const seed = {
 		mode: "doubles",
 		scores: { us: 0, them: 0 },
 		servingTeam: "us",
-		serverNumber: 2,
-		isFirstServiceOfGame: true,
+		// 落地得分制沒有第幾發球員，初始值與 createInitialState 的落地得分制一致
+		serverNumber: isRally ? 1 : 2,
+		isFirstServiceOfGame: !isRally,
 		history: [],
 		status: "playing",
 		winner: null,
 		firstServer: "us",
 		targetScore: overrides.targetScore ?? 15,
+		...(overrides.scoringMode ? { scoringMode: overrides.scoringMode } : {}),
 		matchId,
 		courtNumber,
 		teamPlayers,
@@ -241,6 +255,63 @@ test.describe("/scoreboard 對戰場次綁定", () => {
 			// 「畫面其實沒多渲染任何內容」的情況下巧合通過零捲動斷言。
 			await expect(
 				page.getByText(DOUBLES_TEAM_PLAYERS.us[0].name, { exact: true }),
+			).toBeVisible();
+
+			if (vp.width > vp.height) {
+				await expect(
+					page.getByRole("status").filter({ hasText: "建議橫向使用" }),
+				).toBeHidden();
+			}
+
+			const { scrollHeight, clientHeight } = await page.evaluate(() => ({
+				scrollHeight: document.scrollingElement!.scrollHeight,
+				clientHeight: document.scrollingElement!.clientHeight,
+			}));
+			expect(
+				scrollHeight,
+				`${vp.width}x${vp.height} 不應有垂直捲動`,
+			).toBeLessThanOrEqual(clientHeight + 1);
+
+			const coreButtons = [
+				page.getByRole("button", { name: /我方贏這一球/ }),
+				page.getByRole("button", { name: /對方贏這一球/ }),
+				page.getByRole("button", { name: "撤銷上一分" }),
+				page.getByRole("button", { name: "重置比賽" }),
+			];
+			for (const button of coreButtons) {
+				const box = await button.boundingBox();
+				expect(box, `${vp.width}x${vp.height} 按鈕應可見`).not.toBeNull();
+				if (box) {
+					expect(box.y).toBeGreaterThanOrEqual(0);
+					expect(box.y + box.height).toBeLessThanOrEqual(vp.height);
+					expect(box.x).toBeGreaterThanOrEqual(0);
+					expect(box.x + box.width).toBeLessThanOrEqual(vp.width);
+				}
+			}
+		}
+	});
+
+	// 落地得分制的綁定模式（含雙打姓名色塊）名稱行多出「落地」字樣，需重跑零捲動驗收。
+	test("綁定落地得分制含球員姓名色塊時多 viewport 仍零捲動", async ({ page }) => {
+		await seedMatchSlot(page, "m1", {
+			teamPlayers: DOUBLES_TEAM_PLAYERS,
+			scoringMode: "rally",
+		});
+
+		for (const vp of VIEWPORTS) {
+			await page.setViewportSize(vp);
+			await page.goto("/scoreboard?match=m1");
+			await expect(page.getByText("我方", { exact: true })).toBeVisible();
+			await expect(
+				page.getByText(DOUBLES_TEAM_PLAYERS.us[0].name, { exact: true }),
+			).toBeVisible();
+			// 名稱行為「我方 · 落地 15 分制」（seed 預設 targetScore 15）；帶「· 」前綴才不會
+			// 命中設定列的「本輪落地 15 分制」
+			await expect(
+				page.getByText(`· ${withTargetScore(zhTW.scoreboard.panel.targetScoreRally, 15)}`).first(),
+			).toBeVisible();
+			await expect(
+				page.getByText(withTargetScore(zhTW.scoreboard.setup.roundTargetScoreRally, 15)),
 			).toBeVisible();
 
 			if (vp.width > vp.height) {
@@ -727,6 +798,103 @@ test.describe("/matchmaker 對戰頁的計分板接線", () => {
 			await expect(radio).toBeDisabled();
 		}
 		await expect(page.getByText("本輪已開始計分，目標分數不可更改。")).toBeVisible();
+	});
+
+	// 在對戰頁選「落地得分」；用於產生本輪之前。
+	async function selectRallyScoring(page: Page): Promise<void> {
+		const group = page.getByRole("radiogroup", { name: SCORING_MODE_GROUP_NAME });
+		await group.getByRole("radio", { name: RALLY_OPTION_NAME }).click();
+		await expect(group.getByRole("radio", { name: RALLY_OPTION_NAME })).toHaveAttribute(
+			"aria-checked",
+			"true",
+		);
+	}
+
+	test("落地得分制的回合進入計分板後以落地得分制計分並回填比分", async ({ page }) => {
+		await seedRoster(page, 4);
+		await page.goto("/matchmaker");
+		await selectRallyScoring(page);
+		await page.getByRole("button", { name: "產生本輪對戰" }).click();
+		await expect(
+			page.getByTestId("match-stage-courts").locator('[data-testid$="-grid"]'),
+		).toHaveCount(1);
+		const matchId = await courtMatchId(page, 0);
+		const court = page.getByTestId(`court-${matchId}`);
+
+		await court.getByRole("link", { name: "進入計分板" }).click();
+		await expect(page).toHaveURL(new RegExp(`/scoreboard\\?match=${matchId}$`));
+		await expect(
+			page.getByText(withTargetScore(zhTW.scoreboard.setup.roundTargetScoreRally, 11)),
+		).toBeVisible();
+
+		// 預設我方先發；落地得分制下對方每贏一球都得分，第 11 球即以 0：11 結束
+		// （發球得分制下第一球只會換發，11 次後是 0：10 且未結束）。
+		await clickWin(page, "them", 11);
+		const dialog = page.getByRole("dialog");
+		await expect(dialog).toBeVisible();
+		await dialog.getByRole("link", { name: "返回對戰" }).click();
+		await expect(page).toHaveURL(/\/matchmaker$/);
+
+		await expect(court.getByTestId(`court-${matchId}-score`)).toHaveText("0:11");
+		await expect(court.getByRole("link", { name: "進入計分板" })).toHaveCount(0);
+		await expect(court.getByRole("link", { name: "繼續計分" })).toHaveCount(0);
+	});
+
+	test("本輪開始計分後計分方式控制項停用並說明原因", async ({ page }) => {
+		await seedRoster(page, 4);
+		await page.goto("/matchmaker");
+		await selectRallyScoring(page);
+		await page.getByRole("button", { name: "產生本輪對戰" }).click();
+		await expect(
+			page.getByTestId("match-stage-courts").locator('[data-testid$="-grid"]'),
+		).toHaveCount(1);
+		const matchId = await courtMatchId(page, 0);
+		const court = page.getByTestId(`court-${matchId}`);
+
+		// 進入計分板打一球即視為「已開始計分」，不需要打完整場。
+		await court.getByRole("link", { name: "進入計分板" }).click();
+		await page.getByRole("button", { name: /我方贏這一球/ }).click();
+		await page.getByRole("link", { name: "返回對戰" }).click();
+		await expect(page).toHaveURL(/\/matchmaker$/);
+
+		const group = page.getByRole("radiogroup", { name: SCORING_MODE_GROUP_NAME });
+		const radios = group.getByRole("radio");
+		await expect(radios).toHaveCount(2);
+		for (const radio of await radios.all()) {
+			await expect(radio).toBeDisabled();
+		}
+		await expect(group.getByRole("radio", { name: RALLY_OPTION_NAME })).toHaveAttribute(
+			"aria-checked",
+			"true",
+		);
+		await expect(page.getByText(SCORING_MODE_LOCKED_TEXT)).toBeVisible();
+	});
+
+	test("產生本輪前選擇落地得分後新回合為落地得分制且重新整理後保留", async ({ page }) => {
+		await seedRoster(page, 4);
+		await page.goto("/matchmaker");
+		await selectRallyScoring(page);
+		await page.getByRole("button", { name: "產生本輪對戰" }).click();
+		await expect(
+			page.getByTestId("match-stage-courts").locator('[data-testid$="-grid"]'),
+		).toHaveCount(1);
+
+		await page.reload();
+		await expect(
+			page.getByTestId("match-stage-courts").locator('[data-testid$="-grid"]'),
+		).toHaveCount(1);
+		await expect(
+			page
+				.getByRole("radiogroup", { name: SCORING_MODE_GROUP_NAME })
+				.getByRole("radio", { name: RALLY_OPTION_NAME }),
+		).toHaveAttribute("aria-checked", "true");
+
+		const stored = await page.evaluate(
+			(key) => window.localStorage.getItem(key),
+			ROUND_STORAGE_KEY,
+		);
+		const parsed: { round?: { scoringMode?: string } } = stored ? JSON.parse(stored) : {};
+		expect(parsed.round?.scoringMode).toBe("rally");
 	});
 
 	test("手動輸入比分的路徑仍可獨立完成一場", async ({ page }) => {

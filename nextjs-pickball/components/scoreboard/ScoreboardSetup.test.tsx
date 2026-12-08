@@ -37,4 +37,24 @@ describe("ScoreboardSetup 計分方式", () => {
 		render(<ScoreboardSetup {...buildProps({ matchId: "m1", courtNumber: 2 })} />);
 		expect(screen.queryByRole("combobox", { name: "計分方式" })).toBeNull();
 	});
+
+	it("綁定落地得分制的場次時唯讀文字顯示本輪落地與目標分數", () => {
+		render(
+			<ScoreboardSetup
+				{...buildProps({ matchId: "m1", courtNumber: 2, scoringMode: "rally", targetScore: 15 })}
+			/>,
+		);
+		expect(screen.getByText("本輪落地 15 分制")).toBeTruthy();
+		expect(screen.queryByRole("combobox", { name: "計分方式" })).toBeNull();
+	});
+
+	it("綁定發球得分制的場次時唯讀文字維持本輪與目標分數", () => {
+		render(
+			<ScoreboardSetup
+				{...buildProps({ matchId: "m1", courtNumber: 2, scoringMode: "sideOut", targetScore: 15 })}
+			/>,
+		);
+		expect(screen.getByText("本輪 15 分制")).toBeTruthy();
+		expect(screen.queryByText(/落地/)).toBeNull();
+	});
 });

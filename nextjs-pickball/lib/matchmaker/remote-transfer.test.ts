@@ -40,6 +40,7 @@ function makeRound(): Round {
 		format: "singles",
 		courtCount: 1,
 		targetScore: 11,
+		scoringMode: "sideOut",
 		matches: [
 			{
 				id: "match-1",

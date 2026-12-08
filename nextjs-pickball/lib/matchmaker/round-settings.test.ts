@@ -37,11 +37,16 @@ describe("createRoundSettings", () => {
 			courtCount: DEFAULT_COURT_COUNT,
 			targetScore: DEFAULT_TARGET_SCORE,
 			timerDurationMinutes: null,
+			scoringMode: "sideOut",
 		});
 	});
 
 	it("每輪設定預設計時為不計時", () => {
 		expect(createRoundSettings().timerDurationMinutes).toBeNull();
+	});
+
+	it("每輪設定預設計分方式為發球得分制", () => {
+		expect(createRoundSettings()).toMatchObject({ scoringMode: "sideOut" });
 	});
 });
 
@@ -139,6 +144,7 @@ function buildRound(
 		matches: [],
 		restingPlayerIds: [],
 		seenSignatures: { teammateKeys: [], opponentKeys: [], fullMatchKeys: [] },
+		scoringMode: "sideOut",
 		...fields,
 	};
 }
@@ -157,6 +163,7 @@ describe("resolveRoundSettings", () => {
 			courtCount: 3,
 			targetScore: 21,
 			timerDurationMinutes: 15,
+			scoringMode: "sideOut",
 		});
 	});
 
@@ -166,6 +173,7 @@ describe("resolveRoundSettings", () => {
 			courtCount: 1,
 			targetScore: 11,
 			timerDurationMinutes: 10,
+			scoringMode: "sideOut",
 		};
 		const round = buildRound({
 			format: "singles",
@@ -179,6 +187,7 @@ describe("resolveRoundSettings", () => {
 			courtCount: 1,
 			targetScore: 11,
 			timerDurationMinutes: null,
+			scoringMode: "sideOut",
 		});
 	});
 
@@ -188,6 +197,7 @@ describe("resolveRoundSettings", () => {
 			courtCount: 2,
 			targetScore: 15,
 			timerDurationMinutes: null,
+			scoringMode: "sideOut",
 		};
 		const round = buildRound({
 			format: "singles",
@@ -201,6 +211,7 @@ describe("resolveRoundSettings", () => {
 			courtCount: 2,
 			targetScore: 21,
 			timerDurationMinutes: 20,
+			scoringMode: "sideOut",
 		});
 	});
 
@@ -212,7 +223,20 @@ describe("resolveRoundSettings", () => {
 			courtCount: 2,
 			targetScore: 15,
 			timerDurationMinutes: 10,
+			scoringMode: "sideOut",
 		};
 		expect(resolveRoundSettings(draft, null)).toEqual(draft);
+	});
+
+	it("回合存在時計分方式取回合，沒有回合時取變更過的設定", () => {
+		const sideOutDraft: RoundSettings = { ...createRoundSettings(), scoringMode: "sideOut" };
+		const rallyRound: Round = {
+			...buildRound({ format: "singles", courtCount: 1, targetScore: 11, timer: null }),
+			scoringMode: "rally",
+		};
+		expect(resolveRoundSettings(sideOutDraft, rallyRound)).toMatchObject({ scoringMode: "rally" });
+
+		const rallyDraft: RoundSettings = { ...createRoundSettings(), scoringMode: "rally" };
+		expect(resolveRoundSettings(rallyDraft, null)).toMatchObject({ scoringMode: "rally" });
 	});
 });

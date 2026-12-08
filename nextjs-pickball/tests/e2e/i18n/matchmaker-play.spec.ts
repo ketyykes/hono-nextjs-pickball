@@ -124,6 +124,23 @@ async function expectNoPageOverflow(page: Page, width: number): Promise<void> {
 	expect(overflow.scrollWidth, `${width}px 寬度下頁面不應水平捲動`).toBeLessThanOrEqual(overflow.clientWidth);
 }
 
+// 排除 header：語系切換鈕「繁體中文」在 header 內；逐一走訪文字節點並跳過 script，
+// 避免 RSC 序列化內容被當成畫面文字
+async function visibleTextOutsideHeader(page: Page): Promise<string> {
+	return page.evaluate(() => {
+		const texts: string[] = [];
+		const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+		for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+			const parent = node.parentElement;
+			if (!parent) continue;
+			if (parent.closest("header, script, style, noscript")) continue;
+			if (!parent.checkVisibility()) continue;
+			texts.push(node.textContent ?? "");
+		}
+		return texts.join("\n");
+	});
+}
+
 function controlsRegion(page: Page): Locator {
 	return page
 		.locator('main > div[data-print="hide"]')
@@ -257,5 +274,33 @@ test.describe("英文對戰頁與參賽者頁", () => {
 			await page.keyboard.press("Escape");
 			await expect(dialog).toBeHidden();
 		}
+	});
+
+	test("英文對戰頁選擇 Rally 後進入計分板顯示 Round: rally to", async ({ page }) => {
+		await seedRoster(page, 4);
+		await page.setViewportSize({ width: 390, height: 844 });
+		await page.goto("/en/matchmaker");
+
+		const scoringGroup = page.getByRole("radiogroup", { name: en.matchStage.controls.scoringMode });
+		const rallyOption = scoringGroup.getByRole("radio", { name: en.matchStage.controls.scoringRally });
+		await rallyOption.click();
+		await expect(rallyOption).toHaveAttribute("aria-checked", "true");
+		await page.getByRole("button", { name: en.matchStage.controls.generate }).click();
+
+		const courtGrids = page.getByTestId("match-stage-courts").locator('[data-testid$="-grid"]');
+		await expect(courtGrids).toHaveCount(1);
+		await expectNoPageOverflow(page, 390);
+
+		const testId = await courtGrids.first().getAttribute("data-testid");
+		const matchId = /^court-(.*)-grid$/.exec(testId ?? "")?.[1];
+		expect(matchId, "應能由場地色塊解析出 matchId").toBeTruthy();
+		await page
+			.getByTestId(`court-${matchId}`)
+			.getByRole("link", { name: en.matchStage.court.openScoreboard })
+			.click();
+
+		const roundText = en.scoreboard.setup.roundTargetScoreRally.replace("{targetScore}", "11");
+		await expect(page.getByText(roundText)).toBeVisible();
+		expect(await visibleTextOutsideHeader(page), "計分板 header 以外的可見文字").not.toMatch(CJK_PATTERN);
 	});
 });

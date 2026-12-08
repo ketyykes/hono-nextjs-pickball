@@ -83,6 +83,7 @@ function makeRound(overrides: Partial<Round> = {}): Round {
 		format: "singles",
 		courtCount: 2,
 		targetScore: 11,
+		scoringMode: "sideOut",
 		matches: [makePendingMatch()],
 		restingPlayerIds: ["p3"],
 		seenSignatures: { teammateKeys: [], opponentKeys: [], fullMatchKeys: [] },

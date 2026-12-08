@@ -26,6 +26,7 @@ function buildProps(overrides: Partial<RoundControlsProps> = {}): RoundControlsP
 		activePlayerCount: 10,
 		matchSlots: {},
 		setTargetScore: vi.fn(),
+		setScoringMode: vi.fn(),
 		setTimerDuration: vi.fn(),
 		startTimer: vi.fn(),
 		onGenerate: vi.fn(),
@@ -72,6 +73,7 @@ function buildRound(overrides: Partial<Round> = {}): Round {
 		format: "singles",
 		courtCount: 1,
 		targetScore: 11,
+		scoringMode: "sideOut",
 		matches: [buildMatch()],
 		restingPlayerIds: [],
 		seenSignatures: { teammateKeys: [], opponentKeys: [], fullMatchKeys: [] },
@@ -347,6 +349,7 @@ describe("RoundControls", () => {
 			courtCount: 3,
 			targetScore: 21,
 			timerDurationMinutes: null,
+			scoringMode: "sideOut",
 		});
 
 		await user.click(screen.getByRole("button", { name: "增加場地數" }));
@@ -355,6 +358,7 @@ describe("RoundControls", () => {
 			courtCount: 4,
 			targetScore: 21,
 			timerDurationMinutes: null,
+			scoringMode: "sideOut",
 		});
 
 		await user.click(screen.getByRole("button", { name: "減少場地數" }));
@@ -363,6 +367,7 @@ describe("RoundControls", () => {
 			courtCount: 2,
 			targetScore: 21,
 			timerDurationMinutes: null,
+			scoringMode: "sideOut",
 		});
 
 		const targetGroup = screen.getByRole("radiogroup", { name: "目標分數" });
@@ -372,6 +377,7 @@ describe("RoundControls", () => {
 			courtCount: 3,
 			targetScore: 15,
 			timerDurationMinutes: null,
+			scoringMode: "sideOut",
 		});
 
 		expect(onSettingsChange).toHaveBeenCalledTimes(4);
@@ -626,6 +632,7 @@ describe("RoundControls", () => {
 			courtCount: 3,
 			targetScore: 15,
 			timerDurationMinutes: 15,
+			scoringMode: "sideOut",
 		});
 		expect(setTimerDuration).not.toHaveBeenCalled();
 		withoutRound.unmount();
@@ -785,5 +792,114 @@ describe("RoundControls", () => {
 
 		expect(onSettingsChange).toHaveBeenCalledTimes(1);
 		expect(onSettingsChange).toHaveBeenCalledWith({ ...settings, timerDurationMinutes: 10 });
+	});
+
+	it("計分方式選項為發球得分與落地得分且預設選中發球得分", () => {
+		render(<RoundControls {...buildProps()} />);
+		const scoringGroup = screen.getByRole("radiogroup", { name: "計分方式" });
+		const radios = within(scoringGroup).getAllByRole("radio");
+
+		expect(radios.map((radio) => radio.textContent)).toEqual(["發球得分", "落地得分"]);
+		const checked = radios.filter((radio) => radio.getAttribute("aria-checked") === "true");
+		expect(checked).toHaveLength(1);
+		expect(checked[0].textContent).toBe("發球得分");
+	});
+
+	it("計分方式 radiogroup 支援方向鍵導覽與 roving tabindex", () => {
+		const onSettingsChange = vi.fn();
+		const view = render(
+			<RoundControls
+				{...buildProps({ settings: buildSettings({ scoringMode: "sideOut" }), onSettingsChange })}
+			/>,
+		);
+
+		const scoringGroup = screen.getByRole("radiogroup", { name: "計分方式" });
+		const tabIndexes = within(scoringGroup)
+			.getAllByRole("radio")
+			.map((radio) => (radio as HTMLButtonElement).tabIndex);
+		expect(tabIndexes).toEqual([0, -1]);
+
+		fireEvent.keyDown(scoringGroup, { key: "ArrowRight" });
+		expect(onSettingsChange).toHaveBeenLastCalledWith(
+			expect.objectContaining({ scoringMode: "rally" }),
+		);
+		// focus 也 MUST 落在新選中的那一顆。
+		expect(document.activeElement?.textContent).toBe("落地得分");
+
+		// settings 由父層控制，換成落地得分後再按一次應循環回發球得分。
+		view.rerender(
+			<RoundControls
+				{...buildProps({ settings: buildSettings({ scoringMode: "rally" }), onSettingsChange })}
+			/>,
+		);
+		fireEvent.keyDown(screen.getByRole("radiogroup", { name: "計分方式" }), { key: "ArrowRight" });
+		expect(onSettingsChange).toHaveBeenLastCalledWith(
+			expect.objectContaining({ scoringMode: "sideOut" }),
+		);
+		expect(document.activeElement?.textContent).toBe("發球得分");
+	});
+
+	it("本輪已開始計分時計分方式選擇器 disabled 並顯示鎖定原因", () => {
+		const round = buildRound({
+			scoringMode: "rally",
+			matches: [
+				buildMatch({
+					status: "completed",
+					scores: { teamA: 11, teamB: 5 },
+					winner: "teamA",
+					completedAt: "2026-08-23T01:00:00.000Z",
+				}),
+			],
+		});
+		render(<RoundControls {...buildProps({ round, matchSlots: {} })} />);
+		const scoringGroup = screen.getByRole("radiogroup", { name: "計分方式" });
+		const radios = within(scoringGroup).getAllByRole("radio");
+
+		radios.forEach((radio) => {
+			expect((radio as HTMLButtonElement).disabled).toBe(true);
+		});
+		const checked = radios.filter((radio) => radio.getAttribute("aria-checked") === "true");
+		expect(checked).toHaveLength(1);
+		expect(checked[0].textContent).toBe("落地得分");
+		expect(screen.getByText("本輪已開始計分，計分方式不可更改。")).not.toBeNull();
+	});
+
+	it("回合存在但尚未開始計分時變更計分方式委派 setScoringMode", async () => {
+		const user = userEvent.setup();
+		const round = buildRound({ matches: [buildMatch({ status: "pending" })] });
+		const onSettingsChange = vi.fn();
+		const setScoringMode = vi.fn();
+		render(
+			<RoundControls
+				{...buildProps({ round, matchSlots: {}, onSettingsChange, setScoringMode })}
+			/>,
+		);
+		const scoringGroup = screen.getByRole("radiogroup", { name: "計分方式" });
+
+		await user.click(within(scoringGroup).getByRole("radio", { name: "落地得分" }));
+
+		expect(setScoringMode).toHaveBeenCalledTimes(1);
+		expect(setScoringMode).toHaveBeenCalledWith("rally");
+		expect(onSettingsChange).not.toHaveBeenCalled();
+		expect(screen.queryByText("本輪已開始計分，計分方式不可更改。")).toBeNull();
+	});
+
+	it("尚無回合時變更計分方式只更新本輪設定", async () => {
+		const user = userEvent.setup();
+		const settings = buildSettings({ scoringMode: "sideOut" });
+		const onSettingsChange = vi.fn();
+		const setScoringMode = vi.fn();
+		render(
+			<RoundControls
+				{...buildProps({ round: null, settings, onSettingsChange, setScoringMode })}
+			/>,
+		);
+		const scoringGroup = screen.getByRole("radiogroup", { name: "計分方式" });
+
+		await user.click(within(scoringGroup).getByRole("radio", { name: "落地得分" }));
+
+		expect(onSettingsChange).toHaveBeenCalledTimes(1);
+		expect(onSettingsChange).toHaveBeenCalledWith({ ...settings, scoringMode: "rally" });
+		expect(setScoringMode).not.toHaveBeenCalled();
 	});
 });

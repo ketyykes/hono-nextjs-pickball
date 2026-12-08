@@ -696,6 +696,63 @@ describe("useRemoteRoundStore", () => {
 		expect(second.data).toEqual(first.data);
 	});
 
+	it("雲端回合 store 的 setScoringMode 更新回合並寫入雲端", async () => {
+		const players = makePlayers(4);
+		const round = buildRound(players, "doubles", 1);
+		const { result } = await mountSynced(round, 2, [], { players });
+		onPutEcho(3);
+
+		act(() => {
+			result.current.setScoringMode("rally");
+		});
+
+		expect(result.current.round?.scoringMode).toBe("rally");
+		await waitFor(() => expect(callsOf("PUT", ROUND_PATH)).toHaveLength(1));
+		expect(bodiesOf("PUT", ROUND_PATH)[0].data.scoringMode).toBe("rally");
+	});
+
+	// regression guard：列舉所有操作的既有表格未含 setScoringMode，其行為與 setTargetScore 相同
+	// 但沒有測試釘住。選「衝突重載期間」情境：回合非 null 且 notReady() 為真，
+	// 才能同時守住「未就緒防線」（只剩 current === null 的判斷會改動回合）與「不送出寫入」。
+	it("雲端資料尚未就緒時 setScoringMode 回傳 cloudNotReady 且不送出 PUT", async () => {
+		const players = makePlayers(4);
+		const round = buildRound(players, "doubles", 1);
+		const { result, unmount } = await mountSynced(round, 3, [], { players });
+
+		on("PUT", ROUND_PATH, 409);
+		const reloadRound = onDeferred("GET", ROUND_PATH);
+		on("GET", SLOTS_PATH, 200, { items: [] });
+		act(() => {
+			result.current.setTargetScore(15);
+		});
+		await waitFor(() => expect(callsOf("GET", ROUND_PATH)).toHaveLength(2));
+		const putsBefore = callsOf("PUT", ROUND_PATH).length;
+		const displayed = result.current.round;
+		expect(displayed).not.toBeNull();
+		const fetchCountBefore = fetchMock.mock.calls.length;
+
+		let outcome!: ReturnType<typeof result.current.setScoringMode>;
+		act(() => {
+			outcome = result.current.setScoringMode("rally");
+		});
+		await settle();
+
+		expect(outcome).toMatchObject({
+			ok: false,
+			code: "scoring-started",
+			messageKey: "cloudNotReady",
+		});
+		expect(outcome).not.toHaveProperty("message");
+		expect(result.current.round).toBe(displayed);
+		expect(result.current.round?.scoringMode).toBe("sideOut");
+		expect(callsOf("PUT", ROUND_PATH)).toHaveLength(putsBefore);
+		expect(fetchMock.mock.calls.length).toBe(fetchCountBefore);
+
+		reloadRound.release(200, { data: round, version: 6 });
+		await waitFor(() => expect(result.current.syncStatus).toBe("conflict"));
+		unmount();
+	});
+
 	it("SyncStatus 轉換：saving、retrying、synced", async () => {
 		const players = makePlayers(4);
 		const round = buildRound(players, "doubles", 1);

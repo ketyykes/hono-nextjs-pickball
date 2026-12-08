@@ -19,6 +19,7 @@ export type CreateRoundResult = WithRoundStoreFailure<Core.CreateRoundResult>;
 export type ResetIncompleteMatchesResult = WithRoundStoreFailure<Core.ResetIncompleteMatchesResult>;
 export type SubmitScoreResult = WithRoundStoreFailure<Core.SubmitScoreResult>;
 export type SetTargetScoreResult = WithRoundStoreFailure<Core.SetTargetScoreResult>;
+export type SetScoringModeResult = WithRoundStoreFailure<Core.SetScoringModeResult>;
 export type SetTimerDurationResult = WithRoundStoreFailure<Core.SetTimerDurationResult>;
 export type StartTimerResult = WithRoundStoreFailure<Core.StartTimerResult>;
 export type SwapMatchPlayerResult = WithRoundStoreFailure<Core.SwapMatchPlayerResult>;

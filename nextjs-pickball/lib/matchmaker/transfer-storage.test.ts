@@ -41,6 +41,7 @@ function makeRound(overrides: Partial<Round> = {}): Round {
 		format: "singles",
 		courtCount: 1,
 		targetScore: 11,
+		scoringMode: "sideOut",
 		matches: [
 			{
 				id: "match-1",

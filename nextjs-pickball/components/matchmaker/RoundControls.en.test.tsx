@@ -21,6 +21,7 @@ function buildProps(overrides: Partial<RoundControlsProps> = {}): RoundControlsP
 		activePlayerCount: 10,
 		matchSlots: {},
 		setTargetScore: vi.fn(),
+		setScoringMode: vi.fn(),
 		setTimerDuration: vi.fn(),
 		startTimer: vi.fn(),
 		onGenerate: vi.fn(),
@@ -61,6 +62,7 @@ function buildRound(overrides: Partial<Round> = {}): Round {
 		format: "singles",
 		courtCount: 1,
 		targetScore: 11,
+		scoringMode: "sideOut",
 		matches: [buildMatch()],
 		restingPlayerIds: [],
 		seenSignatures: { teammateKeys: [], opponentKeys: [], fullMatchKeys: [] },
@@ -78,6 +80,7 @@ describe("RoundControls 英文語系", () => {
 		expect(groups.map((group) => group.getAttribute("aria-label"))).toEqual([
 			en.matchStage.controls.format,
 			en.matchStage.controls.targetScore,
+			en.matchStage.controls.scoringMode,
 			en.matchStage.controls.timer,
 		]);
 
@@ -91,7 +94,7 @@ describe("RoundControls 英文語系", () => {
 			en.matchmakerLabels.format.doubles,
 		]);
 
-		const timerOptions = within(groups[2]).getAllByRole("radio");
+		const timerOptions = within(groups[3]).getAllByRole("radio");
 		expect(timerOptions.map((option) => option.textContent)).toEqual([
 			en.matchStage.controls.timerOff,
 			tControls("timerOption", { minutes: 10 }),
@@ -174,6 +177,32 @@ describe("RoundControls 英文語系", () => {
 		expect(within(targetBlock).queryByText(en.matchStage.controls.timerLocked)).toBeNull();
 		expect(within(timerBlock).getByText(en.matchStage.controls.timerLocked)).toBeTruthy();
 		expect(within(timerBlock).queryByText(en.matchStage.controls.targetScoreLocked)).toBeNull();
+		expect(container.textContent ?? "").not.toMatch(CJK_PATTERN);
+	});
+});
+
+describe("RoundControls 英文計分方式選擇器", () => {
+	it("英文語系的計分方式選擇器與鎖定原因為英文", () => {
+		setTestLocale("en");
+		const round = buildRound({
+			scoringMode: "rally",
+			matches: [
+				buildMatch({
+					status: "completed",
+					scores: { teamA: 11, teamB: 5 },
+					winner: "teamA",
+					completedAt: "2026-08-23T01:00:00.000Z",
+				}),
+			],
+		});
+		const { container } = render(<RoundControls {...buildProps({ round })} />);
+
+		const scoringGroup = screen.getByRole("radiogroup", { name: "Scoring" });
+		expect(within(scoringGroup).getAllByRole("radio").map((radio) => radio.textContent)).toEqual([
+			"Side-out",
+			"Rally",
+		]);
+		expect(within(scoringGroup.parentElement as HTMLElement).getByText(en.matchStage.controls.scoringModeLocked)).toBeTruthy();
 		expect(container.textContent ?? "").not.toMatch(CJK_PATTERN);
 	});
 });

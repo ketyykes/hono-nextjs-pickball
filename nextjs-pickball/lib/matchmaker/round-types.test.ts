@@ -4,10 +4,11 @@ import {
 	RoundMatchSchema,
 	MatchStatusSchema,
 	TARGET_SCORE_OPTIONS,
+	ROUND_SCORING_MODE_OPTIONS,
 	RoundTimerDurationMinutesSchema,
 } from "@pickball/core/matchmaker/round-types";
 import type { Round, RoundMatch } from "@pickball/core/matchmaker/round-types";
-import { TargetScoreSchema } from "@pickball/core/scoreboard/types";
+import { ScoringModeSchema, TargetScoreSchema } from "@pickball/core/scoreboard/types";
 
 /** 建立一份合法的測試用 RoundMatch，可透過 overrides 覆寫特定欄位。 */
 function makeRoundMatch(overrides: Partial<RoundMatch> = {}): RoundMatch {
@@ -39,6 +40,7 @@ function makeRound(overrides: Partial<Round> = {}): Round {
 		format: "singles",
 		courtCount: 1,
 		targetScore: 11,
+		scoringMode: "sideOut",
 		matches: [],
 		restingPlayerIds: [],
 		seenSignatures: {
@@ -315,5 +317,31 @@ describe("RoundSchema", () => {
 			}),
 		);
 		expect(teamBResult.success).toBe(true);
+	});
+
+	it("scoringMode 僅接受 sideOut 與 rally", () => {
+		// 以 unknown 帶入才能測到型別之外的非法值。
+		const withMode = (scoringMode: unknown) => ({ ...makeRound(), scoringMode });
+
+		expect(RoundSchema.safeParse(withMode("sideOut")).success).toBe(true);
+		expect(RoundSchema.safeParse(withMode("rally")).success).toBe(true);
+		expect(RoundSchema.safeParse(withMode("freeze")).success).toBe(false);
+		expect(RoundSchema.safeParse(withMode(1)).success).toBe(false);
+	});
+
+	it("缺少 scoringMode 的回合資料補為 sideOut", () => {
+		// 模擬欄位加入前寫入的舊資料：完全沒有 scoringMode 這個鍵。
+		const legacyRound: Record<string, unknown> = { ...makeRound() };
+		delete legacyRound.scoringMode;
+
+		const result = RoundSchema.safeParse(legacyRound);
+
+		expect(result.success).toBe(true);
+		if (!result.success) return;
+		expect(result.data).toMatchObject({ scoringMode: "sideOut" });
+	});
+
+	it("計分方式選項與 scoreboard 的 ScoringModeSchema 值域一致", () => {
+		expect(new Set(ROUND_SCORING_MODE_OPTIONS)).toEqual(new Set(ScoringModeSchema.options));
 	});
 });

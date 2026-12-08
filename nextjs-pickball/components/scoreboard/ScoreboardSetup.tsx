@@ -66,6 +66,14 @@ export function ScoreboardSetup({
 	const t = useTranslations("scoreboard");
 	const isBound = matchId !== null;
 
+	// 綁定模式的唯讀文字：落地得分制要讓主持人看得出本輪的計分方式，發球得分制維持原文字
+	let roundTargetScoreText: string;
+	if (scoringMode === "rally") {
+		roundTargetScoreText = t("setup.roundTargetScoreRally", { targetScore });
+	} else {
+		roundTargetScoreText = t("setup.roundTargetScore", { targetScore });
+	}
+
 	// 目標分數 radiogroup 的三顆按鈕 DOM 參照，供方向鍵導覽後 .focus() 新選中項
 	const targetScoreButtonRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -152,7 +160,7 @@ export function ScoreboardSetup({
 				// 唯讀文字取代 radiogroup：disabled 的互動控制項會暗示「這裡本來可以改」，
 				// 但綁定模式下永遠不會解鎖，唯讀文字才誠實
 				<span className="text-sm font-medium">
-					{t("setup.roundTargetScore", { targetScore })}
+					{roundTargetScoreText}
 				</span>
 			) : (
 				<div

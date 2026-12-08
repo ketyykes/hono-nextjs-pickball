@@ -189,12 +189,32 @@ export const RoundTimerSchema = RoundTimerObjectSchema.nullable().default(
 
 export type RoundTimer = z.infer<typeof RoundTimerSchema>;
 
+// 計分方式（發球得分／落地得分）為每輪設定。值域刻意與 scoreboard 的 ScoringModeSchema
+// 相同但不共用同一個 schema 物件（同 RoundTargetScoreSchema 的既有慣例：兩個 capability
+// 的執行期程式碼互不 import，值域一致性由測試耦合）。
+export const RoundScoringModeSchema = z.enum(["sideOut", "rally"]);
+
+export type RoundScoringMode = z.infer<typeof RoundScoringModeSchema>;
+
+// 由 schema 的 options 推導，不另外寫死一份清單，日後值域變動時不會漏改。
+export const ROUND_SCORING_MODE_OPTIONS: readonly RoundScoringMode[] =
+	RoundScoringModeSchema.options;
+
+// 預設計分方式（由本 capability 匯出，不由 UI 各自寫死）。
+export const DEFAULT_SCORING_MODE = "sideOut" satisfies RoundScoringMode;
+
 export const RoundSchema = z.object({
 	roundNumber: z.number().int().positive(),
 	createdAt: z.iso.datetime(),
 	format: RoundFormatSchema,
 	courtCount: z.number().int().min(MIN_COURT_COUNT).max(MAX_COURT_COUNT),
 	targetScore: RoundTargetScoreSchema,
+	// 與 timer 相同，scoringMode 是在回合資料已持久化之後才加入的欄位，故以 .default() 定義：
+	// 不含本欄位的既有 matchmaker:round:v1、雲端回合與備份在讀回時補為發球得分制而非被判為
+	// 損壞，因此 SHALL NOT 因本欄位 bump storage key 版本。與 targetScore 刻意不帶預設的
+	// 差異在於：targetScore 自回合 schema 誕生就存在，缺值代表資料損壞；本欄位缺值只代表舊資料。
+	// .default() 只補 undefined，未知字串仍會驗證失敗。
+	scoringMode: RoundScoringModeSchema.default(DEFAULT_SCORING_MODE),
 	matches: z.array(RoundMatchSchema),
 	restingPlayerIds: z.array(z.string()),
 	seenSignatures: SeenSignaturesSchema,
