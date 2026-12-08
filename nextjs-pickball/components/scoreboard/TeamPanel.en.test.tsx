@@ -133,4 +133,18 @@ describe("TeamPanel 英文語系", () => {
 		expect(screen.getByRole("button", { name: "對方贏這一球，當前 0 分" })).toBeTruthy();
 		expect(screen.getByLabelText("對方目前 0 分")).toBeTruthy();
 	});
+
+	it("英文落地得分制的名稱行顯示 Rally to 與目標分數", () => {
+		setTestLocale("en");
+		const view = render(
+			<TeamPanel
+				team="us"
+				label={en.scoreboard.teams.us}
+				state={buildState(3, { scoringMode: "rally", targetScore: 15 })}
+				disabled={false}
+				onWinRally={noop}
+			/>,
+		);
+		expect(view.container.querySelector(".font-outfit")?.textContent).toContain("Rally to 15");
+	});
 });
