@@ -301,7 +301,7 @@ export function useLocalRoundStore(options: UseRoundStoreOptions): LocalRoundSto
 		// 這些操作只會在畫面已渲染出對應元件（只存在於 round !== null 的畫面）時被呼叫，
 		// 所以此分支在目前的 UI 接線下不可達，純為型別安全而設。
 		// 各處借用的 code 只是型別上相對貼切的成員，不代表情境真的是該 code 的語意：
-		// setTargetScore／setTimerDuration 只有 SCORING_STARTED 一個成員；
+		// setTargetScore／setScoringMode／setTimerDuration 只有 SCORING_STARTED 一個成員；
 		// startTimer 的 ALREADY_STARTED 隱含計時已在跑，與回合不存在矛盾，故用 NOT_CONFIGURED；
 		// swapMatchPlayer 與 submitScore 同樣借用 MATCH_NOT_FOUND。
 		if (state.round === null) {
