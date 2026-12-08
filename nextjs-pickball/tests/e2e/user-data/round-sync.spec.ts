@@ -459,7 +459,7 @@ test.describe("matchmaker 對戰回合雲端同步", () => {
 		const matchId = await courtMatchId(page, 0);
 
 		await enterScoreboard(page, matchId);
-		await page.getByRole("link", { name: "返回對戰" }).click();
+		await page.getByRole("link", { name: zhTW.scoreboard.setup.backToMatchmaker }).click();
 		await expect(page).toHaveURL(/\/matchmaker$/);
 		await expect(page.locator(SYNCED)).toBeVisible();
 		await changeRoundSettings(page);

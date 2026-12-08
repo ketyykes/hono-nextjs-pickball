@@ -43,6 +43,16 @@ function withTargetScore(template: string, targetScore: number): string {
 	return template.replace("{targetScore}", String(targetScore));
 }
 
+// 計分按鈕 aria-label 的 RegExp：由 scoreLabel 的 ICU 樣板取出「我方」用語，其餘字元跳脫。
+function usScoreLabel(score: number): RegExp {
+	const template = zhTW.scoreboard.panel.scoreLabel;
+	const usWord = /us \{([^}]*)\}/.exec(template)?.[1] ?? "";
+	const label = template
+		.replace(/\{team, select,.*?\}\}/, usWord)
+		.replace("{score}", String(score));
+	return new RegExp(label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+}
+
 // 姓名色塊斷言用：瀏覽器讀出的 getComputedStyle().backgroundImage 一律把 hex 正規化為
 // rgb()（無論讀 inline style 或 computed style 皆同），故不能直接用 hex 字串比對，
 // 需先轉成同一種表示法再比對是否存在於 linear-gradient(...) 字串內。
@@ -968,12 +978,12 @@ test.describe("/matchmaker 對戰頁的計分板接線", () => {
 	// 進入第一場計分板後不打球即返回對戰頁，把本輪改為 15 分制、落地得分。
 	async function enterThenChangeRoundSettings(page: Page, matchId: string): Promise<void> {
 		const court = page.getByTestId(`court-${matchId}`);
-		await court.getByRole("link", { name: "進入計分板" }).click();
+		await court.getByRole("link", { name: zhTW.matchStage.court.openScoreboard }).click();
 		await expect(page).toHaveURL(new RegExp(`/scoreboard\\?match=${matchId}$`));
 		await expect(
 			page.getByText(withTargetScore(zhTW.scoreboard.setup.roundTargetScore, 11)),
 		).toBeVisible();
-		await page.getByRole("link", { name: "返回對戰" }).click();
+		await page.getByRole("link", { name: zhTW.scoreboard.setup.backToMatchmaker }).click();
 		await expect(page).toHaveURL(/\/matchmaker$/);
 		await changeRoundSettings(page);
 	}
@@ -1010,7 +1020,7 @@ test.describe("/matchmaker 對戰頁的計分板接線", () => {
 		await seedRoster(page, 4);
 		await generateRound(page, 1);
 		const matchId = await courtMatchId(page, 0);
-		await page.getByTestId(`court-${matchId}`).getByRole("link", { name: "進入計分板" }).click();
+		await page.getByTestId(`court-${matchId}`).getByRole("link", { name: zhTW.matchStage.court.openScoreboard }).click();
 		await expect(page).toHaveURL(new RegExp(`/scoreboard\\?match=${matchId}$`));
 		await expect(
 			page.getByText(withTargetScore(zhTW.scoreboard.setup.roundTargetScore, 11)),
@@ -1036,7 +1046,7 @@ test.describe("/matchmaker 對戰頁的計分板接線", () => {
 		await seedRoster(page, 4);
 		await generateRound(page, 1);
 		const matchId = await courtMatchId(page, 0);
-		await page.getByTestId(`court-${matchId}`).getByRole("link", { name: "進入計分板" }).click();
+		await page.getByTestId(`court-${matchId}`).getByRole("link", { name: zhTW.matchStage.court.openScoreboard }).click();
 		await expect(page).toHaveURL(new RegExp(`/scoreboard\\?match=${matchId}$`));
 		await expect(
 			page.getByText(withTargetScore(zhTW.scoreboard.setup.roundTargetScore, 11)),
@@ -1059,16 +1069,16 @@ test.describe("/matchmaker 對戰頁的計分板接線", () => {
 		await seedRoster(page, 4);
 		await generateRound(page, 1);
 		const matchId = await courtMatchId(page, 0);
-		await page.getByTestId(`court-${matchId}`).getByRole("link", { name: "進入計分板" }).click();
+		await page.getByTestId(`court-${matchId}`).getByRole("link", { name: zhTW.matchStage.court.openScoreboard }).click();
 		await expect(page).toHaveURL(new RegExp(`/scoreboard\\?match=${matchId}$`));
 		await clickWin(page, "us", 1);
-		await expect(page.getByLabel(/我方目前 1 分/)).toBeVisible();
+		await expect(page.getByLabel(usScoreLabel(1))).toBeVisible();
 
 		await rewriteRoundSettings(page);
 		await dispatchVisibilityChange(page);
 		// 再得一分，確保前面的事件已被處理才斷言，不用固定等待
 		await clickWin(page, "us", 1);
-		await expect(page.getByLabel(/我方目前 2 分/)).toBeVisible();
+		await expect(page.getByLabel(usScoreLabel(2))).toBeVisible();
 
 		await expect(
 			page.getByText(withTargetScore(zhTW.scoreboard.setup.roundTargetScore, 11)),
