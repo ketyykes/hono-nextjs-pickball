@@ -55,7 +55,7 @@ Depends on: §2
   驗收：該檔全綠；tsc exit 0；改動檔 ESLint 0 errors。commit（`feat:`）
   - 紀錄：`fb9ea5b7`；該檔 5 passed、`lib/matchmaker/` 39 檔 471 passed；tsc exit 0；ESLint 0 errors／0 warnings（leader 複跑）
 - [x] 3.3 REFACTOR：檢查監聽函式參考的一致性、結果對應是否可讀；註解說明「為何只在 `visible` 時通知」「為何以單一在途去重而非計時防抖」「讀取失敗為何不提示」；無壞味道註記 skipped
-  - 紀錄：skipped（三項註解已在 `fb9ea5b7` 寫入；監聽加入與移除使用同一組具名函式）
+  - 紀錄：初次判定 skipped（三項註解已在 `fb9ea5b7` 寫入；監聽加入與移除使用同一組具名函式）。Stage 2 退回後：`36b916c5` 補 `rejected` 回應與請求次數斷言、afterEach 統一取消訂閱（補測，加入即綠，不影響 3.1 紅燈證據；leader 複驗該 commit 單獨狀態 tsc exit 0）；`e86cf343` refactor：try 只包住請求，處理函式的例外不再被吞掉
 
 ## 4. 雲端分槽 store 接受對齊動作（C 組）
 
