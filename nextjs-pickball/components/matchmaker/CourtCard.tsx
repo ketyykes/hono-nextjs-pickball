@@ -17,7 +17,7 @@ import type { Round, RoundMatch } from "@pickball/core/matchmaker/round-types";
 import { buildMatchSlotSeed, ensureMatchSlot, mapTeamScores } from "@/lib/matchmaker/scoreboard-binding";
 import type { ScoreboardState } from "@pickball/core/scoreboard/types";
 import { useSession } from "@/hooks/useSession";
-import { putRemoteSlot } from "@/lib/sync/round-api";
+import { ensureRemoteMatchSlot } from "@/lib/matchmaker/remote-slot-entry";
 import { PlayerTile } from "./PlayerTile";
 import { ScoreEntry } from "./ScoreEntry";
 
@@ -38,7 +38,8 @@ export interface CourtCardProps {
 	// 換人被拒絕時的繁體中文錯誤訊息，null 代表目前沒有換人錯誤
 	// （比照既有 submitError 的字串｜null 形態）。
 	swapError: string | null;
-	// 雲端模式才傳入：進入計分板前先以 PUT（version 0）建立雲端分槽，成功或已存在才用它導向。
+	// 雲端模式才傳入：進入計分板前先經 ensureRemoteMatchSlot 建立或對齊雲端分槽，
+	// 回報可導向才用它導向，避免計分板頁讀到尚未建立或仍是舊設定的分槽。
 	// 未傳入（訪客）時完全沿用本機的 ensureMatchSlot 流程。
 	remoteNavigate?: (href: string) => void;
 }
@@ -119,7 +120,7 @@ export function CourtCard({
 	}
 
 	// 雲端模式：必須等分槽建立完成才導向，否則計分板頁的 GET 會把「尚未建立」誤判為「場次已失效」。
-	// 409 代表分槽已存在（先前進入過），同樣可以導向；其餘結果不導向並提示。
+	// 分槽已存在（先前進入過）時，尚未開打的槽會先對齊本輪設定；其餘結果不導向並提示。
 	async function handleEnterScoreboardRemote(event: MouseEvent<HTMLAnchorElement>) {
 		event.preventDefault();
 		if (remoteNavigate === undefined || enteringRef.current) return;
@@ -131,12 +132,12 @@ export function CourtCard({
 		setEnterError(null);
 		try {
 			const seed = buildMatchSlotSeed(round, match, players);
-			const result = await putRemoteSlot(userId, match.id, seed, 0);
-			if (result.kind === "ok" || result.kind === "conflict") {
+			const result = await ensureRemoteMatchSlot(userId, seed);
+			if (result === "ready") {
 				remoteNavigate(`/scoreboard?match=${match.id}`);
 				return;
 			}
-			if (result.kind === "unauthorized") void session.refresh();
+			if (result === "unauthorized") void session.refresh();
 			setEnterError(t("scoreboardFailed"));
 		} finally {
 			enteringRef.current = false;

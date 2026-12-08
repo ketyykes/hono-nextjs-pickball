@@ -9,7 +9,7 @@ import type { Round, RoundMatch } from "@pickball/core/matchmaker/round-types";
 import { createInitialState } from "@pickball/core/scoreboard/reducer";
 import { DRAW_LABEL } from "@pickball/core/matchmaker/labels";
 import { useSession } from "@/hooks/useSession";
-import { putRemoteSlot } from "@/lib/sync/round-api";
+import { fetchRemoteSlot, putRemoteSlot } from "@/lib/sync/round-api";
 
 // 預設為訪客快照：既有的 it 都走本機分支，不受 CourtCard 讀取 session 影響；
 // 雲端分槽的 it 自行覆寫回傳值。
@@ -21,7 +21,7 @@ vi.mock("@/hooks/useSession", () => ({
 		refresh: vi.fn(),
 	})),
 }));
-vi.mock("@/lib/sync/round-api", () => ({ putRemoteSlot: vi.fn() }));
+vi.mock("@/lib/sync/round-api", () => ({ putRemoteSlot: vi.fn(), fetchRemoteSlot: vi.fn() }));
 
 // 測試專用預設球員：colorFrom／colorTo 沿用調色盤既有第一組即可，色塊背景本身不是本檔
 // 斷言重點（漸層與對比已由 tile-style.test.ts、colors.test.ts 涵蓋），這裡只需要合法 hex。
@@ -834,6 +834,7 @@ describe("CourtCard 的雲端分槽入口", () => {
 			refresh: vi.fn(),
 		});
 		vi.mocked(putRemoteSlot).mockReset();
+		vi.mocked(fetchRemoteSlot).mockReset();
 	});
 
 	it("雲端建立分槽帶入目前帳號且未授權時刷新 session 並不導向", async () => {
@@ -853,6 +854,60 @@ describe("CourtCard 的雲端分槽入口", () => {
 		await waitFor(() => expect(refresh).toHaveBeenCalledTimes(1));
 		expect(putRemoteSlot).toHaveBeenCalledTimes(1);
 		expect(vi.mocked(putRemoteSlot).mock.calls[0][0]).toBe("user-a");
+		expect(await screen.findByText("無法建立計分板，請稍後再試")).not.toBeNull();
+		expect(remoteNavigate).not.toHaveBeenCalled();
+	});
+
+	it("雲端分槽已存在且尚未開打時對齊該輪設定後才導向", async () => {
+		vi.mocked(useSession).mockReturnValue({
+			status: "ready",
+			authEnabled: true,
+			user: { id: "user-a", email: "a@example.com", name: "A" },
+			refresh: vi.fn(),
+		});
+		const staleSlot = {
+			...createInitialState({ mode: "singles", targetScore: 15, scoringMode: "rally" }),
+			matchId: "match-1",
+		};
+		vi.mocked(putRemoteSlot)
+			.mockResolvedValueOnce({ kind: "conflict" })
+			.mockResolvedValueOnce({ kind: "ok", value: { data: staleSlot, version: 3 } });
+		vi.mocked(fetchRemoteSlot).mockResolvedValueOnce({
+			kind: "ok",
+			value: { data: staleSlot, version: 2 },
+		});
+		const remoteNavigate = vi.fn();
+		render(
+			<CourtCard
+				{...buildProps({
+					remoteNavigate,
+					round: buildRound({ targetScore: 11, scoringMode: "sideOut" }),
+				})}
+			/>,
+		);
+
+		await userEvent.setup().click(screen.getByRole("link", { name: "進入計分板" }));
+
+		await waitFor(() => expect(remoteNavigate).toHaveBeenCalledTimes(1));
+		expect(putRemoteSlot).toHaveBeenCalledTimes(2);
+		expect(vi.mocked(putRemoteSlot).mock.calls[1][3]).toBe(2);
+		expect(remoteNavigate).toHaveBeenCalledWith("/scoreboard?match=match-1");
+	});
+
+	it("雲端對齊分槽失敗時不導向並提示", async () => {
+		vi.mocked(useSession).mockReturnValue({
+			status: "ready",
+			authEnabled: true,
+			user: { id: "user-a", email: "a@example.com", name: "A" },
+			refresh: vi.fn(),
+		});
+		vi.mocked(putRemoteSlot).mockResolvedValueOnce({ kind: "conflict" });
+		vi.mocked(fetchRemoteSlot).mockResolvedValueOnce({ kind: "failed" });
+		const remoteNavigate = vi.fn();
+		render(<CourtCard {...buildProps({ remoteNavigate })} />);
+
+		await userEvent.setup().click(screen.getByRole("link", { name: "進入計分板" }));
+
 		expect(await screen.findByText("無法建立計分板，請稍後再試")).not.toBeNull();
 		expect(remoteNavigate).not.toHaveBeenCalled();
 	});

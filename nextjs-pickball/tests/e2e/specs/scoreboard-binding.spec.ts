@@ -897,6 +897,42 @@ test.describe("/matchmaker 對戰頁的計分板接線", () => {
 		expect(parsed.round?.scoringMode).toBe("rally");
 	});
 
+	// 進入過計分板但沒打球（槽仍為 setup）後改了本輪設定，再次進入必須採用新設定，
+	// 否則計分板會沿用第一次進入時建立的舊目標分數與計分方式。
+	test("進過計分板但未開打的場次改了本輪設定後再進入採用新設定", async ({ page }) => {
+		await seedRoster(page, 4);
+		await generateRound(page, 1);
+		const matchId = await courtMatchId(page, 0);
+		const court = page.getByTestId(`court-${matchId}`);
+		const enterLink = court
+			.getByRole("link", { name: "進入計分板" })
+			.or(court.getByRole("link", { name: "繼續計分" }));
+
+		await enterLink.click();
+		await expect(page).toHaveURL(new RegExp(`/scoreboard\\?match=${matchId}$`));
+		await expect(
+			page.getByText(withTargetScore(zhTW.scoreboard.setup.roundTargetScore, 11)),
+		).toBeVisible();
+		await page.getByRole("link", { name: "返回對戰" }).click();
+		await expect(page).toHaveURL(/\/matchmaker$/);
+
+		const targetOption = page
+			.getByRole("radiogroup", { name: zhTW.matchStage.controls.targetScore })
+			.getByRole("radio", { name: "15" });
+		await targetOption.click();
+		await expect(targetOption).toHaveAttribute("aria-checked", "true");
+		await selectRallyScoring(page);
+
+		await enterLink.click();
+		await expect(page).toHaveURL(new RegExp(`/scoreboard\\?match=${matchId}$`));
+		await expect(
+			page.getByText(withTargetScore(zhTW.scoreboard.setup.roundTargetScoreRally, 15)),
+		).toBeVisible();
+		await expect(
+			page.getByText(`· ${withTargetScore(zhTW.scoreboard.panel.targetScoreRally, 15)}`).first(),
+		).toBeVisible();
+	});
+
 	test("手動輸入比分的路徑仍可獨立完成一場", async ({ page }) => {
 		await seedRoster(page, 4);
 		await generateRound(page, 1);

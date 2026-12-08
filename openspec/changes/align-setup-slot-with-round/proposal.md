@@ -22,7 +22,7 @@
 
 ### Modified Capabilities
 
-- `match-stage`：修改「場地區塊的計分板入口」（已有條目時不再一律原樣保留：未開打的槽要對齊該輪設定）；新增「尚未開打的計分板槽對齊該輪設定」Requirement。
+- `match-stage`：修改「場地區塊的計分板入口」（已有條目時不再一律原樣保留：未開打的槽要對齊該輪設定）與「計分板入口的 seed 帶入該輪計分方式」（「已有條目時不覆蓋」一句改為指向新規則）；新增「尚未開打的計分板槽對齊該輪設定」Requirement。
 - `round-lifecycle`：修改「登入時回合與場次分槽以雲端為準」中雲端入口的一段（409 後先對齊再導向）；新增「雲端模式進入計分板時對齊尚未開打的分槽」Requirement。
 
 `scoreboard`、`pickball-core`、`user-data-sync` 的 Requirement 不變：重建初始狀態沿用計分板既有的 `RESET` 語意，不新增 Action、不改後端。

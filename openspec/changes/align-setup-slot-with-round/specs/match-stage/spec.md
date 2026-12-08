@@ -114,3 +114,21 @@
 - **WHEN** 某場次某隊的 `playerIds` 中有一個 id 不存在於傳入的名單
 - **THEN** 該筆球員顯示資料以可判讀的替代文字與中性色呈現，該隊其餘球員與另一隊照常輸出，呼叫不拋出例外
 - **驗收**：`nextjs-pickball/lib/matchmaker/scoreboard-binding.test.ts`，it 名稱「名單中找不到該球員時球員顯示資訊以替代文字呈現且不拋錯」
+
+### Requirement: 計分板入口的 seed 帶入該輪計分方式
+
+進入計分板時建立的 seed（`buildMatchSlotSeed`，見「場地區塊的計分板入口」）MUST 以該輪的 `scoringMode` 作為計分板初始狀態的 `scoringMode`，使同一輪所有場地以相同的計分方式計分。已有條目時依「場地區塊的計分板入口」處理：已開始計分者原樣保留，仍為 `"setup"` 者依「尚未開打的計分板槽對齊該輪設定」對齊目標分數與計分方式。回填比分的流程不因計分方式而異。
+
+#### Scenario: seed 帶入計分方式
+
+- **GIVEN** 目前回合為落地得分制、雙打
+- **WHEN** 建立某場的 seed
+- **THEN** seed 的 `scoringMode` 為 `"rally"`、`serverNumber` 為 1、`isFirstServiceOfGame` 為 `false`；發球得分制的回合則為 `"sideOut"`、2、`true`
+- **驗收**：`nextjs-pickball/lib/matchmaker/scoreboard-binding.test.ts`，it 名稱「seed 帶入該輪的計分方式」
+
+#### Scenario: 落地得分制的回合在計分板以落地得分制計分並回填
+
+- **GIVEN** 本輪為落地得分制、11 分制
+- **WHEN** 進入某場的計分板（預設我方先發），按對方的「贏這球+」11 次，再返回對戰頁
+- **THEN** 計分板在第 11 次後以 0：11 結束（發球得分制下第一球只會換發，11 次後是 0：10 且未結束），對戰頁該場顯示為已完成且比分為 0：11
+- **驗收**：`nextjs-pickball/tests/e2e/specs/scoreboard-binding.spec.ts`，test 名稱「落地得分制的回合進入計分板後以落地得分制計分並回填比分」（E2E 驗收，合併前 gate）
