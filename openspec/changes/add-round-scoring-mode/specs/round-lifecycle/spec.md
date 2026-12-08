@@ -104,6 +104,20 @@
 - **THEN** 畫面上的回合 `scoringMode` 為 `"rally"`，且送出的回合 PUT 內容 `scoringMode` 為 `"rally"`
 - **驗收**：`nextjs-pickball/hooks/useRemoteRoundStore.test.tsx`，it 名稱「雲端回合 store 的 setScoringMode 更新回合並寫入雲端」
 
+#### Scenario: 本機 store 在已開始計分時拒絕更改
+
+- **GIVEN** 本機回合已有一場完成
+- **WHEN** 呼叫 `setScoringMode("rally")`
+- **THEN** 結果 `ok` 為 `false`、`code` 為 `"scoring-started"`，回合與 `matchmaker:round:v1` 內的 `scoringMode` 仍為 `"sideOut"`
+- **驗收**：`nextjs-pickball/hooks/useRoundStore.test.tsx`，it 名稱「已有場次完成時 setScoringMode 失敗且回合不變」
+
+#### Scenario: 雲端資料尚未就緒時拒絕更改
+
+- **GIVEN** 雲端回合仍在載入中
+- **WHEN** 呼叫 `setScoringMode("rally")`
+- **THEN** 結果 `ok` 為 `false`、`messageKey` 為 `cloudNotReady` 且沒有 `message` 欄位，回合不變且不送出任何請求
+- **驗收**：`nextjs-pickball/hooks/useRemoteRoundStore.test.tsx`，it 名稱「雲端資料尚未就緒時 setScoringMode 回傳 cloudNotReady 且不送出 PUT」
+
 ## MODIFIED Requirements
 
 ### Requirement: 回合資料模型

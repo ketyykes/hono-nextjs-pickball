@@ -46,6 +46,7 @@ python3 /Users/m2_24gb/Desktop/project/mini4wd/app/scripts/heavy.py --label next
   - 各 ADDED Requirement 本文長度：round-lifecycle 415、306、244、344；match-stage 339、276、318、148、192；scoreboard 262（皆 ≤ 500）
   - `/tmp` APFS 複本內只加回合欄位與 `RoundSettings` 欄位後跑 tsc：19 個既有測試／fixture 檔報錯（design「既有測試檔變動清單」），複本已刪除
 - **完成後預期值**（相對於 1.1 的實測值，供 §9 對照）：前端 **＋0 檔／＋23 個 it**、後端 **＋0 檔／＋2 個 it**、核心不變；`--list` **＋21**；lint errors／warnings 不變。依 1.1 實測重算：前端 **257 檔／1587**、後端 **29 檔／244**、核心 **13 檔／36**、`--list` **1116 tests in 53 files**（propose 時推算的 1090→1111 以 `add-rally-scoring-mode` 合併前的預估為底；其 verify 多補 1 個 E2E，實際合併後為 1095，見 design Open Questions 2）。
+- **verify 修正後的預期值**（2026-12-08）：前端新增 2 個 regression guard it（`e674704a`），前端預期改為 **257 檔／1589**（相對 1.1 為 ＋0 檔／＋25 個 it）；後端 29／244、核心 13／36、`--list` 1116 不變。
 - **Initial commit hash**: `95150c850c77da73311c2f57d8adbe7efc451f44`（分支起點，`main` 已含 `add-rally-scoring-mode` 的合併與封存；propose 時的 `main` HEAD 為 `2d891585d89f75702e4652d38b35142d77118367`）
 - **Worktree path** (absolute): `/Users/m2_24gb/Desktop/project/nextjs-pickball`（主 repo，非 linked worktree）
 

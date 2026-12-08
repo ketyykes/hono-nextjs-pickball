@@ -45,6 +45,8 @@
 | setScoringMode 成功時更新回合，沒有回合時回傳 noActiveRound | 本機 store 更改計分方式 | 有全 `pending` 回合 → 呼叫後 `round.scoringMode` 為 `"rally"`、`matchmaker:round:v1` 內亦同；無回合 → `ok: false`、`messageKey: "noActiveRound"`、無 `message` 欄位 | **真紅燈**：store 尚無此方法 | unit |
 | 產生本輪時帶入設定的計分方式 | 產生本輪時帶入計分方式 | `generateRound` 輸入含 `scoringMode: "rally"` → 回合 `scoringMode` 為 `"rally"` | regression guard：`generateRound` 以 `...input` 交給 `createRound`，核心完成後即綠 | unit |
 | 雲端回合 store 的 setScoringMode 更新回合並寫入雲端 | 雲端 store 更改計分方式 | 已同步、全 `pending` → 呼叫後 `round.scoringMode` 為 `"rally"`，回合 PUT 的 body `data.scoringMode` 為 `"rally"` | **真紅燈**：store 尚無此方法 | unit |
+| 已有場次完成時 setScoringMode 失敗且回合不變 | 本機 store 在已開始計分時拒絕更改 | 產生一輪並完成一場 → `ok: false`、`code: "scoring-started"`、`round` 參考不變、`scoringMode` 與 `matchmaker:round:v1` 內皆為 `"sideOut"` | regression guard（verify 補入，加入即綠）：store 委派核心 `setScoringMode`，行為已存在 | unit |
+| 雲端資料尚未就緒時 setScoringMode 回傳 cloudNotReady 且不送出 PUT | 雲端資料尚未就緒時拒絕更改 | 回合 GET 掛住（載入中）→ `ok: false`、`messageKey: "cloudNotReady"`、無 `message` 欄位、`round` 參考不變、無回合 PUT、fetch 呼叫數不變 | regression guard（verify 補入，加入即綠）：`notReady()` 分支與 `setTargetScore` 相同，行為已存在 | unit |
 
 ## match-stage
 
