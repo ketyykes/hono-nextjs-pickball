@@ -64,23 +64,32 @@ Depends on: §2
 
 Depends on: §3
 
-- [ ] 4.1 RED（真紅燈）：`nextjs-pickball/lib/matchmaker/round-settings.test.ts` 新增 it「每輪設定預設計分方式為發球得分制」「回合存在時計分方式取回合，沒有回合時取變更過的設定」（draft 以展開物件帶入 `scoringMode`、斷言用 `toMatchObject`）。執行該檔：**預期 2 failed**。tsc exit 0。記錄後 commit（`test:`）
-- [ ] 4.2 GREEN：依 design D4，`round-settings.ts` 的 `RoundSettings`、`createRoundSettings`、`resolveRoundSettings` 加入 `scoringMode`；既有測試中標了 `RoundSettings` 型別的物件各補一行。驗收：該檔全綠、既有 it 數量不減；tsc exit 0。commit（`feat:`）
-- [ ] 4.3 RED：`nextjs-pickball/hooks/useRoundStore.test.tsx` 新增 it「setScoringMode 成功時更新回合，沒有回合時回傳 noActiveRound」（真紅燈）、「產生本輪時帶入設定的計分方式」（regression guard）；`useRemoteRoundStore.test.tsx` 新增 it「雲端回合 store 的 setScoringMode 更新回合並寫入雲端」（真紅燈）。store 的新方法以轉型取用。
+- [x] 4.1 RED（真紅燈）：`nextjs-pickball/lib/matchmaker/round-settings.test.ts` 新增 it「每輪設定預設計分方式為發球得分制」「回合存在時計分方式取回合，沒有回合時取變更過的設定」（draft 以展開物件帶入 `scoringMode`、斷言用 `toMatchObject`）。執行該檔：**預期 2 failed**。tsc exit 0。記錄後 commit（`test:`）
+  - 紀錄：`afa92b09`。**2 failed／9 passed**（「每輪設定預設計分方式為發球得分制」「回合存在時計分方式取回合，沒有回合時取變更過的設定」；設定物件沒有 `scoringMode`），leader 以 APFS 複本實跑複驗相符
+- [x] 4.2 GREEN：依 design D4，`round-settings.ts` 的 `RoundSettings`、`createRoundSettings`、`resolveRoundSettings` 加入 `scoringMode`；既有測試中標了 `RoundSettings` 型別的物件各補一行。驗收：該檔全綠、既有 it 數量不減；tsc exit 0。commit（`feat:`）
+  - 紀錄：`bc630dc1`。該檔全綠；另補 4 個既有 `toEqual` 期望物件與 3 個 `RoundSettings` 型別物件各一行（design「既有測試檔變動清單」apply 追記）。此 commit 使 `RoundControls.test.tsx` 兩個既有 it 暫時轉紅，至 `99e3945a` 補上（design Open Questions 5）
+- [x] 4.3 RED：`nextjs-pickball/hooks/useRoundStore.test.tsx` 新增 it「setScoringMode 成功時更新回合，沒有回合時回傳 noActiveRound」（真紅燈）、「產生本輪時帶入設定的計分方式」（regression guard）；`useRemoteRoundStore.test.tsx` 新增 it「雲端回合 store 的 setScoringMode 更新回合並寫入雲端」（真紅燈）。store 的新方法以轉型取用。
   執行兩檔：**預期 2 failed**，其餘綠。tsc exit 0。記錄後 commit（`test:`）
-- [ ] 4.4 GREEN：依 design D4，`useRoundStore.ts`（介面、reducer action、`setScoringMode`、`GenerateRoundInput`）、`useRemoteRoundStore.ts`（`setScoringMode`）、`round-store-failure.ts`（`SetScoringModeResult`）；把 4.3 的轉型改為直接呼叫。替身化回合 store 的既有測試若因介面多一個方法而 tsc 失敗，只補替身並記錄檔名。
+  - 紀錄：`3695c8ff`。**2 failed／77 passed**（`setScoringMode is not a function`：「setScoringMode 成功時更新回合，沒有回合時回傳 noActiveRound」「雲端回合 store 的 setScoringMode 更新回合並寫入雲端」）；「產生本輪時帶入設定的計分方式」為 regression guard、加入即綠。leader 複驗相符
+- [x] 4.4 GREEN：依 design D4，`useRoundStore.ts`（介面、reducer action、`setScoringMode`、`GenerateRoundInput`）、`useRemoteRoundStore.ts`（`setScoringMode`）、`round-store-failure.ts`（`SetScoringModeResult`）；把 4.3 的轉型改為直接呼叫。替身化回合 store 的既有測試若因介面多一個方法而 tsc 失敗，只補替身並記錄檔名。
   驗收：`hooks/` 全綠、既有 it 數量不減；tsc exit 0；改動檔 ESLint 0 errors。commit（`feat:`）
-- [ ] 4.5 REFACTOR：檢查兩個 store 的 `setScoringMode` 與各自 `setTargetScore` 的寫法、註解一致；無壞味道註記 skipped
+  - 紀錄：`6e8edbd9`。`hooks/` 26 檔／268 passed；雲端新 it 補 `onPutEcho(3)`；頁面測試不需補替身；tsc exit 0；改動檔 ESLint 0 errors
+- [x] 4.5 REFACTOR：檢查兩個 store 的 `setScoringMode` 與各自 `setTargetScore` 的寫法、註解一致；無壞味道註記 skipped
+  - skipped：兩個 store 的 `setScoringMode` 與各自 `setTargetScore` 逐行同形
 
 ## 5. 前端：對戰頁的計分方式選擇器（B 組）
 
 Depends on: §4
 
-- [ ] 5.1 RED（真紅燈）：`nextjs-pickball/components/matchmaker/RoundControls.test.tsx` 新增 it「計分方式選項為發球得分與落地得分且預設選中發球得分」「計分方式 radiogroup 支援方向鍵導覽與 roving tabindex」「本輪已開始計分時計分方式選擇器 disabled 並顯示鎖定原因」「回合存在但尚未開始計分時變更計分方式委派 setScoringMode」「尚無回合時變更計分方式只更新本輪設定」；`RoundControls.en.test.tsx` 新增 it「英文語系的計分方式選擇器與鎖定原因為英文」。新 prop `setScoringMode` 以展開物件傳入。
+- [x] 5.1 RED（真紅燈）：`nextjs-pickball/components/matchmaker/RoundControls.test.tsx` 新增 it「計分方式選項為發球得分與落地得分且預設選中發球得分」「計分方式 radiogroup 支援方向鍵導覽與 roving tabindex」「本輪已開始計分時計分方式選擇器 disabled 並顯示鎖定原因」「回合存在但尚未開始計分時變更計分方式委派 setScoringMode」「尚無回合時變更計分方式只更新本輪設定」；`RoundControls.en.test.tsx` 新增 it「英文語系的計分方式選擇器與鎖定原因為英文」。新 prop `setScoringMode` 以展開物件傳入。
   執行兩檔：**預期 6 failed**，其餘綠。tsc exit 0。記錄後 commit（`test:`）
-- [ ] 5.2 GREEN：依 design D3、D5、D7，同一個 commit 內：兩個翻譯檔新增 `matchStage.controls` 的四個 key；`RoundControls.tsx` 新增選擇器與 prop；`app/[locale]/matchmaker/page.tsx` 接線（`setScoringMode`、`generateRound` 帶 `scoringMode`）；兩個 `RoundControls` 測試檔的 render 輔助函式補傳新 prop 的替身。
+  - 紀錄：`99e3945a`。**6 failed／30 passed**（六個新 it，找不到「計分方式」／「Scoring」radiogroup），leader 複驗相符；同 commit 補 `RoundControls.test.tsx` 既有期望物件 5 處的 `scoringMode` 行
+- [x] 5.2 GREEN：依 design D3、D5、D7，同一個 commit 內：兩個翻譯檔新增 `matchStage.controls` 的四個 key；`RoundControls.tsx` 新增選擇器與 prop；`app/[locale]/matchmaker/page.tsx` 接線（`setScoringMode`、`generateRound` 帶 `scoringMode`）；兩個 `RoundControls` 測試檔的 render 輔助函式補傳新 prop 的替身。
   驗收：`components/matchmaker/`、`app/`、`i18n/` 全綠、既有 it 數量不減；tsc exit 0；改動檔 ESLint 0 errors。commit（`feat:`）
-- [ ] 5.3 REFACTOR：檢查 `RoundControls.tsx` 三個 radiogroup 的鍵盤處理是否有可共用而未共用的重複（只在不改既有行為與測試的前提下整理）；檔頭註解的控制項清單與實際一致；無壞味道註記 skipped
+  - 紀錄：`29ffb60e`。`components/matchmaker/` 253、`app/` 48、`i18n/` 44 passed；全套 257 檔／1583 passed（雙鎖）；tsc exit 0；ESLint 0 errors。`RoundControls.en.test.tsx` 既有 it 的群組清單插入 scoringMode、計時索引改為 `groups[3]`（design apply 追記）
+- [x] 5.3 REFACTOR：檢查 `RoundControls.tsx` 三個 radiogroup 的鍵盤處理是否有可共用而未共用的重複（只在不改既有行為與測試的前提下整理）；檔頭註解的控制項清單與實際一致；無壞味道註記 skipped
+  - 紀錄：`27ca5fb9`（檔頭控制項順序改為與畫面一致、補計分方式鎖定原因註解）、`623ea791`（方向鍵 it 補 focus 斷言，加入即綠）、`b02eaaa8`（leader 修正縮排）；不抽共用鍵盤 helper
+  - B 組審查：Stage 1（sonnet）✅ PASS；Stage 2（opus）✅ PASS（Minor 4 項，其中 1、2、4 於 5.3 處理）；5.3 REFACTOR Stage 2（opus）✅ PASS。Minor 3（英文測試群組名稱寫死英文字面）不修
 
 ## 6. 前端：seed 與綁定計分板（C 組）
 
