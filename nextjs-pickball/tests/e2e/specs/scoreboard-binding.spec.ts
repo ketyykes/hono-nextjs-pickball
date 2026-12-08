@@ -77,6 +77,7 @@ function seedMatchSlot(
 		targetScore?: 11 | 15 | 21;
 		courtNumber?: number | null;
 		teamPlayers?: TeamPlayers | null;
+		scoringMode?: "sideOut" | "rally";
 	} = {},
 ) {
 	// courtNumber 用 in 判斷而非 ??：`?? 3` 會把明確傳入的 null 一併吃成 3，
@@ -85,17 +86,20 @@ function seedMatchSlot(
 	// teamPlayers 同理用 in 判斷：未傳入時維持既有測試「無球員姓名色塊」的既有行為
 	// （schema .default(null) 涵蓋的向後相容路徑），而非誤把「明確傳 null」與「未傳」混為一談。
 	const teamPlayers = "teamPlayers" in overrides ? overrides.teamPlayers : null;
+	const isRally = overrides.scoringMode === "rally";
 	const seed = {
 		mode: "doubles",
 		scores: { us: 0, them: 0 },
 		servingTeam: "us",
-		serverNumber: 2,
-		isFirstServiceOfGame: true,
+		// 落地得分制沒有第幾發球員，初始值與 createInitialState 的落地得分制一致
+		serverNumber: isRally ? 1 : 2,
+		isFirstServiceOfGame: !isRally,
 		history: [],
 		status: "playing",
 		winner: null,
 		firstServer: "us",
 		targetScore: overrides.targetScore ?? 15,
+		...(overrides.scoringMode ? { scoringMode: overrides.scoringMode } : {}),
 		matchId,
 		courtNumber,
 		teamPlayers,
@@ -288,23 +292,11 @@ test.describe("/scoreboard 對戰場次綁定", () => {
 	});
 
 	// 落地得分制的綁定模式（含雙打姓名色塊）名稱行多出「落地」字樣，需重跑零捲動驗收。
-	// seedMatchSlot 沒有計分方式參數，故在其後再補一段 init script 把同一個槽改為落地得分制
-	// （init script 依註冊順序執行）。
 	test("綁定落地得分制含球員姓名色塊時多 viewport 仍零捲動", async ({ page }) => {
-		await seedMatchSlot(page, "m1", { teamPlayers: DOUBLES_TEAM_PLAYERS });
-		await page.addInitScript(
-			(arg: { key: string; id: string }) => {
-				const slots = JSON.parse(window.localStorage.getItem(arg.key) ?? "{}");
-				slots[arg.id] = {
-					...slots[arg.id],
-					scoringMode: "rally",
-					serverNumber: 1,
-					isFirstServiceOfGame: false,
-				};
-				window.localStorage.setItem(arg.key, JSON.stringify(slots));
-			},
-			{ key: MATCH_SLOTS_KEY, id: "m1" },
-		);
+		await seedMatchSlot(page, "m1", {
+			teamPlayers: DOUBLES_TEAM_PLAYERS,
+			scoringMode: "rally",
+		});
 
 		for (const vp of VIEWPORTS) {
 			await page.setViewportSize(vp);
@@ -313,9 +305,10 @@ test.describe("/scoreboard 對戰場次綁定", () => {
 			await expect(
 				page.getByText(DOUBLES_TEAM_PLAYERS.us[0].name, { exact: true }),
 			).toBeVisible();
-			// 名稱行為「落地 15 分制」（seed 預設 targetScore 15），確認真的是落地得分制畫面
+			// 名稱行為「我方 · 落地 15 分制」（seed 預設 targetScore 15）；帶「· 」前綴才不會
+			// 命中設定列的「本輪落地 15 分制」
 			await expect(
-				page.getByText(withTargetScore(zhTW.scoreboard.panel.targetScoreRally, 15)).first(),
+				page.getByText(`· ${withTargetScore(zhTW.scoreboard.panel.targetScoreRally, 15)}`).first(),
 			).toBeVisible();
 			await expect(
 				page.getByText(withTargetScore(zhTW.scoreboard.setup.roundTargetScoreRally, 15)),
