@@ -37,6 +37,7 @@ describe("createRoundSettings", () => {
 			courtCount: DEFAULT_COURT_COUNT,
 			targetScore: DEFAULT_TARGET_SCORE,
 			timerDurationMinutes: null,
+			scoringMode: "sideOut",
 		});
 	});
 
@@ -162,6 +163,7 @@ describe("resolveRoundSettings", () => {
 			courtCount: 3,
 			targetScore: 21,
 			timerDurationMinutes: 15,
+			scoringMode: "sideOut",
 		});
 	});
 
@@ -171,6 +173,7 @@ describe("resolveRoundSettings", () => {
 			courtCount: 1,
 			targetScore: 11,
 			timerDurationMinutes: 10,
+			scoringMode: "sideOut",
 		};
 		const round = buildRound({
 			format: "singles",
@@ -184,6 +187,7 @@ describe("resolveRoundSettings", () => {
 			courtCount: 1,
 			targetScore: 11,
 			timerDurationMinutes: null,
+			scoringMode: "sideOut",
 		});
 	});
 
@@ -193,6 +197,7 @@ describe("resolveRoundSettings", () => {
 			courtCount: 2,
 			targetScore: 15,
 			timerDurationMinutes: null,
+			scoringMode: "sideOut",
 		};
 		const round = buildRound({
 			format: "singles",
@@ -206,6 +211,7 @@ describe("resolveRoundSettings", () => {
 			courtCount: 2,
 			targetScore: 21,
 			timerDurationMinutes: 20,
+			scoringMode: "sideOut",
 		});
 	});
 
@@ -217,20 +223,20 @@ describe("resolveRoundSettings", () => {
 			courtCount: 2,
 			targetScore: 15,
 			timerDurationMinutes: 10,
+			scoringMode: "sideOut",
 		};
 		expect(resolveRoundSettings(draft, null)).toEqual(draft);
 	});
 
 	it("回合存在時計分方式取回合，沒有回合時取變更過的設定", () => {
-		// 欄位尚未進入 RoundSettings 型別前以展開物件帶入，避免型別錯誤。
-		const sideOutDraft = { ...createRoundSettings(), scoringMode: "sideOut" };
+		const sideOutDraft: RoundSettings = { ...createRoundSettings(), scoringMode: "sideOut" };
 		const rallyRound: Round = {
 			...buildRound({ format: "singles", courtCount: 1, targetScore: 11, timer: null }),
 			scoringMode: "rally",
 		};
 		expect(resolveRoundSettings(sideOutDraft, rallyRound)).toMatchObject({ scoringMode: "rally" });
 
-		const rallyDraft = { ...createRoundSettings(), scoringMode: "rally" };
+		const rallyDraft: RoundSettings = { ...createRoundSettings(), scoringMode: "rally" };
 		expect(resolveRoundSettings(rallyDraft, null)).toMatchObject({ scoringMode: "rally" });
 	});
 });
