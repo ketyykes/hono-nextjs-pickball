@@ -25,6 +25,10 @@
 
 既有 8 個 Scenario 與其測試不變；「已有進度時再次進入不覆蓋」（槽為 `playing`）在新規則下仍須為綠，作為「已開打的槽不變更」的驗收。
 
+### Requirement: 計分板入口的 seed 帶入該輪計分方式（MODIFIED）
+
+只改本文「已有條目時」一句（改為指向「場地區塊的計分板入口」與「尚未開打的計分板槽對齊該輪設定」）；既有 2 個 Scenario 與其測試不變，新規則的驗收見本 change ADDED 的「尚未開打的計分板槽對齊該輪設定」。
+
 ## round-lifecycle
 
 ### Requirement: 雲端模式進入計分板時對齊尚未開打的分槽
@@ -49,7 +53,7 @@
 
 | 檢查 | 指令 | 預期 |
 |---|---|---|
-| MODIFIED 區塊只改一句 | tasks 1.2 的比對腳本（delta 的兩個 MODIFIED 區塊對主 spec） | 每個區塊恰一行不同 |
+| MODIFIED 區塊只改一句 | tasks 1.2 的比對腳本（delta 的三個 MODIFIED 區塊對主 spec） | 每個區塊恰一行不同 |
 | 後端與核心未改 | `git diff main --stat -- hono-pickball packages` | 無輸出 |
 | 翻譯檔未改 | `git diff main --stat -- nextjs-pickball/messages` | 無輸出 |
 | delta 驗收錨點 | 新增的 it／test 名稱以 `git grep -cF` 在對應測試檔各恰 1 次 | 皆為 1 |

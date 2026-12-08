@@ -127,7 +127,7 @@ export async function ensureRemoteMatchSlot(
 
 ### Decision D6: 封存後的 spec 警告數
 
-兩條 ADDED Requirement 本文 ≤ 500 字（propose 量測見 environment.md）。兩條 MODIFIED 是以 python 從主 spec 複製整個區塊後只改一句，其餘逐字相同；封存後 `openspec validate --specs --strict` 的 WARNING 數 MUST 不多於封存前。
+兩條 ADDED Requirement 本文 ≤ 500 字（propose 量測見 environment.md）。三條 MODIFIED（`match-stage` 兩條、`round-lifecycle` 一條）皆以 python 從主 spec 複製整個區塊後只改一句，其餘逐字相同；封存後 `openspec validate --specs --strict` 的 WARNING 數 MUST 不多於封存前。
 
 ## 既有測試檔變動清單
 
@@ -144,7 +144,7 @@ export async function ensureRemoteMatchSlot(
 
 - [Risk] 前兩個 change 合併後的實際介面與本設計的前提不同（例如 `RESET` 不帶 `scoringMode`）→ Mitigation: tasks 1.2 逐項核對 Context 第一段，不符就停下回報。
 - [Risk] 既有 E2E 有攔截 `**/api/matchmaker/slots/*` 的 test（`round-sync.spec.ts`、`account-switch.spec.ts`），入口多一次 GET 後行為改變 → Mitigation: tasks 1.2 逐一讀過這些攔截的範圍；合併前 gate 的 `user-data` project 全綠才算數。
-- [Risk] 兩個 MODIFIED 區塊在 propose 之後、apply 之前被其他 change 改動，封存時把別人的修改蓋回去 → Mitigation: tasks 1.2 以腳本比對 delta 的 MODIFIED 區塊與主 spec，差異只能是預期的那一句；不符就以最新主 spec 重新產生 delta 後再繼續。
+- [Risk] MODIFIED 區塊在 propose 之後、apply 之前被其他 change 改動，封存時把別人的修改蓋回去 → Mitigation: tasks 1.2 以腳本比對 delta 的 MODIFIED 區塊與主 spec，差異只能是預期的那一句；不符就以最新主 spec 重新產生 delta 後再繼續。
 - [Risk] 雲端再次進入時 GET 失敗而被擋在對戰頁 → 可重試；此時計分板頁也載不到資料，並非新的失敗點。
 - [Trade-off] 雲端再次進入多一次 GET（需對齊時再多一次 PUT）。接受：單一使用者、低頻操作。
 - [Trade-off] 已開著的計分板頁不會自動更新（proposal「已知限制」）。接受：主持人從對戰頁再進一次即可，另一台裝置在下一次寫入時會收到版本衝突並重新載入。
@@ -167,7 +167,7 @@ export async function ensureRemoteMatchSlot(
 - ⑤ `round-sync.spec.ts`、`account-switch.spec.ts` 攔截 `/api/matchmaker/slots` 的 test 已逐一讀過，入口在 409 後多一次 GET 不改變其斷言：「登入時場次計分板的進度在重新整理後由雲端還原且不寫入本機」再次進入時槽為 `playing`，GET 後不需對齊即導向，`waitForResponse(isSlotPut)` 仍抓到第一個 409；「分槽建立失敗時不導向並提示，恢復後可再進入」與 account-switch「本分頁進入計分板不會在 B 建立分槽」都在第一個 PUT 就失敗（500／401），不進入 GET。無疑慮。
 - ⑥ `ensureMatchSlot`／`putRemoteSlot` 的非測試呼叫點為 `CourtCard.tsx`、`useRemoteMatchSlotStore.ts` 與定義處，與 design 相符。
 - ⑦ `openspec validate align-setup-slot-with-round --strict` valid；ADDED 標題與主 spec 既有標題無逐字重複；ADDED 本文長度 437／492。
-- **主 spec 其他敘述是否過時**：`match-stage`「計分板入口的 seed 帶入該輪計分方式」有一句「已有條目時不覆蓋的規則不變」。判定不需補 MODIFIED：該句指向「場地區塊的計分板入口」的規則，本 change 修改後該規則仍是「SHALL NOT 以 seed 覆蓋」，對齊是同一 Requirement 內明列的例外，讀者循指引即可得到新規則；`scoreboard`「SET_SCORING_MODE 綁定場次一律忽略」講的是計分板頁內的 Action，對齊在入口以 `RESET` 重建、不經該 Action，也不衝突。
+- **主 spec 其他敘述是否過時**：`match-stage`「計分板入口的 seed 帶入該輪計分方式」有一句「已有條目時不覆蓋的規則不變」。apply 時判定不需補 MODIFIED；verify 第 1 輪改判為需要並已補上（見「Verify 處置紀錄」S1）：封存後該句與「尚未開打的計分板槽對齊該輪設定」字面衝突，故在 delta 以 MODIFIED 複製整個區塊、只把該句改為指向入口規則與對齊 Requirement。`scoreboard`「SET_SCORING_MODE 綁定場次一律忽略」講的是計分板頁內的 Action，對齊在入口以 `RESET` 重建、不經該 Action，也不衝突。
 - **預期數字更新**：environment.md 以 propose 時的推算寫 `--list` 1111→1117；1.1 實測基線為 1116，故完成後預期 **1122 tests in 53 files**。前端單元測試基線 257／1589，完成後預期 **258／1601**。
 
 ### apply 期間待 coordinator 決定
