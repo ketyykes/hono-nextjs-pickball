@@ -933,14 +933,16 @@ describe("useScoreboardStore 對齊本輪設定", () => {
 
 	it("雲端回合讀取在途時開打則不覆寫已開打的分槽，之後也不再讀取回合", async () => {
 		vi.mocked(useSession).mockReturnValue(loggedIn);
+		// 此 it 以我方先發球，讓一次 RALLY_WON 的比分為 1-0
+		const usServeSlot = { ...setupSlot("m1"), firstServer: "us" as const, servingTeam: "us" as const };
 		let releaseRound: (response: Response) => void = () => {};
 		fetchMock.mockImplementation((input, init) => {
 			const path = String(input);
 			if (path === SLOT_PATH && init?.method === "PUT") {
-				return Promise.resolve(jsonResponse({ data: setupSlot("m1"), version: 5 }));
+				return Promise.resolve(jsonResponse({ data: usServeSlot, version: 5 }));
 			}
 			if (path === SLOT_PATH) {
-				return Promise.resolve(jsonResponse({ data: setupSlot("m1"), version: 4 }));
+				return Promise.resolve(jsonResponse({ data: usServeSlot, version: 4 }));
 			}
 			if (path === ROUND_PATH) {
 				return new Promise<Response>((resolve) => {
@@ -956,7 +958,7 @@ describe("useScoreboardStore 對齊本輪設定", () => {
 		await waitFor(() => expect(callsTo(ROUND_PATH, "GET")).toHaveLength(1));
 
 		act(() => {
-			result.current[1]({ type: "RALLY_WON", winner: "them" });
+			result.current[1]({ type: "RALLY_WON", winner: "us" });
 		});
 		expect(result.current[0].status).toBe("playing");
 
@@ -968,9 +970,11 @@ describe("useScoreboardStore 對齊本輪設定", () => {
 		await settle();
 
 		expect(result.current[0].status).toBe("playing");
-		expect(result.current[0].scores).toEqual({ us: 0, them: 1 });
+		expect(result.current[0].scores).toEqual({ us: 1, them: 0 });
 		expect(result.current[0].targetScore).toBe(11);
 		expect(result.current[0].scoringMode).toBe("sideOut");
+		// 空迴圈會讓下列斷言失去鑑別力，所以先確認 RALLY_WON 確實觸發了分槽 PUT
+		await waitFor(() => expect(callsTo(SLOT_PATH, "PUT").length).toBeGreaterThanOrEqual(1));
 		for (const [, init] of callsTo(SLOT_PATH, "PUT")) {
 			const body = JSON.parse(String(init?.body));
 			expect(body.data.status).toBe("playing");
