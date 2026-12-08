@@ -852,6 +852,39 @@ describe("useScoreboardStore 對齊本輪設定", () => {
 		expect(result.current[0].status).toBe("setup");
 	});
 
+	it("本機對齊前重讀分槽，分槽已開打或已移除時不對齊也不寫回", () => {
+		writeMatchSlot(setupSlot("m1"));
+		writeRound(makeRound(["m1"], 11, "sideOut"));
+		const { result } = renderHook(() => useScoreboardStore("m1"));
+		expect(result.current[2]).toBe("bound");
+		expect(result.current[0].status).toBe("setup");
+
+		// 同一文件寫入不觸發 storage 事件，模擬分頁漏收他處開打的事件
+		writeMatchSlot({
+			...createInitialState({ targetScore: 11 }),
+			matchId: "m1",
+			status: "playing",
+			scores: { us: 3, them: 1 },
+		});
+		writeRound(makeRound(["m1"], 15, "sideOut"));
+		fireRevisit();
+		expect(result.current[0].targetScore).toBe(11);
+		expect(result.current[0].scoringMode).toBe("sideOut");
+		expect(result.current[0].status).toBe("setup");
+		const playing = readMatchSlot("m1");
+		expect(playing?.status).toBe("playing");
+		expect(playing?.targetScore).toBe(11);
+		expect(playing?.scores).toEqual({ us: 3, them: 1 });
+
+		localStorage.removeItem(MATCH_SLOTS_KEY);
+		writeRound(makeRound(["m1"], 11, "rally"));
+		fireFocus();
+		expect(result.current[0].targetScore).toBe(11);
+		expect(result.current[0].scoringMode).toBe("sideOut");
+		expect(result.current[0].status).toBe("setup");
+		expect(localStorage.getItem(MATCH_SLOTS_KEY) ?? "").not.toContain("m1");
+	});
+
 	// regression guard：現況即不讀回合，加入即綠
 	it("已開打、場次失效或獨立計分板時不因本輪設定改變計分狀態也不寫入分槽", () => {
 		writeRound(makeRound(["m1", "m2"], 15, "rally"));
