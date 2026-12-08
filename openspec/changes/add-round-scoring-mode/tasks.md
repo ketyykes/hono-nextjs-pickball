@@ -95,11 +95,15 @@ Depends on: §4
 
 Depends on: §5
 
-- [ ] 6.1 RED：`nextjs-pickball/lib/matchmaker/scoreboard-binding.test.ts` 新增 it「seed 帶入該輪的計分方式」（真紅燈）；`components/scoreboard/ScoreboardSetup.test.tsx` 新增 it「綁定落地得分制的場次時唯讀文字顯示本輪落地與目標分數」（真紅燈）、「綁定發球得分制的場次時唯讀文字維持本輪與目標分數」（regression guard）；`ScoreboardSetup.en.test.tsx` 新增 it「英文綁定落地得分制的唯讀文字為 Round: rally to」（真紅燈）。
+- [x] 6.1 RED：`nextjs-pickball/lib/matchmaker/scoreboard-binding.test.ts` 新增 it「seed 帶入該輪的計分方式」（真紅燈）；`components/scoreboard/ScoreboardSetup.test.tsx` 新增 it「綁定落地得分制的場次時唯讀文字顯示本輪落地與目標分數」（真紅燈）、「綁定發球得分制的場次時唯讀文字維持本輪與目標分數」（regression guard）；`ScoreboardSetup.en.test.tsx` 新增 it「英文綁定落地得分制的唯讀文字為 Round: rally to」（真紅燈）。
   執行三檔：**預期 3 failed**，其餘綠。tsc exit 0。記錄後 commit（`test:`）
-- [ ] 6.2 GREEN：依 design D6、D7，`scoreboard-binding.ts` 的 `buildMatchSlotSeed` 帶入 `scoringMode`；`ScoreboardSetup.tsx` 綁定模式的唯讀文字；兩個翻譯檔新增 `scoreboard.setup.roundTargetScoreRally`。
+  - 紀錄：`2c50da20`。三檔 **3 failed／41 passed**（「seed 帶入該輪的計分方式」`expected 'sideOut' to be 'rally'`；「綁定落地得分制的場次時唯讀文字顯示本輪落地與目標分數」「英文綁定落地得分制的唯讀文字為 Round: rally to」找不到文字）；「綁定發球得分制的場次時唯讀文字維持本輪與目標分數」為 regression guard、加入即綠。leader 以 APFS 複本實跑複驗相符
+- [x] 6.2 GREEN：依 design D6、D7，`scoreboard-binding.ts` 的 `buildMatchSlotSeed` 帶入 `scoringMode`；`ScoreboardSetup.tsx` 綁定模式的唯讀文字；兩個翻譯檔新增 `scoreboard.setup.roundTargetScoreRally`。
   驗收：`lib/matchmaker/`、`components/scoreboard/`、`i18n/` 全綠、既有 it 數量不減；tsc exit 0；改動檔 ESLint 0 errors。commit（`feat:`）
-- [ ] 6.3 REFACTOR：檢查 `buildMatchSlotSeed` 的 JSDoc 提到的帶入欄位與實際一致；無壞味道註記 skipped
+  - 紀錄：`65eee27b`。`lib/matchmaker/`、`components/scoreboard/`、`i18n/` 合跑 78 檔／552 passed；tsc exit 0；改動檔 ESLint 0 errors；既有測試只新增 it
+- [x] 6.3 REFACTOR：檢查 `buildMatchSlotSeed` 的 JSDoc 提到的帶入欄位與實際一致；無壞味道註記 skipped
+  - skipped：`buildMatchSlotSeed` 的 JSDoc 已於 6.2 改為「目標分數、計分方式與對戰方式」
+  - C 組審查：Stage 1（sonnet）✅ PASS；Stage 2（opus）✅ PASS。Minor 1 項（`scoreboard-binding.test.ts` 既有「整體比對」測試的註解未提 `scoringMode`）涉及改既有測試，不修，記入 design Open Questions 6
 
 ## 7. 後端：雲端保存（A 組延伸，只加測試）
 
