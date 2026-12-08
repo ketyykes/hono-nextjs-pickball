@@ -2,13 +2,19 @@
 "use client";
 
 import { useEffect, useReducer, useRef, type Dispatch } from "react";
-import { createInitialState, scoreboardReducer } from "@pickball/core/scoreboard/reducer";
+import { createInitialState } from "@pickball/core/scoreboard/reducer";
 import { readScoreboard, writeScoreboard } from "@/lib/scoreboard/storage";
 import { useSession } from "@/hooks/useSession";
 import { useRemoteScoreboardStore } from "@/hooks/useRemoteScoreboardStore";
 import { useRemoteMatchSlotStore } from "@/hooks/useRemoteMatchSlotStore";
 import { pendingDataStatus, resolveStorageMode } from "@/lib/sync/storage-mode";
 import { localDataStatus, type DataStatus } from "@/lib/sync/sync-status";
+import { readRound } from "@/lib/matchmaker/round-storage";
+import { applySlotAction, type SlotAction } from "@/lib/matchmaker/scoreboard-binding";
+import {
+	createRemoteRoundReader,
+	subscribePageRevisit,
+} from "@/lib/matchmaker/slot-round-recheck";
 import type { Action, ScoreboardState } from "@pickball/core/scoreboard/types";
 
 // 對戰場次綁定狀態：
@@ -44,7 +50,7 @@ const PENDING_STATE = createInitialState();
 // 會以 us:0 覆蓋 localStorage 中已儲存的值）。
 function useLocalScoreboardStore(matchIdParam?: string | null): readonly [
 	ScoreboardState,
-	Dispatch<Action>,
+	Dispatch<SlotAction>,
 	ScoreboardBindingStatus,
 	boolean,
 ] {
@@ -53,7 +59,7 @@ function useLocalScoreboardStore(matchIdParam?: string | null): readonly [
 	const matchId = matchIdParam === "" || matchIdParam === undefined ? null : matchIdParam;
 
 	const [state, dispatch] = useReducer(
-		scoreboardReducer,
+		applySlotAction,
 		undefined,
 		(_arg: undefined) => createInitialState(),
 	);
@@ -116,6 +122,71 @@ function useLocalScoreboardStore(matchIdParam?: string | null): readonly [
 	return [state, dispatch, bindingStatus, hydrated] as const;
 }
 
+// 綁定且尚未開打的計分板頁，在載入、重新可見、取得焦點（本機另含其他分頁改了回合）時
+// 重讀本輪設定並 dispatch 對齊動作。判定在 reducer 內以最新狀態進行，這裡只負責「何時讀」。
+// 只在實際被選用的那一方接線：本機模式讀 localStorage 的回合，雲端模式讀雲端回合，
+// 兩者不互相混用，所以登入時不會以本機回合對齊、也不會改寫本機分槽。
+interface RoundRealignOptions {
+	source: "local" | "remote" | null;
+	matchId: string | null;
+	userId: string | null;
+	isBound: boolean;
+	status: ScoreboardState["status"];
+	dispatch: Dispatch<SlotAction>;
+	onUnauthorized: () => void;
+}
+
+function useRoundRealign({
+	source,
+	matchId,
+	userId,
+	isBound,
+	status,
+	dispatch,
+	onUnauthorized,
+}: RoundRealignOptions): void {
+	// status 不放進接線 effect 的依賴：已開打後監聽仍在但 check 直接略過、不發請求，
+	// UNDO 回到 setup 也不會因 effect 重跑而多讀一次。
+	// 這個 effect 必須宣告在接線 effect 之前，同一次 commit 內才會先更新 ref。
+	const statusRef = useRef(status);
+	const onUnauthorizedRef = useRef(onUnauthorized);
+	useEffect(() => {
+		statusRef.current = status;
+		onUnauthorizedRef.current = onUnauthorized;
+	});
+
+	useEffect(() => {
+		if (source === null || matchId === null || !isBound) return;
+
+		let check: () => void;
+		let reader: ReturnType<typeof createRemoteRoundReader> | null = null;
+		if (source === "local") {
+			check = () => {
+				if (statusRef.current !== "setup") return;
+				const round = readRound();
+				if (round !== null) dispatch({ type: "ALIGN_WITH_ROUND", round });
+			};
+		} else {
+			if (userId === null) return;
+			const remoteReader = createRemoteRoundReader(userId, {
+				onRound: (round) => dispatch({ type: "ALIGN_WITH_ROUND", round }),
+				onUnauthorized: () => onUnauthorizedRef.current(),
+			});
+			reader = remoteReader;
+			check = () => {
+				if (statusRef.current === "setup") remoteReader.read();
+			};
+		}
+
+		check();
+		const unsubscribe = subscribePageRevisit(check, { watchLocalRound: source === "local" });
+		return () => {
+			unsubscribe();
+			reader?.dispose();
+		};
+	}, [source, matchId, userId, isBound, dispatch]);
+}
+
 // 儲存模式選擇器：三個 hook 每次 render 都呼叫（hooks 規則），未被選用的一方不發請求。
 // 已登入時：未綁定場次走獨立計分板的雲端實作，帶 matchId 走雲端分槽。
 // 儲存模式未定（pending）時不交出本機計分，也不啟用雲端；本機模式在本機計分讀入前同樣回報 pending。
@@ -142,6 +213,23 @@ export function useScoreboardStore(matchIdParam?: string | null): readonly [
 		enabled: isRemoteMode && matchId !== null,
 		matchId: matchId ?? "",
 		userId,
+		onUnauthorized: session.refresh,
+	});
+
+	let realignSource: RoundRealignOptions["source"] = null;
+	if (mode === "local") {
+		realignSource = "local";
+	} else if (mode === "remote" && matchId !== null) {
+		realignSource = "remote";
+	}
+	const realignTarget = realignSource === "remote" ? remoteSlot : local;
+	useRoundRealign({
+		source: realignSource,
+		matchId,
+		userId,
+		isBound: realignTarget[2] === "bound",
+		status: realignTarget[0].status,
+		dispatch: realignTarget[1],
 		onUnauthorized: session.refresh,
 	});
 
