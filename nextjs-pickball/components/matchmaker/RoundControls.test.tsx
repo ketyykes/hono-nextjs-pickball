@@ -26,6 +26,7 @@ function buildProps(overrides: Partial<RoundControlsProps> = {}): RoundControlsP
 		activePlayerCount: 10,
 		matchSlots: {},
 		setTargetScore: vi.fn(),
+		setScoringMode: vi.fn(),
 		setTimerDuration: vi.fn(),
 		startTimer: vi.fn(),
 		onGenerate: vi.fn(),
@@ -793,8 +794,6 @@ describe("RoundControls", () => {
 		expect(onSettingsChange).toHaveBeenCalledWith({ ...settings, timerDurationMinutes: 10 });
 	});
 
-	// 計分方式選擇器。props 的 setScoringMode 尚未存在於 RoundControlsProps 時，以展開物件傳入，
-	// 讓這些測試在元件尚未支援時於執行期（而非型別檢查）失敗。
 	it("計分方式選項為發球得分與落地得分且預設選中發球得分", () => {
 		render(<RoundControls {...buildProps()} />);
 		const scoringGroup = screen.getByRole("radiogroup", { name: "計分方式" });
@@ -808,11 +807,9 @@ describe("RoundControls", () => {
 
 	it("計分方式 radiogroup 支援方向鍵導覽與 roving tabindex", () => {
 		const onSettingsChange = vi.fn();
-		const extraProps = { setScoringMode: vi.fn() };
 		const view = render(
 			<RoundControls
 				{...buildProps({ settings: buildSettings({ scoringMode: "sideOut" }), onSettingsChange })}
-				{...extraProps}
 			/>,
 		);
 
@@ -831,7 +828,6 @@ describe("RoundControls", () => {
 		view.rerender(
 			<RoundControls
 				{...buildProps({ settings: buildSettings({ scoringMode: "rally" }), onSettingsChange })}
-				{...extraProps}
 			/>,
 		);
 		fireEvent.keyDown(screen.getByRole("radiogroup", { name: "計分方式" }), { key: "ArrowRight" });
@@ -852,8 +848,7 @@ describe("RoundControls", () => {
 				}),
 			],
 		});
-		const extraProps = { setScoringMode: vi.fn() };
-		render(<RoundControls {...buildProps({ round, matchSlots: {} })} {...extraProps} />);
+		render(<RoundControls {...buildProps({ round, matchSlots: {} })} />);
 		const scoringGroup = screen.getByRole("radiogroup", { name: "計分方式" });
 		const radios = within(scoringGroup).getAllByRole("radio");
 
@@ -873,8 +868,7 @@ describe("RoundControls", () => {
 		const setScoringMode = vi.fn();
 		render(
 			<RoundControls
-				{...buildProps({ round, matchSlots: {}, onSettingsChange })}
-				{...{ setScoringMode }}
+				{...buildProps({ round, matchSlots: {}, onSettingsChange, setScoringMode })}
 			/>,
 		);
 		const scoringGroup = screen.getByRole("radiogroup", { name: "計分方式" });
@@ -894,8 +888,7 @@ describe("RoundControls", () => {
 		const setScoringMode = vi.fn();
 		render(
 			<RoundControls
-				{...buildProps({ round: null, settings, onSettingsChange })}
-				{...{ setScoringMode }}
+				{...buildProps({ round: null, settings, onSettingsChange, setScoringMode })}
 			/>,
 		);
 		const scoringGroup = screen.getByRole("radiogroup", { name: "計分方式" });

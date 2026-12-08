@@ -81,6 +81,7 @@ export default function MatchmakerPage() {
 		resetIncompleteMatches,
 		submitScore,
 		setTargetScore,
+		setScoringMode,
 		setTimerDuration,
 		startTimer,
 		swapMatchPlayer,
@@ -295,6 +296,7 @@ export default function MatchmakerPage() {
 					onGenerate={handleGenerate}
 					onReset={handleReset}
 					setTargetScore={setTargetScore}
+					setScoringMode={setScoringMode}
 					setTimerDuration={setTimerDuration}
 					startTimer={startTimer}
 				/>

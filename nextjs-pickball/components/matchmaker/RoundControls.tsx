@@ -10,14 +10,20 @@ import { courtCountBounds, changeCourtCount } from "@/lib/matchmaker/round-setti
 import type { RoundSettings } from "@/lib/matchmaker/round-settings";
 import { PLAYERS_PER_MATCH } from "@pickball/core/matchmaker/allocation-types";
 import type { MatchFormat } from "@pickball/core/matchmaker/allocation-types";
-import { ROUND_TIMER_DURATION_OPTIONS, TARGET_SCORE_OPTIONS } from "@pickball/core/matchmaker/round-types";
+import {
+	ROUND_SCORING_MODE_OPTIONS,
+	ROUND_TIMER_DURATION_OPTIONS,
+	TARGET_SCORE_OPTIONS,
+} from "@pickball/core/matchmaker/round-types";
 import type {
 	Round,
+	RoundScoringMode,
 	RoundTargetScore,
 	RoundTimer,
 	RoundTimerDurationMinutes,
 } from "@pickball/core/matchmaker/round-types";
 import type {
+	SetScoringModeResult,
 	SetTargetScoreResult,
 	SetTimerDurationResult,
 	StartTimerResult,
@@ -48,6 +54,12 @@ function timerOptionKey(option: RoundTimerDurationMinutes | null): string {
 	return option === null ? "off" : String(option);
 }
 
+// 計分方式選項文字的翻譯 key：由列舉值明確對照，不以字串拼接組 key。
+const SCORING_MODE_LABEL_KEYS = {
+	sideOut: "scoringSideOut",
+	rally: "scoringRally",
+} as const satisfies Record<RoundScoringMode, string>;
+
 export interface RoundControlsProps {
 	settings: RoundSettings;
 	onSettingsChange: (settings: RoundSettings) => void;
@@ -61,6 +73,9 @@ export interface RoundControlsProps {
 	/** 回合存在但尚未開始計分時，變更目標分數委派此入口（round.ts 的 setTargetScore，
 	 * 經 useRoundStore 接線）。SHALL NOT 於本元件內直接改寫回合物件。 */
 	setTargetScore: (targetScore: RoundTargetScore) => SetTargetScoreResult;
+	/** 回合存在但尚未開始計分時，變更計分方式委派此入口（round.ts 的 setScoringMode，
+	 * 經 useRoundStore 接線）。SHALL NOT 於本元件內直接改寫回合物件。 */
+	setScoringMode: (scoringMode: RoundScoringMode) => SetScoringModeResult;
 	/** 回合存在但尚未開始計分時，變更計時長度委派此入口（round.ts 的 setTimerDuration，
 	 * 經 useRoundStore 接線）。SHALL NOT 於本元件內直接改寫回合物件。 */
 	setTimerDuration: (durationMinutes: RoundTimerDurationMinutes | null) => SetTimerDurationResult;
@@ -69,7 +84,7 @@ export interface RoundControlsProps {
 	startTimer: () => StartTimerResult;
 }
 
-// 本輪設定控制項：對戰方式、場地數、目標分數，以及「產生本輪對戰」操作入口。
+// 本輪設定控制項：對戰方式、場地數、目標分數、計時、計分方式，以及「產生本輪對戰」操作入口。
 // settings／onSettingsChange／round／onGenerate 由父層以 props 傳入並在此處呼叫回去，
 // 本元件不持有任何 store，場地數的夾值與邊界判定一律委派
 // lib/matchmaker/round-settings.ts。
@@ -82,6 +97,7 @@ export function RoundControls({
 	onGenerate,
 	onReset,
 	setTargetScore: commitTargetScore,
+	setScoringMode: commitScoringMode,
 	setTimerDuration: commitTimerDuration,
 	startTimer,
 }: RoundControlsProps) {
@@ -91,6 +107,8 @@ export function RoundControls({
 	const targetScoreButtonRefs = useRef<(HTMLButtonElement | null)[]>([]);
 	// 計時 radiogroup 的四顆按鈕 DOM 參照，用途同上。
 	const timerButtonRefs = useRef<(HTMLButtonElement | null)[]>([]);
+	// 計分方式 radiogroup 的兩顆按鈕 DOM 參照，用途同上。
+	const scoringModeButtonRefs = useRef<(HTMLButtonElement | null)[]>([]);
 	const courtBounds = courtCountBounds(settings.courtCount);
 	// 計時選項的顯示文案：null 為「不計時」，其餘由長度值推導，不逐一寫死四個字面量。
 	// minutes 傳數字：維持型別誠實，不依賴 ICU 對字串的隱式轉型來判斷單複數。
@@ -109,6 +127,8 @@ export function RoundControls({
 	const displayedTimerDuration: RoundTimerDurationMinutes | null = round
 		? (roundTimer === null ? null : roundTimer.durationMinutes)
 		: settings.timerDurationMinutes;
+	// 計分方式的顯示值比照目標分數：回合已產生時以回合為準，尚無回合時以設定值為準。
+	const displayedScoringMode: RoundScoringMode = round ? round.scoringMode : settings.scoringMode;
 	// 「開始計時」的顯示條件：本輪已設定計時長度（timer !== null）且尚未開始
 	// （startedAt === null）。不符合時 MUST 不渲染，SHALL NOT 改成一顆恆為 disabled 的
 	// 按鈕——這與同一區塊內「radiogroup 鎖定要 disabled 並解釋原因」的處置刻意相反：
@@ -183,6 +203,27 @@ export function RoundControls({
 		event.preventDefault();
 		handleTimerDurationChange(TIMER_OPTIONS[nextIndex]);
 		timerButtonRefs.current[nextIndex]?.focus();
+	}
+
+	// 計分方式的變更委派方式與目標分數完全相同：回合存在走 capability 入口、尚無回合只改
+	// 預備設定；鎖定由純函式與 locked 共同守住。
+	function handleScoringModeChange(scoringMode: RoundScoringMode) {
+		if (round !== null) {
+			commitScoringMode(scoringMode);
+			return;
+		}
+		onSettingsChange({ ...settings, scoringMode });
+	}
+
+	// 與目標分數、計時的方向鍵處理共用 nextRadioIndex；起算索引取自畫面選中值，理由同上。
+	function handleScoringModeKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+		if (locked) return;
+		const currentIndex = ROUND_SCORING_MODE_OPTIONS.indexOf(displayedScoringMode);
+		const nextIndex = nextRadioIndex(currentIndex, ROUND_SCORING_MODE_OPTIONS.length, event.key);
+		if (nextIndex === null) return;
+		event.preventDefault();
+		handleScoringModeChange(ROUND_SCORING_MODE_OPTIONS[nextIndex]);
+		scoringModeButtonRefs.current[nextIndex]?.focus();
 	}
 
 	return (
@@ -265,6 +306,36 @@ export function RoundControls({
 					))}
 				</div>
 				{locked && <p className="text-xs text-muted-foreground">{t("targetScoreLocked")}</p>}
+			</div>
+
+			<div className="flex flex-col gap-1">
+				<span className="text-sm font-medium">{t("scoringMode")}</span>
+				<div
+					role="radiogroup"
+					aria-label={t("scoringMode")}
+					className="flex items-center gap-1 rounded-md border border-input p-1"
+					onKeyDown={handleScoringModeKeyDown}
+				>
+					{ROUND_SCORING_MODE_OPTIONS.map((mode, index) => (
+						<Button
+							key={mode}
+							ref={(el) => {
+								scoringModeButtonRefs.current[index] = el;
+							}}
+							type="button"
+							role="radio"
+							aria-checked={displayedScoringMode === mode}
+							tabIndex={displayedScoringMode === mode ? 0 : -1}
+							disabled={locked}
+							variant={displayedScoringMode === mode ? "default" : "ghost"}
+							size="sm"
+							onClick={() => handleScoringModeChange(mode)}
+						>
+							{t(SCORING_MODE_LABEL_KEYS[mode])}
+						</Button>
+					))}
+				</div>
+				{locked && <p className="text-xs text-muted-foreground">{t("scoringModeLocked")}</p>}
 			</div>
 
 			<div className="flex flex-col gap-1">
