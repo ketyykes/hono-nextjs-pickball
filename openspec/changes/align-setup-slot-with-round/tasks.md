@@ -38,11 +38,14 @@
 
 Depends on: §1
 
-- [ ] 2.1 RED：`nextjs-pickball/lib/matchmaker/scoreboard-binding.test.ts` 新增 it「尚未開打的槽再次進入時對齊該輪的目標分數與計分方式」（真紅燈）、「對齊時保留先發球方、球員顯示資訊與場地編號」（真紅燈）、「該輪設定與槽相同時不重寫槽」（regression guard）、「alignSetupSlot 對已開打或設定相同的槽回傳 null」（真紅燈；`alignSetupSlot` 以 `import * as` 取用後轉型呼叫）。
+- [x] 2.1 RED：`nextjs-pickball/lib/matchmaker/scoreboard-binding.test.ts` 新增 it「尚未開打的槽再次進入時對齊該輪的目標分數與計分方式」（真紅燈）、「對齊時保留先發球方、球員顯示資訊與場地編號」（真紅燈）、「該輪設定與槽相同時不重寫槽」（regression guard）、「alignSetupSlot 對已開打或設定相同的槽回傳 null」（真紅燈；`alignSetupSlot` 以 `import * as` 取用後轉型呼叫）。
   執行該檔：**預期 3 failed**，其餘綠（含既有的「已有進度的場次再次進入時保留既有進度不覆蓋」）。tsc exit 0。記錄後 commit（`test:`）
-- [ ] 2.2 GREEN：依 design D2、D3，`nextjs-pickball/lib/matchmaker/scoreboard-binding.ts` 新增並匯出 `alignSetupSlot`，`ensureMatchSlot` 已有條目時改用它並更新 JSDoc；把 2.1 的轉型呼叫改為直接匯入。
+  - 紀錄（`ec914b06`）：3 failed／37 passed。真紅燈：「尚未開打的槽再次進入時對齊…」`expected 11 to be 15`、「對齊時保留…」`expected 11 to be 21`、「alignSetupSlot 對已開打…」`TypeError: alignSetupSlot is not a function`；「該輪設定與槽相同時不重寫槽」regression guard 加入即綠。leader 以 `git checkout ec914b06 -- 兩檔` 重放 RED 狀態機械複驗為 3 failed | 37 passed 後還原；`git show ec914b06^:…/scoreboard-binding.ts` 無 `alignSetupSlot`。tsc exit 0
+- [x] 2.2 GREEN：依 design D2、D3，`nextjs-pickball/lib/matchmaker/scoreboard-binding.ts` 新增並匯出 `alignSetupSlot`，`ensureMatchSlot` 已有條目時改用它並更新 JSDoc；把 2.1 的轉型呼叫改為直接匯入。
   驗收：該檔全綠、既有 it 數量不減；`lib/matchmaker/`、`components/matchmaker/` 全綠；tsc exit 0；改動檔 ESLint 0 errors。commit（`feat:`）
-- [ ] 2.3 REFACTOR：檢查 `ensureMatchSlot` 與 `alignSetupSlot` 的 JSDoc 沒有互相矛盾的敘述（「原樣回傳」只適用於已開打或設定相同）、`alignSetupSlot` 說明為何用 `RESET` 重建與為何以 `status === "setup"` 判定；無壞味道註記 skipped
+  - 紀錄（`ae903551`）：單檔 40 passed（既有 36＋新增 4）；leader 複驗 `lib/matchmaker`＋`components/matchmaker` 81 檔／709 測試全綠；tsc exit 0；兩檔 ESLint 0 errors
+- [x] 2.3 REFACTOR：檢查 `ensureMatchSlot` 與 `alignSetupSlot` 的 JSDoc 沒有互相矛盾的敘述（「原樣回傳」只適用於已開打或設定相同）、`alignSetupSlot` 說明為何用 `RESET` 重建與為何以 `status === "setup"` 判定；無壞味道註記 skipped
+  - skipped：兩段 JSDoc 無矛盾（原樣回傳只用於已開打或設定相同），`alignSetupSlot` 已說明 `RESET` 與 `status === "setup"` 的理由。A 組 Stage 1（sonnet）APPROVED；Stage 2（opus）APPROVED，Minor 三項未處理（保留斷言 `mode` 在雙打下無鑑別力、第二個 it 未讀回持久化槽、未直接測不改輸入），不構成退回
 
 ## 3. 雲端：ensureRemoteMatchSlot（B 組）
 
