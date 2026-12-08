@@ -129,7 +129,7 @@
 
 ### Decision D9: 封存後的 spec 警告數
 
-本 change 的八條 ADDED Requirement 本文皆 ≤ 500 字（propose 量測：318、354、295、176、172、316、174、163）；兩條 MODIFIED 的原文本來就超過 500（修改後 652、814；以 openspec validator 的本文擷取規則量測），封存後 `openspec validate --specs --strict` 的 WARNING 數 MUST 不多於封存前。
+本 change 的八條 ADDED Requirement 本文皆 ≤ 500 字（propose 量測：318、354、295、176、172、316、174、163）；兩條 MODIFIED 的原文本來就超過 500（修改後 652、814；以 openspec validator 的本文擷取規則量測）；verify 補上的三條 MODIFIED 中「RWD 排版」「賽前設定與階段鎖定」原文已超過 500（2045→2071、2757→2825），「計分板英文語系呈現」本文未改（318），封存後 `openspec validate --specs --strict` 的 WARNING 數 MUST 不多於封存前。
 
 ## 新增翻譯用語
 

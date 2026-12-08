@@ -93,6 +93,32 @@
 |-----------|----------|-----------|-----------|------|
 | `rules.test.ts`、`reducer.test.ts` 的全部既有 it（不改斷言） | 該 Requirement 的 11 個既有 Scenario | 兩檔既有 it 在每個 GREEN 之後全綠、數量不減 | regression guard：預設值為發球得分制，既有行為不得改變 | unit |
 
+### Requirement: RWD 排版（MODIFIED）
+
+只把「三個控制項」的計數敘述改為未綁定時的設定控制項組成（verify W2），8 個 Scenario 與其驗收錨點不變；加入計分方式後的版面另由「加入計分方式後的版面」的 E2E 驗收。
+
+| Test name | Scenario | Assertion | Why first | Tier |
+|-----------|----------|-----------|-----------|------|
+| 該 Requirement 既有驗收錨點的全部 test／it（不改） | 該 Requirement 的 8 個既有 Scenario | 合併前 gate 全瀏覽器全綠（含「多 viewport 零捲動：整頁不可垂直捲動且核心按鈕完整可見」「面板內容不得貼齊邊界：底部餘量須保留安全值」） | regression guard：只改計數文字，行為不變 | e2e |
+
+### Requirement: 賽前設定與階段鎖定（MODIFIED）
+
+只改計數相關文字並補列計分方式（aria-label、popper、RESET 保留清單；verify W2），14 個 Scenario 與其驗收錨點不變；計分方式本身的設定與鎖定由「計分方式設定與階段鎖定」「計分方式的設定控制項」驗收。
+
+| Test name | Scenario | Assertion | Why first | Tier |
+|-----------|----------|-----------|-----------|------|
+| `reducer.test.ts`、`radio-navigation.test.ts` 與 `scoreboard.spec.ts`、`scoreboard-binding.spec.ts` 中該 Requirement 既有錨點的全部 it／test（不改） | 該 Requirement 的 14 個既有 Scenario | 單元測試全綠；E2E 於合併前 gate 全綠 | regression guard：只改計數文字，行為不變 | unit／e2e |
+| 計分方式在比賽開始後鎖定且重置後保留 | 比賽開始後鎖定設定（計分方式部分） | 見「計分方式的設定控制項」 | E2E 驗收（合併前 gate） | e2e |
+
+### Requirement: 計分板英文語系呈現（MODIFIED）
+
+只在「英文設定列」的 accessible name 清單補「Scoring」（verify W2），8 個 Scenario 與其驗收錨點不變。
+
+| Test name | Scenario | Assertion | Why first | Tier |
+|-----------|----------|-----------|-----------|------|
+| 英文語系的設定列控制項與綁定模式標示為英文 | 英文設定列 | 既有斷言不改 | regression guard | unit |
+| 英文計分方式下拉的名稱為 Scoring | 英文設定列（計分方式部分） | 見「落地得分制的英文呈現」 | 已於 tasks 5.1 寫成（真紅燈）；此處只是補錨點 | unit |
+
 ## scoreboard-recording
 
 ### Requirement: 比分字幕檔（MODIFIED）
