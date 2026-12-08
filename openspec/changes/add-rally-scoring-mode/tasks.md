@@ -107,9 +107,11 @@ Depends on: §4
 
 Depends on: §6
 
-- [ ] 8.1 RED（E2E 驗收，合併前 gate）：`nextjs-pickball/tests/e2e/specs/scoreboard.spec.ts` 新增 test「落地得分制下接發方贏球直接得分並取得發球權」「計分方式在比賽開始後鎖定且重置後保留」「重新整理後保留落地得分制」「專注模式下名稱行仍顯示落地得分制」「加入計分方式後 390 寬設定列仍為兩列」「落地得分制在 390x664 面板內容保留邊界餘量」；`tests/e2e/i18n/scoreboard.spec.ts` 新增 test「英文計分板切換為 Rally 後名稱行顯示 Rally to」「英文落地得分制在四種 viewport 皆零捲動且核心按鈕完整可見」。文案取自 `messages/*.json`，不寫死字面量；選取器與量測方式比照同檔既有 test。
+- [x] 8.1 RED（E2E 驗收，合併前 gate）：`nextjs-pickball/tests/e2e/specs/scoreboard.spec.ts` 新增 test「落地得分制下接發方贏球直接得分並取得發球權」「計分方式在比賽開始後鎖定且重置後保留」「重新整理後保留落地得分制」「專注模式下名稱行仍顯示落地得分制」「加入計分方式後 390 寬設定列仍為兩列」「落地得分制在 390x664 面板內容保留邊界餘量」；`tests/e2e/i18n/scoreboard.spec.ts` 新增 test「英文計分板切換為 Rally 後名稱行顯示 Rally to」「英文落地得分制在四種 viewport 皆零捲動且核心按鈕完整可見」。文案取自 `messages/*.json`，不寫死字面量；選取器與量測方式比照同檔既有 test。
   **不執行**，只跑 `playwright test --list`：總數為 1.1 的值 ＋32、檔數不變。tsc exit 0；改動檔 ESLint 0 errors。commit（`test:`）
-- [ ] 8.2 GREEN：不需實作（行為已由 §2～§6 提供）；註記 skipped
+  **紀錄**：`acd441e4`＋修正 `0103fac5`（Stage 2 指出新 test 內寫死「比賽形式」「確定重置」「我方」，改取自 messages；helper 位置與 reload 前的 localStorage 確認一併修正）。E2E 驗收（合併前 gate）：**未執行**，未宣稱紅燈。`playwright test --list` → **1090 tests in 53 files**（五個瀏覽器 project 各 188、i18n 88、user-data 50、recording 12；＋32）。八個 test 名稱在對應檔 `git grep -cF` 各為 1。tsc exit 0、兩檔 ESLint 0 errors。既有 test 未動。
+- [x] 8.2 GREEN：不需實作（行為已由 §2～§6 提供）；註記 skipped
+  **紀錄**：skipped：行為已由 §2～§6 提供。
 
 ## 9. 驗收
 
