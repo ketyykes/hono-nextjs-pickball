@@ -2,7 +2,7 @@ import { createInitialState, scoreboardReducer } from "@pickball/core/scoreboard
 import { readMatchSlot, writeMatchSlot, clearMatchSlots } from "../scoreboard/match-slots";
 import { MISSING_PLAYER_NAME } from "@/lib/scoreboard/missing-player";
 import type { MatchSlots } from "../scoreboard/match-slots";
-import type { PlayerBadge, ScoreboardState, TeamPlayers } from "@pickball/core/scoreboard/types";
+import type { Action, PlayerBadge, ScoreboardState, TeamPlayers } from "@pickball/core/scoreboard/types";
 import type { Round, RoundMatch } from "@pickball/core/matchmaker/round-types";
 import type { SubmitScoreInput } from "@pickball/core/matchmaker/round";
 import { pickTextColor } from "./colors";
@@ -120,6 +120,47 @@ export function alignSetupSlot(
 		{ type: "RESET" },
 	);
 	return { ...rebuilt, matchId: seed.matchId };
+}
+
+/**
+ * 依目前回合判定已綁定的槽是否需要對齊：回傳對齊後的槽，不需要時回傳 `null`。純函式。
+ *
+ * 計分板頁手上沒有名單，無法呼叫 `buildMatchSlotSeed`；而 `alignSetupSlot` 只讀比對值的
+ * `targetScore`、`scoringMode`、`matchId`，所以以現有狀態加上回合的兩項設定組出比對值
+ * 交給它，判定（是否尚未開打、兩項是否相同、以 `RESET` 重建）仍只有 `alignSetupSlot` 一份。
+ *
+ * 場次不在回合中時不對齊：該槽可能是前一輪殘留或回合已重排，拿別輪的設定改寫它沒有意義
+ * （綁定有效與否仍只看分槽）。回合為 `null` 或槽未綁定同理，沒有可對齊的依據。
+ */
+export function alignSlotWithRound(
+	existing: ScoreboardState,
+	round: Round | null,
+): (ScoreboardState & { matchId: string }) | null {
+	if (round === null || existing.matchId === null) return null;
+	const matchId = existing.matchId;
+	if (!round.matches.some((match) => match.id === matchId)) return null;
+
+	return alignSetupSlot(existing, {
+		...existing,
+		targetScore: round.targetScore,
+		scoringMode: round.scoringMode,
+		matchId,
+	});
+}
+
+/** 計分板的動作加上「依回合對齊」：對齊動作只存在於綁定場次的槽，不屬於核心 reducer。 */
+export type SlotAction = Action | { type: "ALIGN_WITH_ROUND"; round: Round };
+
+/**
+ * 分槽的 reducer：對齊動作在 `alignSlotWithRound` 為 `null` 時回傳原 state 的同一個參考，
+ * 這樣 React 不會重繪也不會寫入，重複觸發自然冪等；且 action 依序處理，計分在前時狀態
+ * 已是開打，對齊就不會覆寫它。其餘動作交給計分板 reducer。
+ */
+export function applySlotAction(state: ScoreboardState, action: SlotAction): ScoreboardState {
+	if (action.type === "ALIGN_WITH_ROUND") {
+		return alignSlotWithRound(state, action.round) ?? state;
+	}
+	return scoreboardReducer(state, action);
 }
 
 /**
