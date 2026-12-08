@@ -97,7 +97,7 @@
 | 英文綁定落地得分制的唯讀文字為 Round: rally to | 英文綁定落地得分制的唯讀文字 | 英文、綁定、落地得分制、15 → 含「Round: rally to 15」 | **真紅燈** | unit |
 | 綁定落地得分制含球員姓名色塊時多 viewport 仍零捲動 | 綁定落地得分制多 viewport 零捲動 | 四種 viewport，落地得分制雙打槽含色塊 → 零捲動、四顆核心按鈕在 viewport 內、名稱行含「落地」 | E2E 驗收（合併前 gate） | e2e |
 
-## MODIFIED Requirements（apply 1.2 補入，沿用既有錨點、不新增測試）
+## MODIFIED Requirements（apply 1.2 與 verify 補入，沿用既有錨點、不新增測試）
 
 只改主 spec 中會因本 change 過時的列舉與舊模組路徑（見 design Open Questions 3），Scenario 與驗收錨點逐字沿用主 spec，以下既有測試為其對應，屬既有覆蓋。
 
@@ -105,6 +105,7 @@
 |---|---|---|
 | round-lifecycle「回合資料模型」 | `round-types.test.ts` 的「合法回合通過驗證，roundNumber 非正整數時失敗」「場次狀態僅接受 pending、scoring、completed」「completed 場次缺少比分、勝方或完成時間時驗證失敗」「回合資料缺少 timer 欄位時以 null 通過驗證，向後相容既有資料」「winner 欄位新增 draw 列舉值且 completed 場次可帶 draw」；新增欄位的行為由本檔 round-lifecycle「計分方式為每輪設定」「回合計分方式欄位的向後相容」各列覆蓋 | unit |
 | match-stage「本輪設定跟隨目前回合」 | `round-settings.test.ts` 四個既有 it、`RoundControls.test.tsx`「目標分數方向鍵以畫面選中值起算，而非以尚未同步的 settings 起算」、`match-stage.spec.ts` 兩個既有 test；計分方式的部分由本檔 match-stage「本輪設定的計分方式跟隨目前回合」各列覆蓋 | unit／e2e |
+| pickball-core「核心錯誤帶穩定錯誤碼」（verify 補入，只改例外句） | `packages/pickball-core/test/api/core-error-codes.test.ts`「核心錯誤碼目錄為 28 個不重複的點分隔錯誤碼」；`packages/pickball-core/test/matchmaker/round-error-codes.test.ts`「回合、比分與換人的每條失敗路徑都帶對應的錯誤碼且訊息不變」「人數不足的錯誤帶對戰方式與所需人數參數」；`packages/pickball-core/test/matchmaker/transfer-error-codes.test.ts`「每則匯入匯出訊息都對應一個 transfer 錯誤碼」「缺少 CSV 標題欄的參數為以頓號連接的欄位名稱」；例外句涵蓋的 `setScoringMode` 不帶碼由本檔 round-lifecycle「setScoringMode 的失敗結果不帶 errorCode」覆蓋 | unit |
 
 ## 指令驗收
 

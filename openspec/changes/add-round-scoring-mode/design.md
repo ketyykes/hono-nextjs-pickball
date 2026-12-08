@@ -55,6 +55,8 @@
 
 **Rationale**: 形態與 `setTargetScore` 一致。對戰頁只顯示產生本輪、重排、送出比分、換人四種操作的失敗訊息；設定類的失敗由停用的控制項與翻譯檔文案表達，這則核心訊息不會顯示給使用者，依 `packages/pickball-core/CLAUDE.md`「只給開發者看的訊息不配碼」不新增錯誤碼。新增錯誤碼會牽動 `pickball-core` 與 `i18n` 主 spec 內寫死的數量（28 個、23 條路徑）與四個同步點，超出本 change 需要。`round.ts` 已是寫死漢字允許清單的永久項目，新增中文訊息不需動清單。
 
+**verify 補記**：`pickball-core` 主 spec「核心錯誤帶穩定錯誤碼」規定 `matchmaker/round.ts` 每條失敗結果 MUST 帶 `errorCode`，例外只列「zod refine、被呼叫端攔下的不變式例外」，不帶碼的 `setScoringMode` 與之衝突。本 change 以 `specs/pickball-core/spec.md` 的 MODIFIED 收錄該 Requirement 完整區塊（Scenario 與驗收錨點逐字保留），只把例外句擴充為「……以及畫面以停用控制項與翻譯檔文案表達、不顯示其 `message` 的設定類失敗——目前為 `setScoringMode`」；錯誤碼數量（28）與路徑數（23）不變，不新增測試。
+
 **Alternatives considered**:
 - 配 `round.scoringModeLocked`：為一則不顯示的訊息改兩份主 spec 的數量與四處測試。
 - 把目標分數與計分方式合併成一個 `setRoundSettings`：改到既有的 `setTargetScore` 契約與其測試，超出範圍。
@@ -119,7 +121,7 @@
 
 ### Decision D9: 封存後的 spec 警告數
 
-十條 ADDED Requirement 本文皆 ≤ 500 字（propose 量測：round-lifecycle 415、306、244、344；match-stage 339、276、318、148、192；scoreboard 262）。封存後 `openspec validate --specs --strict` 的 WARNING 數 MUST 不多於封存前。
+十條 ADDED Requirement 本文皆 ≤ 500 字（propose 量測：round-lifecycle 415、306、244、344；match-stage 339、276、318、148、192；scoreboard 262）。verify 新增的 `pickball-core` MODIFIED「核心錯誤帶穩定錯誤碼」本文由主 spec 的 432 字增為 495 字，仍 ≤ 500（該條在主 spec 原本沒有長度 WARNING，例外句因此刻意精簡、不在句內再寫 capability 互相參照；互相參照由 `round-lifecycle`「開始計分後鎖定本輪計分方式」單向承擔）。封存後 `openspec validate --specs --strict` 的 WARNING 數 MUST 不多於封存前。
 
 ## 既有測試檔變動清單
 
@@ -179,6 +181,7 @@ propose 實測（2026-12-08，`/tmp` APFS 複本，只加 `RoundSchema.scoringMo
      - 會過時、已補 MODIFIED：`round-lifecycle`「回合資料模型」的欄位表（補 `scoringMode` 列與向後相容一段；「實作位於」依 `pickball-core`「既有規格中舊模組路徑的對照」改為 `packages/pickball-core/src/matchmaker/round-types.ts`）；`match-stage`「本輪設定跟隨目前回合」的設定列列舉「（對戰方式、場地數、目標分數、計時）」與「這兩個控制項」（改為含計分方式、「這三個控制項」）。兩者皆以主 spec 完整區塊為底（5 個與 7 個既有 Scenario 逐字保留，錨點不改），逐行比對只有上述差異。兩條在主 spec 已是 >500 字的既有 WARNING，封存後 WARNING 數不增加（封存前 `openspec validate --specs --strict` 共 161 個 WARNING）。
      - 判定不會過時、不改：`match-stage`「本輪設定控制項的預設值與範圍」第一句「對戰方式、場地數、計時」本就不是窮舉（目標分數另有 Requirement）；「本輪設定控制項依語系呈現」的 Scenario「對戰方式、目標分數、計時三個 radiogroup」描述既有英文測試檢查的三個群組，加入第四個群組後仍為真，計分方式的英文呈現由 ADDED「計分方式選擇器依語系呈現」規範；「產生本輪與重設／再排的操作入口」的 Scenario「帶入目前的對戰方式、場地數與目標分數」本就未列計時；「對戰頁的響應式三斷點」「英文對戰頁在手機寬度不溢出」未列舉控制項；`scoreboard`「賽前設定與階段鎖定」的唯讀文字以「形如『本輪 15 分制』」舉例，發球得分制下的 Scenario（含英文「Round: play to 15」）仍成立。
      - test-plan 補「MODIFIED Requirements」對應表（沿用既有錨點）。
+     - **verify 補記（漏網）**：`pickball-core`「核心錯誤帶穩定錯誤碼」的「`matchmaker/round.ts` 每條失敗結果 MUST 帶 `errorCode`」與不帶碼的 `setScoringMode` 衝突，本輪稽核當時漏列；已補 MODIFIED（見 D2 verify 補記、「Verify 處置紀錄」W1）。
 4. **A 組 Stage 2 的 Minor（不修，留給 Final Code Review 判斷）**：① `round.test.ts`「setScoringMode 的失敗結果不帶 errorCode」以兩個 `not.toContain` 斷言，同檔慣例偏好 `Object.keys(...).sort()` 比對完整鍵集合；② 鎖定情境的第一個 it 只測 `completed`（`scoring` 由下一個 it 間接涵蓋），`setTargetScore` 的對應測試以迴圈同時測兩種狀態；③「重排未完成場次與臨時換人時保留計分方式」位於 `describe("swapMatchPlayer")` 內；④ `DEFAULT_SCORING_MODE` 的註解未說明 `satisfies` 的用意。皆不影響行為與 spec 覆蓋。
 5. **B 組的 commit 順序瑕疵（不改寫歷史，誠實記錄）**：4.2 GREEN（`bc630dc1`）讓 `RoundSettings` 多了 `scoringMode`，`RoundControls.test.tsx` 兩個既有 it（「onSettingsChange 契約…」「計時變更契約…」）的 `toEqual` 期望物件因此轉紅（leader 以 APFS 複本 checkout `bc630dc1` 實跑：2 failed／24 passed），直到 5.1 的 RED commit（`99e3945a`）才補上期望值；`bc630dc1`、`3695c8ff`、`6e8edbd9` 三個 commit 上這兩個既有 it 為紅（tsc 皆 exit 0，不影響 Stop hook）。理想做法是在 4.2 同一個 commit 補齊。分支 HEAD 全套綠燈（B 組完成時雙鎖全套 1583 passed）。
 6. **C 組 Stage 2 的 Minor（不修）**：`nextjs-pickball/lib/matchmaker/scoreboard-binding.test.ts` 既有「整體比對」測試的註解寫「除上述三個來源欄位外，其餘一律等同 createInitialState」；seed 現在多了 `scoringMode` 來源欄位，該比對仍綠是因 `makeRound` 預設 `"sideOut"` 恰等於 `createInitialState` 的預設。新增的「seed 帶入該輪的計分方式」已專門把關。修正需改既有測試的 fixture 或註解，超出「既有測試檔變動清單」的規則，留給後續 change 視需要處理。
