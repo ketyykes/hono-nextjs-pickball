@@ -712,12 +712,23 @@ describe("useRemoteRoundStore", () => {
 	});
 
 	// regression guard：列舉所有操作的既有表格未含 setScoringMode，其行為與 setTargetScore 相同
-	// 但沒有測試釘住。選「回合 GET 掛住的載入中」情境：此時 notReady() 為真，且尚無任何寫入管線可誤送 PUT。
+	// 但沒有測試釘住。選「衝突重載期間」情境：回合非 null 且 notReady() 為真，
+	// 才能同時守住「未就緒防線」（只剩 current === null 的判斷會改動回合）與「不送出寫入」。
 	it("雲端資料尚未就緒時 setScoringMode 回傳 cloudNotReady 且不送出 PUT", async () => {
-		route("GET", ROUND_PATH, () => new Promise<Response>(() => {}));
+		const players = makePlayers(4);
+		const round = buildRound(players, "doubles", 1);
+		const { result, unmount } = await mountSynced(round, 3, [], { players });
+
+		on("PUT", ROUND_PATH, 409);
+		const reloadRound = onDeferred("GET", ROUND_PATH);
 		on("GET", SLOTS_PATH, 200, { items: [] });
-		const { result, unmount } = renderRound();
-		const roundBefore = result.current.round;
+		act(() => {
+			result.current.setTargetScore(15);
+		});
+		await waitFor(() => expect(callsOf("GET", ROUND_PATH)).toHaveLength(2));
+		const putsBefore = callsOf("PUT", ROUND_PATH).length;
+		const displayed = result.current.round;
+		expect(displayed).not.toBeNull();
 		const fetchCountBefore = fetchMock.mock.calls.length;
 
 		let outcome!: ReturnType<typeof result.current.setScoringMode>;
@@ -726,12 +737,19 @@ describe("useRemoteRoundStore", () => {
 		});
 		await settle();
 
-		expect(outcome.ok).toBe(false);
-		expect(outcome).toMatchObject({ messageKey: "cloudNotReady" });
+		expect(outcome).toMatchObject({
+			ok: false,
+			code: "scoring-started",
+			messageKey: "cloudNotReady",
+		});
 		expect(outcome).not.toHaveProperty("message");
-		expect(result.current.round).toBe(roundBefore);
-		expect(callsOf("PUT", ROUND_PATH)).toHaveLength(0);
+		expect(result.current.round).toBe(displayed);
+		expect(result.current.round?.scoringMode).toBe("sideOut");
+		expect(callsOf("PUT", ROUND_PATH)).toHaveLength(putsBefore);
 		expect(fetchMock.mock.calls.length).toBe(fetchCountBefore);
+
+		reloadRound.release(200, { data: round, version: 6 });
+		await waitFor(() => expect(result.current.syncStatus).toBe("conflict"));
 		unmount();
 	});
 
