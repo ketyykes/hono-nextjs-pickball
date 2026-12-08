@@ -315,6 +315,7 @@ describe("scoreboardReducer — 落地得分制", () => {
 		expect(next.scores).toEqual({ us: 11, them: 9 });
 		expect(next.status).toBe("finished");
 		expect(next.winner).toBe("us");
+		expect(next.servingTeam).toBe("us");
 	});
 });
 
@@ -366,6 +367,7 @@ describe("scoreboardReducer — SET_SCORING_MODE", () => {
 		expect(undone.scoringMode).toBe("rally");
 		expect(undone.scores).toEqual(afterTwo.scores);
 		expect(undone.servingTeam).toBe(afterTwo.servingTeam);
+		expect(undone).toEqual(afterTwo);
 
 		const reset = scoreboardReducer(state, { type: "RESET" });
 		expect(reset.scoringMode).toBe("rally");

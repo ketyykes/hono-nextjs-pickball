@@ -277,8 +277,11 @@ describe("/api/scoreboard/current", () => {
 		expect(put.status).toBe(200);
 
 		const res = await getCurrent(cookie);
-		const body = (await res.json()) as { data: unknown };
+		const body = (await res.json()) as { data: { scoringMode?: string; scores: { us: number; them: number } } };
 
 		expect(ScoreboardStateSchema.parse(body.data).scoringMode).toBe("sideOut");
+		// 直接檢查後端回傳的資料本身，確認補上的預設值是實際保存的，而非測試端解析時才補
+		expect(body.data.scoringMode).toBe("sideOut");
+		expect(body.data.scores).toEqual({ us: 2, them: 1 });
 	});
 });
