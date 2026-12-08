@@ -13,9 +13,10 @@ import { applyRallyResult, isGameWon } from "./rules";
 /**
  * 建立記分板的初始狀態（immutable factory）。
  *
- * 雙打規則：先發球隊的第一位發球員從「2 號伺服員」開始，
+ * 發球得分制的雙打規則：先發球隊的第一位發球員從「2 號伺服員」開始，
  * 且 isFirstServiceOfGame=true 代表本局第一次換邊發球時不換人。
- * 單打規則：直接從 1 號發球員開始，無特殊規則。
+ * 發球得分制的單打規則：直接從 1 號發球員開始，無特殊規則。
+ * 落地得分制沒有第二發球員，serverNumber 恆為 1、不會有 0-0-2 起手。
  */
 export function createInitialState(
 	overrides: Partial<MatchSettings> = {},
@@ -35,9 +36,9 @@ export function createInitialState(
 		mode,
 		scores: { us: 0, them: 0 },
 		servingTeam: firstServer,
-		// 雙打：2 號伺服員起手；單打：1 號伺服員起手
+		// 發球得分制的雙打：2 號伺服員起手；單打與落地得分制：1 號伺服員起手
 		serverNumber: isDoubles && !isRally ? 2 : 1,
-		// 雙打才有「本局第一發」的特殊規則
+		// 只有發球得分制的雙打才有「本局第一發」的特殊規則
 		isFirstServiceOfGame: isDoubles && !isRally,
 		history: [],
 		status: "setup",
@@ -75,25 +76,26 @@ export function scoreboardReducer(
 		case "SET_MODE": {
 			// playing/finished 階段不允許變更設定
 			if (state.status !== "setup") return state;
-			// 重新建立初始狀態，保留現有的先發球隊與目標分數設定
+			// 重新建立初始狀態，其餘賽前設定由 settingsOf 原樣保留
 			return createInitialState({ ...settingsOf(state), mode: action.mode });
 		}
 		case "SET_FIRST_SERVER": {
 			// playing/finished 階段不允許變更設定
 			if (state.status !== "setup") return state;
-			// 重新建立初始狀態，保留現有的模式與目標分數設定
+			// 重新建立初始狀態，其餘賽前設定由 settingsOf 原樣保留
 			return createInitialState({ ...settingsOf(state), firstServer: action.team });
 		}
 		case "SET_TARGET_SCORE": {
 			// playing/finished 階段、或已綁定對戰場次時皆不允許變更目標分數
 			// （綁定場次的目標分數由該輪統一決定，setup 階段也不可調整）
 			if (state.status !== "setup" || state.matchId !== null) return state;
-			// 重新建立初始狀態，保留現有的模式與先發球隊設定
+			// 重新建立初始狀態，其餘賽前設定由 settingsOf 原樣保留
 			return createInitialState({ ...settingsOf(state), targetScore: action.targetScore });
 		}
 		case "SET_SCORING_MODE": {
 			// 計分方式中途變更會使已累積的分數與發球權失去基準；綁定場次的計分方式不由單一場地決定
 			if (state.status !== "setup" || state.matchId !== null) return state;
+			// 重新建立初始狀態，其餘賽前設定由 settingsOf 原樣保留
 			return createInitialState({ ...settingsOf(state), scoringMode: action.scoringMode });
 		}
 		case "RALLY_WON": {
