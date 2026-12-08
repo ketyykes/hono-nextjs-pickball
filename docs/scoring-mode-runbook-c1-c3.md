@@ -1,5 +1,7 @@
 # 計分方式（落地得分制）C1～C3 執行手冊（runbook）
 
+> **已歸檔（2026-12-08）**：C1、C2、C3 全部合併封存，全程未 push；本檔自 repo root 移至 `docs/`，僅供歷史查閱。
+
 > 給接手的 coordinator agent。本檔沿用 `docs/i18n-runbook-l1-l9.md` 的流程與教訓，以下各節**直接引用、不重抄**：
 > 「verify 規則」「模型規定」「執行模式」（含雙鎖）「每開一個新 change 的標準流程」「Leader prompt 模板」「教訓」；
 > 硬規則與教訓 19～27 見 `docs/followup-runbook-f1-f4.md`「沿用的使用者硬規則」「教訓」。
@@ -13,8 +15,8 @@
 | 項目 | 值 |
 |---|---|
 | 開工 | **已開工**：使用者 2026-12-08 以 /goal 明示「照以下順序 add-rally-scoring-mode → add-round-scoring-mode → align-setup-slot-with-round，每個都要等前一個合併封存後才能 apply」 |
-| 已完成 | C1 `add-rally-scoring-mode`（2026-12-08 合併 `904b05bb`、封存 `e0bc68e1`）；C2 `add-round-scoring-mode`（2026-12-08 合併 `1eca4877`、封存 `2d1200cd`） |
-| 進行中 | C3 `align-setup-slot-with-round`：準備開分支 |
+| 已完成 | C1 `add-rally-scoring-mode`（2026-12-08 合併 `904b05bb`、封存 `e0bc68e1`）；C2 `add-round-scoring-mode`（2026-12-08 合併 `1eca4877`、封存 `2d1200cd`）；C3 `align-setup-slot-with-round`（2026-12-08 合併 `6595320b`、封存 `6aa735d7`） |
+| 進行中 | 無：整批完成，已歸檔至 `docs/` |
 | push | 全程不 push，停在 push 前交給使用者 |
 | E2E 時機 | 沿用 2026-12-05 指示：E2E 只在合併前跑一次全瀏覽器 gate，實作期間不跑 |
 
@@ -85,6 +87,16 @@
 - 交給使用者：`packages/pickball-core/CLAUDE.md:46` 的錯誤碼例外描述與新的 pickball-core 主 spec 不一致（未改，待使用者決定）。
 - C3 起點基線：前端 257／1589、後端 29／244、核心 13／36；`--list` 1116。
 
+### C3 `align-setup-slot-with-round`（2026-12-08 完成）
+
+- 分支起點 `main@a2b514a0`；opus leader 實作（A／B／C 三組，Stage 1／2 全 APPROVED），Final APPROVED，Important 1 項（`nextjs-pickball/CLAUDE.md` 場地卡片雲端入口敘述過時）交 coordinator。
+- coordinator 獨立驗證：tsc 三段 exit 0、lint 0／3、前端 258／1602、後端 29／244、核心 13／36、build 路由表與 main 相同。
+- verify：第 1 輪 0／1／5（W1 即 Final 的 Important → coordinator `1dff094b` 更新 `nextjs-pickball/CLAUDE.md:119`；S1～S5 含補 1 個 regression guard）→ 第 2 輪 0／0／2（CLAUDE.md 入口敘述補 unauthorized 顯示錯誤與分槽已不存在仍導向、overview 規模 → `54a03f7c`）；收斂。
+- gate（HEAD `b3ad6af2`，其後只改文件）：i18n 89 ×2、chromium 194、firefox 181＋13s、mobile-chrome 191＋3s、user-data 51、recording 12；webkit 1 失敗、mobile-safari 12 失敗，全為 page 建立／`beforeEach` 逾時，發生於負載 40～52（其他 session 的全碟 `bfs` 與 Spotlight）→ 負載 < 20 後隔離重跑五檔（webkit 10／10、mobile-safari 52／52）全綠，判定環境因素（見教訓 32）。5.1 兩個新 test 在六個 project 皆過。
+- preview（:8796）：7 條路徑 200；產生本輪 → 進計分板「本輪 11 分制」→ 返回改 15 分、落地得分 → 再進同一場「本輪落地 15 分制」；console 0 錯誤。
+- 合併 `6595320b` → 複驗全過（build 首次因 Google 字型下載暫時失敗，重跑成功）→ 封存（match-stage ＋1／~2、round-lifecycle ＋1／~1）→ strict 前後 0／161、兩主 spec 無重複 → 無新增翻譯用語 → `6aa735d7`、刪分支。
+- 整批終點：前端 258／1602、後端 29／244、核心 13／36（起點 255／1542、29／240、13／36）；E2E `--list` 1122；自起點 `0f8b19f8` 起 `pnpm-lock.yaml` 與 `package.json` 無變動。
+
 ## 後續候選（不在本批範圍）
 
 - 已開著的計分板頁不會隨本輪設定自動更新；不經對戰頁入口（瀏覽器下一頁、直接輸入網址）不會對齊（C3 proposal「已知限制」）。
@@ -97,3 +109,4 @@
 29. **WebKit 系 project 超過約 64 條要改分 4 片**（2026-12-08 C1）：C1 加測試後 webkit、mobile-safari 各 189 條，分 3 片時第 3 片 63 條的 `visual-export.spec.ts` 出現 `page.goto` 逾時，單獨跑該檔全過；改分 4 片全過。`/tmp/c-gate.sh` 之後的 webkit／mobile-safari 一律分 4 片；單片重跑用 `WARM=1 /tmp/c-one.sh <name> <run> --project=<p> --shard=<i>/4`。背景同時跑多片會把 load 推到 100 以上並被記憶體不足停掉，改前景逐片跑。
 30. **E2E 種子缺新欄位時，逐字比對儲存內容的測試會失敗**（2026-12-08 C2）：`player-stats.spec.ts`「瀏覽統計頁不改動任何持久化資料」要求種子已是 schema 正規化形狀；schema 新增帶預設值的欄位後，hydrate 回寫會補上欄位。新增 schema 欄位的 change 要在 design 列出這類 fixture（`grep -rn "逐字相同" tests/e2e`）。
 31. **preview 的埠可能被別的專案佔用**（2026-12-08 C2）：:8790 曾被 family-location 的 mock server 佔住，curl 照樣回 200 而誤判。啟動 preview 前先 `lsof -i :<port>`，並以頁面內容（如 `curl … | grep -c 計分方式`）確認打到的是本專案；改用 :8796。
+32. **gate 期間被其他 process 推高負載時，大量逾時不代表迴歸**（2026-12-08 C3）：mobile-safari 第 1 片在負載 40～52 時 10 個 test 全在 page 建立或 `beforeEach` 逾時、耗時 41.9 分鐘（平常約 3 分鐘）；來源是其他 session 的全碟 `bfs` 與 Spotlight，不屬本 repo、依規則不 kill。等負載 < 20 後以 `/tmp/c-one.sh` 只重跑失敗檔即全綠。另：合併後複驗的 `pnpm build` 可能因 Google 字型下載暫時失敗（`Error while requesting resource`／`Module not found` 指向 `noto_sans_tc`），清 `.next` 重跑即可。
