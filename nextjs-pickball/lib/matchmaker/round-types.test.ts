@@ -4,10 +4,11 @@ import {
 	RoundMatchSchema,
 	MatchStatusSchema,
 	TARGET_SCORE_OPTIONS,
+	ROUND_SCORING_MODE_OPTIONS,
 	RoundTimerDurationMinutesSchema,
 } from "@pickball/core/matchmaker/round-types";
 import type { Round, RoundMatch } from "@pickball/core/matchmaker/round-types";
-import { TargetScoreSchema } from "@pickball/core/scoreboard/types";
+import { ScoringModeSchema, TargetScoreSchema } from "@pickball/core/scoreboard/types";
 
 /** 建立一份合法的測試用 RoundMatch，可透過 overrides 覆寫特定欄位。 */
 function makeRoundMatch(overrides: Partial<RoundMatch> = {}): RoundMatch {
@@ -338,5 +339,9 @@ describe("RoundSchema", () => {
 		expect(result.success).toBe(true);
 		if (!result.success) return;
 		expect(result.data).toMatchObject({ scoringMode: "sideOut" });
+	});
+
+	it("計分方式選項與 scoreboard 的 ScoringModeSchema 值域一致", () => {
+		expect(new Set(ROUND_SCORING_MODE_OPTIONS)).toEqual(new Set(ScoringModeSchema.options));
 	});
 });

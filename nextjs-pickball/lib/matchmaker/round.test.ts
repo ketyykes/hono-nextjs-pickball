@@ -2368,4 +2368,35 @@ describe("swapMatchPlayer", () => {
 		expect(result.code).toBe(SWAP_MATCH_PLAYER_FAILURE_CODE.IN_PLAYER_NOT_ACTIVE);
 		expect(round).toEqual(roundSnapshot);
 	});
+
+	it("重排未完成場次與臨時換人時保留計分方式", () => {
+		const players = [
+			makePlayer({ id: "p1" }),
+			makePlayer({ id: "p2" }),
+			makePlayer({ id: "p3" }),
+			makePlayer({ id: "p4" }),
+		];
+		const round = makeRound({
+			scoringMode: "rally",
+			restingPlayerIds: ["p3"],
+			matches: [
+				makeRoundMatch({
+					id: "m-1",
+					teams: [
+						{ playerIds: ["p1"], rating: 3 },
+						{ playerIds: ["p2"], rating: 3 },
+					],
+				}),
+			],
+		});
+
+		const reset = resetIncompleteMatches(round, players, { newMatchId: makeIdGenerator("r") });
+		const swapped = swapMatchPlayer(round, "m-1", "p1", "p3", players);
+
+		expect(reset.ok).toBe(true);
+		expect(swapped.ok).toBe(true);
+		if (!reset.ok || !swapped.ok) return;
+		expect(reset.round.scoringMode).toBe("rally");
+		expect(swapped.round.scoringMode).toBe("rally");
+	});
 });
