@@ -3,13 +3,13 @@ import type { Round, RoundMatch } from "@pickball/core/matchmaker/round-types";
 import {
 	buildMatchSlotSeed,
 	ensureMatchSlot,
+	alignSetupSlot,
 	mapTeamScores,
 	collectFinishedSubmissions,
 	toSubmitScoreInput,
 	isTargetScoreLocked,
 	clearDiscardedMatchSlots,
 } from "./scoreboard-binding";
-import * as bindingModule from "./scoreboard-binding";
 import { writeMatchSlot, readMatchSlot } from "../scoreboard/match-slots";
 import type { MatchSlots } from "../scoreboard/match-slots";
 import { createInitialState } from "@pickball/core/scoreboard/reducer";
@@ -18,7 +18,6 @@ import { resetMatchmakerData } from "./storage";
 import { STORAGE_KEY as SCOREBOARD_STORAGE_KEY } from "../scoreboard/storage";
 import { pickTextColor } from "./colors";
 import type { Player } from "@pickball/core/matchmaker/types";
-import type { ScoreboardState } from "@pickball/core/scoreboard/types";
 
 // 測試專用的最小合法 Round／RoundMatch 建構——逐欄手寫，不放寬型別（不使用 as any）。
 function makeRound(overrides: Partial<Round> = {}): Round {
@@ -61,14 +60,6 @@ function makeMatch(overrides: Partial<RoundMatch> = {}): RoundMatch {
 		...overrides,
 	};
 }
-
-type AlignFn = (
-	existing: ScoreboardState,
-	seed: ScoreboardState & { matchId: string },
-) => (ScoreboardState & { matchId: string }) | null;
-
-// 函式尚未存在時以轉型取用，呼叫時才會在執行期失敗（而非型別錯誤）。
-const alignSetupSlot = (bindingModule as unknown as { alignSetupSlot: AlignFn }).alignSetupSlot;
 
 describe("scoreboard-binding", () => {
 	beforeEach(() => {

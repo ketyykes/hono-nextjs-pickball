@@ -1,4 +1,4 @@
-import { createInitialState } from "@pickball/core/scoreboard/reducer";
+import { createInitialState, scoreboardReducer } from "@pickball/core/scoreboard/reducer";
 import { readMatchSlot, writeMatchSlot, clearMatchSlots } from "../scoreboard/match-slots";
 import { MISSING_PLAYER_NAME } from "@/lib/scoreboard/missing-player";
 import type { MatchSlots } from "../scoreboard/match-slots";
@@ -94,8 +94,39 @@ export function buildMatchSlotSeed(
 }
 
 /**
- * 確保該場次的計分板槽存在：已有條目時原樣回傳、SHALL NOT 覆蓋既有進度
+ * 判斷尚未開打的槽是否需要對齊該輪設定：回傳對齊後的槽，不需要時回傳 `null`
+ * （讓本機與雲端入口都能省掉不必要的寫入）。純函式，不改輸入。
+ *
+ * 以 `status === "setup"` 判定「尚未開打」，與 `isTargetScoreLocked` 判定「尚未開始」
+ * 的條件相同：本輪設定能改的範圍，恰好等於槽能被對齊的範圍。已開打（playing／finished）
+ * 的槽一律回傳 `null`，不得被覆寫。只比對 `targetScore` 與 `scoringMode`，兩者是回合
+ * 建立後會變、且存在於槽的設定；兩者皆相同也回傳 `null`。
+ *
+ * 以 `RESET` 重建而非直接覆寫欄位：`serverNumber`、`isFirstServiceOfGame` 由計分方式
+ * 推導，只改欄位會留下「落地得分制卻是 2 號發球員」的狀態；`RESET` 以該狀態的全部賽前
+ * 設定重建，先發球方、球員顯示資訊、場地編號因此自然保留。
+ */
+export function alignSetupSlot(
+	existing: ScoreboardState,
+	seed: ScoreboardState & { matchId: string },
+): (ScoreboardState & { matchId: string }) | null {
+	if (existing.status !== "setup") return null;
+	if (existing.targetScore === seed.targetScore && existing.scoringMode === seed.scoringMode) {
+		return null;
+	}
+
+	const rebuilt = scoreboardReducer(
+		{ ...existing, targetScore: seed.targetScore, scoringMode: seed.scoringMode },
+		{ type: "RESET" },
+	);
+	return { ...rebuilt, matchId: seed.matchId };
+}
+
+/**
+ * 確保該場次的計分板槽存在：無條目時寫入 seed；已有條目時 SHALL NOT 以 seed 覆蓋既有進度
  * （覆蓋會讓「未完成的計分進度可離開後再進入接續」靜默失效，見 spec 的 SHALL NOT 條款）。
+ * 已開打（`status !== "setup"`）或該輪設定與槽相同的條目原樣回傳；仍為 `"setup"` 且
+ * 目標分數或計分方式與該輪不同時，依 `alignSetupSlot` 對齊後寫回並回傳。
  *
  * 只收 seed 一個參數、槽位由 seed.matchId 推導：另傳一個 matchId 參數會讓
  * matchId !== seed.matchId 成為可能的靜默失效（讀甲場的槽卻寫入乙場的 seed），
@@ -106,6 +137,11 @@ export function ensureMatchSlot(
 ): ScoreboardState & { matchId: string } {
 	const existing = readMatchSlot(seed.matchId);
 	if (existing !== null) {
+		const aligned = alignSetupSlot(existing, seed);
+		if (aligned !== null) {
+			writeMatchSlot(aligned);
+			return aligned;
+		}
 		// 重申 matchId 而非用型別斷言：ScoreboardState.matchId 型別為 string | null，
 		// 斷言會讓「槽內容的 matchId 為 null 或屬於別場」的舊資料靜默通過；
 		// 槽位既以 seed.matchId 為 key 讀出，這裡重寫回該值才是結構上的保證。
