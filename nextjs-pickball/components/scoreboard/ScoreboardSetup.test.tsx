@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { ScoreboardSetup } from "./ScoreboardSetup";
 
-function buildProps(overrides: Record<string, unknown> = {}) {
+function buildProps(overrides: Partial<React.ComponentProps<typeof ScoreboardSetup>> = {}) {
 	return {
 		mode: "doubles" as const,
 		firstServer: "us" as const,

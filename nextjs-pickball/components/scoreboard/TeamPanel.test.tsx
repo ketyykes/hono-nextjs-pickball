@@ -4,7 +4,7 @@ import { createInitialState } from "@pickball/core/scoreboard/reducer";
 import type { ScoreboardState } from "@pickball/core/scoreboard/types";
 import { TeamPanel } from "./TeamPanel";
 
-function buildState(overrides: Record<string, unknown> = {}): ScoreboardState {
+function buildState(overrides: Partial<ScoreboardState> = {}): ScoreboardState {
 	return {
 		...createInitialState({ mode: "doubles", firstServer: "us" }),
 		status: "playing",
