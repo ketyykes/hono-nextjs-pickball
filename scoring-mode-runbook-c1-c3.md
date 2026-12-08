@@ -13,8 +13,8 @@
 | 項目 | 值 |
 |---|---|
 | 開工 | **已開工**：使用者 2026-12-08 以 /goal 明示「照以下順序 add-rally-scoring-mode → add-round-scoring-mode → align-setup-slot-with-round，每個都要等前一個合併封存後才能 apply」 |
-| 已完成 | 無 |
-| 進行中 | C1 `add-rally-scoring-mode`：準備開分支 |
+| 已完成 | C1 `add-rally-scoring-mode`（2026-12-08 合併 `904b05bb`、封存 `e0bc68e1`） |
+| 進行中 | C2 `add-round-scoring-mode`：準備開分支 |
 | push | 全程不 push，停在 push 前交給使用者 |
 | E2E 時機 | 沿用 2026-12-05 指示：E2E 只在合併前跑一次全瀏覽器 gate，實作期間不跑 |
 
@@ -24,6 +24,7 @@
 - 2026-12-08：既有缺口（進過計分板但未開打的槽不跟著本輪設定變）另開 C3 修正。
 - 2026-12-08 /goal 原話：「做完這邊 記得要/opsx:verify 如果看到 critical suggestion warning 都幫我處理,不用一直無限循環尋求完美 但是critical 可以多處理兩次 做不到就幫我記錄下來」。
   - coordinator 解讀（推導，非原話）：沿用「verify 規則」最多四輪；第四輪後仍有 **critical** 時，對該 critical **再多處理兩輪**（第五、六輪），仍不解就寫進 design「Verify 處置紀錄」與本檔，**不合併**並停下來回報使用者；warning／suggestion 四輪後未解者留紀錄照常合併。
+- 2026-12-08 使用者原話：「那就回傳給我吧 我來決定」（回應「修不好的 critical 會卡住後面兩個 change」的提醒）：critical 多處理兩輪仍不解時，記錄後**不合併、停下來交回使用者裁決**，不自行跳過或改走其他 change。
 
 ## 沿用的使用者硬規則
 
@@ -63,7 +64,15 @@
 
 ## 各棒紀錄
 
-（尚無）
+### C1 `add-rally-scoring-mode`（2026-12-08 完成）
+
+- 分支起點 `main@98e124af`；opus leader 25 個 commit（到 `d51339ed`），tasks 1.1～9.5 全勾；Stage 1／2 與 Final 全 PASS（細節見封存 tasks 9.5）。
+- coordinator 獨立驗證：tsc 三段 exit 0、lint 0／3、前端 257／1564、後端 29／242、核心 13／36（＋2 檔／＋22、＋2、不變）、build 路由表不變、無相依變動。
+- verify：第 1 輪 critical 0／warning 2／suggestion 3 → 7 個修正 commit（含新 E2E「計分方式下拉展開時不被 navbar 遮擋」，`--list` 1095）；第 2 輪 0／0／1 → `88cb563d` 修正；收斂。
+- gate（HEAD `88cb563d`）：i18n 88 ×2、chromium 189、firefox 176＋13s、mobile-chrome 186＋3s、user-data 50、recording 12；webkit、mobile-safari 各分 4 片 43＋5s／39＋8s／47／47 全過（分 3 片時第 3 片 visual-export 逾時，見教訓 29）。
+- preview：opennext build 成功，7 條路徑 200；落地得分打兩球後重新整理保留、對方持發，console 0 錯誤。
+- 合併 `904b05bb` → 複驗同上全過 → 封存（scoreboard ＋8／~4、scoreboard-recording ~1），strict 封存前後 0 ERROR／161 WARNING、兩主 spec 無重複 → 術語表「C1 追加」三項 → `e0bc68e1`、刪分支。
+- C2 起點基線：前端 257／1564、後端 29／242、核心 13／36；`--list` 1095（C2 environment 寫的 →1111 是以 1090 為底，leader 在 §1 依實測重算）。
 
 ## 後續候選（不在本批範圍）
 
@@ -74,3 +83,4 @@
 沿用 `docs/i18n-runbook-l1-l9.md`「教訓」1～18 與 `docs/followup-runbook-f1-f4.md`「教訓」19～27。另加：
 
 28. **`/tmp/heavy-lock.sh` 重開機後消失**（2026-12-08）：開工前 `ls /tmp/lock-fast.sh /tmp/heavy-lock.sh`，缺了就依記憶重建（mkdir 鎖 `/tmp/heavy-compute.lock`，owner／note／since 三檔，`acquire`／`release`／`status`，超過 2 小時視為過期）。
+29. **WebKit 系 project 超過約 64 條要改分 4 片**（2026-12-08 C1）：C1 加測試後 webkit、mobile-safari 各 189 條，分 3 片時第 3 片 63 條的 `visual-export.spec.ts` 出現 `page.goto` 逾時，單獨跑該檔全過；改分 4 片全過。`/tmp/c-gate.sh` 之後的 webkit／mobile-safari 一律分 4 片；單片重跑用 `WARM=1 /tmp/c-one.sh <name> <run> --project=<p> --shard=<i>/4`。背景同時跑多片會把 load 推到 100 以上並被記憶體不足停掉，改前景逐片跑。
