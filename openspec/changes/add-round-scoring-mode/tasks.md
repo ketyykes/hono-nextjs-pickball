@@ -119,9 +119,12 @@ Depends on: §2
 
 Depends on: §6
 
-- [ ] 8.1 RED（E2E 驗收，合併前 gate）：`nextjs-pickball/tests/e2e/specs/scoreboard-binding.spec.ts` 新增 test「落地得分制的回合進入計分板後以落地得分制計分並回填比分」「本輪開始計分後計分方式控制項停用並說明原因」「產生本輪前選擇落地得分後新回合為落地得分制且重新整理後保留」「綁定落地得分制含球員姓名色塊時多 viewport 仍零捲動」；`tests/e2e/i18n/matchmaker-play.spec.ts` 新增 test「英文對戰頁選擇 Rally 後進入計分板顯示 Round: rally to」。文案取自 `messages/*.json`；種子與輔助函式比照同檔既有 test。
+- [x] 8.1 RED（E2E 驗收，合併前 gate）：`nextjs-pickball/tests/e2e/specs/scoreboard-binding.spec.ts` 新增 test「落地得分制的回合進入計分板後以落地得分制計分並回填比分」「本輪開始計分後計分方式控制項停用並說明原因」「產生本輪前選擇落地得分後新回合為落地得分制且重新整理後保留」「綁定落地得分制含球員姓名色塊時多 viewport 仍零捲動」；`tests/e2e/i18n/matchmaker-play.spec.ts` 新增 test「英文對戰頁選擇 Rally 後進入計分板顯示 Round: rally to」。文案取自 `messages/*.json`；種子與輔助函式比照同檔既有 test。
   **不執行**，只跑 `playwright test --list`：總數為 1.1 的值 ＋21（1.1 實測 1095，預期 1116）、檔數不變。tsc exit 0；改動檔 ESLint 0 errors。commit（`test:`）
-- [ ] 8.2 GREEN：不需實作（行為已由 §2～§6 提供）；註記 skipped
+  - 紀錄：`7be3b44d`（五個 test）、`e82dda65`／`40acb08b`（英文 test 的 CJK 掃描改為排除 header 的可見文字：計分板頁有 navbar 且沒有 `<main>`，比照 `i18n/scoreboard.spec.ts` 的 `visibleTextOutsideHeader`）、`4eff364a`（Stage 2 Minor：`seedMatchSlot` 加選填 `scoringMode` 取代未定義執行順序的第二段 init script；名稱行斷言改為帶「· 」前綴以免命中設定列）。**E2E 驗收（合併前 gate），未執行、未宣稱紅燈**。`--list` **1116 tests in 53 files**（四個 specs test ×5 project、英文 test ×1 i18n）；tsc exit 0；兩檔 ESLint 0 errors
+  - D 組審查：Stage 1（sonnet）✅ PASS；Stage 2（opus）✅ PASS（Minor 6 項，1、2 已修，3～6 不修）
+- [x] 8.2 GREEN：不需實作（行為已由 §2～§6 提供）；註記 skipped
+  - skipped
 
 ## 9. 驗收
 
