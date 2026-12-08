@@ -35,11 +35,14 @@
 
 Depends on: §1
 
-- [ ] 2.1 RED（真紅燈）：`nextjs-pickball/lib/matchmaker/scoreboard-binding.test.ts` 新增 it「依目前回合對齊尚未開打的綁定槽」「回合為空、槽未綁定、場次不在回合中、已開打或設定相同時不對齊」「對齊動作只在需要對齊時改變狀態，其餘動作交給計分板 reducer」；`alignSlotWithRound`、`applySlotAction` 以 `import * as` 取用後轉型呼叫。
+- [x] 2.1 RED（真紅燈）：`nextjs-pickball/lib/matchmaker/scoreboard-binding.test.ts` 新增 it「依目前回合對齊尚未開打的綁定槽」「回合為空、槽未綁定、場次不在回合中、已開打或設定相同時不對齊」「對齊動作只在需要對齊時改變狀態，其餘動作交給計分板 reducer」；`alignSlotWithRound`、`applySlotAction` 以 `import * as` 取用後轉型呼叫。
   執行該檔：**預期 3 failed**（TypeError：not a function），其餘綠。tsc exit 0。記錄後 commit（`test:`）
-- [ ] 2.2 GREEN：依 design D2、D3，`nextjs-pickball/lib/matchmaker/scoreboard-binding.ts` 新增並匯出 `alignSlotWithRound`、`SlotAction`、`applySlotAction`；把 2.1 的轉型呼叫改為直接匯入。
+  - 紀錄：`809c0cb3`；3 failed／40 passed，三個新 it 皆為 `TypeError: binding.alignSlotWithRound is not a function`（第三個為 `applySlotAction`）。leader 以 `git checkout 809c0cb3 -- <兩檔>` 實跑複驗同結果後還原；`git show 809c0cb3^:…/scoreboard-binding.ts` 無兩函式
+- [x] 2.2 GREEN：依 design D2、D3，`nextjs-pickball/lib/matchmaker/scoreboard-binding.ts` 新增並匯出 `alignSlotWithRound`、`SlotAction`、`applySlotAction`；把 2.1 的轉型呼叫改為直接匯入。
   驗收：該檔全綠、既有 it 數量不減；`lib/matchmaker/` 全綠；tsc exit 0；改動檔 ESLint 0 errors。commit（`feat:`）
-- [ ] 2.3 REFACTOR：檢查 JSDoc 說明「為何以回合的兩項設定組出比對值交給 `alignSetupSlot`」「場次不在回合中為何不對齊」「不需對齊時為何回傳同一參考」；與 `alignSetupSlot` 的 JSDoc 無矛盾；無壞味道註記 skipped
+  - 紀錄：`2bebe936`；該檔 43 passed（既有 40）、`lib/matchmaker/` 38 檔 466 passed；tsc exit 0；ESLint 0 errors
+- [x] 2.3 REFACTOR：檢查 JSDoc 說明「為何以回合的兩項設定組出比對值交給 `alignSetupSlot`」「場次不在回合中為何不對齊」「不需對齊時為何回傳同一參考」；與 `alignSetupSlot` 的 JSDoc 無矛盾；無壞味道註記 skipped
+  - 紀錄：skipped（三點已寫在 `alignSlotWithRound`、`SlotAction`、`applySlotAction` 的 JSDoc，與 `alignSetupSlot` 無矛盾）
 
 ## 3. 事件訂閱與雲端讀取器：slot-round-recheck（B 組）
 
