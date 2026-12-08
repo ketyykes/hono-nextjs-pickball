@@ -43,7 +43,7 @@
   - 單元測試與 E2E；因 `Round`、`RoundSettings` 型別多一個必填欄位，19 個既有測試／fixture 檔要補一行（清單見 design「既有測試檔變動清單」）
 - 後端 `hono-pickball/`：產品程式碼不改（回合 PUT 以核心的 `RoundSchema` 驗證並存成 JSON）；`test/helpers/matchmaker-fixtures.ts` 補欄位、`test/matchmaker-round.test.ts` 新增測試。
 - 部署順序：與 `add-rally-scoring-mode` 相同，前端先於後端上線時雲端回合會掉了計分方式；須先 `hono-pickball` 後 `nextjs-pickball`。
-- 英文用語：沿用 `add-rally-scoring-mode` 已追加的術語，不新增。
+- 英文用語：新增 1 個翻譯用語（計分方式〔句中受詞〕→ scoring method），見 design「新增翻譯用語」；其餘沿用 `add-rally-scoring-mode` 已追加的術語。
 - 不受影響：歷史紀錄、積分、名單、匯出圖、計時。
 
 ## 已知限制（沿用現況，不在本 change 修正）
