@@ -507,7 +507,15 @@ test.describe("matchmaker 對戰回合雲端同步", () => {
 
 			await changeRoundSettings(page);
 
+			// 先等對齊結果以非 0 version 寫回雲端分槽，之後的 synced 才不會是對齊前就已成立的舊狀態
+			const alignedPut = pageB.waitForResponse(
+				(response) =>
+					isSlotPut(response) &&
+					response.ok() &&
+					(response.request().postDataJSON() as { version?: number } | null)?.version !== 0,
+			);
 			await pageB.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+			await alignedPut;
 			await expect(
 				pageB.getByText(zhTW.scoreboard.setup.roundTargetScoreRally.replace("{targetScore}", "15")),
 			).toBeVisible();
