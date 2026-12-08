@@ -2,9 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { createInitialState } from "@pickball/core/scoreboard/reducer";
 import type { MatchSlot } from "@pickball/core/api/round";
-import type { Action } from "@pickball/core/scoreboard/types";
 import type { Round } from "@pickball/core/matchmaker/round-types";
 import type { SyncStatus } from "@/lib/sync/sync-status";
+import type { SlotAction } from "@/lib/matchmaker/scoreboard-binding";
 import { useRemoteMatchSlotStore } from "./useRemoteMatchSlotStore";
 import type { ScoreboardBindingStatus } from "./useScoreboardStore";
 
@@ -293,7 +293,7 @@ describe("useRemoteMatchSlotStore", () => {
 			seenSignatures: { teammateKeys: [], opponentKeys: [], fullMatchKeys: [] },
 			timer: null,
 		};
-		const align = { type: "ALIGN_WITH_ROUND", round } as unknown as Action;
+		const align: SlotAction = { type: "ALIGN_WITH_ROUND", round };
 
 		enqueue(200, { data: slotWithScores(0, 0), version: 5 });
 		act(() => {

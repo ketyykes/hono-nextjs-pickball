@@ -2,8 +2,8 @@
 "use client";
 
 import { useEffect, useReducer, useRef, type Dispatch } from "react";
-import { createInitialState, scoreboardReducer } from "@pickball/core/scoreboard/reducer";
-import type { Action, ScoreboardState } from "@pickball/core/scoreboard/types";
+import { createInitialState } from "@pickball/core/scoreboard/reducer";
+import type { ScoreboardState } from "@pickball/core/scoreboard/types";
 import type { MatchSlot } from "@pickball/core/api/round";
 import { fetchRemoteSlot, putRemoteSlot } from "@/lib/sync/round-api";
 import {
@@ -12,6 +12,7 @@ import {
 	type SaverEvent,
 } from "@/lib/sync/latest-wins-saver";
 import type { SyncStatus } from "@/lib/sync/sync-status";
+import { applySlotAction, type SlotAction } from "@/lib/matchmaker/scoreboard-binding";
 import type { ScoreboardBindingStatus } from "@/hooks/useScoreboardStore";
 
 export interface UseRemoteMatchSlotStoreOptions {
@@ -30,18 +31,21 @@ export interface UseRemoteMatchSlotStoreOptions {
 // dirty 標記「這次變更來自使用者動作」：HYDRATE（載入與衝突重載）不是使用者變更，
 // 不能被寫回雲端。標記放進 reducer 狀態而非 ref，是因為 reducer 回傳同一個狀態時
 // effect 不會執行，ref 旗標會殘留到之後的 HYDRATE 而誤觸寫回。
+// 對齊動作同理：對齊未改變狀態時 applySlotAction 回傳同一個參考，此時必須原樣回傳 current，
+// 不標 dirty，否則每次重新檢查本輪設定都會多送一次 PUT。
 interface TrackedState {
 	state: ScoreboardState;
 	dirty: boolean;
 }
 
-function trackedReducer(current: TrackedState, action: Action): TrackedState {
-	const next = scoreboardReducer(current.state, action);
+function trackedReducer(current: TrackedState, action: SlotAction): TrackedState {
+	const next = applySlotAction(current.state, action);
+	if (action.type === "ALIGN_WITH_ROUND" && next === current.state) return current;
 	return { state: next, dirty: action.type !== "HYDRATE" };
 }
 
 // 換帳號的那一幀、effect 還沒重設狀態前使用：呼叫端拿到的 dispatch 不得改到前一帳號的資料
-const IGNORE_ACTION: Dispatch<Action> = () => {};
+const IGNORE_ACTION: Dispatch<SlotAction> = () => {};
 const INITIAL_SLOT_STATE = createInitialState();
 
 type StatusAction =
@@ -84,7 +88,7 @@ export function useRemoteMatchSlotStore({
 	onUnauthorized,
 }: UseRemoteMatchSlotStoreOptions): readonly [
 	ScoreboardState,
-	Dispatch<Action>,
+	Dispatch<SlotAction>,
 	ScoreboardBindingStatus,
 	SyncStatus,
 ] {
