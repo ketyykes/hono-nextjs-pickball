@@ -215,3 +215,14 @@ propose 實測（2026-12-08，`/tmp` APFS 複本，只加 `RoundSchema.scoringMo
 | S4 | SUGGESTION | `en.json` `matchStage.controls.scoringModeLocked` 用了術語表沒有的「scoring method」 | 修正（`9609adbc`）：新增「新增翻譯用語」一節（計分方式（句中受詞）→ scoring method），註明合併時追加到 `docs/i18n-runbook-l1-l9.md` 的「術語表」（由 coordinator 追加，本輪未改 `docs/`）；D7「不新增翻譯用語」改為說明此唯一例外 |
 
 文件修改另經 Spec Reviewer（sonnet）核對 ✅ PASS（W1 逐字複製與唯一差異、長度、proposal／design／test-plan 同步、禁區無改動）；其兩個 Minor（Open Questions 6 敘述過時、本節尚不存在）已於本節與 Open Questions 6、7 的 verify 追記處理。
+
+### 第 2 輪（0 CRITICAL／2 WARNING／2 SUGGESTION，coordinator 裁決四條全部修正）
+
+| 編號 | 等級 | 原文摘要 | 處置與 commit |
+|---|---|---|---|
+| W1 | WARNING | delta 的 ADDED Scenario 標題與主 spec 既有標題重名，封存後主 spec 會出現重複標題：match-stage「方向鍵導覽與 roving tabindex」（主 spec 約第 1136 行）、「本輪已開始計分時鎖定」（約第 1112 行），round-lifecycle「尚未開始計分時可更改，已開始後拒絕」（約第 122 行） | 修正（`88401080`）：只改 delta Scenario 標題為「計分方式方向鍵導覽與 roving tabindex」「本輪已開始計分時鎖定計分方式」「尚未開始計分時可改計分方式，已開始後拒絕」，驗收錨點（it 名稱）不動；test-plan Scenario 欄同步。腳本比對四份 delta 所有 ADDED Requirement 與 ADDED Scenario 標題，在對應主 spec 皆出現 0 次 |
+| W2 | WARNING | 主 spec round-lifecycle「登入時回合與場次分槽以雲端為準」的「七個操作」與第 3 點回合變更操作列舉漏了 `setScoringMode`；user-data-sync「資料來源確定前的等待中畫面」中「選擇器的等待中結果」寫「七個操作皆回傳 `ok: false`」。實作行為正確，封存後主 spec 會過時 | 修正，採 (a)（`ee9f0e30`）：round-lifecycle delta 補 MODIFIED「登入時回合與場次分槽以雲端為準」，新增 `specs/user-data-sync/spec.md` 補 MODIFIED「資料來源確定前的等待中畫面」。兩條都以腳本自主 spec 整段複製（17 個與 23 個 Scenario 及錨點逐字保留），diff 只差三行（「七個操作（簽章不變）」→「八個」、第 3 點列舉加入 `setScoringMode`、「七個操作皆回傳」→「八個」）。Scenario 皆不寫操作數，不需改措辭、不改測試。採 (a) 的理由：openspec 1.17 的 change 層級長度檢查只套用 ADDED，MODIFIED 不受 500 字限制；兩條在主 spec 本文為 3104／4108 字，已是既有長度 WARNING。change `validate --strict` valid、0 issue。另以 APFS 複本 `/tmp/c2-archive-sim` 實際模擬封存：`openspec validate --specs --strict` WARNING 總數 161（與封存前相同，各 spec 數量皆不變）；match-stage、pickball-core、round-lifecycle、scoreboard、user-data-sync 以 root CLAUDE.md 的 python 計數法檢查皆無重複標題；複本已刪除。同步 proposal（Modified Capabilities 補 `user-data-sync`、「不變」清單移除它）、overview、test-plan MODIFIED 表兩列、Open Questions 3 補記、D9 |
+| S1 | SUGGESTION | proposal「英文用語：沿用…不新增」與 design「新增翻譯用語」矛盾；overview capability 數量與清單過時 | 修正：proposal 改為「新增 1 個翻譯用語（計分方式〔句中受詞〕→ scoring method），見 design『新增翻譯用語』」（`6c3a5ac2`）；overview 改為 5 個 capability（含 `pickball-core` 只改例外句、`user-data-sync` 只改等待中操作計數），已併入 W2 的 commit（`ee9f0e30`） |
+| S2 | SUGGESTION | tasks 9.9 沒有列出合併後要把新用語追加到術語表的步驟 | 修正（`c4910320`）：9.9 加入「合併後於 `docs/i18n-runbook-l1-l9.md`『術語表』新增 `#### C2 追加（2026-12-08 add-round-scoring-mode）`：計分方式（句中受詞）→ scoring method」，未勾選，`docs/` 由 coordinator 修改；同時把 9.9 的重複標題檢查範圍擴及 `pickball-core`、`user-data-sync`，與 W2 一致 |
+
+文件修改另經 Spec Reviewer（sonnet）核對，五項皆 ✅ PASS：W1 無重名且錨點未動、W2 逐行 diff 只差預期三行且「八個」與 `UseRoundStoreResult` 相符、validate 0 issue、各文件一致、禁區無改動。無 Critical／Important／Minor。
