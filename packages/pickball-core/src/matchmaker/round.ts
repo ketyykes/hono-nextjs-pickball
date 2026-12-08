@@ -398,6 +398,48 @@ export function setTargetScore(round: Round, targetScore: RoundTargetScore): Set
 	return { ok: true, round: { ...round, targetScore } };
 }
 
+// ---- 計分方式：每輪設定，開始計分後鎖定（鎖定條件比照 setTargetScore） ----
+
+/**
+ * setScoringMode 的失敗代碼。與 SET_TARGET_SCORE_FAILURE_CODE 分開宣告的理由相同：
+ * 各自是獨立結果型別的 code 來源，混用會讓呼叫端多出不存在的分支。
+ */
+export const SET_SCORING_MODE_FAILURE_CODE = {
+	SCORING_STARTED: "scoring-started",
+} as const;
+
+export type SetScoringModeFailureCode = (typeof SET_SCORING_MODE_FAILURE_CODE)[keyof typeof SET_SCORING_MODE_FAILURE_CODE];
+
+const SCORING_MODE_SCORING_STARTED_MESSAGE = "本輪已有場次開始計分，計分方式不可再更改；如需改用其他計分方式，請於產生新一輪時設定。";
+
+export interface SetScoringModeSuccess {
+	readonly ok: true;
+	readonly round: Round;
+}
+
+export interface SetScoringModeFailure {
+	readonly ok: false;
+	readonly code: SetScoringModeFailureCode;
+	readonly message: string;
+}
+
+export type SetScoringModeResult = SetScoringModeSuccess | SetScoringModeFailure;
+
+/**
+ * 更改該輪的計分方式：鎖定條件與 setTargetScore、setTimerDuration 相同（該輪所有場次皆為
+ * pending 才允許），否則回傳失敗結果且原回合 SHALL NOT 被修改（純函式，回傳新回合由呼叫端套用）。
+ *
+ * 與前兩者的差異：失敗結果刻意不帶 errorCode。畫面以停用的控制項與翻譯檔文案說明鎖定原因，
+ * 這則核心訊息不會顯示給使用者，屬於「只給開發者看的訊息」，不另配核心錯誤碼。
+ */
+export function setScoringMode(round: Round, scoringMode: RoundScoringMode): SetScoringModeResult {
+	if (round.matches.some((match) => match.status !== "pending")) {
+		return { ok: false, code: SET_SCORING_MODE_FAILURE_CODE.SCORING_STARTED, message: SCORING_MODE_SCORING_STARTED_MESSAGE };
+	}
+
+	return { ok: true, round: { ...round, scoringMode } };
+}
+
 // ---- 計時設定：每輪設定，開始計分後鎖定（鎖定條件比照 setTargetScore） ----
 
 /**
