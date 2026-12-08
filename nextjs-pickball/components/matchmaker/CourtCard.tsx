@@ -17,7 +17,7 @@ import type { Round, RoundMatch } from "@pickball/core/matchmaker/round-types";
 import { buildMatchSlotSeed, ensureMatchSlot, mapTeamScores } from "@/lib/matchmaker/scoreboard-binding";
 import type { ScoreboardState } from "@pickball/core/scoreboard/types";
 import { useSession } from "@/hooks/useSession";
-import { putRemoteSlot } from "@/lib/sync/round-api";
+import { ensureRemoteMatchSlot } from "@/lib/matchmaker/remote-slot-entry";
 import { PlayerTile } from "./PlayerTile";
 import { ScoreEntry } from "./ScoreEntry";
 
@@ -119,7 +119,7 @@ export function CourtCard({
 	}
 
 	// 雲端模式：必須等分槽建立完成才導向，否則計分板頁的 GET 會把「尚未建立」誤判為「場次已失效」。
-	// 409 代表分槽已存在（先前進入過），同樣可以導向；其餘結果不導向並提示。
+	// 分槽已存在（先前進入過）時，尚未開打的槽會先對齊本輪設定；其餘結果不導向並提示。
 	async function handleEnterScoreboardRemote(event: MouseEvent<HTMLAnchorElement>) {
 		event.preventDefault();
 		if (remoteNavigate === undefined || enteringRef.current) return;
@@ -131,12 +131,12 @@ export function CourtCard({
 		setEnterError(null);
 		try {
 			const seed = buildMatchSlotSeed(round, match, players);
-			const result = await putRemoteSlot(userId, match.id, seed, 0);
-			if (result.kind === "ok" || result.kind === "conflict") {
+			const result = await ensureRemoteMatchSlot(userId, seed);
+			if (result === "ready") {
 				remoteNavigate(`/scoreboard?match=${match.id}`);
 				return;
 			}
-			if (result.kind === "unauthorized") void session.refresh();
+			if (result === "unauthorized") void session.refresh();
 			setEnterError(t("scoreboardFailed"));
 		} finally {
 			enteringRef.current = false;
