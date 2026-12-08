@@ -91,6 +91,7 @@ Depends on: §5
   - 紀錄：根目錄 tsc、核心與後端 typecheck 皆 exit 0；雙鎖前端 lint 0 errors／3 warnings（與 1.1 相同）
 - [x] 6.2 驗收（指令）：雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball test` 三個 workspace 全綠；前端為 1.1 的 ＋1 檔／＋12 個 it、後端與核心與 1.1 完全相同
   - 紀錄：雙鎖全綠；前端 258 檔／1601 測試（1.1 為 257／1589，＋1 檔／＋12 it）、後端 29／244、核心 13／36（與 1.1 相同）
+  - verify 第 1 輪後預期：`remote-slot-entry.test.ts` 新增 1 個 it（regression guard），前端改為 258 檔／1602 測試（＋1 檔／＋13 it）；該檔單檔 7 passed、`scoreboard-binding.test.ts` 單檔 40 passed。全套由 coordinator 於 6.6 前複驗
 - [x] 6.3 驗收（指令）：`git diff main --stat -- nextjs-pickball hono-pickball packages` ⊆ proposal Impact＋design「既有測試檔變動清單」；`git diff main --stat -- hono-pickball packages nextjs-pickball/messages openspec/specs openspec/schemas docs pnpm-lock.yaml '**/package.json' nextjs-pickball/playwright.config.ts` 無輸出；test-plan「指令驗收」五項通過
   - 紀錄：`git diff main --stat -- nextjs-pickball hono-pickball packages` 共 8 檔，皆在 proposal Impact＋既有測試檔變動清單內；禁改路徑清單 diff 無輸出；指令驗收五項通過（兩個 MODIFIED 區塊各恰一行不同；後端與核心、翻譯檔無 diff；14 個新 it／test 名稱 `git grep -cF` 各 1；`--list` 1122）
 - [x] 6.4 驗收（指令）：先停 dev server、清 `.next`，雙鎖前端 build 成功且路由表的 ●／ƒ 與 `main` 相同。build 後清 `.next`

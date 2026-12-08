@@ -44,7 +44,7 @@ python3 /Users/m2_24gb/Desktop/project/mini4wd/app/scripts/heavy.py --label next
   - `pnpm --dir …/nextjs-pickball exec playwright test --list`：**1058 tests in 53 files**
   - `DO_NOT_TRACK=1 openspec validate align-setup-slot-with-round --strict`：valid、0 issue
   - 各 ADDED Requirement 本文長度：match-stage 437、round-lifecycle 492（皆 ≤ 500）；兩條 MODIFIED 為主 spec 區塊的複本，各只改一句
-- **完成後預期值**（相對於 1.1 的實測值，供 §6 對照）：前端 **＋1 檔／＋12 個 it**、後端與核心不變；`--list` **＋6**（propose 時推算前兩個 change 合併後為 1111；1.1 實測為 1116，故本 change 完成後應為 **1122 tests in 53 files**）；前端完成後應為 **258 檔／1601 測試**；lint errors／warnings 不變。
+- **完成後預期值**（相對於 1.1 的實測值，供 §6 對照）：前端 **＋1 檔／＋12 個 it**、後端與核心不變；`--list` **＋6**（propose 時推算前兩個 change 合併後為 1111；1.1 實測為 1116，故本 change 完成後應為 **1122 tests in 53 files**）；前端完成後應為 **258 檔／1601 測試**；lint errors／warnings 不變。verify 第 1 輪在 `remote-slot-entry.test.ts` 新增 1 個 it（regression guard），前端預期改為 **258 檔／1602 測試**（＋1 檔／＋13 個 it），`--list` 不變（1122）。
 - **Initial commit hash**: `a2b514a0898f0e800c2b3393073492a461802234`（實際分支起點，已含前兩個 change 的合併與封存；propose 時的 `main` HEAD 為 `2d891585d89f75702e4652d38b35142d77118367`）
 - **Worktree path** (absolute): `/Users/m2_24gb/Desktop/project/nextjs-pickball`（主 repo，非 linked worktree）
 
