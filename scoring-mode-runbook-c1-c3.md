@@ -13,8 +13,8 @@
 | 項目 | 值 |
 |---|---|
 | 開工 | **已開工**：使用者 2026-12-08 以 /goal 明示「照以下順序 add-rally-scoring-mode → add-round-scoring-mode → align-setup-slot-with-round，每個都要等前一個合併封存後才能 apply」 |
-| 已完成 | C1 `add-rally-scoring-mode`（2026-12-08 合併 `904b05bb`、封存 `e0bc68e1`） |
-| 進行中 | C2 `add-round-scoring-mode`：準備開分支 |
+| 已完成 | C1 `add-rally-scoring-mode`（2026-12-08 合併 `904b05bb`、封存 `e0bc68e1`）；C2 `add-round-scoring-mode`（2026-12-08 合併 `1eca4877`、封存 `2d1200cd`） |
+| 進行中 | C3 `align-setup-slot-with-round`：準備開分支 |
 | push | 全程不 push，停在 push 前交給使用者 |
 | E2E 時機 | 沿用 2026-12-05 指示：E2E 只在合併前跑一次全瀏覽器 gate，實作期間不跑 |
 
@@ -74,6 +74,17 @@
 - 合併 `904b05bb` → 複驗同上全過 → 封存（scoreboard ＋8／~4、scoreboard-recording ~1），strict 封存前後 0 ERROR／161 WARNING、兩主 spec 無重複 → 術語表「C1 追加」三項 → `e0bc68e1`、刪分支。
 - C2 起點基線：前端 257／1564、後端 29／242、核心 13／36；`--list` 1095（C2 environment 寫的 →1111 是以 1090 為底，leader 在 §1 依實測重算）。
 
+### C2 `add-round-scoring-mode`（2026-12-08 完成）
+
+- 分支起點 `main@95150c85`；opus leader 32 個 commit（到 `bc508afb`），Final ⚠️ APPROVED WITH MINORS（無 Critical／Important）。
+- coordinator 獨立驗證：tsc 三段 exit 0、lint 0／3、前端 257／1587→（verify 後）1589、後端 29／244、核心 13／36、build 路由表不變。
+- verify：第 1 輪 0／1／4（W1 setScoringMode 不配碼缺 pickball-core delta → 補 MODIFIED；S1 補兩個 regression guard 等）→ 第 2 輪 0／2／2（三個 ADDED Scenario 與主 spec 重名 → 改名；主 spec「七個操作」→ round-lifecycle、user-data-sync 補 MODIFIED）→ 第 3 輪 0／0／1（MODIFIED 漏帶區塊尾 `---` → coordinator 補回）；收斂。修正輪在 /tmp 複本模擬封存確認 161 WARNING、無重複。
+- gate（HEAD `fe6070b8`）：五個瀏覽器 project 共同失敗 `player-stats.spec.ts:543`（逐字比對回合儲存，種子缺 `scoringMode` 被正規化回寫）→ `c15700bc` 只補該 fixture，重跑 40／40；mobile-chrome `route-view-transition.spec.ts:79` 偶發，分支與 main 隔離各 30／30，判定環境性。其餘全過（webkit／mobile-safari 分 4 片）。
+- preview（:8796）：7 條路徑 200；落地得分產生本輪 → 計分板「本輪落地 11 分制」→ 打兩球 → 回對戰頁計分方式鎖定並顯示原因；console 0 錯誤。
+- 合併 `1eca4877` → 複驗全過 → 封存（＋10／~5，含 pickball-core、user-data-sync 各 ~1）→ strict 前後 0／161、五份主 spec 無重複 → 術語表「C2 追加」→ `2d1200cd`、刪分支。
+- 交給使用者：`packages/pickball-core/CLAUDE.md:46` 的錯誤碼例外描述與新的 pickball-core 主 spec 不一致（未改，待使用者決定）。
+- C3 起點基線：前端 257／1589、後端 29／244、核心 13／36；`--list` 1116。
+
 ## 後續候選（不在本批範圍）
 
 - 已開著的計分板頁不會隨本輪設定自動更新；不經對戰頁入口（瀏覽器下一頁、直接輸入網址）不會對齊（C3 proposal「已知限制」）。
@@ -84,3 +95,5 @@
 
 28. **`/tmp/heavy-lock.sh` 重開機後消失**（2026-12-08）：開工前 `ls /tmp/lock-fast.sh /tmp/heavy-lock.sh`，缺了就依記憶重建（mkdir 鎖 `/tmp/heavy-compute.lock`，owner／note／since 三檔，`acquire`／`release`／`status`，超過 2 小時視為過期）。
 29. **WebKit 系 project 超過約 64 條要改分 4 片**（2026-12-08 C1）：C1 加測試後 webkit、mobile-safari 各 189 條，分 3 片時第 3 片 63 條的 `visual-export.spec.ts` 出現 `page.goto` 逾時，單獨跑該檔全過；改分 4 片全過。`/tmp/c-gate.sh` 之後的 webkit／mobile-safari 一律分 4 片；單片重跑用 `WARM=1 /tmp/c-one.sh <name> <run> --project=<p> --shard=<i>/4`。背景同時跑多片會把 load 推到 100 以上並被記憶體不足停掉，改前景逐片跑。
+30. **E2E 種子缺新欄位時，逐字比對儲存內容的測試會失敗**（2026-12-08 C2）：`player-stats.spec.ts`「瀏覽統計頁不改動任何持久化資料」要求種子已是 schema 正規化形狀；schema 新增帶預設值的欄位後，hydrate 回寫會補上欄位。新增 schema 欄位的 change 要在 design 列出這類 fixture（`grep -rn "逐字相同" tests/e2e`）。
+31. **preview 的埠可能被別的專案佔用**（2026-12-08 C2）：:8790 曾被 family-location 的 mock server 佔住，curl 照樣回 200 而誤判。啟動 preview 前先 `lsof -i :<port>`，並以頁面內容（如 `curl … | grep -c 計分方式`）確認打到的是本專案；改用 :8796。
