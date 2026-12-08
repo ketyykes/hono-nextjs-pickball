@@ -130,10 +130,14 @@ Depends on: §6
 
 Depends on: §7, §8
 
-- [ ] 9.1 驗收（指令）：根目錄 tsc、核心與後端 `typecheck` 皆 exit 0；雙鎖前端 lint 的 errors／warnings 與 1.1 相同
-- [ ] 9.2 驗收（指令）：雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball test` 三個 workspace 全綠；前端為 1.1 的 ＋0 檔／＋23 個 it、後端 ＋0 檔／＋2 個 it、核心與 1.1 完全相同（預期 257／1587、29／244、13／36）
-- [ ] 9.3 驗收（指令）：`git diff main --stat -- nextjs-pickball hono-pickball packages` ⊆ proposal Impact＋design「既有測試檔變動清單」；`git diff main --stat -- hono-pickball/src openspec/specs openspec/schemas docs pnpm-lock.yaml '**/package.json' nextjs-pickball/playwright.config.ts packages/pickball-core/src/api` 無輸出；test-plan「指令驗收」五項通過
-- [ ] 9.4 驗收（指令）：先停 dev server、清 `.next`，雙鎖前端 build 成功且路由表的 ●／ƒ 與 `main` 相同；雙鎖後端 build（`wrangler deploy --dry-run`）成功。build 後清 `.next`
+- [x] 9.1 驗收（指令）：根目錄 tsc、核心與後端 `typecheck` 皆 exit 0；雙鎖前端 lint 的 errors／warnings 與 1.1 相同
+  - 紀錄（HEAD `c1565b5c`）：`pnpm -r exec tsc --noEmit` exit 0、核心 `typecheck` exit 0、後端 `typecheck` exit 0；雙鎖前端 lint **0 errors／3 warnings**（與 1.1 相同）
+- [x] 9.2 驗收（指令）：雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball test` 三個 workspace 全綠；前端為 1.1 的 ＋0 檔／＋23 個 it、後端 ＋0 檔／＋2 個 it、核心與 1.1 完全相同（預期 257／1587、29／244、13／36）
+  - 紀錄（HEAD `c1565b5c`）：前端 **257 檔／1587**、後端 **29 檔／244**、核心 **13 檔／36**，全綠、無 EPERM；與 environment 預期值完全一致（前端 ＋0／＋23、後端 ＋0／＋2、核心不變）
+- [x] 9.3 驗收（指令）：`git diff main --stat -- nextjs-pickball hono-pickball packages` ⊆ proposal Impact＋design「既有測試檔變動清單」；`git diff main --stat -- hono-pickball/src openspec/specs openspec/schemas docs pnpm-lock.yaml '**/package.json' nextjs-pickball/playwright.config.ts packages/pickball-core/src/api` 無輸出；test-plan「指令驗收」五項通過
+  - 紀錄：禁區路徑 diff 無輸出；`nextjs-pickball hono-pickball packages` 變動 38 檔，皆在 proposal Impact＋design「既有測試檔變動清單」（含 apply 追記）內；補一行的 fixture 檔 `git diff -U0` 皆只有一行 `+scoringMode: "sideOut",`；`i18n/` 只有 `core-error-messages.test.ts` 的 fixture 一行；`core-error-codes.test.ts` 綠（28 碼不變，`setScoringMode` 無 errorCode）；delta spec 42 個驗收錨點在對應檔各恰 1 處；`--list` **1116 tests in 53 files**
+- [x] 9.4 驗收（指令）：先停 dev server、清 `.next`，雙鎖前端 build 成功且路由表的 ●／ƒ 與 `main` 相同；雙鎖後端 build（`wrangler deploy --dry-run`）成功。build 後清 `.next`
+  - 紀錄：dev server 未啟動（`lsof -i :3005 -i :8787` 無輸出），清 `.next` 後雙鎖前端 build exit 0、後端 build（`tsc --noEmit && wrangler deploy --dry-run`）exit 0；以 APFS 複本 `/tmp/pickball-red` checkout `95150c85` 雙鎖 build 取得 `main` 路由表，兩者 14 行 ●／ƒ 完全相同（`diff` 無輸出）；build 後清 `.next`，`next-env.d.ts` 無變動
 - [ ] 9.5 驗收（指令）：`DO_NOT_TRACK=1 openspec validate add-round-scoring-mode --strict` 通過；各 ADDED Requirement 本文 ≤ 500；Stage 1、Stage 2 各組結論與 Final 結論記於本 task；本檔勾選數與 `git log main..HEAD` 對得上；commit 本檔（`chore:`）
 - [ ] 9.6 E2E 驗收（合併前 gate，coordinator）：verify 收斂後的最新 HEAD，清殘留 process、清 `.next`、雙鎖、預熱後執行全瀏覽器 gate 全綠；特別確認 8.1 的五個 test 與既有的 `scoreboard-binding.spec.ts`、`match-stage.spec.ts`、`i18n` project 在各 project 通過。失敗不得自行判定為雜訊：隔離重跑 → 看負載 → 以 APFS 複本對照 `main`。數字記入本 task
 - [ ] 9.7 preview（coordinator）：最終 HEAD 清 `.next` 後以 workerd preview 檢查 `/matchmaker`、`/en/matchmaker` 皆 200；選「落地得分」產生本輪、進計分板打兩球、返回對戰頁，計分方式為鎖定狀態。結果記入本 task

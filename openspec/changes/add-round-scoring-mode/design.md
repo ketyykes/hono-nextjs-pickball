@@ -147,6 +147,7 @@ propose 實測（2026-12-08，`/tmp` APFS 複本，只加 `RoundSchema.scoringMo
 - `components/matchmaker/RoundControls.en.test.tsx`（`29ffb60e`）：既有 it「英文語系下本輪設定的群組標籤、選項與操作按鈕為英文」的 radiogroup 名稱清單插入 `en.matchStage.controls.scoringMode`（位於目標分數與計時之間，依 spec「在目標分數之後」），計時群組索引由 `groups[2]` 改為 `groups[3]`；`buildProps` 補替身。這是本 change 唯一一處改動既有斷言內容（非補一行）的地方，原因是元件多了一個 radiogroup。
 - 頁面測試（`app/[locale]/matchmaker/page.errors.test.tsx` 等）不需補替身，未改動。
 - `hooks/useRemoteRoundStore.test.tsx`：4.4 GREEN（`6e8edbd9`）為 4.3 新增的雲端 it 補上 `onPutEcho(3)` 路由註冊（afterEach 的未預期請求檢查所需），RED 的失敗原因（`store.setScoringMode is not a function`）不受影響。
+- `tests/e2e/specs/scoreboard-binding.spec.ts`（D 組，`4eff364a`）：檔內既有 helper `seedMatchSlot` 的 overrides 加選填 `scoringMode?: "sideOut" | "rally"`；帶 `"rally"` 時種入 `serverNumber: 1`、`isFirstServiceOfGame: false` 並寫入 `scoringMode`，未帶時種入的物件與原本逐欄相同，既有 test 不受影響。起因是 Stage 2 指出以第二段 `addInitScript` 改寫同一槽依賴未定義的執行順序。
 
 ## Risks / Trade-offs
 
