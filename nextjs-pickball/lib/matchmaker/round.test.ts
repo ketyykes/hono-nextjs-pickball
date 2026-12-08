@@ -17,6 +17,7 @@ import {
 	SWAP_MATCH_PLAYER_FAILURE_CODE,
 	VALIDATE_SCORE_FAILURE_CODE,
 } from "@pickball/core/matchmaker/round";
+import * as roundModule from "@pickball/core/matchmaker/round";
 import { fullMatchKey, opponentKeys, teammateKeys } from "@pickball/core/matchmaker/duplication";
 import { appendHistoryEntry, MatchHistoryEntrySchema } from "@pickball/core/matchmaker/history";
 import { roundRating } from "@pickball/core/matchmaker/rating-math";
@@ -875,6 +876,56 @@ describe("setTargetScore", () => {
 			expect(rejected.message).toContain("目標分數");
 			expect(lockedRound).toEqual(lockedRoundSnapshot);
 		}
+	});
+});
+
+describe("setScoringMode", () => {
+	// setScoringMode 在 GREEN 前尚未匯出，以 import * 取用後轉型，避免 tsc 在 RED 時失敗。
+	const setScoringMode = (roundModule as unknown as {
+		setScoringMode: (
+			round: Round,
+			scoringMode: "sideOut" | "rally",
+		) => { ok: boolean; round?: Round; code?: string; message?: string };
+	}).setScoringMode;
+
+	it("所有場次皆為 pending 時可改計分方式，已有場次離開 pending 時拒絕", () => {
+		const pendingRound = makeRound({
+			matches: [makeRoundMatch({ id: "m-1" }), makeRoundMatch({ id: "m-2", courtNumber: 2 })],
+		});
+		const pendingRoundSnapshot = structuredClone(pendingRound);
+
+		const changed = setScoringMode(pendingRound, "rally");
+
+		expect(changed.ok).toBe(true);
+		expect(changed.round).toMatchObject({ scoringMode: "rally" });
+		// 其餘欄位不變：把 scoringMode 改回原值後應與原回合完全相等。
+		expect({ ...changed.round, scoringMode: pendingRound.scoringMode }).toStrictEqual(pendingRound);
+		expect(pendingRound).toEqual(pendingRoundSnapshot);
+
+		const lockedRound = makeRound({
+			matches: [makeRoundMatch({ id: "m-1" }), makeCompletedRoundMatch({ id: "m-2", courtNumber: 2 })],
+		});
+		const lockedRoundSnapshot = structuredClone(lockedRound);
+
+		const rejected = setScoringMode(lockedRound, "rally");
+
+		expect(rejected.ok).toBe(false);
+		expect(rejected.code).toBe("scoring-started");
+		expect(lockedRound).toEqual(lockedRoundSnapshot);
+	});
+
+	it("setScoringMode 的失敗結果不帶 errorCode", () => {
+		const scoringRound = makeRound({
+			matches: [makeRoundMatch({ id: "m-1", status: "scoring" })],
+		});
+
+		const rejected = setScoringMode(scoringRound, "rally");
+
+		expect(rejected.ok).toBe(false);
+		expect(typeof rejected.message).toBe("string");
+		expect(rejected.message?.length).toBeGreaterThan(0);
+		expect(Object.keys(rejected)).not.toContain("errorCode");
+		expect(Object.keys(rejected)).not.toContain("errorParams");
 	});
 });
 
