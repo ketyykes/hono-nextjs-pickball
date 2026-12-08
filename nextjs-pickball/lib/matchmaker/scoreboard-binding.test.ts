@@ -115,6 +115,20 @@ describe("scoreboard-binding", () => {
 		expect(seed.courtNumber).toBe(3);
 	});
 
+	it("seed 帶入該輪的計分方式", () => {
+		const match = makeMatch();
+
+		const rallySeed = buildMatchSlotSeed(makeRound({ scoringMode: "rally" }), match, []);
+		expect(rallySeed.scoringMode).toBe("rally");
+		expect(rallySeed.serverNumber).toBe(1);
+		expect(rallySeed.isFirstServiceOfGame).toBe(false);
+
+		const sideOutSeed = buildMatchSlotSeed(makeRound({ scoringMode: "sideOut" }), match, []);
+		expect(sideOutSeed.scoringMode).toBe("sideOut");
+		expect(sideOutSeed.serverNumber).toBe(2);
+		expect(sideOutSeed.isFirstServiceOfGame).toBe(true);
+	});
+
 	it("多場次時 seed 取該場自己的場地編號，而非回合的第一場", () => {
 		// fixture 需有多場：若 round.matches 為空陣列，「誤取 round.matches[0]」的
 		// mutation 只是因為讀到 undefined 才轉紅，並非真的分辨得出「該場」與「第一場」。

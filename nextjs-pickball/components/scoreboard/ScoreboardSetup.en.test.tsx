@@ -91,4 +91,14 @@ describe("ScoreboardSetup 英文語系", () => {
 		const select = screen.getByRole("combobox", { name: "Scoring" });
 		expect(select.textContent).toContain("Side-out");
 	});
+
+	it("英文綁定落地得分制的唯讀文字為 Round: rally to", () => {
+		setTestLocale("en");
+		render(
+			<ScoreboardSetup
+				{...buildProps({ matchId: "m1", courtNumber: 2, scoringMode: "rally", targetScore: 15 })}
+			/>,
+		);
+		expect(screen.getByText("Round: rally to 15")).toBeTruthy();
+	});
 });
