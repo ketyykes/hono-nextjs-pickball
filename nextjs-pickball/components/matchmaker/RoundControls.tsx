@@ -84,7 +84,7 @@ export interface RoundControlsProps {
 	startTimer: () => StartTimerResult;
 }
 
-// 本輪設定控制項：對戰方式、場地數、目標分數、計時、計分方式，以及「產生本輪對戰」操作入口。
+// 本輪設定控制項：對戰方式、場地數、目標分數、計分方式、計時，以及「產生本輪對戰」操作入口。
 // settings／onSettingsChange／round／onGenerate 由父層以 props 傳入並在此處呼叫回去，
 // 本元件不持有任何 store，場地數的夾值與邊界判定一律委派
 // lib/matchmaker/round-settings.ts。
@@ -335,7 +335,9 @@ export function RoundControls({
 						</Button>
 					))}
 				</div>
-				{locked && <p className="text-xs text-muted-foreground">{t("scoringModeLocked")}</p>}
+				{/* 鎖定與否重用同一個 locked 布林值，但顯示的原因 MUST 是計分方式自己的
+					    scoringModeLocked，否則會顯示成「目標分數」的原因而誤導使用者。 */}
+					{locked && <p className="text-xs text-muted-foreground">{t("scoringModeLocked")}</p>}
 			</div>
 
 			<div className="flex flex-col gap-1">
