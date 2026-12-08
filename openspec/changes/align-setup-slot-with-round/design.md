@@ -192,3 +192,12 @@ export async function ensureRemoteMatchSlot(
 - 單檔測試：`remote-slot-entry.test.ts` 6→7 passed、`scoreboard-binding.test.ts` 40 passed；前端單元測試預期由 258／1601 改為 **258／1602**（environment.md、tasks 6.2 已註記）。
 - 審查：S1／S5 Spec Reviewer（sonnet）APPROVED；S2～S4 Stage 1（sonnet）APPROVED，建議在 test-plan 補記「補入的斷言屬 regression guard」，已補；Stage 2（opus）APPROVED，Minor 兩項未處理：新 it 內兩段分支同在一個 it（同檔既有多段寫法的前例）、第二段的 `fetchRemoteSlot.mockClear()` 之後未對其斷言（無害）。
 - 封存模擬（`/tmp` 複本執行 `openspec archive --yes`，模擬後已刪）：`validate --specs --strict` 0 ERROR／161 WARNING（與封存前相同）；`match-stage`、`round-lifecycle` 以 python 計數無重複標題；主 spec 不再含「已有條目時不覆蓋的規則不變」。
+
+### 第 2 輪
+
+結果 0 CRITICAL／0 WARNING／2 SUGGESTION（coordinator 直接修正）。
+
+| 編號 | 等級 | 原文摘要 | 處置 |
+|---|---|---|---|
+| S1 | SUGGESTION | `overview.md:7` 的 Size 仍寫「1 條一句話的修改」，第 1 輪 S1 後已是 3 條 MODIFIED | 修正：改為「修改 3 條（match-stage 2 條、round-lifecycle 1 條），各只改一句」 |
+| S2 | SUGGESTION | `nextjs-pickball/CLAUDE.md:119` 的新敘述讓人以為 `unauthorized` 不顯示錯誤，且未提 GET 讀回 `data: null` 仍導向 | 修正：改為「`ready`（含 GET 讀回分槽已不存在）才導向；`unauthorized` 時 `refresh()` 並顯示錯誤，`failed`（含 GET 失敗）顯示錯誤，兩者皆不導向」 |

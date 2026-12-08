@@ -4,7 +4,7 @@
 
 主持人點進某場計分板但一球未打，回對戰頁改了本輪的目標分數或計分方式，再進同一場時改為採用新的設定。已開打的場次不受影響。依賴 `add-round-scoring-mode`，須在它合併封存後才開始。
 
-**Size**: small — 2 個 capability 各 1 條新增、1 條一句話的修改；只動前端 3 個產品檔，tasks 約 20 項。
+**Size**: small — 2 個 capability 各 1 條新增；修改 3 條（match-stage 2 條、round-lifecycle 1 條），各只改一句；只動前端 3 個產品檔，tasks 約 20 項。
 **Frontend involved**: yes — 沒有新畫面或新文案，只有進入計分板後看到的設定值不同；雲端對齊失敗時顯示既有的錯誤提示。
 **DB schema touched**: no
 **Data migration**: no
