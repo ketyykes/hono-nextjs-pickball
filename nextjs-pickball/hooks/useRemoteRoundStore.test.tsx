@@ -700,13 +700,10 @@ describe("useRemoteRoundStore", () => {
 		const players = makePlayers(4);
 		const round = buildRound(players, "doubles", 1);
 		const { result } = await mountSynced(round, 2, [], { players });
-		// store 尚無 setScoringMode 時以轉型取用，執行期才會失敗而非型別錯誤。
-		const store = result.current as unknown as {
-			setScoringMode: (mode: "sideOut" | "rally") => { ok: boolean };
-		};
+		onPutEcho(3);
 
 		act(() => {
-			store.setScoringMode("rally");
+			result.current.setScoringMode("rally");
 		});
 
 		expect(result.current.round?.scoringMode).toBe("rally");

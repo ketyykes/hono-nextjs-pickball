@@ -6,6 +6,7 @@ import {
 	createRound,
 	resetIncompleteMatches as resetIncompleteMatchesPure,
 	setTargetScore as setTargetScorePure,
+	setScoringMode as setScoringModePure,
 	setTimerDuration as setTimerDurationPure,
 	startTimer as startTimerPure,
 	submitScore as submitScorePure,
@@ -13,6 +14,7 @@ import {
 	ROUND_FAILURE_CODE,
 	SUBMIT_SCORE_FAILURE_CODE,
 	SET_TARGET_SCORE_FAILURE_CODE,
+	SET_SCORING_MODE_FAILURE_CODE,
 	SET_TIMER_DURATION_FAILURE_CODE,
 	START_TIMER_FAILURE_CODE,
 	SWAP_MATCH_PLAYER_FAILURE_CODE,
@@ -22,6 +24,7 @@ import type {
 	CreateRoundResult,
 	ResetIncompleteMatchesResult,
 	SetTargetScoreResult,
+	SetScoringModeResult,
 	SetTimerDurationResult,
 	StartTimerResult,
 	SubmitScoreResult,
@@ -30,6 +33,7 @@ import type {
 import type { MatchHistoryEntry } from "@pickball/core/matchmaker/history";
 import type {
 	Round,
+	RoundScoringMode,
 	RoundTargetScore,
 	RoundTimerDurationMinutes,
 } from "@pickball/core/matchmaker/round-types";
@@ -489,6 +493,26 @@ export function useRemoteRoundStore({
 		return result;
 	}
 
+	function setScoringMode(scoringMode: RoundScoringMode): SetScoringModeResult {
+		const current = roundRef.current;
+		if (notReady() || current === null) {
+			return {
+				ok: false,
+				code: SET_SCORING_MODE_FAILURE_CODE.SCORING_STARTED,
+				messageKey: current === null && !notReady() ? "noActiveRound" : "cloudNotReady",
+			};
+		}
+		const result = setScoringModePure(current, scoringMode);
+		if (result.ok) {
+			commit(result.round, (round) => {
+				if (round === null) return null;
+				const applied = setScoringModePure(round, scoringMode);
+				return applied.ok ? { round: applied.round } : null;
+			});
+		}
+		return result;
+	}
+
 	function setTimerDuration(durationMinutes: RoundTimerDurationMinutes | null): SetTimerDurationResult {
 		const current = roundRef.current;
 		if (notReady() || current === null) {
@@ -571,6 +595,7 @@ export function useRemoteRoundStore({
 		resetIncompleteMatches,
 		submitScore,
 		setTargetScore,
+		setScoringMode,
 		setTimerDuration,
 		startTimer,
 		swapMatchPlayer,

@@ -16,6 +16,7 @@ import type {
 	ResetIncompleteMatchesResult,
 	SubmitScoreResult,
 	SetTargetScoreResult,
+	SetScoringModeResult,
 	SetTimerDurationResult,
 	StartTimerResult,
 	SwapMatchPlayerResult,
@@ -433,15 +434,10 @@ describe("useRoundStore", () => {
 	it("setScoringMode 成功時更新回合，沒有回合時回傳 noActiveRound", () => {
 		const players: Player[] = [makePlayer({ id: "p1" }), makePlayer({ id: "p2" })];
 		const { result } = renderHook(() => useRoundStore({ players, updatePlayer: vi.fn() }));
-		// store 尚無 setScoringMode 時以轉型取用，執行期才會失敗而非型別錯誤。
-		type ScoringModeOutcome = { ok: boolean; messageKey?: string };
-		type WithScoringMode = { setScoringMode: (mode: "sideOut" | "rally") => ScoringModeOutcome };
-		const callSetScoringMode = (mode: "sideOut" | "rally"): ScoringModeOutcome =>
-			(result.current as unknown as WithScoringMode).setScoringMode(mode);
 
-		let noRoundOutcome: ScoringModeOutcome | undefined;
+		let noRoundOutcome: SetScoringModeResult | undefined;
 		act(() => {
-			noRoundOutcome = callSetScoringMode("rally");
+			noRoundOutcome = result.current.setScoringMode("rally");
 		});
 		expect(noRoundOutcome).toMatchObject({ ok: false, messageKey: "noActiveRound" });
 		expect(noRoundOutcome).not.toHaveProperty("message");
@@ -449,9 +445,9 @@ describe("useRoundStore", () => {
 		act(() => {
 			result.current.generateRound({ format: "singles", courtCount: 1 });
 		});
-		let successOutcome: ScoringModeOutcome | undefined;
+		let successOutcome: SetScoringModeResult | undefined;
 		act(() => {
-			successOutcome = callSetScoringMode("rally");
+			successOutcome = result.current.setScoringMode("rally");
 		});
 		expect(successOutcome?.ok).toBe(true);
 		expect(result.current.round?.scoringMode).toBe("rally");
