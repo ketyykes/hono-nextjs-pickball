@@ -14,6 +14,14 @@ const round = { id: "round-1" } as unknown as Round;
 
 let visibility: "visible" | "hidden" = "visible";
 
+// 斷言中途失敗時也要移除監聽，避免殘留到後面的 it
+const cleanups: Array<() => void> = [];
+
+function track(unsubscribe: () => void): () => void {
+	cleanups.push(unsubscribe);
+	return unsubscribe;
+}
+
 function setVisibility(next: "visible" | "hidden"): void {
 	visibility = next;
 	Object.defineProperty(document, "visibilityState", {
@@ -23,6 +31,9 @@ function setVisibility(next: "visible" | "hidden"): void {
 }
 
 afterEach(() => {
+	for (const cleanup of cleanups.splice(0)) {
+		cleanup();
+	}
 	Reflect.deleteProperty(document, "visibilityState");
 	visibility = "visible";
 	vi.mocked(fetchRemoteRound).mockReset();
@@ -41,7 +52,7 @@ function buildHandlers() {
 describe("subscribePageRevisit", () => {
 	it("頁面重新可見或取得焦點時通知重讀，隱藏或取消訂閱後不通知", () => {
 		const onRevisit = vi.fn();
-		const unsubscribe = subscribePageRevisit(onRevisit, { watchLocalRound: false });
+		const unsubscribe = track(subscribePageRevisit(onRevisit, { watchLocalRound: false }));
 
 		setVisibility("visible");
 		document.dispatchEvent(new Event("visibilitychange"));
@@ -61,7 +72,7 @@ describe("subscribePageRevisit", () => {
 
 	it("只在監看本機回合時回應回合 key 的 storage 事件", () => {
 		const watching = vi.fn();
-		const unsubscribeWatching = subscribePageRevisit(watching, { watchLocalRound: true });
+		const unsubscribeWatching = track(subscribePageRevisit(watching, { watchLocalRound: true }));
 		window.dispatchEvent(new StorageEvent("storage", { key: "matchmaker:round:v1" }));
 		expect(watching).toHaveBeenCalledTimes(1);
 		window.dispatchEvent(new StorageEvent("storage", { key: "scoreboard:matches:v1" }));
@@ -69,7 +80,9 @@ describe("subscribePageRevisit", () => {
 		unsubscribeWatching();
 
 		const notWatching = vi.fn();
-		const unsubscribeNotWatching = subscribePageRevisit(notWatching, { watchLocalRound: false });
+		const unsubscribeNotWatching = track(
+			subscribePageRevisit(notWatching, { watchLocalRound: false }),
+		);
 		window.dispatchEvent(new StorageEvent("storage", { key: "matchmaker:round:v1" }));
 		window.dispatchEvent(new StorageEvent("storage", { key: "scoreboard:matches:v1" }));
 		expect(notWatching).toHaveBeenCalledTimes(0);
@@ -125,17 +138,22 @@ describe("createRemoteRoundReader", () => {
 		vi.mocked(fetchRemoteRound).mockResolvedValueOnce({ kind: "failed" });
 		reader.read();
 		await flush();
+		vi.mocked(fetchRemoteRound).mockResolvedValueOnce({ kind: "rejected", status: 500 });
+		reader.read();
+		await flush();
 		vi.mocked(fetchRemoteRound).mockRejectedValueOnce(new Error("network"));
 		reader.read();
 		await flush();
 		expect(handlers.onRound).toHaveBeenCalledTimes(1);
 		expect(handlers.onUnauthorized).not.toHaveBeenCalled();
+		expect(fetchRemoteRound).toHaveBeenCalledTimes(6);
 
 		vi.mocked(fetchRemoteRound).mockResolvedValueOnce({ kind: "unauthorized" });
 		reader.read();
 		await flush();
 		expect(handlers.onUnauthorized).toHaveBeenCalledTimes(1);
 		expect(handlers.onRound).toHaveBeenCalledTimes(1);
+		expect(fetchRemoteRound).toHaveBeenCalledTimes(7);
 		reader.dispose();
 	});
 
