@@ -129,7 +129,7 @@
 
 ### Decision D9: 封存後的 spec 警告數
 
-本 change 的八條 ADDED Requirement 本文皆 ≤ 500 字（propose 量測：318、354、295、176、172、316、174、163）；兩條 MODIFIED 的原文本來就超過 500（修改後 638、814），封存後 `openspec validate --specs --strict` 的 WARNING 數 MUST 不多於封存前。
+本 change 的八條 ADDED Requirement 本文皆 ≤ 500 字（propose 量測：318、354、295、176、172、316、174、163）；兩條 MODIFIED 的原文本來就超過 500（修改後 652、814；以 openspec validator 的本文擷取規則量測），封存後 `openspec validate --specs --strict` 的 WARNING 數 MUST 不多於封存前。
 
 ## 新增翻譯用語
 
