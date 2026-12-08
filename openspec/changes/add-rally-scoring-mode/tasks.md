@@ -1,0 +1,107 @@
+# Tasks: add-rally-scoring-mode
+
+> **TDD 分層**（design D8）：標「真紅燈」的 it 寫完後先在 shell 執行並看到失敗（失敗原因須為行為差異，不是語法或型別錯誤），記下失敗的 it 名稱與 failed／passed 數再 commit。同一個 RED task 內標「regression guard」的 it 加入即綠，照實寫。**SHALL NOT 以改斷言、暫時改實作再改回等 mutation 方式製造或宣稱紅燈**。
+>
+> **每個 commit 都必須 tsc exit 0**（主 repo 的 Stop hook 會擋）：RED 的寫法見各 task；RED 與其 GREEN 須在同一次派工內連續完成，不得停在紅燈。
+>
+> **實作期間不執行 E2E**（使用者指示）：leader 與所有 subagent 都不跑 `playwright test`，只做 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball exec playwright test --list` 載入檢查。E2E 由 coordinator 在合併前 gate 一次跑（9.6）。
+>
+> **重負載雙鎖**（全套 eslint、全套 vitest、build、dev server）：`/tmp/lock-fast.sh nextjspickball "<說明>"` → 取鎖後 `uptime` 確認 load < 20 →
+> `python3 /Users/m2_24gb/Desktop/project/mini4wd/app/scripts/heavy.py --label nextjspickball -- <指令>` → `/tmp/heavy-lock.sh release nextjspickball`。單檔或單目錄 vitest 不需鎖。
+>
+> **單檔測試**：前端 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball test --run <path>`；後端 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/hono-pickball test --run <path>`（`--run` 前不可加 `--`）。
+>
+> **標註**：`真紅燈`；`regression guard`；`E2E 驗收（合併前 gate）`；`驗收（指令）`。
+>
+> **範圍**：proposal Impact 與 design「既有測試檔變動清單」。不新增或升級任何相依、無 migration、不改 `playwright.config.ts`、不改 `openspec/specs/**`、禁止任何遠端 CF 操作、**不 push**。既有 it／test 的名稱與斷言除清單所列外一律不改。
+
+## 1. 對齊與查證（leader，不寫程式碼）
+
+- [ ] 1.1 驗收（指令）：確認分支為 `change/add-rally-scoring-mode`、工作樹乾淨；`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball install` 後 `git status --porcelain` 仍為空；確認 `/tmp/lock-fast.sh`、`/tmp/heavy-lock.sh` 存在（不存在則停下回報）；
+  雙鎖跑 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball test`（記錄三組檔數／測試數）、`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball -r exec tsc --noEmit`、核心與後端 `typecheck`、雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball lint`（errors／warnings）、`playwright test --list`（總數與各 project 數量）；
+  回填 environment.md Verification（含 `git rev-parse` 的完整起點 SHA）並 commit（`chore:`）
+- [ ] 1.2 驗收（指令）：**對齊 main 與重新查證**——
+  ① `git log --oneline <environment 的起點>..main` 若有新 commit，確認未動 proposal Impact 所列檔案與 `scoreboard`、`scoreboard-recording` 主 spec；有動到就停下回報 coordinator；
+  ② 逐列核對 design「Context」表的位置與現況；
+  ③ `git grep -n "isFirstServiceOfGame:" -- nextjs-pickball hono-pickball packages` 的檔案清單與 propose 時相同（`useScoreboardStore.test.tsx`、`rules.test.ts`、`storage.test.ts`、四個 E2E 檔、核心 `rules.ts`／`types.ts`），design「既有測試檔變動清單」的 5 處仍在原位；
+  ④ `DO_NOT_TRACK=1 openspec validate add-rally-scoring-mode --strict` valid。
+  任一項不符：停下回報 coordinator，不得自行改寫修法或 delta。結果記入 design.md Open Questions 並 commit（`docs:`）
+
+## 2. 核心：計分方式欄位與向後相容（A 組）
+
+Depends on: §1
+
+- [ ] 2.1 RED（真紅燈）：`nextjs-pickball/lib/scoreboard/storage.test.ts` 新增 it「舊版資料缺 scoringMode 時補為 sideOut 且不清除 key」「scoringMode 為未知值時 read 回 null 並清 key」。種子用未標型別的物件、斷言用 `toMatchObject({ scoringMode: "sideOut" })`（不讀 `result.scoringMode`，避免型別錯誤）。執行該檔：**預期 2 failed**，其餘綠。tsc exit 0。記錄後 commit（`test:`）
+- [ ] 2.2 GREEN：依 design D1、D3、D8，`packages/pickball-core/src/scoreboard/types.ts` 新增 `ScoringModeSchema`、`ScoringMode`、`ScoreboardStateSchema.scoringMode`（`.default("sideOut")`，附向後相容的註解）、`MatchSettings.scoringMode`、Action `SET_SCORING_MODE`；`reducer.ts` 的 `createInitialState` 帶入 `overrides.scoringMode ?? "sideOut"`、`settingsOf` 回傳 `scoringMode`（此時尚無落地得分的起手差異與 reducer case）；`nextjs-pickball/lib/scoreboard/rules.test.ts` 四處標了型別的物件與 `nextjs-pickball/hooks/useScoreboardStore.test.tsx` 的 `m1Seed` 補 `scoringMode: "sideOut"`（design「既有測試檔變動清單」，propose 實測 tsc 錯誤恰為這 5 處）。
+  驗收：2.1 的檔全綠；`lib/scoreboard/`、`hooks/useScoreboardStore.test.tsx` 全綠且既有 it 數量不減；根目錄 tsc、核心 `typecheck`、後端 `typecheck` exit 0。commit（`feat:`）
+- [ ] 2.3 REFACTOR：檢查 `types.ts` 新欄位的註解與同檔 `targetScore`／`matchId` 的向後相容註解寫法一致；無壞味道註記 skipped
+
+## 3. 核心：落地得分制的規則（A 組）
+
+Depends on: §2
+
+- [ ] 3.1 RED：`nextjs-pickball/lib/scoreboard/rules.test.ts` 新增 it「落地得分制：發球方贏球 +1 且續發」（regression guard）、「落地得分制：接發方贏球 +1 並取得發球權」（真紅燈）、「落地得分制：雙打連續失球都直接換發，發球員編號維持 1」（真紅燈）；`reducer.test.ts` 新增 it「落地得分制雙打起手為發球員 1 且沒有 0-0-2」（真紅燈）、「落地得分制：接發方取得致勝分時比賽結束」（真紅燈）。
+  執行兩檔：**預期 4 failed**（四個真紅燈），其餘綠。tsc exit 0。記錄後 commit（`test:`）
+- [ ] 3.2 GREEN：依 design D2，`rules.ts` 的 `applyRallyResult` 開頭加入落地得分制分支；`reducer.ts` 的 `createInitialState` 在落地得分制下一律 `serverNumber: 1`、`isFirstServiceOfGame: false`。既有 side-out 邏輯一行不改。
+  驗收：3.1 的兩檔全綠、既有 it 數量不減；tsc 三項 exit 0。commit（`feat:`）
+- [ ] 3.3 RED（regression guard）：`rules.test.ts` 新增 it「落地得分制：取得發球權後依該隊分數決定發球位置」，加入即綠；記錄後 commit（`test:`）
+- [ ] 3.4 GREEN：不需實作（3.3 為 regression guard，行為已由 3.2 與既有 `getServeSide` 提供）；註記 skipped
+- [ ] 3.5 REFACTOR：檢查 `applyRallyResult` 兩個分支的可讀性與註解（只寫「為什麼」）；無壞味道註記 skipped
+
+## 4. 核心：SET_SCORING_MODE 與鎖定（A 組）
+
+Depends on: §3
+
+- [ ] 4.1 RED：`reducer.test.ts` 新增 it「setup 階段可切換計分方式並重建起手狀態」（真紅燈）、「playing 與 finished 階段忽略 SET_SCORING_MODE」「綁定對戰場次時任何階段都忽略 SET_SCORING_MODE」「落地得分制下 Undo 與重置後仍為落地得分制」「變更比賽形式、先發球方或目標分數時保留計分方式」（後四個為 regression guard）。
+  執行該檔：**預期 1 failed**，其餘綠。tsc exit 0。記錄後 commit（`test:`）
+- [ ] 4.2 GREEN：依 design D3，`reducer.ts` 新增 `SET_SCORING_MODE` case（`status !== "setup" || matchId !== null` 時回傳原 state，否則以 `settingsOf` 重建）。
+  驗收：`lib/scoreboard/` 全綠；tsc 三項 exit 0。commit（`feat:`）
+- [ ] 4.3 REFACTOR：檢查三個 `SET_*` case 與新 case 的註解是否仍正確（例如「保留現有的模式與先發球隊設定」的敘述）；無壞味道註記 skipped
+
+## 5. 前端：設定列、發球指示與名稱行（B 組）
+
+Depends on: §4
+
+- [ ] 5.1 RED：新增 `nextjs-pickball/components/scoreboard/ScoreboardSetup.test.tsx`（it「未綁定時顯示計分方式下拉並在比賽開始後停用」真紅燈、「綁定對戰場次時不顯示計分方式下拉」regression guard）與 `TeamPanel.test.tsx`（it「落地得分制雙打的發球指示不顯示發球員編號」真紅燈、「發球得分制雙打的發球指示仍顯示發球員編號」regression guard、「落地得分制的名稱行顯示落地與目標分數」真紅燈、「發球得分制的名稱行維持只顯示目標分數」regression guard）；`ScoreboardSetup.en.test.tsx` 新增 it「英文計分方式下拉的名稱為 Scoring」（真紅燈）；`TeamPanel.en.test.tsx` 新增 it「英文落地得分制的名稱行顯示 Rally to 與目標分數」（真紅燈）。
+  新 props 以展開物件傳入（`<ScoreboardSetup {...props} />`），使 tsc 在 props 尚未宣告時仍為 exit 0；測試的渲染包裝比照同目錄 `*.en.test.tsx`。
+  執行四檔：**預期 5 failed**（五個真紅燈），其餘綠。tsc exit 0。記錄後 commit（`test:`）
+- [ ] 5.2 GREEN：依 design D4、D5、D7，同一個 commit 內：`messages/zh-TW.json` 與 `en.json` 新增四個 key；`ScoreboardSetup.tsx` 新增計分方式 Select 與 props；`Scoreboard.tsx` 傳入 `scoringMode` 並 dispatch `SET_SCORING_MODE`；`TeamPanel.tsx` 改 `showServerNumber` 與名稱行；`ScoreboardSetup.en.test.tsx` 既有 render 補傳新的必填 props（斷言不改；逐字比對若因新控制項失敗，依 design「既有測試檔變動清單」的限定改法處理並記錄）。
+  驗收：`components/scoreboard/`、`i18n/` 全綠、既有 it 數量不減；tsc exit 0；改動檔 ESLint 0 errors。commit（`feat:`）
+- [ ] 5.3 REFACTOR：檢查設定列註解（「三者皆為 disabled」等敘述）與實際控制項數一致、名稱行條件用 if/else 而非巢狀三元；無壞味道註記 skipped
+
+## 6. 前端：錄影字幕（B 組）
+
+Depends on: §5
+
+- [ ] 6.1 RED（真紅燈）：`nextjs-pickball/lib/scoreboard/recording/captions.test.ts` 新增 it「落地得分制雙打字幕不顯示發球員編號」。執行該檔：**預期 1 failed**。tsc exit 0。記錄後 commit（`test:`）
+- [ ] 6.2 GREEN：依 design D6 改 `captions.ts` 的分支條件。驗收：`lib/scoreboard/recording/` 全綠、既有 it 數量不減；tsc exit 0；改動檔 ESLint 0 errors。commit（`feat:`）
+- [ ] 6.3 REFACTOR：檢查 `describeScoreCaption` 的註解與分支條件一致；無壞味道註記 skipped
+
+## 7. 後端：雲端保存（A 組延伸，只加測試）
+
+Depends on: §4
+
+- [ ] 7.1 RED（regression guard）：`hono-pickball/test/scoreboard-current.test.ts` 新增 it「PUT 落地得分制的狀態後 GET 取回 scoringMode 為 rally」「PUT 不含 scoringMode 的狀態仍被接受並視為 sideOut」，加入即綠（後端產品程式碼不改）。執行該檔全綠；後端 `typecheck` exit 0。記錄後 commit（`test:`）
+- [ ] 7.2 GREEN：不需實作（`hono-pickball/src/**` 零修改）；以 `git diff main --stat -- hono-pickball/src` 無輸出為證，註記 skipped
+
+## 8. E2E 撰寫（C 組，不執行）
+
+Depends on: §6
+
+- [ ] 8.1 RED（E2E 驗收，合併前 gate）：`nextjs-pickball/tests/e2e/specs/scoreboard.spec.ts` 新增 test「落地得分制下接發方贏球直接得分並取得發球權」「計分方式在比賽開始後鎖定且重置後保留」「重新整理後保留落地得分制」「專注模式下名稱行仍顯示落地得分制」「加入計分方式後 390 寬設定列仍為兩列」「落地得分制在 390x664 面板內容保留邊界餘量」；`tests/e2e/i18n/scoreboard.spec.ts` 新增 test「英文計分板切換為 Rally 後名稱行顯示 Rally to」「英文落地得分制在四種 viewport 皆零捲動且核心按鈕完整可見」。文案取自 `messages/*.json`，不寫死字面量；選取器與量測方式比照同檔既有 test。
+  **不執行**，只跑 `playwright test --list`：總數為 1.1 的值 ＋32、檔數不變。tsc exit 0；改動檔 ESLint 0 errors。commit（`test:`）
+- [ ] 8.2 GREEN：不需實作（行為已由 §2～§6 提供）；註記 skipped
+
+## 9. 驗收
+
+Depends on: §7, §8
+
+- [ ] 9.1 驗收（指令）：`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball -r exec tsc --noEmit`、核心與後端 `typecheck` 皆 exit 0；雙鎖前端 lint 的 errors／warnings 與 1.1 相同
+- [ ] 9.2 驗收（指令）：雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball test` 三個 workspace 全綠；前端為 1.1 的 ＋2 檔／＋22 個 it、後端 ＋0 檔／＋2 個 it、核心與 1.1 完全相同
+- [ ] 9.3 驗收（指令）：`git diff main --stat -- nextjs-pickball hono-pickball packages` ⊆ proposal Impact＋design「既有測試檔變動清單」；`git diff main --stat -- hono-pickball/src openspec/specs openspec/schemas docs pnpm-lock.yaml '**/package.json' nextjs-pickball/playwright.config.ts` 無輸出；test-plan「指令驗收」三項通過
+- [ ] 9.4 驗收（指令）：先停 dev server、清 `.next`，雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball build` 成功，路由表的 ●／ƒ 與 `main` 相同（`/[locale]/scoreboard` 仍為 ƒ）；雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/hono-pickball build`（`wrangler deploy --dry-run`）成功。build 後清 `.next`
+- [ ] 9.5 驗收（指令）：`DO_NOT_TRACK=1 openspec validate add-rally-scoring-mode --strict` 通過；各 ADDED Requirement 本文 ≤ 500；Stage 1、Stage 2 各組結論與 Final 結論記於本 task；本檔勾選數與 `git log main..HEAD` 對得上；commit 本檔（`chore:`）
+- [ ] 9.6 E2E 驗收（合併前 gate，coordinator）：verify 收斂後的最新 HEAD，清殘留 process、清 `.next`、雙鎖、預熱後執行全瀏覽器 gate（chromium、firefox、webkit、mobile-chrome、mobile-safari、i18n、user-data、recording）全綠；特別確認 8.1 的八個 test 與既有「多 viewport 零捲動」「面板內容不得貼齊邊界」「英文計分板在 390x664 面板內容保留邊界餘量」在各 project 通過。失敗不得自行判定為雜訊：隔離重跑 → 看負載 → 以 APFS 複本對照 `main`。數字記入本 task
+- [ ] 9.7 preview（coordinator）：最終 HEAD 清 `.next` 後 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball preview`（workerd），`/scoreboard`、`/en/scoreboard` 皆 200，切換為落地得分後打兩球、重新整理仍保留。結果記入本 task
+- [ ] 9.8 verify（coordinator）：`/opsx:verify` 的 critical／warning／suggestion 全部處理後才封存（重跑最多四輪），各輪數字記入本 task，處置記入 design「Verify 處置紀錄」
+- [ ] 9.9 合併封存（coordinator）：合併後複驗 tsc 與單元測試；archive；封存後 `DO_NOT_TRACK=1 openspec validate --specs --strict` 0 ERROR、WARNING 不多於封存前（design D9）；`scoreboard`、`scoreboard-recording` 以 root `CLAUDE.md` 的 python 計數法確認無重複標題；design「新增翻譯用語」三項追加到 `docs/i18n-runbook-l1-l9.md` 術語表；**提醒使用者 push 後先確認 `hono-pickball` 部署完成再部署前端**（design Migration Plan）

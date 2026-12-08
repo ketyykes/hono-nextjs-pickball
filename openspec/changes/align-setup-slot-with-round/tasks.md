@@ -1,0 +1,85 @@
+# Tasks: align-setup-slot-with-round
+
+> **前提**：`add-rally-scoring-mode` 與 `add-round-scoring-mode` 皆已合併封存。未完成時不得開始本 change（1.2 會核對）。
+>
+> **TDD 分層**（design D5）：標「真紅燈」的 it 寫完後先在 shell 執行並看到失敗（失敗原因須為行為不存在或行為差異，不是語法或 tsc 型別錯誤），記下失敗的 it 名稱與 failed／passed 數再 commit。標「regression guard」的 it 加入即綠，照實寫。**SHALL NOT 以改斷言、暫時改實作再改回等 mutation 方式製造或宣稱紅燈**。
+>
+> **每個 commit 都必須 tsc exit 0**（主 repo 的 Stop hook 會擋）。RED 與其 GREEN 須在同一次派工內連續完成。
+>
+> **實作期間不執行 E2E**（使用者指示）：只做 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball exec playwright test --list`。E2E 由 coordinator 在合併前 gate 一次跑（6.6）。
+>
+> **重負載雙鎖**（全套 eslint、全套 vitest、build、dev server）：`/tmp/lock-fast.sh nextjspickball "<說明>"` → 取鎖後 `uptime` 確認 load < 20 →
+> `python3 /Users/m2_24gb/Desktop/project/mini4wd/app/scripts/heavy.py --label nextjspickball -- <指令>` → `/tmp/heavy-lock.sh release nextjspickball`。單檔或單目錄 vitest 不需鎖。
+>
+> **單檔測試**：`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball test --run <path>`（`--run` 前不可加 `--`）。
+>
+> **標註**：`真紅燈`；`regression guard`；`E2E 驗收（合併前 gate）`；`驗收（指令）`。
+>
+> **範圍**：proposal Impact 與 design「既有測試檔變動清單」。只改前端；不新增或升級任何相依、無 migration、無新文案（`messages/*.json` 不改）、不改 `hono-pickball/**`、`packages/pickball-core/**`、`playwright.config.ts`、`openspec/specs/**`；禁止任何遠端 CF 操作、**不 push**。既有 it／test 的名稱與斷言一律不改。
+
+## 1. 對齊與查證（leader，不寫程式碼）
+
+- [ ] 1.1 驗收（指令）：確認分支為 `change/align-setup-slot-with-round`、工作樹乾淨；`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball install` 後 `git status --porcelain` 仍為空；確認 `/tmp/lock-fast.sh`、`/tmp/heavy-lock.sh` 存在（不存在則停下回報）；
+  雙鎖跑 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball test`（記錄三組檔數／測試數）、根目錄 tsc、核心與後端 `typecheck`、雙鎖前端 lint（errors／warnings）、`playwright test --list`（總數與各 project 數量）；
+  回填 environment.md Verification（含完整起點 SHA）並 commit（`chore:`）
+- [ ] 1.2 驗收（指令）：**前提與現況查證**——
+  ① `DO_NOT_TRACK=1 openspec list --json` 不含 `add-rally-scoring-mode`、`add-round-scoring-mode`，`openspec/changes/archive/` 有這兩者；
+  ② 核對 design「Context」第一段的前提：`ScoreboardStateSchema` 與 `RoundSchema` 皆有 `scoringMode`；`buildMatchSlotSeed` 帶入 `round.scoringMode`；reducer 的 `settingsOf` 含 `scoringMode`（即 `RESET` 會保留它）；落地得分制的初始狀態 `serverNumber` 為 1、`isFirstServiceOfGame` 為 `false`；
+  ③ 逐列核對 design「Context」表的位置與現況；
+  ④ 以腳本比對本 change 兩個 MODIFIED 區塊與主 spec 同名 Requirement：`match-stage`「場地區塊的計分板入口」、`round-lifecycle`「登入時回合與場次分槽以雲端為準」各恰一行不同（design D6）；不符時以最新主 spec 重新產生該區塊並只套用預期的那一句修改，記錄後繼續；
+  ⑤ 讀過 `nextjs-pickball/tests/e2e/user-data/round-sync.spec.ts`、`account-switch.spec.ts` 中攔截 `/api/matchmaker/slots` 的 test，確認入口在 409 後多一次 GET 不會改變其斷言；有疑慮的列出檔名與 test 名稱；
+  ⑥ `git grep -n "ensureMatchSlot\|putRemoteSlot" -- nextjs-pickball ':!*.test.*'` 的呼叫點與 design 所述一致（`CourtCard.tsx`、`useRemoteMatchSlotStore.ts`、定義處）；
+  ⑦ `DO_NOT_TRACK=1 openspec validate align-setup-slot-with-round --strict` valid。
+  任一項不符（④ 除外）：停下回報 coordinator，不得自行改寫修法或 delta。結果記入 design.md Open Questions 並 commit（`docs:`）
+
+## 2. 本機：alignSetupSlot 與 ensureMatchSlot（A 組）
+
+Depends on: §1
+
+- [ ] 2.1 RED：`nextjs-pickball/lib/matchmaker/scoreboard-binding.test.ts` 新增 it「尚未開打的槽再次進入時對齊該輪的目標分數與計分方式」（真紅燈）、「對齊時保留先發球方、球員顯示資訊與場地編號」（真紅燈）、「該輪設定與槽相同時不重寫槽」（regression guard）、「alignSetupSlot 對已開打或設定相同的槽回傳 null」（真紅燈；`alignSetupSlot` 以 `import * as` 取用後轉型呼叫）。
+  執行該檔：**預期 3 failed**，其餘綠（含既有的「已有進度的場次再次進入時保留既有進度不覆蓋」）。tsc exit 0。記錄後 commit（`test:`）
+- [ ] 2.2 GREEN：依 design D2、D3，`nextjs-pickball/lib/matchmaker/scoreboard-binding.ts` 新增並匯出 `alignSetupSlot`，`ensureMatchSlot` 已有條目時改用它並更新 JSDoc；把 2.1 的轉型呼叫改為直接匯入。
+  驗收：該檔全綠、既有 it 數量不減；`lib/matchmaker/`、`components/matchmaker/` 全綠；tsc exit 0；改動檔 ESLint 0 errors。commit（`feat:`）
+- [ ] 2.3 REFACTOR：檢查 `ensureMatchSlot` 與 `alignSetupSlot` 的 JSDoc 沒有互相矛盾的敘述（「原樣回傳」只適用於已開打或設定相同）、`alignSetupSlot` 說明為何用 `RESET` 重建與為何以 `status === "setup"` 判定；無壞味道註記 skipped
+
+## 3. 雲端：ensureRemoteMatchSlot（B 組）
+
+Depends on: §2
+
+- [ ] 3.1 RED（真紅燈）：新增 `nextjs-pickball/lib/matchmaker/remote-slot-entry.ts` 的**骨架**（只有 `RemoteSlotEntryResult` 型別與 `ensureRemoteMatchSlot` 簽章，本體 `return Promise.reject(new Error("not implemented"))`，不含任何分支）；新增 `remote-slot-entry.test.ts`，以 `vi.mock("@/lib/sync/round-api", …)` 替身化 `putRemoteSlot`、`fetchRemoteSlot`，寫入 it「分槽建立成功時不再讀取並回報可導向」「分槽已存在且尚未開打時以讀回的版本寫入對齊後的分槽」「分槽已存在且已開打或設定相同時不寫入直接可導向」「分槽已不存在時仍可導向由計分板頁說明失效」「對齊寫入遇到版本衝突時仍可導向」「任一步驟未授權時回報未授權，其他失敗回報失敗」。
+  執行該檔：**預期 6 failed**（promise 被拒絕）。tsc exit 0。記錄後 commit（`test:`）
+- [ ] 3.2 GREEN：依 design D4 的步驟表實作 `ensureRemoteMatchSlot`。
+  驗收：該檔全綠；tsc exit 0；改動檔 ESLint 0 errors。commit（`feat:`）
+- [ ] 3.3 REFACTOR：檢查三段請求的結果對應是否有可讀性問題（例如把「結果種類 → 回傳值」的重複判斷收斂成一個小函式），註解說明 409 後為何一律 GET、第三步 409 為何視為可導向；無壞味道註記 skipped
+
+## 4. 雲端：CourtCard 改用新流程（B 組）
+
+Depends on: §3
+
+- [ ] 4.1 RED（真紅燈）：`nextjs-pickball/components/matchmaker/CourtCard.test.tsx` 的 `vi.mock("@/lib/sync/round-api", …)` 工廠補上 `fetchRemoteSlot: vi.fn()`、「雲端分槽入口」的 `afterEach` 補 `mockReset`（既有 it 不改）；新增 it「雲端分槽已存在且尚未開打時對齊該輪設定後才導向」「雲端對齊分槽失敗時不導向並提示」。
+  執行該檔：**預期 2 failed**（現況 409 後直接導向），其餘綠。tsc exit 0。記錄後 commit（`test:`）
+- [ ] 4.2 GREEN：依 design D4，`CourtCard.tsx` 的 `handleEnterScoreboardRemote` 改為呼叫 `ensureRemoteMatchSlot` 並依三種結果處理；移除不再使用的 `putRemoteSlot` 匯入；更新該函式上方的註解與 `remoteNavigate` prop 的註解。
+  驗收：`components/matchmaker/`、`lib/matchmaker/` 全綠、既有 it 數量不減（含「雲端建立分槽帶入目前帳號且未授權時刷新 session 並不導向」）；tsc exit 0；改動檔 ESLint 0 errors。commit（`feat:`）
+- [ ] 4.3 REFACTOR：檢查 `CourtCard.tsx` 內不再有分槽 API 結果種類的判斷殘留、註解與實際流程一致；無壞味道註記 skipped
+
+## 5. E2E 撰寫（C 組，不執行）
+
+Depends on: §4
+
+- [ ] 5.1 RED（E2E 驗收，合併前 gate）：`nextjs-pickball/tests/e2e/specs/scoreboard-binding.spec.ts` 新增 test「進過計分板但未開打的場次改了本輪設定後再進入採用新設定」；`nextjs-pickball/tests/e2e/user-data/round-sync.spec.ts` 新增 test「登入時進過計分板但未開打的場次改了本輪設定後再進入採用新設定」。文案取自 `messages/*.json`；種子、登入狀態與等待同步的輔助函式比照同檔既有 test；雲端 test 結束時的清理方式比照同檔。
+  **不執行**，只跑 `playwright test --list`：總數為 1.1 的值 ＋6、檔數不變。tsc exit 0；改動檔 ESLint 0 errors。commit（`test:`）
+- [ ] 5.2 GREEN：不需實作（行為已由 §2～§4 提供）；註記 skipped
+
+## 6. 驗收
+
+Depends on: §5
+
+- [ ] 6.1 驗收（指令）：根目錄 tsc、核心與後端 `typecheck` 皆 exit 0；雙鎖前端 lint 的 errors／warnings 與 1.1 相同
+- [ ] 6.2 驗收（指令）：雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball test` 三個 workspace 全綠；前端為 1.1 的 ＋1 檔／＋12 個 it、後端與核心與 1.1 完全相同
+- [ ] 6.3 驗收（指令）：`git diff main --stat -- nextjs-pickball hono-pickball packages` ⊆ proposal Impact＋design「既有測試檔變動清單」；`git diff main --stat -- hono-pickball packages nextjs-pickball/messages openspec/specs openspec/schemas docs pnpm-lock.yaml '**/package.json' nextjs-pickball/playwright.config.ts` 無輸出；test-plan「指令驗收」五項通過
+- [ ] 6.4 驗收（指令）：先停 dev server、清 `.next`，雙鎖前端 build 成功且路由表的 ●／ƒ 與 `main` 相同。build 後清 `.next`
+- [ ] 6.5 驗收（指令）：`DO_NOT_TRACK=1 openspec validate align-setup-slot-with-round --strict` 通過；兩條 ADDED Requirement 本文 ≤ 500；Stage 1、Stage 2 各組結論與 Final 結論記於本 task；本檔勾選數與 `git log main..HEAD` 對得上；commit 本檔（`chore:`）
+- [ ] 6.6 E2E 驗收（合併前 gate，coordinator）：verify 收斂後的最新 HEAD，清殘留 process、清 `.next`、雙鎖、預熱後執行全瀏覽器 gate 全綠；特別確認 5.1 的兩個 test、既有的 `scoreboard-binding.spec.ts` 與 `user-data` project（`round-sync.spec.ts`、`account-switch.spec.ts`）通過。失敗不得自行判定為雜訊：隔離重跑 → 看負載 → 以 APFS 複本對照 `main`。數字記入本 task
+- [ ] 6.7 preview（coordinator）：最終 HEAD 清 `.next` 後以 workerd preview 檢查 `/matchmaker` 為 200；產生一輪、進第一場計分板後返回、改目標分數與計分方式、再進同一場，設定列為新的設定。結果記入本 task
+- [ ] 6.8 verify（coordinator）：`/opsx:verify` 的 critical／warning／suggestion 全部處理後才封存（重跑最多四輪），各輪數字記入本 task，處置記入 design「Verify 處置紀錄」
+- [ ] 6.9 合併封存（coordinator）：合併後複驗 tsc 與單元測試；archive；封存後 `DO_NOT_TRACK=1 openspec validate --specs --strict` 0 ERROR、WARNING 不多於封存前（design D6）；`match-stage`、`round-lifecycle` 以 root `CLAUDE.md` 的 python 計數法確認無重複標題；proposal「已知限制」兩點告知使用者
