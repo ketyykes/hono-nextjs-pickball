@@ -43,6 +43,10 @@ describe("createRoundSettings", () => {
 	it("每輪設定預設計時為不計時", () => {
 		expect(createRoundSettings().timerDurationMinutes).toBeNull();
 	});
+
+	it("每輪設定預設計分方式為發球得分制", () => {
+		expect(createRoundSettings()).toMatchObject({ scoringMode: "sideOut" });
+	});
 });
 
 describe("changeCourtCount", () => {
@@ -215,5 +219,18 @@ describe("resolveRoundSettings", () => {
 			timerDurationMinutes: 10,
 		};
 		expect(resolveRoundSettings(draft, null)).toEqual(draft);
+	});
+
+	it("回合存在時計分方式取回合，沒有回合時取變更過的設定", () => {
+		// 欄位尚未進入 RoundSettings 型別前以展開物件帶入，避免型別錯誤。
+		const sideOutDraft = { ...createRoundSettings(), scoringMode: "sideOut" };
+		const rallyRound: Round = {
+			...buildRound({ format: "singles", courtCount: 1, targetScore: 11, timer: null }),
+			scoringMode: "rally",
+		};
+		expect(resolveRoundSettings(sideOutDraft, rallyRound)).toMatchObject({ scoringMode: "rally" });
+
+		const rallyDraft = { ...createRoundSettings(), scoringMode: "rally" };
+		expect(resolveRoundSettings(rallyDraft, null)).toMatchObject({ scoringMode: "rally" });
 	});
 });
