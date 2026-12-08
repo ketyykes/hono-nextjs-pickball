@@ -297,3 +297,23 @@ describe("scoreboardReducer — HYDRATE", () => {
 		expect(next.scores).toEqual({ us: 3, them: 2 });
 	});
 });
+
+describe("scoreboardReducer — 落地得分制", () => {
+	it("落地得分制雙打起手為發球員 1 且沒有 0-0-2", () => {
+		const state = createInitialState({ mode: "doubles", scoringMode: "rally" });
+		expect(state.serverNumber).toBe(1);
+		expect(state.isFirstServiceOfGame).toBe(false);
+	});
+
+	it("落地得分制：接發方取得致勝分時比賽結束", () => {
+		const state: ScoreboardState = {
+			...createInitialState({ mode: "singles", firstServer: "them", scoringMode: "rally" }),
+			scores: { us: 10, them: 9 },
+			status: "playing",
+		};
+		const next = scoreboardReducer(state, { type: "RALLY_WON", winner: "us" });
+		expect(next.scores).toEqual({ us: 11, them: 9 });
+		expect(next.status).toBe("finished");
+		expect(next.winner).toBe("us");
+	});
+});
