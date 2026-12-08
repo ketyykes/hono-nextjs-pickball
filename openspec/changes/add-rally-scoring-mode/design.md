@@ -180,3 +180,10 @@ propose 實測（2026-12-08，`/tmp` APFS 複本，只加 schema 欄位、`Match
 ## Open Questions
 
 （propose 時無；apply 階段的阻礙與 1.2 的查證結果記於此）
+
+### apply 1.2 查證結果（2026-12-08，分支起點 `98e124af`）
+
+- ① `git log --oneline 2d891585..main` 只有 `98e124af`（提出本 change 與 C2、C3 的 openspec 文件）；`git diff --stat 2d891585 main -- packages nextjs-pickball hono-pickball openspec/specs` 無輸出，proposal Impact 所列檔案與兩份主 spec 未被動到。
+- ② Context 表九列逐列核對與現況一致：`types.ts` 無計分方式欄位、`MatchSettings` 六項、Action 七種；`applyRallyResult` 只有 side-out；`createInitialState`／`settingsOf`／UNDO replay 如述；`ScoreboardSetup.tsx` 比賽形式 `w-32`、先發球方 `w-36`、`isBound` 分支；`TeamPanel.tsx` 第 125 行 `showServerNumber={state.mode === "doubles"}`、第 97 行 `panel.targetScore`；`deriveRallyFeedback` 位於 `Scoreboard.tsx`；`captions.ts` 第 38 行雙打分支；`storage.ts` 以 `safeParse` 失敗清 key；後端以 `versionedWriteSchema(ScoreboardStateSchema)` 驗證。
+- ③ `git grep -n "isFirstServiceOfGame:"` 的檔案清單：`useScoreboardStore.test.tsx`、`rules.test.ts`、`storage.test.ts`、四個 E2E 檔（`no-cjk`、i18n `scoreboard`、`data-pending`、`scoreboard-binding`）、核心 `rules.ts`／`types.ts`，**另有核心 `reducer.ts`**（第 37 行 `createInitialState` 的 `isFirstServiceOfGame: isDoubles`）。以 `git grep ... 2d891585` 對照，propose 時的結果與現況**逐檔逐筆相同**，差異僅是 tasks 1.2 的文字漏列 `reducer.ts`（本來就是 design D2 要改的檔案），非現況變動，不阻擋。既有測試檔變動清單的 5 處仍在原位：`rules.test.ts` 第 5、86 行（`singlesInitial`、`doublesPlaying`）與第 151、173 行（兩個 `const state: ScoreboardState`）；`useScoreboardStore.test.tsx` 第 141 行起的 `m1Seed`。
+- ④ `DO_NOT_TRACK=1 openspec validate add-rally-scoring-mode --strict`：valid。

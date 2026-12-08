@@ -20,7 +20,7 @@
 - [x] 1.1 驗收（指令）：確認分支為 `change/add-rally-scoring-mode`、工作樹乾淨；`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball install` 後 `git status --porcelain` 仍為空；確認 `/tmp/lock-fast.sh`、`/tmp/heavy-lock.sh` 存在（不存在則停下回報）；
   雙鎖跑 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball test`（記錄三組檔數／測試數）、`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball -r exec tsc --noEmit`、核心與後端 `typecheck`、雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball lint`（errors／warnings）、`playwright test --list`（總數與各 project 數量）；
   回填 environment.md Verification（含 `git rev-parse` 的完整起點 SHA）並 commit（`chore:`）
-- [ ] 1.2 驗收（指令）：**對齊 main 與重新查證**——
+- [x] 1.2 驗收（指令）：**對齊 main 與重新查證**——
   ① `git log --oneline <environment 的起點>..main` 若有新 commit，確認未動 proposal Impact 所列檔案與 `scoreboard`、`scoreboard-recording` 主 spec；有動到就停下回報 coordinator；
   ② 逐列核對 design「Context」表的位置與現況；
   ③ `git grep -n "isFirstServiceOfGame:" -- nextjs-pickball hono-pickball packages` 的檔案清單與 propose 時相同（`useScoreboardStore.test.tsx`、`rules.test.ts`、`storage.test.ts`、四個 E2E 檔、核心 `rules.ts`／`types.ts`），design「既有測試檔變動清單」的 5 處仍在原位；
