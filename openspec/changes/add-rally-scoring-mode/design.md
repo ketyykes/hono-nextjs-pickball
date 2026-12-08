@@ -206,3 +206,11 @@ verify 第 1 輪結果 0 CRITICAL／2 WARNING／3 SUGGESTION，coordinator 裁�
 | S1 | SUGGESTION | tasks 1.2 ③ 的清單漏列核心 `reducer.ts` | 修正：清單後補「核心 `reducer.ts`（漏列，查證結果見 design Open Questions 1.2 ③）」（`498b6f32`） |
 | S2 | SUGGESTION | `ServeIndicator.tsx:10` 註解「雙打才顯示」過時（呼叫端條件為雙打且發球得分制） | 修正：改為「由呼叫端決定：雙打且發球得分制才顯示」（`ed309ed8`）。此檔不在 proposal Impact，屬 verify 擴大範圍；只改註解，TDD 不適用 |
 | S3 | SUGGESTION | 計分方式下拉 `position="popper"` 沒有對應 Scenario 與測試；既有 E2E 只測比賽形式與先發球方 | 修正：新增 E2E test「計分方式下拉展開時不被 navbar 遮擋」（`d441b895`，既有 test 與巢狀 helper 未改，量測手法相同）；delta「計分方式的設定控制項」補同名 Scenario，test-plan、environment、tasks 的 `--list` 預期改為 1095（＋37），既有測試檔變動清單改為新增 7 個 test（`1985c129`）。E2E 驗收（合併前 gate），未執行；`--list` 1095 tests in 53 files。Stage 1（sonnet）✅ PASS；Stage 2（opus）✅ PASS（Minor 2 項未改：click 鏈拆三行的風格、註解「第三個下拉」只在獨立計分板成立） |
+
+verify 第 2 輪結果 0 CRITICAL／0 WARNING／1 SUGGESTION。
+
+| 編號 | 等級 | 原文摘要 | 處置 |
+|---|---|---|---|
+| S1（第 2 輪） | SUGGESTION | `test-plan.md:112` 的 Scenario 欄寫「比賽開始後鎖定設定（計分方式部分）」，delta 與主 spec 沒有此名稱；該 test 實際掛在 Scenario「目標分數控制項於比賽中為 disabled」的驗收 | 修正：Scenario 欄改為「目標分數控制項於比賽中為 disabled（計分方式部分）」。只改文件；改後剩餘項目皆已在本紀錄或 Open Questions，依 verify 規則提前收斂，不再跑第 3 輪 |
+
+verify 各輪：0／2／3 → 0／0／1 → 收斂。

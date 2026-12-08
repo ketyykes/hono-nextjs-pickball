@@ -109,7 +109,7 @@
 | Test name | Scenario | Assertion | Why first | Tier |
 |-----------|----------|-----------|-----------|------|
 | `reducer.test.ts`、`radio-navigation.test.ts` 與 `scoreboard.spec.ts`、`scoreboard-binding.spec.ts` 中該 Requirement 既有錨點的全部 it／test（不改） | 該 Requirement 的 14 個既有 Scenario | 單元測試全綠；E2E 於合併前 gate 全綠 | regression guard：只改計數文字，行為不變 | unit／e2e |
-| 計分方式在比賽開始後鎖定且重置後保留 | 比賽開始後鎖定設定（計分方式部分） | 見「計分方式的設定控制項」 | E2E 驗收（合併前 gate） | e2e |
+| 計分方式在比賽開始後鎖定且重置後保留 | 目標分數控制項於比賽中為 disabled（計分方式部分） | 見「計分方式的設定控制項」 | E2E 驗收（合併前 gate） | e2e |
 
 ### Requirement: 計分板英文語系呈現（MODIFIED）
 
