@@ -117,10 +117,14 @@ Depends on: §6
 
 Depends on: §7, §8
 
-- [ ] 9.1 驗收（指令）：`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball -r exec tsc --noEmit`、核心與後端 `typecheck` 皆 exit 0；雙鎖前端 lint 的 errors／warnings 與 1.1 相同
-- [ ] 9.2 驗收（指令）：雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball test` 三個 workspace 全綠；前端為 1.1 的 ＋2 檔／＋22 個 it、後端 ＋0 檔／＋2 個 it、核心與 1.1 完全相同
-- [ ] 9.3 驗收（指令）：`git diff main --stat -- nextjs-pickball hono-pickball packages` ⊆ proposal Impact＋design「既有測試檔變動清單」；`git diff main --stat -- hono-pickball/src openspec/specs openspec/schemas docs pnpm-lock.yaml '**/package.json' nextjs-pickball/playwright.config.ts` 無輸出；test-plan「指令驗收」三項通過
-- [ ] 9.4 驗收（指令）：先停 dev server、清 `.next`，雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball build` 成功，路由表的 ●／ƒ 與 `main` 相同（`/[locale]/scoreboard` 仍為 ƒ）；雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/hono-pickball build`（`wrangler deploy --dry-run`）成功。build 後清 `.next`
+- [x] 9.1 驗收（指令）：`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball -r exec tsc --noEmit`、核心與後端 `typecheck` 皆 exit 0；雙鎖前端 lint 的 errors／warnings 與 1.1 相同
+  **紀錄**：根目錄 `pnpm -r exec tsc --noEmit`、核心 `typecheck`、後端 `typecheck` 皆 exit 0（HEAD `e6a3d87b`）；雙鎖前端 lint **0 errors／3 warnings**，與 1.1 相同。
+- [x] 9.2 驗收（指令）：雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball test` 三個 workspace 全綠；前端為 1.1 的 ＋2 檔／＋22 個 it、後端 ＋0 檔／＋2 個 it、核心與 1.1 完全相同
+  **紀錄**：雙鎖 `pnpm test` 全綠：前端 **257 檔／1564 tests**（1.1 為 255／1542，＋2 檔／＋22）、後端 **29 檔／242 tests**（＋0 檔／＋2）、核心 **13 檔／36 tests**（不變），與 environment.md「完成後預期值」相同。
+- [x] 9.3 驗收（指令）：`git diff main --stat -- nextjs-pickball hono-pickball packages` ⊆ proposal Impact＋design「既有測試檔變動清單」；`git diff main --stat -- hono-pickball/src openspec/specs openspec/schemas docs pnpm-lock.yaml '**/package.json' nextjs-pickball/playwright.config.ts` 無輸出；test-plan「指令驗收」三項通過
+  **紀錄**：`git diff main --stat -- nextjs-pickball hono-pickball packages` 共 21 檔，皆屬 proposal Impact（核心三檔、三個元件、`captions.ts`、兩個 messages）＋design「既有測試檔變動清單」＋兩個新增測試檔；禁區清單（`hono-pickball/src`、`openspec/specs`、`openspec/schemas`、`docs`、`pnpm-lock.yaml`、`**/package.json`、`playwright.config.ts`）無輸出。test-plan「指令驗收」：`test --run i18n/` 23 檔／44 tests 全綠；delta 32 個 it／test 名稱 `git grep -cF` 各為 1；`--list` 1090 tests in 53 files（＋32）。
+- [x] 9.4 驗收（指令）：先停 dev server、清 `.next`，雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball build` 成功，路由表的 ●／ƒ 與 `main` 相同（`/[locale]/scoreboard` 仍為 ƒ）；雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/hono-pickball build`（`wrangler deploy --dry-run`）成功。build 後清 `.next`
+  **紀錄**：dev server 未啟動（`:3005`／`:8787` 無 process）、清 `.next` 後雙鎖前端 `build` 成功；路由表 `/[locale]/scoreboard`、`/[locale]/health`、`/_not-found`、`/api/[[...route]]` 為 ƒ，其餘頁面為 ●，`nextjs-pickball/app`、`middleware.ts`、`next.config.ts` 相對 `main` 無改動，路由組成與 `main` 相同。雙鎖後端 `build`（`tsc --noEmit && wrangler deploy --dry-run`）成功。build 後已清 `.next`，`git status` 乾淨。
 - [ ] 9.5 驗收（指令）：`DO_NOT_TRACK=1 openspec validate add-rally-scoring-mode --strict` 通過；各 ADDED Requirement 本文 ≤ 500；Stage 1、Stage 2 各組結論與 Final 結論記於本 task；本檔勾選數與 `git log main..HEAD` 對得上；commit 本檔（`chore:`）
 - [ ] 9.6 E2E 驗收（合併前 gate，coordinator）：verify 收斂後的最新 HEAD，清殘留 process、清 `.next`、雙鎖、預熱後執行全瀏覽器 gate（chromium、firefox、webkit、mobile-chrome、mobile-safari、i18n、user-data、recording）全綠；特別確認 8.1 的八個 test 與既有「多 viewport 零捲動」「面板內容不得貼齊邊界」「英文計分板在 390x664 面板內容保留邊界餘量」在各 project 通過。失敗不得自行判定為雜訊：隔離重跑 → 看負載 → 以 APFS 複本對照 `main`。數字記入本 task
 - [ ] 9.7 preview（coordinator）：最終 HEAD 清 `.next` 後 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball preview`（workerd），`/scoreboard`、`/en/scoreboard` 皆 200，切換為落地得分後打兩球、重新整理仍保留。結果記入本 task
