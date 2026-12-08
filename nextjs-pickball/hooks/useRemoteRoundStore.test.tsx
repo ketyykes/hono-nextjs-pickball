@@ -696,6 +696,24 @@ describe("useRemoteRoundStore", () => {
 		expect(second.data).toEqual(first.data);
 	});
 
+	it("雲端回合 store 的 setScoringMode 更新回合並寫入雲端", async () => {
+		const players = makePlayers(4);
+		const round = buildRound(players, "doubles", 1);
+		const { result } = await mountSynced(round, 2, [], { players });
+		// store 尚無 setScoringMode 時以轉型取用，執行期才會失敗而非型別錯誤。
+		const store = result.current as unknown as {
+			setScoringMode: (mode: "sideOut" | "rally") => { ok: boolean };
+		};
+
+		act(() => {
+			store.setScoringMode("rally");
+		});
+
+		expect(result.current.round?.scoringMode).toBe("rally");
+		await waitFor(() => expect(callsOf("PUT", ROUND_PATH)).toHaveLength(1));
+		expect(bodiesOf("PUT", ROUND_PATH)[0].data.scoringMode).toBe("rally");
+	});
+
 	it("SyncStatus 轉換：saving、retrying、synced", async () => {
 		const players = makePlayers(4);
 		const round = buildRound(players, "doubles", 1);

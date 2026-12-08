@@ -430,6 +430,46 @@ describe("useRoundStore", () => {
 		expect(result.current.round).toBeNull();
 	});
 
+	it("setScoringMode 成功時更新回合，沒有回合時回傳 noActiveRound", () => {
+		const players: Player[] = [makePlayer({ id: "p1" }), makePlayer({ id: "p2" })];
+		const { result } = renderHook(() => useRoundStore({ players, updatePlayer: vi.fn() }));
+		// store 尚無 setScoringMode 時以轉型取用，執行期才會失敗而非型別錯誤。
+		type ScoringModeOutcome = { ok: boolean; messageKey?: string };
+		type WithScoringMode = { setScoringMode: (mode: "sideOut" | "rally") => ScoringModeOutcome };
+		const callSetScoringMode = (mode: "sideOut" | "rally"): ScoringModeOutcome =>
+			(result.current as unknown as WithScoringMode).setScoringMode(mode);
+
+		let noRoundOutcome: ScoringModeOutcome | undefined;
+		act(() => {
+			noRoundOutcome = callSetScoringMode("rally");
+		});
+		expect(noRoundOutcome).toMatchObject({ ok: false, messageKey: "noActiveRound" });
+		expect(noRoundOutcome).not.toHaveProperty("message");
+
+		act(() => {
+			result.current.generateRound({ format: "singles", courtCount: 1 });
+		});
+		let successOutcome: ScoringModeOutcome | undefined;
+		act(() => {
+			successOutcome = callSetScoringMode("rally");
+		});
+		expect(successOutcome?.ok).toBe(true);
+		expect(result.current.round?.scoringMode).toBe("rally");
+		expect(readRound()?.scoringMode).toBe("rally");
+	});
+
+	// regression guard：generateRound 以 ...input 交給 createRound，核心支援 scoringMode 後即為綠燈。
+	it("產生本輪時帶入設定的計分方式", () => {
+		const players: Player[] = [makePlayer({ id: "p1" }), makePlayer({ id: "p2" })];
+		const { result } = renderHook(() => useRoundStore({ players, updatePlayer: vi.fn() }));
+
+		act(() => {
+			result.current.generateRound({ format: "singles", courtCount: 1, scoringMode: "rally" });
+		});
+
+		expect(result.current.round?.scoringMode).toBe("rally");
+	});
+
 	// swapMatchPlayer 是 round.ts 的「純函式回傳 ok/失敗 → hook 判 ok → dispatch」
 	// 家族成員，本測試比照 resetIncompleteMatches／setTargetScore
 	// 既有形態驗證接線。成功情境用 3 位單打（1 場出賽、1 人休息）換人，斷言換入者出現在
