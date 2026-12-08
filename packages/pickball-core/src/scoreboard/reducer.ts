@@ -91,6 +91,11 @@ export function scoreboardReducer(
 			// 重新建立初始狀態，保留現有的模式與先發球隊設定
 			return createInitialState({ ...settingsOf(state), targetScore: action.targetScore });
 		}
+		case "SET_SCORING_MODE": {
+			// 計分方式中途變更會使已累積的分數與發球權失去基準；綁定場次的計分方式不由單一場地決定
+			if (state.status !== "setup" || state.matchId !== null) return state;
+			return createInitialState({ ...settingsOf(state), scoringMode: action.scoringMode });
+		}
 		case "RALLY_WON": {
 			if (state.status === "finished") return state;
 			const afterRally = applyRallyResult(state, action.winner);
