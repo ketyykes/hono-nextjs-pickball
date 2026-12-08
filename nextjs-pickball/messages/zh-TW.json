@@ -93,6 +93,7 @@
       "scoringSideOut": "發球得分",
       "scoringRally": "落地得分",
       "roundTargetScore": "本輪 {targetScore} 分制",
+      "roundTargetScoreRally": "本輪落地 {targetScore} 分制",
       "targetScoreLabel": "目標分數",
       "backToMatchmaker": "返回對戰"
     },

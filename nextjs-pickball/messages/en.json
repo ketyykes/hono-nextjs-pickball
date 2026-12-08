@@ -93,6 +93,7 @@
       "scoringSideOut": "Side-out",
       "scoringRally": "Rally",
       "roundTargetScore": "Round: play to {targetScore}",
+      "roundTargetScoreRally": "Round: rally to {targetScore}",
       "targetScoreLabel": "Target score",
       "backToMatchmaker": "Back to matches"
     },
