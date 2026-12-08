@@ -141,6 +141,13 @@ propose 實測（2026-12-08，`/tmp` APFS 複本，只加 `RoundSchema.scoringMo
 
 未標型別、直接寫進儲存或送 API 的種子（E2E 的回合種子等）**刻意不補**，作為舊資料相容的證據。
 
+**apply 追記（B 組，leader 確認後記入）**：清單內的檔案另有下列「期望值」層級的改動，都是新增欄位或新增群組的必然結果，未削弱斷言、未改 it 名稱：
+- `lib/matchmaker/round-settings.test.ts`（`bc630dc1`）：4 個既有 `toEqual` 的期望設定物件（`createRoundSettings` 預設值 1 個、`resolveRoundSettings` 3 個）各補一行 `scoringMode: "sideOut"`；另 3 個標了 `RoundSettings` 型別的物件各補一行。
+- `components/matchmaker/RoundControls.test.tsx`（`99e3945a`）：「onSettingsChange 契約：對戰方式／場地數／目標分數變更皆以完整設定物件回呼」4 處與「計時變更契約：尚無回合時以完整設定物件回呼 onSettingsChange，回合存在時委派 setTimerDuration」1 處的期望設定物件各補一行 `scoringMode: "sideOut"`；`buildProps` 補 `setScoringMode` 替身（`29ffb60e`）。
+- `components/matchmaker/RoundControls.en.test.tsx`（`29ffb60e`）：既有 it「英文語系下本輪設定的群組標籤、選項與操作按鈕為英文」的 radiogroup 名稱清單插入 `en.matchStage.controls.scoringMode`（位於目標分數與計時之間，依 spec「在目標分數之後」），計時群組索引由 `groups[2]` 改為 `groups[3]`；`buildProps` 補替身。這是本 change 唯一一處改動既有斷言內容（非補一行）的地方，原因是元件多了一個 radiogroup。
+- 頁面測試（`app/[locale]/matchmaker/page.errors.test.tsx` 等）不需補替身，未改動。
+- `hooks/useRemoteRoundStore.test.tsx`：4.4 GREEN（`6e8edbd9`）為 4.3 新增的雲端 it 補上 `onPutEcho(3)` 路由註冊（afterEach 的未預期請求檢查所需），RED 的失敗原因（`store.setScoringMode is not a function`）不受影響。
+
 ## Risks / Trade-offs
 
 - [Risk] `add-rally-scoring-mode` 合併後的實際介面與本設計假設不同（prop 名稱、測試檔名、翻譯 key）→ Mitigation: tasks 1.2 以分支起點逐項核對 Context 第一段的前提，不符就停下回報。
@@ -172,4 +179,5 @@ propose 實測（2026-12-08，`/tmp` APFS 複本，只加 `RoundSchema.scoringMo
      - 判定不會過時、不改：`match-stage`「本輪設定控制項的預設值與範圍」第一句「對戰方式、場地數、計時」本就不是窮舉（目標分數另有 Requirement）；「本輪設定控制項依語系呈現」的 Scenario「對戰方式、目標分數、計時三個 radiogroup」描述既有英文測試檢查的三個群組，加入第四個群組後仍為真，計分方式的英文呈現由 ADDED「計分方式選擇器依語系呈現」規範；「產生本輪與重設／再排的操作入口」的 Scenario「帶入目前的對戰方式、場地數與目標分數」本就未列計時；「對戰頁的響應式三斷點」「英文對戰頁在手機寬度不溢出」未列舉控制項；`scoreboard`「賽前設定與階段鎖定」的唯讀文字以「形如『本輪 15 分制』」舉例，發球得分制下的 Scenario（含英文「Round: play to 15」）仍成立。
      - test-plan 補「MODIFIED Requirements」對應表（沿用既有錨點）。
 4. **A 組 Stage 2 的 Minor（不修，留給 Final Code Review 判斷）**：① `round.test.ts`「setScoringMode 的失敗結果不帶 errorCode」以兩個 `not.toContain` 斷言，同檔慣例偏好 `Object.keys(...).sort()` 比對完整鍵集合；② 鎖定情境的第一個 it 只測 `completed`（`scoring` 由下一個 it 間接涵蓋），`setTargetScore` 的對應測試以迴圈同時測兩種狀態；③「重排未完成場次與臨時換人時保留計分方式」位於 `describe("swapMatchPlayer")` 內；④ `DEFAULT_SCORING_MODE` 的註解未說明 `satisfies` 的用意。皆不影響行為與 spec 覆蓋。
+5. **B 組的 commit 順序瑕疵（不改寫歷史，誠實記錄）**：4.2 GREEN（`bc630dc1`）讓 `RoundSettings` 多了 `scoringMode`，`RoundControls.test.tsx` 兩個既有 it（「onSettingsChange 契約…」「計時變更契約…」）的 `toEqual` 期望物件因此轉紅（leader 以 APFS 複本 checkout `bc630dc1` 實跑：2 failed／24 passed），直到 5.1 的 RED commit（`99e3945a`）才補上期望值；`bc630dc1`、`3695c8ff`、`6e8edbd9` 三個 commit 上這兩個既有 it 為紅（tsc 皆 exit 0，不影響 Stop hook）。理想做法是在 4.2 同一個 commit 補齊。分支 HEAD 全套綠燈（B 組完成時雙鎖全套 1583 passed）。
 
