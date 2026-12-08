@@ -205,7 +205,7 @@ export function createRemoteRoundReader(
 
 ### Decision D10: 本機對齊前重讀分槽（verify 第 1 輪 S1 補記）
 
-**Choice**: `useRoundRealign` 的本機 `check` 在 `statusRef.current === "setup"` 之外，先以既有的 `lib/scoreboard/storage` 讀取函式重讀 `scoreboard:matches:v1` 的該場條目；條目不存在或其 `status !== "setup"` 時直接返回，不讀回合、不 dispatch。條目仍為 `setup` 時照舊以 `readRound()` 讀回合並 dispatch `ALIGN_WITH_ROUND`。
+**Choice**: `useRoundRealign` 的本機 `check` 在 `statusRef.current === "setup"` 之外，先以既有的 `lib/scoreboard/match-slots.ts` 的 `readMatchSlot`（與 mount 時讀分槽同一條讀取路徑；分槽資料損壞時的清除行為沿用既有）重讀 `scoreboard:matches:v1` 的該場條目；條目不存在或其 `status !== "setup"` 時直接返回，不讀回合、不 dispatch。條目仍為 `setup` 時照舊以 `readRound()` 讀回合並 dispatch `ALIGN_WITH_ROUND`。
 
 **Rationale**:
 - 本機的記憶體狀態只在 mount 時讀一次分槽，之後不監聽 `scoreboard:matches:v1` 的 `storage` 事件；分頁凍結或背景期間漏收事件時，另一分頁可能已開打該場。此時只看記憶體的 `setup` 會對齊並經 write effect 把槽寫回 `setup`，蓋掉另一分頁的進度。
@@ -290,9 +290,11 @@ export function createRemoteRoundReader(
 | 編號 | 類別 | 問題 | 處置 |
 |---|---|---|---|
 | W1 | WARNING | 主 spec `scoreboard`「綁定場次的隊伍標示」寫「`scoreboard` capability 不得 import `lib/matchmaker/`」，與 MODIFIED「綁定的建立」改成的界線（`lib/scoreboard/`、`components/scoreboard/` 不 import 回合模型）矛盾 | coordinator 修正：delta 新增 MODIFIED「綁定場次的隊伍標示」，以腳本從主 spec 整段複製、只改該半句為「`nextjs-pickball/lib/scoreboard/` 與 `nextjs-pickball/components/scoreboard/` 不得 import `lib/matchmaker/` 的計算邏輯（…；綁定場次的回合對齊例外見「對戰場次綁定與失效處理」）」；D9、proposal 同步；模擬封存 161 WARNING、無重複 |
-| S1 | SUGGESTION | 本機模式只以記憶體狀態判定，漏收 `storage` 事件的分頁重新可見時可能把另一分頁已開打的分槽寫回為 `setup` | 交 leader 修正（TDD）：本機對齊前重讀 storage 中的分槽，非 `setup` 時不對齊 |
-| S2 | SUGGESTION | `round-sync.spec.ts`「登入時已開著的計分板頁重新可見後採用雲端本輪設定」最後的 synced 斷言可能比對到對齊前，且未驗證雲端分槽寫回 | 交 leader 修正：等待對齊 PUT 回應後再斷言 |
-| S3 | SUGGESTION | `scoreboard-binding.spec.ts`「仍為舊設定」斷言立即通過、不具鑑別力 | 交 leader 修正：改為確認分槽內容未變，或註明為前提確認 |
+| S1 | SUGGESTION | 本機模式只以記憶體狀態判定，漏收 `storage` 事件的分頁重新可見時可能把另一分頁已開打的分槽寫回為 `setup` | leader 修正（TDD，tasks §8.1～8.3）：delta ADDED「本機綁定場次的計分板頁對齊本輪設定」補一句（本文 378 → 491）與 Scenario「本機對齊前分槽已在其他分頁開打或移除時不對齊」，design 補 D10，`182c2c69`；RED `4b9d5b9c`（真紅燈，1 failed／30 passed，`expected 15 to be 11`，leader checkout 複驗）→ GREEN `56634f32`（本機 `check` 先以 `readMatchSlot` 重讀，不存在或非 `setup` 即返回）；Stage 1／Stage 2 APPROVED |
+| S2 | SUGGESTION | `round-sync.spec.ts`「登入時已開著的計分板頁重新可見後採用雲端本輪設定」最後的 synced 斷言可能比對到對齊前，且未驗證雲端分槽寫回 | leader 修正（tasks §8.5）：`a4a7cd90`，在 `pageB` dispatch `visibilitychange` 前建立等待對齊 PUT（`version !== 0` 且 ok）的 `waitForResponse`，dispatch 後 await 再斷言 synced；名稱不變；未執行（合併前 gate）；Stage 1／Stage 2 APPROVED |
+| S3 | SUGGESTION | `scoreboard-binding.spec.ts`「仍為舊設定」斷言立即通過、不具鑑別力 | leader 修正（tasks §8.6）：`c3947363`，補 `readMatchSlot` 斷言分槽仍為 11、`setup`、`scoringMode` 非 `rally`；名稱不變；未執行（合併前 gate）；Stage 1／Stage 2 APPROVED |
 | S4 | SUGGESTION | test-plan「計分板端不 import 回合」的 grep 會命中既有註解，與預期「無輸出」不符 | coordinator 修正：改為只抓 `from '…'` 的 import 樣式（實跑無輸出） |
 | S5 | SUGGESTION | `nextjs-pickball/CLAUDE.md` 第 27、113、118 行未反映計分板頁重讀本輪設定 | coordinator 修正：三處補上新行為與「本機 hook 不因雲端功能改動」的例外 |
-| S6 | SUGGESTION | 雲端回合 GET 401 呼叫 `session.refresh`、換帳號丟棄在途讀取，只在讀取器層級有測試，hook 接線未釘住 | 交 leader 補兩個 regression guard |
+| S6 | SUGGESTION | 雲端回合 GET 401 呼叫 `session.refresh`、換帳號丟棄在途讀取，只在讀取器層級有測試，hook 接線未釘住 | leader 補（tasks §8.4）：`295edf40`，「useScoreboardStore 對齊本輪設定」新增「regression guard：雲端綁定場次的回合 GET 回 401 時呼叫 session.refresh」「regression guard：換帳號後前一帳號在途的雲端回合讀取不套用」，加入即綠（33 passed），標 regression guard；對應 delta「雲端回合讀取成功才交出回合」「釋放後才到達的讀取結果被忽略」的 hook 接線，記於 test-plan；Stage 1／Stage 2 APPROVED |
+
+第 1 輪修正後前端單元測試預期 259 檔／1620（＋3 個 it：S1 真紅燈 1、S6 regression guard 2）；`--list` 仍為 1144。未處理的 Stage 2 minor 見 tasks 8.7。
