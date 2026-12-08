@@ -34,13 +34,18 @@ python3 /Users/m2_24gb/Desktop/project/mini4wd/app/scripts/heavy.py --label next
 
 ## Verification
 
-- **Baseline tests**: 未執行 — propose 時（2026-12-08，HEAD `2d891585`）沒有跑全套單元測試；apply 1.1 實測後回填三個 workspace 的檔數／測試數、tsc、lint 與 `--list` 結果。
+- **Baseline tests**（apply 1.1 實測，2026-12-08，起點 `a2b514a0898f0e800c2b3393073492a461802234`，雙鎖）：
+  - `pnpm test`：前端 **257 檔／1589 測試**、後端 **29／244**、核心 **13／36**，全綠
+  - 根目錄 `pnpm -r exec tsc --noEmit` exit 0；核心 `typecheck` exit 0；後端 `typecheck` exit 0
+  - 前端 lint：**0 errors／3 warnings**
+  - `playwright test --list`：**1116 tests in 53 files**（chromium／firefox／webkit／mobile-chrome／mobile-safari 各 193、i18n 89、recording 12、user-data 50）
+  - `pnpm install` 後 `git status --porcelain` 為空；`/tmp/lock-fast.sh`、`/tmp/heavy-lock.sh` 皆存在
 - **propose 時實測**：
   - `pnpm --dir …/nextjs-pickball exec playwright test --list`：**1058 tests in 53 files**
   - `DO_NOT_TRACK=1 openspec validate align-setup-slot-with-round --strict`：valid、0 issue
   - 各 ADDED Requirement 本文長度：match-stage 437、round-lifecycle 492（皆 ≤ 500）；兩條 MODIFIED 為主 spec 區塊的複本，各只改一句
-- **完成後預期值**（相對於 1.1 的實測值，供 §6 對照）：前端 **＋1 檔／＋12 個 it**、後端與核心不變；`--list` **＋6**（前兩個 change 合併後應為 1111，本 change 完成後 1117 tests in 53 files）；lint errors／warnings 不變。
-- **Initial commit hash**: `2d891585d89f75702e4652d38b35142d77118367`（propose 時的 `main` HEAD；實際起點為前兩個 change 合併封存後的 `main`，coordinator 建立分支後覆寫）
+- **完成後預期值**（相對於 1.1 的實測值，供 §6 對照）：前端 **＋1 檔／＋12 個 it**、後端與核心不變；`--list` **＋6**（propose 時推算前兩個 change 合併後為 1111；1.1 實測為 1116，故本 change 完成後應為 **1122 tests in 53 files**）；前端完成後應為 **258 檔／1601 測試**；lint errors／warnings 不變。
+- **Initial commit hash**: `a2b514a0898f0e800c2b3393073492a461802234`（實際分支起點，已含前兩個 change 的合併與封存；propose 時的 `main` HEAD 為 `2d891585d89f75702e4652d38b35142d77118367`）
 - **Worktree path** (absolute): `/Users/m2_24gb/Desktop/project/nextjs-pickball`（主 repo，非 linked worktree）
 
 ## Teardown

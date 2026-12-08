@@ -19,9 +19,10 @@
 
 ## 1. 對齊與查證（leader，不寫程式碼）
 
-- [ ] 1.1 驗收（指令）：確認分支為 `change/align-setup-slot-with-round`、工作樹乾淨；`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball install` 後 `git status --porcelain` 仍為空；確認 `/tmp/lock-fast.sh`、`/tmp/heavy-lock.sh` 存在（不存在則停下回報）；
+- [x] 1.1 驗收（指令）：確認分支為 `change/align-setup-slot-with-round`、工作樹乾淨；`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball install` 後 `git status --porcelain` 仍為空；確認 `/tmp/lock-fast.sh`、`/tmp/heavy-lock.sh` 存在（不存在則停下回報）；
   雙鎖跑 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball test`（記錄三組檔數／測試數）、根目錄 tsc、核心與後端 `typecheck`、雙鎖前端 lint（errors／warnings）、`playwright test --list`（總數與各 project 數量）；
   回填 environment.md Verification（含完整起點 SHA）並 commit（`chore:`）
+  - 紀錄：起點 `a2b514a0`；前端 257／1589、後端 29／244、核心 13／36 全綠；tsc、核心與後端 typecheck exit 0；lint 0 errors／3 warnings；`--list` 1116 tests in 53 files（五瀏覽器各 193、i18n 89、recording 12、user-data 50）。完成後預期改為前端 258／1601、`--list` 1122（見 environment.md）
 - [ ] 1.2 驗收（指令）：**前提與現況查證**——
   ① `DO_NOT_TRACK=1 openspec list --json` 不含 `add-rally-scoring-mode`、`add-round-scoring-mode`，`openspec/changes/archive/` 有這兩者；
   ② 核對 design「Context」第一段的前提：`ScoreboardStateSchema` 與 `RoundSchema` 皆有 `scoringMode`；`buildMatchSlotSeed` 帶入 `round.scoringMode`；reducer 的 `settingsOf` 含 `scoringMode`（即 `RESET` 會保留它）；落地得分制的初始狀態 `serverNumber` 為 1、`isFirstServiceOfGame` 為 `false`；
