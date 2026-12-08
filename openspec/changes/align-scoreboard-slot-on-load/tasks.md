@@ -61,21 +61,27 @@ Depends on: §2
 
 Depends on: §2
 
-- [ ] 4.1 RED（真紅燈）：`nextjs-pickball/hooks/useRemoteMatchSlotStore.test.tsx` 新增 it「對齊動作只在分槽改變時以目前 version 寫入」；對齊動作以 `as unknown as Action` 轉型後 dispatch（design D8）；既有 it 與佇列替身不改。
+- [x] 4.1 RED（真紅燈）：`nextjs-pickball/hooks/useRemoteMatchSlotStore.test.tsx` 新增 it「對齊動作只在分槽改變時以目前 version 寫入」；對齊動作以 `as unknown as Action` 轉型後 dispatch（design D8）；既有 it 與佇列替身不改。
   執行該檔：**預期 1 failed**（現況 PUT 的資料仍為 11 分制），其餘綠。tsc exit 0。記錄後 commit（`test:`）
-- [ ] 4.2 GREEN：依 design D3，`trackedReducer` 改用 `applySlotAction`，對齊未改變狀態時回傳原物件；dispatch 型別改為 `Dispatch<SlotAction>`；移除 4.1 的轉型。
+  - 紀錄：`b6cddc85`；1 failed／14 passed，`expected 11 to be 15`（PUT body 的 `data.targetScore`）。leader 以 `git checkout b6cddc85 -- <兩檔>` 實跑複驗同結果；`b6cddc85^` 的 store 無 `applySlotAction`
+- [x] 4.2 GREEN：依 design D3，`trackedReducer` 改用 `applySlotAction`，對齊未改變狀態時回傳原物件；dispatch 型別改為 `Dispatch<SlotAction>`；移除 4.1 的轉型。
   驗收：該檔全綠、既有 it 數量不減；`hooks/` 全綠；tsc exit 0；改動檔 ESLint 0 errors。commit（`feat:`）
-- [ ] 4.3 REFACTOR：檢查 `trackedReducer` 的 `dirty` 註解涵蓋「對齊未改變狀態不得觸發儲存」；無壞味道註記 skipped
+  - 紀錄：`7e4f39f6`；該檔 15 passed（既有 14）、`hooks/` 26 檔 271 passed；tsc exit 0；ESLint 0 errors
+- [x] 4.3 REFACTOR：檢查 `trackedReducer` 的 `dirty` 註解涵蓋「對齊未改變狀態不得觸發儲存」；無壞味道註記 skipped
+  - 紀錄：skipped（註解已於 `7e4f39f6` 補上）
 
 ## 5. 選擇器與本機 store 接線（C 組）
 
 Depends on: §3、§4
 
-- [ ] 5.1 RED：`nextjs-pickball/hooks/useScoreboardStore.test.tsx` 新增 it「本機綁定場次載入時依本機回合對齊尚未開打的槽並寫回分槽」（真紅燈）、「本機綁定場次在頁面重新可見、取得焦點或其他分頁改了回合時對齊」（真紅燈）、「已開打、場次失效或獨立計分板時不因本輪設定改變計分狀態也不寫入分槽」（regression guard）、「雲端綁定場次載入後讀取雲端回合並以目前版本寫入對齊後的分槽，且不讀寫本機回合與分槽」（真紅燈）、「雲端回合讀取在途時開打則不覆寫已開打的分槽，之後也不再讀取回合」（真紅燈）、「雲端回合讀取失敗時計分板照常可用且不改變同步狀態」（真紅燈）；既有 it 與替身不改。
+- [x] 5.1 RED：`nextjs-pickball/hooks/useScoreboardStore.test.tsx` 新增 it「本機綁定場次載入時依本機回合對齊尚未開打的槽並寫回分槽」（真紅燈）、「本機綁定場次在頁面重新可見、取得焦點或其他分頁改了回合時對齊」（真紅燈）、「已開打、場次失效或獨立計分板時不因本輪設定改變計分狀態也不寫入分槽」（regression guard）、「雲端綁定場次載入後讀取雲端回合並以目前版本寫入對齊後的分槽，且不讀寫本機回合與分槽」（真紅燈）、「雲端回合讀取在途時開打則不覆寫已開打的分槽，之後也不再讀取回合」（真紅燈）、「雲端回合讀取失敗時計分板照常可用且不改變同步狀態」（真紅燈）；既有 it 與替身不改。
   執行該檔：**預期 5 failed**，其餘綠（含既有的三個雲端綁定 it）。tsc exit 0。記錄後 commit（`test:`）
-- [ ] 5.2 GREEN：依 design D3、D6，`useLocalScoreboardStore` 改用 `applySlotAction`；`useScoreboardStore` 以同檔不匯出的內部 hook 接上 `readRound`／`createRemoteRoundReader` 與 `subscribePageRevisit`。
+  - 紀錄：`e2be65d1`；5 failed／25 passed：本機兩個 it 為 `expected 11 to be 15`，雲端三個 it 為 `expected [] to have a length of 1`（分槽 PUT 或回合 GET 為 0 次）；regression guard 與既有 24 個 it（含三個雲端綁定 it）綠。leader 以 `git checkout e2be65d1 -- <三檔>` 實跑複驗同結果；`e2be65d1^` 的 `useScoreboardStore.ts` 無 `readRound`／`subscribePageRevisit`。`fac8d974`：leader 檢查發現「雲端回合讀取在途時開打…」斷言比分 0-1 與 spec 的 1-0 不符，改為我方先發球並得分、補「分槽 PUT 至少 1 次」斷言（斷言修正，非新紅燈）
+- [x] 5.2 GREEN：依 design D3、D6，`useLocalScoreboardStore` 改用 `applySlotAction`；`useScoreboardStore` 以同檔不匯出的內部 hook 接上 `readRound`／`createRemoteRoundReader` 與 `subscribePageRevisit`。
   驗收：該檔全綠、既有 it 數量不減；`hooks/`、`lib/matchmaker/`、`components/scoreboard/` 全綠；`hooks/hooksInventory.test.ts` 綠；tsc exit 0；改動檔 ESLint 0 errors。commit（`feat:`）
-- [ ] 5.3 REFACTOR：檢查 effect 依賴與 design D6 一致、`state.status` 經 ref 讀取、Strict Mode 下取消訂閱與 `dispose` 成對；選擇器頂端註解補上「綁定且未開打時重讀本輪設定」；無壞味道註記 skipped
+  - 紀錄：`5b3872ea`；該檔 30 passed、`hooks/` 277、`lib/matchmaker/` 471、`components/scoreboard/` 56、`hooksInventory.test.ts` 2 皆綠；tsc exit 0；ESLint 0 errors（1 個既有 warning `_arg`）
+- [x] 5.3 REFACTOR：檢查 effect 依賴與 design D6 一致、`state.status` 經 ref 讀取、Strict Mode 下取消訂閱與 `dispose` 成對；選擇器頂端註解補上「綁定且未開打時重讀本輪設定」；無壞味道註記 skipped
+  - 紀錄：`e7a61822` refactor（選擇器頂端註解）；effect 依賴為 `[source, matchId, userId, isBound, dispatch]`、`status` 經 ref、cleanup 內取消訂閱與 `dispose` 成對
 
 ## 6. E2E 撰寫（D 組，不執行）
 
