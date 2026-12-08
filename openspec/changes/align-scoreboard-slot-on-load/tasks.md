@@ -22,7 +22,7 @@
 - [x] 1.1 驗收（指令）：確認分支為 `change/align-scoreboard-slot-on-load`、工作樹乾淨；`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball install` 後 `git status --porcelain` 仍為空；確認 `/tmp/lock-fast.sh`、`/tmp/heavy-lock.sh` 存在（不存在則停下回報）；
   雙鎖跑 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball test`（記錄三組檔數／測試數）、根目錄 tsc、核心與後端 `typecheck`、雙鎖前端 lint（errors／warnings）、`playwright test --list`（總數與各 project 數量）、`DO_NOT_TRACK=1 openspec validate --specs --strict`（ERROR／WARNING 數）；
   回填 environment.md Verification（含完整起點 SHA）並 commit（`chore:`）
-- [ ] 1.2 驗收（指令）：**前提與現況查證**——
+- [x] 1.2 驗收（指令）：**前提與現況查證**——
   ① `DO_NOT_TRACK=1 openspec list --json` 不含 `align-setup-slot-with-round`，`openspec/changes/archive/2026-12-08-align-setup-slot-with-round/` 存在；
   ② 逐列核對 design「Context」表的位置與現況（特別是 `alignSetupSlot` 只讀 seed 的三個欄位、核心 reducer 的 `default: return state`、`useLocalScoreboardStore` 的 read／write effect、`trackedReducer` 對非 `HYDRATE` 一律標 `dirty`、`fetchRemoteRound` 的回應形狀）；
   ③ 以腳本比對本 change 三個 MODIFIED 區塊與主 spec 同名 Requirement（design D9 的預期差異行數）；不符時以最新主 spec 重新產生該區塊並只套用預期的修改，記錄後繼續；

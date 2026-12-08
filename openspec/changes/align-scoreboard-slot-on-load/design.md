@@ -249,3 +249,14 @@ export function createRemoteRoundReader(
   - `scoreboard`「計分方式設定與階段鎖定」「賽前設定與階段鎖定」：綁定場次忽略 `SET_SCORING_MODE`／`SET_TARGET_SCORE` 的規則不變；對齊動作不經這兩個 action（D3）。
 - **資料形狀（④）**：`grep -rn "逐字相同" nextjs-pickball/tests/e2e` 只命中名單、回合、歷史的比對（`player-stats.spec.ts`、`locale-switcher.spec.ts`、`visual-export.spec.ts` 的註解）；本 change 不寫這三個 key、不改分槽 schema，無影響。
 - **預期數字**：前端單元測試 258／1602 → **259／1617**（＋1 檔、＋15 個 it：§2 3、§3 5、§4 1、§5 6）；後端 29／244、核心 13／36 不變；`playwright test --list` 1122 → **1144 tests in 53 files**（`specs/` 4 個 × 5 個瀏覽器 project＋`user-data/` 2 個）。
+
+### apply 1.2 查證紀錄（2026-12-09，分支起點 `main@18460d6b`）
+
+- ① `openspec list --json` 只有本 change；`openspec/changes/archive/2026-12-08-align-setup-slot-with-round/` 存在。
+- ② Context 表逐列相符：`alignSetupSlot` 只讀 seed 的 `targetScore`、`scoringMode`、`matchId`；核心 reducer `default: return state`（`reducer.ts` 133 行）；`useLocalScoreboardStore` 的 write effect（`bound`／`standalone` 時寫回）與 mount 一次的 read effect 如表所述；`trackedReducer` 為 `dirty: action.type !== "HYDRATE"`；`fetchRemoteRound` 以 `RoundGetResponseSchema`（`versionedEnvelopeSchema(RoundSchema)`）解析，結果種類 `ok`（`value` 可為 `undefined`，204）／`conflict`／`unauthorized`／`rejected`／`failed`（含 schema 不符）。
+- ③ 三個 MODIFIED 區塊以腳本（`difflib` 對主 spec 同名區塊）比對：`match-stage`「尚未開打的計分板槽對齊該輪設定」37 對 37、1 行不同；`scoreboard`「對戰場次綁定與失效處理」69 對 69、2 行不同；「登入時獨立計分板以雲端為準」167 對 168、1 行不同＋1 行新增；主 spec 三個區塊尾端皆無 `---`。與 D9 預期相同，不需重產。
+- ④ `useScoreboardStore.test.tsx` 三個雲端綁定 it：「已登入且帶 matchId…」對回合 GET 回分槽形狀 → schema 不符為 `failed`、忽略，PUT 仍只有 1 次；「選擇器把 session 的 user id…」對非分槽路徑回 `{ data: null, version: 0 }` → 不對齊，且其 `expectedUsers` 以 `/api/matchmaker/slots` 前綴過濾，回合 GET 不影響；「regression guard：…401…」分槽 GET 即 401、不進 `bound`、不發回合 GET。三者預期不需修改。`useRemoteMatchSlotStore.test.tsx` 的佇列替身：store 本身不讀回合，不受影響。
+  E2E：計分板頁攔截／等待回合或分槽請求的 test——`round-sync.spec.ts`「登入時經計分板完成的場次…」的回合 GET 等待在 11 球打完（槽為 `finished`）後才註冊，計分板頁載入時那次回合 GET 早已完成；「登入時場次計分板的進度在重新整理後…」的槽與回合設定相同，不會多出對齊 PUT，重新整理後槽為 `playing`、不讀回合；`account-switch.spec.ts` 只在對戰頁或獨立計分板攔截；`scoreboard-sync.spec.ts` 只用獨立計分板。訪客側 `scoreboard-binding.spec.ts`、`i18n/scoreboard.spec.ts`、`i18n/no-cjk.spec.ts` 直接種入的槽皆為 `playing`／`finished`，不會被對齊。無疑慮項。
+- ⑤ `git grep -n "useReducer(scoreboardReducer\|trackedReducer" -- nextjs-pickball/hooks ':!*.test.*'` 只命中 `useRemoteMatchSlotStore.ts`（38、92 行）與 `useRemoteScoreboardStore.ts`（40、86 行）。`useLocalScoreboardStore` 的 `useReducer(` 與 `scoreboardReducer` 分在兩行（`useScoreboardStore.ts`），因此第一個樣式不命中；`useRemoteScoreboardStore.ts` 的同名 `trackedReducer` 屬獨立計分板雲端 store，不在本 change 範圍、不改。位置與 design 所述一致。
+- ⑥ `openspec validate align-scoreboard-slot-on-load --strict` valid；ADDED 標題與主 spec 既有標題無逐字重複、delta 內無重複；四條 ADDED 本文 481／489／378／459（≤ 500）。
+
