@@ -220,4 +220,15 @@ describe("applyRallyResult — 落地得分制", () => {
 		expect(afterSecond.servingTeam).toBe("us");
 		expect(afterSecond.serverNumber).toBe(1);
 	});
+
+	it("落地得分制：取得發球權後依該隊分數決定發球位置", () => {
+		const state = doublesPlaying({
+			scoringMode: "rally",
+			serverNumber: 1,
+			scores: { us: 2, them: 0 },
+		});
+		const next = applyRallyResult(state, "them");
+		expect(next.servingTeam).toBe("them");
+		expect(getServeSide(next.scores.them)).toBe("left");
+	});
 });
