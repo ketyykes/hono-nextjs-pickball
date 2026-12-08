@@ -97,6 +97,15 @@
 | 英文綁定落地得分制的唯讀文字為 Round: rally to | 英文綁定落地得分制的唯讀文字 | 英文、綁定、落地得分制、15 → 含「Round: rally to 15」 | **真紅燈** | unit |
 | 綁定落地得分制含球員姓名色塊時多 viewport 仍零捲動 | 綁定落地得分制多 viewport 零捲動 | 四種 viewport，落地得分制雙打槽含色塊 → 零捲動、四顆核心按鈕在 viewport 內、名稱行含「落地」 | E2E 驗收（合併前 gate） | e2e |
 
+## MODIFIED Requirements（apply 1.2 補入，沿用既有錨點、不新增測試）
+
+只改主 spec 中會因本 change 過時的列舉與舊模組路徑（見 design Open Questions 3），Scenario 與驗收錨點逐字沿用主 spec，以下既有測試為其對應，屬既有覆蓋。
+
+| Requirement | 對應的既有測試（皆為既有 it／test，不改） | Tier |
+|---|---|---|
+| round-lifecycle「回合資料模型」 | `round-types.test.ts` 的「合法回合通過驗證，roundNumber 非正整數時失敗」「場次狀態僅接受 pending、scoring、completed」「completed 場次缺少比分、勝方或完成時間時驗證失敗」「回合資料缺少 timer 欄位時以 null 通過驗證，向後相容既有資料」「winner 欄位新增 draw 列舉值且 completed 場次可帶 draw」；新增欄位的行為由本檔 round-lifecycle「計分方式為每輪設定」「回合計分方式欄位的向後相容」各列覆蓋 | unit |
+| match-stage「本輪設定跟隨目前回合」 | `round-settings.test.ts` 四個既有 it、`RoundControls.test.tsx`「目標分數方向鍵以畫面選中值起算，而非以尚未同步的 settings 起算」、`match-stage.spec.ts` 兩個既有 test；計分方式的部分由本檔 match-stage「本輪設定的計分方式跟隨目前回合」各列覆蓋 | unit／e2e |
+
 ## 指令驗收
 
 | 檢查 | 指令 | 預期 |
@@ -105,7 +114,7 @@
 | 翻譯檔 key 一致 | `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball test --run i18n/` | 全綠 |
 | 核心錯誤碼未變 | `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/packages/pickball-core test --run test/api/core-error-codes.test.ts` | 全綠（仍為 28 個） |
 | delta 驗收錨點 | delta 中每個 it／test 名稱以 `git grep -cF` 在對應測試檔各恰 1 次 | 皆為 1 |
-| E2E 載入 | `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball exec playwright test --list` | 1.1 的總數 ＋21（`specs/` 4 個 × 5 個 project＋`i18n/` 1 個），檔數不變 |
+| E2E 載入 | `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball exec playwright test --list` | 1.1 的總數 ＋21（`specs/` 4 個 × 5 個 project＋`i18n/` 1 個），檔數不變；1.1 實測 1095，預期 **1116 tests in 53 files** |
 
 ---
 

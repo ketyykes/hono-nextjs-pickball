@@ -103,3 +103,86 @@
 - **WHEN** 呼叫 `setScoringMode("rally")`
 - **THEN** 畫面上的回合 `scoringMode` 為 `"rally"`，且送出的回合 PUT 內容 `scoringMode` 為 `"rally"`
 - **驗收**：`nextjs-pickball/hooks/useRemoteRoundStore.test.tsx`，it 名稱「雲端回合 store 的 setScoringMode 更新回合並寫入雲端」
+
+## MODIFIED Requirements
+
+### Requirement: 回合資料模型
+
+系統 SHALL 以 zod schema 定義「目前回合」，欄位對應 `prd.md` 6.1 與 6.5：
+
+| 欄位 | 型別 | 規格 |
+|---|---|---|
+| `roundNumber` | number | 1 起算的正整數，每產生一輪 +1 |
+| `createdAt` | string | ISO 8601，由呼叫端注入 |
+| `format` | `"singles" \| "doubles"` | 沿用 `match-allocation` 的 `MatchFormat`，SHALL NOT 另行定義 |
+| `courtCount` | number | 1～8 的整數 |
+| `targetScore` | `11 \| 15 \| 21` | 每輪設定，見「目標分數為每輪設定」 |
+| `matches` | RoundMatch[] | 本輪對戰清單，見下表 |
+| `restingPlayerIds` | string[] | 本輪休息名單（僅 id） |
+| `seenSignatures` | `{ teammateKeys, opponentKeys, fullMatchKeys }` | 三組字串陣列，本輪分配所用的重複比對基準 |
+| `timer` | `{ durationMinutes, startedAt } \| null` | 本輪計時設定；預設（不計時）為 `null`，見「回合計時器」 |
+| `scoringMode` | `"sideOut" \| "rally"` | 本輪計分方式；預設（發球得分制）為 `"sideOut"`，見「計分方式為每輪設定」 |
+
+單一場次 `RoundMatch` 的欄位：
+
+| 欄位 | 型別 | 規格 |
+|---|---|---|
+| `id` | string | 場次識別碼，由呼叫端注入 |
+| `courtNumber` | number | 1 起算的正整數 |
+| `format` | `"singles" \| "doubles"` | 與所屬回合一致 |
+| `doublesComposition` | 選填 | 僅雙打場次帶有，沿用 `match-allocation` 的事後標示 |
+| `teams` | `[RoundTeam, RoundTeam]` | 第一隊與第二隊，各含 `playerIds` 與 `rating`（隊伍分數） |
+| `status` | `"pending" \| "scoring" \| "completed"` | 見下方狀態語意 |
+| `scores` | `{ teamA, teamB } \| null` | 最終比分，非負整數；未完成時為 `null` |
+| `winner` | `"teamA" \| "teamB" \| "draw" \| null` | 勝方；兩隊比分相同的計時回合為 `"draw"`（見「比分驗證」），SHALL NOT 於非計時回合出現；未完成時為 `null` |
+| `completedAt` | `string \| null` | 完成時間，ISO 8601；未完成時為 `null` |
+| `playerRatings` | `{ playerId, before, after }[]` | 該場每位球員的賽前與賽後分數；`before` 於建立回合時填入，`after` 未完成時為 `null` |
+
+場次狀態的語意（`prd.md` 6.5）：
+
+- `pending`——已排定但尚未開始，是「未完成場次」的唯一可重排對象。
+- `scoring`——**進行中**，已開始計分但尚未判定勝負。本 capability SHALL 在 schema 與「未完成」判定中接受此值，但 SHALL NOT 自行產生它——實際的進入時機需要場邊計分的銜接，屬後續 milestone。先納入 schema 是為了避免對 `matchmaker:round:v1` 做破壞性遷移（沿用 `player-roster` 對 `restCount`／`gamesPlayed` 的同一教訓）。
+- `completed`——已完成，MUST 同時帶齊 `scores`、`winner`、`completedAt`，且 `playerRatings` 每筆的 `after` MUST 為數字。已完成場次 SHALL NOT 再次送出比分（`prd.md` 6.5）。`winner` 為 `"draw"` 時同樣視為「已帶有 winner」（非 `null`），不觸發「completed 場次必須帶有 winner」的驗證失敗。
+
+回合的球員只保存 **id 與該輪的分數快照**，SHALL NOT 內嵌整個 `Player` 物件——姓名、顏色、`isActive` 等欄位由名單即時解析。回合與名單雙寫同一份資料會在使用者於回合進行中改名或改分數時產生兩個互相矛盾的真相（見 design Decision 3）。
+
+`timer` 欄位於本 capability（M14）新增，型別為 `{ durationMinutes: 10 | 15 | 20; startedAt: string | null } | null`。SHALL 以 `.nullable().default(null)` 定義，使既有（不含本欄位的）`matchmaker:round:v1` 資料仍可通過驗證且被判讀為「不計時」，SHALL NOT 因新增本欄位而 bump storage key 版本——`scoreboard` capability 的「向後相容策略」與 M6 對 `courtNumber` 的 delta 已為此模式立下先例。完整的行為定義（設定、鎖定、開始、倒數判定、重排與新一輪時的重置語意）見「回合計時器」Requirement。
+
+`scoringMode` 欄位於回合資料已持久化之後才加入，SHALL 以 `.default("sideOut")` 定義，理由與 `timer` 相同：不含本欄位的既有資料仍可通過驗證且被判讀為發球得分制，SHALL NOT 因此 bump storage key 版本。完整行為見「計分方式為每輪設定」與「回合計分方式欄位的向後相容」。
+
+實作位於 `packages/pickball-core/src/matchmaker/round-types.ts`。
+
+#### Scenario: 合法回合通過驗證
+
+- **WHEN** 以完整合法欄位呼叫 `RoundSchema.safeParse`
+- **THEN** `success` 為 `true`
+- **AND** `roundNumber` 為 `0` 或負數時驗證失敗
+- **驗收**：`nextjs-pickball/lib/matchmaker/round-types.test.ts`，it 名稱「合法回合通過驗證，roundNumber 非正整數時失敗」
+
+#### Scenario: 場次狀態僅接受三個列舉值
+
+- **WHEN** `status` 為 `"pending"`、`"scoring"` 或 `"completed"`
+- **THEN** 驗證通過
+- **AND** 為 `"done"` 這類未列舉的值時驗證失敗
+- **驗收**：`nextjs-pickball/lib/matchmaker/round-types.test.ts`，it 名稱「場次狀態僅接受 pending、scoring、completed」
+
+#### Scenario: 完成場次必須帶齊比分、勝方與完成時間
+
+- **WHEN** `status` 為 `"completed"` 但 `scores`、`winner` 或 `completedAt` 其中之一為 `null`
+- **THEN** 驗證失敗
+- **AND** `status` 為 `"pending"` 且三者皆為 `null` 時驗證通過
+- **驗收**：`nextjs-pickball/lib/matchmaker/round-types.test.ts`，it 名稱「completed 場次缺少比分、勝方或完成時間時驗證失敗」
+
+#### Scenario: 舊資料缺少 timer 欄位時以 null 通過驗證
+
+- **GIVEN** 一份合法回合資料，但不含 `timer` 欄位（模擬 M14 之前寫入的既有資料）
+- **WHEN** 以 `RoundSchema.safeParse` 驗證
+- **THEN** `success` 為 `true`，且解析結果的 `timer` 為 `null`
+- **驗收**：`nextjs-pickball/lib/matchmaker/round-types.test.ts`，it 名稱「回合資料缺少 timer 欄位時以 null 通過驗證，向後相容既有資料」
+
+#### Scenario: winner 欄位新增 draw 列舉值
+
+- **WHEN** 一個 `completed` 場次的 `winner` 為 `"draw"`、`scores` 兩隊比分相同，其餘欄位合法
+- **THEN** 驗證通過
+- **AND** `winner` 為 `"tie"` 這類未列舉的字面量時驗證失敗
+- **驗收**：`nextjs-pickball/lib/matchmaker/round-types.test.ts`，it 名稱「winner 欄位新增 draw 列舉值且 completed 場次可帶 draw」

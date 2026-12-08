@@ -160,3 +160,15 @@ propose 實測（2026-12-08，`/tmp` APFS 複本，只加 `RoundSchema.scoringMo
 ## Open Questions
 
 1. **`setup` 狀態的計分板槽不會跟著回合設定更新**（既有行為，目標分數相同）：`ensureMatchSlot` 已有條目時原樣保留；主持人點進計分板但一球未打、回對戰頁改了本輪計分方式（此時未鎖定）、再進同一場，該場仍是舊的計分方式。修正方向是「槽仍為 `setup` 且無 history 時以新的 seed 覆寫回合層設定」，會改到 `match-stage`「場地區塊的計分板入口」的既有條文與雲端的 409 流程，使用者 2026-12-08 裁決：另開 `align-setup-slot-with-round` 一併處理目標分數與計分方式（做法為入口對齊，不改後端），於本 change 合併封存後 apply。
+2. **E2E `--list` 基準與預期值重算**（apply 1.1，2026-12-08）：propose 時以 `add-rally-scoring-mode` 合併前的推算（1090）為底，寫成「完成後 1111」。該 change 在 verify 多補 1 個 E2E（×5 project），合併後的實測基準為 **1095 tests in 53 files**；本 change 的增量仍為 ＋21，完成後預期 **1116 tests in 53 files**。單元測試基準：前端 257 檔／1564、後端 29／242、核心 13／36（完成後預期 257／1587、29／244、13／36）；lint 0 errors／3 warnings。environment.md、tasks 8.1／9.2 與 test-plan「指令驗收」已依此更新。
+3. **apply 1.2 查證結果與補入的 MODIFIED**（分支起點 `95150c85`）：
+   - ① `openspec list` 不含 `add-rally-scoring-mode`，`changes/archive/2026-12-08-add-rally-scoring-mode/` 存在，`main` 含合併 commit `904b05bb`。
+   - ② Context 第一段的前提皆成立：`ScoringModeSchema`（`packages/pickball-core/src/scoreboard/types.ts`）、`MatchSettings.scoringMode`、`createInitialState` 的 `overrides.scoringMode`、`ScoreboardSetup` 的 `scoringMode` prop、`ScoreboardSetup.test.tsx` 與 `ScoreboardSetup.en.test.tsx`、翻譯 key `scoreboard.panel.targetScoreRally`；`scoreboard.setup.roundTargetScoreRally` 與 `matchStage.controls` 的四個新 key 尚不存在。
+   - ③ Context 表逐列與現況相符（`RoundSchema.targetScore` 不帶預設、`timer` 為 `.nullable().default(null)`；`createRound` 的預設值在解構層；`setTargetScore`／`setTimerDuration` 以「有任一場次非 pending」拒絕；`isTargetScoreLocked` 回傳 `{ locked }`；`buildMatchSlotSeed` 以 `createInitialState({ mode, targetScore, teamPlayers })` 建立；`RoundSettings` 四項；兩個 store 的 `setTargetScore`；`RoundControls` 的 `locked` 為單一來源；`api/round.ts` 與 `transfer-types.ts` 以 `RoundSchema` 驗證；`ScoreboardSetup` 綁定時為 `t("setup.roundTargetScore", { targetScore })`）。`matchStage`（matchmaker 路由）與 `scoreboard`（計分板路由）皆在 `CLIENT_NAMESPACES`。
+   - ④ `git grep -c "seenSignatures:"` 的檔案清單涵蓋「既有測試檔變動清單」的 19 檔。
+   - ⑤ `openspec validate add-round-scoring-mode --strict` valid。
+   - **主 spec 計數／列舉敘述的稽核**（沿用前一個 change verify W2 的教訓）：
+     - 會過時、已補 MODIFIED：`round-lifecycle`「回合資料模型」的欄位表（補 `scoringMode` 列與向後相容一段；「實作位於」依 `pickball-core`「既有規格中舊模組路徑的對照」改為 `packages/pickball-core/src/matchmaker/round-types.ts`）；`match-stage`「本輪設定跟隨目前回合」的設定列列舉「（對戰方式、場地數、目標分數、計時）」與「這兩個控制項」（改為含計分方式、「這三個控制項」）。兩者皆以主 spec 完整區塊為底（5 個與 7 個既有 Scenario 逐字保留，錨點不改），逐行比對只有上述差異。兩條在主 spec 已是 >500 字的既有 WARNING，封存後 WARNING 數不增加（封存前 `openspec validate --specs --strict` 共 161 個 WARNING）。
+     - 判定不會過時、不改：`match-stage`「本輪設定控制項的預設值與範圍」第一句「對戰方式、場地數、計時」本就不是窮舉（目標分數另有 Requirement）；「本輪設定控制項依語系呈現」的 Scenario「對戰方式、目標分數、計時三個 radiogroup」描述既有英文測試檢查的三個群組，加入第四個群組後仍為真，計分方式的英文呈現由 ADDED「計分方式選擇器依語系呈現」規範；「產生本輪與重設／再排的操作入口」的 Scenario「帶入目前的對戰方式、場地數與目標分數」本就未列計時；「對戰頁的響應式三斷點」「英文對戰頁在手機寬度不溢出」未列舉控制項；`scoreboard`「賽前設定與階段鎖定」的唯讀文字以「形如『本輪 15 分制』」舉例，發球得分制下的 Scenario（含英文「Round: play to 15」）仍成立。
+     - test-plan 補「MODIFIED Requirements」對應表（沿用既有錨點）。
+

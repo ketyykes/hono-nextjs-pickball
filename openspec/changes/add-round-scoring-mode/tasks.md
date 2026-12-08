@@ -22,7 +22,7 @@
 - [x] 1.1 驗收（指令）：確認分支為 `change/add-round-scoring-mode`、工作樹乾淨；`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball install` 後 `git status --porcelain` 仍為空；確認 `/tmp/lock-fast.sh`、`/tmp/heavy-lock.sh` 存在（不存在則停下回報）；
   雙鎖跑 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball test`（記錄三組檔數／測試數）、根目錄 tsc、核心與後端 `typecheck`、雙鎖前端 lint（errors／warnings）、`playwright test --list`（總數與各 project 數量）；
   回填 environment.md Verification（含完整起點 SHA）並 commit（`chore:`）
-- [ ] 1.2 驗收（指令）：**前提與現況查證**——
+- [x] 1.2 驗收（指令）：**前提與現況查證**——
   ① `DO_NOT_TRACK=1 openspec list --json` 不含 `add-rally-scoring-mode`、`openspec/changes/archive/` 有它，且 `main` 已含其合併 commit；
   ② 核對 design「Context」第一段的前提：`ScoringModeSchema`、`MatchSettings.scoringMode`、`createInitialState` 接受 `scoringMode`、`ScoreboardSetup` 的 `scoringMode` prop、`ScoreboardSetup.test.tsx` 存在、翻譯 key `scoreboard.panel.targetScoreRally` 存在；
   ③ 逐列核對 design「Context」表的位置與現況；`matchStage`、`scoreboard` 皆在 `nextjs-pickball/i18n/client-namespaces.ts` 的 `CLIENT_NAMESPACES`；
@@ -96,7 +96,7 @@ Depends on: §2
 Depends on: §6
 
 - [ ] 8.1 RED（E2E 驗收，合併前 gate）：`nextjs-pickball/tests/e2e/specs/scoreboard-binding.spec.ts` 新增 test「落地得分制的回合進入計分板後以落地得分制計分並回填比分」「本輪開始計分後計分方式控制項停用並說明原因」「產生本輪前選擇落地得分後新回合為落地得分制且重新整理後保留」「綁定落地得分制含球員姓名色塊時多 viewport 仍零捲動」；`tests/e2e/i18n/matchmaker-play.spec.ts` 新增 test「英文對戰頁選擇 Rally 後進入計分板顯示 Round: rally to」。文案取自 `messages/*.json`；種子與輔助函式比照同檔既有 test。
-  **不執行**，只跑 `playwright test --list`：總數為 1.1 的值 ＋21、檔數不變。tsc exit 0；改動檔 ESLint 0 errors。commit（`test:`）
+  **不執行**，只跑 `playwright test --list`：總數為 1.1 的值 ＋21（1.1 實測 1095，預期 1116）、檔數不變。tsc exit 0；改動檔 ESLint 0 errors。commit（`test:`）
 - [ ] 8.2 GREEN：不需實作（行為已由 §2～§6 提供）；註記 skipped
 
 ## 9. 驗收
@@ -104,7 +104,7 @@ Depends on: §6
 Depends on: §7, §8
 
 - [ ] 9.1 驗收（指令）：根目錄 tsc、核心與後端 `typecheck` 皆 exit 0；雙鎖前端 lint 的 errors／warnings 與 1.1 相同
-- [ ] 9.2 驗收（指令）：雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball test` 三個 workspace 全綠；前端為 1.1 的 ＋0 檔／＋23 個 it、後端 ＋0 檔／＋2 個 it、核心與 1.1 完全相同
+- [ ] 9.2 驗收（指令）：雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball test` 三個 workspace 全綠；前端為 1.1 的 ＋0 檔／＋23 個 it、後端 ＋0 檔／＋2 個 it、核心與 1.1 完全相同（預期 257／1587、29／244、13／36）
 - [ ] 9.3 驗收（指令）：`git diff main --stat -- nextjs-pickball hono-pickball packages` ⊆ proposal Impact＋design「既有測試檔變動清單」；`git diff main --stat -- hono-pickball/src openspec/specs openspec/schemas docs pnpm-lock.yaml '**/package.json' nextjs-pickball/playwright.config.ts packages/pickball-core/src/api` 無輸出；test-plan「指令驗收」五項通過
 - [ ] 9.4 驗收（指令）：先停 dev server、清 `.next`，雙鎖前端 build 成功且路由表的 ●／ƒ 與 `main` 相同；雙鎖後端 build（`wrangler deploy --dry-run`）成功。build 後清 `.next`
 - [ ] 9.5 驗收（指令）：`DO_NOT_TRACK=1 openspec validate add-round-scoring-mode --strict` 通過；各 ADDED Requirement 本文 ≤ 500；Stage 1、Stage 2 各組結論與 Final 結論記於本 task；本檔勾選數與 `git log main..HEAD` 對得上；commit 本檔（`chore:`）
