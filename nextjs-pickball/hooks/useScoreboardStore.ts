@@ -190,6 +190,7 @@ function useRoundRealign({
 // 儲存模式選擇器：三個 hook 每次 render 都呼叫（hooks 規則），未被選用的一方不發請求。
 // 已登入時：未綁定場次走獨立計分板的雲端實作，帶 matchId 走雲端分槽。
 // 儲存模式未定（pending）時不交出本機計分，也不啟用雲端；本機模式在本機計分讀入前同樣回報 pending。
+// 綁定場次且尚未開打（bound 且 setup）時，另會重讀本輪設定並對齊目標分數與計分方式（見 useRoundRealign）。
 export function useScoreboardStore(matchIdParam?: string | null): readonly [
 	ScoreboardState,
 	Dispatch<Action>,
