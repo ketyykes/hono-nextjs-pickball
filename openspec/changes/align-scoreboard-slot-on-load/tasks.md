@@ -48,11 +48,14 @@ Depends on: §1
 
 Depends on: §2
 
-- [ ] 3.1 RED（真紅燈）：新增 `nextjs-pickball/lib/matchmaker/slot-round-recheck.ts` 的**骨架**（只有 `subscribePageRevisit` 與 `createRemoteRoundReader` 的型別與簽章：前者回傳空的取消函式，後者回傳空的 `read`／`dispose`；不加任何監聽、不發請求、不含分支）；新增 `slot-round-recheck.test.ts`，以 `vi.mock("@/lib/sync/round-api", …)` 替身化 `fetchRemoteRound`，寫入 it「頁面重新可見或取得焦點時通知重讀，隱藏或取消訂閱後不通知」「只在監看本機回合時回應回合 key 的 storage 事件」「雲端回合讀取同一時間只有一個在途請求」「雲端回合讀取成功才交出回合，失敗不交出，未授權時通知」「釋放後才到達的雲端回合讀取結果被忽略」。
+- [x] 3.1 RED（真紅燈）：新增 `nextjs-pickball/lib/matchmaker/slot-round-recheck.ts` 的**骨架**（只有 `subscribePageRevisit` 與 `createRemoteRoundReader` 的型別與簽章：前者回傳空的取消函式，後者回傳空的 `read`／`dispose`；不加任何監聽、不發請求、不含分支）；新增 `slot-round-recheck.test.ts`，以 `vi.mock("@/lib/sync/round-api", …)` 替身化 `fetchRemoteRound`，寫入 it「頁面重新可見或取得焦點時通知重讀，隱藏或取消訂閱後不通知」「只在監看本機回合時回應回合 key 的 storage 事件」「雲端回合讀取同一時間只有一個在途請求」「雲端回合讀取成功才交出回合，失敗不交出，未授權時通知」「釋放後才到達的雲端回合讀取結果被忽略」。
   執行該檔：**預期 5 failed**（回呼或請求 0 次）。tsc exit 0；骨架 ESLint 0 errors。記錄後 commit（`test:`）
-- [ ] 3.2 GREEN：依 design D4、D5 實作兩個函式。
+  - 紀錄：`8582d701`；5 failed／0 passed，五個 it 皆為 `expected "vi.fn()" to be called 1 times, but got 0 times`；骨架無 `addEventListener`、無分支（`git show 8582d701:…/slot-round-recheck.ts`）；骨架 ESLint 0 errors（4 個未使用參數 warning，GREEN 後消失）。leader 以 `git checkout 8582d701 -- <兩檔>` 實跑複驗同結果後還原
+- [x] 3.2 GREEN：依 design D4、D5 實作兩個函式。
   驗收：該檔全綠；tsc exit 0；改動檔 ESLint 0 errors。commit（`feat:`）
-- [ ] 3.3 REFACTOR：檢查監聽函式參考的一致性、結果對應是否可讀；註解說明「為何只在 `visible` 時通知」「為何以單一在途去重而非計時防抖」「讀取失敗為何不提示」；無壞味道註記 skipped
+  - 紀錄：`fb9ea5b7`；該檔 5 passed、`lib/matchmaker/` 39 檔 471 passed；tsc exit 0；ESLint 0 errors／0 warnings（leader 複跑）
+- [x] 3.3 REFACTOR：檢查監聽函式參考的一致性、結果對應是否可讀；註解說明「為何只在 `visible` 時通知」「為何以單一在途去重而非計時防抖」「讀取失敗為何不提示」；無壞味道註記 skipped
+  - 紀錄：skipped（三項註解已在 `fb9ea5b7` 寫入；監聽加入與移除使用同一組具名函式）
 
 ## 4. 雲端分槽 store 接受對齊動作（C 組）
 
