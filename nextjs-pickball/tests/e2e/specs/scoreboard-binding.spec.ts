@@ -1021,6 +1021,10 @@ test.describe("/matchmaker 對戰頁的計分板接線", () => {
 		await expect(
 			page.getByText(withTargetScore(zhTW.scoreboard.setup.roundTargetScore, 11)),
 		).toBeVisible();
+		// 畫面斷言本身立即成立，另確認分槽沒有被誤寫，之後的變化才確實來自重新可見的對齊
+		const slotBefore = await readMatchSlot(page, matchId);
+		expect(slotBefore).toMatchObject({ targetScore: 11, status: "setup" });
+		expect(slotBefore?.scoringMode).not.toBe("rally");
 
 		await dispatchVisibilityChange(page);
 		await expect(
