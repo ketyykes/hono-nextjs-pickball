@@ -179,6 +179,35 @@ describe("RoundControls 英文語系", () => {
 	});
 });
 
+describe("RoundControls 英文計分方式選擇器", () => {
+	it("英文語系的計分方式選擇器與鎖定原因為英文", () => {
+		setTestLocale("en");
+		const round = buildRound({
+			scoringMode: "rally",
+			matches: [
+				buildMatch({
+					status: "completed",
+					scores: { teamA: 11, teamB: 5 },
+					winner: "teamA",
+					completedAt: "2026-08-23T01:00:00.000Z",
+				}),
+			],
+		});
+		// 新翻譯 key 與新 prop 尚未存在時以寬鬆型別與展開物件取用，讓測試在執行期而非型別檢查失敗。
+		const controls: Record<string, string> = en.matchStage.controls;
+		const extraProps = { setScoringMode: vi.fn() };
+		const { container } = render(<RoundControls {...buildProps({ round })} {...extraProps} />);
+
+		const scoringGroup = screen.getByRole("radiogroup", { name: "Scoring" });
+		expect(within(scoringGroup).getAllByRole("radio").map((radio) => radio.textContent)).toEqual([
+			"Side-out",
+			"Rally",
+		]);
+		expect(within(scoringGroup.parentElement as HTMLElement).getByText(controls.scoringModeLocked)).toBeTruthy();
+		expect(container.textContent ?? "").not.toMatch(CJK_PATTERN);
+	});
+});
+
 describe("RoundControls 中文語系", () => {
 	// 變更前的字面量取自 main 的 RoundControls.tsx：既有中文測試只以正規式比對人數，
 	// 這裡把整句與單打、雙打兩個 select 分支逐字釘住（加入即綠，屬 regression guard）。

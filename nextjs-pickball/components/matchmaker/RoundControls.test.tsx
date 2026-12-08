@@ -348,6 +348,7 @@ describe("RoundControls", () => {
 			courtCount: 3,
 			targetScore: 21,
 			timerDurationMinutes: null,
+			scoringMode: "sideOut",
 		});
 
 		await user.click(screen.getByRole("button", { name: "增加場地數" }));
@@ -356,6 +357,7 @@ describe("RoundControls", () => {
 			courtCount: 4,
 			targetScore: 21,
 			timerDurationMinutes: null,
+			scoringMode: "sideOut",
 		});
 
 		await user.click(screen.getByRole("button", { name: "減少場地數" }));
@@ -364,6 +366,7 @@ describe("RoundControls", () => {
 			courtCount: 2,
 			targetScore: 21,
 			timerDurationMinutes: null,
+			scoringMode: "sideOut",
 		});
 
 		const targetGroup = screen.getByRole("radiogroup", { name: "目標分數" });
@@ -373,6 +376,7 @@ describe("RoundControls", () => {
 			courtCount: 3,
 			targetScore: 15,
 			timerDurationMinutes: null,
+			scoringMode: "sideOut",
 		});
 
 		expect(onSettingsChange).toHaveBeenCalledTimes(4);
@@ -627,6 +631,7 @@ describe("RoundControls", () => {
 			courtCount: 3,
 			targetScore: 15,
 			timerDurationMinutes: 15,
+			scoringMode: "sideOut",
 		});
 		expect(setTimerDuration).not.toHaveBeenCalled();
 		withoutRound.unmount();
@@ -786,5 +791,119 @@ describe("RoundControls", () => {
 
 		expect(onSettingsChange).toHaveBeenCalledTimes(1);
 		expect(onSettingsChange).toHaveBeenCalledWith({ ...settings, timerDurationMinutes: 10 });
+	});
+
+	// 計分方式選擇器。props 的 setScoringMode 尚未存在於 RoundControlsProps 時，以展開物件傳入，
+	// 讓這些測試在元件尚未支援時於執行期（而非型別檢查）失敗。
+	it("計分方式選項為發球得分與落地得分且預設選中發球得分", () => {
+		render(<RoundControls {...buildProps()} />);
+		const scoringGroup = screen.getByRole("radiogroup", { name: "計分方式" });
+		const radios = within(scoringGroup).getAllByRole("radio");
+
+		expect(radios.map((radio) => radio.textContent)).toEqual(["發球得分", "落地得分"]);
+		const checked = radios.filter((radio) => radio.getAttribute("aria-checked") === "true");
+		expect(checked).toHaveLength(1);
+		expect(checked[0].textContent).toBe("發球得分");
+	});
+
+	it("計分方式 radiogroup 支援方向鍵導覽與 roving tabindex", () => {
+		const onSettingsChange = vi.fn();
+		const extraProps = { setScoringMode: vi.fn() };
+		const view = render(
+			<RoundControls
+				{...buildProps({ settings: buildSettings({ scoringMode: "sideOut" }), onSettingsChange })}
+				{...extraProps}
+			/>,
+		);
+
+		const scoringGroup = screen.getByRole("radiogroup", { name: "計分方式" });
+		const tabIndexes = within(scoringGroup)
+			.getAllByRole("radio")
+			.map((radio) => (radio as HTMLButtonElement).tabIndex);
+		expect(tabIndexes).toEqual([0, -1]);
+
+		fireEvent.keyDown(scoringGroup, { key: "ArrowRight" });
+		expect(onSettingsChange).toHaveBeenLastCalledWith(
+			expect.objectContaining({ scoringMode: "rally" }),
+		);
+
+		// settings 由父層控制，換成落地得分後再按一次應循環回發球得分。
+		view.rerender(
+			<RoundControls
+				{...buildProps({ settings: buildSettings({ scoringMode: "rally" }), onSettingsChange })}
+				{...extraProps}
+			/>,
+		);
+		fireEvent.keyDown(screen.getByRole("radiogroup", { name: "計分方式" }), { key: "ArrowRight" });
+		expect(onSettingsChange).toHaveBeenLastCalledWith(
+			expect.objectContaining({ scoringMode: "sideOut" }),
+		);
+	});
+
+	it("本輪已開始計分時計分方式選擇器 disabled 並顯示鎖定原因", () => {
+		const round = buildRound({
+			scoringMode: "rally",
+			matches: [
+				buildMatch({
+					status: "completed",
+					scores: { teamA: 11, teamB: 5 },
+					winner: "teamA",
+					completedAt: "2026-08-23T01:00:00.000Z",
+				}),
+			],
+		});
+		const extraProps = { setScoringMode: vi.fn() };
+		render(<RoundControls {...buildProps({ round, matchSlots: {} })} {...extraProps} />);
+		const scoringGroup = screen.getByRole("radiogroup", { name: "計分方式" });
+		const radios = within(scoringGroup).getAllByRole("radio");
+
+		radios.forEach((radio) => {
+			expect((radio as HTMLButtonElement).disabled).toBe(true);
+		});
+		const checked = radios.filter((radio) => radio.getAttribute("aria-checked") === "true");
+		expect(checked).toHaveLength(1);
+		expect(checked[0].textContent).toBe("落地得分");
+		expect(screen.getByText("本輪已開始計分，計分方式不可更改。")).not.toBeNull();
+	});
+
+	it("回合存在但尚未開始計分時變更計分方式委派 setScoringMode", async () => {
+		const user = userEvent.setup();
+		const round = buildRound({ matches: [buildMatch({ status: "pending" })] });
+		const onSettingsChange = vi.fn();
+		const setScoringMode = vi.fn();
+		render(
+			<RoundControls
+				{...buildProps({ round, matchSlots: {}, onSettingsChange })}
+				{...{ setScoringMode }}
+			/>,
+		);
+		const scoringGroup = screen.getByRole("radiogroup", { name: "計分方式" });
+
+		await user.click(within(scoringGroup).getByRole("radio", { name: "落地得分" }));
+
+		expect(setScoringMode).toHaveBeenCalledTimes(1);
+		expect(setScoringMode).toHaveBeenCalledWith("rally");
+		expect(onSettingsChange).not.toHaveBeenCalled();
+		expect(screen.queryByText("本輪已開始計分，計分方式不可更改。")).toBeNull();
+	});
+
+	it("尚無回合時變更計分方式只更新本輪設定", async () => {
+		const user = userEvent.setup();
+		const settings = buildSettings({ scoringMode: "sideOut" });
+		const onSettingsChange = vi.fn();
+		const setScoringMode = vi.fn();
+		render(
+			<RoundControls
+				{...buildProps({ round: null, settings, onSettingsChange })}
+				{...{ setScoringMode }}
+			/>,
+		);
+		const scoringGroup = screen.getByRole("radiogroup", { name: "計分方式" });
+
+		await user.click(within(scoringGroup).getByRole("radio", { name: "落地得分" }));
+
+		expect(onSettingsChange).toHaveBeenCalledTimes(1);
+		expect(onSettingsChange).toHaveBeenCalledWith({ ...settings, scoringMode: "rally" });
+		expect(setScoringMode).not.toHaveBeenCalled();
 	});
 });
