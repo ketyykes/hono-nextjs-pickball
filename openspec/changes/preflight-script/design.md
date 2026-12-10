@@ -298,6 +298,8 @@ root `CLAUDE.md`「部署前檢查」的描述（lint → tsc → 前端 unit �
 
 ## Open Questions
 
+> **coordinator 裁定（2026-12-10）**：第 5 點：`package.json` 新增兩行 script，runbook「整批完成判準」第 5 點已更正。第 4 點：不串接 `pnpm test`。第 1～3 點列入 runbook「後續候選」，本 change 不改 README 既有步驟。
+
 需要 coordinator 裁決或知悉（皆不阻擋 apply；不得自行修改 README 既有步驟）：
 
 1. **README 第 2 步的型別檢查範圍**：`pnpm -r exec tsc --noEmit` 不含 `hono-pickball/test/**` 與 `packages/pickball-core/test/**` 的型別（root `CLAUDE.md`「Hooks」與「常用指令」已載明）。清單因此不檢查這兩處測試檔的型別。preflight 照 README 執行，不自行加步驟；是否把第 2 步改為三個 workspace 的 `typecheck`，另案決定。

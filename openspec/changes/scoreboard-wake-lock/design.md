@@ -161,5 +161,7 @@
 
 ## Open Questions
 
+> **coordinator 裁定（2026-12-10）**：第 1 點採本 design（`lib/` 模組＋元件 effect，不新增 hook 檔）。第 2 點採本 design（提示畫面取代計分畫面時不持有常亮）。
+
 1. **（coordinator 確認）不新增 hook 檔，改用 `lib/` 模組＋元件 effect（D1）**：與 coordinator「新增獨立 hook」的傾向不同，理由是 `hooksInventory.test.ts` 讀主 spec。若 coordinator 偏好 `hooks/useScreenWakeLock.ts`，需同時決定：(a) 授權 apply 期間把主 spec `pickleball-guide-page` 歸屬清單的 scoreboard 那一句加上 `useScreenWakeLock`（前例 `f46b053`），並在 delta 加 MODIFIED「互動行為由三支 hooks 提供且各有 smoke test」；或 (b) 接受 `hooksInventory.test.ts` 紅到封存。propose 建議維持 D1。
 2. **（coordinator 確認）D4 的補充條件**：場次失效或資料等待／載入中以提示取代計分畫面時不持有常亮。若 coordinator 認為應嚴格只看 `status`，需刪 D4、改 delta「計分進行中保持螢幕常亮」本文與 Scenario「提示畫面取代計分畫面時不持有螢幕常亮」、test-plan 與 tasks 3.1 對應的 it。

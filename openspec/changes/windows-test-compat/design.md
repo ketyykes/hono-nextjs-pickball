@@ -318,5 +318,7 @@
 
 ## Open Questions
 
+> **coordinator 裁定（2026-12-10）**：Windows 上的 E2E 基線尚未取得（propose 當天另一個專案佔滿 CPU，webServer 逾時）；本 change 的 gate 即為基線，出現 Windows 特有失敗時由 coordinator 先記錄並回報使用者，再決定是否併入。
+
 - Windows 上的 E2E 基線：合併前 gate 若出現 Windows 特有失敗，是否併入本 change 由 coordinator 判斷（runbook P0）。
 - 後續候選（不在本 change）：pnpm 實際跑在 Node 24（runbook 教訓 35）。

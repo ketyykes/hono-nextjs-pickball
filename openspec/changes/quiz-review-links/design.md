@@ -232,6 +232,8 @@
 
 ## Open Questions
 
+> **coordinator 裁定（2026-12-10）**：第 2 點採本 design（「看規則」另開分頁）。第 3 點三題的對應照本 design。兩者為使用者未指定的判斷，已向使用者說明，若使用者改判再修 artifact。第 1 點照 tasks 於 gate 驗證。
+
 1. **（gate 驗證）段落標題是否被遮住**：Context 第 8 列只是估算。tasks 1.2 以讀檔重新核對 `Section` 的 `scroll-mt`、`TocBar` 與 navbar 的定位與高度類別、`globals.css` 無 `scroll-behavior`、Next 版本仍為 16.2.9；真正的判定在合併前 gate（tasks 9.1）的 `quiz-review.spec.ts` 五個瀏覽器與 i18n 的英文 test。若某瀏覽器的 `elementFromPoint` 斷言失敗，**停下回報 coordinator**，不得改 `Section`、`TocBar` 或放寬斷言。
 2. **（coordinator 確認）「看規則」另開分頁（D4）**：使用者的描述沒有指定分頁行為。propose 建議另開分頁以保留結果頁；若 coordinator 偏好同分頁，需同步改 delta「看規則連結指向指南首頁對應段落並另開分頁」「E2E 從結果頁看規則後…」「E2E 英文結果頁…」三個 Scenario、`reviewRuleLink` 文案（刪 `<srOnly>`）、test-plan 與 tasks 4.1、6.1、6.2。
 3. **（coordinator 確認）三題的對應屬判斷**：`foul-04`（接球方隊友站位）→ `serve`、`foul-03`（回擊擦網）→ `fouls`、`equip-03`（球拍長寬上限）→ `specs`，指南都沒有直接寫到這三條規則，只是最接近的段落（D1）。若要改，只需改 delta 對應表 Scenario、tasks 2.2 與兩個題庫的值。

@@ -233,6 +233,16 @@ E2E 在 Windows 上尚未跑過，P0 的 gate 即為 E2E 基線。
 - 預估：核心＋2 檔／＋7 it、後端＋1 檔／＋4 it、前端＋9 檔／＋18 it；E2E ＋3 檔（`--list` ＋17）。既有測試只改 `packages/pickball-core/test/module-boundary.test.ts`（模組數 26→27）與 `hono-pickball/test/expected-user-guard.test.ts`（守衛樣本 16→17）。新增文案 6 個 key；新增翻譯用語：球聚＝session、開新球聚＝Start new session、休息次數＝rest count。
 - 部署順序：先後端、再前端；順序弄反時雲端開新球聚得到 404、畫面顯示同步被拒，資料不變。
 
+### P6 `roster-roll-call-paste`（propose 完成，待 P5 後 apply）
+
+- 2026-12-10 由 opus agent（effort high）propose，coordinator 審過回報後 commit。delta 只動 `player-roster`，ADDED 6 條 Requirement／38 個 Scenario。前置條件：P0 與 P5 已合併封存。
+- 解析器 `parseRollCall`（`nextjs-pickball/lib/matchmaker/roll-call.ts`，只在前端）：**只用結構規則、不比對任何中文關鍵字**（避免繞過寫死漢字守門）。有任一編號行就只取編號行，否則逐行取；支援半形／全形數字加標點、括號編號、圈號、keycap；`12/14`、`19:00` 不算編號。`+N` 記為未具名同行者數，不建立參賽者。上限 500 個名字。自擬樣本 S1～S11 為 RED 測試來源。
+- 比對：沿用既有規則（trim 後全等）；名單內同名多人列「需要確認」、狀態不變；寫法相近的新名字預設不勾選。恢復出場者的起算值以「點名前後皆出場者」為基準，結果與名單順序無關；重貼同一段文字不產生任何變更。
+- 入口在參賽者頁 header（資料頁沒有名單 store）；對話框先貼文字、再預覽（到場／未到附「設為暫停」開關／新名字逐一勾選／需要確認／同行者與空號／未採用的行）、確認才寫入。
+- 雲端：**不新增端點**，依序走既有逐筆 PUT；非原子，但失敗可見且重貼收斂。
+- coordinator 裁定（已寫入該 change 的 design Open Questions）：Q1 接受非原子；Q2 新名字預設性別「其他」、強度 3.00、顏色自動配；Q3 維持截斷規則（`歐陽 娜娜` 會截成 `歐陽`，預覽可見）；Q4 不記住開關狀態。
+- 預估：前端＋5 檔／＋35 it；E2E ＋3 檔（`--list` ＋7）；既有測試檔零修改；新增文案 30 個 key；新增翻譯用語：接龍＝sign-up list、點名＝roll call、空號＝empty slot、未具名的同行者＝unnamed plus-one。
+
 ### 環境紀錄（2026-12-10）
 
 - 本機首次設定：建立 `hono-pickball/.dev.vars`（gitignore 內，`BETTER_AUTH_SECRET` 與測試帳號密碼為隨機產生）、`pnpm --filter ./hono-pickball db:migrate:local`（0000～0004）、`db:seed:local`、`playwright install chromium firefox webkit`。
