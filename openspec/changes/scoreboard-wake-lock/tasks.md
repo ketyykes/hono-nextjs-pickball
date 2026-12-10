@@ -65,15 +65,17 @@ Depends on: §2
 
 Depends on: §3
 
-- [ ] 4.1 E2E 驗收（合併前 gate）：新增 `nextjs-pickball/tests/e2e/specs/scoreboard-wake-lock.spec.ts`，依 design D6 與 test-plan 三個 `e2e` 列撰寫 3 個 test（名稱逐字）：「計分進行中持有螢幕常亮，重置比賽後釋放」「瀏覽器不支援螢幕常亮時計分照常且頁面無錯誤」「螢幕常亮申請被拒時計分照常且頁面無錯誤」；文案一律取自 `@/messages/zh-TW.json`（帶參數者以 `createTranslator` 渲染），不寫死中文字面量。
+- [x] 4.1 E2E 驗收（合併前 gate）：新增 `nextjs-pickball/tests/e2e/specs/scoreboard-wake-lock.spec.ts`，依 design D6 與 test-plan 三個 `e2e` 列撰寫 3 個 test（名稱逐字）：「計分進行中持有螢幕常亮，重置比賽後釋放」「瀏覽器不支援螢幕常亮時計分照常且頁面無錯誤」「螢幕常亮申請被拒時計分照常且頁面無錯誤」；文案一律取自 `@/messages/zh-TW.json`（帶參數者以 `createTranslator` 渲染），不寫死中文字面量。
   **不執行**；驗收：`pnpm --filter ./nextjs-pickball exec playwright test --list` 為 `Total: 1159 tests in 54 files`、新檔的 3 個 test 各出現在 chromium、firefox、webkit、mobile-chrome、mobile-safari 五個 project；tsc exit 0；該檔 ESLint 0 errors。commit（`test:`）
+  - 紀錄（C 組 Implementer，sonnet）：**未執行**（E2E 驗收（合併前 gate），未宣稱紅燈或綠燈）。`playwright test --list` → `Total: 1159 tests in 54 files`；新檔 3 個 test（第 110、138、153 行）各出現在 chromium、firefox、webkit、mobile-chrome、mobile-safari；tsc exit 0；該檔 ESLint exit 0。中文只出現在註解、3 個 test 名稱與 `test.describe("/scoreboard 螢幕常亮")` 群組名稱（與既有 `scoreboard.spec.ts`、`match-stage.spec.ts` 的中文 describe 同類）；文案皆取自 `zh` 與 `createTranslator`。commit `658490b0`
 
 ## 5. 文件（C 組）
 
 Depends on: §3
 
-- [ ] 5.1 不適用 TDD（只改文件）：`nextjs-pickball/CLAUDE.md`「目錄約定」`lib/` 那一列的 `scoreboard/（storage、storage-keys、match-slots、radio-navigation；…）` 在 `radio-navigation` 之後補上 `screen-wake-lock`（`holdScreenWakeLock`：計分進行中的螢幕常亮，由 `Scoreboard.tsx` 依計分狀態呼叫，與錄影的螢幕常亮各自持有），其餘文字不動。
+- [x] 5.1 不適用 TDD（只改文件）：`nextjs-pickball/CLAUDE.md`「目錄約定」`lib/` 那一列的 `scoreboard/（storage、storage-keys、match-slots、radio-navigation；…）` 在 `radio-navigation` 之後補上 `screen-wake-lock`（`holdScreenWakeLock`：計分進行中的螢幕常亮，由 `Scoreboard.tsx` 依計分狀態呼叫，與錄影的螢幕常亮各自持有），其餘文字不動。
   驗收：`git diff main -- nextjs-pickball/CLAUDE.md` 只有這一處。commit（`docs:`）
+  - 紀錄：`git diff main -- nextjs-pickball/CLAUDE.md` 為 1 行改動（`radio-navigation` 之後插入「、screen-wake-lock（`holdScreenWakeLock`：…各自持有）」），LF。commit `895d4f00`
 
 ## 6. 驗收
 
