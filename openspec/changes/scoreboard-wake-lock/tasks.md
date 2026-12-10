@@ -51,12 +51,15 @@ Depends on: §1
 
 Depends on: §2
 
-- [ ] 3.1 RED（真紅燈）：新增 `nextjs-pickball/components/scoreboard/Scoreboard.wake-lock.test.tsx`，依 test-plan「測試替身約定」mock `next/navigation`、`@/hooks/useScoreboardStore`、`@/hooks/useRecordingSession` 與 `@/lib/scoreboard/screen-wake-lock`，4 個 it（名稱逐字）：
+- [x] 3.1 RED（真紅燈）：新增 `nextjs-pickball/components/scoreboard/Scoreboard.wake-lock.test.tsx`，依 test-plan「測試替身約定」mock `next/navigation`、`@/hooks/useScoreboardStore`、`@/hooks/useRecordingSession` 與 `@/lib/scoreboard/screen-wake-lock`，4 個 it（名稱逐字）：
   「計分進行中申請螢幕常亮，回到 setup 或比賽結束時釋放」「卸載計分板時釋放螢幕常亮」「綁定場次與雲端模式計分進行中同樣申請螢幕常亮」「提示畫面取代計分板時不申請螢幕常亮，回到計分畫面才申請」。
   執行 `pnpm --filter ./nextjs-pickball test --run components/scoreboard/Scoreboard.wake-lock.test.tsx`：**預期 4 failed／0 passed**，失敗皆為 `holdScreenWakeLock` 呼叫次數斷言（第四個 it 失敗在最後「改 `synced` 後呼叫 1 次」的斷言）。tsc exit 0。記錄後 commit（`test:`）
-- [ ] 3.2 GREEN：依 design D1、D4 修改 `nextjs-pickball/components/scoreboard/Scoreboard.tsx`：匯入 `holdScreenWakeLock`；在 `useLeaveConfirm` 之後、`bindingStatus === "missing"` 早退之前加入 `keepScreenAwake` 衍生布林與 effect（依賴只有 `keepScreenAwake`），附一句說明「為什麼排在早退之前、為什麼提示畫面不持有」的註解。
+  - 紀錄（B 組 Implementer，sonnet）：`pnpm --filter ./nextjs-pickball test --run components/scoreboard/Scoreboard.wake-lock.test.tsx` → `Test Files  1 failed (1)`、`Tests  4 failed (4)`（0 passed）；四個 it 皆為 `expected "vi.fn()" to be called 1 times, but got 0 times`，分別在第一次 `playing`（第 71 行）、render 後（第 93 行）、第一個組合（第 115 行）、改 `synced` 再 rerender 後（第 138 行；前兩個「不申請」斷言先通過）；tsc exit 0；新檔 ESLint exit 0。commit `869fc724`
+- [x] 3.2 GREEN：依 design D1、D4 修改 `nextjs-pickball/components/scoreboard/Scoreboard.tsx`：匯入 `holdScreenWakeLock`；在 `useLeaveConfirm` 之後、`bindingStatus === "missing"` 早退之前加入 `keepScreenAwake` 衍生布林與 effect（依賴只有 `keepScreenAwake`），附一句說明「為什麼排在早退之前、為什麼提示畫面不持有」的註解。
   驗收：3.1 的檔 4 passed；`pnpm --filter ./nextjs-pickball test --run components/scoreboard/ hooks/useRecordingSession` 全綠（既有檔不改即綠，regression guard）；tsc exit 0；改動檔 ESLint 0 errors。commit（`feat:`）
-- [ ] 3.3 REFACTOR：檢查 `keepScreenAwake` 的命名與位置、註解與 delta 用語是否一致；有改動則 3.2 的驗收重跑並 commit（`refactor:`），無壞味道註記 skipped
+  - 紀錄：3.1 的檔 `Tests  4 passed (4)`；`components/scoreboard/ hooks/useRecordingSession` → `Test Files  21 passed (21)`、`Tests  67 passed (67)`（既有 `Scoreboard*.test.tsx` 三檔與 `useRecordingSession` 兩檔不改即綠，regression guard）；tsc exit 0；兩檔 ESLint exit 0。`Scoreboard.tsx` +13 行（`useEffect` 匯入、`holdScreenWakeLock` 匯入、`keepScreenAwake` 與 effect 於第 109～117 行，在 `useLeaveConfirm` 之後、第一個早退之前）。commit `255c3a57`
+- [x] 3.3 REFACTOR：檢查 `keepScreenAwake` 的命名與位置、註解與 delta 用語是否一致；有改動則 3.2 的驗收重跑並 commit（`refactor:`），無壞味道註記 skipped
+  - 紀錄：skipped（`keepScreenAwake` 命名與 design D1、D4 一致，條件與 delta 用語逐字對應，註解只寫為什麼），無 commit
 
 ## 4. E2E spec（C 組）
 
