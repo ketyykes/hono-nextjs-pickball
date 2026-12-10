@@ -7,6 +7,7 @@
 量起點基線時，`main` 在這台機器上有三類與產品程式無關的失敗。下表數字的來源：
 - 第 1～3 列與第 7 列：coordinator 2026-12-10 在 `main@3ce367f0` 的實測（runbook「起點基線」）。
 - 第 4～6 列、第 8～10 列：propose 撰寫時在 `main@37405824` 的實測。
+- 第 12 列：leader 在 apply 5.3 的實測與 coordinator 的查證（2026-12-10）。
 - 第 11 列：leader 在 apply 1.1（2026-12-10，`change/windows-test-compat@ff6ef06b`）的實測；當時另一個專案的算圖使 CPU 負載為 100%。
 
 `3ce367f0..37405824` 只動了 `openspec/changes/scoreboard-wake-lock/` 與 runbook，三個 workspace 都沒有改動。
@@ -24,6 +25,7 @@
 | 9 | 副檔名盤點 | `git ls-files` 共 1941 筆：md 1078、ts 465、tsx 244、yaml 100、json 21、svg 6、sql 5、node-version 3、gitignore 3、snap 2、mjs 2、jsonc 2、sh 1、example 1、css 1，另有 7 個無副檔名的 symlink。<br>**repo 內沒有任何二進位檔**（沒有 png、jpg、ico、woff 等）。 |
 | 10 | 其他 Windows 事實 | 在 repo 外的 cwd 執行 `pnpm --dir …`，corepack 會換成 pnpm 12.9.1，並以 `ERR_PNPM_BAD_PM_VERSION` 失敗（runbook 教訓 34）。 |
 | 11 | 核心套件逾時 | 外部負載 100%（`Win32_Processor` LoadPercentage 100）時執行 `pnpm --filter ./packages/pickball-core test --run`：13 檔／36 測試，1 failed。<br>失敗的是 `test/module-boundary.test.ts` 的 it「每個核心模組可在沒有瀏覽器全域的 node 環境載入」，耗時 9615 ms，訊息為 `Error: Test timed out in 5000ms.`；整套 Duration 19.80s。<br>該 it 在單一 it 內以 `for` 逐一動態匯入 `CORE_MODULES` 的全部模組。<br>**閒置時原本通過**：runbook 起點基線（較低負載）為 13／36 全過。<br>`packages/pickball-core/vitest.config.ts` 的 `test` 只有 `environment: "node"` 與 `include`，沒有逾時設定；vitest 4.1.8。`packages/pickball-core/test/` 沒有任何 hook、`vi.setConfig` 或 it 的逾時參數（`git grep` 無命中）。該設定檔不在任何 tsconfig 的 include 內。 |
+| 12 | 後端測試偶發 `bad port` | apply 5.3 第二次全套（2026-12-10，外部負載 100%）exit 1：`Test Files 28 passed (28)`、`Tests 242 passed (242)`、`Errors 1 error`；原文 `Error: [vitest-pool]: Failed to start cloudflare-pool worker for test files …/hono-pickball/test/auth-google.test.ts.`，`Caused by: TypeError: fetch failed`，`Caused by: Error: bad port`。該檔整檔沒跑（少 1 檔／2 測試），已執行的 242 個 it 全過，不是逾時。<br>coordinator 查證：`netsh int ipv4 show dynamicport tcp` 為 Start Port 1024、Number of Ports 13977（1024～15000），不是 Windows 預設的 49152～65535；`undici@7.24.8` 的 `lib/web/fetch/constants.js` `badPorts`（Fetch 規範的封鎖埠清單）有多個落在此範圍（1719、1720、1723、2049、3659、4045、4190、5060、5061、6000、6566、6665～6669、6679、6697、10080），`lib/web/fetch/index.js:549` 遇到這類埠回 `makeNetworkError('bad port')`。<br>作業系統分配給 workerd 的隨機埠落在該清單時，pool 的 `fetch` 會被拒絕。單次機率約 19／13977，但一次全套要啟動幾十個 worker，偶爾會中。與逾時設定及本 change 的改動無關。 |
 
 約束：
 - 只改測試、測試設定、repo 設定檔與文件，不動產品程式。
@@ -258,6 +260,7 @@
      - **pnpm 指令一律在 repo 內執行**：在 repo 外的 cwd 執行 `pnpm --dir …`，corepack 會改用 pnpm 12.9.1 並以 `ERR_PNPM_BAD_PM_VERSION` 失敗
      - **後端測試較慢**：在四核筆電（i5-8300H）上整套約 6 分鐘，逐路由驗證的單一 it 可超過 5 秒，所以 `hono-pickball/vitest.config.ts` 的 `testTimeout` 為 30 秒；核心套件的模組邊界測試在外部負載下也曾超過 5 秒，`packages/pickball-core/vitest.config.ts` 同為 30 秒。重負載指令一次只跑一個，同時跑會讓逾時增加而誤判
      - **路徑分隔符**：測試以 `node:path` 組出的路徑若要與字面量或 `/` 前綴比對，先以 `split(sep).join("/")` 正規化（Windows 以 `\` 分隔）
+     - **後端測試偶發 `bad port`**：Windows 的 TCP 動態埠範圍可能含低埠號（本機 `netsh int ipv4 show dynamicport tcp` 為 1024～15000），其中有 undici 依 Fetch 規範封鎖的埠（如 6000、6665～6669、10080）；workerd 分到這類埠時，pool 會報 `Failed to start cloudflare-pool worker … fetch failed … bad port`，該測試檔整檔沒跑、其餘全過，不是逾時。重跑即可，不要因此改測試或逾時設定
    ```
 
 2. `hono-pickball/CLAUDE.md`「測試慣例」中，在「`vitest.config.ts` 用 `cloudflareTest()` plugin…」那一條之後新增一條：
@@ -300,7 +303,7 @@
 - 「後端測試的逾時上限須涵蓋較慢的開發機」（446 字）
 - 「核心套件測試的逾時上限與後端一致」（363 字；apply 1.1 後經 coordinator 裁定新增，D3b）
 - 「repo 內的文字檔一律以 LF 取出」（254 字）
-- 「Windows 開發環境的注意事項記載於 CLAUDE.md」（315 字）
+- 「Windows 開發環境的注意事項記載於 CLAUDE.md」（propose 時 315 字；apply 5.3 後追加 `bad port` 一點為 350 字）
 
 五條標題與十一個 Scenario 標題都不與主 spec 既有標題重名（已逐一對照主 spec 的 `### Requirement:` 與 `#### Scenario:` 清單；第五條與其兩個 Scenario 另以 python 計數法對照主 spec 與 `openspec/changes/*/specs/**` 全部標題，皆為 0 筆）。
 
@@ -341,6 +344,8 @@
 - [Risk] `.gitattributes` 使其他既有 Windows clone 出現「看似已修改」或仍是 CRLF 的檔案 → Mitigation：D6 的一次性重新取出步驟經暫存 clone 實測後寫進 root `CLAUDE.md`。
 - [Risk] 日後有工具要求 CRLF 的檔案（例如 `.bat`、`.cmd`）→ Mitigation：目前 repo 沒有這類檔案；真的需要時在 `.gitattributes` 為該副檔名加 `eol=crlf`。
 - [Risk] `git add --renormalize .` 意外改動檔案 → Mitigation：Context 第 8 列已確認 index 沒有 CRLF 或混合換行；tasks 4.1 要求 porcelain 只有 `.gitattributes`，否則停下回報，不得 commit 其他檔。
+- [Risk] 後端全套偶發 `bad port`（Context 第 12 列），使某個測試檔整檔沒跑 → Mitigation：與逾時無關，重跑即可；判斷方式與處置寫進 root `CLAUDE.md`「Windows 開發機」（D7 第五點，coordinator 2026-12-10 裁定追加）。不改測試、逾時或系統的動態埠設定。
+- [Risk] 日後若加入不含 NUL 位元組、但含 CRLF 位元組的二進位檔，`git ls-files --eol` 會顯示 `i/crlf w/crlf attr/-text`，文件中「不應出現 `w/crlf`」的檢查會誤報（結果本身正確）→ Mitigation：目前 repo 沒有二進位檔，真正的圖片與字型通常含 NUL；不處置（C 組 Stage 2 的 non-blocking 意見，coordinator 裁定記入 Risks）。
 - [Risk] 前端 vitest 仍為預設 5 秒，外部負載下可能出現同類逾時 → Mitigation：目前沒有觀察，不在本 change（coordinator 裁定）；5.2 若出現失敗則停下回報，並區分 vitest 的 `Test timed out in 5000ms`、testing-library 的 `waitFor`／`findBy` 逾時或其他原因。
 - [Risk] Windows 上的 E2E 從未跑過，gate 可能出現 Windows 特有失敗 → Mitigation：本 change 不預先處理；gate 失敗先記錄並對照 `main`，是否併入本 change 由 coordinator 判斷（runbook P0「gate」）。
 
@@ -363,3 +368,5 @@
 > - 5.3 的「最慢 it 超過 15 秒就停」門檻以「沒有其他負載」為前提（Scenario 的 GIVEN）；本次外部負載 100% 不符合該前提，所以本次 5.3 改為兩次皆 0 failed 即可繼續，最慢 it 超過 15 秒只照實記錄數字與 CPU 負載。任何一次有 failed 仍停下回報。delta Scenario 的 GIVEN 不改。
 
 > **apply 1.2 查證結果（2026-12-10，`ff6ef06b`）**：①～⑤ 全部相符。① `git diff 3ce367f0 HEAD --stat -- nextjs-pickball hono-pickball packages` 無輸出；② 第 13、42、109～112 行與 design Context 相同，`hono-pickball/vitest.config.ts` 無 `testTimeout`／`hookTimeout`，root 無 `.gitattributes`；③ 後端 hook／`setConfig` 無命中；④ 18 檔（前端 17、核心 1），與 D2 表逐檔相同；⑤ `validate --strict` valid、0 WARNING（核心套件一條納入後的 artifact 重驗亦同）。`git ls-files --eol` 的 `i/lf w/lf` 為 1991 筆（propose 時 1927，差額為之後 commit 進 `main` 的 openspec 文件），非 LF 清單與 Context 第 8 列逐筆相同。
+
+> **apply 5.3 `bad port` 與 coordinator 裁定（2026-12-10）**：5.3 第二次全套因 `bad port`（Context 第 12 列）exit 1，leader 停下回報。coordinator 裁定：視為與本 change 無關的環境性偶發，補跑第三次（29／244、0 failed 即通過）；並把成因、判斷方式與處置寫進 root `CLAUDE.md`「Windows 開發機」第五點（D7），經 C 組 Stage 1／Stage 2 補審。

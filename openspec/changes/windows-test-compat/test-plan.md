@@ -54,7 +54,7 @@
 
 | Test name | Scenario | Assertion | Why first | Tier |
 |-----------|----------|-----------|-----------|------|
-| 文件核對：兩份 CLAUDE.md | CLAUDE.md 記載 Windows 注意事項與後端逾時規則 | root `CLAUDE.md`「執行環境注意」有「Windows 開發機」一條，含換行（附重新取出步驟）、pnpm 須在 repo 內執行、後端測試較慢與 `testTimeout`、路徑分隔符四點；`hono-pickball/CLAUDE.md`「測試慣例」有逾時一條（30 秒的理由、不得逐檔另設、`hookTimeout` 維持預設的理由）；`git grep -n "testTimeout" -- CLAUDE.md hono-pickball/CLAUDE.md` 兩檔皆有命中；兩檔其餘段落 `git diff` 無改動 | 不適用 TDD（文件） | integration |
+| 文件核對：兩份 CLAUDE.md | CLAUDE.md 記載 Windows 注意事項與後端逾時規則 | root `CLAUDE.md`「執行環境注意」有「Windows 開發機」一條，含換行（附重新取出步驟）、pnpm 須在 repo 內執行、後端測試較慢與 `testTimeout`、路徑分隔符、後端測試偶發 `bad port`（成因、判斷方式、處置）五點；`hono-pickball/CLAUDE.md`「測試慣例」有逾時一條（30 秒的理由、不得逐檔另設、`hookTimeout` 維持預設的理由）；`git grep -n "testTimeout" -- CLAUDE.md hono-pickball/CLAUDE.md` 兩檔皆有命中；兩檔其餘段落 `git diff` 無改動 | 不適用 TDD（文件） | integration |
 
 ### 指令驗收（實作期間，不跑 E2E）
 

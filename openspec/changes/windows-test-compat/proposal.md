@@ -11,7 +11,7 @@
 - **核心套件逾時上限**（coordinator 2026-12-10 裁定納入）：`packages/pickball-core/vitest.config.ts` 的 `test` 加上 `testTimeout: 30_000`，與後端同值。apply 1.1 在外部負載 100% 時量到 `test/module-boundary.test.ts` 的一個 it 耗時 9615 ms 而逾時（閒置時原本通過）。
 - **換行固定為 LF**：新增 root `.gitattributes`，內容為 `* text=auto eol=lf`，並把圖片與字型副檔名標為 `binary`。
 - **文件**：
-  - root `CLAUDE.md`「執行環境注意」新增「Windows 開發機」一條，含換行、pnpm 須在 repo 內執行、後端（與核心套件）測試較慢、路徑分隔符四點。
+  - root `CLAUDE.md`「執行環境注意」新增「Windows 開發機」一條，含換行、pnpm 須在 repo 內執行、後端（與核心套件）測試較慢、路徑分隔符、後端測試偶發 `bad port` 五點（第五點為 apply 5.3 後經 coordinator 裁定追加）。
   - `hono-pickball/CLAUDE.md`「測試慣例」新增逾時上限一條。
 - 不改產品程式碼，不新增、刪除測試或改測試名稱，不新增相依，不改 `playwright.config.ts` 與前端的 vitest 設定。
 

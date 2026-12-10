@@ -125,10 +125,11 @@ Depends on: §3b
   - commit（`chore:`）。
   - **紀錄**：commit `a958c6e5`。`.gitattributes` 與 D5 逐字相同（16 行，LF、UTF-8 無 BOM、結尾換行）。`git add .gitattributes`、`git add --renormalize .`（一次）後 porcelain 恰為 `A  .gitattributes`。`git ls-files --eol` 的非 `i/lf w/lf` 清單 14 筆，路徑與 `i/`、`w/` 欄與 1.1 逐筆相同，只有 `attr/` 欄由空白變為 `text=auto eol=lf`（symlink 亦同，但 mode 120000 不做轉換）。`git check-attr` 顯示 `text: auto`、`eol: lf`。
 - [x] 4.2 不適用 TDD（文件，dev-workflow「Windows 開發環境的注意事項記載於 CLAUDE.md」）：依 design D7 修改兩份文件，其餘段落一字不動。
-  - root `CLAUDE.md`「執行環境注意」最後新增「Windows 開發機」一條，含四點。
+  - root `CLAUDE.md`「執行環境注意」最後新增「Windows 開發機」一條，含五點（第五點「後端測試偶發 `bad port`」為 5.3 後經 coordinator 2026-12-10 裁定追加，見 design Context 第 12 列）。
   - `hono-pickball/CLAUDE.md`「測試慣例」在 `cloudflareTest()` 那一條之後新增逾時一條。
   - 驗收「CLAUDE.md 記載 Windows 注意事項與後端逾時規則」：
     - `git grep -n "testTimeout" -- CLAUDE.md hono-pickball/CLAUDE.md` 兩檔皆有命中。
+    - 第五點追加後：`git grep -n "bad port" -- CLAUDE.md` 有命中，且該次 commit 的 diff 只有「Windows 開發機」條目內新增的一行。
     - `git diff main -- CLAUDE.md hono-pickball/CLAUDE.md` 只有這兩處新增。
   - commit（`docs:`）。
   - **紀錄**：commit `622f50c3`。root `CLAUDE.md` +5 行（「執行環境注意」最後、`## Workspace 細節` 之前）、`hono-pickball/CLAUDE.md` +1 行（`cloudflareTest()` 那一條之後），與 D7 草稿逐字相同（含核心套件同為 30 秒的一句）。`git grep -n "testTimeout"` 命中 `CLAUDE.md:180`、`hono-pickball/CLAUDE.md:62`。`pnpm -r exec tsc --noEmit` exit 0；`--list` 1144／53。
@@ -172,7 +173,7 @@ Depends on: §4
   - ④ 的指令必須與 4.2 寫進 root `CLAUDE.md` 的步驟相同；① 或 ④ 不為 0 時停下回報，並撤回文件中未驗證的步驟。
 - [ ] 5.7 驗收（指令）：收尾檢查並記錄審查結論。
   - `DO_NOT_TRACK=1 openspec validate windows-test-compat --strict` 通過且 0 WARNING。
-  - 以 `DO_NOT_TRACK=1 openspec show windows-test-compat --json --deltas-only` 量測五條 ADDED 本文皆 ≤ 500（propose 值 314／446／254／315；核心套件一條於 apply 1.1 後新增時為 363）。
+  - 以 `DO_NOT_TRACK=1 openspec show windows-test-compat --json --deltas-only` 量測五條 ADDED 本文皆 ≤ 500（propose 值 314／446／254／315；核心套件一條於 apply 1.1 後新增時為 363；CLAUDE.md 一條於 5.3 後追加 `bad port` 一點後為 350）。
   - Stage 1（sonnet）、Stage 2（opus）各組結論與 Final（opus）結論記於本 task 後方。
   - 本檔勾選數與 `git log main..HEAD` 對得上。
   - commit 本檔（`chore:`）。

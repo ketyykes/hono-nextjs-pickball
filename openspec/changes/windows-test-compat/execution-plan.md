@@ -155,7 +155,7 @@ n. 派出 subagent 之後，leader 不可結束回合。脈絡將盡時，就在
   - [ ] 標註誠實：沒有把修改前的失敗稱為 TDD 的 RED，沒有 mutation 偽造；B 組單檔未重現逾時時照實記錄
   - [ ] 沒有做 spec 沒要求的事：沒有改其他測試檔、沒有加 `hookTimeout`、沒有逐檔 `vi.setConfig`、沒有共用 helper、沒有改 git 設定、沒有改 `AGENTS.md` 或 README
   - [ ] A 組：期望值字面量、it 名稱、斷言不變
-  - [ ] C 組：兩份 `CLAUDE.md` 的四點與逾時規則逐點對照 delta「Windows 開發環境的注意事項記載於 CLAUDE.md」；數字（5.3 秒、約 6 分鐘、30 秒、12.9.1）與 design Context 一致；文件內的重新取出步驟與 5.6 實測的指令相同（5.6 在 C 組之後執行，Final Reviewer 複核）
+  - [ ] C 組：兩份 `CLAUDE.md` 的五點（第五點 `bad port` 為 5.3 後追加）與逾時規則逐點對照 delta「Windows 開發環境的注意事項記載於 CLAUDE.md」；數字（5.3 秒、約 6 分鐘、30 秒、12.9.1）與 design Context 一致；文件內的重新取出步驟與 5.6 實測的指令相同（5.6 在 C 組之後執行，Final Reviewer 複核）
 - **SHALL NOT**：評論命名與結構。
 
 ### Code-Quality Reviewer（Stage 2）
