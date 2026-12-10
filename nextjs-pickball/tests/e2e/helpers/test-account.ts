@@ -23,6 +23,8 @@ const requiredVars = [
 // 以 helper 檔位置推導，避免依賴執行時的 cwd（Playwright 以 CJS 載入 TS，故用 __dirname）
 const honoRoot = join(__dirname, "..", "..", "..", "..", "hono-pickball");
 const devVarsPath = join(honoRoot, ".dev.vars");
+// 以 process.execPath 直接執行 JS 進入點，不經 pnpm 與 shell：Windows 上 PATH 未必有 pnpm.exe
+const wranglerEntry = join(honoRoot, "node_modules", "wrangler", "bin", "wrangler.js");
 
 /**
  * 讀取 hono-pickball/.dev.vars 的測試帳密。
@@ -61,9 +63,17 @@ export function readTestAccount(): TestAccount | null {
  * 多 worker 並行呼叫也會撞 SQLITE_BUSY。
  */
 export function ensureTestAccountSeeded(): void {
-	for (const script of ["db:migrate:local", "db:seed:local"]) {
-		execFileSync("pnpm", ["--dir", honoRoot, script], { stdio: "pipe" });
-	}
+	// 參數與 hono-pickball/package.json 的 db:migrate:local、db:seed:local 相同；改其中一邊時兩邊一起改
+	execFileSync(
+		process.execPath,
+		[wranglerEntry, "d1", "migrations", "apply", "DB", "--local", "--env", "local"],
+		{ cwd: honoRoot, stdio: "pipe" },
+	);
+	execFileSync(
+		process.execPath,
+		[join(honoRoot, "scripts", "seed-test-account.ts")],
+		{ cwd: honoRoot, stdio: "pipe" },
+	);
 }
 
 /**

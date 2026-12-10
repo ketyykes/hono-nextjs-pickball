@@ -37,6 +37,9 @@ export default defineConfig({
   test: {
     include: ["test/**/*.test.ts"],
     setupFiles: ["./test/apply-migrations.ts"],
+    // 逐路由驗證的 it 在較慢的開發機（四核筆電）上會超過 vitest 預設的 5 秒；
+    // 統一在設定層放寬，不在個別測試檔另設逾時。
+    testTimeout: 30_000,
     // 刻意不開 globals（與前端不同）：後端測試檔一律顯式 import，避免 workerd 全域污染。
   },
 });

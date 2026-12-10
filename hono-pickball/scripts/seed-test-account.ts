@@ -8,6 +8,8 @@ import { buildTestAccountSeedSql, deriveSwitchAccountEmail } from "../src/db/see
 const projectRoot = join(import.meta.dirname, "..");
 const devVarsPath = join(projectRoot, ".dev.vars");
 const tmpDir = join(projectRoot, ".wrangler", "tmp");
+// 以 process.execPath 直接執行 wrangler 的 JS 進入點，不經 pnpm 與 shell：Windows 上 PATH 未必有 pnpm.exe
+const wranglerEntry = join(projectRoot, "node_modules", "wrangler", "bin", "wrangler.js");
 
 const requiredVars = [
   "TEST_ACCOUNT_EMAIL",
@@ -58,8 +60,8 @@ writeFileSync(sqlPath, sql, { mode: 0o600 });
 try {
   // 暫存目錄含密碼雜湊，無論成敗都必須刪除，因此放在 finally
   execFileSync(
-    "pnpm",
-    ["exec", "wrangler", "d1", "execute", "DB", "--local", "--env", "local", "--file", sqlPath],
+    process.execPath,
+    [wranglerEntry, "d1", "execute", "DB", "--local", "--env", "local", "--file", sqlPath],
     { cwd: projectRoot, stdio: "inherit" },
   );
 } catch (error) {

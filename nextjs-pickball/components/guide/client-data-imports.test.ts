@@ -1,16 +1,21 @@
 import { readdirSync, readFileSync } from "node:fs";
-import { dirname, join, relative, resolve } from "node:path";
+import { dirname, join, relative, resolve, sep } from "node:path";
 import { describe, it, expect } from "vitest";
 import ts from "typescript";
 
 const SCAN_DIRS = ["components/guide", "components/tour"];
 const GUIDE_DATA_PREFIX = "data/guide/";
 
+/** Windows 的 node:path 以 \ 分隔，比對與前綴判定一律用 / */
+function toPosixPath(filePath: string): string {
+	return filePath.split(sep).join("/");
+}
+
 /** 遞迴列出目錄下的 .ts／.tsx 檔，排除測試檔 */
 function listSourceFiles(directory: string): string[] {
 	const result: string[] = [];
 	for (const entry of readdirSync(resolve(process.cwd(), directory), { withFileTypes: true })) {
-		const relativePath = join(directory, entry.name);
+		const relativePath = toPosixPath(join(directory, entry.name));
 		if (entry.isDirectory()) {
 			result.push(...listSourceFiles(relativePath));
 		} else if (/\.tsx?$/.test(entry.name) && !/\.test\.tsx?$/.test(entry.name)) {
@@ -39,7 +44,7 @@ function toProjectPath(fromFile: string, specifier: string): string | null {
 		return specifier.slice(2);
 	}
 	if (specifier.startsWith(".")) {
-		return relative(process.cwd(), resolve(dirname(resolve(process.cwd(), fromFile)), specifier));
+		return toPosixPath(relative(process.cwd(), resolve(dirname(resolve(process.cwd(), fromFile)), specifier)));
 	}
 	return null;
 }

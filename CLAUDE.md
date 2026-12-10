@@ -174,6 +174,19 @@ environment 等 artifact，apply 階段強制 git worktree 隔離與 subagent �
   print([(k,v) for k,v in c.items() if v>1] or '無重複')
   " openspec/specs/<capability>/spec.md
   ```
+- **Windows 開發機**（Git Bash＋PowerShell）：
+  - **換行一律 LF**：root `.gitattributes`（`* text=auto eol=lf`）讓文字檔不論 `core.autocrlf` 都以 LF 取出，讀原始碼的守門測試（剝註解、逐行比對）依賴這點。Git for Windows 的系統層預設為 `core.autocrlf=true`，在加入 `.gitattributes` 之前取出的 clone 工作樹可能仍是 CRLF，須在工作樹乾淨時重新取出一次：`git rm -r --cached -q .` 後 `git reset --hard`（會丟棄未 commit 的改動）；完成後 `git ls-files --eol` 不應出現 `w/crlf`
+  - **pnpm 指令一律在 repo 內執行**：在 repo 外的 cwd 執行 `pnpm --dir …`，corepack 會改用 pnpm 12.9.1 並以 `ERR_PNPM_BAD_PM_VERSION` 失敗
+  - **後端測試較慢**：在四核筆電（i5-8300H）上整套約 6 分鐘，逐路由驗證的單一 it 可超過 5 秒，所以 `hono-pickball/vitest.config.ts` 的 `testTimeout` 為 30 秒；核心套件的模組邊界測試在外部負載下也曾超過 5 秒，`packages/pickball-core/vitest.config.ts` 同為 30 秒。重負載指令一次只跑一個，同時跑會讓逾時增加而誤判
+  - **路徑分隔符**：測試以 `node:path` 組出的路徑若要與字面量或 `/` 前綴比對，先以 `split(sep).join("/")` 正規化（Windows 以 `\` 分隔）
+  - **後端測試偶發 `bad port`**：Windows 的 TCP 動態埠範圍可能含低埠號（本機 `netsh int ipv4 show dynamicport tcp` 為 1024～15000），其中有 undici 依 Fetch 規範封鎖的埠（如 6000、6665～6669、10080）；workerd 分到這類埠時，pool 會報 `Failed to start cloudflare-pool worker … fetch failed … bad port`，該測試檔整檔沒跑、其餘全過，不是逾時。重跑即可，不要因此改測試或逾時設定
+  - **子程序不要以 `pnpm` 為執行檔啟動**：不經 shell 的 `execFileSync("pnpm", …)` 在 Windows 上只會找 `pnpm.exe`（fnm／corepack 只有 `pnpm.CMD`），Volta 的 `pnpm.exe` 又會把自己的目錄從子程序的 PATH 移除，下一層再呼叫就 `spawnSync pnpm ENOENT`。腳本與 E2E helper 一律以 `execFileSync(process.execPath, [<JS 進入點>, …參數])` 執行（wrangler 為 `hono-pickball/node_modules/wrangler/bin/wrangler.js`）；不要改用 `shell: true` 或 `execSync`，Node 只把參數以空白串接後交給 shell、不會跳脫，SQL 與路徑會被 shell 解析
+  - **E2E**（Playwright）：
+    - **以 `--workers=2` 執行**：預設 workers 為邏輯核心數的一半（i5-8300H 為 4），四核機器還要同時跑 Turbopack dev server 與 wrangler dev，firefox 會大量逾時，recording、mobile-chrome 也有少數逾時；實測 firefox 整段 96 failed → `--workers=2` 時 0 failed，耗時反而由 24m44s 減為 12m00s。這類逾時降 workers 重跑即過（mobile-chrome 的 4 個以 `--workers=1` 重跑通過）
+    - **WebKit 已知失敗 10 個**：Playwright 1.60.0 附的 Windows 版 WebKit 在 client 端換頁（`experimental.viewTransition` 的換頁過場）時 renderer 會 crash，`nextjs-pickball/tests/e2e/specs/` 的 `match-stage.spec.ts:168`、`route-view-transition.spec.ts:38`／`:49`／`:79`、`tour.spec.ts:78`（行號以 2026-12-10 為準）這 5 個測試在 `webkit`、`mobile-safari` 兩個 project 為已知失敗：點擊後 `toHaveURL` 逾時，以 `--workers=1` 重跑仍失敗（mobile-safari 的 `tour.spec.ts:78` 偶爾通過）。mobile-chrome 在 `route-view-transition.spec.ts` 的同類逾時降 workers 即過，屬上一項的負載。不是產品錯誤，macOS 不受影響；不要為了讓它們通過而改產品或測試
+    - **請求過不存在的網址後 `next dev` 會持續吃 CPU**：第一次回應不存在的網址（編譯 `nextjs-pickball/app/global-not-found.tsx`）後，即使沒有請求也佔用約一半以上的 CPU、記憶體持續增加，之後的測試會逾時；是否只發生在 Windows 尚未驗證。請求不存在網址的測試排到最後、以 `--workers=1` 跑：各瀏覽器 project 的「全站 404 頁」，以及 `i18n` 中名稱符合 `404 頁|關閉 JavaScript 時切換鈕仍指向|/en/no-such-page` 的 8 個（先以 `--grep-invert` 排除，最後再以 `--grep` 單獨跑）。跑過這些測試後，下一輪前先重啟 dev server（`reuseExistingServer` 會重用仍在吃 CPU 的那一個）；強制結束 dev server 後 `nextjs-pickball/.next` 快取可能損壞，重啟前先刪除 `nextjs-pickball/.next`
+    - **非互動執行設 `PLAYWRIGHT_HTML_OPEN=never`**：有失敗時 HTML reporter 會開報告並等待
+    - **globalSetup 的 seed 偶發 `fetch failed`**：`wrangler d1 execute DB --local …` 偶爾以 `fetch failed` 結束、0 個測試執行（約 20 次 globalSetup 出現 1 次），重跑即可
 
 ## Workspace 細節
 
