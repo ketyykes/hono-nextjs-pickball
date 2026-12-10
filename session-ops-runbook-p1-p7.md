@@ -16,10 +16,10 @@
 | 項目 | 值 |
 |---|---|
 | 開工 | **已開工**：使用者 2026-12-10 以 /goal 明示「幫我按照這份runbook 一路做到完」，依序 P1 → P7，一次只開一個 |
-| 已完成 | 無 |
-| 進行中 | 無 |
+| 已完成 | P1 `spec-purpose-backfill`（2026-12-10，`3ce367f0`；依使用者裁決直接編輯 Purpose 段落，未開 change） |
+| 進行中 | **P0 `windows-test-compat`**（2026-12-10 新增，待 propose）；P2 `scoreboard-wake-lock` 已 propose 並 commit（`0ba72c75`），**等 P0 合併封存後才 apply** |
 | 裁決 | **D1～D6 已全數裁決（2026-12-10）：使用者原話「都照你建議」**，六項皆採 coordinator 建議欄，定案內容見「使用者裁決（D1～D6）」。P1～P7 已無裁決阻擋 |
-| `main` | 撰寫時 `main@8cbb4228`，與 `origin/main` 無差距（0 個未 push commit） |
+| `main` | `main@0ba72c75`（比 `origin/main` 多 3 個 commit：runbook、P1、P2 propose） |
 | push | 沿用前批：全程不 push，停在 push 前交給使用者 |
 | E2E 時機 | 沿用 2026-12-05 指示：E2E 只在合併前跑一次全瀏覽器 gate，實作期間不跑 |
 
@@ -60,21 +60,39 @@
    - P7：未登入的手機開啟分享連結可看到本輪對戰，主持人產生新一輪後看板在一個輪詢週期內更新；撤銷後連結失效。
 5. 不變條件：未觸及的頁面中英文可見文字逐字不變；P1～P6 無新相依（`git diff <起點> -- pnpm-lock.yaml '**/package.json'` 只有 P4 的 script 一行）。P7 若需新相依（例如 QR code 產生）須在 design 列出並說明為何不自繪。
 
-起點基線：**開工時由 coordinator 在 `main@8cbb4228` 實測回填**（前一份有紀錄的數字是 C 批終點：前端 258／1602、後端 29／244、核心 13／36、E2E `--list` 1122，其後已合併 `align-scoreboard-slot-on-load`，數字會更高）。
+起點基線（2026-12-10 於 `main@3ce367f0` 實測，Windows、LF 取出後）：tsc 三段 exit 0；lint 0 errors／3 warnings；
+核心 13 檔／36 測試全過；**前端 259 檔／1620 測試，1 個失敗**；**後端 29 檔／244 測試，3～6 個逾時失敗（每次數量不同）**；
+E2E `--list` 1144 tests in 53 files；`validate --all --strict` 0 ERROR／150 WARNING（P1 之前為 161）。
+兩類失敗都是這台 Windows 機器特有、與產品程式無關，由 P0 處理；**P0 合併後的數字才是後續各棒的比較基準**，屆時回填。
+E2E 在 Windows 上尚未跑過，P0 的 gate 即為 E2E 基線。
 
 ## 各 change 清單
 
-順序為建議值：先做不受裁決阻擋的小項，累積 Windows 環境下的 gate 經驗，再做三個大項。一次只開一個。
+**執行順序：P1（已完成）→ P0 → P2 → P3 → P4 → P5 → P6 → P7。** 原順序為建議值：先做不受裁決阻擋的小項，累積 Windows 環境下的 gate 經驗，再做三個大項。一次只開一個。
 
 | 代號 | change id（暫定） | 原編號 | 規模 | 相關裁決（皆已定案） | 主要影響面 |
 |---|---|---|---|---|---|
-| P1 | `spec-purpose-backfill` | #20 | S | — | 只改 spec |
+| P1 | `spec-purpose-backfill` | #20 | S | —（**已完成**） | 只改 spec |
+| P0 | `windows-test-compat` | —（2026-12-10 開工後新增） | S | — | 測試與測試設定、`dev-workflow` |
 | P2 | `scoreboard-wake-lock` | #10 | S | — | 前端、`scoreboard` |
 | P3 | `quiz-review-links` | #15 | S | D4 | 前端、`quiz` |
 | P4 | `preflight-script` | #19 | S | D5、D6 | root 工具、`dev-workflow` |
 | P5 | `session-rest-baseline` | #1 | M | D1 | 核心、前端、後端 |
 | P6 | `roster-roll-call-paste` | #2 | S～M | — | 前端（可能含核心） |
 | P7 | `live-board-share` | #4 | L | D2、D3 | 後端（D1 migration、公開路由）、前端新頁 |
+
+### P0 `windows-test-compat`（2026-12-10 開工後新增，排在 P2 之前）
+
+- **為什麼插隊**：量起點基線時發現 `main` 在這台 Windows 機器上本來就紅，不先修就無法判斷後續各棒有無迴歸。
+  使用者 2026-12-10 已被告知此項為 runbook 外新增（未表示反對；若使用者否決，改為每次對照 `main` 的失敗清單）。
+- **現況**：
+  1. 前端 `nextjs-pickball/components/guide/client-data-imports.test.ts`：以 `node:path` 的 `join`／`relative` 組出路徑後與寫死的正斜線字串比對，Windows 得到 `components\\guide\\TocBar.tsx` 而失敗。
+  2. 後端 `hono-pickball/test/{expected-user-guard,local-import,matchmaker-slots}.test.ts`：逐路由驗證的 it 在本機（i5-8300H 四核）超過 vitest 預設 5 秒逾時，每次失敗數量不同（3～6 個）。
+  3. 換行符號：全域 `core.autocrlf=true` 會把 1917 個檔案取出成 CRLF，使讀原始碼的守門測試失敗（如 `TeamPanel.contract.test.ts`）。目前只以本機 repo 設定繞過，repo 內沒有 `.gitattributes`，新的 Windows clone 會再踩到。
+- **做法**：只改測試、測試設定與 repo 設定檔，不動產品程式。① 測試內的路徑正規化為正斜線，並盤點其他以路徑字串比對的測試；② 實測後端各測試在本機的耗時，於後端 vitest 設定層調整逾時上限；③ 新增 `.gitattributes` 固定以 LF 取出。
+- **TDD**：三項都是測試基礎設施。失敗的測試早已存在（環境造成的紅燈），不屬於「先寫失敗測試」；tasks 誠實標註，不得偽造紅燈。
+- **delta spec**：`dev-workflow` ADDED（單元測試須可在 Windows 執行之類）。
+- **gate**：本棒的全瀏覽器 gate 同時是 Windows 上的 E2E 基線；E2E 若有 Windows 特有失敗，先記錄並回報，是否併入本棒由 coordinator 判斷。
 
 ### P1 `spec-purpose-backfill`（只改 spec）
 
@@ -156,11 +174,28 @@
 
 ## 各棒紀錄
 
-（尚無。每棒完成後依 C 批格式記錄：分支起點、leader commit 數、coordinator 獨立驗證數字、verify 各輪、gate、preview、合併與封存的 commit。）
+（每棒完成後依 C 批格式記錄：分支起點、leader commit 數、coordinator 獨立驗證數字、verify 各輪、gate、preview、合併與封存的 commit。）
+
+### P1 `spec-purpose-backfill`（2026-12-10 完成）
+
+- propose 前查證：openspec 的 delta 以 Requirement 為單位，無法修改 Purpose（`docs/followup-runbook-f1-f4.md`「不建議現在做」表亦有記載）。
+  依本檔 P1「若不能，寫明替代做法交使用者裁決」停下詢問，**使用者 2026-12-10 選擇「破例直接改 Purpose」**：只改 11 份主 spec 的 `## Purpose` 段落，Requirement 一字不動，不開 change。
+- 內容由各 capability 的現行 Requirement 歸納，並逐條以 grep 對照內文；三處初稿超出 spec 所述，已改回（`player-stats` 的輸入來源、`scoreboard-recording` 刪去「影片不上傳」、`site-not-found` 的導回連結）。
+- commit `3ce367f0`（11 檔各 1 行）。`grep -c "^TBD" openspec/specs/*/spec.md` 全為 0；`validate --all --strict` 0 ERROR，WARNING 161 → 150。
+
+### P2 `scoreboard-wake-lock`（propose 完成，待 P0 後 apply）
+
+- 2026-12-10 由 opus agent（effort high）propose，coordinator 審過 delta spec 與 tasks 後 commit `0ba72c75`。`validate --strict` 通過；delta 只動 `scoreboard`，ADDED 4 條 Requirement／15 個 Scenario。
+- 與本檔 P2 原寫法的兩處差異（coordinator 採納）：
+  1. **不新增 hook，改為 `lib/scoreboard/screen-wake-lock.ts` 的 `holdScreenWakeLock()` 加 `Scoreboard.tsx` 內一個 effect**。原因：`hooks/hooksInventory.test.ts` 讀主 spec `pickleball-guide-page` 的 hooks 清單，在 `hooks/` 新增檔案會讓它從第一個 GREEN 紅到封存，或逼 apply 階段直接改主 spec（違反硬規則 8）。`useRecordingSession.ts` 與其測試零修改。
+  2. **提示畫面取代計分畫面時（場次失效、雲端資料載入中）也不持有常亮**，與 `Scoreboard.tsx` 既有兩處早退對應。
+- 預估：前端＋2 檔／＋11 it；E2E ＋1 檔／＋3 test（`--list` 1144→1159）；既有測試檔零修改；無新相依、無新文案。
+- 真機驗收（iPhone Safari、Android Chrome）列為使用者手動驗收，不擋合併（tasks 6.10）。
 
 ## 後續候選（不在本批範圍）
 
 - 點子盤點其餘 13 項（語音播報、比分更正、規劃試算器、搭檔偏好、評分走勢與拍檔分析、戰報圖、藍牙翻頁器計分、賽後得分走勢、錄影精華標記、唱報練習器、帳號刪除與隱私權頁、後端公開網址收斂、演算法與評分模型健檢）。
+- Node 版本與專案要求不符（教訓 35）：是否要讓 pnpm 也跑在 22.22.2，由使用者決定。
 - 同休息次數時「評分高者優先」的 tie-break 是否對新手不利（D1 第 ③ 點）。
 - 看板以 Durable Objects 推播取代輪詢（D3）。
 - 已開著的計分板頁不會隨本輪設定自動更新（C 批遺留）。
@@ -168,3 +203,8 @@
 ## 教訓
 
 沿用前三份手冊的教訓 1～32。本批新增的從 33 起編號。
+
+33. **Windows 上先確認換行符號**（2026-12-10）：全域 `core.autocrlf=true` 會把檔案取出成 CRLF，讀原始碼的守門測試（剝註解的 regex 等）會失敗。本機已設 `git config core.autocrlf false`、`core.eol lf` 並重新取出（`git ls-files --eol` 應全為 `i/lf w/lf`）。不得改回。P0 會以 `.gitattributes` 固定。
+34. **Windows 上 pnpm 指令一律在 repo 內執行**（2026-12-10，P2 propose 發現）：在 repo 外的 cwd 執行 `pnpm --dir …`，corepack 會換成 pnpm 12.9.1 並以 `ERR_PNPM_BAD_PM_VERSION` 失敗。每個指令以 `cd C:/Users/user/Desktop/project/hono-nextjs-pickball && …` 開頭。
+35. **pnpm 實際跑在 Node v24.15.0**（2026-12-10）：專案要求 22.22.2，pnpm 印 `Unsupported engine` 警告（`node -v` 在 Git Bash 顯示 22.22.2，兩者不同）。目前未見實際問題，只記錄；若出現無法解釋的行為差異，先懷疑這裡。
+36. **這台機器比原本的 Mac 慢很多**（i5-8300H 四核）：前端全套單元測試約 4～5 分鐘，後端 workerd 測試有逾時風險。重負載指令一次只跑一個；subagent 在跑時 coordinator 不同時跑全套測試，否則逾時數量會增加而誤判。
