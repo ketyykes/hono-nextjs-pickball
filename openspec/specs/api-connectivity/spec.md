@@ -1,7 +1,7 @@
 # api-connectivity Specification
 
 ## Purpose
-TBD - created by archiving change add-api-connectivity-spec. Update Purpose after archive.
+定義前端與後端之間的連線方式：瀏覽器送出的 `/api/*` 請求由 Next.js catch-all route 經 service binding 原樣轉發給 Hono 後端（含 cookie 穿透），後端對外端點一律掛在 `/api/*` 之下。本 capability 也涵蓋 `GET /api/health`、`GET /api/cookie-check` 的回應契約、前端 `checkHonoHealth` 的容錯行為，以及內部診斷路由 `/health`（含英文語系）。
 
 ## Requirements
 

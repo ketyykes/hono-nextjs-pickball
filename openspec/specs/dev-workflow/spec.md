@@ -1,7 +1,7 @@
 # dev-workflow Specification
 
 ## Purpose
-TBD - created by archiving change fix-tdd-toolchain-and-config. Update Purpose after archive.
+定義本專案的開發與交付流程約定，對象是開發者與 coding agent，不是使用者可見的產品行為。內容包含：測試與彙總指令的行為（單檔測試、根層指令涵蓋所有 workspace、後端測試在 workerd runtime 執行）、部署前品質門檻與檢查清單、Cloudflare 部署與正式站上線步驟的記載方式、本機 D1 migration 與測試帳號 seed、E2E 的登入／換帳號／錄影／英文語系夾具、多語系相關的測試替身與開發慣例，以及文件與 agent 資產只有一份來源的分工規則。
 
 ## Requirements
 

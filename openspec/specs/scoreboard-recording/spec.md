@@ -1,7 +1,7 @@
 # scoreboard-recording Specification
 
 ## Purpose
-TBD - created by archiving change add-scoreboard-recording. Update Purpose after archive.
+定義計分板（`/scoreboard`）的比賽錄影功能：錄影入口與瀏覽器支援偵測、可拖曳的相機預覽懸浮框、畫質選擇、錄影時間上限、與比分同步的字幕檔、停止後的存檔流程，以及錄影中防止跳離與中斷的處理（含螢幕常亮）。本 capability 也涵蓋錄影介面與字幕檔的英文語系呈現。
 
 ## Requirements
 

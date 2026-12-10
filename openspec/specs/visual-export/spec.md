@@ -1,7 +1,7 @@
 # visual-export Specification
 
 ## Purpose
-TBD - created by archiving change matchmaker-visual-export. Update Purpose after archive.
+定義「匹克球對戰分配機」對戰頁的視覺匯出：匯出入口與可用狀態、匯出內容的組成、JPG 檔案的產生與下載、以瀏覽器列印流程輸出 PDF，以及列印被阻擋時的提示。匯出為純前端的唯讀操作，不改動任何持久化資料。本 capability 也涵蓋匯出入口的可用性與無障礙，以及匯出圖、列印版與入口的英文語系呈現。
 
 ## Requirements
 

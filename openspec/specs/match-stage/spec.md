@@ -1,7 +1,7 @@
 # match-stage Specification
 
 ## Purpose
-TBD - created by archiving change matchmaker-match-stage-ui. Update Purpose after archive.
+定義「匹克球對戰分配機」對戰頁（`/matchmaker`）的畫面與操作：matchmaker 區段動線、本輪設定控制項（對戰方式、場地數、目標分數、計分方式、計時）及其鎖定與跟隨目前回合的規則、產生／重設／再排本輪的入口、單打 1x1 與雙打 2x2 的滿版色塊場地、休息名單、空白狀態、手動輸入比分、完成場次的呈現、換人操作、計時提示，以及進入計分板的入口與分槽對齊。本 capability 只負責呈現與操作入口；分配決策屬 `match-allocation`，回合狀態與比分驗證屬 `round-lifecycle`，評分計算屬 `match-rating`。響應式、無障礙與中英語系呈現也在本 capability 內。
 
 ## Requirements
 

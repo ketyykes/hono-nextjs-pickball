@@ -1,7 +1,7 @@
 # pickball-core Specification
 
 ## Purpose
-TBD - created by archiving change pickball-core-package. Update Purpose after archive.
+定義前後端共用的純邏輯核心套件 `@pickball/core`：套件的位置、名稱與匯出方式，零瀏覽器 API 與零 I/O 的限制，模組搬入時行為零變更的保證，既有規格中舊模組路徑的對照，以及核心錯誤須帶穩定錯誤碼。本 capability 規範的是套件邊界；被搬入模組的行為仍由各自的 capability（如 `match-allocation`、`match-rating`、`round-lifecycle`、`scoreboard`）定義。
 
 ## Requirements
 

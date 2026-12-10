@@ -1,7 +1,7 @@
 # data-transfer Specification
 
 ## Purpose
-TBD - created by archiving change matchmaker-data-transfer. Update Purpose after archive.
+定義「匹克球對戰分配機」資料工具頁（`/matchmaker/data`）的資料搬移行為：JSON 完整備份的匯出與匯入、歷史賽果的 CSV 匯出、參賽者名單的 CSV 匯入（逐列驗證、預覽後附加寫入）、清除本機資料與其確認流程，以及匯入匯出的錯誤處理。匯入一律整份原子性——任一筆驗證失敗即整份不寫入，錯誤檔案不得覆蓋既有資料。本 capability 也涵蓋登入時的資料工具頁、把本機資料匯入雲端的前端流程，以及各項輸出與提示的中英語系呈現。
 
 ## Requirements
 

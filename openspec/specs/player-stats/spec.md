@@ -1,7 +1,7 @@
 # player-stats Specification
 
 ## Purpose
-TBD - created by archiving change matchmaker-player-stats. Update Purpose after archive.
+定義「匹克球對戰分配機」統計頁（`/matchmaker/stats`）的計算與呈現：以歷史賽果與目前參賽者名單為輸入，計算每位球員的出場、勝負與勝率、強度淨變化、最常搭檔與最常對手，並依排序規則產生排行榜；可依時間區間篩選，已離開名單但仍出現在歷史中的球員照樣列入並加以標示。統計為唯讀——瀏覽統計頁不改動任何持久化資料。本 capability 也涵蓋空狀態、可用性與無障礙，以及英文語系的統計頁。
 
 ## Requirements
 

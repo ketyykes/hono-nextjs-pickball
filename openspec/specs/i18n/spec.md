@@ -1,7 +1,7 @@
 # i18n Specification
 
 ## Purpose
-TBD - created by archiving change i18n-routing-foundation. Update Purpose after archive.
+定義全站繁體中文（預設）與英文雙語系的共通規則：網址分語系與語系路由的排除範圍、`<html lang>` 與各頁 metadata 依語系產生、翻譯檔的命名與中英一致性、client 元件的 namespace 範圍、站內導覽保留目前語系、語系切換鈕的行為，以及兩個語系的搜尋索引與語系對應宣告。本 capability 也定義防止退化的守門：原始碼寫死漢字的檢查與只減不增的允許清單、非 React 模組與核心錯誤以翻譯 key／錯誤碼回傳文案、英文版各路由不含中日韓字元。各頁面自身的英文呈現由該頁所屬的 capability 規範。
 
 ## Requirements
 

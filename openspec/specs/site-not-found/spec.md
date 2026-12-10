@@ -1,7 +1,7 @@
 # site-not-found Specification
 
 ## Purpose
-TBD - created by archiving change site-not-found-and-nav-active. Update Purpose after archive.
+定義全站未匹配路由的 404 頁：任何未對應到頁面的網址都顯示站台自己的 404 頁，內含導回首頁與對戰分配的連結，並依語系以繁體中文或英文呈現。
 
 ## Requirements
 

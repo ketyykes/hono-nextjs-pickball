@@ -1,7 +1,7 @@
 # user-data-sync Specification
 
 ## Purpose
-TBD - created by archiving change scoreboard-backend. Update Purpose after archive.
+定義登入使用者的資料如何在瀏覽器與後端 D1 之間同步：使用者資料 API 的路由、授權與停用閘門，單筆與多筆資料的版本化讀寫契約，資料表的命名與欄位慣例，後端多表寫入的 batch 與整批守衛，以及批次端點的筆數與 body 上限。前端部分包含依 session 選擇本機或雲端儲存、請求結果分類、最新優先的儲存與自動重試、同步狀態提示、資料來源確定前的等待畫面，以及 session 無法確認時的阻擋與本機備援。本 capability 也定義以登入帳號為界的保護（預期帳號守衛、跨分頁換帳號時不寫入），以及本機資料匯入雲端的 API。各資料種類自身的欄位與業務規則由所屬 capability 規範。
 
 ## Requirements
 
