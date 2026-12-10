@@ -27,7 +27,7 @@
 - 被搬移的 18 個模組，其**既有**單元測試（其中 `scoreboard/types`、`matchmaker/{allocation-types,rating-math,rating-types,labels,transfer-types}` 6 個本來就沒有同名測試檔）**刻意留在前端原位** `nextjs-pickball/lib/{scoreboard,matchmaker}/*.test.ts`（主 spec 的驗收錨點以測試檔路徑定位），由前端 vitest 執行；不是漏搬。
 - 目前本套件的 `test/` 有套件層守衛（模組邊界等）與 `test/api/` 的契約測試；新增核心模組的行為測試放哪裡由該 change 決定，若放在本套件須在 `test/**/*.test.ts`（vitest `include` 僅含此範圍）。`src/**` 的行為邏輯一律照 root `CLAUDE.md` 的 TDD 三步。
 - `pnpm test`＝vitest（不加 `--passWithNoTests`）；`pnpm typecheck`＝`tsc --noEmit && tsc --noEmit -p test/tsconfig.json`（兩段都要）；`pnpm build`＝`tsc --noEmit`。
-- **逾時上限在設定層統一放寬**：`vitest.config.ts` 的 `testTimeout` 為 30 秒（vitest 預設 5 秒）。`test/module-boundary.test.ts` 在單一 it 內逐一動態匯入全部核心模組，外部負載下曾超過 5 秒。不要在個別測試檔以 `vi.setConfig` 或 it 的逾時參數另設，也不要為此拆 it
+- **逾時上限在設定層統一放寬**：`vitest.config.ts` 的 `testTimeout` 為 30 秒（vitest 預設 5 秒）。`test/module-boundary.test.ts` 在單一 it 內逐一動態匯入全部核心模組，外部負載下曾超過 5 秒。不要在個別測試檔以 `vi.setConfig` 或 it 的逾時參數另設，也不要為此拆 it。
 - 單檔測試（在 repo root）：`pnpm --filter ./packages/pickball-core test --run test/<檔>.test.ts`（**`--run` 前不可加 `--`**）。
 
 ## 錯誤碼
