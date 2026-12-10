@@ -60,7 +60,7 @@
 | 不新增 hook 檔 | `git diff main --name-status --diff-filter=A -- nextjs-pickball/hooks` | 無輸出 |
 | 文案、設定零修改 | `git diff main --stat -- nextjs-pickball/messages nextjs-pickball/i18n nextjs-pickball/playwright.config.ts openspec/specs pnpm-lock.yaml package.json nextjs-pickball/package.json hono-pickball packages` | 無輸出 |
 | E2E 載入 | `pnpm --filter ./nextjs-pickball exec playwright test --list` | `Total: 1159 tests in 54 files`（基線 1144／53＋本 change 3 test × 5 project） |
-| E2E 不含寫死中文 | 逐行檢視 `nextjs-pickball/tests/e2e/specs/scoreboard-wake-lock.spec.ts`（Stage 1 審查同步確認） | 除 `test(...)` 名稱與註解外，字串字面量不含中文；文案皆取自 `zh`／`createTranslator` |
+| E2E 不含寫死中文 | 逐行檢視 `nextjs-pickball/tests/e2e/specs/scoreboard-wake-lock.spec.ts`（Stage 1 審查同步確認） | 除 `test(...)`／`test.describe(...)` 名稱與註解外，字串字面量不含中文；文案皆取自 `zh`／`createTranslator` |
 | delta 驗收錨點 | delta 中每個「it 名稱」「test 名稱」以 `git grep -cF "<名稱>"` 在對應測試檔各恰 1 次 | 全部恰 1 次（15 個：新增 it 11、新增 E2E test 3、既有 it 1） |
 | 型別 | `pnpm -r exec tsc --noEmit` | exit 0 |
 

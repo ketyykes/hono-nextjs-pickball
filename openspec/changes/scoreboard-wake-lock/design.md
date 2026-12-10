@@ -153,6 +153,7 @@
 - [Risk] 兩處 Wake Lock 實作日後可能分歧（例如一邊修了 iOS 的 bug、另一邊沒修）→ Mitigation：D2 記錄刻意重複的理由；`screen-wake-lock.ts` 檔頭註解指出錄影端有一份對應實作；列為後續候選。
 - [Risk] E2E 在 dev server 下受 Strict Mode 影響申請次數 → Mitigation：D6 以 `active`（持有數）判定，不斷言申請次數恰為 1。
 - [Risk] 某些瀏覽器的 `Navigator.prototype` 上沒有 `wakeLock`，或在實例上另有定義 → Mitigation：探針以 `configurable: true` 定義在 prototype；若 gate 中某瀏覽器的探針沒生效（test 1 的 `active` 一直為 0），先以 `page.evaluate(() => navigator.wakeLock)` 確認探針是否被蓋掉，屬測試基礎建設問題，不改產品程式碼。
+- [Risk] 申請在途時頁面快速「隱藏→回到可見」，可能暫時沒有持有螢幕常亮（verify 第 1 輪 S1）→ 現象：`holdScreenWakeLock` 在 `request` 尚未完成（`requesting` 為真）時，回到可見的那次 `visibilitychange` 因防重入直接返回；原申請若因頁面曾隱藏而被拒，`finally` 只重設 `requesting`、不補申請，直到下一次 `visibilitychange` 才再申請。觸發條件：須在一次申請往返時間內完成「隱藏→可見」，且瀏覽器因隱藏而拒絕該次申請，機率很低。為何接受：`hooks/useRecordingSession.ts` 的錄影常亮是同一寫法，不是本 change 引入的退步；修正需新增「被拒後若仍可見即補申請」的行為與 Scenario，且會讓計分板與錄影兩處的重試語意分歧，應一併評估（D2）。恢復方式：使用者下一次切換頁面可見性（切到其他 App 再回來、鎖屏再解鎖）即重新申請；計分本身不受影響。列入 runbook 後續候選（見 Open Questions）
 - [Risk] 真機上 iOS Safari 對 Wake Lock 的支援有版本差異（16.4 起支援；加到主畫面的模式在較舊版本曾失效）→ Mitigation：靜默降級保證不壞；手動驗收記錄機型與版本，若不生效列後續候選，不在本 change 加替代方案（Non-Goals）。
 
 ## Migration Plan
@@ -183,3 +184,7 @@
   3. C 組 Stage 2 的 minor：E2E 探針的 `unhandled` 計數未套用 `KNOWN_DEV_ONLY_NOISE` 過濾；6.6 gate 若在 WebKit 出現 `unhandled` 非 0，先檢查是否為該 dev-only 噪音
   4. 環境：本機編輯時 root 的 PostToolUse 逐檔 ESLint hook 每次回報 `Can't spawn program: program not found`（corepack），三組 Implementer 皆改以 `pnpm --filter ./nextjs-pickball exec eslint <檔案>` 手動驗證 exit 0；hook 本身未改動（`hooks/**`、`.claude/**` 不在範圍）
   5. 封存模擬執行時已跨日，封存目錄名為 `2026-12-11-scoreboard-wake-lock`
+
+### verify 第 1 輪的後續候選（2026-12-11）
+
+- **申請在途時快速「隱藏→可見」可能暫時不持有**（verify 第 1 輪 S1，詳見 Risks）：不在本 change 修，**列入 runbook 後續候選**（runbook 由 coordinator 更新）。日後若修，應同時評估 `hooks/useRecordingSession.ts` 的同一寫法，讓兩處重試語意一致
