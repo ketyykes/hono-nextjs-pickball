@@ -197,9 +197,18 @@ Depends on: §4
 
 Depends on: §4b
 
-- [ ] 4c.1 不適用 TDD（文件）：root `CLAUDE.md`「Windows 開發機」在第六點之後追加第七點「E2E」（design D7 第七點草稿、D11），只寫已驗證的事實，其餘段落一字不動；不改 `playwright.config.ts`、spec 檔與產品程式。
+- [x] 4c.1 不適用 TDD（文件）：root `CLAUDE.md`「Windows 開發機」在第六點之後追加第七點「E2E」（design D7 第七點草稿、D11），只寫已驗證的事實，其餘段落一字不動；不改 `playwright.config.ts`、spec 檔與產品程式。
   - 驗收「CLAUDE.md 記載 Windows 上執行 E2E 的注意事項」：Reviewer 逐項核對五項；`git grep -n -E "workers=2|mobile-safari|PLAYWRIGHT_HTML_OPEN=never|\.next" -- CLAUDE.md` 四個字樣皆有命中；該 commit 的 diff 只有「Windows 開發機」條目內新增的這一點（不超過約 12 行）。
   - commit（`docs:`），經 E 組 Stage 1（sonnet）、Stage 2（opus）審查。
+  - **紀錄**：artifact 修訂 `3b5edf43`（delta 新增 ADDED 一條 473 字／1 個 Scenario；design Context 第 14～17 列、D7 第七點草稿、D9、D11、Non-Goals、Risks、Open Questions；proposal、overview、environment、test-plan、execution-plan 同步）。文件 commit `ac9a6ef4`（Implementer，sonnet）：root `CLAUDE.md` +6 行（第 184～189 行，「- **E2E**（Playwright）：」加五個子項目），位於第六點之後、`## Workspace 細節` 之前，與 D7 第七點草稿逐字相同（只去掉草稿在 design 內多的 3 格縮排）；`git grep -n -E "workers=2|mobile-safari|PLAYWRIGHT_HTML_OPEN=never|\.next" -- CLAUDE.md` 命中第 185～188 行；`git show ac9a6ef4 --stat` 只有 `CLAUDE.md`（6 insertions，0 deletions）；`git ls-files --eol CLAUDE.md` 為 `i/lf w/lf`，無 BOM；`--list` 1144／53。未執行任何 `playwright test`、未啟動 dev server。
+  - **審查**（E 組）：
+    - Stage 1（sonnet）：APPROVED，無 blocking／non-blocking。五項逐項對照 delta；數字與 coordinator 的實測紀錄及 design Context 第 14～17 列一致；5 個測試的行號以 `sed -n` 確認；`--list --project=i18n --grep "404 頁|關閉 JavaScript 時切換鈕仍指向|/en/no-such-page"` 為 `Total: 8 tests in 3 files`。
+    - Stage 2（opus）：APPROVED，無 blocking。另以 `--list` 確認 i18n 的 `--grep-invert` 81 個、`--grep` 8 個、五個瀏覽器 project 的「全站 404 頁」10 個；`tests/e2e/{specs,user-data,recording}` 中請求不存在網址的只有 `specs/site-not-found.spec.ts`；`playwright.config.ts` 的 reporter 含 `html`。non-blocking 五點（**未改，回報 coordinator 決定**）：
+      - N1（第 187 行）：「重啟前先刪除 `.next`」沒寫路徑，在 root 執行 `rm -rf .next` 刪不到東西（實際目錄為 `nextjs-pickball/.next`）；建議改為 `nextjs-pickball/.next`（驗收 grep 仍會命中）。
+      - N2（第 185 行）：「firefox、recording 等會大量逾時」對 recording（2／12）說得太重；建議改為「firefox 大量逾時，recording、mobile-chrome 也有少數逾時」，並避免寫成 `--workers=2` 已驗證 mobile-chrome 整段（gate 只以 `--workers=1` 重跑那 4 個）。mobile-chrome 失敗的 `route-view-transition.spec.ts:38`、`:79` 與 WebKit 已知失敗行號重疊，點名可避免誤歸類。
+      - N3（第 186 行）：已知失敗只以行號標示，spec 檔日後修改會使行號漂移；建議補測試名稱，或註明「行號以 2026-12-10 為準，對不上時以測試名稱比對」（delta 只要求檔名與行號，不影響驗收）。
+      - N4（第 185、187 行）：404 相關兩段在 gate 中實際以 `--workers=1` 執行，`--workers=2` 下未驗證；建議在第 187 行註明。
+      - N5（第 187 行）：404 那兩段跑完時 dev server CPU 仍為 53%／50%，`reuseExistingServer` 會讓下一輪重用失控的 server；建議補「跑過這些測試後，下一輪前先結束並重啟 dev server」。
 
 ## 5. 驗收
 
@@ -213,7 +222,7 @@ Depends on: §4、§4b、§4c
     - `pnpm --filter ./nextjs-pickball exec eslint tests/e2e/helpers/test-account.ts tests/e2e/helpers/user-data.ts`：exit 0，0 errors／0 warnings（兩次的輸出除 pnpm 的 `Unsupported engine` 警告外沒有任何 ESLint 訊息；`289e8146` 前後各一次）。
     - 未重跑 `packages/pickball-core` typecheck：§4b 沒有改到核心套件。
     - 全套 `pnpm lint` 在 §4b 之後**尚未重跑**，由 coordinator 在 E2E gate 的空檔補跑，結果記在下一行。
-    - coordinator 補跑：待填
+    - coordinator 補跑（2026-12-10，HEAD `164a172f`，§4b 之後）：`pnpm lint` exit 0，`✖ 3 problems (0 errors, 3 warnings)`，68 秒；與基線相同（0 errors／3 warnings）。
   - **5.2～5.4 在 §4b 之後不重跑的理由**：§4b 只改 `hono-pickball/scripts/seed-test-account.ts` 與 `nextjs-pickball/tests/e2e/helpers/{test-account,user-data}.ts`。
     - 前端 vitest（`nextjs-pickball/vitest.config.ts`）的 `include` 為 `**/*.{test,spec}.{ts,tsx}`，`exclude` 含 `**/e2e/**`，兩個 helper 不在範圍內。
     - 後端與核心套件 vitest 的 `include` 皆為 `test/**/*.test.ts`，不含 `scripts/`。
@@ -287,8 +296,16 @@ Depends on: §4、§4b、§4c
       - 新增標題（子程序那一條與其三個 Scenario）在主 spec 與其他未封存 change 中 0 筆重名；`git grep -n "E2E 登入夾具" -- openspec/changes` 除本 change 外只命中 `archive/`。
       - **審查結論**：D 組 Stage 1（sonnet）APPROVED、Stage 2（opus）APPROVED（見 4b.2）。Final（opus，對 `4d99aa5c..HEAD` 的全部增量）：CHANGES REQUESTED，blocking 一點（5.5 驗收條件仍寫「7 檔」），審查者註明「改完這一句就可以視為 APPROVED」；已於 `7fe6bf82` 改為 10 檔，同一 commit 一併處理 non-blocking：design D8／D9／D10／Risks 的殘留措辭與 type stripping 理由、execution-plan 的「三組」與表格空行與派工單必帶 d／e、test-plan 改動檔 lint 列、delta 子程序那一條刪去相對修改前的一句並把 Scenario 改為「三個檔案內每一個 `execFileSync`」。保留未改：歷史紀錄中的「五條／五點／20 項」；MODIFIED 括號內重述「不經 pnpm 與 shell」與 ADDED 有少量重疊（內容一致，審查者認為可接受）。
       - **勾選數**：28 項（新增 4.4、4b.1～4b.6）；5.8～5.10 未勾。本輪相關 commit：`b3dcaebe`、`9465a8d8`、`7fe6bf82`（artifact），`d0db6600`（4.4），`d50e25f4`（4b.2），`289e8146`（4b.3），`66658645`、`a3597292`（4b.4），本次紀錄 commit。
+    - **5.8 gate 結果入帳後重跑（HEAD `ac9a6ef4`，2026-12-10）**：
+      - `DO_NOT_TRACK=1 openspec validate windows-test-compat --strict`：`Change 'windows-test-compat' has issues`，唯一一則仍為 MODIFIED「E2E 登入夾具」本文過長的 WARNING，exit 1；不加 `--strict` 為 `Change 'windows-test-compat' is valid`（附同一則 WARNING）。0 ERROR，無其他 WARNING。
+      - 本文長度：ADDED 314／446／363／254／474／482／473（新增的「Windows 上執行 E2E 的注意事項記載於 CLAUDE.md」為 473），皆 ≤ 500；MODIFIED 2476。Scenario：ADDED 15 個（3／2／2／3／1／3／1）、MODIFIED 5 個。
+      - 封存模擬（scratchpad 複本，用完已刪；`3b5edf43` 提交前與 `ac9a6ef4` 各做一次，結果相同）：封存前 `validate --specs --strict` 0 ERROR／150 WARNING；`openspec archive windows-test-compat -y` 為 `Totals: + 7, ~ 1, - 0, → 0`；封存後 0 ERROR／150 WARNING；`dev-workflow` Requirement 34、Scenario 86，python 計數法回報無重複。
+      - 新增標題（Requirement 與 Scenario 各一）在 `openspec/` 下 `git grep` 新增前 0 筆，不與主 spec 或其他 change 重名。
+      - `git diff main --stat`：18 檔（`817 insertions(+), 132 deletions(-)`）＝proposal Impact 的 10 檔加 `openspec/changes/windows-test-compat/` 下 8 檔，與 5.5 第三次紀錄相同（root `CLAUDE.md` 原本就在清單內）。`git diff main --stat -- nextjs-pickball/playwright.config.ts nextjs-pickball/tests/e2e/specs nextjs-pickball/tests/e2e/i18n nextjs-pickball/app openspec/specs AGENTS.md README.md` 無輸出。
+      - **審查結論**：E 組 Stage 1（sonnet）APPROVED、Stage 2（opus）APPROVED（non-blocking 五點見 4c.1，回報 coordinator 決定）。
+      - **勾選數**：30 項（新增 4c.1、5.8）；5.9、5.10 未勾（coordinator 負責）。本輪 commit：`3b5edf43`（artifact）、`ac9a6ef4`（4c.1 文件）、本次紀錄 commit。
     - **（第一次收尾，HEAD `4d99aa5c`）勾選數與 commit**：本檔勾選 20 項（1.1～5.7，5.8～5.10 由 coordinator 執行）。實作 commit：2.2 `e255e3b9`、3.2 `4bee09d5`、3b.2 `2605ed9b`、4.1 `a958c6e5`、4.2 `622f50c3`＋第五點 `24431d93`；1.1 `0dcd4e8e`、1.2 `b882a846`；REFACTOR 2.3／3.3／3b.3 皆 skipped 無 commit；2.1／3.1／3b.1 依規不 commit；5.1～5.6 的紀錄在 `e6588f64`、`a03ebc8d`；artifact 修訂 `07827c5a`、`09898afb`、`179e41a6`；§2～§4 紀錄 `0a379e75`、`a4a7bbef`、`e872d21f`；本 task 為最後一個 `chore:` commit。
-- [ ] 5.8 E2E 驗收（合併前 gate，coordinator；兼 Windows 上的 E2E 基線）：
+- [x] 5.8 E2E 驗收（合併前 gate，coordinator；兼 Windows 上的 E2E 基線）：
   - 在 verify 收斂後的最新 HEAD，清 `.next`、預熱後依序（一次一個、前景）執行全瀏覽器 gate：chromium、firefox、webkit、mobile-chrome、mobile-safari、i18n、user-data、recording。
   - 每個 project 記錄 passed／skipped／failed 與耗時，作為 Windows 上的 E2E 基線。
   - 失敗時：
@@ -296,9 +313,74 @@ Depends on: §4、§4b、§4c
     - 疑似負載造成者，對失敗段重跑，並以同負載對照 `main`（`git worktree add <repo 外暫存目錄> main`，只供對照，用完 `git worktree remove`）。
     - Windows 特有的失敗記錄後回報，是否併入本 change 由 coordinator 判斷。
   - 本 change 不跑 preview（產品與建置設定零變動）。數字記入本 task 紀錄。
+  - **紀錄**（coordinator 2026-12-10，HEAD `164a172f`；數字照 coordinator 的實測紀錄）：
+    - 環境：i5-8300H 四核八緒、16GB、Windows 10；外部負載已結束（`video-studio` 於 20:05 停止）。`@playwright/test` 1.60.0（WebKit UA `Version/26.4 Safari/605.1.15`）。dev server 由 coordinator 手動啟動（清 `.next`、後端 `pnpm dev:api`、前端 `pnpm dev:web`），預熱 20 個正常路由（中英各 10）加 `/api/health`，閒置 CPU 0% 後才開跑。所有指令形如 `PLAYWRIGHT_HTML_OPEN=never pnpm --filter ./nextjs-pickball exec playwright test --reporter=line <參數>`，一次一個、依序執行。
+    - **第一階段**：預設 workers（本機 4），排除「全站 404 頁」（`--grep-invert "全站 404 頁"`）。
+
+      | project | passed | skipped | failed | 耗時 | 結束時 dev server |
+      |---|---|---|---|---|---|
+      | chromium | 196 | 0 | 0 | 11m07s | CPU 2%、2563 MB |
+      | firefox | 87 | 13 | 96 | 24m44s | 0%、2943 MB |
+      | webkit | 178 | 13 | 5 | 10m47s | 0%、3310 MB |
+      | mobile-chrome | 189 | 3 | 4 | 11m04s | 0%、3843 MB |
+      | mobile-safari | 178 | 13 | 5 | 15m39s | 1%、4096 MB |
+      | user-data（project 設定為 1 worker） | 53 | 0 | 0 | 4m27s | 0%、4250 MB |
+      | recording | 10 | 0 | 2 | 1m04s | 6%、4274 MB |
+
+    - 失敗內容：
+      - firefox 96 個：`page.goto: Test timeout of 30000ms exceeded` 70 筆、`beforeEach` hook 逾時 53 筆等，分散在 16 個 spec 檔（從 `auth-session` 到 `visual-export`）；dev server log 同期首頁回應 10～13 秒；另有 1 筆 console warning 斷言失敗（Firefox 的「localhost has been classified as a bounce tracker」，`matchmaker-history.spec.ts:600`）。
+      - webkit 與 mobile-safari 各 5 個，同一組測試，皆為點擊連結或按鈕後 `expect(page).toHaveURL(...)` 5 秒逾時：`tests/e2e/specs/match-stage.spec.ts:168`「從首頁點擊 Navbar 的對戰分配連結進入對戰頁」、`route-view-transition.spec.ts:38`「跳過按鈕回到首頁播放返回過場」、`route-view-transition.spec.ts:49`「ClosingStage 返回按鈕回到首頁播放返回過場」、`route-view-transition.spec.ts:79`「導覽列的計分板與首頁連結播放對應方向的過場」、`tour.spec.ts:78`「Skip 按鈕導向 /#court」。
+      - mobile-chrome 4 個：`route-view-transition.spec.ts:28`、`:38`、`:79`、`scoreboard-binding.spec.ts:700`，皆 `toHaveURL` 5 秒逾時。
+      - recording 2 個：`i18n-scoreboard-recording.spec.ts:56`、`scoreboard-recording.spec.ts:116`，`locator.click` 30 秒逾時。
+      - mobile-safari 結尾另有一行 `worker-0 process did not exit within 300000ms after stop, force-killed it`（所以耗時多 5 分鐘）。
+    - **重跑與分類**：
+
+      | 重跑 | 結果 | 判定 |
+      |---|---|---|
+      | mobile-chrome 上列 4 個，`--workers=1` | 4 passed（28 秒） | 負載 |
+      | recording 上列 2 個，`--workers=1` | 第一次 globalSetup 失敗（seed 偶發，見其他觀察 4），0 個測試執行；第二次 2 passed（32 秒） | 負載 |
+      | recording 整段，預設 workers | 10 passed／2 failed（同兩個） | 負載（可重現） |
+      | recording 整段，`--workers=2` | 12 passed（1m05s） | 負載 |
+      | firefox 整段，`--workers=2`（dev server 先清 `.next` 重啟並預熱） | 183 passed／13 skipped／0 failed（12m00s，比 4 workers 的 24m44s 快） | 負載 |
+      | webkit 上列 5 個，`--workers=1` | 5 failed（45 秒） | Windows 上的 WebKit 特有（可重現） |
+      | mobile-safari 上列 5 個，`--workers=1` | 4 failed／1 passed（`tour.spec.ts:78` 這次通過） | 同上 |
+
+    - **WebKit 的成因**（coordinator 以獨立的 Playwright 腳本查證，不經測試框架）：在首頁點導覽列「對戰分配」連結後，頁面於約 0.3～0.8 秒內觸發 `page.on("crash")`（之後 `page.evaluate` 回 `Target crashed`）。五種設定中四種 crash（預設 context、`devices["Desktop Safari"]`、加 `recordVideo`、加上包裝 `startViewTransition` 的 init script）；未 crash 的兩次是「先在頁內成功跑過一次 `document.startViewTransition`」或「預設 context 加包裝」的情況，所以是機率性的，但在測試條件下幾乎必現。同一腳本用 chromium 不 crash；`document.startViewTransition` 在該 WebKit 存在且可完成（update／ready／finished 皆 resolve）。結論：Playwright 1.60.0 附的 Windows 版 WebKit 在 client 端換頁（`experimental.viewTransition` 的換頁過場）時 renderer crash；不是產品程式的錯誤，macOS 上這些測試照常通過。這 5 個測試在 webkit 與 mobile-safari 兩個 project 各出現一次，共 10 個。
+    - **與 `main` 的對照**：`git diff main --stat` 在 `nextjs-pickball/{app,components,hooks,lib}`、`nextjs-pickball/tests/e2e/{specs,i18n,recording,user-data}`、`nextjs-pickball/{playwright,next}.config.ts`、`hono-pickball/src`、`packages/pickball-core/src` 只有 `components/guide/client-data-imports.test.ts` 一檔（單元測試）。產品程式與 E2E spec 與 `main` 逐位元組相同，所以上述失敗在 `main` 上必然相同，不是本 change 的迴歸；未另開 worktree 重跑 `main`。
+    - **第二階段**：i18n 與 404 頁測試（dev server 為第二階段前重啟的那一個）。
+
+      | 指令 | 結果 | 結束時 dev server |
+      |---|---|---|
+      | `--project=i18n --workers=2 --grep-invert "404 頁\|關閉 JavaScript 時切換鈕仍指向\|/en/no-such-page"` | 81 passed（2m37s） | 0%、2793 MB |
+      | `--project=i18n --workers=1 --grep "404 頁\|關閉 JavaScript 時切換鈕仍指向\|/en/no-such-page"` | 8 passed（37 秒） | 53%、2897 MB |
+      | `--project=chromium --project=firefox --project=webkit --project=mobile-chrome --project=mobile-safari --workers=1 --grep "全站 404 頁"` | 10 passed（1m08s） | 50%、3094 MB |
+
+      （表內 grep 樣式的 `\|` 是表格跳脫，實際為 `|`。）
+    - **合計**：chromium 196＋2、firefox 183＋13 skipped＋2、webkit 178＋13 skipped＋5 failed＋2、mobile-chrome 193＋3 skipped＋2（4 個以重跑通過計）、mobile-safari 178＋13 skipped＋5 failed＋2、user-data 53、recording 12、i18n 89 ＝ **1144**，與 `--list` 的 `Total: 1144 tests in 53 files` 相符，沒有跳過任何測試。
+    - **Windows 上的 E2E 基線**（以每個 project 最佳可重現的跑法計）：
+
+      | project | passed | skipped | failed | 跑法 |
+      |---|---|---|---|---|
+      | chromium | 198 | 0 | 0 | 預設 workers（404 頁 2 個最後跑） |
+      | firefox | 185 | 13 | 0 | `--workers=2` |
+      | webkit | 180 | 13 | 5 | 已知失敗 5 個（WebKit crash） |
+      | mobile-chrome | 195 | 3 | 0 | 4 個需以較少 workers 重跑 |
+      | mobile-safari | 180 | 13 | 5 | 已知失敗 5 個（`tour.spec.ts:78` 偶爾通過） |
+      | user-data | 53 | 0 | 0 | project 設定 1 worker |
+      | recording | 12 | 0 | 0 | `--workers=2` |
+      | i18n | 89 | 0 | 0 | `--workers=2`；404 相關 8 個最後跑 |
+
+    - **其他觀察**：
+      1. 預設 workers 在這台機器上太多：Playwright 預設為邏輯核心數的一半（本機 4）。四核機器同時還要跑 Turbopack dev server 與 wrangler dev，firefox 整段 96 個逾時、recording 2 個逾時、mobile-chrome 4 個逾時；`--workers=2` 全部通過且 firefox 反而快一倍。chromium 在 4 workers 下可全過。
+      2. dev server 在第一次回應不存在的網址後持續吃 CPU（`main` 上既有，本 change 未修）：只要請求一次不存在的網址（編譯 `app/global-not-found.tsx`，`next.config.ts` 的 `experimental.globalNotFound`），`next dev` 即使沒有請求也持續佔用約一半以上的 CPU（本次量到 50～80%），記憶體每分鐘約增 0.3 GB，並每秒重寫同一個 `.next/dev/static/chunks/*global-not-found*` chunk（內容相同）；只請求正常路由時閒置 CPU 為 0%。之後的測試會因此逾時（coordinator 第一次 chromium 整段在此狀態下 188 passed／10 failed），所以 gate 把請求不存在網址的測試排到最後；強制結束後的 `.next` 快取可能損壞（巢狀路由回 404），重啟前要清 `.next`。是否只發生在 Windows 尚未驗證。
+      3. 清 `.next` 後首次啟動偶發全站 500：`next/font/google` 相關錯誤（`Can't resolve '@vercel/turbopack-next/internal/font/google/font'`），本 session 四次乾淨啟動遇到兩次；網路正常，停掉、清 `.next` 再啟動即可。樣本太少，依 coordinator 裁定不寫進 `CLAUDE.md`（design D11）。
+      4. seed 偶發：一次 globalSetup 的 `wrangler d1 execute DB --local …` 以 `fetch failed`（wrangler 訊息「A fetch request failed, likely due to a connectivity issue」）結束，0 個測試執行；重跑即過。約 20 次 globalSetup 中出現 1 次。成因未查證（可能與 root `CLAUDE.md` 已記載的 `bad port` 同源，wrangler log 沒有印出埠號，不能斷定）。
+      5. Playwright 的 HTML reporter 在有失敗時會開報告並等待；非互動執行要設 `PLAYWRIGHT_HTML_OPEN=never`。
+    - **coordinator 裁定（2026-12-10）**：失敗分為負載（firefox 96、mobile-chrome 4、recording 2，降 workers 後全過）、Windows 版 WebKit 特有（5 個測試 × webkit、mobile-safari）、環境偶發（seed 的 `fetch failed` 一次）三類，沒有本 change 的迴歸。WebKit 的 10 個不併入本 change 修，記為 Windows 上的已知失敗；之後各 change 在這台機器上的 gate 以「除這 10 個之外全綠」為準。併入本 change 的只有文件（§4c）；不改 `playwright.config.ts`、spec 檔與產品程式（design D11）。
 - [ ] 5.9 verify（coordinator）：`/opsx:verify` 的 critical／warning／suggestion 全部處理後才封存。最多四輪；critical 依前批裁決可再多兩輪。各輪數字記入本 task，處置記入 design「Verify 處置紀錄」。
   - **第 1 輪**（2026-12-10，對象 `4d99aa5c`）：CRITICAL 0／WARNING 2／SUGGESTION 4，全數處理，處置與 commit 見 design「Verify 處置紀錄」。第 2 輪由 coordinator 執行。
   - **第 2 輪**（2026-12-10，對象 `5c011c32`）：CRITICAL 0／WARNING 0／SUGGESTION 3；第 1 輪的 W1、W2、S1～S4 確認處理乾淨。3 項 suggestion 全數處理，處置見 design「Verify 處置紀錄」。
+  - **第 3 輪**：待 coordinator 執行（對象為 5.8 gate 結果入帳與 §4c 完成後的 HEAD）。
 - [ ] 5.10 合併封存（coordinator）：
   - `--no-ff` 合併後 archive。
   - 封存後 `DO_NOT_TRACK=1 openspec validate --specs --strict` 為 0 ERROR，WARNING 不多於封存前（起點 150）。
