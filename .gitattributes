@@ -1,0 +1,16 @@
+# 文字檔一律以 LF 存入與取出，不受各機器 core.autocrlf 影響：
+# 讀原始碼的守門測試（剝註解、逐行比對）只處理 LF。
+* text=auto eol=lf
+
+# 二進位檔不做換行轉換。目前 repo 內沒有這類檔案，預先標明常見的圖片與字型，避免日後誤判。
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.avif binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
