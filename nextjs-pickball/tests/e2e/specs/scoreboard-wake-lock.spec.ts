@@ -23,7 +23,8 @@ type ProbeMode = "record" | "unsupported" | "reject";
 interface WakeLockProbe {
 	requests: string[];
 	active: number;
-	unhandled: number;
+	// 每筆未處理 rejection 的原因文字，在 Node 端以 KNOWN_DEV_ONLY_NOISE 過濾後才斷言
+	rejections: string[];
 }
 
 // ICU 壞掉或缺 key 時 createTranslator 預設回傳 key 路徑，頁面也會顯示同一個 key 路徑，斷言會空洞通過；
@@ -41,12 +42,28 @@ const tPanel = createTranslator({
 // 實例上若另有定義的瀏覽器不在此列；若某瀏覽器探針沒生效，屬測試基礎建設問題。
 async function installWakeLockProbe(page: Page, mode: ProbeMode): Promise<void> {
 	await page.addInitScript((probeMode: ProbeMode) => {
-		const probe: WakeLockProbe = { requests: [], active: 0, unhandled: 0 };
+		const probe: WakeLockProbe = { requests: [], active: 0, rejections: [] };
 		(window as unknown as { __wakeLockProbe: WakeLockProbe }).__wakeLockProbe = probe;
 
-		// 申請被拒時若產品程式沒接住，會以未處理的 rejection 浮出，這裡累加以便斷言為 0
-		window.addEventListener("unhandledrejection", () => {
-			probe.unhandled += 1;
+		// 申請被拒時若產品程式沒接住，會以未處理的 rejection 浮出，這裡記錄原因以便斷言沒有非噪音的項目。
+		// 第一行一律是 String(reason)（Error 會得到「名稱: 訊息」）：Firefox 與 WebKit 的 error.stack
+		// 只有呼叫框架、不含名稱與訊息，只記 stack 的話噪音在這兩個引擎濾不掉；stack 接在後面僅供失敗時診斷。
+		// 過濾用的 regex 只在 Node 端，頁面內不另寫一份。
+		window.addEventListener("unhandledrejection", (event) => {
+			let text: string;
+			try {
+				text = String(event.reason);
+			} catch {
+				// 例如沒有原型的物件無法轉成字串；監聽器自己不能拋錯
+				text = "[unstringifiable rejection]";
+			}
+			try {
+				const stack: unknown = event.reason?.stack;
+				if (typeof stack === "string" && stack !== "") text += `\n${stack}`;
+			} catch {
+				// 取 stack 失敗就只留第一行
+			}
+			probe.rejections.push(text);
 		});
 
 		const fake =
@@ -87,8 +104,13 @@ async function installWakeLockProbe(page: Page, mode: ProbeMode): Promise<void> 
 async function readProbe(page: Page): Promise<WakeLockProbe> {
 	return page.evaluate(() => {
 		const probe = (window as unknown as { __wakeLockProbe: WakeLockProbe }).__wakeLockProbe;
-		return { requests: [...probe.requests], active: probe.active, unhandled: probe.unhandled };
+		return { requests: [...probe.requests], active: probe.active, rejections: [...probe.rejections] };
 	});
+}
+
+// 與 pageerror 套用同一個噪音過濾；非噪音的 rejection 原因會原樣留在清單中，讓失敗訊息直接列出
+function unexpectedRejections(probe: WakeLockProbe): string[] {
+	return probe.rejections.filter((reason) => !KNOWN_DEV_ONLY_NOISE.test(reason));
 }
 
 function collectPageErrors(page: Page): string[] {
@@ -132,7 +154,7 @@ test.describe("/scoreboard 螢幕常亮", () => {
 		await expect.poll(async () => (await readProbe(page)).active).toBe(0);
 
 		expect(pageErrors).toEqual([]);
-		expect((await readProbe(page)).unhandled).toBe(0);
+		expect(unexpectedRejections(await readProbe(page))).toEqual([]);
 	});
 
 	test("瀏覽器不支援螢幕常亮時計分照常且頁面無錯誤", async ({ page }) => {
@@ -147,7 +169,7 @@ test.describe("/scoreboard 螢幕常亮", () => {
 		).toBeVisible();
 
 		expect(pageErrors).toEqual([]);
-		expect((await readProbe(page)).unhandled).toBe(0);
+		expect(unexpectedRejections(await readProbe(page))).toEqual([]);
 	});
 
 	test("螢幕常亮申請被拒時計分照常且頁面無錯誤", async ({ page }) => {
@@ -163,6 +185,6 @@ test.describe("/scoreboard 螢幕常亮", () => {
 		await expect.poll(async () => (await readProbe(page)).requests.length).toBeGreaterThanOrEqual(1);
 
 		expect(pageErrors).toEqual([]);
-		expect((await readProbe(page)).unhandled).toBe(0);
+		expect(unexpectedRejections(await readProbe(page))).toEqual([]);
 	});
 });
