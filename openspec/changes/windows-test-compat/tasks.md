@@ -135,9 +135,16 @@ Depends on: §3b
   - **紀錄**：commit `622f50c3`。root `CLAUDE.md` +5 行（「執行環境注意」最後、`## Workspace 細節` 之前）、`hono-pickball/CLAUDE.md` +1 行（`cloudflareTest()` 那一條之後），與 D7 草稿逐字相同（含核心套件同為 30 秒的一句）。`git grep -n "testTimeout"` 命中 `CLAUDE.md:180`、`hono-pickball/CLAUDE.md:62`。`pnpm -r exec tsc --noEmit` exit 0；`--list` 1144／53。
   - **審查**（§4 兩個 task 一併審）：Stage 1（sonnet）APPROVED。Stage 2（opus）APPROVED，無 blocking；另在 scratchpad 暫存 repo 預檢：`core.autocrlf=true` clone 含 `.gitattributes` 的分支為 LF、文件的重新取出步驟可把 `w/crlf` 改為 `w/lf`、binary 規則覆寫 `*` 規則（`check-attr -a a.png` 為 `binary set／diff unset／merge unset／text unset`）。non-blocking 參考：日後若加入不含 NUL 但含 CRLF 位元組的二進位檔，`w/crlf` 檢查會顯示 `i/crlf w/crlf attr/-text`（正確但會誤報）；目前 repo 無二進位檔，不修改。
   - **紀錄（第五點追加，coordinator 2026-12-10 裁定）**：artifact 修訂 `09898afb`（design Context 第 12 列、D7 第五點、Risks；delta 改為五點，本文 350 字），文件 commit `24431d93`（root `CLAUDE.md` 只在「Windows 開發機」內新增一行，`git grep -n "bad port" -- CLAUDE.md` 命中第 182 行）。補審：Stage 1（sonnet）APPROVED；Stage 2（opus）APPROVED，無 blocking（另讀 vitest-pool-workers、miniflare、undici 原始碼確認每個測試檔各起一個 workerd、埠由作業系統分配、連線經 `undici.fetch`）。non-blocking 四點：Context 來源清單順序（已於本次紀錄 commit 調整）、4.2 補記（即本段）、`09898afb` 訊息未提及同 commit 追加的 CRLF 二進位檔 Risk（不改寫歷史）、`netsh` 輸出為「起始埠＋埠數」須自行換算（不修改）。
-- [ ] 4.3 不適用 TDD（文件，verify 第 1 輪 S4 納入；dev-workflow「Windows 開發環境的注意事項記載於 CLAUDE.md」）：依 design D7 第 3 項，在 `packages/pickball-core/CLAUDE.md`「測試」的「`pnpm test`＝vitest…」那一條之後新增逾時一條，其餘段落一字不動。
+- [x] 4.3 不適用 TDD（文件，verify 第 1 輪 S4 納入；dev-workflow「Windows 開發環境的注意事項記載於 CLAUDE.md」）：依 design D7 第 3 項，在 `packages/pickball-core/CLAUDE.md`「測試」的「`pnpm test`＝vitest…」那一條之後新增逾時一條，其餘段落一字不動。
   - 驗收：`git grep -n "testTimeout" -- CLAUDE.md hono-pickball/CLAUDE.md packages/pickball-core/CLAUDE.md` 三檔皆有命中；`git diff main -- packages/pickball-core/CLAUDE.md` 只有這一行新增。
   - commit（`docs:`），併入 C 組補審（Stage 1、Stage 2）。
+  - **紀錄**：artifact 修訂 `6b0a3ab5`；文件 commit `23f9098e`（Implementer，sonnet）：`packages/pickball-core/CLAUDE.md` +1 行，位於「`pnpm test`＝vitest…」之後、「單檔測試」之前，與 D7 第 3 項逐字相同；`git grep -n "testTimeout"` 命中 `CLAUDE.md:180`、`hono-pickball/CLAUDE.md:62`、`packages/pickball-core/CLAUDE.md:30`；`git ls-files --eol` 為 `i/lf w/lf`。
+  - **審查**：Stage 1（sonnet）APPROVED，無 blocking。Stage 2（opus）APPROVED，無 blocking；non-blocking 五點：
+    - ① W1 修訂後的 Scenario 以「整次」為不計入單位，同一次若另有真正的失敗會一併不計入；且「pool 啟動失敗」的範圍比 root `CLAUDE.md` 的 `bad port` 一點寬。Scenario 文字為 coordinator 裁定的原文，leader 未改，回報 coordinator 決定。
+    - ② 新行結尾沒有「。」，與同節其他條目不一致（D7 草稿照後端文件的寫法）。未改，回報 coordinator 決定。
+    - ③ 5.10 漏列同樣含 `dev-workflow` delta 的 `preflight-script`：已於 `9e380557` 補上。
+    - ④ D7 Rationale 仍寫「兩處」：已於 `9e380557` 改寫。
+    - ⑤ 「30 秒」分散在三份文件與兩個設定，日後改值要一併改：僅提醒，不處置。
 
 ## 5. 驗收
 
@@ -172,6 +179,7 @@ Depends on: §4
   - 禁改路徑 diff 無輸出（禁改清單已不含 `packages/pickball-core/vitest.config.ts`）。
   - `--list` 為 `Total: 1144 tests in 53 files`。
   - **紀錄**（HEAD `24431d93`）：`git diff main --stat` 為 14 檔：`.gitattributes`、`CLAUDE.md`、`hono-pickball/CLAUDE.md`、`hono-pickball/vitest.config.ts`、`nextjs-pickball/components/guide/client-data-imports.test.ts`、`packages/pickball-core/vitest.config.ts` 共 6 檔，加 `openspec/changes/windows-test-compat/` 下 8 檔。產品零變動列只有 `client-data-imports.test.ts`（+8／-3）。禁改路徑 diff 無輸出。`--list` 為 `Total: 1144 tests in 53 files`。
+  - **紀錄（verify 第 1 輪 S4 後重跑，HEAD `9e380557`）**：`git diff main --stat` 為 15 檔：上列 6 檔加 `packages/pickball-core/CLAUDE.md`，共 7 檔，另加 `openspec/changes/windows-test-compat/` 下 8 檔。產品零變動列仍只有 `client-data-imports.test.ts`（+8／-3）。禁改路徑 diff 0 行。逾時設定 `git grep` 仍只命中兩個 `vitest.config.ts` 各一筆。
 - [x] 5.6 驗收（指令，只在 repo 外的暫存 clone 執行）：「新的 Windows clone 以 LF 取出」與「既有的 CRLF 工作樹重新取出一次後改為 LF」。
   - 設 `T=C:/Users/user/AppData/Local/Temp/wtc-eol-check`，先 `rm -rf "$T"`，再依序執行：
     - ① `git clone -q -c core.autocrlf=true --branch change/windows-test-compat C:/Users/user/Desktop/project/hono-nextjs-pickball "$T/new"`，再 `git -C "$T/new" ls-files --eol | grep -c "w/crlf"`：預期 `0`（`grep -c` 為 0 時 exit 1 屬正常）。
@@ -203,6 +211,7 @@ Depends on: §4
       - 最初各組 Stage 1／Stage 2 的 Reviewer 派工單沒有附「派工單必帶」全文（只附唯讀、不跑全套等限制）；第五點補審與 Final 的派工單已附與審查者有關的條目（不 push、不動分支、不改檔、重負載限制、回報格式）。
       - 第五點的 root `CLAUDE.md` 一行由 leader 依 coordinator 指示親自修改（`24431d93`），非 Implementer。
     - **環境**：subagent 編輯檔案時，PostToolUse 的逐檔 ESLint hook 回報 `Can't spawn program … corepack`（subagent 的 PATH 找不到 corepack），hook 沒有實際執行。本 change 改到的前端檔只有 `client-data-imports.test.ts`，已手動 `eslint` 0 errors，5.1 全套 lint 亦涵蓋（0／3，與基線相同）。未修改 hook 或設定。
+    - **verify 第 1 輪處置後重跑（HEAD `9e380557`）**：`DO_NOT_TRACK=1 openspec validate windows-test-compat --strict` 為 `Change 'windows-test-compat' is valid`，`--json` 的 issues 為空；五條 ADDED 本文 314／446／363／254／435（CLAUDE.md 一條因 S4 由 350 增為 435），皆 ≤ 500；勾選 21 項（新增 4.3）；verify 第 1 輪相關 commit：`6b0a3ab5`（artifact）、`23f9098e`（4.3 文件）、`9e380557`（補審意見）、本次紀錄 commit。
     - **勾選數與 commit**：本檔勾選 20 項（1.1～5.7，5.8～5.10 由 coordinator 執行）。實作 commit：2.2 `e255e3b9`、3.2 `4bee09d5`、3b.2 `2605ed9b`、4.1 `a958c6e5`、4.2 `622f50c3`＋第五點 `24431d93`；1.1 `0dcd4e8e`、1.2 `b882a846`；REFACTOR 2.3／3.3／3b.3 皆 skipped 無 commit；2.1／3.1／3b.1 依規不 commit；5.1～5.6 的紀錄在 `e6588f64`、`a03ebc8d`；artifact 修訂 `07827c5a`、`09898afb`、`179e41a6`；§2～§4 紀錄 `0a379e75`、`a4a7bbef`、`e872d21f`；本 task 為最後一個 `chore:` commit。
 - [ ] 5.8 E2E 驗收（合併前 gate，coordinator；兼 Windows 上的 E2E 基線）：
   - 在 verify 收斂後的最新 HEAD，清 `.next`、預熱後依序（一次一個、前景）執行全瀏覽器 gate：chromium、firefox、webkit、mobile-chrome、mobile-safari、i18n、user-data、recording。

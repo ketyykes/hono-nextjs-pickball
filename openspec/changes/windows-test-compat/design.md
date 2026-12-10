@@ -386,7 +386,7 @@
 
 ### 第 1 輪（2026-12-10，對象 `4d99aa5c`）：CRITICAL 0／WARNING 2／SUGGESTION 4
 
-全部處理。artifact 修訂為 commit @@C1@@；S4 的文件改動為 commit @@C2@@，經 C 組 Stage 1／Stage 2 補審。
+全部處理。artifact 修訂為 commit `6b0a3ab5`；S4 的文件改動為 commit `23f9098e`，經 C 組 Stage 1（sonnet）、Stage 2（opus）補審皆 APPROVED，Stage 2 的 non-blocking 意見中兩點於 `9e380557` 修正（D7 理由的「兩處」、5.10 漏列 `preflight-script`），其餘見 tasks 4.3 紀錄。
 
 | 編號 | 問題摘要 | 處置 | 改動檔 |
 |---|---|---|---|
