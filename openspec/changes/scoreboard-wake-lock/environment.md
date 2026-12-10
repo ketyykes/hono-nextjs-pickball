@@ -48,9 +48,15 @@ cd C:/Users/user/Desktop/project/hono-nextjs-pickball && pnpm --filter ./nextjs-
     - `DO_NOT_TRACK=1 openspec validate --specs --strict`：**0 ERROR／150 WARNING**；`DO_NOT_TRACK=1 openspec validate scoreboard-wake-lock --strict`：valid
     - scratchpad 複本內 `openspec archive scoreboard-wake-lock -y`：`+ 4, ~ 0, - 0, → 0`，封存後仍 0 ERROR／150 WARNING（design Context 第 12 列）
     - 在 `C:/` 執行 `pnpm --dir <workspace> test …` 以 `ERR_PNPM_BAD_PM_VERSION`（corepack 12.9.1）失敗；在 repo 內執行為 pnpm 10.17.0（design Context 第 11 列）
-  - apply 1.1 實測：（待回填）
+  - apply 1.1 實測（2026-12-10，HEAD `b7be13561e3b0325f1343ee2a475c6158923d2ed`，分支 `change/scoreboard-wake-lock`）：
+    - `git status --porcelain` 為空，`pnpm install`（pnpm 10.17.0）後仍為空；`core.autocrlf=false`；:3005／:8787 無 listener
+    - 單元測試（因單一前景呼叫的時限，`pnpm test` 拆成三個 workspace 依序各跑一次，範圍與 `pnpm -r test` 相同）：前端 **259 檔／1620 測試**全過（`pnpm test:web`，221 秒）；後端 **29 檔／244 測試**全過（`pnpm test:api`，未出現 bad port）；核心 **13 檔／36 測試**全過
+    - `pnpm -r exec tsc --noEmit`、`pnpm --filter ./packages/pickball-core typecheck`、`pnpm --filter ./hono-pickball typecheck`：皆 exit 0
+    - `pnpm lint`：**0 errors／3 warnings**（既有三個 `no-unused-vars`）
+    - `pnpm --filter ./nextjs-pickball exec playwright test --list`：**`Total: 1144 tests in 53 files`**（chromium、firefox、webkit、mobile-chrome、mobile-safari 各 198；i18n 89；user-data 53；recording 12）
+    - 以上與 coordinator 提供的 P0 合併後基準（`main@13189b6e`）完全相同
 - **完成後預期值**（供 §6 對照）：前端 **1.1 檔數＋2、測試數＋11**；後端、核心與 1.1 相同；`--list` **1159 tests in 54 files**；lint errors／warnings 與 1.1 相同；`validate --specs --strict` 封存後 0 ERROR／150 WARNING
-- **Initial commit hash**：（待 coordinator 建立分支後由 leader 於 1.1 回填完整 SHA；預期為本 change artifact commit 進 `main` 後的 HEAD）
+- **Initial commit hash**：`b7be13561e3b0325f1343ee2a475c6158923d2ed`（分支起點 `main@b7be1356`「docs: runbook 記錄 P0 完成、Windows 上的 E2E 基準與 gate 跑法」；本 change artifact 於 `0ba72c75` 進 `main`，其後 P0 合併）
 - **Worktree path** (absolute): `C:/Users/user/Desktop/project/hono-nextjs-pickball`（主 repo，非 linked worktree）
 
 ## Teardown

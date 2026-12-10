@@ -19,9 +19,10 @@
 
 ## 1. 對齊與查證（leader，不寫程式碼）
 
-- [ ] 1.1 驗收（指令）：確認分支為 `change/scoreboard-wake-lock`、`git status --porcelain` 為空；`pnpm install` 後 porcelain 仍為空；
+- [x] 1.1 驗收（指令）：確認分支為 `change/scoreboard-wake-lock`、`git status --porcelain` 為空；`pnpm install` 後 porcelain 仍為空；
   依序（一次一個、前景）跑 `pnpm test`（記錄前端／後端／核心三組檔數與測試數）、`pnpm -r exec tsc --noEmit`、`pnpm --filter ./packages/pickball-core typecheck`、`pnpm --filter ./hono-pickball typecheck`、`pnpm lint`（errors／warnings）、`pnpm --filter ./nextjs-pickball exec playwright test --list`（總數與各 project 數量，預期 `1144 tests in 53 files`）；
   回填 environment.md「Verification」（含 `git rev-parse HEAD` 的完整 SHA 與分支起點）並 commit（`chore:`）
+  - 紀錄：HEAD `b7be13561e3b0325f1343ee2a475c6158923d2ed`；porcelain 空（install 前後）。`pnpm test` 以 `test:web`／`test:api`／核心 `test --run` 三段依序執行（單一前景呼叫時限所致，範圍相同）：前端 259 檔／1620、後端 29 檔／244、核心 13 檔／36，全過；tsc 三段 exit 0；lint 0 errors／3 warnings；`--list` `Total: 1144 tests in 53 files`（五個瀏覽器各 198、i18n 89、user-data 53、recording 12）。與 P0 基準完全相同
 - [ ] 1.2 驗收（指令）：**對齊 main 與重新查證**——
   ① `git log --oneline 3ce367f0..main` 若有新 commit，以 `git diff 3ce367f0 main --stat` 確認未動 proposal Impact 所列檔案、`hooks/useRecordingSession*`、`hooks/hooksInventory.test.ts` 與 `openspec/specs/scoreboard/spec.md`；有動到就停下回報 coordinator；
   ② 逐列核對 design「Context」：`hooks/useRecordingSession.ts:84-134` 為螢幕常亮 effect；`components/scoreboard/Scoreboard.tsx` 的 hook 呼叫在兩處早退（`bindingStatus === "missing"`、`isContentBlocked(syncStatus)`）之前；`hooks/hooksInventory.test.ts` 讀主 spec `pickleball-guide-page`；`components/scoreboard/Scoreboard.en.test.tsx` 有 `status: "playing"` 的渲染；
