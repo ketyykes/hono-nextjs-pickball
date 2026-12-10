@@ -17,7 +17,7 @@
 |---|---|
 | 開工 | **已開工**：使用者 2026-12-10 以 /goal 明示「幫我按照這份runbook 一路做到完」，依序 P1 → P7，一次只開一個 |
 | 已完成 | P1 `spec-purpose-backfill`（2026-12-10，`3ce367f0`；依使用者裁決直接編輯 Purpose 段落，未開 change） |
-| 進行中 | P0、P2、P3、P4、P5 皆已 propose 並 commit 進 `main`；**P0 的 apply 等機器負載下降才開**（另一個專案佔滿 CPU，見「環境紀錄」）。P6、P7 propose 中 |
+| 進行中 | P0、P2～P7 **七個 change 皆已 propose 並 commit 進 `main`**。接下來依序 apply：P0 → P2 → P3 → P4 → P5 → P6 → P7。機器仍被另一個專案佔滿 CPU（見「環境紀錄」），coordinator 於 2026-12-10 決定不再等待、直接開 P0 的 apply；E2E gate 若因負載失敗則不合併並回報使用者 |
 | 裁決 | **D1～D6 已全數裁決（2026-12-10）：使用者原話「都照你建議」**，六項皆採 coordinator 建議欄，定案內容見「使用者裁決（D1～D6）」。P1～P7 已無裁決阻擋 |
 | `main` | 比 `origin/main` 多 9 個 commit（runbook、P1、四個 propose），全程未 push |
 | push | 沿用前批：全程不 push，停在 push 前交給使用者 |
@@ -243,6 +243,19 @@ E2E 在 Windows 上尚未跑過，P0 的 gate 即為 E2E 基線。
 - coordinator 裁定（已寫入該 change 的 design Open Questions）：Q1 接受非原子；Q2 新名字預設性別「其他」、強度 3.00、顏色自動配；Q3 維持截斷規則（`歐陽 娜娜` 會截成 `歐陽`，預覽可見）；Q4 不記住開關狀態。
 - 預估：前端＋5 檔／＋35 it；E2E ＋3 檔（`--list` ＋7）；既有測試檔零修改；新增文案 30 個 key；新增翻譯用語：接龍＝sign-up list、點名＝roll call、空號＝empty slot、未具名的同行者＝unnamed plus-one。
 
+### P7 `live-board-share`（propose 完成，待 P5、P6 後 apply）
+
+- 2026-12-10 由 opus agent（effort high）explore＋propose，coordinator 審過 design 的 D2～D5、D8、D9 後 commit。一個 change、不拆前後端。delta：新 capability `live-board`（10 條 Requirement／44 個 Scenario，含 Purpose）、`match-stage`（ADDED 2）、`user-data-sync`（ADDED 1）、`backend-database`（ADDED 1）、`i18n`（ADDED 1、MODIFIED 2）、`dev-workflow`（ADDED 1）。前置條件：P0 與 P5 已合併封存。
+- **與本 runbook 原寫法不同之處**：看板網址不是 `/[locale]/live/[token]`，改為 **`/live#<分享碼>`**（分享碼放 fragment：不送到伺服器、不進 Referer 與 Worker log；頁面可維持靜態產出，不必動 middleware）。公開 API 為 `POST /api/live-board`、分享碼放 body。
+- 資料模型：新表 `matchmaker_live_shares`（`user_id` 為主鍵、每位使用者至多一列；只存分享碼的 SHA-256 雜湊；建立即取代舊連結、撤銷為硬刪除；12 小時到期）。列入 `USER_DATA_TABLES`。需要 D1 migration（預期 `0005`），本機只跑 `--local`；**遠端 migration 由使用者依 README 執行**。
+- 端點：主持人 `GET／POST／DELETE /api/matchmaker/live-share`（既有三道守衛；守衛樣本 17→20）；公開 `POST /api/live-board` 不建立 auth、不讀 cookie，auth 停用時同樣回統一回應。無效、格式錯、過期、已撤銷、被取代、body 過大一律回逐位元組相同的 `404 {"error":"LIVE_BOARD_UNAVAILABLE"}`；回應帶 `Cache-Control: no-store`、`X-Robots-Tag: noindex`、`Referrer-Policy: no-referrer`。
+- 輸出白名單（核心 `projectLiveBoard` 逐欄位組出，strict zod schema）：到期時間、參賽者姓名與兩個色值（以看板內序號參照）、本輪場次（場地、狀態、隊伍、比分、勝方）、休息名單、下一輪預估。**不輸出**：任何形式的強度分數、`restCount` 數值、參賽者 id、性別、`gamesPlayed`、時間戳、主持人帳號資訊。以遞迴掃描鍵名與 rating 數值的測試守住（核心、後端、E2E 各一層）；看板另寫唯讀元件，不重用帶強度顯示的既有元件。
+- 下一輪預估：與 `createRound` 相同的 `restCount` 遞減排序，同一層內依名單順序（不依強度，避免洩漏強度排名），每層標「優先上場／可能上場／可能繼續休息」；後端計算。
+- 輪詢：10 秒、頁面不可見時暫停、失敗退避 20／40／60 秒、連結失效即停止。**負載估算**（Workers Free）：40 人看 3 小時約 43,200 次請求，約佔全帳號每日 100,000 次的 **43%**；D1 讀取約 121 萬列（每日 500 萬的 24%）。一天兩場大型球聚可能碰到 Free 方案上限。
+- coordinator 裁定（已寫入該 change 的 design Open Questions）：QR code 採新相依 `uqr@0.1.3`（MIT、零相依、gzip 約 7.8 KB、無 install script）；本 change 不加 rate limit；輪詢維持 10 秒；`POST /reset` 不撤銷分享；看板頁沿用全站 navbar。
+- 預估：核心＋2 檔／＋9 it、後端＋4 檔／＋19 it、前端＋13 檔／＋19 it；E2E ＋2 檔（`--list` ＋15）。既有測試改三檔：`packages/pickball-core/test/module-boundary.test.ts`、`hono-pickball/test/expected-user-guard.test.ts`、`nextjs-pickball/app/[locale]/layout.metadata.test.ts`。兩份 `wrangler.jsonc`、`middleware.ts`、`playwright.config.ts` 都不改。
+- 合併後須由使用者手動執行：遠端 migration → push → 確認先部署 hono-pickball 再部署 nextjs-pickball → README 的 `curl POST /api/live-board` 驗收（應回 404 `LIVE_BOARD_UNAVAILABLE`；回 500 表示遠端 migration 未套用）。
+
 ### 環境紀錄（2026-12-10）
 
 - 本機首次設定：建立 `hono-pickball/.dev.vars`（gitignore 內，`BETTER_AUTH_SECRET` 與測試帳號密碼為隨機產生）、`pnpm --filter ./hono-pickball db:migrate:local`（0000～0004）、`db:seed:local`、`playwright install chromium firefox webkit`。
@@ -251,6 +264,8 @@ E2E 在 Windows 上尚未跑過，P0 的 gate 即為 E2E 基線。
 ## 後續候選（不在本批範圍）
 
 - 點子盤點其餘 13 項（語音播報、比分更正、規劃試算器、搭檔偏好、評分走勢與拍檔分析、戰報圖、藍牙翻頁器計分、賽後得分走勢、錄影精華標記、唱報練習器、帳號刪除與隱私權頁、後端公開網址收斂、演算法與評分模型健檢）。
+- 公開看板端點的 rate limit（Workers Rate Limiting binding，需改後端 `wrangler.jsonc` 兩段與 README；P7 design D9）；以及看板改用 Durable Objects／WebSocket 推播（D3）。
+- `user-data-sync`「使用者資料請求的預期帳號守衛」主 spec 本文仍寫「13 條」「五條以外每一條」，P5、P7 都以 ADDED 補充；可另開文件整理 change 統一更新（P7 design Open Question 4）。
 - **休息結算晚一輪**（P5 模擬發現，P5 design Open Question Q1）：第 N 輪選人時看不到第 N−1 輪的休息（`restCount` 在產生下一輪時才 +1），同一組人會連休兩輪；這是 P5 新規則下仍剩 3～4 輪等待的主因。修正要改 `createRound` 的結算時機，屬 `round-lifecycle` 既有 Requirement 的行為變更，建議另開 change。
 - 休息名單顯示的「休息 N 次」在恢復出場或新加入者身上會是基準值而非實際休息次數，是否改稱呼（P5 design Q3）。
 - 開新球聚後設定區的本輪設定只在當前頁面沿用，重新整理即回預設；要持久化需新增儲存 key（P5 已知限制）。

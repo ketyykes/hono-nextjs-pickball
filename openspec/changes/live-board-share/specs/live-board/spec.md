@@ -1,0 +1,342 @@
+# Specification: live-board
+
+## Purpose
+
+讓已登入的主持人以一條會過期、可撤銷的分享連結，把目前回合的對戰、休息名單、下一輪預估與已完成比分，以不含強度分數的唯讀看板公開給不需登入的球員，並以輪詢更新。
+
+## ADDED Requirements
+
+### Requirement: 看板輸出只含白名單欄位
+
+`@pickball/core/api/live-board` SHALL 以 zod strict schema 定義公開看板的輸出 `LiveBoardResponseSchema`（`{ board }`）；`@pickball/core/matchmaker/live-board` 的純函式 `projectLiveBoard({ players, round, expiresAt })` SHALL 逐欄建構輸出，SHALL NOT 展開或回傳內部資料列。看板只含：到期時間、參賽者的姓名與兩個顏色、回合序號、各場地的序號與狀態（`pending`／`completed`，計分中視為 `pending`）、兩隊成員、已完成場次的比分與勝方、休息名單、下一輪預估。參賽者以看板內序號引用。強度分數（含隊伍合計與變動）、休息次數數值、參賽者 id、性別、雙打組成、出賽數、出場狀態、建立與完成時間、目標分數、計分方式、計時、對戰簽章與主持人帳號資訊 MUST NOT 出現。
+
+#### Scenario: 看板投影只輸出白名單欄位
+
+- **GIVEN** 名單 9 位出場中的參賽者，強度分數皆為互不相同的非整數（例：2.37、4.81）；目前回合為雙打 2 場地，第 1 場地已完成（11:7），第 2 場地計分中，1 位休息
+- **WHEN** 以 `projectLiveBoard` 投影後以 `LiveBoardResponseSchema` 解析 `{ board }`
+- **THEN** 解析成功；遞迴列出輸出的所有鍵名，不含 `rating`、`restCount`、`id`、`gender`、`gamesPlayed`、`isActive`、`createdAt`、`completedAt`、`doublesComposition`、`playerRatings`、`targetScore`、`scoringMode`、`timer`、`seenSignatures`、`format`、`userId`、`email`；遞迴列出的所有數值不含任何參賽者的強度分數與隊伍合計
+- **驗收**：`packages/pickball-core/test/matchmaker/live-board.test.ts`，it 名稱「看板投影只輸出白名單欄位，遞迴掃描不含禁用鍵名與強度分數值」
+
+#### Scenario: 看板以看板內序號引用參賽者
+
+- **GIVEN** 同上一個 Scenario 的名單與回合
+- **WHEN** 以 `projectLiveBoard` 投影
+- **THEN** `players` 依名單順序排列；`teams` 與 `resting` 的每個值都是 `players` 的有效索引，且對應的姓名與回合中該位置的參賽者相同；輸出的所有字串值皆不等於任何參賽者 id
+- **驗收**：`packages/pickball-core/test/matchmaker/live-board.test.ts`，it 名稱「看板以看板內序號引用參賽者，輸出不含參賽者 id」
+
+#### Scenario: 已離開名單與暫停出場的參賽者
+
+- **GIVEN** 目前回合含一位已從名單刪除的參賽者 X；名單另有一位暫停出場且不在本輪的 Y，以及一位在本輪產生後才暫停出場的 Z
+- **WHEN** 以 `projectLiveBoard` 投影
+- **THEN** X 以 `{ name: null, colorFrom: null, colorTo: null }` 附加在 `players` 末端並被該場引用；Y 不出現在 `players`；Z 照常出現在 `players` 與其場次，但不出現在下一輪預估
+- **驗收**：`packages/pickball-core/test/matchmaker/live-board.test.ts`，it 名稱「本輪中已離開名單的參賽者以 null 呈現，暫停出場且不在本輪者不輸出」
+
+#### Scenario: 計分中與已完成場次的輸出
+
+- **GIVEN** 目前回合有一場 `scoring`（分槽已有比分）、一場 `completed`（12:10，勝方 teamA）、一場 `pending`
+- **WHEN** 以 `projectLiveBoard` 投影
+- **THEN** `scoring` 與 `pending` 皆輸出 `status: "pending"`、`score: null`、`winner: null`；`completed` 輸出 `status: "completed"`、`score: { teamA: 12, teamB: 10 }`、`winner: "teamA"`
+- **驗收**：`packages/pickball-core/test/matchmaker/live-board.test.ts`，it 名稱「計分中場次輸出為 pending 且不帶比分，已完成場次輸出比分與勝方」
+
+#### Scenario: 沒有回合時的看板
+
+- **GIVEN** 名單 3 位出場中的參賽者，目前回合為 `null`
+- **WHEN** 以 `projectLiveBoard` 投影
+- **THEN** `round` 為 `null`；`players` 含這 3 位；下一輪預估的每一層 `outlook` 皆為 `unknown`
+- **驗收**：`packages/pickball-core/test/matchmaker/live-board.test.ts`，it 名稱「沒有回合時 round 為 null，下一輪預估標為 unknown」
+
+#### Scenario: 看板與分享的回應契約
+
+- **WHEN** 以 `LiveBoardResponseSchema` 解析多出一個 `rating` 欄位的參賽者，並以 `LiveShareCreateResponseSchema` 解析 42 字元與含 `+` 的分享碼
+- **THEN** 三者皆失敗；合法的看板與 43 字元 base64url 分享碼解析成功
+- **驗收**：`packages/pickball-core/test/api/live-board.test.ts`，it 名稱「看板與分享的回應契約拒絕多出的欄位，分享碼須為 43 字元 base64url」
+
+### Requirement: 下一輪預估依產生下一輪的實際排序分層
+
+`projectLiveBoard` 的 `nextUp` SHALL 以產生下一輪時實際使用的排序推估：只取出場中的參賽者，依**目前**休息次數由多到少分層（休息次數相同者同層），層內依名單順序，SHALL NOT 依強度分數排序或分層（避免透露強度排名）。各層依序以本輪對戰方式與場地數的出場人數（`countPlaying`）標示 `play`（整層可上場）、`partial`（只有部分可上場）或 `rest`；沒有回合或出場人數為 0 時各層皆標示 `unknown`。休息次數在產生新一輪時才結算上一輪的休息者，預估 MUST 與這個時序一致；畫面 MUST 標示為預估。
+
+#### Scenario: 依休息次數分層且層內依名單順序
+
+- **GIVEN** 出場中 6 位，名單順序的休息次數為 2、0、2、1、0、0，強度分數依名單順序遞增
+- **WHEN** 以 `projectLiveBoard` 投影
+- **THEN** `nextUp` 依序為三層，成員序號為 `[0, 2]`、`[3]`、`[1, 4, 5]`；把強度分數改為依名單順序遞減後投影，`nextUp` 完全相同
+- **驗收**：`packages/pickball-core/test/matchmaker/live-board.test.ts`，it 名稱「下一輪預估依休息次數由多到少分層，層內依名單順序且不受強度分數影響」
+
+#### Scenario: 依出場人數標示各層
+
+- **GIVEN** 同上一個 Scenario 的三層（人數 2、1、3）
+- **WHEN** 目前回合為雙打 1 場地時投影；再以單打 1 場地的回合投影
+- **THEN** 雙打依序為 `play`、`play`、`partial`；單打依序為 `play`、`rest`、`rest`
+- **驗收**：`packages/pickball-core/test/matchmaker/live-board.test.ts`，it 名稱「下一輪預估依本輪對戰方式與場地數標示 play、partial 與 rest」
+
+#### Scenario: 預估與 createRound 實際選人一致
+
+- **GIVEN** 目前回合的休息名單成員，其休息次數尚未因本輪休息而加 1（產生下一輪時才結算）
+- **WHEN** 以同一份名單投影，並以同一份名單、本輪的對戰方式與場地數、本輪為 `previousRound` 呼叫 `createRound`
+- **THEN** 新一輪的出場者包含所有 `play` 層成員、不含任何 `rest` 層成員，且每位出場者都屬於 `play` 或 `partial` 層
+- **驗收**：`packages/pickball-core/test/matchmaker/live-board.test.ts`，it 名稱「下一輪預估與 createRound 實際選出的出場名單一致，含上一輪休息者尚未結算的情況」
+
+### Requirement: 分享碼的產生與雜湊
+
+後端 `hono-pickball/src/live-board/token.ts` SHALL 以 `crypto.getRandomValues` 產生 32 bytes 亂數，編碼為 43 字元、無 padding 的 base64url 作為分享碼，SHALL NOT 使用 `Math.random`。資料庫 MUST 只存分享碼的 SHA-256 小寫十六進位雜湊（`crypto.subtle.digest`）；分享碼只出現在建立分享的回應中一次，SHALL NOT 寫入資料庫或 log。查詢以雜湊對 unique 索引欄位等值比對，不在 JS 端比較分享碼字串。
+
+#### Scenario: 分享碼的格式與唯一
+
+- **WHEN** 連續產生 100 個分享碼
+- **THEN** 每個皆符合 `^[A-Za-z0-9_-]{43}$`，且 100 個互不相同
+- **驗收**：`hono-pickball/test/live-board-token.test.ts`，it 名稱「分享碼為 43 字元 base64url 且每次產生皆不同」
+
+#### Scenario: 分享碼的雜湊
+
+- **WHEN** 對同一個分享碼雜湊兩次，並對另一個分享碼雜湊一次
+- **THEN** 前兩者相同、與第三者不同，皆符合 `^[0-9a-f]{64}$`，且不等於分享碼本身
+- **驗收**：`hono-pickball/test/live-board-token.test.ts`，it 名稱「分享碼的雜湊為 64 字元小寫十六進位且相同輸入得相同結果」
+
+### Requirement: 主持人的分享端點
+
+matchmaker sub-app SHALL 提供 `GET`、`POST`、`DELETE /api/matchmaker/live-share`，沿用該 sub-app 的 `localAuth`、`requireSession`、`requireExpectedUser`。`POST`（無 body）為本人建立或取代分享：寫入新雜湊、到期時間為現在加 12 小時，回 `200 { token, createdAt, expiresAt }`，舊分享碼立即失效；每位使用者至多一個分享。`GET` 回 `{ share: { createdAt, expiresAt } | null }`，已過期視為 `null`，SHALL NOT 回傳分享碼或雜湊。`DELETE` 刪除本人的分享並回 204，沒有分享時亦回 204。回應 body 皆符合 `@pickball/core/api/live-board` 的 schema。
+
+#### Scenario: 建立分享
+
+- **GIVEN** 使用者 A 已登入且尚未分享
+- **WHEN** 以 A 的 cookie 與預期帳號標頭呼叫 `POST /api/matchmaker/live-share`
+- **THEN** 回 200，body 以 `LiveShareCreateResponseSchema` 解析成功，`expiresAt` 減 `createdAt` 恰為 12 小時；`matchmaker_live_shares` 中 A 的列 `token_hash` 等於該分享碼的雜湊，且整列沒有任何欄位等於分享碼
+- **驗收**：`hono-pickball/test/matchmaker-live-share.test.ts`，it 名稱「建立分享回傳 43 字元分享碼與 12 小時後的到期時間，資料表只存其雜湊」
+
+#### Scenario: 重新建立分享
+
+- **GIVEN** A 已建立分享（分享碼 T1）
+- **WHEN** A 再次呼叫 `POST /api/matchmaker/live-share` 取得 T2
+- **THEN** T2 不等於 T1；A 在 `matchmaker_live_shares` 仍只有一列，`token_hash` 為 T2 的雜湊、`version` 比先前大 1，`expires_at` 不早於先前
+- **驗收**：`hono-pickball/test/matchmaker-live-share.test.ts`，it 名稱「重新建立分享取代原本的雜湊與到期時間，每位使用者仍只有一列」
+
+#### Scenario: 查詢分享
+
+- **WHEN** A 在未分享時呼叫 `GET /api/matchmaker/live-share`；建立後再呼叫；再把該列 `expires_at` 改為過去時間後呼叫
+- **THEN** 依序回 `{ share: null }`、`{ share: { createdAt, expiresAt } }`（與建立回應相同）、`{ share: null }`；三個 body 皆不含 `token` 與 `tokenHash`
+- **驗收**：`hono-pickball/test/matchmaker-live-share.test.ts`，it 名稱「查詢分享在未建立、有效與過期時分別回 null、建立與到期時間、null」
+
+#### Scenario: 撤銷分享
+
+- **GIVEN** A 已建立分享
+- **WHEN** A 呼叫 `DELETE /api/matchmaker/live-share` 兩次
+- **THEN** 兩次皆回 204；第一次之後 A 在 `matchmaker_live_shares` 沒有任何列
+- **驗收**：`hono-pickball/test/matchmaker-live-share.test.ts`，it 名稱「撤銷分享刪除該列，重複撤銷仍回 204」
+
+#### Scenario: auth 停用時分享端點回 404
+
+- **GIVEN** env 不含 `ENVIRONMENT` 也不含 `DB`，且未設定 Google
+- **WHEN** 分別呼叫三個分享端點
+- **THEN** 三者皆回 404
+- **驗收**：`hono-pickball/test/matchmaker-live-share.test.ts`，it 名稱「auth 停用且無 DB binding 時三個分享端點皆回 404」
+
+#### Scenario: 未登入呼叫分享端點回 401
+
+- **WHEN** 不帶 cookie 分別呼叫三個分享端點
+- **THEN** 三者皆回 `401 { "error": "UNAUTHORIZED" }`
+- **驗收**：`hono-pickball/test/matchmaker-live-share.test.ts`，it 名稱「未登入呼叫三個分享端點皆回 401」
+
+#### Scenario: 只能存取本人的分享
+
+- **GIVEN** A 已建立分享，B 已登入且未分享
+- **WHEN** B 的 cookie 呼叫 `GET`，再呼叫 `DELETE /api/matchmaker/live-share`
+- **THEN** B 的 GET 回 `{ share: null }`；B 的 DELETE 回 204；之後 A 的列不變，A 的 GET 仍回原本的時間
+- **驗收**：`hono-pickball/test/matchmaker-live-share.test.ts`，it 名稱「B 的 cookie 讀不到也撤銷不了 A 的分享」
+
+### Requirement: 公開看板端點
+
+後端 SHALL 提供不需登入的 `POST /api/live-board`（`hono-pickball/src/routes/live-board.ts`），body 為 `{ token }`；SHALL NOT 掛 `localAuth`、建立 auth 實例或讀取 cookie。處理順序：auth 停用時回統一回應且不觸碰 D1；body 超過 1 KiB、非 JSON、缺分享碼或格式不符時回統一回應且不觸碰 D1；以雜湊在一個 D1 `batch()` 內讀取未過期的分享、回合與名單，查無則回統一回應；否則回 `200 { board }`。統一回應為 `404 { "error": "LIVE_BOARD_UNAVAILABLE" }`，各原因的狀態碼與 body MUST 完全相同。每個回應（含 500）MUST 帶 `Cache-Control: no-store`、`X-Robots-Tag: noindex`、`Referrer-Policy: no-referrer`。
+
+#### Scenario: 有效分享碼讀取看板
+
+- **GIVEN** A 有名單、一輪回合並已建立分享（分享碼 T）
+- **WHEN** 不帶 cookie、不帶預期帳號標頭，以 `{ "token": T }` 呼叫 `POST /api/live-board`
+- **THEN** 回 200，body 以 `LiveBoardResponseSchema` 解析成功，`board.round.roundNumber` 與 A 的回合相同，各場地成員、休息名單與 `nextUp` 與以 A 的資料呼叫 `projectLiveBoard` 的結果相同
+- **驗收**：`hono-pickball/test/live-board-public.test.ts`，it 名稱「有效分享碼不帶 cookie 也能讀到本輪對戰、休息名單與下一輪預估」
+
+#### Scenario: 各種無效請求回相同的 404
+
+- **GIVEN** A 曾有分享碼 T0（已被重新建立取代）、T1（到期時間已過）、T2（已撤銷）
+- **WHEN** 分別以 T0、T1、T2、格式正確但不存在的分享碼、42 字元分享碼、空字串、缺 `token` 的物件、非 JSON 文字、超過 1 KiB 的 body 呼叫 `POST /api/live-board`
+- **THEN** 每一個皆回 404，body 皆逐字等於 `{"error":"LIVE_BOARD_UNAVAILABLE"}`
+- **驗收**：`hono-pickball/test/live-board-public.test.ts`，it 名稱「無效、格式不符、過期、已撤銷、已被取代、不存在的分享碼與無法解析或過大的 body 皆回相同的 404」
+
+#### Scenario: auth 停用時公開端點回相同的 404
+
+- **GIVEN** env 不含 `ENVIRONMENT` 也不含 `DB`，且未設定 Google
+- **WHEN** 以格式正確的分享碼呼叫 `POST /api/live-board`
+- **THEN** 回 404，body 逐字等於 `{"error":"LIVE_BOARD_UNAVAILABLE"}`（而非 500）
+- **驗收**：`hono-pickball/test/live-board-public.test.ts`，it 名稱「auth 停用且無 DB binding 時公開端點回相同的 404」
+
+#### Scenario: 公開端點不外洩他人資料
+
+- **GIVEN** A 與 B 各有名單與回合，參賽者姓名互不重複；只有 A 建立分享
+- **WHEN** 以 A 的分享碼呼叫 `POST /api/live-board`
+- **THEN** 回應中的姓名恰為 A 的參賽者（依投影規則），不含 B 的任何姓名；回應文字不含 A、B 的使用者 id 與 email
+- **驗收**：`hono-pickball/test/live-board-public.test.ts`，it 名稱「公開端點只回分享碼所屬主持人的資料，不含其他使用者的姓名」
+
+#### Scenario: 公開端點的回應不含強度分數
+
+- **GIVEN** A 的參賽者強度分數皆為互不相同的非整數，回合含一場已完成場次
+- **WHEN** 以 A 的分享碼呼叫 `POST /api/live-board`，對 HTTP 回應 body 遞迴列出鍵名與數值
+- **THEN** 鍵名不含「看板輸出只含白名單欄位」列出的禁用鍵名；數值不含任何強度分數與隊伍合計；回應文字不含 `rating`
+- **驗收**：`hono-pickball/test/live-board-public.test.ts`，it 名稱「公開端點的回應遞迴掃描不含禁用鍵名與強度分數值」
+
+#### Scenario: 公開端點的快取與索引標頭
+
+- **WHEN** 分別送出有效分享碼與不存在的分享碼
+- **THEN** 兩個回應皆帶 `Cache-Control: no-store`、`X-Robots-Tag: noindex`、`Referrer-Policy: no-referrer`
+- **驗收**：`hono-pickball/test/live-board-public.test.ts`，it 名稱「公開端點的成功與失敗回應皆帶 no-store、noindex 與 no-referrer 標頭」
+
+### Requirement: 看板頁的路由與不被索引
+
+前端 SHALL 新增靜態產出的 `nextjs-pickball/app/[locale]/live/page.tsx`（`/live`、`/en/live`），分享碼放在網址 fragment（`/live#<分享碼>`），SHALL NOT 放在 path 或 query，使分享碼不送到伺服器、不進 Referer 與 Worker log。頁面 SHALL NOT 列入 navbar；`generateMetadata` MUST 以 `pageMetadata(locale, "liveBoard", { robots: { index: false, follow: false } })` 為基礎再加 `referrer: "no-referrer"`。本 change SHALL NOT 修改 `middleware.ts` 與 `playwright.config.ts`。
+
+#### Scenario: 看板頁的 metadata
+
+- **WHEN** 以 `params` 為 `{ locale: "zh-TW" }` 與 `{ locale: "en" }` 呼叫看板頁的 `generateMetadata`
+- **THEN** `title` 分別等於兩語系 `liveBoard.metaTitle`；`robots` 為 `{ index: false, follow: false }`；`referrer` 為 `"no-referrer"`；不含 `openGraph`
+- **驗收**：`nextjs-pickball/app/[locale]/live/metadata.test.ts`，it 名稱「看板頁 metadata 兩語系皆為 noindex 與 no-referrer 並取 liveBoard 標題」
+
+#### Scenario: 沒有分享碼的看板頁
+
+- **GIVEN** 前後端 dev server 皆已啟動，訪客
+- **WHEN** 開啟 `/live`（不帶 fragment）
+- **THEN** 顯示 `zh-TW.json` 的 `liveBoard.unavailableTitle`；`meta[name="robots"]` 含 `noindex`；`meta[name="referrer"]` 為 `no-referrer`；頁面沒有發出 `POST /api/live-board`
+- **驗收**：`nextjs-pickball/tests/e2e/specs/live-board.spec.ts`，test 名稱「沒有分享碼的看板頁顯示連結無法使用且帶 noindex」（E2E 驗收，合併前 gate）
+
+#### Scenario: 看板頁為靜態產出
+
+- **WHEN** 清除 `nextjs-pickball/.next` 後執行 `pnpm build`
+- **THEN** 路由表中 `/[locale]/live` 標示 ●，預產路徑含 zh-TW 與 en；其餘路由的 ●／ƒ 與變更前相同
+- **驗收**：tasks.md 指令驗收 C6 紀錄
+
+### Requirement: 看板頁的讀取與輪詢
+
+`nextjs-pickball/lib/live-board/` SHALL 提供：由 fragment 解析分享碼（格式不符視為沒有分享碼、不發請求）；以 `POST /api/live-board`、`credentials: "omit"`、不帶 `X-Expected-User-Id` 讀取，並分類為 `ok`、`unavailable`（404）或 `failed`（其他狀態、網路錯誤或回應不符 schema）；以可注入計時器的輪詢器每 10 秒讀取一次，頁面隱藏時暫停、恢復可見時立即讀取，失敗時依 20、40、60 秒退避並在成功後回到 10 秒，`unavailable` 時停止。這些模組 SHALL NOT 匯入 next-intl 或 React。
+
+#### Scenario: 分享碼放在 fragment
+
+- **WHEN** 以分享碼 T 與看板頁路徑 `/live`、`/en/live`（由元件以 `@/i18n/navigation` 的 `getPathname` 取得後傳入）組出看板網址，並解析 `#T`、空字串、`#`、`#<42 字元>`、`#<T>x`
+- **THEN** 網址依序為 `<origin>/live#T` 與 `<origin>/en/live#T`；只有 `#T` 解析出 T，其餘皆為 `null`
+- **驗收**：`nextjs-pickball/lib/live-board/share-url.test.ts`，it 名稱「看板網址把分享碼放在 fragment，解析時拒絕格式不符的分享碼」
+
+#### Scenario: 讀取看板的請求與分類
+
+- **GIVEN** `fetch` 替身依序回 200 合法看板、404、500、200 但 body 多出 `rating` 欄位，最後拋出網路錯誤
+- **WHEN** 連續呼叫五次讀取
+- **THEN** 每次皆為 `POST /api/live-board`、body 為 `{"token":T}`、`credentials` 為 `"omit"`、標頭不含 `X-Expected-User-Id`；結果依序為 `ok`、`unavailable`、`failed`、`failed`、`failed`
+- **驗收**：`nextjs-pickball/lib/live-board/board-api.test.ts`，it 名稱「讀取看板以 POST 送出分享碼、不帶 cookie 與預期帳號標頭，並依回應分類」
+
+#### Scenario: 輪詢間隔與頁面可見性
+
+- **GIVEN** 假計時器，讀取替身每次回 `ok`，頁面可見
+- **WHEN** 啟動輪詢器後前進 30 秒；改為隱藏並前進 60 秒；改為可見
+- **THEN** 啟動時讀取 1 次，30 秒內再讀取 3 次；隱藏期間不讀取；恢復可見時立即讀取 1 次，之後回到每 10 秒
+- **驗收**：`nextjs-pickball/lib/live-board/poller.test.ts`，it 名稱「看板每 10 秒輪詢一次，頁面隱藏時暫停、恢復可見時立即讀取」
+
+#### Scenario: 失敗退避與停止
+
+- **GIVEN** 假計時器，讀取替身依序回 `failed`、`failed`、`failed`、`failed`、`ok`、`unavailable`
+- **WHEN** 啟動輪詢器並依序前進計時器
+- **THEN** 相鄰兩次讀取的間隔依序為 20、40、60、60、10 秒；回 `unavailable` 之後再前進 10 分鐘也不再讀取
+- **驗收**：`nextjs-pickball/lib/live-board/poller.test.ts`，it 名稱「讀取失敗時依 20、40、60 秒退避並在成功後回到 10 秒，連結無法使用時停止輪詢」
+
+#### Scenario: E2E 看板在一個輪詢週期內更新
+
+- **GIVEN** 已登入的主持人有名單與第 1 輪並已建立分享；未登入的另一個瀏覽器 context 開著看板頁
+- **WHEN** 主持人在對戰頁產生新一輪
+- **THEN** 看板頁在 15 秒內顯示 `liveBoard.roundTitle`（第 2 輪）
+- **驗收**：`nextjs-pickball/tests/e2e/user-data/live-board.spec.ts`，test 名稱「主持人產生新一輪後看板在一個輪詢週期內更新」（E2E 驗收，合併前 gate）
+
+### Requirement: 看板頁的唯讀呈現
+
+看板頁 SHALL 以專用的唯讀元件（`nextjs-pickball/components/live-board/`）呈現，SHALL NOT 重用帶操作或強度分數的 `CourtCard`、`PlayerTile`、`RestingPanel`。內容為回合序號、各場地的兩隊（姓名與色塊）與狀態、已完成場次的比分與勝方、休息名單、標示為預估的下一輪預估（分層與 `play`／`partial`／`rest`／`unknown` 標籤）與最後更新時間。沒有回合時顯示尚未產生本輪；`unavailable` 時只顯示連結無法使用；讀取失敗時保留上次內容並顯示重試提示。
+
+#### Scenario: 看板呈現本輪內容
+
+- **GIVEN** 看板資料含雙打 2 場地（一場已完成 11:7、勝方 teamA）、1 位休息、三層下一輪預估、一位 `name` 為 `null` 的參賽者
+- **WHEN** 渲染看板元件
+- **THEN** 畫面依序顯示回合序號、兩個場地與各自的四個姓名、已完成場次的比分與勝方標示、休息名單、下一輪預估標題與預估說明及三層標籤；`name` 為 `null` 者顯示 `liveBoard.leftRoster`；畫面不含 `matchStage`、`matchmakerLabels` 中與強度分數有關的文字
+- **驗收**：`nextjs-pickball/components/live-board/LiveBoardView.test.tsx`，it 名稱「看板呈現本輪各場地、休息名單、已完成比分與下一輪預估，不顯示強度分數」
+
+#### Scenario: 沒有回合時的看板頁
+
+- **WHEN** 以 `round` 為 `null`、各層 `outlook` 為 `unknown` 的看板資料渲染
+- **THEN** 顯示 `liveBoard.noRound` 與 `liveBoard.nextUp.unknown`，不顯示任何場地
+- **驗收**：`nextjs-pickball/components/live-board/LiveBoardView.test.tsx`，it 名稱「沒有回合時顯示尚未產生本輪並說明下一輪無法預估」
+
+#### Scenario: 連結無法使用與讀取失敗
+
+- **WHEN** 以 `unavailable` 狀態渲染；再以「上次看板資料＋目前讀取失敗」狀態渲染
+- **THEN** 前者只顯示 `liveBoard.unavailableTitle` 與 `liveBoard.unavailableBody`，沒有任何場地；後者顯示上次的場地內容與 `liveBoard.retrying`
+- **驗收**：`nextjs-pickball/components/live-board/LiveBoardView.test.tsx`，it 名稱「連結無法使用時只顯示失效說明，讀取失敗時保留上次內容並顯示重試提示」
+
+#### Scenario: E2E 未登入的裝置看得到本輪對戰
+
+- **GIVEN** 已登入的主持人有名單與一輪回合
+- **WHEN** 主持人在對戰頁開啟分享對話框、建立連結；以未登入的瀏覽器 context 開啟對話框顯示的連結
+- **THEN** 看板頁顯示本輪回合序號、各場地的參賽者姓名與休息名單；看板頁的請求皆未帶主持人的 session cookie
+- **驗收**：`nextjs-pickball/tests/e2e/user-data/live-board.spec.ts`，test 名稱「主持人建立分享後未登入的裝置看得到本輪對戰」（E2E 驗收，合併前 gate）
+
+#### Scenario: E2E 撤銷後看板失效
+
+- **GIVEN** 未登入的 context 正開著有效的看板頁
+- **WHEN** 主持人在分享對話框停止分享並確認
+- **THEN** 看板頁在 15 秒內顯示 `liveBoard.unavailableTitle`，場地內容消失
+- **驗收**：`nextjs-pickball/tests/e2e/user-data/live-board.spec.ts`，test 名稱「撤銷分享後看板顯示連結無法使用」（E2E 驗收，合併前 gate）
+
+#### Scenario: E2E 頁面與 API 不含強度分數
+
+- **GIVEN** 主持人的參賽者強度分數皆為互不相同的非整數，已建立分享
+- **WHEN** 以未登入的 context 開啟看板頁並攔截 `POST /api/live-board` 的回應
+- **THEN** 頁面 HTML 與 API 回應文字皆不含任何一個強度分數的字串與 `rating`；頁面可見文字不含 `matchmakerLabels.playerSummary` 的強度字樣
+- **驗收**：`nextjs-pickball/tests/e2e/user-data/live-board.spec.ts`，test 名稱「看板頁面 HTML 與公開 API 回應不含強度分數」（E2E 驗收，合併前 gate）
+
+### Requirement: 看板頁依語系呈現
+
+看板頁的文案 SHALL 取自 `liveBoard` namespace（zh-TW 與 en 同 key），元件 SHALL NOT 寫死語系文字；時間以 `Intl.DateTimeFormat` 依目前語系與裝置時區格式化。英文用語依術語表：即時看板為 live board、下一輪預估為 next-round estimate、已離開名單為 Left the roster。
+
+#### Scenario: 英文看板元件
+
+- **GIVEN** 測試語系為 `en`
+- **WHEN** 以含回合、休息名單與三層預估的看板資料渲染，再以 `unavailable` 狀態渲染
+- **THEN** 標題、場地、隊伍、預估說明與標籤、失效說明皆為 `en.json` 的 `liveBoard` 對應值，畫面不含中日韓字元
+- **驗收**：`nextjs-pickball/components/live-board/LiveBoardView.en.test.tsx`，it 名稱「英文看板顯示英文文案且不含中日韓字元」
+
+#### Scenario: E2E 英文看板頁
+
+- **GIVEN** 已登入的主持人以英文參賽者姓名建立名單與回合並已建立分享
+- **WHEN** 以未登入的 context 開啟 `/en/live#<分享碼>`
+- **THEN** 標題等於 `en.json` 的 `liveBoard.heading`，`<title>` 等於 `liveBoard.metaTitle`；可見文字與 `document.title` 不含中日韓字元
+- **驗收**：`nextjs-pickball/tests/e2e/user-data/live-board.spec.ts`，test 名稱「英文看板頁顯示英文文案且不含中日韓字元」（E2E 驗收，合併前 gate）
+
+### Requirement: 分享連結的前端呼叫與暫存
+
+`nextjs-pickball/lib/live-board/share-api.ts` SHALL 以 `requestJson` 帶 `X-Expected-User-Id` 呼叫三個分享端點，`expectedUserId` 取點擊當下 `useSession()` 的使用者 id。分享碼只在建立當下取得，SHALL 以 sessionStorage key `matchmaker:live-share:v1` 暫存 `{ userId, token, createdAt, expiresAt }`；只有使用者 id 與伺服器回報的 `createdAt` 皆相符時才取回，撤銷或查無分享時 MUST 清除。剩餘時間以分鐘無條件捨去，過期為 0。QR code 由 `lib/live-board/qr.ts` 依連結產生矩陣、以 SVG 元素繪製，SHALL NOT 使用 `dangerouslySetInnerHTML`。
+
+#### Scenario: 分享 API 的請求
+
+- **GIVEN** `fetch` 替身依序回 `{ share: null }`、建立回應、204
+- **WHEN** 以使用者 id U 依序呼叫查詢、建立、撤銷
+- **THEN** 依序為 `GET`、`POST`、`DELETE /api/matchmaker/live-share`，皆帶 `X-Expected-User-Id: U`；結果依序為 `ok`（`share` 為 `null`）、`ok`（含分享碼）、`ok`
+- **驗收**：`nextjs-pickball/lib/live-board/share-api.test.ts`，it 名稱「分享 API 以預期帳號標頭呼叫查詢、建立與撤銷」
+
+#### Scenario: 分享連結的暫存
+
+- **GIVEN** 以使用者 U、建立時間 C 寫入暫存
+- **WHEN** 分別以 (U, C)、(U, 另一個時間)、(另一位使用者, C) 讀取；再清除後以 (U, C) 讀取
+- **THEN** 只有第一次取回分享碼；其餘皆為 `null`；寫入的 key 為 `matchmaker:live-share:v1` 且只在 sessionStorage，localStorage 不變
+- **驗收**：`nextjs-pickball/lib/live-board/share-cache.test.ts`，it 名稱「分享連結暫存只在同一帳號與同一建立時間時取回，撤銷後清除」
+
+#### Scenario: 剩餘時間
+
+- **WHEN** 以到期時間減現在為 11 小時 59 分 59 秒、59 秒、0、負值計算剩餘時間
+- **THEN** 依序為 `{ hours: 11, minutes: 59 }`、`{ hours: 0, minutes: 0 }`、`{ hours: 0, minutes: 0 }`、`{ hours: 0, minutes: 0 }`，後三者 `expired` 依序為 `false`、`true`、`true`
+- **驗收**：`nextjs-pickball/lib/live-board/expiry.test.ts`，it 名稱「剩餘時間以分鐘無條件捨去，已過期時為 0」
+
+#### Scenario: QR 矩陣
+
+- **WHEN** 以 `https://example.com/live#` 加 43 字元分享碼產生 QR 矩陣
+- **THEN** 矩陣為正方形，邊長為 21 加 4 的倍數再加兩倍邊框；左上、右上、左下三個角皆為 7×7 定位圖形（外框與中央 3×3 為暗）；同一輸入兩次產生的矩陣相同
+- **驗收**：`nextjs-pickball/lib/live-board/qr.test.ts`，it 名稱「看板連結的 QR 矩陣為正方形且三個角有定位圖形」
