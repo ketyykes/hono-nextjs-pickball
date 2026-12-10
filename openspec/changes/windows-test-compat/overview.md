@@ -24,9 +24,9 @@
 - `hono-pickball/vitest.config.ts`：`testTimeout: 30_000`；`hookTimeout` 不動。
 - `packages/pickball-core/vitest.config.ts`：`testTimeout: 30_000`（外部負載 100% 時模組邊界測試的一個 it 為 9615 ms；閒置時原本通過）。
 - 新增 `.gitattributes`：`* text=auto eol=lf`，圖片與字型標 `binary`。
-- root `CLAUDE.md` 新增「Windows 開發機」注意事項；`hono-pickball/CLAUDE.md` 新增逾時規則。
+- root `CLAUDE.md` 新增「Windows 開發機」注意事項；`hono-pickball/CLAUDE.md` 與 `packages/pickball-core/CLAUDE.md` 新增逾時規則（後者為 verify 第 1 輪 S4 納入）。
 
-修改前後，在這台 Windows 機器（i5-8300H、閒置）上的結果對照：
+修改前後，在這台 Windows 機器（i5-8300H）上的結果對照（Before 的後端數字為閒置時取得；After 皆在外部負載 100% 下取得）：
 
 ```
 === Before ===

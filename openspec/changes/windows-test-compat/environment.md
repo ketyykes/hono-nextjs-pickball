@@ -67,7 +67,7 @@ cd C:/Users/user/Desktop/project/hono-nextjs-pickball && git ls-files --eol | gr
     - `git ls-files --eol`：1927 筆 `i/lf w/lf`、7 筆 `i/none w/none`、7 筆 `i/ w/none`（symlink）；沒有 `i/crlf`、`i/mixed`。
     - `git config --show-origin`：`core.autocrlf=true` 來自 `C:/Program Files/Git/etc/gitconfig`（系統層），`.git/config` 覆寫為 `false`；`core.eol=lf`、`core.symlinks=false` 在 `.git/config`。
     - `DO_NOT_TRACK=1 openspec validate windows-test-compat --strict`：valid（`--json` 的 issues 為空）。
-    - scratchpad 複本內 `openspec archive windows-test-compat -y`：`+ 4, ~ 0, - 0, → 0`。封存後 `validate --specs --strict` 仍為 0 ERROR／150 WARNING；`dev-workflow` 以 python 計數法回報無重複，Requirement 27 → 31、Scenario 71 → 80。
+    - scratchpad 複本內 `openspec archive windows-test-compat -y`：`+ 4, ~ 0, - 0, → 0`。封存後 `validate --specs --strict` 仍為 0 ERROR／150 WARNING；`dev-workflow` 以 python 計數法回報無重複，Requirement 27 → 31、Scenario 71 → 80。（以上為 propose 時 delta 4 條／9 個 Scenario 的模擬值；之後加入核心套件一條，verify 第 1 輪時 delta 為 5 條／11 個 Scenario，封存預期為 `+ 5`、Requirement 27 → 32、Scenario 71 → 82。基數以封存當時主 spec 的實測為準，見 tasks 5.10。）
     - `git diff 3ce367f0 37405824 --stat -- nextjs-pickball hono-pickball packages`：無輸出。
   - **apply 1.1 實測**（2026-12-10，`change/windows-test-compat@ff6ef06b`；另一個專案的算圖使 CPU 負載 100%，`video-studio` 相關 process 38 個，本 repo 無其他重負載）：
     - 分支 `change/windows-test-compat`；porcelain 為空；`core.autocrlf=false`、`core.eol=lf`；`:3005`／`:8787` 無 listener；`pnpm install` 為 Already up to date，之後 porcelain 仍為空。
@@ -79,7 +79,7 @@ cd C:/Users/user/Desktop/project/hono-nextjs-pickball && git ls-files --eol | gr
     - 前端與後端全套不在此重跑（tasks 1.1、1.2 ①）。
 - **完成後預期值**（供 §5 對照）：
   - 前端 **259 檔／1620 測試全過**。
-  - 後端 **29 檔／244 測試全過，連跑兩次**。
+  - 後端 **29 檔／244 測試全過，連跑兩次**（pool 啟動失敗使測試檔整檔未執行的那一次不計入，見 tasks 5.3）。
   - 核心 13／36 全過。
   - tsc 三段 exit 0；lint errors／warnings 與 1.1 相同。
   - `--list` `1144 tests in 53 files`（不變）。
@@ -101,8 +101,8 @@ rm -rf C:/Users/user/AppData/Local/Temp/wtc-eol-check   # 5.6 若未清乾淨
 
 ## 注意事項
 
-- **無新相依、無 migration、不改產品程式碼、不新增或刪除測試**。改動限 proposal Impact 所列 6 檔：
-  - 修改 5 檔：`nextjs-pickball/components/guide/client-data-imports.test.ts`、`hono-pickball/vitest.config.ts`、`packages/pickball-core/vitest.config.ts`（apply 1.1 後經 coordinator 裁定納入）、`CLAUDE.md`、`hono-pickball/CLAUDE.md`。
+- **無新相依、無 migration、不改產品程式碼、不新增或刪除測試**。改動限 proposal Impact 所列 7 檔：
+  - 修改 6 檔：`nextjs-pickball/components/guide/client-data-imports.test.ts`、`hono-pickball/vitest.config.ts`、`packages/pickball-core/vitest.config.ts`（apply 1.1 後經 coordinator 裁定納入）、`CLAUDE.md`、`hono-pickball/CLAUDE.md`、`packages/pickball-core/CLAUDE.md`（verify 第 1 輪 S4 納入）。
   - 新增 1 檔：`.gitattributes`。
 - **換行與編碼**：repo 已設定 `core.autocrlf=false`、`core.eol=lf`，檔案一律 LF、UTF-8 無 BOM，**不得改回，也不得改任何 git 設定**。以 PowerShell 寫檔時注意不要產生 CRLF 或 BOM。加入 `.gitattributes` 後本機設定仍保留（design D6）。
 - **`git add --renormalize .` 只在 4.1 執行一次**，執行後 porcelain 必須恰為 `A  .gitattributes`。

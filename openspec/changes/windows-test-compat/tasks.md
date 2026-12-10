@@ -135,6 +135,9 @@ Depends on: §3b
   - **紀錄**：commit `622f50c3`。root `CLAUDE.md` +5 行（「執行環境注意」最後、`## Workspace 細節` 之前）、`hono-pickball/CLAUDE.md` +1 行（`cloudflareTest()` 那一條之後），與 D7 草稿逐字相同（含核心套件同為 30 秒的一句）。`git grep -n "testTimeout"` 命中 `CLAUDE.md:180`、`hono-pickball/CLAUDE.md:62`。`pnpm -r exec tsc --noEmit` exit 0；`--list` 1144／53。
   - **審查**（§4 兩個 task 一併審）：Stage 1（sonnet）APPROVED。Stage 2（opus）APPROVED，無 blocking；另在 scratchpad 暫存 repo 預檢：`core.autocrlf=true` clone 含 `.gitattributes` 的分支為 LF、文件的重新取出步驟可把 `w/crlf` 改為 `w/lf`、binary 規則覆寫 `*` 規則（`check-attr -a a.png` 為 `binary set／diff unset／merge unset／text unset`）。non-blocking 參考：日後若加入不含 NUL 但含 CRLF 位元組的二進位檔，`w/crlf` 檢查會顯示 `i/crlf w/crlf attr/-text`（正確但會誤報）；目前 repo 無二進位檔，不修改。
   - **紀錄（第五點追加，coordinator 2026-12-10 裁定）**：artifact 修訂 `09898afb`（design Context 第 12 列、D7 第五點、Risks；delta 改為五點，本文 350 字），文件 commit `24431d93`（root `CLAUDE.md` 只在「Windows 開發機」內新增一行，`git grep -n "bad port" -- CLAUDE.md` 命中第 182 行）。補審：Stage 1（sonnet）APPROVED；Stage 2（opus）APPROVED，無 blocking（另讀 vitest-pool-workers、miniflare、undici 原始碼確認每個測試檔各起一個 workerd、埠由作業系統分配、連線經 `undici.fetch`）。non-blocking 四點：Context 來源清單順序（已於本次紀錄 commit 調整）、4.2 補記（即本段）、`09898afb` 訊息未提及同 commit 追加的 CRLF 二進位檔 Risk（不改寫歷史）、`netsh` 輸出為「起始埠＋埠數」須自行換算（不修改）。
+- [ ] 4.3 不適用 TDD（文件，verify 第 1 輪 S4 納入；dev-workflow「Windows 開發環境的注意事項記載於 CLAUDE.md」）：依 design D7 第 3 項，在 `packages/pickball-core/CLAUDE.md`「測試」的「`pnpm test`＝vitest…」那一條之後新增逾時一條，其餘段落一字不動。
+  - 驗收：`git grep -n "testTimeout" -- CLAUDE.md hono-pickball/CLAUDE.md packages/pickball-core/CLAUDE.md` 三檔皆有命中；`git diff main -- packages/pickball-core/CLAUDE.md` 只有這一行新增。
+  - commit（`docs:`），併入 C 組補審（Stage 1、Stage 2）。
 
 ## 5. 驗收
 
@@ -152,7 +155,7 @@ Depends on: §4
   - 預期兩次皆 **29 檔／244 測試全過**，沒有 `Test timed out`。
   - 每次記錄 Duration、最慢 it 的檔名、it 名稱與耗時、超過 5 秒的 it 數。
   - 任一次失敗，或最慢 it 超過 15 秒：停下回報 coordinator（execution-plan Escalation）。
-  - **coordinator 2026-12-10 裁定（本次適用）**：「最慢 it 超過 15 秒就停」的門檻以「沒有其他負載的機器」為前提（Scenario 的 GIVEN）。本次外部負載 100%，不符合該前提，所以本次改為：**兩次皆 0 failed 即可繼續，最慢 it 超過 15 秒只需照實記錄數字與當下 CPU 負載**，不必停下。任何一次有 failed 仍然停下回報。delta 中該 Scenario 的 GIVEN 不改。
+  - **coordinator 2026-12-10 裁定（本次適用）**：「最慢 it 超過 15 秒就停」的門檻以「沒有其他負載的機器」為前提（Scenario 的 GIVEN）。本次外部負載 100%，不符合該前提，所以本次改為：**兩次皆 0 failed 即可繼續，最慢 it 超過 15 秒只需照實記錄數字與當下 CPU 負載**，不必停下。任何一次有 failed 仍然停下回報。delta 中該 Scenario 的 GIVEN 不改（當時的裁定；verify 第 1 輪 W1 後已修訂該 Scenario，見本 task 最後一點）。
   - **紀錄**（三次都列；第一、二次 HEAD `e872d21f`，本 repo 無其他重負載）：
     - 第一次：跑前 CPU 100%、video-studio 25 個（18:49:09），跑後 100%、25 個（18:54:23）。`Test Files 29 passed (29)`、`Tests 244 passed (244)`，無 `Test timed out`，Duration 299.83s（指令 311 秒），exit 0。最慢 it：`test/expected-user-guard.test.ts`「每條使用者資料路由在預期帳號與 session 不符時皆回 401 ACCOUNT_MISMATCH 且資料不變」10288 ms；超過 5 秒的 it 2 個（另一個為同檔「缺少或空白的預期帳號標頭……」5371 ms）；超過 15 秒 0 個。
     - 第二次：跑前 CPU 100%、video-studio 25 個（18:54:29），跑後 100%、25 個（19:00:07）。**exit 1**：`Test Files 28 passed (28)`、`Tests 242 passed (242)`、`Errors 1 error`，Duration 307.42s（指令 330 秒）。失敗原文為 `Error: [vitest-pool]: Failed to start cloudflare-pool worker for test files …/hono-pickball/test/auth-google.test.ts.`，`Caused by: TypeError: fetch failed`，`Caused by: Error: bad port`（undici `lib/web/fetch/response.js` `makeNetworkError`）。`auth-google.test.ts`（2 個 it）整檔沒有執行，所以少 1 檔／2 測試；**不是 `Test timed out`**，已執行的 242 個 it 全過。最慢 it：同上 it 13484 ms；超過 5 秒 1 個；超過 15 秒 0 個。
@@ -160,10 +163,11 @@ Depends on: §4
     - **coordinator 2026-12-10 裁定**：第二次的 `bad port` 視為與本 change 無關的環境性偶發，補跑一次；第三次 29 檔／244 測試、0 failed、沒有 `Test timed out` 即視為通過。查證依據（coordinator 實測）：`netsh int ipv4 show dynamicport tcp` 為 Start Port 1024、Number of Ports 13977（1024～15000），不是 Windows 預設的 49152～65535；`undici@7.24.8` `lib/web/fetch/constants.js` 的 `badPorts` 有多個落在此範圍（1719、1720、1723、2049、3659、4045、4190、5060、5061、6000、6566、6665～6669、6679、6697、10080），`lib/web/fetch/index.js:549` 遇到時回 `makeNetworkError('bad port')`；作業系統分配給 workerd 的隨機埠落在該清單時 pool 的 `fetch` 被拒，單次機率約 19／13977，一次全套要啟動幾十個 worker，偶爾會中，與逾時設定及本 change 的改動無關（design Context 第 12 列）。第二次的結果照實保留為 exit 1，不改寫。
     - 第三次（補跑，HEAD `e6588f64`）：跑前 CPU 100%、video-studio 13 個（19:05:17），跑後 100%、22 個（19:11:41）。`Test Files 29 passed (29)`、`Tests 244 passed (244)`，無 `Test timed out`、無 error，Duration 350.19s（指令 379 秒），exit 0。最慢 it：`test/expected-user-guard.test.ts`「每條使用者資料路由在預期帳號與 session 不符時皆回 401 ACCOUNT_MISMATCH 且資料不變」8828 ms；超過 5 秒 1 個；超過 15 秒 0 個。
     - 三次的最慢 it 皆為上述同一個 it（10288／13484／8828 ms），皆低於 15 秒與 30 秒上限。
+    - **verify 第 1 輪 W1 後修訂（2026-12-10）**：該 Scenario 的 GIVEN 改為「本 repo 沒有其他重負載指令同時執行」；WHEN 加上「若某次因 pool 啟動失敗（如 `bad port`）使測試檔整檔未執行，該次不計入，照實記錄後補跑」；THEN 改為「計入的兩次皆 29 個測試檔全數執行、0 failed」。標題與 Requirement 本文不動。**依修訂後 Scenario，第一、三次計入**；第二次不計入，紀錄照實保留。
 - [x] 5.4 驗收（指令）：`pnpm --filter ./packages/pickball-core test --run` 為 13 檔／36 測試全過（1.1 在外部負載 100% 時為 1 failed；§3b 修改後預期全過）。
   - **紀錄**（HEAD `24431d93`；跑前跑後 CPU 100%、video-studio 22 個）：`Test Files 13 passed (13)`、`Tests 36 passed (36)`，Duration 5.47s；模組邊界 it 1382 ms，為最慢 it；超過 5 秒 0 個。
 - [x] 5.5 驗收（指令）：依 test-plan「指令驗收」表的「範圍」「產品零變動」「禁改路徑」「E2E 載入」四列逐列執行並記錄。
-  - `git diff main --stat` 恰為 proposal Impact 的 6 檔（含 `packages/pickball-core/vitest.config.ts`）加本 change 的 openspec 目錄。
+  - `git diff main --stat` 恰為 proposal Impact 的 7 檔（含 `packages/pickball-core/vitest.config.ts`，以及 verify 第 1 輪 S4 納入的 `packages/pickball-core/CLAUDE.md`）加本 change 的 openspec 目錄。
   - 產品路徑只有 `client-data-imports.test.ts` 一檔。
   - 禁改路徑 diff 無輸出（禁改清單已不含 `packages/pickball-core/vitest.config.ts`）。
   - `--list` 為 `Total: 1144 tests in 53 files`。
@@ -192,7 +196,7 @@ Depends on: §4
       - B 組（§3＋§3b 一併審）：Stage 1（sonnet）APPROVED；Stage 2（opus）APPROVED，無 blocking／non-blocking。
       - C 組（§4）：Stage 1（sonnet）APPROVED；Stage 2（opus）APPROVED，non-blocking 一點（不含 NUL 但含 CRLF 位元組的二進位檔會讓 `w/crlf` 檢查誤報），依 coordinator 裁定記入 design Risks。
       - C 組第五點（`bad port`）補審：Stage 1（sonnet）APPROVED；Stage 2（opus）APPROVED，non-blocking 四點，處置見 4.2 紀錄。
-      - Final（opus）：APPROVED，無 blocking；non-blocking 一點（proposal／overview 等仍寫「連跑兩次皆全過」，未反映 5.3 的實際經過），已於 `179e41a6` 在 proposal Impact 表與 overview 補註；delta Scenario 依 coordinator 裁定不改。Final 另自行實跑核心套件 13／36 全過、`client-data-imports.test.ts` 單檔 1 passed。
+      - Final（opus）：APPROVED，無 blocking；non-blocking 一點（proposal／overview 等仍寫「連跑兩次皆全過」，未反映 5.3 的實際經過），已於 `179e41a6` 在 proposal Impact 表與 overview 補註；delta Scenario 依 coordinator 裁定不改（verify 第 1 輪 W1 後已修訂，見 5.3）。Final 另自行實跑核心套件 13／36 全過、`client-data-imports.test.ts` 單檔 1 passed。
       - 各組皆未退回，無升級。
     - **與 execution-plan 的偏離（照實記錄，coordinator 已接受）**：
       - 派工單中 tasks、test-plan、spec、design 的片段，是由 leader 以 script 從 artifact 原文機械擷取到 scratchpad（`dispatch-{A,B,C}.md`），要求 subagent 先全文讀取，而不是逐字貼進 prompt；「派工單必帶」a～n 則逐字貼進每一張 Implementer 派工單。
@@ -209,9 +213,10 @@ Depends on: §4
     - Windows 特有的失敗記錄後回報，是否併入本 change 由 coordinator 判斷。
   - 本 change 不跑 preview（產品與建置設定零變動）。數字記入本 task 紀錄。
 - [ ] 5.9 verify（coordinator）：`/opsx:verify` 的 critical／warning／suggestion 全部處理後才封存。最多四輪；critical 依前批裁決可再多兩輪。各輪數字記入本 task，處置記入 design「Verify 處置紀錄」。
+  - **第 1 輪**（2026-12-10，對象 `4d99aa5c`）：CRITICAL 0／WARNING 2／SUGGESTION 4，全數處理，處置與 commit 見 design「Verify 處置紀錄」。第 2 輪由 coordinator 執行。
 - [ ] 5.10 合併封存（coordinator）：
   - `--no-ff` 合併後 archive。
   - 封存後 `DO_NOT_TRACK=1 openspec validate --specs --strict` 為 0 ERROR，WARNING 不多於封存前（起點 150）。
-  - `openspec/specs/dev-workflow/spec.md` 以 root `CLAUDE.md` 的 python 計數法回報「無重複」，Requirement 31、Scenario 80（propose 時在 scratchpad 複本模擬封存的值）。
+  - `openspec/specs/dev-workflow/spec.md` 以 root `CLAUDE.md` 的 python 計數法回報「無重複」；Requirement 數＝封存前主 spec 的實測值＋本 delta 的 ADDED 條數，Scenario 數＝封存前主 spec 的實測值＋本 delta 的 Scenario 數。verify 第 1 輪時主 spec 為 27／71、本 delta 為 5／11，預期 32／82（propose 時在 scratchpad 複本模擬為 31／80，當時 delta 為 4／9，之後加入核心套件一條）。若其他含 `dev-workflow` delta 的 change（目前有 `live-board-share`）先封存，基數以封存當時的實測為準。
   - 本 change 無新增翻譯用語，術語表不追加。
   - runbook「起點基線」回填 P0 合併後的數字（前端、後端、核心、`--list`、E2E 各 project），並更新「狀態快照」與「各棒紀錄」後 commit。

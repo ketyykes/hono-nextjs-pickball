@@ -38,10 +38,10 @@
 
 #### Scenario: 後端單元測試在較慢的開發機上連跑兩次全數通過
 
-- **GIVEN** Windows 開發機（i5-8300H 四核），沒有其他重負載指令同時執行
-- **WHEN** 以 `pnpm test:api --run --reporter=verbose` 連跑兩次
-- **THEN** 兩次皆 0 failed，沒有任何 it 因逾時失敗，測試檔數與測試數與修改前相同
-- **驗收**：tasks.md 指令驗收紀錄（記錄兩次的 Duration 與最慢 it 的耗時）
+- **GIVEN** Windows 開發機（i5-8300H 四核），本 repo 沒有其他重負載指令同時執行
+- **WHEN** 以 `pnpm test:api --run --reporter=verbose` 前景連跑兩次；若某次因 pool 啟動失敗（如 `bad port`）使測試檔整檔未執行，該次不計入，照實記錄後補跑
+- **THEN** 計入的兩次皆 29 個測試檔全數執行、0 failed，沒有任何 it 因逾時失敗，測試檔數與測試數與修改前相同
+- **驗收**：tasks.md 指令驗收紀錄（記錄每一次的 Duration 與最慢 it 的耗時，含未計入的那一次）
 
 #### Scenario: 逾時上限只在設定層設定一次
 
@@ -106,10 +106,10 @@ root `CLAUDE.md`「執行環境注意」SHALL 記載 Windows 開發機的下列�
 - 以 `node:path` 組出的路徑在比對前須正規化分隔符。
 - 後端測試偶發 `bad port` 錯誤的成因、判斷方式與處置。
 
-`hono-pickball/CLAUDE.md`「測試慣例」SHALL 記載 `testTimeout` 的取值與理由、不在個別測試檔另設逾時的規則，以及 `hookTimeout` 維持預設的理由。
+`hono-pickball/CLAUDE.md`「測試慣例」SHALL 記載 `testTimeout` 的取值與理由、不在個別測試檔另設逾時的規則，以及 `hookTimeout` 維持預設的理由。`packages/pickball-core/CLAUDE.md`「測試」SHALL 記載 `testTimeout` 為 30 秒，以及不在個別測試檔另設逾時的規則。
 
 #### Scenario: CLAUDE.md 記載 Windows 注意事項與後端逾時規則
 
-- **WHEN** 閱讀 root `CLAUDE.md`「執行環境注意」與 `hono-pickball/CLAUDE.md`「測試慣例」
-- **THEN** 前者有上述五點；後者有 `testTimeout` 30 秒的理由、不得逐檔另設逾時的規則與 `hookTimeout` 維持預設的理由
-- **驗收**：Stage 1 Reviewer 逐點核對，並以 `git grep -n "testTimeout" -- CLAUDE.md hono-pickball/CLAUDE.md` 確認兩檔皆有命中
+- **WHEN** 閱讀 root `CLAUDE.md`「執行環境注意」、`hono-pickball/CLAUDE.md`「測試慣例」與 `packages/pickball-core/CLAUDE.md`「測試」
+- **THEN** 第一份有上述五點；第二份有 `testTimeout` 30 秒的理由、不得逐檔另設逾時的規則與 `hookTimeout` 維持預設的理由；第三份有 `testTimeout` 30 秒與不得逐檔另設逾時的規則
+- **驗收**：Stage 1 Reviewer 逐點核對，並以 `git grep -n "testTimeout" -- CLAUDE.md hono-pickball/CLAUDE.md packages/pickball-core/CLAUDE.md` 確認三檔皆有命中

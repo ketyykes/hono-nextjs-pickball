@@ -4,7 +4,7 @@
 
 本機開發環境已換成 Windows 10（Git Bash 與 PowerShell，CPU 為 i5-8300H 四核），見 `session-ops-runbook-p1-p7.md` 裁決 D6、教訓 33～36。
 
-量起點基線時，`main` 在這台機器上有三類與產品程式無關的失敗。下表數字的來源：
+這台機器上與產品程式無關的失敗：量起點基線時有前端路徑分隔符（第 1～2 列）、後端逾時（第 3～6 列）、換行（第 7～9 列）三類；apply 期間又量到核心套件逾時（第 11 列）與後端測試偶發 `bad port`（第 12 列，環境偶發，只記載、不改程式）。下表數字的來源：
 - 第 1～3 列與第 7 列：coordinator 2026-12-10 在 `main@3ce367f0` 的實測（runbook「起點基線」）。
 - 第 4～6 列、第 8～10 列：propose 撰寫時在 `main@37405824` 的實測。
 - 第 11 列：leader 在 apply 1.1（2026-12-10，`change/windows-test-compat@ff6ef06b`）的實測；當時另一個專案的算圖使 CPU 負載為 100%。
@@ -35,9 +35,9 @@
 
 ## Goals
 
-- 在這台 Windows 機器上（LF 取出、閒置）：
+- 在這台 Windows 機器上（LF 取出、本 repo 沒有其他重負載指令同時執行）：
   - 前端 259 檔／1620 測試全過。
-  - 後端 29／244 **連跑兩次**皆全過。
+  - 後端 29／244 **連跑兩次**皆全過（pool 啟動失敗使測試檔整檔未執行的那一次不計入，見 D9）。
   - 核心 13／36 全過（含外部負載下）。
 - 新的 Windows clone 不必改任何 git 設定，就以 LF 取出。
 - 修法不改變 macOS／Linux 上的行為：
@@ -269,6 +269,12 @@
    - **逾時上限在設定層統一放寬**：`vitest.config.ts` 的 `testTimeout` 為 30 秒（vitest 預設 5 秒）。逐路由驗證的 it（如 `test/expected-user-guard.test.ts`）在四核筆電閒置時最慢約 5.3 秒，有其他負載時更慢。不要在個別測試檔以 `vi.setConfig` 或 it 的逾時參數另設，也不要為此拆 it。`hookTimeout` 維持預設：後端測試沒有 `beforeAll`／`beforeEach` 等 hook，`setupFiles` 的 `test/apply-migrations.ts` 以模組匯入執行，不受其約束
    ```
 
+3. `packages/pickball-core/CLAUDE.md`「測試」中，在「`pnpm test`＝vitest…」那一條之後新增一條（verify 第 1 輪 S4 納入）：
+
+   ```markdown
+   - **逾時上限在設定層統一放寬**：`vitest.config.ts` 的 `testTimeout` 為 30 秒（vitest 預設 5 秒）。`test/module-boundary.test.ts` 在單一 it 內逐一動態匯入全部核心模組，外部負載下曾超過 5 秒。不要在個別測試檔以 `vi.setConfig` 或 it 的逾時參數另設，也不要為此拆 it
+   ```
+
 其餘段落一字不動。不改 `AGENTS.md`：依 `dev-workflow`「agent 資產與設計文件只有一份來源」，規則內文只放在 `CLAUDE.md`。
 
 **Rationale**：Windows 注意事項屬執行環境，放在 root「執行環境注意」，與既有的 macOS `uniq`、殘留 dev server 等注意事項並列。後端逾時規則屬後端測試慣例，兩處各寫自己層級的內容，不重複內文。
@@ -284,13 +290,13 @@
 | 項目 | 標註 | 修改前的證據 | 修改後的驗收 |
 |---|---|---|---|
 | `client-data-imports.test.ts` | **環境性紅燈的修正（非 TDD）** | 既有 it 在 Windows 上本來就紅（Context 第 1 列的實際訊息）；apply 2.1 再實跑一次並記錄 | 單檔 1 passed；前端全套 0 failed |
-| `hono-pickball/vitest.config.ts` | **環境性紅燈的修正（非 TDD）** | coordinator 的全套實測（Context 第 3 列）；apply 3.1 再單檔實跑 `expected-user-guard.test.ts` 一次並照實記錄 | 後端全套連跑兩次皆 0 failed |
+| `hono-pickball/vitest.config.ts` | **環境性紅燈的修正（非 TDD）** | coordinator 的全套實測（Context 第 3 列）；apply 3.1 再單檔實跑 `expected-user-guard.test.ts` 一次並照實記錄 | 後端全套計入的兩次皆 0 failed（D9） |
 | `packages/pickball-core/vitest.config.ts` | **環境性紅燈的修正（非 TDD）** | apply 1.1 已實跑的那一次（1 failed，9615 ms，外部負載 100%，Context 第 11 列）；不為了再看一次紅燈而重跑 | 核心全套 13／36 全過 |
 | `.gitattributes` | **不適用 TDD**（repo 設定檔） | 無 | renormalize no-op；暫存 clone 無 `w/crlf` |
-| 兩份 `CLAUDE.md` | **不適用 TDD**（文件） | 無 | Stage 1 逐點核對 |
+| 三份 `CLAUDE.md` | **不適用 TDD**（文件） | 無 | Stage 1 逐點核對 |
 
 **Rationale**：
-- 前兩項改的是既有測試與測試設定本身，沒有產品行為可以「先寫失敗測試再實作」。它們的紅燈是既有的、由環境造成的，所以不是 TDD 的 RED，也不能宣稱為 RED／GREEN。
+- 前三項（`client-data-imports.test.ts` 與兩個 vitest 設定）改的是既有測試與測試設定本身，沒有產品行為可以「先寫失敗測試再實作」。它們的紅燈是既有的、由環境造成的，所以不是 TDD 的 RED，也不能宣稱為 RED／GREEN。
 - tasks 沿用 schema 的 `RED`／`GREEN` 前綴，只是為了讓 apply 解析勾選。標題一律加註「環境性紅燈，非 TDD」，紀錄寫實際失敗訊息與修改後的通過數字。
 - 前端的「測試基礎建設、各種 `*.config.*`」本來就屬 `nextjs-pickball/CLAUDE.md` 的 TDD 例外層；後端的 `vitest.config.ts` 同屬設定層。
 - **不得以 mutation check 偽造紅燈**：不得暫改斷言、縮短逾時或改回 CRLF 來製造失敗。
@@ -303,11 +309,15 @@
 - 「後端測試的逾時上限須涵蓋較慢的開發機」（446 字）
 - 「核心套件測試的逾時上限與後端一致」（363 字；apply 1.1 後經 coordinator 裁定新增，D3b）
 - 「repo 內的文字檔一律以 LF 取出」（254 字）
-- 「Windows 開發環境的注意事項記載於 CLAUDE.md」（propose 時 315 字；apply 5.3 後追加 `bad port` 一點為 350 字）
+- 「Windows 開發環境的注意事項記載於 CLAUDE.md」（propose 時 315 字；apply 5.3 後追加 `bad port` 一點為 350 字；verify 第 1 輪 S4 後加入 `packages/pickball-core/CLAUDE.md` 一句為 435 字）
 
-五條標題與十一個 Scenario 標題都不與主 spec 既有標題重名（已逐一對照主 spec 的 `### Requirement:` 與 `#### Scenario:` 清單；第五條與其兩個 Scenario 另以 python 計數法對照主 spec 與 `openspec/changes/*/specs/**` 全部標題，皆為 0 筆）。
+五條標題與十一個 Scenario 標題都不與主 spec 既有標題重名（已逐一對照主 spec 的 `### Requirement:` 與 `#### Scenario:` 清單；核心套件那一條（「核心套件測試的逾時上限與後端一致」）與其兩個 Scenario 另以 python 計數法對照主 spec 與 `openspec/changes/*/specs/**` 全部標題，皆為 0 筆）。
 
-第五條獨立成條、不併入後端那一條：後端那一條本文已 446 字，併入會超過 500 字；而且兩者的驗收指令與檔案不同。
+核心套件那一條獨立成條、不併入後端那一條：後端那一條本文已 446 字，併入會超過 500 字；而且兩者的驗收指令與檔案不同。
+
+**verify 第 1 輪後的修訂**（2026-12-10，標題與 Requirement 本文皆不動）：
+- W1：「後端單元測試在較慢的開發機上連跑兩次全數通過」原本的 GIVEN「沒有其他重負載指令同時執行」與 THEN「兩次皆 0 failed」，與 5.3 的實際經過（外部負載 100%、第二次因 `bad port` 整檔未執行）不符，也與 root `CLAUDE.md` 的 `bad port` 一點（重跑即可）矛盾。改為：GIVEN「本 repo 沒有其他重負載指令同時執行」（外部負載不在本 repo 可控範圍）；WHEN 加上「pool 啟動失敗（如 `bad port`）使測試檔整檔未執行的那一次不計入，照實記錄後補跑」；THEN 只對計入的兩次要求 29 檔全數執行、0 failed；驗收記錄每一次（含未計入的那一次）。依修訂後的 Scenario，5.3 的第一、三次計入。
+- S4：「Windows 開發環境的注意事項記載於 CLAUDE.md」加入 `packages/pickball-core/CLAUDE.md` 一句，Scenario 的 WHEN／THEN／驗收改為三份文件（Scenario 標題不動）。
 
 **Rationale**：
 - 最接近的既有 Requirement「後端測試在 workerd runtime 中執行」本文遠超過 500 字。MODIFIED 要貼完整原文，會在 strict 驗證新增 WARNING；而且逾時與「在 workerd 中執行」是不同關注點。
@@ -335,6 +345,7 @@
 | `.gitattributes`（新增） | D5 的內容 | 新的 Windows clone 以 LF 取出 |
 | `CLAUDE.md` | 「執行環境注意」新增「Windows 開發機」一條（D7） | 記載已驗證的 Windows 注意事項 |
 | `hono-pickball/CLAUDE.md` | 「測試慣例」新增逾時上限一條（D7） | 記載設定層逾時的取值與規則 |
+| `packages/pickball-core/CLAUDE.md` | 「測試」新增逾時上限一條（D7 第 3 項，verify 第 1 輪 S4 納入） | 核心套件的逾時規則原本只寫在 root `CLAUDE.md`，在核心套件的文件內找不到 |
 
 ## Risks / Trade-offs
 
@@ -365,8 +376,23 @@
 
 > **apply 1.1 停止與 coordinator 裁定（2026-12-10）**：1.1 量到核心套件 1 failed（Context 第 11 列），與 tasks 預期的 13／36 全過不符，leader 停下回報。coordinator 裁定：
 > - 擴大範圍，`packages/pickball-core/vitest.config.ts` 加 `testTimeout: 30_000`（D3b、tasks §3b）；前端的 vitest 設定不在授權範圍。
-> - 5.3 的「最慢 it 超過 15 秒就停」門檻以「沒有其他負載」為前提（Scenario 的 GIVEN）；本次外部負載 100% 不符合該前提，所以本次 5.3 改為兩次皆 0 failed 即可繼續，最慢 it 超過 15 秒只照實記錄數字與 CPU 負載。任何一次有 failed 仍停下回報。delta Scenario 的 GIVEN 不改。
+> - 5.3 的「最慢 it 超過 15 秒就停」門檻以「沒有其他負載」為前提（Scenario 的 GIVEN）；本次外部負載 100% 不符合該前提，所以本次 5.3 改為兩次皆 0 failed 即可繼續，最慢 it 超過 15 秒只照實記錄數字與 CPU 負載。任何一次有 failed 仍停下回報。delta Scenario 的 GIVEN 不改（當時的裁定；verify 第 1 輪 W1 後已修訂該 Scenario，見 D9 與「Verify 處置紀錄」）。
 
 > **apply 1.2 查證結果（2026-12-10，`ff6ef06b`）**：①～⑤ 全部相符。① `git diff 3ce367f0 HEAD --stat -- nextjs-pickball hono-pickball packages` 無輸出；② 第 13、42、109～112 行與 design Context 相同，`hono-pickball/vitest.config.ts` 無 `testTimeout`／`hookTimeout`，root 無 `.gitattributes`；③ 後端 hook／`setConfig` 無命中；④ 18 檔（前端 17、核心 1），與 D2 表逐檔相同；⑤ `validate --strict` valid、0 WARNING（核心套件一條納入後的 artifact 重驗亦同）。`git ls-files --eol` 的 `i/lf w/lf` 為 1991 筆（propose 時 1927，差額為之後 commit 進 `main` 的 openspec 文件），非 LF 清單與 Context 第 8 列逐筆相同。
 
 > **apply 5.3 `bad port` 與 coordinator 裁定（2026-12-10）**：5.3 第二次全套因 `bad port`（Context 第 12 列）exit 1，leader 停下回報。coordinator 裁定：視為與本 change 無關的環境性偶發，補跑第三次（29／244、0 failed 即通過）；並把成因、判斷方式與處置寫進 root `CLAUDE.md`「Windows 開發機」第五點（D7），經 C 組 Stage 1／Stage 2 補審。
+
+## Verify 處置紀錄
+
+### 第 1 輪（2026-12-10，對象 `4d99aa5c`）：CRITICAL 0／WARNING 2／SUGGESTION 4
+
+全部處理。artifact 修訂為 commit @@C1@@；S4 的文件改動為 commit @@C2@@，經 C 組 Stage 1／Stage 2 補審。
+
+| 編號 | 問題摘要 | 處置 | 改動檔 |
+|---|---|---|---|
+| W1 | 後端 Scenario「後端單元測試在較慢的開發機上連跑兩次全數通過」的 GIVEN（沒有其他重負載）與 THEN（兩次皆 0 failed），與 5.3 的實際經過不符，也與 root `CLAUDE.md` 的 `bad port` 一點（重跑即可）矛盾 | 依 coordinator 裁定修訂該 Scenario 的 GIVEN／WHEN／THEN／驗收，標題與 Requirement 本文不動（D9）。依修訂後 Scenario，5.3 第一、三次計入 | delta、design（Goals、D8 表、D9、Open Questions）、tasks 5.3／5.7、test-plan、proposal、environment |
+| W2 | tasks 5.10 封存後的預期數字（Requirement 31、Scenario 80）是 propose 時 delta 4 條的值，已過時 | 改以「封存前主 spec 實測值＋本 delta 條數」表述，verify 第 1 輪時為 27＋5＝32、71＋11＝82；註明若其他含 `dev-workflow` delta 的 change 先封存，基數以當時實測為準 | tasks 5.10、environment |
+| S1 | test-plan 檔頭「四項改動」「這兩項」、D8 Rationale「前兩項」、design 開頭「三類」與現況不符 | 改為與現況一致：test-plan 改為「各項改動」「這三項」並列出三份 `CLAUDE.md`；D8 改為「前三項」並列名；design 開頭列出三類基線失敗與 apply 期間的核心套件逾時、`bad port` | test-plan、design |
+| S2 | D9 兩處「第五條」指涉不明 | 改為「核心套件那一條」 | design |
+| S3 | overview 前後對照標題的「閒置」與實況不符 | 改為「Before 的後端數字為閒置時取得；After 皆在外部負載 100% 下取得」 | overview |
+| S4 | `packages/pickball-core/CLAUDE.md` 沒有記載核心套件的逾時規則 | 採納、納入本 change：D7 第 3 項、tasks 4.3；delta「Windows 開發環境的注意事項記載於 CLAUDE.md」加一句並把 Scenario 改為三份文件（本文 435 字） | `packages/pickball-core/CLAUDE.md`、delta、design（D7、D9、其他改動檔）、proposal、overview、tasks、test-plan、environment、execution-plan |

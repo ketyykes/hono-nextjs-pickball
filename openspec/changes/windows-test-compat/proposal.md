@@ -13,6 +13,7 @@
 - **文件**：
   - root `CLAUDE.md`「執行環境注意」新增「Windows 開發機」一條，含換行、pnpm 須在 repo 內執行、後端（與核心套件）測試較慢、路徑分隔符、後端測試偶發 `bad port` 五點（第五點為 apply 5.3 後經 coordinator 裁定追加）。
   - `hono-pickball/CLAUDE.md`「測試慣例」新增逾時上限一條。
+  - `packages/pickball-core/CLAUDE.md`「測試」新增逾時上限一條（verify 第 1 輪 S4 納入）。
 - 不改產品程式碼，不新增、刪除測試或改測試名稱，不新增相依，不改 `playwright.config.ts` 與前端的 vitest 設定。
 
 ## Capabilities
@@ -33,7 +34,7 @@
 ## Impact
 
 - **改動檔案**（逐檔理由見 design「既有測試檔變動清單」與「其他改動檔」）：
-  - 修改 5 檔：`nextjs-pickball/components/guide/client-data-imports.test.ts`、`hono-pickball/vitest.config.ts`、`packages/pickball-core/vitest.config.ts`、`CLAUDE.md`、`hono-pickball/CLAUDE.md`
+  - 修改 6 檔：`nextjs-pickball/components/guide/client-data-imports.test.ts`、`hono-pickball/vitest.config.ts`、`packages/pickball-core/vitest.config.ts`、`CLAUDE.md`、`hono-pickball/CLAUDE.md`、`packages/pickball-core/CLAUDE.md`
   - 新增 1 檔：`.gitattributes`
 - **產品程式碼**：零變動。不動 `nextjs-pickball/{app,components,hooks,lib}` 下的非測試檔、`hono-pickball/src`、`packages/pickball-core/src`、`messages/**`、`i18n/**`、`middleware.ts`。
 - **測試數不變，失敗歸零**（Windows、LF 取出）：
@@ -41,7 +42,7 @@
   | 項目 | 修改前 | 修改後 |
   |---|---|---|
   | 前端 | 259 檔／1620 測試，1 failed | 0 failed |
-  | 後端 | 29／244，3～6 failed | 連跑兩次皆 0 failed（apply 實際：第一次與第三次全過；第二次為 `bad port` 環境偶發而 exit 1，經 coordinator 裁定補跑，見 tasks 5.3 與 design Open Questions） |
+  | 後端 | 29／244，3～6 failed | 連跑兩次皆 0 failed（apply 實際：第一次與第三次全過；第二次為 `bad port` 環境偶發而 exit 1，經 coordinator 裁定補跑；依 verify 第 1 輪修訂後的 Scenario，第一、三次計入，見 tasks 5.3 與 design D9） |
   | 核心 | 13／36（閒置時全過；外部負載 100% 時 1 failed，逾時） | 13／36 全過 |
   | `playwright test --list` | 1144 tests in 53 files | 不變 |
 
