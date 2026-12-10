@@ -7,6 +7,8 @@ import { deriveSwitchAccountEmail, readTestAccountResult } from "./test-account"
 
 // 以 helper 檔位置推導，避免依賴執行時的 cwd
 const honoRoot = join(__dirname, "..", "..", "..", "..", "hono-pickball");
+// 以 process.execPath 直接執行 JS 進入點，不經 pnpm 與 shell：Windows 上 PATH 未必有 pnpm.exe
+const wranglerEntry = join(honoRoot, "node_modules", "wrangler", "bin", "wrangler.js");
 
 /**
  * 清空測試帳號（含衍生的第二帳號）在所有使用者資料表的列，不碰 user／session／account／verification，
@@ -27,9 +29,9 @@ export function clearTestAccountUserData(): void {
 	).join(" ");
 	try {
 		execFileSync(
-			"pnpm",
-			["--dir", honoRoot, "exec", "wrangler", "d1", "execute", "DB", "--local", "--env", "local", "--command", sql],
-			{ stdio: "pipe" },
+			process.execPath,
+			[wranglerEntry, "d1", "execute", "DB", "--local", "--env", "local", "--command", sql],
+			{ cwd: honoRoot, stdio: "pipe" },
 		);
 	} catch (error) {
 		// Node 的錯誤訊息會帶完整指令（含 SQL 與測試帳號 email），所以只回報表名與 exit status
