@@ -217,6 +217,6 @@ Depends on: §4
 - [ ] 5.10 合併封存（coordinator）：
   - `--no-ff` 合併後 archive。
   - 封存後 `DO_NOT_TRACK=1 openspec validate --specs --strict` 為 0 ERROR，WARNING 不多於封存前（起點 150）。
-  - `openspec/specs/dev-workflow/spec.md` 以 root `CLAUDE.md` 的 python 計數法回報「無重複」；Requirement 數＝封存前主 spec 的實測值＋本 delta 的 ADDED 條數，Scenario 數＝封存前主 spec 的實測值＋本 delta 的 Scenario 數。verify 第 1 輪時主 spec 為 27／71、本 delta 為 5／11，預期 32／82（propose 時在 scratchpad 複本模擬為 31／80，當時 delta 為 4／9，之後加入核心套件一條）。若其他含 `dev-workflow` delta 的 change（目前有 `live-board-share`）先封存，基數以封存當時的實測為準。
+  - `openspec/specs/dev-workflow/spec.md` 以 root `CLAUDE.md` 的 python 計數法回報「無重複」；Requirement 數＝封存前主 spec 的實測值＋本 delta 的 ADDED 條數，Scenario 數＝封存前主 spec 的實測值＋本 delta 的 Scenario 數。verify 第 1 輪時主 spec 為 27／71、本 delta 為 5／11，預期 32／82（propose 時在 scratchpad 複本模擬為 31／80，當時 delta 為 4／9，之後加入核心套件一條）。若其他含 `dev-workflow` delta 的 change（目前有 `live-board-share`、`preflight-script`）先封存，基數以封存當時的實測為準。
   - 本 change 無新增翻譯用語，術語表不追加。
   - runbook「起點基線」回填 P0 合併後的數字（前端、後端、核心、`--list`、E2E 各 project），並更新「狀態快照」與「各棒紀錄」後 commit。

@@ -277,7 +277,7 @@
 
 其餘段落一字不動。不改 `AGENTS.md`：依 `dev-workflow`「agent 資產與設計文件只有一份來源」，規則內文只放在 `CLAUDE.md`。
 
-**Rationale**：Windows 注意事項屬執行環境，放在 root「執行環境注意」，與既有的 macOS `uniq`、殘留 dev server 等注意事項並列。後端逾時規則屬後端測試慣例，兩處各寫自己層級的內容，不重複內文。
+**Rationale**：Windows 注意事項屬執行環境，放在 root「執行環境注意」，與既有的 macOS `uniq`、殘留 dev server 等注意事項並列。後端與核心套件的逾時規則屬各自 workspace 的測試慣例；root 與兩個 workspace 的文件各寫自己層級的內容，不重複內文。
 
 **Alternatives considered**：
 - 寫進 README「部署前手動檢查清單」：清單是步驟，不是環境注意事項；而且 P4（`preflight-script`）會改 README，避免衝突。
