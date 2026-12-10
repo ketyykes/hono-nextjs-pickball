@@ -209,6 +209,8 @@ Depends on: §4b
       - N3（第 186 行）：已知失敗只以行號標示，spec 檔日後修改會使行號漂移；建議補測試名稱，或註明「行號以 2026-12-10 為準，對不上時以測試名稱比對」（delta 只要求檔名與行號，不影響驗收）。
       - N4（第 185、187 行）：404 相關兩段在 gate 中實際以 `--workers=1` 執行，`--workers=2` 下未驗證；建議在第 187 行註明。
       - N5（第 187 行）：404 那兩段跑完時 dev server CPU 仍為 53%／50%，`reuseExistingServer` 會讓下一輪重用失控的 server；建議補「跑過這些測試後，下一輪前先結束並重啟 dev server」。
+    - **N1～N5 採納（coordinator 2026-12-10 裁定全數採納）**：artifact 修訂 `165681c8`（design D7 第七點草稿換為採納後版本、D11 補兩點、D9 記字數；delta 第三項補「以 `--workers=1` 跑，跑過後下一輪前先重啟 dev server」並精簡第一、二項措辭，本文 473 → 499 字；test-plan 對應列同步）。文件 commit `6a699723`（Implementer，sonnet）：`CLAUDE.md` 第 185～187 行 3 行修改（3 insertions／3 deletions），第 184～189 行與草稿逐字相同；兩處 `.next` 改為 `nextjs-pickball/.next`（N1）；逾時改為「firefox 會大量逾時，recording、mobile-chrome 也有少數逾時」，並補「這類逾時降 workers 重跑即過（mobile-chrome 的 4 個以 `--workers=1` 重跑通過）」與 WebKit 那項的「以 `--workers=1` 重跑仍失敗」「mobile-chrome 在 `route-view-transition.spec.ts` 的同類逾時降 workers 即過，屬上一項的負載」（N2）；行號後註明「（行號以 2026-12-10 為準）」（N3）；404 相關測試「排到最後、以 `--workers=1` 跑」（N4）；補「跑過這些測試後，下一輪前先重啟 dev server（`reuseExistingServer` 會重用仍在吃 CPU 的那一個）」（N5）。`git grep` 四個字樣仍命中第 185～188 行；LF、無 BOM。
+    - **複審**：Stage 2（opus）APPROVED，無 blocking；逐項對照事實來源確認 N1～N5 落實且沒有超出事實（`reuseExistingServer: !process.env.CI` 見 `playwright.config.ts` 第 68、74 行；五個行號在 HEAD 仍指向原測試）。non-blocking 三點，未改：① delta 第三項的「清 `.next`」沒寫路徑（寫成路徑會使本文 499 → 515 字，超過 500，故維持簡稱；grep 驗收照樣命中）；② D11 的「分得出兩種 `toHaveURL` 逾時」只在 design，delta 未要求（精簡 delta 的取捨）；③ D11 的例子只舉與 WebKit 重疊的 `:38`、`:79`，mobile-chrome 另有 `:28`（作為區分的例子合理）。
 
 ## 5. 驗收
 
@@ -304,6 +306,7 @@ Depends on: §4、§4b、§4c
       - `git diff main --stat`：18 檔（`817 insertions(+), 132 deletions(-)`）＝proposal Impact 的 10 檔加 `openspec/changes/windows-test-compat/` 下 8 檔，與 5.5 第三次紀錄相同（root `CLAUDE.md` 原本就在清單內）。`git diff main --stat -- nextjs-pickball/playwright.config.ts nextjs-pickball/tests/e2e/specs nextjs-pickball/tests/e2e/i18n nextjs-pickball/app openspec/specs AGENTS.md README.md` 無輸出。
       - **審查結論**：E 組 Stage 1（sonnet）APPROVED、Stage 2（opus）APPROVED（non-blocking 五點見 4c.1，回報 coordinator 決定）。
       - **勾選數**：30 項（新增 4c.1、5.8）；5.9、5.10 未勾（coordinator 負責）。本輪 commit：`3b5edf43`（artifact）、`ac9a6ef4`（4c.1 文件）、本次紀錄 commit。
+    - **N1～N5 採納後重跑（HEAD `6a699723`）**：`validate windows-test-compat --strict` 仍只有 MODIFIED「E2E 登入夾具」本文過長那一則 WARNING（exit 1），0 ERROR；不加 `--strict` 為 valid。ADDED 本文 314／446／363／254／474／482／499，皆 ≤ 500；MODIFIED 2476。`git diff main --stat` 仍為 18 檔（`835 insertions(+), 132 deletions(-)`）；禁改路徑 diff 無輸出。封存模擬：條數未變（ADDED 7 條／15 個 Scenario 加 MODIFIED 1 條），未重做。本輪 commit：`165681c8`（artifact）、`6a699723`（文件）、本次紀錄 commit；勾選數仍為 30 項。
     - **（第一次收尾，HEAD `4d99aa5c`）勾選數與 commit**：本檔勾選 20 項（1.1～5.7，5.8～5.10 由 coordinator 執行）。實作 commit：2.2 `e255e3b9`、3.2 `4bee09d5`、3b.2 `2605ed9b`、4.1 `a958c6e5`、4.2 `622f50c3`＋第五點 `24431d93`；1.1 `0dcd4e8e`、1.2 `b882a846`；REFACTOR 2.3／3.3／3b.3 皆 skipped 無 commit；2.1／3.1／3b.1 依規不 commit；5.1～5.6 的紀錄在 `e6588f64`、`a03ebc8d`；artifact 修訂 `07827c5a`、`09898afb`、`179e41a6`；§2～§4 紀錄 `0a379e75`、`a4a7bbef`、`e872d21f`；本 task 為最後一個 `chore:` commit。
 - [x] 5.8 E2E 驗收（合併前 gate，coordinator；兼 Windows 上的 E2E 基線）：
   - 在 verify 收斂後的最新 HEAD，清 `.next`、預熱後依序（一次一個、前景）執行全瀏覽器 gate：chromium、firefox、webkit、mobile-chrome、mobile-safari、i18n、user-data、recording。
