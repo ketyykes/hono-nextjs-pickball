@@ -73,17 +73,21 @@ Depends on: §1
 
 Depends on: §2
 
-- [ ] 3.1 RED（環境性紅燈，非 TDD）：記錄修改前的實際結果。不改任何檔案、不 commit。
+- [x] 3.1 RED（環境性紅燈，非 TDD）：記錄修改前的實際結果。不改任何檔案、不 commit。
   - 確認沒有其他重負載正在執行後，**只跑一次** `pnpm --filter ./hono-pickball test --run test/expected-user-guard.test.ts --reporter=verbose`。
   - 照實記錄 failed／passed 數、各 it 耗時與失敗訊息原文（逾時時為 vitest 的 `Test timed out in 5000ms` 類訊息）。
   - 單檔若因負載較輕而全數通過，照實記錄「單檔通過」，修改前證據以 runbook 起點基線的全套實測為準（`expected-user-guard.test.ts` 3 failed：5327／5088／5027 ms）。**不得反覆重跑到紅為止**（design D8）。
-- [ ] 3.2 GREEN（環境性紅燈的修正，非 TDD）：依 design D3，在 `hono-pickball/vitest.config.ts` 的 `test` 區塊（`setupFiles` 之後、`globals` 註解之前）加入兩行註解與 `testTimeout: 30_000,`（2 空白縮排）；不加 `hookTimeout`（design D4）。
+  - **紀錄**（Implementer B 實跑一次；跑前 CPU 100%、video-studio process 21 個，跑後 100%、25 個）：`Test Files 1 failed (1)`、`Tests 3 failed | 3 passed (6)`，Duration 77.87s。失敗 3 個皆為 `Error: Test timed out in 5000ms.`：「每條使用者資料路由在預期帳號與 session 不符時皆回 401 ACCOUNT_MISMATCH 且資料不變」5091 ms、「缺少或空白的預期帳號標頭使使用者資料路由回 401 ACCOUNT_MISMATCH 且資料不變」5054 ms、「未登入回 UNAUTHORIZED、停用回 404，皆優先於帳號守衛」5029 ms。通過 3 個：1731 ms、2259 ms、4 ms。單檔即重現逾時（環境性紅燈，不是 TDD 的 RED）。
+- [x] 3.2 GREEN（環境性紅燈的修正，非 TDD）：依 design D3，在 `hono-pickball/vitest.config.ts` 的 `test` 區塊（`setupFiles` 之後、`globals` 註解之前）加入兩行註解與 `testTimeout: 30_000,`（2 空白縮排）；不加 `hookTimeout`（design D4）。
   - 驗收：
     - 3.1 的同一指令全數通過，記錄各 it 耗時。
     - 「逾時上限只在設定層設定一次」：`git grep -n -E "testTimeout|hookTimeout|setConfig" -- hono-pickball/vitest.config.ts hono-pickball/test` 恰一筆。
     - `pnpm -r exec tsc --noEmit` 與 `pnpm --filter ./hono-pickball typecheck` exit 0。
   - commit（`test:`）。
-- [ ] 3.3 REFACTOR：檢查註解是否只寫原因、與該檔其他註解風格一致；有改動則 3.2 的驗收重跑並 commit（`refactor:`），無壞味道註記 skipped。
+  - **紀錄**：commit `4bee09d5`。同指令（CPU 100%、video-studio 25 個）`Tests 6 passed (6)`，Duration 45.99s，無逾時；各 it：9708／5049／3136／611／487／4 ms（最慢 9708 ms 未逾時，可知 30 秒上限已傳進 workerd runner）。`git grep -n -E "testTimeout|hookTimeout|setConfig" -- hono-pickball/vitest.config.ts hono-pickball/test` 恰一筆：`hono-pickball/vitest.config.ts:42:    testTimeout: 30_000,`。`pnpm -r exec tsc --noEmit`、`pnpm --filter ./hono-pickball typecheck` exit 0。diff 只有 D3 的兩行註解與 `testTimeout` 一行。
+  - **審查**（B 組含 §3b，一併審）：Stage 1（sonnet）APPROVED；Stage 2（opus）見 3b.2。
+- [x] 3.3 REFACTOR：檢查註解是否只寫原因、與該檔其他註解風格一致；有改動則 3.2 的驗收重跑並 commit（`refactor:`），無壞味道註記 skipped。
+  - **紀錄**：skipped。註解只寫原因，與該檔既有繁中註解風格一致，不 commit。
 
 ## 3b. 核心套件逾時上限（B 組追加，dev-workflow「核心套件測試的逾時上限與後端一致」）
 
@@ -91,16 +95,20 @@ Depends on: §2
 
 Depends on: §3
 
-- [ ] 3b.1 RED（環境性紅燈，非 TDD）：記錄修改前的實際結果。不改任何檔案、不 commit、**不重跑**。
+- [x] 3b.1 RED（環境性紅燈，非 TDD）：記錄修改前的實際結果。不改任何檔案、不 commit、**不重跑**。
   - 修改前的紀錄沿用 leader 在 1.1 已實跑的那一次 `pnpm --filter ./packages/pickball-core test --run`（外部負載 100%）：`Test Files 1 failed | 12 passed (13)`、`Tests 1 failed | 35 passed (36)`；失敗為 `test/module-boundary.test.ts` 的 it「每個核心模組可在沒有瀏覽器全域的 node 環境載入」，9615 ms，`Error: Test timed out in 5000ms.`。閒置時原本通過（runbook 起點基線 13／36）。
   - **不得為了再看一次紅燈而重跑**（design D8）。
-- [ ] 3b.2 GREEN（環境性紅燈的修正，非 TDD）：依 design D3b，在 `packages/pickball-core/vitest.config.ts` 的 `test` 區塊（`include` 之後）加入兩行註解與 `testTimeout: 30_000,`（2 空白縮排）；該檔既有註解不動，不加 `hookTimeout`。
+  - **紀錄**：照上列沿用，未重跑。
+- [x] 3b.2 GREEN（環境性紅燈的修正，非 TDD）：依 design D3b，在 `packages/pickball-core/vitest.config.ts` 的 `test` 區塊（`include` 之後）加入兩行註解與 `testTimeout: 30_000,`（2 空白縮排）；該檔既有註解不動，不加 `hookTimeout`。
   - 驗收：
     - 「核心套件單元測試全數通過」：`pnpm --filter ./packages/pickball-core test --run` 為 13 檔／36 測試全過，記錄該 it 的耗時與當下 CPU 負載。
     - 「核心套件的逾時上限只在設定層設定一次」：`git grep -n -E "testTimeout|hookTimeout|setConfig" -- packages/pickball-core/vitest.config.ts packages/pickball-core/test` 恰一筆。
     - `pnpm --filter ./packages/pickball-core typecheck` 與 `pnpm -r exec tsc --noEmit` exit 0。
   - commit（`test:`）。
-- [ ] 3b.3 REFACTOR：檢查註解是否只寫原因、與該檔既有註解及後端（design D3）的兩行風格一致；有改動則 3b.2 的驗收重跑並 commit（`refactor:`），無壞味道註記 skipped。
+  - **紀錄**：commit `2605ed9b`。`pnpm --filter ./packages/pickball-core test --run --reporter=verbose`（跑前跑後 CPU 100%、video-studio 25 個）：`Test Files 13 passed (13)`、`Tests 36 passed (36)`，Duration 14.38s；「每個核心模組可在沒有瀏覽器全域的 node 環境載入」2023 ms（修改前 9615 ms）；最慢 it 為 `import-limits.test.ts`「checkAppendLimits 三段各自恰為上限時通過……」2866 ms。`git grep` 恰一筆：`packages/pickball-core/vitest.config.ts:10:    testTimeout: 30_000,`。core typecheck、`pnpm -r exec tsc --noEmit` exit 0；`--list` 1144／53。diff 只有 D3b 的兩行註解與 `testTimeout` 一行。
+  - **審查**：Stage 1（sonnet）APPROVED；Stage 2（opus）APPROVED，無 blocking／non-blocking 項目（另確認 pool 的 dist 無 testTimeout／hookTimeout、vitest 預設以 `??=` 套用，設定可覆寫）。
+- [x] 3b.3 REFACTOR：檢查註解是否只寫原因、與該檔既有註解及後端（design D3）的兩行風格一致；有改動則 3b.2 的驗收重跑並 commit（`refactor:`），無壞味道註記 skipped。
+  - **紀錄**：skipped。既有檔頭註解未動，新增兩行與後端 D3 風格一致，不 commit。
 
 ## 4. 換行設定與文件（C 組）
 
