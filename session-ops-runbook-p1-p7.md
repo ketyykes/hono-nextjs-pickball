@@ -58,7 +58,7 @@
    - P5：連續多次球聚後，新加入與晚到的人不會連續多輪無法上場；可開新球聚。
    - P6：貼上接龍文字可一次完成點名。
    - P7：未登入的手機開啟分享連結可看到本輪對戰，主持人產生新一輪後看板在一個輪詢週期內更新；撤銷後連結失效。
-5. 不變條件：未觸及的頁面中英文可見文字逐字不變；P1～P6 無新相依（`git diff <起點> -- pnpm-lock.yaml '**/package.json'` 只有 P4 的 script 一行）。P7 若需新相依（例如 QR code 產生）須在 design 列出並說明為何不自繪。
+5. 不變條件：未觸及的頁面中英文可見文字逐字不變；P1～P6 無新相依（`git diff <起點> -- pnpm-lock.yaml '**/package.json'` 只有 P4 的兩行 script：`preflight` 與 `test:scripts`；2026-12-10 coordinator 依 P4 propose 結果由一行更正為兩行）。P7 若需新相依（例如 QR code 產生）須在 design 列出並說明為何不自繪。
 
 起點基線（2026-12-10 於 `main@3ce367f0` 實測，Windows、LF 取出後）：tsc 三段 exit 0；lint 0 errors／3 warnings；
 核心 13 檔／36 測試全過；**前端 259 檔／1620 測試，1 個失敗**；**後端 29 檔／244 測試，3～6 個逾時失敗（每次數量不同）**；
@@ -192,9 +192,29 @@ E2E 在 Windows 上尚未跑過，P0 的 gate 即為 E2E 基線。
 - 預估：前端＋2 檔／＋11 it；E2E ＋1 檔／＋3 test（`--list` 1144→1159）；既有測試檔零修改；無新相依、無新文案。
 - 真機驗收（iPhone Safari、Android Chrome）列為使用者手動驗收，不擋合併（tasks 6.10）。
 
+### P0 `windows-test-compat`（propose 完成，待機器負載下降後 apply）
+
+- 2026-12-10 由 opus agent（effort high）propose，coordinator 審過 delta spec 後 commit `83dc8e67`。delta 只動 `dev-workflow`，ADDED 4 條 Requirement／9 個 Scenario。
+- 範圍：修改 `nextjs-pickball/components/guide/client-data-imports.test.ts`（路徑正規化）、`hono-pickball/vitest.config.ts`（`testTimeout: 30_000`）、root `CLAUDE.md`、`hono-pickball/CLAUDE.md`；新增 root `.gitattributes`。產品程式零修改。
+- 盤點結論：其餘 17 個匯入 `node:path` 的測試檔都不需要改。`core.autocrlf=true` 來自 Git for Windows 的系統層設定（`C:/Program Files/Git/etc/gitconfig`），不是使用者的 global。
+- TDD 標註：§2、§3 為「環境性紅燈的修正（非 TDD）」，§4 為「不適用 TDD」。後端全套在驗收段連跑兩次。
+
+### P4 `preflight-script`（propose 完成，待 P0～P3 後 apply）
+
+- 2026-12-10 由 opus agent（effort high）propose，coordinator 抽查 delta spec 後 commit。delta 只動 `dev-workflow`，ADDED 5 條 Requirement／23 個 Scenario，無 MODIFIED。
+- 設計：root `scripts/preflight.mjs`（進入點）、`preflight-process.mjs`（spawn、fetch、依 PID 收掉 process tree）、`preflight-lib.mjs`（純邏輯）；選項只有 `--full` 與 `--help`；結束碼 0／1／2／130。純邏輯以 Node 內建 `node:test` 測試（3 檔 19 個 it），新增 root script `test:scripts`，不串進 `pnpm test`、不新增相依。有一個 it 會讀 README 與腳本步驟逐字比對。
+- coordinator 裁定：`package.json` 多兩行 script（已更正「整批完成判準」第 5 點）；其餘 Open Questions 列入「後續候選」。
+- tasks 7.4 的 `pnpm preflight --full` 由 coordinator 於合併前執行一次，兼作該棒的全瀏覽器 gate。
+
+### 環境紀錄（2026-12-10）
+
+- 本機首次設定：建立 `hono-pickball/.dev.vars`（gitignore 內，`BETTER_AUTH_SECRET` 與測試帳號密碼為隨機產生）、`pnpm --filter ./hono-pickball db:migrate:local`（0000～0004）、`db:seed:local`、`playwright install chromium firefox webkit`。
+- E2E 第一次嘗試（chromium）在 `config.webServer` 等待 120 秒逾時：當時另一個專案 `video-studio` 的 Remotion 算圖佔滿 CPU（數十個 process、100%），後端 `/api/health` 回應要 5～45 秒。非本 repo 的 process 依硬規則 7 不處理；重負載工作暫緩到負載下降。Windows 上的 E2E 基線尚未取得。
+
 ## 後續候選（不在本批範圍）
 
 - 點子盤點其餘 13 項（語音播報、比分更正、規劃試算器、搭檔偏好、評分走勢與拍檔分析、戰報圖、藍牙翻頁器計分、賽後得分走勢、錄影精華標記、唱報練習器、帳號刪除與隱私權頁、後端公開網址收斂、演算法與評分模型健檢）。
+- P4 propose 發現、不在 P4 範圍內處理的三項（P4 design Open Questions）：① README 清單第 2 步 `pnpm -r exec tsc --noEmit` 不含 `hono-pickball/test` 與核心 `test/` 的型別，preflight 照 README 執行、未自行加步驟；② README 第 7 步 curl 範例重複寫了 `-o /dev/null`；③ README 常用指令表 `pnpm test:e2e` 寫「5 個 browser project＋user-data」，實際共 8 個 project。另：root `pnpm test` 不串接 `test:scripts`（工具腳本測試要另外跑），是否要串由使用者決定。
 - Node 版本與專案要求不符（教訓 35）：是否要讓 pnpm 也跑在 22.22.2，由使用者決定。
 - 同休息次數時「評分高者優先」的 tie-break 是否對新手不利（D1 第 ③ 點）。
 - 看板以 Durable Objects 推播取代輪詢（D3）。
@@ -207,4 +227,5 @@ E2E 在 Windows 上尚未跑過，P0 的 gate 即為 E2E 基線。
 33. **Windows 上先確認換行符號**（2026-12-10）：全域 `core.autocrlf=true` 會把檔案取出成 CRLF，讀原始碼的守門測試（剝註解的 regex 等）會失敗。本機已設 `git config core.autocrlf false`、`core.eol lf` 並重新取出（`git ls-files --eol` 應全為 `i/lf w/lf`）。不得改回。P0 會以 `.gitattributes` 固定。
 34. **Windows 上 pnpm 指令一律在 repo 內執行**（2026-12-10，P2 propose 發現）：在 repo 外的 cwd 執行 `pnpm --dir …`，corepack 會換成 pnpm 12.9.1 並以 `ERR_PNPM_BAD_PM_VERSION` 失敗。每個指令以 `cd C:/Users/user/Desktop/project/hono-nextjs-pickball && …` 開頭。
 35. **pnpm 實際跑在 Node v24.15.0**（2026-12-10）：專案要求 22.22.2，pnpm 印 `Unsupported engine` 警告（`node -v` 在 Git Bash 顯示 22.22.2，兩者不同）。目前未見實際問題，只記錄；若出現無法解釋的行為差異，先懷疑這裡。
+37. **重負載指令前先看 CPU**（2026-12-10）：這台機器會同時跑別的專案（實測 `video-studio` 的 Remotion 算圖）。CPU 滿載時 Playwright 的 webServer 會等到逾時、單檔 vitest 也要 1 分鐘。跑重負載前以 PowerShell 確認：`(Get-CimInstance Win32_Processor | Measure-Object LoadPercentage -Average).Average` 與非本 repo 的重負載 process 數；負載高就等，不殺別人的 process。
 36. **這台機器比原本的 Mac 慢很多**（i5-8300H 四核）：前端全套單元測試約 4～5 分鐘，後端 workerd 測試有逾時風險。重負載指令一次只跑一個；subagent 在跑時 coordinator 不同時跑全套測試，否則逾時數量會增加而誤判。
