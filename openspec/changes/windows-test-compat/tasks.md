@@ -2,7 +2,7 @@
 
 > **TDD 分層（design D8）——本 change 沒有 TDD 的 RED**：
 > - **環境性紅燈的修正（非 TDD）**：§2 前端路徑、§3 後端逾時、§3b 核心套件逾時（apply 1.1 後經 coordinator 裁定納入）、§4b E2E 子程序（5.8 gate 後經 coordinator 裁定納入）。失敗早已存在，是 Windows 環境造成的；修的是既有測試與測試設定本身。task 沿用 `RED`／`GREEN` 前綴只為了讓 apply 解析勾選：`RED` 一律指「實跑並記錄修改前的實際結果」，`GREEN` 一律指「修改並記錄修改後的通過數字」。**不得把它們稱為 TDD 的紅燈／綠燈。**
-> - **不適用 TDD**：§4 的 `.gitattributes` 與文件。
+> - **不適用 TDD**：§4 的 `.gitattributes` 與文件，以及 §4c 的文件。
 > - **SHALL NOT 以暫改斷言、縮短逾時、改回 CRLF、暫時改實作再改回等 mutation 方式製造或宣稱紅燈。** 單檔重跑若沒有重現逾時，照實記錄，不得為了看到紅燈而反覆重跑。
 >
 > **逐 task 一個 commit**：§2、§3 用 `test:`，§4b 的程式用 `fix:`，`.gitattributes` 用 `chore:`，文件用 `docs:`，紀錄用 `chore:`；REFACTOR 為 skipped 時不 commit。commit 不加任何 footer。
@@ -193,9 +193,17 @@ Depends on: §4
     - 冒煙 2（19:54:03）：`[user-data] › tests\e2e\user-data\scoreboard-sync.spec.ts:150:6 › /scoreboard 雲端同步 › 清空使用者資料後仍為登入態且雲端為初始比分`，`1 passed (13.4s)`，exit 0（15 秒）。
     - 兩個冒煙都沒有因其他原因失敗的 test。
 
+## 4c. E2E 注意事項文件（E 組，5.8 gate 結果入帳時經 coordinator 裁定納入；dev-workflow「Windows 上執行 E2E 的注意事項記載於 CLAUDE.md」）
+
+Depends on: §4b
+
+- [ ] 4c.1 不適用 TDD（文件）：root `CLAUDE.md`「Windows 開發機」在第六點之後追加第七點「E2E」（design D7 第七點草稿、D11），只寫已驗證的事實，其餘段落一字不動；不改 `playwright.config.ts`、spec 檔與產品程式。
+  - 驗收「CLAUDE.md 記載 Windows 上執行 E2E 的注意事項」：Reviewer 逐項核對五項；`git grep -n -E "workers=2|mobile-safari|PLAYWRIGHT_HTML_OPEN=never|\.next" -- CLAUDE.md` 四個字樣皆有命中；該 commit 的 diff 只有「Windows 開發機」條目內新增的這一點（不超過約 12 行）。
+  - commit（`docs:`），經 E 組 Stage 1（sonnet）、Stage 2（opus）審查。
+
 ## 5. 驗收
 
-Depends on: §4、§4b
+Depends on: §4、§4b、§4c
 
 - [x] 5.1 驗收（指令）：`pnpm -r exec tsc --noEmit`、`pnpm --filter ./hono-pickball typecheck`、`pnpm --filter ./packages/pickball-core typecheck` 皆 exit 0；`pnpm lint` 的 errors／warnings 與 1.1 相同。
   - **紀錄**（HEAD `e872d21f`，CPU 100%）：`pnpm -r exec tsc --noEmit` exit 0（51 秒）；hono typecheck exit 0（85 秒）；core typecheck exit 0（40 秒）；`pnpm lint` exit 0，0 errors／3 warnings（與 1.1 相同三處），306 秒。
@@ -294,6 +302,6 @@ Depends on: §4、§4b
 - [ ] 5.10 合併封存（coordinator）：
   - `--no-ff` 合併後 archive。
   - 封存後 `DO_NOT_TRACK=1 openspec validate --specs --strict` 為 0 ERROR，WARNING 不多於封存前（起點 150）。
-  - `openspec/specs/dev-workflow/spec.md` 以 root `CLAUDE.md` 的 python 計數法回報「無重複」；Requirement 數＝封存前主 spec 的實測值＋本 delta 的 ADDED 條數，Scenario 數＝封存前主 spec 的實測值＋本 delta 的 ADDED Scenario 數。verify 第 1 輪時主 spec 為 27／71、本 delta 為 5／11，預期 32／82；5.8 gate 後本 delta 為 ADDED 6 條／14 個 Scenario 加 MODIFIED 1 條（MODIFIED 不改變條數與 Scenario 數），預期 33／85（propose 時在 scratchpad 複本模擬為 31／80，當時 delta 為 4／9，之後加入核心套件一條）。若其他含 `dev-workflow` delta 的 change（目前有 `live-board-share`、`preflight-script`）先封存，基數以封存當時的實測為準。
+  - `openspec/specs/dev-workflow/spec.md` 以 root `CLAUDE.md` 的 python 計數法回報「無重複」；Requirement 數＝封存前主 spec 的實測值＋本 delta 的 ADDED 條數，Scenario 數＝封存前主 spec 的實測值＋本 delta 的 ADDED Scenario 數。verify 第 1 輪時主 spec 為 27／71、本 delta 為 5／11，預期 32／82；5.8 gate 後本 delta 為 ADDED 6 條／14 個 Scenario 加 MODIFIED 1 條（MODIFIED 不改變條數與 Scenario 數），預期 33／85（propose 時在 scratchpad 複本模擬為 31／80，當時 delta 為 4／9，之後加入核心套件一條）；5.8 gate 結果入帳後本 delta 為 ADDED 7 條／15 個 Scenario 加 MODIFIED 1 條，預期 **34／86**（scratchpad 複本實測，見 5.7）。若其他含 `dev-workflow` delta 的 change（目前有 `live-board-share`、`preflight-script`）先封存，基數以封存當時的實測為準。
   - 本 change 無新增翻譯用語，術語表不追加。
   - runbook「起點基線」回填 P0 合併後的數字（前端、後端、核心、`--list`、E2E 各 project），並更新「狀態快照」與「各棒紀錄」後 commit。

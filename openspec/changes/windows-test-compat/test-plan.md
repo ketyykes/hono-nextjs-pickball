@@ -2,7 +2,7 @@
 
 > **本 change 沒有 TDD 的 RED**（design D8）。各項改動的性質如下：
 > - **環境性紅燈的修正（非 TDD）**：`client-data-imports.test.ts`、後端逾時與核心套件逾時（後者為 apply 1.1 後經 coordinator 裁定納入），以及 E2E 子程序的啟動方式（5.8 gate 後經 coordinator 裁定納入，design D10）。這四項的失敗早已存在，是 Windows 環境造成的；修的是既有測試與測試設定本身，沒有產品行為可以先寫失敗測試。
-> - **不適用 TDD**：`.gitattributes` 與文件（root、`hono-pickball`、`packages/pickball-core` 三份 `CLAUDE.md`；最後一份為 verify 第 1 輪 S4 納入）。
+> - **不適用 TDD**：`.gitattributes` 與文件（root、`hono-pickball`、`packages/pickball-core` 三份 `CLAUDE.md`；最後一份為 verify 第 1 輪 S4 納入；root 的「E2E」一點為 5.8 gate 結果入帳時納入）。
 >
 > 下表的「測試」都是**既有**測試（名稱一字不改），或可重現的指令驗收。**不新增任何測試，不新增 E2E。**
 >
@@ -65,6 +65,12 @@
 | 指令驗收：子程序不經 pnpm 與 shell | 子程序不經 pnpm 與 shell 啟動 | `git grep -n -E '"pnpm"\|shell:\|execSync\(' -- hono-pickball/scripts nextjs-pickball/tests/e2e/helpers` → 無輸出 | regression guard：防止日後改回 `execFileSync("pnpm")` | integration |
 | 指令驗收：seed 指令直接執行 | （既有 `auth`「seed 腳本只寫本機 D1」與 `dev-workflow`「seed 指令可在本機建立可登入的測試帳號」的指令部分） | `pnpm --filter ./hono-pickball db:migrate:local`、`pnpm --filter ./hono-pickball db:seed:local` 各一次 → exit 0 | regression guard：seed 腳本改了子程序的啟動方式 | integration |
 | `hono-pickball/test/seed-test-account.test.ts`（既有，名稱與斷言不動） | （既有 `auth` 的三個 seed Scenario） | `pnpm --filter ./hono-pickball test --run test/seed-test-account.test.ts` → 全過 | regression guard：只涵蓋 SQL 產生，不涵蓋子程序 | unit |
+
+### Requirement: Windows 上執行 E2E 的注意事項記載於 CLAUDE.md（5.8 gate 結果入帳時新增）
+
+| Test name | Scenario | Assertion | Why first | Tier |
+|-----------|----------|-----------|-----------|------|
+| 文件核對：root `CLAUDE.md` 的「E2E」一點 | CLAUDE.md 記載 Windows 上執行 E2E 的注意事項 | root `CLAUDE.md`「Windows 開發機」有「E2E」一點，含五項：`--workers=2`（firefox 96 failed → 0 failed）；Windows 版 WebKit 的 renderer crash，5 個已知失敗以檔名與行號列出（`webkit`、`mobile-safari`），註明不是產品錯誤、macOS 不受影響、不得為此改產品或測試；`next dev` 在請求不存在網址後持續吃 CPU（是否只發生在 Windows 尚未驗證）、這類測試排到最後、強制結束後重啟前清 `.next`；`PLAYWRIGHT_HTML_OPEN=never`；seed 偶發 `fetch failed` 重跑即可。數字與 tasks 5.8 紀錄一致；不含 Google Fonts 500。`git grep -n -E "workers=2\|mobile-safari\|PLAYWRIGHT_HTML_OPEN=never\|\.next" -- CLAUDE.md` 四個字樣皆有命中；該 commit 的 diff 只有「Windows 開發機」條目內新增的這一點 | 不適用 TDD（文件） | integration |
 
 ### Requirement: E2E 登入夾具（MODIFIED，5.8 gate 後）
 

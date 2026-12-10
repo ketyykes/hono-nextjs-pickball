@@ -9,7 +9,7 @@ subagents and assign models.
 
 `subagent-driven`
 
-各組實作**依序**派工（群組之間序列，不並行），每組一個全新 Implementer（D 組為 5.8 gate 後追加）：
+各組實作**依序**派工（群組之間序列，不並行），每組一個全新 Implementer（D 組為 5.8 gate 後、E 組為 5.8 gate 結果入帳時追加）：
 
 | 組 | tasks | 內容 | 範圍（只可新增或修改這些檔） |
 |---|---|---|---|
@@ -17,6 +17,7 @@ subagents and assign models.
 | B | §3、§3b | 後端與核心套件 vitest 逾時上限（環境性紅燈的修正，非 TDD；§3b 為 apply 1.1 後經 coordinator 裁定納入） | 修改 `hono-pickball/vitest.config.ts`、`packages/pickball-core/vitest.config.ts` |
 | C | §4 | `.gitattributes` 與文件（不適用 TDD） | 新增 `.gitattributes`；修改 `CLAUDE.md`、`hono-pickball/CLAUDE.md`（只動 design D7 指定的兩處）；verify 第 1 輪 S4 後另加 `packages/pickball-core/CLAUDE.md`（D7 第 3 項） |
 | D | §4b（另含 4.4） | E2E 子程序的啟動方式（環境性紅燈的修正，非 TDD；5.8 gate 後經 coordinator 裁定納入）與文件 | 修改 `hono-pickball/scripts/seed-test-account.ts`、`nextjs-pickball/tests/e2e/helpers/test-account.ts`、`nextjs-pickball/tests/e2e/helpers/user-data.ts`（design D10）；root `CLAUDE.md` 第六點與 `packages/pickball-core/CLAUDE.md` 句尾（D7） |
+| E | §4c | root `CLAUDE.md` 的 E2E 注意事項（不適用 TDD；5.8 gate 結果入帳時經 coordinator 裁定納入，design D11） | 修改 `CLAUDE.md`（只在「Windows 開發機」第六點之後新增 design D7 的第七點「E2E」）；不改 `playwright.config.ts`、spec 檔與產品程式 |
 
 依序的理由：C 組的文件要引用 A 組的寫法與 B 組的取值。
 
@@ -28,7 +29,7 @@ subagents and assign models.
 
 其他約束：
 - **不用 git worktree**：在主 repo 的 `change/windows-test-compat` 分支進行（environment.md）。
-- **沒有 TDD 的 RED**（design D8）：A、B、D 組（D 組的子程序修正）是「環境性紅燈的修正（非 TDD）」，C 組與 D 組的文件「不適用 TDD」。**不得偽造紅燈。**
+- **沒有 TDD 的 RED**（design D8）：A、B、D 組（D 組的子程序修正）是「環境性紅燈的修正（非 TDD）」，C 組、D 組的文件與 E 組「不適用 TDD」。**不得偽造紅燈。**
 - **實作期間不執行 E2E**：任何角色都不跑 `playwright test`（`--list` 除外）。唯一例外是 tasks 4b.6 的兩個冒煙，由 leader 執行（coordinator 授權）。
 
 ## Per-task contract
@@ -40,15 +41,18 @@ subagent 不繼承主對話 context。派工時 MUST **逐字貼進 prompt**：
    - A：「單元測試不依賴作業系統的路徑分隔符」表。
    - B：「後端測試的逾時上限須涵蓋較慢的開發機」表與「核心套件測試的逾時上限與後端一致」表。
    - C：「repo 內的文字檔一律以 LF 取出」中「加入 .gitattributes 不改動既有檔案」一列，以及「Windows 開發環境的注意事項記載於 CLAUDE.md」表。
+   - E：「Windows 上執行 E2E 的注意事項記載於 CLAUDE.md」表。
 3. **相關 spec 片段**（`openspec/changes/windows-test-compat/specs/dev-workflow/spec.md`）：
    - A：「單元測試不依賴作業系統的路徑分隔符」全文。
    - B：「後端測試的逾時上限須涵蓋較慢的開發機」與「核心套件測試的逾時上限與後端一致」全文。
    - C：「repo 內的文字檔一律以 LF 取出」與「Windows 開發環境的注意事項記載於 CLAUDE.md」全文。
+   - E：「Windows 上執行 E2E 的注意事項記載於 CLAUDE.md」全文。
 4. **相關 design 片段**：
    - 共同：Context 表、Goals、Non-Goals、Decision D8、「既有測試檔變動清單」、「其他改動檔」、Risks 全文。
    - A：Decision D1、D2。
    - B：Decision D3、D3b、D4。
    - C：Decision D5、D6、D7（D7 的兩段文件草稿逐字貼上）。
+   - E：Context 第 14～17 列、Decision D7 的第七點草稿、D11。
 5. **既有介面**（指定以 Read 讀完的絕對路徑）：
    - A：
      - `C:/Users/user/Desktop/project/hono-nextjs-pickball/nextjs-pickball/components/guide/client-data-imports.test.ts`（全檔）
@@ -144,6 +148,7 @@ n. 派出 subagent 之後，leader 不可結束回合。脈絡將盡時，就在
   - [ ] A：修改前、後單檔實跑紀錄齊全（前 `1 failed`、後 `1 passed`）；`git diff main -- nextjs-pickball/components/guide/client-data-imports.test.ts` 只有 design D1 的三處（匯入、新函式、兩個呼叫點）
   - [ ] B：修改前單檔實跑紀錄（照實）與修改後單檔 passed；`git diff main -- hono-pickball/vitest.config.ts` 只有 `testTimeout` 一行加兩行註解；test-plan「逾時上限只在設定層設定一次」的 `git grep` 恰一筆；§3b：修改後核心套件 13／36 全過，`git diff main -- packages/pickball-core/vitest.config.ts` 只有 `testTimeout` 一行加兩行註解，test-plan「核心套件的逾時上限只在設定層設定一次」的 `git grep` 恰一筆
   - [ ] C：`.gitattributes` 與 design D5 逐字相同、LF 結尾；renormalize 後 porcelain 恰為 `A  .gitattributes`；`git diff main -- CLAUDE.md hono-pickball/CLAUDE.md packages/pickball-core/CLAUDE.md` 只有 D7 指定的三處新增（第三處為 verify 第 1 輪 S4 納入）
+  - [ ] E：`git diff` 只有 root `CLAUDE.md`「Windows 開發機」第六點之後新增的「E2E」一點，與 D7 草稿相同、不超過約 12 行；test-plan 的 `git grep` 四個字樣皆命中
   - [ ] D：三處皆為 `execFileSync(process.execPath, …)`，`cwd` 為後端目錄、`stdio` 與錯誤處理不變；`git grep -n -E '"pnpm"|shell:|execSync\(' -- hono-pickball/scripts nextjs-pickball/tests/e2e/helpers` 無輸出；`package.json`、`playwright.config.ts`、spec 檔未改
   - [ ] tsc exit 0；前端改動檔 ESLint 0 errors；`--list` 為 1144／53
 
@@ -157,6 +162,7 @@ n. 派出 subagent 之後，leader 不可結束回合。脈絡將盡時，就在
   - [ ] 標註誠實：沒有把修改前的失敗稱為 TDD 的 RED，沒有 mutation 偽造；B 組單檔未重現逾時時照實記錄
   - [ ] 沒有做 spec 沒要求的事：沒有改其他測試檔、沒有加 `hookTimeout`、沒有逐檔 `vi.setConfig`、沒有共用 helper、沒有改 git 設定、沒有改 `AGENTS.md` 或 README
   - [ ] A 組：期望值字面量、it 名稱、斷言不變
+  - [ ] E 組：「E2E」一點的五項逐項對照 delta「Windows 上執行 E2E 的注意事項記載於 CLAUDE.md」；數字（4 workers、96 failed → 0 failed、5 個測試的檔名與行號、8 個 i18n 測試、約 20 次 1 次）與 design Context 第 14～17 列一致；沒有寫進 Google Fonts 500 或未驗證的推測
   - [ ] D 組：三處的參數與 design D10 表逐項相同；delta MODIFIED「E2E 登入夾具」與主 spec 現行全文只差那一句；ADDED 子程序那一條與實作一致
   - [ ] C 組：三份 `CLAUDE.md`（第三份 `packages/pickball-core/CLAUDE.md` 為 verify 第 1 輪 S4 納入）的六點（第五點 `bad port` 為 5.3 後追加；第六點子程序屬 D 組，5.8 gate 後追加）與逾時規則逐點對照 delta「Windows 開發環境的注意事項記載於 CLAUDE.md」；數字（5.3 秒、約 6 分鐘、30 秒、12.9.1）與 design Context 一致；文件內的重新取出步驟與 5.6 實測的指令相同（5.6 在 C 組之後執行，Final Reviewer 複核）
 - **SHALL NOT**：評論命名與結構。
@@ -183,7 +189,7 @@ n. 派出 subagent 之後，leader 不可結束回合。脈絡將盡時，就在
   - [ ] `git diff main...HEAD --stat` ⊆ proposal Impact 的 10 檔加本 change 的 openspec 目錄；主 spec、schemas、`docs/`、runbook、lockfile、`package.json`、其他 vitest／playwright 設定、`AGENTS.md`、README、產品程式碼都沒有改動
   - [ ] 各組彼此一致：`CLAUDE.md` 描述的寫法（`split(sep).join("/")`）、數值（30 秒，後端與核心）與重新取出步驟，分別與 A 組實作、B 組兩個設定、5.6 實測指令相同
   - [ ] 5.2～5.4 的數字：前端 259／1620 全過、後端兩次 29／244 全過、核心 13／36；`--list` 1144／53
-  - [ ] delta spec 與實作一致；ADDED 六條本文皆 ≤ 500 字（MODIFIED「E2E 登入夾具」除外，design D9）；MODIFIED 與主 spec 只差一句；tasks 的「環境性紅燈的修正（非 TDD）」「不適用 TDD」標註與紀錄一致，沒有 RED／GREEN 的 TDD 宣稱
+  - [ ] delta spec 與實作一致；ADDED 七條本文皆 ≤ 500 字（MODIFIED「E2E 登入夾具」除外，design D9）；MODIFIED 與主 spec 只差一句；tasks 的「環境性紅燈的修正（非 TDD）」「不適用 TDD」標註與紀錄一致，沒有 RED／GREEN 的 TDD 宣稱
 - **SHALL NOT**：重審單一 task 細節。
 
 ## Escalation
