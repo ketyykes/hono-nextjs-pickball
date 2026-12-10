@@ -138,17 +138,23 @@ Depends on: §3b
 
 Depends on: §4
 
-- [ ] 5.1 驗收（指令）：`pnpm -r exec tsc --noEmit`、`pnpm --filter ./hono-pickball typecheck`、`pnpm --filter ./packages/pickball-core typecheck` 皆 exit 0；`pnpm lint` 的 errors／warnings 與 1.1 相同。
-- [ ] 5.2 驗收（指令，regression guard）：「前端單元測試在 Windows 上全數通過」。
+- [x] 5.1 驗收（指令）：`pnpm -r exec tsc --noEmit`、`pnpm --filter ./hono-pickball typecheck`、`pnpm --filter ./packages/pickball-core typecheck` 皆 exit 0；`pnpm lint` 的 errors／warnings 與 1.1 相同。
+  - **紀錄**（HEAD `e872d21f`，CPU 100%）：`pnpm -r exec tsc --noEmit` exit 0（51 秒）；hono typecheck exit 0（85 秒）；core typecheck exit 0（40 秒）；`pnpm lint` exit 0，0 errors／3 warnings（與 1.1 相同三處），306 秒。
+- [x] 5.2 驗收（指令，regression guard）：「前端單元測試在 Windows 上全數通過」。
   - 確認沒有其他重負載正在執行，然後 `pnpm --filter ./nextjs-pickball test --run`。
   - 預期 **259 檔／1620 測試全過**，0 failed（修改前為 1 failed）。記錄 Duration。
   - 出現失敗時停下回報（前端 vitest 設定不在授權範圍），並區分是 vitest 的 `Test timed out in 5000ms`、testing-library 的 `waitFor`／`findBy` 逾時，還是其他原因，附檔名、it 名稱與耗時。
+  - **紀錄**：本 repo 無其他重負載；跑前 CPU 100%、video-studio process 25 個（18:41:48），跑後 100%、25 個（18:48:55）。`Test Files 259 passed (259)`、`Tests 1620 passed (1620)`，0 failed，Duration 411.46s（指令總耗時 424 秒）。
 - [ ] 5.3 驗收（指令，環境性紅燈的修正）：「後端單元測試在較慢的開發機上連跑兩次全數通過」。
   - 確認沒有其他重負載正在執行，然後以 `pnpm test:api --run --reporter=verbose` **前景連跑兩次**（第一次結束後才開始第二次）。
   - 預期兩次皆 **29 檔／244 測試全過**，沒有 `Test timed out`。
   - 每次記錄 Duration、最慢 it 的檔名、it 名稱與耗時、超過 5 秒的 it 數。
   - 任一次失敗，或最慢 it 超過 15 秒：停下回報 coordinator（execution-plan Escalation）。
   - **coordinator 2026-12-10 裁定（本次適用）**：「最慢 it 超過 15 秒就停」的門檻以「沒有其他負載的機器」為前提（Scenario 的 GIVEN）。本次外部負載 100%，不符合該前提，所以本次改為：**兩次皆 0 failed 即可繼續，最慢 it 超過 15 秒只需照實記錄數字與當下 CPU 負載**，不必停下。任何一次有 failed 仍然停下回報。delta 中該 Scenario 的 GIVEN 不改。
+  - **紀錄（未通過，停下回報 coordinator，本 task 不勾）**：本 repo 無其他重負載；HEAD `e872d21f`。
+    - 第一次：跑前 CPU 100%、video-studio 25 個（18:49:09），跑後 100%、25 個（18:54:23）。`Test Files 29 passed (29)`、`Tests 244 passed (244)`，無 `Test timed out`，Duration 299.83s（指令 311 秒），exit 0。最慢 it：`test/expected-user-guard.test.ts`「每條使用者資料路由在預期帳號與 session 不符時皆回 401 ACCOUNT_MISMATCH 且資料不變」10288 ms；超過 5 秒的 it 2 個（另一個為同檔「缺少或空白的預期帳號標頭……」5371 ms）；超過 15 秒 0 個。
+    - 第二次：跑前 CPU 100%、video-studio 25 個（18:54:29），跑後 100%、25 個（19:00:07）。**exit 1**：`Test Files 28 passed (28)`、`Tests 242 passed (242)`、`Errors 1 error`，Duration 307.42s（指令 330 秒）。失敗原文為 `Error: [vitest-pool]: Failed to start cloudflare-pool worker for test files …/hono-pickball/test/auth-google.test.ts.`，`Caused by: TypeError: fetch failed`，`Caused by: Error: bad port`（undici `lib/web/fetch/response.js` `makeNetworkError`）。`auth-google.test.ts`（2 個 it）整檔沒有執行，所以少 1 檔／2 測試；**不是 `Test timed out`**，已執行的 242 個 it 全過。最慢 it：同上 it 13484 ms；超過 5 秒 1 個；超過 15 秒 0 個。
+    - leader 判讀（未驗證，供 coordinator 裁定）：`bad port` 是 undici 依 Fetch 規範拒絕連往封鎖清單埠號（`lib/web/fetch/constants.js` 的 `badPorts`）時的錯誤；推測 pool 啟動 workerd 時拿到的隨機埠號落在該清單，屬與本 change 無關的偶發。依規則未重跑、未改設定，停下回報。
 - [ ] 5.4 驗收（指令）：`pnpm --filter ./packages/pickball-core test --run` 為 13 檔／36 測試全過（1.1 在外部負載 100% 時為 1 failed；§3b 修改後預期全過）。
 - [ ] 5.5 驗收（指令）：依 test-plan「指令驗收」表的「範圍」「產品零變動」「禁改路徑」「E2E 載入」四列逐列執行並記錄。
   - `git diff main --stat` 恰為 proposal Impact 的 6 檔（含 `packages/pickball-core/vitest.config.ts`）加本 change 的 openspec 目錄。
