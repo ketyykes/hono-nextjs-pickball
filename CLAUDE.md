@@ -180,7 +180,7 @@ environment 等 artifact，apply 階段強制 git worktree 隔離與 subagent �
   - **後端測試較慢**：在四核筆電（i5-8300H）上整套約 6 分鐘，逐路由驗證的單一 it 可超過 5 秒，所以 `hono-pickball/vitest.config.ts` 的 `testTimeout` 為 30 秒；核心套件的模組邊界測試在外部負載下也曾超過 5 秒，`packages/pickball-core/vitest.config.ts` 同為 30 秒。重負載指令一次只跑一個，同時跑會讓逾時增加而誤判
   - **路徑分隔符**：測試以 `node:path` 組出的路徑若要與字面量或 `/` 前綴比對，先以 `split(sep).join("/")` 正規化（Windows 以 `\` 分隔）
   - **後端測試偶發 `bad port`**：Windows 的 TCP 動態埠範圍可能含低埠號（本機 `netsh int ipv4 show dynamicport tcp` 為 1024～15000），其中有 undici 依 Fetch 規範封鎖的埠（如 6000、6665～6669、10080）；workerd 分到這類埠時，pool 會報 `Failed to start cloudflare-pool worker … fetch failed … bad port`，該測試檔整檔沒跑、其餘全過，不是逾時。重跑即可，不要因此改測試或逾時設定
-  - **子程序不要以 `pnpm` 為執行檔啟動**：不經 shell 的 `execFileSync("pnpm", …)` 在 Windows 上只會找 `pnpm.exe`（fnm／corepack 只有 `pnpm.CMD`），Volta 的 `pnpm.exe` 又會把自己的目錄從子程序的 PATH 移除，下一層再呼叫就 `spawnSync pnpm ENOENT`。腳本與 E2E helper 一律以 `execFileSync(process.execPath, [<JS 進入點>, …參數])` 執行（wrangler 為 `hono-pickball/node_modules/wrangler/bin/wrangler.js`）；不要改用 `shell: true` 或 `execSync`，Windows 不會跳脫參數，SQL 與路徑會被 shell 解析
+  - **子程序不要以 `pnpm` 為執行檔啟動**：不經 shell 的 `execFileSync("pnpm", …)` 在 Windows 上只會找 `pnpm.exe`（fnm／corepack 只有 `pnpm.CMD`），Volta 的 `pnpm.exe` 又會把自己的目錄從子程序的 PATH 移除，下一層再呼叫就 `spawnSync pnpm ENOENT`。腳本與 E2E helper 一律以 `execFileSync(process.execPath, [<JS 進入點>, …參數])` 執行（wrangler 為 `hono-pickball/node_modules/wrangler/bin/wrangler.js`）；不要改用 `shell: true` 或 `execSync`，Node 只把參數以空白串接後交給 shell、不會跳脫，SQL 與路徑會被 shell 解析
 
 ## Workspace 細節
 
