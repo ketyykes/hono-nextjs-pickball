@@ -387,7 +387,8 @@ Depends on: §4、§4b、§4c
     - verify 未獨立驗證、照 coordinator 的實測紀錄引用的項目：WebKit crash 的獨立腳本查證；`next dev` 的 CPU／記憶體數字與第一次 chromium 整段的 188 passed／10 failed；seed 偶發的「約 20 次出現 1 次」；封存模擬未實做，只以 python 推算得相同的 34／86。
     - S1 為單行措辭修正，修正後由 coordinator 以 diff 確認，不另跑第 4 輪。
     - 修正後 `DO_NOT_TRACK=1 openspec validate windows-test-compat --strict`：`Change 'windows-test-compat' has issues`，唯一一則仍為 MODIFIED「E2E 登入夾具」本文過長的 WARNING，exit 1，0 ERROR。
-- [ ] 5.10 合併封存（coordinator）：
+- [x] 5.10 合併封存（coordinator）：
+  - **紀錄**（2026-12-10）：`--no-ff` 合併為 `d0f1d88e`（分支 HEAD `519fc537`；合併前在該 HEAD 重跑 `pnpm -r exec tsc --noEmit`、`pnpm --filter ./hono-pickball typecheck`、`pnpm --filter ./packages/pickball-core typecheck` 皆 exit 0）。`DO_NOT_TRACK=1 openspec archive windows-test-compat -y` 回報 `+ 7, ~ 1, - 0, → 0`。封存後 `openspec validate --specs --strict` 為 0 ERROR／150 WARNING（封存前同為 0／150）；`dev-workflow` 以 python 計數法回報無重複，Requirement 34／Scenario 86（封存前 27／71）。runbook 的更新在封存 commit 之後另行 commit。
   - `--no-ff` 合併後 archive。
   - 封存後 `DO_NOT_TRACK=1 openspec validate --specs --strict` 為 0 ERROR，WARNING 不多於封存前（起點 150）。
   - `openspec/specs/dev-workflow/spec.md` 以 root `CLAUDE.md` 的 python 計數法回報「無重複」；Requirement 數＝封存前主 spec 的實測值＋本 delta 的 ADDED 條數，Scenario 數＝封存前主 spec 的實測值＋本 delta 的 ADDED Scenario 數。verify 第 1 輪時主 spec 為 27／71、本 delta 為 5／11，預期 32／82；5.8 gate 後本 delta 為 ADDED 6 條／14 個 Scenario 加 MODIFIED 1 條（MODIFIED 不改變條數與 Scenario 數），預期 33／85（propose 時在 scratchpad 複本模擬為 31／80，當時 delta 為 4／9，之後加入核心套件一條）；5.8 gate 結果入帳後本 delta 為 ADDED 7 條／15 個 Scenario 加 MODIFIED 1 條，預期 **34／86**（scratchpad 複本實測，見 5.7）。若其他含 `dev-workflow` delta 的 change（目前有 `live-board-share`、`preflight-script`）先封存，基數以封存當時的實測為準。
