@@ -179,6 +179,7 @@ environment 等 artifact，apply 階段強制 git worktree 隔離與 subagent �
   - **pnpm 指令一律在 repo 內執行**：在 repo 外的 cwd 執行 `pnpm --dir …`，corepack 會改用 pnpm 12.9.1 並以 `ERR_PNPM_BAD_PM_VERSION` 失敗
   - **後端測試較慢**：在四核筆電（i5-8300H）上整套約 6 分鐘，逐路由驗證的單一 it 可超過 5 秒，所以 `hono-pickball/vitest.config.ts` 的 `testTimeout` 為 30 秒；核心套件的模組邊界測試在外部負載下也曾超過 5 秒，`packages/pickball-core/vitest.config.ts` 同為 30 秒。重負載指令一次只跑一個，同時跑會讓逾時增加而誤判
   - **路徑分隔符**：測試以 `node:path` 組出的路徑若要與字面量或 `/` 前綴比對，先以 `split(sep).join("/")` 正規化（Windows 以 `\` 分隔）
+  - **後端測試偶發 `bad port`**：Windows 的 TCP 動態埠範圍可能含低埠號（本機 `netsh int ipv4 show dynamicport tcp` 為 1024～15000），其中有 undici 依 Fetch 規範封鎖的埠（如 6000、6665～6669、10080）；workerd 分到這類埠時，pool 會報 `Failed to start cloudflare-pool worker … fetch failed … bad port`，該測試檔整檔沒跑、其餘全過，不是逾時。重跑即可，不要因此改測試或逾時設定
 
 ## Workspace 細節
 
