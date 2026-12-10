@@ -181,6 +181,12 @@ environment 等 artifact，apply 階段強制 git worktree 隔離與 subagent �
   - **路徑分隔符**：測試以 `node:path` 組出的路徑若要與字面量或 `/` 前綴比對，先以 `split(sep).join("/")` 正規化（Windows 以 `\` 分隔）
   - **後端測試偶發 `bad port`**：Windows 的 TCP 動態埠範圍可能含低埠號（本機 `netsh int ipv4 show dynamicport tcp` 為 1024～15000），其中有 undici 依 Fetch 規範封鎖的埠（如 6000、6665～6669、10080）；workerd 分到這類埠時，pool 會報 `Failed to start cloudflare-pool worker … fetch failed … bad port`，該測試檔整檔沒跑、其餘全過，不是逾時。重跑即可，不要因此改測試或逾時設定
   - **子程序不要以 `pnpm` 為執行檔啟動**：不經 shell 的 `execFileSync("pnpm", …)` 在 Windows 上只會找 `pnpm.exe`（fnm／corepack 只有 `pnpm.CMD`），Volta 的 `pnpm.exe` 又會把自己的目錄從子程序的 PATH 移除，下一層再呼叫就 `spawnSync pnpm ENOENT`。腳本與 E2E helper 一律以 `execFileSync(process.execPath, [<JS 進入點>, …參數])` 執行（wrangler 為 `hono-pickball/node_modules/wrangler/bin/wrangler.js`）；不要改用 `shell: true` 或 `execSync`，Node 只把參數以空白串接後交給 shell、不會跳脫，SQL 與路徑會被 shell 解析
+  - **E2E**（Playwright）：
+    - **以 `--workers=2` 執行**：預設 workers 為邏輯核心數的一半（i5-8300H 為 4），四核機器還要同時跑 Turbopack dev server 與 wrangler dev，firefox、recording 等會大量逾時；實測 firefox 整段 96 failed → `--workers=2` 時 0 failed，耗時反而由 24m44s 減為 12m00s
+    - **WebKit 已知失敗 10 個**：Playwright 1.60.0 附的 Windows 版 WebKit 在 client 端換頁（`experimental.viewTransition` 的換頁過場）時 renderer 會 crash，`nextjs-pickball/tests/e2e/specs/` 的 `match-stage.spec.ts:168`、`route-view-transition.spec.ts:38`／`:49`／`:79`、`tour.spec.ts:78` 這 5 個測試在 `webkit`、`mobile-safari` 兩個 project 為已知失敗（點擊後 `toHaveURL` 逾時；mobile-safari 的 `tour.spec.ts:78` 偶爾通過）。不是產品錯誤，macOS 不受影響；不要為了讓它們通過而改產品或測試
+    - **請求過不存在的網址後 `next dev` 會持續吃 CPU**：第一次回應不存在的網址（編譯 `nextjs-pickball/app/global-not-found.tsx`）後，即使沒有請求也佔用約一半以上的 CPU、記憶體持續增加，之後的測試會逾時；是否只發生在 Windows 尚未驗證。請求不存在網址的測試排到最後跑：各瀏覽器 project 的「全站 404 頁」，以及 `i18n` 中名稱符合 `404 頁|關閉 JavaScript 時切換鈕仍指向|/en/no-such-page` 的 8 個（先以 `--grep-invert` 排除，最後再以 `--grep` 單獨跑）。強制結束 dev server 後 `.next` 快取可能損壞，重啟前先刪除 `.next`
+    - **非互動執行設 `PLAYWRIGHT_HTML_OPEN=never`**：有失敗時 HTML reporter 會開報告並等待
+    - **globalSetup 的 seed 偶發 `fetch failed`**：`wrangler d1 execute DB --local …` 偶爾以 `fetch failed` 結束、0 個測試執行（約 20 次 globalSetup 出現 1 次），重跑即可
 
 ## Workspace 細節
 
