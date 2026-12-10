@@ -165,3 +165,11 @@
 
 1. **（coordinator 確認）不新增 hook 檔，改用 `lib/` 模組＋元件 effect（D1）**：與 coordinator「新增獨立 hook」的傾向不同，理由是 `hooksInventory.test.ts` 讀主 spec。若 coordinator 偏好 `hooks/useScreenWakeLock.ts`，需同時決定：(a) 授權 apply 期間把主 spec `pickleball-guide-page` 歸屬清單的 scoreboard 那一句加上 `useScreenWakeLock`（前例 `f46b053`），並在 delta 加 MODIFIED「互動行為由三支 hooks 提供且各有 smoke test」；或 (b) 接受 `hooksInventory.test.ts` 紅到封存。propose 建議維持 D1。
 2. **（coordinator 確認）D4 的補充條件**：場次失效或資料等待／載入中以提示取代計分畫面時不持有常亮。若 coordinator 認為應嚴格只看 `status`，需刪 D4、改 delta「計分進行中保持螢幕常亮」本文與 Scenario「提示畫面取代計分畫面時不持有螢幕常亮」、test-plan 與 tasks 3.1 對應的 it。
+
+### apply 1.2 查證結果（2026-12-10，分支起點 `main@b7be1356`）
+
+- ① `git log --oneline 3ce367f0..main` 有 53 個 commit（本 change 的 propose `0ba72c75`、P3～P7 的 propose、P0 `windows-test-compat` 的實作與封存、runbook）。`git diff 3ce367f0 main --stat` 共 85 檔，限於 `.gitattributes`、三個 `CLAUDE.md`、兩個 `vitest.config.ts`、`components/guide/client-data-imports.test.ts`、`hono-pickball/scripts/seed-test-account.ts`、兩個 E2E helper、`openspec/`（其他 change 與 `dev-workflow` 主 spec）、runbook。以 `git diff 3ce367f0 main --stat -- nextjs-pickball/lib/scoreboard nextjs-pickball/components/scoreboard nextjs-pickball/tests/e2e/specs/scoreboard-wake-lock.spec.ts nextjs-pickball/CLAUDE.md nextjs-pickball/hooks openspec/specs/scoreboard/spec.md` 檢查 proposal Impact、`hooks/useRecordingSession*`、`hooks/hooksInventory.test.ts` 與 `scoreboard` 主 spec：**無輸出**，符合
+- ② Context 逐列核對，全部符合：`hooks/useRecordingSession.ts` 第 84 行 `wakeLockFailed` 起、第 85～134 行為螢幕常亮 effect（`cameraOn`、`requesting`、`cancelled`、`release` 事件、`visibilitychange`）；`Scoreboard.tsx` 的 hook 呼叫在第 75～144 行，早退在第 150 行（`bindingStatus === "missing"`）與第 162 行（`isContentBlocked(syncStatus)`）；`hooks/hooksInventory.test.ts` 以 `readFileSync` 讀 `openspec/specs/pickleball-guide-page/spec.md`；`Scoreboard.en.test.tsx` 第 55 行為 `status: "playing"`；`StatusSchema` 仍在 `packages/pickball-core/src/scoreboard/types.ts:5`
+- ③ 四個新檔（`lib/scoreboard/screen-wake-lock.ts`、`screen-wake-lock.test.ts`、`components/scoreboard/Scoreboard.wake-lock.test.tsx`、`tests/e2e/specs/scoreboard-wake-lock.spec.ts`）皆不存在
+- ④ `DO_NOT_TRACK=1 openspec validate scoreboard-wake-lock --strict`：`Change 'scoreboard-wake-lock' is valid`，無 WARNING
+- 結論：與 design 假設一致，無需 coordinator 裁定
