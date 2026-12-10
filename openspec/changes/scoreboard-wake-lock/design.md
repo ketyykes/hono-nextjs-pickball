@@ -173,3 +173,13 @@
 - ③ 四個新檔（`lib/scoreboard/screen-wake-lock.ts`、`screen-wake-lock.test.ts`、`components/scoreboard/Scoreboard.wake-lock.test.tsx`、`tests/e2e/specs/scoreboard-wake-lock.spec.ts`）皆不存在
 - ④ `DO_NOT_TRACK=1 openspec validate scoreboard-wake-lock --strict`：`Change 'scoreboard-wake-lock' is valid`，無 WARNING
 - 結論：與 design 假設一致，無需 coordinator 裁定
+
+### apply 完成狀態（2026-12-11，leader）
+
+- tasks §1～§6.5 全部完成並 commit；6.6～6.10 留給 coordinator 與使用者。三組 Stage 1／Stage 2 與 Final 皆 PASS／APPROVED，無 critical／important；所有 minor 皆記於 tasks 6.5，均未要求修改
+- 供 coordinator 參考（不阻擋）：
+  1. Final 的 minor：`nextjs-pickball/CLAUDE.md` 新增的「由 `Scoreboard.tsx` 依計分狀態呼叫」比 D4 實際條件（另排除場次失效與資料未就緒）粗略，不矛盾；是否在 verify 時收斂由 coordinator 決定
+  2. B 組 Stage 2 的 minor：沒有單元測試直接覆蓋「已持有 → `syncStatus` 轉為 `loading`／`load-failed` 時呼叫停止函式」（delta 本文要求此行為，test-plan 未列；實作以同一個布林翻轉處理）
+  3. C 組 Stage 2 的 minor：E2E 探針的 `unhandled` 計數未套用 `KNOWN_DEV_ONLY_NOISE` 過濾；6.6 gate 若在 WebKit 出現 `unhandled` 非 0，先檢查是否為該 dev-only 噪音
+  4. 環境：本機編輯時 root 的 PostToolUse 逐檔 ESLint hook 每次回報 `Can't spawn program: program not found`（corepack），三組 Implementer 皆改以 `pnpm --filter ./nextjs-pickball exec eslint <檔案>` 手動驗證 exit 0；hook 本身未改動（`hooks/**`、`.claude/**` 不在範圍）
+  5. 封存模擬執行時已跨日，封存目錄名為 `2026-12-11-scoreboard-wake-lock`
