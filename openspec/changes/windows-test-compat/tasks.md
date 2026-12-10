@@ -1,0 +1,151 @@
+# Tasks: windows-test-compat
+
+> **TDD 分層（design D8）——本 change 沒有 TDD 的 RED**：
+> - **環境性紅燈的修正（非 TDD）**：§2 前端路徑、§3 後端逾時。失敗早已存在，是 Windows 環境造成的；修的是既有測試與測試設定本身。task 沿用 `RED`／`GREEN` 前綴只為了讓 apply 解析勾選：`RED` 一律指「實跑並記錄修改前的實際結果」，`GREEN` 一律指「修改並記錄修改後的通過數字」。**不得把它們稱為 TDD 的紅燈／綠燈。**
+> - **不適用 TDD**：§4 的 `.gitattributes` 與文件。
+> - **SHALL NOT 以暫改斷言、縮短逾時、改回 CRLF、暫時改實作再改回等 mutation 方式製造或宣稱紅燈。** 單檔重跑若沒有重現逾時，照實記錄，不得為了看到紅燈而反覆重跑。
+>
+> **逐 task 一個 commit**：§2、§3 用 `test:`，`.gitattributes` 用 `chore:`，文件用 `docs:`，紀錄用 `chore:`；REFACTOR 為 skipped 時不 commit。commit 不加任何 footer。
+>
+> **實作期間不執行 E2E**（使用者指示）：leader 與所有 subagent 都不跑 `playwright test`，只做 `pnpm --filter ./nextjs-pickball exec playwright test --list` 載入檢查。E2E 由 coordinator 在合併前 gate 一次跑（5.8），兼作 Windows 上的 E2E 基線。
+>
+> **指令位置**：一律在 repo 內執行，`cd C:/Users/user/Desktop/project/hono-nextjs-pickball && <指令>`，在同一個 shell 呼叫內。在 repo 外的 cwd 執行 pnpm 會被 corepack 換成 12.9.1 而失敗。
+> **單檔測試**：`pnpm --filter ./nextjs-pickball test --run <path>`、`pnpm --filter ./hono-pickball test --run <path>`（`--run` 前不可加 `--`）。
+> **重負載**（全套單元測試、全套 lint、build、dev server、E2E）：一次只跑一個、前景執行；單檔 vitest 不算。§5 的全套測試由 leader 執行，**執行前先向 coordinator 確認沒有其他重負載正在跑**（例如 E2E），否則逾時數字無效。
+>
+> **標註**：`環境性紅燈的修正（非 TDD）`、`regression guard`、`不適用 TDD`、`驗收（指令）`、`E2E 驗收（合併前 gate）`。
+>
+> **範圍**：見 proposal Impact（修改 4 檔、新增 1 檔）。**不新增或升級任何相依**、無 migration、不改產品程式碼、不改 git 設定、禁止任何遠端 CF 操作、**不 push**。
+>
+> **授權改動的既有測試**：恰為 design「既有測試檔變動清單」兩列（`nextjs-pickball/components/guide/client-data-imports.test.ts`、`hono-pickball/vitest.config.ts`）。其他測試檔零修改，test／it 名稱一律不得修改。
+> **授權改動的主 spec**：無（delta 於 archive 時同步）。
+
+## 1. 對齊與查證（leader，不寫程式碼）
+
+- [ ] 1.1 驗收（指令）：建立基線並回填 environment.md「Verification」。
+  - 確認：分支為 `change/windows-test-compat`；`git status --porcelain` 為空；`git config core.autocrlf` 為 `false`、`git config core.eol` 為 `lf`；`pnpm install` 後 porcelain 仍為空。
+  - 依序執行（一次一個、前景）並記錄：
+    - `pnpm -r exec tsc --noEmit`、`pnpm --filter ./hono-pickball typecheck`、`pnpm --filter ./packages/pickball-core typecheck`（exit code）
+    - `pnpm lint`（errors／warnings，基線 0／3）
+    - `pnpm --filter ./packages/pickball-core test --run`（基線 13／36）
+    - `pnpm --filter ./nextjs-pickball exec playwright test --list`（基線 `Total: 1144 tests in 53 files`）
+  - `git ls-files --eol`：記錄 `i/lf w/lf` 筆數（預期 1927），以及**不是** `i/lf w/lf` 的完整清單（預期 7 筆 `i/none`、7 筆 symlink，見 design Context 第 8 列）。
+  - 前端與後端全套**不在此重跑**：依 1.2 ①，沿用 runbook 起點基線的修改前數字（前端 259／1620、1 failed；後端 29／244、3～6 failed）。
+  - 回填 environment.md（含 `git rev-parse HEAD` 的完整 SHA），commit（`chore:`）。
+- [ ] 1.2 驗收（指令）：**對齊 main 並重新查證**。
+  - ① `git diff 3ce367f0 HEAD --stat -- nextjs-pickball hono-pickball packages` 無輸出：runbook 起點基線量測後，三個 workspace 沒有改動，修改前的全套數字可沿用。
+  - ② design Context 仍成立：
+    - `client-data-imports.test.ts` 第 13 行為 `const relativePath = join(directory, entry.name);`，第 42 行為 `return relative(process.cwd(), resolve(...))`，第 109～112 行為期望 `components/guide/TocBar.tsx` 兩筆的 `toEqual`。
+    - `hono-pickball/vitest.config.ts` 的 `test` 區塊沒有 `testTimeout`／`hookTimeout`。
+    - root 沒有 `.gitattributes`。
+  - ③ `git grep -n -E "before(All|Each)|after(All|Each)|setConfig" -- hono-pickball/test` 無輸出（design D4 的前提）。
+  - ④ `git grep -l -E "from \"(node:)?path\"" -- "*.test.ts" "*.test.tsx"` 的清單與 design D2 表中的測試檔相同（18 檔：前端 17、核心 1）。
+  - ⑤ `DO_NOT_TRACK=1 openspec validate windows-test-compat --strict` valid、0 WARNING。
+  - 任一項不符：停下回報 coordinator，不得自行改寫 design 或 delta。結果記入 design.md Open Questions，commit（`docs:`）。
+
+## 2. 前端路徑正規化（A 組，dev-workflow「單元測試不依賴作業系統的路徑分隔符」）
+
+Depends on: §1
+
+- [ ] 2.1 RED（環境性紅燈，非 TDD）：記錄修改前的實際失敗。不寫新測試、不改任何檔案、不 commit。
+  - 執行 `pnpm --filter ./nextjs-pickball test --run components/guide/client-data-imports.test.ts`。
+  - **預期** `Tests 1 failed (1)`，diff 為期望 `"file": "components/guide/TocBar.tsx"`、實得 `"file": "components\\guide\\TocBar.tsx"`（design Context 第 1 列）。
+  - 照實記下 failed／passed 數與 diff 摘要（由 leader 寫入本 task 紀錄）。結果與預期不同時停下回報。
+- [ ] 2.2 GREEN（環境性紅燈的修正，非 TDD）：依 design D1 修改 `nextjs-pickball/components/guide/client-data-imports.test.ts`。
+  - `node:path` 匯入加 `sep`。
+  - 新增 `toPosixPath(filePath: string): string`（`filePath.split(sep).join("/")`，附一行繁體中文註解說明原因）。
+  - 第 13 行的 `join(...)` 與第 42 行 `relative(...)` 的回傳值改經 `toPosixPath`。
+  - 期望值、it 名稱、掃描範圍、斷言不動。
+  - 驗收：
+    - 「指南資料匯入守門在 Windows 上通過」：2.1 的同一指令為 `Tests 1 passed (1)`。
+    - 「路徑換算結果以正斜線分隔」：`git diff main -- nextjs-pickball/components/guide/client-data-imports.test.ts` 只有 D1 的三處。
+    - `pnpm -r exec tsc --noEmit` exit 0；該檔 ESLint 0 errors。
+  - commit（`test:`）。
+- [ ] 2.3 REFACTOR：對照 `i18n/hardcodedHan.test.ts` 的同型寫法，檢查命名與註解是否一致；有改動則 2.2 的驗收重跑並 commit（`refactor:`），無壞味道註記 skipped（不得抽共用 helper，design D1）。
+
+## 3. 後端逾時上限（B 組，dev-workflow「後端測試的逾時上限須涵蓋較慢的開發機」）
+
+Depends on: §2
+
+- [ ] 3.1 RED（環境性紅燈，非 TDD）：記錄修改前的實際結果。不改任何檔案、不 commit。
+  - 確認沒有其他重負載正在執行後，**只跑一次** `pnpm --filter ./hono-pickball test --run test/expected-user-guard.test.ts --reporter=verbose`。
+  - 照實記錄 failed／passed 數、各 it 耗時與失敗訊息原文（逾時時為 vitest 的 `Test timed out in 5000ms` 類訊息）。
+  - 單檔若因負載較輕而全數通過，照實記錄「單檔通過」，修改前證據以 runbook 起點基線的全套實測為準（`expected-user-guard.test.ts` 3 failed：5327／5088／5027 ms）。**不得反覆重跑到紅為止**（design D8）。
+- [ ] 3.2 GREEN（環境性紅燈的修正，非 TDD）：依 design D3，在 `hono-pickball/vitest.config.ts` 的 `test` 區塊（`setupFiles` 之後、`globals` 註解之前）加入兩行註解與 `testTimeout: 30_000,`（2 空白縮排）；不加 `hookTimeout`（design D4）。
+  - 驗收：
+    - 3.1 的同一指令全數通過，記錄各 it 耗時。
+    - 「逾時上限只在設定層設定一次」：`git grep -n -E "testTimeout|hookTimeout|setConfig" -- hono-pickball/vitest.config.ts hono-pickball/test` 恰一筆。
+    - `pnpm -r exec tsc --noEmit` 與 `pnpm --filter ./hono-pickball typecheck` exit 0。
+  - commit（`test:`）。
+- [ ] 3.3 REFACTOR：檢查註解是否只寫原因、與該檔其他註解風格一致；有改動則 3.2 的驗收重跑並 commit（`refactor:`），無壞味道註記 skipped。
+
+## 4. 換行設定與文件（C 組）
+
+Depends on: §3
+
+- [ ] 4.1 不適用 TDD（repo 設定檔，dev-workflow「repo 內的文字檔一律以 LF 取出」）：
+  - 新增 root `.gitattributes`，內容與 design D5 逐字相同（LF、UTF-8 無 BOM、結尾換行）。
+  - 依序執行 `git add .gitattributes`、`git add --renormalize .`。
+  - 驗收「加入 .gitattributes 不改動既有檔案」：
+    - `git status --porcelain` 恰為 `A  .gitattributes`。
+    - `git ls-files --eol` 中不是 `i/lf w/lf` 的清單與 1.1 記錄的逐筆相同。
+    - `git check-attr text eol -- nextjs-pickball/components/scoreboard/TeamPanel.contract.test.ts` 顯示 `text: auto`、`eol: lf`。
+  - porcelain 有其他檔案時停下回報，不得 commit。
+  - commit（`chore:`）。
+- [ ] 4.2 不適用 TDD（文件，dev-workflow「Windows 開發環境的注意事項記載於 CLAUDE.md」）：依 design D7 修改兩份文件，其餘段落一字不動。
+  - root `CLAUDE.md`「執行環境注意」最後新增「Windows 開發機」一條，含四點。
+  - `hono-pickball/CLAUDE.md`「測試慣例」在 `cloudflareTest()` 那一條之後新增逾時一條。
+  - 驗收「CLAUDE.md 記載 Windows 注意事項與後端逾時規則」：
+    - `git grep -n "testTimeout" -- CLAUDE.md hono-pickball/CLAUDE.md` 兩檔皆有命中。
+    - `git diff main -- CLAUDE.md hono-pickball/CLAUDE.md` 只有這兩處新增。
+  - commit（`docs:`）。
+
+## 5. 驗收
+
+Depends on: §4
+
+- [ ] 5.1 驗收（指令）：`pnpm -r exec tsc --noEmit`、`pnpm --filter ./hono-pickball typecheck`、`pnpm --filter ./packages/pickball-core typecheck` 皆 exit 0；`pnpm lint` 的 errors／warnings 與 1.1 相同。
+- [ ] 5.2 驗收（指令，regression guard）：「前端單元測試在 Windows 上全數通過」。
+  - 確認沒有其他重負載正在執行，然後 `pnpm --filter ./nextjs-pickball test --run`。
+  - 預期 **259 檔／1620 測試全過**，0 failed（修改前為 1 failed）。記錄 Duration。
+- [ ] 5.3 驗收（指令，環境性紅燈的修正）：「後端單元測試在較慢的開發機上連跑兩次全數通過」。
+  - 確認沒有其他重負載正在執行，然後以 `pnpm test:api --run --reporter=verbose` **前景連跑兩次**（第一次結束後才開始第二次）。
+  - 預期兩次皆 **29 檔／244 測試全過**，沒有 `Test timed out`。
+  - 每次記錄 Duration、最慢 it 的檔名、it 名稱與耗時、超過 5 秒的 it 數。
+  - 任一次失敗，或最慢 it 超過 15 秒：停下回報 coordinator（execution-plan Escalation）。
+- [ ] 5.4 驗收（指令）：`pnpm --filter ./packages/pickball-core test --run` 為 13 檔／36 測試全過，與 1.1 相同。
+- [ ] 5.5 驗收（指令）：依 test-plan「指令驗收」表的「範圍」「產品零變動」「禁改路徑」「E2E 載入」四列逐列執行並記錄。
+  - `git diff main --stat` 恰為 proposal Impact 的 5 檔加本 change 的 openspec 目錄。
+  - 產品路徑只有 `client-data-imports.test.ts` 一檔。
+  - 禁改路徑 diff 無輸出。
+  - `--list` 為 `Total: 1144 tests in 53 files`。
+- [ ] 5.6 驗收（指令，只在 repo 外的暫存 clone 執行）：「新的 Windows clone 以 LF 取出」與「既有的 CRLF 工作樹重新取出一次後改為 LF」。
+  - 設 `T=C:/Users/user/AppData/Local/Temp/wtc-eol-check`，先 `rm -rf "$T"`，再依序執行：
+    - ① `git clone -q -c core.autocrlf=true --branch change/windows-test-compat C:/Users/user/Desktop/project/hono-nextjs-pickball "$T/new"`，再 `git -C "$T/new" ls-files --eol | grep -c "w/crlf"`：預期 `0`（`grep -c` 為 0 時 exit 1 屬正常）。
+    - ② `git clone -q -c core.autocrlf=true --branch main C:/Users/user/Desktop/project/hono-nextjs-pickball "$T/old"`，記錄 `w/crlf` 筆數：預期 > 0，重現問題。
+    - ③ `git -C "$T/old" switch -q change/windows-test-compat`，記錄 `w/crlf` 筆數：照實記錄，預期仍 > 0。
+    - ④ `git -C "$T/old" rm -r --cached -q .` 後 `git -C "$T/old" reset --hard -q`，記錄 `w/crlf` 筆數：預期 `0`。
+    - ⑤ `rm -rf "$T"`。
+  - 確認主 repo 的 `git status --porcelain` 仍為空、`git config core.autocrlf` 仍為 `false`。
+  - ④ 的指令必須與 4.2 寫進 root `CLAUDE.md` 的步驟相同；① 或 ④ 不為 0 時停下回報，並撤回文件中未驗證的步驟。
+- [ ] 5.7 驗收（指令）：收尾檢查並記錄審查結論。
+  - `DO_NOT_TRACK=1 openspec validate windows-test-compat --strict` 通過且 0 WARNING。
+  - 以 `DO_NOT_TRACK=1 openspec show windows-test-compat --json --deltas-only` 量測四條 ADDED 本文皆 ≤ 500（propose 值 314／446／254／315）。
+  - Stage 1（sonnet）、Stage 2（opus）各組結論與 Final（opus）結論記於本 task 後方。
+  - 本檔勾選數與 `git log main..HEAD` 對得上。
+  - commit 本檔（`chore:`）。
+- [ ] 5.8 E2E 驗收（合併前 gate，coordinator；兼 Windows 上的 E2E 基線）：
+  - 在 verify 收斂後的最新 HEAD，清 `.next`、預熱後依序（一次一個、前景）執行全瀏覽器 gate：chromium、firefox、webkit、mobile-chrome、mobile-safari、i18n、user-data、recording。
+  - 每個 project 記錄 passed／skipped／failed 與耗時，作為 Windows 上的 E2E 基線。
+  - 失敗時：
+    - 先判斷是產品錯誤、負載，還是 Windows 特有。
+    - 疑似負載造成者，對失敗段重跑，並以同負載對照 `main`（`git worktree add <repo 外暫存目錄> main`，只供對照，用完 `git worktree remove`）。
+    - Windows 特有的失敗記錄後回報，是否併入本 change 由 coordinator 判斷。
+  - 本 change 不跑 preview（產品與建置設定零變動）。數字記入本 task 紀錄。
+- [ ] 5.9 verify（coordinator）：`/opsx:verify` 的 critical／warning／suggestion 全部處理後才封存。最多四輪；critical 依前批裁決可再多兩輪。各輪數字記入本 task，處置記入 design「Verify 處置紀錄」。
+- [ ] 5.10 合併封存（coordinator）：
+  - `--no-ff` 合併後 archive。
+  - 封存後 `DO_NOT_TRACK=1 openspec validate --specs --strict` 為 0 ERROR，WARNING 不多於封存前（起點 150）。
+  - `openspec/specs/dev-workflow/spec.md` 以 root `CLAUDE.md` 的 python 計數法回報「無重複」，Requirement 31、Scenario 80（propose 時在 scratchpad 複本模擬封存的值）。
+  - 本 change 無新增翻譯用語，術語表不追加。
+  - runbook「起點基線」回填 P0 合併後的數字（前端、後端、核心、`--list`、E2E 各 project），並更新「狀態快照」與「各棒紀錄」後 commit。

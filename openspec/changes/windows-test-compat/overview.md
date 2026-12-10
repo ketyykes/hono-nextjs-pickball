@@ -1,0 +1,44 @@
+# Overview: windows-test-compat
+
+## Scope
+
+讓單元測試在這台 Windows 開發機上全綠，並讓新的 Windows clone 不必改 git 設定就能跑：
+- 一個前端守門測試的路徑比對改成不依賴分隔符。
+- 後端 vitest 的逾時上限在設定層放寬到 30 秒。
+- 新增 `.gitattributes`，固定以 LF 取出。
+- 把 Windows 注意事項寫進 `CLAUDE.md`。
+
+產品程式碼零變動。
+
+**Size**: small — 只影響 1 個 capability（`dev-workflow`），實作步驟少於 8 項，沒有新依賴與架構變更。
+**Frontend involved**: no — 只改一個前端測試檔，沒有使用者介面或互動變更。
+**DB schema touched**: no — 不涉及資料表或 migration。
+**Data migration**: no — 沒有資料搬移；`.gitattributes` 對 index 是 no-op。
+**Cross-component flow**: no — 不新增或改變跨元件流程。
+
+---
+
+## What Changes
+
+- `client-data-imports.test.ts`：掃描檔路徑與相對路徑換算經 `toPosixPath`（`split(sep).join("/")`）。
+- `hono-pickball/vitest.config.ts`：`testTimeout: 30_000`；`hookTimeout` 不動。
+- 新增 `.gitattributes`：`* text=auto eol=lf`，圖片與字型標 `binary`。
+- root `CLAUDE.md` 新增「Windows 開發機」注意事項；`hono-pickball/CLAUDE.md` 新增逾時規則。
+
+修改前後，在這台 Windows 機器（i5-8300H、閒置）上的結果對照：
+
+```
+=== Before ===
+frontend  259 files / 1620 tests   1 failed   path "components\guide\..."
+backend    29 files /  244 tests   3-6 failed  "timed out in 5000ms"
+core       13 files /   36 tests   all pass
+new clone  core.autocrlf=true -> 1917 files CRLF -> source-reading
+           guard tests fail (e.g. TeamPanel.contract.test.ts)
+
+=== After ===
+frontend  259 files / 1620 tests   all pass
+backend    29 files /  244 tests   all pass, twice in a row
+           (testTimeout 30s in vitest.config.ts only)
+core       13 files /   36 tests   all pass (unchanged)
+new clone  .gitattributes "* text=auto eol=lf" -> 0 files CRLF
+```

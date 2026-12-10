@@ -1,0 +1,72 @@
+# Test Plan: windows-test-compat
+
+> **本 change 沒有 TDD 的 RED**（design D8）。四項改動的性質如下：
+> - **環境性紅燈的修正（非 TDD）**：`client-data-imports.test.ts` 與後端逾時。這兩項的失敗早已存在，是 Windows 環境造成的；修的是既有測試與測試設定本身，沒有產品行為可以先寫失敗測試。
+> - **不適用 TDD**：`.gitattributes` 與文件。
+>
+> 下表的「測試」都是**既有**測試（名稱一字不改），或可重現的指令驗收。**不新增任何測試，不新增 E2E。**
+>
+> 誠實標註：
+> - 任何角色都不得把修改前的失敗稱為 RED、把修改後的通過稱為 GREEN 的 TDD 證據。
+> - **不得以暫改斷言、縮短逾時、改回 CRLF 等 mutation 方式製造或宣稱紅燈。**
+> - 單檔重跑若沒有重現逾時，照實記錄，不得為了看到紅燈而反覆重跑。
+>
+> **Tier 欄**：
+> - `unit`：既有的 vitest 測試（後端測試在 workerd 中執行，仍屬本專案的單元測試）。
+> - `integration`：以指令驗證工具鏈或設定的整體效果（git 取出、grep、文件核對），不是新寫的測試。
+>
+> 指令一律在 repo 內執行：`cd C:/Users/user/Desktop/project/hono-nextjs-pickball && <指令>`。單檔測試的 `--run` 前不可加 `--`。
+> 表格內指令中的 `\|` 是 markdown 跳脫，實際執行時為 `|`。
+
+## dev-workflow
+
+### Requirement: 單元測試不依賴作業系統的路徑分隔符
+
+| Test name | Scenario | Assertion | Why first | Tier |
+|-----------|----------|-----------|-----------|------|
+| 既有 it「client 元件不匯入指南資料模組（目錄列除外）」（`nextjs-pickball/components/guide/client-data-imports.test.ts`） | 指南資料匯入守門在 Windows 上通過 | **修改前**（apply 2.1 實跑）：`pnpm --filter ./nextjs-pickball test --run components/guide/client-data-imports.test.ts` → `Tests 1 failed (1)`，diff 為 `"file": "components\\guide\\TocBar.tsx"`。**修改後**：同指令 → `Tests 1 passed (1)`，違規清單恰為 `TocBar.tsx` 的兩筆 | 環境性紅燈的修正（非 TDD）：既有 it 在 Windows 上本來就紅 | unit |
+| 程式碼審查：掃描檔路徑與相對路徑換算以 `/` 分隔 | 路徑換算結果以正斜線分隔 | `listSourceFiles` 推入的路徑與 `toProjectPath` 相對路徑分支的回傳值都經 `toPosixPath`；期望值字面量、it 名稱、掃描範圍、斷言與修改前逐字相同（`git diff main -- <該檔>` 只有 design D1 的三處） | regression guard：Windows 上相對路徑匯入的漏判沒有失敗的測試可以先寫，以審查確認 | integration |
+| 前端全套既有測試 | 前端單元測試在 Windows 上全數通過 | `pnpm --filter ./nextjs-pickball test --run` → **259 檔／1620 測試全過**，0 failed（修改前為 1 failed，即上列的 it） | regression guard：確認只有上列 it 由紅轉綠，其餘不受影響 | unit |
+
+### Requirement: 後端測試的逾時上限須涵蓋較慢的開發機
+
+| Test name | Scenario | Assertion | Why first | Tier |
+|-----------|----------|-----------|-----------|------|
+| 後端全套既有測試（重點：`hono-pickball/test/expected-user-guard.test.ts`、`local-import.test.ts`、`matchmaker-slots.test.ts`） | 後端單元測試在較慢的開發機上連跑兩次全數通過 | **修改前**：coordinator 2026-12-10 實測為 3 failed（`expected-user-guard.test.ts` 5327／5088／5027 ms），負載下曾 6 failed；apply 3.1 另以單檔 `pnpm --filter ./hono-pickball test --run test/expected-user-guard.test.ts --reporter=verbose` 實跑一次並照實記錄。**修改後**：機器閒置、沒有其他重負載時，`pnpm test:api --run --reporter=verbose` 連跑兩次 → 兩次皆 **29 檔／244 測試全過**，無 `Test timed out`；記錄兩次的 Duration 與最慢 it 的名稱與耗時 | 環境性紅燈的修正（非 TDD）：逾時類問題一次通過不算數，所以連跑兩次 | unit |
+| 指令驗收：逾時設定只出現在設定層 | 逾時上限只在設定層設定一次 | `git grep -n -E "testTimeout\|hookTimeout\|setConfig" -- hono-pickball/vitest.config.ts hono-pickball/test` → 恰一筆：`hono-pickball/vitest.config.ts` 的 `testTimeout: 30_000,` | regression guard：防止日後在個別測試檔另設逾時 | integration |
+
+### Requirement: repo 內的文字檔一律以 LF 取出
+
+| Test name | Scenario | Assertion | Why first | Tier |
+|-----------|----------|-----------|-----------|------|
+| 指令驗收：新 clone 的換行 | 新的 Windows clone 以 LF 取出 | 在 repo 外暫存目錄執行 `git clone -q -c core.autocrlf=true --branch change/windows-test-compat <主 repo> <暫存目錄>/new` → `git -C <暫存目錄>/new ls-files --eol \| grep -c "w/crlf"` 輸出 `0` | 不適用 TDD（repo 設定檔）；以實際 clone 驗證 `eol=lf` 優先於 `core.autocrlf` | integration |
+| 指令驗收：既有 CRLF 工作樹的重新取出 | 既有的 CRLF 工作樹重新取出一次後改為 LF | `git clone -q -c core.autocrlf=true --branch main <主 repo> <暫存目錄>/old` → `w/crlf` 筆數 > 0（重現問題，記錄數字）→ `git -C …/old switch -q change/windows-test-compat` → 記錄 `w/crlf` 筆數（預期仍 > 0，照實記錄）→ `git -C …/old rm -r --cached -q .` 與 `git -C …/old reset --hard -q` → `w/crlf` 筆數為 `0`。**只在暫存 clone 內執行，用完刪除** | 不適用 TDD；寫進 `CLAUDE.md` 的步驟必須先實測 | integration |
+| 指令驗收：renormalize 為 no-op | 加入 .gitattributes 不改動既有檔案 | 新增 `.gitattributes` → `git add .gitattributes` → `git add --renormalize .` → `git status --porcelain` 恰為 `A  .gitattributes`；`git ls-files --eol` 中不是 `i/lf w/lf` 的項目，與 apply 1.1 記錄的清單（7 筆 `i/none`、7 筆 symlink）逐筆相同 | 不適用 TDD；確認 index 沒有被改寫 | integration |
+
+### Requirement: Windows 開發環境的注意事項記載於 CLAUDE.md
+
+| Test name | Scenario | Assertion | Why first | Tier |
+|-----------|----------|-----------|-----------|------|
+| 文件核對：兩份 CLAUDE.md | CLAUDE.md 記載 Windows 注意事項與後端逾時規則 | root `CLAUDE.md`「執行環境注意」有「Windows 開發機」一條，含換行（附重新取出步驟）、pnpm 須在 repo 內執行、後端測試較慢與 `testTimeout`、路徑分隔符四點；`hono-pickball/CLAUDE.md`「測試慣例」有逾時一條（30 秒的理由、不得逐檔另設、`hookTimeout` 維持預設的理由）；`git grep -n "testTimeout" -- CLAUDE.md hono-pickball/CLAUDE.md` 兩檔皆有命中；兩檔其餘段落 `git diff` 無改動 | 不適用 TDD（文件） | integration |
+
+### 指令驗收（實作期間，不跑 E2E）
+
+| 項目 | 指令 | 預期 |
+|---|---|---|
+| 型別 | `pnpm -r exec tsc --noEmit`、`pnpm --filter ./hono-pickball typecheck`、`pnpm --filter ./packages/pickball-core typecheck` | 三段皆 exit 0（`hono-pickball/vitest.config.ts` 不在任何 tsconfig 的 include 內，型別檢查涵蓋不到；以後端測試能載入設定來驗證） |
+| 改動檔 lint | `pnpm --filter ./nextjs-pickball exec eslint components/guide/client-data-imports.test.ts` | 0 errors |
+| 全套 lint | `pnpm lint` | errors／warnings 與 apply 1.1 相同（基線 0／3） |
+| 核心 | `pnpm --filter ./packages/pickball-core test --run` | 13 檔／36 測試全過 |
+| E2E 載入 | `pnpm --filter ./nextjs-pickball exec playwright test --list` | `Total: 1144 tests in 53 files`，與 apply 1.1 相同 |
+| 範圍 | `git diff main --stat` | 只有 `.gitattributes`、`CLAUDE.md`、`hono-pickball/CLAUDE.md`、`hono-pickball/vitest.config.ts`、`nextjs-pickball/components/guide/client-data-imports.test.ts` 與本 change 的 openspec 目錄 |
+| 產品零變動 | `git diff main --stat -- hono-pickball/src packages/pickball-core/src nextjs-pickball/app nextjs-pickball/components nextjs-pickball/hooks nextjs-pickball/lib nextjs-pickball/messages nextjs-pickball/i18n nextjs-pickball/middleware.ts` | 只有 `nextjs-pickball/components/guide/client-data-imports.test.ts` 一行 |
+| 禁改路徑 | `git diff main -- openspec/specs openspec/schemas docs session-ops-runbook-p1-p7.md pnpm-lock.yaml package.json '**/package.json' nextjs-pickball/playwright.config.ts nextjs-pickball/vitest.config.ts packages/pickball-core/vitest.config.ts AGENTS.md` | 無輸出 |
+
+---
+
+## Checklist
+
+- [x] Every requirement has at least one matching test
+- [x] Every Scenario (####) has at least one matching test
+- [x] Every row has a Tier value (unit | integration | e2e)
+- [x] Test names use imperative form（本 change 沿用既有 it 名稱，不得改名，故以中文原名標示；指令驗收列以「指令驗收：…」標示）

@@ -1,0 +1,322 @@
+# Design: windows-test-compat
+
+## Context
+
+本機開發環境已換成 Windows 10（Git Bash 與 PowerShell，CPU 為 i5-8300H 四核），見 `session-ops-runbook-p1-p7.md` 裁決 D6、教訓 33～36。
+
+量起點基線時，`main` 在這台機器上有三類與產品程式無關的失敗。下表數字的來源：
+- 第 1～3 列與第 7 列：coordinator 2026-12-10 在 `main@3ce367f0` 的實測（runbook「起點基線」）。
+- 第 4～6 列、第 8～10 列：propose 撰寫時在 `main@37405824` 的實測。
+
+`3ce367f0..37405824` 只動了 `openspec/changes/scoreboard-wake-lock/` 與 runbook，三個 workspace 都沒有改動。
+
+| # | 項目 | 現況 |
+|---|---|---|
+| 1 | 前端路徑分隔符 | 在 `nextjs-pickball/components/guide/client-data-imports.test.ts` 中：<br>• 第 13 行 `listSourceFiles` 以 `join(directory, entry.name)` 組出掃描檔路徑。<br>• 第 42 行 `toProjectPath` 以 `relative(process.cwd(), resolve(...))` 換算相對路徑匯入。<br>在 Windows 上兩者都以 `\` 分隔。結果第 109～112 行的 `toEqual` 失敗：期望 `"file": "components/guide/TocBar.tsx"`，實得 `"file": "components\\guide\\TocBar.tsx"`。<br>propose 時單檔實測輸出為 `AssertionError: expected [ { …(2) }, { …(2) } ] to deeply equal [ { …(2) }, { …(2) } ]`，`Tests 1 failed (1)`。<br>前端其餘 258 檔／1619 測試全過（LF 取出後）。 |
+| 2 | 第 1 列的潛在漏判 | 第 53 行以 `projectPath.startsWith("data/guide/")` 判定違規。在 Windows 上，相對路徑匯入換算後是 `data\guide\…`，不會被判定為違規。<br>目前 `components/guide`、`components/tour` 沒有以相對路徑匯入 `data/guide` 的檔案（`grep` 無命中），所以這個問題沒有顯現，但守門在 Windows 上會漏判。 |
+| 3 | 後端逾時 | 機器閒置、單獨跑 `pnpm test:api --run --reporter=verbose`：29 檔／244 測試，3 failed，全在 `hono-pickball/test/expected-user-guard.test.ts`，耗時 5327／5088／5027 ms，超過 vitest 預設 5000 ms。<br>超過 3 秒的 it 有 6 個；超過 2 秒的有 22 個，分布在 `local-import`、`local-import-append`、`matchmaker-players`、`matchmaker-round`、`matchmaker-slots`、`version-floor`、`matchmaker-score-error-code`。<br>機器有其他負載時，逾時擴散到 `local-import.test.ts`、`matchmaker-slots.test.ts`，曾量到一次 6 failed。<br>整套 Duration 364 秒。 |
+| 4 | 後端設定 | `hono-pickball/vitest.config.ts` 第 37～41 行的 `test` 只有 `include` 與 `setupFiles`，沒有 `testTimeout`、`hookTimeout`。<br>`hono-pickball/test/` 沒有任何 `beforeAll`、`beforeEach`、`afterAll`、`afterEach`（`grep` 無命中），也沒有 `vi.setConfig` 或 it 的逾時參數。 |
+| 5 | 慢 it 的形狀 | `expected-user-guard.test.ts` 第 195、220 行的 it，在單一 it 內以雙層 `for` 逐條路由、逐種錯誤值發請求並驗證資料不變。這是刻意的「每條路由都要守住」寫法，不是個別請求慢。 |
+| 6 | vitest 內部行為 | 版本：`hono-pickball` 為 vitest 4.1.8、`@cloudflare/vitest-pool-workers` 0.16.13。<br>• 預設值：`node_modules/vitest/dist/chunks/coverage.*.js` 為 `testTimeout ??= 5e3`、`hookTimeout ??= 1e4`。<br>• setupFiles：`@vitest/runner` 4.1.8 的 `runSetupFiles` 以 `runner.importFile(fsPath, "setup")` 匯入，沒有包逾時。<br>• pool：`@cloudflare/vitest-pool-workers` 的 `dist` 內沒有任何 `testTimeout`／`hookTimeout` 字樣，不覆寫 vitest 的設定。<br>• 第 3 列的失敗正是預設的 5000 ms 被套用，可知設定值會傳進 workerd 內的 runner。 |
+| 7 | 換行 | 系統層 `core.autocrlf=true` 來自 Git for Windows 的安裝預設 `C:/Program Files/Git/etc/gitconfig`；git 會把這個設定列為 system scope，而不是使用者的 global scope。<br>repo 內沒有 `.gitattributes`。以這個設定取出時有 1917 個檔案是 CRLF，讀原始碼的守門測試因此失敗：實測 `nextjs-pickball/components/scoreboard/TeamPanel.contract.test.ts` 剝註解的 regex 遇到 `\r\n` 失效。<br>目前只靠本機 repo 設定（`.git/config` 的 `core.autocrlf=false`、`core.eol=lf`）再重新取出來繞過。<br>以 grep 搜尋 `*.test.ts(x)` 中的 `readFileSync` 與 `?raw`，前端與核心共 17 個測試檔讀取原始碼、樣式或翻譯檔（後端 0 個）。 |
+| 8 | index 與工作樹 | `git ls-files --eol`：1927 筆 `i/lf w/lf`、7 筆 `i/none w/none`（`hono-pickball/README.md`、`nextjs-pickball/.node-version`、`nextjs-pickball/public/` 下 5 個 svg，皆沒有換行字元）、7 筆 `i/ w/none`（`.claude/skills/` 下 7 個 symlink，mode 120000，本機 `core.symlinks=false`）。<br>**沒有 `i/crlf`、`i/mixed`、`i/-text`**。 |
+| 9 | 副檔名盤點 | `git ls-files` 共 1941 筆：md 1078、ts 465、tsx 244、yaml 100、json 21、svg 6、sql 5、node-version 3、gitignore 3、snap 2、mjs 2、jsonc 2、sh 1、example 1、css 1，另有 7 個無副檔名的 symlink。<br>**repo 內沒有任何二進位檔**（沒有 png、jpg、ico、woff 等）。 |
+| 10 | 其他 Windows 事實 | 在 repo 外的 cwd 執行 `pnpm --dir …`，corepack 會換成 pnpm 12.9.1，並以 `ERR_PNPM_BAD_PM_VERSION` 失敗（runbook 教訓 34）。 |
+
+約束：
+- 只改測試、測試設定、repo 設定檔與文件，不動產品程式。
+- 實作期間不跑 E2E（使用者指示）。
+- 重負載指令一次只跑一個、前景執行（runbook D6）。
+- 不用 git worktree 實作，在主 repo 的 `change/windows-test-compat` 分支進行。
+
+## Goals
+
+- 在這台 Windows 機器上（LF 取出、閒置）：
+  - 前端 259 檔／1620 測試全過。
+  - 後端 29／244 **連跑兩次**皆全過。
+  - 核心 13／36 不變。
+- 新的 Windows clone 不必改任何 git 設定，就以 LF 取出。
+- 修法不改變 macOS／Linux 上的行為：
+  - 路徑正規化在 POSIX 上是 no-op。
+  - 30 秒上限只影響「真的卡住時多久才失敗」。
+  - `.gitattributes` 對 index 是 no-op。
+- 把這些 Windows 注意事項寫進 `CLAUDE.md`，避免下一個 agent 再踩一次。
+
+## Non-Goals
+
+- 不改產品程式碼、`playwright.config.ts`、前端與核心的 vitest 設定、相依。
+- 不新增或刪除任何測試，不改 test／it 名稱。
+- 不讓讀原始碼的測試各自容忍 CRLF（D5）。
+- 不處理只在失敗訊息中出現 `\` 的測試（D2 排除項）。
+- 不追查後端 it 慢的根因，也不最佳化 workerd 測試速度。
+- 不處理 pnpm 跑在 Node 24 的問題（runbook 教訓 35，列為後續候選）。
+- 不跑 preview：產品與建置設定零變動。
+- 不在實作期間跑 E2E；Windows 上的 E2E 基線由合併前 gate 建立。
+
+## Decisions
+
+### Decision D1: client-data-imports 在「產生路徑處」正規化為 `/`
+
+**Choice**：在 `client-data-imports.test.ts`：
+1. `node:path` 的匯入加上 `sep`。
+2. 新增檔內小函式 `toPosixPath(filePath: string): string`，內容為 `filePath.split(sep).join("/")`，附一行繁體中文註解說明「Windows 的 `node:path` 以 `\` 分隔，比對與前綴判定一律用 `/`」。
+3. 兩處套用：
+   - 第 13 行：`const relativePath = toPosixPath(join(directory, entry.name));`
+   - 第 42 行：`return toPosixPath(relative(process.cwd(), resolve(dirname(resolve(process.cwd(), fromFile)), specifier)));`
+
+期望值（第 110～111 行的字面量）、it 名稱、掃描範圍、斷言一律不動。
+
+**Rationale**：
+- 在產生處正規化，`violations` 的 `file` 欄與 `toProjectPath` 的前綴判定一次修好。這同時修掉 Context 第 2 列的漏判。
+- `resolve(process.cwd(), "components/guide/x.tsx")` 在 Windows 接受 `/`，遞迴讀目錄不受影響。
+- 在 POSIX 上 `sep` 為 `/`，函式是 no-op，macOS 行為不變。
+- 寫法沿用 repo 既有的兩個先例：
+  - `nextjs-pickball/i18n/hardcodedHan.test.ts` 第 114 行：`relative(REPO_ROOT, file).split(sep).join("/")`
+  - `nextjs-pickball/components/quiz/question-bank-imports.test.ts` 第 43 行：`target.split("\\").join("/")`
+
+  選 `sep` 版本，是因為它在 POSIX 上不會誤改檔名中的 `\`。
+
+**Alternatives considered**：
+- 把期望值改成 `join("components", "guide", "TocBar.tsx")`：期望值變得難讀，而且 `toProjectPath` 的 `startsWith("data/guide/")` 在 Windows 上仍會漏判相對路徑匯入。
+- 改用 `path.posix.join` 組掃描路徑：第 42 行的 `relative`／`resolve` 仍需用平台版本處理 `process.cwd()` 的磁碟代號，最後一樣要正規化，等於兩種寫法並存。
+- 用 `replaceAll("\\", "/")`：POSIX 上合法的檔名可以含 `\`，會被誤改；repo 內已有 `sep` 寫法。
+- 抽成共用 helper（例如 `tests/helpers/posix-path.ts`）：目前只有本檔需要修正（D2），另外兩個先例已各自寫好。為一處用途新增共用模組不划算，也會擴大改動範圍。
+
+### Decision D2: 盤點其他以 `node:path` 產生路徑的測試，結論為只有 D1 一處有風險
+
+**方法**：在三個 workspace 以 `Grep` 搜尋 `from "node:path"`、`from "path"`、`fileURLToPath`、`import.meta.(url|dirname)`、`readdirSync`，再逐檔人工檢視「路徑字串之後被拿去做什麼」。
+
+`hono-pickball/test/**` 沒有任何 `node:fs`／`node:path` 匯入；workerd 中也不讀原始碼。
+
+| 處置 | 檔案（相對各 workspace） | 路徑用途與判斷 |
+|---|---|---|
+| **列入（D1）** | `nextjs-pickball/components/guide/client-data-imports.test.ts` | `join`／`relative` 的結果與字面量做 `toEqual`，並做 `startsWith("data/guide/")` 判定 → **已在 Windows 失敗，另有潛在漏判** |
+| 已正規化 | `nextjs-pickball/components/quiz/question-bank-imports.test.ts` | 第 43 行 `split("\\").join("/")` 後才做前綴判定；第 60 行的 `displayName` 只進失敗訊息 |
+| 已正規化 | `nextjs-pickball/i18n/hardcodedHan.test.ts` | 第 114 行 `split(sep).join("/")` 後才與允許清單比對；第 98 行 `split(sep).pop()` 只取檔名；第 16 行 `WORKSPACE_NAME` 為單一路徑段 `nextjs-pickball`，不含分隔符 |
+| 排除（只在失敗訊息） | `nextjs-pickball/app/emojiFree.test.ts` | 第 107 行 `relative(...)` 只組成 `hits` 字串，斷言為 `toEqual([])`；只有在失敗時才看得到 `\` |
+| 排除（只在失敗訊息） | `nextjs-pickball/data/guide/priceStars.test.ts` | `offenders` 為 `join` 結果，斷言為 `toEqual([])` |
+| 排除（只在失敗訊息） | `nextjs-pickball/lib/scoreboard/recording/network-free.test.ts` | `SCAN_DIRS` 下的檔以 `join(dir, name)` 組出，只用來讀檔與組 `hits`；`arrayContaining(SCAN_FILES)` 比對的是原樣推入的 `SCAN_FILES` 字面量，不受分隔符影響 |
+| 排除（自行以 `/` 組路徑） | `packages/pickball-core/test/module-boundary.test.ts` | 模組清單以 `` `${prefix}/${entry.name}` `` 手動組出，`path.join` 只用於 `readdirSync` |
+| 排除（只用於讀檔） | `nextjs-pickball/app/globals.print.test.ts`、`components/matchmaker/MatchmakerTabs.en.test.tsx`、`components/matchmaker/local-import-view.imports.test.ts`、`components/scoreboard/TeamPanel.contract.test.ts`、`data/guide/bilingual.test.ts`、`data/guide/skillLevels.en.test.ts`、`data/guide/tocItems.test.ts`、`hooks/hooksInventory.test.ts`、`lib/matchmaker/round-store-failure.keys.test.ts`、`lib/scoreboard/recording/message-keys.test.ts`、`lib/sync/sync-status.keys.test.ts` | `join`／`resolve` 的結果只傳給 `readFileSync`、`readdirSync`、`existsSync`；比對的對象是檔案內容或 `readdirSync` 回傳的檔名，不是組出的路徑 |
+
+非測試檔的 `nextjs-pickball/next.config.ts`、`vitest.config.ts`、`tests/e2e/**`、`hono-pickball/vitest.config.ts`、`hono-pickball/scripts/seed-test-account.ts` 也都只用 `node:path` 讀檔或定位，不在本 change 範圍。
+
+**Rationale**：排除項在 Windows 上通過時，結果與 macOS 相同；失敗時只是訊息裡的路徑以 `\` 顯示，不影響判定。為它們加正規化不會改變任何結果，只會擴大改動。delta 的 Requirement 因此限定為「要與字面量、`/` 前綴或 regex 比對的路徑」，並明文排除只出現在失敗訊息中的路徑。
+
+**Alternatives considered**：
+- 一併把 `emojiFree`、`priceStars`、`network-free` 的訊息路徑也正規化：不改變任何判定，屬純外觀，不值得多動三個既有測試檔。
+- 為「路徑正規化」新增一條 lint 規則或守門測試：要判斷「之後是否拿去比對」需要語意分析，不划算；改以 `CLAUDE.md` 記載慣例（D7）。
+
+### Decision D3: 後端在設定層統一設 `testTimeout: 30_000`
+
+**Choice**：在 `hono-pickball/vitest.config.ts` 的 `test` 區塊（`setupFiles` 之後、`globals` 註解之前）加入：
+
+```ts
+    // 逐路由驗證的 it 在較慢的開發機（四核筆電）上會超過 vitest 預設的 5 秒；
+    // 統一在設定層放寬，不在個別測試檔另設逾時。
+    testTimeout: 30_000,
+```
+
+縮排沿用該檔的 2 空白。
+
+**取值依據**：
+- 閒置時最慢的 it 為 5327 ms；30 秒約為它的 5.6 倍，留約五倍餘裕。
+- 有其他負載時，逾時擴散到另外兩檔，但沒有逐 it 的秒數紀錄，所以以倍數留餘裕，而不是以「負載下最大值」為準。
+- 代價：真正卡住的 it 要 30 秒才失敗（原本 5 秒）。整套本來就要約 364 秒，這個延遲可以接受；而且只有真的卡住時才會發生。
+
+**Rationale**：
+- 慢的不是個別請求，而是「單一 it 內逐路由驗證」的設計（Context 第 5 列）。
+- 超過 2 秒的 it 分布在 7 檔共 22 個，會隨機器負載擴散，逐檔處理的清單會一直變。
+- 在設定層設一次，後端所有測試的上限都是同一個數字，也與 `vitest.config.ts` 已集中管理固定 binding 的作法一致。
+- pool 不覆寫此設定（Context 第 6 列）。
+
+**Alternatives considered**：
+- **逐檔 `vi.setConfig({ testTimeout })`**：要先選定哪些檔案；目前已知 3 檔，負載下的範圍還會變。漏掉一檔就是偶發失敗，而且每多一個慢測試就得記得補一行，數字也會分散在多處。
+- **個別 it 的第三參數**：同上，而且要改到既有 it 的呼叫形狀，22 個以上的 it 都在候選範圍。
+- **拆 it**（例如每條路由一個 it）：
+  - 改變測試名稱與數量（後端 244 會變）。
+  - 主 spec 以 it 名稱作為驗收錨點的條目，可能要跟著改。
+  - 違背「每條路由在同一個 it 內被逐一守住」的原意。
+  - 而且拆完之後，單一 it 在負載下仍可能接近 5 秒。
+- **在 `package.json` 的 `test` script 加 `--testTimeout`**：單檔指令 `pnpm --filter ./hono-pickball test --run <path>` 會帶上，但直接執行 `vitest` 或從 IDE 執行時不會，設定來源會分成兩處。
+- **只在 Windows 放寬**（依 `process.platform` 判斷）：慢的原因是 CPU 與負載，不是作業系統；依平台分歧會讓同一份測試在不同機器有不同上限，難以除錯。
+
+### Decision D4: `hookTimeout` 維持預設，不調整
+
+**Choice**：`hono-pickball/vitest.config.ts` 不加 `hookTimeout`。
+
+**Rationale**：
+- `hookTimeout` 只約束 `beforeAll`、`beforeEach`、`afterAll`、`afterEach`，而後端測試一個都沒有（Context 第 4 列）。
+- `test/apply-migrations.ts` 是 `setupFiles`，由 `runSetupFiles` 以模組匯入執行，沒有包逾時（Context 第 6 列）。它只在每個測試檔開始前套用尚未套用的 migration。
+- 加了這個設定也不會生效，反而讓讀者誤以為 migration 有逾時保護。
+- 若日後後端測試加入 hook 且接近 10 秒預設，再於該 change 評估。
+
+**Alternatives considered**：
+- 一併設 `hookTimeout: 30_000` 以求對稱：沒有作用的設定只會增加誤解。
+- 改用 `teardownTimeout` 等其他設定：與觀察到的失敗無關。
+
+### Decision D5: `.gitattributes` 內容與 binary 清單
+
+**Choice**：新增 root `.gitattributes`，內容如下（含註解，LF、UTF-8、結尾有換行）：
+
+```gitattributes
+# 文字檔一律以 LF 存入與取出，不受各機器 core.autocrlf 影響：
+# 讀原始碼的守門測試（剝註解、逐行比對）只處理 LF。
+* text=auto eol=lf
+
+# 二進位檔不做換行轉換。目前 repo 內沒有這類檔案，預先標明常見的圖片與字型，避免日後誤判。
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.avif binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+```
+
+**Rationale**：
+- `* text=auto eol=lf`：git 自動判定為文字的檔案，在 index 與工作樹都是 LF。依 git 的 gitattributes 文件 `eol` 一節，設定了 `eol` 屬性的檔案不受 `core.autocrlf`／`core.eol` 影響；tasks 5.6 以 `-c core.autocrlf=true` 的暫存 clone 實測驗證。
+- 它只處理換行，不改編碼。
+- 從根源修，讀原始碼的 17 個測試檔（Context 第 7 列）都不必各自處理 `\r\n`。
+- binary 清單：repo 目前沒有二進位檔（Context 第 9 列），而 `text=auto` 會以內容中的 NUL 位元組判定二進位，所以不寫清單也安全。仍明列這個 Next.js 專案在 `public/` 最可能加入的圖片、圖示與字型，原因有二：
+  - 明確關閉換行轉換與文字 diff／merge。
+  - 小檔有被誤判為文字的可能。
+- 不列 `pdf`、`zip`、`mp4`、`webm`：專案沒有提交這類檔案的用途。錄影產生的影片只在使用者裝置下載，不進 repo。即使日後加入，`text=auto` 仍會判定為二進位。
+- `svg` 維持文字：svg 是 XML，現有 6 個皆為 `i/lf` 或 `i/none`。
+- symlink：mode 120000 的項目，git 不套用換行轉換，不受影響。
+- 不另寫 `*.sh text eol=lf`：已被 `*` 規則涵蓋，`.claude/hooks/stop-typecheck.sh` 目前為 `i/lf w/lf`。
+
+**Alternatives considered**：
+- **只寫 `* text=auto`**（不加 `eol=lf`）：Windows 上仍會依 `core.autocrlf=true` 取出 CRLF，問題不變。
+- **`* text eol=lf`**（不加 `auto`）：會強制把所有檔案（包括日後的二進位檔）當成文字，可能毀損二進位檔。
+- **只靠各機器的 `core.autocrlf=false`**：這是目前的繞法，不會跟著 repo 走；新 clone 會再踩到（runbook 教訓 33）。
+- **讓讀原始碼的測試各自容忍 CRLF**（例如讀檔後 `.replace(/\r\n/g, "\n")`）：要改 17 個測試檔，日後新增的守門測試也要記得寫；而產品原始碼被以 CRLF 取出本身就與 macOS 不一致，應從根源處理。
+- **加入 `.editorconfig` 的 `end_of_line = lf`**：只影響編輯器新寫入的內容，不影響 git 取出，不能取代 `.gitattributes`。
+
+### Decision D6: 對既有 clone 的影響，以及 `git add --renormalize .`
+
+**對這台機器的主 repo**：
+- index 全是 `i/lf` 或 `i/none`（Context 第 8 列），所以 `git add --renormalize .` 應為 no-op。tasks 4.1 實際執行，並確認 `git status --porcelain` 只有 `A  .gitattributes`。
+- 工作樹已是 LF，不會出現改動。
+- 本機 `.git/config` 的 `core.autocrlf=false`、`core.eol=lf` 加入 `.gitattributes` 後已非必要，但無害，**保留不改**（runbook 教訓 33「不得改回」）。
+
+**對 macOS／Linux clone**：`core.autocrlf` 預設未設定，工作樹本來就是 LF，沒有影響。
+
+**對 CF Workers Builds**：在 Linux clone、取出 LF，沒有影響。
+
+**對其他在本 change 之前以 CRLF 取出的 Windows clone**：
+- `.gitattributes` 不會自動改寫已取出的檔案；切換 commit 時，git 只改寫內容有變動的檔案。
+- 處置：在工作樹乾淨時執行一次 `git rm -r --cached -q .` 再 `git reset --hard`，讓所有檔案依新屬性重新取出。這會丟棄未 commit 的改動，文件須寫明。
+- tasks 5.6 在 repo 外的暫存 clone 實測這組步驟：先 clone `main` 重現 CRLF，再切到分支，執行步驟後確認沒有 `w/crlf`。只有實測通過的步驟才寫進 `CLAUDE.md`。
+
+**Alternatives considered**：
+- 文件只寫「刪掉 clone 重新 clone」：可行，但比較重；兩者都寫，以重新取出為主。
+- 文件寫 `git add --renormalize .`：它只更新 index，不改寫工作樹的 CRLF 檔，對既有 clone 沒有幫助。
+
+### Decision D7: 文件寫在哪裡、寫什麼
+
+**Choice**：
+
+1. root `CLAUDE.md`「執行環境注意」最後新增一條，內容如下（措辭可由 Implementer 微調，但事實與數字不得增減）：
+
+   ```markdown
+   - **Windows 開發機**（Git Bash＋PowerShell）：
+     - **換行一律 LF**：root `.gitattributes`（`* text=auto eol=lf`）讓文字檔不論 `core.autocrlf` 都以 LF 取出，讀原始碼的守門測試（剝註解、逐行比對）依賴這點。Git for Windows 的系統層預設為 `core.autocrlf=true`，在加入 `.gitattributes` 之前取出的 clone 工作樹可能仍是 CRLF，須在工作樹乾淨時重新取出一次：`git rm -r --cached -q .` 後 `git reset --hard`（會丟棄未 commit 的改動）；完成後 `git ls-files --eol` 不應出現 `w/crlf`
+     - **pnpm 指令一律在 repo 內執行**：在 repo 外的 cwd 執行 `pnpm --dir …`，corepack 會改用 pnpm 12.9.1 並以 `ERR_PNPM_BAD_PM_VERSION` 失敗
+     - **後端測試較慢**：在四核筆電（i5-8300H）上整套約 6 分鐘，逐路由驗證的單一 it 可超過 5 秒，所以 `hono-pickball/vitest.config.ts` 的 `testTimeout` 為 30 秒。重負載指令一次只跑一個，同時跑會讓逾時增加而誤判
+     - **路徑分隔符**：測試以 `node:path` 組出的路徑若要與字面量或 `/` 前綴比對，先以 `split(sep).join("/")` 正規化（Windows 以 `\` 分隔）
+   ```
+
+2. `hono-pickball/CLAUDE.md`「測試慣例」中，在「`vitest.config.ts` 用 `cloudflareTest()` plugin…」那一條之後新增一條：
+
+   ```markdown
+   - **逾時上限在設定層統一放寬**：`vitest.config.ts` 的 `testTimeout` 為 30 秒（vitest 預設 5 秒）。逐路由驗證的 it（如 `test/expected-user-guard.test.ts`）在四核筆電閒置時最慢約 5.3 秒，有其他負載時更慢。不要在個別測試檔以 `vi.setConfig` 或 it 的逾時參數另設，也不要為此拆 it。`hookTimeout` 維持預設：後端測試沒有 `beforeAll`／`beforeEach` 等 hook，`setupFiles` 的 `test/apply-migrations.ts` 以模組匯入執行，不受其約束
+   ```
+
+其餘段落一字不動。不改 `AGENTS.md`：依 `dev-workflow`「agent 資產與設計文件只有一份來源」，規則內文只放在 `CLAUDE.md`。
+
+**Rationale**：Windows 注意事項屬執行環境，放在 root「執行環境注意」，與既有的 macOS `uniq`、殘留 dev server 等注意事項並列。後端逾時規則屬後端測試慣例，兩處各寫自己層級的內容，不重複內文。
+
+**Alternatives considered**：
+- 寫進 README「部署前手動檢查清單」：清單是步驟，不是環境注意事項；而且 P4（`preflight-script`）會改 README，避免衝突。
+- 寫進 `nextjs-pickball/CLAUDE.md` 的測試架構：路徑分隔符的慣例同時適用核心套件，放 root 較合適。
+
+### Decision D8: TDD 分層與誠實標註
+
+**Choice**：
+
+| 項目 | 標註 | 修改前的證據 | 修改後的驗收 |
+|---|---|---|---|
+| `client-data-imports.test.ts` | **環境性紅燈的修正（非 TDD）** | 既有 it 在 Windows 上本來就紅（Context 第 1 列的實際訊息）；apply 2.1 再實跑一次並記錄 | 單檔 1 passed；前端全套 0 failed |
+| `hono-pickball/vitest.config.ts` | **環境性紅燈的修正（非 TDD）** | coordinator 的全套實測（Context 第 3 列）；apply 3.1 再單檔實跑 `expected-user-guard.test.ts` 一次並照實記錄 | 後端全套連跑兩次皆 0 failed |
+| `.gitattributes` | **不適用 TDD**（repo 設定檔） | 無 | renormalize no-op；暫存 clone 無 `w/crlf` |
+| 兩份 `CLAUDE.md` | **不適用 TDD**（文件） | 無 | Stage 1 逐點核對 |
+
+**Rationale**：
+- 前兩項改的是既有測試與測試設定本身，沒有產品行為可以「先寫失敗測試再實作」。它們的紅燈是既有的、由環境造成的，所以不是 TDD 的 RED，也不能宣稱為 RED／GREEN。
+- tasks 沿用 schema 的 `RED`／`GREEN` 前綴，只是為了讓 apply 解析勾選。標題一律加註「環境性紅燈，非 TDD」，紀錄寫實際失敗訊息與修改後的通過數字。
+- 前端的「測試基礎建設、各種 `*.config.*`」本來就屬 `nextjs-pickball/CLAUDE.md` 的 TDD 例外層；後端的 `vitest.config.ts` 同屬設定層。
+- **不得以 mutation check 偽造紅燈**：不得暫改斷言、縮短逾時或改回 CRLF 來製造失敗。
+- 3.1 單檔執行若因負載較輕而通過，照實記錄「單檔通過」，以 coordinator 的全套實測為修改前證據，**不得為了看到紅燈而反覆重跑**。
+
+### Decision D9: delta 以 ADDED 四條
+
+**Choice**：`dev-workflow` ADDED 四條（本文長度以 `openspec show --json --deltas-only` 量測）：
+- 「單元測試不依賴作業系統的路徑分隔符」（314 字）
+- 「後端測試的逾時上限須涵蓋較慢的開發機」（446 字）
+- 「repo 內的文字檔一律以 LF 取出」（254 字）
+- 「Windows 開發環境的注意事項記載於 CLAUDE.md」（315 字）
+
+四條標題與九個 Scenario 標題都不與主 spec 既有標題重名（已逐一對照主 spec 的 `### Requirement:` 與 `#### Scenario:` 清單）。
+
+**Rationale**：
+- 最接近的既有 Requirement「後端測試在 workerd runtime 中執行」本文遠超過 500 字。MODIFIED 要貼完整原文，會在 strict 驗證新增 WARNING；而且逾時與「在 workerd 中執行」是不同關注點。
+- 「部署前品質門檻」講的是檢查清單，與環境相容性無關。
+- 四項各自獨立，ADDED 四條、每條只講一件事，封存後最容易讀。
+
+**Alternatives considered**：
+- 合併成一條「單元測試須可在 Windows 執行」：本文會超過 500 字，Scenario 混雜三種驗收方式。
+- 不為文件另立 Requirement：主 spec 已有「多語系的開發慣例記載於 CLAUDE.md」等同型條目，記載與否應可驗收。
+
+## 既有測試檔變動清單
+
+| 檔案 | 變動 | 理由 |
+|---|---|---|
+| `nextjs-pickball/components/guide/client-data-imports.test.ts` | `node:path` 匯入加 `sep`；新增檔內函式 `toPosixPath`（含一行註解）；第 13、42 行的回傳值改經 `toPosixPath`。期望值、it 名稱、掃描範圍、斷言不動 | D1：Windows 上 `join`／`relative` 以 `\` 分隔，使既有 it 失敗並使相對路徑匯入漏判 |
+| `hono-pickball/vitest.config.ts`（測試設定） | `test` 區塊加 `testTimeout: 30_000` 與兩行註解，其餘不動 | D3：閒置時最慢 it 為 5.3 秒，超過預設 5 秒；負載下逾時擴散 |
+
+其他測試檔零修改（D2 的排除項全部不動）。
+
+## 其他改動檔
+
+| 檔案 | 變動 | 理由 |
+|---|---|---|
+| `.gitattributes`（新增） | D5 的內容 | 新的 Windows clone 以 LF 取出 |
+| `CLAUDE.md` | 「執行環境注意」新增「Windows 開發機」一條（D7） | 記載已驗證的 Windows 注意事項 |
+| `hono-pickball/CLAUDE.md` | 「測試慣例」新增逾時上限一條（D7） | 記載設定層逾時的取值與規則 |
+
+## Risks / Trade-offs
+
+- [Risk] 30 秒上限會延後「真正卡住」的回報（5 秒 → 30 秒）→ Mitigation：只有卡住時才會發生，整套本來就約 6 分鐘；卡住的 it 仍會失敗並顯示逾時訊息。
+- [Risk] 負載更重時，連 30 秒也不夠，或其他慢 it 擴散 → Mitigation：tasks 5.3 記錄兩次全套的最慢 it 耗時；若接近 30 秒，交 coordinator 另開 change 調查根因。不在本 change 內再加大上限。
+- [Risk] 單獨跑 `expected-user-guard.test.ts` 可能不逾時，修改前證據不足 → Mitigation：以 coordinator 的全套實測為主要證據，單檔結果照實記錄，不反覆重跑（D8）。
+- [Risk] `.gitattributes` 使其他既有 Windows clone 出現「看似已修改」或仍是 CRLF 的檔案 → Mitigation：D6 的一次性重新取出步驟經暫存 clone 實測後寫進 root `CLAUDE.md`。
+- [Risk] 日後有工具要求 CRLF 的檔案（例如 `.bat`、`.cmd`）→ Mitigation：目前 repo 沒有這類檔案；真的需要時在 `.gitattributes` 為該副檔名加 `eol=crlf`。
+- [Risk] `git add --renormalize .` 意外改動檔案 → Mitigation：Context 第 8 列已確認 index 沒有 CRLF 或混合換行；tasks 4.1 要求 porcelain 只有 `.gitattributes`，否則停下回報，不得 commit 其他檔。
+- [Risk] Windows 上的 E2E 從未跑過，gate 可能出現 Windows 特有失敗 → Mitigation：本 change 不預先處理；gate 失敗先記錄並對照 `main`，是否併入本 change 由 coordinator 判斷（runbook P0「gate」）。
+
+## Migration Plan
+
+- 合併後，這台機器的主 repo 不需任何操作（D6）。
+- 其他在本 change 之前取出的 Windows clone，依 root `CLAUDE.md`「Windows 開發機」的步驟重新取出一次。
+- macOS／Linux 與 CF Workers Builds 不需操作。
+- **Rollback**：revert 本 change 的 commit 即可。`.gitattributes` 移除後，已取出的 LF 檔案不會被改回 CRLF；index 內容在加入前後都相同，不需資料處理。
+
+## Open Questions
+
+- Windows 上的 E2E 基線：合併前 gate 若出現 Windows 特有失敗，是否併入本 change 由 coordinator 判斷（runbook P0）。
+- 後續候選（不在本 change）：pnpm 實際跑在 Node 24（runbook 教訓 35）。
