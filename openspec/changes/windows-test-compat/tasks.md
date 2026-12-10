@@ -178,12 +178,28 @@ Depends on: §4
   - 確認主 repo 的 `git status --porcelain` 仍為空、`git config core.autocrlf` 仍為 `false`。
   - ④ 的指令必須與 4.2 寫進 root `CLAUDE.md` 的步驟相同；① 或 ④ 不為 0 時停下回報，並撤回文件中未驗證的步驟。
   - **紀錄**（分支 HEAD `24431d93`）：① `w/crlf` 0；② `main` clone 1991；③ switch 後 1978（porcelain 0 行）；④ `git rm -r --cached -q .`＋`git reset --hard -q` 後 0（porcelain 0 行）；⑤ 已刪除，確認目錄不存在。主 repo 前後 `core.autocrlf=false`、`core.eol=lf` 不變，porcelain 為空。④ 的指令與 root `CLAUDE.md` 的步驟相同。
-- [ ] 5.7 驗收（指令）：收尾檢查並記錄審查結論。
+- [x] 5.7 驗收（指令）：收尾檢查並記錄審查結論。
   - `DO_NOT_TRACK=1 openspec validate windows-test-compat --strict` 通過且 0 WARNING。
   - 以 `DO_NOT_TRACK=1 openspec show windows-test-compat --json --deltas-only` 量測五條 ADDED 本文皆 ≤ 500（propose 值 314／446／254／315；核心套件一條於 apply 1.1 後新增時為 363；CLAUDE.md 一條於 5.3 後追加 `bad port` 一點後為 350）。
   - Stage 1（sonnet）、Stage 2（opus）各組結論與 Final（opus）結論記於本 task 後方。
   - 本檔勾選數與 `git log main..HEAD` 對得上。
   - commit 本檔（`chore:`）。
+  - **紀錄**：
+    - `DO_NOT_TRACK=1 openspec validate windows-test-compat --strict`：`Change 'windows-test-compat' is valid`；`--json` 的 issues 為空（0 ERROR、0 WARNING）。
+    - 五條 ADDED 本文：314／446／363／254／350（路徑分隔符／後端逾時／核心套件逾時／LF 取出／CLAUDE.md 注意事項），皆 ≤ 500。
+    - **審查結論**：
+      - A 組（§2）：Stage 1（sonnet）APPROVED；Stage 2（opus）APPROVED，無 blocking／non-blocking。
+      - B 組（§3＋§3b 一併審）：Stage 1（sonnet）APPROVED；Stage 2（opus）APPROVED，無 blocking／non-blocking。
+      - C 組（§4）：Stage 1（sonnet）APPROVED；Stage 2（opus）APPROVED，non-blocking 一點（不含 NUL 但含 CRLF 位元組的二進位檔會讓 `w/crlf` 檢查誤報），依 coordinator 裁定記入 design Risks。
+      - C 組第五點（`bad port`）補審：Stage 1（sonnet）APPROVED；Stage 2（opus）APPROVED，non-blocking 四點，處置見 4.2 紀錄。
+      - Final（opus）：APPROVED，無 blocking；non-blocking 一點（proposal／overview 等仍寫「連跑兩次皆全過」，未反映 5.3 的實際經過），已於 `179e41a6` 在 proposal Impact 表與 overview 補註；delta Scenario 依 coordinator 裁定不改。Final 另自行實跑核心套件 13／36 全過、`client-data-imports.test.ts` 單檔 1 passed。
+      - 各組皆未退回，無升級。
+    - **與 execution-plan 的偏離（照實記錄，coordinator 已接受）**：
+      - 派工單中 tasks、test-plan、spec、design 的片段，是由 leader 以 script 從 artifact 原文機械擷取到 scratchpad（`dispatch-{A,B,C}.md`），要求 subagent 先全文讀取，而不是逐字貼進 prompt；「派工單必帶」a～n 則逐字貼進每一張 Implementer 派工單。
+      - 最初各組 Stage 1／Stage 2 的 Reviewer 派工單沒有附「派工單必帶」全文（只附唯讀、不跑全套等限制）；第五點補審與 Final 的派工單已附與審查者有關的條目（不 push、不動分支、不改檔、重負載限制、回報格式）。
+      - 第五點的 root `CLAUDE.md` 一行由 leader 依 coordinator 指示親自修改（`24431d93`），非 Implementer。
+    - **環境**：subagent 編輯檔案時，PostToolUse 的逐檔 ESLint hook 回報 `Can't spawn program … corepack`（subagent 的 PATH 找不到 corepack），hook 沒有實際執行。本 change 改到的前端檔只有 `client-data-imports.test.ts`，已手動 `eslint` 0 errors，5.1 全套 lint 亦涵蓋（0／3，與基線相同）。未修改 hook 或設定。
+    - **勾選數與 commit**：本檔勾選 20 項（1.1～5.7，5.8～5.10 由 coordinator 執行）。實作 commit：2.2 `e255e3b9`、3.2 `4bee09d5`、3b.2 `2605ed9b`、4.1 `a958c6e5`、4.2 `622f50c3`＋第五點 `24431d93`；1.1 `0dcd4e8e`、1.2 `b882a846`；REFACTOR 2.3／3.3／3b.3 皆 skipped 無 commit；2.1／3.1／3b.1 依規不 commit；5.1～5.6 的紀錄在 `e6588f64`、`a03ebc8d`；artifact 修訂 `07827c5a`、`09898afb`、`179e41a6`；§2～§4 紀錄 `0a379e75`、`a4a7bbef`、`e872d21f`；本 task 為最後一個 `chore:` commit。
 - [ ] 5.8 E2E 驗收（合併前 gate，coordinator；兼 Windows 上的 E2E 基線）：
   - 在 verify 收斂後的最新 HEAD，清 `.next`、預熱後依序（一次一個、前景）執行全瀏覽器 gate：chromium、firefox、webkit、mobile-chrome、mobile-safari、i18n、user-data、recording。
   - 每個 project 記錄 passed／skipped／failed 與耗時，作為 Windows 上的 E2E 基線。
