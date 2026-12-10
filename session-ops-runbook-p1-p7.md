@@ -1,0 +1,170 @@
+# 球聚現場與快速改善 P1～P7 執行手冊（runbook）
+
+> 給接手的 coordinator agent。來源是 2026-12-10 的點子盤點（20 項），使用者選定其中 7 項：
+> 「小而快」四項（原編號 #20、#10、#15、#19）與「現場最有感」三項（#1、#2、#4）。
+>
+> 本檔沿用 `docs/i18n-runbook-l1-l9.md` 的流程與教訓，以下各節**直接引用、不重抄**：
+> 「verify 規則」「模型規定」「執行模式」「每開一個新 change 的標準流程」「Leader prompt 模板」「教訓」1～18；
+> 教訓 19～27 見 `docs/followup-runbook-f1-f4.md`，28～32 見 `docs/scoring-mode-runbook-c1-c3.md`。
+> 凡本檔各段落與「狀態快照」牴觸者，一律以「狀態快照」為準。
+>
+> **每完成一個 change（合併、封存、刪分支，或中斷）就把狀態寫回本檔並 commit**；跨 session 唯一的狀態來源就是本檔。
+> 全部完成後依「歸檔不刪除」慣例搬到 `docs/` 並於頁首標註。
+
+## 狀態快照（最後更新 2026-12-10）
+
+| 項目 | 值 |
+|---|---|
+| 開工 | **已開工**：使用者 2026-12-10 以 /goal 明示「幫我按照這份runbook 一路做到完」，依序 P1 → P7，一次只開一個 |
+| 已完成 | 無 |
+| 進行中 | 無 |
+| 裁決 | **D1～D6 已全數裁決（2026-12-10）：使用者原話「都照你建議」**，六項皆採 coordinator 建議欄，定案內容見「使用者裁決（D1～D6）」。P1～P7 已無裁決阻擋 |
+| `main` | 撰寫時 `main@8cbb4228`，與 `origin/main` 無差距（0 個未 push commit） |
+| push | 沿用前批：全程不 push，停在 push 前交給使用者 |
+| E2E 時機 | 沿用 2026-12-05 指示：E2E 只在合併前跑一次全瀏覽器 gate，實作期間不跑 |
+
+## 使用者裁決（D1～D6）
+
+**2026-12-10 使用者裁決：「都照你建議」。** 下表「coordinator 建議」欄即為定案內容，各 change propose 時照此寫入 proposal／design，不再重問。
+實作中若發現某項建議做不到或有新的事實與之牴觸，停下來回報，不自行改判。
+
+| 代號 | 影響 | 問題 | coordinator 建議（＝定案） |
+|---|---|---|---|
+| D1 | P5 | **休息次數怎麼歸零、晚到者從哪裡起算**。① 「開新球聚」是否只歸零 `restCount`（保留評分與 `gamesPlayed`）？② 恢復出場／球聚中途新增的人，`restCount` 起算值取在場者的最大值、中位數還是最小值？③ 同休息次數時「評分高者優先」的 tie-break 要不要一起檢討？ | ① 只歸零 `restCount`，並清掉目前回合（歷史不動）；② 取在場者**最小值**（不插隊也不被餓死；最大值等於讓晚到者插到最前面）；③ 本批不動，另列後續候選 |
+| D2 | P7 | **唯讀看板公開哪些資料**。看板不需登入即可看，會露出參賽者姓名（第三方個資）。① 顯示姓名＋色塊，還是可選擇遮蔽？② 連結有效期（建議 12 小時自動失效＋可手動撤銷）？③ 是否顯示比分與評分？④ 訪客（未登入、資料只在 LocalStorage）是否支援？ | ① 顯示姓名與色塊，不顯示評分；② 12 小時＋手動撤銷；③ 顯示已完成場次比分；④ 不支援，只限雲端模式 |
+| D3 | P7 | 更新方式：輪詢（建議 10 秒，頁面不可見時暫停）或 Durable Objects 推播 | 本批只做輪詢；Durable Objects 列後續候選（會動到 `wrangler.jsonc` 與 CF 方案） |
+| D4 | P3 | 是否一併做「只重考錯題」 | 做；與連回指南同屬結果頁，拆開反而要改兩次同一元件 |
+| D5 | P4 | preflight 腳本是否包含 E2E（第 6 步）與 preview（第 7 步）。E2E 全瀏覽器在本機約數十分鐘 | 預設跑 1～5 步；`--full` 才加 E2E 與 preview |
+| D6 | 全批 | **本機環境已從 macOS 換成 Windows**（Git Bash＋PowerShell）。前批硬規則中的雙鎖（`/tmp/lock-fast.sh`、`heavy.py`）、APFS 複本對照 `main`（`cp -cR`）、`lsof`／`ps aux` 診斷都是 macOS 專用。另外「不用 git worktree、apply 在主 repo 切 `change/<id>` 分支」與 schema `tdd-subagent-worktree` 的 worktree 隔離相反，是否沿用？ | 雙鎖與 APFS 複本在 Windows 作廢：重負載指令改為「一次只跑一個、前景執行」；對照 `main` 改用 `git worktree add` 到 repo 外的暫存目錄（僅供對照、不在其中實作）。「不用 worktree 實作、切 `change/<id>` 分支」照舊沿用 |
+
+## 沿用的使用者硬規則
+
+見 `docs/followup-runbook-f1-f4.md`「沿用的使用者硬規則」1～10。本批的適用狀況：
+
+- 照舊適用：1（verify 全部處理、最多四輪；critical 依 C 批裁決可再多兩輪，仍不解就記錄並停下交回使用者）、2（不 push、不碰遠端 CF）、3（secret 不入庫、commit 不加 footer）、4（每次 Agent 帶 `model`，不用 fable／haiku 實作）、5（不用 worktree 實作）、7（只 kill 路徑含本 repo 的 PID）、8（不改主 spec）、10（改既有測試檔逐檔列入 design）。
+- **依 D6 作廢並改寫**：6（雙鎖）改為「重負載指令（E2E、build、preview、全套單元測試）一次只跑一個、前景執行」；9（APFS 複本）改為「對照 `main` 用 `git worktree add <repo 外的暫存目錄> main`，只供對照、不在其中實作，用完 `git worktree remove`」。診斷殘留 process 改用 Windows 可用的指令（如 `netstat -ano`、`Get-Process`），仍只 kill 路徑含本 repo 的 PID。
+- P7 新增一條：**不得為了驗證看板而在遠端建立任何資源**；D1 migration 只跑 `--local`，遠端套用寫進 README「正式站上線步驟」由使用者執行。
+
+## 整批完成判準
+
+1. P1～P7 依「各 change 清單」的順序各自合併（`--no-ff`）、封存並刪分支；每個 change 的 verify 各輪數字記在「各棒紀錄」。
+2. 每個 change 合併前 gate 全綠（偶發失敗依教訓 26 對照 `main` 後才可判定非迴歸）。
+3. `main` 品質基線只增不減：單元測試檔數／測試數 ≥ 起點加上各 change 宣告的增量；tsc 三段 exit 0；lint 0 errors、warning 不多於起點；`DO_NOT_TRACK=1 openspec validate --all --strict` 0 ERROR、WARNING 不多於起點；封存後動到的主 spec 以 root `CLAUDE.md` 的 python 計數法回報「無重複」。
+4. 交付物（各自以 E2E 或指定方式驗收）：
+   - P1：11 份主 spec 的 Purpose 不再是「TBD」。
+   - P2：未開錄影時，計分進行中螢幕不會自動鎖定；瀏覽器不支援時畫面無錯誤。
+   - P3：測驗結果頁每一題錯題可連到指南對應段落；可只重考錯題。
+   - P4：`pnpm preflight` 一個指令跑完檢查並在第一個失敗處停下。
+   - P5：連續多次球聚後，新加入與晚到的人不會連續多輪無法上場；可開新球聚。
+   - P6：貼上接龍文字可一次完成點名。
+   - P7：未登入的手機開啟分享連結可看到本輪對戰，主持人產生新一輪後看板在一個輪詢週期內更新；撤銷後連結失效。
+5. 不變條件：未觸及的頁面中英文可見文字逐字不變；P1～P6 無新相依（`git diff <起點> -- pnpm-lock.yaml '**/package.json'` 只有 P4 的 script 一行）。P7 若需新相依（例如 QR code 產生）須在 design 列出並說明為何不自繪。
+
+起點基線：**開工時由 coordinator 在 `main@8cbb4228` 實測回填**（前一份有紀錄的數字是 C 批終點：前端 258／1602、後端 29／244、核心 13／36、E2E `--list` 1122，其後已合併 `align-scoreboard-slot-on-load`，數字會更高）。
+
+## 各 change 清單
+
+順序為建議值：先做不受裁決阻擋的小項，累積 Windows 環境下的 gate 經驗，再做三個大項。一次只開一個。
+
+| 代號 | change id（暫定） | 原編號 | 規模 | 相關裁決（皆已定案） | 主要影響面 |
+|---|---|---|---|---|---|
+| P1 | `spec-purpose-backfill` | #20 | S | — | 只改 spec |
+| P2 | `scoreboard-wake-lock` | #10 | S | — | 前端、`scoreboard` |
+| P3 | `quiz-review-links` | #15 | S | D4 | 前端、`quiz` |
+| P4 | `preflight-script` | #19 | S | D5、D6 | root 工具、`dev-workflow` |
+| P5 | `session-rest-baseline` | #1 | M | D1 | 核心、前端、後端 |
+| P6 | `roster-roll-call-paste` | #2 | S～M | — | 前端（可能含核心） |
+| P7 | `live-board-share` | #4 | L | D2、D3 | 後端（D1 migration、公開路由）、前端新頁 |
+
+### P1 `spec-purpose-backfill`（只改 spec）
+
+- **現況**：`api-connectivity`、`data-transfer`、`dev-workflow`、`i18n`、`match-stage`、`pickball-core`、`player-stats`、`scoreboard-recording`、`site-not-found`、`user-data-sync`、`visual-export` 共 11 份主 spec 的 `## Purpose` 仍是「TBD - created by archiving change …. Update Purpose after archive.」。
+- **做法**：開一個只含 spec 的 change。propose 時先確認 openspec delta 能否表達 Purpose 的修改（delta 以 Requirement 為單位）；若不能，寫明替代做法交使用者裁決，**不得直接編輯主 spec**。
+- **TDD**：無程式碼，不適用（design 寫明）。
+- **驗收**：`grep -c "^TBD" openspec/specs/*/spec.md` 全為 0；strict WARNING 不增加；每份 Purpose 的內容由該 capability 的現行 Requirement 歸納，不加入 spec 沒寫的承諾。
+
+### P2 `scoreboard-wake-lock`
+
+- **現況**：螢幕常亮只在錄影時申請（`nextjs-pickball/hooks/useRecordingSession.ts`；規格在 `scoreboard-recording`「螢幕常亮」）。一般計分時手機會自動鎖屏。計分狀態為 `setup`／`playing`／`finished`（`packages/pickball-core/src/scoreboard/types.ts:5`）。
+- **做法**：`status === "playing"` 且頁面可見時申請 `navigator.wakeLock.request("screen")`，回到可見時重新申請，離開 `playing` 或卸載時釋放；不支援或被拒時靜默降級。
+- **注意**：與錄影的 wake lock 並存時不可互相釋放掉對方的鎖（兩者各自持有 sentinel）；design 要寫明兩者的關係，以及是否抽共用 hook（抽的話會改到 `useRecordingSession.ts` 與其測試，逐檔列入 design）。
+- **delta spec**：`scoreboard` ADDED 一條；若抽共用 hook 而改動錄影行為的描述，`scoreboard-recording` 補 MODIFIED。
+- **TDD**：真紅燈（hook 的申請、重新申請、釋放、降級）。E2E 只能驗「不拋錯」，真機行為依 `dev-workflow`「錄影 E2E」同一原則不以 Playwright 驗，改列手動驗收（iPhone Safari、Android Chrome 各一次，結果記入各棒紀錄）。
+
+### P3 `quiz-review-links`（D4）
+
+- **現況**：結果頁只有一個回首頁連結（`nextjs-pickball/components/quiz/ResultScreen.tsx:47`）。題目 id 有主題前綴（`court-`、`serve-`、`score-`、`foul-` 等，`nextjs-pickball/data/quiz/questions.ts`）；指南錨點為 `court`、`serve`、`scoring`、`fouls`、`kitchen` 等（`nextjs-pickball/data/guide/tocItems.ts`）。
+- **做法**：題目資料加上對應的指南錨點（propose 時確認用新欄位還是由 id 前綴推導；中英題庫須一致，`questions.en.test.ts` 已有逐題比對）。結果頁列出錯題，每題附「看規則」連結到 `/#<錨點>`（經 `@/i18n/navigation`）。依 D4 一併做「只重考錯題」。
+- **文案**：新增文案照 root `CLAUDE.md`「新增使用者可見文案」五點；英文用語查術語表，沒有的列入 design「新增翻譯用語」。
+- **delta spec**：`quiz`。
+- **TDD**：真紅燈（錯題清單、連結目標、重考只含錯題）。另加一條資料守門測試：每題的錨點都存在於 `tocItems`。
+
+### P4 `preflight-script`（D5、D6）
+
+- **現況**：README「部署前手動檢查清單」八步全靠手打；root scripts 只有 `dev`／`build`／`lint`／`typecheck`／`test` 系列。
+- **做法**：root 新增 `pnpm preflight`，以 Node 腳本實作（不用 shell，Windows 與 macOS 皆可跑）：依序執行、第一個失敗即停、列出每步耗時與總結。依 D5，預設只跑第 1～5 步，`--full` 才含 E2E 與 preview（preview 自動 curl `/` 與 `/en` 並確認內容屬於本專案，見教訓 31）。
+- **不做**：不加 git hook、不加 CI（「不使用 CI」是既定決策）。
+- **delta spec**：`dev-workflow`「部署前品質門檻」MODIFIED 或 ADDED 一條；README 清單補一行說明腳本與手動步驟的對應，**手動清單保留**（腳本是輔助，不是取代）。
+- **TDD**：腳本的步驟編排（順序、fail-fast、摘要）抽成可測的純函式走真紅燈；實際 spawn 的部分標為手動驗收。
+
+### P5 `session-rest-baseline`（D1）
+
+- **現況**：候選排序為 `restCount` 遞減 → `rating` 遞減（`packages/pickball-core/src/matchmaker/candidates.ts:18`）。`restCount` 只在新增參賽者時設為 0（`nextjs-pickball/lib/matchmaker/roster.ts:99`），之後只在「產生新一輪」時對上一輪休息者 +1，暫停者不累加（`round-lifecycle`「休息次數於產生新一輪時結算」），沒有任何歸零途徑（重置名單會連評分一起清掉）。
+- **問題**：長期使用同一份名單時，舊成員的 `restCount` 遠高於新成員與晚到者，後者要等到追平才輪得到，違反產品對「出場機會會輪轉」的承諾。
+- **做法**（D1 已定案：只歸零 `restCount` 並清掉目前回合；起算值取在場者最小值；tie-break 不動）：
+  1. 「開新球聚」操作：歸零所有人的 `restCount`、清掉目前回合；評分、`gamesPlayed`、歷史不動。需二次確認。
+  2. 恢復出場與球聚中途新增時，`restCount` 以在場者的基準值起算（D1 決定取哪個統計量）。
+  3. 雲端模式同步：後端的名單寫入與版本下限（`hono-pickball/src/matchmaker/version-floor.ts`）要涵蓋新操作；本機與雲端行為一致。
+- **propose 前先做**：寫一支模擬（可放在 change 目錄，不進產品碼）重現現況的餓死情形並量化（例如 12 人、2 場雙打，3 人帶 `restCount=30`，新加入者要等幾輪），數字寫進 proposal 的 Why。
+- **delta spec**：`round-lifecycle`、`player-roster`；`match-allocation` 的嚴格優先序**不改**（本 change 只改 `restCount` 的值怎麼來，不改排序規則）。若 propose 時發現必須動到排序，停下來回報。
+- **TDD**：真紅燈。純邏輯放 `@pickball/core`；既有的 `nextjs-pickball/lib/matchmaker/*.test.ts` 留在原位（見 root `CLAUDE.md` 結構說明）。
+- **注意**：E2E 種子若逐字比對儲存內容，行為改變會讓既有測試失敗（教訓 30），design 先列出受影響的 fixture。部署順序仍為先後端、後前端。
+
+### P6 `roster-roll-call-paste`
+
+- **現況**：名單已有 CSV 匯入與寫入前預覽（`nextjs-pickball/components/matchmaker/RosterCsvImportSection.tsx`、`nextjs-pickball/lib/matchmaker/roster-csv.ts`）；沒有從純文字點名的途徑。
+- **做法**：
+  1. 解析器（純函式）：吃 LINE 接龍文字，容忍編號格式（`1.`、`1、`、`１．`、`(1)`）、行首標題與空行、姓名後的備註（如「+1」「晚到」）。回傳姓名清單與無法辨識的行。
+  2. 比對既有名單：完全相符者設為出場，名單內未出現者設為暫停，新名字列入「待新增」供勾選（評分用快速帶入的預設值）。同名、近似名（全半形、前後空白）如何處理在 design 明訂。
+  3. 預覽後才寫入；取消則不動任何資料。雲端模式走既有的批次寫入端點，受其筆數上限約束。
+- **依賴**：建議排在 P5 之後——P5 會定義「恢復出場時 `restCount` 的起算值」，點名會大量觸發恢復出場，兩者行為要一致。
+- **文案**：同 P3。
+- **delta spec**：`player-roster`（或 `data-transfer`，propose 時依既有 CSV 匯入的歸屬決定）。
+- **TDD**：真紅燈，解析器的案例表先寫滿（至少涵蓋上述各種編號與備註格式）。
+
+### P7 `live-board-share`（D2、D3；規模 L，propose 時評估是否拆成後端與前端兩個 change）
+
+- **現況**：所有使用者資料端點都要求 session 與帳號標頭（`hono-pickball/src/auth/require-session.ts`、`require-expected-user.ts`）；沒有任何公開讀取的途徑。前端 `/api/*` 經 service binding 轉發。
+- **做法**：
+  1. 後端：D1 新表存分享 token（雜湊後儲存、所屬使用者、到期時間、撤銷時間）；需登入的建立／撤銷／查詢端點；一條**不需登入**的唯讀端點，以 token 取回目前回合的對戰、休息名單與下一輪順位（只輸出 D2 允許的欄位，另訂專用的輸出 schema，不可直接回傳內部資料列）。
+  2. 前端：對戰頁加「分享看板」入口（產生連結與 QR code、撤銷）；新頁 `/[locale]/live/[token]` 唯讀顯示，輪詢更新（D3）。新頁要 `noindex`。
+  3. 防濫用：token 長度與亂數來源、無效 token 一律同一種回應、公開端點的 body 與頻率限制（頻率限制若需 CF 側設定，寫進 README 由使用者設定）。
+- **propose 前先做**：以 `/opsx:explore` 釐清 D2 的資料範圍與「下一輪順位」的定義（P5 的結果會影響它），結論寫回本檔。
+- **依賴**：P5 封存之後（順位計算依賴 P5 的 `restCount` 語意）。
+- **delta spec**：新 capability（暫名 `live-board`）＋ `backend-database`（新表）＋ `auth`（公開路由的例外）＋ `dev-workflow`／README（migration 與遠端步驟）。
+- **TDD**：真紅燈。後端測試交 `hono-test-writer`；公開端點至少涵蓋：有效、過期、已撤銷、不存在、他人資料不外洩、輸出不含未允許的欄位。
+- **上線**：需要遠端 D1 migration，屬使用者手動步驟；合併前把步驟與驗收寫進 README「正式站上線步驟」。部署順序先後端、後前端。
+
+## 每個 change 的流程
+
+照 `docs/i18n-runbook-l1-l9.md`「每開一個新 change 的標準流程」1～10，差異：
+
+- 每個 change 以 `/opsx:propose`（或 `/opsx:ff`）產生 artifact 並 commit 進 `main` 後，才切 `change/<id>` 分支 apply。P5、P7 propose 前先 `/opsx:explore`。
+- Leader prompt 用該檔模板，「本批硬規則」一節改為：新文案照 root `CLAUDE.md`「新增使用者可見文案」五點；其餘以該 change 的 `execution-plan.md`「派工單必帶」為準。
+- preview：P2、P3、P5、P6、P7 動到頁面，在最終 HEAD 跑一次（受影響路徑兩語系 200）；P1、P4 不動產品頁面，可略過並寫明理由。
+- 流程中提到雙鎖與 APFS 複本的步驟，一律改照「沿用的使用者硬規則」中依 D6 改寫的做法。
+
+## 各棒紀錄
+
+（尚無。每棒完成後依 C 批格式記錄：分支起點、leader commit 數、coordinator 獨立驗證數字、verify 各輪、gate、preview、合併與封存的 commit。）
+
+## 後續候選（不在本批範圍）
+
+- 點子盤點其餘 13 項（語音播報、比分更正、規劃試算器、搭檔偏好、評分走勢與拍檔分析、戰報圖、藍牙翻頁器計分、賽後得分走勢、錄影精華標記、唱報練習器、帳號刪除與隱私權頁、後端公開網址收斂、演算法與評分模型健檢）。
+- 同休息次數時「評分高者優先」的 tie-break 是否對新手不利（D1 第 ③ 點）。
+- 看板以 Durable Objects 推播取代輪詢（D3）。
+- 已開著的計分板頁不會隨本輪設定自動更新（C 批遺留）。
+
+## 教訓
+
+沿用前三份手冊的教訓 1～32。本批新增的從 33 起編號。
