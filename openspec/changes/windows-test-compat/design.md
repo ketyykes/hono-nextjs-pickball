@@ -466,3 +466,13 @@ ADDED 六條標題與十四個 Scenario 標題都不與主 spec 既有標題重�
 - 新增 ADDED「測試工具啟動子程序的方式須可在 Windows 執行」與 root `CLAUDE.md` 第六點。
 - C 組補審 Stage 2 的兩點經 coordinator 裁定採納：W1 的 Scenario 補「未計入的那一次，已執行的測試仍須 0 failed、沒有 `Test timed out`」（tasks 5.3）；核心套件 `CLAUDE.md` 新行補句號（tasks 4.4）。
 - 實作與驗證見 tasks 4.4 與 §4b 的紀錄。
+
+### 第 2 輪（2026-12-10，對象 `5c011c32`）：CRITICAL 0／WARNING 0／SUGGESTION 3
+
+第 1 輪的 W1、W2、S1～S4 經 coordinator 確認處理乾淨。3 項 suggestion 由 leader 親自修訂 artifact，一個 commit 處理（`docs(openspec): windows-test-compat 依 verify 第 2 輪處理 3 項 suggestion`；本輪只動本 change 的 artifact，未執行重負載指令）。
+
+| 編號 | 問題摘要 | 處置 | 改動檔 |
+|---|---|---|---|
+| S1 | 範圍擴大到 D10 後，幾處敘述沒跟上 | proposal 的 Why 補第五項（5.8 gate 的 E2E 子程序），TDD 段補 D10；overview 的 Before／After 補 E2E setup 一列；execution-plan 的「沒有 TDD 的 RED」補 D 組，C 組檢查項改為六點（第六點屬 D 組）；tasks §5 的 Depends on 改為「§4、§4b」 | proposal、overview、execution-plan、tasks |
+| S2 | 5.1 的全套 lint 紀錄早於 §4b 的程式改動 | tasks 5.1 補記 §4b 之後實際重跑的項目（tsc、hono typecheck、兩個 helper 的逐檔 eslint 0 errors／0 warnings），全套 `pnpm lint` 尚未重跑、留「coordinator 補跑：待填」；並寫明 5.2～5.4 不重跑的理由（已以 `nextjs-pickball/vitest.config.ts` 的 `exclude` 與 `git grep` 確認） | tasks |
+| S3 | tasks 紀錄的可讀性 | 5.7 最後一點標明為第一次收尾（HEAD `4d99aa5c`）；5.10 改為「本 delta 的 ADDED Scenario 數」 | tasks |

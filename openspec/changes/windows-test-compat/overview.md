@@ -38,6 +38,8 @@ core       13 files /   36 tests   all pass when idle;
            1 failed under 100% external CPU load (9615ms > 5000ms)
 new clone  core.autocrlf=true -> 1917 files CRLF -> source-reading
            guard tests fail (e.g. TeamPanel.contract.test.ts)
+e2e setup globalSetup -> spawnSync pnpm ENOENT, 0 tests run
+           (5.8 gate, chromium)
 
 === After ===
 frontend  259 files / 1620 tests   all pass
@@ -48,4 +50,7 @@ backend    29 files /  244 tests   all pass, twice in a row
 core       13 files /   36 tests   all pass
            (testTimeout 30s in vitest.config.ts only)
 new clone  .gitattributes "* text=auto eol=lf" -> 0 files CRLF
+e2e setup process.execPath + wrangler.js, no pnpm / shell ->
+           smoke 1 (chromium api-health) 2 passed;
+           smoke 2 (user-data clear helper) 1 passed
 ```

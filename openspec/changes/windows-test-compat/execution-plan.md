@@ -28,7 +28,7 @@ subagents and assign models.
 
 其他約束：
 - **不用 git worktree**：在主 repo 的 `change/windows-test-compat` 分支進行（environment.md）。
-- **沒有 TDD 的 RED**（design D8）：A、B 組是「環境性紅燈的修正（非 TDD）」，C 組「不適用 TDD」。**不得偽造紅燈。**
+- **沒有 TDD 的 RED**（design D8）：A、B、D 組（D 組的子程序修正）是「環境性紅燈的修正（非 TDD）」，C 組與 D 組的文件「不適用 TDD」。**不得偽造紅燈。**
 - **實作期間不執行 E2E**：任何角色都不跑 `playwright test`（`--list` 除外）。唯一例外是 tasks 4b.6 的兩個冒煙，由 leader 執行（coordinator 授權）。
 
 ## Per-task contract
@@ -158,7 +158,7 @@ n. 派出 subagent 之後，leader 不可結束回合。脈絡將盡時，就在
   - [ ] 沒有做 spec 沒要求的事：沒有改其他測試檔、沒有加 `hookTimeout`、沒有逐檔 `vi.setConfig`、沒有共用 helper、沒有改 git 設定、沒有改 `AGENTS.md` 或 README
   - [ ] A 組：期望值字面量、it 名稱、斷言不變
   - [ ] D 組：三處的參數與 design D10 表逐項相同；delta MODIFIED「E2E 登入夾具」與主 spec 現行全文只差那一句；ADDED 子程序那一條與實作一致
-  - [ ] C 組：三份 `CLAUDE.md`（第三份 `packages/pickball-core/CLAUDE.md` 為 verify 第 1 輪 S4 納入）的五點（第五點 `bad port` 為 5.3 後追加）與逾時規則逐點對照 delta「Windows 開發環境的注意事項記載於 CLAUDE.md」；數字（5.3 秒、約 6 分鐘、30 秒、12.9.1）與 design Context 一致；文件內的重新取出步驟與 5.6 實測的指令相同（5.6 在 C 組之後執行，Final Reviewer 複核）
+  - [ ] C 組：三份 `CLAUDE.md`（第三份 `packages/pickball-core/CLAUDE.md` 為 verify 第 1 輪 S4 納入）的六點（第五點 `bad port` 為 5.3 後追加；第六點子程序屬 D 組，5.8 gate 後追加）與逾時規則逐點對照 delta「Windows 開發環境的注意事項記載於 CLAUDE.md」；數字（5.3 秒、約 6 分鐘、30 秒、12.9.1）與 design Context 一致；文件內的重新取出步驟與 5.6 實測的指令相同（5.6 在 C 組之後執行，Final Reviewer 複核）
 - **SHALL NOT**：評論命名與結構。
 
 ### Code-Quality Reviewer（Stage 2）

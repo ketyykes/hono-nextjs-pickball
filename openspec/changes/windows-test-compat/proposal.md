@@ -2,7 +2,7 @@
 
 ## Why
 
-本機開發環境已從 macOS 換成 Windows（`session-ops-runbook-p1-p7.md` 裁決 D6）。量起點基線時發現，`main` 在這台機器上本來就有失敗：前端有 1 個守門測試因路徑分隔符失敗；後端每次有 3～6 個 it 超過 vitest 預設的 5 秒逾時；而且 repo 沒有 `.gitattributes`，新的 Windows clone 會以 CRLF 取出，使讀原始碼的守門測試失敗。這三項都與產品程式無關。apply 1.1 量基線時又發現第四項：外部負載 100% 時，核心套件有 1 個 it 超過 5 秒逾時，與後端同類，經 coordinator 裁定一併納入。不先修好，後續 P2～P7 各棒就無法判斷有沒有迴歸，所以本 change 排在 P2 之前（runbook P0）。
+本機開發環境已從 macOS 換成 Windows（`session-ops-runbook-p1-p7.md` 裁決 D6）。量起點基線時發現，`main` 在這台機器上本來就有失敗：前端有 1 個守門測試因路徑分隔符失敗；後端每次有 3～6 個 it 超過 vitest 預設的 5 秒逾時；而且 repo 沒有 `.gitattributes`，新的 Windows clone 會以 CRLF 取出，使讀原始碼的守門測試失敗。這三項都與產品程式無關。apply 1.1 量基線時又發現第四項：外部負載 100% 時，核心套件有 1 個 it 超過 5 秒逾時，與後端同類，經 coordinator 裁定一併納入。合併前的 E2E gate（tasks 5.8）又遇到第五項：globalSetup 以 `execFileSync("pnpm")` 啟動子程序，在 Windows 上 `spawnSync pnpm ENOENT`，0 個測試執行，同樣經 coordinator 裁定納入（design D10）。不先修好，後續 P2～P7 各棒就無法判斷有沒有迴歸，所以本 change 排在 P2 之前（runbook P0）。
 
 ## What Changes
 
@@ -50,7 +50,7 @@
   | `playwright test --list` | 1144 tests in 53 files | 不變 |
 
 - **TDD**：
-  - 前端守門測試、後端與核心套件的逾時屬「環境性紅燈的修正（非 TDD）」：修的是既有測試與測試設定本身，沒有產品行為可以先寫失敗測試。
+  - 前端守門測試、後端與核心套件的逾時，以及 E2E 子程序的啟動方式（design D10），屬「環境性紅燈的修正（非 TDD）」：修的是既有測試、測試設定與測試工具本身，沒有產品行為可以先寫失敗測試。
   - `.gitattributes` 與文件不適用 TDD。
   - 不得包裝成 RED／GREEN，也不得用 mutation check 偽造紅燈（design D8）。
 - **其他 clone**：

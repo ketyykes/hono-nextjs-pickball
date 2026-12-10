@@ -195,10 +195,21 @@ Depends on: §4
 
 ## 5. 驗收
 
-Depends on: §4
+Depends on: §4、§4b
 
 - [x] 5.1 驗收（指令）：`pnpm -r exec tsc --noEmit`、`pnpm --filter ./hono-pickball typecheck`、`pnpm --filter ./packages/pickball-core typecheck` 皆 exit 0；`pnpm lint` 的 errors／warnings 與 1.1 相同。
   - **紀錄**（HEAD `e872d21f`，CPU 100%）：`pnpm -r exec tsc --noEmit` exit 0（51 秒）；hono typecheck exit 0（85 秒）；core typecheck exit 0（40 秒）；`pnpm lint` exit 0，0 errors／3 warnings（與 1.1 相同三處），306 秒。
+  - **§4b 之後的補記（verify 第 2 輪 S2）**：上列紀錄早於 §4b 的程式改動（`d50e25f4`、`289e8146`）。§4b 之後重跑的是：
+    - `pnpm -r exec tsc --noEmit`：exit 0（`66658645` 時 48 秒；`289e8146` 後重跑 exit 0）。
+    - `pnpm --filter ./hono-pickball typecheck`：exit 0（14 秒）。
+    - `pnpm --filter ./nextjs-pickball exec eslint tests/e2e/helpers/test-account.ts tests/e2e/helpers/user-data.ts`：exit 0，0 errors／0 warnings（兩次的輸出除 pnpm 的 `Unsupported engine` 警告外沒有任何 ESLint 訊息；`289e8146` 前後各一次）。
+    - 未重跑 `packages/pickball-core` typecheck：§4b 沒有改到核心套件。
+    - 全套 `pnpm lint` 在 §4b 之後**尚未重跑**，由 coordinator 在 E2E gate 的空檔補跑，結果記在下一行。
+    - coordinator 補跑：待填
+  - **5.2～5.4 在 §4b 之後不重跑的理由**：§4b 只改 `hono-pickball/scripts/seed-test-account.ts` 與 `nextjs-pickball/tests/e2e/helpers/{test-account,user-data}.ts`。
+    - 前端 vitest（`nextjs-pickball/vitest.config.ts`）的 `include` 為 `**/*.{test,spec}.{ts,tsx}`，`exclude` 含 `**/e2e/**`，兩個 helper 不在範圍內。
+    - 後端與核心套件 vitest 的 `include` 皆為 `test/**/*.test.ts`，不含 `scripts/`。
+    - `git grep` 確認沒有任何單元測試匯入這三個檔：後端測試匯入的是未改動的 `src/db/seed/test-account.ts`，不是 `scripts/seed-test-account.ts`。
 - [x] 5.2 驗收（指令，regression guard）：「前端單元測試在 Windows 上全數通過」。
   - 確認沒有其他重負載正在執行，然後 `pnpm --filter ./nextjs-pickball test --run`。
   - 預期 **259 檔／1620 測試全過**，0 failed（修改前為 1 failed）。記錄 Duration。
@@ -268,7 +279,7 @@ Depends on: §4
       - 新增標題（子程序那一條與其三個 Scenario）在主 spec 與其他未封存 change 中 0 筆重名；`git grep -n "E2E 登入夾具" -- openspec/changes` 除本 change 外只命中 `archive/`。
       - **審查結論**：D 組 Stage 1（sonnet）APPROVED、Stage 2（opus）APPROVED（見 4b.2）。Final（opus，對 `4d99aa5c..HEAD` 的全部增量）：CHANGES REQUESTED，blocking 一點（5.5 驗收條件仍寫「7 檔」），審查者註明「改完這一句就可以視為 APPROVED」；已於 `7fe6bf82` 改為 10 檔，同一 commit 一併處理 non-blocking：design D8／D9／D10／Risks 的殘留措辭與 type stripping 理由、execution-plan 的「三組」與表格空行與派工單必帶 d／e、test-plan 改動檔 lint 列、delta 子程序那一條刪去相對修改前的一句並把 Scenario 改為「三個檔案內每一個 `execFileSync`」。保留未改：歷史紀錄中的「五條／五點／20 項」；MODIFIED 括號內重述「不經 pnpm 與 shell」與 ADDED 有少量重疊（內容一致，審查者認為可接受）。
       - **勾選數**：28 項（新增 4.4、4b.1～4b.6）；5.8～5.10 未勾。本輪相關 commit：`b3dcaebe`、`9465a8d8`、`7fe6bf82`（artifact），`d0db6600`（4.4），`d50e25f4`（4b.2），`289e8146`（4b.3），`66658645`、`a3597292`（4b.4），本次紀錄 commit。
-    - **勾選數與 commit**：本檔勾選 20 項（1.1～5.7，5.8～5.10 由 coordinator 執行）。實作 commit：2.2 `e255e3b9`、3.2 `4bee09d5`、3b.2 `2605ed9b`、4.1 `a958c6e5`、4.2 `622f50c3`＋第五點 `24431d93`；1.1 `0dcd4e8e`、1.2 `b882a846`；REFACTOR 2.3／3.3／3b.3 皆 skipped 無 commit；2.1／3.1／3b.1 依規不 commit；5.1～5.6 的紀錄在 `e6588f64`、`a03ebc8d`；artifact 修訂 `07827c5a`、`09898afb`、`179e41a6`；§2～§4 紀錄 `0a379e75`、`a4a7bbef`、`e872d21f`；本 task 為最後一個 `chore:` commit。
+    - **（第一次收尾，HEAD `4d99aa5c`）勾選數與 commit**：本檔勾選 20 項（1.1～5.7，5.8～5.10 由 coordinator 執行）。實作 commit：2.2 `e255e3b9`、3.2 `4bee09d5`、3b.2 `2605ed9b`、4.1 `a958c6e5`、4.2 `622f50c3`＋第五點 `24431d93`；1.1 `0dcd4e8e`、1.2 `b882a846`；REFACTOR 2.3／3.3／3b.3 皆 skipped 無 commit；2.1／3.1／3b.1 依規不 commit；5.1～5.6 的紀錄在 `e6588f64`、`a03ebc8d`；artifact 修訂 `07827c5a`、`09898afb`、`179e41a6`；§2～§4 紀錄 `0a379e75`、`a4a7bbef`、`e872d21f`；本 task 為最後一個 `chore:` commit。
 - [ ] 5.8 E2E 驗收（合併前 gate，coordinator；兼 Windows 上的 E2E 基線）：
   - 在 verify 收斂後的最新 HEAD，清 `.next`、預熱後依序（一次一個、前景）執行全瀏覽器 gate：chromium、firefox、webkit、mobile-chrome、mobile-safari、i18n、user-data、recording。
   - 每個 project 記錄 passed／skipped／failed 與耗時，作為 Windows 上的 E2E 基線。
@@ -279,9 +290,10 @@ Depends on: §4
   - 本 change 不跑 preview（產品與建置設定零變動）。數字記入本 task 紀錄。
 - [ ] 5.9 verify（coordinator）：`/opsx:verify` 的 critical／warning／suggestion 全部處理後才封存。最多四輪；critical 依前批裁決可再多兩輪。各輪數字記入本 task，處置記入 design「Verify 處置紀錄」。
   - **第 1 輪**（2026-12-10，對象 `4d99aa5c`）：CRITICAL 0／WARNING 2／SUGGESTION 4，全數處理，處置與 commit 見 design「Verify 處置紀錄」。第 2 輪由 coordinator 執行。
+  - **第 2 輪**（2026-12-10，對象 `5c011c32`）：CRITICAL 0／WARNING 0／SUGGESTION 3；第 1 輪的 W1、W2、S1～S4 確認處理乾淨。3 項 suggestion 全數處理，處置見 design「Verify 處置紀錄」。
 - [ ] 5.10 合併封存（coordinator）：
   - `--no-ff` 合併後 archive。
   - 封存後 `DO_NOT_TRACK=1 openspec validate --specs --strict` 為 0 ERROR，WARNING 不多於封存前（起點 150）。
-  - `openspec/specs/dev-workflow/spec.md` 以 root `CLAUDE.md` 的 python 計數法回報「無重複」；Requirement 數＝封存前主 spec 的實測值＋本 delta 的 ADDED 條數，Scenario 數＝封存前主 spec 的實測值＋本 delta 的 Scenario 數。verify 第 1 輪時主 spec 為 27／71、本 delta 為 5／11，預期 32／82；5.8 gate 後本 delta 為 ADDED 6 條／14 個 Scenario 加 MODIFIED 1 條（MODIFIED 不改變條數與 Scenario 數），預期 33／85（propose 時在 scratchpad 複本模擬為 31／80，當時 delta 為 4／9，之後加入核心套件一條）。若其他含 `dev-workflow` delta 的 change（目前有 `live-board-share`、`preflight-script`）先封存，基數以封存當時的實測為準。
+  - `openspec/specs/dev-workflow/spec.md` 以 root `CLAUDE.md` 的 python 計數法回報「無重複」；Requirement 數＝封存前主 spec 的實測值＋本 delta 的 ADDED 條數，Scenario 數＝封存前主 spec 的實測值＋本 delta 的 ADDED Scenario 數。verify 第 1 輪時主 spec 為 27／71、本 delta 為 5／11，預期 32／82；5.8 gate 後本 delta 為 ADDED 6 條／14 個 Scenario 加 MODIFIED 1 條（MODIFIED 不改變條數與 Scenario 數），預期 33／85（propose 時在 scratchpad 複本模擬為 31／80，當時 delta 為 4／9，之後加入核心套件一條）。若其他含 `dev-workflow` delta 的 change（目前有 `live-board-share`、`preflight-script`）先封存，基數以封存當時的實測為準。
   - 本 change 無新增翻譯用語，術語表不追加。
   - runbook「起點基線」回填 P0 合併後的數字（前端、後端、核心、`--list`、E2E 各 project），並更新「狀態快照」與「各棒紀錄」後 commit。
