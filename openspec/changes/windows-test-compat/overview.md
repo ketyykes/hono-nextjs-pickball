@@ -40,6 +40,8 @@ new clone  core.autocrlf=true -> 1917 files CRLF -> source-reading
 === After ===
 frontend  259 files / 1620 tests   all pass
 backend    29 files /  244 tests   all pass, twice in a row
+           (apply: runs 1 and 3 passed; run 2 hit a "bad port"
+            environment flake, re-run per coordinator, see tasks 5.3)
            (testTimeout 30s in vitest.config.ts only)
 core       13 files /   36 tests   all pass
            (testTimeout 30s in vitest.config.ts only)

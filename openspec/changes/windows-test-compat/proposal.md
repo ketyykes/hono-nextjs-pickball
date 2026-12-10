@@ -41,7 +41,7 @@
   | 項目 | 修改前 | 修改後 |
   |---|---|---|
   | 前端 | 259 檔／1620 測試，1 failed | 0 failed |
-  | 後端 | 29／244，3～6 failed | 連跑兩次皆 0 failed |
+  | 後端 | 29／244，3～6 failed | 連跑兩次皆 0 failed（apply 實際：第一次與第三次全過；第二次為 `bad port` 環境偶發而 exit 1，經 coordinator 裁定補跑，見 tasks 5.3 與 design Open Questions） |
   | 核心 | 13／36（閒置時全過；外部負載 100% 時 1 failed，逾時） | 13／36 全過 |
   | `playwright test --list` | 1144 tests in 53 files | 不變 |
 
