@@ -145,36 +145,53 @@ Depends on: §3b
     - ③ 5.10 漏列同樣含 `dev-workflow` delta 的 `preflight-script`：已於 `9e380557` 補上。
     - ④ D7 Rationale 仍寫「兩處」：已於 `9e380557` 改寫。
     - ⑤ 「30 秒」分散在三份文件與兩個設定，日後改值要一併改：僅提醒，不處置。
-- [ ] 4.4 不適用 TDD（文件，C 組補審 Stage 2 的意見，coordinator 2026-12-10 裁定採納）：`packages/pickball-core/CLAUDE.md` 在 4.3 新增的那一行句尾補「。」，與同節其他條目一致（design D7 第 3 項草稿已同步）。
+- [x] 4.4 不適用 TDD（文件，C 組補審 Stage 2 的意見，coordinator 2026-12-10 裁定採納）：`packages/pickball-core/CLAUDE.md` 在 4.3 新增的那一行句尾補「。」，與同節其他條目一致（design D7 第 3 項草稿已同步）。
   - 驗收：`git diff 23f9098e -- packages/pickball-core/CLAUDE.md` 只有該行句尾多一個「。」。
   - commit（`docs:`）。
+  - **紀錄**：commit `d0db6600`（Implementer，sonnet）：`packages/pickball-core/CLAUDE.md` 第 30 行句尾多一個「。」，`git diff 23f9098e` 只有此差異。審查併入 D 組（Stage 1、Stage 2 皆 APPROVED）。
 
 ## 4b. E2E 子程序啟動方式（D 組，5.8 gate 後經 coordinator 裁定納入；dev-workflow「測試工具啟動子程序的方式須可在 Windows 執行」、MODIFIED「E2E 登入夾具」）
 
 Depends on: §4
 
-- [ ] 4b.1 RED（環境性紅燈，非 TDD）：記錄修改前的失敗。
+- [x] 4b.1 RED（環境性紅燈，非 TDD）：記錄修改前的失敗。
   - 證據為 coordinator 2026-12-10 19:23 在 `4d99aa5c` 的 5.8 gate 第一段實跑，以及 leader 的查證（design Context 第 13 列）。
   - **不為了再看一次紅燈而重跑 gate**；不 commit。
-- [ ] 4b.2 GREEN（環境性紅燈的修正，非 TDD）：依 design D10 修改三處。
+  - **紀錄**：修改前證據（coordinator 2026-12-10 19:23，HEAD `4d99aa5c`）：`PLAYWRIGHT_HTML_OPEN=never pnpm --filter ./nextjs-pickball exec playwright test --project=chromium --reporter=line` 19 秒後 exit 1、0 個測試執行；`Error: Command failed: pnpm --dir …\hono-pickball db:seed:local`、`[seed-test-account] wrangler 執行失敗 Error: spawnSync pnpm ENOENT`（`hono-pickball/scripts/seed-test-account.ts:60` → `tests/e2e/helpers/test-account.ts:65` → `global-setup.ts:26`）；同次 `db:migrate:local` 成功。
+  - leader 查證（node 腳本，不跑 gate）：外層 `execFileSync("pnpm", ["--version"])` 為 `10.17.0`（Volta 的 `pnpm.exe`）；經它啟動的子程序內 `volta-shim-dir-on-PATH=false`、`npm_execpath=undefined`、再呼叫 `pnpm` 為 `ENOENT`；PATH 去掉含 volta 的目錄後外層也 `ENOENT spawnSync pnpm`。`where pnpm`：fnm 只有 `pnpm`／`pnpm.CMD`，Volta 有 `pnpm.cmd`／`pnpm.exe`。未重跑 gate，不 commit。
+- [x] 4b.2 GREEN（環境性紅燈的修正，非 TDD）：依 design D10 修改三處。
   - `hono-pickball/scripts/seed-test-account.ts`、`nextjs-pickball/tests/e2e/helpers/test-account.ts`、`nextjs-pickball/tests/e2e/helpers/user-data.ts` 的 `execFileSync("pnpm", …)` 改為 `execFileSync(process.execPath, [<JS 進入點>, …])`，`cwd` 為後端目錄，`stdio` 與錯誤處理不變。
   - 不改 `package.json`、`playwright.config.ts` 與任何 spec 檔。
   - 驗收「子程序不經 pnpm 與 shell 啟動」：`git grep -n -E '"pnpm"|shell:|execSync\(' -- hono-pickball/scripts nextjs-pickball/tests/e2e/helpers` 無輸出。
   - commit（`fix:`）。
-- [ ] 4b.3 REFACTOR：無壞味道時記 skipped，不 commit。
-- [ ] 4b.4 不適用 TDD（文件）：root `CLAUDE.md`「Windows 開發機」追加第六點（design D7），只新增一行。
+  - **紀錄**：commit `d50e25f4`（Implementer，sonnet；3 檔 +17／-8）。三處皆為 `execFileSync(process.execPath, [wranglerEntry 或 seed 腳本, …], { cwd: <後端根目錄>, stdio: <原值> })`，參數與 D10 表相同；`user-data.ts` 的 catch、seed 腳本的 `finally` 未動。`git grep -n -E '"pnpm"|shell:|execSync\(' -- hono-pickball/scripts nextjs-pickball/tests/e2e/helpers` 無輸出（exit 1）；`process.execPath` 的實際呼叫 4 處（seed 1、`test-account.ts` 2、`user-data.ts` 1）。
+  - **審查**（D 組，4.4、§4b 一併審）：Stage 1（sonnet）APPROVED，無 blocking；non-blocking 兩點（tasks 尚未勾選，本次補上；`test-account.ts` 兩行過長，見 4b.3）。Stage 2（opus）APPROVED，無 blocking：以實驗確認 Windows 上 13 種特殊參數（空白、引號、`%PATH%`、`^&`、`!x!`、`|<>`、結尾反斜線、空字串、中文、含 `''` 的 SQL）經 `execFileSync(process.execPath, …)` 與 wrangler bin 的第二層 `spawn` 後原樣抵達；wrangler 的 `d1 execute` 不經 shell；錯誤訊息的洩漏面與修改前相同（`user-data.ts` 的 catch 不帶指令全文；seed 的錯誤只含路徑，暫存 SQL 檔已於 `finally` 刪除）；macOS 上 cwd 與環境變數行為等價。non-blocking 三點：N1 `test-account.ts` 兩次呼叫排版不一致 → `289e8146`；N2 root `CLAUDE.md` 與 design 把「不會跳脫參數」的主詞寫成 Windows（實際為 Node，各平台皆然）→ `9465a8d8`、`a3597292`；N3「只會找 `pnpm.exe`」嚴格說還會找 `.com`（Context 第 13 列已寫 `.exe`／`.com`）→ 不改。
+- [x] 4b.3 REFACTOR：無壞味道時記 skipped，不 commit。
+  - **紀錄**：Implementer 初判 skipped；之後依 Stage 2 的 N1，以 `289e8146`（`style:`，依 REFACTOR 慣例應為 `refactor:`，已 commit 不改寫歷史）把 `test-account.ts` 兩次 `execFileSync` 改為與 `user-data.ts` 相同的「每個引數一行」排版，token 序列不變。之後 `pnpm -r exec tsc --noEmit` exit 0、兩個 helper 的 eslint 0 errors、冒煙 1 重跑 2 passed（8.8s）。
+- [x] 4b.4 不適用 TDD（文件）：root `CLAUDE.md`「Windows 開發機」追加第六點（design D7），只新增一行。
   - 驗收：`git grep -n "process.execPath" -- CLAUDE.md` 有命中，且該 commit 的 diff 只有這一行新增。
   - commit（`docs:`）。
-- [ ] 4b.5 驗收（指令，leader）：
+  - **紀錄**：commit `66658645`（+1 行，與 D7 第六點逐字相同，`git grep -n "process.execPath" -- CLAUDE.md` 命中第 183 行）；依 D 組 Stage 2 的 N2，`a3597292` 把該行「Windows 不會跳脫參數」改為「Node 只把參數以空白串接後交給 shell、不會跳脫」（D7 草稿同步於 `9465a8d8`）。
+- [x] 4b.5 驗收（指令，leader）：
   - regression guard：`pnpm --filter ./hono-pickball test --run test/seed-test-account.test.ts` 全過（不改名、不改斷言；它只涵蓋 SQL 產生，不涵蓋子程序）。
   - `pnpm --filter ./hono-pickball db:migrate:local` 與 `pnpm --filter ./hono-pickball db:seed:local` 各直接執行一次，皆 exit 0。
   - `pnpm -r exec tsc --noEmit` 與 `pnpm --filter ./hono-pickball typecheck` exit 0；`pnpm --filter ./nextjs-pickball exec eslint tests/e2e/helpers/test-account.ts tests/e2e/helpers/user-data.ts` 0 errors。
   - `pnpm --filter ./nextjs-pickball exec playwright test --list` 仍為 `Total: 1144 tests in 53 files`。
-- [ ] 4b.6 E2E 冒煙（coordinator 授權的唯一例外）：
+  - **紀錄**（HEAD `66658645`～`289e8146`）：
+    - `pnpm --filter ./hono-pickball test --run test/seed-test-account.test.ts`：`Test Files 1 passed (1)`、`Tests 5 passed (5)`，Duration 23.76s，exit 0。
+    - `pnpm --filter ./hono-pickball db:migrate:local`：exit 0（4 秒），`✅ No migrations to apply!`；`pnpm --filter ./hono-pickball db:seed:local`：exit 0（3 秒），wrangler `Executing on local database DB (DB)`，6 段結果皆 `"success": true`，無 error。
+    - `pnpm -r exec tsc --noEmit` exit 0（48 秒；`289e8146` 後重跑 exit 0）；`pnpm --filter ./hono-pickball typecheck` exit 0（14 秒；注意 `hono-pickball/tsconfig.json` 的 include 只有 `src/**` 與 `worker-configuration.d.ts`，`scripts/seed-test-account.ts` 不在任何型別檢查範圍內，這是既有狀態）；`pnpm --filter ./nextjs-pickball exec eslint tests/e2e/helpers/test-account.ts tests/e2e/helpers/user-data.ts` exit 0、0 errors（`289e8146` 後重跑亦同）。
+    - `playwright test --list`：`Total: 1144 tests in 53 files`。
+    - 環境：經 pnpm 執行時的 Node 為 v24.15.0（`Unsupported engine` 警告），`process.execPath` 即此 Node。
+- [x] 4b.6 E2E 冒煙（coordinator 授權的唯一例外）：
   - 先確認 `:3005` 與 `:8787` 有回應；dev server 由 coordinator 開著，leader 不得停止或另起，沒在跑就停下回報。
   - 冒煙 1，對應「E2E 的 globalSetup 在 Windows 上完成 migration 與 seed」：`PLAYWRIGHT_HTML_OPEN=never pnpm --filter ./nextjs-pickball exec playwright test --project=chromium --reporter=line tests/e2e/specs/api-health.spec.ts`。
   - 冒煙 2，對應「清空測試帳號資料的 helper 在 Windows 上可執行」：`PLAYWRIGHT_HTML_OPEN=never pnpm --filter ./nextjs-pickball exec playwright test --project=user-data --reporter=line tests/e2e/user-data/scoreboard-sync.spec.ts -g "清空使用者資料後仍為登入態且雲端為初始比分"`。
   - 只判斷 globalSetup 與 helper 是否成功；test 若因其他原因失敗，照貼錯誤原文，不修。
+  - **紀錄**：跑前 `curl` `:3005` 200、`:8787/api/health` 200（listener PID 28600／37624，coordinator 開的，未動）。
+    - 冒煙 1（19:53:43，HEAD `66658645`）：`Running 2 tests using 2 workers`，`[chromium] › tests\e2e\specs\api-health.spec.ts` 兩個 test，`2 passed (10.2s)`，exit 0（12 秒）；`tests/e2e/.auth/test-account.json` 於 19:53:51 重寫，可知 globalSetup 完整跑完 migrate、seed 與登入（沒有缺帳密的警告）。`289e8146` 後重跑：`2 passed (8.8s)`，exit 0。
+    - 冒煙 2（19:54:03）：`[user-data] › tests\e2e\user-data\scoreboard-sync.spec.ts:150:6 › /scoreboard 雲端同步 › 清空使用者資料後仍為登入態且雲端為初始比分`，`1 passed (13.4s)`，exit 0（15 秒）。
+    - 兩個冒煙都沒有因其他原因失敗的 test。
 
 ## 5. 驗收
 
@@ -210,6 +227,7 @@ Depends on: §4
   - `--list` 為 `Total: 1144 tests in 53 files`。
   - **紀錄**（HEAD `24431d93`）：`git diff main --stat` 為 14 檔：`.gitattributes`、`CLAUDE.md`、`hono-pickball/CLAUDE.md`、`hono-pickball/vitest.config.ts`、`nextjs-pickball/components/guide/client-data-imports.test.ts`、`packages/pickball-core/vitest.config.ts` 共 6 檔，加 `openspec/changes/windows-test-compat/` 下 8 檔。產品零變動列只有 `client-data-imports.test.ts`（+8／-3）。禁改路徑 diff 無輸出。`--list` 為 `Total: 1144 tests in 53 files`。
   - **紀錄（verify 第 1 輪 S4 後重跑，HEAD `9e380557`）**：`git diff main --stat` 為 15 檔：上列 6 檔加 `packages/pickball-core/CLAUDE.md`，共 7 檔，另加 `openspec/changes/windows-test-compat/` 下 8 檔。產品零變動列仍只有 `client-data-imports.test.ts`（+8／-3）。禁改路徑 diff 0 行。逾時設定 `git grep` 仍只命中兩個 `vitest.config.ts` 各一筆。
+  - **紀錄（5.8 gate 範圍擴大後重跑，HEAD `289e8146`）**：`git diff main --stat` 為 18 檔：proposal Impact 的 10 檔（上列 7 檔加 `hono-pickball/scripts/seed-test-account.ts`、`nextjs-pickball/tests/e2e/helpers/test-account.ts`、`nextjs-pickball/tests/e2e/helpers/user-data.ts`）加 `openspec/changes/windows-test-compat/` 下 8 檔。產品零變動列仍只有 `client-data-imports.test.ts`（+8／-3）。禁改路徑（另加 `nextjs-pickball/tests/e2e/global-setup.ts`）diff 0 行。子程序 `git grep` 無輸出；逾時設定 `git grep` 只命中兩個 `vitest.config.ts` 各一筆。`--list` `Total: 1144 tests in 53 files`。
 - [x] 5.6 驗收（指令，只在 repo 外的暫存 clone 執行）：「新的 Windows clone 以 LF 取出」與「既有的 CRLF 工作樹重新取出一次後改為 LF」。
   - 設 `T=C:/Users/user/AppData/Local/Temp/wtc-eol-check`，先 `rm -rf "$T"`，再依序執行：
     - ① `git clone -q -c core.autocrlf=true --branch change/windows-test-compat C:/Users/user/Desktop/project/hono-nextjs-pickball "$T/new"`，再 `git -C "$T/new" ls-files --eol | grep -c "w/crlf"`：預期 `0`（`grep -c` 為 0 時 exit 1 屬正常）。
@@ -242,6 +260,14 @@ Depends on: §4
       - 第五點的 root `CLAUDE.md` 一行由 leader 依 coordinator 指示親自修改（`24431d93`），非 Implementer。
     - **環境**：subagent 編輯檔案時，PostToolUse 的逐檔 ESLint hook 回報 `Can't spawn program … corepack`（subagent 的 PATH 找不到 corepack），hook 沒有實際執行。本 change 改到的前端檔只有 `client-data-imports.test.ts`，已手動 `eslint` 0 errors，5.1 全套 lint 亦涵蓋（0／3，與基線相同）。未修改 hook 或設定。
     - **verify 第 1 輪處置後重跑（HEAD `9e380557`）**：`DO_NOT_TRACK=1 openspec validate windows-test-compat --strict` 為 `Change 'windows-test-compat' is valid`，`--json` 的 issues 為空；五條 ADDED 本文 314／446／363／254／435（CLAUDE.md 一條因 S4 由 350 增為 435），皆 ≤ 500；勾選 21 項（新增 4.3）；verify 第 1 輪相關 commit：`6b0a3ab5`（artifact）、`23f9098e`（4.3 文件）、`9e380557`（補審意見）、本次紀錄 commit。
+    - **5.8 gate 範圍擴大後重跑（HEAD `7fe6bf82`）**：
+      - `DO_NOT_TRACK=1 openspec validate windows-test-compat --strict`：`Change 'windows-test-compat' has issues`，唯一一則為 `⚠ [WARNING] dev-workflow/spec.md: MODIFIED "E2E 登入夾具": Requirement text is very long (>500 characters). …`，exit 1；`--json` 的 issues 恰此一則，0 ERROR。不加 `--strict`：`Change 'windows-test-compat' is valid`（附同一則 WARNING）。原因是主 spec 既有 Requirement 的長度，coordinator 裁定接受（design D9）。
+      - 本文長度：ADDED 314／446／363／254／474／482（CLAUDE.md 一條因第六點由 435 增為 474；子程序那一條初稿 498，Final 複審後為 482），皆 ≤ 500；MODIFIED「E2E 登入夾具」2476。Scenario：ADDED 14 個、MODIFIED 5 個（與主 spec 相同）。
+      - MODIFIED 與主 spec 現行全文以檔案 `diff`：只差第 28 行（`clearTestAccountUserData()` 的啟動方式）。
+      - 封存模擬（scratchpad 複本，用完已刪）：封存前 `validate --specs --strict` 0 ERROR／150 WARNING；`openspec archive windows-test-compat -y` 為 `+ 6, ~ 1, - 0, → 0`；封存後仍 0 ERROR／150 WARNING；`dev-workflow` Requirement 33、Scenario 85，python 計數法回報無重複。
+      - 新增標題（子程序那一條與其三個 Scenario）在主 spec 與其他未封存 change 中 0 筆重名；`git grep -n "E2E 登入夾具" -- openspec/changes` 除本 change 外只命中 `archive/`。
+      - **審查結論**：D 組 Stage 1（sonnet）APPROVED、Stage 2（opus）APPROVED（見 4b.2）。Final（opus，對 `4d99aa5c..HEAD` 的全部增量）：CHANGES REQUESTED，blocking 一點（5.5 驗收條件仍寫「7 檔」），審查者註明「改完這一句就可以視為 APPROVED」；已於 `7fe6bf82` 改為 10 檔，同一 commit 一併處理 non-blocking：design D8／D9／D10／Risks 的殘留措辭與 type stripping 理由、execution-plan 的「三組」與表格空行與派工單必帶 d／e、test-plan 改動檔 lint 列、delta 子程序那一條刪去相對修改前的一句並把 Scenario 改為「三個檔案內每一個 `execFileSync`」。保留未改：歷史紀錄中的「五條／五點／20 項」；MODIFIED 括號內重述「不經 pnpm 與 shell」與 ADDED 有少量重疊（內容一致，審查者認為可接受）。
+      - **勾選數**：28 項（新增 4.4、4b.1～4b.6）；5.8～5.10 未勾。本輪相關 commit：`b3dcaebe`、`9465a8d8`、`7fe6bf82`（artifact），`d0db6600`（4.4），`d50e25f4`（4b.2），`289e8146`（4b.3），`66658645`、`a3597292`（4b.4），本次紀錄 commit。
     - **勾選數與 commit**：本檔勾選 20 項（1.1～5.7，5.8～5.10 由 coordinator 執行）。實作 commit：2.2 `e255e3b9`、3.2 `4bee09d5`、3b.2 `2605ed9b`、4.1 `a958c6e5`、4.2 `622f50c3`＋第五點 `24431d93`；1.1 `0dcd4e8e`、1.2 `b882a846`；REFACTOR 2.3／3.3／3b.3 皆 skipped 無 commit；2.1／3.1／3b.1 依規不 commit；5.1～5.6 的紀錄在 `e6588f64`、`a03ebc8d`；artifact 修訂 `07827c5a`、`09898afb`、`179e41a6`；§2～§4 紀錄 `0a379e75`、`a4a7bbef`、`e872d21f`；本 task 為最後一個 `chore:` commit。
 - [ ] 5.8 E2E 驗收（合併前 gate，coordinator；兼 Windows 上的 E2E 基線）：
   - 在 verify 收斂後的最新 HEAD，清 `.next`、預熱後依序（一次一個、前景）執行全瀏覽器 gate：chromium、firefox、webkit、mobile-chrome、mobile-safari、i18n、user-data、recording。
