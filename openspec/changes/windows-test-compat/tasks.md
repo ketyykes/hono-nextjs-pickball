@@ -22,7 +22,7 @@
 
 ## 1. 對齊與查證（leader，不寫程式碼）
 
-- [ ] 1.1 驗收（指令）：建立基線並回填 environment.md「Verification」。
+- [x] 1.1 驗收（指令）：建立基線並回填 environment.md「Verification」。
   - 確認：分支為 `change/windows-test-compat`；`git status --porcelain` 為空；`git config core.autocrlf` 為 `false`、`git config core.eol` 為 `lf`；`pnpm install` 後 porcelain 仍為空。
   - 依序執行（一次一個、前景）並記錄：
     - `pnpm -r exec tsc --noEmit`、`pnpm --filter ./hono-pickball typecheck`、`pnpm --filter ./packages/pickball-core typecheck`（exit code）
@@ -32,6 +32,7 @@
   - `git ls-files --eol`：記錄 `i/lf w/lf` 筆數（預期 1927），以及**不是** `i/lf w/lf` 的完整清單（預期 7 筆 `i/none`、7 筆 symlink，見 design Context 第 8 列）。
   - 前端與後端全套**不在此重跑**：依 1.2 ①，沿用 runbook 起點基線的修改前數字（前端 259／1620、1 failed；後端 29／244、3～6 failed）。
   - 回填 environment.md（含 `git rev-parse HEAD` 的完整 SHA），commit（`chore:`）。
+  - **紀錄**（2026-12-10，HEAD `ff6ef06b`，外部負載 100%）：tsc 三段 exit 0；lint 0／3；`--list` 1144／53；`git ls-files --eol` 1991 筆 `i/lf w/lf`，非 LF 清單 14 筆與 design Context 第 8 列相同。核心套件 **1 failed（逾時，外部負載 100%）／35 passed**（`module-boundary.test.ts` 9615 ms）；runbook 起點基線在較低負載時為 13／36 全過。leader 首次在此停下回報，coordinator 裁定擴大範圍（design D3b、§3b），artifact 已於 `07827c5a` 修訂。細節見 environment.md「apply 1.1 實測」。
 - [ ] 1.2 驗收（指令）：**對齊 main 並重新查證**。
   - ① `git diff 3ce367f0 HEAD --stat -- nextjs-pickball hono-pickball packages` 無輸出：runbook 起點基線量測後，三個 workspace 沒有改動，修改前的全套數字可沿用。
   - ② design Context 仍成立：

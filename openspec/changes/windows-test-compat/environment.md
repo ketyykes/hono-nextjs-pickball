@@ -69,7 +69,14 @@ cd C:/Users/user/Desktop/project/hono-nextjs-pickball && git ls-files --eol | gr
     - `DO_NOT_TRACK=1 openspec validate windows-test-compat --strict`：valid（`--json` 的 issues 為空）。
     - scratchpad 複本內 `openspec archive windows-test-compat -y`：`+ 4, ~ 0, - 0, → 0`。封存後 `validate --specs --strict` 仍為 0 ERROR／150 WARNING；`dev-workflow` 以 python 計數法回報無重複，Requirement 27 → 31、Scenario 71 → 80。
     - `git diff 3ce367f0 37405824 --stat -- nextjs-pickball hono-pickball packages`：無輸出。
-  - **apply 1.1 實測**：（待回填）
+  - **apply 1.1 實測**（2026-12-10，`change/windows-test-compat@ff6ef06b`；另一個專案的算圖使 CPU 負載 100%，`video-studio` 相關 process 38 個，本 repo 無其他重負載）：
+    - 分支 `change/windows-test-compat`；porcelain 為空；`core.autocrlf=false`、`core.eol=lf`；`:3005`／`:8787` 無 listener；`pnpm install` 為 Already up to date，之後 porcelain 仍為空。
+    - PASS：`pnpm -r exec tsc --noEmit` exit 0（232 秒）；`pnpm --filter ./hono-pickball typecheck` exit 0（84 秒）；`pnpm --filter ./packages/pickball-core typecheck` exit 0（45 秒）。
+    - PASS：`pnpm lint` exit 0，0 errors／3 warnings（`hooks/useQuiz.ts:34`、`hooks/useRosterStore.ts:137`、`hooks/useScoreboardStore.ts:65`，皆 `no-unused-vars`），408 秒。
+    - FAIL：`pnpm --filter ./packages/pickball-core test --run`：`Test Files 1 failed | 12 passed (13)`、`Tests 1 failed | 35 passed (36)`，Duration 19.80s；`test/module-boundary.test.ts` 的 it「每個核心模組可在沒有瀏覽器全域的 node 環境載入」9615 ms，`Error: Test timed out in 5000ms.`。外部負載 100% 下取得；runbook 起點基線在較低負載時為 13／36 全過。依 coordinator 裁定納入本 change（design D3b、tasks §3b），不再算「不符而停下」。
+    - PASS：`pnpm --filter ./nextjs-pickball exec playwright test --list` → `Total: 1144 tests in 53 files`。
+    - `git ls-files --eol`：共 2005 筆；1991 筆 `i/lf w/lf`（propose 時 1927，差額為之後 commit 進 `main` 的 openspec 文件）；非 `i/lf w/lf` 的 14 筆與 design Context 第 8 列逐筆相同：7 筆 `i/none w/none`（`hono-pickball/README.md`、`nextjs-pickball/.node-version`、`nextjs-pickball/public/{file,globe,next,vercel,window}.svg`）、7 筆 `i/ w/none`（`.claude/skills/` 下 `next-cache-components-adoption`、`next-cache-components-optimizer`、`next-dev-loop`、`next-partial-prefetching-adoption`、`vercel-react-best-practices`、`vercel-react-view-transitions`、`web-design-guidelines`）。
+    - 前端與後端全套不在此重跑（tasks 1.1、1.2 ①）。
 - **完成後預期值**（供 §5 對照）：
   - 前端 **259 檔／1620 測試全過**。
   - 後端 **29 檔／244 測試全過，連跑兩次**。
@@ -78,7 +85,7 @@ cd C:/Users/user/Desktop/project/hono-nextjs-pickball && git ls-files --eol | gr
   - `--list` `1144 tests in 53 files`（不變）。
   - `git ls-files --eol` 的非 `i/lf w/lf` 清單與 1.1 相同（另多 `.gitattributes` 一筆 `i/lf w/lf`）。
   - 封存後 `validate --specs --strict` 0 ERROR、WARNING 不多於 150。
-- **Initial commit hash**：（待 coordinator 建立分支後，由 leader 於 1.1 回填完整 SHA；預期為本 change artifact commit 進 `main` 後的 HEAD）
+- **Initial commit hash**：`ff6ef06b26397c5028cf96eb3bf8a837ed95dd5c`（分支起點，即 `main` HEAD「docs(openspec): propose live-board-share（P7）…」）
 - **Worktree path** (absolute): `C:/Users/user/Desktop/project/hono-nextjs-pickball`（主 repo，非 linked worktree）
 
 ## Teardown
