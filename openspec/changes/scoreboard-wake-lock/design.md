@@ -103,11 +103,11 @@
   1. 「計分進行中持有螢幕常亮，重置比賽後釋放」
   2. 「瀏覽器不支援螢幕常亮時計分照常且頁面無錯誤」
   3. 「螢幕常亮申請被拒時計分照常且頁面無錯誤」
-- 每個 test 在 `page.goto("/scoreboard")` 之前以 `page.addInitScript` 安裝探針：`window.__wakeLockProbe = { requests: string[], active: number, unhandled: number }`，監聽 `unhandledrejection` 累加 `unhandled`；以 `Object.defineProperty(Navigator.prototype, "wakeLock", { configurable: true, get })` 換上假實作——
+- 每個 test 在 `page.goto("/scoreboard")` 之前以 `page.addInitScript` 安裝探針：`window.__wakeLockProbe = { requests: string[], active: number, rejections: string[] }`，監聽 `unhandledrejection` 把每筆原因記入 `rejections`（第一行為 `String(reason)`，即「名稱: 訊息」，其後接 `stack` 供診斷；Firefox 與 WebKit 的 `stack` 不含名稱與訊息，只記 `stack` 會濾不掉噪音；無法轉字串時記固定字串）；以 `Object.defineProperty(Navigator.prototype, "wakeLock", { configurable: true, get })` 換上假實作——
   - 模式 `record`：`request(type)` 記錄 `type`、`active += 1`，回傳一個 `EventTarget` 加上 `release()`（第一次呼叫時 `active -= 1`，回傳 resolved promise）
   - 模式 `unsupported`：getter 回傳 `undefined`
   - 模式 `reject`：`request(type)` 記錄 `type` 後回傳以 `DOMException("…", "NotAllowedError")` 拒絕的 promise
-- 頁面錯誤以 `page.on("pageerror")` 收集，沿用 `tests/e2e/specs/match-stage.spec.ts` 的 `KNOWN_DEV_ONLY_NOISE` 過濾（在新檔內自行宣告同一個常數，不跨 spec 匯入）；斷言收集結果為空、`unhandled` 為 0。
+- 頁面錯誤以 `page.on("pageerror")` 收集，沿用 `tests/e2e/specs/match-stage.spec.ts` 的 `KNOWN_DEV_ONLY_NOISE` 過濾（在新檔內自行宣告同一個常數，不跨 spec 匯入）；`rejections` 在 Node 端以同一個常數過濾（regex 只定義一處，頁面內不另寫）。斷言 `pageerror` 過濾後為空、`rejections` 過濾後為空（`toEqual([])`，失敗時直接列出原因）；探針 `reject` 模式的原因 `NotAllowedError: denied by e2e probe` 不符合該 regex，產品碼若漏接仍會使 test 失敗。
 - 文案：`import zh from "@/messages/zh-TW.json"`，贏球鈕名稱與比分標籤以 `createTranslator({ locale: "zh-TW", messages: zh, namespace: "scoreboard", onError: (e) => { throw e; } })` 渲染 `panel.winRallyLabel`、`panel.scoreLabel`；重置以 `zh.scoreboard.actions.resetLabel` 與 `zh.scoreboard.resetDialog.confirm` 定位。不寫死任何中文字面量。
 - 等待一律以 `expect.poll` 讀探針或可見性斷言，不用 `waitForTimeout`。Strict Mode 下申請可能多於 1 次（Context 第 10 列），test 1 以 `active` 判定持有數，`requests` 只斷言「至少 1 次且每次參數皆為 `"screen"`」。
 - 真機（iPhone Safari、Android Chrome）是否真的不鎖屏、與錄影並存時關閉相機後是否仍常亮，列為**使用者手動驗收**，結果記入 runbook「各棒紀錄」，不擋合併。
@@ -181,10 +181,32 @@
 - 供 coordinator 參考（不阻擋）：
   1. Final 的 minor：`nextjs-pickball/CLAUDE.md` 新增的「由 `Scoreboard.tsx` 依計分狀態呼叫」比 D4 實際條件（另排除場次失效與資料未就緒）粗略，不矛盾；是否在 verify 時收斂由 coordinator 決定
   2. B 組 Stage 2 的 minor：沒有單元測試直接覆蓋「已持有 → `syncStatus` 轉為 `loading`／`load-failed` 時呼叫停止函式」（delta 本文要求此行為，test-plan 未列；實作以同一個布林翻轉處理）
-  3. C 組 Stage 2 的 minor：E2E 探針的 `unhandled` 計數未套用 `KNOWN_DEV_ONLY_NOISE` 過濾；6.6 gate 若在 WebKit 出現 `unhandled` 非 0，先檢查是否為該 dev-only 噪音
+  3. C 組 Stage 2 的 minor：E2E 探針的 `unhandled` 計數未套用 `KNOWN_DEV_ONLY_NOISE` 過濾——**已處理**（verify 第 1 輪 S2，commit `250f35f3`）：探針改記錄原因字串 `rejections`，與 `pageerror` 套用同一個過濾，見 D6
   4. 環境：本機編輯時 root 的 PostToolUse 逐檔 ESLint hook 每次回報 `Can't spawn program: program not found`（corepack），三組 Implementer 皆改以 `pnpm --filter ./nextjs-pickball exec eslint <檔案>` 手動驗證 exit 0；hook 本身未改動（`hooks/**`、`.claude/**` 不在範圍）
   5. 封存模擬執行時已跨日，封存目錄名為 `2026-12-11-scoreboard-wake-lock`
 
 ### verify 第 1 輪的後續候選（2026-12-11）
 
 - **申請在途時快速「隱藏→可見」可能暫時不持有**（verify 第 1 輪 S1，詳見 Risks）：不在本 change 修，**列入 runbook 後續候選**（runbook 由 coordinator 更新）。日後若修，應同時評估 `hooks/useRecordingSession.ts` 的同一寫法，讓兩處重試語意一致
+
+## Verify 處置紀錄
+
+### 第 1 輪（2026-12-11，對象 `9545ed31`）：CRITICAL 0／WARNING 0／SUGGESTION 3
+
+- **S1**（`nextjs-pickball/lib/scoreboard/screen-wake-lock.ts:29、43-45`）：申請在途時頁面快速「隱藏→可見」，回到可見的那次申請因防重入直接返回；原申請若因頁面曾隱藏而被拒，`finally` 不補申請，要等下一次 `visibilitychange` 才恢復持有。
+  - 處置：**不改程式碼**，記入 Risks，並在 Open Questions 註明列入 runbook 後續候選（runbook 由 coordinator 更新）。
+  - 不在本 change 修的理由：與 `hooks/useRecordingSession.ts` 同一寫法，不是新退步；修正需新增行為與 Scenario，並會讓計分板與錄影的重試語意分歧。
+  - commit：`045970b9`
+- **S2**（`nextjs-pickball/tests/e2e/specs/scoreboard-wake-lock.spec.ts:48、135、150、166`）：`pageerror` 有套用 `KNOWN_DEV_ONLY_NOISE`，但探針的 `unhandledrejection` 無條件計數，dev-only 的 `ChunkLoadError`（hmr-client）rejection 會讓斷言偶發失敗。
+  - 處置：**修正**。探針改記錄原因字串 `rejections: string[]`：第一行 `String(reason)`，其後接 `stack`；無法轉字串時記 `"[unstringifiable rejection]"`。
+  - 過濾：Node 端以 `unexpectedRejections()` 套用同一個 `KNOWN_DEV_ONLY_NOISE`（regex 仍只定義一處），三個 test 改斷言 `expect(unexpectedRejections(await readProbe(page))).toEqual([])`。
+  - 斷言不變空洞：`reject` 模式的原因 `NotAllowedError: denied by e2e probe` 經 `node -e` 實測不符合該 regex。
+  - test 名稱、數量不變。實跑驗收：tsc exit 0、該檔 ESLint 0 errors、`--list` 1159／54（新檔 15 行）。未執行 playwright。D6、test-plan 三列 E2E、「apply 完成狀態」第 3 項同步更新。
+  - 審查：Implementer（sonnet）完成後，Stage 2（opus）**APPROVED**（無 critical／important）。三個重點的結論：過濾不空洞，regex 不跨行，噪音以外的項目不會被濾掉；被拒情境仍有效，時序與修正前相同；五個瀏覽器皆可行。
+  - Stage 2 minor 一：`unexpectedRejections` 內 filter 參數名 `reason` 比實際內容（含 stack 的整段文字）窄，純命名，未改。
+  - Stage 2 minor 二：與本修正無關的既有現象，未實測。Turbopack 是建好 `Error` 後才設定 `name = 'ChunkLoadError'`，`collectPageErrors` 只比對 `error.message`，`pageerror` 的噪音過濾是否真的有效取決於 Playwright 各引擎的轉換方式；`match-stage.spec.ts` 等既有 spec 同寫法，不在範圍，供 6.6 gate 判讀參考。
+  - commit：`250f35f3`
+- **S3**（`test-plan.md` 的「E2E 不含寫死中文」列、`execution-plan.md` 派工單必帶 g. 與 Group C 勾選項）：中文字面量規則只豁免 `test(...)` 名稱，未涵蓋 `test.describe(...)`。
+  - 處置：三處一律改為「除 `test(...)`／`test.describe(...)` 名稱與註解外」。
+  - commit：`045970b9`
+- 本輪處置後 `DO_NOT_TRACK=1 openspec validate scoreboard-wake-lock --strict`：valid，0 WARNING

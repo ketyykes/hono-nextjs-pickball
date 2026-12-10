@@ -25,7 +25,7 @@
 | 卸載計分板時釋放螢幕常亮（同檔） | 卸載計分板時停止持有螢幕常亮 | `playing` 渲染後 `holdScreenWakeLock` 呼叫 1 次；`unmount()` 後 `stop` 呼叫 1 次 | **真紅燈**：接線前呼叫數為 0 | unit |
 | 綁定場次與雲端模式計分進行中同樣申請螢幕常亮（同檔） | 綁定場次與雲端模式的計分進行中同樣持有螢幕常亮 | `playing`；三種組合各自 render 再 unmount：`matchId="m1"`＋`bound`＋`local`、`matchId="m1"`＋`bound`＋`synced`、`matchId=null`＋`standalone`＋`synced`；每種組合後 `holdScreenWakeLock` 呼叫數各 +1（共 3） | **真紅燈**：接線前呼叫數為 0；確保條件不綁定獨立或本機模式 | unit |
 | 提示畫面取代計分板時不申請螢幕常亮，回到計分畫面才申請（同檔） | 提示畫面取代計分畫面時不持有螢幕常亮 | `playing`：`matchId="m1"`＋`missing`＋`local` render 後呼叫數 0，unmount；`standalone`＋`loading` render 後呼叫數 0；改 `synced` 再 `rerender` 後呼叫數 1、`stop` 呼叫數 0；再改 `load-failed` 並 `rerender` 後 `stop` 呼叫數 1、呼叫數仍 1 | **真紅燈**：接線前「不申請」部分會通過，但同一個 it 的「回到計分畫面才申請」斷言失敗（design D7）。結尾「改 `load-failed` 後停止」為 apply 後 verify 前追加的 regression guard（行為已由接線實作，加入即綠） | unit |
-| 計分進行中持有螢幕常亮，重置比賽後釋放（新增 `nextjs-pickball/tests/e2e/specs/scoreboard-wake-lock.spec.ts`） | E2E 計分進行中持有螢幕常亮且重置比賽後釋放 | 探針模式 `record`：載入後 `requests.length` 為 0；按我方贏一球（名稱 `winRallyLabel` `{team:"us",score:0}`）後 `expect.poll(active)` 為 1，`requests` 至少 1 筆且全為 `"screen"`；按 `resetLabel` 並在確認框按 `resetDialog.confirm` 後 `expect.poll(active)` 為 0；`pageerror`（過濾 `KNOWN_DEV_ONLY_NOISE`）為空、`unhandled` 為 0 | E2E 驗收（合併前 gate）：真實瀏覽器下的接線與時序 | e2e |
+| 計分進行中持有螢幕常亮，重置比賽後釋放（新增 `nextjs-pickball/tests/e2e/specs/scoreboard-wake-lock.spec.ts`） | E2E 計分進行中持有螢幕常亮且重置比賽後釋放 | 探針模式 `record`：載入後 `requests.length` 為 0；按我方贏一球（名稱 `winRallyLabel` `{team:"us",score:0}`）後 `expect.poll(active)` 為 1，`requests` 至少 1 筆且全為 `"screen"`；按 `resetLabel` 並在確認框按 `resetDialog.confirm` 後 `expect.poll(active)` 為 0；`pageerror`（過濾 `KNOWN_DEV_ONLY_NOISE`）為空、未處理 rejection 的原因（以同一個噪音過濾後）為空 | E2E 驗收（合併前 gate）：真實瀏覽器下的接線與時序 | e2e |
 
 ### Requirement: 計分板螢幕常亮的申請與重新申請
 
@@ -42,8 +42,8 @@
 |-----------|----------|-----------|-----------|------|
 | 不支援螢幕常亮時靜默略過（同檔 `screen-wake-lock.test.ts`） | 不支援螢幕常亮時靜默略過 | `navigator` 不含 `wakeLock`；`holdScreenWakeLock()`、隱藏與可見各 dispatch `visibilitychange`、`stop()` 全程以 `expect(() => …).not.toThrow()` 包住 | **真紅燈**：同上（模組尚不存在）；happy-dom 預設就是這個情境，既有 `Scoreboard.en.test.tsx` 接線後也會走到 | unit |
 | 申請或釋放被拒時靜默略過，回到可見時再試（同檔） | 申請或釋放被拒時不留下未處理的 rejection | 第一次 `request` 以 `new DOMException("denied", "NotAllowedError")` 拒絕、第二次回傳 `release` 會拒絕的假 sentinel；`holdScreenWakeLock()` → 等候 → 隱藏、可見各 dispatch → `request` 2 次；`stop()` → sentinel `release` 1 次；跑完 macrotask 後 `unhandledRejection` handler 0 次、全程不拋出 | **真紅燈**：同上；確保「靜默」不只是不顯示、也不在 console 留下未處理的 rejection | unit |
-| 瀏覽器不支援螢幕常亮時計分照常且頁面無錯誤（新增 `tests/e2e/specs/scoreboard-wake-lock.spec.ts`） | E2E 瀏覽器不支援螢幕常亮時計分照常 | 探針模式 `unsupported`：按我方贏兩球後 `getByLabel(scoreLabel {team:"us",score:2})` 可見；`pageerror`（過濾後）為空、`unhandled` 為 0 | E2E 驗收（合併前 gate）：五個瀏覽器實測不支援路徑 | e2e |
-| 螢幕常亮申請被拒時計分照常且頁面無錯誤（同檔） | E2E 螢幕常亮申請被拒時計分照常 | 探針模式 `reject`：按我方贏兩球後比分 2 可見；`expect.poll(requests.length)` ≥ 1；`pageerror`（過濾後）為空、`unhandled` 為 0 | E2E 驗收（合併前 gate）：被拒路徑在真實瀏覽器的未處理 rejection 偵測 | e2e |
+| 瀏覽器不支援螢幕常亮時計分照常且頁面無錯誤（新增 `tests/e2e/specs/scoreboard-wake-lock.spec.ts`） | E2E 瀏覽器不支援螢幕常亮時計分照常 | 探針模式 `unsupported`：按我方贏兩球後 `getByLabel(scoreLabel {team:"us",score:2})` 可見；`pageerror`（過濾後）為空、未處理 rejection 的原因（以同一個噪音過濾後）為空 | E2E 驗收（合併前 gate）：五個瀏覽器實測不支援路徑 | e2e |
+| 螢幕常亮申請被拒時計分照常且頁面無錯誤（同檔） | E2E 螢幕常亮申請被拒時計分照常 | 探針模式 `reject`：按我方贏兩球後比分 2 可見；`expect.poll(requests.length)` ≥ 1；`pageerror`（過濾後）為空、未處理 rejection 的原因（以同一個噪音過濾後）為空 | E2E 驗收（合併前 gate）：被拒路徑在真實瀏覽器的未處理 rejection 偵測 | e2e |
 
 ### Requirement: 計分板螢幕常亮與錄影螢幕常亮各自持有
 
