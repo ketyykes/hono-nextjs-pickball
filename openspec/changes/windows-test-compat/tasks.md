@@ -204,7 +204,7 @@ Depends on: §4
 - [x] 5.4 驗收（指令）：`pnpm --filter ./packages/pickball-core test --run` 為 13 檔／36 測試全過（1.1 在外部負載 100% 時為 1 failed；§3b 修改後預期全過）。
   - **紀錄**（HEAD `24431d93`；跑前跑後 CPU 100%、video-studio 22 個）：`Test Files 13 passed (13)`、`Tests 36 passed (36)`，Duration 5.47s；模組邊界 it 1382 ms，為最慢 it；超過 5 秒 0 個。
 - [x] 5.5 驗收（指令）：依 test-plan「指令驗收」表的「範圍」「產品零變動」「禁改路徑」「E2E 載入」四列逐列執行並記錄。
-  - `git diff main --stat` 恰為 proposal Impact 的 7 檔（含 `packages/pickball-core/vitest.config.ts`，以及 verify 第 1 輪 S4 納入的 `packages/pickball-core/CLAUDE.md`）加本 change 的 openspec 目錄。
+  - `git diff main --stat` 恰為 proposal Impact 的 10 檔（含 `packages/pickball-core/vitest.config.ts`、verify 第 1 輪 S4 納入的 `packages/pickball-core/CLAUDE.md`，以及 5.8 gate 後納入的 `hono-pickball/scripts/seed-test-account.ts` 與兩個 E2E helper）加本 change 的 openspec 目錄。
   - 產品路徑只有 `client-data-imports.test.ts` 一檔。
   - 禁改路徑 diff 無輸出（禁改清單已不含 `packages/pickball-core/vitest.config.ts`）。
   - `--list` 為 `Total: 1144 tests in 53 files`。

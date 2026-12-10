@@ -9,19 +9,18 @@ subagents and assign models.
 
 `subagent-driven`
 
-三組實作**依序**派工（群組之間序列，不並行），每組一個全新 Implementer：
+各組實作**依序**派工（群組之間序列，不並行），每組一個全新 Implementer（D 組為 5.8 gate 後追加）：
 
 | 組 | tasks | 內容 | 範圍（只可新增或修改這些檔） |
 |---|---|---|---|
 | A | §2 | 前端守門測試的路徑正規化（環境性紅燈的修正，非 TDD） | 修改 `nextjs-pickball/components/guide/client-data-imports.test.ts` |
 | B | §3、§3b | 後端與核心套件 vitest 逾時上限（環境性紅燈的修正，非 TDD；§3b 為 apply 1.1 後經 coordinator 裁定納入） | 修改 `hono-pickball/vitest.config.ts`、`packages/pickball-core/vitest.config.ts` |
 | C | §4 | `.gitattributes` 與文件（不適用 TDD） | 新增 `.gitattributes`；修改 `CLAUDE.md`、`hono-pickball/CLAUDE.md`（只動 design D7 指定的兩處）；verify 第 1 輪 S4 後另加 `packages/pickball-core/CLAUDE.md`（D7 第 3 項） |
-
 | D | §4b（另含 4.4） | E2E 子程序的啟動方式（環境性紅燈的修正，非 TDD；5.8 gate 後經 coordinator 裁定納入）與文件 | 修改 `hono-pickball/scripts/seed-test-account.ts`、`nextjs-pickball/tests/e2e/helpers/test-account.ts`、`nextjs-pickball/tests/e2e/helpers/user-data.ts`（design D10）；root `CLAUDE.md` 第六點與 `packages/pickball-core/CLAUDE.md` 句尾（D7） |
 
 依序的理由：C 組的文件要引用 A 組的寫法與 B 組的取值。
 
-每組完成後跑 Stage 1 → Stage 2；三組都過後，由 Final Code Review 一次看完整個 diff。
+每組完成後跑 Stage 1 → Stage 2；各組都過後，由 Final Code Review 一次看完整個 diff（D 組完成後對 `4d99aa5c..HEAD` 的增量再複審一次）。
 
 分工：
 - leader 自己執行：§1（對齊與查證）、5.1～5.7。
@@ -84,7 +83,7 @@ c. **沒有 TDD 的 RED**：
    - C 組標「不適用 TDD」。
 
 d. **commit**：
-   - 逐 task 一個 commit：A 組 `test:`、B 組 `test:`、C 組 `.gitattributes` 用 `chore:`、文件用 `docs:`。REFACTOR 若為 skipped 就不 commit。
+   - 逐 task 一個 commit：A 組 `test:`、B 組 `test:`、C 組 `.gitattributes` 用 `chore:`、D 組程式用 `fix:`、文件用 `docs:`。REFACTOR 若為 skipped 就不 commit。
    - Conventional Commits，繁體中文。
    - **不加任何 footer**（不加 Claude-Session、Generated、Co-Authored-By）。
    - 註解只寫「為什麼」，繁體中文（台灣用語），不寫 change 名稱、task 編號或審查流程。
@@ -92,7 +91,7 @@ d. **commit**：
 e. **範圍**：
    - 改動 MUST 落在該組「範圍」欄的檔案內，逐字遵守 design 定稿（D1、D3、D5、D7）與 delta spec。
    - **it 名稱、期望值字面量、斷言、掃描範圍、測試數量一律不改。**
-   - 既有測試只授權改 `client-data-imports.test.ts` 一檔（design「既有測試檔變動清單」）。若其他測試因改動轉紅，停下回報 `BLOCKED`，不得改測試遷就。
+   - 既有測試只授權改 design「既有測試檔變動清單」所列各檔（A 組 `client-data-imports.test.ts`；5.8 gate 後 D 組另含兩個 E2E helper）。若其他測試因改動轉紅，停下回報 `BLOCKED`，不得改測試遷就。
 
 f. **不動產品程式碼**：SHALL NOT 修改以下路徑下的任何非測試檔：
    - `nextjs-pickball/app`、`components`、`hooks`、`lib`、`messages`、`i18n`、`middleware.ts`
@@ -133,7 +132,7 @@ n. 派出 subagent 之後，leader 不可結束回合。脈絡將盡時，就在
 ### Implementer
 
 - **default_model**: `sonnet`（`effort: high`）
-- **rationale**：三組的改動位置、字句與數值都已在 design 定稿，sonnet 足以照稿實作；使用者規定實作不得用 haiku、不得用 fable。
+- **rationale**：各組的改動位置、字句與數值都已在 design 定稿，sonnet 足以照稿實作；使用者規定實作不得用 haiku、不得用 fable。
 - **upgrade_to_sonnet_when**：（已是 sonnet）
 - **upgrade_to_opus_when**:
   - 被同一 reviewer 連續退回 3 次（與 Escalation 一致）。
@@ -182,7 +181,7 @@ n. 派出 subagent 之後，leader 不可結束回合。脈絡將盡時，就在
 - **when**：§2～§4 勾完、5.1～5.6 指令驗收完成後一次。
 - **review checklist**：
   - [ ] `git diff main...HEAD --stat` ⊆ proposal Impact 的 10 檔加本 change 的 openspec 目錄；主 spec、schemas、`docs/`、runbook、lockfile、`package.json`、其他 vitest／playwright 設定、`AGENTS.md`、README、產品程式碼都沒有改動
-  - [ ] 三組彼此一致：`CLAUDE.md` 描述的寫法（`split(sep).join("/")`）、數值（30 秒，後端與核心）與重新取出步驟，分別與 A 組實作、B 組兩個設定、5.6 實測指令相同
+  - [ ] 各組彼此一致：`CLAUDE.md` 描述的寫法（`split(sep).join("/")`）、數值（30 秒，後端與核心）與重新取出步驟，分別與 A 組實作、B 組兩個設定、5.6 實測指令相同
   - [ ] 5.2～5.4 的數字：前端 259／1620 全過、後端兩次 29／244 全過、核心 13／36；`--list` 1144／53
   - [ ] delta spec 與實作一致；ADDED 六條本文皆 ≤ 500 字（MODIFIED「E2E 登入夾具」除外，design D9）；MODIFIED 與主 spec 只差一句；tasks 的「環境性紅燈的修正（非 TDD）」「不適用 TDD」標註與紀錄一致，沒有 RED／GREEN 的 TDD 宣稱
 - **SHALL NOT**：重審單一 task 細節。

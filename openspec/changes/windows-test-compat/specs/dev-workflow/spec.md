@@ -117,7 +117,7 @@ root `CLAUDE.md`「執行環境注意」SHALL 記載 Windows 開發機的下列�
 
 ### Requirement: 測試工具啟動子程序的方式須可在 Windows 執行
 
-seed 腳本與 E2E helper 以子程序執行 wrangler 或 Node 腳本時，SHALL 以 `execFileSync(process.execPath, [<JS 進入點>, ...參數])` 啟動，工作目錄為 `hono-pickball`，SQL 與路徑只放在參數陣列，`stdio` 與錯誤處理不變。SHALL NOT 以 `pnpm` 為執行檔名（Windows 不經 shell 只找 `.exe`，Volta 的 shim 又會把自身目錄從子程序 PATH 移除），也 SHALL NOT 用 `shell: true` 或 `execSync`。
+seed 腳本與 E2E helper 以子程序執行 wrangler 或 Node 腳本時，SHALL 以 `execFileSync(process.execPath, [<JS 進入點>, ...參數])` 啟動，工作目錄為 `hono-pickball`，SQL 與路徑只放在參數陣列。SHALL NOT 以 `pnpm` 為執行檔名（Windows 不經 shell 只找 `.exe`，Volta 的 shim 又會把自身目錄從子程序 PATH 移除），也 SHALL NOT 用 `shell: true` 或 `execSync`。
 
 適用 `hono-pickball/scripts/seed-test-account.ts`、`nextjs-pickball/tests/e2e/helpers/test-account.ts`（參數同 `package.json` 的 `db:migrate:local`、`db:seed:local`）與 `nextjs-pickball/tests/e2e/helpers/user-data.ts`。
 
@@ -138,7 +138,7 @@ seed 腳本與 E2E helper 以子程序執行 wrangler 或 Node 腳本時，SHALL
 #### Scenario: 子程序不經 pnpm 與 shell 啟動
 
 - **WHEN** 執行 `git grep -n -E '"pnpm"|shell:|execSync\(' -- hono-pickball/scripts nextjs-pickball/tests/e2e/helpers`
-- **THEN** 沒有任何命中；三處 `execFileSync` 的第一個參數皆為 `process.execPath`，wrangler 的進入點為 `hono-pickball/node_modules/wrangler/bin/wrangler.js`
+- **THEN** 沒有任何命中；三個檔案內每一個 `execFileSync` 的第一個參數皆為 `process.execPath`，wrangler 的進入點為 `hono-pickball/node_modules/wrangler/bin/wrangler.js`
 - **驗收**：tasks.md 指令驗收紀錄
 
 ## MODIFIED Requirements

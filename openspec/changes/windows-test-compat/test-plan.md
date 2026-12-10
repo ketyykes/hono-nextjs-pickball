@@ -78,7 +78,7 @@
 | 項目 | 指令 | 預期 |
 |---|---|---|
 | 型別 | `pnpm -r exec tsc --noEmit`、`pnpm --filter ./hono-pickball typecheck`、`pnpm --filter ./packages/pickball-core typecheck` | 三段皆 exit 0（`hono-pickball/vitest.config.ts` 與 `packages/pickball-core/vitest.config.ts` 不在任何 tsconfig 的 include 內，型別檢查涵蓋不到；以各自的測試能載入設定來驗證） |
-| 改動檔 lint | `pnpm --filter ./nextjs-pickball exec eslint components/guide/client-data-imports.test.ts` | 0 errors |
+| 改動檔 lint | `pnpm --filter ./nextjs-pickball exec eslint components/guide/client-data-imports.test.ts tests/e2e/helpers/test-account.ts tests/e2e/helpers/user-data.ts` | 0 errors（兩個 E2E helper 為 5.8 gate 後納入） |
 | 全套 lint | `pnpm lint` | errors／warnings 與 apply 1.1 相同（基線 0／3） |
 | 核心 | `pnpm --filter ./packages/pickball-core test --run` | 13 檔／36 測試全過（修改前 apply 1.1 在外部負載 100% 時為 1 failed） |
 | E2E 載入 | `pnpm --filter ./nextjs-pickball exec playwright test --list` | `Total: 1144 tests in 53 files`，與 apply 1.1 相同 |

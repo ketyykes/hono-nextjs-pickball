@@ -307,7 +307,7 @@
 | 三份 `CLAUDE.md` | **不適用 TDD**（文件） | 無 | Stage 1 逐點核對 |
 
 **Rationale**：
-- 前三項（`client-data-imports.test.ts` 與兩個 vitest 設定）改的是既有測試與測試設定本身，沒有產品行為可以「先寫失敗測試再實作」。它們的紅燈是既有的、由環境造成的，所以不是 TDD 的 RED，也不能宣稱為 RED／GREEN。
+- `client-data-imports.test.ts` 與兩個 vitest 設定改的是既有測試與測試設定本身，沒有產品行為可以「先寫失敗測試再實作」。它們的紅燈是既有的、由環境造成的，所以不是 TDD 的 RED，也不能宣稱為 RED／GREEN。
 - D10 的子程序修正同屬環境性紅燈：修的是測試工具的啟動方式，沒有產品行為可以先寫失敗測試。
 - tasks 沿用 schema 的 `RED`／`GREEN` 前綴，只是為了讓 apply 解析勾選。標題一律加註「環境性紅燈，非 TDD」，紀錄寫實際失敗訊息與修改後的通過數字。
 - 前端的「測試基礎建設、各種 `*.config.*`」本來就屬 `nextjs-pickball/CLAUDE.md` 的 TDD 例外層；後端的 `vitest.config.ts` 同屬設定層。
@@ -322,12 +322,12 @@
 - 「核心套件測試的逾時上限與後端一致」（363 字；apply 1.1 後經 coordinator 裁定新增，D3b）
 - 「repo 內的文字檔一律以 LF 取出」（254 字）
 - 「Windows 開發環境的注意事項記載於 CLAUDE.md」（propose 時 315 字；apply 5.3 後追加 `bad port` 一點為 350 字；verify 第 1 輪 S4 後加入 `packages/pickball-core/CLAUDE.md` 一句為 435 字；5.8 gate 後追加子程序一點為 474 字）
-- 「測試工具啟動子程序的方式須可在 Windows 執行」（498 字；5.8 gate 後經 coordinator 裁定新增，D10）
+- 「測試工具啟動子程序的方式須可在 Windows 執行」（482 字；初稿 498 字，Final 複審後刪去相對修改前的「`stdio` 與錯誤處理不變」一句（該要求留在 design D10）；5.8 gate 後經 coordinator 裁定新增，D10）
 - MODIFIED「E2E 登入夾具」（D10，coordinator 授權）：整條逐字複製主 spec 現行內容（主 spec 中該條沒有區塊尾分隔線，以下一條標題前的空行為界），只改寫死 `pnpm --dir <hono-pickball> exec wrangler d1 execute …` 的那一句；以 `diff` 確認其餘一字未動，Scenario 標題、test 名稱與驗收錨點不動。`ensureTestAccountSeeded()` 那句沒有寫指令，不改；啟動方式由上一條 ADDED 規定，MODIFIED 只負責改正寫死的字樣，兩者不重複規定。
-  - 該條本文 2476（`openspec show --json --deltas-only` 量測） 字，主 spec 原本就超過 500 字，change 層級 `validate --strict` 因此多一則 WARNING：`⚠ [WARNING] dev-workflow/spec.md: MODIFIED "E2E 登入夾具": Requirement text is very long (>500 characters). Move examples and edge cases into scenarios, or split it into separate requirements that each state one behavior.`（`--strict` 時因此印出 `Change 'windows-test-compat' has issues` 並 exit 1；不加 `--strict` 為 `Change 'windows-test-compat' is valid`，附同一則 WARNING）。原因是既有 Requirement 的長度，不是本次新增的內容；coordinator 裁定接受，除此之外不得有其他 WARNING。
+  - 該條本文 2476 字（`openspec show --json --deltas-only` 量測），主 spec 原本就超過 500 字，change 層級 `validate --strict` 因此多一則 WARNING：`⚠ [WARNING] dev-workflow/spec.md: MODIFIED "E2E 登入夾具": Requirement text is very long (>500 characters). Move examples and edge cases into scenarios, or split it into separate requirements that each state one behavior.`（`--strict` 時因此印出 `Change 'windows-test-compat' has issues` 並 exit 1；不加 `--strict` 為 `Change 'windows-test-compat' is valid`，附同一則 WARNING）。原因是既有 Requirement 的長度，不是本次新增的內容；coordinator 裁定接受，除此之外不得有其他 WARNING。
   - 封存後 `validate --specs --strict` 的 WARNING 數不因此增加：scratchpad 複本（2026-12-10，含本 delta 的 `openspec/` 全目錄）封存前 `validate --specs --strict` 為 0 ERROR／150 WARNING，`openspec archive windows-test-compat -y` 回報 `+ 6, ~ 1, - 0, → 0`，封存後仍為 0 ERROR／150 WARNING；`dev-workflow` 為 Requirement 33、Scenario 85，python 計數法回報無重複，`pnpm --dir <hono-pickball> exec wrangler` 字樣 0 筆。主 spec 的「E2E 登入夾具」原本就因過長計入那 150 則之中，封存只是改寫同一條。複本用完已刪除
 
-五條標題與十一個 Scenario 標題都不與主 spec 既有標題重名（子程序那一條與其三個 Scenario 為 5.8 gate 後新增，同樣以 python 計數法對照主 spec 與 `openspec/changes/*/specs/**` 全部標題，除本 delta 本身外皆 0 筆；已逐一對照主 spec 的 `### Requirement:` 與 `#### Scenario:` 清單；核心套件那一條（「核心套件測試的逾時上限與後端一致」）與其兩個 Scenario 另以 python 計數法對照主 spec 與 `openspec/changes/*/specs/**` 全部標題，皆為 0 筆）。
+ADDED 六條標題與十四個 Scenario 標題都不與主 spec 既有標題重名（子程序那一條與其三個 Scenario 為 5.8 gate 後新增，同樣以 python 計數法對照主 spec 與 `openspec/changes/*/specs/**` 全部標題，除本 delta 本身外皆 0 筆；已逐一對照主 spec 的 `### Requirement:` 與 `#### Scenario:` 清單；核心套件那一條（「核心套件測試的逾時上限與後端一致」）與其兩個 Scenario 另以 python 計數法對照主 spec 與 `openspec/changes/*/specs/**` 全部標題，皆為 0 筆）。
 
 核心套件那一條獨立成條、不併入後端那一條：後端那一條本文已 446 字，併入會超過 500 字；而且兩者的驗收指令與檔案不同。
 
@@ -362,7 +362,7 @@
   - `test-account.ts` 仍不攔截錯誤。
 - `test-account.ts` 以一行註解說明參數與 `package.json` 的 `db:migrate:local`／`db:seed:local` 相同、兩邊要一起改。
 - `auth` 主 spec 對 seed 腳本的規定（「**只**以 `wrangler d1 execute DB --local --env local --file <暫存檔>` 執行」「全檔不含 `--remote`」）在新作法下仍成立，不需要 `auth` delta。
-- 主 spec `dev-workflow`「E2E 登入夾具」寫死了 `pnpm --dir <hono-pickball> exec wrangler …`，以 MODIFIED 改正（D9）。未封存的其他 change 沒有 MODIFIED 或引用這一條（`git grep -n "E2E 登入夾具" -- openspec/changes` 只命中 `archive/`）。
+- 主 spec `dev-workflow`「E2E 登入夾具」寫死了 `pnpm --dir <hono-pickball> exec wrangler …`，以 MODIFIED 改正（D9）。未封存的其他 change 沒有 MODIFIED 或引用這一條（`git grep -n "E2E 登入夾具" -- openspec/changes` 除本 change 外只命中 `archive/`）。
 
 **Rationale**：
 - 成因見 Context 第 13 列：Windows 上不經 shell 的 `execFileSync("pnpm")` 只找 `pnpm.exe`，fnm／corepack 只提供 `pnpm.CMD`。這台機器的外層呼叫能成功，只是因為 Volta 的 `pnpm.exe` 在 PATH 上。
@@ -420,7 +420,7 @@
 - [Risk] Windows 上的 E2E 從未跑過，gate 可能出現 Windows 特有失敗 → Mitigation：本 change 不預先處理；gate 失敗先記錄並對照 `main`，是否併入本 change 由 coordinator 判斷（runbook P0「gate」）。實際：5.8 gate 第一段即遇到 Context 第 13 列，coordinator 裁定併入（D10）。
 - [Risk] helper 與 `package.json` 的 `db:migrate:local`／`db:seed:local` 指令內容各有一份，日後改 script 時 helper 可能沒跟上 → Mitigation：重複的只有 migrate 參數與 seed 腳本路徑；`test-account.ts` 以註解指向兩個 script；不另加守門測試（D10）。
 - [Risk] 三處依賴 `hono-pickball/node_modules/wrangler/bin/wrangler.js` 這個路徑；wrangler 日後若搬動進入點，globalSetup 與 seed 會以找不到模組明確失敗 → Mitigation：升級 wrangler 時以 tasks 4b.5 的 `db:migrate:local`／`db:seed:local` 與 4b.6 的冒煙重驗。
-- [Risk] 子程序改由執行 Playwright（或 seed 指令）的那個 Node 執行，seed 腳本的 type stripping 需要 Node 22.18 以上才不必加旗標 → Mitigation：root `.node-version` 為 22.22.2；先前經 Volta 的 `pnpm.exe` 時，實際的 Node 版本反而不受 repo 控制。
+- [Risk] 子程序改由執行 Playwright（或 seed 指令）的那個 Node 執行，seed 腳本的 type stripping 需要 Node 22.18 以上才不必加旗標 → Mitigation：`process.execPath` 是執行 Playwright 的那個 Node，不一定是 root `.node-version` 的 22.22.2（本機經 pnpm 執行時為 v24.15.0，runbook 教訓 35）；兩者都內建 type stripping，不受影響。先前經 Volta 的 `pnpm.exe` 時同樣不受 repo 控制。
 
 ## Migration Plan
 
