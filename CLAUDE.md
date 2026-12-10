@@ -174,6 +174,11 @@ environment 等 artifact，apply 階段強制 git worktree 隔離與 subagent �
   print([(k,v) for k,v in c.items() if v>1] or '無重複')
   " openspec/specs/<capability>/spec.md
   ```
+- **Windows 開發機**（Git Bash＋PowerShell）：
+  - **換行一律 LF**：root `.gitattributes`（`* text=auto eol=lf`）讓文字檔不論 `core.autocrlf` 都以 LF 取出，讀原始碼的守門測試（剝註解、逐行比對）依賴這點。Git for Windows 的系統層預設為 `core.autocrlf=true`，在加入 `.gitattributes` 之前取出的 clone 工作樹可能仍是 CRLF，須在工作樹乾淨時重新取出一次：`git rm -r --cached -q .` 後 `git reset --hard`（會丟棄未 commit 的改動）；完成後 `git ls-files --eol` 不應出現 `w/crlf`
+  - **pnpm 指令一律在 repo 內執行**：在 repo 外的 cwd 執行 `pnpm --dir …`，corepack 會改用 pnpm 12.9.1 並以 `ERR_PNPM_BAD_PM_VERSION` 失敗
+  - **後端測試較慢**：在四核筆電（i5-8300H）上整套約 6 分鐘，逐路由驗證的單一 it 可超過 5 秒，所以 `hono-pickball/vitest.config.ts` 的 `testTimeout` 為 30 秒；核心套件的模組邊界測試在外部負載下也曾超過 5 秒，`packages/pickball-core/vitest.config.ts` 同為 30 秒。重負載指令一次只跑一個，同時跑會讓逾時增加而誤判
+  - **路徑分隔符**：測試以 `node:path` 組出的路徑若要與字面量或 `/` 前綴比對，先以 `split(sep).join("/")` 正規化（Windows 以 `\` 分隔）
 
 ## Workspace 細節
 
