@@ -49,11 +49,12 @@
 
 Depends on: §1
 
-- [ ] 2.1 RED（環境性紅燈，非 TDD）：記錄修改前的實際失敗。不寫新測試、不改任何檔案、不 commit。
+- [x] 2.1 RED（環境性紅燈，非 TDD）：記錄修改前的實際失敗。不寫新測試、不改任何檔案、不 commit。
   - 執行 `pnpm --filter ./nextjs-pickball test --run components/guide/client-data-imports.test.ts`。
   - **預期** `Tests 1 failed (1)`，diff 為期望 `"file": "components/guide/TocBar.tsx"`、實得 `"file": "components\\guide\\TocBar.tsx"`（design Context 第 1 列）。
   - 照實記下 failed／passed 數與 diff 摘要（由 leader 寫入本 task 紀錄）。結果與預期不同時停下回報。
-- [ ] 2.2 GREEN（環境性紅燈的修正，非 TDD）：依 design D1 修改 `nextjs-pickball/components/guide/client-data-imports.test.ts`。
+  - **紀錄**（Implementer A 實跑一次，外部負載 100%）：`Test Files 1 failed (1)`、`Tests 1 failed (1)`，Duration 33.54s，exit 1。`AssertionError: expected [ { …(2) }, { …(2) } ] to deeply equal [ { …(2) }, { …(2) } ]`；diff 兩筆皆為期望 `"file": "components/guide/TocBar.tsx"`、實得 `"file": "components\\guide\\TocBar.tsx"`（`source` 為 `@/data/guide/tocItems`、`@/data/guide/tocItems.en`）。與預期相符。這是環境性紅燈，不是 TDD 的 RED。
+- [x] 2.2 GREEN（環境性紅燈的修正，非 TDD）：依 design D1 修改 `nextjs-pickball/components/guide/client-data-imports.test.ts`。
   - `node:path` 匯入加 `sep`。
   - 新增 `toPosixPath(filePath: string): string`（`filePath.split(sep).join("/")`，附一行繁體中文註解說明原因）。
   - 第 13 行的 `join(...)` 與第 42 行 `relative(...)` 的回傳值改經 `toPosixPath`。
@@ -63,7 +64,10 @@ Depends on: §1
     - 「路徑換算結果以正斜線分隔」：`git diff main -- nextjs-pickball/components/guide/client-data-imports.test.ts` 只有 D1 的三處。
     - `pnpm -r exec tsc --noEmit` exit 0；該檔 ESLint 0 errors。
   - commit（`test:`）。
-- [ ] 2.3 REFACTOR：對照 `i18n/hardcodedHan.test.ts` 的同型寫法，檢查命名與註解是否一致；有改動則 2.2 的驗收重跑並 commit（`refactor:`），無壞味道註記 skipped（不得抽共用 helper，design D1）。
+  - **紀錄**：commit `e255e3b9`。同指令 `Test Files 1 passed (1)`、`Tests 1 passed (1)`，Duration 6.53s。`git diff main -- <該檔>` 為 +8／-3，只有 D1 三處（匯入加 `sep`；新增 `toPosixPath` 附一行繁中註解；第 13、42 行回傳值經 `toPosixPath`）。`pnpm -r exec tsc --noEmit` exit 0（約 82 秒）；`eslint components/guide/client-data-imports.test.ts` 0 errors；`--list` 1144／53。註：Implementer 編輯時 PostToolUse 的逐檔 ESLint hook 回報 `Can't spawn program … corepack`（subagent 的 PATH 找不到 corepack），hook 未實際執行，改以手動 ESLint 驗證。
+  - **審查**：Stage 1（sonnet）APPROVED；Stage 2（opus）APPROVED，無 blocking／non-blocking 項目（另於本機 Windows 實測：未正規化時相對路徑換算為 `data\\guide\\tocItems`，正規化後為 `data/guide/tocItems` 並被前綴判定為違規，Context 第 2 列的漏判已修）。
+- [x] 2.3 REFACTOR：對照 `i18n/hardcodedHan.test.ts` 的同型寫法，檢查命名與註解是否一致；有改動則 2.2 的驗收重跑並 commit（`refactor:`），無壞味道註記 skipped（不得抽共用 helper，design D1）。
+  - **紀錄**：skipped。寫法與 `hardcodedHan.test.ts` 第 114 行 `split(sep).join("/")` 一致，註解沿用本檔 `/** … */` 格式，無壞味道，不 commit。
 
 ## 3. 後端逾時上限（B 組，dev-workflow「後端測試的逾時上限須涵蓋較慢的開發機」）
 
