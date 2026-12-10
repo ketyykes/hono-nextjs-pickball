@@ -1,0 +1,83 @@
+# Tasks: scoreboard-wake-lock
+
+> **TDD 分層**（design「Decision D7」）：**2.1、3.1 是真紅燈**——寫完測試後先在 shell 執行並看到失敗，記下失敗訊息摘要與 failed／passed 數再 commit。2.1 的失敗原因須為「`./screen-wake-lock` 模組解析失敗」；3.1 須為「`holdScreenWakeLock` 未被呼叫」類的斷言失敗，不是語法、型別或 mock 設定錯誤。其餘列標 **regression guard**（不改即綠，照實寫）、**E2E 驗收（合併前 gate）** 或 **不適用 TDD**。**SHALL NOT 以改斷言、暫時改實作再改回等 mutation 方式製造或宣稱紅燈**。
+> **2.1 的 RED commit 有 TS2307**（測試匯入尚不存在的模組，root `CLAUDE.md`「Hooks」所述的合法 RED）：2.1、2.2 須在同一次派工內連續完成，leader 不得停在兩者之間（主 repo 的 Stop hook 會擋）。其餘每個 commit 都必須 `pnpm -r exec tsc --noEmit` exit 0。
+> **逐 task 一個 commit**：RED `test:`、GREEN `feat:`、REFACTOR `refactor:`（skipped 則不 commit）、文件 `docs:`、紀錄 `chore:`；`test:` 與 `feat:` 不合併。commit 不加任何 footer。
+>
+> **實作期間不執行 E2E**（使用者指示）：leader 與所有 subagent 都不跑 `playwright test`，只做 `pnpm --filter ./nextjs-pickball exec playwright test --list` 載入檢查。E2E 由 coordinator 在合併前 gate 一次跑（6.6）。
+>
+> **指令一律在 repo 內執行**：`cd C:/Users/user/Desktop/project/hono-nextjs-pickball && <指令>`（同一個 shell 呼叫內）。在 repo 外的 cwd 執行 pnpm 會被 corepack 換成 12.9.1 而失敗。
+> **單檔測試**：`pnpm --filter ./nextjs-pickball test --run <path>`（`--run` 前不可加 `--`）。
+> **重負載**（全套單元測試、全套 lint、build、dev server）：一次只跑一個、前景執行；單檔或單目錄 vitest 不算。
+>
+> **標註**：`真紅燈`；`regression guard`；`E2E 驗收（合併前 gate）`；`不適用 TDD`；`驗收（指令）`；`使用者手動驗收`。
+>
+> **範圍**：見 proposal Impact。**不新增或升級任何相依**、無 migration、不改翻譯檔與 `i18n/**`、不改 `hooks/**`（含 `useRecordingSession.ts` 與其測試）、不改 `playwright.config.ts`、禁止任何遠端 CF 操作、**不 push**。
+>
+> **授權改動的既有測試**：**無**（design「既有測試檔變動清單」）。既有測試因改動轉紅時停下回報。
+> **授權改動的主 spec**：無（delta 於 archive 時同步）。
+
+## 1. 對齊與查證（leader，不寫程式碼）
+
+- [ ] 1.1 驗收（指令）：確認分支為 `change/scoreboard-wake-lock`、`git status --porcelain` 為空；`pnpm install` 後 porcelain 仍為空；
+  依序（一次一個、前景）跑 `pnpm test`（記錄前端／後端／核心三組檔數與測試數）、`pnpm -r exec tsc --noEmit`、`pnpm --filter ./packages/pickball-core typecheck`、`pnpm --filter ./hono-pickball typecheck`、`pnpm lint`（errors／warnings）、`pnpm --filter ./nextjs-pickball exec playwright test --list`（總數與各 project 數量，預期 `1144 tests in 53 files`）；
+  回填 environment.md「Verification」（含 `git rev-parse HEAD` 的完整 SHA 與分支起點）並 commit（`chore:`）
+- [ ] 1.2 驗收（指令）：**對齊 main 與重新查證**——
+  ① `git log --oneline 3ce367f0..main` 若有新 commit，以 `git diff 3ce367f0 main --stat` 確認未動 proposal Impact 所列檔案、`hooks/useRecordingSession*`、`hooks/hooksInventory.test.ts` 與 `openspec/specs/scoreboard/spec.md`；有動到就停下回報 coordinator；
+  ② 逐列核對 design「Context」：`hooks/useRecordingSession.ts:84-134` 為螢幕常亮 effect；`components/scoreboard/Scoreboard.tsx` 的 hook 呼叫在兩處早退（`bindingStatus === "missing"`、`isContentBlocked(syncStatus)`）之前；`hooks/hooksInventory.test.ts` 讀主 spec `pickleball-guide-page`；`components/scoreboard/Scoreboard.en.test.tsx` 有 `status: "playing"` 的渲染；
+  ③ `nextjs-pickball/lib/scoreboard/screen-wake-lock.ts`、`screen-wake-lock.test.ts`、`components/scoreboard/Scoreboard.wake-lock.test.tsx`、`tests/e2e/specs/scoreboard-wake-lock.spec.ts` 皆不存在；
+  ④ `DO_NOT_TRACK=1 openspec validate scoreboard-wake-lock --strict` valid、0 WARNING。
+  任一項不符：停下回報 coordinator，不得自行改寫 design 或 delta。結果記入 design.md Open Questions 並 commit（`docs:`）
+
+## 2. 螢幕常亮模組（A 組）
+
+Depends on: §1
+
+- [ ] 2.1 RED（真紅燈）：新增 `nextjs-pickball/lib/scoreboard/screen-wake-lock.test.ts`，依 test-plan「測試替身約定」與下列 7 個 it（名稱逐字）：
+  「頁面可見時以 screen 申請螢幕常亮，停止時釋放自己的 sentinel」「頁面隱藏時不申請，回到可見時才申請」「瀏覽器自行釋放後回到可見時重新申請，停止後不再申請」「申請尚未完成就停止時，晚到的 sentinel 立即釋放」「不支援螢幕常亮時靜默略過」「申請或釋放被拒時靜默略過，回到可見時再試」「兩個持有者各自持有 sentinel，停止其中一個不釋放另一個」；
+  測試以 `import { holdScreenWakeLock } from "./screen-wake-lock"` 取用（檔案尚不存在）。
+  執行 `pnpm --filter ./nextjs-pickball test --run lib/scoreboard/screen-wake-lock.test.ts`：**預期該檔 1 個 suite 失敗、0 個 it 執行**，訊息為 `./screen-wake-lock` 模組解析失敗。記下訊息摘要後 commit（`test:`）；tsc 預期只有該 import 的 TS2307
+- [ ] 2.2 GREEN：新增 `nextjs-pickball/lib/scoreboard/screen-wake-lock.ts`，匯出 `holdScreenWakeLock(): () => void`，行為依 delta「計分板螢幕常亮的申請與重新申請」「…靜默降級」「…各自持有」與 design D1、D3；瀏覽器 API 只在函式內觸碰；檔頭註解說明與 `hooks/useRecordingSession.ts` 的錄影常亮各自獨立、刻意不共用（design D2）。
+  驗收：2.1 的檔 7 passed；`pnpm -r exec tsc --noEmit` exit 0；兩檔 ESLint 0 errors。commit（`feat:`）
+- [ ] 2.3 REFACTOR：檢查申請防重入、停止後的清理、rejection 接住的位置與測試替身還原是否清楚一致；有改動則 7 個 it 仍綠並 commit（`refactor:`），無壞味道註記 skipped
+
+## 3. 計分板接線（B 組）
+
+Depends on: §2
+
+- [ ] 3.1 RED（真紅燈）：新增 `nextjs-pickball/components/scoreboard/Scoreboard.wake-lock.test.tsx`，依 test-plan「測試替身約定」mock `next/navigation`、`@/hooks/useScoreboardStore`、`@/hooks/useRecordingSession` 與 `@/lib/scoreboard/screen-wake-lock`，4 個 it（名稱逐字）：
+  「計分進行中申請螢幕常亮，回到 setup 或比賽結束時釋放」「卸載計分板時釋放螢幕常亮」「綁定場次與雲端模式計分進行中同樣申請螢幕常亮」「提示畫面取代計分板時不申請螢幕常亮，回到計分畫面才申請」。
+  執行 `pnpm --filter ./nextjs-pickball test --run components/scoreboard/Scoreboard.wake-lock.test.tsx`：**預期 4 failed／0 passed**，失敗皆為 `holdScreenWakeLock` 呼叫次數斷言（第四個 it 失敗在最後「改 `synced` 後呼叫 1 次」的斷言）。tsc exit 0。記錄後 commit（`test:`）
+- [ ] 3.2 GREEN：依 design D1、D4 修改 `nextjs-pickball/components/scoreboard/Scoreboard.tsx`：匯入 `holdScreenWakeLock`；在 `useLeaveConfirm` 之後、`bindingStatus === "missing"` 早退之前加入 `keepScreenAwake` 衍生布林與 effect（依賴只有 `keepScreenAwake`），附一句說明「為什麼排在早退之前、為什麼提示畫面不持有」的註解。
+  驗收：3.1 的檔 4 passed；`pnpm --filter ./nextjs-pickball test --run components/scoreboard/ hooks/useRecordingSession` 全綠（既有檔不改即綠，regression guard）；tsc exit 0；改動檔 ESLint 0 errors。commit（`feat:`）
+- [ ] 3.3 REFACTOR：檢查 `keepScreenAwake` 的命名與位置、註解與 delta 用語是否一致；有改動則 3.2 的驗收重跑並 commit（`refactor:`），無壞味道註記 skipped
+
+## 4. E2E spec（C 組）
+
+Depends on: §3
+
+- [ ] 4.1 E2E 驗收（合併前 gate）：新增 `nextjs-pickball/tests/e2e/specs/scoreboard-wake-lock.spec.ts`，依 design D6 與 test-plan 三個 `e2e` 列撰寫 3 個 test（名稱逐字）：「計分進行中持有螢幕常亮，重置比賽後釋放」「瀏覽器不支援螢幕常亮時計分照常且頁面無錯誤」「螢幕常亮申請被拒時計分照常且頁面無錯誤」；文案一律取自 `@/messages/zh-TW.json`（帶參數者以 `createTranslator` 渲染），不寫死中文字面量。
+  **不執行**；驗收：`pnpm --filter ./nextjs-pickball exec playwright test --list` 為 `Total: 1159 tests in 54 files`、新檔的 3 個 test 各出現在 chromium、firefox、webkit、mobile-chrome、mobile-safari 五個 project；tsc exit 0；該檔 ESLint 0 errors。commit（`test:`）
+
+## 5. 文件（C 組）
+
+Depends on: §3
+
+- [ ] 5.1 不適用 TDD（只改文件）：`nextjs-pickball/CLAUDE.md`「目錄約定」`lib/` 那一列的 `scoreboard/（storage、storage-keys、match-slots、radio-navigation；…）` 在 `radio-navigation` 之後補上 `screen-wake-lock`（`holdScreenWakeLock`：計分進行中的螢幕常亮，由 `Scoreboard.tsx` 依計分狀態呼叫，與錄影的螢幕常亮各自持有），其餘文字不動。
+  驗收：`git diff main -- nextjs-pickball/CLAUDE.md` 只有這一處。commit（`docs:`）
+
+## 6. 驗收
+
+Depends on: §4、§5
+
+- [ ] 6.1 驗收（指令）：`pnpm -r exec tsc --noEmit`、核心與後端 `typecheck` 皆 exit 0；`pnpm lint` errors／warnings 與 1.1 相同
+- [ ] 6.2 驗收（指令）：`pnpm test` 三個 workspace 全綠；前端檔數為 1.1 **＋2**、測試數為 1.1 **＋11**，後端與核心與 1.1 **完全相同**（regression guard：`useRecordingSession.test.tsx`「開啟相機且頁面可見時申請螢幕常亮，關閉後釋放」與 `hooksInventory.test.ts` 皆在其中且綠）
+- [ ] 6.3 驗收（指令）：test-plan「指令驗收」表逐列執行並記錄：`hooks/` 零修改且無新增檔；文案、設定、主 spec、lockfile、後端、核心零修改；`git diff main --stat -- nextjs-pickball` 恰為 proposal Impact 的 6 檔（新增 4、修改 2）；`--list` 1159／54；E2E 新檔不含寫死中文
+- [ ] 6.4 驗收（指令）：確認 :3005／:8787 無本 repo 的 listener 後 `rm -rf nextjs-pickball/.next`，`pnpm --filter ./nextjs-pickball build` exit 0；路由表中 `/[locale]/scoreboard` 仍為 ƒ，其餘路由的 ●／ƒ 與封存 `2026-12-07-target-score-lock-reason` tasks 4.4 的紀錄相同（本 change 不改路由、metadata 與 middleware）。build 後再清 `.next`，porcelain 為空
+- [ ] 6.5 驗收（指令）：`DO_NOT_TRACK=1 openspec validate scoreboard-wake-lock --strict` 通過且 0 WARNING；以 `DO_NOT_TRACK=1 openspec show scoreboard-wake-lock --json --deltas-only` 量測四條 ADDED 本文皆 ≤ 500（propose 值 454／408／262／263）；test-plan「delta 驗收錨點」15 個名稱以 `git grep -cF` 在對應測試檔各恰 1 次；
+  Stage 1（sonnet）、Stage 2（opus）各組結論與 Final（opus）結論記於本 task 後方；本檔勾選數與 `git log main..HEAD` 對得上；commit 本檔（`chore:`）
+- [ ] 6.6 E2E 驗收（合併前 gate，coordinator）：verify 收斂後的最新 HEAD，清 `.next`、預熱後依序（一次一個、前景）執行全瀏覽器 gate（chromium、firefox、webkit、mobile-chrome、mobile-safari、i18n、user-data、recording）全綠；特別確認 `tests/e2e/specs/scoreboard-wake-lock.spec.ts` 三個 test 在五個瀏覽器 project 皆通過，且 `tests/e2e/recording/scoreboard-recording.spec.ts` 通過（錄影常亮並存）；依 runbook「整批完成判準」5，以 `git worktree add <repo 外暫存目錄> main` 的對照複本比對中文頁可見文字**無差異**（測驗首題隨機、health 時間戳與延遲除外），用完 `git worktree remove`。失敗時先判斷是否為產品錯誤；疑似負載造成者對失敗段重跑並以同負載對照 `main`。數字記入本 task 紀錄
+- [ ] 6.7 preview（coordinator）：最終 HEAD 清 `.next` 後 `pnpm --filter ./nextjs-pickball preview`（workerd），`/scoreboard` 與 `/en/scoreboard` 皆 200；結束後清 `.next`
+- [ ] 6.8 verify（coordinator）：`/opsx:verify` 的 critical／warning／suggestion 全部處理後才封存（最多四輪；critical 依前批裁決可再多兩輪），各輪數字記入本 task，處置記入 design「Verify 處置紀錄」
+- [ ] 6.9 合併封存（coordinator）：`--no-ff` 合併後 archive；封存後 `DO_NOT_TRACK=1 openspec validate --specs --strict` **0 ERROR／150 WARNING**（design Context 第 12 列；不得多於封存前）；`openspec/specs/scoreboard/spec.md` 以 root `CLAUDE.md` 的 python 計數法回報「無重複」，Requirement 33、Scenario 186；本 change 無新增翻譯用語，術語表不追加；runbook「狀態快照」與「各棒紀錄」更新後 commit
+- [ ] 6.10 使用者手動驗收（不擋合併）：iPhone Safari 與 Android Chrome 各一次，未開錄影——① 開始計分後放著不動超過手機的自動鎖定時間，螢幕不熄；② 切到其他 App 再回來，仍在計分中時螢幕依然不熄；③ 比賽結束或重置後，恢復自動鎖定；④ 計分中開啟錄影相機再關閉，螢幕依然不熄（並存）。結果與機型、系統與瀏覽器版本記入 runbook「各棒紀錄」
