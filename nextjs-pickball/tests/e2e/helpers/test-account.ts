@@ -64,11 +64,16 @@ export function readTestAccount(): TestAccount | null {
  */
 export function ensureTestAccountSeeded(): void {
 	// 參數與 hono-pickball/package.json 的 db:migrate:local、db:seed:local 相同；改其中一邊時兩邊一起改
-	execFileSync(process.execPath, [wranglerEntry, "d1", "migrations", "apply", "DB", "--local", "--env", "local"], {
-		cwd: honoRoot,
-		stdio: "pipe",
-	});
-	execFileSync(process.execPath, [join(honoRoot, "scripts", "seed-test-account.ts")], { cwd: honoRoot, stdio: "pipe" });
+	execFileSync(
+		process.execPath,
+		[wranglerEntry, "d1", "migrations", "apply", "DB", "--local", "--env", "local"],
+		{ cwd: honoRoot, stdio: "pipe" },
+	);
+	execFileSync(
+		process.execPath,
+		[join(honoRoot, "scripts", "seed-test-account.ts")],
+		{ cwd: honoRoot, stdio: "pipe" },
+	);
 }
 
 /**
