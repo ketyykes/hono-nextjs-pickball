@@ -7,8 +7,8 @@
 量起點基線時，`main` 在這台機器上有三類與產品程式無關的失敗。下表數字的來源：
 - 第 1～3 列與第 7 列：coordinator 2026-12-10 在 `main@3ce367f0` 的實測（runbook「起點基線」）。
 - 第 4～6 列、第 8～10 列：propose 撰寫時在 `main@37405824` 的實測。
-- 第 12 列：leader 在 apply 5.3 的實測與 coordinator 的查證（2026-12-10）。
 - 第 11 列：leader 在 apply 1.1（2026-12-10，`change/windows-test-compat@ff6ef06b`）的實測；當時另一個專案的算圖使 CPU 負載為 100%。
+- 第 12 列：leader 在 apply 5.3 的實測與 coordinator 的查證（2026-12-10）。
 
 `3ce367f0..37405824` 只動了 `openspec/changes/scoreboard-wake-lock/` 與 runbook，三個 workspace 都沒有改動。
 

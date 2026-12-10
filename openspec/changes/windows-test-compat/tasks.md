@@ -134,6 +134,7 @@ Depends on: §3b
   - commit（`docs:`）。
   - **紀錄**：commit `622f50c3`。root `CLAUDE.md` +5 行（「執行環境注意」最後、`## Workspace 細節` 之前）、`hono-pickball/CLAUDE.md` +1 行（`cloudflareTest()` 那一條之後），與 D7 草稿逐字相同（含核心套件同為 30 秒的一句）。`git grep -n "testTimeout"` 命中 `CLAUDE.md:180`、`hono-pickball/CLAUDE.md:62`。`pnpm -r exec tsc --noEmit` exit 0；`--list` 1144／53。
   - **審查**（§4 兩個 task 一併審）：Stage 1（sonnet）APPROVED。Stage 2（opus）APPROVED，無 blocking；另在 scratchpad 暫存 repo 預檢：`core.autocrlf=true` clone 含 `.gitattributes` 的分支為 LF、文件的重新取出步驟可把 `w/crlf` 改為 `w/lf`、binary 規則覆寫 `*` 規則（`check-attr -a a.png` 為 `binary set／diff unset／merge unset／text unset`）。non-blocking 參考：日後若加入不含 NUL 但含 CRLF 位元組的二進位檔，`w/crlf` 檢查會顯示 `i/crlf w/crlf attr/-text`（正確但會誤報）；目前 repo 無二進位檔，不修改。
+  - **紀錄（第五點追加，coordinator 2026-12-10 裁定）**：artifact 修訂 `09898afb`（design Context 第 12 列、D7 第五點、Risks；delta 改為五點，本文 350 字），文件 commit `24431d93`（root `CLAUDE.md` 只在「Windows 開發機」內新增一行，`git grep -n "bad port" -- CLAUDE.md` 命中第 182 行）。補審：Stage 1（sonnet）APPROVED；Stage 2（opus）APPROVED，無 blocking（另讀 vitest-pool-workers、miniflare、undici 原始碼確認每個測試檔各起一個 workerd、埠由作業系統分配、連線經 `undici.fetch`）。non-blocking 四點：Context 來源清單順序（已於本次紀錄 commit 調整）、4.2 補記（即本段）、`09898afb` 訊息未提及同 commit 追加的 CRLF 二進位檔 Risk（不改寫歷史）、`netsh` 輸出為「起始埠＋埠數」須自行換算（不修改）。
 
 ## 5. 驗收
 
@@ -146,23 +147,28 @@ Depends on: §4
   - 預期 **259 檔／1620 測試全過**，0 failed（修改前為 1 failed）。記錄 Duration。
   - 出現失敗時停下回報（前端 vitest 設定不在授權範圍），並區分是 vitest 的 `Test timed out in 5000ms`、testing-library 的 `waitFor`／`findBy` 逾時，還是其他原因，附檔名、it 名稱與耗時。
   - **紀錄**：本 repo 無其他重負載；跑前 CPU 100%、video-studio process 25 個（18:41:48），跑後 100%、25 個（18:48:55）。`Test Files 259 passed (259)`、`Tests 1620 passed (1620)`，0 failed，Duration 411.46s（指令總耗時 424 秒）。
-- [ ] 5.3 驗收（指令，環境性紅燈的修正）：「後端單元測試在較慢的開發機上連跑兩次全數通過」。
+- [x] 5.3 驗收（指令，環境性紅燈的修正）：「後端單元測試在較慢的開發機上連跑兩次全數通過」。
   - 確認沒有其他重負載正在執行，然後以 `pnpm test:api --run --reporter=verbose` **前景連跑兩次**（第一次結束後才開始第二次）。
   - 預期兩次皆 **29 檔／244 測試全過**，沒有 `Test timed out`。
   - 每次記錄 Duration、最慢 it 的檔名、it 名稱與耗時、超過 5 秒的 it 數。
   - 任一次失敗，或最慢 it 超過 15 秒：停下回報 coordinator（execution-plan Escalation）。
   - **coordinator 2026-12-10 裁定（本次適用）**：「最慢 it 超過 15 秒就停」的門檻以「沒有其他負載的機器」為前提（Scenario 的 GIVEN）。本次外部負載 100%，不符合該前提，所以本次改為：**兩次皆 0 failed 即可繼續，最慢 it 超過 15 秒只需照實記錄數字與當下 CPU 負載**，不必停下。任何一次有 failed 仍然停下回報。delta 中該 Scenario 的 GIVEN 不改。
-  - **紀錄（未通過，停下回報 coordinator，本 task 不勾）**：本 repo 無其他重負載；HEAD `e872d21f`。
+  - **紀錄**（三次都列；第一、二次 HEAD `e872d21f`，本 repo 無其他重負載）：
     - 第一次：跑前 CPU 100%、video-studio 25 個（18:49:09），跑後 100%、25 個（18:54:23）。`Test Files 29 passed (29)`、`Tests 244 passed (244)`，無 `Test timed out`，Duration 299.83s（指令 311 秒），exit 0。最慢 it：`test/expected-user-guard.test.ts`「每條使用者資料路由在預期帳號與 session 不符時皆回 401 ACCOUNT_MISMATCH 且資料不變」10288 ms；超過 5 秒的 it 2 個（另一個為同檔「缺少或空白的預期帳號標頭……」5371 ms）；超過 15 秒 0 個。
     - 第二次：跑前 CPU 100%、video-studio 25 個（18:54:29），跑後 100%、25 個（19:00:07）。**exit 1**：`Test Files 28 passed (28)`、`Tests 242 passed (242)`、`Errors 1 error`，Duration 307.42s（指令 330 秒）。失敗原文為 `Error: [vitest-pool]: Failed to start cloudflare-pool worker for test files …/hono-pickball/test/auth-google.test.ts.`，`Caused by: TypeError: fetch failed`，`Caused by: Error: bad port`（undici `lib/web/fetch/response.js` `makeNetworkError`）。`auth-google.test.ts`（2 個 it）整檔沒有執行，所以少 1 檔／2 測試；**不是 `Test timed out`**，已執行的 242 個 it 全過。最慢 it：同上 it 13484 ms；超過 5 秒 1 個；超過 15 秒 0 個。
     - leader 判讀（未驗證，供 coordinator 裁定）：`bad port` 是 undici 依 Fetch 規範拒絕連往封鎖清單埠號（`lib/web/fetch/constants.js` 的 `badPorts`）時的錯誤；推測 pool 啟動 workerd 時拿到的隨機埠號落在該清單，屬與本 change 無關的偶發。依規則未重跑、未改設定，停下回報。
-- [ ] 5.4 驗收（指令）：`pnpm --filter ./packages/pickball-core test --run` 為 13 檔／36 測試全過（1.1 在外部負載 100% 時為 1 failed；§3b 修改後預期全過）。
-- [ ] 5.5 驗收（指令）：依 test-plan「指令驗收」表的「範圍」「產品零變動」「禁改路徑」「E2E 載入」四列逐列執行並記錄。
+    - **coordinator 2026-12-10 裁定**：第二次的 `bad port` 視為與本 change 無關的環境性偶發，補跑一次；第三次 29 檔／244 測試、0 failed、沒有 `Test timed out` 即視為通過。查證依據（coordinator 實測）：`netsh int ipv4 show dynamicport tcp` 為 Start Port 1024、Number of Ports 13977（1024～15000），不是 Windows 預設的 49152～65535；`undici@7.24.8` `lib/web/fetch/constants.js` 的 `badPorts` 有多個落在此範圍（1719、1720、1723、2049、3659、4045、4190、5060、5061、6000、6566、6665～6669、6679、6697、10080），`lib/web/fetch/index.js:549` 遇到時回 `makeNetworkError('bad port')`；作業系統分配給 workerd 的隨機埠落在該清單時 pool 的 `fetch` 被拒，單次機率約 19／13977，一次全套要啟動幾十個 worker，偶爾會中，與逾時設定及本 change 的改動無關（design Context 第 12 列）。第二次的結果照實保留為 exit 1，不改寫。
+    - 第三次（補跑，HEAD `e6588f64`）：跑前 CPU 100%、video-studio 13 個（19:05:17），跑後 100%、22 個（19:11:41）。`Test Files 29 passed (29)`、`Tests 244 passed (244)`，無 `Test timed out`、無 error，Duration 350.19s（指令 379 秒），exit 0。最慢 it：`test/expected-user-guard.test.ts`「每條使用者資料路由在預期帳號與 session 不符時皆回 401 ACCOUNT_MISMATCH 且資料不變」8828 ms；超過 5 秒 1 個；超過 15 秒 0 個。
+    - 三次的最慢 it 皆為上述同一個 it（10288／13484／8828 ms），皆低於 15 秒與 30 秒上限。
+- [x] 5.4 驗收（指令）：`pnpm --filter ./packages/pickball-core test --run` 為 13 檔／36 測試全過（1.1 在外部負載 100% 時為 1 failed；§3b 修改後預期全過）。
+  - **紀錄**（HEAD `24431d93`；跑前跑後 CPU 100%、video-studio 22 個）：`Test Files 13 passed (13)`、`Tests 36 passed (36)`，Duration 5.47s；模組邊界 it 1382 ms，為最慢 it；超過 5 秒 0 個。
+- [x] 5.5 驗收（指令）：依 test-plan「指令驗收」表的「範圍」「產品零變動」「禁改路徑」「E2E 載入」四列逐列執行並記錄。
   - `git diff main --stat` 恰為 proposal Impact 的 6 檔（含 `packages/pickball-core/vitest.config.ts`）加本 change 的 openspec 目錄。
   - 產品路徑只有 `client-data-imports.test.ts` 一檔。
   - 禁改路徑 diff 無輸出（禁改清單已不含 `packages/pickball-core/vitest.config.ts`）。
   - `--list` 為 `Total: 1144 tests in 53 files`。
-- [ ] 5.6 驗收（指令，只在 repo 外的暫存 clone 執行）：「新的 Windows clone 以 LF 取出」與「既有的 CRLF 工作樹重新取出一次後改為 LF」。
+  - **紀錄**（HEAD `24431d93`）：`git diff main --stat` 為 14 檔：`.gitattributes`、`CLAUDE.md`、`hono-pickball/CLAUDE.md`、`hono-pickball/vitest.config.ts`、`nextjs-pickball/components/guide/client-data-imports.test.ts`、`packages/pickball-core/vitest.config.ts` 共 6 檔，加 `openspec/changes/windows-test-compat/` 下 8 檔。產品零變動列只有 `client-data-imports.test.ts`（+8／-3）。禁改路徑 diff 無輸出。`--list` 為 `Total: 1144 tests in 53 files`。
+- [x] 5.6 驗收（指令，只在 repo 外的暫存 clone 執行）：「新的 Windows clone 以 LF 取出」與「既有的 CRLF 工作樹重新取出一次後改為 LF」。
   - 設 `T=C:/Users/user/AppData/Local/Temp/wtc-eol-check`，先 `rm -rf "$T"`，再依序執行：
     - ① `git clone -q -c core.autocrlf=true --branch change/windows-test-compat C:/Users/user/Desktop/project/hono-nextjs-pickball "$T/new"`，再 `git -C "$T/new" ls-files --eol | grep -c "w/crlf"`：預期 `0`（`grep -c` 為 0 時 exit 1 屬正常）。
     - ② `git clone -q -c core.autocrlf=true --branch main C:/Users/user/Desktop/project/hono-nextjs-pickball "$T/old"`，記錄 `w/crlf` 筆數：預期 > 0，重現問題。
@@ -171,6 +177,7 @@ Depends on: §4
     - ⑤ `rm -rf "$T"`。
   - 確認主 repo 的 `git status --porcelain` 仍為空、`git config core.autocrlf` 仍為 `false`。
   - ④ 的指令必須與 4.2 寫進 root `CLAUDE.md` 的步驟相同；① 或 ④ 不為 0 時停下回報，並撤回文件中未驗證的步驟。
+  - **紀錄**（分支 HEAD `24431d93`）：① `w/crlf` 0；② `main` clone 1991；③ switch 後 1978（porcelain 0 行）；④ `git rm -r --cached -q .`＋`git reset --hard -q` 後 0（porcelain 0 行）；⑤ 已刪除，確認目錄不存在。主 repo 前後 `core.autocrlf=false`、`core.eol=lf` 不變，porcelain 為空。④ 的指令與 root `CLAUDE.md` 的步驟相同。
 - [ ] 5.7 驗收（指令）：收尾檢查並記錄審查結論。
   - `DO_NOT_TRACK=1 openspec validate windows-test-compat --strict` 通過且 0 WARNING。
   - 以 `DO_NOT_TRACK=1 openspec show windows-test-compat --json --deltas-only` 量測五條 ADDED 本文皆 ≤ 500（propose 值 314／446／254／315；核心套件一條於 apply 1.1 後新增時為 363；CLAUDE.md 一條於 5.3 後追加 `bad port` 一點後為 350）。
