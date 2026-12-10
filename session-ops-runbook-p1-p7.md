@@ -17,7 +17,7 @@
 |---|---|
 | 開工 | **已開工**：使用者 2026-12-10 以 /goal 明示「幫我按照這份runbook 一路做到完」，依序 P1 → P7，一次只開一個 |
 | 已完成 | P1 `spec-purpose-backfill`（2026-12-10，`3ce367f0`；依使用者裁決直接編輯 Purpose 段落，未開 change） |
-| 進行中 | P0、P2、P3、P4 皆已 propose 並 commit 進 `main`；**P0 的 apply 等機器負載下降才開**（另一個專案佔滿 CPU，見「環境紀錄」）。P5～P7 尚未 propose（P5、P7 需先 explore） |
+| 進行中 | P0、P2、P3、P4、P5 皆已 propose 並 commit 進 `main`；**P0 的 apply 等機器負載下降才開**（另一個專案佔滿 CPU，見「環境紀錄」）。P6、P7 propose 中 |
 | 裁決 | **D1～D6 已全數裁決（2026-12-10）：使用者原話「都照你建議」**，六項皆採 coordinator 建議欄，定案內容見「使用者裁決（D1～D6）」。P1～P7 已無裁決阻擋 |
 | `main` | 比 `origin/main` 多 9 個 commit（runbook、P1、四個 propose），全程未 push |
 | push | 沿用前批：全程不 push，停在 push 前交給使用者 |
@@ -215,6 +215,24 @@ E2E 在 Windows 上尚未跑過，P0 的 gate 即為 E2E 基線。
 - coordinator 裁定：`package.json` 多兩行 script（已更正「整批完成判準」第 5 點）；其餘 Open Questions 列入「後續候選」。
 - tasks 7.4 的 `pnpm preflight --full` 由 coordinator 於合併前執行一次，兼作該棒的全瀏覽器 gate。
 
+### P5 `session-rest-baseline`（propose 完成，待 P0～P4 後 apply）
+
+- 2026-12-10 由 opus agent（effort high）explore＋propose，coordinator 審過回報後 commit。delta：`player-roster`（ADDED 1、MODIFIED 1「出場狀態切換」）、`round-lifecycle`（ADDED 5）、`match-stage`（ADDED 2）、`user-data-sync`（ADDED 1）；共 10 條 Requirement／38 個 Scenario。`match-allocation` 與 `candidates.ts`／`allocation.ts`／`round.ts` 零修改。
+- **模擬結果**（`openspec/changes/session-rest-baseline/simulation/simulate.mjs`，直接載入核心的 `createRound`／`submitScore`；12 人、雙打 2 場）：
+  - 現況：9 位老手 `restCount=30`、3 位新人為 0 時，新人要到**第 36 輪**才第一次上場。
+  - 開新球聚後：新人第 1～3 輪即上場，前 12 輪上場數 8～9（老手 7～9）。
+  - 只套用起算基準、不開新球聚，且老手次數不一（20～40）時：新人仍要等 4～8 輪——所以兩個機制都需要。
+  - 第 8 輪後恢復出場：現況等 6～7 輪，新規則 1～4 輪。
+- **定案規則**：
+  - 起算值：`restBaseline` 為「排除本人與暫停者後，其餘人 `restCount` 的最小值」。新增參賽者取基準（無基準為 0）；恢復出場取 `max(本人, 基準)`，**只升不降**（模擬情境③：直接取最小值會讓短暫暫停的人被降回 0、多休 4 輪）；暫停時不變。不判定「球聚中途」，任何時刻同一規則。
+  - 開新球聚清除：目前回合（連帶計時與重複迴避依據）、所有計分板分槽、所有參賽者（含暫停）的 `restCount`。保留：`rating`、`gamesPlayed`、`isActive`、歷史、獨立計分板、設定區目前顯示的本輪設定（只在當前頁面有效）。
+  - 匯入路徑：CSV 匯入的新參賽者**套用**基準（CSV 沒有 `restCount` 欄位，等同一次新增多人）；JSON 還原、`POST /api/import`、`/api/import/append` 保留原值。
+  - 雲端：新端點 `POST /api/matchmaker/new-session`（無 body、單一 batch：提高版本下限 → 刪分槽 → 刪回合 → 全部參賽者 `restCount=0` 且 `version+1`）。不需要 D1 migration。全部參賽者都遞增版本，是為了讓上一輪晚到的休息結算 PUT 一律 409，不會把歸零值蓋回去。
+  - 純函式放新模組 `packages/pickball-core/src/matchmaker/rest-baseline.ts`。
+- coordinator 對 Open Questions 的裁定：Q2（CSV 套用基準）採納；雲端開新球聚會讓另一台裝置正在編輯的參賽者收到 409 重新載入，接受；設定沿用只在當前頁面有效，列為已知限制；Q1、Q3 列入「後續候選」。
+- 預估：核心＋2 檔／＋7 it、後端＋1 檔／＋4 it、前端＋9 檔／＋18 it；E2E ＋3 檔（`--list` ＋17）。既有測試只改 `packages/pickball-core/test/module-boundary.test.ts`（模組數 26→27）與 `hono-pickball/test/expected-user-guard.test.ts`（守衛樣本 16→17）。新增文案 6 個 key；新增翻譯用語：球聚＝session、開新球聚＝Start new session、休息次數＝rest count。
+- 部署順序：先後端、再前端；順序弄反時雲端開新球聚得到 404、畫面顯示同步被拒，資料不變。
+
 ### 環境紀錄（2026-12-10）
 
 - 本機首次設定：建立 `hono-pickball/.dev.vars`（gitignore 內，`BETTER_AUTH_SECRET` 與測試帳號密碼為隨機產生）、`pnpm --filter ./hono-pickball db:migrate:local`（0000～0004）、`db:seed:local`、`playwright install chromium firefox webkit`。
@@ -223,6 +241,9 @@ E2E 在 Windows 上尚未跑過，P0 的 gate 即為 E2E 基線。
 ## 後續候選（不在本批範圍）
 
 - 點子盤點其餘 13 項（語音播報、比分更正、規劃試算器、搭檔偏好、評分走勢與拍檔分析、戰報圖、藍牙翻頁器計分、賽後得分走勢、錄影精華標記、唱報練習器、帳號刪除與隱私權頁、後端公開網址收斂、演算法與評分模型健檢）。
+- **休息結算晚一輪**（P5 模擬發現，P5 design Open Question Q1）：第 N 輪選人時看不到第 N−1 輪的休息（`restCount` 在產生下一輪時才 +1），同一組人會連休兩輪；這是 P5 新規則下仍剩 3～4 輪等待的主因。修正要改 `createRound` 的結算時機，屬 `round-lifecycle` 既有 Requirement 的行為變更，建議另開 change。
+- 休息名單顯示的「休息 N 次」在恢復出場或新加入者身上會是基準值而非實際休息次數，是否改稱呼（P5 design Q3）。
+- 開新球聚後設定區的本輪設定只在當前頁面沿用，重新整理即回預設；要持久化需新增儲存 key（P5 已知限制）。
 - P4 propose 發現、不在 P4 範圍內處理的三項（P4 design Open Questions）：① README 清單第 2 步 `pnpm -r exec tsc --noEmit` 不含 `hono-pickball/test` 與核心 `test/` 的型別，preflight 照 README 執行、未自行加步驟；② README 第 7 步 curl 範例重複寫了 `-o /dev/null`；③ README 常用指令表 `pnpm test:e2e` 寫「5 個 browser project＋user-data」，實際共 8 個 project。另：root `pnpm test` 不串接 `test:scripts`（工具腳本測試要另外跑），是否要串由使用者決定。
 - Node 版本與專案要求不符（教訓 35）：是否要讓 pnpm 也跑在 22.22.2，由使用者決定。
 - 同休息次數時「評分高者優先」的 tie-break 是否對新手不利（D1 第 ③ 點）。
