@@ -114,7 +114,7 @@ Depends on: §3
 
 Depends on: §3b
 
-- [ ] 4.1 不適用 TDD（repo 設定檔，dev-workflow「repo 內的文字檔一律以 LF 取出」）：
+- [x] 4.1 不適用 TDD（repo 設定檔，dev-workflow「repo 內的文字檔一律以 LF 取出」）：
   - 新增 root `.gitattributes`，內容與 design D5 逐字相同（LF、UTF-8 無 BOM、結尾換行）。
   - 依序執行 `git add .gitattributes`、`git add --renormalize .`。
   - 驗收「加入 .gitattributes 不改動既有檔案」：
@@ -123,13 +123,16 @@ Depends on: §3b
     - `git check-attr text eol -- nextjs-pickball/components/scoreboard/TeamPanel.contract.test.ts` 顯示 `text: auto`、`eol: lf`。
   - porcelain 有其他檔案時停下回報，不得 commit。
   - commit（`chore:`）。
-- [ ] 4.2 不適用 TDD（文件，dev-workflow「Windows 開發環境的注意事項記載於 CLAUDE.md」）：依 design D7 修改兩份文件，其餘段落一字不動。
+  - **紀錄**：commit `a958c6e5`。`.gitattributes` 與 D5 逐字相同（16 行，LF、UTF-8 無 BOM、結尾換行）。`git add .gitattributes`、`git add --renormalize .`（一次）後 porcelain 恰為 `A  .gitattributes`。`git ls-files --eol` 的非 `i/lf w/lf` 清單 14 筆，路徑與 `i/`、`w/` 欄與 1.1 逐筆相同，只有 `attr/` 欄由空白變為 `text=auto eol=lf`（symlink 亦同，但 mode 120000 不做轉換）。`git check-attr` 顯示 `text: auto`、`eol: lf`。
+- [x] 4.2 不適用 TDD（文件，dev-workflow「Windows 開發環境的注意事項記載於 CLAUDE.md」）：依 design D7 修改兩份文件，其餘段落一字不動。
   - root `CLAUDE.md`「執行環境注意」最後新增「Windows 開發機」一條，含四點。
   - `hono-pickball/CLAUDE.md`「測試慣例」在 `cloudflareTest()` 那一條之後新增逾時一條。
   - 驗收「CLAUDE.md 記載 Windows 注意事項與後端逾時規則」：
     - `git grep -n "testTimeout" -- CLAUDE.md hono-pickball/CLAUDE.md` 兩檔皆有命中。
     - `git diff main -- CLAUDE.md hono-pickball/CLAUDE.md` 只有這兩處新增。
   - commit（`docs:`）。
+  - **紀錄**：commit `622f50c3`。root `CLAUDE.md` +5 行（「執行環境注意」最後、`## Workspace 細節` 之前）、`hono-pickball/CLAUDE.md` +1 行（`cloudflareTest()` 那一條之後），與 D7 草稿逐字相同（含核心套件同為 30 秒的一句）。`git grep -n "testTimeout"` 命中 `CLAUDE.md:180`、`hono-pickball/CLAUDE.md:62`。`pnpm -r exec tsc --noEmit` exit 0；`--list` 1144／53。
+  - **審查**（§4 兩個 task 一併審）：Stage 1（sonnet）APPROVED。Stage 2（opus）APPROVED，無 blocking；另在 scratchpad 暫存 repo 預檢：`core.autocrlf=true` clone 含 `.gitattributes` 的分支為 LF、文件的重新取出步驟可把 `w/crlf` 改為 `w/lf`、binary 規則覆寫 `*` 規則（`check-attr -a a.png` 為 `binary set／diff unset／merge unset／text unset`）。non-blocking 參考：日後若加入不含 NUL 但含 CRLF 位元組的二進位檔，`w/crlf` 檢查會顯示 `i/crlf w/crlf attr/-text`（正確但會誤報）；目前 repo 無二進位檔，不修改。
 
 ## 5. 驗收
 
