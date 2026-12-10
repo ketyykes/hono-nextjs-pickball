@@ -361,3 +361,5 @@
 > **apply 1.1 停止與 coordinator 裁定（2026-12-10）**：1.1 量到核心套件 1 failed（Context 第 11 列），與 tasks 預期的 13／36 全過不符，leader 停下回報。coordinator 裁定：
 > - 擴大範圍，`packages/pickball-core/vitest.config.ts` 加 `testTimeout: 30_000`（D3b、tasks §3b）；前端的 vitest 設定不在授權範圍。
 > - 5.3 的「最慢 it 超過 15 秒就停」門檻以「沒有其他負載」為前提（Scenario 的 GIVEN）；本次外部負載 100% 不符合該前提，所以本次 5.3 改為兩次皆 0 failed 即可繼續，最慢 it 超過 15 秒只照實記錄數字與 CPU 負載。任何一次有 failed 仍停下回報。delta Scenario 的 GIVEN 不改。
+
+> **apply 1.2 查證結果（2026-12-10，`ff6ef06b`）**：①～⑤ 全部相符。① `git diff 3ce367f0 HEAD --stat -- nextjs-pickball hono-pickball packages` 無輸出；② 第 13、42、109～112 行與 design Context 相同，`hono-pickball/vitest.config.ts` 無 `testTimeout`／`hookTimeout`，root 無 `.gitattributes`；③ 後端 hook／`setConfig` 無命中；④ 18 檔（前端 17、核心 1），與 D2 表逐檔相同；⑤ `validate --strict` valid、0 WARNING（核心套件一條納入後的 artifact 重驗亦同）。`git ls-files --eol` 的 `i/lf w/lf` 為 1991 筆（propose 時 1927，差額為之後 commit 進 `main` 的 openspec 文件），非 LF 清單與 Context 第 8 列逐筆相同。

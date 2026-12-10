@@ -33,7 +33,7 @@
   - 前端與後端全套**不在此重跑**：依 1.2 ①，沿用 runbook 起點基線的修改前數字（前端 259／1620、1 failed；後端 29／244、3～6 failed）。
   - 回填 environment.md（含 `git rev-parse HEAD` 的完整 SHA），commit（`chore:`）。
   - **紀錄**（2026-12-10，HEAD `ff6ef06b`，外部負載 100%）：tsc 三段 exit 0；lint 0／3；`--list` 1144／53；`git ls-files --eol` 1991 筆 `i/lf w/lf`，非 LF 清單 14 筆與 design Context 第 8 列相同。核心套件 **1 failed（逾時，外部負載 100%）／35 passed**（`module-boundary.test.ts` 9615 ms）；runbook 起點基線在較低負載時為 13／36 全過。leader 首次在此停下回報，coordinator 裁定擴大範圍（design D3b、§3b），artifact 已於 `07827c5a` 修訂。細節見 environment.md「apply 1.1 實測」。
-- [ ] 1.2 驗收（指令）：**對齊 main 並重新查證**。
+- [x] 1.2 驗收（指令）：**對齊 main 並重新查證**。
   - ① `git diff 3ce367f0 HEAD --stat -- nextjs-pickball hono-pickball packages` 無輸出：runbook 起點基線量測後，三個 workspace 沒有改動，修改前的全套數字可沿用。
   - ② design Context 仍成立：
     - `client-data-imports.test.ts` 第 13 行為 `const relativePath = join(directory, entry.name);`，第 42 行為 `return relative(process.cwd(), resolve(...))`，第 109～112 行為期望 `components/guide/TocBar.tsx` 兩筆的 `toEqual`。
@@ -43,6 +43,7 @@
   - ④ `git grep -l -E "from \"(node:)?path\"" -- "*.test.ts" "*.test.tsx"` 的清單與 design D2 表中的測試檔相同（18 檔：前端 17、核心 1）。
   - ⑤ `DO_NOT_TRACK=1 openspec validate windows-test-compat --strict` valid、0 WARNING。
   - 任一項不符：停下回報 coordinator，不得自行改寫 design 或 delta。結果記入 design.md Open Questions，commit（`docs:`）。
+  - **紀錄**（2026-12-10）：①～⑤ 全部相符（①無輸出；②行號 13／42／109～112 與 design 相同，後端設定無逾時、root 無 `.gitattributes`；③無輸出；④ 18 檔與 D2 表逐檔相同；⑤ valid、0 WARNING）。詳見 design.md Open Questions「apply 1.2 查證結果」。
 
 ## 2. 前端路徑正規化（A 組，dev-workflow「單元測試不依賴作業系統的路徑分隔符」）
 
