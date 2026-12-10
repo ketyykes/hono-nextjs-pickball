@@ -527,3 +527,11 @@ ADDED 七條標題與十五個 Scenario 標題都不與主 spec 既有標題重�
 | S1 | 範圍擴大到 D10 後，幾處敘述沒跟上 | proposal 的 Why 補第五項（5.8 gate 的 E2E 子程序），TDD 段補 D10；overview 的 Before／After 補 E2E setup 一列；execution-plan 的「沒有 TDD 的 RED」補 D 組，C 組檢查項改為六點（第六點屬 D 組）；tasks §5 的 Depends on 改為「§4、§4b」 | proposal、overview、execution-plan、tasks |
 | S2 | 5.1 的全套 lint 紀錄早於 §4b 的程式改動 | tasks 5.1 補記 §4b 之後實際重跑的項目（tsc、hono typecheck、兩個 helper 的逐檔 eslint 0 errors／0 warnings），全套 `pnpm lint` 尚未重跑、留「coordinator 補跑：待填」；並寫明 5.2～5.4 不重跑的理由（已以 `nextjs-pickball/vitest.config.ts` 的 `exclude` 與 `git grep` 確認） | tasks |
 | S3 | tasks 紀錄的可讀性 | 5.7 最後一點標明為第一次收尾（HEAD `4d99aa5c`）；5.10 改為「本 delta 的 ADDED Scenario 數」 | tasks |
+
+### 第 3 輪（2026-12-10，對象 `d553b492`）：CRITICAL 0／WARNING 0／SUGGESTION 1
+
+第 2 輪的 3 項經 coordinator 確認處理乾淨。S1 由 leader 修訂 artifact，與本輪紀錄合為一個 commit（`docs(openspec): windows-test-compat 依 verify 第 3 輪修正 overview 負載說明並記錄結果`；未執行重負載指令）。S1 為單行措辭修正，修正後由 coordinator 以 diff 確認，不另跑第 4 輪。
+
+| 編號 | 問題摘要 | 處置 | 改動檔 |
+|---|---|---|---|
+| S1 | overview 前後對照的標頭寫「After 皆在外部負載 100% 下取得」，但同區塊的 `e2e gate` 列是外部負載結束後量的（`video-studio` 於 20:05 停止；4b.6 的兩個冒煙在 19:54，仍在負載期間） | 標頭改為「After 的單元測試與冒煙在外部負載 100% 下取得，e2e gate 在外部負載結束後取得」。其他 artifact 中「在外部負載 100% 下取得」的句子（design D3b 兩處、environment 的 apply 1.1 實測）都只講核心套件測試，不涵蓋 gate，未改；本節第 1 輪 S3 列的原文為歷史紀錄，保留 | overview |

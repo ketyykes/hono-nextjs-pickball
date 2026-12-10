@@ -28,7 +28,7 @@
 - 新增 `.gitattributes`：`* text=auto eol=lf`，圖片與字型標 `binary`。
 - root `CLAUDE.md` 新增「Windows 開發機」注意事項；`hono-pickball/CLAUDE.md` 與 `packages/pickball-core/CLAUDE.md` 新增逾時規則（後者為 verify 第 1 輪 S4 納入）；root 另加「E2E」一點（5.8 gate 結果：`--workers=2`、WebKit 已知失敗、404 測試排最後等）。
 
-修改前後，在這台 Windows 機器（i5-8300H）上的結果對照（Before 的後端數字為閒置時取得；After 皆在外部負載 100% 下取得）：
+修改前後，在這台 Windows 機器（i5-8300H）上的結果對照（Before 的後端數字為閒置時取得；After 的單元測試與冒煙在外部負載 100% 下取得，e2e gate 在外部負載結束後取得）：
 
 ```
 === Before ===

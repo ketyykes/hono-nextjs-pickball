@@ -380,10 +380,13 @@ Depends on: §4、§4b、§4c
       4. seed 偶發：一次 globalSetup 的 `wrangler d1 execute DB --local …` 以 `fetch failed`（wrangler 訊息「A fetch request failed, likely due to a connectivity issue」）結束，0 個測試執行；重跑即過。約 20 次 globalSetup 中出現 1 次。成因未查證（可能與 root `CLAUDE.md` 已記載的 `bad port` 同源，wrangler log 沒有印出埠號，不能斷定）。
       5. Playwright 的 HTML reporter 在有失敗時會開報告並等待；非互動執行要設 `PLAYWRIGHT_HTML_OPEN=never`。
     - **coordinator 裁定（2026-12-10）**：失敗分為負載（firefox 96、mobile-chrome 4、recording 2，降 workers 後全過）、Windows 版 WebKit 特有（5 個測試 × webkit、mobile-safari）、環境偶發（seed 的 `fetch failed` 一次）三類，沒有本 change 的迴歸。WebKit 的 10 個不併入本 change 修，記為 Windows 上的已知失敗；之後各 change 在這台機器上的 gate 以「除這 10 個之外全綠」為準。併入本 change 的只有文件（§4c）；不改 `playwright.config.ts`、spec 檔與產品程式（design D11）。
-- [ ] 5.9 verify（coordinator）：`/opsx:verify` 的 critical／warning／suggestion 全部處理後才封存。最多四輪；critical 依前批裁決可再多兩輪。各輪數字記入本 task，處置記入 design「Verify 處置紀錄」。
+- [x] 5.9 verify（coordinator）：`/opsx:verify` 的 critical／warning／suggestion 全部處理後才封存。最多四輪；critical 依前批裁決可再多兩輪。各輪數字記入本 task，處置記入 design「Verify 處置紀錄」。
   - **第 1 輪**（2026-12-10，對象 `4d99aa5c`）：CRITICAL 0／WARNING 2／SUGGESTION 4，全數處理，處置與 commit 見 design「Verify 處置紀錄」。第 2 輪由 coordinator 執行。
   - **第 2 輪**（2026-12-10，對象 `5c011c32`）：CRITICAL 0／WARNING 0／SUGGESTION 3；第 1 輪的 W1、W2、S1～S4 確認處理乾淨。3 項 suggestion 全數處理，處置見 design「Verify 處置紀錄」。
-  - **第 3 輪**：待 coordinator 執行（對象為 5.8 gate 結果入帳與 §4c 完成後的 HEAD）。
+  - **第 3 輪**（2026-12-10，對象 `d553b492`）：CRITICAL 0／WARNING 0／SUGGESTION 1；第 2 輪的 3 項確認處理乾淨。S1（overview 對照區塊標頭的負載說明涵蓋到外部負載結束後才量的 e2e gate）已處理，處置見 design「Verify 處置紀錄」。
+    - verify 未獨立驗證、照 coordinator 的實測紀錄引用的項目：WebKit crash 的獨立腳本查證；`next dev` 的 CPU／記憶體數字與第一次 chromium 整段的 188 passed／10 failed；seed 偶發的「約 20 次出現 1 次」；封存模擬未實做，只以 python 推算得相同的 34／86。
+    - S1 為單行措辭修正，修正後由 coordinator 以 diff 確認，不另跑第 4 輪。
+    - 修正後 `DO_NOT_TRACK=1 openspec validate windows-test-compat --strict`：`Change 'windows-test-compat' has issues`，唯一一則仍為 MODIFIED「E2E 登入夾具」本文過長的 WARNING，exit 1，0 ERROR。
 - [ ] 5.10 合併封存（coordinator）：
   - `--no-ff` 合併後 archive。
   - 封存後 `DO_NOT_TRACK=1 openspec validate --specs --strict` 為 0 ERROR，WARNING 不多於封存前（起點 150）。
