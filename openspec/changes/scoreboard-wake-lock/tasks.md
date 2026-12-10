@@ -23,24 +23,29 @@
   依序（一次一個、前景）跑 `pnpm test`（記錄前端／後端／核心三組檔數與測試數）、`pnpm -r exec tsc --noEmit`、`pnpm --filter ./packages/pickball-core typecheck`、`pnpm --filter ./hono-pickball typecheck`、`pnpm lint`（errors／warnings）、`pnpm --filter ./nextjs-pickball exec playwright test --list`（總數與各 project 數量，預期 `1144 tests in 53 files`）；
   回填 environment.md「Verification」（含 `git rev-parse HEAD` 的完整 SHA 與分支起點）並 commit（`chore:`）
   - 紀錄：HEAD `b7be13561e3b0325f1343ee2a475c6158923d2ed`；porcelain 空（install 前後）。`pnpm test` 以 `test:web`／`test:api`／核心 `test --run` 三段依序執行（單一前景呼叫時限所致，範圍相同）：前端 259 檔／1620、後端 29 檔／244、核心 13 檔／36，全過；tsc 三段 exit 0；lint 0 errors／3 warnings；`--list` `Total: 1144 tests in 53 files`（五個瀏覽器各 198、i18n 89、user-data 53、recording 12）。與 P0 基準完全相同
-- [ ] 1.2 驗收（指令）：**對齊 main 與重新查證**——
+- [x] 1.2 驗收（指令）：**對齊 main 與重新查證**——
   ① `git log --oneline 3ce367f0..main` 若有新 commit，以 `git diff 3ce367f0 main --stat` 確認未動 proposal Impact 所列檔案、`hooks/useRecordingSession*`、`hooks/hooksInventory.test.ts` 與 `openspec/specs/scoreboard/spec.md`；有動到就停下回報 coordinator；
   ② 逐列核對 design「Context」：`hooks/useRecordingSession.ts:84-134` 為螢幕常亮 effect；`components/scoreboard/Scoreboard.tsx` 的 hook 呼叫在兩處早退（`bindingStatus === "missing"`、`isContentBlocked(syncStatus)`）之前；`hooks/hooksInventory.test.ts` 讀主 spec `pickleball-guide-page`；`components/scoreboard/Scoreboard.en.test.tsx` 有 `status: "playing"` 的渲染；
   ③ `nextjs-pickball/lib/scoreboard/screen-wake-lock.ts`、`screen-wake-lock.test.ts`、`components/scoreboard/Scoreboard.wake-lock.test.tsx`、`tests/e2e/specs/scoreboard-wake-lock.spec.ts` 皆不存在；
   ④ `DO_NOT_TRACK=1 openspec validate scoreboard-wake-lock --strict` valid、0 WARNING。
   任一項不符：停下回報 coordinator，不得自行改寫 design 或 delta。結果記入 design.md Open Questions 並 commit（`docs:`）
+  - 紀錄：①～④ 全部符合（scoped diff 無輸出；Context 行號不變；四個新檔不存在；validate valid、0 WARNING），詳見 design.md「apply 1.2 查證結果」，commit `a60b708e`
 
 ## 2. 螢幕常亮模組（A 組）
 
 Depends on: §1
 
-- [ ] 2.1 RED（真紅燈）：新增 `nextjs-pickball/lib/scoreboard/screen-wake-lock.test.ts`，依 test-plan「測試替身約定」與下列 7 個 it（名稱逐字）：
+- [x] 2.1 RED（真紅燈）：新增 `nextjs-pickball/lib/scoreboard/screen-wake-lock.test.ts`，依 test-plan「測試替身約定」與下列 7 個 it（名稱逐字）：
   「頁面可見時以 screen 申請螢幕常亮，停止時釋放自己的 sentinel」「頁面隱藏時不申請，回到可見時才申請」「瀏覽器自行釋放後回到可見時重新申請，停止後不再申請」「申請尚未完成就停止時，晚到的 sentinel 立即釋放」「不支援螢幕常亮時靜默略過」「申請或釋放被拒時靜默略過，回到可見時再試」「兩個持有者各自持有 sentinel，停止其中一個不釋放另一個」；
   測試以 `import { holdScreenWakeLock } from "./screen-wake-lock"` 取用（檔案尚不存在）。
   執行 `pnpm --filter ./nextjs-pickball test --run lib/scoreboard/screen-wake-lock.test.ts`：**預期該檔 1 個 suite 失敗、0 個 it 執行**，訊息為 `./screen-wake-lock` 模組解析失敗。記下訊息摘要後 commit（`test:`）；tsc 預期只有該 import 的 TS2307
-- [ ] 2.2 GREEN：新增 `nextjs-pickball/lib/scoreboard/screen-wake-lock.ts`，匯出 `holdScreenWakeLock(): () => void`，行為依 delta「計分板螢幕常亮的申請與重新申請」「…靜默降級」「…各自持有」與 design D1、D3；瀏覽器 API 只在函式內觸碰；檔頭註解說明與 `hooks/useRecordingSession.ts` 的錄影常亮各自獨立、刻意不共用（design D2）。
+  - 紀錄（A 組 Implementer，sonnet）：`pnpm --filter ./nextjs-pickball test --run lib/scoreboard/screen-wake-lock.test.ts` → `Error: Failed to resolve import "./screen-wake-lock" from "lib/scoreboard/screen-wake-lock.test.ts". Does the file exist?`（`vite:import-analysis`），`Test Files  1 failed (1)`、`Tests  no tests`（1 個 suite 失敗、0 個 it 執行），只跑一次；RED commit 時 `pnpm -r exec tsc --noEmit` 只有 `screen-wake-lock.test.ts(2,36): error TS2307`。commit `9532f34a`
+- [x] 2.2 GREEN：新增 `nextjs-pickball/lib/scoreboard/screen-wake-lock.ts`，匯出 `holdScreenWakeLock(): () => void`，行為依 delta「計分板螢幕常亮的申請與重新申請」「…靜默降級」「…各自持有」與 design D1、D3；瀏覽器 API 只在函式內觸碰；檔頭註解說明與 `hooks/useRecordingSession.ts` 的錄影常亮各自獨立、刻意不共用（design D2）。
   驗收：2.1 的檔 7 passed；`pnpm -r exec tsc --noEmit` exit 0；兩檔 ESLint 0 errors。commit（`feat:`）
-- [ ] 2.3 REFACTOR：檢查申請防重入、停止後的清理、rejection 接住的位置與測試替身還原是否清楚一致；有改動則 7 個 it 仍綠並 commit（`refactor:`），無壞味道註記 skipped
+  - 紀錄：`Test Files  1 passed (1)`、`Tests  7 passed (7)`；tsc exit 0；兩檔 ESLint exit 0。commit `ceb6163a`（與 2.1 同一次派工內連續完成）
+- [x] 2.3 REFACTOR：檢查申請防重入、停止後的清理、rejection 接住的位置與測試替身還原是否清楚一致；有改動則 7 個 it 仍綠並 commit（`refactor:`），無壞味道註記 skipped
+  - 紀錄：skipped（防重入以 `stopped`／`requesting`／`sentinel` 三個旗標集中在 `acquire` 開頭；rejection 集中在 `acquire` 的 try/catch 與 `releaseQuietly`；`afterEach` 以 `vi.unstubAllGlobals()` 與 `Reflect.deleteProperty` 還原），無 commit
+  - 附記：Implementer 回報 Write 工具的 PostToolUse 逐檔 ESLint hook 兩次出現 `Can't spawn program: program not found`（corepack），屬 hook 執行環境問題、非 lint 錯誤；改以 `pnpm --filter ./nextjs-pickball exec eslint <檔案>` 手動驗證 exit 0
 
 ## 3. 計分板接線（B 組）
 
