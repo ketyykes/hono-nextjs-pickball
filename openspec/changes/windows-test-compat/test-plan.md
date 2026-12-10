@@ -1,7 +1,7 @@
 # Test Plan: windows-test-compat
 
 > **本 change 沒有 TDD 的 RED**（design D8）。四項改動的性質如下：
-> - **環境性紅燈的修正（非 TDD）**：`client-data-imports.test.ts` 與後端逾時。這兩項的失敗早已存在，是 Windows 環境造成的；修的是既有測試與測試設定本身，沒有產品行為可以先寫失敗測試。
+> - **環境性紅燈的修正（非 TDD）**：`client-data-imports.test.ts`、後端逾時與核心套件逾時（後者為 apply 1.1 後經 coordinator 裁定納入）。這兩項的失敗早已存在，是 Windows 環境造成的；修的是既有測試與測試設定本身，沒有產品行為可以先寫失敗測試。
 > - **不適用 TDD**：`.gitattributes` 與文件。
 >
 > 下表的「測試」都是**既有**測試（名稱一字不改），或可重現的指令驗收。**不新增任何測試，不新增 E2E。**
@@ -35,6 +35,13 @@
 | 後端全套既有測試（重點：`hono-pickball/test/expected-user-guard.test.ts`、`local-import.test.ts`、`matchmaker-slots.test.ts`） | 後端單元測試在較慢的開發機上連跑兩次全數通過 | **修改前**：coordinator 2026-12-10 實測為 3 failed（`expected-user-guard.test.ts` 5327／5088／5027 ms），負載下曾 6 failed；apply 3.1 另以單檔 `pnpm --filter ./hono-pickball test --run test/expected-user-guard.test.ts --reporter=verbose` 實跑一次並照實記錄。**修改後**：機器閒置、沒有其他重負載時，`pnpm test:api --run --reporter=verbose` 連跑兩次 → 兩次皆 **29 檔／244 測試全過**，無 `Test timed out`；記錄兩次的 Duration 與最慢 it 的名稱與耗時 | 環境性紅燈的修正（非 TDD）：逾時類問題一次通過不算數，所以連跑兩次 | unit |
 | 指令驗收：逾時設定只出現在設定層 | 逾時上限只在設定層設定一次 | `git grep -n -E "testTimeout\|hookTimeout\|setConfig" -- hono-pickball/vitest.config.ts hono-pickball/test` → 恰一筆：`hono-pickball/vitest.config.ts` 的 `testTimeout: 30_000,` | regression guard：防止日後在個別測試檔另設逾時 | integration |
 
+### Requirement: 核心套件測試的逾時上限與後端一致
+
+| Test name | Scenario | Assertion | Why first | Tier |
+|-----------|----------|-----------|-----------|------|
+| 核心套件全套既有測試（重點：`packages/pickball-core/test/module-boundary.test.ts` 的 it「每個核心模組可在沒有瀏覽器全域的 node 環境載入」） | 核心套件單元測試全數通過 | **修改前**：apply 1.1 實跑（外部負載 100%）→ `Tests 1 failed \| 35 passed (36)`，該 it 9615 ms，`Error: Test timed out in 5000ms.`；閒置時原本通過（runbook 起點基線 13／36）。**不為了再看一次紅燈而重跑。** **修改後**：`pnpm --filter ./packages/pickball-core test --run` → **13 檔／36 測試全過**，記錄該 it 耗時與當下 CPU 負載 | 環境性紅燈的修正（非 TDD）：失敗由負載造成，修的是測試設定本身 | unit |
+| 指令驗收：核心套件的逾時設定只出現在設定層 | 核心套件的逾時上限只在設定層設定一次 | `git grep -n -E "testTimeout\|hookTimeout\|setConfig" -- packages/pickball-core/vitest.config.ts packages/pickball-core/test` → 恰一筆：`packages/pickball-core/vitest.config.ts` 的 `testTimeout: 30_000,` | regression guard：防止日後在個別測試檔另設逾時 | integration |
+
 ### Requirement: repo 內的文字檔一律以 LF 取出
 
 | Test name | Scenario | Assertion | Why first | Tier |
@@ -53,14 +60,14 @@
 
 | 項目 | 指令 | 預期 |
 |---|---|---|
-| 型別 | `pnpm -r exec tsc --noEmit`、`pnpm --filter ./hono-pickball typecheck`、`pnpm --filter ./packages/pickball-core typecheck` | 三段皆 exit 0（`hono-pickball/vitest.config.ts` 不在任何 tsconfig 的 include 內，型別檢查涵蓋不到；以後端測試能載入設定來驗證） |
+| 型別 | `pnpm -r exec tsc --noEmit`、`pnpm --filter ./hono-pickball typecheck`、`pnpm --filter ./packages/pickball-core typecheck` | 三段皆 exit 0（`hono-pickball/vitest.config.ts` 與 `packages/pickball-core/vitest.config.ts` 不在任何 tsconfig 的 include 內，型別檢查涵蓋不到；以各自的測試能載入設定來驗證） |
 | 改動檔 lint | `pnpm --filter ./nextjs-pickball exec eslint components/guide/client-data-imports.test.ts` | 0 errors |
 | 全套 lint | `pnpm lint` | errors／warnings 與 apply 1.1 相同（基線 0／3） |
-| 核心 | `pnpm --filter ./packages/pickball-core test --run` | 13 檔／36 測試全過 |
+| 核心 | `pnpm --filter ./packages/pickball-core test --run` | 13 檔／36 測試全過（修改前 apply 1.1 在外部負載 100% 時為 1 failed） |
 | E2E 載入 | `pnpm --filter ./nextjs-pickball exec playwright test --list` | `Total: 1144 tests in 53 files`，與 apply 1.1 相同 |
-| 範圍 | `git diff main --stat` | 只有 `.gitattributes`、`CLAUDE.md`、`hono-pickball/CLAUDE.md`、`hono-pickball/vitest.config.ts`、`nextjs-pickball/components/guide/client-data-imports.test.ts` 與本 change 的 openspec 目錄 |
+| 範圍 | `git diff main --stat` | 只有 `.gitattributes`、`CLAUDE.md`、`hono-pickball/CLAUDE.md`、`hono-pickball/vitest.config.ts`、`packages/pickball-core/vitest.config.ts`、`nextjs-pickball/components/guide/client-data-imports.test.ts` 與本 change 的 openspec 目錄 |
 | 產品零變動 | `git diff main --stat -- hono-pickball/src packages/pickball-core/src nextjs-pickball/app nextjs-pickball/components nextjs-pickball/hooks nextjs-pickball/lib nextjs-pickball/messages nextjs-pickball/i18n nextjs-pickball/middleware.ts` | 只有 `nextjs-pickball/components/guide/client-data-imports.test.ts` 一行 |
-| 禁改路徑 | `git diff main -- openspec/specs openspec/schemas docs session-ops-runbook-p1-p7.md pnpm-lock.yaml package.json '**/package.json' nextjs-pickball/playwright.config.ts nextjs-pickball/vitest.config.ts packages/pickball-core/vitest.config.ts AGENTS.md` | 無輸出 |
+| 禁改路徑 | `git diff main -- openspec/specs openspec/schemas docs session-ops-runbook-p1-p7.md pnpm-lock.yaml package.json '**/package.json' nextjs-pickball/playwright.config.ts nextjs-pickball/vitest.config.ts AGENTS.md` | 無輸出 |
 
 ---
 

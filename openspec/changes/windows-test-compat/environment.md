@@ -94,13 +94,13 @@ rm -rf C:/Users/user/AppData/Local/Temp/wtc-eol-check   # 5.6 若未清乾淨
 
 ## 注意事項
 
-- **無新相依、無 migration、不改產品程式碼、不新增或刪除測試**。改動限 proposal Impact 所列 5 檔：
-  - 修改 4 檔：`nextjs-pickball/components/guide/client-data-imports.test.ts`、`hono-pickball/vitest.config.ts`、`CLAUDE.md`、`hono-pickball/CLAUDE.md`。
+- **無新相依、無 migration、不改產品程式碼、不新增或刪除測試**。改動限 proposal Impact 所列 6 檔：
+  - 修改 5 檔：`nextjs-pickball/components/guide/client-data-imports.test.ts`、`hono-pickball/vitest.config.ts`、`packages/pickball-core/vitest.config.ts`（apply 1.1 後經 coordinator 裁定納入）、`CLAUDE.md`、`hono-pickball/CLAUDE.md`。
   - 新增 1 檔：`.gitattributes`。
 - **換行與編碼**：repo 已設定 `core.autocrlf=false`、`core.eol=lf`，檔案一律 LF、UTF-8 無 BOM，**不得改回，也不得改任何 git 設定**。以 PowerShell 寫檔時注意不要產生 CRLF 或 BOM。加入 `.gitattributes` 後本機設定仍保留（design D6）。
 - **`git add --renormalize .` 只在 4.1 執行一次**，執行後 porcelain 必須恰為 `A  .gitattributes`。
 - **指令位置**：所有 pnpm 指令都在 repo 內執行（`cd C:/Users/user/Desktop/project/hono-nextjs-pickball && …`）。單檔測試為 `pnpm --filter ./<workspace> test --run <path>`，**`--run` 前不可加 `--`**。
-- **型別**：`pnpm -r exec tsc --noEmit`（Stop hook 同款）不含 `packages/pickball-core/test/**` 與 `hono-pickball/test/**`，要另跑兩者的 `typecheck`。`hono-pickball/vitest.config.ts` 不在任何 tsconfig 的 include 內。以 exit code 為準，編輯器診斷不可信。本 change 預期每個 commit 都沒有型別錯誤；主 repo 的 Stop hook 會擋 tsc 紅燈。
+- **型別**：`pnpm -r exec tsc --noEmit`（Stop hook 同款）不含 `packages/pickball-core/test/**` 與 `hono-pickball/test/**`，要另跑兩者的 `typecheck`。`hono-pickball/vitest.config.ts` 與 `packages/pickball-core/vitest.config.ts` 不在任何 tsconfig 的 include 內。以 exit code 為準，編輯器診斷不可信。本 change 預期每個 commit 都沒有型別錯誤；主 repo 的 Stop hook 會擋 tsc 紅燈。
 - **重負載**（全套單元測試、全套 lint、build、preview、E2E、dev server）一次只跑一個、前景執行，不得背景並行。**後端全套對負載特別敏感**：5.3 連跑兩次前，先向 coordinator 確認沒有 E2E 或其他全套在跑，否則逾時數字無效。前端 dev server 在 **:3005**、後端在 **:8787**。
 - **實作期間不執行 E2E**（使用者指示）：只做 `playwright test --list`。E2E 由 coordinator 在合併前一次跑（tasks 5.8），兼作 Windows 上的 E2E 基線。
 - **清殘留 process**：`netstat -ano | findstr ":3005 :8787"` 找 PID，以 PowerShell `Get-Process -Id <pid> | Select-Object Path` 確認路徑含 `hono-nextjs-pickball` 才 kill；禁止依名稱整批 kill。

@@ -14,7 +14,7 @@ subagents and assign models.
 | 組 | tasks | 內容 | 範圍（只可新增或修改這些檔） |
 |---|---|---|---|
 | A | §2 | 前端守門測試的路徑正規化（環境性紅燈的修正，非 TDD） | 修改 `nextjs-pickball/components/guide/client-data-imports.test.ts` |
-| B | §3 | 後端 vitest 逾時上限（環境性紅燈的修正，非 TDD） | 修改 `hono-pickball/vitest.config.ts` |
+| B | §3、§3b | 後端與核心套件 vitest 逾時上限（環境性紅燈的修正，非 TDD；§3b 為 apply 1.1 後經 coordinator 裁定納入） | 修改 `hono-pickball/vitest.config.ts`、`packages/pickball-core/vitest.config.ts` |
 | C | §4 | `.gitattributes` 與文件（不適用 TDD） | 新增 `.gitattributes`；修改 `CLAUDE.md`、`hono-pickball/CLAUDE.md`（只動 design D7 指定的兩處） |
 
 依序的理由：C 組的文件要引用 A 組的寫法與 B 組的取值。
@@ -37,23 +37,23 @@ subagent 不繼承主對話 context。派工時 MUST **逐字貼進 prompt**：
 1. **tasks.md 該組完整文字**，連同檔頭全部說明（TDD 分層、實作期間不執行 E2E、重負載規則、標註、範圍、授權改動的既有測試）。
 2. **test-plan.md**：檔頭全部說明，加上該組對應段落全文。
    - A：「單元測試不依賴作業系統的路徑分隔符」表。
-   - B：「後端測試的逾時上限須涵蓋較慢的開發機」表。
+   - B：「後端測試的逾時上限須涵蓋較慢的開發機」表與「核心套件測試的逾時上限與後端一致」表。
    - C：「repo 內的文字檔一律以 LF 取出」中「加入 .gitattributes 不改動既有檔案」一列，以及「Windows 開發環境的注意事項記載於 CLAUDE.md」表。
 3. **相關 spec 片段**（`openspec/changes/windows-test-compat/specs/dev-workflow/spec.md`）：
    - A：「單元測試不依賴作業系統的路徑分隔符」全文。
-   - B：「後端測試的逾時上限須涵蓋較慢的開發機」全文。
+   - B：「後端測試的逾時上限須涵蓋較慢的開發機」與「核心套件測試的逾時上限與後端一致」全文。
    - C：「repo 內的文字檔一律以 LF 取出」與「Windows 開發環境的注意事項記載於 CLAUDE.md」全文。
 4. **相關 design 片段**：
    - 共同：Context 表、Goals、Non-Goals、Decision D8、「既有測試檔變動清單」、「其他改動檔」、Risks 全文。
    - A：Decision D1、D2。
-   - B：Decision D3、D4。
+   - B：Decision D3、D3b、D4。
    - C：Decision D5、D6、D7（D7 的兩段文件草稿逐字貼上）。
 5. **既有介面**（指定以 Read 讀完的絕對路徑）：
    - A：
      - `C:/Users/user/Desktop/project/hono-nextjs-pickball/nextjs-pickball/components/guide/client-data-imports.test.ts`（全檔）
      - `C:/Users/user/Desktop/project/hono-nextjs-pickball/nextjs-pickball/i18n/hardcodedHan.test.ts`（第 10～20、95～120 行，`split(sep).join("/")` 先例）
      - `C:/Users/user/Desktop/project/hono-nextjs-pickball/nextjs-pickball/components/quiz/question-bank-imports.test.ts`（第 30～45 行）
-   - B：
+   - B（§3b 另讀 `C:/Users/user/Desktop/project/hono-nextjs-pickball/packages/pickball-core/vitest.config.ts` 全檔與 `packages/pickball-core/test/module-boundary.test.ts` 第 55～75 行）：
      - `C:/Users/user/Desktop/project/hono-nextjs-pickball/hono-pickball/vitest.config.ts`（全檔）
      - `C:/Users/user/Desktop/project/hono-nextjs-pickball/hono-pickball/test/apply-migrations.ts`（全檔）
      - `C:/Users/user/Desktop/project/hono-nextjs-pickball/hono-pickball/test/expected-user-guard.test.ts`（第 190～240 行，慢 it 的形狀）
@@ -78,6 +78,7 @@ c. **沒有 TDD 的 RED**：
    - **不得把修改前的失敗稱為 TDD 的 RED。**
    - **不得以暫改斷言、縮短逾時、改回 CRLF、暫時改實作再改回等 mutation 方式製造或宣稱紅燈。**
    - B 組單檔若沒有重現逾時，照實記錄「單檔通過」，**不得為了看到紅燈而反覆重跑**。
+   - B 組 §3b 的修改前紀錄沿用 leader 在 1.1 已實跑的那一次（1 failed，9615 ms），**不重跑修改前的核心套件**。
    - C 組標「不適用 TDD」。
 
 d. **commit**：
@@ -98,7 +99,7 @@ f. **不動產品程式碼**：SHALL NOT 修改以下路徑下的任何非測試
 
 g. **不新增相依、不改其他設定**：SHALL NOT 改以下檔案：
    - `package.json`、`pnpm-lock.yaml`
-   - `nextjs-pickball/vitest.config.ts`、`packages/pickball-core/vitest.config.ts`、`playwright.config.ts`
+   - `nextjs-pickball/vitest.config.ts`、`playwright.config.ts`（`packages/pickball-core/vitest.config.ts` 只授權 B 組在 §3b 加 `testTimeout` 與兩行註解）
    - 各 `tsconfig.json`、`wrangler.jsonc`
    - `AGENTS.md`、`README.md`
 
@@ -135,12 +136,12 @@ n. 派出 subagent 之後，leader 不可結束回合。脈絡將盡時，就在
 - **upgrade_to_opus_when**:
   - 被同一 reviewer 連續退回 3 次（與 Escalation 一致）。
   - A 組：修改後單檔仍失敗，或 diff 不是 `\` 造成的。
-  - B 組：修改後單檔出現 `Test timed out in 30000ms`，或 vitest 無法載入設定。
+  - B 組：修改後單檔（或 §3b 的核心套件）出現 `Test timed out in 30000ms`，或 vitest 無法載入設定。
   - C 組：`git add --renormalize .` 後 porcelain 不只 `.gitattributes`。
 - **self-review checklist**（結果記入該組最後一個 task 的紀錄）：
   - [ ] `git diff main --stat` 的檔案 ⊆ 該組範圍（外加前組已合法改動的檔案與 openspec 目錄）
   - [ ] A：修改前、後單檔實跑紀錄齊全（前 `1 failed`、後 `1 passed`）；`git diff main -- nextjs-pickball/components/guide/client-data-imports.test.ts` 只有 design D1 的三處（匯入、新函式、兩個呼叫點）
-  - [ ] B：修改前單檔實跑紀錄（照實）與修改後單檔 passed；`git diff main -- hono-pickball/vitest.config.ts` 只有 `testTimeout` 一行加兩行註解；test-plan「逾時上限只在設定層設定一次」的 `git grep` 恰一筆
+  - [ ] B：修改前單檔實跑紀錄（照實）與修改後單檔 passed；`git diff main -- hono-pickball/vitest.config.ts` 只有 `testTimeout` 一行加兩行註解；test-plan「逾時上限只在設定層設定一次」的 `git grep` 恰一筆；§3b：修改後核心套件 13／36 全過，`git diff main -- packages/pickball-core/vitest.config.ts` 只有 `testTimeout` 一行加兩行註解，test-plan「核心套件的逾時上限只在設定層設定一次」的 `git grep` 恰一筆
   - [ ] C：`.gitattributes` 與 design D5 逐字相同、LF 結尾；renormalize 後 porcelain 恰為 `A  .gitattributes`；`git diff main -- CLAUDE.md hono-pickball/CLAUDE.md` 只有 D7 指定的兩處新增
   - [ ] tsc exit 0；前端改動檔 ESLint 0 errors；`--list` 為 1144／53
 
@@ -165,7 +166,7 @@ n. 派出 subagent 之後，leader 不可結束回合。脈絡將盡時，就在
 - **review checklist**：
   - [ ] A：`toPosixPath` 在 POSIX 上是 no-op；遞迴 `listSourceFiles` 傳入 `/` 分隔的路徑後，`resolve(process.cwd(), …)` 在 Windows 仍正確；`toProjectPath` 的 `@/` 分支未被改動；沒有誤改 `isClientFile`、`findGuideDataValueImports`
   - [ ] A：寫法與 `hardcodedHan.test.ts` 的 `split(sep).join("/")` 一致，tab 縮排、雙引號、分號，註解為繁體中文且只寫原因
-  - [ ] B：`testTimeout` 位於 `test` 區塊（不是 `cloudflareTest()` 的選項），2 空白縮排、數字分隔底線；註解只寫原因，與 design D3 的兩行一致
+  - [ ] B：`testTimeout` 位於 `test` 區塊（不是 `cloudflareTest()` 的選項），2 空白縮排、數字分隔底線；註解只寫原因，與 design D3 的兩行一致；§3b 的 `testTimeout` 位於核心 `test` 區塊、既有註解未動，註解與 design D3b 的兩行一致
   - [ ] C：`.gitattributes` 規則順序正確（`*` 在前、`binary` 在後，後者覆寫前者）；`binary` 巨集語意正確；沒有把 `svg`、`snap`、`sh` 誤標為 binary
   - [ ] C：文件的指令可直接複製執行，且只寫已驗證的事實
 - **SHALL NOT**：重新爭論 design 已定的取捨（30 秒、不設 `hookTimeout`、不抽共用 helper、不處理 D2 排除項、binary 清單）。風格分歧時，既有 codebase 風格勝出。
@@ -175,10 +176,10 @@ n. 派出 subagent 之後，leader 不可結束回合。脈絡將盡時，就在
 - **default_model**: `opus`（`effort: high`）
 - **when**：§2～§4 勾完、5.1～5.6 指令驗收完成後一次。
 - **review checklist**：
-  - [ ] `git diff main...HEAD --stat` ⊆ proposal Impact 的 5 檔加本 change 的 openspec 目錄；主 spec、schemas、`docs/`、runbook、lockfile、`package.json`、其他 vitest／playwright 設定、`AGENTS.md`、README、產品程式碼都沒有改動
-  - [ ] 三組彼此一致：`CLAUDE.md` 描述的寫法（`split(sep).join("/")`）、數值（30 秒）與重新取出步驟，分別與 A 組實作、B 組設定、5.6 實測指令相同
+  - [ ] `git diff main...HEAD --stat` ⊆ proposal Impact 的 6 檔加本 change 的 openspec 目錄；主 spec、schemas、`docs/`、runbook、lockfile、`package.json`、其他 vitest／playwright 設定、`AGENTS.md`、README、產品程式碼都沒有改動
+  - [ ] 三組彼此一致：`CLAUDE.md` 描述的寫法（`split(sep).join("/")`）、數值（30 秒，後端與核心）與重新取出步驟，分別與 A 組實作、B 組兩個設定、5.6 實測指令相同
   - [ ] 5.2～5.4 的數字：前端 259／1620 全過、後端兩次 29／244 全過、核心 13／36；`--list` 1144／53
-  - [ ] delta spec 與實作一致；四條 ADDED 本文 ≤ 500 字；tasks 的「環境性紅燈的修正（非 TDD）」「不適用 TDD」標註與紀錄一致，沒有 RED／GREEN 的 TDD 宣稱
+  - [ ] delta spec 與實作一致；五條 ADDED 本文 ≤ 500 字；tasks 的「環境性紅燈的修正（非 TDD）」「不適用 TDD」標註與紀錄一致，沒有 RED／GREEN 的 TDD 宣稱
 - **SHALL NOT**：重審單一 task 細節。
 
 ## Escalation
@@ -191,6 +192,9 @@ n. 派出 subagent 之後，leader 不可結束回合。脈絡將盡時，就在
   - 1.2 發現行號、`git ls-files --eol` 統計或 `node:path` 盤點與 design Context／D2 不符 → 不得自行改寫 design 或 delta。
   - A 組修改後前端全套（5.2）出現 `client-data-imports.test.ts` 以外的失敗 → 範圍變更。
   - 5.3 任一次仍有逾時，或最慢 it 超過 15 秒（上限的一半）→ 不得自行加大上限或改測試。
+    - **本次例外（coordinator 2026-12-10 裁定）**：15 秒門檻以「沒有其他負載」為前提；本次外部負載 100%，所以兩次皆 0 failed 即可繼續，最慢 it 超過 15 秒只照實記錄數字與 CPU 負載。任何一次有 failed 仍停下回報。
+  - §3b 修改後核心套件仍有失敗 → 不得自行加大上限或改測試。
+  - 5.2 前端出現失敗 → 停下回報，並區分 vitest 的 `Test timed out in 5000ms`、testing-library 的 `waitFor`／`findBy` 逾時或其他原因（前端 vitest 設定不在授權範圍）。
   - `git add --renormalize .` 改動了 `.gitattributes` 以外的檔案 → 不得 commit。
   - 5.6 新 clone 仍有 `w/crlf`，或重新取出步驟無效 → 不得把未驗證的步驟寫進文件。
   - 需要動到範圍外檔案、產品程式碼或 git 設定 → 範圍變更。

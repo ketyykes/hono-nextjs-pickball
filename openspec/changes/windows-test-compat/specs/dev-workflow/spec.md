@@ -49,6 +49,27 @@
 - **THEN** 恰一筆命中，為 `hono-pickball/vitest.config.ts` 的 `testTimeout: 30_000`；`hono-pickball/test/` 沒有任何命中
 - **驗收**：tasks.md 指令驗收紀錄
 
+### Requirement: 核心套件測試的逾時上限與後端一致
+
+`packages/pickball-core/vitest.config.ts` 的 `test.testTimeout` SHALL 為 30 秒（`30_000`），與後端相同。理由：`test/module-boundary.test.ts` 在單一 it 內逐一動態匯入全部核心模組；2026-12-10 在四核筆電（i5-8300H）外部負載 100% 時，該 it 耗時 9615 ms，超過 vitest 預設的 5 秒而逾時失敗，與產品行為無關。
+
+逾時上限 SHALL 只在設定層設定一次：
+- `packages/pickball-core/test/**` SHALL NOT 以 `vi.setConfig` 或 it 的逾時參數另設上限。
+- SHALL NOT 為了縮短耗時而拆分或改名既有 it。
+
+#### Scenario: 核心套件單元測試全數通過
+
+- **GIVEN** Windows 開發機（i5-8300H 四核）
+- **WHEN** 執行 `pnpm --filter ./packages/pickball-core test --run`
+- **THEN** 13 個測試檔、36 個測試全數通過，0 failed，沒有任何 it 因逾時失敗
+- **驗收**：tasks.md 指令驗收紀錄（記錄最慢 it 的耗時與當下 CPU 負載）
+
+#### Scenario: 核心套件的逾時上限只在設定層設定一次
+
+- **WHEN** 執行 `git grep -n -E "testTimeout|hookTimeout|setConfig" -- packages/pickball-core/vitest.config.ts packages/pickball-core/test`
+- **THEN** 恰一筆命中，為 `packages/pickball-core/vitest.config.ts` 的 `testTimeout: 30_000`；`packages/pickball-core/test/` 沒有任何命中
+- **驗收**：tasks.md 指令驗收紀錄
+
 ### Requirement: repo 內的文字檔一律以 LF 取出
 
 repo root SHALL 有 `.gitattributes`，以 `* text=auto eol=lf` 讓 git 判定為文字的檔案，不論作業系統與 `core.autocrlf` 設定，都以 LF 取出、以 LF 存入 index。圖片與字型副檔名 SHALL 標為 `binary`。

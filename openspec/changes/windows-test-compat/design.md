@@ -7,6 +7,7 @@
 量起點基線時，`main` 在這台機器上有三類與產品程式無關的失敗。下表數字的來源：
 - 第 1～3 列與第 7 列：coordinator 2026-12-10 在 `main@3ce367f0` 的實測（runbook「起點基線」）。
 - 第 4～6 列、第 8～10 列：propose 撰寫時在 `main@37405824` 的實測。
+- 第 11 列：leader 在 apply 1.1（2026-12-10，`change/windows-test-compat@ff6ef06b`）的實測；當時另一個專案的算圖使 CPU 負載為 100%。
 
 `3ce367f0..37405824` 只動了 `openspec/changes/scoreboard-wake-lock/` 與 runbook，三個 workspace 都沒有改動。
 
@@ -22,6 +23,7 @@
 | 8 | index 與工作樹 | `git ls-files --eol`：1927 筆 `i/lf w/lf`、7 筆 `i/none w/none`（`hono-pickball/README.md`、`nextjs-pickball/.node-version`、`nextjs-pickball/public/` 下 5 個 svg，皆沒有換行字元）、7 筆 `i/ w/none`（`.claude/skills/` 下 7 個 symlink，mode 120000，本機 `core.symlinks=false`）。<br>**沒有 `i/crlf`、`i/mixed`、`i/-text`**。 |
 | 9 | 副檔名盤點 | `git ls-files` 共 1941 筆：md 1078、ts 465、tsx 244、yaml 100、json 21、svg 6、sql 5、node-version 3、gitignore 3、snap 2、mjs 2、jsonc 2、sh 1、example 1、css 1，另有 7 個無副檔名的 symlink。<br>**repo 內沒有任何二進位檔**（沒有 png、jpg、ico、woff 等）。 |
 | 10 | 其他 Windows 事實 | 在 repo 外的 cwd 執行 `pnpm --dir …`，corepack 會換成 pnpm 12.9.1，並以 `ERR_PNPM_BAD_PM_VERSION` 失敗（runbook 教訓 34）。 |
+| 11 | 核心套件逾時 | 外部負載 100%（`Win32_Processor` LoadPercentage 100）時執行 `pnpm --filter ./packages/pickball-core test --run`：13 檔／36 測試，1 failed。<br>失敗的是 `test/module-boundary.test.ts` 的 it「每個核心模組可在沒有瀏覽器全域的 node 環境載入」，耗時 9615 ms，訊息為 `Error: Test timed out in 5000ms.`；整套 Duration 19.80s。<br>該 it 在單一 it 內以 `for` 逐一動態匯入 `CORE_MODULES` 的全部模組。<br>**閒置時原本通過**：runbook 起點基線（較低負載）為 13／36 全過。<br>`packages/pickball-core/vitest.config.ts` 的 `test` 只有 `environment: "node"` 與 `include`，沒有逾時設定；vitest 4.1.8。`packages/pickball-core/test/` 沒有任何 hook、`vi.setConfig` 或 it 的逾時參數（`git grep` 無命中）。該設定檔不在任何 tsconfig 的 include 內。 |
 
 約束：
 - 只改測試、測試設定、repo 設定檔與文件，不動產品程式。
@@ -34,7 +36,7 @@
 - 在這台 Windows 機器上（LF 取出、閒置）：
   - 前端 259 檔／1620 測試全過。
   - 後端 29／244 **連跑兩次**皆全過。
-  - 核心 13／36 不變。
+  - 核心 13／36 全過（含外部負載下）。
 - 新的 Windows clone 不必改任何 git 設定，就以 LF 取出。
 - 修法不改變 macOS／Linux 上的行為：
   - 路徑正規化在 POSIX 上是 no-op。
@@ -44,7 +46,7 @@
 
 ## Non-Goals
 
-- 不改產品程式碼、`playwright.config.ts`、前端與核心的 vitest 設定、相依。
+- 不改產品程式碼、`playwright.config.ts`、前端的 vitest 設定、相依。核心套件的 vitest 設定只加 `testTimeout`（D3b）。
 - 不新增或刪除任何測試，不改 test／it 名稱。
 - 不讓讀原始碼的測試各自容忍 CRLF（D5）。
 - 不處理只在失敗訊息中出現 `\` 的測試（D2 排除項）。
@@ -141,6 +143,33 @@
 - **在 `package.json` 的 `test` script 加 `--testTimeout`**：單檔指令 `pnpm --filter ./hono-pickball test --run <path>` 會帶上，但直接執行 `vitest` 或從 IDE 執行時不會，設定來源會分成兩處。
 - **只在 Windows 放寬**（依 `process.platform` 判斷）：慢的原因是 CPU 與負載，不是作業系統；依平台分歧會讓同一份測試在不同機器有不同上限，難以除錯。
 
+### Decision D3b: 核心套件同樣在設定層設 `testTimeout: 30_000`
+
+> coordinator 2026-12-10 裁定納入本 change（apply 1.1 的觀察，Context 第 11 列）。
+
+**Choice**：在 `packages/pickball-core/vitest.config.ts` 的 `test` 區塊（`include` 之後）加入兩行繁體中文註解與 `testTimeout: 30_000,`，2 空白縮排；該檔既有註解不動。
+
+```ts
+    // 逐一動態匯入全部核心模組的 it 在較慢或負載高的開發機上會超過 vitest 預設的 5 秒；
+    // 統一在設定層放寬，不在個別測試檔另設逾時。
+    testTimeout: 30_000,
+```
+
+不加 `hookTimeout`：核心測試沒有任何 hook（Context 第 11 列），理由同 D4。
+
+**取值依據**：
+- 同一台機器、同一個 vitest 預設（5 秒）、同一類失敗：單一 it 內做多次較慢的操作，耗時隨機器負載變動。
+- 兩個 workspace 用同一個數字，讀者不必記兩套上限。
+- 9615 ms 是在外部負載 100% 下取得；30 秒約為它的 3 倍。
+- **照實標明**：這個觀察是在外部負載 100% 下取得，閒置時該測試原本通過（runbook 起點基線 13／36 全過）；不宣稱閒置時也會失敗。
+
+**Rationale**：本 change 的目的就是「測試不因開發機慢而失敗」，核心套件的逾時與後端同類，不應留到下一個 change。
+
+**Alternatives considered**：
+- **不改，只記錄為環境問題**：之後每個 change 的基線與驗收在負載下都會再踩到，而且無法分辨迴歸與負載。
+- **逐檔 `vi.setConfig` 或 it 的第三參數**：理由同 D3。
+- **前端 vitest 設定一併放寬**：目前沒有前端逾時的觀察，不在本 change（coordinator 裁定）。
+
 ### Decision D4: `hookTimeout` 維持預設，不調整
 
 **Choice**：`hono-pickball/vitest.config.ts` 不加 `hookTimeout`。
@@ -227,7 +256,7 @@
    - **Windows 開發機**（Git Bash＋PowerShell）：
      - **換行一律 LF**：root `.gitattributes`（`* text=auto eol=lf`）讓文字檔不論 `core.autocrlf` 都以 LF 取出，讀原始碼的守門測試（剝註解、逐行比對）依賴這點。Git for Windows 的系統層預設為 `core.autocrlf=true`，在加入 `.gitattributes` 之前取出的 clone 工作樹可能仍是 CRLF，須在工作樹乾淨時重新取出一次：`git rm -r --cached -q .` 後 `git reset --hard`（會丟棄未 commit 的改動）；完成後 `git ls-files --eol` 不應出現 `w/crlf`
      - **pnpm 指令一律在 repo 內執行**：在 repo 外的 cwd 執行 `pnpm --dir …`，corepack 會改用 pnpm 12.9.1 並以 `ERR_PNPM_BAD_PM_VERSION` 失敗
-     - **後端測試較慢**：在四核筆電（i5-8300H）上整套約 6 分鐘，逐路由驗證的單一 it 可超過 5 秒，所以 `hono-pickball/vitest.config.ts` 的 `testTimeout` 為 30 秒。重負載指令一次只跑一個，同時跑會讓逾時增加而誤判
+     - **後端測試較慢**：在四核筆電（i5-8300H）上整套約 6 分鐘，逐路由驗證的單一 it 可超過 5 秒，所以 `hono-pickball/vitest.config.ts` 的 `testTimeout` 為 30 秒；核心套件的模組邊界測試在外部負載下也曾超過 5 秒，`packages/pickball-core/vitest.config.ts` 同為 30 秒。重負載指令一次只跑一個，同時跑會讓逾時增加而誤判
      - **路徑分隔符**：測試以 `node:path` 組出的路徑若要與字面量或 `/` 前綴比對，先以 `split(sep).join("/")` 正規化（Windows 以 `\` 分隔）
    ```
 
@@ -253,6 +282,7 @@
 |---|---|---|---|
 | `client-data-imports.test.ts` | **環境性紅燈的修正（非 TDD）** | 既有 it 在 Windows 上本來就紅（Context 第 1 列的實際訊息）；apply 2.1 再實跑一次並記錄 | 單檔 1 passed；前端全套 0 failed |
 | `hono-pickball/vitest.config.ts` | **環境性紅燈的修正（非 TDD）** | coordinator 的全套實測（Context 第 3 列）；apply 3.1 再單檔實跑 `expected-user-guard.test.ts` 一次並照實記錄 | 後端全套連跑兩次皆 0 failed |
+| `packages/pickball-core/vitest.config.ts` | **環境性紅燈的修正（非 TDD）** | apply 1.1 已實跑的那一次（1 failed，9615 ms，外部負載 100%，Context 第 11 列）；不為了再看一次紅燈而重跑 | 核心全套 13／36 全過 |
 | `.gitattributes` | **不適用 TDD**（repo 設定檔） | 無 | renormalize no-op；暫存 clone 無 `w/crlf` |
 | 兩份 `CLAUDE.md` | **不適用 TDD**（文件） | 無 | Stage 1 逐點核對 |
 
@@ -263,20 +293,23 @@
 - **不得以 mutation check 偽造紅燈**：不得暫改斷言、縮短逾時或改回 CRLF 來製造失敗。
 - 3.1 單檔執行若因負載較輕而通過，照實記錄「單檔通過」，以 coordinator 的全套實測為修改前證據，**不得為了看到紅燈而反覆重跑**。
 
-### Decision D9: delta 以 ADDED 四條
+### Decision D9: delta 以 ADDED 五條
 
-**Choice**：`dev-workflow` ADDED 四條（本文長度以 `openspec show --json --deltas-only` 量測）：
+**Choice**：`dev-workflow` ADDED 五條（本文長度以 `openspec show --json --deltas-only` 量測）：
 - 「單元測試不依賴作業系統的路徑分隔符」（314 字）
 - 「後端測試的逾時上限須涵蓋較慢的開發機」（446 字）
+- 「核心套件測試的逾時上限與後端一致」（363 字；apply 1.1 後經 coordinator 裁定新增，D3b）
 - 「repo 內的文字檔一律以 LF 取出」（254 字）
 - 「Windows 開發環境的注意事項記載於 CLAUDE.md」（315 字）
 
-四條標題與九個 Scenario 標題都不與主 spec 既有標題重名（已逐一對照主 spec 的 `### Requirement:` 與 `#### Scenario:` 清單）。
+五條標題與十一個 Scenario 標題都不與主 spec 既有標題重名（已逐一對照主 spec 的 `### Requirement:` 與 `#### Scenario:` 清單；第五條與其兩個 Scenario 另以 python 計數法對照主 spec 與 `openspec/changes/*/specs/**` 全部標題，皆為 0 筆）。
+
+第五條獨立成條、不併入後端那一條：後端那一條本文已 446 字，併入會超過 500 字；而且兩者的驗收指令與檔案不同。
 
 **Rationale**：
 - 最接近的既有 Requirement「後端測試在 workerd runtime 中執行」本文遠超過 500 字。MODIFIED 要貼完整原文，會在 strict 驗證新增 WARNING；而且逾時與「在 workerd 中執行」是不同關注點。
 - 「部署前品質門檻」講的是檢查清單，與環境相容性無關。
-- 四項各自獨立，ADDED 四條、每條只講一件事，封存後最容易讀。
+- 各項各自獨立，ADDED 五條、每條只講一件事，封存後最容易讀。
 
 **Alternatives considered**：
 - 合併成一條「單元測試須可在 Windows 執行」：本文會超過 500 字，Scenario 混雜三種驗收方式。
@@ -288,6 +321,7 @@
 |---|---|---|
 | `nextjs-pickball/components/guide/client-data-imports.test.ts` | `node:path` 匯入加 `sep`；新增檔內函式 `toPosixPath`（含一行註解）；第 13、42 行的回傳值改經 `toPosixPath`。期望值、it 名稱、掃描範圍、斷言不動 | D1：Windows 上 `join`／`relative` 以 `\` 分隔，使既有 it 失敗並使相對路徑匯入漏判 |
 | `hono-pickball/vitest.config.ts`（測試設定） | `test` 區塊加 `testTimeout: 30_000` 與兩行註解，其餘不動 | D3：閒置時最慢 it 為 5.3 秒，超過預設 5 秒；負載下逾時擴散 |
+| `packages/pickball-core/vitest.config.ts`（測試設定） | `test` 區塊加 `testTimeout: 30_000` 與兩行註解，既有註解與其餘設定不動 | D3b：外部負載 100% 時模組邊界測試的一個 it 為 9615 ms，超過預設 5 秒（閒置時原本通過） |
 
 其他測試檔零修改（D2 的排除項全部不動）。
 
@@ -307,6 +341,7 @@
 - [Risk] `.gitattributes` 使其他既有 Windows clone 出現「看似已修改」或仍是 CRLF 的檔案 → Mitigation：D6 的一次性重新取出步驟經暫存 clone 實測後寫進 root `CLAUDE.md`。
 - [Risk] 日後有工具要求 CRLF 的檔案（例如 `.bat`、`.cmd`）→ Mitigation：目前 repo 沒有這類檔案；真的需要時在 `.gitattributes` 為該副檔名加 `eol=crlf`。
 - [Risk] `git add --renormalize .` 意外改動檔案 → Mitigation：Context 第 8 列已確認 index 沒有 CRLF 或混合換行；tasks 4.1 要求 porcelain 只有 `.gitattributes`，否則停下回報，不得 commit 其他檔。
+- [Risk] 前端 vitest 仍為預設 5 秒，外部負載下可能出現同類逾時 → Mitigation：目前沒有觀察，不在本 change（coordinator 裁定）；5.2 若出現失敗則停下回報，並區分 vitest 的 `Test timed out in 5000ms`、testing-library 的 `waitFor`／`findBy` 逾時或其他原因。
 - [Risk] Windows 上的 E2E 從未跑過，gate 可能出現 Windows 特有失敗 → Mitigation：本 change 不預先處理；gate 失敗先記錄並對照 `main`，是否併入本 change 由 coordinator 判斷（runbook P0「gate」）。
 
 ## Migration Plan
@@ -322,3 +357,7 @@
 
 - Windows 上的 E2E 基線：合併前 gate 若出現 Windows 特有失敗，是否併入本 change 由 coordinator 判斷（runbook P0）。
 - 後續候選（不在本 change）：pnpm 實際跑在 Node 24（runbook 教訓 35）。
+
+> **apply 1.1 停止與 coordinator 裁定（2026-12-10）**：1.1 量到核心套件 1 failed（Context 第 11 列），與 tasks 預期的 13／36 全過不符，leader 停下回報。coordinator 裁定：
+> - 擴大範圍，`packages/pickball-core/vitest.config.ts` 加 `testTimeout: 30_000`（D3b、tasks §3b）；前端的 vitest 設定不在授權範圍。
+> - 5.3 的「最慢 it 超過 15 秒就停」門檻以「沒有其他負載」為前提（Scenario 的 GIVEN）；本次外部負載 100% 不符合該前提，所以本次 5.3 改為兩次皆 0 failed 即可繼續，最慢 it 超過 15 秒只照實記錄數字與 CPU 負載。任何一次有 failed 仍停下回報。delta Scenario 的 GIVEN 不改。

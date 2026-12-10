@@ -4,7 +4,7 @@
 
 讓單元測試在這台 Windows 開發機上全綠，並讓新的 Windows clone 不必改 git 設定就能跑：
 - 一個前端守門測試的路徑比對改成不依賴分隔符。
-- 後端 vitest 的逾時上限在設定層放寬到 30 秒。
+- 後端與核心套件 vitest 的逾時上限在設定層放寬到 30 秒（核心為 apply 1.1 後經 coordinator 裁定納入）。
 - 新增 `.gitattributes`，固定以 LF 取出。
 - 把 Windows 注意事項寫進 `CLAUDE.md`。
 
@@ -22,6 +22,7 @@
 
 - `client-data-imports.test.ts`：掃描檔路徑與相對路徑換算經 `toPosixPath`（`split(sep).join("/")`）。
 - `hono-pickball/vitest.config.ts`：`testTimeout: 30_000`；`hookTimeout` 不動。
+- `packages/pickball-core/vitest.config.ts`：`testTimeout: 30_000`（外部負載 100% 時模組邊界測試的一個 it 為 9615 ms；閒置時原本通過）。
 - 新增 `.gitattributes`：`* text=auto eol=lf`，圖片與字型標 `binary`。
 - root `CLAUDE.md` 新增「Windows 開發機」注意事項；`hono-pickball/CLAUDE.md` 新增逾時規則。
 
@@ -31,7 +32,8 @@
 === Before ===
 frontend  259 files / 1620 tests   1 failed   path "components\guide\..."
 backend    29 files /  244 tests   3-6 failed  "timed out in 5000ms"
-core       13 files /   36 tests   all pass
+core       13 files /   36 tests   all pass when idle;
+           1 failed under 100% external CPU load (9615ms > 5000ms)
 new clone  core.autocrlf=true -> 1917 files CRLF -> source-reading
            guard tests fail (e.g. TeamPanel.contract.test.ts)
 
@@ -39,6 +41,7 @@ new clone  core.autocrlf=true -> 1917 files CRLF -> source-reading
 frontend  259 files / 1620 tests   all pass
 backend    29 files /  244 tests   all pass, twice in a row
            (testTimeout 30s in vitest.config.ts only)
-core       13 files /   36 tests   all pass (unchanged)
+core       13 files /   36 tests   all pass
+           (testTimeout 30s in vitest.config.ts only)
 new clone  .gitattributes "* text=auto eol=lf" -> 0 files CRLF
 ```

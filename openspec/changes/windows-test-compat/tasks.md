@@ -1,7 +1,7 @@
 # Tasks: windows-test-compat
 
 > **TDD 分層（design D8）——本 change 沒有 TDD 的 RED**：
-> - **環境性紅燈的修正（非 TDD）**：§2 前端路徑、§3 後端逾時。失敗早已存在，是 Windows 環境造成的；修的是既有測試與測試設定本身。task 沿用 `RED`／`GREEN` 前綴只為了讓 apply 解析勾選：`RED` 一律指「實跑並記錄修改前的實際結果」，`GREEN` 一律指「修改並記錄修改後的通過數字」。**不得把它們稱為 TDD 的紅燈／綠燈。**
+> - **環境性紅燈的修正（非 TDD）**：§2 前端路徑、§3 後端逾時、§3b 核心套件逾時（apply 1.1 後經 coordinator 裁定納入）。失敗早已存在，是 Windows 環境造成的；修的是既有測試與測試設定本身。task 沿用 `RED`／`GREEN` 前綴只為了讓 apply 解析勾選：`RED` 一律指「實跑並記錄修改前的實際結果」，`GREEN` 一律指「修改並記錄修改後的通過數字」。**不得把它們稱為 TDD 的紅燈／綠燈。**
 > - **不適用 TDD**：§4 的 `.gitattributes` 與文件。
 > - **SHALL NOT 以暫改斷言、縮短逾時、改回 CRLF、暫時改實作再改回等 mutation 方式製造或宣稱紅燈。** 單檔重跑若沒有重現逾時，照實記錄，不得為了看到紅燈而反覆重跑。
 >
@@ -15,9 +15,9 @@
 >
 > **標註**：`環境性紅燈的修正（非 TDD）`、`regression guard`、`不適用 TDD`、`驗收（指令）`、`E2E 驗收（合併前 gate）`。
 >
-> **範圍**：見 proposal Impact（修改 4 檔、新增 1 檔）。**不新增或升級任何相依**、無 migration、不改產品程式碼、不改 git 設定、禁止任何遠端 CF 操作、**不 push**。
+> **範圍**：見 proposal Impact（修改 5 檔、新增 1 檔）。**不新增或升級任何相依**、無 migration、不改產品程式碼、不改 git 設定、禁止任何遠端 CF 操作、**不 push**。
 >
-> **授權改動的既有測試**：恰為 design「既有測試檔變動清單」兩列（`nextjs-pickball/components/guide/client-data-imports.test.ts`、`hono-pickball/vitest.config.ts`）。其他測試檔零修改，test／it 名稱一律不得修改。
+> **授權改動的既有測試**：恰為 design「既有測試檔變動清單」三列（`nextjs-pickball/components/guide/client-data-imports.test.ts`、`hono-pickball/vitest.config.ts`、`packages/pickball-core/vitest.config.ts`）。其他測試檔零修改，test／it 名稱一律不得修改。
 > **授權改動的主 spec**：無（delta 於 archive 時同步）。
 
 ## 1. 對齊與查證（leader，不寫程式碼）
@@ -79,9 +79,26 @@ Depends on: §2
   - commit（`test:`）。
 - [ ] 3.3 REFACTOR：檢查註解是否只寫原因、與該檔其他註解風格一致；有改動則 3.2 的驗收重跑並 commit（`refactor:`），無壞味道註記 skipped。
 
-## 4. 換行設定與文件（C 組）
+## 3b. 核心套件逾時上限（B 組追加，dev-workflow「核心套件測試的逾時上限與後端一致」）
+
+> apply 1.1 後經 coordinator 2026-12-10 裁定納入（design D3b、Context 第 11 列）。前端的 vitest 設定不在授權範圍。
 
 Depends on: §3
+
+- [ ] 3b.1 RED（環境性紅燈，非 TDD）：記錄修改前的實際結果。不改任何檔案、不 commit、**不重跑**。
+  - 修改前的紀錄沿用 leader 在 1.1 已實跑的那一次 `pnpm --filter ./packages/pickball-core test --run`（外部負載 100%）：`Test Files 1 failed | 12 passed (13)`、`Tests 1 failed | 35 passed (36)`；失敗為 `test/module-boundary.test.ts` 的 it「每個核心模組可在沒有瀏覽器全域的 node 環境載入」，9615 ms，`Error: Test timed out in 5000ms.`。閒置時原本通過（runbook 起點基線 13／36）。
+  - **不得為了再看一次紅燈而重跑**（design D8）。
+- [ ] 3b.2 GREEN（環境性紅燈的修正，非 TDD）：依 design D3b，在 `packages/pickball-core/vitest.config.ts` 的 `test` 區塊（`include` 之後）加入兩行註解與 `testTimeout: 30_000,`（2 空白縮排）；該檔既有註解不動，不加 `hookTimeout`。
+  - 驗收：
+    - 「核心套件單元測試全數通過」：`pnpm --filter ./packages/pickball-core test --run` 為 13 檔／36 測試全過，記錄該 it 的耗時與當下 CPU 負載。
+    - 「核心套件的逾時上限只在設定層設定一次」：`git grep -n -E "testTimeout|hookTimeout|setConfig" -- packages/pickball-core/vitest.config.ts packages/pickball-core/test` 恰一筆。
+    - `pnpm --filter ./packages/pickball-core typecheck` 與 `pnpm -r exec tsc --noEmit` exit 0。
+  - commit（`test:`）。
+- [ ] 3b.3 REFACTOR：檢查註解是否只寫原因、與該檔既有註解及後端（design D3）的兩行風格一致；有改動則 3b.2 的驗收重跑並 commit（`refactor:`），無壞味道註記 skipped。
+
+## 4. 換行設定與文件（C 組）
+
+Depends on: §3b
 
 - [ ] 4.1 不適用 TDD（repo 設定檔，dev-workflow「repo 內的文字檔一律以 LF 取出」）：
   - 新增 root `.gitattributes`，內容與 design D5 逐字相同（LF、UTF-8 無 BOM、結尾換行）。
@@ -108,16 +125,18 @@ Depends on: §4
 - [ ] 5.2 驗收（指令，regression guard）：「前端單元測試在 Windows 上全數通過」。
   - 確認沒有其他重負載正在執行，然後 `pnpm --filter ./nextjs-pickball test --run`。
   - 預期 **259 檔／1620 測試全過**，0 failed（修改前為 1 failed）。記錄 Duration。
+  - 出現失敗時停下回報（前端 vitest 設定不在授權範圍），並區分是 vitest 的 `Test timed out in 5000ms`、testing-library 的 `waitFor`／`findBy` 逾時，還是其他原因，附檔名、it 名稱與耗時。
 - [ ] 5.3 驗收（指令，環境性紅燈的修正）：「後端單元測試在較慢的開發機上連跑兩次全數通過」。
   - 確認沒有其他重負載正在執行，然後以 `pnpm test:api --run --reporter=verbose` **前景連跑兩次**（第一次結束後才開始第二次）。
   - 預期兩次皆 **29 檔／244 測試全過**，沒有 `Test timed out`。
   - 每次記錄 Duration、最慢 it 的檔名、it 名稱與耗時、超過 5 秒的 it 數。
   - 任一次失敗，或最慢 it 超過 15 秒：停下回報 coordinator（execution-plan Escalation）。
-- [ ] 5.4 驗收（指令）：`pnpm --filter ./packages/pickball-core test --run` 為 13 檔／36 測試全過，與 1.1 相同。
+  - **coordinator 2026-12-10 裁定（本次適用）**：「最慢 it 超過 15 秒就停」的門檻以「沒有其他負載的機器」為前提（Scenario 的 GIVEN）。本次外部負載 100%，不符合該前提，所以本次改為：**兩次皆 0 failed 即可繼續，最慢 it 超過 15 秒只需照實記錄數字與當下 CPU 負載**，不必停下。任何一次有 failed 仍然停下回報。delta 中該 Scenario 的 GIVEN 不改。
+- [ ] 5.4 驗收（指令）：`pnpm --filter ./packages/pickball-core test --run` 為 13 檔／36 測試全過（1.1 在外部負載 100% 時為 1 failed；§3b 修改後預期全過）。
 - [ ] 5.5 驗收（指令）：依 test-plan「指令驗收」表的「範圍」「產品零變動」「禁改路徑」「E2E 載入」四列逐列執行並記錄。
-  - `git diff main --stat` 恰為 proposal Impact 的 5 檔加本 change 的 openspec 目錄。
+  - `git diff main --stat` 恰為 proposal Impact 的 6 檔（含 `packages/pickball-core/vitest.config.ts`）加本 change 的 openspec 目錄。
   - 產品路徑只有 `client-data-imports.test.ts` 一檔。
-  - 禁改路徑 diff 無輸出。
+  - 禁改路徑 diff 無輸出（禁改清單已不含 `packages/pickball-core/vitest.config.ts`）。
   - `--list` 為 `Total: 1144 tests in 53 files`。
 - [ ] 5.6 驗收（指令，只在 repo 外的暫存 clone 執行）：「新的 Windows clone 以 LF 取出」與「既有的 CRLF 工作樹重新取出一次後改為 LF」。
   - 設 `T=C:/Users/user/AppData/Local/Temp/wtc-eol-check`，先 `rm -rf "$T"`，再依序執行：
@@ -130,7 +149,7 @@ Depends on: §4
   - ④ 的指令必須與 4.2 寫進 root `CLAUDE.md` 的步驟相同；① 或 ④ 不為 0 時停下回報，並撤回文件中未驗證的步驟。
 - [ ] 5.7 驗收（指令）：收尾檢查並記錄審查結論。
   - `DO_NOT_TRACK=1 openspec validate windows-test-compat --strict` 通過且 0 WARNING。
-  - 以 `DO_NOT_TRACK=1 openspec show windows-test-compat --json --deltas-only` 量測四條 ADDED 本文皆 ≤ 500（propose 值 314／446／254／315）。
+  - 以 `DO_NOT_TRACK=1 openspec show windows-test-compat --json --deltas-only` 量測五條 ADDED 本文皆 ≤ 500（propose 值 314／446／254／315；核心套件一條於 apply 1.1 後新增時為 363）。
   - Stage 1（sonnet）、Stage 2（opus）各組結論與 Final（opus）結論記於本 task 後方。
   - 本檔勾選數與 `git log main..HEAD` 對得上。
   - commit 本檔（`chore:`）。
