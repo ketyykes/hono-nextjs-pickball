@@ -86,7 +86,7 @@ E2E 在 Windows 上尚未跑過，P0 的 gate 即為 E2E 基線。
 - **為什麼插隊**：量起點基線時發現 `main` 在這台 Windows 機器上本來就紅，不先修就無法判斷後續各棒有無迴歸。
   使用者 2026-12-10 已被告知此項為 runbook 外新增（未表示反對；若使用者否決，改為每次對照 `main` 的失敗清單）。
 - **現況**：
-  1. 前端 `nextjs-pickball/components/guide/client-data-imports.test.ts`：以 `node:path` 的 `join`／`relative` 組出路徑後與寫死的正斜線字串比對，Windows 得到 `components\\guide\\TocBar.tsx` 而失敗。
+  1. 前端 `nextjs-pickball/components/guide/client-data-imports.test.ts`：以 `node:path` 的 `join`／`relative` 組出路徑後與寫死的正斜線字串比對，Windows 得到 `components\guide\TocBar.tsx` 而失敗。
   2. 後端 `hono-pickball/test/{expected-user-guard,local-import,matchmaker-slots}.test.ts`：逐路由驗證的 it 在本機（i5-8300H 四核）超過 vitest 預設 5 秒逾時，每次失敗數量不同（3～6 個）。
   3. 換行符號：全域 `core.autocrlf=true` 會把 1917 個檔案取出成 CRLF，使讀原始碼的守門測試失敗（如 `TeamPanel.contract.test.ts`）。目前只以本機 repo 設定繞過，repo 內沒有 `.gitattributes`，新的 Windows clone 會再踩到。
 - **做法**：只改測試、測試設定與 repo 設定檔，不動產品程式。① 測試內的路徑正規化為正斜線，並盤點其他以路徑字串比對的測試；② 實測後端各測試在本機的耗時，於後端 vitest 設定層調整逾時上限；③ 新增 `.gitattributes` 固定以 LF 取出。
