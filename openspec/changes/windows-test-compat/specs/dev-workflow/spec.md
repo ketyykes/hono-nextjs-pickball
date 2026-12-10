@@ -144,9 +144,9 @@ seed 腳本與 E2E helper 以子程序執行 wrangler 或 Node 腳本時，SHALL
 ### Requirement: Windows 上執行 E2E 的注意事項記載於 CLAUDE.md
 
 root `CLAUDE.md`「執行環境注意」的「Windows 開發機」條目 SHALL 有一點「E2E」，只寫已驗證的事實，記載下列五項：
-- 四核機器上 Playwright 預設 workers（邏輯核心數的一半）太多，測試會大量逾時，以 `--workers=2` 執行。
-- Playwright 附的 Windows 版 WebKit 在 client 端換頁時 renderer crash：列出在 `webkit`、`mobile-safari` 兩個 project 為已知失敗的 5 個測試，並註明不是產品錯誤、macOS 不受影響、不得為了讓它們通過而改產品或測試。
-- 請求不存在的網址之後 `next dev` 持續吃 CPU（並註明是否只發生在 Windows 尚未驗證），所以請求不存在網址的測試排到最後跑，強制結束後重啟前清 `.next`。
+- 四核機器上 Playwright 預設 workers（邏輯核心數的一半）太多而大量逾時，以 `--workers=2` 執行。
+- Playwright 附的 Windows 版 WebKit 在 client 端換頁時 renderer crash：列出在 `webkit`、`mobile-safari` 兩個 project 為已知失敗的 5 個測試，註明不是產品錯誤、macOS 不受影響、不得為此改產品或測試。
+- 請求不存在的網址後 `next dev` 持續吃 CPU（註明是否只發生在 Windows 尚未驗證），所以請求不存在網址的測試排到最後以 `--workers=1` 跑，跑過後下一輪前先重啟 dev server，強制結束後重啟前清 `.next`。
 - 非互動執行設 `PLAYWRIGHT_HTML_OPEN=never`。
 - globalSetup 的 seed 偶發 `fetch failed`，重跑即可。
 

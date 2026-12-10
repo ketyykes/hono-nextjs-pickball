@@ -277,13 +277,13 @@
 
    第六點為 5.8 gate 後經 coordinator 裁定追加（D10）；「不會跳脫」的主詞原寫「Windows」，依 D 組 Stage 2 意見改為「Node」（各平台皆然）。
 
-   第七點「E2E」為 5.8 gate 結果入帳時經 coordinator 2026-12-10 裁定追加（D11），接在第六點之後，內容如下（措辭可由 Implementer 微調，但事實與數字不得增減；整點不超過約 12 行；Google Fonts 偶發 500 不寫入）：
+   第七點「E2E」為 5.8 gate 結果入帳時經 coordinator 2026-12-10 裁定追加（D11），接在第六點之後，內容如下（措辭可由 Implementer 微調，但事實與數字不得增減；整點不超過約 12 行；Google Fonts 偶發 500 不寫入。E 組 Stage 2 的 non-blocking N1～N5 經 coordinator 2026-12-10 裁定全數採納，下列為採納後的版本：`.next` 寫出路徑 `nextjs-pickball/.next`；逾時改為「firefox 大量、recording 與 mobile-chrome 少數」，並區分降 workers 即過的負載逾時與降 workers 仍失敗的 WebKit 已知失敗；行號註明以 2026-12-10 為準；404 相關測試註明 gate 以 `--workers=1` 跑；跑過後下一輪前先重啟 dev server）：
 
    ```markdown
      - **E2E**（Playwright）：
-       - **以 `--workers=2` 執行**：預設 workers 為邏輯核心數的一半（i5-8300H 為 4），四核機器還要同時跑 Turbopack dev server 與 wrangler dev，firefox、recording 等會大量逾時；實測 firefox 整段 96 failed → `--workers=2` 時 0 failed，耗時反而由 24m44s 減為 12m00s
-       - **WebKit 已知失敗 10 個**：Playwright 1.60.0 附的 Windows 版 WebKit 在 client 端換頁（`experimental.viewTransition` 的換頁過場）時 renderer 會 crash，`nextjs-pickball/tests/e2e/specs/` 的 `match-stage.spec.ts:168`、`route-view-transition.spec.ts:38`／`:49`／`:79`、`tour.spec.ts:78` 這 5 個測試在 `webkit`、`mobile-safari` 兩個 project 為已知失敗（點擊後 `toHaveURL` 逾時；mobile-safari 的 `tour.spec.ts:78` 偶爾通過）。不是產品錯誤，macOS 不受影響；不要為了讓它們通過而改產品或測試
-       - **請求過不存在的網址後 `next dev` 會持續吃 CPU**：第一次回應不存在的網址（編譯 `nextjs-pickball/app/global-not-found.tsx`）後，即使沒有請求也佔用約一半以上的 CPU、記憶體持續增加，之後的測試會逾時；是否只發生在 Windows 尚未驗證。請求不存在網址的測試排到最後跑：各瀏覽器 project 的「全站 404 頁」，以及 `i18n` 中名稱符合 `404 頁|關閉 JavaScript 時切換鈕仍指向|/en/no-such-page` 的 8 個（先以 `--grep-invert` 排除，最後再以 `--grep` 單獨跑）。強制結束 dev server 後 `.next` 快取可能損壞，重啟前先刪除 `.next`
+       - **以 `--workers=2` 執行**：預設 workers 為邏輯核心數的一半（i5-8300H 為 4），四核機器還要同時跑 Turbopack dev server 與 wrangler dev，firefox 會大量逾時，recording、mobile-chrome 也有少數逾時；實測 firefox 整段 96 failed → `--workers=2` 時 0 failed，耗時反而由 24m44s 減為 12m00s。這類逾時降 workers 重跑即過（mobile-chrome 的 4 個以 `--workers=1` 重跑通過）
+       - **WebKit 已知失敗 10 個**：Playwright 1.60.0 附的 Windows 版 WebKit 在 client 端換頁（`experimental.viewTransition` 的換頁過場）時 renderer 會 crash，`nextjs-pickball/tests/e2e/specs/` 的 `match-stage.spec.ts:168`、`route-view-transition.spec.ts:38`／`:49`／`:79`、`tour.spec.ts:78`（行號以 2026-12-10 為準）這 5 個測試在 `webkit`、`mobile-safari` 兩個 project 為已知失敗：點擊後 `toHaveURL` 逾時，以 `--workers=1` 重跑仍失敗（mobile-safari 的 `tour.spec.ts:78` 偶爾通過）。mobile-chrome 在 `route-view-transition.spec.ts` 的同類逾時降 workers 即過，屬上一項的負載。不是產品錯誤，macOS 不受影響；不要為了讓它們通過而改產品或測試
+       - **請求過不存在的網址後 `next dev` 會持續吃 CPU**：第一次回應不存在的網址（編譯 `nextjs-pickball/app/global-not-found.tsx`）後，即使沒有請求也佔用約一半以上的 CPU、記憶體持續增加，之後的測試會逾時；是否只發生在 Windows 尚未驗證。請求不存在網址的測試排到最後、以 `--workers=1` 跑：各瀏覽器 project 的「全站 404 頁」，以及 `i18n` 中名稱符合 `404 頁|關閉 JavaScript 時切換鈕仍指向|/en/no-such-page` 的 8 個（先以 `--grep-invert` 排除，最後再以 `--grep` 單獨跑）。跑過這些測試後，下一輪前先重啟 dev server（`reuseExistingServer` 會重用仍在吃 CPU 的那一個）；強制結束 dev server 後 `nextjs-pickball/.next` 快取可能損壞，重啟前先刪除 `nextjs-pickball/.next`
        - **非互動執行設 `PLAYWRIGHT_HTML_OPEN=never`**：有失敗時 HTML reporter 會開報告並等待
        - **globalSetup 的 seed 偶發 `fetch failed`**：`wrangler d1 execute DB --local …` 偶爾以 `fetch failed` 結束、0 個測試執行（約 20 次 globalSetup 出現 1 次），重跑即可
    ```
@@ -340,7 +340,7 @@
 - 「repo 內的文字檔一律以 LF 取出」（254 字）
 - 「Windows 開發環境的注意事項記載於 CLAUDE.md」（propose 時 315 字；apply 5.3 後追加 `bad port` 一點為 350 字；verify 第 1 輪 S4 後加入 `packages/pickball-core/CLAUDE.md` 一句為 435 字；5.8 gate 後追加子程序一點為 474 字）
 - 「測試工具啟動子程序的方式須可在 Windows 執行」（482 字；初稿 498 字，Final 複審後刪去相對修改前的「`stdio` 與錯誤處理不變」一句（該要求留在 design D10）；5.8 gate 後經 coordinator 裁定新增，D10）
-- 「Windows 上執行 E2E 的注意事項記載於 CLAUDE.md」（473 字，1 個 Scenario；5.8 gate 結果入帳時經 coordinator 裁定新增，D11。不改上一條「Windows 開發環境的注意事項記載於 CLAUDE.md」，該條已 474 字）
+- 「Windows 上執行 E2E 的注意事項記載於 CLAUDE.md」（473 字，1 個 Scenario；Stage 2 的 N4／N5 經 coordinator 裁定採納後補「以 `--workers=1` 跑」「跑過後下一輪前先重啟 dev server」並精簡措辭，為 499 字；5.8 gate 結果入帳時經 coordinator 裁定新增，D11。不改上一條「Windows 開發環境的注意事項記載於 CLAUDE.md」，該條已 474 字）
 - MODIFIED「E2E 登入夾具」（D10，coordinator 授權）：整條逐字複製主 spec 現行內容（主 spec 中該條沒有區塊尾分隔線，以下一條標題前的空行為界），只改寫死 `pnpm --dir <hono-pickball> exec wrangler d1 execute …` 的那一句；以 `diff` 確認其餘一字未動，Scenario 標題、test 名稱與驗收錨點不動。`ensureTestAccountSeeded()` 那句沒有寫指令，不改；啟動方式由上一條 ADDED 規定，MODIFIED 只負責改正寫死的字樣，兩者不重複規定。
   - 該條本文 2476 字（`openspec show --json --deltas-only` 量測），主 spec 原本就超過 500 字，change 層級 `validate --strict` 因此多一則 WARNING：`⚠ [WARNING] dev-workflow/spec.md: MODIFIED "E2E 登入夾具": Requirement text is very long (>500 characters). Move examples and edge cases into scenarios, or split it into separate requirements that each state one behavior.`（`--strict` 時因此印出 `Change 'windows-test-compat' has issues` 並 exit 1；不加 `--strict` 為 `Change 'windows-test-compat' is valid`，附同一則 WARNING）。原因是既有 Requirement 的長度，不是本次新增的內容；coordinator 裁定接受，除此之外不得有其他 WARNING。
   - 封存後 `validate --specs --strict` 的 WARNING 數不因此增加：scratchpad 複本（2026-12-10，含本 delta 的 `openspec/` 全目錄）封存前 `validate --specs --strict` 為 0 ERROR／150 WARNING，`openspec archive windows-test-compat -y` 回報 `+ 6, ~ 1, - 0, → 0`，封存後仍為 0 ERROR／150 WARNING；`dev-workflow` 為 Requirement 33、Scenario 85，python 計數法回報無重複，`pnpm --dir <hono-pickball> exec wrangler` 字樣 0 筆。主 spec 的「E2E 登入夾具」原本就因過長計入那 150 則之中，封存只是改寫同一條。複本用完已刪除
@@ -414,7 +414,8 @@ ADDED 七條標題與十五個 Scenario 標題都不與主 spec 既有標題重�
 - 沒有任何一項是本 change 的迴歸：`git diff main --stat` 在 `nextjs-pickball/{app,components,hooks,lib}`、`nextjs-pickball/tests/e2e/{specs,i18n,recording,user-data}`、`nextjs-pickball/{playwright,next}.config.ts`、`hono-pickball/src`、`packages/pickball-core/src` 只有 `components/guide/client-data-imports.test.ts` 一檔（單元測試）。產品程式與 E2E spec 與 `main` 逐位元組相同，上述失敗在 `main` 上必然相同；未另開 worktree 重跑 `main`。
 - WebKit 的 10 個不在本 change 修，記為 Windows 上的已知失敗；之後各 change 在這台機器上的 gate 以「除這 10 個之外全綠」為準。
 - 併入本 change 的只有文件：root `CLAUDE.md`「Windows 開發機」第七點「E2E」（D7），以及 delta ADDED「Windows 上執行 E2E 的注意事項記載於 CLAUDE.md」。
-- 不改 `playwright.config.ts`、任何 spec 檔與產品程式；workers 只以 CLI 旗標 `--workers=2` 處理。
+- 不改 `playwright.config.ts`、任何 spec 檔與產品程式；workers 只以 CLI 旗標處理（一般以 `--workers=2`；請求不存在網址的測試照 gate 實際的跑法以 `--workers=1`，`--workers=2` 下未驗證）。
+- 文件須讓讀者分得出兩種 `toHaveURL` 逾時：降 workers 即過的負載逾時（如 mobile-chrome 的 `route-view-transition.spec.ts:38`、`:79`），與降 workers 仍失敗的 WebKit 已知失敗；並提醒跑過請求不存在網址的測試後先重啟 dev server（`reuseExistingServer` 會重用仍在吃 CPU 的那一個）。這兩點與 `.next` 的路徑、行號的基準日，為 E 組 Stage 2 的 N1～N5，經 coordinator 裁定採納。
 - 清 `.next` 後首次啟動偶發全站 500（`next/font/google`，四次乾淨啟動遇到兩次）樣本太少，不寫進 `CLAUDE.md`，只記在 tasks 5.8。
 
 **Rationale**：

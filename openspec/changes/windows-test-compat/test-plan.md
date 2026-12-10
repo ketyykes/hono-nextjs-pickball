@@ -70,7 +70,7 @@
 
 | Test name | Scenario | Assertion | Why first | Tier |
 |-----------|----------|-----------|-----------|------|
-| 文件核對：root `CLAUDE.md` 的「E2E」一點 | CLAUDE.md 記載 Windows 上執行 E2E 的注意事項 | root `CLAUDE.md`「Windows 開發機」有「E2E」一點，含五項：`--workers=2`（firefox 96 failed → 0 failed）；Windows 版 WebKit 的 renderer crash，5 個已知失敗以檔名與行號列出（`webkit`、`mobile-safari`），註明不是產品錯誤、macOS 不受影響、不得為此改產品或測試；`next dev` 在請求不存在網址後持續吃 CPU（是否只發生在 Windows 尚未驗證）、這類測試排到最後、強制結束後重啟前清 `.next`；`PLAYWRIGHT_HTML_OPEN=never`；seed 偶發 `fetch failed` 重跑即可。數字與 tasks 5.8 紀錄一致；不含 Google Fonts 500。`git grep -n -E "workers=2\|mobile-safari\|PLAYWRIGHT_HTML_OPEN=never\|\.next" -- CLAUDE.md` 四個字樣皆有命中；該 commit 的 diff 只有「Windows 開發機」條目內新增的這一點 | 不適用 TDD（文件） | integration |
+| 文件核對：root `CLAUDE.md` 的「E2E」一點 | CLAUDE.md 記載 Windows 上執行 E2E 的注意事項 | root `CLAUDE.md`「Windows 開發機」有「E2E」一點，含五項：`--workers=2`（firefox 96 failed → 0 failed）；Windows 版 WebKit 的 renderer crash，5 個已知失敗以檔名與行號列出（`webkit`、`mobile-safari`），行號註明以 2026-12-10 為準，並與 mobile-chrome 降 workers 即過的逾時區分，註明不是產品錯誤、macOS 不受影響、不得為此改產品或測試；`next dev` 在請求不存在網址後持續吃 CPU（是否只發生在 Windows 尚未驗證）、這類測試排到最後以 `--workers=1` 跑、跑過後下一輪前先重啟 dev server、強制結束後重啟前清 `nextjs-pickball/.next`；`PLAYWRIGHT_HTML_OPEN=never`；seed 偶發 `fetch failed` 重跑即可。數字與 tasks 5.8 紀錄一致；不含 Google Fonts 500。`git grep -n -E "workers=2\|mobile-safari\|PLAYWRIGHT_HTML_OPEN=never\|\.next" -- CLAUDE.md` 四個字樣皆有命中；該 commit 的 diff 只有「Windows 開發機」條目內新增的這一點 | 不適用 TDD（文件） | integration |
 
 ### Requirement: E2E 登入夾具（MODIFIED，5.8 gate 後）
 
