@@ -17,9 +17,9 @@
 |---|---|
 | 開工 | **已開工**：使用者 2026-12-10 以 /goal 明示「幫我按照這份runbook 一路做到完」，依序 P1 → P7，一次只開一個 |
 | 已完成 | P1 `spec-purpose-backfill`（2026-12-10，`3ce367f0`；依使用者裁決直接編輯 Purpose 段落，未開 change） |
-| 進行中 | **P0 `windows-test-compat`**（2026-12-10 新增，待 propose）；P2 `scoreboard-wake-lock` 已 propose 並 commit（`0ba72c75`），**等 P0 合併封存後才 apply** |
+| 進行中 | P0、P2、P3、P4 皆已 propose 並 commit 進 `main`；**P0 的 apply 等機器負載下降才開**（另一個專案佔滿 CPU，見「環境紀錄」）。P5～P7 尚未 propose（P5、P7 需先 explore） |
 | 裁決 | **D1～D6 已全數裁決（2026-12-10）：使用者原話「都照你建議」**，六項皆採 coordinator 建議欄，定案內容見「使用者裁決（D1～D6）」。P1～P7 已無裁決阻擋 |
-| `main` | `main@0ba72c75`（比 `origin/main` 多 3 個 commit：runbook、P1、P2 propose） |
+| `main` | 比 `origin/main` 多 9 個 commit（runbook、P1、四個 propose），全程未 push |
 | push | 沿用前批：全程不 push，停在 push 前交給使用者 |
 | E2E 時機 | 沿用 2026-12-05 指示：E2E 只在合併前跑一次全瀏覽器 gate，實作期間不跑 |
 
@@ -199,6 +199,15 @@ E2E 在 Windows 上尚未跑過，P0 的 gate 即為 E2E 基線。
 - 盤點結論：其餘 17 個匯入 `node:path` 的測試檔都不需要改。`core.autocrlf=true` 來自 Git for Windows 的系統層設定（`C:/Program Files/Git/etc/gitconfig`），不是使用者的 global。
 - TDD 標註：§2、§3 為「環境性紅燈的修正（非 TDD）」，§4 為「不適用 TDD」。後端全套在驗收段連跑兩次。
 
+### P3 `quiz-review-links`（propose 完成，待 P0、P2 後 apply）
+
+- 2026-12-10 由 opus agent（effort high）propose，coordinator 審過回報後 commit。delta 只動 `quiz`：ADDED 5 條、MODIFIED 1 條（「測驗 UI 呈現」，原文寫「兩個行動按鈕」，有錯題時變三個）。
+- 資料表示法：中英題庫新增必填欄位 `guideAnchor`，25 題逐題寫值（不從 id 前綴推導：7 題的前綴不是最貼切的段落，`equip` 一個前綴要分到三個段落）。守門測試確認錨點存在於兩語系的 `tocItems`。
+- 重考規則：題目維持原作答順序、選項重新洗牌；分母為該輪題數；仍有錯題可再重考直到全對；「再試一次」維持重新抽 10 題。全對時結果頁與現況完全相同。
+- coordinator 採納的兩項設計判斷（使用者未指定，若要改請告知）：① **「看規則」另開分頁**——測驗狀態只在記憶體，同分頁離開再回來會重新抽題，錯題回顧與重考都會消失；② `foul-04`→`serve`、`foul-03`→`fouls`、`equip-03`→`specs` 三題指南未直接寫到該規則，取最接近的段落。
+- 預估：前端＋5 檔／＋17 it；E2E ＋2 檔／＋3 test（`--list` ＋11）；既有測試只改 `hooks/useQuiz.bank.test.ts`（測試題庫補必填欄位）。新增文案 5 個 key，新增翻譯用語 4 組（合併時追加到術語表）。
+- 未決風險：錨點標題是否被 navbar＋目錄列遮住只能估算，以 E2E 驗收；gate 若失敗停下回報。
+
 ### P4 `preflight-script`（propose 完成，待 P0～P3 後 apply）
 
 - 2026-12-10 由 opus agent（effort high）propose，coordinator 抽查 delta spec 後 commit。delta 只動 `dev-workflow`，ADDED 5 條 Requirement／23 個 Scenario，無 MODIFIED。
@@ -227,5 +236,5 @@ E2E 在 Windows 上尚未跑過，P0 的 gate 即為 E2E 基線。
 33. **Windows 上先確認換行符號**（2026-12-10）：全域 `core.autocrlf=true` 會把檔案取出成 CRLF，讀原始碼的守門測試（剝註解的 regex 等）會失敗。本機已設 `git config core.autocrlf false`、`core.eol lf` 並重新取出（`git ls-files --eol` 應全為 `i/lf w/lf`）。不得改回。P0 會以 `.gitattributes` 固定。
 34. **Windows 上 pnpm 指令一律在 repo 內執行**（2026-12-10，P2 propose 發現）：在 repo 外的 cwd 執行 `pnpm --dir …`，corepack 會換成 pnpm 12.9.1 並以 `ERR_PNPM_BAD_PM_VERSION` 失敗。每個指令以 `cd C:/Users/user/Desktop/project/hono-nextjs-pickball && …` 開頭。
 35. **pnpm 實際跑在 Node v24.15.0**（2026-12-10）：專案要求 22.22.2，pnpm 印 `Unsupported engine` 警告（`node -v` 在 Git Bash 顯示 22.22.2，兩者不同）。目前未見實際問題，只記錄；若出現無法解釋的行為差異，先懷疑這裡。
-37. **重負載指令前先看 CPU**（2026-12-10）：這台機器會同時跑別的專案（實測 `video-studio` 的 Remotion 算圖）。CPU 滿載時 Playwright 的 webServer 會等到逾時、單檔 vitest 也要 1 分鐘。跑重負載前以 PowerShell 確認：`(Get-CimInstance Win32_Processor | Measure-Object LoadPercentage -Average).Average` 與非本 repo 的重負載 process 數；負載高就等，不殺別人的 process。
 36. **這台機器比原本的 Mac 慢很多**（i5-8300H 四核）：前端全套單元測試約 4～5 分鐘，後端 workerd 測試有逾時風險。重負載指令一次只跑一個；subagent 在跑時 coordinator 不同時跑全套測試，否則逾時數量會增加而誤判。
+37. **重負載指令前先看 CPU**（2026-12-10）：這台機器會同時跑別的專案（實測 `video-studio` 的 Remotion 算圖）。CPU 滿載時 Playwright 的 webServer 會等到逾時、單檔 vitest 也要 1 分鐘。跑重負載前以 PowerShell 確認：`(Get-CimInstance Win32_Processor | Measure-Object LoadPercentage -Average).Average` 與非本 repo 的重負載 process 數；負載高就等，不殺別人的 process。
