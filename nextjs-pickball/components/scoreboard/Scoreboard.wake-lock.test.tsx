@@ -136,5 +136,12 @@ describe("Scoreboard 螢幕常亮", () => {
 		syncStatus = "synced";
 		loading.rerender(<Scoreboard />);
 		expect(holdScreenWakeLock).toHaveBeenCalledTimes(1);
+		expect(stop).toHaveBeenCalledTimes(0);
+
+		// 已持有後資料又被提示取代（載入失敗）：須停止持有，且不重複申請
+		syncStatus = "load-failed";
+		loading.rerender(<Scoreboard />);
+		expect(stop).toHaveBeenCalledTimes(1);
+		expect(holdScreenWakeLock).toHaveBeenCalledTimes(1);
 	});
 });
