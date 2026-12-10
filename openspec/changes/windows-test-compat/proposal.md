@@ -9,9 +9,10 @@
 - **前端路徑正規化**：`nextjs-pickball/components/guide/client-data-imports.test.ts` 掃到的檔案路徑與換算後的匯入路徑先正規化為 `/` 再比對。這同時修掉 Windows 上「以相對路徑匯入指南資料模組」會漏判的潛在問題。
 - **後端逾時上限**：`hono-pickball/vitest.config.ts` 的 `test` 加上 `testTimeout: 30_000`。`hookTimeout` 不動。
 - **核心套件逾時上限**（coordinator 2026-12-10 裁定納入）：`packages/pickball-core/vitest.config.ts` 的 `test` 加上 `testTimeout: 30_000`，與後端同值。apply 1.1 在外部負載 100% 時量到 `test/module-boundary.test.ts` 的一個 it 耗時 9615 ms 而逾時（閒置時原本通過）。
+- **E2E 子程序的啟動方式**（5.8 gate 後經 coordinator 裁定納入）：`hono-pickball/scripts/seed-test-account.ts` 與 `nextjs-pickball/tests/e2e/helpers/{test-account,user-data}.ts` 的 `execFileSync("pnpm", …)` 改為以 `process.execPath` 執行 wrangler 的 JS 進入點與 seed 腳本，不經 pnpm 與 shell。gate 在 Windows 上於 globalSetup 以 `spawnSync pnpm ENOENT` 失敗。
 - **換行固定為 LF**：新增 root `.gitattributes`，內容為 `* text=auto eol=lf`，並把圖片與字型副檔名標為 `binary`。
 - **文件**：
-  - root `CLAUDE.md`「執行環境注意」新增「Windows 開發機」一條，含換行、pnpm 須在 repo 內執行、後端（與核心套件）測試較慢、路徑分隔符、後端測試偶發 `bad port` 五點（第五點為 apply 5.3 後經 coordinator 裁定追加）。
+  - root `CLAUDE.md`「執行環境注意」新增「Windows 開發機」一條，含換行、pnpm 須在 repo 內執行、後端（與核心套件）測試較慢、路徑分隔符、後端測試偶發 `bad port`、子程序不要以 `pnpm` 為執行檔啟動六點（第五點為 apply 5.3 後、第六點為 5.8 gate 後經 coordinator 裁定追加）。
   - `hono-pickball/CLAUDE.md`「測試慣例」新增逾時上限一條。
   - `packages/pickball-core/CLAUDE.md`「測試」新增逾時上限一條（verify 第 1 輪 S4 納入）。
 - 不改產品程式碼，不新增、刪除測試或改測試名稱，不新增相依，不改 `playwright.config.ts` 與前端的 vitest 設定。
@@ -24,17 +25,19 @@
 
 ### Modified Capabilities
 
-- `dev-workflow`：ADDED 五條。
+- `dev-workflow`：ADDED 六條、MODIFIED 一條。
   - 「單元測試不依賴作業系統的路徑分隔符」
   - 「後端測試的逾時上限須涵蓋較慢的開發機」
   - 「核心套件測試的逾時上限與後端一致」
   - 「repo 內的文字檔一律以 LF 取出」
   - 「Windows 開發環境的注意事項記載於 CLAUDE.md」
+  - 「測試工具啟動子程序的方式須可在 Windows 執行」（5.8 gate 後新增）
+  - MODIFIED「E2E 登入夾具」：只改寫死 `pnpm --dir <hono-pickball> exec wrangler …` 的那一句（coordinator 授權）
 
 ## Impact
 
 - **改動檔案**（逐檔理由見 design「既有測試檔變動清單」與「其他改動檔」）：
-  - 修改 6 檔：`nextjs-pickball/components/guide/client-data-imports.test.ts`、`hono-pickball/vitest.config.ts`、`packages/pickball-core/vitest.config.ts`、`CLAUDE.md`、`hono-pickball/CLAUDE.md`、`packages/pickball-core/CLAUDE.md`
+  - 修改 9 檔：`hono-pickball/scripts/seed-test-account.ts`、`nextjs-pickball/tests/e2e/helpers/test-account.ts`、`nextjs-pickball/tests/e2e/helpers/user-data.ts`（後三者為 5.8 gate 後納入）、`nextjs-pickball/components/guide/client-data-imports.test.ts`、`hono-pickball/vitest.config.ts`、`packages/pickball-core/vitest.config.ts`、`CLAUDE.md`、`hono-pickball/CLAUDE.md`、`packages/pickball-core/CLAUDE.md`
   - 新增 1 檔：`.gitattributes`
 - **產品程式碼**：零變動。不動 `nextjs-pickball/{app,components,hooks,lib}` 下的非測試檔、`hono-pickball/src`、`packages/pickball-core/src`、`messages/**`、`i18n/**`、`middleware.ts`。
 - **測試數不變，失敗歸零**（Windows、LF 取出）：
@@ -55,8 +58,8 @@
   - 這台機器已設 `core.autocrlf=false`，工作樹已是 LF，不受影響。
   - 其他在本 change 之前以 CRLF 取出的 Windows clone，要在工作樹乾淨時重新取出一次（步驟寫進 root `CLAUDE.md`，design D6）。
 - **preview**：不跑。產品程式與建置設定零變動，preview 驗不到測試設定的改動。
-- **E2E**：不新增 E2E。合併前的全瀏覽器 gate 由 coordinator 執行，同時作為 Windows 上的 E2E 基線。
-- **spec**：delta 一份（`dev-workflow` ADDED 五條，每條本文 ≤ 500 字）。
+- **E2E**：不新增 E2E。合併前的全瀏覽器 gate 由 coordinator 執行，同時作為 Windows 上的 E2E 基線。實作期間只跑 coordinator 授權的兩個冒煙（tasks 4b.6）。
+- **spec**：delta 一份（`dev-workflow` ADDED 六條，每條本文 ≤ 500 字；MODIFIED「E2E 登入夾具」一條，其本文原本就超過 500 字，change 層級 strict 會多一則 WARNING，coordinator 裁定接受，見 design D9）。
 - **不在範圍**：
   - 其他以 `node:path` 產生路徑的測試：盤點後皆無比對風險，見 design D2。
   - 讓讀原始碼的測試各自容忍 CRLF：由 `.gitattributes` 從根源處理，見 design D5。

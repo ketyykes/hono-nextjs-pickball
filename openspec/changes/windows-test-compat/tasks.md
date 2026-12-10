@@ -1,13 +1,13 @@
 # Tasks: windows-test-compat
 
 > **TDD 分層（design D8）——本 change 沒有 TDD 的 RED**：
-> - **環境性紅燈的修正（非 TDD）**：§2 前端路徑、§3 後端逾時、§3b 核心套件逾時（apply 1.1 後經 coordinator 裁定納入）。失敗早已存在，是 Windows 環境造成的；修的是既有測試與測試設定本身。task 沿用 `RED`／`GREEN` 前綴只為了讓 apply 解析勾選：`RED` 一律指「實跑並記錄修改前的實際結果」，`GREEN` 一律指「修改並記錄修改後的通過數字」。**不得把它們稱為 TDD 的紅燈／綠燈。**
+> - **環境性紅燈的修正（非 TDD）**：§2 前端路徑、§3 後端逾時、§3b 核心套件逾時（apply 1.1 後經 coordinator 裁定納入）、§4b E2E 子程序（5.8 gate 後經 coordinator 裁定納入）。失敗早已存在，是 Windows 環境造成的；修的是既有測試與測試設定本身。task 沿用 `RED`／`GREEN` 前綴只為了讓 apply 解析勾選：`RED` 一律指「實跑並記錄修改前的實際結果」，`GREEN` 一律指「修改並記錄修改後的通過數字」。**不得把它們稱為 TDD 的紅燈／綠燈。**
 > - **不適用 TDD**：§4 的 `.gitattributes` 與文件。
 > - **SHALL NOT 以暫改斷言、縮短逾時、改回 CRLF、暫時改實作再改回等 mutation 方式製造或宣稱紅燈。** 單檔重跑若沒有重現逾時，照實記錄，不得為了看到紅燈而反覆重跑。
 >
-> **逐 task 一個 commit**：§2、§3 用 `test:`，`.gitattributes` 用 `chore:`，文件用 `docs:`，紀錄用 `chore:`；REFACTOR 為 skipped 時不 commit。commit 不加任何 footer。
+> **逐 task 一個 commit**：§2、§3 用 `test:`，§4b 的程式用 `fix:`，`.gitattributes` 用 `chore:`，文件用 `docs:`，紀錄用 `chore:`；REFACTOR 為 skipped 時不 commit。commit 不加任何 footer。
 >
-> **實作期間不執行 E2E**（使用者指示）：leader 與所有 subagent 都不跑 `playwright test`，只做 `pnpm --filter ./nextjs-pickball exec playwright test --list` 載入檢查。E2E 由 coordinator 在合併前 gate 一次跑（5.8），兼作 Windows 上的 E2E 基線。
+> **實作期間不執行 E2E**（使用者指示）：leader 與所有 subagent 都不跑 `playwright test`，只做 `pnpm --filter ./nextjs-pickball exec playwright test --list` 載入檢查。E2E 由 coordinator 在合併前 gate 一次跑（5.8），兼作 Windows 上的 E2E 基線。**唯一例外**：4b.6 的兩個冒煙由 coordinator 授權；dev server 由 coordinator 開著，leader 不得停止或另起，沒在跑就停下回報。
 >
 > **指令位置**：一律在 repo 內執行，`cd C:/Users/user/Desktop/project/hono-nextjs-pickball && <指令>`，在同一個 shell 呼叫內。在 repo 外的 cwd 執行 pnpm 會被 corepack 換成 12.9.1 而失敗。
 > **單檔測試**：`pnpm --filter ./nextjs-pickball test --run <path>`、`pnpm --filter ./hono-pickball test --run <path>`（`--run` 前不可加 `--`）。
@@ -15,10 +15,10 @@
 >
 > **標註**：`環境性紅燈的修正（非 TDD）`、`regression guard`、`不適用 TDD`、`驗收（指令）`、`E2E 驗收（合併前 gate）`。
 >
-> **範圍**：見 proposal Impact（修改 5 檔、新增 1 檔）。**不新增或升級任何相依**、無 migration、不改產品程式碼、不改 git 設定、禁止任何遠端 CF 操作、**不 push**。
+> **範圍**：見 proposal Impact（修改 9 檔、新增 1 檔）。**不新增或升級任何相依**、無 migration、不改產品程式碼、不改 git 設定、禁止任何遠端 CF 操作、**不 push**。
 >
-> **授權改動的既有測試**：恰為 design「既有測試檔變動清單」三列（`nextjs-pickball/components/guide/client-data-imports.test.ts`、`hono-pickball/vitest.config.ts`、`packages/pickball-core/vitest.config.ts`）。其他測試檔零修改，test／it 名稱一律不得修改。
-> **授權改動的主 spec**：無（delta 於 archive 時同步）。
+> **授權改動的既有測試**：恰為 design「既有測試檔變動清單」五列（`nextjs-pickball/components/guide/client-data-imports.test.ts`、`hono-pickball/vitest.config.ts`、`packages/pickball-core/vitest.config.ts`，以及 5.8 gate 後納入的 `nextjs-pickball/tests/e2e/helpers/test-account.ts`、`nextjs-pickball/tests/e2e/helpers/user-data.ts`）。其他測試檔零修改，test／it 名稱一律不得修改。
+> **授權改動的主 spec**：不直接編輯主 spec。`dev-workflow`「E2E 登入夾具」經 coordinator 授權以 delta MODIFIED 修改（5.8 gate 後，design D9／D10），於 archive 時同步。
 
 ## 1. 對齊與查證（leader，不寫程式碼）
 
@@ -145,6 +145,36 @@ Depends on: §3b
     - ③ 5.10 漏列同樣含 `dev-workflow` delta 的 `preflight-script`：已於 `9e380557` 補上。
     - ④ D7 Rationale 仍寫「兩處」：已於 `9e380557` 改寫。
     - ⑤ 「30 秒」分散在三份文件與兩個設定，日後改值要一併改：僅提醒，不處置。
+- [ ] 4.4 不適用 TDD（文件，C 組補審 Stage 2 的意見，coordinator 2026-12-10 裁定採納）：`packages/pickball-core/CLAUDE.md` 在 4.3 新增的那一行句尾補「。」，與同節其他條目一致（design D7 第 3 項草稿已同步）。
+  - 驗收：`git diff 23f9098e -- packages/pickball-core/CLAUDE.md` 只有該行句尾多一個「。」。
+  - commit（`docs:`）。
+
+## 4b. E2E 子程序啟動方式（D 組，5.8 gate 後經 coordinator 裁定納入；dev-workflow「測試工具啟動子程序的方式須可在 Windows 執行」、MODIFIED「E2E 登入夾具」）
+
+Depends on: §4
+
+- [ ] 4b.1 RED（環境性紅燈，非 TDD）：記錄修改前的失敗。
+  - 證據為 coordinator 2026-12-10 19:23 在 `4d99aa5c` 的 5.8 gate 第一段實跑，以及 leader 的查證（design Context 第 13 列）。
+  - **不為了再看一次紅燈而重跑 gate**；不 commit。
+- [ ] 4b.2 GREEN（環境性紅燈的修正，非 TDD）：依 design D10 修改三處。
+  - `hono-pickball/scripts/seed-test-account.ts`、`nextjs-pickball/tests/e2e/helpers/test-account.ts`、`nextjs-pickball/tests/e2e/helpers/user-data.ts` 的 `execFileSync("pnpm", …)` 改為 `execFileSync(process.execPath, [<JS 進入點>, …])`，`cwd` 為後端目錄，`stdio` 與錯誤處理不變。
+  - 不改 `package.json`、`playwright.config.ts` 與任何 spec 檔。
+  - 驗收「子程序不經 pnpm 與 shell 啟動」：`git grep -n -E '"pnpm"|shell:|execSync\(' -- hono-pickball/scripts nextjs-pickball/tests/e2e/helpers` 無輸出。
+  - commit（`fix:`）。
+- [ ] 4b.3 REFACTOR：無壞味道時記 skipped，不 commit。
+- [ ] 4b.4 不適用 TDD（文件）：root `CLAUDE.md`「Windows 開發機」追加第六點（design D7），只新增一行。
+  - 驗收：`git grep -n "process.execPath" -- CLAUDE.md` 有命中，且該 commit 的 diff 只有這一行新增。
+  - commit（`docs:`）。
+- [ ] 4b.5 驗收（指令，leader）：
+  - regression guard：`pnpm --filter ./hono-pickball test --run test/seed-test-account.test.ts` 全過（不改名、不改斷言；它只涵蓋 SQL 產生，不涵蓋子程序）。
+  - `pnpm --filter ./hono-pickball db:migrate:local` 與 `pnpm --filter ./hono-pickball db:seed:local` 各直接執行一次，皆 exit 0。
+  - `pnpm -r exec tsc --noEmit` 與 `pnpm --filter ./hono-pickball typecheck` exit 0；`pnpm --filter ./nextjs-pickball exec eslint tests/e2e/helpers/test-account.ts tests/e2e/helpers/user-data.ts` 0 errors。
+  - `pnpm --filter ./nextjs-pickball exec playwright test --list` 仍為 `Total: 1144 tests in 53 files`。
+- [ ] 4b.6 E2E 冒煙（coordinator 授權的唯一例外）：
+  - 先確認 `:3005` 與 `:8787` 有回應；dev server 由 coordinator 開著，leader 不得停止或另起，沒在跑就停下回報。
+  - 冒煙 1，對應「E2E 的 globalSetup 在 Windows 上完成 migration 與 seed」：`PLAYWRIGHT_HTML_OPEN=never pnpm --filter ./nextjs-pickball exec playwright test --project=chromium --reporter=line tests/e2e/specs/api-health.spec.ts`。
+  - 冒煙 2，對應「清空測試帳號資料的 helper 在 Windows 上可執行」：`PLAYWRIGHT_HTML_OPEN=never pnpm --filter ./nextjs-pickball exec playwright test --project=user-data --reporter=line tests/e2e/user-data/scoreboard-sync.spec.ts -g "清空使用者資料後仍為登入態且雲端為初始比分"`。
+  - 只判斷 globalSetup 與 helper 是否成功；test 若因其他原因失敗，照貼錯誤原文，不修。
 
 ## 5. 驗收
 
@@ -170,7 +200,7 @@ Depends on: §4
     - **coordinator 2026-12-10 裁定**：第二次的 `bad port` 視為與本 change 無關的環境性偶發，補跑一次；第三次 29 檔／244 測試、0 failed、沒有 `Test timed out` 即視為通過。查證依據（coordinator 實測）：`netsh int ipv4 show dynamicport tcp` 為 Start Port 1024、Number of Ports 13977（1024～15000），不是 Windows 預設的 49152～65535；`undici@7.24.8` `lib/web/fetch/constants.js` 的 `badPorts` 有多個落在此範圍（1719、1720、1723、2049、3659、4045、4190、5060、5061、6000、6566、6665～6669、6679、6697、10080），`lib/web/fetch/index.js:549` 遇到時回 `makeNetworkError('bad port')`；作業系統分配給 workerd 的隨機埠落在該清單時 pool 的 `fetch` 被拒，單次機率約 19／13977，一次全套要啟動幾十個 worker，偶爾會中，與逾時設定及本 change 的改動無關（design Context 第 12 列）。第二次的結果照實保留為 exit 1，不改寫。
     - 第三次（補跑，HEAD `e6588f64`）：跑前 CPU 100%、video-studio 13 個（19:05:17），跑後 100%、22 個（19:11:41）。`Test Files 29 passed (29)`、`Tests 244 passed (244)`，無 `Test timed out`、無 error，Duration 350.19s（指令 379 秒），exit 0。最慢 it：`test/expected-user-guard.test.ts`「每條使用者資料路由在預期帳號與 session 不符時皆回 401 ACCOUNT_MISMATCH 且資料不變」8828 ms；超過 5 秒 1 個；超過 15 秒 0 個。
     - 三次的最慢 it 皆為上述同一個 it（10288／13484／8828 ms），皆低於 15 秒與 30 秒上限。
-    - **verify 第 1 輪 W1 後修訂（2026-12-10）**：該 Scenario 的 GIVEN 改為「本 repo 沒有其他重負載指令同時執行」；WHEN 加上「若某次因 pool 啟動失敗（如 `bad port`）使測試檔整檔未執行，該次不計入，照實記錄後補跑」；THEN 改為「計入的兩次皆 29 個測試檔全數執行、0 failed」。標題與 Requirement 本文不動。**依修訂後 Scenario，第一、三次計入**；第二次不計入，紀錄照實保留。
+    - **verify 第 1 輪 W1 後修訂（2026-12-10）**：該 Scenario 的 GIVEN 改為「本 repo 沒有其他重負載指令同時執行」；WHEN 加上「若某次因 pool 啟動失敗（如 `bad port`）使測試檔整檔未執行，該次不計入，照實記錄後補跑」（C 組補審後經 coordinator 裁定再補「未計入的那一次，已執行的測試仍須 0 failed、沒有 `Test timed out`」；第二次已執行的 242 個 it 全過、沒有 `Test timed out`，符合此條件）；THEN 改為「計入的兩次皆 29 個測試檔全數執行、0 failed」。標題與 Requirement 本文不動。**依修訂後 Scenario，第一、三次計入**；第二次不計入，紀錄照實保留。
 - [x] 5.4 驗收（指令）：`pnpm --filter ./packages/pickball-core test --run` 為 13 檔／36 測試全過（1.1 在外部負載 100% 時為 1 failed；§3b 修改後預期全過）。
   - **紀錄**（HEAD `24431d93`；跑前跑後 CPU 100%、video-studio 22 個）：`Test Files 13 passed (13)`、`Tests 36 passed (36)`，Duration 5.47s；模組邊界 it 1382 ms，為最慢 it；超過 5 秒 0 個。
 - [x] 5.5 驗收（指令）：依 test-plan「指令驗收」表的「範圍」「產品零變動」「禁改路徑」「E2E 載入」四列逐列執行並記錄。
@@ -191,8 +221,8 @@ Depends on: §4
   - ④ 的指令必須與 4.2 寫進 root `CLAUDE.md` 的步驟相同；① 或 ④ 不為 0 時停下回報，並撤回文件中未驗證的步驟。
   - **紀錄**（分支 HEAD `24431d93`）：① `w/crlf` 0；② `main` clone 1991；③ switch 後 1978（porcelain 0 行）；④ `git rm -r --cached -q .`＋`git reset --hard -q` 後 0（porcelain 0 行）；⑤ 已刪除，確認目錄不存在。主 repo 前後 `core.autocrlf=false`、`core.eol=lf` 不變，porcelain 為空。④ 的指令與 root `CLAUDE.md` 的步驟相同。
 - [x] 5.7 驗收（指令）：收尾檢查並記錄審查結論。
-  - `DO_NOT_TRACK=1 openspec validate windows-test-compat --strict` 通過且 0 WARNING。
-  - 以 `DO_NOT_TRACK=1 openspec show windows-test-compat --json --deltas-only` 量測五條 ADDED 本文皆 ≤ 500（propose 值 314／446／254／315；核心套件一條於 apply 1.1 後新增時為 363；CLAUDE.md 一條於 5.3 後追加 `bad port` 一點後為 350）。
+  - `DO_NOT_TRACK=1 openspec validate windows-test-compat --strict` 通過且 0 WARNING（5.8 gate 後：只容許 MODIFIED「E2E 登入夾具」本文過長那一則 WARNING，`--strict` 因此 exit 1，coordinator 裁定接受，design D9；除此之外不得有其他 WARNING）。
+  - 以 `DO_NOT_TRACK=1 openspec show windows-test-compat --json --deltas-only` 量測 ADDED 各條本文皆 ≤ 500（propose 值 314／446／254／315；核心套件一條於 apply 1.1 後新增時為 363；CLAUDE.md 一條於 5.3 後追加 `bad port` 一點後為 350）。
   - Stage 1（sonnet）、Stage 2（opus）各組結論與 Final（opus）結論記於本 task 後方。
   - 本檔勾選數與 `git log main..HEAD` 對得上。
   - commit 本檔（`chore:`）。
@@ -226,6 +256,6 @@ Depends on: §4
 - [ ] 5.10 合併封存（coordinator）：
   - `--no-ff` 合併後 archive。
   - 封存後 `DO_NOT_TRACK=1 openspec validate --specs --strict` 為 0 ERROR，WARNING 不多於封存前（起點 150）。
-  - `openspec/specs/dev-workflow/spec.md` 以 root `CLAUDE.md` 的 python 計數法回報「無重複」；Requirement 數＝封存前主 spec 的實測值＋本 delta 的 ADDED 條數，Scenario 數＝封存前主 spec 的實測值＋本 delta 的 Scenario 數。verify 第 1 輪時主 spec 為 27／71、本 delta 為 5／11，預期 32／82（propose 時在 scratchpad 複本模擬為 31／80，當時 delta 為 4／9，之後加入核心套件一條）。若其他含 `dev-workflow` delta 的 change（目前有 `live-board-share`、`preflight-script`）先封存，基數以封存當時的實測為準。
+  - `openspec/specs/dev-workflow/spec.md` 以 root `CLAUDE.md` 的 python 計數法回報「無重複」；Requirement 數＝封存前主 spec 的實測值＋本 delta 的 ADDED 條數，Scenario 數＝封存前主 spec 的實測值＋本 delta 的 Scenario 數。verify 第 1 輪時主 spec 為 27／71、本 delta 為 5／11，預期 32／82；5.8 gate 後本 delta 為 ADDED 6 條／14 個 Scenario 加 MODIFIED 1 條（MODIFIED 不改變條數與 Scenario 數），預期 33／85（propose 時在 scratchpad 複本模擬為 31／80，當時 delta 為 4／9，之後加入核心套件一條）。若其他含 `dev-workflow` delta 的 change（目前有 `live-board-share`、`preflight-script`）先封存，基數以封存當時的實測為準。
   - 本 change 無新增翻譯用語，術語表不追加。
   - runbook「起點基線」回填 P0 合併後的數字（前端、後端、核心、`--list`、E2E 各 project），並更新「狀態快照」與「各棒紀錄」後 commit。

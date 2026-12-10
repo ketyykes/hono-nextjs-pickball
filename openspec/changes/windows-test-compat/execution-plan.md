@@ -17,6 +17,8 @@ subagents and assign models.
 | B | §3、§3b | 後端與核心套件 vitest 逾時上限（環境性紅燈的修正，非 TDD；§3b 為 apply 1.1 後經 coordinator 裁定納入） | 修改 `hono-pickball/vitest.config.ts`、`packages/pickball-core/vitest.config.ts` |
 | C | §4 | `.gitattributes` 與文件（不適用 TDD） | 新增 `.gitattributes`；修改 `CLAUDE.md`、`hono-pickball/CLAUDE.md`（只動 design D7 指定的兩處）；verify 第 1 輪 S4 後另加 `packages/pickball-core/CLAUDE.md`（D7 第 3 項） |
 
+| D | §4b（另含 4.4） | E2E 子程序的啟動方式（環境性紅燈的修正，非 TDD；5.8 gate 後經 coordinator 裁定納入）與文件 | 修改 `hono-pickball/scripts/seed-test-account.ts`、`nextjs-pickball/tests/e2e/helpers/test-account.ts`、`nextjs-pickball/tests/e2e/helpers/user-data.ts`（design D10）；root `CLAUDE.md` 第六點與 `packages/pickball-core/CLAUDE.md` 句尾（D7） |
+
 依序的理由：C 組的文件要引用 A 組的寫法與 B 組的取值。
 
 每組完成後跑 Stage 1 → Stage 2；三組都過後，由 Final Code Review 一次看完整個 diff。
@@ -28,7 +30,7 @@ subagents and assign models.
 其他約束：
 - **不用 git worktree**：在主 repo 的 `change/windows-test-compat` 分支進行（environment.md）。
 - **沒有 TDD 的 RED**（design D8）：A、B 組是「環境性紅燈的修正（非 TDD）」，C 組「不適用 TDD」。**不得偽造紅燈。**
-- **實作期間不執行 E2E**：任何角色都不跑 `playwright test`（`--list` 除外）。
+- **實作期間不執行 E2E**：任何角色都不跑 `playwright test`（`--list` 除外）。唯一例外是 tasks 4b.6 的兩個冒煙，由 leader 執行（coordinator 授權）。
 
 ## Per-task contract
 
@@ -143,6 +145,7 @@ n. 派出 subagent 之後，leader 不可結束回合。脈絡將盡時，就在
   - [ ] A：修改前、後單檔實跑紀錄齊全（前 `1 failed`、後 `1 passed`）；`git diff main -- nextjs-pickball/components/guide/client-data-imports.test.ts` 只有 design D1 的三處（匯入、新函式、兩個呼叫點）
   - [ ] B：修改前單檔實跑紀錄（照實）與修改後單檔 passed；`git diff main -- hono-pickball/vitest.config.ts` 只有 `testTimeout` 一行加兩行註解；test-plan「逾時上限只在設定層設定一次」的 `git grep` 恰一筆；§3b：修改後核心套件 13／36 全過，`git diff main -- packages/pickball-core/vitest.config.ts` 只有 `testTimeout` 一行加兩行註解，test-plan「核心套件的逾時上限只在設定層設定一次」的 `git grep` 恰一筆
   - [ ] C：`.gitattributes` 與 design D5 逐字相同、LF 結尾；renormalize 後 porcelain 恰為 `A  .gitattributes`；`git diff main -- CLAUDE.md hono-pickball/CLAUDE.md packages/pickball-core/CLAUDE.md` 只有 D7 指定的三處新增（第三處為 verify 第 1 輪 S4 納入）
+  - [ ] D：三處皆為 `execFileSync(process.execPath, …)`，`cwd` 為後端目錄、`stdio` 與錯誤處理不變；`git grep -n -E '"pnpm"|shell:|execSync\(' -- hono-pickball/scripts nextjs-pickball/tests/e2e/helpers` 無輸出；`package.json`、`playwright.config.ts`、spec 檔未改
   - [ ] tsc exit 0；前端改動檔 ESLint 0 errors；`--list` 為 1144／53
 
 ### Spec Reviewer（Stage 1）
@@ -155,6 +158,7 @@ n. 派出 subagent 之後，leader 不可結束回合。脈絡將盡時，就在
   - [ ] 標註誠實：沒有把修改前的失敗稱為 TDD 的 RED，沒有 mutation 偽造；B 組單檔未重現逾時時照實記錄
   - [ ] 沒有做 spec 沒要求的事：沒有改其他測試檔、沒有加 `hookTimeout`、沒有逐檔 `vi.setConfig`、沒有共用 helper、沒有改 git 設定、沒有改 `AGENTS.md` 或 README
   - [ ] A 組：期望值字面量、it 名稱、斷言不變
+  - [ ] D 組：三處的參數與 design D10 表逐項相同；delta MODIFIED「E2E 登入夾具」與主 spec 現行全文只差那一句；ADDED 子程序那一條與實作一致
   - [ ] C 組：三份 `CLAUDE.md`（第三份 `packages/pickball-core/CLAUDE.md` 為 verify 第 1 輪 S4 納入）的五點（第五點 `bad port` 為 5.3 後追加）與逾時規則逐點對照 delta「Windows 開發環境的注意事項記載於 CLAUDE.md」；數字（5.3 秒、約 6 分鐘、30 秒、12.9.1）與 design Context 一致；文件內的重新取出步驟與 5.6 實測的指令相同（5.6 在 C 組之後執行，Final Reviewer 複核）
 - **SHALL NOT**：評論命名與結構。
 
@@ -169,6 +173,7 @@ n. 派出 subagent 之後，leader 不可結束回合。脈絡將盡時，就在
   - [ ] B：`testTimeout` 位於 `test` 區塊（不是 `cloudflareTest()` 的選項），2 空白縮排、數字分隔底線；註解只寫原因，與 design D3 的兩行一致；§3b 的 `testTimeout` 位於核心 `test` 區塊、既有註解未動，註解與 design D3b 的兩行一致
   - [ ] C：`.gitattributes` 規則順序正確（`*` 在前、`binary` 在後，後者覆寫前者）；`binary` 巨集語意正確；沒有把 `svg`、`snap`、`sh` 誤標為 binary
   - [ ] C：文件的指令可直接複製執行，且只寫已驗證的事實
+  - [ ] D：命令注入面——SQL、路徑只出現在參數陣列，沒有任何字串交給 shell；錯誤訊息不洩漏測試帳號 email、密碼或 SQL（`user-data.ts` 的 catch 不帶指令全文；`test-account.ts` 的錯誤僅含路徑）；Windows 與 macOS 上 `process.execPath` 與進入點路徑的解析正確
 - **SHALL NOT**：重新爭論 design 已定的取捨（30 秒、不設 `hookTimeout`、不抽共用 helper、不處理 D2 排除項、binary 清單）。風格分歧時，既有 codebase 風格勝出。
 
 ### Final Code Reviewer
@@ -176,10 +181,10 @@ n. 派出 subagent 之後，leader 不可結束回合。脈絡將盡時，就在
 - **default_model**: `opus`（`effort: high`）
 - **when**：§2～§4 勾完、5.1～5.6 指令驗收完成後一次。
 - **review checklist**：
-  - [ ] `git diff main...HEAD --stat` ⊆ proposal Impact 的 7 檔加本 change 的 openspec 目錄；主 spec、schemas、`docs/`、runbook、lockfile、`package.json`、其他 vitest／playwright 設定、`AGENTS.md`、README、產品程式碼都沒有改動
+  - [ ] `git diff main...HEAD --stat` ⊆ proposal Impact 的 10 檔加本 change 的 openspec 目錄；主 spec、schemas、`docs/`、runbook、lockfile、`package.json`、其他 vitest／playwright 設定、`AGENTS.md`、README、產品程式碼都沒有改動
   - [ ] 三組彼此一致：`CLAUDE.md` 描述的寫法（`split(sep).join("/")`）、數值（30 秒，後端與核心）與重新取出步驟，分別與 A 組實作、B 組兩個設定、5.6 實測指令相同
   - [ ] 5.2～5.4 的數字：前端 259／1620 全過、後端兩次 29／244 全過、核心 13／36；`--list` 1144／53
-  - [ ] delta spec 與實作一致；五條 ADDED 本文 ≤ 500 字；tasks 的「環境性紅燈的修正（非 TDD）」「不適用 TDD」標註與紀錄一致，沒有 RED／GREEN 的 TDD 宣稱
+  - [ ] delta spec 與實作一致；ADDED 六條本文皆 ≤ 500 字（MODIFIED「E2E 登入夾具」除外，design D9）；MODIFIED 與主 spec 只差一句；tasks 的「環境性紅燈的修正（非 TDD）」「不適用 TDD」標註與紀錄一致，沒有 RED／GREEN 的 TDD 宣稱
 - **SHALL NOT**：重審單一 task 細節。
 
 ## Escalation
