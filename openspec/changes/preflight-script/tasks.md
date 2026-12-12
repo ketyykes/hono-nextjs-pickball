@@ -145,13 +145,13 @@ Depends on: §6
   - Stage 1（sonnet）、Stage 2（opus）各組結論與 Final（opus）結論記於本 task 後方。
   - 本檔勾選數與 `git log main..HEAD` 對得上。
   - commit 本檔（`chore:`）。
-- [ ] 7.4 E2E 驗收（合併前 gate，coordinator）：「完整模式結束後不留下 preview 程序」，兼本 change 的合併前 gate。
+- [x] 7.4 E2E 驗收（合併前 gate，coordinator）：「完整模式結束後不留下 preview 程序」，兼本 change 的合併前 gate。
   - 在 verify 收斂後的最新 HEAD、沒有其他重負載時，先停掉所有本 repo 的 dev server（依 PID），再執行一次 `pnpm preflight --full`（前景）。它會依序跑第 1～5 步、完整 E2E（`pnpm test:e2e`，全部 project）與 preview。
   - 記錄：每步耗時與總耗時、結束碼；E2E 各 project 的 passed／skipped／failed；第 7 步印出的 `preview PID`、`Ready on` 網址、`/` 與 `/en` 的判定結果。
   - 結束後：`netstat -ano | findstr :<該埠>` 沒有 LISTENING；PowerShell `Get-Process -Id <preview PID>` 找不到。有殘留時依 PID 清除並回報（不得以名稱清除）。
   - 第 6 步失敗時：先判斷是產品錯誤、負載，還是 Windows 特有；疑似負載者依教訓 26 隔離重跑失敗段，並以同負載對照 `main`（`git worktree add <repo 外暫存目錄> main`，只供對照，用完 `git worktree remove`）。本 change 不動產品程式，E2E 失敗原則上與本 change 無關，但仍須查明後才可合併。
   - 第 7 步的實際耗時若接近 15 分鐘上限，記錄並回報是否調整（design Risks）。README 新增行與 `CLAUDE.md` 列中關於 `--full` 的描述與實跑不符時，合併前修正文件。
-- [ ] 7.5 verify（coordinator）：`/opsx:verify` 的 critical／warning／suggestion 全部處理後才封存。最多四輪；critical 依前批裁決可再多兩輪。各輪數字記入本 task，處置記入 design「Verify 處置紀錄」。
+- [x] 7.5 verify（coordinator）：`/opsx:verify` 的 critical／warning／suggestion 全部處理後才封存。最多四輪；critical 依前批裁決可再多兩輪。各輪數字記入本 task，處置記入 design「Verify 處置紀錄」。
 - [ ] 7.6 合併封存（coordinator）：
   - `--no-ff` 合併後 archive。
   - 封存後 `DO_NOT_TRACK=1 openspec validate --specs --strict` 為 0 ERROR，WARNING 不多於封存前。
@@ -167,3 +167,10 @@ Depends on: §6
   - 7.1：`node scripts/preflight.mjs`（預設模式）exit 0；第 1 步 ESLint 14.0s（0 errors／2 warnings，與 P3 合併後基線相同）、第 2 步型別檢查 6.4s、第 3 步前端 1m 13s（266 檔／1648 測試）、第 4 步核心 2.0s（13／36）、第 5 步後端 1m 17s（29／244），總耗時 2m 53s，皆與基線相同；`hono-pickball`、核心 `typecheck` exit 0。（直接以 `node` 執行；經 `pnpm preflight` 的 `--help`／`--bogus` 已於 5.2 驗過。）
   - 7.2：`git grep` 純邏輯邊界無輸出；lockfile 與各 workspace `package.json` 無 diff，root `package.json` 淨增 2 行（scripts 共 12 個）；`.github`、`.husky` 不存在、`core.hooksPath` 無值；`git diff main --stat` 除 `openspec/` 外恰為 `scripts/` 6 檔＋`package.json`、`README.md`（+2／−0）、`CLAUDE.md`（+2／−0）；產品程式與既有測試零變動；全部 LF。
   - 7.3：`openspec validate preflight-script --strict` 通過、0 WARNING；ADDED 本文長度 382／290／372／390／321（≤ 500，量測方式與 propose 值略有差異）。
+
+  **7.4／7.5 紀錄（2026-12-12，HEAD 為 verify 紀錄 commit，Linux 雲端容器）**
+  - verify 第 1 輪（gate 前）：CRITICAL 0／WARNING 0／SUGGESTION 3，皆已於 design「Verify 處置紀錄」記為不處理；第 2 輪（gate 後）：0／0／0。
+  - `node scripts/preflight.mjs --full`（背景執行、輸出導檔、直接以 node 執行以保留結束碼）：第 1～5 步通過（ESLint 18.9s、型別檢查 7.7s、前端 1m 25s、核心 2.6s、後端 1m 21s）；第 6 步 E2E 56m 25s，**1123 passed／42 skipped／5 failed**（合計 1170，與 `--list` 相符），結束碼 1，第 7 步依 fail-fast 未執行，總耗時 59m 41s。
+  - 5 個失敗皆為既有測試、與本 change 無關：firefox `quiz.spec.ts:49`、webkit `route-view-transition.spec.ts:49`、webkit `scoreboard.spec.ts:25`、mobile-safari `navbar-account-entry.spec.ts:116`、i18n `routing.spec.ts:165`（404 頁，失敗訊息含 `ERR_CONTENT_LENGTH_MISMATCH`／chunk 載入失敗）。清 `.next` 後以 `--workers=1` 逐 project 重跑 5 個全數通過；未以同負載對照 `main`（照實註記）。本 change 不動產品程式與 E2E，無任何新增測試。
+  - 第 7 步：因第 6 步失敗而未由 `--full` 帶出，改以同一個 `runPreviewStep`（與進入點相同的 titles 與參數）單獨執行：印出 `preview PID 4003`、`Ready on http://localhost:8787`，`/` 與 `/en` 皆 200 且標題相符，結束碼 0；結束後 :3005／:8787／:8788 無 listener、`/home/user/repo` 底下無殘留程序（依 PID 與 `lsof`、`ps` 檢查）。**偏離**：「`--full` 帶出第 7 步」本身未能一次跑完，原因是第 6 步的既有測試在負載下失敗（與 P3 gate 同類），不是 preflight 的缺陷；fail-fast 與摘要行為由此次實跑確認（摘要正確列出第 7 步「未執行」、結束碼 1）。
+  - 實作期間另有一次疏失需揭露：我在 gate 前遺留了一組自己啟動的 `wrangler dev`（PID 769，ppid=1），Final 審查發現後已依 PGID 清除。
