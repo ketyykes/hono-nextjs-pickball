@@ -132,7 +132,7 @@ describe("參賽者頁的接龍點名", () => {
 		for (const name of ["A", "B", "C", "D", "新人"]) {
 			expect(screen.getByText(name)).not.toBeNull();
 		}
-		expect(screen.getByText("共 5 位參賽者")).not.toBeNull();
+		expect(screen.getByText(zhTW.players.page.count.replace("{count}", "5"))).not.toBeNull();
 	});
 
 	it("名單為空時仍可點名並新增所有名字", async () => {
@@ -208,6 +208,6 @@ describe("參賽者頁的接龍點名", () => {
 		// 名單等於第二次 GET：有另一台新增的人，點名新增的人不在
 		await waitFor(() => expect(screen.queryByText("雲端另一台新增")).not.toBeNull());
 		expect(screen.queryByText("新人")).toBeNull();
-		expect(screen.getByText("共 4 位參賽者")).not.toBeNull();
+		expect(screen.getByText(zhTW.players.page.count.replace("{count}", "4"))).not.toBeNull();
 	});
 });

@@ -166,7 +166,7 @@ X1（逐行模式）～X7 的原因皆為 `rollCall.reasonNotName`（參數 `max
 - **分類**（`previewRollCall(roster, parsed)`）：
   - **到場**：恰有一位名單成員與姓名完全相同。原為暫停者標記 `restoring: true`。依接龍順序排列，帶同行者數。
   - **未到**：出場中、沒有任何姓名完全相同、也不在「需要確認」的名單成員，依名單順序排列。已暫停且未列在接龍上者不列入任何一類（本來就不出場，點名不改他）。
-  - **新名字**：沒有任何名單成員完全相同的姓名，依接龍順序排列。預設勾選；若有「寫法相近」的名單成員則預設**不**勾選，並帶 `similarTo`（第一位相近者的名字）。
+  - **新名字**：沒有任何名單成員完全相同的姓名，依接龍順序排列。預設勾選；若有「寫法相近」的名單成員（與任一名單成員寬鬆鍵相同，含已完全相符者；apply 修正，見偏離紀錄）則預設**不**勾選，並帶 `similarTo`（第一位相近者的名字）。
   - **需要確認**：
     - `sameName`：姓名與兩位以上名單成員完全相同（CSV 匯入允許同名，Context #9）。這些成員不列為到場或未到，狀態不變。
     - `similar`：某個新名字與某位名單成員的「寬鬆鍵」相同，且該成員沒有被任何姓名完全相符。寬鬆鍵＝`name.normalize("NFKC").toLowerCase()` 再移除所有空白。這位成員不列為未到，狀態不變。
@@ -213,7 +213,7 @@ X1（逐行模式）～X7 的原因皆為 `rollCall.reasonNotName`（參數 `max
   - `updates` 依名單順序：到場且 `restoring` 者 `{ isActive: true, restCount }`；`pauseAbsent` 為真時未到者 `{ isActive: false }`（不帶 `restCount`，即不變）。
   - `additions` 依接龍順序：`addNames` 內的新名字 `{ name, gender: "other", rating: 3 }`，不帶顏色。
 - **休息次數基準**（與 P5 的關係）：
-  - 一次點名視為**同時發生**。恢復出場者的 `restCount` 為 `restCountOnJoin(stable, id, 本人值)`，`stable`＝點名前出場中、且點名後仍出場的參賽者（到場的出場中者；`pauseAbsent` 為假時再加上未到者）。`stable` 不含本人，所以結果是 `max(本人, stable 的最小值)`，`stable` 為空時保留本人的值。
+  - 一次點名視為**同時發生**。恢復出場者的 `restCount` 為 `restCountOnJoin(stable, id, 本人值)`，`stable`＝點名前出場中、且點名後仍出場的參賽者（到場的出場中者、需要確認而狀態不變的出場中者；`pauseAbsent` 為假時再加上未到者）。`stable` 不含本人，所以結果是 `max(本人, stable 的最小值)`，`stable` 為空時保留本人的值。
   - 新名字由頁面在**套用完所有 `updates` 之後**依序呼叫 `addPlayer`。P5 的 `addPlayer` 取當下出場中者的最小值，而新增者拿到的正是那個最小值，所以多位新名字彼此不影響。
   - 因此結果**不依接龍中的名字順序**（以 `rollCallChanges` 的輸出相等驗證）。
 - **與逐一套用 P5 的差異**（寫明以免誤以為不一致）：若改成逐一按「恢復出場」「設為暫停」，結果會依按的順序而不同。以 D3 之外的例子 A(出場 4)、B(出場 6)、C(出場 2，未到)、D(暫停 1，到場) 為例：先恢復 D 再暫停 C → D 取 min(A,B,C)=2；先暫停 C 再恢復 D → D 取 4。本 change 定義為後者（以點名後的在場者為準），因為 C 已經不在場，不該拉低 D 的起點。另一個差異是 `stable` 為空時：逐一恢復 D(1)、E(5) 會讓後恢復者取到先恢復者的值；本 change 讓兩人都保留本人的值。
@@ -287,9 +287,9 @@ X1（逐行模式）～X7 的原因皆為 `rollCall.reasonNotName`（參數 `max
   4. 需要確認：`uncertainHeading`，每項以 `uncertainSameName` 或 `uncertainSimilar` 顯示。
   5. 說明列：同行者（`companions`，合計 > 0 時）、空號（`emptySlots`，> 0 時）、重複（`duplicatesHeading`＋名字清單）。
   6. 未採用的行：`<details>`，`<summary>` 為 `ignoredHeading`，每行以 `ignoredLine` 顯示行號、原文與原因。
-  7. 沒有任何變更時顯示 `noChanges`。
+  7. 沒有任何變更時顯示 `noChanges`（確認鈕停用與顯示此說明是分開判定，見偏離紀錄）。
   8. 按鈕：「確認點名」（沒有變更時停用）、「返回修改」（回到輸入且保留文字）、「取消」。
-- **確認**：以**預覽當下**的結果與目前的勾選、開關呼叫 `rollCallChanges`，交給 `onApply`，關閉對話框並清空狀態。
+- **確認**：分類取**預覽當下**的結果；休息次數基準以確認當下的名單計算（apply 修正，見偏離紀錄）；與目前的勾選、開關呼叫 `rollCallChanges`，交給 `onApply`，關閉對話框並清空狀態。
 - **取消、關閉（含 Esc 與遮罩）**：清空狀態、不呼叫 `onApply`。
 - 每個區塊以 `section`＋`h3` 標示，`aria-labelledby` 以 `useId` 產生；清單項目 `break-words`，避免長名字在手機上溢出。對話框內容可捲動（`max-h` 搭配 `overflow-y-auto`），按鈕在手機寬度下仍可點。
 
@@ -328,7 +328,7 @@ X1（逐行模式）～X7 的原因皆為 `rollCall.reasonNotName`（參數 `max
 | task | 測試 | 預期紅燈 |
 |---|---|---|
 | 2.1 | `lib/matchmaker/roll-call.test.ts`（12 it） | suite 因 `./roll-call` 模組解析失敗（0 個 it 執行）。tsc 有 TS2307 |
-| 3.1 | `lib/matchmaker/roll-call.preview.test.ts`（13 it） | 13 failed（`previewRollCall`／`rollCallChanges` 不是函式）。tsc 有 TS2305 |
+| 3.1 | `lib/matchmaker/roll-call.preview.test.ts`（13 it；apply 後為 16） | 13 failed（`previewRollCall`／`rollCallChanges` 不是函式）。tsc 有 TS2305 |
 | 4.1 | `components/matchmaker/RollCallDialog.test.tsx`（5 it）、`RollCallDialog.en.test.tsx`（1 it） | 兩個 suite 因 `./RollCallDialog` 模組解析失敗。tsc 有 TS2307 與新翻譯 key 的 TS2339 |
 | 5.1 | `app/[locale]/matchmaker/players/page.roll-call.test.tsx`（4 it） | 4 failed（找不到「貼上接龍點名」按鈕）。tsc exit 0 |
 
@@ -412,7 +412,7 @@ X1（逐行模式）～X7 的原因皆為 `rollCall.reasonNotName`（參數 `max
 
 以 apply 1.1 實測值為底數（propose 時未跑測試；底數由 leader 於 apply 前重算並回填 environment.md）：
 
-- 前端單元測試：**＋5 檔、＋35 it**（`roll-call.test.ts` 12、`roll-call.preview.test.ts` 13、`RollCallDialog.test.tsx` 5、`RollCallDialog.en.test.tsx` 1、`page.roll-call.test.tsx` 4）。後端與核心不變。
+- 前端單元測試：**＋5 檔、＋35 it（apply 後實際 ＋6、＋39，見 tasks apply 紀錄）**（`roll-call.test.ts` 12、`roll-call.preview.test.ts` 13、`RollCallDialog.test.tsx` 5、`RollCallDialog.en.test.tsx` 1、`page.roll-call.test.tsx` 4）。後端與核心不變。
 - E2E：**＋3 檔、`--list` ＋7**（`specs/roll-call.spec.ts` 1 test × 5 個瀏覽器 project、`user-data/roll-call-sync.spec.ts` 1、`i18n/roll-call.spec.ts` 1）。以 runbook 起點 1144／53 為參考，實際底數為 P0、P2～P5 合併後的值。
 - delta：ADDED 6 條 Requirement、38 個 Scenario；本文最長 458 字（≤ 500）。
 
@@ -442,7 +442,7 @@ X1（逐行模式）～X7 的原因皆為 `rollCall.reasonNotName`（參數 `max
 
 ## apply 偏離紀錄
 
-- **D4 與 delta spec 矛盾的裁定**：design D4 寫「相近者的成員沒有被任何姓名完全相符」才列需要確認；delta spec 本文寫「新名字與名單某人只差在 NFKC、大小寫或空白時，該新名字預設不勾選」，沒有排除已相符者。以 delta spec 為準：新名字與任一成員寬鬆鍵相同即預設不勾選並帶 `similarTo`，避免接龍同時寫 `Amy`、`amy` 時產生重複參賽者；「需要確認」清單仍只列尚未被完全相符的成員。
+- **D4 與 delta spec 矛盾的裁定**：design D4 寫「相近者的成員沒有被任何姓名完全相符」才列需要確認；delta spec 本文寫「新名字與名單某人只差在 NFKC、大小寫或空白時，該新名字預設不勾選」，沒有排除已相符者。勾選規則依 delta、需要確認規則依 D4，並已把兩者寫回 delta 本文（verify 後修正）：新名字與任一成員寬鬆鍵相同即預設不勾選並帶 `similarTo`，避免接龍同時寫 `Amy`、`amy` 時產生重複參賽者；「需要確認」清單仍只列尚未被完全相符的成員。
 - **D6 的 `stable`**：實作為「點名前出場中、點名後仍出場者」，含需要確認而狀態不變的出場中者（design 括號字面較窄）。依 delta spec 主定義，也使恢復出場者與 `addPlayer`（P5 取全部出場中者最小值）的基準一致；已以 regression guard 固定。
 - **相近項目合併**：同名的多位成員遇到寫法相近的名字時，`uncertain` 的 similar 項依 name＋pasted 合併成一筆（避免重複顯示與重複 React key）。
 - **確認鈕與 `noChanges` 說明分開判定**：使用者手動取消全部勾選且關閉暫停開關時，確認鈕停用但不顯示「名單已與接龍一致」。

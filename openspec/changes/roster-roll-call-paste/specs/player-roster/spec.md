@@ -96,7 +96,7 @@
 
 `previewRollCall(roster, parsed)` SHALL 為純函式，把姓名分為：到場（標記原為暫停者「恢復出場」）、未列在接龍上的出場中參賽者、名單上沒有的新名字、需要確認。
 
-比對 MUST 與既有姓名規則一致：`trim` 後完全相同才算同一人，大小寫、全形半形與中間空白不同即為不同人。名單上同名多人時 SHALL NOT 自動判定；新名字與名單某人只差在 NFKC、大小寫或空白時，該新名字預設不勾選、名單上那位列入需要確認。列入需要確認者 MUST NOT 列為到場或未到。已暫停且未列在接龍上者不列入任何一類。
+比對 MUST 與既有姓名規則一致：`trim` 後完全相同才算同一人，大小寫、全形半形與中間空白不同即為不同人。名單上同名多人時 SHALL NOT 自動判定；新名字與名單某人只差在 NFKC、大小寫或空白時，該新名字預設不勾選；名單上那位若未被任何姓名完全相符，列入需要確認（已完全相符者仍為到場，不列入需要確認）。列入需要確認者 MUST NOT 列為到場或未到。已暫停且未列在接龍上者不列入任何一類。
 
 #### Scenario: 完全相符者列為到場
 
@@ -132,6 +132,13 @@
 - **WHEN** 呼叫 `previewRollCall`
 - **THEN** 需要確認含 `{ kind: "similar", name: "Bob", pasted: "bob" }`；p8 不在未到；新名字 `bob` 預設不勾選
 - **驗收**：`nextjs-pickball/lib/matchmaker/roll-call.preview.test.ts`，it 名稱「只是寫法相近時列入需要確認，新名字預設不勾選」
+
+#### Scenario: 接龍同時有完全相符與寫法相近的名字時，相近的新名字不勾選
+
+- **GIVEN** 名單有 `Amy`（出場中），接龍有 `1. Amy`、`2. amy`
+- **WHEN** 呼叫 `previewRollCall`
+- **THEN** `Amy` 為到場、不在需要確認；新名字 `amy` 預設不勾選並帶 `similarTo`（`Amy`），不會新增重複的參賽者
+- **驗收**：`nextjs-pickball/lib/matchmaker/roll-call.preview.test.ts`，it 名稱「接龍同時有完全相符與寫法相近的名字時，相近的新名字預設不勾選」
 
 #### Scenario: 預覽帶出同行者、空號、重複與未採用的行
 

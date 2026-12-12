@@ -47,9 +47,9 @@ cd C:/Users/user/Desktop/project/hono-nextjs-pickball && pnpm --filter ./nextjs-
     - `DO_NOT_TRACK=1 openspec validate roster-roll-call-paste --strict`：valid
     - delta 六條 ADDED 本文長度 348／272／458／319／312／109（皆 ≤ 500）；38 個 Scenario 標題與主 spec 全部 capability、P5 `session-rest-baseline` 的 delta 皆不重名
   - 引用的基線（未於 propose 重跑）：runbook 起點 `main@3ce367f0` 的 `--list` **1144 tests in 53 files**、前端 259 檔／1620 測試；P0、P2～P5 合併後會增加，以 1.1 實測為準
-  - apply 1.1 實測：（待回填）
-- **完成後預期值**（供 §7 對照，皆相對 1.1 實測）：前端 **檔數＋5、測試數＋35**；後端、核心與 1.1 相同；`--list` **總數＋7、檔數＋3**（以 1144／53 為底即 1151／56；實際底數由 1.1 回填）；lint errors／warnings 與 1.1 相同；`validate --specs --strict` 封存後 ERROR 0、WARNING 不多於封存前
-- **Initial commit hash**：（待 coordinator 建立分支後由 leader 於 1.1 回填完整 SHA；預期為本 change artifact commit 進 `main` 後、且 P0、P5 已合併封存的 HEAD）
+  - apply 1.1 實測：見本檔末「1.1／1.2 實測紀錄」（基線沿用 P5 實測，起點 `6d65e54580cea3c3d63522b80a28682bb4540e29`）
+- **完成後預期值**（供 §7 對照，皆相對 1.1 實測）：前端 **檔數＋6、測試數＋39**；後端、核心與 1.1 相同；`--list` **總數＋7、檔數＋3**（以 1144／53 為底即 1151／56；實際底數由 1.1 回填）；lint errors／warnings 與 1.1 相同；`validate --specs --strict` 封存後 ERROR 0、WARNING 不多於封存前
+- **Initial commit hash**：`6d65e54580cea3c3d63522b80a28682bb4540e29`（P5 封存後的 main）
 - **Worktree path** (absolute): `C:/Users/user/Desktop/project/hono-nextjs-pickball`（主 repo，非 linked worktree）
 
 ## Teardown
@@ -80,5 +80,5 @@ cd C:/Users/user/Desktop/project/hono-nextjs-pickball && git branch -d change/ro
 ## 1.1／1.2 實測紀錄（apply 起點）
 
 - 分支 `change/roster-roll-call-paste`，起點為 P5 封存後的 `main@6d65e545`；`git status --porcelain` 為空。容器 `git config core.autocrlf` 未設定（`.gitattributes` 強制 LF，不更動設定）。
-- 基線沿用 P5 合併前最後一次完整實測（P5 之後 main 只有 openspec／docs 變動，無程式碼改動）：核心 15 檔／43、前端 275 檔／1667、後端 30 檔／250；lint 0 errors／2 warnings；`playwright test --list` 1187 tests／59 files。換算完成後預期值：前端 280 檔／1702、`--list` 1194／62。
+- 基線沿用 P5 合併前最後一次完整實測（P5 之後 main 只有 openspec／docs 變動，無程式碼改動）：核心 15 檔／43、前端 275 檔／1667、後端 30 檔／250；lint 0 errors／2 warnings；`playwright test --list` 1187 tests／59 files。換算完成後預期值：前端 281 檔／1706、`--list` 1194／62。
 - 1.2：P5 已封存（`archive/2026-12-12-session-rest-baseline`）、主 spec 含 P5 新 Requirement；`restCountOnJoin(players, selfId, ownRestCount)` 與 `addPlayer`／`updatePlayer` 介面與 design 一致；`8b244fc9..main` 未動 design 所列的七個檔案；`players.rollCall` 兩個翻譯檔都不存在、`components/ui/` 無 checkbox；`MAX_PLAYERS_PER_IMPORT` 為 500；`validate --strict` valid；delta 標題與主 spec 無重名；design Q1、Q2 已有 coordinator 裁定。

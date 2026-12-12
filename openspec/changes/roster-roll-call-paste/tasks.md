@@ -21,10 +21,10 @@
 
 ## 1. 對齊與查證（leader，不寫程式碼）
 
-- [ ] 1.1 驗收（指令）：確認分支為 `change/roster-roll-call-paste`、`git status --porcelain` 為空、`git config core.autocrlf` 為 `false`；`pnpm install` 後 porcelain 仍為空；
+- [x] 1.1 驗收（指令）：確認分支為 `change/roster-roll-call-paste`、`git status --porcelain` 為空、`git config core.autocrlf` 為 `false`；`pnpm install` 後 porcelain 仍為空；
   依序（一次一個、前景）跑 `pnpm test`（記錄前端／後端／核心三組檔數與測試數、失敗數）、`pnpm -r exec tsc --noEmit`、`pnpm --filter ./packages/pickball-core typecheck`、`pnpm --filter ./hono-pickball typecheck`、`pnpm lint`（errors／warnings）、`pnpm --filter ./nextjs-pickball exec playwright test --list`（總數、檔數與各 project 數量）；
   回填 environment.md「Verification」（含 `git rev-parse HEAD` 的完整 SHA、分支起點，以及「完成後預期值」換算成實際數字）並 commit（`chore:`）
-- [ ] 1.2 驗收（指令）：**對齊 P5 合併後的 main 並重新查證**——
+- [x] 1.2 驗收（指令）：**對齊 P5 合併後的 main 並重新查證**——
   ① **P5 已合併並封存**：`openspec/changes/session-rest-baseline/` 不存在、`openspec/changes/archive/` 有其封存目錄；`openspec/specs/player-roster/spec.md` 含「新增參賽者時休息次數取出場中參賽者的最小值」；
   ② **P5 介面**：`packages/pickball-core/src/matchmaker/rest-baseline.ts` 匯出 `restCountOnJoin(players, selfId, ownRestCount)`，語意為「排除 `selfId` 與暫停者後的最小 `restCount`；無則回 `ownRestCount`，否則 `max(ownRestCount, 最小值)`」（讀實作與其測試確認）；`nextjs-pickball/lib/matchmaker/roster.ts` 的 `addPlayer` 以 `restCountOnJoin(roster, context.id, 0)` 起算、`updatePlayer` 仍為覆寫語意且接受 `isActive`、`restCount`；
   ③ `git log --oneline 8b244fc9..main` 若有新 commit（預期至少有 P0、P2～P5 的合併與封存），以 `git diff 8b244fc9 main --stat` 確認除 ② 所述 P5 改動外，未動 `nextjs-pickball/app/[locale]/matchmaker/players/page.tsx`、`nextjs-pickball/hooks/useRosterStore.ts`、`nextjs-pickball/hooks/useRemoteRosterStore.ts`、`nextjs-pickball/components/matchmaker/PlayerForm.tsx`、`nextjs-pickball/components/ui/dialog.tsx`、`packages/pickball-core/src/api/players.ts`、`nextjs-pickball/i18n/hardcodedHan.test.ts`；有其他改動就停下回報 coordinator；
@@ -98,9 +98,9 @@ Depends on: §5
 Depends on: §6
 
 - [ ] 7.1 驗收（指令）：`pnpm -r exec tsc --noEmit`、核心與後端 `typecheck` 皆 exit 0；`pnpm lint` errors／warnings 與 1.1 相同
-- [ ] 7.2 驗收（指令）：`pnpm test` 三個 workspace；前端檔數為 1.1 **＋5**、測試數為 1.1 **＋35**，失敗清單與 1.1 相同（不得新增失敗），後端與核心與 1.1 **完全相同**（regression guard：`messages/messages.test.ts`、`i18n/hardcodedHan.test.ts`、`i18n/hardcoded-han-final.test.ts`、`i18n/client-namespaces.test.ts`、`hooks/useRosterStore.test.tsx`、`components/matchmaker/RemoteStatsContent.test.tsx` 皆在其中且綠）
-- [ ] 7.3 驗收（指令）：test-plan「指令驗收」表逐列執行並記錄（既有測試檔零修改；後端、核心、`i18n`、`hooks`、`roster.ts`、設定、主 spec、lockfile 零修改；`players.rollCall` 兩檔各 30 個 key；寫死漢字與 `messages` 守門全綠；`--list` 為 1.1 實測值 +7／+3；E2E 新檔不含寫死介面文案）；另以 `git diff main --stat -- nextjs-pickball` 確認恰為 proposal Impact 的檔案（新增 10、修改 3）
-- [ ] 7.4 驗收（指令）：`DO_NOT_TRACK=1 openspec validate roster-roll-call-paste --strict` 通過；以 `DO_NOT_TRACK=1 openspec show roster-roll-call-paste --json --deltas-only` 量測六條 ADDED 本文皆 ≤ 500（propose 值 348／272／458／319／312／109）；test-plan「delta 驗收錨點」38 個名稱以 `git grep -cF` 在對應測試檔各恰 1 次；
+- [ ] 7.2 驗收（指令）：`pnpm test` 三個 workspace；前端檔數為 1.1 **＋6**、測試數為 1.1 **＋39**，失敗清單與 1.1 相同（不得新增失敗），後端與核心與 1.1 **完全相同**（regression guard：`messages/messages.test.ts`、`i18n/hardcodedHan.test.ts`、`i18n/hardcoded-han-final.test.ts`、`i18n/client-namespaces.test.ts`、`hooks/useRosterStore.test.tsx`、`components/matchmaker/RemoteStatsContent.test.tsx` 皆在其中且綠）
+- [ ] 7.3 驗收（指令）：test-plan「指令驗收」表逐列執行並記錄（既有測試檔零修改；後端、核心、`i18n`、`hooks`、`roster.ts`、設定、主 spec、lockfile 零修改；`players.rollCall` 兩檔各 30 個 key；寫死漢字與 `messages` 守門全綠；`--list` 為 1.1 實測值 +7／+3；E2E 新檔不含寫死介面文案）；另以 `git diff main --stat -- nextjs-pickball` 確認恰為 proposal Impact 的檔案（新增 11、修改 3）
+- [ ] 7.4 驗收（指令）：`DO_NOT_TRACK=1 openspec validate roster-roll-call-paste --strict` 通過；以 `DO_NOT_TRACK=1 openspec show roster-roll-call-paste --json --deltas-only` 量測六條 ADDED 本文皆 ≤ 500（propose 值 348／272／458／319／312／109）；test-plan「delta 驗收錨點」39 個名稱以 `git grep -cF` 在對應測試檔各恰 1 次；
   Stage 1（sonnet）、Stage 2（opus）各組結論與 Final（opus）結論記於本 task 後方；本檔勾選數與 `git log main..HEAD` 對得上；commit 本檔（`chore:`）
 
 ## 8. 合併前 gate 與封存（coordinator）
