@@ -179,6 +179,24 @@ describe("rollCallChanges", () => {
 		expect(changes).toEqual(EXPECTED_REST_CHANGES);
 	});
 
+	// regression guard：stable 本來就含需要確認而狀態不變的出場中者，此 it 固定該行為，不是紅燈。
+	it("需要確認且原本出場中的成員仍計入持續出場者", () => {
+		const roster = [
+			makePlayer("z1", "Z", { restCount: 0 }),
+			makePlayer("z2", "Z", { restCount: 0 }),
+			makePlayer("a", "A", { restCount: 5 }),
+			makePlayer("d", "D", { isActive: false, restCount: 1 }),
+		];
+		const preview = previewOf(roster, "1. Z\n2. A\n3. D");
+
+		expect(preview.uncertain).toEqual([{ kind: "sameName", name: "Z", count: 2 }]);
+
+		const changes = rollCallChanges(roster, preview, { pauseAbsent: true, addNames: [] });
+
+		// 若 z1、z2 不計入基準，持續出場者只剩 A（5），D 會被抬到 5
+		expect(changes.updates).toEqual([{ id: "d", patch: { isActive: true, restCount: 1 } }]);
+	});
+
 	it("名字順序不同時點名的變更完全相同", () => {
 		const roster = restRoster();
 
