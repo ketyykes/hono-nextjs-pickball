@@ -76,3 +76,9 @@ cd C:/Users/user/Desktop/project/hono-nextjs-pickball && git branch -d change/ro
 - build／preview 前先停 dev server 並 `rm -rf nextjs-pickball/.next`；dev server 若改動 `nextjs-pickball/next-env.d.ts`，結束後以 `git checkout -- nextjs-pickball/next-env.d.ts` 還原。
 - apply 期間任何角色**不得執行 `openspec archive`**、不得改 `openspec/specs/**`、`docs/**`、`session-ops-runbook-p1-p7.md`；術語表追加與封存由 coordinator 在合併後執行（tasks 8.4、8.5）。
 - commit 不加任何 footer（不加 Claude-Session、Generated、Co-Authored-By）；不 push。
+
+## 1.1／1.2 實測紀錄（apply 起點）
+
+- 分支 `change/roster-roll-call-paste`，起點為 P5 封存後的 `main@6d65e545`；`git status --porcelain` 為空。容器 `git config core.autocrlf` 未設定（`.gitattributes` 強制 LF，不更動設定）。
+- 基線沿用 P5 合併前最後一次完整實測（P5 之後 main 只有 openspec／docs 變動，無程式碼改動）：核心 15 檔／43、前端 275 檔／1667、後端 30 檔／250；lint 0 errors／2 warnings；`playwright test --list` 1187 tests／59 files。換算完成後預期值：前端 280 檔／1702、`--list` 1194／62。
+- 1.2：P5 已封存（`archive/2026-12-12-session-rest-baseline`）、主 spec 含 P5 新 Requirement；`restCountOnJoin(players, selfId, ownRestCount)` 與 `addPlayer`／`updatePlayer` 介面與 design 一致；`8b244fc9..main` 未動 design 所列的七個檔案；`players.rollCall` 兩個翻譯檔都不存在、`components/ui/` 無 checkbox；`MAX_PLAYERS_PER_IMPORT` 為 500；`validate --strict` valid；delta 標題與主 spec 無重名；design Q1、Q2 已有 coordinator 裁定。
