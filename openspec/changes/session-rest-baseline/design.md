@@ -330,3 +330,10 @@ E2E（§8）在實作期間只撰寫、不執行。文件（§9）不適用 TDD�
 - **Q2（需使用者確認）CSV 匯入是否套用基準**：本 design 判定 CSV 屬於「新增」而套用（D3），與 coordinator 傾向的「匯入一律保留原值」不同。若改為不套用，需在 `applyRosterImport` 繞過基準，並刪除 delta 的「CSV 匯入的新參賽者…」Scenario 與對應 it。
 - **Q3（可延後）休息次數的呈現**：基準值會出現在休息名單的「休息 N 次」。若要改稱「休息額度」或隱藏數字，屬於另一個文案 change。
 - **Q4（可延後）同分時比強度的 tie-break**：使用者已裁決不改。模擬顯示同次數時強度高者先上，低強度新人在基準規則下仍可能多等 1～3 輪（情境② R=2.2 的列），記錄供日後參考。
+
+### apply 1.2 查證結果（2026-12-12，分支起點 `main@361cbbd4`）
+
+- ① `git diff f517fda4 main --stat` 對 proposal Impact 所列產品檔與四份主 spec（`player-roster`、`round-lifecycle`、`match-stage`、`user-data-sync`）無輸出；`packages`、`hono-pickball` 僅 P0 的 `vitest.config.ts`（`testTimeout`）、`seed-test-account.ts` 與兩份 `CLAUDE.md` 各 +1 行，不影響 design Context 的行號與結構，9.1／9.2 的文字改動不衝突。
+- ③ `rest-baseline.ts`、`NewSessionDialog.tsx` 皆不存在。
+- ④ `openspec validate session-rest-baseline --strict` valid。
+- 環境差異：Linux 容器，artifact 內 Windows 路徑、`netstat`／PowerShell 讀成 `lsof`／`ps`；巢狀 leader 無 Agent 工具，coordinator 兼 leader 直派 Implementer（sonnet）／Stage 1（sonnet）／Stage 2、Final（opus），皆 effort high；C 組 RED 以 `hono-test-writer` agent type。

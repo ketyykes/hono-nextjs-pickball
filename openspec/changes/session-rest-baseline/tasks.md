@@ -31,7 +31,7 @@
 
 ## 1. 對齊與查證（leader，不寫程式碼）
 
-- [ ] 1.1 驗收（指令）：建立基線並回填 environment.md。
+- [x] 1.1 驗收（指令）：建立基線並回填 environment.md。
   - 確認分支為 `change/session-rest-baseline`、`git status --porcelain` 為空；`pnpm install` 後 porcelain 仍為空；確認 P0 `windows-test-compat` 已在 `main`（`git log --oneline main | grep -i windows-test-compat` 或 runbook 狀態快照）。
   - 依序（一次一個、前景）執行：
     - `pnpm test`：記錄前端、後端、核心三組的檔數與測試數。
@@ -41,7 +41,7 @@
     - `pnpm lint`：記錄 errors／warnings。
     - `pnpm --filter ./nextjs-pickball exec playwright test --list`：記錄總數與各 project 數量。propose 時 `main` 為 `1144 tests in 53 files`，P0、P2 等先合併的 change 可能已改變，以實測為準。
   - 回填 environment.md「Verification」，含 `git rev-parse HEAD` 的完整 SHA 與分支起點；commit（`chore:`）。
-- [ ] 1.2 驗收（指令）：**對齊 main 與重新查證**。
+- [x] 1.2 驗收（指令）：**對齊 main 與重新查證**。
   1. `git log --oneline f517fda4..main` 若有新 commit，以 `git diff f517fda4 main --stat` 確認未動以下檔案；有動到就逐列重新核對 design Context 行號，結構不同時停下回報 coordinator：
      - proposal Impact 所列檔案。
      - `openspec/specs/{player-roster,round-lifecycle,match-stage,user-data-sync}/spec.md`。
