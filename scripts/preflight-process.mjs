@@ -1,6 +1,7 @@
 // 所有碰作業系統的動作（子程序、HTTP、訊號收尾）都放這裡；匯入時不執行任何東西，
 // 指令驗收才能直接匯入單一函式實測，而不會觸發進入點。
 import { spawn, spawnSync } from "node:child_process";
+import { StringDecoder } from "node:string_decoder";
 import { fileURLToPath } from "node:url";
 import { parseReadyUrl, checkPreviewResponse } from "./preflight-lib.mjs";
 
@@ -12,8 +13,8 @@ export const PREVIEW_READY_TIMEOUT_MS = 15 * 60 * 1000;
 const PREVIEW_FETCH_TIMEOUT_MS = 60_000;
 const STOP_GRACE_MS = 10_000;
 const PORT_RELEASE_TIMEOUT_MS = 30_000;
-/** 只保留尾端：`Ready on` 可能被切在兩塊輸出之間，但不必存下整個 build 的輸出。 */
-const OUTPUT_TAIL_BYTES = 4096;
+/** 只保留尚未收到換行的那一行：`Ready on` 可能被切在兩塊輸出之間，但不必存下整個 build 的輸出。 */
+const PENDING_LINE_MAX_CHARS = 4096;
 
 const PREVIEW_COMMAND = "pnpm --filter ./nextjs-pickball preview";
 
@@ -179,7 +180,6 @@ export async function runPreviewStep({
   onSpawn?.(child);
   console.log(`preview PID ${child.pid}`);
 
-  let tail = "";
   /** @type {string | null} */
   let readyUrl = null;
   /** @type {(url: string) => void} */
@@ -187,14 +187,26 @@ export async function runPreviewStep({
   const ready = new Promise((resolve) => {
     notifyReady = resolve;
   });
+  // 只解析到最後一個換行為止：整行都到齊才判斷，否則 `Ready on http://localhost:87`
+  // 這種被切斷的半截網址會被當成完整網址。解析完才捨棄已完整的行，只留尚未結束的那一行。
   /** @param {NodeJS.WriteStream} sink */
-  const forward = (sink) => (/** @type {Buffer} */ chunk) => {
-    sink.write(chunk);
-    tail = (tail + chunk.toString("utf8")).slice(-OUTPUT_TAIL_BYTES);
-    if (readyUrl === null) {
-      readyUrl = parseReadyUrl(tail);
-      if (readyUrl !== null) notifyReady(readyUrl);
-    }
+  const forward = (sink) => {
+    const decoder = new StringDecoder("utf8");
+    let pending = "";
+    return (/** @type {Buffer} */ chunk) => {
+      sink.write(chunk);
+      pending += decoder.write(chunk);
+      const lastNewline = pending.lastIndexOf("\n");
+      if (lastNewline === -1) {
+        pending = pending.slice(-PENDING_LINE_MAX_CHARS);
+        return;
+      }
+      if (readyUrl === null) {
+        readyUrl = parseReadyUrl(pending.slice(0, lastNewline));
+        if (readyUrl !== null) notifyReady(readyUrl);
+      }
+      pending = pending.slice(lastNewline + 1).slice(-PENDING_LINE_MAX_CHARS);
+    };
   };
   child.stdout?.on("data", forward(process.stdout));
   child.stderr?.on("data", forward(process.stderr));
