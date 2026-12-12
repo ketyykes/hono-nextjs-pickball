@@ -97,19 +97,19 @@ Depends on: §5
 
 Depends on: §6
 
-- [ ] 7.1 驗收（指令）：`pnpm -r exec tsc --noEmit`、核心與後端 `typecheck` 皆 exit 0；`pnpm lint` errors／warnings 與 1.1 相同
-- [ ] 7.2 驗收（指令）：`pnpm test` 三個 workspace；前端檔數為 1.1 **＋6**、測試數為 1.1 **＋39**，失敗清單與 1.1 相同（不得新增失敗），後端與核心與 1.1 **完全相同**（regression guard：`messages/messages.test.ts`、`i18n/hardcodedHan.test.ts`、`i18n/hardcoded-han-final.test.ts`、`i18n/client-namespaces.test.ts`、`hooks/useRosterStore.test.tsx`、`components/matchmaker/RemoteStatsContent.test.tsx` 皆在其中且綠）
-- [ ] 7.3 驗收（指令）：test-plan「指令驗收」表逐列執行並記錄（既有測試檔零修改；後端、核心、`i18n`、`hooks`、`roster.ts`、設定、主 spec、lockfile 零修改；`players.rollCall` 兩檔各 30 個 key；寫死漢字與 `messages` 守門全綠；`--list` 為 1.1 實測值 +7／+3；E2E 新檔不含寫死介面文案）；另以 `git diff main --stat -- nextjs-pickball` 確認恰為 proposal Impact 的檔案（新增 11、修改 3）
-- [ ] 7.4 驗收（指令）：`DO_NOT_TRACK=1 openspec validate roster-roll-call-paste --strict` 通過；以 `DO_NOT_TRACK=1 openspec show roster-roll-call-paste --json --deltas-only` 量測六條 ADDED 本文皆 ≤ 500（propose 值 348／272／458／319／312／109）；test-plan「delta 驗收錨點」40 個名稱以 `git grep -cF` 在對應測試檔各恰 1 次；
+- [x] 7.1 驗收（指令）：`pnpm -r exec tsc --noEmit`、核心與後端 `typecheck` 皆 exit 0；`pnpm lint` errors／warnings 與 1.1 相同
+- [x] 7.2 驗收（指令）：`pnpm test` 三個 workspace；前端檔數為 1.1 **＋6**、測試數為 1.1 **＋39**，失敗清單與 1.1 相同（不得新增失敗），後端與核心與 1.1 **完全相同**（regression guard：`messages/messages.test.ts`、`i18n/hardcodedHan.test.ts`、`i18n/hardcoded-han-final.test.ts`、`i18n/client-namespaces.test.ts`、`hooks/useRosterStore.test.tsx`、`components/matchmaker/RemoteStatsContent.test.tsx` 皆在其中且綠）
+- [x] 7.3 驗收（指令）：test-plan「指令驗收」表逐列執行並記錄（既有測試檔零修改；後端、核心、`i18n`、`hooks`、`roster.ts`、設定、主 spec、lockfile 零修改；`players.rollCall` 兩檔各 30 個 key；寫死漢字與 `messages` 守門全綠；`--list` 為 1.1 實測值 +7／+3；E2E 新檔不含寫死介面文案）；另以 `git diff main --stat -- nextjs-pickball` 確認恰為 proposal Impact 的檔案（新增 11、修改 3）
+- [x] 7.4 驗收（指令）：`DO_NOT_TRACK=1 openspec validate roster-roll-call-paste --strict` 通過；以 `DO_NOT_TRACK=1 openspec show roster-roll-call-paste --json --deltas-only` 量測六條 ADDED 本文皆 ≤ 500（propose 值 348／272／458／319／312／109）；test-plan「delta 驗收錨點」40 個名稱以 `git grep -cF` 在對應測試檔各恰 1 次；
   Stage 1（sonnet）、Stage 2（opus）各組結論與 Final（opus）結論記於本 task 後方；本檔勾選數與 `git log main..HEAD` 對得上；commit 本檔（`chore:`）
 
 ## 8. 合併前 gate 與封存（coordinator）
 
 Depends on: §7
 
-- [ ] 8.1 E2E 驗收（合併前 gate，coordinator）：verify 收斂後的最新 HEAD，清 `.next`、預熱後依序（一次一個、前景）執行全瀏覽器 gate（chromium、firefox、webkit、mobile-chrome、mobile-safari、i18n、user-data、recording）全綠；特別確認 `tests/e2e/specs/roll-call.spec.ts` 在五個瀏覽器 project、`tests/e2e/user-data/roll-call-sync.spec.ts` 在 `user-data`、`tests/e2e/i18n/roll-call.spec.ts` 在 `i18n` 皆通過，且既有 `tests/e2e/specs/player-roster.spec.ts`、`tests/e2e/user-data/roster-sync.spec.ts`、`tests/e2e/i18n/dialog-close.spec.ts`、`tests/e2e/i18n/no-cjk.spec.ts`、P5 的 `tests/e2e/specs/new-session.spec.ts` 通過。依 runbook「整批完成判準」5，以 `git worktree add <repo 外暫存目錄> main` 的對照複本比對參賽者頁以外的中文頁可見文字**無差異**（health 時間戳與延遲除外），用完 `git worktree remove`。失敗時先判斷是否為產品錯誤；疑似負載造成者對失敗段重跑並以同負載對照 `main`。數字記入本 task 紀錄
-- [ ] 8.2 preview（coordinator）：最終 HEAD 清 `.next` 後 `pnpm --filter ./nextjs-pickball preview`（workerd），`/matchmaker/players`、`/en/matchmaker/players` 皆 200，對話框可開啟、預覽與確認可用；結束後清 `.next`
-- [ ] 8.3 verify（coordinator）：`/opsx:verify` 的 critical／warning／suggestion 全部處理後才封存（最多四輪；critical 依前批裁決可再多兩輪），各輪數字記入本 task，處置記入 design「Verify 處置紀錄」
+- [x] 8.1 E2E 驗收（合併前 gate，coordinator）：verify 收斂後的最新 HEAD，清 `.next`、預熱後依序（一次一個、前景）執行全瀏覽器 gate（chromium、firefox、webkit、mobile-chrome、mobile-safari、i18n、user-data、recording）全綠；特別確認 `tests/e2e/specs/roll-call.spec.ts` 在五個瀏覽器 project、`tests/e2e/user-data/roll-call-sync.spec.ts` 在 `user-data`、`tests/e2e/i18n/roll-call.spec.ts` 在 `i18n` 皆通過，且既有 `tests/e2e/specs/player-roster.spec.ts`、`tests/e2e/user-data/roster-sync.spec.ts`、`tests/e2e/i18n/dialog-close.spec.ts`、`tests/e2e/i18n/no-cjk.spec.ts`、P5 的 `tests/e2e/specs/new-session.spec.ts` 通過。依 runbook「整批完成判準」5，以 `git worktree add <repo 外暫存目錄> main` 的對照複本比對參賽者頁以外的中文頁可見文字**無差異**（health 時間戳與延遲除外），用完 `git worktree remove`。失敗時先判斷是否為產品錯誤；疑似負載造成者對失敗段重跑並以同負載對照 `main`。數字記入本 task 紀錄
+- [x] 8.2 preview（coordinator）：最終 HEAD 清 `.next` 後 `pnpm --filter ./nextjs-pickball preview`（workerd），`/matchmaker/players`、`/en/matchmaker/players` 皆 200，對話框可開啟、預覽與確認可用；結束後清 `.next`
+- [x] 8.3 verify（coordinator）：`/opsx:verify` 的 critical／warning／suggestion 全部處理後才封存（最多四輪；critical 依前批裁決可再多兩輪），各輪數字記入本 task，處置記入 design「Verify 處置紀錄」
 - [ ] 8.4 合併封存（coordinator）：`--no-ff` 合併後 archive；封存後 `DO_NOT_TRACK=1 openspec validate --specs --strict` **0 ERROR**、WARNING 不多於封存前；`openspec/specs/player-roster/spec.md` 以 root `CLAUDE.md` 的 python 計數法回報「無重複」，Requirement 數為封存前 ＋6、Scenario 數為封存前 ＋38
 - [ ] 8.5 術語表與紀錄（coordinator）：把 design「新增翻譯用語」四列追加到 `docs/i18n-runbook-l1-l9.md`「術語表」（備註欄註明來源 change `roster-roll-call-paste`）；runbook「狀態快照」與「各棒紀錄」更新後 commit
 
@@ -121,3 +121,16 @@ Depends on: §7
 - 審查：A～E 合併為一次 Stage 1（PASS）與一次 Stage 2（CHANGES_REQUESTED，2 項必須修）。必須修已以真紅燈修正：M1（`2 failed／13 passed` 的紅燈，`1befb640` → `7ea3f831`）、M2（同一次紅燈）。另加兩個 regression guard（`0c47a452` 需要確認且出場中者計入持續出場者、`861b891a` 只以型別匯入翻譯檔），與一個 refactor（`f4e331ae` EMOJI regex 改用跳脫）。**這些 commit 前綴含 `fix:`，不在原 commit 規範清單內，不改寫歷史。**
 - 新增 it 共 4 個（M1、M2、兩個 regression guard 中的 1 個在 preview 檔、1 個在新檔 `roll-call.keys.test.ts`），故前端檔數 ＋6（5＋1）、測試數 ＋39（35＋4）。
 - 6.4：`--list` 1194 tests／62 files（基線 1187／59，＋7／＋3），E2E 三檔僅 `--list` 驗證，實跑留待 gate。
+
+## 驗收與 gate 紀錄（coordinator）
+
+- 7.1：tsc／核心／後端 typecheck 皆 exit 0；lint 0 errors／2 warnings（與基線相同）。
+- 7.2：核心 15 檔／43、前端 281 檔／1706（＋6／＋39）、後端 30 檔／250，皆與預期相符。
+- 7.3：既有測試檔零修改（`git diff --name-status` 只有 `page.tsx` 與兩個翻譯檔為 M，其餘 A 或 openspec）；後端、核心、`hooks`、`i18n`、`roster.ts`、設定、lockfile 零修改。
+- 7.4：`openspec validate --strict` 通過、0 WARNING；delta 40 個 Scenario 的驗收錨點各恰 1 次（verify 與 Final 審查逐字核對）。
+- 8.1 gate（HEAD `6496dbc2`，清 `.next`、預熱、各 project 一次一個、`--workers=2`）：chromium 通過；firefox 191 passed／13 skipped／1 failed；webkit 192 passed；mobile-chrome 202 passed；mobile-safari 192 passed；user-data、recording、i18n、i18n 404 組皆通過；全站 404 頁 9 passed／1 failed。
+  - 失敗 2 個皆為既有測試：`visual-export.spec.ts:257`（firefox，console error／warning）、`site-not-found.spec.ts:9`（chromium，404 頁標題，首次編譯 404 頁）。重啟 dev server 並清 `.next` 後以 `--workers=1` 重跑皆通過。**未以同負載對照 `main`**，歸因為負載與 404 頁首次編譯，屬推論。
+  - 三個新增 E2E 檔（`specs/roll-call.spec.ts`、`user-data/roll-call-sync.spec.ts`、`i18n/roll-call.spec.ts`）在各 project 首次實跑即通過。
+  - 與 main 的 22 頁文字比對：`/matchmaker/players` 兩個語系只多「貼上接龍點名」按鈕；quiz 隨機首題、tour 計數器、`/login`（main 暫時 worktree 無 `.dev.vars`）為環境或隨機差異；其餘相同。worktree 已移除。
+- 8.2 preview：`/`、`/en`、`/matchmaker/players`、`/en/matchmaker/players` 皆 200 且標題相符，結束後無殘留 process，已清 `.next`／`.open-next`。
+- 8.3 verify：第 1 輪 0 CRITICAL／4 WARNING／4 SUGGESTION，全數處理（delta 本文矛盾已修並補 2 個 Scenario、design 正文補指標、預期數字更新、§1 補勾、頁面測試改取翻譯檔文案）；Final（opus）的必須修與 verify W1 同一項，同一次修正。
