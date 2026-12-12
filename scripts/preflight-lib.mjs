@@ -265,8 +265,11 @@ export function formatSummary({ results, totalMs }) {
   return lines.join("\n");
 }
 
-/** wrangler 的輸出帶色碼，不先去除的話網址前後會夾雜控制字元。 */
-const ANSI_PATTERN = /\u001b\[[0-9;]*[A-Za-z]/g;
+/**
+ * wrangler 的輸出帶色碼與游標控制，不先去除的話網址前後會夾雜控制字元。
+ * 依 CSI 的結構比對（參數、中間字元、結尾字元），才涵蓋 `ESC[?25h` 這類帶 `?` 的私有序列。
+ */
+const ANSI_PATTERN = /\u001b\[[0-?]*[ -/]*[@-~]/g;
 
 /**
  * 網址只取自自己啟動的 preview 程序的輸出，不猜埠號；
