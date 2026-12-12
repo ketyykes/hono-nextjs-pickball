@@ -59,6 +59,8 @@ hono-nextjs-pickball/
 
 本專案**不使用 CI**，以下八步在推送前手動跑過（順序刻意由快到慢，讓失敗盡早出現）：
 
+第 1～5 步可改用 `pnpm preflight` 一次依序執行（第一個失敗即停，最後列出各步耗時與總耗時）；`pnpm preflight --full` 再加第 6、7 步，第 7 步由腳本自動啟動 preview，確認 `/`、`/en` 皆 200 且內容屬於本專案後關閉。第 8 步仍須人工；腳本只是輔助，本清單仍是部署前的唯一關卡。
+
 ```bash
 pnpm lint                                        # 1. ESLint
 pnpm -r exec tsc --noEmit                        # 2. 型別檢查（三個 workspace）
