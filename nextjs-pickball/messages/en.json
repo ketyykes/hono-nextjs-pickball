@@ -616,6 +616,11 @@
       "description": "Reset the player roster? This clears all players, the current round, and match history, and can't be undone.",
       "cancel": "Cancel",
       "confirm": "Reset"
+    },
+    "rollCall": {
+      "reasonUnnumbered": "No number, so treated as a heading or note",
+      "reasonNotName": "Doesn't look like a name (has digits, a colon, or punctuation, or is over {max} characters)",
+      "tooManyNames": "The list has more than {max} names. Paste it in smaller parts."
     }
   },
   "matchmakerHistory": {

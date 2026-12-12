@@ -616,6 +616,11 @@
       "description": "確定要重置參賽者名單嗎？這會清除全部參賽者、目前回合與歷史賽果，且無法復原。",
       "cancel": "取消",
       "confirm": "確定重置"
+    },
+    "rollCall": {
+      "reasonUnnumbered": "沒有編號，視為標題或說明",
+      "reasonNotName": "不像姓名（含數字、冒號、標點，或超過 {max} 個字）",
+      "tooManyNames": "接龍中的名字超過 {max} 個，請分成幾段貼上。"
     }
   },
   "matchmakerHistory": {
