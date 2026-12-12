@@ -314,6 +314,7 @@ E2E（§8）在實作期間只撰寫、不執行。文件（§9）不適用 TDD�
 - [Risk] 開新球聚會丟棄進行中場次的計分進度。→ Mitigation：確認框明示；已完成場次早已入歷史。
 - [Risk] 雲端開新球聚遞增所有參賽者版本，另一台裝置正在編輯的參賽者會收到 409 並重新載入，編輯內容需重做。→ Mitigation：這是避免晚到結算覆蓋歸零值的必要代價（D5）；發生機率低（開新球聚通常在球聚開始前）。
 - [Risk] 設定區草稿只存在於目前頁面，重新整理或其他裝置看到的是預設值。→ Mitigation：與現況「沒有回合時」相同；持久化需新增儲存 key，違反既有 spec，不在本 change。
+- [Risk] 雲端開新球聚等待回應期間新增或恢復出場的參賽者，基準仍讀未歸零名單；新增者的建立 PUT 若比 new-session 晚到，會帶舊基準（恢復出場則因版本遞增得 409 後重載，無此問題）。→ Mitigation：機率低（等待回應通常不到一秒）；影響僅為下一輪優先上場。
 - [Trade-off] 休息結算晚一輪的既有行為仍在，基準規則下仍可能等 3～4 輪（情境② N=12、R=2.2）。→ 列 Open Questions Q1，另案處理。
 
 ## Migration Plan
@@ -330,3 +331,23 @@ E2E（§8）在實作期間只撰寫、不執行。文件（§9）不適用 TDD�
 - **Q2（需使用者確認）CSV 匯入是否套用基準**：本 design 判定 CSV 屬於「新增」而套用（D3），與 coordinator 傾向的「匯入一律保留原值」不同。若改為不套用，需在 `applyRosterImport` 繞過基準，並刪除 delta 的「CSV 匯入的新參賽者…」Scenario 與對應 it。
 - **Q3（可延後）休息次數的呈現**：基準值會出現在休息名單的「休息 N 次」。若要改稱「休息額度」或隱藏數字，屬於另一個文案 change。
 - **Q4（可延後）同分時比強度的 tie-break**：使用者已裁決不改。模擬顯示同次數時強度高者先上，低強度新人在基準規則下仍可能多等 1～3 輪（情境② R=2.2 的列），記錄供日後參考。
+
+### apply 1.2 查證結果（2026-12-12，分支起點 `main@361cbbd4`）
+
+- ① `git diff f517fda4 main --stat` 對 proposal Impact 所列產品檔與四份主 spec（`player-roster`、`round-lifecycle`、`match-stage`、`user-data-sync`）無輸出；`packages`、`hono-pickball` 僅 P0 的 `vitest.config.ts`（`testTimeout`）、`seed-test-account.ts` 與兩份 `CLAUDE.md` 各 +1 行，不影響 design Context 的行號與結構，9.1／9.2 的文字改動不衝突。
+- ③ `rest-baseline.ts`、`NewSessionDialog.tsx` 皆不存在。
+- ④ `openspec validate session-rest-baseline --strict` valid。
+- 環境差異：Linux 容器，artifact 內 Windows 路徑、`netstat`／PowerShell 讀成 `lsof`／`ps`；巢狀 leader 無 Agent 工具，coordinator 兼 leader 直派 Implementer（sonnet）／Stage 1（sonnet）／Stage 2、Final（opus），皆 effort high；C 組 RED 以 `hono-test-writer` agent type。
+
+## apply 偏離紀錄
+
+- **審查合併**：A～G 七組以一次 Stage 1（sonnet）與一次 Stage 2（opus）合併審查，未逐組審查；Stage 1 PASS，Stage 2 CHANGES_REQUESTED（1 項必須修）。
+- **5.1 紅燈型態**：佇列測試的紅燈有一項是 `flush` 遇未知命令種類的無限迴圈（vitest 卡住），另一項為 `startRemoteNewSession is not a function` 乾淨失敗；兩者都是「功能尚未實作」的真紅燈。
+- **`notReady()` 守衛**：雲端 `startNewSession` 以 `notReady()` 擋下（比「佇列為 null 才 no-op」嚴格），無專屬測試。
+- **頁面測試計時**：頁面測試用 20 分鐘而非 delta 寫的 12 分鐘（核心 schema 只接受 10／15／20）；delta 的「12 分鐘」為筆誤，不影響行為。
+- **Stage 2 必須修（已修）**：雲端開新球聚送出到成功之間，`generateRound` 以歸零名單選人（真紅燈：`useRemoteRoundStore.new-session.test.tsx` 最末一個 it）；同時 `flush` 對未知命令種類改為型別 `never` 窮盡檢查並於執行期丟棄，避免 `splice(0, 0)` 無限迴圈；`onConfirmed` 註解更正。
+- **已知限制（接受）**：
+  - 開新球聚等待回應期間新增或恢復出場的參賽者，基準仍讀未歸零名單；新增者的 PUT 若比 new-session 晚到，會帶舊基準。機率低，列入 Risks。
+  - 雲端開新球聚被 `rejected`（例如舊後端 404，見 D9）後，畫面維持預測的「沒有回合」直到下一次重載；與既有 transform 命令相同的模式，非本 change 引入。
+  - `NewSessionDialog` 的 trigger 停用時 `aria-describedby` 無法經鍵盤聚焦朗讀；說明文字本身可見。
+  - E2E 雲端同步點以「休息次數總和大於種入值」判定，未實跑，留待 gate 觀察。

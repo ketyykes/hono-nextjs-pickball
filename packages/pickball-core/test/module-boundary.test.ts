@@ -24,6 +24,7 @@ export const CORE_MODULES = [
   "matchmaker/round",
   "matchmaker/history",
   "matchmaker/history-range",
+  "matchmaker/rest-baseline",
   "matchmaker/transfer-types",
   "api/versioned",
   "api/errors",

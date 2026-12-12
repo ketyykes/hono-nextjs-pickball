@@ -109,6 +109,7 @@ const SAMPLES: Record<string, Sample> = {
 		path: "/api/import/append",
 		body: { players: [makePlayer("append-1", { name: "附加甲" })], history: [] },
 	},
+	"POST /api/matchmaker/new-session": { method: "POST", path: "/api/matchmaker/new-session" },
 	// reset 會清空整個使用者的資料，排在最後：守衛被整條拿掉時，前面的 PUT／score 快照斷言才能先獨立轉紅
 	"POST /api/matchmaker/reset": { method: "POST", path: "/api/matchmaker/reset" },
 };
@@ -242,7 +243,7 @@ describe("使用者資料請求的預期帳號守衛", () => {
 		const enumerated = listUserDataRouteKeys();
 
 		expect(enumerated).toEqual(Object.keys(SAMPLES).sort());
-		expect(enumerated).toHaveLength(16);
+		expect(enumerated).toHaveLength(17);
 		for (const [routeKey, sample] of Object.entries(SAMPLES)) {
 			expect(routeKey.startsWith(`${sample.method} `), `${routeKey} 的樣本方法`).toBe(true);
 		}

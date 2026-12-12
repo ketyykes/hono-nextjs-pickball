@@ -18,7 +18,9 @@ import {
 	START_TIMER_FAILURE_CODE,
 	SWAP_MATCH_PLAYER_FAILURE_CODE,
 } from "@pickball/core/matchmaker/round";
+import { newSessionRestResets } from "@pickball/core/matchmaker/rest-baseline";
 import { clearDiscardedMatchSlots } from "@/lib/matchmaker/scoreboard-binding";
+import { clearAllMatchSlots } from "@/lib/scoreboard/match-slots";
 import type { CreateRoundInput } from "@pickball/core/matchmaker/round";
 import type {
 	CreateRoundResult,
@@ -70,7 +72,8 @@ type RoundStoreAction =
 	| { type: "SET_SCORING_MODE"; round: Round }
 	| { type: "SET_TIMER_DURATION"; round: Round }
 	| { type: "START_TIMER"; round: Round }
-	| { type: "SWAP_MATCH_PLAYER"; round: Round };
+	| { type: "SWAP_MATCH_PLAYER"; round: Round }
+	| { type: "CLEAR_ROUND" };
 
 function createInitialState(): RoundStoreState {
 	return { round: null, history: [], droppedCount: 0 };
@@ -96,6 +99,9 @@ function roundStoreReducer(state: RoundStoreState, action: RoundStoreAction): Ro
 			return { ...state, round: action.round };
 		case "SWAP_MATCH_PLAYER":
 			return { ...state, round: action.round };
+		case "CLEAR_ROUND":
+			// 只清回合：歷史是跨球聚的長期資料，不在開新球聚的清除範圍
+			return { ...state, round: null };
 		default:
 			return state;
 	}
@@ -159,6 +165,10 @@ export interface UseRoundStoreResult<Status extends DataStatus = SyncStatus> {
 	/** 臨時換人：委派 round.ts 的 swapMatchPlayer，把某場 pending 場次中一位在場球員換成
 	 * 休息名單中的另一位球員，失敗（`ok: false`）時不套用任何變動。 */
 	swapMatchPlayer: (matchId: string, outPlayerId: string, inPlayerId: string) => SwapMatchPlayerResult;
+	/** 開新球聚：清除目前回合與所有場次分槽，並把休息次數大於 0 的參賽者（含暫停出場者）歸零。
+	 * 不改動強度分數、出場數、出場狀態、歷史與獨立計分板；沒有失敗結果——本機模式不可能失敗，
+	 * 雲端模式的失敗以同步狀態呈現。雲端模式在尚未載入完成時不動作。 */
+	startNewSession: () => void;
 	/** 本機模式在回合讀入前為 pending、讀入後恆為 local；儲存模式未定時為 pending；
 	 * 雲端模式反映載入與儲存狀態。 */
 	syncStatus: Status;
@@ -428,6 +438,18 @@ export function useLocalRoundStore(options: UseRoundStoreOptions): LocalRoundSto
 		return result;
 	}
 
+	// 開新球聚（本機）：下一輪的 previousRound 為 null，視為首輪、不結算休息次數；
+	// 清除回合後 write effect 會把 `round: null` 寫回 matchmaker:round:v1。
+	// 分槽整個 key 移除，但不碰獨立計分板 scoreboard:current:v1。
+	// 歸零名單由核心純函式決定，經 updatePlayer port 寫入，與休息結算同一條路徑。
+	function startNewSession(): void {
+		dispatch({ type: "CLEAR_ROUND" });
+		clearAllMatchSlots();
+		for (const reset of newSessionRestResets(players)) {
+			updatePlayer(reset.id, { restCount: reset.restCount });
+		}
+	}
+
 	return {
 		round: state.round,
 		history: state.history,
@@ -440,6 +462,7 @@ export function useLocalRoundStore(options: UseRoundStoreOptions): LocalRoundSto
 		setTimerDuration,
 		startTimer,
 		swapMatchPlayer,
+		startNewSession,
 		hydrated,
 	};
 }

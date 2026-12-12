@@ -148,7 +148,7 @@ propose 前以 `simulation/simulate.mjs` 直接載入 `@pickball/core` 的 `crea
     - `app/[locale]/matchmaker/page.tsx`
     - `messages/zh-TW.json`、`messages/en.json`
   - 新增 `components/matchmaker/NewSessionDialog.tsx`。
-- **前端測試**：新增 9 檔、18 it。
+- **前端測試**：新增 9 檔、19 it（apply 階段 Stage 2 追加 1 it）。
   - `lib/matchmaker/roster.rest-baseline.test.ts`
   - `hooks/useRemoteRosterStore.rest-baseline.test.tsx`
   - `lib/sync/round-api.new-session.test.ts`

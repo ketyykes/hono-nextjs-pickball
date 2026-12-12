@@ -39,8 +39,14 @@ import type {
 } from "@pickball/core/matchmaker/round-types";
 import type { Player } from "@pickball/core/matchmaker/types";
 import type { ScoreboardState } from "@pickball/core/scoreboard/types";
-import type { SubmitScoreResponse } from "@pickball/core/api/round";
-import { fetchRemoteRound, fetchRemoteSlots, putRemoteRound, submitRemoteScore } from "@/lib/sync/round-api";
+import type { NewSessionResponse, SubmitScoreResponse } from "@pickball/core/api/round";
+import {
+	fetchRemoteRound,
+	fetchRemoteSlots,
+	putRemoteRound,
+	startRemoteNewSession,
+	submitRemoteScore,
+} from "@/lib/sync/round-api";
 import {
 	createRoundCommandQueue,
 	type RoundCommand,
@@ -178,6 +184,8 @@ function pruneSlots(slots: SlotRecord, round: Round): SlotRecord {
 interface Controller {
 	enqueue: (command: RoundCommand) => void;
 	hasPendingSubmit: (matchId: string) => boolean;
+	hasPendingNewSession: () => boolean;
+	startNewSession: () => void;
 }
 
 /**
@@ -271,6 +279,10 @@ export function useRemoteRoundStore({
 					if (applied !== null) round = applied.round;
 					continue;
 				}
+				if (command.kind === "newSession") {
+					round = null;
+					continue;
+				}
 				if (round === null) continue;
 				const predicted = submitScorePure({
 					round,
@@ -310,12 +322,25 @@ export function useRemoteRoundStore({
 			setSlots(pruneSlots(slots, round));
 		}
 
-		function handleSubmitted(response: SubmitScoreResponse): void {
-			callbacksRef.current.applyRemotePlayers(response.players);
-			// 後續命令（例：換人）要以含新評分的名單重新套用，不能等 React 重新 render
+		// 伺服器回傳的名單同時交給名單 store 與 playersRef：
+		// 後續命令（例：換人、產生下一輪）要以最新的評分與休息次數重新套用，不能等 React 重新 render
+		function adoptRemotePlayers(items: { data: Player; version: number }[]): void {
+			callbacksRef.current.applyRemotePlayers(items);
 			playersRef.current = playersRef.current.map(
-				(player) => response.players.find((item) => item.data.id === player.id)?.data ?? player,
+				(player) => items.find((item) => item.data.id === player.id)?.data ?? player,
 			);
+		}
+
+		function handleSubmitted(response: SubmitScoreResponse): void {
+			adoptRemotePlayers(response.players);
+		}
+
+		// 開新球聚成功：伺服器已刪除回合與分槽，並回傳歸零後的完整名單（含新版本）。
+		// 名單以回應為準，後續命令（例：產生下一輪）才不會以舊的休息次數計算。
+		function handleNewSessionCommitted(response: NewSessionResponse): void {
+			setSlots({});
+			adoptRemotePlayers(response.players);
+			recompute();
 		}
 
 		async function load(afterConflict: boolean): Promise<void> {
@@ -363,6 +388,17 @@ export function useRemoteRoundStore({
 					activeQueue
 						.getPending()
 						.some((command) => command.kind === "submit" && command.matchId === matchId),
+				hasPendingNewSession: () =>
+					activeQueue.getPending().some((command) => command.kind === "newSession"),
+				startNewSession: () => {
+					activeQueue.enqueue({
+						kind: "newSession",
+						send: () => startRemoteNewSession(expectedUserId),
+						onCommitted: handleNewSessionCommitted,
+					});
+					// 排入後立即以「沒有回合」呈現；排在其後的命令也以此為基礎預測
+					recompute();
+				},
 			};
 			confirmedDirty = false;
 			slots = Object.fromEntries(slotsResult.value.items.map((item) => [item.data.matchId, item.data]));
@@ -400,9 +436,13 @@ export function useRemoteRoundStore({
 		if (notReady()) {
 			return { ok: false, code: ROUND_FAILURE_CODE.EMPTY_ROSTER, messageKey: "cloudNotReady" };
 		}
+		// 開新球聚尚未送達時 playersRef 仍是歸零前的休息次數；排在其後的回合要以歸零後的名單選人
+		const roster = controllerRef.current?.hasPendingNewSession()
+			? playersRef.current.map((player) => ({ ...player, restCount: 0 }))
+			: playersRef.current;
 		const result = createRound({
 			...input,
-			players: playersRef.current,
+			players: roster,
 			previousRound: roundRef.current,
 			now: new Date().toISOString(),
 			newMatchId: () => crypto.randomUUID(),
@@ -471,6 +511,11 @@ export function useRemoteRoundStore({
 			controller.enqueue({ kind: "submit", matchId, scoreA: rawScoreA, scoreB: rawScoreB });
 		}
 		return result;
+	}
+
+	function startNewSession(): void {
+		if (notReady()) return;
+		controllerRef.current?.startNewSession();
 	}
 
 	function setTargetScore(targetScore: RoundTargetScore): SetTargetScoreResult {
@@ -599,6 +644,7 @@ export function useRemoteRoundStore({
 		setTimerDuration,
 		startTimer,
 		swapMatchPlayer,
+		startNewSession,
 		syncStatus,
 		remoteMatchSlots,
 	};

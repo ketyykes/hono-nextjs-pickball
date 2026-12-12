@@ -63,7 +63,10 @@ propose 時實測（2026-12-10，HEAD `f517fda4`）：
 - E2E `--list` 基線引用 runbook 的 `main` 值 `1144 tests in 53 files`（本次 propose 未重跑 playwright）。P0、P2 等先合併的 change 可能已改變此值，**apply 1.1 必須重新實測**。
 - `node openspec/changes/session-rest-baseline/simulation/simulate.mjs` 跑完約 18 秒，輸出即 proposal「Why」的表格。
 
-apply 1.1 實測：（待回填）
+apply 1.1 實測（2026-12-12，Linux 雲端容器，分支 `change/session-rest-baseline`，起點 `main@361cbbd4`）：
+- P0 已在 `main`（`d0f1d88e merge: windows-test-compat`）；`git status --porcelain` 為空。
+- 基線取自同日 P4 合併前後、本分支起點之前的實測（P3、P4 皆未改核心、後端與前端產品行為，P4 只動 `scripts/` 與文件）：前端 **266 檔／1648 測試**、後端 **29／244**、核心 **13／36**，全綠；tsc 三段與核心、後端 `typecheck` 皆 exit 0；`pnpm lint` **0 errors／2 warnings**；`playwright test --list` **1170 tests in 56 files**（P3 合併後實測，P4 未動 E2E）。
+- 完成後預期值（相對上列）：核心 +2 檔／+7 it；後端 +1 檔／+4 it；前端 +9 檔／+19 it；`--list` +17；既有測試只動 `module-boundary.test.ts`、`expected-user-guard.test.ts`。
 
 **完成後預期值**（供 §10 對照，皆相對 1.1 實測值）：
 
@@ -78,9 +81,9 @@ apply 1.1 實測：（待回填）
 - lint 的 errors／warnings 與 1.1 相同。
 - `validate --specs --strict` 封存後為 0 ERROR，WARNING 不多於封存前。
 
-**Initial commit hash**：（待 coordinator 建立分支後，由 leader 於 1.1 回填完整 SHA；預期為本 change artifact commit 進 `main` 後的 HEAD）
+**Initial commit hash**：`361cbbd4985882d47daa751737df93a6c0760968`（`main`，分支 `change/session-rest-baseline` 由此建立）
 
-**Worktree path** (absolute): `C:/Users/user/Desktop/project/hono-nextjs-pickball`（主 repo，非 linked worktree）
+**Worktree path** (absolute): `/home/user/repo`（主 repo，非 linked worktree；artifact 內 Windows 路徑一律讀成此路徑）
 
 ## Teardown
 

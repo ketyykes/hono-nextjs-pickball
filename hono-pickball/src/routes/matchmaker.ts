@@ -20,7 +20,7 @@ import {
 	resetMatchmaker,
 } from "../matchmaker/players-repository";
 import { listHistory } from "../matchmaker/history-repository";
-import { getRound, putRound } from "../matchmaker/round-repository";
+import { getRound, putRound, startNewSession } from "../matchmaker/round-repository";
 import { submitScoreForUser } from "../matchmaker/score-repository";
 import { getSlot, listSlots, putSlot } from "../matchmaker/slots-repository";
 
@@ -137,6 +137,10 @@ export const matchmakerRoutes = new Hono<SessionAppEnv>()
 			return c.json(outcome.value);
 		},
 	)
+	.post("/new-session", async (c) => {
+		const players = await startNewSession(getDb(c.env), c.var.user.id);
+		return c.json({ players });
+	})
 	.post("/reset", async (c) => {
 		await resetMatchmaker(getDb(c.env), c.var.user.id);
 		return c.body(null, 204);

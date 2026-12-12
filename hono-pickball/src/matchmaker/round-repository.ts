@@ -1,7 +1,8 @@
 import type { Round } from "@pickball/core/matchmaker/round-types";
 import { and, eq, type SQL, sql } from "drizzle-orm";
 import type { Db } from "../db/client";
-import { matchmakerMatchSlots, matchmakerRound } from "../db/schema";
+import { matchmakerMatchSlots, matchmakerPlayers, matchmakerRound } from "../db/schema";
+import type { VersionedPlayer } from "./players-repository";
 import { initialVersion, raiseVersionFloor } from "./version-floor";
 
 export interface VersionedRound {
@@ -136,4 +137,41 @@ export async function putRound(
 		return { kind: "conflict" };
 	}
 	return { kind: "ok", value: { data: row.data, version: row.version } };
+}
+
+/**
+ * 開新球聚：刪除本人的回合與分槽，並把所有參賽者的休息次數歸零，四條陳述式在同一個 batch 內原子完成。
+ * 版本下限必須在刪除之前提高，之後以版本 0 重建的回合與分槽才不會落回舊裝置持有的版本。
+ * 所有參賽者都遞增版本（含原本休息次數就是 0 者）：上一輪的休息結算在回合寫入成功後才逐位送出，
+ * 可能晚於開新球聚到達；版本統一遞增後，晚到的舊版本寫入一律回 409，不會把剛歸零的值蓋回去。
+ * 歸零在 SQL 端以 json_set 完成，不先讀後寫，兩次呼叫之間才不會被其他裝置插隊。
+ * 回傳歸零後的名單，順序與 listPlayers 相同（sort_order，重複時以 rowid 穩定）。
+ */
+export async function startNewSession(db: Db, userId: string): Promise<VersionedPlayer[]> {
+	const now = new Date();
+	const deletedVersions = sql`SELECT version AS v FROM matchmaker_round WHERE user_id = ${userId}
+		UNION ALL SELECT version AS v FROM matchmaker_match_slots WHERE user_id = ${userId}`;
+	const [, , , updated] = await db.batch([
+		raiseVersionFloor(db, userId, deletedVersions, now),
+		db.delete(matchmakerMatchSlots).where(eq(matchmakerMatchSlots.userId, userId)),
+		db.delete(matchmakerRound).where(eq(matchmakerRound.userId, userId)),
+		db
+			.update(matchmakerPlayers)
+			.set({
+				data: sql`json_set(${matchmakerPlayers.data}, '$.restCount', 0)`,
+				version: sql`${matchmakerPlayers.version} + 1`,
+				updatedAt: now,
+			})
+			.where(eq(matchmakerPlayers.userId, userId))
+			// RETURNING 的順序不保證，所以一併取出排序鍵在 JS 端排
+			.returning({
+				data: matchmakerPlayers.data,
+				version: matchmakerPlayers.version,
+				sortOrder: matchmakerPlayers.sortOrder,
+				rowid: sql<number>`rowid`,
+			}),
+	]);
+	return updated
+		.sort((a, b) => a.sortOrder - b.sortOrder || a.rowid - b.rowid)
+		.map(({ data, version }) => ({ data, version }));
 }
