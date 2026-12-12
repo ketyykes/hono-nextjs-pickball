@@ -22,6 +22,42 @@ const DISTINCT_RATINGS = [2.37, 3.18, 4.81, 5.06] as const;
 const ZH_NAMES = ["Alice Board", "Brian Board", "Cindy Board", "Derek Board"] as const;
 const EN_NAMES = ["Amy Live", "Ben Live", "Cara Live", "Dan Live"] as const;
 
+// 公開 API 回應不得出現的鍵名。與核心 live-board 測試、後端 live-board-public 測試的清單逐字相同，
+// 刻意寫死在測試檔內、不從實作匯入：實作若漏改白名單，這裡才抓得到。
+const FORBIDDEN_KEYS = [
+	"rating",
+	"restCount",
+	"id",
+	"gender",
+	"gamesPlayed",
+	"isActive",
+	"createdAt",
+	"completedAt",
+	"doublesComposition",
+	"playerRatings",
+	"targetScore",
+	"scoringMode",
+	"timer",
+	"seenSignatures",
+	"format",
+	"userId",
+	"email",
+	"tokenHash",
+	"token_hash",
+] as const;
+
+function collectKeys(value: unknown, keys: Set<string> = new Set()): Set<string> {
+	if (Array.isArray(value)) {
+		for (const item of value) collectKeys(item, keys);
+	} else if (typeof value === "object" && value !== null) {
+		for (const [key, inner] of Object.entries(value)) {
+			keys.add(key);
+			collectKeys(inner, keys);
+		}
+	}
+	return keys;
+}
+
 test.use({ storageState: storageStatePath });
 test.skip(() => !existsSync(storageStatePath), AUTH_SKIP_REASON);
 
@@ -271,6 +307,13 @@ test.describe("即時看板（登入的主持人與未登入的看板）", () =>
 				expect(text, `${label} must not contain a rating field`).not.toMatch(/\brating\b/i);
 			}
 			expect(visibleText).not.toContain(strengthLabel);
+
+			// 文字比對之外再逐層掃描鍵名：欄位被改名或巢狀在深處時，數值與 rating 字樣掃描抓不到
+			const apiKeys = collectKeys(JSON.parse(apiText));
+			expect(apiKeys.size, "empty key set would make the check below vacuous").toBeGreaterThan(0);
+			for (const forbidden of FORBIDDEN_KEYS) {
+				expect(apiKeys.has(forbidden), `api response must not contain key ${forbidden}`).toBe(false);
+			}
 		} finally {
 			await guest.close();
 		}
