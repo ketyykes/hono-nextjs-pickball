@@ -137,13 +137,18 @@ export function LiveShareSection() {
 		const seq = beginRequest();
 		dispatch({ type: "busy", busy: true });
 		const result = await createLiveShare(actingUserId);
+		if (result.kind === "ok" && result.value !== undefined) {
+			// 伺服器端已經建立或取代了分享，舊的分享碼同時失效：不論畫面是否已被關閉或換成別的狀態，
+			// 新分享碼只有這個回應拿得到，一律先暫存，之後重開才取得回連結
+			const { token, createdAt, expiresAt } = result.value;
+			writeLiveShareCache({ userId: actingUserId, token, createdAt, expiresAt });
+		}
 		if (seq !== requestSeq.current) return;
 		if (result.kind !== "ok" || result.value === undefined) {
 			dispatch({ type: "view", view: { kind: "failed" } });
 			return;
 		}
-		const { token, createdAt, expiresAt } = result.value;
-		writeLiveShareCache({ userId: actingUserId, token, createdAt, expiresAt });
+		const { token, expiresAt } = result.value;
 		setNow(Date.now());
 		dispatch({ type: "view", view: { kind: "shown", token, expiresAt } });
 	}
