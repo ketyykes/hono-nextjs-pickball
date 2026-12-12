@@ -69,6 +69,8 @@ export function runCommand(command, { cwd = REPO_ROOT, onSpawn } = {}) {
       // 只關掉這件事，不設 CI，免得連 reuseExistingServer 與重試等行為都跟著改變。
       env: { ...process.env, PLAYWRIGHT_HTML_OPEN: "never" },
     });
+    // 步驟自成 process group 後，外部若直接 SIGKILL preflight 會留下它；印出 PID 讓人事後可依 PID 精準清除。
+    if (child.pid !== undefined) console.log(`  子程序 PID ${child.pid}`);
     onSpawn?.(child);
     child.once("error", reject);
     child.once("exit", (code, signal) => {

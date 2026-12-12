@@ -124,17 +124,21 @@ async function main() {
     },
     execute: async (step) => {
       if (interrupted) return { ok: false, exitCode: null, interrupted: true };
-      const outcome =
-        step.kind === "preview"
-          ? await runPreviewStep({
-              titles,
-              cwd: REPO_ROOT,
-              signal: abortController.signal,
-              onSpawn,
-            })
-          : await runCommand(step.command, { cwd: REPO_ROOT, onSpawn });
-      currentChild = null;
-      return interrupted ? { ...outcome, interrupted: true } : outcome;
+      try {
+        const outcome =
+          step.kind === "preview"
+            ? await runPreviewStep({
+                titles,
+                cwd: REPO_ROOT,
+                signal: abortController.signal,
+                onSpawn,
+              })
+            : await runCommand(step.command, { cwd: REPO_ROOT, onSpawn });
+        return interrupted ? { ...outcome, interrupted: true } : outcome;
+      } finally {
+        // 步驟丟錯時也要清掉，免得訊號處理對已結束的子程序收尾。
+        currentChild = null;
+      }
     },
   });
 
