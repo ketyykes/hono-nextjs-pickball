@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useSession } from "@/hooks/useSession";
+import { EXPECTED_USER_ID_HEADER } from "@pickball/core/api/headers";
 import zhTW from "@/messages/zh-TW.json";
 import { LiveShareSection } from "./LiveShareSection";
 
@@ -69,6 +70,12 @@ function signInWithRefresh(userId = "user-a") {
 		refresh,
 	});
 	return refresh;
+}
+
+function userIdsOf(fetchMock: ReturnType<typeof stubFetch>): (string | undefined)[] {
+	return fetchMock.mock.calls.map(
+		([, init]) => (init?.headers as Record<string, string> | undefined)?.[EXPECTED_USER_ID_HEADER],
+	);
 }
 
 function methodsOf(fetchMock: ReturnType<typeof stubFetch>): (string | undefined)[] {
@@ -402,5 +409,79 @@ describe("LiveShareSection", () => {
 		expect(within(dialog).queryByText(fill(text.hiddenLink, { time: expiryTime(expiresAt) }))).toBeNull();
 		expect(within(dialog).queryByRole("button", { name: text.regenerate })).toBeNull();
 		expect(within(dialog).getByRole("button", { name: text.create })).not.toBeNull();
+	});
+
+	it("對話框開啟期間換了帳號，不沿用前一帳號的連結並以新帳號重新讀取", async () => {
+		signInWithRefresh("user-a");
+		const user = userEvent.setup();
+		const fetchMock = stubFetch(noShare(), created(), noShare());
+		const { rerender } = render(<LiveShareSection />);
+
+		await user.click(screen.getByRole("button", { name: text.trigger }));
+		await user.click(await screen.findByRole("button", { name: text.create }));
+		await screen.findByLabelText(text.linkLabel);
+
+		signInWithRefresh("user-b");
+		rerender(<LiveShareSection />);
+
+		const dialog = await screen.findByRole("dialog");
+		expect(await within(dialog).findByText(text.privacyTitle)).not.toBeNull();
+		expect(within(dialog).queryByLabelText(text.linkLabel)).toBeNull();
+		expect(within(dialog).queryByRole("img", { name: text.qrLabel })).toBeNull();
+		expect(methodsOf(fetchMock)).toEqual(["GET", "POST", "GET"]);
+		expect(userIdsOf(fetchMock)).toEqual(["user-a", "user-a", "user-b"]);
+	});
+
+	it("換帳號前在途的讀取回應到達時丟棄，只採用新帳號的結果", async () => {
+		signInWithRefresh("user-a");
+		const user = userEvent.setup();
+		let resolveFirstGet: (response: Response) => void = () => {};
+		const fetchMock = vi
+			.fn<typeof fetch>()
+			.mockReturnValueOnce(new Promise<Response>((resolve) => (resolveFirstGet = resolve)))
+			.mockResolvedValueOnce(noShare());
+		vi.stubGlobal("fetch", fetchMock);
+		const { rerender } = render(<LiveShareSection />);
+
+		await user.click(screen.getByRole("button", { name: text.trigger }));
+		signInWithRefresh("user-b");
+		rerender(<LiveShareSection />);
+		expect(await screen.findByText(text.privacyTitle)).not.toBeNull();
+
+		// 前一帳號的分享狀態晚到：不得蓋過新帳號的畫面
+		await act(async () => {
+			resolveFirstGet(activeShare(CREATED_AT));
+		});
+		expect(screen.getByText(text.privacyTitle)).not.toBeNull();
+		expect(screen.queryByRole("button", { name: text.regenerate })).toBeNull();
+		expect(userIdsOf(fetchMock)).toEqual(["user-a", "user-b"]);
+	});
+
+	it("對話框開啟期間登出再以另一帳號登入，畫面重設並以新帳號重新讀取", async () => {
+		signInWithRefresh("user-a");
+		const user = userEvent.setup();
+		const fetchMock = stubFetch(noShare(), created(), noShare());
+		const { rerender, container } = render(<LiveShareSection />);
+
+		await user.click(screen.getByRole("button", { name: text.trigger }));
+		await user.click(await screen.findByRole("button", { name: text.create }));
+		await screen.findByLabelText(text.linkLabel);
+
+		vi.mocked(useSession).mockReturnValue({
+			status: "ready",
+			authEnabled: true,
+			user: null,
+			hydrated: true,
+			refresh: vi.fn(),
+		});
+		rerender(<LiveShareSection />);
+		expect(container.innerHTML).toBe("");
+
+		signInWithRefresh("user-b");
+		rerender(<LiveShareSection />);
+
+		expect(await screen.findByText(text.privacyTitle)).not.toBeNull();
+		expect(screen.queryByLabelText(text.linkLabel)).toBeNull();
+		expect(userIdsOf(fetchMock)).toEqual(["user-a", "user-a", "user-b"]);
 	});
 });
