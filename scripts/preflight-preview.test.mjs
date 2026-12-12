@@ -19,6 +19,11 @@ describe("parseReadyUrl", () => {
       ),
       "http://localhost:8787",
     );
+    // 私有序列（如游標顯示 `ESC[?25h`）的參數含 `?`，也要一併去除。
+    assert.equal(
+      parseReadyUrl("\u001b[?25h\u001b[32m[wrangler:info]\u001b[39m Ready on http://localhost:8790\u001b[?25l"),
+      "http://localhost:8790",
+    );
     assert.equal(
       parseReadyUrl(
         "⎔ Starting local server...\n[wrangler:info] Ready on http://127.0.0.1:8796\n[wrangler:info] GET / 200 OK\n",
