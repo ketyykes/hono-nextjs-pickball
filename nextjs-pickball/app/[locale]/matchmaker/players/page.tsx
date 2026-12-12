@@ -9,6 +9,7 @@ import { LocalImportNotice } from "@/components/matchmaker/LocalImportNotice";
 import { PlayerForm } from "@/components/matchmaker/PlayerForm";
 import type { PlayerFormSubmitValues } from "@/components/matchmaker/PlayerForm";
 import { PlayerList } from "@/components/matchmaker/PlayerList";
+import { RollCallDialog } from "@/components/matchmaker/RollCallDialog";
 import { ResetRosterDialog } from "@/components/matchmaker/ResetRosterDialog";
 import {
 	Dialog,
@@ -19,6 +20,7 @@ import {
 } from "@/components/ui/dialog";
 import { SyncStatusNotice } from "@/components/sync/SyncStatusNotice";
 import { useRosterStore } from "@/hooks/useRosterStore";
+import type { RollCallChanges } from "@/lib/matchmaker/roll-call";
 import { nextAutoGradient } from "@/lib/matchmaker/roster";
 import { isContentBlocked } from "@/lib/sync/sync-status";
 import type { Player } from "@pickball/core/matchmaker/types";
@@ -55,6 +57,14 @@ export default function PlayersPage() {
 		setEditingPlayer(null);
 	}
 
+	// 先套用全部狀態變更再新增：新名字的休息次數取新增當下出場中者的最小值，
+	// 要等恢復出場與暫停都落定後算，才與預覽時的基準一致。
+	// 全在同一個 handler 內：本機只寫入一次，雲端每筆各走一個佇列。
+	function handleRollCallApply({ updates, additions }: RollCallChanges) {
+		for (const { id, patch } of updates) updatePlayer(id, patch);
+		for (const input of additions) addPlayer(input);
+	}
+
 	// 資料等待中、雲端名單載入中或失敗時沒有可信的名單；顯示空名單會誤導使用者重新建立，
 	// 所以以提示取代主要內容。須排在所有 hook 之後，避免條件式呼叫 hook。
 	if (isContentBlocked(syncStatus)) {
@@ -84,8 +94,9 @@ export default function PlayersPage() {
 						{tPage("count", { count: players.length })}
 					</p>
 				</div>
-				<div className="flex gap-2">
+				<div className="flex flex-wrap gap-2">
 					<Button onClick={() => setIsAddOpen(true)}>{tPage("add")}</Button>
+					<RollCallDialog players={players} onApply={handleRollCallApply} />
 					<ResetRosterDialog onConfirm={resetRoster} />
 				</div>
 			</div>
