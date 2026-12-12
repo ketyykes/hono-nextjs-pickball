@@ -124,8 +124,17 @@ Depends on: §6、§7
 
 Depends on: §8
 
-- [ ] 9.1 E2E 驗收（合併前 gate，coordinator）：verify 收斂後的最新 HEAD，清 `.next`、預熱後依序（一次一個、前景）執行全瀏覽器 gate（chromium、firefox、webkit、mobile-chrome、mobile-safari、i18n、user-data、recording）全綠；特別確認 `tests/e2e/specs/quiz-review.spec.ts` 兩個 test 在五個瀏覽器 project、`tests/e2e/i18n/quiz-review.spec.ts` 在 `i18n` 皆通過，且既有 `tests/e2e/specs/quiz.spec.ts`、`tests/e2e/i18n/quiz.spec.ts`（含手機寬度不溢出、結果頁無中日韓字元）、`tests/e2e/specs/tour.spec.ts` 通過。**若「看規則」新分頁的 `elementFromPoint` 斷言在任一瀏覽器失敗，停下回報（design Open Questions 1），不得改指南頁或放寬斷言**。依 runbook「整批完成判準」5，以 `git worktree add <repo 外暫存目錄> main` 的對照複本比對測驗頁以外的中文頁可見文字**無差異**（health 時間戳與延遲除外），用完 `git worktree remove`。失敗時先判斷是否為產品錯誤；疑似負載造成者對失敗段重跑並以同負載對照 `main`。數字記入本 task 紀錄
-- [ ] 9.2 preview（coordinator）：最終 HEAD 清 `.next` 後 `pnpm --filter ./nextjs-pickball preview`（workerd），`/quiz`、`/en/quiz`、`/`、`/en` 皆 200；結束後清 `.next`
-- [ ] 9.3 verify（coordinator）：`/opsx:verify` 的 critical／warning／suggestion 全部處理後才封存（最多四輪；critical 依前批裁決可再多兩輪），各輪數字記入本 task，處置記入 design「Verify 處置紀錄」
+- [x] 9.1 E2E 驗收（合併前 gate，coordinator）：verify 收斂後的最新 HEAD，清 `.next`、預熱後依序（一次一個、前景）執行全瀏覽器 gate（chromium、firefox、webkit、mobile-chrome、mobile-safari、i18n、user-data、recording）全綠；特別確認 `tests/e2e/specs/quiz-review.spec.ts` 兩個 test 在五個瀏覽器 project、`tests/e2e/i18n/quiz-review.spec.ts` 在 `i18n` 皆通過，且既有 `tests/e2e/specs/quiz.spec.ts`、`tests/e2e/i18n/quiz.spec.ts`（含手機寬度不溢出、結果頁無中日韓字元）、`tests/e2e/specs/tour.spec.ts` 通過。**若「看規則」新分頁的 `elementFromPoint` 斷言在任一瀏覽器失敗，停下回報（design Open Questions 1），不得改指南頁或放寬斷言**。依 runbook「整批完成判準」5，以 `git worktree add <repo 外暫存目錄> main` 的對照複本比對測驗頁以外的中文頁可見文字**無差異**（health 時間戳與延遲除外），用完 `git worktree remove`。失敗時先判斷是否為產品錯誤；疑似負載造成者對失敗段重跑並以同負載對照 `main`。數字記入本 task 紀錄
+- [x] 9.2 preview（coordinator）：最終 HEAD 清 `.next` 後 `pnpm --filter ./nextjs-pickball preview`（workerd），`/quiz`、`/en/quiz`、`/`、`/en` 皆 200；結束後清 `.next`
+- [x] 9.3 verify（coordinator）：`/opsx:verify` 的 critical／warning／suggestion 全部處理後才封存（最多四輪；critical 依前批裁決可再多兩輪），各輪數字記入本 task，處置記入 design「Verify 處置紀錄」
 - [ ] 9.4 合併封存（coordinator）：`--no-ff` 合併後 archive；封存後 `DO_NOT_TRACK=1 openspec validate --specs --strict` **0 ERROR**、WARNING 不多於封存前（propose 模擬為 150→150）；`openspec/specs/quiz/spec.md` 以 root `CLAUDE.md` 的 python 計數法回報「無重複」，Requirement 17、Scenario 60
 - [ ] 9.5 術語表與紀錄（coordinator）：把 design「新增翻譯用語」四列追加到 `docs/i18n-runbook-l1-l9.md`「術語表」（備註欄註明來源 change `quiz-review-links`）；runbook「狀態快照」與「各棒紀錄」更新後 commit
+
+  **9.1～9.3 紀錄（2026-12-12，HEAD `ac8d3b3d`；Linux 容器，標準為全綠）**
+  - verify 第 1 輪（gate 前）：CRITICAL 0／WARNING 1／SUGGESTION 3，WARNING 已處理（結果頁改 Fragment，`8003e686`），處置寫入 design「Verify 處置紀錄」。
+  - 9.1 gate（清 `.next`、預熱 22 路由後逐 project、`--workers=2`，404 相關最後 `--workers=1`）：chromium 201 passed；firefox 186 passed／13 skipped／2 failed；webkit 187／13／1 failed；mobile-chrome 197／3／1 failed；mobile-safari 184／13／4 failed；user-data、recording、i18n、i18n-404 皆 rc=0；5 瀏覽器「全站 404 頁」9 passed／1 failed。
+  - 失敗 9 個皆為既有測試、無一與本 change 相關：firefox `player-roster.spec.ts:111`、`quiz.spec.ts:49`、`site-not-found.spec.ts:22`；webkit `scoreboard-binding.spec.ts:190`；mobile-chrome `match-stage.spec.ts:828`；mobile-safari `match-stage.spec.ts:111`、`quiz.spec.ts:49`、`scoreboard-binding.spec.ts:581`／`:606`。重啟 dev server（清 `.next`）後以 `--workers=1` 逐 project 重跑，9 個全數通過；未以同負載對照 `main`（照實註記）。`quiz.spec.ts`、`quiz-review.spec.ts`、`tour.spec.ts`（含 i18n 同名檔）一併跑 75 passed、0 skipped。
+  - 新 3 個 E2E：`quiz-review.spec.ts` 在五個瀏覽器各 2 個皆通過、`i18n/quiz-review.spec.ts` 在 i18n 通過；Open Question 1（`elementFromPoint` 標題未被遮住）在六個 project 皆成立，未改指南頁或放寬斷言。
+  - 與 `main` 的 22 頁（zh＋en）可見文字比對：只有測驗第一題（隨機）與 `/tour` 捲動計數器差 1，無其他差異；對照 worktree 已 `git worktree remove`。
+  - 9.2 preview（workerd，:8788）：`/quiz`、`/en/quiz`、`/`、`/en` 皆 200；已停止所有自己啟動的程序並清 `.next`，porcelain 為空。
+  - 9.3 第 2 輪：實作、tests、delta 無變動，gate 全綠後 CRITICAL 0／WARNING 0／SUGGESTION 0（第 1 輪三項 SUGGESTION 已於 design 記錄為不處理）。

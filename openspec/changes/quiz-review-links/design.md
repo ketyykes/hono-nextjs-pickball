@@ -261,3 +261,4 @@ coordinator 先派 opus leader，但巢狀 agent 沒有 Agent 工具、無法派
   - WARNING：D3 寫「結果頁 DOM 與變更前相同」，但 `QuizShell` 結果頁多包一層 `<div>`。處置：改為 Fragment（`refactor:`），前端 quiz 測試 15／15、tsc、ESLint 皆通過。
   - SUGGESTION：`WrongAnswerReview` 相對路徑匯入 `./QuestionCard`（同目錄慣例，不改）；E2E helper 在新舊 quiz spec 重複（超出本 change 範圍，日後另案抽共用）；按下「只重考錯題」後焦點掉回 body（與既有「再試一次」一致、spec 未要求，另案）。
   - 三項 E2E Scenario 尚未實際執行，待 9.1 gate 判定。
+- **第 2 輪（2026-12-12，E2E gate 與 preview 通過後）**：CRITICAL 0／WARNING 0／SUGGESTION 0（第 1 輪 SUGGESTION 三項維持不處理）。三個新 E2E 在五個瀏覽器與 `i18n` 皆通過，Open Question 1 成立。
