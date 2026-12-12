@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useReducer, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useReducer, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import {
 	AlertDialog,
@@ -92,25 +92,12 @@ export function LiveShareSection() {
 	// 只有最新一次操作的回應能更新畫面：關閉對話框或再次操作後，較早的回應直接丟棄
 	const requestSeq = useRef(0);
 
-	useEffect(() => {
-		if (!open) return;
-		const timer = setInterval(() => setNow(Date.now()), TICK_MS);
-		return () => clearInterval(timer);
-	}, [open]);
-
-	if (mode !== "remote" || userId === null) return null;
-	// 一次性操作取點擊當下的帳號，與其他雲端操作相同
-	const actingUserId = userId;
-
-	function beginRequest(): number {
+	// 帳號以參數傳入（不讀 render 當下的值）：一次性操作取點擊當下的帳號，計時器取訂閱當下的帳號
+	const load = useCallback(async (loadUserId: string) => {
 		requestSeq.current += 1;
-		return requestSeq.current;
-	}
-
-	async function load() {
-		const seq = beginRequest();
+		const seq = requestSeq.current;
 		dispatch({ type: "view", view: { kind: "loading" } });
-		const result = await fetchLiveShare(actingUserId);
+		const result = await fetchLiveShare(loadUserId);
 		if (seq !== requestSeq.current) return;
 		if (result.kind !== "ok" || result.value === undefined) {
 			dispatch({ type: "view", view: { kind: "failed" } });
@@ -122,7 +109,7 @@ export function LiveShareSection() {
 			dispatch({ type: "view", view: { kind: "unshared" } });
 			return;
 		}
-		const cached = readLiveShareCache(actingUserId, share.createdAt);
+		const cached = readLiveShareCache(loadUserId, share.createdAt);
 		dispatch({
 			type: "view",
 			view:
@@ -130,6 +117,35 @@ export function LiveShareSection() {
 					? { kind: "hidden", expiresAt: share.expiresAt }
 					: { kind: "shown", token: cached.token, expiresAt: cached.expiresAt },
 		});
+	}, []);
+
+	// 計時器要讀到最新的畫面狀態，又不能讓每次狀態變動都重建計時器
+	const viewRef = useRef<View>(state.view);
+	useEffect(() => {
+		viewRef.current = state.view;
+	}, [state.view]);
+
+	useEffect(() => {
+		if (!open) return;
+		const timer = setInterval(() => {
+			const current = Date.now();
+			setNow(current);
+			// 開著對話框時分享到期：連結已失效，回到伺服器的狀態（過期即未分享），不留一個死連結
+			const view = viewRef.current;
+			if (userId !== null && view.kind === "shown" && remainingTime(view.expiresAt, current).expired) {
+				void load(userId);
+			}
+		}, TICK_MS);
+		return () => clearInterval(timer);
+	}, [open, userId, load]);
+
+	if (mode !== "remote" || userId === null) return null;
+	// 一次性操作取點擊當下的帳號，與其他雲端操作相同
+	const actingUserId = userId;
+
+	function beginRequest(): number {
+		requestSeq.current += 1;
+		return requestSeq.current;
 	}
 
 	// 建立與重新產生共用：伺服器端的 POST 本來就是「建立或取代」
@@ -170,7 +186,7 @@ export function LiveShareSection() {
 		setOpen(next);
 		if (next) {
 			setNow(Date.now());
-			void load();
+			void load(actingUserId);
 		} else {
 			// 讓仍在途中的回應失效
 			beginRequest();
@@ -203,7 +219,7 @@ export function LiveShareSection() {
 						<p role="alert" className="text-sm text-destructive">
 							{t("failed")}
 						</p>
-						<Button variant="outline" className="max-md:min-h-11" onClick={() => void load()}>
+						<Button variant="outline" className="max-md:min-h-11" onClick={() => void load(actingUserId)}>
 							{t("retry")}
 						</Button>
 					</div>
