@@ -66,7 +66,7 @@ propose 時實測（2026-12-10，HEAD `f517fda4`）：
 apply 1.1 實測（2026-12-12，Linux 雲端容器，分支 `change/session-rest-baseline`，起點 `main@361cbbd4`）：
 - P0 已在 `main`（`d0f1d88e merge: windows-test-compat`）；`git status --porcelain` 為空。
 - 基線取自同日 P4 合併前後、本分支起點之前的實測（P3、P4 皆未改核心、後端與前端產品行為，P4 只動 `scripts/` 與文件）：前端 **266 檔／1648 測試**、後端 **29／244**、核心 **13／36**，全綠；tsc 三段與核心、後端 `typecheck` 皆 exit 0；`pnpm lint` **0 errors／2 warnings**；`playwright test --list` **1170 tests in 56 files**（P3 合併後實測，P4 未動 E2E）。
-- 完成後預期值（相對上列）：核心 +2 檔／+7 it；後端 +1 檔／+4 it；前端 +9 檔／+18 it；`--list` +17；既有測試只動 `module-boundary.test.ts`、`expected-user-guard.test.ts`。
+- 完成後預期值（相對上列）：核心 +2 檔／+7 it；後端 +1 檔／+4 it；前端 +9 檔／+19 it；`--list` +17；既有測試只動 `module-boundary.test.ts`、`expected-user-guard.test.ts`。
 
 **完成後預期值**（供 §10 對照，皆相對 1.1 實測值）：
 
