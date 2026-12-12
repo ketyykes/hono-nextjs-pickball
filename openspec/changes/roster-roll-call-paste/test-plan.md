@@ -114,7 +114,7 @@
 | 不新增相依 | `git diff main -- '**/package.json' pnpm-lock.yaml` | 無輸出 |
 | E2E 載入 | `pnpm --filter ./nextjs-pickball exec playwright test --list` | 1.1 實測總數 **+7**、檔數 **+3**；`specs/roll-call.spec.ts` 出現在五個瀏覽器 project，`user-data/roll-call-sync.spec.ts` 出現在 `user-data`，`i18n/roll-call.spec.ts` 出現在 `i18n` |
 | E2E 不含寫死字面量 | 逐行檢視三個新 spec（Stage 1 審查同步確認） | 除 `test(...)` 名稱、註解與接龍樣本的名字外，字串字面量不含介面文案；文案皆取自 `zh`／`en` 或 `createTranslator` |
-| delta 驗收錨點 | delta 中每個 it／test 名稱以 `git grep -cF "<名稱>"` 在對應測試檔各恰 1 次 | 全部恰 1 次（39 個：新增 it 36、新增 E2E test 3） |
+| delta 驗收錨點 | delta 中每個 it／test 名稱以 `git grep -cF "<名稱>"` 在對應測試檔各恰 1 次 | 全部恰 1 次（40 個：新增 it 37、新增 E2E test 3） |
 | 型別 | `pnpm -r exec tsc --noEmit` | exit 0 |
 
 ---

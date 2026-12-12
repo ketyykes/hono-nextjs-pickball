@@ -100,7 +100,7 @@ Depends on: §6
 - [ ] 7.1 驗收（指令）：`pnpm -r exec tsc --noEmit`、核心與後端 `typecheck` 皆 exit 0；`pnpm lint` errors／warnings 與 1.1 相同
 - [ ] 7.2 驗收（指令）：`pnpm test` 三個 workspace；前端檔數為 1.1 **＋6**、測試數為 1.1 **＋39**，失敗清單與 1.1 相同（不得新增失敗），後端與核心與 1.1 **完全相同**（regression guard：`messages/messages.test.ts`、`i18n/hardcodedHan.test.ts`、`i18n/hardcoded-han-final.test.ts`、`i18n/client-namespaces.test.ts`、`hooks/useRosterStore.test.tsx`、`components/matchmaker/RemoteStatsContent.test.tsx` 皆在其中且綠）
 - [ ] 7.3 驗收（指令）：test-plan「指令驗收」表逐列執行並記錄（既有測試檔零修改；後端、核心、`i18n`、`hooks`、`roster.ts`、設定、主 spec、lockfile 零修改；`players.rollCall` 兩檔各 30 個 key；寫死漢字與 `messages` 守門全綠；`--list` 為 1.1 實測值 +7／+3；E2E 新檔不含寫死介面文案）；另以 `git diff main --stat -- nextjs-pickball` 確認恰為 proposal Impact 的檔案（新增 11、修改 3）
-- [ ] 7.4 驗收（指令）：`DO_NOT_TRACK=1 openspec validate roster-roll-call-paste --strict` 通過；以 `DO_NOT_TRACK=1 openspec show roster-roll-call-paste --json --deltas-only` 量測六條 ADDED 本文皆 ≤ 500（propose 值 348／272／458／319／312／109）；test-plan「delta 驗收錨點」39 個名稱以 `git grep -cF` 在對應測試檔各恰 1 次；
+- [ ] 7.4 驗收（指令）：`DO_NOT_TRACK=1 openspec validate roster-roll-call-paste --strict` 通過；以 `DO_NOT_TRACK=1 openspec show roster-roll-call-paste --json --deltas-only` 量測六條 ADDED 本文皆 ≤ 500（propose 值 348／272／458／319／312／109）；test-plan「delta 驗收錨點」40 個名稱以 `git grep -cF` 在對應測試檔各恰 1 次；
   Stage 1（sonnet）、Stage 2（opus）各組結論與 Final（opus）結論記於本 task 後方；本檔勾選數與 `git log main..HEAD` 對得上；commit 本檔（`chore:`）
 
 ## 8. 合併前 gate 與封存（coordinator）

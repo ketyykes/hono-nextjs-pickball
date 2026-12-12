@@ -140,6 +140,13 @@
 - **THEN** `Amy` 為到場、不在需要確認；新名字 `amy` 預設不勾選並帶 `similarTo`（`Amy`），不會新增重複的參賽者
 - **驗收**：`nextjs-pickball/lib/matchmaker/roll-call.preview.test.ts`，it 名稱「接龍同時有完全相符與寫法相近的名字時，相近的新名字預設不勾選」
 
+#### Scenario: 同名的多位成員遇到寫法相近的名字時只列一筆需要確認
+
+- **GIVEN** 名單有兩位 `Bob`（出場中），接龍有 `1. bob`
+- **WHEN** 呼叫 `previewRollCall`
+- **THEN** 需要確認只含一筆 `{ kind: "similar", name: "Bob", pasted: "bob" }`，不出現內容相同的重複項
+- **驗收**：`nextjs-pickball/lib/matchmaker/roll-call.preview.test.ts`，it 名稱「同名的多位成員遇到寫法相近的名字時，需要確認只列一筆」
+
 #### Scenario: 預覽帶出同行者、空號、重複與未採用的行
 
 - **GIVEN** 解析結果有同行者合計 3、空號 1、重複 1 筆、未採用 2 行
