@@ -16,6 +16,8 @@
     "test": "pnpm -r test",
     "test:web": "pnpm --filter ./nextjs-pickball test",
     "test:api": "pnpm --filter ./hono-pickball test",
-    "test:e2e": "pnpm --filter ./nextjs-pickball test:e2e"
+    "test:e2e": "pnpm --filter ./nextjs-pickball test:e2e",
+    "preflight": "node scripts/preflight.mjs",
+    "test:scripts": "node --test \"scripts/*.test.mjs\""
   }
 }
