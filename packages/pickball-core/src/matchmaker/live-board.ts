@@ -104,7 +104,8 @@ function labelTiers(tiers: readonly number[][], round: Round | null, activeCount
 }
 
 function projectRound(round: Round, indexById: ReadonlyMap<string, number>): NonNullable<LiveBoard["round"]> {
-	const toIndices = (ids: readonly string[]): number[] => ids.map((id) => indexById.get(id)!);
+	// 回合內的順序是依強度排的，照搬會讓看板的排列洩漏強度排名；序號依名單順序遞增排列。
+	const toIndices = (ids: readonly string[]): number[] => ids.map((id) => indexById.get(id)!).sort((a, b) => a - b);
 
 	return {
 		roundNumber: round.roundNumber,
