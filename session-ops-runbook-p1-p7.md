@@ -11,15 +11,15 @@
 > **每完成一個 change（合併、封存、刪分支，或中斷）就把狀態寫回本檔並 commit**；跨 session 唯一的狀態來源就是本檔。
 > 全部完成後依「歸檔不刪除」慣例搬到 `docs/` 並於頁首標註。
 
-## 狀態快照（最後更新 2026-12-10）
+## 狀態快照（最後更新 2026-12-12）
 
 | 項目 | 值 |
 |---|---|
 | 開工 | **已開工**：使用者 2026-12-10 以 /goal 明示「幫我按照這份runbook 一路做到完」，依序 P1 → P7，一次只開一個 |
-| 已完成 | P1 `spec-purpose-backfill`（2026-12-10，`3ce367f0`；依使用者裁決直接編輯 Purpose 段落，未開 change）；**P0 `windows-test-compat`**（2026-12-10，合併 `d0f1d88e`、封存 `13189b6e`） |
-| 進行中 | P2～P7 六個 change 皆已 propose 並在 `main`。**下一步：P2 `scoreboard-wake-lock` 的 apply**，之後依序 P3 → P4 → P5 → P6 → P7 |
+| 已完成 | P1 `spec-purpose-backfill`（2026-12-10，`3ce367f0`；依使用者裁決直接編輯 Purpose 段落，未開 change）；**P0 `windows-test-compat`**（2026-12-10，合併 `d0f1d88e`、封存 `13189b6e`）；**P2 `scoreboard-wake-lock`**（2026-12-12，合併 `9241c624`，封存 commit 見下方 P2 各棒紀錄；tasks 6.10 真機驗收待使用者） |
+| 進行中 | P3～P7 五個 change 皆已 propose 並在 `main`（都是 0 task）。**下一步：P3 `quiz-review-links` 的 apply**，之後依序 P4 → P5 → P6 → P7 |
 | 裁決 | **D1～D6 已全數裁決（2026-12-10）：使用者原話「都照你建議」**，六項皆採 coordinator 建議欄，定案內容見「使用者裁決（D1～D6）」。P1～P7 已無裁決阻擋 |
-| `main` | 比 `origin/main` 多 54 個 commit（P0 封存後；另加本手冊的更新 commit），全程未 push |
+| `main` | 比 `origin/main`（`8cbb4228`）多的 commit 全程未 push（GitHub 的 `main` 是本機 `main` 的祖先，push 會是 fast-forward）；2026-12-12 起在 Linux 雲端容器上繼續，origin 已設為 `ketyykes/hono-nextjs-pickball` |
 | push | 沿用前批：全程不 push，停在 push 前交給使用者 |
 | E2E 時機 | 沿用 2026-12-05 指示：E2E 只在合併前跑一次全瀏覽器 gate，實作期間不跑 |
 | Windows 上的 gate | **coordinator 2026-12-10 裁定（使用者可改判）**：這台機器上的全瀏覽器 gate 以「除 WebKit 已知失敗 10 個之外全綠」為準；跑法（`--workers=2`、404 頁測試排最後）見「環境紀錄」與 root `CLAUDE.md`「Windows 開發機」的 E2E 一點 |
@@ -188,7 +188,7 @@ mobile-safari 180／13／5、user-data 53／0／0、recording 12／0／0、i18n 
 - 內容由各 capability 的現行 Requirement 歸納，並逐條以 grep 對照內文；三處初稿超出 spec 所述，已改回（`player-stats` 的輸入來源、`scoreboard-recording` 刪去「影片不上傳」、`site-not-found` 的導回連結）。
 - commit `3ce367f0`（11 檔各 1 行）。`grep -c "^TBD" openspec/specs/*/spec.md` 全為 0；`validate --all --strict` 0 ERROR，WARNING 161 → 150。
 
-### P2 `scoreboard-wake-lock`（propose 完成，待 P0 後 apply）
+### P2 `scoreboard-wake-lock`（2026-12-12 完成，真機驗收待使用者）
 
 - 2026-12-10 由 opus agent（effort high）propose，coordinator 審過 delta spec 與 tasks 後 commit `0ba72c75`。`validate --strict` 通過；delta 只動 `scoreboard`，ADDED 4 條 Requirement／15 個 Scenario。
 - 與本檔 P2 原寫法的兩處差異（coordinator 採納）：
@@ -196,6 +196,13 @@ mobile-safari 180／13／5、user-data 53／0／0、recording 12／0／0、i18n 
   2. **提示畫面取代計分畫面時（場次失效、雲端資料載入中）也不持有常亮**，與 `Scoreboard.tsx` 既有兩處早退對應。
 - 預估：前端＋2 檔／＋11 it；E2E ＋1 檔／＋3 test（`--list` 1144→1159）；既有測試檔零修改；無新相依、無新文案。
 - 真機驗收（iPhone Safari、Android Chrome）列為使用者手動驗收，不擋合併（tasks 6.10）。
+- **apply**：分支起點 `b7be1356`（`main`），分支至 verify 收斂共 22 個 commit（含記錄 commit），產品範圍 6 檔（新增 4、修改 2：`screen-wake-lock.ts`、`Scoreboard.tsx`、兩個單元測試檔、一個 E2E spec、`nextjs-pickball/CLAUDE.md` 一行）；`hooks/`、翻譯檔、主 spec、後端、核心、lockfile 零修改。實作與審查由 sonnet Implementer／Stage 1、opus Stage 2／Final 完成（細節在封存的 tasks.md）。
+- **獨立驗證**（最新 HEAD `da93ba1f`，coordinator 實跑）：tsc 三段 exit 0；lint 0 errors／3 warnings；前端 261 檔／1631 測試（起點 259／1620 ＋2／＋11）；後端 29／244、核心 13／36 與起點相同；build exit 0、路由表不變；`--list` 1159／54；`validate --specs --strict` 0 ERROR／150 WARNING。
+- **verify**：兩輪 0／0／3 → 0／0／0，已收斂。第 1 輪三條 SUGGESTION 皆處置（S1 記入 Risks 與下方後續候選、S2 修 E2E 探針的噪音過濾、S3 修文件措辭）；第 2 輪另補第 1 輪沒做的獨立驗證。
+- **gate**（Linux 容器，要求真正全綠、無已知失敗例外）：1159 個測試，chromium 199、firefox 186／13 skipped、webkit 184／13 skipped、mobile-chrome 196／3 skipped、mobile-safari 186／13 skipped、user-data 53、recording 12、i18n 80＋8、五瀏覽器 404 頁 10 全過；另有 3 個偶發失敗（webkit 2、i18n 1，皆不在本 change 檔案），各 `--repeat-each=5` 重跑全過。對照 `main`：22 個頁面的可見文字只有測驗首題（隨機）與 `/en/tour` 的捲動計數器數字不同。**未以同負載對照 `main` 重跑那 3 個偶發失敗**（如實註記）。
+- **preview**：最終 HEAD 上 `/scoreboard`、`/en/scoreboard` 皆 200。
+- **合併與封存**：`--no-ff` 合併 `9241c624`；封存 `scoreboard-wake-lock` → `archive/2026-12-12-scoreboard-wake-lock`（`+ 4`）；封存後 `scoreboard` 主 spec Requirement 33／Scenario 186、無重複；`validate --specs --strict` 0 ERROR／150 WARNING；分支 `change/scoreboard-wake-lock` 保留到使用者確認 push 之後再刪（刪除屬不可逆動作，先不做）。
+- **待使用者**：tasks 6.10 的真機驗收（iPhone Safari、Android Chrome 各一次，四項；結果與機型、系統、瀏覽器版本請記回本段）。
 
 ### P0 `windows-test-compat`（2026-12-10 完成）
 
@@ -278,6 +285,12 @@ mobile-safari 180／13／5、user-data 53／0／0、recording 12／0／0、i18n 
 - 預估：核心＋2 檔／＋9 it、後端＋4 檔／＋19 it、前端＋13 檔／＋19 it；E2E ＋2 檔（`--list` ＋15）。既有測試改三檔：`packages/pickball-core/test/module-boundary.test.ts`、`hono-pickball/test/expected-user-guard.test.ts`、`nextjs-pickball/app/[locale]/layout.metadata.test.ts`。兩份 `wrangler.jsonc`、`middleware.ts`、`playwright.config.ts` 都不改。
 - 合併後須由使用者手動執行：遠端 migration → push → 確認先部署 hono-pickball 再部署 nextjs-pickball → README 的 `curl POST /api/live-board` 驗收（應回 404 `LIVE_BOARD_UNAVAILABLE`；回 500 表示遠端 migration 未套用）。
 
+### 環境紀錄（2026-12-12，Linux 雲端容器）
+
+- 容器內沒有 `main` 分支，以 runbook 紀錄的 `b7be1356` 在本機建立；origin 設為 GitHub repo，GitHub 的 `main`（`8cbb4228`）是它的祖先。
+- 需自備：`pnpm install --frozen-lockfile`、`playwright install chromium firefox webkit`（容器擋 `playwright.download.prss.microsoft.com`，需在環境允許 `cdn.playwright.dev`）、`npm i -g @fission-ai/openspec@2.3.0`、`hono-pickball/.dev.vars`（隨機 secret 與測試帳號密碼）、`db:migrate:local` 與 `db:seed:local`。wrangler／Next 的遙測主機被擋（無害，設 `WRANGLER_SEND_METRICS=false` 可減少雜訊）。
+- gate 跑法沿用下方 Windows 的順序與 `--workers=2`，4 核 15 GB 的容器上全程約 50 分鐘（chromium 6.7、firefox 8.4、webkit 8.6、mobile-chrome 6.3、mobile-safari 9.6、user-data 3.8、recording 0.8、i18n 2.2＋0.4、404 0.6 分鐘），沒有出現 Windows 的 WebKit 全面失敗與 firefox 逾時。
+
 ### 環境紀錄（2026-12-10）
 
 - 本機首次設定：建立 `hono-pickball/.dev.vars`（gitignore 內，`BETTER_AUTH_SECRET` 與測試帳號密碼為隨機產生）、`pnpm --filter ./hono-pickball db:migrate:local`（0000～0004）、`db:seed:local`、`playwright install chromium firefox webkit`。
@@ -295,6 +308,8 @@ mobile-safari 180／13／5、user-data 53／0／0、recording 12／0／0、i18n 
 
 ## 後續候選（不在本批範圍）
 
+- **計分板螢幕常亮：申請在途時快速「隱藏→可見」可能暫時不持有**（P2 verify 第 1 輪 S1）：`holdScreenWakeLock` 防重入，原申請若因頁面曾隱藏而被拒，要等下一次 `visibilitychange` 才補申請。與 `hooks/useRecordingSession.ts` 同一寫法、非新退步；若修，兩處一起評估讓重試語意一致（P2 design D2 與 Risks）。
+- **錄影改呼叫 `holdScreenWakeLock` 並加失敗回呼**：等錄影本身有其他改動時再評估（P2 design D2）。
 - 點子盤點其餘 13 項（語音播報、比分更正、規劃試算器、搭檔偏好、評分走勢與拍檔分析、戰報圖、藍牙翻頁器計分、賽後得分走勢、錄影精華標記、唱報練習器、帳號刪除與隱私權頁、後端公開網址收斂、演算法與評分模型健檢）。
 - 公開看板端點的 rate limit（Workers Rate Limiting binding，需改後端 `wrangler.jsonc` 兩段與 README；P7 design D9）；以及看板改用 Durable Objects／WebSocket 推播（D3）。
 - `user-data-sync`「使用者資料請求的預期帳號守衛」主 spec 本文仍寫「13 條」「五條以外每一條」，P5、P7 都以 ADDED 補充；可另開文件整理 change 統一更新（P7 design Open Question 4）。
