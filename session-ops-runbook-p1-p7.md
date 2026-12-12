@@ -16,8 +16,8 @@
 | 項目 | 值 |
 |---|---|
 | 開工 | **已開工**：使用者 2026-12-10 以 /goal 明示「幫我按照這份runbook 一路做到完」，依序 P1 → P7，一次只開一個 |
-| 已完成 | P1 `spec-purpose-backfill`（2026-12-10，`3ce367f0`；依使用者裁決直接編輯 Purpose 段落，未開 change）；**P0 `windows-test-compat`**（2026-12-10，合併 `d0f1d88e`、封存 `13189b6e`）；**P2 `scoreboard-wake-lock`**（2026-12-12，合併 `9241c624`，封存 commit 見下方 P2 各棒紀錄；tasks 6.10 真機驗收待使用者）；**P3 `quiz-review-links`**（2026-12-12，合併 `a8c7019c`、封存 `40878912`）；**P4 `preflight-script`**（2026-12-12，合併 `76c619f8`） |
-| 進行中 | P5、P6 已完成封存；P7 `live-board-share` 已 propose 並在 `main`（0 task）。**下一步：P7 的 apply** |
+| 已完成 | P1 `spec-purpose-backfill`（2026-12-10，`3ce367f0`；依使用者裁決直接編輯 Purpose 段落，未開 change）；**P0 `windows-test-compat`**（2026-12-10，合併 `d0f1d88e`、封存 `13189b6e`）；**P2 `scoreboard-wake-lock`**（2026-12-12，合併 `9241c624`，封存 commit 見下方 P2 各棒紀錄；tasks 6.10 真機驗收待使用者）；**P3 `quiz-review-links`**（2026-12-12，合併 `a8c7019c`、封存 `40878912`）；**P4 `preflight-script`**（2026-12-12，合併 `76c619f8`）；P5 `session-rest-baseline`、P6 `roster-roll-call-paste`、**P7 `live-board-share`**（2026-12-12，合併 `d2619027`，新相依 `uqr@0.1.3`） |
+| 進行中 | **P1～P7 全部完成並封存**；P7 `live-board-share`（合併 `d2619027`、封存 `2026-12-12-live-board-share`）。待使用者：P2 tasks 6.10 真機驗收、刪遠端分支 `change/scoreboard-wake-lock`、決定 push（全程未 push）、依 README 套用遠端 migration `0005` |
 | 裁決 | **D1～D6 已全數裁決（2026-12-10）：使用者原話「都照你建議」**，六項皆採 coordinator 建議欄，定案內容見「使用者裁決（D1～D6）」。P1～P7 已無裁決阻擋 |
 | `main` | 比 `origin/main`（`8cbb4228`）多的 commit 全程未 push（GitHub 的 `main` 是本機 `main` 的祖先，push 會是 fast-forward）；2026-12-12 起在 Linux 雲端容器上繼續，origin 已設為 `ketyykes/hono-nextjs-pickball` |
 | push | 沿用前批：全程不 push，停在 push 前交給使用者 |
@@ -287,7 +287,7 @@ mobile-safari 180／13／5、user-data 53／0／0、recording 12／0／0、i18n 
 - 已知限制（接受，列入後續候選）：一行「數字＋空白」開頭的說明會使整份清單進入編號模式；寬鬆鍵不處理尾綴符號、引號、不可見字元與國旗；`+N` 位數無上限、頓號非分隔符、圈號只支援 ①～⑳；雲端重貼不是絕對不會重複新增；對話框焦點、關閉動畫與錯誤訊息關聯。細節見封存目錄 design「apply 偏離紀錄」。
 
 
-### P7 `live-board-share`（propose 完成，待 P5、P6 後 apply）
+### P7 `live-board-share`（2026-12-12 完成）
 
 - 2026-12-10 由 opus agent（effort high）explore＋propose，coordinator 審過 design 的 D2～D5、D8、D9 後 commit。一個 change、不拆前後端。delta：新 capability `live-board`（10 條 Requirement／44 個 Scenario，含 Purpose）、`match-stage`（ADDED 2）、`user-data-sync`（ADDED 1）、`backend-database`（ADDED 1）、`i18n`（ADDED 1、MODIFIED 2）、`dev-workflow`（ADDED 1）。前置條件：P0 與 P5 已合併封存。
 - **與本 runbook 原寫法不同之處**：看板網址不是 `/[locale]/live/[token]`，改為 **`/live#<分享碼>`**（分享碼放 fragment：不送到伺服器、不進 Referer 與 Worker log；頁面可維持靜態產出，不必動 middleware）。公開 API 為 `POST /api/live-board`、分享碼放 body。
@@ -298,6 +298,12 @@ mobile-safari 180／13／5、user-data 53／0／0、recording 12／0／0、i18n 
 - 輪詢：10 秒、頁面不可見時暫停、失敗退避 20／40／60 秒、連結失效即停止。**負載估算**（Workers Free）：40 人看 3 小時約 43,200 次請求，約佔全帳號每日 100,000 次的 **43%**；D1 讀取約 121 萬列（每日 500 萬的 24%）。一天兩場大型球聚可能碰到 Free 方案上限。
 - coordinator 裁定（已寫入該 change 的 design Open Questions）：QR code 採新相依 `uqr@0.1.3`（MIT、零相依、gzip 約 7.8 KB、無 install script）；本 change 不加 rate limit；輪詢維持 10 秒；`POST /reset` 不撤銷分享；看板頁沿用全站 navbar。
 - 預估：核心＋2 檔／＋9 it、後端＋4 檔／＋19 it、前端＋13 檔／＋19 it；E2E ＋2 檔（`--list` ＋15）。既有測試改三檔：`packages/pickball-core/test/module-boundary.test.ts`、`hono-pickball/test/expected-user-guard.test.ts`、`nextjs-pickball/app/[locale]/layout.metadata.test.ts`。兩份 `wrangler.jsonc`、`middleware.ts`、`playwright.config.ts` 都不改。
+- **apply 結果**（merge 後封存為 `2026-12-12-live-board-share`）：核心 17 檔／53 it（＋2／＋10）、後端 34 檔／271 it（＋4／＋21）、前端 295 檔／1743 it（＋14／＋37，含 Stage 2 與 Final 修正追加）；`--list` 1209／64（＋15／＋2）；lint 0 errors／2 warnings；`validate --specs --strict` 0 ERROR／150 WARNING（與基線相同）；archive `+ 16, ~ 2`；`live-board` 主 spec 10 條 Requirement，六個受影響主 spec 皆無重複。migration `0005_matchmaker_live_shares`（只在本機 `--local` 套用）；build 路由表 `/[locale]/live` 為 ●。
+- **review**：Stage 1 無 MUST-FIX（2 SHOULD：剩餘時間 `expired` 以修 delta 處理、CLAUDE.md 範圍放行）；Stage 2 有 1 MUST-FIX 與 5 SHOULD，皆以真紅燈或 regression guard 處理：看板「更新於」伺服器時區（M1）、休息名單與隊內順序可反推強度排名（S1，改依名單順序；**場地序為已接受的剩餘風險**）、建立在途關閉對話框分享碼遺失（S2）、過期後仍顯示連結（S5）、損壞資料列整個看板 500（S3，補測試、不改行為）、輪詢器競態補 guard（S4）；Final 審查 0 MUST-FIX、4 SHOULD（401 未 `refresh()`、不足 1 分鐘到期視窗、換帳號殘留、追加測試登記）皆已修；verify 第 1 輪 0 CRITICAL、6 WARNING 全為文件回填，已處理。
+- **gate**：全瀏覽器 E2E 首次實跑，2 個新增看板 E2E 檔全過；firefox 1 個既有測試（`player-roster.spec.ts:111`）在負載下失敗，`--workers=1` 重跑通過（未以同負載對照 `main`）。與 `main` 比對 22 頁文字，僅預期的無關差異。preview：兩語系 `/`、`/matchmaker`、`/live` 皆 200；公開端點經 Next 轉發後 404 且帶 `no-store`、`no-referrer`、`noindex`。
+- **偏離**：B、C、D 組 RED＋GREEN 同一次派工（Stop hook 擋 tsc 失敗）；A 組多一個修正假分享碼長度的 `test:` commit；E 組在 GREEN commit 內修了自己 RED 測試的計時算術；剩餘時間 Scenario 的 `expired` 是 RED 後規格修正，非紅燈；`a369bada` 未逐 task 拆 commit。
+- **已知限制／後續候選**：場地序可反推強度大致高低（已接受）；公開端點一列損壞即整個看板 500；`NextUpSection` 名額為 0 時文案略不精確；`user-data-sync`「預期帳號守衛」主 spec 本文仍寫「13 條」（可另開整理 change）；公開端點 rate limit 與 Durable Objects 推播仍為後續候選。
+- **使用者待辦**：依 README「正式站上線步驟」第 2 步對遠端 D1 套用 `0005`（先後端、再前端），再跑第 5 步 `POST /api/live-board` curl 驗收；push 與遠端分支清理由使用者決定。
 - 合併後須由使用者手動執行：遠端 migration → push → 確認先部署 hono-pickball 再部署 nextjs-pickball → README 的 `curl POST /api/live-board` 驗收（應回 404 `LIVE_BOARD_UNAVAILABLE`；回 500 表示遠端 migration 未套用）。
 
 ### 環境紀錄（2026-12-12，Linux 雲端容器）

@@ -130,7 +130,7 @@
 #### Scenario: 登記的範圍
 
 - **WHEN** 讀取 `CLIENT_NAMESPACES`
-- **THEN** 恰有七個範圍：`shell`（`navbar`、`account`、`localFallback`，由 `app/site-document.tsx` 傳）、`login`（`account`、`login`，登入頁）、`matchmaker`（`sync`、`errors`、`matchmakerNav`、`matchmakerLabels`、`matchStage`、`roundStore`、`players`、`matchmakerHistory`、`matchmakerStats`、`matchmakerData`、`matchmakerExport`、`ui`，`app/[locale]/matchmaker/layout.tsx`）、`scoreboard`（`sync`、`scoreboard`、`recording`、`ui`，計分板頁 `app/[locale]/scoreboard/page.tsx`）、`home`（`home`，`app/[locale]/page.tsx`）、`tour`（`tour`，`app/[locale]/tour/page.tsx`）、`quiz`（`quiz`，`app/[locale]/quiz/page.tsx`）；`guide` 為 server 專用，不在任何範圍內
+- **THEN** 恰有八個範圍：`shell`（`navbar`、`account`、`localFallback`，由 `app/site-document.tsx` 傳）、`login`（`account`、`login`，登入頁）、`matchmaker`（`sync`、`errors`、`matchmakerNav`、`matchmakerLabels`、`matchStage`、`roundStore`、`players`、`matchmakerHistory`、`matchmakerStats`、`matchmakerData`、`matchmakerExport`、`ui`，`app/[locale]/matchmaker/layout.tsx`）、`scoreboard`（`sync`、`scoreboard`、`recording`、`ui`，計分板頁 `app/[locale]/scoreboard/page.tsx`）、`home`（`home`，`app/[locale]/page.tsx`）、`tour`（`tour`，`app/[locale]/tour/page.tsx`）、`quiz`（`quiz`，`app/[locale]/quiz/page.tsx`）、`live`（`liveBoard`，`app/[locale]/live/page.tsx`）；`guide` 為 server 專用，不在任何範圍內
 - **驗收**：以閱讀 `nextjs-pickball/i18n/client-namespaces.ts` 對照確認範圍總數、各範圍成員與傳入位置，閱讀紀錄記在該 change 的指令驗收；部分範圍的成員另由本 Requirement 其他 Scenario 的單元測試鎖定（後續 change 合併後範圍會增加，不以單元測試寫死總數）
 
 #### Scenario: pickMessages 只保留指定的 namespace
@@ -644,7 +644,7 @@ CSV 詞彙模組 SHALL 只含資料、不匯入 next-intl；兩語系詞彙欄�
 
 ### Requirement: 兩個語系的公開頁開放搜尋索引並宣告語系對應
 
-兩個語系的公開頁 SHALL 都可被搜尋引擎索引：`app/[locale]/layout.tsx` 的 `generateMetadata` SHALL NOT 輸出 `robots`；`/login`、`/health` 兩語系照常 noindex。layout MUST 以 `nextjs-pickball/i18n/seo.ts` 的 `openGraphFor(locale)` 輸出 `openGraph`：`zh-TW` 為 `{ locale: "zh_TW", alternateLocale: ["en_US"] }`，`en` 為 `{ locale: "en_US", alternateLocale: ["zh_TW"] }`；各頁 `generateMetadata` SHALL NOT 回傳 `openGraph`（淺層合併會整個蓋掉）。hreflang 由 next-intl 中間件的 `Link` 回應標頭提供，`routing` SHALL NOT 設 `alternateLinks: false`。
+兩個語系的公開頁 SHALL 都可被搜尋引擎索引：`app/[locale]/layout.tsx` 的 `generateMetadata` SHALL NOT 輸出 `robots`；`/login`、`/health`、`/live` 兩語系照常 noindex。layout MUST 以 `nextjs-pickball/i18n/seo.ts` 的 `openGraphFor(locale)` 輸出 `openGraph`：`zh-TW` 為 `{ locale: "zh_TW", alternateLocale: ["en_US"] }`，`en` 為 `{ locale: "en_US", alternateLocale: ["zh_TW"] }`；各頁 `generateMetadata` SHALL NOT 回傳 `openGraph`（淺層合併會整個蓋掉）。hreflang 由 next-intl 中間件的 `Link` 回應標頭提供，`routing` SHALL NOT 設 `alternateLinks: false`。
 
 #### Scenario: Open Graph 語系對照
 
@@ -825,3 +825,13 @@ change `i18n-matchmaker-play` 完成後，`HARDCODED_HAN_ALLOWLIST` SHALL NOT �
 - **WHEN** 執行 `hardcodedHan` 守門
 - **THEN** 上述檔案掃描不到字串、樣板字串、JSX 文字與 JSX 屬性中的漢字
 - **驗收**：`nextjs-pickball/i18n/hardcodedHan.test.ts`，it 名稱「原始碼中寫死的漢字都在允許清單內」
+
+### Requirement: 看板頁的翻譯範圍
+
+`CLIENT_NAMESPACES.live` SHALL 恰為 `["liveBoard"]`，由 `nextjs-pickball/app/[locale]/live/page.tsx` 以巢狀 `NextIntlClientProvider` 傳入；其他範圍 SHALL NOT 含 `liveBoard`。`liveBoard` 同時是看板頁 metadata 的 namespace：`nextjs-pickball/i18n/page-metadata.ts` 的 `PageNamespace` MUST 加入 `"liveBoard"`，`app/[locale]/layout.metadata.test.ts` 的 `PAGE_GENERATORS` MUST 加入看板頁，使「各頁不覆蓋 Open Graph」涵蓋它。主持人端的分享文案放在 `matchStage.liveShare`，沿用既有 `matchmaker` 範圍，該範圍不變。
+
+#### Scenario: 看板頁的翻譯範圍只有 liveBoard
+
+- **WHEN** 讀取 `CLIENT_NAMESPACES`
+- **THEN** `live` 恰為 `["liveBoard"]`；其他每個範圍皆不含 `liveBoard`；`matchmaker` 範圍與變更前相同
+- **驗收**：`nextjs-pickball/i18n/client-namespaces-live.test.ts`，it 名稱「live 範圍恰為 liveBoard，其他範圍不含 liveBoard」

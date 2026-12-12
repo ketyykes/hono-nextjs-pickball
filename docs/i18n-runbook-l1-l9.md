@@ -911,6 +911,13 @@ change/<change-id> 分支上，依 /opsx:apply 流程與該 change 的 execution
 | 點名 | roll call | 動作名稱；確認鈕為 Confirm roll call（來源 change `roster-roll-call-paste`） |
 | 空號 | empty slot | 接龍中編號後沒有名字的格子（來源 change `roster-roll-call-paste`） |
 | 未具名的同行者（+1） | unnamed plus-one | 複數 plus-ones（來源 change `roster-roll-call-paste`） |
+| 即時看板 | live board | 頁面標題 Live Board（來源 change `live-board-share`） |
+| 分享即時看板 | Share live board | 按鈕（來源 change `live-board-share`） |
+| 看板連結／分享連結 | board link／link | （來源 change `live-board-share`） |
+| 停止分享 | Stop sharing | （來源 change `live-board-share`） |
+| 下一輪預估 | next-round estimate | （來源 change `live-board-share`） |
+| 優先上場／可能上場／可能繼續休息 | Up next／May play／Likely resting | 預估分層標籤（來源 change `live-board-share`） |
+| QR code | QR code | 兩語系皆寫 QR code（來源 change `live-board-share`） |
 
 **Kitchen 全稱規則（術語整合裁定，補充既有「首次出現寫全稱」）**：「首次」以**使用者可能直接進入的閱讀單位**計——
 指南首頁與互動體驗各為一頁、測驗為每一題、實力分級說明（`skillLevelsEn`，可經 `/#levels` 錨點直接抵達）為一個單位。
