@@ -31,6 +31,7 @@
   ⑤ design「既有測試檔變動清單」以外，`grep -rln "type: ['\"]\(multiple-choice\|true-false\)['\"]" nextjs-pickball --include=*.ts --include=*.tsx`（排除 `node_modules`、`.next`）只有 `data/quiz/questions.ts`、`data/quiz/questions.en.ts`、`hooks/useQuiz.bank.test.ts` 會以物件字面值建立 `Question`；
   ⑥ 新增檔（design「既有測試檔變動清單」末段）皆不存在；`DO_NOT_TRACK=1 openspec validate quiz-review-links --strict` valid、0 WARNING。
   任一項不符：停下回報 coordinator，不得自行改寫 design 或 delta。結果記入 design.md Open Questions 並 commit（`docs:`）
+  - 紀錄：1.1 數字見 environment.md「Verification」（前端 261／1631、後端 29／244、核心 13／36、tsc 三段 exit 0、lint 0／3、`--list` 1159／54）；1.2 六項全部相符，結果記於 design.md Open Questions「apply 1.2 查證結果」。
 
 ## 2. 題目資料的指南錨點（A 組）
 

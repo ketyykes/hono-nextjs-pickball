@@ -237,3 +237,19 @@
 1. **（gate 驗證）段落標題是否被遮住**：Context 第 8 列只是估算。tasks 1.2 以讀檔重新核對 `Section` 的 `scroll-mt`、`TocBar` 與 navbar 的定位與高度類別、`globals.css` 無 `scroll-behavior`、Next 版本仍為 16.2.9；真正的判定在合併前 gate（tasks 9.1）的 `quiz-review.spec.ts` 五個瀏覽器與 i18n 的英文 test。若某瀏覽器的 `elementFromPoint` 斷言失敗，**停下回報 coordinator**，不得改 `Section`、`TocBar` 或放寬斷言。
 2. **（coordinator 確認）「看規則」另開分頁（D4）**：使用者的描述沒有指定分頁行為。propose 建議另開分頁以保留結果頁；若 coordinator 偏好同分頁，需同步改 delta「看規則連結指向指南首頁對應段落並另開分頁」「E2E 從結果頁看規則後…」「E2E 英文結果頁…」三個 Scenario、`reviewRuleLink` 文案（刪 `<srOnly>`）、test-plan 與 tasks 4.1、6.1、6.2。
 3. **（coordinator 確認）三題的對應屬判斷**：`foul-04`（接球方隊友站位）→ `serve`、`foul-03`（回擊擦網）→ `fouls`、`equip-03`（球拍長寬上限）→ `specs`，指南都沒有直接寫到這三條規則，只是最接近的段落（D1）。若要改，只需改 delta 對應表 Scenario、tasks 2.2 與兩個題庫的值。
+
+### apply 1.2 查證結果（2026-12-12，分支起點 `main@f124c371`）
+
+全部與 design 假設相符，無需改寫 design 或 delta：
+
+- ① `git diff 83dc8e67 main --stat` 對 `components/quiz/**`、`hooks/useQuiz*`、`data/quiz/**`、`messages/*.json`、`Section.tsx`、`TocBar.tsx`、兩個既有測驗 E2E spec、主 spec `quiz` 皆**無輸出**（P0、P2 合併未動這些檔）。
+- ② `ResultScreen` 三個 props 為 `correctCount`／`total`／`onRestart`，「回到指南」為 `<Link href="/">`；`QuizState` 五欄位為 `questions`／`currentIndex`／`phase`／`selectedOption`／`answers`；`CLIENT_NAMESPACES.quiz` 為 `["quiz"]`；中英題庫各 25 題（`questions.ts` 內另有兩個 `type:` 是介面定義，不是題目）；`tocItems` 與 `tocItems.en` 皆含 `court`、`serve`、`scoring`、`fouls`、`kitchen`、`materials`、`specs`、`starter`（另有 `brands`、`tw-market`、`shots`、`habits`、`levels`）。
+- ③ `Section.tsx` 為 `py-16 scroll-mt-[70px]`；`TocBar.tsx` 為 `fixed top-14`、連結 `py-4`；`app/globals.css` 的 `--site-nav-h` 為 `3.5rem`，無 `scroll-behavior`；`next` 為 16.2.9，`layout-router.js` 內有 `scrollIntoView`（6 處）；`app/site-document.tsx` 的 `<ViewTransition>` 三者 `default` 皆 `"none"`；`PlayerForm.tsx` 以 `Link href="/#levels"`＋`target="_blank"`＋`srOnly` 連結。**Open Questions 1 的「段落標題是否被遮住」仍依 Context 估算，留給 §9 的 E2E gate 以 `toBeInViewport` 驗證**。
+- ④ 既有測驗 E2E 的定位字串（`再試一次`、`解說：`、`/ 10` 等）存在，且新文案 5 個 key 的值都不含它們。
+- ⑤ 以物件字面值建立 `Question` 的檔案只有 `data/quiz/questions.ts`、`data/quiz/questions.en.ts`、`hooks/useQuiz.bank.test.ts`。
+- ⑥ 八個新增檔皆不存在；`openspec validate quiz-review-links --strict` valid。
+
+### apply 的執行方式（2026-12-12）
+
+coordinator 先派 opus leader，但巢狀 agent 沒有 Agent 工具、無法派 subagent，leader 回報 BLOCKED 且沒有任何改動。依 runbook 備案（「巢狀 leader 無法運作時改由 coordinator 依 `execution-plan.md` 直接派 Implementer／Reviewer，模型規定不變」），**由 coordinator 擔任 leader**：§1、§8 自己執行，A～E 五組各派全新的 sonnet Implementer、Stage 1 sonnet、Stage 2 opus，Final 用 opus，每次皆帶 `model` 與 `effort: "high"`。
+
