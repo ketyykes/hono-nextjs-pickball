@@ -49,52 +49,52 @@
 
 Depends on: §1
 
-- [ ] 2.1 RED（真紅燈）：新增 `scripts/preflight-steps.test.mjs`，以 `node:test` 的 `describe`／`it` 與 `node:assert/strict` 撰寫 7 個 it（名稱逐字）：
+- [x] 2.1 RED（真紅燈）：新增 `scripts/preflight-steps.test.mjs`，以 `node:test` 的 `describe`／`it` 與 `node:assert/strict` 撰寫 7 個 it（名稱逐字）：
   「未帶參數時為預設模式」「--full 開啟完整模式」「--help 與 -h 要求顯示用法」「未知選項或多餘參數回傳錯誤」「預設模式依序為清單第 1～5 步」「完整模式依序為清單第 1～7 步且第 7 步為 preview」「步驟指令與 README 部署前手動檢查清單逐字一致」。
   - 以 `import { parsePreflightArgs, buildSteps, extractChecklistCommands, usageText } from "./preflight-lib.mjs"` 取用（檔案尚不存在）；README 以 `readFileSync(new URL("../README.md", import.meta.url), "utf8")` 在測試檔內讀取。
   - 斷言依 test-plan 該表。
   - 執行 `node --test scripts/preflight-steps.test.mjs`：**預期 `# fail 1`**，訊息為 `ERR_MODULE_NOT_FOUND`（`scripts/preflight-lib.mjs`）。記下摘要後 commit（`test:`）。
-- [ ] 2.2 GREEN：新增 `scripts/preflight-lib.mjs`，匯出 `parsePreflightArgs`、`buildSteps`、`extractChecklistCommands`、`usageText`，行為依 design D2、D4、D9。
+- [x] 2.2 GREEN：新增 `scripts/preflight-lib.mjs`，匯出 `parsePreflightArgs`、`buildSteps`、`extractChecklistCommands`、`usageText`，行為依 design D2、D4、D9。
   - `parsePreflightArgs` 以 `node:util` 的 `parseArgs`（strict、`allowPositionals: false`）實作，錯誤時回 `{ ok: false, message }` 而不拋出。
   - 步驟名稱與指令逐字依 design D4、D9。
   - 對應 Scenario：「預設只執行清單第 1～5 步」「帶 --full 時執行清單第 1～7 步」「腳本的步驟與 README 清單逐字一致」「--help 印出用法且不執行任何步驟」「未知參數不執行任何步驟」（後兩者的實際指令行為另於 5.2 驗收）。
   - 驗收：`node --test scripts/preflight-steps.test.mjs` 為 `# pass 7`、`# fail 0`；README 未被修改（`git diff main -- README.md` 無輸出）；`git grep` 純邏輯邊界（test-plan「純邏輯模組的匯入邊界」）無輸出。
   - commit（`feat:`）。
-- [ ] 2.3 REFACTOR：檢查命名、JSDoc 與重複；有改動則 2.2 的驗收重跑並 commit（`refactor:`），無壞味道註記 skipped。
+- [x] 2.3 REFACTOR：檢查命名、JSDoc 與重複；有改動則 2.2 的驗收重跑並 commit（`refactor:`），無壞味道註記 skipped。
 
 ## 3. 執行編排與摘要（B 組，dev-workflow「pnpm preflight 第一個失敗即停止並印出摘要」）
 
 Depends on: §2
 
-- [ ] 3.1 RED（真紅燈）：新增 `scripts/preflight-run.test.mjs`，6 個 it（名稱逐字）：
+- [x] 3.1 RED（真紅燈）：新增 `scripts/preflight-run.test.mjs`，6 個 it（名稱逐字）：
   「全部通過時每步記錄耗時且結束碼為 0」「第一個失敗即停止，其後步驟記為未執行」「執行器拋錯時該步記為失敗並停止」「中斷時停止並以 130 結束」「摘要列出各步狀態與耗時、失敗步驟與總耗時」「耗時未滿一分鐘顯示秒數，一分鐘以上顯示分與秒」。
   - 以 `import { buildSteps, runSteps, exitCodeOf, formatDuration, formatSummary } from "./preflight-lib.mjs"` 取用；替身依 test-plan「測試替身約定」。
   - 執行 `node --test scripts/preflight-run.test.mjs`：**預期 `# fail 1`**，訊息為 `does not provide an export named`（`runSteps` 等）。另跑 `node --test scripts/preflight-steps.test.mjs` 仍 `# fail 0`。記下摘要後 commit（`test:`）。
-- [ ] 3.2 GREEN：在 `scripts/preflight-lib.mjs` 新增 `runSteps`、`exitCodeOf`、`formatDuration`、`formatSummary`，行為依 design D4（`runSteps` 規則、狀態字、結果行、耗時格式）。
+- [x] 3.2 GREEN：在 `scripts/preflight-lib.mjs` 新增 `runSteps`、`exitCodeOf`、`formatDuration`、`formatSummary`，行為依 design D4（`runSteps` 規則、狀態字、結果行、耗時格式）。
   - 對應 Scenario：「全部通過時以 0 結束」「第一個失敗即停止」「無法啟動的步驟記為失敗」「以 Ctrl+C 中斷時以 130 結束」「摘要列出各步狀態、耗時與總耗時」（「子程序的非 0 結束碼判定為失敗」於 5.1、「預設模式在開發機上實跑通過」於 7.1 驗收）。
   - 驗收：`node --test scripts/preflight-run.test.mjs` 為 `# pass 6`、`# fail 0`；§2 測試檔仍 `# fail 0`；純邏輯邊界 `git grep` 無輸出。
   - commit（`feat:`）。
-- [ ] 3.3 REFACTOR：檢查 `runSteps` 的狀態轉換是否清楚、摘要組字是否有重複；有改動則 3.2 的驗收重跑並 commit（`refactor:`），無壞味道註記 skipped。
+- [x] 3.3 REFACTOR：檢查 `runSteps` 的狀態轉換是否清楚、摘要組字是否有重複；有改動則 3.2 的驗收重跑並 commit（`refactor:`），無壞味道註記 skipped。
 
 ## 4. preview 網址與回應判定（C 組，dev-workflow「pnpm preflight 的 preview 步驟確認兩語系首頁屬於本專案」）
 
 Depends on: §3
 
-- [ ] 4.1 RED（真紅燈）：新增 `scripts/preflight-preview.test.mjs`，6 個 it（名稱逐字）：
+- [x] 4.1 RED（真紅燈）：新增 `scripts/preflight-preview.test.mjs`，6 個 it（名稱逐字）：
   「從 preview 輸出取出 Ready on 網址並忽略色碼」「輸出沒有 Ready on 時回傳 null」「200 且含該語系網站標題時通過」「網站標題以 HTML 跳脫後比對」「200 但不含該語系網站標題時判定不是本專案」「非 200 時失敗並附狀態碼」。
   - 以 `import { parseReadyUrl, checkPreviewResponse } from "./preflight-lib.mjs"` 取用；標題測試資料取自 `nextjs-pickball/messages/{zh-TW,en}.json` 的 `site.metaTitle` 原文（寫成字面量於測試檔內，不在測試中讀翻譯檔）。
   - 執行 `node --test scripts/preflight-preview.test.mjs`：**預期 `# fail 1`**，訊息為 `does not provide an export named`（`parseReadyUrl` 等）。§2、§3 測試檔仍 `# fail 0`。記下摘要後 commit（`test:`）。
-- [ ] 4.2 GREEN：在 `scripts/preflight-lib.mjs` 新增 `parseReadyUrl`、`checkPreviewResponse`（含內部的 ANSI 去除與 `escapeHtml`），行為依 design D4、D8。
+- [x] 4.2 GREEN：在 `scripts/preflight-lib.mjs` 新增 `parseReadyUrl`、`checkPreviewResponse`（含內部的 ANSI 去除與 `escapeHtml`），行為依 design D4、D8。
   - 對應 Scenario：「從 preview 輸出取得實際網址」「200 且含該語系網站標題時通過」「本文不含本專案標題時判定失敗」「非 200 時判定失敗」（「完整模式結束後不留下 preview 程序」於 7.4 驗收）。
   - 驗收：`node --test scripts/preflight-preview.test.mjs` 為 `# pass 6`、`# fail 0`；§2、§3 測試檔仍 `# fail 0`；純邏輯邊界 `git grep` 無輸出。
   - commit（`feat:`）。
-- [ ] 4.3 REFACTOR：檢查正則與跳脫函式的可讀性、JSDoc；有改動則 4.2 的驗收重跑並 commit（`refactor:`），無壞味道註記 skipped。
+- [x] 4.3 REFACTOR：檢查正則與跳脫函式的可讀性、JSDoc；有改動則 4.2 的驗收重跑並 commit（`refactor:`），無壞味道註記 skipped。
 
 ## 5. 進入點、子程序模組與 root script（D 組，不適用 TDD）
 
 Depends on: §4
 
-- [ ] 5.1 不適用 TDD（子程序、HTTP、訊號；dev-workflow 前三條的進入點行為）：新增 `scripts/preflight-process.mjs` 與 `scripts/preflight.mjs`，依 design D1、D5、D6、D7、D8。
+- [x] 5.1 不適用 TDD（子程序、HTTP、訊號；dev-workflow 前三條的進入點行為）：新增 `scripts/preflight-process.mjs` 與 `scripts/preflight.mjs`，依 design D1、D5、D6、D7、D8。
   - `preflight-process.mjs` 匯出 `runCommand(command, options)`、`runPreviewStep(options)`、`stopProcessTree(child)`；匯入時沒有任何副作用。
   - `preflight.mjs`：解析參數（`--help` 印 `usageText()` 以 0 結束；錯誤印訊息與用法以 2 結束，都不執行任何步驟）；`--full` 開始時印一行提醒「請先停掉既有的 dev server（README 第 6 步警告）」；讀 `nextjs-pickball/messages/{zh-TW,en}.json` 的 `site.metaTitle`；註冊 `SIGINT`；以 `runSteps` 搭配 `runCommand`／`runPreviewStep` 執行；印 `formatSummary`；以 `exitCodeOf` 設定結束碼。
   - 不設定 `CI`；收尾只依自己的 PID（派工單 g）。
@@ -103,7 +103,7 @@ Depends on: §4
     - `node scripts/preflight.mjs --help` 結束碼 0；`node scripts/preflight.mjs --bogus` 結束碼 2；兩者都沒有開始任何步驟。
     - `pnpm test:scripts` 尚不存在，改以 `node --test "scripts/*.test.mjs"` 確認 `# fail 0`。
   - commit（`feat:`）。
-- [ ] 5.2 不適用 TDD（root script，dev-workflow「root 工具腳本的純邏輯以 node:test 測試且不新增相依」）：root `package.json` 的 `scripts` 在 `test:e2e` 之後新增 `"preflight": "node scripts/preflight.mjs"` 與 `"test:scripts": "node --test \"scripts/*.test.mjs\""` 兩行，其他欄位不動。
+- [x] 5.2 不適用 TDD（root script，dev-workflow「root 工具腳本的純邏輯以 node:test 測試且不新增相依」）：root `package.json` 的 `scripts` 在 `test:e2e` 之後新增 `"preflight": "node scripts/preflight.mjs"` 與 `"test:scripts": "node --test \"scripts/*.test.mjs\""` 兩行，其他欄位不動。
   - 驗收：
     - 「pnpm test:scripts 執行全部工具腳本測試」：`pnpm test:scripts` → 三個測試檔皆執行，`# pass 19`、`# fail 0`，結束碼 0。
     - 「--help 印出用法且不執行任何步驟」：`pnpm preflight --help` → 印出用法、結束碼 0、沒有開始任何步驟（確認 pnpm 有把 `--help` 傳給腳本；若被 pnpm 自己攔下，停下回報）。
@@ -115,7 +115,7 @@ Depends on: §4
 
 Depends on: §5
 
-- [ ] 6.1 不適用 TDD（文件，dev-workflow「部署前手動檢查清單保留並記載與 pnpm preflight 的對應」）：依 design D12 逐字修改兩份文件，其餘一字不動。
+- [x] 6.1 不適用 TDD（文件，dev-workflow「部署前手動檢查清單保留並記載與 pnpm preflight 的對應」）：依 design D12 逐字修改兩份文件，其餘一字不動。
   - `README.md`：第 60 行說明句與其後空行之後、```` ```bash ```` 之前，插入 D12 的一行與一個空行。
   - root `CLAUDE.md`：「常用指令」表在 `pnpm test:e2e` 那一列之後新增 D12 的兩列。
   - 驗收：
@@ -127,19 +127,19 @@ Depends on: §5
 
 Depends on: §6
 
-- [ ] 7.1 驗收（指令，leader）：「預設模式在開發機上實跑通過」。
+- [x] 7.1 驗收（指令，leader）：「預設模式在開發機上實跑通過」。
   - 先向 coordinator 確認沒有 E2E、全套測試或其他重負載正在執行；`netstat -ano | findstr ":3005 :8787"` 無本 repo 的 listener。
   - 執行 `pnpm preflight`（前景，一次）。
   - 預期：第 1～5 步依序開始並通過；摘要五步皆「通過」、列出各步耗時與總耗時；`echo $?` 為 `0`。
   - 記錄：每步耗時、總耗時；第 1 步 lint 的 errors／warnings、第 3～5 步的檔數／測試數，與 P0 合併後的基線逐項對照（應相同）。
   - 另跑 `pnpm --filter ./hono-pickball typecheck` 與 `pnpm --filter ./packages/pickball-core typecheck`（一次一個），exit 0（本 change 不動 TS，作為不變確認）。
   - 任一步失敗：依 execution-plan Escalation 判斷，不得改測試或加大逾時遷就。
-- [ ] 7.2 驗收（指令）：依 test-plan 的指令驗收列逐列執行並記錄。
+- [x] 7.2 驗收（指令）：依 test-plan 的指令驗收列逐列執行並記錄。
   - 「純邏輯模組不碰子程序、網路、檔案與訊號」：`git grep` 無輸出。
   - 「不新增相依」：lockfile 與各 workspace `package.json` 無 diff；root `package.json` 只多兩行。
   - 「沒有新增 CI 設定或自動觸發的 hook」：`.github`、`.husky` 不存在；`core.hooksPath` 無值；root `scripts` 恰為 12 個。
   - 「範圍」「產品零變動」「禁改路徑」「換行」四列（test-plan 最後一表）。
-- [ ] 7.3 驗收（指令）：收尾檢查並記錄審查結論。
+- [x] 7.3 驗收（指令）：收尾檢查並記錄審查結論。
   - `DO_NOT_TRACK=1 openspec validate preflight-script --strict` 通過且 0 WARNING。
   - 以 `DO_NOT_TRACK=1 openspec show preflight-script --json --deltas-only` 量測五條 ADDED 本文皆 ≤ 500（propose 值 365／273／355／373／304）。
   - Stage 1（sonnet）、Stage 2（opus）各組結論與 Final（opus）結論記於本 task 後方。
@@ -158,3 +158,12 @@ Depends on: §6
   - `openspec/specs/dev-workflow/spec.md` 以 root `CLAUDE.md` 的 python 計數法回報「無重複」，Requirement 數為封存前加 5。
   - 本 change 無新增翻譯用語，術語表不追加。
   - 依 design Open Questions 第 5 點的裁決更新 runbook「整批完成判準」第 5 點；更新 runbook「狀態快照」與「各棒紀錄」後 commit。
+
+  **apply 實作紀錄（2026-12-12，Linux 雲端容器；巢狀 leader 無 Agent 工具，coordinator 兼 leader 直派 Implementer（sonnet）／Stage 1（sonnet）／Stage 2、Final（opus），皆 effort high）**
+  - 真紅燈：2.1 `preflight-steps.test.mjs` `# tests 1／pass 0／fail 1`，`ERR_MODULE_NOT_FOUND`（`42404a6e`）；3.1 `preflight-run.test.mjs` `# fail 1`，`does not provide an export named 'exitCodeOf'`（`1143e71e`）；4.1 `preflight-preview.test.mjs` `# fail 1`，`… 'checkPreviewResponse'`（`d4026a29`）。Stage 2 後修正的兩個純邏輯項也走真紅燈：`formatDuration` 59.95 秒進位（`86a15bcc`，`'60.0s' !== '1m 00s'`）、ANSI 私有序列 `ESC[?25l`（`3f193820`，網址尾端殘留控制字元）；Final 審查另以 `git archive` 在獨立目錄重現上述紅燈。皆未以 mutation 製造；測試強化 `8c54910b` 一開始就綠，commit 訊息已註明屬強化、非紅燈。
+  - GREEN：`d62caa4c`、`d47466e8`、`7a446924`；2.3、3.3、4.3 REFACTOR skipped。5.1 `5105db93`、5.2 `53958f53`、6.1 `bce68d68`。
+  - 審查：A～E 合併為一輪 Stage 1（PASS，4 項輕微觀察）與 Stage 2（CHANGES_REQUESTED：必須修 2、建議 9）——**偏離**：本 change 的 Stage 1／2 不逐組進行，改為 A～E 實作完成後一次審查（純邏輯三組與進入點皆小而相依）。Implementer 以 13 個 commit 逐項修正（SIGTERM／SIGHUP 收尾、步驟 process group 與去抖、`Ready on` 逐行解析、spawn error 立即失敗、請求逾時與 abort、`isConnectionRefused`、`PLAYWRIGHT_HTML_OPEN=never`、`formatDuration` 進位、ANSI、空洞斷言強化、註解），第 10 項（`runSteps` 對 `now`／回呼拋錯）刻意不處理。Final（opus）：程式 APPROVED；必須補 design 偏離紀錄（已補，見 design「apply 偏離紀錄」）；建議採納 1（用法補 143／129）、2（印子程序 PID）、4（`currentChild` 於 finally 清除），3、5、6、7 記入 design 已知限制或不處理。
+  - 揭露：Final 審查時用 pnpm 包裝的假指令實驗，不慎啟動一次真的 `pnpm lint`，2.5 秒後中斷，無殘留、工作樹乾淨。
+  - 7.1：`node scripts/preflight.mjs`（預設模式）exit 0；第 1 步 ESLint 14.0s（0 errors／2 warnings，與 P3 合併後基線相同）、第 2 步型別檢查 6.4s、第 3 步前端 1m 13s（266 檔／1648 測試）、第 4 步核心 2.0s（13／36）、第 5 步後端 1m 17s（29／244），總耗時 2m 53s，皆與基線相同；`hono-pickball`、核心 `typecheck` exit 0。（直接以 `node` 執行；經 `pnpm preflight` 的 `--help`／`--bogus` 已於 5.2 驗過。）
+  - 7.2：`git grep` 純邏輯邊界無輸出；lockfile 與各 workspace `package.json` 無 diff，root `package.json` 淨增 2 行（scripts 共 12 個）；`.github`、`.husky` 不存在、`core.hooksPath` 無值；`git diff main --stat` 除 `openspec/` 外恰為 `scripts/` 6 檔＋`package.json`、`README.md`（+2／−0）、`CLAUDE.md`（+2／−0）；產品程式與既有測試零變動；全部 LF。
+  - 7.3：`openspec validate preflight-script --strict` 通過、0 WARNING；ADDED 本文長度 382／290／372／390／321（≤ 500，量測方式與 propose 值略有差異）。
