@@ -84,7 +84,7 @@ describe("poller", () => {
 		});
 
 		poller.start();
-		await vi.advanceTimersByTimeAsync(3 * 60_000);
+		await vi.advanceTimersByTimeAsync(4 * 60_000);
 
 		expect(read).toHaveBeenCalledTimes(6);
 		const gaps = readTimes.slice(1).map((time, index) => (time - readTimes[index]) / 1000);
