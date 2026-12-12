@@ -81,6 +81,7 @@ export function LiveShareSection() {
 	const t = useTranslations("matchStage.liveShare");
 	const locale = useLocale();
 	const session = useSession();
+	const refreshSession = session.refresh;
 	const mode = resolveStorageMode(session);
 	const userId = session.status === "ready" ? (session.user?.id ?? null) : null;
 	const linkInputId = useId();
@@ -100,6 +101,7 @@ export function LiveShareSection() {
 		const result = await fetchLiveShare(loadUserId);
 		if (seq !== requestSeq.current) return;
 		if (result.kind !== "ok" || result.value === undefined) {
+			if (result.kind === "unauthorized") void refreshSession();
 			dispatch({ type: "view", view: { kind: "failed" } });
 			return;
 		}
@@ -117,7 +119,7 @@ export function LiveShareSection() {
 					? { kind: "hidden", expiresAt: share.expiresAt }
 					: { kind: "shown", token: cached.token, expiresAt: cached.expiresAt },
 		});
-	}, []);
+	}, [refreshSession]);
 
 	// 計時器要讀到最新的畫面狀態，又不能讓每次狀態變動都重建計時器
 	const viewRef = useRef<View>(state.view);
@@ -161,6 +163,7 @@ export function LiveShareSection() {
 		}
 		if (seq !== requestSeq.current) return;
 		if (result.kind !== "ok" || result.value === undefined) {
+			if (result.kind === "unauthorized") void refreshSession();
 			dispatch({ type: "view", view: { kind: "failed" } });
 			return;
 		}
@@ -175,6 +178,7 @@ export function LiveShareSection() {
 		const result = await revokeLiveShare(actingUserId);
 		if (seq !== requestSeq.current) return;
 		if (result.kind !== "ok") {
+			if (result.kind === "unauthorized") void refreshSession();
 			dispatch({ type: "view", view: { kind: "failed" } });
 			return;
 		}
