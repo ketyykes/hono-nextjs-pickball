@@ -124,18 +124,18 @@ describe("formatSummary", () => {
     });
     const failed = formatSummary(failedRun);
     for (const text of [
-      "1. ESLint",
-      "通過",
-      "12.3s",
-      "3. 前端單元測試",
-      "失敗",
-      "結束碼 1",
-      "4. 核心套件單元測試",
-      "未執行",
       "結果：第 3 步「前端單元測試」失敗",
       `總耗時 ${formatDuration(failedRun.totalMs)}`,
     ]) {
       assert.ok(failed.includes(text), `失敗摘要應含「${text}」\n${failed}`);
+    }
+    // 逐行比對：狀態字必須與步驟在同一行，不能只是整份摘要某處剛好出現。
+    for (const pattern of [
+      /^\s*1\.\s*ESLint\s+通過\s+12\.3s$/m,
+      /^\s*3\.\s*前端單元測試\s+失敗\s+4m 12s（結束碼 1）$/m,
+      /^\s*4\.\s*核心套件單元測試\s+未執行$/m,
+    ]) {
+      assert.match(failed, pattern, `失敗摘要應逐行符合 ${pattern}\n${failed}`);
     }
 
     const passedRun = await runSteps(steps, {
@@ -151,8 +151,22 @@ describe("formatSummary", () => {
       now: createNow([0, 1_000, 2_000]),
     });
     const interrupted = formatSummary(interruptedRun);
-    assert.ok(interrupted.includes("被中斷"));
-    assert.ok(interrupted.includes("中斷"));
+    assert.ok(interrupted.includes("結果：第 2 步「型別檢查」被中斷"));
+    assert.match(interrupted, /^\s*2\.\s*型別檢查\s+中斷\s+\d+(?:\.\d)?s$/m);
+    assert.match(interrupted, /^\s*3\.\s*前端單元測試\s+未執行$/m);
+
+    // 失敗原因另起一行縮排顯示，不與步驟行擠在一起。
+    const detailRun = await runSteps(steps, {
+      execute: createExecute({
+        2: { ok: false, exitCode: null, detail: "preview 結束後仍有回應" },
+      }).execute,
+      now: createNow([0, 1_000, 2_000]),
+    });
+    const detailLines = formatSummary(detailRun).split("\n");
+    const stepIndex = detailLines.findIndex((line) => /2\.\s*型別檢查\s+失敗/.test(line));
+    assert.ok(stepIndex >= 0, detailLines.join("\n"));
+    assert.ok(!detailLines[stepIndex].includes("preview 結束後仍有回應"));
+    assert.equal(detailLines[stepIndex + 1], "       preview 結束後仍有回應");
   });
 });
 

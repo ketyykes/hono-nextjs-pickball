@@ -85,8 +85,7 @@ describe("checkPreviewResponse", () => {
       expectedTitle: TITLE_ZH,
     });
     assert.equal(foreign.ok, false);
-    assert.match(foreign.reason, /\//);
-    assert.match(foreign.reason, /不含本專案標題/);
+    assert.match(foreign.reason, /^\/ 的回應不含本專案標題/);
 
     const wrongLocale = checkPreviewResponse({
       path: "/",
@@ -95,7 +94,7 @@ describe("checkPreviewResponse", () => {
       expectedTitle: TITLE_ZH,
     });
     assert.equal(wrongLocale.ok, false);
-    assert.match(wrongLocale.reason, /不含本專案標題/);
+    assert.match(wrongLocale.reason, /^\/ 的回應不含本專案標題/);
   });
 
   it("非 200 時失敗並附狀態碼", () => {
