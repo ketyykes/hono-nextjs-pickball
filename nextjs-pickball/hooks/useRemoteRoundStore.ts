@@ -271,6 +271,10 @@ export function useRemoteRoundStore({
 					if (applied !== null) round = applied.round;
 					continue;
 				}
+				if (command.kind === "newSession") {
+					round = null;
+					continue;
+				}
 				if (round === null) continue;
 				const predicted = submitScorePure({
 					round,

@@ -4,6 +4,7 @@ import {
 	MatchSlotGetResponseSchema,
 	MatchSlotListResponseSchema,
 	MatchSlotSchema,
+	NewSessionResponseSchema,
 	RoundGetResponseSchema,
 	SubmitScoreResponseSchema,
 	type MatchSlot,
@@ -14,6 +15,7 @@ import { requestJson } from "./api-client";
 // 路徑與回應 schema 集中在這一處，hook 不直接拼字串，避免各處路徑漂移。
 const ROUND_PATH = "/api/matchmaker/round";
 const SLOTS_PATH = "/api/matchmaker/slots";
+const NEW_SESSION_PATH = "/api/matchmaker/new-session";
 
 /** PUT 回應：寫入後的資料與新版本號。 */
 export const PUT_ROUND_RESPONSE_SCHEMA = versionedWriteSchema(RoundSchema);
@@ -67,4 +69,9 @@ export function submitRemoteScore(
 		schema: SubmitScoreResponseSchema,
 		expectedUserId,
 	});
+}
+
+/** 開新球聚：伺服器以單一 batch 刪除回合與分槽並把所有參賽者的休息次數歸零，無 body。 */
+export function startRemoteNewSession(expectedUserId: string) {
+	return requestJson("POST", NEW_SESSION_PATH, { schema: NewSessionResponseSchema, expectedUserId });
 }
