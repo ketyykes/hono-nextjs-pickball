@@ -192,4 +192,33 @@ describe("LiveBoardView", () => {
 		expect(within(courtRegion(1)).getByText("王小明")).toBeTruthy();
 		expect(screen.queryByText(t.unavailableTitle)).toBeNull();
 	});
+
+	it("引用不存在的序號時略過該位置，其餘內容照常顯示", () => {
+		const board: LiveBoard = {
+			expiresAt: BOARD.expiresAt,
+			players: BOARD.players.slice(0, 4),
+			round: {
+				roundNumber: 1,
+				matches: [
+					{
+						courtNumber: 1,
+						status: "pending",
+						teams: [
+							[0, 99],
+							[2, 3],
+						],
+						score: null,
+						winner: null,
+					},
+				],
+				resting: [88, 1],
+			},
+			nextUp: [{ players: [77, 0], outlook: "play" }],
+		};
+		render(<LiveBoardView state={{ status: "ready", board, updatedAt: UPDATED_AT }} />);
+
+		const court1 = courtRegion(1);
+		for (const name of ["王小明", "陳阿美", "張阿強"]) expect(within(court1).getByText(name)).toBeTruthy();
+		expect(within(screen.getByRole("region", { name: t.restingTitle })).getByText("林小華")).toBeTruthy();
+	});
 });
