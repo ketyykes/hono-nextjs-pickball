@@ -332,7 +332,7 @@ matchmaker sub-app SHALL 提供 `GET`、`POST`、`DELETE /api/matchmaker/live-sh
 #### Scenario: 剩餘時間
 
 - **WHEN** 以到期時間減現在為 11 小時 59 分 59 秒、59 秒、0、負值計算剩餘時間
-- **THEN** 依序為 `{ hours: 11, minutes: 59 }`、`{ hours: 0, minutes: 0 }`、`{ hours: 0, minutes: 0 }`、`{ hours: 0, minutes: 0 }`，後三者 `expired` 依序為 `false`、`true`、`true`
+- **THEN** 依序為 `{ hours: 11, minutes: 59 }`、`{ hours: 0, minutes: 0 }`、`{ hours: 0, minutes: 0 }`、`{ hours: 0, minutes: 0 }`，後三者 `expired` 皆為 `true`（不足 1 分鐘即視為已過期，畫面不會顯示「剩 0 小時 0 分」卻仍標示有效）
 - **驗收**：`nextjs-pickball/lib/live-board/expiry.test.ts`，it 名稱「剩餘時間以分鐘無條件捨去，已過期時為 0」
 
 #### Scenario: QR 矩陣
