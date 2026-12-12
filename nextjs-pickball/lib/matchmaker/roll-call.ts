@@ -327,10 +327,16 @@ export function previewRollCall(roster: readonly Player[], parsed: ParsedRollCal
 			uncertain.push({ kind: "sameName", name, count: exact.length });
 		} else {
 			const key = looseKey(name);
-			const similar = roster.filter((player) => !matchedIds.has(player.id) && looseKey(player.name) === key);
-			for (const member of similar) {
+			// 新名字是否相近看整份名單：已被別的姓名完全相符的成員也算，否則同一個人會被重複新增
+			const similar = roster.filter((player) => looseKey(player.name) === key);
+			// 需要確認與未到只涉及尚未被完全相符的成員；同名多人只列一筆，否則清單會出現相同的項目
+			const unsettled = similar.filter((player) => !matchedIds.has(player.id));
+			for (const member of unsettled) {
 				similarIds.add(member.id);
-				uncertain.push({ kind: "similar", name: member.name, pasted: name });
+				const alreadyListed = uncertain.some(
+					(item) => item.kind === "similar" && item.name === member.name && item.pasted === name,
+				);
+				if (!alreadyListed) uncertain.push({ kind: "similar", name: member.name, pasted: name });
 			}
 			newNames.push({
 				name,
