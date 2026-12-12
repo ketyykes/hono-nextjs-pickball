@@ -7,6 +7,7 @@ import { useRouter } from "@/i18n/navigation";
 import { EmptyStage } from "@/components/matchmaker/EmptyStage";
 import { ExportActions } from "@/components/matchmaker/ExportActions";
 import { MatchStage } from "@/components/matchmaker/MatchStage";
+import { NewSessionDialog } from "@/components/matchmaker/NewSessionDialog";
 import type { MatchStageSubmitError, MatchStageSwapError } from "@/components/matchmaker/MatchStage";
 import { PrintSheet } from "@/components/matchmaker/PrintSheet";
 import { RoundControls } from "@/components/matchmaker/RoundControls";
@@ -26,6 +27,7 @@ import { resolveRoundSettings } from "@/lib/matchmaker/round-settings";
 import type { RoundSettings } from "@/lib/matchmaker/round-settings";
 import { collectFinishedSubmissions, toSubmitScoreInput } from "@/lib/matchmaker/scoreboard-binding";
 import { downloadSceneAsJpeg } from "@/lib/matchmaker/scene-canvas";
+import { canStartNewSession } from "@pickball/core/matchmaker/rest-baseline";
 import { readMatchSlots, clearMatchSlots } from "@/lib/scoreboard/match-slots";
 import type { MatchSlots } from "@/lib/scoreboard/match-slots";
 
@@ -85,6 +87,7 @@ export default function MatchmakerPage() {
 		setTimerDuration,
 		startTimer,
 		swapMatchPlayer,
+		startNewSession,
 		syncStatus: roundSyncStatus,
 		remoteMatchSlots,
 	} = useRoundStore({
@@ -213,6 +216,17 @@ export default function MatchmakerPage() {
 		[round, players, exportSceneText],
 	);
 
+	// 開新球聚會讓回合變成 null，而設定區的對戰方式與場地數在沒有回合時只剩 draft 可用，
+	// 所以要先把目前生效的設定存成草稿，之後才會沿用原本回合的設定而不是退回預設值。
+	// 頁面上已顯示的錯誤訊息屬於被清掉的回合，一併清除以免殘留。
+	function handleStartNewSession() {
+		setDraft(settings);
+		setRoundError(null);
+		setSubmitError(null);
+		setSwapError(null);
+		startNewSession();
+	}
+
 	// 傳給 ExportActions 的 fileName prop。exportedAt 取 round.createdAt（本輪產生的時間）
 	// 而非 new Date()，有兩個理由：
 	// ① 在 render 期間呼叫 new Date() 會讓 render 變成不純函式，同一份 props 在不同時刻
@@ -299,6 +313,20 @@ export default function MatchmakerPage() {
 					setScoringMode={setScoringMode}
 					setTimerDuration={setTimerDuration}
 					startTimer={startTimer}
+				/>
+			</div>
+
+			{/* 開新球聚有無回合都要能用（主要情境是沒有回合、只剩上週留下的休息次數），
+			    且會動到回合與休息次數兩份資料，所以放在回合控制區之後、自成一區，
+			    而不是塞進 RoundControls：該元件只管「本輪設定與產生」，也不必為此改 props。
+			    包裝方式與觸控高度選擇器比照上方控制區。 */}
+			<div
+				data-print="hide"
+				className="max-md:[&_button:not([role]):not([aria-label])]:min-h-11"
+			>
+				<NewSessionDialog
+					disabled={!canStartNewSession(players, round)}
+					onConfirm={handleStartNewSession}
 				/>
 			</div>
 

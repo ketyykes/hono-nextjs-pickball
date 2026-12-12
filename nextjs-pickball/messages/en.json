@@ -547,6 +547,14 @@
       "title": "No matches this round",
       "description": "Not enough players to form a match. Go to the Players page to change who is sitting out or add players.",
       "goToRoster": "Go to Players"
+    },
+    "newSession": {
+      "trigger": "Start new session",
+      "disabledHint": "There's no round in progress and every player's rest count is already 0, so there's nothing to reset.",
+      "title": "Start a new session",
+      "description": "Every player's rest count, including players sitting out, resets to 0, and the current round, timer, and any unsubmitted scoring progress are cleared. Ratings, games played, and match history are kept. This can't be undone.",
+      "cancel": "Cancel",
+      "confirm": "Start new session"
     }
   },
   "players": {
