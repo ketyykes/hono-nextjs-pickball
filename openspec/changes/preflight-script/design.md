@@ -307,3 +307,35 @@ root `CLAUDE.md`「部署前檢查」的描述（lint → tsc → 前端 unit �
 3. **README「常用指令」表的 `pnpm test:e2e` 列**寫「5 個 browser project＋需登入的 `user-data` project」，實際 project 為 8 個（另有 `recording`、`i18n`，Context 第 12 列）。不在清單內，本 change 不改。
 4. **root `pnpm test` 是否串接 `pnpm test:scripts`**：本 design 不串（D3）。串接的好處是一個指令涵蓋全部；代價是改變一個被 spec 定義為「workspace 彙總」的指令，且 pnpm 會把 `pnpm test` 後面的參數接到最後一段（`node --test`）而非 workspace 的 vitest。
 5. **runbook「整批完成判準」第 5 點**寫「`git diff <起點> -- pnpm-lock.yaml '**/package.json'` 只有 P4 的 script 一行」，本 change 會新增**兩行**（`preflight`、`test:scripts`）。請 coordinator 擇一：更新 runbook 為兩行；或拿掉 `test:scripts`，改以 `node --test "scripts/*.test.mjs"` 直接執行（D3、spec「root 工具腳本的純邏輯以 node:test 測試且不新增相依」需同步修改）。
+
+### apply 1.2 查證結果（2026-12-12，分支起點 `main@ae248eb4`）
+
+與 design 假設全部相符，無需改寫 design 或 delta：
+
+- ① `git diff 83dc8e67 HEAD --stat` 對 README、root `package.json`、`nextjs-pickball/package.json`、`playwright.config.ts` 無輸出；`CLAUDE.md` 多 13 行（P0 的「執行環境注意」，及後續合併的補述，屬預期）；`messages/*.json` 各 +7／−1（P3 新增的 5 個 key，`site.metaTitle` 未變）。
+- ② README 第 58 行起為「部署前手動檢查清單」，程式碼區塊 7 行指令與 D9 表逐字相同，第 8 步在區塊之後，說明句為「本專案**不使用 CI**，以下八步在推送前手動跑過」。
+- ③ root `package.json` 的 `scripts` 恰為 10 個（`dev`、`dev:web`、`dev:api`、`build`、`lint`、`typecheck`、`test`、`test:web`、`test:api`、`test:e2e`），無 `type`、`devDependencies`；`scripts/` 目錄不存在。
+- ④ `CLAUDE.md` 第 88 行有 `pnpm test:e2e` 一列；`site.metaTitle` zh-TW 為「匹克球新手完全入門：規則與球拍選購一次搞懂」、en 為「Pickleball for Beginners: Rules and Paddle Buying Guide」，與 Context 第 10 列相同。
+- ⑤ `.github`、`.husky` 皆不存在；`git config core.hooksPath` 無輸出。
+- ⑥ `openspec validate preflight-script --strict` valid。
+- 環境差異：apply 在 Linux 雲端容器進行，artifact 內 Windows 路徑、`netstat`／PowerShell 指令改用對應的 Linux 寫法（`ps`／`pgrep`、依 PID）；`scripts/preflight-process.mjs` 的 process tree 收尾須在 Linux 上也能運作（`detached` 與負 PID 的 process group）。若 design D6 只寫了 Windows 的 `taskkill`，於 5.1 一併處理並記入偏離。
+- 執行方式：與 P3 相同，巢狀 leader 無 Agent 工具，由 coordinator 兼 leader 直接派 Implementer（sonnet）／Stage 1（sonnet）／Stage 2、Final（opus），皆 effort high。
+
+### apply 偏離紀錄（2026-12-12，Stage 2 與 Final 審查後定稿）
+
+實作與上文 D1、D5、D6、D7、D8 的下列差異，經 Stage 2（opus）實測、Final（opus）認可後採納；以本節為準。
+
+- **(a) D7／Alternatives 第 3 點**：POSIX 上第 1～6 步**也以 `detached: true` 啟動**（自成 process group），Windows 維持 `detached: false`、不代送訊號。理由：第二次中斷要把整組收掉，否則孫程序變孤兒（審查實測 `sh -c 'sleep & sleep'`）。原否決理由（Windows 另開 console）只對 Windows 成立。
+- **(b) 新增 `signalProcessTree` 與 500ms 去抖**：第一次 SIGINT 由 preflight 代送給目前步驟的 group 並等它結束；與第一次相隔不到 500ms 的 SIGINT 視為同一次（包裝程序可能再轉送一次）；之後的 SIGINT 才以 `stopProcessTree` 整組收掉。
+- **(c) 新增 SIGTERM／SIGHUP**：不等目前步驟，直接 abort 並以 `stopProcessTree` 收尾，結束碼 143／129。理由：這類訊號來自外層，不會有第二次；preview 因 `detached` 脫離了終端機的 process group，不處理會在外層被 kill 時留下整組（審查實測）。
+- **(d) D1 匯出清單**增加 `signalProcessTree`、`isConnectionRefused`（`stopProcessTree` 之外的埠釋放判定，納入 `cause.errors`）、`PREVIEW_READY_TIMEOUT_MS`；`preflight-lib.mjs` 的純邏輯匯入邊界不變。
+- **(e) D5**：步驟子程序的環境為 `{ ...process.env, PLAYWRIGHT_HTML_OPEN: "never" }`（互動終端機下 E2E 失敗時 HTML report 會開啟並卡住 preflight）；仍不設 `CI`。每個步驟開始時印出 `子程序 PID`。
+- **(f) D8 第 3 點**：首頁請求的逾時為 `AbortSignal.any([使用者中斷, AbortSignal.timeout(60_000)])`，Ctrl+C 時立即中止；spawn 的 `error` 事件納入 race，無法啟動時立即失敗而非等滿 15 分鐘。
+- **(g) D6**：「保留最後約 4KB」改為逐行解析：只解析到最後一個換行，未結束的那一行保留上限 4096 字元，並以 `StringDecoder` 避免多位元組字元被切斷。
+- **(h) `usageText()`** 的結束碼說明補 143、129。
+- **Verify／Final 後不處理的項目**：`runSteps` 對 `now`／`onStepStart`／`onStepEnd` 拋錯不捕捉（`performance.now` 實際不會拋錯，風險低）；`formatDuration` 一分鐘以上取整數秒（捨去）與未滿一分鐘四捨五入的差異（spec 未規範）；第二次 SIGINT 的 `stopProcessTree` 未放入 `stops`（`sleep` 計時器會撐到輪詢結束，不會殘留）。
+- **已知限制（記入風險）**：① 經 `pnpm preflight` 執行並按 Ctrl+C 時，外層 pnpm 10.17 會讓 `echo $?` 為 0，「以 130 結束」只有 `node scripts/preflight.mjs` 直接執行才看得到；② POSIX 上 Ctrl+Z、Ctrl+\ 只送到 preflight，步驟子程序（已自成 session）收不到，Ctrl+\ 會讓 preflight 直接死掉並留下孤兒；③ 外部以 SIGKILL 殺 preflight 所在 group 時，步驟 process tree 不會一起被殺，需依印出的 PID 以 `kill -- -<pid>` 清除；④ 在 Linux 容器上以 coordinator 的 Bash 工具跑 `--full` 須用背景執行並直接呼叫 `node scripts/preflight.mjs --full`，工具逾時時以 `kill -TERM` 而非 SIGKILL。
+
+### Verify 處置紀錄
+
+- **第 1 輪（2026-12-12，`--full` gate 前）**：CRITICAL 0／WARNING 0／SUGGESTION 3。tasks 7.4～7.6 為 gate、verify、封存（本就待做）；delta 五條 ADDED 皆有實作與測試，純邏輯 Scenario 由 19 個 it 覆蓋，進入點 Scenario 由 5.1／5.2／7.1 指令驗收；「完整模式結束後不留下 preview 程序」待 7.4 實跑。SUGGESTION：① design D1／D5／D6／D7／D8 與實作的差異已集中記於「apply 偏離紀錄」，不逐段改寫原文；② 「以 130 結束」經 `pnpm preflight` 包裝時外層為 0，記為已知限制；③ 第 10 項不處理（見偏離紀錄）。均不處理。

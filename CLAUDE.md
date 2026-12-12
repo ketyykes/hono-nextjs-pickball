@@ -86,6 +86,8 @@ environment 等 artifact，apply 階段強制 git worktree 隔離與 subagent �
 | `pnpm test` | `pnpm -r test`：前端 Vitest（happy-dom）+ 後端 Vitest（workerd runtime）+ 核心套件 Vitest（node 環境） |
 | `pnpm test:web` / `pnpm test:api` | 只跑單一 workspace 的單元測試 |
 | `pnpm test:e2e` | 跑 nextjs-pickball Playwright E2E（webServer 會自動帶起前後端兩個 server） |
+| `pnpm preflight` | 依序執行 `README.md`「部署前手動檢查清單」第 1～5 步（指令與清單逐字相同），第一個失敗即停，最後印出各步耗時與摘要；`--full` 再加第 6 步 E2E 與第 7 步 preview（自動啟動，確認 `/`、`/en` 皆 200 且屬於本專案後關閉）。第 8 步仍為人工 |
+| `pnpm test:scripts` | 以 Node 內建 `node:test` 跑 root `scripts/*.test.mjs`（preflight 的純邏輯；不在 `pnpm test` 範圍內） |
 
 要在 root 執行特定 workspace 的任意 script，慣例為 `pnpm --filter ./<workspace> <script>`，例如 `pnpm --filter ./nextjs-pickball preview`。
 
