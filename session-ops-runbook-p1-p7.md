@@ -17,7 +17,7 @@
 |---|---|
 | 開工 | **已開工**：使用者 2026-12-10 以 /goal 明示「幫我按照這份runbook 一路做到完」，依序 P1 → P7，一次只開一個 |
 | 已完成 | P1 `spec-purpose-backfill`（2026-12-10，`3ce367f0`；依使用者裁決直接編輯 Purpose 段落，未開 change）；**P0 `windows-test-compat`**（2026-12-10，合併 `d0f1d88e`、封存 `13189b6e`）；**P2 `scoreboard-wake-lock`**（2026-12-12，合併 `9241c624`，封存 commit 見下方 P2 各棒紀錄；tasks 6.10 真機驗收待使用者）；**P3 `quiz-review-links`**（2026-12-12，合併 `a8c7019c`、封存 `40878912`）；**P4 `preflight-script`**（2026-12-12，合併 `76c619f8`） |
-| 進行中 | P5 已完成封存；P6、P7 已 propose 並在 `main`（都是 0 task）。**下一步：P6 `roster-roll-call-paste` 的 apply**，之後 P7 |
+| 進行中 | P5、P6 已完成封存；P7 `live-board-share` 已 propose 並在 `main`（0 task）。**下一步：P7 的 apply** |
 | 裁決 | **D1～D6 已全數裁決（2026-12-10）：使用者原話「都照你建議」**，六項皆採 coordinator 建議欄，定案內容見「使用者裁決（D1～D6）」。P1～P7 已無裁決阻擋 |
 | `main` | 比 `origin/main`（`8cbb4228`）多的 commit 全程未 push（GitHub 的 `main` 是本機 `main` 的祖先，push 會是 fast-forward）；2026-12-12 起在 Linux 雲端容器上繼續，origin 已設為 `ketyykes/hono-nextjs-pickball` |
 | push | 沿用前批：全程不 push，停在 push 前交給使用者 |
@@ -273,7 +273,7 @@ mobile-safari 180／13／5、user-data 53／0／0、recording 12／0／0、i18n 
 - **gate**：全瀏覽器 E2E 首次實跑，3 個新增 E2E 檔全過；5 個既有測試在負載下失敗，重跑皆通過（未以同負載對照 `main`）。與 `main` 比對 22 頁文字，僅 `/matchmaker` 多開新球聚區塊。preview 四個路徑 200。
 - 已知限制（接受）：待送期間 `recompute`／`resetIncompleteMatches` 預測仍用舊休息次數（僅畫面）；確認後焦點落到 body；等待回應期間新增者可能帶舊基準。
 
-### P6 `roster-roll-call-paste`（propose 完成，待 P5 後 apply）
+### P6 `roster-roll-call-paste`（2026-12-12 完成）
 
 - 2026-12-10 由 opus agent（effort high）propose，coordinator 審過回報後 commit。delta 只動 `player-roster`，ADDED 6 條 Requirement／38 個 Scenario。前置條件：P0 與 P5 已合併封存。
 - 解析器 `parseRollCall`（`nextjs-pickball/lib/matchmaker/roll-call.ts`，只在前端）：**只用結構規則、不比對任何中文關鍵字**（避免繞過寫死漢字守門）。有任一編號行就只取編號行，否則逐行取；支援半形／全形數字加標點、括號編號、圈號、keycap；`12/14`、`19:00` 不算編號。`+N` 記為未具名同行者數，不建立參賽者。上限 500 個名字。自擬樣本 S1～S11 為 RED 測試來源。
@@ -282,6 +282,10 @@ mobile-safari 180／13／5、user-data 53／0／0、recording 12／0／0、i18n 
 - 雲端：**不新增端點**，依序走既有逐筆 PUT；非原子，但失敗可見且重貼收斂。
 - coordinator 裁定（已寫入該 change 的 design Open Questions）：Q1 接受非原子；Q2 新名字預設性別「其他」、強度 3.00、顏色自動配；Q3 維持截斷規則（`歐陽 娜娜` 會截成 `歐陽`，預覽可見）；Q4 不記住開關狀態。
 - 預估：前端＋5 檔／＋35 it；E2E ＋3 檔（`--list` ＋7）；既有測試檔零修改；新增文案 30 個 key；新增翻譯用語：接龍＝sign-up list、點名＝roll call、空號＝empty slot、未具名的同行者＝unnamed plus-one。
+- **apply 結果**（merge 後封存為 `2026-12-12-roster-roll-call-paste`）：前端 281 檔／1706 it（＋6 檔／＋39 it）；`--list` 1194／62；lint 0 errors／2 warnings；核心、後端無改動。A～E 五組合併為一次 Stage 1（PASS）與一次 Stage 2（CHANGES_REQUESTED，2 項必須修皆以真紅燈修正：M1 相近的新名字預設不勾選、M2 重複的 similar 項），Final 與 verify 要求的 delta 本文矛盾已修並補 2 個 Scenario（delta 共 40 個）。
+- **gate**：全瀏覽器 E2E 首次實跑，3 個新增 E2E 檔全過；2 個既有測試在負載或 404 頁首次編譯時失敗，重跑皆通過（未以同負載對照 `main`）。與 `main` 比對 22 頁文字，`/matchmaker/players` 只多一個按鈕。preview 四個路徑 200。
+- 已知限制（接受，列入後續候選）：一行「數字＋空白」開頭的說明會使整份清單進入編號模式；寬鬆鍵不處理尾綴符號、引號、不可見字元與國旗；`+N` 位數無上限、頓號非分隔符、圈號只支援 ①～⑳；雲端重貼不是絕對不會重複新增；對話框焦點、關閉動畫與錯誤訊息關聯。細節見封存目錄 design「apply 偏離紀錄」。
+
 
 ### P7 `live-board-share`（propose 完成，待 P5、P6 後 apply）
 

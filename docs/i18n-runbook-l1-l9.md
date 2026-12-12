@@ -907,6 +907,10 @@ change/<change-id> 分支上，依 /opsx:apply 流程與該 change 的 execution
 | 球聚 | session | 一次聚會打球的時段；與登入 session 無關，UI 只出現在 Start new session 等字樣（來源 change `session-rest-baseline`） |
 | 開新球聚 | Start new session | 動作按鈕；確認框標題為 Start a new session（來源 change `session-rest-baseline`） |
 | 休息次數 | rest count | 敘述用；休息名單的既有「Rested # times」不變（來源 change `session-rest-baseline`） |
+| 接龍 | sign-up list | LINE 群組報名的接龍文字；按鈕為 Roll call from sign-up list（來源 change `roster-roll-call-paste`） |
+| 點名 | roll call | 動作名稱；確認鈕為 Confirm roll call（來源 change `roster-roll-call-paste`） |
+| 空號 | empty slot | 接龍中編號後沒有名字的格子（來源 change `roster-roll-call-paste`） |
+| 未具名的同行者（+1） | unnamed plus-one | 複數 plus-ones（來源 change `roster-roll-call-paste`） |
 
 **Kitchen 全稱規則（術語整合裁定，補充既有「首次出現寫全稱」）**：「首次」以**使用者可能直接進入的閱讀單位**計——
 指南首頁與互動體驗各為一頁、測驗為每一題、實力分級說明（`skillLevelsEn`，可經 `/#levels` 錨點直接抵達）為一個單位。
