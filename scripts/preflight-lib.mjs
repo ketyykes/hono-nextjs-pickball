@@ -119,3 +119,146 @@ export function usageText() {
     "結束碼：0 全部通過；1 有步驟失敗；2 參數錯誤；130 被中斷。",
   ].join("\n");
 }
+
+/**
+ * @typedef {{
+ *   step: Step,
+ *   status: "passed" | "failed" | "interrupted" | "skipped",
+ *   durationMs: number | null,
+ *   exitCode: number | null,
+ *   detail: string | null,
+ * }} StepResult
+ */
+
+/**
+ * 依序執行各步，第一個失敗或中斷即停止，其後步驟記為未執行。
+ * 執行與計時都由呼叫端注入，才能不碰 process 地測試 fail-fast。
+ *
+ * @param {Step[]} steps
+ * @param {{
+ *   execute: (step: Step) => Promise<{ ok: boolean, exitCode: number | null, interrupted?: boolean, detail?: string }>,
+ *   now: () => number,
+ *   onStepStart?: (step: Step) => void,
+ *   onStepEnd?: (result: StepResult) => void,
+ * }} options
+ * @returns {Promise<{ results: StepResult[], totalMs: number }>}
+ */
+export async function runSteps(
+  steps,
+  { execute, now, onStepStart, onStepEnd },
+) {
+  const startedAt = now();
+  let previousAt = startedAt;
+  let lastAt = startedAt;
+  let stopped = false;
+  /** @type {StepResult[]} */
+  const results = [];
+
+  for (const step of steps) {
+    if (stopped) {
+      results.push({
+        step,
+        status: "skipped",
+        durationMs: null,
+        exitCode: null,
+        detail: null,
+      });
+      continue;
+    }
+
+    onStepStart?.(step);
+    /** @type {Pick<StepResult, "status" | "exitCode" | "detail">} */
+    let outcome;
+    try {
+      const run = await execute(step);
+      outcome = {
+        status: run.interrupted ? "interrupted" : run.ok ? "passed" : "failed",
+        exitCode: run.exitCode ?? null,
+        detail: run.detail ?? null,
+      };
+    } catch (error) {
+      outcome = {
+        status: "failed",
+        exitCode: null,
+        detail: error instanceof Error ? error.message : String(error),
+      };
+    }
+
+    lastAt = now();
+    /** @type {StepResult} */
+    const result = { step, ...outcome, durationMs: lastAt - previousAt };
+    previousAt = lastAt;
+    results.push(result);
+    onStepEnd?.(result);
+    if (result.status !== "passed") stopped = true;
+  }
+
+  return { results, totalMs: lastAt - startedAt };
+}
+
+/**
+ * 中斷優先於失敗：使用者按 Ctrl+C 時，結束碼要讓外層看得出是被中斷。
+ *
+ * @param {StepResult[]} results
+ * @returns {0 | 1 | 130}
+ */
+export function exitCodeOf(results) {
+  if (results.some((result) => result.status === "interrupted")) return 130;
+  if (results.some((result) => result.status === "failed")) return 1;
+  return 0;
+}
+
+/**
+ * 未滿一分鐘顯示一位小數的秒數，一分鐘以上顯示分與補零的秒數。
+ *
+ * @param {number} ms
+ * @returns {string}
+ */
+export function formatDuration(ms) {
+  if (ms < 60_000) return `${(ms / 1000).toFixed(1)}s`;
+  const totalSeconds = Math.floor(ms / 1000);
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = String(totalSeconds % 60).padStart(2, "0");
+  return `${minutes}m ${seconds}s`;
+}
+
+const STATUS_LABEL = {
+  passed: "通過",
+  failed: "失敗",
+  interrupted: "中斷",
+  skipped: "未執行",
+};
+
+/**
+ * 組出結尾摘要。中文全形字的欄寬無法靠 padEnd 對齊，這裡只求可讀。
+ *
+ * @param {{ results: StepResult[], totalMs: number }} run
+ * @returns {string}
+ */
+export function formatSummary({ results, totalMs }) {
+  const lines = ["── preflight 摘要 ──"];
+  for (const { step, status, durationMs, exitCode, detail } of results) {
+    let line = `  ${step.number}. ${step.name.padEnd(12)} ${STATUS_LABEL[status]}`;
+    if (durationMs !== null) {
+      line += `    ${formatDuration(durationMs)}`;
+      if (status === "failed" && exitCode !== null) {
+        line += `（結束碼 ${exitCode}）`;
+      }
+    }
+    lines.push(line);
+    if (detail) lines.push(`       ${detail}`);
+  }
+
+  const stopped = results.find(
+    (result) => result.status === "failed" || result.status === "interrupted",
+  );
+  if (stopped) {
+    const verdict = stopped.status === "failed" ? "失敗" : "被中斷";
+    lines.push(`結果：第 ${stopped.step.number} 步「${stopped.step.name}」${verdict}`);
+  } else {
+    const lastNumber = results.at(-1)?.step.number ?? 0;
+    lines.push(`結果：全部通過（第 1～${lastNumber} 步）`);
+  }
+  lines.push(`總耗時 ${formatDuration(totalMs)}`);
+  return lines.join("\n");
+}
