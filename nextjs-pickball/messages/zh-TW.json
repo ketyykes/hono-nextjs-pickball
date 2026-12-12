@@ -807,5 +807,35 @@
     "dialog": {
       "close": "關閉"
     }
+  },
+  "liveBoard": {
+    "metaTitle": "即時看板 | 匹克球指南",
+    "heading": "即時看板",
+    "intro": "本頁每 10 秒自動更新，不需登入。",
+    "loading": "正在載入看板…",
+    "roundTitle": "第 {roundNumber} 輪",
+    "courtTitle": "第 {number} 場地",
+    "teamA": "第一隊",
+    "teamB": "第二隊",
+    "inProgress": "進行中",
+    "completed": "已完成",
+    "win": "勝",
+    "draw": "平手",
+    "leftRoster": "已離開名單",
+    "restingTitle": "本輪休息",
+    "restingNone": "本輪全員出場",
+    "noRound": "主持人尚未產生本輪對戰",
+    "nextUp": {
+      "title": "下一輪預估",
+      "note": "依目前休息次數推估；主持人調整設定、暫停或新增參賽者後可能改變。",
+      "play": "優先上場",
+      "partial": "可能上場",
+      "rest": "可能繼續休息",
+      "unknown": "主持人產生本輪對戰後才能預估"
+    },
+    "updatedAt": "更新於 {time}",
+    "retrying": "暫時無法更新，稍後自動重試",
+    "unavailableTitle": "這個看板連結無法使用",
+    "unavailableBody": "連結可能已過期、主持人已停止分享，或網址不完整。請向主持人索取新的連結。"
   }
 }

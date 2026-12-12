@@ -23,6 +23,7 @@ import { generateMetadata as generateMatchmakerPlayersMetadata } from "./matchma
 import { generateMetadata as generateMatchmakerHistoryMetadata } from "./matchmaker/history/page";
 import { generateMetadata as generateMatchmakerStatsMetadata } from "./matchmaker/stats/layout";
 import { generateMetadata as generateMatchmakerDataMetadata } from "./matchmaker/data/page";
+import { generateMetadata as generateLiveBoardMetadata } from "./live/page";
 
 type PageGenerateMetadata = (props: { params: Promise<{ locale: Locale }> }) => Promise<Metadata>;
 
@@ -38,6 +39,7 @@ const PAGE_GENERATORS: ReadonlyArray<readonly [string, PageGenerateMetadata]> = 
 	["matchmaker/history", generateMatchmakerHistoryMetadata],
 	["matchmaker/stats", generateMatchmakerStatsMetadata],
 	["matchmaker/data", generateMatchmakerDataMetadata],
+	["live", generateLiveBoardMetadata],
 ];
 
 function paramsFor(locale: Locale) {

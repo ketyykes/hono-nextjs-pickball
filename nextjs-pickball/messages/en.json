@@ -807,5 +807,35 @@
     "dialog": {
       "close": "Close"
     }
+  },
+  "liveBoard": {
+    "metaTitle": "Live Board | Pickleball Guide",
+    "heading": "Live Board",
+    "intro": "This page refreshes every 10 seconds. No sign-in needed.",
+    "loading": "Loading the board…",
+    "roundTitle": "Round {roundNumber}",
+    "courtTitle": "Court {number}",
+    "teamA": "Team 1",
+    "teamB": "Team 2",
+    "inProgress": "In progress",
+    "completed": "Completed",
+    "win": "Win",
+    "draw": "Draw",
+    "leftRoster": "Left the roster",
+    "restingTitle": "Resting this round",
+    "restingNone": "Everyone is playing this round",
+    "noRound": "The host hasn't generated a round yet",
+    "nextUp": {
+      "title": "Next-round estimate",
+      "note": "Estimated from current rest counts. It may change if the host edits settings or adds players or sits them out.",
+      "play": "Up next",
+      "partial": "May play",
+      "rest": "Likely resting",
+      "unknown": "Available after the host generates a round"
+    },
+    "updatedAt": "Updated at {time}",
+    "retrying": "Can't refresh right now. Retrying automatically.",
+    "unavailableTitle": "This board link isn't available",
+    "unavailableBody": "The link may have expired, the host may have stopped sharing, or the address may be incomplete. Ask the host for a new link."
   }
 }
