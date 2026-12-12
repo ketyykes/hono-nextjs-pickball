@@ -21,7 +21,7 @@
 
 - **GIVEN** 同上一個 Scenario 的名單與回合
 - **WHEN** 以 `projectLiveBoard` 投影
-- **THEN** `players` 依名單順序排列；`teams` 與 `resting` 的每個值都是 `players` 的有效索引，且對應的姓名與回合中該位置的參賽者相同；輸出的所有字串值皆不等於任何參賽者 id
+- **THEN** `players` 依名單順序排列；`teams` 與 `resting` 的每個值都是 `players` 的有效索引，且各場地每隊成員的姓名集合、休息名單的姓名集合與回合相同；`resting` 與每隊成員索引一律依名單順序遞增排列，不沿用回合內依強度排序的先後（避免由排列順序反推強度排名；場地編號本身是實體指派，無法隱藏，列為已接受的剩餘風險）；輸出的所有字串值皆不等於任何參賽者 id
 - **驗收**：`packages/pickball-core/test/matchmaker/live-board.test.ts`，it 名稱「看板以看板內序號引用參賽者，輸出不含參賽者 id」
 
 #### Scenario: 已離開名單與暫停出場的參賽者
