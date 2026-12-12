@@ -1,7 +1,7 @@
 "use client";
 
 import type { CSSProperties } from "react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import type { LiveBoard } from "@pickball/core/api/live-board";
 import { pickTextColor } from "@/lib/matchmaker/colors";
 
@@ -179,7 +179,7 @@ function BoardContent({ board }: { board: LiveBoard }) {
 
 export function LiveBoardView({ state }: LiveBoardViewProps) {
 	const t = useTranslations("liveBoard");
-	const format = useFormatter();
+	const locale = useLocale();
 
 	if (state.status === "unavailable") {
 		return (
@@ -190,6 +190,8 @@ export function LiveBoardView({ state }: LiveBoardViewProps) {
 		);
 	}
 
+	// 不帶 timeZone：看板是靜態產出、在瀏覽器補資料，useFormatter 會沿用伺服器時區，
+	// 「更新於」要的是訪客自己的本地時間。
 	return (
 		<div className="mx-auto flex max-w-[640px] flex-col gap-6 px-6 py-12">
 			<div className="flex flex-col gap-2">
@@ -209,7 +211,11 @@ export function LiveBoardView({ state }: LiveBoardViewProps) {
 					<div className="flex flex-col gap-1 text-sm text-muted-foreground">
 						<p>
 							{t("updatedAt", {
-								time: format.dateTime(state.updatedAt, { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
+								time: new Intl.DateTimeFormat(locale, {
+									hour: "2-digit",
+									minute: "2-digit",
+									second: "2-digit",
+								}).format(state.updatedAt),
 							})}
 						</p>
 						{state.status === "retrying" && <p role="status">{t("retrying")}</p>}

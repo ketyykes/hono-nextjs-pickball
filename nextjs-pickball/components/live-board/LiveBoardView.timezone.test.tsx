@@ -13,7 +13,12 @@ vi.mock("next-intl", async (importOriginal) => {
 	const actual = await importOriginal<ActualNextIntl>();
 	return {
 		...createNextIntlMock(actual),
-		useFormatter: () => actual.createFormatter({ locale: getTestLocale(), timeZone: PROVIDER_TIME_ZONE }),
+		// ActualNextIntl 只宣告 locale 選項；真實的 createFormatter 另接受 timeZone
+		useFormatter: () =>
+			(actual.createFormatter as (options: { locale: string; timeZone: string }) => unknown)({
+				locale: getTestLocale(),
+				timeZone: PROVIDER_TIME_ZONE,
+			}),
 	};
 });
 
