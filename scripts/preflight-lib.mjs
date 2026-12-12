@@ -232,7 +232,8 @@ const STATUS_LABEL = {
 };
 
 /**
- * 組出結尾摘要。中文全形字的欄寬無法靠 padEnd 對齊，這裡只求可讀。
+ * 組出結尾摘要。步驟名稱以 padEnd(12) 補齊字元數，但中文全形字的欄寬是 2，
+ * 含中文的名稱在終端機上無法真的對齊，這裡只求可讀。
  *
  * @param {{ results: StepResult[], totalMs: number }} run
  * @returns {string}
