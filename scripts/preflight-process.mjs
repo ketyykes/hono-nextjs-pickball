@@ -1,0 +1,268 @@
+// 所有碰作業系統的動作（子程序、HTTP、訊號收尾）都放這裡；匯入時不執行任何東西，
+// 指令驗收才能直接匯入單一函式實測，而不會觸發進入點。
+import { spawn, spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { parseReadyUrl, checkPreviewResponse } from "./preflight-lib.mjs";
+
+/** 固定在 repo root 執行，確保 pnpm 在 repo 內運作（在 repo 外會被 corepack 換成別的版本）。 */
+const REPO_ROOT = fileURLToPath(new URL("..", import.meta.url));
+
+/** 含 OpenNext build，較慢的機器要給足時間。 */
+export const PREVIEW_READY_TIMEOUT_MS = 15 * 60 * 1000;
+const PREVIEW_FETCH_TIMEOUT_MS = 60_000;
+const STOP_GRACE_MS = 10_000;
+const PORT_RELEASE_TIMEOUT_MS = 30_000;
+/** 只保留尾端：`Ready on` 可能被切在兩塊輸出之間，但不必存下整個 build 的輸出。 */
+const OUTPUT_TAIL_BYTES = 4096;
+
+const PREVIEW_COMMAND = "pnpm --filter ./nextjs-pickball preview";
+
+/** @param {number} ms */
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** @param {import("node:child_process").ChildProcess} child */
+function hasExited(child) {
+  return child.exitCode !== null || child.signalCode !== null;
+}
+
+/**
+ * @param {import("node:child_process").ChildProcess} child
+ * @param {number} ms
+ * @returns {Promise<boolean>} 是否在時限內結束
+ */
+function waitForExit(child, ms) {
+  if (hasExited(child)) return Promise.resolve(true);
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => {
+      child.off("exit", onExit);
+      resolve(false);
+    }, ms);
+    const onExit = () => {
+      clearTimeout(timer);
+      resolve(true);
+    };
+    child.once("exit", onExit);
+  });
+}
+
+/**
+ * 執行一個步驟指令，輸出與輸入都直接繼承終端機，保有 TTY 色彩與進度。
+ * 以 shell 執行與 README 逐字相同的指令字串：Windows 不帶 shell 無法直接執行 `pnpm.cmd`，
+ * 且指令都是固定字面量，沒有任何外部字串拼進來。
+ *
+ * @param {string} command
+ * @param {{ cwd?: string, onSpawn?: (child: import("node:child_process").ChildProcess) => void }} [options]
+ * @returns {Promise<{ ok: boolean, exitCode: number | null, signal: string | null }>}
+ */
+export function runCommand(command, { cwd = REPO_ROOT, onSpawn } = {}) {
+  return new Promise((resolve, reject) => {
+    const child = spawn(command, {
+      shell: true,
+      cwd,
+      stdio: "inherit",
+      env: process.env,
+    });
+    onSpawn?.(child);
+    child.once("error", reject);
+    child.once("exit", (code, signal) => {
+      resolve({ ok: code === 0, exitCode: code, signal });
+    });
+  });
+}
+
+/**
+ * 依 PID 結束自己啟動的 process tree。只用 spawn 得到的 PID，
+ * 不以名稱或埠號找 process：埠可能被別的專案佔用，誤殺的代價遠大於多留一個殘留。
+ *
+ * @param {import("node:child_process").ChildProcess} child
+ * @param {{ graceMs?: number }} [options]
+ * @returns {Promise<void>}
+ */
+export async function stopProcessTree(child, { graceMs = STOP_GRACE_MS } = {}) {
+  const pid = child.pid;
+  if (pid === undefined) return;
+
+  if (process.platform === "win32") {
+    spawnSync("taskkill", ["/PID", String(pid), "/T", "/F"], { stdio: "ignore" });
+    return;
+  }
+
+  // preview 以 detached 啟動而自成 process group，負 PID 即整個 group。
+  // 未 detached 的子程序不是 group leader，kill(-pid) 會 ESRCH，退回只結束它本身。
+  /** @param {NodeJS.Signals | 0} signal */
+  const signalGroup = (signal) => {
+    try {
+      process.kill(-pid, signal);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  if (!signalGroup("SIGTERM")) {
+    if (!hasExited(child)) child.kill("SIGTERM");
+    if (!(await waitForExit(child, graceMs))) child.kill("SIGKILL");
+    return;
+  }
+
+  // shell 結束後 group 內可能還有孫程序，所以輪詢 group 是否清空，而不只看最上層。
+  const deadline = Date.now() + graceMs;
+  while (Date.now() < deadline) {
+    if (!signalGroup(0)) return;
+    await sleep(100);
+  }
+  signalGroup("SIGKILL");
+}
+
+/**
+ * @param {string} url
+ * @returns {Promise<boolean>} 連線是否已被拒絕（埠已釋放）
+ */
+async function isPortClosed(url) {
+  try {
+    await fetch(url, { signal: AbortSignal.timeout(2000) });
+    return false;
+  } catch (error) {
+    const cause = /** @type {{ cause?: { code?: string } }} */ (error).cause;
+    return cause?.code === "ECONNREFUSED";
+  }
+}
+
+/**
+ * 啟動 preview、等就緒、確認兩個語系首頁屬於本專案，最後關掉自己啟動的 process tree。
+ * 網址取自 preview 自己的輸出，不假設埠號，也不會連到別人佔用的埠。
+ *
+ * @param {{
+ *   titles: { path: string, title: string }[],
+ *   cwd?: string,
+ *   signal?: AbortSignal,
+ *   onSpawn?: (child: import("node:child_process").ChildProcess) => void,
+ *   readyTimeoutMs?: number,
+ * }} options
+ * @returns {Promise<{ ok: boolean, exitCode: number | null, interrupted?: boolean, detail?: string }>}
+ */
+export async function runPreviewStep({
+  titles,
+  cwd = REPO_ROOT,
+  signal,
+  onSpawn,
+  readyTimeoutMs = PREVIEW_READY_TIMEOUT_MS,
+}) {
+  const child = spawn(PREVIEW_COMMAND, {
+    shell: true,
+    cwd,
+    detached: process.platform !== "win32",
+    stdio: ["ignore", "pipe", "pipe"],
+    env: process.env,
+  });
+  onSpawn?.(child);
+  console.log(`preview PID ${child.pid}`);
+
+  let tail = "";
+  /** @type {string | null} */
+  let readyUrl = null;
+  /** @type {(url: string) => void} */
+  let notifyReady = () => {};
+  const ready = new Promise((resolve) => {
+    notifyReady = resolve;
+  });
+  /** @param {NodeJS.WriteStream} sink */
+  const forward = (sink) => (/** @type {Buffer} */ chunk) => {
+    sink.write(chunk);
+    tail = (tail + chunk.toString("utf8")).slice(-OUTPUT_TAIL_BYTES);
+    if (readyUrl === null) {
+      readyUrl = parseReadyUrl(tail);
+      if (readyUrl !== null) notifyReady(readyUrl);
+    }
+  };
+  child.stdout?.on("data", forward(process.stdout));
+  child.stderr?.on("data", forward(process.stderr));
+
+  /** @type {string | null} */
+  let failure = null;
+  let interrupted = false;
+
+  /** @type {Promise<{ kind: "exit", code: number | null }>} */
+  const exited = new Promise((resolve) => {
+    child.once("exit", (code) => resolve({ kind: "exit", code }));
+  });
+  child.once("error", (error) => {
+    failure ??= `無法啟動 preview：${error.message}`;
+  });
+  const aborted = new Promise((resolve) => {
+    if (signal?.aborted) resolve(undefined);
+    signal?.addEventListener("abort", () => resolve(undefined), { once: true });
+  });
+
+  try {
+    let timer;
+    const timedOut = new Promise((resolve) => {
+      timer = setTimeout(() => resolve(undefined), readyTimeoutMs);
+    });
+    const outcome = await Promise.race([
+      ready.then(() => "ready"),
+      exited.then((exit) => exit),
+      aborted.then(() => "aborted"),
+      timedOut.then(() => "timeout"),
+    ]);
+    clearTimeout(timer);
+
+    if (outcome === "aborted") {
+      interrupted = true;
+    } else if (outcome === "timeout") {
+      failure = `等待 ${Math.round(readyTimeoutMs / 60_000)} 分鐘仍未在輸出中找到 Ready on`;
+    } else if (typeof outcome === "object") {
+      failure = `preview 在就緒前結束（結束碼 ${outcome.code}），未在輸出中找到 Ready on`;
+    } else if (readyUrl !== null) {
+      console.log(`\npreview 就緒：${readyUrl}`);
+      for (const { path, title } of titles) {
+        if (signal?.aborted) {
+          interrupted = true;
+          break;
+        }
+        try {
+          const response = await fetch(new URL(path, readyUrl), {
+            redirect: "manual",
+            signal: AbortSignal.timeout(PREVIEW_FETCH_TIMEOUT_MS),
+          });
+          const body = await response.text();
+          const verdict = checkPreviewResponse({
+            path,
+            status: response.status,
+            body,
+            expectedTitle: title,
+          });
+          if (verdict.ok) {
+            console.log(`  ${path} → ${response.status}，標題相符`);
+          } else {
+            console.log(`  ${path} → ${verdict.reason}`);
+            failure ??= verdict.reason;
+          }
+        } catch (error) {
+          const message = error instanceof Error ? error.message : String(error);
+          console.log(`  ${path} → 請求失敗：${message}`);
+          failure ??= `${path} 請求失敗：${message}`;
+        }
+      }
+    }
+  } finally {
+    await stopProcessTree(child);
+    await waitForExit(child, STOP_GRACE_MS);
+  }
+
+  if (readyUrl !== null) {
+    const deadline = Date.now() + PORT_RELEASE_TIMEOUT_MS;
+    let released = await isPortClosed(readyUrl);
+    while (!released && Date.now() < deadline) {
+      await sleep(1000);
+      released = await isPortClosed(readyUrl);
+    }
+    if (!released) {
+      failure ??= `preview 結束後 ${readyUrl} 仍有回應（PID ${child.pid}），請手動確認並清除`;
+    }
+  }
+
+  if (interrupted) return { ok: false, exitCode: null, interrupted: true };
+  if (failure !== null) return { ok: false, exitCode: null, detail: failure };
+  return { ok: true, exitCode: 0 };
+}
