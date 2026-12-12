@@ -253,3 +253,11 @@
 
 coordinator 先派 opus leader，但巢狀 agent 沒有 Agent 工具、無法派 subagent，leader 回報 BLOCKED 且沒有任何改動。依 runbook 備案（「巢狀 leader 無法運作時改由 coordinator 依 `execution-plan.md` 直接派 Implementer／Reviewer，模型規定不變」），**由 coordinator 擔任 leader**：§1、§8 自己執行，A～E 五組各派全新的 sonnet Implementer、Stage 1 sonnet、Stage 2 opus，Final 用 opus，每次皆帶 `model` 與 `effort: "high"`。
 
+
+### Verify 處置紀錄
+
+- **第 1 輪（2026-12-12，E2E gate 前）**：CRITICAL 0／WARNING 1／SUGGESTION 3。
+  - Completeness：24/29 task 完成，其餘 9.1～9.5 為合併前 gate 與封存，本就待做；delta 五條 ADDED 與一條 MODIFIED 皆有實作與測試，20 個驗收名稱各恰 1 次。
+  - WARNING：D3 寫「結果頁 DOM 與變更前相同」，但 `QuizShell` 結果頁多包一層 `<div>`。處置：改為 Fragment（`refactor:`），前端 quiz 測試 15／15、tsc、ESLint 皆通過。
+  - SUGGESTION：`WrongAnswerReview` 相對路徑匯入 `./QuestionCard`（同目錄慣例，不改）；E2E helper 在新舊 quiz spec 重複（超出本 change 範圍，日後另案抽共用）；按下「只重考錯題」後焦點掉回 body（與既有「再試一次」一致、spec 未要求，另案）。
+  - 三項 E2E Scenario 尚未實際執行，待 9.1 gate 判定。
