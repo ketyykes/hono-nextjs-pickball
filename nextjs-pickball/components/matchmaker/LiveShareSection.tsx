@@ -112,13 +112,18 @@ export function LiveShareSection() {
 			return;
 		}
 		const cached = readLiveShareCache(loadUserId, share.createdAt);
-		dispatch({
-			type: "view",
-			view:
-				cached === null
-					? { kind: "hidden", expiresAt: share.expiresAt }
-					: { kind: "shown", token: cached.token, expiresAt: cached.expiresAt },
-		});
+		const view: View =
+			cached === null
+				? { kind: "hidden", expiresAt: share.expiresAt }
+				: { kind: "shown", token: cached.token, expiresAt: cached.expiresAt };
+		// 不足 1 分鐘視為已到期（伺服器可能還回報有效）：與計時器的判定一致，
+		// 不顯示「剩 0 分鐘」的連結，直接回到可重新建立的畫面
+		if (remainingTime(view.expiresAt, Date.now()).expired) {
+			clearLiveShareCache();
+			dispatch({ type: "view", view: { kind: "unshared" } });
+			return;
+		}
+		dispatch({ type: "view", view });
 	}, [refreshSession]);
 
 	// 計時器要讀到最新的畫面狀態，又不能讓每次狀態變動都重建計時器
