@@ -17,7 +17,7 @@
 |---|---|
 | 開工 | **已開工**：使用者 2026-12-10 以 /goal 明示「幫我按照這份runbook 一路做到完」，依序 P1 → P7，一次只開一個 |
 | 已完成 | P1 `spec-purpose-backfill`（2026-12-10，`3ce367f0`；依使用者裁決直接編輯 Purpose 段落，未開 change）；**P0 `windows-test-compat`**（2026-12-10，合併 `d0f1d88e`、封存 `13189b6e`）；**P2 `scoreboard-wake-lock`**（2026-12-12，合併 `9241c624`，封存 commit 見下方 P2 各棒紀錄；tasks 6.10 真機驗收待使用者）；**P3 `quiz-review-links`**（2026-12-12，合併 `a8c7019c`、封存 `40878912`）；**P4 `preflight-script`**（2026-12-12，合併 `76c619f8`） |
-| 進行中 | P5～P7 三個 change 皆已 propose 並在 `main`（都是 0 task）。**下一步：P5 `session-rest-baseline` 的 apply**，之後依序 P6 → P7 |
+| 進行中 | P5 已完成封存；P6、P7 已 propose 並在 `main`（都是 0 task）。**下一步：P6 `roster-roll-call-paste` 的 apply**，之後 P7 |
 | 裁決 | **D1～D6 已全數裁決（2026-12-10）：使用者原話「都照你建議」**，六項皆採 coordinator 建議欄，定案內容見「使用者裁決（D1～D6）」。P1～P7 已無裁決阻擋 |
 | `main` | 比 `origin/main`（`8cbb4228`）多的 commit 全程未 push（GitHub 的 `main` 是本機 `main` 的祖先，push 會是 fast-forward）；2026-12-12 起在 Linux 雲端容器上繼續，origin 已設為 `ketyykes/hono-nextjs-pickball` |
 | push | 沿用前批：全程不 push，停在 push 前交給使用者 |
@@ -252,7 +252,7 @@ mobile-safari 180／13／5、user-data 53／0／0、recording 12／0／0、i18n 
 - coordinator 裁定：`package.json` 多兩行 script（已更正「整批完成判準」第 5 點）；其餘 Open Questions 列入「後續候選」。
 - tasks 7.4 的 `pnpm preflight --full` 由 coordinator 於合併前執行一次，兼作該棒的全瀏覽器 gate。
 
-### P5 `session-rest-baseline`（propose 完成，待 P0～P4 後 apply）
+### P5 `session-rest-baseline`（2026-12-12 完成）
 
 - 2026-12-10 由 opus agent（effort high）explore＋propose，coordinator 審過回報後 commit。delta：`player-roster`（ADDED 1、MODIFIED 1「出場狀態切換」）、`round-lifecycle`（ADDED 5）、`match-stage`（ADDED 2）、`user-data-sync`（ADDED 1）；共 10 條 Requirement／38 個 Scenario。`match-allocation` 與 `candidates.ts`／`allocation.ts`／`round.ts` 零修改。
 - **模擬結果**（`openspec/changes/session-rest-baseline/simulation/simulate.mjs`，直接載入核心的 `createRound`／`submitScore`；12 人、雙打 2 場）：
@@ -269,6 +269,9 @@ mobile-safari 180／13／5、user-data 53／0／0、recording 12／0／0、i18n 
 - coordinator 對 Open Questions 的裁定：Q2（CSV 套用基準）採納；雲端開新球聚會讓另一台裝置正在編輯的參賽者收到 409 重新載入，接受；設定沿用只在當前頁面有效，列為已知限制；Q1、Q3 列入「後續候選」。
 - 預估：核心＋2 檔／＋7 it、後端＋1 檔／＋4 it、前端＋9 檔／＋18 it；E2E ＋3 檔（`--list` ＋17）。既有測試只改 `packages/pickball-core/test/module-boundary.test.ts`（模組數 26→27）與 `hono-pickball/test/expected-user-guard.test.ts`（守衛樣本 16→17）。新增文案 6 個 key；新增翻譯用語：球聚＝session、開新球聚＝Start new session、休息次數＝rest count。
 - 部署順序：先後端、再前端；順序弄反時雲端開新球聚得到 404、畫面顯示同步被拒，資料不變。
+- **apply 結果**（merge 後封存為 `2026-12-12-session-rest-baseline`）：核心 15 檔／43 it、前端 275 檔／1667 it、後端 30 檔／250 it；`--list` 1187／59；lint 0 errors／2 warnings。A～G 七組合併為一次 Stage 1（PASS）與一次 Stage 2（CHANGES_REQUESTED，1 項必須修已以真紅燈修正：雲端開新球聚送達前產生本輪須以歸零名單選人；同時 `flush` 對未知命令改為窮盡檢查）、Final APPROVED；verify 第 1 輪 0 CRITICAL。偏離（審查合併、`notReady()` 守衛、20 分鐘取代 12 分鐘、5.1 紅燈為卡住型）記於 design「apply 偏離紀錄」。
+- **gate**：全瀏覽器 E2E 首次實跑，3 個新增 E2E 檔全過；5 個既有測試在負載下失敗，重跑皆通過（未以同負載對照 `main`）。與 `main` 比對 22 頁文字，僅 `/matchmaker` 多開新球聚區塊。preview 四個路徑 200。
+- 已知限制（接受）：待送期間 `recompute`／`resetIncompleteMatches` 預測仍用舊休息次數（僅畫面）；確認後焦點落到 body；等待回應期間新增者可能帶舊基準。
 
 ### P6 `roster-roll-call-paste`（propose 完成，待 P5 後 apply）
 

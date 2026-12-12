@@ -904,6 +904,9 @@ change/<change-id> 分支上，依 /opsx:apply 流程與該 change 的 execution
 | 只重考錯題 | Retry missed questions | 結果頁按鈕；與既有「再試一次＝Try again」區隔，不含 try again 字樣（來源 change `quiz-review-links`） |
 | 看規則（測驗結果頁連到指南段落） | Read in the guide | 部分題目連到器材段落，不一定是「rule」，所以英文以 guide 表達目的地（來源 change `quiz-review-links`） |
 | 你的答案／正確答案 | Your answer／Correct answer | 標籤，結尾冒號比照 Explanation:（來源 change `quiz-review-links`） |
+| 球聚 | session | 一次聚會打球的時段；與登入 session 無關，UI 只出現在 Start new session 等字樣（來源 change `session-rest-baseline`） |
+| 開新球聚 | Start new session | 動作按鈕；確認框標題為 Start a new session（來源 change `session-rest-baseline`） |
+| 休息次數 | rest count | 敘述用；休息名單的既有「Rested # times」不變（來源 change `session-rest-baseline`） |
 
 **Kitchen 全稱規則（術語整合裁定，補充既有「首次出現寫全稱」）**：「首次」以**使用者可能直接進入的閱讀單位**計——
 指南首頁與互動體驗各為一頁、測驗為每一題、實力分級說明（`skillLevelsEn`，可經 `/#levels` 錨點直接抵達）為一個單位。
