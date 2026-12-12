@@ -202,12 +202,11 @@ export function LiveBoardView({ state }: LiveBoardViewProps) {
 			</div>
 
 			{state.status === "loading" ? (
-				<>
-					<p role="status" className="text-sm text-muted-foreground">
-						{t("loading")}
-					</p>
-					{state.retrying === true && <p role="status" className="text-sm text-muted-foreground">{t("retrying")}</p>}
-				</>
+				// 單一狀態區域：載入與重試提示並存時，讀屏只宣告同一個 live region
+				<div role="status" className="flex flex-col gap-1 text-sm text-muted-foreground">
+					<p>{t("loading")}</p>
+					{state.retrying === true && <p>{t("retrying")}</p>}
+				</div>
 			) : (
 				<>
 					<div className="flex flex-col gap-1 text-sm text-muted-foreground">
