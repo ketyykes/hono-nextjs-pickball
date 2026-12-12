@@ -321,22 +321,24 @@ export function useRemoteRoundStore({
 			setSlots(pruneSlots(slots, round));
 		}
 
-		function handleSubmitted(response: SubmitScoreResponse): void {
-			callbacksRef.current.applyRemotePlayers(response.players);
-			// 後續命令（例：換人）要以含新評分的名單重新套用，不能等 React 重新 render
+		// 伺服器回傳的名單同時交給名單 store 與 playersRef：
+		// 後續命令（例：換人、產生下一輪）要以最新的評分與休息次數重新套用，不能等 React 重新 render
+		function adoptRemotePlayers(items: { data: Player; version: number }[]): void {
+			callbacksRef.current.applyRemotePlayers(items);
 			playersRef.current = playersRef.current.map(
-				(player) => response.players.find((item) => item.data.id === player.id)?.data ?? player,
+				(player) => items.find((item) => item.data.id === player.id)?.data ?? player,
 			);
+		}
+
+		function handleSubmitted(response: SubmitScoreResponse): void {
+			adoptRemotePlayers(response.players);
 		}
 
 		// 開新球聚成功：伺服器已刪除回合與分槽，並回傳歸零後的完整名單（含新版本）。
 		// 名單以回應為準，後續命令（例：產生下一輪）才不會以舊的休息次數計算。
 		function handleNewSessionCommitted(response: NewSessionResponse): void {
 			setSlots({});
-			callbacksRef.current.applyRemotePlayers(response.players);
-			playersRef.current = playersRef.current.map(
-				(player) => response.players.find((item) => item.data.id === player.id)?.data ?? player,
-			);
+			adoptRemotePlayers(response.players);
 			recompute();
 		}
 
