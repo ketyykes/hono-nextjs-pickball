@@ -235,4 +235,13 @@ describe("LiveBoardView", () => {
 		expect(screen.getByText(fill(t.updatedAt, { time: expected }))).toBeTruthy();
 		expect(screen.queryByText(/上午|下午/)).toBeNull();
 	});
+
+	it("載入中且讀取失敗重試時只有一個狀態區域，同時含載入與重試提示", () => {
+		render(<LiveBoardView state={{ status: "loading", retrying: true }} />);
+
+		const statuses = screen.getAllByRole("status");
+		expect(statuses).toHaveLength(1);
+		expect(within(statuses[0]).getByText(t.loading)).toBeTruthy();
+		expect(within(statuses[0]).getByText(t.retrying)).toBeTruthy();
+	});
 });
