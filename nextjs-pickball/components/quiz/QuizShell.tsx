@@ -29,8 +29,7 @@ export function QuizShell({ questionBank }: QuizShellProps) {
 
 	if (phase === "finished") {
 		return (
-			// 結果頁與錯題回顧的間距由 ResultScreen 自己的 py-8 提供，這裡不再加 gap，避免疊成雙倍。
-			<div>
+			<>
 				<ResultScreen
 					correctCount={correctCount}
 					total={total}
@@ -38,7 +37,7 @@ export function QuizShell({ questionBank }: QuizShellProps) {
 					onRetryWrong={wrongAnswers.length > 0 ? retryWrong : undefined}
 				/>
 				<WrongAnswerReview wrongAnswers={wrongAnswers} />
-			</div>
+			</>
 		);
 	}
 
