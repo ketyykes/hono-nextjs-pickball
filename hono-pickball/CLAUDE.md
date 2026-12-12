@@ -84,7 +84,7 @@
 - **使用者資料 API**（所有使用者資料 feature 一律照此做）：
   - **批次寫入端點一律掛 `src/http/body-limit.ts` 的 `jsonBodyLimit(maxSize)`**，放在 `zValidator` 之前：超過上限回 JSON 413 `PAYLOAD_TOO_LARGE`（hono 內建 `bodyLimit` 預設回純文字、無錯誤碼，所以自訂 `onError`）。單筆端點（如 `PUT /players/:id`）沒有 body 上限
   - 結構：`src/routes/<feature>.ts` sub-app（型別用 `SessionAppEnv`，開頭 `use("*", localAuth, requireSession, requireExpectedUser)`）、`src/<feature>/repository.ts`（D1 讀寫）、在 `src/index.ts` 以 `app.route` 掛載。`localAuth` 位於 `src/auth/local-auth-middleware.ts`
-  - **預期帳號守衛**（`src/auth/require-expected-user.ts`）：每個使用者資料請求（所有方法）MUST 帶 `X-Expected-User-Id`（常數 `EXPECTED_USER_ID_HEADER` 在 `@pickball/core/api/headers`），缺少或與 session 的 user id 不符一律回 401 `ACCOUNT_MISMATCH`，防止換帳號後舊分頁把資料寫進新帳號。`test/expected-user-guard.test.ts` 以 `app.routes` 列舉使用者資料路由並與守衛樣本表比對（目前 17 條），**新增端點必須同時補樣本**，漏掛守衛或漏補樣本都會紅。curl 範例：`curl -b cookies.txt -H 'X-Expected-User-Id: <user id>' http://localhost:8787/api/scoreboard`
+  - **預期帳號守衛**（`src/auth/require-expected-user.ts`）：每個使用者資料請求（所有方法）MUST 帶 `X-Expected-User-Id`（常數 `EXPECTED_USER_ID_HEADER` 在 `@pickball/core/api/headers`），缺少或與 session 的 user id 不符一律回 401 `ACCOUNT_MISMATCH`，防止換帳號後舊分頁把資料寫進新帳號。`test/expected-user-guard.test.ts` 以 `app.routes` 列舉使用者資料路由並與守衛樣本表比對（目前 20 條），**新增端點必須同時補樣本**，漏掛守衛或漏補樣本都會紅。curl 範例：`curl -b cookies.txt -H 'X-Expected-User-Id: <user id>' http://localhost:8787/api/scoreboard`
   - 新表依「使用者資料表慣例」：`user_id` 參照 `user.id` 並 cascade 刪除、`version`、`updated_at`；表名加進 `@pickball/core/api/user-data-tables` 的 `USER_DATA_TABLES`（`test/user-data-tables.test.ts` 會比對實際資料表，漏列即失敗）；migration 一律用 `db:generate` 產生
   - `sync_version_floors` 為版本下限表，不屬任何 feature（`user_id` 為主鍵，每位使用者最多一列），用途見下方「新增或修改使用者資料端點時須遵守」第 6 點
   - 版本化契約（單筆資料）：`GET` 回 `{ data | null, version }`，尚無資料時 `version` 為 0；`PUT { data, version }` 版本不符回 409 `VERSION_CONFLICT`、body 不合法回 400 `INVALID_BODY`、未登入回 401 `UNAUTHORIZED`。共用 schema 在 `@pickball/core/api/versioned`、錯誤碼在 `@pickball/core/api/errors`。多筆資料則各筆帶 `version`，衝突一律 409，前端整份重載
@@ -94,6 +94,14 @@
   - 端點 `/api/matchmaker/*`：`GET /players`；`PUT /players/:id`（per-record version，version 0 為建立，path id 必須等於 `data.id`）；`DELETE /players/:id`（冪等 204；以 2 條的 batch 先提高版本下限再刪除）；`POST /players/import`（`db.batch()` 原子，主鍵衝突 409；body ≤ 1,000,000 位元組、參賽者 ≤ 500 位，超過回 413 `PAYLOAD_TOO_LARGE`；每位參賽者的 id 不可為空字串，空字串回 400）；`POST /reset`（`db.batch()` 共 5 條：第一條提高版本下限，再依序刪除 `matchmaker_players`、`matchmaker_round`、`matchmaker_match_slots`、`matchmaker_history` 四張表）；`POST /new-session`（無 body；`db.batch()` 共 4 條：提高版本下限、刪分槽、刪回合、所有參賽者 `restCount` 歸零且 `version + 1`；回 200 `{ players }`）
   - 掛 `localAuth, requireSession, requireExpectedUser`，錯誤處理用 `userDataOnError`；共用的 `src/http/invalid-body.ts`（`userDataOnError`、`invalidBodyHook`，scoreboard 與 matchmaker 共用）——**凡是使用者資料路由都沿用它，不要各寫一份**
   - 多筆契約要點：複合主鍵 `(user_id, id)`；`sort_order = coalesce(max,-1)+1`；`GET` 依 `sort_order, rowid` 排序；只有主鍵衝突判 409，其他約束違規為 500（`isConstraintError` 只認 `SQLITE_CONSTRAINT_PRIMARYKEY` 與 `UNIQUE constraint failed`，並沿 cause 鏈查找）
+- **matchmaker 即時看板分享端點**（同在 `src/routes/matchmaker.ts`；`src/live-board/{share-repository,token}.ts`，表 `matchmaker_live_shares`，契約在 `@pickball/core/api/live-board`）：
+  - `GET／POST／DELETE /api/matchmaker/live-share`，皆受預期帳號守衛保護（守衛樣本表已含這三條）。`GET` 回 `{ share }`（`createdAt`、`expiresAt`，沒有或已過期為 `null`）；`POST` 建立或取代本人的分享（單一 upsert，每人至多一列，`user_id` 為主鍵），有效期 12 小時（`LIVE_SHARE_TTL_MS`），回 `{ token, createdAt, expiresAt }`；`DELETE` 撤銷（冪等 204）
+  - **只存雜湊**：分享碼為 `crypto.getRandomValues` 產生的 32 bytes、編碼成 43 字元 base64url，資料庫只存其 SHA-256 十六進位（`token_hash`，unique 索引）。**明文只在 `POST` 的回應出現一次**，之後沒有任何端點能取回；取代分享時舊雜湊被覆蓋，舊分享碼立即失效。分享碼不得寫入 log
+- **唯一不需登入的資料路由 `POST /api/live-board`**（`src/routes/live-board.ts`、`src/live-board/board-reader.ts`）：
+  - 不掛 `localAuth`、`requireSession`、`requireExpectedUser`，不讀 cookie、不建立 auth 實例；授權完全由分享碼的雜湊比對決定。body `{ token }`（上限 `LIVE_BOARD_READ_BODY_LIMIT_BYTES`＝1024 位元組、格式 `LIVE_BOARD_TOKEN_PATTERN`），成功回 `{ board }`，內容由核心 `projectLiveBoard` 以白名單欄位投影（不含強度分數與任何內部欄位）
+  - **失敗一律統一 404** `{ "error": "LIVE_BOARD_UNAVAILABLE" }`（auth 停用、body 不合法或過大、分享不存在、已過期、已撤銷皆同），不得因原因不同而有不同狀態碼或 body
+  - 成功、404 與 500 皆帶三個回應標頭：`Cache-Control: no-store`、`X-Robots-Tag: noindex`、`Referrer-Policy: no-referrer`；`onError` 只記錯誤本身，不記請求（body 內含分享碼）
+  - **不得新增第二條公開路由而不更新守衛測試**：`test/expected-user-guard.test.ts` 的 `NON_USER_DATA_PATHS` 是公開路由的唯一白名單（目前含 `/api/live-board`），不在其中的路由一律被要求通過守衛
 - **matchmaker 回合、場次分槽與送出比分 API**（同在 `src/routes/matchmaker.ts`；`src/matchmaker/{round,slots,score}-repository.ts`）：
   - `GET /round` 回 `{ data | null, version }`（尚無回合時 `version` 為 0）；`PUT /round` 帶 `{ data, version }`，回應為寫入後的資料與新版本。PUT 不得改變場次完成狀態（違反回 400 `INVALID_BODY`，且不送 batch）。**判定順序**分三段：
     1. 正向規則（新資料的已完成場次 MUST 已存在於目前回合且內容相同）不論版本，違反回 400。

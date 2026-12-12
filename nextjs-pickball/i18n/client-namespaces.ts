@@ -38,4 +38,6 @@ export const CLIENT_NAMESPACES = {
 	tour: ["tour"],
 	// 測驗頁：metaTitle、metaDescription、heading、intro 只有 server 用，但本來就以 title、meta、h1、p 出現在同一份 HTML，多送一次的量可忽略，不值得為此拆第二個 namespace
 	quiz: ["quiz"],
+	// 即時看板頁：公開唯讀，不需要同步提示與核心錯誤訊息，只收看板自己的翻譯
+	live: ["liveBoard"],
 } as const satisfies Record<string, readonly Namespace[]>;

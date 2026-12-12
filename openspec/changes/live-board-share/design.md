@@ -517,4 +517,10 @@ D8 選 C 時前端為 +12 檔／+18 個。
 
 ## Verify 處置紀錄
 
-（apply 後由 coordinator 回填）
+- 第 1 輪：0 CRITICAL；W1（測試數與檔案清單過期）、W2（12 個追加 it 未登記）、W3（剩餘時間規格於 RED 後修正）、W4（E2E 缺禁用鍵名清單）、W5（RED 證據未入 repo）、W6（文件 commit 未逐 task 拆開）。處置：W1～W3、W5、W6 已回填於 tasks.md「apply 紀錄」與 test-plan；W4 以 `957c3edf` 補 E2E 鍵名掃描。SUGGESTION：`NextUpSection` 文案列後續候選；`role="status"` 重複已修（`bff2cd80`）。
+
+## Stage 2 後的決議（coordinator）
+
+- 看板的 `resting` 與每隊成員索引依名單順序遞增排列，不保留回合內依強度排序的先後（Stage 2 S1：原順序可反推強度排名）。場地序（第 1 場地通常為強度最高的一組）是實體指派，無法隱藏，列為**已接受的剩餘風險**。
+- 公開端點對每一列做嚴格 parse，一列損壞會讓該主持人整個看板回 500（Stage 2 S3）。取捨：寧可不輸出未驗證的內容；補測試釘住「500 仍帶三個標頭且 body 不含分享碼」。不改為略過壞列。
+- 看板「更新於」改以 `Intl.DateTimeFormat(locale)` 不帶 timeZone 格式化（Stage 2 M1），否則靜態產出會用伺服器時區。

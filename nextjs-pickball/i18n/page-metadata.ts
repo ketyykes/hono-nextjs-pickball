@@ -14,7 +14,8 @@ type PageNamespace =
 	| "players"
 	| "matchmakerHistory"
 	| "matchmakerStats"
-	| "matchmakerData";
+	| "matchmakerData"
+	| "liveBoard";
 
 /**
  * 依語系產生頁面 metadata。

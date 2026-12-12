@@ -2,6 +2,7 @@ import { API_ERROR_CODES, type ApiErrorBody } from "@pickball/core/api/errors";
 import { HistoryQuerySchema } from "@pickball/core/api/history";
 import { MAX_PLAYERS_PER_IMPORT, PLAYER_IMPORT_BODY_LIMIT_BYTES, PlayerImportRequestSchema } from "@pickball/core/api/players";
 import { MatchSlotPutRequestSchema, RoundPutRequestSchema, SubmitScoreRequestSchema } from "@pickball/core/api/round";
+import type { LiveShareCreateResponse, LiveShareGetResponse } from "@pickball/core/api/live-board";
 import { versionedWriteSchema } from "@pickball/core/api/versioned";
 import { PlayerSchema } from "@pickball/core/matchmaker/types";
 import { zValidator } from "@hono/zod-validator";
@@ -19,6 +20,8 @@ import {
 	putPlayer,
 	resetMatchmaker,
 } from "../matchmaker/players-repository";
+import { createLiveShare, deleteLiveShare, getLiveShare } from "../live-board/share-repository";
+import { generateShareToken, hashShareToken } from "../live-board/token";
 import { listHistory } from "../matchmaker/history-repository";
 import { getRound, putRound, startNewSession } from "../matchmaker/round-repository";
 import { submitScoreForUser } from "../matchmaker/score-repository";
@@ -140,6 +143,21 @@ export const matchmakerRoutes = new Hono<SessionAppEnv>()
 	.post("/new-session", async (c) => {
 		const players = await startNewSession(getDb(c.env), c.var.user.id);
 		return c.json({ players });
+	})
+	.get("/live-share", async (c) => {
+		const body: LiveShareGetResponse = { share: await getLiveShare(getDb(c.env), c.var.user.id, new Date()) };
+		return c.json(body);
+	})
+	// 分享碼明文只在這個回應出現一次：資料庫只存雜湊，之後沒有任何端點能再取回它
+	.post("/live-share", async (c) => {
+		const token = generateShareToken();
+		const share = await createLiveShare(getDb(c.env), c.var.user.id, await hashShareToken(token), new Date());
+		const body: LiveShareCreateResponse = { token, ...share };
+		return c.json(body);
+	})
+	.delete("/live-share", async (c) => {
+		await deleteLiveShare(getDb(c.env), c.var.user.id);
+		return c.body(null, 204);
 	})
 	.post("/reset", async (c) => {
 		await resetMatchmaker(getDb(c.env), c.var.user.id);

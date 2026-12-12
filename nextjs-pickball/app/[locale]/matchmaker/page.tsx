@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { EmptyStage } from "@/components/matchmaker/EmptyStage";
 import { ExportActions } from "@/components/matchmaker/ExportActions";
+import { LiveShareSection } from "@/components/matchmaker/LiveShareSection";
 import { MatchStage } from "@/components/matchmaker/MatchStage";
 import { NewSessionDialog } from "@/components/matchmaker/NewSessionDialog";
 import type { MatchStageSubmitError, MatchStageSwapError } from "@/components/matchmaker/MatchStage";
@@ -277,6 +278,11 @@ export default function MatchmakerPage() {
 			<div data-print="hide">
 				<ExportActions scene={exportScene} fileName={exportFileName} exportJpg={downloadSceneAsJpeg} />
 			</div>
+
+			{/* 分享即時看板只在雲端模式渲染（訪客、auth 停用與儲存模式未定時回傳 null，DOM 不變），
+			    載入頁面時也不發任何請求，開啟對話框才查詢，所以不影響本頁既有的請求順序。
+			    元件自帶 data-print="hide" 外層。 */}
+			<LiveShareSection />
 
 			{roundError !== null && (
 				<div

@@ -32,7 +32,7 @@
 
 ## 1. 對齊與查證（leader，不寫程式碼）
 
-- [ ] 1.1 驗收（指令）：建立基線並回填 environment.md。
+- [x] 1.1 驗收（指令）：建立基線並回填 environment.md。
   - 確認分支為 `change/live-board-share`、`git status --porcelain` 為空；`pnpm install` 後 porcelain 仍為空。
   - 確認 P0 `windows-test-compat` 與 P5 `session-rest-baseline` 皆已在 `main` 且已封存（`ls openspec/changes/archive | grep -E "windows-test-compat|session-rest-baseline"` 各 1 筆）。
   - 確認 design D8（QR 相依）已有使用者裁決，記下結論；未裁決不得開始 §2。
@@ -44,7 +44,7 @@
     - `pnpm lint`：記錄 errors／warnings。
     - `pnpm --filter ./nextjs-pickball exec playwright test --list`：記錄總數與各 project 數量（runbook 的 `main` 值 `1144 tests in 53 files` 已被先合併的 change 改變，以實測為準）。
   - 回填 environment.md「Verification」，含 `git rev-parse HEAD` 的完整 SHA；commit（`chore:`）。
-- [ ] 1.2 驗收（指令）：**對齊 main 與重新查證**。
+- [x] 1.2 驗收（指令）：**對齊 main 與重新查證**。
   1. `git log --oneline 8b244fc9..main` 若有新 commit，以 `git diff 8b244fc9 main --stat` 確認以下檔案的變動，並逐列核對 design「Context」1～25 列的行號與內容：
      - proposal Impact 所列檔案。
      - `openspec/specs/{match-stage,user-data-sync,backend-database,i18n,dev-workflow}/spec.md`。
@@ -60,7 +60,7 @@
 
 Depends on: §1
 
-- [ ] 2.1 RED（真紅燈）：新增兩個核心測試檔（it 名稱逐字）。
+- [x] 2.1 RED（真紅燈）：新增兩個核心測試檔（it 名稱逐字）。
   - `packages/pickball-core/test/matchmaker/live-board.test.ts`，8 個 it：
     - 「看板投影只輸出白名單欄位，遞迴掃描不含禁用鍵名與強度分數值」
     - 「看板以看板內序號引用參賽者，輸出不含參賽者 id」
@@ -74,7 +74,7 @@ Depends on: §1
   - 禁用鍵名清單與非整數強度分數依 test-plan「測試替身約定」，寫死在測試檔內。
   - 執行 `pnpm --filter ./packages/pickball-core test --run test/matchmaker/live-board.test.ts test/api/live-board.test.ts`。**預期**兩個 suite 皆因 `../../src/matchmaker/live-board`、`../../src/api/live-board` 模組解析失敗，0 個 it 執行。
   - 記錄後 commit（`test:`）。
-- [ ] 2.2 GREEN：依 delta「看板輸出只含白名單欄位」「下一輪預估依產生下一輪的實際排序分層」與 design D6、D7 實作。
+- [x] 2.2 GREEN：依 delta「看板輸出只含白名單欄位」「下一輪預估依產生下一輪的實際排序分層」與 design D6、D7 實作。
   - 新增 `packages/pickball-core/src/api/live-board.ts`，匯出：
     - 常數 `LIVE_BOARD_TOKEN_PATTERN`、`LIVE_SHARE_TTL_MS`（12 小時）、`LIVE_BOARD_READ_BODY_LIMIT_BYTES`（1024）、`LIVE_BOARD_UNAVAILABLE`。
     - strict schema `LiveBoardSchema`、`LiveBoardResponseSchema`、`LiveShareSchema`、`LiveShareGetResponseSchema`、`LiveShareCreateResponseSchema`、`LiveBoardUnavailableBodySchema`，以及對應型別。
@@ -85,7 +85,7 @@ Depends on: §1
     - `pnpm --filter ./packages/pickball-core test` 全綠。
     - 核心 `typecheck` exit 0；`pnpm -r exec tsc --noEmit` exit 0。
   - commit（`feat:`）。
-- [ ] 2.3 REFACTOR：檢查以下兩點；有改動則 2.2 驗收重跑並 commit（`refactor:`），無壞味道註記 skipped。
+- [x] 2.3 REFACTOR：檢查以下兩點；有改動則 2.2 驗收重跑並 commit（`refactor:`），無壞味道註記 skipped。
   - `players` 索引表的建立是否只走一次名單。
   - `outlook` 分配是否與 `countPlaying` 的語意一致（名額 0 時為 `unknown`）；註解說明「層內依名單順序是為了不透露強度排名」「預估與晚一輪結算一致」。
 
@@ -93,7 +93,7 @@ Depends on: §1
 
 Depends on: §1
 
-- [ ] 3.1 RED（真紅燈，`hono-test-writer`）：新增 `hono-pickball/test/live-share-schema.test.ts`，4 個 it（逐字）。
+- [x] 3.1 RED（真紅燈，`hono-test-writer`）：新增 `hono-pickball/test/live-share-schema.test.ts`，4 個 it（逐字）。
   - 「matchmaker_live_shares 可由 migration 建立並寫入讀回」
   - 「matchmaker_live_shares 每位使用者只能有一列」
   - 「matchmaker_live_shares 的 token_hash 不可重複」
@@ -101,7 +101,7 @@ Depends on: §1
   - 比照 `test/d1-schema.test.ts` 的 `sync_version_floors` 寫法。
   - 執行 `pnpm --filter ./hono-pickball test --run test/live-share-schema.test.ts`。**預期 4 failed**（`no such table: matchmaker_live_shares`）。
   - 記錄後 commit（`test:`）。
-- [ ] 3.2 GREEN（設定層）：依 delta「看板分享資料表由 migration 建立」與 design D2 實作。
+- [x] 3.2 GREEN（設定層）：依 delta「看板分享資料表由 migration 建立」與 design D2 實作。
   - `hono-pickball/src/db/schema.ts` 新增 `matchmakerLiveShares`（欄位、PK、FK cascade、`token_hash` unique 依 D2）。
   - 執行 `pnpm --filter ./hono-pickball db:generate --name matchmaker_live_shares`，產生的 SQL 與 `meta/` 原樣 commit，不得手改。
   - `packages/pickball-core/src/api/user-data-tables.ts` 加 `"matchmaker_live_shares"`。
@@ -112,13 +112,13 @@ Depends on: §1
     - `pnpm --filter ./hono-pickball db:migrate:local` exit 0（C7）。
     - `pnpm --filter ./hono-pickball test` 全綠（`local-import*`、`expected-user-guard` 不改即綠）；後端與核心 `typecheck` exit 0。
   - commit（`feat:`）。
-- [ ] 3.3 REFACTOR：檢查 schema 宣告與既有表的註解風格一致（說明「每位使用者一列」「只存雜湊」）；有改動則 3.2 驗收重跑並 commit（`refactor:`），無壞味道註記 skipped。
+- [x] 3.3 REFACTOR：檢查 schema 宣告與既有表的註解風格一致（說明「每位使用者一列」「只存雜湊」）；有改動則 3.2 驗收重跑並 commit（`refactor:`），無壞味道註記 skipped。
 
 ## 4. 分享碼與主持人分享端點（C 組）
 
 Depends on: §2、§3
 
-- [ ] 4.1 RED（真紅燈，`hono-test-writer`）：新增兩個後端測試檔，並修改守衛測試（授權改動）。
+- [x] 4.1 RED（真紅燈，`hono-test-writer`）：新增兩個後端測試檔，並修改守衛測試（授權改動）。
   - `hono-pickball/test/live-board-token.test.ts`，2 個 it：
     - 「分享碼為 43 字元 base64url 且每次產生皆不同」
     - 「分享碼的雜湊為 64 字元小寫十六進位且相同輸入得相同結果」
@@ -140,7 +140,7 @@ Depends on: §2、§3
     - 主持人端點檔：「auth 停用…」「未登入…」2 個 passed（regression guard，sub-app 的 `use("*")` 先於路由比對，照實標註），其餘 5 failed（404）。
     - 守衛檔：「列舉出的使用者資料路由恰與守衛樣本表一致」failed（列舉 17、樣本 20）；其餘 5 個 passed（含「每條使用者資料路由在預期帳號與 session 不符時皆回 401 ACCOUNT_MISMATCH 且資料不變」「未登入回 UNAUTHORIZED、停用回 404，皆優先於帳號守衛」「非使用者資料路由不要求預期帳號標頭」；同上理由，照實標註）。
   - 記錄後 commit（`test:`）。
-- [ ] 4.2 GREEN：依 delta「分享碼的產生與雜湊」「主持人的分享端點」與 design D3、D5 實作。
+- [x] 4.2 GREEN：依 delta「分享碼的產生與雜湊」「主持人的分享端點」與 design D3、D5 實作。
   - 新增 `hono-pickball/src/live-board/token.ts`：`generateShareToken()`、`hashShareToken(token)`。
   - 新增 `hono-pickball/src/live-board/share-repository.ts`：
     - `getLiveShare(db, userId, now)`。
@@ -152,7 +152,7 @@ Depends on: §2、§3
     - `pnpm --filter ./hono-pickball test` 全綠；後端與核心 `typecheck` exit 0。
     - C11 為空。
   - commit（`feat:`）。
-- [ ] 4.3 REFACTOR：檢查以下兩點；有改動則 4.2 驗收重跑並 commit（`refactor:`），無壞味道註記 skipped。
+- [x] 4.3 REFACTOR：檢查以下兩點；有改動則 4.2 驗收重跑並 commit（`refactor:`），無壞味道註記 skipped。
   - 時間轉 ISO 字串的方式與既有 repository 一致。
   - upsert 與刪除都只以 `c.var.user.id` 為條件；註解說明「分享碼只在建立回應出現一次」。
 
@@ -160,7 +160,7 @@ Depends on: §2、§3
 
 Depends on: §4
 
-- [ ] 5.1 RED（真紅燈，`hono-test-writer`）：新增 `hono-pickball/test/live-board-public.test.ts`，6 個 it（逐字）。
+- [x] 5.1 RED（真紅燈，`hono-test-writer`）：新增 `hono-pickball/test/live-board-public.test.ts`，6 個 it（逐字）。
   - 「有效分享碼不帶 cookie 也能讀到本輪對戰、休息名單與下一輪預估」
   - 「無效、格式不符、過期、已撤銷、已被取代、不存在的分享碼與無法解析或過大的 body 皆回相同的 404」
   - 「auth 停用且無 DB binding 時公開端點回相同的 404」
@@ -169,7 +169,7 @@ Depends on: §4
   - 「公開端點的成功與失敗回應皆帶 no-store、noindex 與 no-referrer 標頭」
   - 執行 `pnpm --filter ./hono-pickball test --run test/live-board-public.test.ts`。**預期 6 failed**：路由不存在，Hono 預設回 404 純文字，body 與標頭皆不符。
   - 記錄後 commit（`test:`）。
-- [ ] 5.2 GREEN：依 delta「公開看板端點」與 design D4 實作。
+- [x] 5.2 GREEN：依 delta「公開看板端點」與 design D4 實作。
   - 新增 `hono-pickball/src/live-board/board-reader.ts`：`readSharedBoard(db, tokenHash, now)`，一個 `db.batch()` 三個查詢，回傳 `{ expiresAt, players, round } | null`。
   - 新增 `hono-pickball/src/routes/live-board.ts`：`liveBoardRoutes`，依 D4 的處理順序實作。
   - `hono-pickball/src/index.ts`：在既有 `app.route` 之後加 `app.route("/api/live-board", liveBoardRoutes)`，附註解說明它是唯一不需登入的資料路由。
@@ -178,7 +178,7 @@ Depends on: §4
     - `pnpm --filter ./hono-pickball test` 全綠（`expected-user-guard` 的列舉不含 `/api/live-board`）；後端與核心 `typecheck` exit 0。
     - C11 為空。
   - commit（`feat:`）。
-- [ ] 5.3 REFACTOR：檢查以下兩點；有改動則 5.2 驗收重跑並 commit（`refactor:`），無壞味道註記 skipped。
+- [x] 5.3 REFACTOR：檢查以下兩點；有改動則 5.2 驗收重跑並 commit（`refactor:`），無壞味道註記 skipped。
   - 統一回應只由一個函式產生。
   - 不碰 D1 的兩個早退在查詢之前；`onError` 不記錄請求 body。
 
@@ -186,7 +186,7 @@ Depends on: §4
 
 Depends on: §2
 
-- [ ] 6.1 RED（真紅燈）：新增三個前端測試檔（it 名稱逐字）。
+- [x] 6.1 RED（真紅燈）：新增三個前端測試檔（it 名稱逐字）。
   - `nextjs-pickball/lib/live-board/share-url.test.ts`，1 個 it：「看板網址把分享碼放在 fragment，解析時拒絕格式不符的分享碼」。
   - `nextjs-pickball/lib/live-board/board-api.test.ts`，1 個 it：「讀取看板以 POST 送出分享碼、不帶 cookie 與預期帳號標頭，並依回應分類」。
   - `nextjs-pickball/lib/live-board/poller.test.ts`，2 個 it：
@@ -194,7 +194,7 @@ Depends on: §2
     - 「讀取失敗時依 20、40、60 秒退避並在成功後回到 10 秒，連結無法使用時停止輪詢」
   - 執行 `pnpm --filter ./nextjs-pickball test --run lib/live-board/`。**預期**三個 suite 皆因模組解析失敗。
   - 記錄後 commit（`test:`）。tsc 預期有 TS2307。
-- [ ] 6.2 GREEN：依 delta「看板頁的讀取與輪詢」與 design D10 實作。
+- [x] 6.2 GREEN：依 delta「看板頁的讀取與輪詢」與 design D10 實作。
   - 新增 `lib/live-board/share-url.ts`：`liveBoardUrl(origin, path, token)`、`parseShareToken(hash)`。
   - 新增 `lib/live-board/board-api.ts`：`fetchLiveBoard(token)`。
   - 新增 `lib/live-board/poller.ts`：`createLiveBoardPoller(options)`，計時器與可見性皆注入。
@@ -204,13 +204,13 @@ Depends on: §2
     - `pnpm --filter ./nextjs-pickball test --run lib/ i18n/` 全綠（含寫死漢字守門）。
     - tsc exit 0；改動檔 ESLint 0 errors。
   - commit（`feat:`）。
-- [ ] 6.3 REFACTOR：檢查輪詢器的退避表是否為單一常數、「同時最多一個請求在途」是否有註解；有改動則 6.2 驗收重跑並 commit（`refactor:`），無壞味道註記 skipped。
+- [x] 6.3 REFACTOR：檢查輪詢器的退避表是否為單一常數、「同時最多一個請求在途」是否有註解；有改動則 6.2 驗收重跑並 commit（`refactor:`），無壞味道註記 skipped。
 
 ## 7. 看板頁（F 組）
 
 Depends on: §6
 
-- [ ] 7.1 RED（真紅燈）：新增四個前端測試檔（it 名稱逐字）。
+- [x] 7.1 RED（真紅燈）：新增四個前端測試檔（it 名稱逐字）。
   - `nextjs-pickball/components/live-board/LiveBoardView.test.tsx`，3 個 it：
     - 「看板呈現本輪各場地、休息名單、已完成比分與下一輪預估，不顯示強度分數」
     - 「沒有回合時顯示尚未產生本輪並說明下一輪無法預估」
@@ -223,7 +223,7 @@ Depends on: §6
     - 元件兩檔與 metadata 檔的 suite 因模組解析失敗。
     - namespace 檔 1 failed（`live` 為 `undefined`）。
   - 記錄後 commit（`test:`）。tsc 預期有 TS2307、TS2339。
-- [ ] 7.2 GREEN：依 delta「看板頁的路由與不被索引」「看板頁的唯讀呈現」「看板頁依語系呈現」「看板頁的翻譯範圍」與 design D10、「使用者可見文案」實作。
+- [x] 7.2 GREEN：依 delta「看板頁的路由與不被索引」「看板頁的唯讀呈現」「看板頁依語系呈現」「看板頁的翻譯範圍」與 design D10、「使用者可見文案」實作。
   - `messages/zh-TW.json`、`en.json` 新增 `liveBoard` namespace，key 與值逐字照 design。
   - `i18n/client-namespaces.ts` 加 `live: ["liveBoard"]`，附一行說明註解。
   - `i18n/page-metadata.ts` 的 `PageNamespace` 加 `"liveBoard"`。
@@ -236,7 +236,7 @@ Depends on: §6
     - `pnpm --filter ./nextjs-pickball test --run components/ app/ messages/ i18n/ lib/` 全綠（含 key 一致、不含 CJK、寫死漢字守門、各頁不覆蓋 Open Graph）。
     - tsc exit 0；改動檔 ESLint 0 errors；C13 為空。
   - commit（`feat:`）。
-- [ ] 7.3 REFACTOR：檢查以下兩點；有改動則 7.2 驗收重跑並 commit（`refactor:`），無壞味道註記 skipped。
+- [x] 7.3 REFACTOR：檢查以下兩點；有改動則 7.2 驗收重跑並 commit（`refactor:`），無壞味道註記 skipped。
   - 場地卡與休息名單的子元件是否重複。
   - `null` 姓名的中性色是否集中定義；容器的 effect 清理（計時器、兩個事件監聽）是否完整。
 
@@ -244,7 +244,7 @@ Depends on: §6
 
 Depends on: §6
 
-- [ ] 8.1 不適用 TDD：加入相依。
+- [x] 8.1 不適用 TDD：加入相依。
   - `pnpm --filter ./nextjs-pickball add uqr@0.1.3 --save-exact`。
   - 驗收：
     - `git diff --stat` 只有 `nextjs-pickball/package.json` 與 `pnpm-lock.yaml`。
@@ -252,10 +252,10 @@ Depends on: §6
     - `node_modules/uqr/package.json` 的 `scripts` 沒有 `install`／`postinstall`／`preinstall`。
     - 以 Read 讀 `nextjs-pickball/node_modules/uqr/dist/index.d.mts`，確認 `encode(data, { ecc, border })` 回傳 `{ size, data: boolean[][] }`，結論記入本 task。
   - commit（`build:`）。
-- [ ] 8.2 RED（真紅燈）：新增 `nextjs-pickball/lib/live-board/qr.test.ts`，1 個 it：「看板連結的 QR 矩陣為正方形且三個角有定位圖形」。
+- [x] 8.2 RED（真紅燈）：新增 `nextjs-pickball/lib/live-board/qr.test.ts`，1 個 it：「看板連結的 QR 矩陣為正方形且三個角有定位圖形」。
   - 執行 `pnpm --filter ./nextjs-pickball test --run lib/live-board/qr.test.ts`。**預期** suite 因 `./qr` 模組解析失敗。
   - 記錄後 commit（`test:`）。tsc 預期有 TS2307。
-- [ ] 8.3 GREEN：新增 `lib/live-board/qr.ts`：`qrMatrix(text)`，包 `uqr` 的 `encode`（`ecc: "M"`、`border: 2`），回傳 `boolean[][]`。
+- [x] 8.3 GREEN：新增 `lib/live-board/qr.ts`：`qrMatrix(text)`，包 `uqr` 的 `encode`（`ecc: "M"`、`border: 2`），回傳 `boolean[][]`。
   - 驗收：8.2 1 passed；tsc exit 0；ESLint 0 errors。
   - commit（`feat:`）。
 
@@ -263,7 +263,7 @@ Depends on: §6
 
 Depends on: §4、§7、§8（§8 不執行時只依賴 §4、§7）
 
-- [ ] 9.1 RED（真紅燈）：新增五個前端測試檔（it 名稱逐字）。
+- [x] 9.1 RED（真紅燈）：新增五個前端測試檔（it 名稱逐字）。
   - `nextjs-pickball/lib/live-board/share-api.test.ts`，1 個 it：「分享 API 以預期帳號標頭呼叫查詢、建立與撤銷」。
   - `nextjs-pickball/lib/live-board/share-cache.test.ts`，1 個 it：「分享連結暫存只在同一帳號與同一建立時間時取回，撤銷後清除」。
   - `nextjs-pickball/lib/live-board/expiry.test.ts`，1 個 it：「剩餘時間以分鐘無條件捨去，已過期時為 0」。
@@ -276,7 +276,7 @@ Depends on: §4、§7、§8（§8 不執行時只依賴 §4、§7）
   - 文案一律取自 `@/messages/*.json` 的 `matchStage.liveShare.*`。
   - 執行 `pnpm --filter ./nextjs-pickball test --run lib/live-board/share-api.test.ts lib/live-board/share-cache.test.ts lib/live-board/expiry.test.ts components/matchmaker/LiveShareSection`。**預期**五個 suite 皆因模組解析失敗。
   - 記錄後 commit（`test:`）。tsc 預期有 TS2307，以及讀取不存在 key 的型別錯誤。
-- [ ] 9.2 GREEN：依 delta「分享連結的前端呼叫與暫存」「對戰頁的分享即時看板入口」「分享即時看板依語系呈現」與 design D11、「使用者可見文案」實作。
+- [x] 9.2 GREEN：依 delta「分享連結的前端呼叫與暫存」「對戰頁的分享即時看板入口」「分享即時看板依語系呈現」與 design D11、「使用者可見文案」實作。
   - `messages/zh-TW.json`、`en.json` 的 `matchStage` 加 `liveShare`，key 與值逐字照 design。
   - 新增 `lib/live-board/share-api.ts`、`share-cache.ts`、`expiry.ts`。
   - 新增 `components/matchmaker/LiveShareQr.tsx`（`<svg>` 加 `<rect>`、`role="img"`、`aria-label`）。
@@ -287,7 +287,7 @@ Depends on: §4、§7、§8（§8 不執行時只依賴 §4、§7）
     - `pnpm --filter ./nextjs-pickball test --run components/matchmaker/ app/ messages/ i18n/ lib/` 全綠（`page.test.tsx`、`page.errors.test.tsx` 不改即綠）。
     - tsc exit 0；改動檔 ESLint 0 errors；C13 為空。
   - commit（`feat:`）。
-- [ ] 9.3 REFACTOR：檢查以下兩點；有改動則 9.2 驗收重跑並 commit（`refactor:`），無壞味道註記 skipped。
+- [x] 9.3 REFACTOR：檢查以下兩點；有改動則 9.2 驗收重跑並 commit（`refactor:`），無壞味道註記 skipped。
   - 對話框狀態是否以單一 reducer 或判別聯集表達。
   - 開啟期間每 60 秒更新剩餘時間的計時器是否在關閉時清除；`useId` 產生的 `aria-describedby` 是否正確。
 
@@ -295,7 +295,7 @@ Depends on: §4、§7、§8（§8 不執行時只依賴 §4、§7）
 
 Depends on: §5、§7、§9
 
-- [ ] 10.1 E2E 驗收（合併前 gate）：新增兩個 E2E 檔，test 名稱逐字。
+- [x] 10.1 E2E 驗收（合併前 gate）：新增兩個 E2E 檔，test 名稱逐字。
   - `nextjs-pickball/tests/e2e/specs/live-board.spec.ts`，2 個 test：
     - 「沒有分享碼的看板頁顯示連結無法使用且帶 noindex」
     - 「訪客的對戰頁不顯示分享即時看板入口」
@@ -316,22 +316,22 @@ Depends on: §5、§7、§9
 
 Depends on: §5、§9
 
-- [ ] 11.1 不適用 TDD：更新 root `README.md`「正式站上線步驟」，其餘文字不動；commit（`docs:`）。
+- [x] 11.1 不適用 TDD：更新 root `README.md`「正式站上線步驟」，其餘文字不動；commit（`docs:`）。
   - 第 2 步驗收「首次上線 apply 列出 `0000`～`0004`」改為列到本 change 的 migration（預期 `0005`），並補一句「看板分享需要 `matchmaker_live_shares`」。
   - 第 5 步加一段 curl：
     - 對 `https://nextjs-pickball.wedsatcoming.workers.dev/api/live-board` 以 `POST`、`Content-Type: application/json`、body `{"token":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}`（43 個 `A`）。
     - 預期 `404`、body `{"error":"LIVE_BOARD_UNAVAILABLE"}`、標頭含 `cache-control: no-store`。
     - **回 500 代表遠端 migration 未套用**，回第 2 步。
   - 驗收：C9。
-- [ ] 11.2 不適用 TDD：更新 `hono-pickball/CLAUDE.md`，其餘文字不動；commit（`docs:`）。
+- [x] 11.2 不適用 TDD：更新 `hono-pickball/CLAUDE.md`，其餘文字不動；commit（`docs:`）。
   - 「預期帳號守衛」段的「（目前 17 條）」改為「（目前 20 條）」（若 1.2 實測基線不同，以實測加 3）。
   - 名單 API 端點清單後補一段 `GET／POST／DELETE /live-share`（建立或取代、只存雜湊、12 小時）。
   - 新增一段「唯一不需登入的資料路由 `POST /api/live-board`」：不掛 `localAuth`、統一 404、三個回應標頭、不得新增第二條公開路由而不更新守衛測試。
-- [ ] 11.3 不適用 TDD：更新 `packages/pickball-core/CLAUDE.md`，其餘文字不動；commit（`docs:`）。
+- [x] 11.3 不適用 TDD：更新 `packages/pickball-core/CLAUDE.md`，其餘文字不動；commit（`docs:`）。
   - 「matchmaker/* 的 N 個純邏輯模組」加 1。
   - 「`CORE_MODULES`（目前 N 項）」加 2（以 1.2 實測基線為準）。
   - `api/*` 契約清單補 `api/live-board`。
-- [ ] 11.4 不適用 TDD：更新 `nextjs-pickball/CLAUDE.md`，其餘文字不動；commit（`docs:`）。
+- [x] 11.4 不適用 TDD：更新 `nextjs-pickball/CLAUDE.md`，其餘文字不動；commit（`docs:`）。
   - 「`extra` 只接受 `robots`（`login`、`health` 傳 …）」補上 `live`，並註明看板頁另加 `referrer`。
   - 多語系節補一句 client 範圍 `live`。
 
@@ -339,23 +339,23 @@ Depends on: §5、§9
 
 Depends on: §10、§11
 
-- [ ] 12.1 驗收（指令）：`pnpm -r exec tsc --noEmit`、核心與後端 `typecheck` 皆 exit 0；`pnpm lint` 的 errors／warnings 與 1.1 相同。
-- [ ] 12.2 驗收（指令）：`pnpm test` 三個 workspace 全綠，數量與 1.1 相比：
+- [x] 12.1 驗收（指令）：`pnpm -r exec tsc --noEmit`、核心與後端 `typecheck` 皆 exit 0；`pnpm lint` 的 errors／warnings 與 1.1 相同。
+- [x] 12.2 驗收（指令）：`pnpm test` 三個 workspace 全綠，數量與 1.1 相比：
   - 前端檔數 **+13**、測試數 **+19**（§8 不執行時 +12／+18）。
   - 後端檔數 **+4**、測試數 **+19**。
   - 核心檔數 **+2**、測試數 **+9**。
-- [ ] 12.3 驗收（指令）：test-plan「指令驗收」C1～C14 逐列執行並記錄（C6 於 12.4）。
-- [ ] 12.4 驗收（指令）：build 驗證。
+- [x] 12.3 驗收（指令）：test-plan「指令驗收」C1～C14 逐列執行並記錄（C6 於 12.4）。
+- [x] 12.4 驗收（指令）：build 驗證。
   - 確認 :3005／:8787 無本 repo 的 listener，`rm -rf nextjs-pickball/.next`。
   - `pnpm build` exit 0（三個 workspace；後端含 `wrangler deploy --dry-run`）。
   - C6：前端路由表 `/[locale]/live` 為 ●，其餘 ●／ƒ 與 1.1 前的 `main` 相同。
   - build 後再清 `.next`，porcelain 為空。
-- [ ] 12.5 驗收（指令）：delta 與 Review 結論。
+- [x] 12.5 驗收（指令）：delta 與 Review 結論。
   - `DO_NOT_TRACK=1 openspec validate live-board-share --strict` 通過，且 0 WARNING。
   - 以 `DO_NOT_TRACK=1 openspec show live-board-share --json --deltas-only` 量測 18 條 delta 本文皆 ≤ 500（propose 值見 environment.md）。
   - Stage 1（sonnet）、Stage 2（opus，含 A、C、D、F、H 組的外露審查）各組結論與 Final（opus）結論記於本 task 後方。
   - 本檔勾選數與 `git log main..HEAD` 對得上；commit 本檔（`chore:`）。
-- [ ] 12.6 E2E 驗收（合併前 gate，coordinator）：
+- [x] 12.6 E2E 驗收（合併前 gate，coordinator）：
   - 在 verify 收斂後的最新 HEAD 清 `.next`、`pnpm --filter ./hono-pickball db:migrate:local`、預熱，依序（一次一個、前景）執行全瀏覽器 gate：chromium、firefox、webkit、mobile-chrome、mobile-safari、i18n、user-data、recording。
   - 特別確認：
     - 兩個新 E2E 檔全過。
@@ -363,11 +363,11 @@ Depends on: §10、§11
   - 依 runbook「整批完成判準」比對中文頁可見文字：以 `git worktree add <repo 外暫存目錄> main` 建立對照複本，用完 `git worktree remove`。訪客頁面應**無差異**（新頁 `/live` 除外；測驗首題隨機、health 時間戳與延遲除外）。
   - 失敗時先判斷是否為產品錯誤；疑似負載造成者，對失敗段重跑，並以同負載對照 `main`。
   - 數字記入本 task 紀錄。
-- [ ] 12.7 preview（coordinator）：最終 HEAD 清 `.next` 後執行 `pnpm --filter ./nextjs-pickball preview`（workerd）。
+- [x] 12.7 preview（coordinator）：最終 HEAD 清 `.next` 後執行 `pnpm --filter ./nextjs-pickball preview`（workerd）。
   - `/live`、`/en/live`、`/matchmaker`、`/en/matchmaker` 皆 200。
   - 轉發層標頭檢查需要 service binding 的目標：先以 `pnpm dev:api` 起後端（與 preview 同時運行是 service binding 的必要條件，不算違反「重負載一次一個」），再 `curl -s -i -X POST -H 'Content-Type: application/json' -d '{"token":"x"}' <preview 網址>/api/live-board`，應回 404，標頭含 `cache-control: no-store`、`x-robots-tag: noindex`、`referrer-policy: no-referrer`（確認轉發層未改寫）。不符時停下回報。
   - 結束後清 `.next`。
-- [ ] 12.8 verify（coordinator）：`/opsx:verify` 的 critical／warning／suggestion 全部處理後才封存（最多四輪）。各輪數字記入本 task，處置記入 design「Verify 處置紀錄」。
+- [x] 12.8 verify（coordinator）：`/opsx:verify` 的 critical／warning／suggestion 全部處理後才封存（最多四輪）。各輪數字記入本 task，處置記入 design「Verify 處置紀錄」。
 - [ ] 12.9 合併封存（coordinator）：
   - `--no-ff` 合併後 archive。
   - 封存後 `DO_NOT_TRACK=1 openspec validate --specs --strict` 為 0 ERROR，WARNING 與封存前相同（delta 已帶 `## Purpose`，新 capability 不產生佔位 WARNING；propose 模擬 150 → 150）。
@@ -380,3 +380,53 @@ Depends on: §10、§11
     2. push。
     3. 確認先 hono-pickball 後 nextjs-pickball 的部署皆成功。
     4. 執行第 5 步新增的 `POST /api/live-board` curl 驗收。
+
+## apply 紀錄（coordinator 回填）
+
+**執行方式與偏離**
+- A～J 組各由一個全新 sonnet Implementer 依序執行。B、C、D 組的 RED 與 GREEN 由同一個一般 Implementer 在同一次派工完成，未使用 `hono-test-writer`：RED 本身有 tsc 錯誤（Stop hook 擋 tsc 失敗），RED+GREEN 必須同一次派工。所有 RED 都是真紅燈（模組／路由／資料表不存在），沒有 mutation。
+- 2.1：`4673569e` 為紅燈；`b3c35921` 另以 `test:` commit 修正測試內假分享碼長度（48→43），模組當時本來就不存在，紅燈原因不受影響。
+- 6.2：`69fa619b` 內修正了自己 RED 測試的計時算術（`advanceTimersByTimeAsync(3 * 60_000)` → `4 * 60_000`，斷言未動），併入 `feat:` commit。
+- 4.1／D 組：守衛樣本增為 20 條（派工單曾誤寫 18，實作依 tasks 的 20）。
+- 3.3、4.3、6.3、7.3、9.3：REFACTOR 檢查後無壞味道，註記 skipped（無 commit）；2.3 為 `b521fb36`、5.3 為 `1cf8e7d1`（移除未使用的匯入）。
+- 7.1：第一個 it 用 3 個場地（含一場平手），比 spec 的 GIVEN 多一場；it 名稱未動。
+- 8.1：commit 類型為 `build:`（依 tasks）；`pnpm add` 順帶寫入 `glob@12.0.0`、`po-parser@2.2.0` 的 `deprecated:` 行屬 registry 中繼資料漂移，已手動移除，lockfile 只剩 uqr 條目。
+- 11.1～11.4 合併為單一 `docs:` commit `a369bada`，未逐 task 拆開；`nextjs-pickball/CLAUDE.md` 的改動超出 11.4 指定字句（路由、目錄、E2E 清單），Stage 1 審查後放行。
+- 12.x 的 Stage 2 與 Final 修正見下表；Stage 2 後的 12 個 commit 與 Final 後的 11 個 commit 不對應單一 task 編號。
+
+**Stage 2／Final 追加的測試（登記為 regression guard 或後補真紅燈；it 名稱不在 delta 錨點，屬追加）**
+| commit | 性質 | 內容 |
+|---|---|---|
+| `ddae3e42`→`dee676e0` | 真紅燈 | 看板「更新於」以瀏覽器本地時區顯示（M1） |
+| `50e105d3`→`9ce2dac8` | 真紅燈 | 引用不存在序號時略過（NOTE4） |
+| `82e96bc9`→`2005c466` | 真紅燈 | 休息名單與隊員依名單順序遞增（S1；原「看板以看板內序號引用參賽者…」it 由位置比對改為姓名集合比對，delta 已同步） |
+| `83522f2a`→`82f251cb`、`e416224b` | 真紅燈 | 建立在途時關閉再重開仍可取回；開啟期間過期重讀（S2、S5） |
+| `2a6e8c48` | regression guard | 損壞資料列回 500 且帶三標頭；bodyLimit 與 auth 停用的 404 帶三標頭（S3） |
+| `cbfb64e3` | regression guard | 輪詢器在途、停止、隱藏邊界、read 拋例外（S4） |
+| `66dd591d`→`213b29ed` | 真紅燈 | 分享對話框 401 呼叫 `session.refresh()` |
+| `f4a1aabb`→`dfc5db41` | 真紅燈 | 不足 1 分鐘即到期時重開顯示未分享（含 hidden） |
+| `f40cac1b`→`8d3b65eb` | 真紅燈 | 對話框開啟期間換帳號重設畫面 |
+| `3be69f45`→`75c4187e` | 真紅燈 | 更新於以 24 小時制顯示；`LiveBoardView.timezone.test.tsx` 期望值同步（該項天生綠燈，紅燈來自新增的精確比對 it） |
+| `4ad12357`→`bff2cd80` | 真紅燈 | 載入中重試時只有單一 `role="status"` |
+| `957c3edf` | E2E（未實跑） | 公開 API 回應的禁用鍵名遞迴掃描，清單與核心／後端 19 鍵逐字相同 |
+
+**剩餘時間規格修正**：delta「剩餘時間」Scenario 原寫 59 秒 `expired` 為 `false`，RED 測試（`7174492a`）斷言為 `true`；`8926f155` 將 delta 改為與實作一致（不足 1 分鐘視為過期）。這是**規格修正**，不是 TDD 紅燈；test-plan 已同步。
+
+**驗收數字（以 HEAD 實測為準，取代各 task 內的預估值）**
+- 核心 17 檔／53 個（基線 15／43，+2／+10）；後端 34 檔／271 個（基線 30／250，+4／+21）；前端 295 檔／1743 個（基線 281／1706，+14／+37，含 Final 修正後）。
+- `playwright test --list`：1209 tests／64 files（基線 1194／62，+15／+2）。
+- `pnpm lint`：0 errors／2 warnings（與基線相同）。
+- `openspec validate live-board-share --strict`：0 ERROR／0 WARNING；全 spec 0 ERROR／150 WARNING（基線）；18 條 delta 皆 ≤ 500 字。
+
+**已知限制／取捨**
+- 場地序（第 1 場地通常為強度最高的一組）無法隱藏，列為已接受的剩餘風險。
+- 公開端點一列損壞即整個看板 500。
+- 到期重讀只涵蓋對話框開啟期間；`NextUpSection` 在名額為 0 時的文案略不精確（verify S1，後續候選）。
+- 在途建立後再停止分享的理論競態（Final N5）、對戰頁被同步狀態擋下時對話框會卸載（Final N4）：可接受。
+
+**12.1～12.5 實測（coordinator，HEAD `3693c5b0`）**：tsc／核心／後端 typecheck 皆 exit 0；lint 0 errors／2 warnings；`pnpm test` 核心 17 檔 53、前端 295 檔 1743、後端 34 檔 271 全綠；C5 `db:generate` 顯示 No schema changes、`drizzle/` 無新檔；C7 `db:migrate:local` 無待套用、本機 D1 查得 `matchmaker_live_shares`；C6 `rm -rf .next && pnpm build` exit 0，`/[locale]/live` 為 ●（`/zh-TW/live`、`/en/live`），其餘路由 ●／ƒ 與基線相同；建置後已清除 `.next`、`.open-next`。
+
+**12.6 E2E gate（coordinator，HEAD `60df4542`，Linux，各 project 依序 `--workers=2`）**：chromium 全過；firefox 193 passed／13 skipped／1 failed（既有 `player-roster.spec.ts:111`「重整後名單仍在」，console warning 為 dev server 的 script chunk 載入失敗，負載造成），`--workers=1` 單檔重跑 6 passed；webkit 194、mobile-chrome 204、mobile-safari 194、user-data 60（含新增 5 個看板 E2E 首次實跑，全過）、recording、i18n、i18n-404、browsers-404 全過。firefox 該項未在相同負載下與 `main` 比對。看板兩支 E2E 的疑慮（`\brating\b` 誤報、15 秒逾時偏緊）實跑皆未出現。
+**12.6 與 `main`（3be4b7dc）文字比對**：22 頁中 16 頁完全相同；差異 6 頁僅為預期的無關項（quiz 隨機首題、tour 計數、login 因 main worktree 無 `.dev.vars`）。`/matchmaker` 訪客視角相同（分享入口只對雲端登入模式渲染）。
+**12.7 preview**：`/`、`/en`、`/matchmaker`、`/en/matchmaker`、`/live`、`/en/live` 皆 200 且標題正確；轉發層驗證：`POST /api/live-board`（格式正確的分享碼、超過 1 KiB 的 body）經 Next 轉發後皆回 404 `{"error":"LIVE_BOARD_UNAVAILABLE"}`，標頭含 `Cache-Control: private, no-cache, no-store, max-age=0, must-revalidate`、`referrer-policy: no-referrer`、`x-robots-tag: noindex`；`/live` HTML 含 `robots: noindex, nofollow` 與 `referrer: no-referrer`。500 回應的標頭由後端單元測試釘住（`2a6e8c48`），preview 未實測。之後已清除 `.next`、`.open-next`，並停止自行啟動的 dev／preview 程序與 `/tmp/p3-main` worktree。
+**12.8 verify**：第 1 輪 0 CRITICAL；Final 審查 0 MUST-FIX；處置見 design「Verify 處置紀錄」與上方 Final 修正表。

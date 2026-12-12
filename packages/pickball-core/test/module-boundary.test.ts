@@ -34,6 +34,8 @@ export const CORE_MODULES = [
   "api/headers",
   "api/history",
   "api/import",
+  "api/live-board",
+  "matchmaker/live-board",
 ];
 
 const SRC_DIR = path.resolve(import.meta.dirname, "../src");

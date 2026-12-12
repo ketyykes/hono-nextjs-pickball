@@ -74,7 +74,7 @@ propose 驗證紀錄（2026-12-10）：
 - scratchpad 複本（不含 `roster-roll-call-paste`）內 `openspec archive live-board-share -y`：`Totals: + 16, ~ 2, - 0, → 0`；之後 `validate --specs --strict` 為 0 ERROR、150 WARNING（25 items，`spec/live-board` ✓）。複本已刪除。
 - 封存後六個主 spec 以 python 逐標題計數皆「無重複」：live-board 10／44、match-stage 37／135、user-data-sync 22／170、backend-database 8／29、i18n 35／107、dev-workflow 28／72（Requirement／Scenario）。
 
-apply 1.1 實測：（待回填）
+apply 1.1 實測：見本檔末「1.1／1.2 實測紀錄」
 
 **完成後預期值**（供 §12 對照，皆相對 1.1 實測值）：
 
@@ -147,3 +147,11 @@ cd C:/Users/user/Desktop/project/hono-nextjs-pickball && git branch -d change/li
 2. push。
 3. 確認**先 hono-pickball 後 nextjs-pickball** 皆部署成功（design D12）。
 4. 執行第 5 步新增的 `POST /api/live-board` curl 驗收。
+
+## 1.1／1.2 實測紀錄（apply 起點）
+
+- 分支 `change/live-board-share`，起點為 P6 封存後的 `main@3be4b7dc`；`git status --porcelain` 為空。容器 `git config core.autocrlf` 未設定（`.gitattributes` 強制 LF，不更動設定）。
+- 基線（P6 gate 與驗收的實測值，P6 之後只有 openspec／docs／runbook 變動）：核心 15 檔／43、前端 281 檔／1706、後端 30 檔／250；lint 0 errors／2 warnings；`playwright test --list` 1194 tests／62 files。
+- 1.2：P0（Windows 相容）與 P5 皆已封存；守衛樣本 17 條、`CORE_MODULES` 27 項、`hono-pickball/drizzle` 最大編號 `0004` → 本 change 預期 `0005`；`messages/zh-TW.json` 無 `liveBoard`／`matchStage.liveShare`；`lib/live-board` 不存在；`validate --strict` valid。
+- **與 design Context 的差異（P5 造成）**：`nextjs-pickball/app/[locale]/matchmaker/page.tsx` 在 `8b244fc9..main` 多了「開新球聚」區塊（28 行）；design Context 引用該檔的行號可能位移，apply 一律以實際檔案內容為準，不得依行號貿然修改。其餘 proposal Impact 所列檔案與主 spec 無預期外變動。
+- coordinator 對 Open Questions 的裁定沿用 design 開頭所載（D8 方案 A `uqr@0.1.3`；不加 rate limit；維持 10 秒）。

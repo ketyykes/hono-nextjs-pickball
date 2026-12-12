@@ -10,6 +10,7 @@ export const USER_DATA_TABLES = [
   "matchmaker_history",
   "sync_batch_guards",
   "sync_version_floors",
+  "matchmaker_live_shares",
 ] as const;
 
 export type UserDataTable = (typeof USER_DATA_TABLES)[number];

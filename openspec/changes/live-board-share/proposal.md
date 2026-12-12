@@ -61,7 +61,7 @@
 
 - 核心：`packages/pickball-core/src/api/live-board.ts`、`src/matchmaker/live-board.ts`、`test/api/live-board.test.ts`、`test/matchmaker/live-board.test.ts`。
 - 後端：`hono-pickball/src/live-board/token.ts`、`src/live-board/share-repository.ts`、`src/live-board/board-reader.ts`、`src/routes/live-board.ts`、`drizzle/0005_matchmaker_live_shares.sql`（編號以產生結果為準）與 `drizzle/meta/*`；測試 `test/live-share-schema.test.ts`、`test/live-board-token.test.ts`、`test/matchmaker-live-share.test.ts`、`test/live-board-public.test.ts`。
-- 前端：`nextjs-pickball/app/[locale]/live/page.tsx`、`app/[locale]/live/metadata.test.ts`；`components/live-board/LiveBoardView.tsx`、`LiveBoardClient.tsx` 與兩個測試檔；`components/matchmaker/LiveShareSection.tsx`、`LiveShareQr.tsx` 與兩個測試檔；`lib/live-board/{share-url,board-api,poller,share-api,share-cache,expiry,qr}.ts` 與各自的測試；`i18n/client-namespaces-live.test.ts`；E2E `tests/e2e/specs/live-board.spec.ts`、`tests/e2e/user-data/live-board.spec.ts`。
+- 前端：`nextjs-pickball/app/[locale]/live/page.tsx`、`app/[locale]/live/metadata.test.ts`；`components/live-board/LiveBoardView.tsx`、`LiveBoardClient.tsx` 與三個測試檔（含 Stage 2 新增的 `LiveBoardView.timezone.test.tsx`）；`components/matchmaker/LiveShareSection.tsx`、`LiveShareQr.tsx` 與兩個測試檔；`lib/live-board/{share-url,board-api,poller,share-api,share-cache,expiry,qr}.ts` 與各自的測試；`i18n/client-namespaces-live.test.ts`；E2E `tests/e2e/specs/live-board.spec.ts`、`tests/e2e/user-data/live-board.spec.ts`。
 
 **修改的產品與設定檔**
 

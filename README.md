@@ -114,7 +114,7 @@ pnpm --dir hono-pickball exec wrangler d1 migrations apply DB --remote
 pnpm --dir hono-pickball exec wrangler d1 migrations list DB --remote
 ```
 
-- 驗收：首次上線 apply 列出 `0000`～`0004` 並成功（之後只列新增的 migration）；list 回報沒有待套用的 migration；資料庫名稱為 `hono-pickball`（**不是** `hono-pickball-local`）。
+- 驗收：首次上線 apply 列出 `0000`～`0005` 並成功（之後只列新增的 migration）；list 回報沒有待套用的 migration；資料庫名稱為 `hono-pickball`（**不是** `hono-pickball-local`）。分享即時看板需要 `0005` 建立的 `matchmaker_live_shares`；已套用到 `0004` 的環境只會列出 `0005`。
 - 不帶 `--env`：讀 top-level 的正式 D1 設定；帶 `--env local` 會對到沒有 `database_id` 的本機設定，可能在遠端自動建立新的 D1。
 - 未套用就部署時，登入 callback 會 500、session 查詢會降級為未登入。
 
@@ -153,9 +153,14 @@ curl -s -o /dev/null -w '%{http_code}\n' -X POST \
   https://nextjs-pickball.wedsatcoming.workers.dev/api/auth/sign-up/email
 curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' \
   https://nextjs-pickball.wedsatcoming.workers.dev/api/auth/callback/google
+curl -si -X POST \
+  -H 'Content-Type: application/json' \
+  -d '{"token":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}' \
+  https://nextjs-pickball.wedsatcoming.workers.dev/api/live-board
 ```
 
 - 驗收：health 回 200 JSON；`/api/session` 為 `{"authEnabled":true,"user":null,"signInMethods":{"google":true,"emailPassword":false}}`；兩個 email 端點皆 `404`；callback 為 `302`（或其他 3xx）且 redirect_url 指向 `https://nextjs-pickball.wedsatcoming.workers.dev/...`。
+- 公開看板端點（最後一段 `curl`，分享碼為 43 個 `A` 的不存在分享碼）：驗收為 `404`、body `{"error":"LIVE_BOARD_UNAVAILABLE"}`、標頭含 `cache-control: no-store`。**回 500 代表遠端 migration 未套用**（`matchmaker_live_shares` 不存在），回步驟 2。
 - 瀏覽器：開 `/login` 只見「使用 Google 登入」→ 選帳號並同意 → 回到首頁、navbar 顯示登出；重整仍登入；DevTools 可見 `__Secure-better-auth.session_token`（`Secure`、`HttpOnly`）；在 `/matchmaker/players` 新增一位參賽者、重整仍在（遠端 D1 寫入可用）；登出後回到訪客。Dashboard → hono-pickball → Observability 檢查 callback 與 `/api/session` 無 `exceededCpu`／1102。
 - 判讀：
   - `authEnabled:false` → Google secret 缺或為空（回步驟 1），或 hono-pickball 新版尚未部署成功（例如未合併就 push）。

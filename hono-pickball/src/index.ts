@@ -6,6 +6,7 @@ import { isAuthEnabled, isGoogleSignInConfigured, isLocalAuthEnabled } from './a
 import { toPublicUser } from './auth/public-user'
 import { requireSession, type AuthAppEnv } from './auth/require-session'
 import { importRoutes } from './routes/import'
+import { liveBoardRoutes } from './routes/live-board'
 import { matchmakerRoutes } from './routes/matchmaker'
 import { scoreboardRoutes } from './routes/scoreboard'
 
@@ -55,6 +56,9 @@ app.get('/api/me', localAuth, requireSession, (c) => {
 app.route('/api/scoreboard', scoreboardRoutes)
 app.route('/api/matchmaker', matchmakerRoutes)
 app.route('/api/import', importRoutes)
+// 公開看板：唯一不需登入的資料路由，授權完全由分享碼決定（見 routes/live-board.ts），
+// 因此刻意不掛 localAuth，也不在預期帳號守衛的列舉範圍內。
+app.route('/api/live-board', liveBoardRoutes)
 
 // 狀態探針永遠回 200：前端每頁都會呼叫，4xx 會被瀏覽器記為 console 錯誤。
 // 因此刻意不掛 localAuth（停用時要回 200 而非 404），停用分支也不建立 auth、不碰 D1。

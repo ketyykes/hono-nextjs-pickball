@@ -555,6 +555,30 @@
       "description": "所有參賽者（含暫停出場者）的休息次數將歸零，並清除目前回合、計時與尚未送出的計分進度。強度分數、出場數與歷史紀錄保留不變。此操作無法復原。",
       "cancel": "取消",
       "confirm": "確定開新球聚"
+    },
+    "liveShare": {
+      "trigger": "分享即時看板",
+      "title": "分享即時看板",
+      "description": "球員用手機開啟連結即可看到本輪對戰，不需登入。",
+      "privacyTitle": "建立前請確認",
+      "privacyBody": "任何拿到連結的人都能看到參賽者姓名、色塊、本輪對戰、休息名單、下一輪預估與已完成場次的比分，但看不到強度分數。連結 12 小時後自動失效，你也可以隨時停止分享。",
+      "create": "建立分享連結",
+      "loading": "正在讀取分享狀態…",
+      "linkLabel": "看板連結",
+      "copy": "複製連結",
+      "copied": "已複製",
+      "copyFailed": "無法複製，請長按連結自行複製",
+      "qrLabel": "看板連結的 QR code",
+      "expiresAt": "有效至 {time}（約剩 {hours} 小時 {minutes} 分）",
+      "hiddenLink": "已有分享連結，有效至 {time}。連結只顯示在建立它的分頁；要在這裡顯示，請重新產生（舊連結會失效）。",
+      "regenerate": "重新產生連結",
+      "regenerateNote": "重新產生後，舊連結會立即失效。",
+      "stop": "停止分享",
+      "stopTitle": "停止分享即時看板？",
+      "stopBody": "停止後，所有拿到連結的人都會看到連結已失效。",
+      "cancel": "取消",
+      "failed": "無法完成，請稍後再試",
+      "retry": "重試"
     }
   },
   "players": {
@@ -807,5 +831,35 @@
     "dialog": {
       "close": "關閉"
     }
+  },
+  "liveBoard": {
+    "metaTitle": "即時看板 | 匹克球指南",
+    "heading": "即時看板",
+    "intro": "本頁每 10 秒自動更新，不需登入。",
+    "loading": "正在載入看板…",
+    "roundTitle": "第 {roundNumber} 輪",
+    "courtTitle": "第 {number} 場地",
+    "teamA": "第一隊",
+    "teamB": "第二隊",
+    "inProgress": "進行中",
+    "completed": "已完成",
+    "win": "勝",
+    "draw": "平手",
+    "leftRoster": "已離開名單",
+    "restingTitle": "本輪休息",
+    "restingNone": "本輪全員出場",
+    "noRound": "主持人尚未產生本輪對戰",
+    "nextUp": {
+      "title": "下一輪預估",
+      "note": "依目前休息次數推估；主持人調整設定、暫停或新增參賽者後可能改變。",
+      "play": "優先上場",
+      "partial": "可能上場",
+      "rest": "可能繼續休息",
+      "unknown": "主持人產生本輪對戰後才能預估"
+    },
+    "updatedAt": "更新於 {time}",
+    "retrying": "暫時無法更新，稍後自動重試",
+    "unavailableTitle": "這個看板連結無法使用",
+    "unavailableBody": "連結可能已過期、主持人已停止分享，或網址不完整。請向主持人索取新的連結。"
   }
 }

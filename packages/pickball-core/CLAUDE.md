@@ -4,8 +4,9 @@
 
 ## 定位
 
-- 放「前端與後端都會用到」的純函式、型別與常數：計分機（`scoreboard/{types,rules,reducer}`）與對戰分配機（`matchmaker/*` 的 16 個純邏輯模組）。前後端共用的 API 契約（`api/*`：envelope、錯誤碼、路徑常數、header 名稱等）**一律加在這裡**，不要各自複製到前後端。
+- 放「前端與後端都會用到」的純函式、型別與常數：計分機（`scoreboard/{types,rules,reducer}`）與對戰分配機（`matchmaker/*` 的 17 個純邏輯模組，含公開看板投影 `matchmaker/live-board`）。前後端共用的 API 契約（`api/*`：envelope、錯誤碼、路徑常數、header 名稱、公開看板契約 `api/live-board` 等）**一律加在這裡**，不要各自複製到前後端。
 - **無建置產物**：`exports` 為 `{"./*": "./src/*.ts"}`，消費端直接吃 `.ts` 原始碼，匯入寫法為 `@pickball/core/<area>/<module>`。前端靠 `next.config.ts` 的 `transpilePackages`，後端靠 vitest-pool-workers／esbuild 本身即可解析。
+- **公開看板的白名單**：`matchmaker/live-board` 的 `projectLiveBoard` 逐欄建構輸出（不展開任何內部物件），`api/live-board` 的看板 schema 全用 `z.strictObject`；內部新增欄位（如強度分數）因此不會自動外露到不需登入的公開端點，改投影時要同步改 schema 與測試。
 - `dependencies` 只有 `zod`；沒有 `type` 欄位（刻意，見下方「注意事項」第 3 點）。
 
 ## 零瀏覽器 API（兩層強制）
@@ -19,7 +20,7 @@
 
 ## 新增模組
 
-- 新增核心模組 MUST 同步更新 `test/module-boundary.test.ts` 的 `CORE_MODULES`（目前 27 項），否則邊界測試轉紅。
+- 新增核心模組 MUST 同步更新 `test/module-boundary.test.ts` 的 `CORE_MODULES`（目前 29 項），否則邊界測試轉紅。
 - 需要瀏覽器 I/O 的程式（localStorage、Blob 下載、canvas）留在前端，不進本套件。
 
 ## 測試
