@@ -137,6 +137,23 @@ export async function stopProcessTree(child, { graceMs = STOP_GRACE_MS } = {}) {
 }
 
 /**
+ * fetch 連到 localhost 時，若同時解析出 IPv4 與 IPv6，失敗會包成 AggregateError，
+ * 各位址的錯誤在 `errors` 裡。每個位址都被拒絕才算埠已釋放：
+ * 只要有一個位址不是被拒絕（逾時、重設等），就不能斷定那一頭沒有東西在聽。
+ *
+ * @param {unknown} error fetch 拋出的錯誤
+ * @returns {boolean}
+ */
+export function isConnectionRefused(error) {
+  const cause = /** @type {{ cause?: { code?: string, errors?: { code?: string }[] } }} */ (
+    error
+  )?.cause;
+  const errors = Array.isArray(cause?.errors) ? cause.errors : [];
+  if (errors.length > 0) return errors.every((entry) => entry?.code === "ECONNREFUSED");
+  return cause?.code === "ECONNREFUSED";
+}
+
+/**
  * @param {string} url
  * @returns {Promise<boolean>} 連線是否已被拒絕（埠已釋放）
  */
@@ -145,8 +162,7 @@ async function isPortClosed(url) {
     await fetch(url, { signal: AbortSignal.timeout(2000) });
     return false;
   } catch (error) {
-    const cause = /** @type {{ cause?: { code?: string } }} */ (error).cause;
-    return cause?.code === "ECONNREFUSED";
+    return isConnectionRefused(error);
   }
 }
 
