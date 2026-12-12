@@ -1,10 +1,13 @@
-// LINE 接龍文字的解析。只靠結構規則（編號、附註、標點）判斷，不比對任何中文關鍵字：
+// LINE 接龍文字的解析，以及解析結果與名單的比對、點名要寫入的變更。解析只靠結構規則（編號、附註、標點）判斷，不比對任何中文關鍵字：
 // 關鍵字放在字串常值會被寫死漢字守門擋下，放進正規表示式則是繞過守門，翻譯檔又不能隨介面語系改變解析規則。
 // 結構規則對英文接龍同樣有效。本模組只回傳翻譯 key（MessageDescriptor），由元件翻譯。
 
 import type zhTW from "@/messages/zh-TW.json";
 import type { MessageDescriptor } from "@/i18n/message-descriptor";
 import { MAX_PLAYERS_PER_IMPORT } from "@pickball/core/api/players";
+import { restCountOnJoin } from "@pickball/core/matchmaker/rest-baseline";
+import type { Gender, Player } from "@pickball/core/matchmaker/types";
+import type { AddPlayerInput, UpdatePlayerPatch } from "./roster";
 
 /** 解析結果可能帶出的翻譯 key，相對於 `useTranslations("players")`；Extract 讓翻譯檔缺 key 時在編譯期就報錯。 */
 export type RollCallMessageKey = `rollCall.${Extract<
@@ -239,4 +242,174 @@ export function parseRollCall(text: string): ParseRollCallResult {
 	}
 
 	return { ok: true, mode, names, duplicates, emptySlots, ignored, companionsTotal };
+}
+
+// ---- 與名單比對 ----
+
+/** 新名字新增時的預設性別與強度：不替不認識的人選性別；3 是三個快速帶入級距的中位數。 */
+export const ROLL_CALL_DEFAULT_GENDER: Gender = "other";
+export const ROLL_CALL_DEFAULT_RATING = 3;
+
+export interface RollCallPresent {
+	readonly id: string;
+	readonly name: string;
+	/** 原為暫停出場，點名後要恢復出場。 */
+	readonly restoring: boolean;
+	readonly companions: number;
+}
+
+export interface RollCallAbsent {
+	readonly id: string;
+	readonly name: string;
+}
+
+export interface RollCallNewName {
+	readonly name: string;
+	readonly companions: number;
+	/** 名單上寫法相近者的名字；沒有時為 null。 */
+	readonly similarTo: string | null;
+	/** 預設是否新增：有寫法相近者時不勾，避免產生重複的人。 */
+	readonly selected: boolean;
+}
+
+export type RollCallUncertain =
+	| { readonly kind: "sameName"; readonly name: string; readonly count: number }
+	| { readonly kind: "similar"; readonly name: string; readonly pasted: string };
+
+export interface RollCallPreview {
+	readonly present: readonly RollCallPresent[];
+	readonly absent: readonly RollCallAbsent[];
+	readonly newNames: readonly RollCallNewName[];
+	readonly uncertain: readonly RollCallUncertain[];
+	readonly companionsTotal: number;
+	readonly emptySlots: number;
+	readonly duplicates: readonly RollCallDuplicate[];
+	readonly ignored: readonly RollCallIgnoredLine[];
+}
+
+/**
+ * 寬鬆比對鍵：NFKC、不分大小寫、去掉所有空白。
+ * 只用來「避免自動動作」（不勾選新名字、不把那位設為暫停），不拿來判定同一人，
+ * 所以仍與既有的姓名比對規則（trim 後完全相同）一致。
+ */
+function looseKey(name: string): string {
+	return name.normalize("NFKC").toLowerCase().replace(WHITESPACE_RUN, "");
+}
+
+/**
+ * 把解析出的姓名與名單比對，分成到場、未到、新名字、需要確認。
+ * 寧可少判也不要錯判：同名多人或寫法相近時，判誰到場都可能錯，錯的那位還會被當成「未到」設為暫停，
+ * 所以這些人的狀態一律不動，交給使用者確認。
+ */
+export function previewRollCall(roster: readonly Player[], parsed: ParsedRollCall): RollCallPreview {
+	const membersByName = new Map<string, Player[]>();
+	for (const player of roster) {
+		membersByName.set(player.name, [...(membersByName.get(player.name) ?? []), player]);
+	}
+
+	// 先看完所有姓名：「相近」只對沒被任何姓名完全相符的成員成立，所以不能邊走邊判斷
+	const matchedIds = new Set<string>();
+	for (const { name } of parsed.names) {
+		for (const member of membersByName.get(name) ?? []) matchedIds.add(member.id);
+	}
+
+	const present: RollCallPresent[] = [];
+	const newNames: RollCallNewName[] = [];
+	const uncertain: RollCallUncertain[] = [];
+	const similarIds = new Set<string>();
+
+	for (const { name, companions } of parsed.names) {
+		const exact = membersByName.get(name) ?? [];
+		if (exact.length === 1) {
+			const [member] = exact;
+			present.push({ id: member.id, name: member.name, restoring: !member.isActive, companions });
+		} else if (exact.length > 1) {
+			uncertain.push({ kind: "sameName", name, count: exact.length });
+		} else {
+			const key = looseKey(name);
+			const similar = roster.filter((player) => !matchedIds.has(player.id) && looseKey(player.name) === key);
+			for (const member of similar) {
+				similarIds.add(member.id);
+				uncertain.push({ kind: "similar", name: member.name, pasted: name });
+			}
+			newNames.push({
+				name,
+				companions,
+				similarTo: similar[0]?.name ?? null,
+				selected: similar.length === 0,
+			});
+		}
+	}
+
+	// 已暫停且沒列在接龍上的人本來就不出場，點名不改他，所以不列入未到
+	const absent: RollCallAbsent[] = roster
+		.filter((player) => player.isActive && !matchedIds.has(player.id) && !similarIds.has(player.id))
+		.map((player) => ({ id: player.id, name: player.name }));
+
+	return {
+		present,
+		absent,
+		newNames,
+		uncertain,
+		companionsTotal: parsed.companionsTotal,
+		emptySlots: parsed.emptySlots,
+		duplicates: parsed.duplicates,
+		ignored: parsed.ignored,
+	};
+}
+
+// ---- 點名要寫入的變更 ----
+
+export interface RollCallOptions {
+	/** 是否把未到的出場中參賽者設為暫停。 */
+	readonly pauseAbsent: boolean;
+	/** 要新增的新名字（預覽中勾選者）。 */
+	readonly addNames: readonly string[];
+}
+
+export interface RollCallUpdate {
+	readonly id: string;
+	readonly patch: UpdatePlayerPatch;
+}
+
+export interface RollCallChanges {
+	/** 依名單順序；呼叫端以 updatePlayer 逐筆套用。 */
+	readonly updates: readonly RollCallUpdate[];
+	/** 依接龍順序；呼叫端在套用完 updates 之後以 addPlayer 逐筆新增。 */
+	readonly additions: readonly AddPlayerInput[];
+}
+
+/**
+ * 依預覽與使用者的選擇算出要寫入的變更，不改動傳入的名單。
+ * 一次點名視為「同時發生」：恢復出場者的休息次數以點名前後都出場的人為基準，
+ * 而不是照接龍順序一個個恢復——否則結果會隨名字順序而不同，
+ * 而且剛被設為暫停的人還會拉低恢復者的起點。狀態不變的人（含需要確認者）只要原本出場，同樣算在內。
+ */
+export function rollCallChanges(
+	roster: readonly Player[],
+	preview: RollCallPreview,
+	options: RollCallOptions,
+): RollCallChanges {
+	const restoringIds = new Set(preview.present.filter((item) => item.restoring).map((item) => item.id));
+	const pausedIds = new Set(options.pauseAbsent ? preview.absent.map((item) => item.id) : []);
+	const stable = roster.filter((player) => player.isActive && !pausedIds.has(player.id));
+
+	const updates: RollCallUpdate[] = [];
+	for (const player of roster) {
+		if (restoringIds.has(player.id)) {
+			updates.push({
+				id: player.id,
+				patch: { isActive: true, restCount: restCountOnJoin(stable, player.id, player.restCount) },
+			});
+		} else if (pausedIds.has(player.id)) {
+			updates.push({ id: player.id, patch: { isActive: false } });
+		}
+	}
+
+	const selected = new Set(options.addNames);
+	const additions = preview.newNames
+		.filter((item) => selected.has(item.name))
+		.map((item) => ({ name: item.name, gender: ROLL_CALL_DEFAULT_GENDER, rating: ROLL_CALL_DEFAULT_RATING }));
+
+	return { updates, additions };
 }
