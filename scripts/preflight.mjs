@@ -73,6 +73,25 @@ async function main() {
     if (currentChild) void stopProcessTree(currentChild);
   });
 
+  // SIGTERM／SIGHUP 通常來自外層（關終端機、被別的程序結束），沒有人會再按第二次，
+  // 所以不等目前步驟，直接收掉目前的 process tree；否則 detached 的 preview 會整組殘留。
+  /** @type {Promise<void>[]} */
+  const stops = [];
+  let terminationCode = 0;
+  for (const [signal, code] of /** @type {const} */ ([
+    ["SIGTERM", 143],
+    ["SIGHUP", 129],
+  ])) {
+    process.on(signal, () => {
+      if (terminationCode !== 0) return;
+      terminationCode = code;
+      interrupted = true;
+      abortController.abort();
+      console.log(`\n收到 ${signal}，結束目前步驟並離開…`);
+      if (currentChild) stops.push(stopProcessTree(currentChild));
+    });
+  }
+
   /** @param {import("node:child_process").ChildProcess} child */
   const onSpawn = (child) => {
     currentChild = child;
@@ -110,8 +129,9 @@ async function main() {
     },
   });
 
+  await Promise.all(stops);
   console.log(`\n${formatSummary({ results, totalMs })}`);
-  return exitCodeOf(results);
+  return terminationCode !== 0 ? terminationCode : exitCodeOf(results);
 }
 
 main().then(
