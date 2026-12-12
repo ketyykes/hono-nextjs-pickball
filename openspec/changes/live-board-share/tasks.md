@@ -339,18 +339,18 @@ Depends on: §5、§9
 
 Depends on: §10、§11
 
-- [ ] 12.1 驗收（指令）：`pnpm -r exec tsc --noEmit`、核心與後端 `typecheck` 皆 exit 0；`pnpm lint` 的 errors／warnings 與 1.1 相同。
-- [ ] 12.2 驗收（指令）：`pnpm test` 三個 workspace 全綠，數量與 1.1 相比：
+- [x] 12.1 驗收（指令）：`pnpm -r exec tsc --noEmit`、核心與後端 `typecheck` 皆 exit 0；`pnpm lint` 的 errors／warnings 與 1.1 相同。
+- [x] 12.2 驗收（指令）：`pnpm test` 三個 workspace 全綠，數量與 1.1 相比：
   - 前端檔數 **+13**、測試數 **+19**（§8 不執行時 +12／+18）。
   - 後端檔數 **+4**、測試數 **+19**。
   - 核心檔數 **+2**、測試數 **+9**。
-- [ ] 12.3 驗收（指令）：test-plan「指令驗收」C1～C14 逐列執行並記錄（C6 於 12.4）。
-- [ ] 12.4 驗收（指令）：build 驗證。
+- [x] 12.3 驗收（指令）：test-plan「指令驗收」C1～C14 逐列執行並記錄（C6 於 12.4）。
+- [x] 12.4 驗收（指令）：build 驗證。
   - 確認 :3005／:8787 無本 repo 的 listener，`rm -rf nextjs-pickball/.next`。
   - `pnpm build` exit 0（三個 workspace；後端含 `wrangler deploy --dry-run`）。
   - C6：前端路由表 `/[locale]/live` 為 ●，其餘 ●／ƒ 與 1.1 前的 `main` 相同。
   - build 後再清 `.next`，porcelain 為空。
-- [ ] 12.5 驗收（指令）：delta 與 Review 結論。
+- [x] 12.5 驗收（指令）：delta 與 Review 結論。
   - `DO_NOT_TRACK=1 openspec validate live-board-share --strict` 通過，且 0 WARNING。
   - 以 `DO_NOT_TRACK=1 openspec show live-board-share --json --deltas-only` 量測 18 條 delta 本文皆 ≤ 500（propose 值見 environment.md）。
   - Stage 1（sonnet）、Stage 2（opus，含 A、C、D、F、H 組的外露審查）各組結論與 Final（opus）結論記於本 task 後方。
@@ -423,3 +423,5 @@ Depends on: §10、§11
 - 公開端點一列損壞即整個看板 500。
 - 到期重讀只涵蓋對話框開啟期間；`NextUpSection` 在名額為 0 時的文案略不精確（verify S1，後續候選）。
 - 在途建立後再停止分享的理論競態（Final N5）、對戰頁被同步狀態擋下時對話框會卸載（Final N4）：可接受。
+
+**12.1～12.5 實測（coordinator，HEAD `3693c5b0`）**：tsc／核心／後端 typecheck 皆 exit 0；lint 0 errors／2 warnings；`pnpm test` 核心 17 檔 53、前端 295 檔 1743、後端 34 檔 271 全綠；C5 `db:generate` 顯示 No schema changes、`drizzle/` 無新檔；C7 `db:migrate:local` 無待套用、本機 D1 查得 `matchmaker_live_shares`；C6 `rm -rf .next && pnpm build` exit 0，`/[locale]/live` 為 ●（`/zh-TW/live`、`/en/live`），其餘路由 ●／ƒ 與基線相同；建置後已清除 `.next`、`.open-next`。
