@@ -368,7 +368,8 @@
       "reviewHeading": "答錯的題目",
       "yourAnswerLabel": "你的答案：",
       "correctAnswerLabel": "正確答案：",
-      "reviewRuleLink": "看規則<srOnly>（另開分頁）</srOnly>"
+      "reviewRuleLink": "看規則<srOnly>（另開分頁）</srOnly>",
+      "retryWrong": "只重考錯題"
     }
   },
   "navbar": {

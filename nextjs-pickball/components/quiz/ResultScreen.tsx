@@ -9,6 +9,8 @@ interface ResultScreenProps {
 	correctCount: number;
 	total: number;
 	onRestart: () => void;
+	/** 有值代表本輪有錯題可重考；未提供時不顯示按鈕。 */
+	onRetryWrong?: () => void;
 }
 
 type EncouragementKey = "encouragementHigh" | "encouragementMedium" | "encouragementLow";
@@ -20,7 +22,7 @@ function getEncouragement(correct: number, total: number): { key: EncouragementK
 	return { key: "encouragementLow", Icon: BookOpen };
 }
 
-export function ResultScreen({ correctCount, total, onRestart }: ResultScreenProps) {
+export function ResultScreen({ correctCount, total, onRestart, onRetryWrong }: ResultScreenProps) {
 	const t = useTranslations("quiz");
 	const { key: encouragementKey, Icon: EncouragementIcon } = getEncouragement(correctCount, total);
 
@@ -43,6 +45,11 @@ export function ResultScreen({ correctCount, total, onRestart }: ResultScreenPro
 				<Button onClick={onRestart} size="lg" className="w-full">
 					{t("result.retry")}
 				</Button>
+				{onRetryWrong && (
+					<Button onClick={onRetryWrong} variant="secondary" size="lg" className="w-full">
+						{t("result.retryWrong")}
+					</Button>
+				)}
 				<Button variant="outline" size="lg" className="w-full" asChild>
 					<Link href="/">{t("result.backToGuide")}</Link>
 				</Button>

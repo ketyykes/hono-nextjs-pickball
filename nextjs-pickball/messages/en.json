@@ -368,7 +368,8 @@
       "reviewHeading": "Questions you missed",
       "yourAnswerLabel": "Your answer: ",
       "correctAnswerLabel": "Correct answer: ",
-      "reviewRuleLink": "Read in the guide<srOnly> (opens in a new tab)</srOnly>"
+      "reviewRuleLink": "Read in the guide<srOnly> (opens in a new tab)</srOnly>",
+      "retryWrong": "Retry missed questions"
     }
   },
   "navbar": {
