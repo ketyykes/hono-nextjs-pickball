@@ -221,4 +221,18 @@ describe("LiveBoardView", () => {
 		for (const name of ["王小明", "陳阿美", "張阿強"]) expect(within(court1).getByText(name)).toBeTruthy();
 		expect(within(screen.getByRole("region", { name: t.restingTitle })).getByText("林小華")).toBeTruthy();
 	});
+
+	it("更新於的時間以 24 小時制顯示，不帶上午下午", () => {
+		const afternoon = new Date("2026-12-12T14:30:45.000Z");
+		render(<LiveBoardView state={{ status: "ready", board: BOARD, updatedAt: afternoon }} />);
+
+		const expected = new Intl.DateTimeFormat("zh-TW", {
+			hour: "2-digit",
+			minute: "2-digit",
+			second: "2-digit",
+			hourCycle: "h23",
+		}).format(afternoon);
+		expect(screen.getByText(fill(t.updatedAt, { time: expected }))).toBeTruthy();
+		expect(screen.queryByText(/上午|下午/)).toBeNull();
+	});
 });

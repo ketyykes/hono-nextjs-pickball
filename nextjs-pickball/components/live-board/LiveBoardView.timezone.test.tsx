@@ -39,11 +39,13 @@ describe("LiveBoardView 更新時間", () => {
 			hour: "2-digit",
 			minute: "2-digit",
 			second: "2-digit",
+			hourCycle: "h23",
 		}).format(UPDATED_AT);
 		const inProviderZone = new Intl.DateTimeFormat(getTestLocale(), {
 			hour: "2-digit",
 			minute: "2-digit",
 			second: "2-digit",
+			hourCycle: "h23",
 			timeZone: PROVIDER_TIME_ZONE,
 		}).format(UPDATED_AT);
 		// 前提：兩個時區的顯示不同，否則本測試無法區分
