@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, renderHook, waitFor } from "@testing-library/react";
+import * as roundModule from "@pickball/core/matchmaker/round";
 import { createRound } from "@pickball/core/matchmaker/round";
 import type { Round } from "@pickball/core/matchmaker/round-types";
 import type { Player } from "@pickball/core/matchmaker/types";
@@ -7,6 +8,11 @@ import type { MatchSlot } from "@pickball/core/api/round";
 import { createInitialState } from "@pickball/core/scoreboard/reducer";
 import { useRemoteRoundStore } from "./useRemoteRoundStore";
 import type { SyncStatus } from "@/lib/sync/sync-status";
+
+vi.mock("@pickball/core/matchmaker/round", async (importOriginal) => {
+	const actual = await importOriginal<typeof import("@pickball/core/matchmaker/round")>();
+	return { ...actual, createRound: vi.fn(actual.createRound) };
+});
 
 const ROUND_PATH = "/api/matchmaker/round";
 const SLOTS_PATH = "/api/matchmaker/slots";
@@ -192,5 +198,27 @@ describe("useRemoteRoundStore 的開新球聚", () => {
 		expect(callsOf("GET", SLOTS_PATH)).toHaveLength(1);
 		expect(reloadRemotePlayers).toHaveBeenCalledTimes(1);
 		expect(applyRemotePlayers).not.toHaveBeenCalled();
+	});
+
+	it("開新球聚尚未成功前產生本輪，以休息次數全為 0 的名單計算", async () => {
+		const players = makePlayers(5, { restCount: 4 });
+		const round = buildRound(players);
+		const { result } = await mountSynced(round, 4, [], players);
+
+		onDeferred("POST", NEW_SESSION_PATH);
+		on("PUT", ROUND_PATH, 200, {});
+		act(() => {
+			result.current.startNewSession();
+		});
+		const spy = vi.mocked(roundModule.createRound);
+		spy.mockClear();
+		act(() => {
+			result.current.generateRound({ format: "doubles", courtCount: 1 });
+		});
+
+		expect(spy).toHaveBeenCalledTimes(1);
+		const passed = spy.mock.calls[0][0].players;
+		expect(passed).toHaveLength(5);
+		expect(passed.map((player) => player.restCount)).toEqual([0, 0, 0, 0, 0]);
 	});
 });
