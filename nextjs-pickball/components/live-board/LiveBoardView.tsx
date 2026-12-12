@@ -46,9 +46,11 @@ function PlayerChip({ player }: { player: BoardPlayer }) {
 function PlayerChips({ indices, players }: { indices: readonly number[]; players: LiveBoard["players"] }) {
 	return (
 		<div className="flex flex-wrap gap-1.5">
-			{indices.map((index) => (
-				<PlayerChip key={index} player={players[index]} />
-			))}
+			{indices.map((index) => {
+				// 序號只由後端投影產生，不該越界；萬一資料損壞，略過該位置而不是讓整個看板崩潰
+				const player: BoardPlayer | undefined = players[index];
+				return player === undefined ? null : <PlayerChip key={index} player={player} />;
+			})}
 		</div>
 	);
 }
