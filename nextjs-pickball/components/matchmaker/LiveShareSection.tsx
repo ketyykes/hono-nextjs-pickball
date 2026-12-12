@@ -1,0 +1,325 @@
+"use client";
+
+import { useEffect, useId, useReducer, useRef, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import {
+	AlertDialog,
+	AlertDialogAction,
+	AlertDialogCancel,
+	AlertDialogContent,
+	AlertDialogDescription,
+	AlertDialogFooter,
+	AlertDialogHeader,
+	AlertDialogTitle,
+	AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
+import {
+	Dialog,
+	DialogContent,
+	DialogDescription,
+	DialogHeader,
+	DialogTitle,
+	DialogTrigger,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { LiveShareQr } from "@/components/matchmaker/LiveShareQr";
+import { useSession } from "@/hooks/useSession";
+import { getPathname } from "@/i18n/navigation";
+import { remainingTime } from "@/lib/live-board/expiry";
+import { createLiveShare, fetchLiveShare, revokeLiveShare } from "@/lib/live-board/share-api";
+import {
+	clearLiveShareCache,
+	readLiveShareCache,
+	writeLiveShareCache,
+} from "@/lib/live-board/share-cache";
+import { liveBoardUrl } from "@/lib/live-board/share-url";
+import { resolveStorageMode } from "@/lib/sync/storage-mode";
+
+// 每分鐘更新一次剩餘時間；剩餘時間以分鐘為單位，更頻繁沒有意義
+const TICK_MS = 60 * 1000;
+
+// 對話框的畫面狀態：判別聯集，每個狀態只帶它用得到的資料。
+type View =
+	| { kind: "loading" }
+	| { kind: "unshared" }
+	// 本分頁有暫存：能顯示完整連結
+	| { kind: "shown"; token: string; expiresAt: string }
+	// 伺服器上有分享但本分頁沒有分享碼（重新整理、換分頁或被別處重新產生）
+	| { kind: "hidden"; expiresAt: string }
+	| { kind: "failed" };
+
+interface State {
+	view: View;
+	// 建立、重新產生或撤銷進行中：按鈕停用，避免連點送出重複請求
+	busy: boolean;
+	copy: "idle" | "copied" | "failed";
+}
+
+type Action =
+	| { type: "view"; view: View }
+	| { type: "busy"; busy: boolean }
+	| { type: "copy"; copy: State["copy"] };
+
+const INITIAL_STATE: State = { view: { kind: "loading" }, busy: false, copy: "idle" };
+
+function reducer(state: State, action: Action): State {
+	switch (action.type) {
+		case "view":
+			// 換畫面一律結束進行中並清掉複製結果，舊連結的「已複製」不該留在新畫面
+			return { view: action.view, busy: false, copy: "idle" };
+		case "busy":
+			return { ...state, busy: action.busy };
+		case "copy":
+			return { ...state, copy: action.copy };
+	}
+}
+
+// 主持人的「分享即時看板」入口，只在雲端模式渲染（訪客、auth 停用與儲存模式未定都回傳 null，
+// 訪客的 DOM 不變）。載入時不發請求，開啟對話框才查詢，既有頁面測試的依序回應 fetch 替身才不會被打亂。
+export function LiveShareSection() {
+	const t = useTranslations("matchStage.liveShare");
+	const locale = useLocale();
+	const session = useSession();
+	const mode = resolveStorageMode(session);
+	const userId = session.status === "ready" ? (session.user?.id ?? null) : null;
+	const linkInputId = useId();
+	const regenerateNoteId = useId();
+
+	const [open, setOpen] = useState(false);
+	const [state, dispatch] = useReducer(reducer, INITIAL_STATE);
+	const [now, setNow] = useState(0);
+	// 只有最新一次操作的回應能更新畫面：關閉對話框或再次操作後，較早的回應直接丟棄
+	const requestSeq = useRef(0);
+
+	useEffect(() => {
+		if (!open) return;
+		const timer = setInterval(() => setNow(Date.now()), TICK_MS);
+		return () => clearInterval(timer);
+	}, [open]);
+
+	if (mode !== "remote" || userId === null) return null;
+	// 一次性操作取點擊當下的帳號，與其他雲端操作相同
+	const actingUserId = userId;
+
+	function beginRequest(): number {
+		requestSeq.current += 1;
+		return requestSeq.current;
+	}
+
+	async function load() {
+		const seq = beginRequest();
+		dispatch({ type: "view", view: { kind: "loading" } });
+		const result = await fetchLiveShare(actingUserId);
+		if (seq !== requestSeq.current) return;
+		if (result.kind !== "ok" || result.value === undefined) {
+			dispatch({ type: "view", view: { kind: "failed" } });
+			return;
+		}
+		const { share } = result.value;
+		if (share === null) {
+			clearLiveShareCache();
+			dispatch({ type: "view", view: { kind: "unshared" } });
+			return;
+		}
+		const cached = readLiveShareCache(actingUserId, share.createdAt);
+		dispatch({
+			type: "view",
+			view:
+				cached === null
+					? { kind: "hidden", expiresAt: share.expiresAt }
+					: { kind: "shown", token: cached.token, expiresAt: cached.expiresAt },
+		});
+	}
+
+	// 建立與重新產生共用：伺服器端的 POST 本來就是「建立或取代」
+	async function create() {
+		const seq = beginRequest();
+		dispatch({ type: "busy", busy: true });
+		const result = await createLiveShare(actingUserId);
+		if (seq !== requestSeq.current) return;
+		if (result.kind !== "ok" || result.value === undefined) {
+			dispatch({ type: "view", view: { kind: "failed" } });
+			return;
+		}
+		const { token, createdAt, expiresAt } = result.value;
+		writeLiveShareCache({ userId: actingUserId, token, createdAt, expiresAt });
+		setNow(Date.now());
+		dispatch({ type: "view", view: { kind: "shown", token, expiresAt } });
+	}
+
+	async function stop() {
+		const seq = beginRequest();
+		dispatch({ type: "busy", busy: true });
+		const result = await revokeLiveShare(actingUserId);
+		if (seq !== requestSeq.current) return;
+		if (result.kind !== "ok") {
+			dispatch({ type: "view", view: { kind: "failed" } });
+			return;
+		}
+		clearLiveShareCache();
+		dispatch({ type: "view", view: { kind: "unshared" } });
+	}
+
+	function handleOpenChange(next: boolean) {
+		setOpen(next);
+		if (next) {
+			setNow(Date.now());
+			void load();
+		} else {
+			// 讓仍在途中的回應失效
+			beginRequest();
+		}
+	}
+
+	async function copyLink(url: string) {
+		try {
+			await navigator.clipboard.writeText(url);
+			dispatch({ type: "copy", copy: "copied" });
+		} catch {
+			dispatch({ type: "copy", copy: "failed" });
+		}
+	}
+
+	const timeFormat = new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+	const { view, busy } = state;
+
+	function renderBody() {
+		switch (view.kind) {
+			case "loading":
+				return (
+					<p role="status" className="text-sm text-muted-foreground">
+						{t("loading")}
+					</p>
+				);
+			case "failed":
+				return (
+					<div className="flex flex-col items-start gap-3">
+						<p role="alert" className="text-sm text-destructive">
+							{t("failed")}
+						</p>
+						<Button variant="outline" className="max-md:min-h-11" onClick={() => void load()}>
+							{t("retry")}
+						</Button>
+					</div>
+				);
+			case "unshared":
+				return (
+					<div className="flex flex-col items-start gap-3">
+						<div className="flex flex-col gap-1">
+							<p className="text-sm font-medium">{t("privacyTitle")}</p>
+							<p className="text-sm text-muted-foreground">{t("privacyBody")}</p>
+						</div>
+						<Button className="max-md:min-h-11" disabled={busy} onClick={() => void create()}>
+							{t("create")}
+						</Button>
+					</div>
+				);
+			case "hidden":
+				return (
+					<div className="flex flex-col items-start gap-3">
+						<p className="text-sm text-muted-foreground">
+							{t("hiddenLink", { time: timeFormat.format(new Date(view.expiresAt)) })}
+						</p>
+						{renderActions()}
+					</div>
+				);
+			case "shown": {
+				const url = liveBoardUrl(
+					window.location.origin,
+					getPathname({ href: "/live", locale }),
+					view.token,
+				);
+				const remaining = remainingTime(view.expiresAt, now);
+				return (
+					<div className="flex flex-col items-start gap-3">
+						<div className="flex w-full flex-col gap-1.5">
+							<label htmlFor={linkInputId} className="text-sm font-medium">
+								{t("linkLabel")}
+							</label>
+							<div className="flex gap-2">
+								<Input id={linkInputId} readOnly value={url} onFocus={(event) => event.currentTarget.select()} />
+								<Button variant="outline" className="shrink-0 max-md:min-h-11" onClick={() => void copyLink(url)}>
+									{t("copy")}
+								</Button>
+							</div>
+							<p role="status" className="min-h-5 text-sm text-muted-foreground">
+								{state.copy === "copied" ? t("copied") : state.copy === "failed" ? t("copyFailed") : ""}
+							</p>
+						</div>
+						<LiveShareQr url={url} />
+						<p className="text-sm text-muted-foreground">
+							{t("expiresAt", {
+								time: timeFormat.format(new Date(view.expiresAt)),
+								hours: remaining.hours,
+								minutes: remaining.minutes,
+							})}
+						</p>
+						{renderActions()}
+					</div>
+				);
+			}
+		}
+	}
+
+	// 已分享（有無分享碼）共用的兩個操作。重新產生按下即執行：
+	// 建立前已看過公開範圍說明，說明文字在按鈕旁，不再另開確認框。
+	function renderActions() {
+		return (
+			<div className="flex flex-col items-start gap-3">
+				<div className="flex flex-col items-start gap-1">
+					<Button
+						variant="outline"
+						className="max-md:min-h-11"
+						disabled={busy}
+						aria-describedby={regenerateNoteId}
+						onClick={() => void create()}
+					>
+						{t("regenerate")}
+					</Button>
+					<p id={regenerateNoteId} className="text-sm text-muted-foreground">
+						{t("regenerateNote")}
+					</p>
+				</div>
+				<AlertDialog>
+					<AlertDialogTrigger asChild>
+						<Button variant="outline" className="max-md:min-h-11" disabled={busy}>
+							{t("stop")}
+						</Button>
+					</AlertDialogTrigger>
+					<AlertDialogContent>
+						<AlertDialogHeader>
+							<AlertDialogTitle>{t("stopTitle")}</AlertDialogTitle>
+							<AlertDialogDescription>{t("stopBody")}</AlertDialogDescription>
+						</AlertDialogHeader>
+						<AlertDialogFooter>
+							<AlertDialogCancel>{t("cancel")}</AlertDialogCancel>
+							<AlertDialogAction variant="destructive" onClick={() => void stop()}>
+								{t("stop")}
+							</AlertDialogAction>
+						</AlertDialogFooter>
+					</AlertDialogContent>
+				</AlertDialog>
+			</div>
+		);
+	}
+
+	return (
+		<div data-print="hide">
+			<Dialog open={open} onOpenChange={handleOpenChange}>
+				<DialogTrigger asChild>
+					<Button variant="outline" className="max-md:min-h-11">
+						{t("trigger")}
+					</Button>
+				</DialogTrigger>
+				<DialogContent>
+					<DialogHeader>
+						<DialogTitle>{t("title")}</DialogTitle>
+						<DialogDescription>{t("description")}</DialogDescription>
+					</DialogHeader>
+					{renderBody()}
+				</DialogContent>
+			</Dialog>
+		</div>
+	);
+}

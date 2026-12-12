@@ -555,6 +555,30 @@
       "description": "Every player's rest count, including players sitting out, resets to 0, and the current round, timer, and any unsubmitted scoring progress are cleared. Ratings, games played, and match history are kept. This can't be undone.",
       "cancel": "Cancel",
       "confirm": "Start new session"
+    },
+    "liveShare": {
+      "trigger": "Share live board",
+      "title": "Share live board",
+      "description": "Players can open the link on their phones to see this round. No sign-in needed.",
+      "privacyTitle": "Before you create a link",
+      "privacyBody": "Anyone with the link can see player names and colors, this round's matches, the resting list, the next-round estimate, and scores of completed matches, but not ratings. The link expires after 12 hours, and you can stop sharing at any time.",
+      "create": "Create link",
+      "loading": "Checking sharing status…",
+      "linkLabel": "Board link",
+      "copy": "Copy link",
+      "copied": "Copied",
+      "copyFailed": "Couldn't copy. Press and hold the link to copy it.",
+      "qrLabel": "QR code for the board link",
+      "expiresAt": "Valid until {time} (about {hours} h {minutes} min left)",
+      "hiddenLink": "A link is active until {time}. It's only shown in the tab that created it. To show it here, generate a new one (the old link will stop working).",
+      "regenerate": "Generate new link",
+      "regenerateNote": "The old link will stop working right away.",
+      "stop": "Stop sharing",
+      "stopTitle": "Stop sharing the live board?",
+      "stopBody": "Everyone with the link will see that it no longer works.",
+      "cancel": "Cancel",
+      "failed": "Something went wrong. Please try again later.",
+      "retry": "Try again"
     }
   },
   "players": {
