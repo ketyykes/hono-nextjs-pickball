@@ -39,8 +39,14 @@ import type {
 } from "@pickball/core/matchmaker/round-types";
 import type { Player } from "@pickball/core/matchmaker/types";
 import type { ScoreboardState } from "@pickball/core/scoreboard/types";
-import type { SubmitScoreResponse } from "@pickball/core/api/round";
-import { fetchRemoteRound, fetchRemoteSlots, putRemoteRound, submitRemoteScore } from "@/lib/sync/round-api";
+import type { NewSessionResponse, SubmitScoreResponse } from "@pickball/core/api/round";
+import {
+	fetchRemoteRound,
+	fetchRemoteSlots,
+	putRemoteRound,
+	startRemoteNewSession,
+	submitRemoteScore,
+} from "@/lib/sync/round-api";
 import {
 	createRoundCommandQueue,
 	type RoundCommand,
@@ -178,6 +184,7 @@ function pruneSlots(slots: SlotRecord, round: Round): SlotRecord {
 interface Controller {
 	enqueue: (command: RoundCommand) => void;
 	hasPendingSubmit: (matchId: string) => boolean;
+	startNewSession: () => void;
 }
 
 /**
@@ -322,6 +329,17 @@ export function useRemoteRoundStore({
 			);
 		}
 
+		// 開新球聚成功：伺服器已刪除回合與分槽，並回傳歸零後的完整名單（含新版本）。
+		// 名單以回應為準，後續命令（例：產生下一輪）才不會以舊的休息次數計算。
+		function handleNewSessionCommitted(response: NewSessionResponse): void {
+			setSlots({});
+			callbacksRef.current.applyRemotePlayers(response.players);
+			playersRef.current = playersRef.current.map(
+				(player) => response.players.find((item) => item.data.id === player.id)?.data ?? player,
+			);
+			recompute();
+		}
+
 		async function load(afterConflict: boolean): Promise<void> {
 			const [roundResult, slotsResult] = await Promise.all([
 				fetchRemoteRound(expectedUserId),
@@ -367,6 +385,15 @@ export function useRemoteRoundStore({
 					activeQueue
 						.getPending()
 						.some((command) => command.kind === "submit" && command.matchId === matchId),
+				startNewSession: () => {
+					activeQueue.enqueue({
+						kind: "newSession",
+						send: () => startRemoteNewSession(expectedUserId),
+						onCommitted: handleNewSessionCommitted,
+					});
+					// 排入後立即以「沒有回合」呈現；排在其後的命令也以此為基礎預測
+					recompute();
+				},
 			};
 			confirmedDirty = false;
 			slots = Object.fromEntries(slotsResult.value.items.map((item) => [item.data.matchId, item.data]));
@@ -475,6 +502,11 @@ export function useRemoteRoundStore({
 			controller.enqueue({ kind: "submit", matchId, scoreA: rawScoreA, scoreB: rawScoreB });
 		}
 		return result;
+	}
+
+	function startNewSession(): void {
+		if (notReady()) return;
+		controllerRef.current?.startNewSession();
 	}
 
 	function setTargetScore(targetScore: RoundTargetScore): SetTargetScoreResult {
@@ -603,6 +635,7 @@ export function useRemoteRoundStore({
 		setTimerDuration,
 		startTimer,
 		swapMatchPlayer,
+		startNewSession,
 		syncStatus,
 		remoteMatchSlots,
 	};
