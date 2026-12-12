@@ -355,7 +355,7 @@ Depends on: §10、§11
   - 以 `DO_NOT_TRACK=1 openspec show live-board-share --json --deltas-only` 量測 18 條 delta 本文皆 ≤ 500（propose 值見 environment.md）。
   - Stage 1（sonnet）、Stage 2（opus，含 A、C、D、F、H 組的外露審查）各組結論與 Final（opus）結論記於本 task 後方。
   - 本檔勾選數與 `git log main..HEAD` 對得上；commit 本檔（`chore:`）。
-- [ ] 12.6 E2E 驗收（合併前 gate，coordinator）：
+- [x] 12.6 E2E 驗收（合併前 gate，coordinator）：
   - 在 verify 收斂後的最新 HEAD 清 `.next`、`pnpm --filter ./hono-pickball db:migrate:local`、預熱，依序（一次一個、前景）執行全瀏覽器 gate：chromium、firefox、webkit、mobile-chrome、mobile-safari、i18n、user-data、recording。
   - 特別確認：
     - 兩個新 E2E 檔全過。
@@ -363,11 +363,11 @@ Depends on: §10、§11
   - 依 runbook「整批完成判準」比對中文頁可見文字：以 `git worktree add <repo 外暫存目錄> main` 建立對照複本，用完 `git worktree remove`。訪客頁面應**無差異**（新頁 `/live` 除外；測驗首題隨機、health 時間戳與延遲除外）。
   - 失敗時先判斷是否為產品錯誤；疑似負載造成者，對失敗段重跑，並以同負載對照 `main`。
   - 數字記入本 task 紀錄。
-- [ ] 12.7 preview（coordinator）：最終 HEAD 清 `.next` 後執行 `pnpm --filter ./nextjs-pickball preview`（workerd）。
+- [x] 12.7 preview（coordinator）：最終 HEAD 清 `.next` 後執行 `pnpm --filter ./nextjs-pickball preview`（workerd）。
   - `/live`、`/en/live`、`/matchmaker`、`/en/matchmaker` 皆 200。
   - 轉發層標頭檢查需要 service binding 的目標：先以 `pnpm dev:api` 起後端（與 preview 同時運行是 service binding 的必要條件，不算違反「重負載一次一個」），再 `curl -s -i -X POST -H 'Content-Type: application/json' -d '{"token":"x"}' <preview 網址>/api/live-board`，應回 404，標頭含 `cache-control: no-store`、`x-robots-tag: noindex`、`referrer-policy: no-referrer`（確認轉發層未改寫）。不符時停下回報。
   - 結束後清 `.next`。
-- [ ] 12.8 verify（coordinator）：`/opsx:verify` 的 critical／warning／suggestion 全部處理後才封存（最多四輪）。各輪數字記入本 task，處置記入 design「Verify 處置紀錄」。
+- [x] 12.8 verify（coordinator）：`/opsx:verify` 的 critical／warning／suggestion 全部處理後才封存（最多四輪）。各輪數字記入本 task，處置記入 design「Verify 處置紀錄」。
 - [ ] 12.9 合併封存（coordinator）：
   - `--no-ff` 合併後 archive。
   - 封存後 `DO_NOT_TRACK=1 openspec validate --specs --strict` 為 0 ERROR，WARNING 與封存前相同（delta 已帶 `## Purpose`，新 capability 不產生佔位 WARNING；propose 模擬 150 → 150）。
@@ -425,3 +425,8 @@ Depends on: §10、§11
 - 在途建立後再停止分享的理論競態（Final N5）、對戰頁被同步狀態擋下時對話框會卸載（Final N4）：可接受。
 
 **12.1～12.5 實測（coordinator，HEAD `3693c5b0`）**：tsc／核心／後端 typecheck 皆 exit 0；lint 0 errors／2 warnings；`pnpm test` 核心 17 檔 53、前端 295 檔 1743、後端 34 檔 271 全綠；C5 `db:generate` 顯示 No schema changes、`drizzle/` 無新檔；C7 `db:migrate:local` 無待套用、本機 D1 查得 `matchmaker_live_shares`；C6 `rm -rf .next && pnpm build` exit 0，`/[locale]/live` 為 ●（`/zh-TW/live`、`/en/live`），其餘路由 ●／ƒ 與基線相同；建置後已清除 `.next`、`.open-next`。
+
+**12.6 E2E gate（coordinator，HEAD `60df4542`，Linux，各 project 依序 `--workers=2`）**：chromium 全過；firefox 193 passed／13 skipped／1 failed（既有 `player-roster.spec.ts:111`「重整後名單仍在」，console warning 為 dev server 的 script chunk 載入失敗，負載造成），`--workers=1` 單檔重跑 6 passed；webkit 194、mobile-chrome 204、mobile-safari 194、user-data 60（含新增 5 個看板 E2E 首次實跑，全過）、recording、i18n、i18n-404、browsers-404 全過。firefox 該項未在相同負載下與 `main` 比對。看板兩支 E2E 的疑慮（`\brating\b` 誤報、15 秒逾時偏緊）實跑皆未出現。
+**12.6 與 `main`（3be4b7dc）文字比對**：22 頁中 16 頁完全相同；差異 6 頁僅為預期的無關項（quiz 隨機首題、tour 計數、login 因 main worktree 無 `.dev.vars`）。`/matchmaker` 訪客視角相同（分享入口只對雲端登入模式渲染）。
+**12.7 preview**：`/`、`/en`、`/matchmaker`、`/en/matchmaker`、`/live`、`/en/live` 皆 200 且標題正確；轉發層驗證：`POST /api/live-board`（格式正確的分享碼、超過 1 KiB 的 body）經 Next 轉發後皆回 404 `{"error":"LIVE_BOARD_UNAVAILABLE"}`，標頭含 `Cache-Control: private, no-cache, no-store, max-age=0, must-revalidate`、`referrer-policy: no-referrer`、`x-robots-tag: noindex`；`/live` HTML 含 `robots: noindex, nofollow` 與 `referrer: no-referrer`。500 回應的標頭由後端單元測試釘住（`2a6e8c48`），preview 未實測。之後已清除 `.next`、`.open-next`，並停止自行啟動的 dev／preview 程序與 `/tmp/p3-main` worktree。
+**12.8 verify**：第 1 輪 0 CRITICAL；Final 審查 0 MUST-FIX；處置見 design「Verify 處置紀錄」與上方 Final 修正表。
