@@ -359,4 +359,48 @@ describe("LiveShareSection", () => {
 		expect(await screen.findByText(text.failed)).not.toBeNull();
 		expect(refresh).toHaveBeenCalledTimes(1);
 	});
+
+	it("重開對話框時暫存的分享不足 1 分鐘就到期，改顯示未分享而不是剩 0 分鐘的連結", async () => {
+		signIn();
+		const user = userEvent.setup();
+		const expiresAt = new Date(NOW.getTime() + 90 * 1000).toISOString();
+		stubFetch(
+			noShare(),
+			jsonResponse({ token: TOKEN, createdAt: CREATED_AT, expiresAt }),
+			jsonResponse({ share: { createdAt: CREATED_AT, expiresAt } }),
+		);
+		render(<LiveShareSection />);
+
+		await user.click(screen.getByRole("button", { name: text.trigger }));
+		await user.click(await screen.findByRole("button", { name: text.create }));
+		await screen.findByLabelText(text.linkLabel);
+		await user.click(screen.getByRole("button", { name: closeLabel }));
+		await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+
+		// 剩 30 秒：伺服器仍回報有效，但剩餘時間已不足 1 分鐘
+		vi.setSystemTime(new Date(NOW.getTime() + 60 * 1000));
+		await user.click(screen.getByRole("button", { name: text.trigger }));
+
+		const dialog = await screen.findByRole("dialog");
+		expect(await within(dialog).findByText(text.privacyTitle)).not.toBeNull();
+		expect(within(dialog).queryByLabelText(text.linkLabel)).toBeNull();
+		expect(within(dialog).getByRole("button", { name: text.create })).not.toBeNull();
+		expect(sessionStorage.getItem(CACHE_KEY)).toBeNull();
+	});
+
+	it("伺服器回報的分享不足 1 分鐘就到期且本分頁沒有分享碼，改顯示未分享而不是重新產生提示", async () => {
+		signIn();
+		const user = userEvent.setup();
+		const expiresAt = new Date(NOW.getTime() + 30 * 1000).toISOString();
+		stubFetch(jsonResponse({ share: { createdAt: CREATED_AT, expiresAt } }));
+		render(<LiveShareSection />);
+
+		await user.click(screen.getByRole("button", { name: text.trigger }));
+
+		const dialog = await screen.findByRole("dialog");
+		expect(await within(dialog).findByText(text.privacyTitle)).not.toBeNull();
+		expect(within(dialog).queryByText(fill(text.hiddenLink, { time: expiryTime(expiresAt) }))).toBeNull();
+		expect(within(dialog).queryByRole("button", { name: text.regenerate })).toBeNull();
+		expect(within(dialog).getByRole("button", { name: text.create })).not.toBeNull();
+	});
 });
