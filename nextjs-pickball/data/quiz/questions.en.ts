@@ -7,6 +7,7 @@ export const QUESTION_BANK_EN: readonly Question[] = [
   {
     id: 'court-01',
     type: 'multiple-choice',
+    guideAnchor: 'court',
     text: 'What are the dimensions of a standard pickleball court (doubles)?',
     options: [
       '6.1 m × 13.4 m',
@@ -21,6 +22,7 @@ export const QUESTION_BANK_EN: readonly Question[] = [
   {
     id: 'court-02',
     type: 'multiple-choice',
+    guideAnchor: 'kitchen',
     text: 'How far does the Kitchen (Non-Volley Zone) extend back from the net?',
     options: ['2.13 m (7 ft)', '1.83 m (6 ft)', '2.5 m', '3 m'],
     correctIndex: 0,
@@ -30,6 +32,7 @@ export const QUESTION_BANK_EN: readonly Question[] = [
   {
     id: 'court-03',
     type: 'true-false',
+    guideAnchor: 'court',
     text: 'Pickleball singles and doubles are played on a court of the same size.',
     correct: true,
     explanation:
@@ -38,6 +41,7 @@ export const QUESTION_BANK_EN: readonly Question[] = [
   {
     id: 'court-04',
     type: 'multiple-choice',
+    guideAnchor: 'court',
     text: 'What is the height of a pickleball net at the center?',
     options: [
       '86 cm (34 in)',
@@ -53,6 +57,7 @@ export const QUESTION_BANK_EN: readonly Question[] = [
   {
     id: 'serve-01',
     type: 'multiple-choice',
+    guideAnchor: 'serve',
     text: 'On a volley serve, the ball must be no higher than which part of the body when the paddle contacts it?',
     options: ['Waist', 'Shoulders', 'Chest', 'Elbow'],
     correctIndex: 0,
@@ -62,6 +67,7 @@ export const QUESTION_BANK_EN: readonly Question[] = [
   {
     id: 'serve-02',
     type: 'true-false',
+    guideAnchor: 'serve',
     text: "At the moment the serve is hit, neither of the server's feet may touch the baseline or the court.",
     correct: true,
     explanation:
@@ -70,6 +76,7 @@ export const QUESTION_BANK_EN: readonly Question[] = [
   {
     id: 'serve-03',
     type: 'multiple-choice',
+    guideAnchor: 'serve',
     text: 'Where must a serve land to be valid?',
     options: [
       'The diagonally opposite service court (beyond the Kitchen)',
@@ -84,6 +91,7 @@ export const QUESTION_BANK_EN: readonly Question[] = [
   {
     id: 'serve-04',
     type: 'true-false',
+    guideAnchor: 'serve',
     text: 'Under the official rules since 2021, a serve that touches the top of the net and lands in the correct service court is good, and play continues.',
     correct: true,
     explanation:
@@ -92,6 +100,7 @@ export const QUESTION_BANK_EN: readonly Question[] = [
   {
     id: 'serve-05',
     type: 'multiple-choice',
+    guideAnchor: 'serve',
     text: 'A serve lands on the Kitchen line. What is the result?',
     options: [
       'Fault, loss of serve',
@@ -107,6 +116,7 @@ export const QUESTION_BANK_EN: readonly Question[] = [
   {
     id: 'score-01',
     type: 'multiple-choice',
+    guideAnchor: 'scoring',
     text: 'In traditional (side-out) scoring, which side can score points?',
     options: [
       'Only the serving side',
@@ -121,6 +131,7 @@ export const QUESTION_BANK_EN: readonly Question[] = [
   {
     id: 'score-02',
     type: 'multiple-choice',
+    guideAnchor: 'scoring',
     text: 'How many points does a pickleball game usually go to (winning by 2)?',
     options: ['11 points', '15 points', '21 points', '9 points'],
     correctIndex: 0,
@@ -130,6 +141,7 @@ export const QUESTION_BANK_EN: readonly Question[] = [
   {
     id: 'score-03',
     type: 'true-false',
+    guideAnchor: 'scoring',
     text: 'In doubles, the score is called as three numbers, for example "5-3-2".',
     correct: true,
     explanation:
@@ -138,6 +150,7 @@ export const QUESTION_BANK_EN: readonly Question[] = [
   {
     id: 'score-04',
     type: 'multiple-choice',
+    guideAnchor: 'scoring',
     text: 'In a doubles score call, what does the third number mean?',
     options: [
       'The server number (1 or 2)',
@@ -153,6 +166,7 @@ export const QUESTION_BANK_EN: readonly Question[] = [
   {
     id: 'foul-01',
     type: 'true-false',
+    guideAnchor: 'court',
     text: 'A ball that lands on the sideline or baseline is in.',
     correct: true,
     explanation:
@@ -161,6 +175,7 @@ export const QUESTION_BANK_EN: readonly Question[] = [
   {
     id: 'foul-02',
     type: 'multiple-choice',
+    guideAnchor: 'kitchen',
     text: 'Which of the following is always a fault?',
     options: [
       'Volleying the ball while in the Kitchen (Non-Volley Zone)',
@@ -175,6 +190,7 @@ export const QUESTION_BANK_EN: readonly Question[] = [
   {
     id: 'foul-03',
     type: 'true-false',
+    guideAnchor: 'fouls',
     text: "During a rally, a ball that touches the top of the net and lands in bounds on the opponents' side is good, and play continues.",
     correct: true,
     explanation:
@@ -183,6 +199,7 @@ export const QUESTION_BANK_EN: readonly Question[] = [
   {
     id: 'foul-04',
     type: 'multiple-choice',
+    guideAnchor: 'serve',
     text: "In doubles, where may the receiver's partner stand before the rally starts?",
     options: [
       'Anywhere on their side of the net, on or off the court',
@@ -197,6 +214,7 @@ export const QUESTION_BANK_EN: readonly Question[] = [
   {
     id: 'foul-05',
     type: 'true-false',
+    guideAnchor: 'kitchen',
     text: 'Stepping into the Kitchen (Non-Volley Zone) is a fault whether or not the player is volleying.',
     correct: false,
     explanation:
@@ -206,6 +224,7 @@ export const QUESTION_BANK_EN: readonly Question[] = [
   {
     id: 'equip-01',
     type: 'multiple-choice',
+    guideAnchor: 'materials',
     text: 'Compared with fiberglass paddles, what is a characteristic of carbon fiber paddles?',
     options: [
       'Stiffer, with a more controlled feel',
@@ -220,6 +239,7 @@ export const QUESTION_BANK_EN: readonly Question[] = [
   {
     id: 'equip-02',
     type: 'true-false',
+    guideAnchor: 'starter',
     text: 'A pickleball is a hollow plastic ball with holes.',
     correct: true,
     explanation:
@@ -228,6 +248,7 @@ export const QUESTION_BANK_EN: readonly Question[] = [
   {
     id: 'equip-03',
     type: 'multiple-choice',
+    guideAnchor: 'specs',
     text: 'Under USA Pickleball rules, what is the maximum combined length and width of a paddle?',
     options: [
       '60.96 cm (24 in)',
@@ -242,6 +263,7 @@ export const QUESTION_BANK_EN: readonly Question[] = [
   {
     id: 'equip-04',
     type: 'true-false',
+    guideAnchor: 'starter',
     text: 'Outdoor balls have smaller and more numerous holes than indoor balls, making them more resistant to wind.',
     correct: true,
     explanation:
@@ -251,6 +273,7 @@ export const QUESTION_BANK_EN: readonly Question[] = [
   {
     id: 'two-bounce-01',
     type: 'true-false',
+    guideAnchor: 'fouls',
     text: 'After the serve, the receiving side must let the ball bounce before hitting it and may not volley it.',
     correct: true,
     explanation:
@@ -259,6 +282,7 @@ export const QUESTION_BANK_EN: readonly Question[] = [
   {
     id: 'two-bounce-02',
     type: 'true-false',
+    guideAnchor: 'fouls',
     text: 'The Two-Bounce Rule applies only to the receiving side, so the serving side may volley the return.',
     correct: false,
     explanation:
@@ -267,6 +291,7 @@ export const QUESTION_BANK_EN: readonly Question[] = [
   {
     id: 'two-bounce-03',
     type: 'multiple-choice',
+    guideAnchor: 'fouls',
     text: 'Which statement correctly describes the Two-Bounce Rule?',
     options: [
       'After the serve, the receiving side and the serving side must each let the ball bounce once before anyone may volley',
