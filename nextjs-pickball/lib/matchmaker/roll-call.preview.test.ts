@@ -125,6 +125,27 @@ describe("previewRollCall", () => {
 		expect(preview.newNames.find((item: RollCallNewName) => item.name === "bob")?.selected).toBe(false);
 	});
 
+	it("接龍同時有完全相符與寫法相近的名字時，相近的新名字預設不勾選", () => {
+		const amyPreview = previewOf([makePlayer("a", "Amy")], "1. Amy\n2. amy");
+
+		expect(amyPreview.present.map((item: RollCallPresent) => item.id)).toEqual(["a"]);
+		expect(amyPreview.newNames).toMatchObject([{ name: "amy", similarTo: "Amy", selected: false }]);
+		expect(amyPreview.uncertain.filter((item) => item.kind === "similar")).toEqual([]);
+
+		const bobPreview = previewOf([makePlayer("b1", "Bob"), makePlayer("b2", "Bob")], "1. Bob\n2. bob");
+
+		expect(bobPreview.newNames).toMatchObject([{ name: "bob", similarTo: "Bob", selected: false }]);
+		expect(bobPreview.uncertain).toEqual([{ kind: "sameName", name: "Bob", count: 2 }]);
+	});
+
+	it("同名的多位成員遇到寫法相近的名字時，需要確認只列一筆", () => {
+		const preview = previewOf([makePlayer("b1", "Bob"), makePlayer("b2", "Bob")], "1. bob");
+
+		expect(preview.uncertain).toEqual([{ kind: "similar", name: "Bob", pasted: "bob" }]);
+		expect(preview.newNames).toMatchObject([{ name: "bob", similarTo: "Bob", selected: false }]);
+		expect(preview.absent).toEqual([]);
+	});
+
 	it("預覽帶出同行者總數、空號、重複與未採用的行", () => {
 		const parsed: ParsedRollCall = {
 			ok: true,
