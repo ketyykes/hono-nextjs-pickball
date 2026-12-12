@@ -20,10 +20,10 @@
 
 ## 1. 對齊與查證（leader，不寫程式碼）
 
-- [ ] 1.1 驗收（指令）：確認分支為 `change/quiz-review-links`、`git status --porcelain` 為空、`git config core.autocrlf` 為 `false`；`pnpm install` 後 porcelain 仍為空；
+- [x] 1.1 驗收（指令）：確認分支為 `change/quiz-review-links`、`git status --porcelain` 為空、`git config core.autocrlf` 為 `false`；`pnpm install` 後 porcelain 仍為空；
   依序（一次一個、前景）跑 `pnpm test`（記錄前端／後端／核心三組檔數與測試數、失敗數）、`pnpm -r exec tsc --noEmit`、`pnpm --filter ./packages/pickball-core typecheck`、`pnpm --filter ./hono-pickball typecheck`、`pnpm lint`（errors／warnings）、`pnpm --filter ./nextjs-pickball exec playwright test --list`（總數、檔數與各 project 數量）；
   回填 environment.md「Verification」（含 `git rev-parse HEAD` 的完整 SHA、分支起點，以及「完成後預期值」換算成實際數字）並 commit（`chore:`）
-- [ ] 1.2 驗收（指令）：**對齊 main 與重新查證**——
+- [x] 1.2 驗收（指令）：**對齊 main 與重新查證**——
   ① `git log --oneline 83dc8e67..main` 若有新 commit（預期至少有 P0、P2 的合併與封存），以 `git diff 83dc8e67 main --stat` 確認未動 proposal Impact 所列檔案、`nextjs-pickball/components/quiz/**`、`nextjs-pickball/hooks/useQuiz*`、`nextjs-pickball/data/quiz/**`、`nextjs-pickball/messages/*.json` 的 `quiz` namespace、`nextjs-pickball/components/guide/shared/Section.tsx`、`nextjs-pickball/components/guide/TocBar.tsx`、`nextjs-pickball/tests/e2e/specs/quiz.spec.ts`、`nextjs-pickball/tests/e2e/i18n/quiz.spec.ts` 與 `openspec/specs/quiz/spec.md`；有動到就停下回報 coordinator；
   ② 逐列核對 design「Context」：`ResultScreen.tsx` 的三個 props 與「回到指南」`Link`；`useQuiz.ts` 的 `QuizState` 五個欄位；`useQuiz.bank.test.ts` 以物件字面值自建題庫；`CLIENT_NAMESPACES.quiz` 為 `["quiz"]`；中英題庫各 25 題、id 與 design D1 表相同；`tocItems`／`tocItemsEn` 含 `court`、`serve`、`scoring`、`fouls`、`kitchen`、`materials`、`specs`、`starter`；
   ③ **Open Questions 1 的閱讀查證**：`Section.tsx` 仍為 `py-16 scroll-mt-[70px]`；`TocBar.tsx` 仍為 `fixed top-14`、連結 `py-4`；`app/globals.css` 的 `--site-nav-h` 仍為 `3.5rem` 且無 `scroll-behavior`；`node_modules/next/package.json` 為 16.2.9、`next/dist/client/components/layout-router.js` 仍以 `scrollIntoView()` 處理 hash；`app/site-document.tsx` 的 `<ViewTransition>` 三者 `default` 仍為 `"none"`；`components/matchmaker/PlayerForm.tsx` 仍以 `Link`＋`target="_blank"`＋`srOnly` 連 `/#levels`；

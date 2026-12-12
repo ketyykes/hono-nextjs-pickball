@@ -46,9 +46,13 @@ cd C:/Users/user/Desktop/project/hono-nextjs-pickball && pnpm --filter ./nextjs-
     - `DO_NOT_TRACK=1 openspec validate quiz-review-links --strict`：valid
     - scratchpad 複本內 `openspec archive quiz-review-links -y`：`+ 5, ~ 1, - 0, → 0`；封存前後 `validate --specs --strict` 皆 **0 ERROR／150 WARNING**；`quiz` Requirement 17、Scenario 60、無重複（design Context 第 18 列）
   - 引用的基線（未於 propose 重跑）：runbook 起點 `main@3ce367f0` 的 `--list` **1144 tests in 53 files**、前端 259 檔／1620 測試（1 個 Windows 特有失敗，由 P0 處理）
-  - apply 1.1 實測：（待回填）
+  - apply 1.1 實測（2026-12-12，Linux 雲端容器，分支起點 `main@f124c371082210c2556f3456ad7f553302264e5e`，`pnpm install --frozen-lockfile` 後 porcelain 仍為空）：
+    - 前端 **261 檔／1631 測試**全過；後端 **29／244** 全過；核心 **13／36** 全過
+    - `pnpm -r exec tsc --noEmit`、核心 `typecheck`、後端 `typecheck` 皆 exit 0；`pnpm lint` 0 errors／3 warnings；`playwright test --list` **Total: 1159 tests in 54 files**
+    - `git config core.autocrlf` 在這台為「未設定」（與 tasks 1.1 寫的 `false` 不同）：root `.gitattributes`（`* text=auto eol=lf`）已強制 LF，工作樹檔案皆為 LF，不需也不得改 git 設定
+    - 完成後預期值換算：前端 **266 檔／1648 測試**；後端 29／244、核心 13／36 不變；`--list` **1170 tests in 56 files**；lint 0／3；`validate --specs --strict` 封存後 ERROR 0、WARNING ≤ 150
 - **完成後預期值**（供 §8 對照，皆相對 1.1 實測）：前端 **檔數＋5、測試數＋17**；後端、核心與 1.1 相同；`--list` **總數＋11、檔數＋2**（以 1144／53 為底即 1155／55；P0、P2 合併後的實際底數由 1.1 回填）；lint errors／warnings 與 1.1 相同；`validate --specs --strict` 封存後 ERROR 0、WARNING 不多於封存前
-- **Initial commit hash**：（待 coordinator 建立分支後由 leader 於 1.1 回填完整 SHA；預期為本 change artifact commit 進 `main` 後、且 P0／P2 已合併封存的 HEAD）
+- **Initial commit hash**：`f124c371082210c2556f3456ad7f553302264e5e`（2026-12-12 回填；原註記：預期為本 change artifact commit 進 `main` 後、且 P0／P2 已合併封存的 HEAD）
 - **Worktree path** (absolute): `C:/Users/user/Desktop/project/hono-nextjs-pickball`（主 repo，非 linked worktree）
 
 ## Teardown
