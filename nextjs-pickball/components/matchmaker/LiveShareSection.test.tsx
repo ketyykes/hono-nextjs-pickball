@@ -1,6 +1,6 @@
 // components/matchmaker/LiveShareSection.test.tsx
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useSession } from "@/hooks/useSession";
 import zhTW from "@/messages/zh-TW.json";
@@ -220,5 +220,83 @@ describe("LiveShareSection", () => {
 		expect(screen.queryByLabelText(text.linkLabel)).toBeNull();
 		expect(screen.getByText(text.privacyBody)).not.toBeNull();
 		expect(sessionStorage.getItem(CACHE_KEY)).toBeNull();
+	});
+
+	it("建立在途時關閉再重開，回應到達後仍寫入暫存，重開的畫面可取回連結", async () => {
+		signIn();
+		const user = userEvent.setup();
+		let resolvePost: (response: Response) => void = () => {};
+		let resolveSecondGet: (response: Response) => void = () => {};
+		const fetchMock = vi
+			.fn<typeof fetch>()
+			.mockResolvedValueOnce(noShare())
+			.mockReturnValueOnce(new Promise<Response>((resolve) => (resolvePost = resolve)))
+			.mockReturnValueOnce(new Promise<Response>((resolve) => (resolveSecondGet = resolve)));
+		vi.stubGlobal("fetch", fetchMock);
+		render(<LiveShareSection />);
+
+		await user.click(screen.getByRole("button", { name: text.trigger }));
+		await user.click(await screen.findByRole("button", { name: text.create }));
+		await user.click(screen.getByRole("button", { name: closeLabel }));
+		await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+		await user.click(screen.getByRole("button", { name: text.trigger }));
+		expect(methodsOf(fetchMock)).toEqual(["GET", "POST", "GET"]);
+
+		// 伺服器已建立分享：POST 的回應晚於重開才到，之後重開的查詢才回來
+		await act(async () => {
+			resolvePost(created());
+		});
+		await act(async () => {
+			resolveSecondGet(activeShare(CREATED_AT));
+		});
+
+		const input = (await screen.findByLabelText(text.linkLabel)) as HTMLInputElement;
+		expect(input.value).toBe(`${window.location.origin}/live#${TOKEN}`);
+	});
+
+	it("對話框開啟期間分享過期，重新讀取伺服器狀態並回到未分享", async () => {
+		signIn();
+		const user = userEvent.setup();
+		const shortLived = jsonResponse({
+			token: TOKEN,
+			createdAt: CREATED_AT,
+			expiresAt: new Date(NOW.getTime() + 90 * 1000).toISOString(),
+		});
+		const fetchMock = stubFetch(noShare(), shortLived, noShare());
+		// 只固定 Date，計時器照舊是真的；改為攔下每分鐘的更新計時器，由測試手動觸發
+		const ticks: Array<() => void> = [];
+		const realSetInterval = globalThis.setInterval;
+		const intervalSpy = vi.spyOn(globalThis, "setInterval").mockImplementation(((
+			handler: () => void,
+			delay?: number,
+			...args: unknown[]
+		) => {
+			if (delay === 60 * 1000) {
+				ticks.push(handler);
+				return 0;
+			}
+			return (realSetInterval as (...params: unknown[]) => unknown)(handler, delay, ...args);
+		}) as unknown as typeof setInterval);
+
+		try {
+			render(<LiveShareSection />);
+			await user.click(screen.getByRole("button", { name: text.trigger }));
+			await user.click(await screen.findByRole("button", { name: text.create }));
+			await screen.findByLabelText(text.linkLabel);
+			expect(methodsOf(fetchMock)).toEqual(["GET", "POST"]);
+
+			// 剩 30 秒，不足 1 分鐘即視為已過期
+			vi.setSystemTime(new Date(NOW.getTime() + 60 * 1000));
+			await act(async () => {
+				ticks[ticks.length - 1]();
+			});
+
+			expect(await screen.findByText(text.privacyTitle)).not.toBeNull();
+			expect(methodsOf(fetchMock)).toEqual(["GET", "POST", "GET"]);
+			expect(screen.queryByLabelText(text.linkLabel)).toBeNull();
+			expect(sessionStorage.getItem(CACHE_KEY)).toBeNull();
+		} finally {
+			intervalSpy.mockRestore();
+		}
 	});
 });
