@@ -65,7 +65,9 @@ export function runCommand(command, { cwd = REPO_ROOT, onSpawn } = {}) {
       cwd,
       detached: process.platform !== "win32",
       stdio: "inherit",
-      env: process.env,
+      // 互動終端機下 E2E 失敗時，Playwright 的 HTML 報告會開瀏覽器並等待，preflight 會卡住；
+      // 只關掉這件事，不設 CI，免得連 reuseExistingServer 與重試等行為都跟著改變。
+      env: { ...process.env, PLAYWRIGHT_HTML_OPEN: "never" },
     });
     onSpawn?.(child);
     child.once("error", reject);
