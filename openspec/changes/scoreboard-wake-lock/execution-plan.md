@@ -56,7 +56,7 @@ c. **真紅燈要真的**：2.1、3.1 寫完測試後**先執行、在 shell 看
 d. **TDD 三步、逐 task 一個 commit**：RED 用 `test:`、GREEN 用 `feat:`、REFACTOR 用 `refactor:`（無壞味道則註記 skipped、不 commit）、文件用 `docs:`；`test:` 與 `feat:` 不得合併成一個 commit。commit 訊息用 Conventional Commits、繁體中文；**不加任何 footer**（不加 Claude-Session、Generated、Co-Authored-By）。註解只寫「為什麼」，繁體中文（台灣用語），不寫 change 名稱、task 編號或審查流程。
 e. **範圍**：改動 MUST 落在該組「範圍」欄的檔案內，逐字遵守 design 定稿（D1～D7）與 delta spec。it／test 名稱 MUST 與 delta spec「驗收」逐字一致，不得自行增刪 it。**既有測試檔一個都不改**（design「既有測試檔變動清單」＝無）；若既有測試因本組改動轉紅，停下回報 `BLOCKED`，不得改測試遷就。
 f. **不碰錄影**：`nextjs-pickball/hooks/useRecordingSession.ts`、`hooks/useRecordingSession.test.tsx`、`hooks/useRecordingSession.en.test.tsx` 與 `hooks/` 目錄下任何檔案 SHALL NOT 修改或新增；錄影的 `wakeLockUnavailable` 提示一字不變。
-g. **不新增使用者可見文案、不新增相依**：SHALL NOT 改 `messages/*.json`、`i18n/**`（含 `client-namespaces.ts`、寫死漢字允許清單）、`package.json`、`pnpm-lock.yaml`。E2E 的文案一律由 `messages/zh-TW.json` 取得（帶參數者以 `createTranslator` 渲染），**不寫死任何中文字面量**（test 名稱與註解除外）。
+g. **不新增使用者可見文案、不新增相依**：SHALL NOT 改 `messages/*.json`、`i18n/**`（含 `client-namespaces.ts`、寫死漢字允許清單）、`package.json`、`pnpm-lock.yaml`。E2E 的文案一律由 `messages/zh-TW.json` 取得（帶參數者以 `createTranslator` 渲染），**不寫死任何中文字面量**（`test(...)`／`test.describe(...)` 名稱與註解除外）。
 h. 型別以 `cd C:/Users/user/Desktop/project/hono-nextjs-pickball && pnpm -r exec tsc --noEmit` 的 exit code 為準，編輯器診斷不可信。2.1 的 RED commit 會有 TS2307（測試匯入尚不存在的模組），2.2 必須在**同一次派工內**緊接完成讓 tsc 回到 exit 0；其餘每個 commit 都必須 tsc exit 0。改動的前端檔 ESLint：`cd C:/Users/user/Desktop/project/hono-nextjs-pickball && pnpm --filter ./nextjs-pickball exec eslint <檔案…>`，0 errors（編輯時 hook 也會逐檔 lint，被擋時先讀 lint 輸出）。
 i. **重負載指令（全套單元測試、全套 lint、build、dev server）一次只跑一個、前景執行**，不得背景並行；單檔或單目錄 vitest 不算重負載。清殘留 process 只 kill 路徑含 `hono-nextjs-pickball` 的 PID（以 `netstat -ano | findstr ":3005 :8787"` 與 PowerShell `Get-Process -Id <pid> | Select-Object Path` 確認），禁止依名稱整批 kill。
 j. **git**：repo 已設定 `core.autocrlf=false`、檔案一律 LF，**不得改 git 設定、不得把檔案存成 CRLF**。禁止 `git worktree add`、切換分支、`git merge`、`git push`、`git commit --amend`、`--no-verify`。
@@ -83,7 +83,7 @@ n. 派出 subagent 之後 leader 不可結束回合；脈絡將盡就在派下�
   - [ ] `git diff main --stat` 的檔案 ⊆ 該組範圍（外加前組已合法改動的檔案）
   - [ ] A：2.1 有 shell 紅燈紀錄（模組解析失敗）；2.2 後 7 個 it 全綠、tsc exit 0
   - [ ] B：3.1 有 shell 紅燈紀錄（4 failed）；3.2 後 4 個 it 全綠、`components/scoreboard/` 整目錄全綠、`hooks/useRecordingSession` 兩檔全綠
-  - [ ] C：`--list` 為 1159／54；新 spec 字串字面量不含中文；`git diff main -- nextjs-pickball/CLAUDE.md` 只動 `lib/scoreboard/` 模組列表一處
+  - [ ] C：`--list` 為 1159／54；新 spec 除 `test(...)`／`test.describe(...)` 名稱與註解外，字串字面量不含中文；`git diff main -- nextjs-pickball/CLAUDE.md` 只動 `lib/scoreboard/` 模組列表一處
   - [ ] tsc exit 0；改動的前端檔 ESLint 0 errors；`git diff main --stat -- nextjs-pickball/hooks nextjs-pickball/messages nextjs-pickball/i18n` 無輸出
 
 ### Spec Reviewer（Stage 1）

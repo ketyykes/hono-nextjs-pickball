@@ -1,7 +1,7 @@
 // components/scoreboard/Scoreboard.tsx
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { splitLocalePrefix } from "@/i18n/locale-path";
@@ -12,6 +12,7 @@ import { useFocusMode } from "@/hooks/useFocusMode";
 import { useRecordingSession } from "@/hooks/useRecordingSession";
 import { useLeaveConfirm } from "@/hooks/useLeaveConfirm";
 import { isProtectedPhase } from "@/lib/scoreboard/recording/session-store";
+import { holdScreenWakeLock } from "@/lib/scoreboard/screen-wake-lock";
 import { Button } from "@/components/ui/button";
 import { Minimize } from "lucide-react";
 import { ScoreboardSetup } from "@/components/scoreboard/ScoreboardSetup";
@@ -104,6 +105,16 @@ export function Scoreboard({ matchId = null }: ScoreboardProps) {
 			}
 		},
 	});
+
+	// 只在計分畫面本體顯示且進行中才持有螢幕常亮：場次失效或資料未就緒時畫面被提示取代，
+	// 沒有可計分的內容，不該讓螢幕一直亮著。此 effect 須排在下方早退之前，
+	// 條件由布林帶入，hook 呼叫順序才不會因早退而改變。
+	const keepScreenAwake =
+		state.status === "playing" && bindingStatus !== "missing" && !isContentBlocked(syncStatus);
+	useEffect(() => {
+		if (!keepScreenAwake) return;
+		return holdScreenWakeLock();
+	}, [keepScreenAwake]);
 
 	// 提示畫面取代計分板時 capture 階段的連結攔截仍在，確認框也必須在，
 	// 否則連結被攔下卻沒有任何回應；懸浮框則維持不渲染

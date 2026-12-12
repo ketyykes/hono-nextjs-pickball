@@ -28,8 +28,8 @@
 
 #### Scenario: 提示畫面取代計分畫面時不持有螢幕常亮
 
-- **WHEN** 計分狀態為 `"playing"`：先以 `bindingStatus` 為 `"missing"`（場次失效）渲染後卸載；再以獨立計分板、`syncStatus` 為 `"loading"`（雲端載入中）渲染，之後把 `syncStatus` 改為 `"synced"` 重新渲染
-- **THEN** 場次失效與載入中時皆未呼叫 `holdScreenWakeLock`；改為 `"synced"` 後呼叫 1 次
+- **WHEN** 計分狀態為 `"playing"`：先以 `bindingStatus` 為 `"missing"`（場次失效）渲染後卸載；再以獨立計分板、`syncStatus` 為 `"loading"`（雲端載入中）渲染，之後把 `syncStatus` 改為 `"synced"` 重新渲染，再改為 `"load-failed"`（雲端載入失敗）重新渲染
+- **THEN** 場次失效與載入中時皆未呼叫 `holdScreenWakeLock`；改為 `"synced"` 後呼叫 1 次；改為 `"load-failed"` 後停止函式被呼叫 1 次，`holdScreenWakeLock` 仍為 1 次
 - **驗收**：`nextjs-pickball/components/scoreboard/Scoreboard.wake-lock.test.tsx`，it 名稱「提示畫面取代計分板時不申請螢幕常亮，回到計分畫面才申請」
 
 #### Scenario: E2E 計分進行中持有螢幕常亮且重置比賽後釋放
