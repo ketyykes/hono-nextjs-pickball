@@ -210,13 +210,15 @@ export function exitCodeOf(results) {
 
 /**
  * 未滿一分鐘顯示一位小數的秒數，一分鐘以上顯示分與補零的秒數。
+ * 先四捨五入到 0.1 秒再判斷是否滿一分鐘，否則 59.96 秒會顯示成「60.0s」。
  *
  * @param {number} ms
  * @returns {string}
  */
 export function formatDuration(ms) {
-  if (ms < 60_000) return `${(ms / 1000).toFixed(1)}s`;
-  const totalSeconds = Math.floor(ms / 1000);
+  const tenths = Math.round(ms / 100);
+  if (tenths < 600) return `${(tenths / 10).toFixed(1)}s`;
+  const totalSeconds = Math.max(60, Math.floor(ms / 1000));
   const minutes = Math.floor(totalSeconds / 60);
   const seconds = String(totalSeconds % 60).padStart(2, "0");
   return `${minutes}m ${seconds}s`;
