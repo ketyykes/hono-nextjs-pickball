@@ -16,8 +16,8 @@
 | 項目 | 值 |
 |---|---|
 | 開工 | **已開工**：使用者 2026-12-10 以 /goal 明示「幫我按照這份runbook 一路做到完」，依序 P1 → P7，一次只開一個 |
-| 已完成 | P1 `spec-purpose-backfill`（2026-12-10，`3ce367f0`；依使用者裁決直接編輯 Purpose 段落，未開 change）；**P0 `windows-test-compat`**（2026-12-10，合併 `d0f1d88e`、封存 `13189b6e`）；**P2 `scoreboard-wake-lock`**（2026-12-12，合併 `9241c624`，封存 commit 見下方 P2 各棒紀錄；tasks 6.10 真機驗收待使用者） |
-| 進行中 | P3～P7 五個 change 皆已 propose 並在 `main`（都是 0 task）。**下一步：P3 `quiz-review-links` 的 apply**，之後依序 P4 → P5 → P6 → P7 |
+| 已完成 | P1 `spec-purpose-backfill`（2026-12-10，`3ce367f0`；依使用者裁決直接編輯 Purpose 段落，未開 change）；**P0 `windows-test-compat`**（2026-12-10，合併 `d0f1d88e`、封存 `13189b6e`）；**P2 `scoreboard-wake-lock`**（2026-12-12，合併 `9241c624`，封存 commit 見下方 P2 各棒紀錄；tasks 6.10 真機驗收待使用者）；**P3 `quiz-review-links`**（2026-12-12，合併 `a8c7019c`、封存 `40878912`） |
+| 進行中 | P4～P7 四個 change 皆已 propose 並在 `main`（都是 0 task）。**下一步：P4 `preflight-script` 的 apply**，之後依序 P5 → P6 → P7 |
 | 裁決 | **D1～D6 已全數裁決（2026-12-10）：使用者原話「都照你建議」**，六項皆採 coordinator 建議欄，定案內容見「使用者裁決（D1～D6）」。P1～P7 已無裁決阻擋 |
 | `main` | 比 `origin/main`（`8cbb4228`）多的 commit 全程未 push（GitHub 的 `main` 是本機 `main` 的祖先，push 會是 fast-forward）；2026-12-12 起在 Linux 雲端容器上繼續，origin 已設為 `ketyykes/hono-nextjs-pickball` |
 | push | 沿用前批：全程不 push，停在 push 前交給使用者 |
@@ -121,6 +121,10 @@ mobile-safari 180／13／5、user-data 53／0／0、recording 12／0／0、i18n 
 - **文案**：新增文案照 root `CLAUDE.md`「新增使用者可見文案」五點；英文用語查術語表，沒有的列入 design「新增翻譯用語」。
 - **delta spec**：`quiz`。
 - **TDD**：真紅燈（錯題清單、連結目標、重考只含錯題）。另加一條資料守門測試：每題的錨點都存在於 `tocItems`。
+- **apply／合併（2026-12-12，Linux 雲端容器）**：巢狀 leader 無 Agent 工具（BLOCKED），改由 coordinator 兼 leader 直接派 Implementer（sonnet）、Stage 1（sonnet）、Stage 2／Final（opus），皆 effort high；A～E 五組各 Stage 1 PASS、Stage 2 APPROVED，Final APPROVED。真紅燈 5 處（含 1 個 regression guard 標註）。verify 第 1 輪 0／1／3（WARNING 為結果頁多一層 `<div>`，改 Fragment），第 2 輪 0／0／0。
+- **gate**：chromium 201、firefox 186／13 skipped、webkit 187／13、mobile-chrome 197／3、mobile-safari 184／13、user-data、recording、i18n、404 段皆綠；既有測試 9 個因負載失敗（字型下載中止的 console error、逾時），重啟 dev server 後 `--workers=1` 全過（未以同負載對照 `main`）；新 3 個 E2E 全過，`elementFromPoint` 斷言成立。與 `main` 的 22 頁文字只差測驗隨機題與 tour 計數器。preview 四路徑 200。
+- **合併與封存**：`--no-ff` 合併 `a8c7019c`；封存 `40878912`（`+ 5, ~ 1`）；`validate --specs --strict` 0 ERROR／150 WARNING，`quiz` 17／60、無重複；術語表追加四列。單元測試：前端 266 檔／1648、後端 29／244、核心 13／36；`--list` 1170／56；lint 0 errors／2 warnings（`main` 為 3，重構消掉 `useQuiz.ts` 一個）。
+- 未做／後續：E2E 輔助函式（`setupConsoleMonitor`、`findQuestion` 等）在四支 quiz spec 重複，可日後抽 `tests/e2e/helpers/quiz.ts`；「只重考錯題」按下後焦點掉回 body（與「再試一次」一致，另案）。分支 `change/quiz-review-links` 保留在本機，尚未 push。
 
 ### P4 `preflight-script`（D5、D6）
 
@@ -228,7 +232,7 @@ mobile-safari 180／13／5、user-data 53／0／0、recording 12／0／0、i18n 
 - **preview**：未跑（產品與建置設定零變動）。
 - **合併與封存**：`--no-ff` 合併 `d0f1d88e`；封存 `13189b6e`（`+ 7, ~ 1`）；封存後 `validate --specs --strict` 0 ERROR／150 WARNING，`dev-workflow` 34／86、無重複；分支已刪。
 
-### P3 `quiz-review-links`（propose 完成，待 P0、P2 後 apply）
+### P3 `quiz-review-links`（2026-12-12 完成）
 
 - 2026-12-10 由 opus agent（effort high）propose，coordinator 審過回報後 commit。delta 只動 `quiz`：ADDED 5 條、MODIFIED 1 條（「測驗 UI 呈現」，原文寫「兩個行動按鈕」，有錯題時變三個）。
 - 資料表示法：中英題庫新增必填欄位 `guideAnchor`，25 題逐題寫值（不從 id 前綴推導：7 題的前綴不是最貼切的段落，`equip` 一個前綴要分到三個段落）。守門測試確認錨點存在於兩語系的 `tocItems`。
