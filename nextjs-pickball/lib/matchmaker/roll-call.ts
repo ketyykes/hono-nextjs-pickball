@@ -53,7 +53,8 @@ export type ParseRollCallResult =
 	| { readonly ok: false; readonly reason: MessageDescriptor<RollCallMessageKey> };
 
 // ---- 編號 ----
-// 數字一律接受半形與全形。「數字後接 / : - 或漢字」不算編號，避免把 12/14、19:00、2026年 當成名單項目。
+// 數字一律接受半形與全形。「數字後接 / : - 或漢字」不算編號，避免把 12/14、19:00、2026年 當成名單項目；
+// 所以 `1:`、`1-` 也不支援（與時間、日期無法區分）。
 
 const DIGIT = "[0-9\\uFF10-\\uFF19]";
 
@@ -171,14 +172,6 @@ const REASON_NOT_NAME: MessageDescriptor<RollCallMessageKey> = {
 
 // ---- 解析 ----
 
-interface Candidate {
-	readonly line: number;
-	/** 去除頭尾空白後的原文，未採用時原樣回報。 */
-	readonly text: string;
-	/** 編號之後的文字；逐行模式為整行。 */
-	readonly body: string;
-}
-
 /**
  * 解析接龍文字。任一行有編號時只取編號行（其餘列為未採用的標題與說明），否則每個非空行都是候選。
  * 姓名依第一次出現的順序回傳，完全相同的名字只留第一次；去重後超過上限時回傳失敗。
@@ -189,8 +182,8 @@ export function parseRollCall(text: string): ParseRollCallResult {
 		.map((raw, index) => ({ line: index + 1, text: raw.trim() }))
 		.filter((entry) => entry.text !== "");
 
-	const numbered = lines.map((entry) => ({ entry, body: stripNumber(entry.text) }));
-	const mode = numbered.some((item) => item.body !== null) ? "numbered" : "lines";
+	const numbered = lines.map((entry) => ({ entry, numberedBody: stripNumber(entry.text) }));
+	const mode = numbered.some((item) => item.numberedBody !== null) ? "numbered" : "lines";
 
 	const names: RollCallName[] = [];
 	const indexByName = new Map<string, number>();
@@ -199,34 +192,29 @@ export function parseRollCall(text: string): ParseRollCallResult {
 	let emptySlots = 0;
 	let companionsTotal = 0;
 
-	for (const { entry, body } of numbered) {
-		const candidate: Candidate | null =
-			mode === "lines"
-				? { line: entry.line, text: entry.text, body: entry.text }
-				: body === null
-					? null
-					: { line: entry.line, text: entry.text, body };
-
-		if (candidate === null) {
+	for (const { entry, numberedBody } of numbered) {
+		// 逐行模式整行都是候選；編號模式只有帶編號的行才是
+		const body = mode === "lines" ? entry.text : numberedBody;
+		if (body === null) {
 			ignored.push({ line: entry.line, text: entry.text, reason: REASON_UNNUMBERED });
 			continue;
 		}
 
-		const { name, companions } = extractName(candidate.body);
+		const { name, companions } = extractName(body);
 
 		if (name === "") {
-			// 編號模式的空號仍把 +N 算進合計；逐行模式的空行內容不是名單項目，整行不採用
+			// 編號後沒有名字是空號，+N 仍計入合計；逐行模式的空白結果沒有名單項目的意義，照未採用處理
 			if (mode === "numbered") {
 				emptySlots += 1;
 				companionsTotal += companions;
 			} else {
-				ignored.push({ line: candidate.line, text: candidate.text, reason: REASON_NOT_NAME });
+				ignored.push({ line: entry.line, text: entry.text, reason: REASON_NOT_NAME });
 			}
 			continue;
 		}
 
 		if (!looksLikeName(name)) {
-			ignored.push({ line: candidate.line, text: candidate.text, reason: REASON_NOT_NAME });
+			ignored.push({ line: entry.line, text: entry.text, reason: REASON_NOT_NAME });
 			continue;
 		}
 
@@ -234,10 +222,10 @@ export function parseRollCall(text: string): ParseRollCallResult {
 		const existing = indexByName.get(name);
 		if (existing === undefined) {
 			indexByName.set(name, names.length);
-			names.push({ name, line: candidate.line, companions });
+			names.push({ name, line: entry.line, companions });
 		} else {
 			// 同行者只是提示，寧可多算也不要漏掉「後來改成 +1」的情況
-			duplicates.push({ name, line: candidate.line });
+			duplicates.push({ name, line: entry.line });
 			const first = names[existing];
 			names[existing] = { ...first, companions: first.companions + companions };
 		}
