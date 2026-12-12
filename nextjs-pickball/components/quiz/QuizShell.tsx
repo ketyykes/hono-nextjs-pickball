@@ -4,6 +4,7 @@ import { useQuiz } from "@/hooks/useQuiz";
 import type { Question } from "@/data/quiz/questions";
 import { QuestionCard } from "@/components/quiz/QuestionCard";
 import { ResultScreen } from "@/components/quiz/ResultScreen";
+import { WrongAnswerReview } from "@/components/quiz/WrongAnswerReview";
 
 interface QuizShellProps {
 	questionBank: readonly Question[];
@@ -16,8 +17,10 @@ export function QuizShell({ questionBank }: QuizShellProps) {
 		phase,
 		selectedOption,
 		answers,
+		wrongAnswers,
 		selectOption,
 		nextQuestion,
+		retryWrong,
 		restart,
 	} = useQuiz(questionBank);
 
@@ -26,11 +29,15 @@ export function QuizShell({ questionBank }: QuizShellProps) {
 
 	if (phase === "finished") {
 		return (
-			<ResultScreen
-				correctCount={correctCount}
-				total={total}
-				onRestart={restart}
-			/>
+			<>
+				<ResultScreen
+					correctCount={correctCount}
+					total={total}
+					onRestart={restart}
+					onRetryWrong={wrongAnswers.length > 0 ? retryWrong : undefined}
+				/>
+				<WrongAnswerReview wrongAnswers={wrongAnswers} />
+			</>
 		);
 	}
 

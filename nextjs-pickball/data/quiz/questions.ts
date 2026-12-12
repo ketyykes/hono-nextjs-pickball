@@ -1,6 +1,8 @@
 export type MultipleChoiceQuestion = {
   id: string
   type: 'multiple-choice'
+  /** 結果頁「看規則」連到的指南段落，值為 `data/guide/tocItems.ts` 的 `id`；由 `guide-anchors.test.ts` 守住。 */
+  guideAnchor: string
   text: string
   options: string[]
   correctIndex: number
@@ -10,6 +12,8 @@ export type MultipleChoiceQuestion = {
 export type TrueFalseQuestion = {
   id: string
   type: 'true-false'
+  /** 結果頁「看規則」連到的指南段落，值為 `data/guide/tocItems.ts` 的 `id`；由 `guide-anchors.test.ts` 守住。 */
+  guideAnchor: string
   text: string
   /** `true` 代表題目敘述正確（洗牌後 shuffledCorrectIndex = 0），`false` 代表敘述錯誤（shuffledCorrectIndex = 1）。 */
   correct: boolean
@@ -33,6 +37,7 @@ export const QUESTION_BANK: readonly Question[] = [
   {
     id: 'court-01',
     type: 'multiple-choice',
+    guideAnchor: 'court',
     text: '標準匹克球場（雙打）的尺寸是？',
     options: [
       '6.1 公尺 × 13.4 公尺',
@@ -47,6 +52,7 @@ export const QUESTION_BANK: readonly Question[] = [
   {
     id: 'court-02',
     type: 'multiple-choice',
+    guideAnchor: 'kitchen',
     text: '非截擊區（Kitchen）從網子往後延伸多少距離？',
     options: [
       '2.13 公尺（7 英尺）',
@@ -61,6 +67,7 @@ export const QUESTION_BANK: readonly Question[] = [
   {
     id: 'court-03',
     type: 'true-false',
+    guideAnchor: 'court',
     text: '匹克球單打與雙打使用相同尺寸的場地。',
     correct: true,
     explanation:
@@ -69,6 +76,7 @@ export const QUESTION_BANK: readonly Question[] = [
   {
     id: 'court-04',
     type: 'multiple-choice',
+    guideAnchor: 'court',
     text: '匹克球網的中心高度是多少？',
     options: [
       '86 公分（34 英吋）',
@@ -84,6 +92,7 @@ export const QUESTION_BANK: readonly Question[] = [
   {
     id: 'serve-01',
     type: 'multiple-choice',
+    guideAnchor: 'serve',
     text: '以凌空發球（球未落地就擊球）發球時，擊球瞬間球不得高於身體哪個部位？',
     options: ['腰部', '肩膀', '胸部', '手肘'],
     correctIndex: 0,
@@ -93,6 +102,7 @@ export const QUESTION_BANK: readonly Question[] = [
   {
     id: 'serve-02',
     type: 'true-false',
+    guideAnchor: 'serve',
     text: '發球擊球瞬間，發球員的雙腳都不得踩到底線或場內。',
     correct: true,
     explanation:
@@ -101,6 +111,7 @@ export const QUESTION_BANK: readonly Question[] = [
   {
     id: 'serve-03',
     type: 'multiple-choice',
+    guideAnchor: 'serve',
     text: '發球應落在哪個區域才算有效？',
     options: [
       '斜對角的發球區（非截擊區以外）',
@@ -115,6 +126,7 @@ export const QUESTION_BANK: readonly Question[] = [
   {
     id: 'serve-04',
     type: 'true-false',
+    guideAnchor: 'serve',
     text: '依 2021 年後的官方規則，發球時球碰到網頂後落入正確發球區，算有效球，比賽繼續。',
     correct: true,
     explanation:
@@ -123,6 +135,7 @@ export const QUESTION_BANK: readonly Question[] = [
   {
     id: 'serve-05',
     type: 'multiple-choice',
+    guideAnchor: 'serve',
     text: '發球時球落在非截擊區邊線（Kitchen line）上，算什麼結果？',
     options: ['失誤，失去發球權', '界內，繼續比賽', '讓球，重新發球', '得分'],
     correctIndex: 0,
@@ -133,6 +146,7 @@ export const QUESTION_BANK: readonly Question[] = [
   {
     id: 'score-01',
     type: 'multiple-choice',
+    guideAnchor: 'scoring',
     text: '在傳統計分制（Traditional Scoring）中，哪一方才能得分？',
     options: ['只有發球方', '只有接球方', '任何一方都可以', '由裁判決定'],
     correctIndex: 0,
@@ -142,6 +156,7 @@ export const QUESTION_BANK: readonly Question[] = [
   {
     id: 'score-02',
     type: 'multiple-choice',
+    guideAnchor: 'scoring',
     text: '匹克球比賽通常需要幾分獲勝（且必須領先 2 分）？',
     options: ['11 分', '15 分', '21 分', '9 分'],
     correctIndex: 0,
@@ -151,6 +166,7 @@ export const QUESTION_BANK: readonly Question[] = [
   {
     id: 'score-03',
     type: 'true-false',
+    guideAnchor: 'scoring',
     text: '雙打比賽中，報分格式為三個數字，例如「5-3-2」。',
     correct: true,
     explanation:
@@ -159,6 +175,7 @@ export const QUESTION_BANK: readonly Question[] = [
   {
     id: 'score-04',
     type: 'multiple-choice',
+    guideAnchor: 'scoring',
     text: '雙打比賽報分中，第三個數字代表什麼？',
     options: [
       '發球員編號（1 或 2）',
@@ -174,6 +191,7 @@ export const QUESTION_BANK: readonly Question[] = [
   {
     id: 'foul-01',
     type: 'true-false',
+    guideAnchor: 'court',
     text: '球落在邊線（sideline）或底線（baseline）上算界內。',
     correct: true,
     explanation:
@@ -182,6 +200,7 @@ export const QUESTION_BANK: readonly Question[] = [
   {
     id: 'foul-02',
     type: 'multiple-choice',
+    guideAnchor: 'kitchen',
     text: '下列哪種行為一定是犯規？',
     options: [
       '在非截擊區（Kitchen）內截擊飛行中的球（Volley）',
@@ -196,6 +215,7 @@ export const QUESTION_BANK: readonly Question[] = [
   {
     id: 'foul-03',
     type: 'true-false',
+    guideAnchor: 'fouls',
     text: '比賽中球碰到網頂後落入對方場地界內，算有效球，比賽繼續。',
     correct: true,
     explanation:
@@ -204,6 +224,7 @@ export const QUESTION_BANK: readonly Question[] = [
   {
     id: 'foul-04',
     type: 'multiple-choice',
+    guideAnchor: 'serve',
     text: '雙打中，接球方的隊友（非接球員）在比賽開始前可以站在哪裡？',
     options: [
       '己方一側的任何位置（場內場外皆可）',
@@ -218,6 +239,7 @@ export const QUESTION_BANK: readonly Question[] = [
   {
     id: 'foul-05',
     type: 'true-false',
+    guideAnchor: 'kitchen',
     text: '球員的腳踩進非截擊區，不論是否截擊都算犯規。',
     correct: false,
     explanation:
@@ -227,6 +249,7 @@ export const QUESTION_BANK: readonly Question[] = [
   {
     id: 'equip-01',
     type: 'multiple-choice',
+    guideAnchor: 'materials',
     text: '與玻璃纖維球拍相比，碳纖維球拍的特性是？',
     options: [
       '更硬、觸感更有控制感',
@@ -241,6 +264,7 @@ export const QUESTION_BANK: readonly Question[] = [
   {
     id: 'equip-02',
     type: 'true-false',
+    guideAnchor: 'starter',
     text: '匹克球是中空且帶有孔洞的塑膠球。',
     correct: true,
     explanation:
@@ -249,6 +273,7 @@ export const QUESTION_BANK: readonly Question[] = [
   {
     id: 'equip-03',
     type: 'multiple-choice',
+    guideAnchor: 'specs',
     text: '依 USA Pickleball 規定，球拍的長度加上寬度總和上限是？',
     options: [
       '60.96 公分（24 英吋）',
@@ -263,6 +288,7 @@ export const QUESTION_BANK: readonly Question[] = [
   {
     id: 'equip-04',
     type: 'true-false',
+    guideAnchor: 'starter',
     text: '室外球的孔洞比室內球更小、數量更多，以增加抗風性。',
     correct: true,
     explanation:
@@ -272,6 +298,7 @@ export const QUESTION_BANK: readonly Question[] = [
   {
     id: 'two-bounce-01',
     type: 'true-false',
+    guideAnchor: 'fouls',
     text: '發球後，接球方必須讓球先落地再擊球，不可直接截擊。',
     correct: true,
     explanation:
@@ -280,6 +307,7 @@ export const QUESTION_BANK: readonly Question[] = [
   {
     id: 'two-bounce-02',
     type: 'true-false',
+    guideAnchor: 'fouls',
     text: '兩跳規則只約束接球方，發球方在接到回球時可以直接截擊。',
     correct: false,
     explanation:
@@ -288,6 +316,7 @@ export const QUESTION_BANK: readonly Question[] = [
   {
     id: 'two-bounce-03',
     type: 'multiple-choice',
+    guideAnchor: 'fouls',
     text: '兩跳規則（Two-Bounce Rule）的正確說明是？',
     options: [
       '發球後，接球方與發球方各須讓球落地一次，之後才可截擊',

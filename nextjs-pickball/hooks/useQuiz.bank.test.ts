@@ -11,6 +11,7 @@ function buildFixtureBank(): readonly Question[] {
 		bank.push({
 			id: `fixture-${String(i).padStart(2, "0")}`,
 			type: "multiple-choice",
+			guideAnchor: "court",
 			text: `fixture multiple choice ${i}`,
 			options: ["a", "b", "c", "d"],
 			correctIndex: i % 4,
@@ -21,6 +22,7 @@ function buildFixtureBank(): readonly Question[] {
 		bank.push({
 			id: `fixture-${String(i).padStart(2, "0")}`,
 			type: "true-false",
+			guideAnchor: "court",
 			text: `fixture true false ${i}`,
 			correct: i % 2 === 0,
 			explanation: `fixture explanation ${i}`,
