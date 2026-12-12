@@ -7,7 +7,7 @@ import { createInitialState } from "@pickball/core/scoreboard/reducer";
 import type { ScoreboardState } from "@pickball/core/scoreboard/types";
 import { describe, expect, it } from "vitest";
 import { getDb } from "../src/db/client";
-import { matchmakerPlayers, scoreboardCurrent } from "../src/db/schema";
+import { matchmakerLiveShares, matchmakerPlayers, scoreboardCurrent } from "../src/db/schema";
 import app from "../src/index";
 import {
 	makeHistoryEntry,
@@ -26,7 +26,7 @@ const origin = "http://localhost:3005";
 const NOW = new Date(1_700_000_000_000);
 
 // 不要求預期帳號的路由；其餘路由一律視為使用者資料路由（新增端點時漏掛守衛會在這裡現形）
-const NON_USER_DATA_PATHS = new Set(["/api/health", "/api/cookie-check", "/api/auth/*", "/api/me", "/api/session"]);
+const NON_USER_DATA_PATHS = new Set(["/api/health", "/api/cookie-check", "/api/auth/*", "/api/me", "/api/session", "/api/live-board"]);
 
 interface Sample {
 	method: string;
@@ -110,6 +110,10 @@ const SAMPLES: Record<string, Sample> = {
 		body: { players: [makePlayer("append-1", { name: "附加甲" })], history: [] },
 	},
 	"POST /api/matchmaker/new-session": { method: "POST", path: "/api/matchmaker/new-session" },
+	// 分享端點的樣本以 B 預先有一列分享為前提：GET 會回時間、POST 會換雜湊、DELETE 會刪列
+	"GET /api/matchmaker/live-share": { method: "GET", path: "/api/matchmaker/live-share" },
+	"POST /api/matchmaker/live-share": { method: "POST", path: "/api/matchmaker/live-share" },
+	"DELETE /api/matchmaker/live-share": { method: "DELETE", path: "/api/matchmaker/live-share" },
 	// reset 會清空整個使用者的資料，排在最後：守衛被整條拿掉時，前面的 PUT／score 快照斷言才能先獨立轉紅
 	"POST /api/matchmaker/reset": { method: "POST", path: "/api/matchmaker/reset" },
 };
@@ -163,6 +167,15 @@ async function setupAccounts(): Promise<Accounts> {
 		await seedRound(userId, makeRound([makeMatch("m1")]));
 		await seedSlot(userId, makeSlot("m1", us));
 		await seedHistory(userId, makeHistoryEntry("h0"));
+		// 到期時間以實際現在為基準：已過期的分享在 GET 只會回 null，守衛被放行時看不出差異
+		await db.insert(matchmakerLiveShares).values({
+			userId,
+			tokenHash: `guard-token-hash-${userId}`,
+			version: 1,
+			createdAt: NOW,
+			expiresAt: new Date(Date.now() + 12 * 60 * 60 * 1000),
+			updatedAt: NOW,
+		});
 	}
 	return { cookieA, cookieB, idA, idB };
 }
@@ -243,7 +256,7 @@ describe("使用者資料請求的預期帳號守衛", () => {
 		const enumerated = listUserDataRouteKeys();
 
 		expect(enumerated).toEqual(Object.keys(SAMPLES).sort());
-		expect(enumerated).toHaveLength(17);
+		expect(enumerated).toHaveLength(20);
 		for (const [routeKey, sample] of Object.entries(SAMPLES)) {
 			expect(routeKey.startsWith(`${sample.method} `), `${routeKey} 的樣本方法`).toBe(true);
 		}
