@@ -16,8 +16,8 @@
 | 項目 | 值 |
 |---|---|
 | 開工 | **已開工**：使用者 2026-12-10 以 /goal 明示「幫我按照這份runbook 一路做到完」，依序 P1 → P7，一次只開一個 |
-| 已完成 | P1 `spec-purpose-backfill`（2026-12-10，`3ce367f0`；依使用者裁決直接編輯 Purpose 段落，未開 change）；**P0 `windows-test-compat`**（2026-12-10，合併 `d0f1d88e`、封存 `13189b6e`）；**P2 `scoreboard-wake-lock`**（2026-12-12，合併 `9241c624`，封存 commit 見下方 P2 各棒紀錄；tasks 6.10 真機驗收待使用者）；**P3 `quiz-review-links`**（2026-12-12，合併 `a8c7019c`、封存 `40878912`） |
-| 進行中 | P4～P7 四個 change 皆已 propose 並在 `main`（都是 0 task）。**下一步：P4 `preflight-script` 的 apply**，之後依序 P5 → P6 → P7 |
+| 已完成 | P1 `spec-purpose-backfill`（2026-12-10，`3ce367f0`；依使用者裁決直接編輯 Purpose 段落，未開 change）；**P0 `windows-test-compat`**（2026-12-10，合併 `d0f1d88e`、封存 `13189b6e`）；**P2 `scoreboard-wake-lock`**（2026-12-12，合併 `9241c624`，封存 commit 見下方 P2 各棒紀錄；tasks 6.10 真機驗收待使用者）；**P3 `quiz-review-links`**（2026-12-12，合併 `a8c7019c`、封存 `40878912`）；**P4 `preflight-script`**（2026-12-12，合併 `76c619f8`） |
+| 進行中 | P5～P7 三個 change 皆已 propose 並在 `main`（都是 0 task）。**下一步：P5 `session-rest-baseline` 的 apply**，之後依序 P6 → P7 |
 | 裁決 | **D1～D6 已全數裁決（2026-12-10）：使用者原話「都照你建議」**，六項皆採 coordinator 建議欄，定案內容見「使用者裁決（D1～D6）」。P1～P7 已無裁決阻擋 |
 | `main` | 比 `origin/main`（`8cbb4228`）多的 commit 全程未 push（GitHub 的 `main` 是本機 `main` 的祖先，push 會是 fast-forward）；2026-12-12 起在 Linux 雲端容器上繼續，origin 已設為 `ketyykes/hono-nextjs-pickball` |
 | push | 沿用前批：全程不 push，停在 push 前交給使用者 |
@@ -133,6 +133,10 @@ mobile-safari 180／13／5、user-data 53／0／0、recording 12／0／0、i18n 
 - **不做**：不加 git hook、不加 CI（「不使用 CI」是既定決策）。
 - **delta spec**：`dev-workflow`「部署前品質門檻」MODIFIED 或 ADDED 一條；README 清單補一行說明腳本與手動步驟的對應，**手動清單保留**（腳本是輔助，不是取代）。
 - **TDD**：腳本的步驟編排（順序、fail-fast、摘要）抽成可測的純函式走真紅燈；實際 spawn 的部分標為手動驗收。
+- **apply／合併（2026-12-12，Linux 雲端容器）**：巢狀 leader 無 Agent 工具，coordinator 兼 leader 直派 Implementer（sonnet）／Stage 1（sonnet）／Stage 2、Final（opus），effort high。真紅燈 3 組＋Stage 2 後修正的 2 項；Stage 1 PASS、Stage 2 CHANGES_REQUESTED（2 必須修：SIGTERM／SIGHUP 收尾、第二次 Ctrl+C 孤兒程序，皆修正）、Final 程式 APPROVED。與 design 的差異集中記於 design「apply 偏離紀錄」。**偏離**：Stage 1／2 不逐組、改 A～E 實作完成後一次審查。
+- **gate**：`node scripts/preflight.mjs --full`：第 1～5 步通過，第 6 步 E2E 1123 passed／42 skipped／5 failed（皆既有測試，負載或 404 後遺症），單 worker 重跑全過；第 7 步因 fail-fast 未執行，改以 `runPreviewStep` 單獨驗證（`/`、`/en` 皆 200 且標題相符、無殘留程序）。
+- **合併與封存**：`--no-ff` 合併 `76c619f8`；封存 `+ 5`；`validate --specs --strict` 0 ERROR／150 WARNING，`dev-workflow` 39／109、無重複。無新增翻譯用語。
+- 後續候選：「以 130 結束」經 `pnpm preflight` 包裝時外層為 0（pnpm 行為）；POSIX 上 Ctrl+Z／Ctrl+\ 對步驟子程序無作用；`runSteps` 對 `now`／回呼拋錯不捕捉。分支 `change/preflight-script` 保留在本機，尚未 push。
 
 ### P5 `session-rest-baseline`（D1）
 
@@ -241,7 +245,7 @@ mobile-safari 180／13／5、user-data 53／0／0、recording 12／0／0、i18n 
 - 預估：前端＋5 檔／＋17 it；E2E ＋2 檔／＋3 test（`--list` ＋11）；既有測試只改 `hooks/useQuiz.bank.test.ts`（測試題庫補必填欄位）。新增文案 5 個 key，新增翻譯用語 4 組（合併時追加到術語表）。
 - 未決風險：錨點標題是否被 navbar＋目錄列遮住只能估算，以 E2E 驗收；gate 若失敗停下回報。
 
-### P4 `preflight-script`（propose 完成，待 P0～P3 後 apply）
+### P4 `preflight-script`（2026-12-12 完成）
 
 - 2026-12-10 由 opus agent（effort high）propose，coordinator 抽查 delta spec 後 commit。delta 只動 `dev-workflow`，ADDED 5 條 Requirement／23 個 Scenario，無 MODIFIED。
 - 設計：root `scripts/preflight.mjs`（進入點）、`preflight-process.mjs`（spawn、fetch、依 PID 收掉 process tree）、`preflight-lib.mjs`（純邏輯）；選項只有 `--full` 與 `--help`；結束碼 0／1／2／130。純邏輯以 Node 內建 `node:test` 測試（3 檔 19 個 it），新增 root script `test:scripts`，不串進 `pnpm test`、不新增相依。有一個 it 會讀 README 與腳本步驟逐字比對。

@@ -152,7 +152,7 @@ Depends on: §6
   - 第 6 步失敗時：先判斷是產品錯誤、負載，還是 Windows 特有；疑似負載者依教訓 26 隔離重跑失敗段，並以同負載對照 `main`（`git worktree add <repo 外暫存目錄> main`，只供對照，用完 `git worktree remove`）。本 change 不動產品程式，E2E 失敗原則上與本 change 無關，但仍須查明後才可合併。
   - 第 7 步的實際耗時若接近 15 分鐘上限，記錄並回報是否調整（design Risks）。README 新增行與 `CLAUDE.md` 列中關於 `--full` 的描述與實跑不符時，合併前修正文件。
 - [x] 7.5 verify（coordinator）：`/opsx:verify` 的 critical／warning／suggestion 全部處理後才封存。最多四輪；critical 依前批裁決可再多兩輪。各輪數字記入本 task，處置記入 design「Verify 處置紀錄」。
-- [ ] 7.6 合併封存（coordinator）：
+- [x] 7.6 合併封存（coordinator）：
   - `--no-ff` 合併後 archive。
   - 封存後 `DO_NOT_TRACK=1 openspec validate --specs --strict` 為 0 ERROR，WARNING 不多於封存前。
   - `openspec/specs/dev-workflow/spec.md` 以 root `CLAUDE.md` 的 python 計數法回報「無重複」，Requirement 數為封存前加 5。
@@ -174,3 +174,5 @@ Depends on: §6
   - 5 個失敗皆為既有測試、與本 change 無關：firefox `quiz.spec.ts:49`、webkit `route-view-transition.spec.ts:49`、webkit `scoreboard.spec.ts:25`、mobile-safari `navbar-account-entry.spec.ts:116`、i18n `routing.spec.ts:165`（404 頁，失敗訊息含 `ERR_CONTENT_LENGTH_MISMATCH`／chunk 載入失敗）。清 `.next` 後以 `--workers=1` 逐 project 重跑 5 個全數通過；未以同負載對照 `main`（照實註記）。本 change 不動產品程式與 E2E，無任何新增測試。
   - 第 7 步：因第 6 步失敗而未由 `--full` 帶出，改以同一個 `runPreviewStep`（與進入點相同的 titles 與參數）單獨執行：印出 `preview PID 4003`、`Ready on http://localhost:8787`，`/` 與 `/en` 皆 200 且標題相符，結束碼 0；結束後 :3005／:8787／:8788 無 listener、`/home/user/repo` 底下無殘留程序（依 PID 與 `lsof`、`ps` 檢查）。**偏離**：「`--full` 帶出第 7 步」本身未能一次跑完，原因是第 6 步的既有測試在負載下失敗（與 P3 gate 同類），不是 preflight 的缺陷；fail-fast 與摘要行為由此次實跑確認（摘要正確列出第 7 步「未執行」、結束碼 1）。
   - 實作期間另有一次疏失需揭露：我在 gate 前遺留了一組自己啟動的 `wrangler dev`（PID 769，ppid=1），Final 審查發現後已依 PGID 清除。
+
+  **7.6 紀錄**：`--no-ff` 合併 `76c619f8`；`openspec archive` 為 `+ 5, ~ 0, - 0`；封存後 `validate --specs --strict` 0 ERROR／150 WARNING（與封存前相同）；`dev-workflow` Requirement 34 → 39、Scenario 86 → 109、無重複。本 change 無新增翻譯用語，術語表未追加。runbook「整批完成判準」第 5 點已於 propose 時更正為兩行 script，不需再改。
