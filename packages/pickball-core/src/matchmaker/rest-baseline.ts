@@ -9,6 +9,7 @@ import type { Player } from "./types";
  * 其他出場中參賽者休息次數的最小值；沒有時為 null。
  * 排除本人是因為本人的值正是要被決定的對象；排除暫停出場者是因為他們的次數不會增加，
  * 不能代表目前輪轉的位置。
+ * 前提：restCount 為非負整數（PlayerSchema 已保證）；不對 NaN 等非法值做額外處理。
  */
 export function restBaseline(players: readonly Player[], selfId: string): number | null {
 	let baseline: number | null = null;

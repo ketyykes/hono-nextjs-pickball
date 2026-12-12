@@ -337,3 +337,16 @@ E2E（§8）在實作期間只撰寫、不執行。文件（§9）不適用 TDD�
 - ③ `rest-baseline.ts`、`NewSessionDialog.tsx` 皆不存在。
 - ④ `openspec validate session-rest-baseline --strict` valid。
 - 環境差異：Linux 容器，artifact 內 Windows 路徑、`netstat`／PowerShell 讀成 `lsof`／`ps`；巢狀 leader 無 Agent 工具，coordinator 兼 leader 直派 Implementer（sonnet）／Stage 1（sonnet）／Stage 2、Final（opus），皆 effort high；C 組 RED 以 `hono-test-writer` agent type。
+
+## apply 偏離紀錄
+
+- **審查合併**：A～G 七組以一次 Stage 1（sonnet）與一次 Stage 2（opus）合併審查，未逐組審查；Stage 1 PASS，Stage 2 CHANGES_REQUESTED（1 項必須修）。
+- **5.1 紅燈型態**：佇列測試的紅燈有一項是 `flush` 遇未知命令種類的無限迴圈（vitest 卡住），另一項為 `startRemoteNewSession is not a function` 乾淨失敗；兩者都是「功能尚未實作」的真紅燈。
+- **`notReady()` 守衛**：雲端 `startNewSession` 以 `notReady()` 擋下（比「佇列為 null 才 no-op」嚴格），無專屬測試。
+- **頁面測試計時**：頁面測試用 20 分鐘而非 delta 寫的 12 分鐘（核心 schema 只接受 10／15／20）；delta 的「12 分鐘」為筆誤，不影響行為。
+- **Stage 2 必須修（已修）**：雲端開新球聚送出到成功之間，`generateRound` 以歸零名單選人（真紅燈：`useRemoteRoundStore.new-session.test.tsx` 最末一個 it）；同時 `flush` 對未知命令種類改為型別 `never` 窮盡檢查並於執行期丟棄，避免 `splice(0, 0)` 無限迴圈；`onConfirmed` 註解更正。
+- **已知限制（接受）**：
+  - 開新球聚等待回應期間新增或恢復出場的參賽者，基準仍讀未歸零名單；新增者的 PUT 若比 new-session 晚到，會帶舊基準。機率低，列入 Risks。
+  - 雲端開新球聚被 `rejected`（例如舊後端 404，見 D9）後，畫面維持預測的「沒有回合」直到下一次重載；與既有 transform 命令相同的模式，非本 change 引入。
+  - `NewSessionDialog` 的 trigger 停用時 `aria-describedby` 無法經鍵盤聚焦朗讀；說明文字本身可見。
+  - E2E 雲端同步點以「休息次數總和大於種入值」判定，未實跑，留待 gate 觀察。
