@@ -178,7 +178,7 @@ export async function runPreviewStep({
     env: process.env,
   });
   onSpawn?.(child);
-  console.log(`preview PID ${child.pid}`);
+  if (child.pid !== undefined) console.log(`preview PID ${child.pid}`);
 
   /** @type {string | null} */
   let readyUrl = null;
@@ -219,8 +219,10 @@ export async function runPreviewStep({
   const exited = new Promise((resolve) => {
     child.once("exit", (code) => resolve({ kind: "exit", code }));
   });
-  child.once("error", (error) => {
-    failure ??= `無法啟動 preview：${error.message}`;
+  // 啟動失敗（例如 cwd 不存在）不會有 exit 事件，必須自己加入 race，否則要等到就緒逾時才失敗。
+  /** @type {Promise<{ kind: "error", message: string }>} */
+  const spawnFailed = new Promise((resolve) => {
+    child.on("error", (error) => resolve({ kind: "error", message: error.message }));
   });
   const aborted = new Promise((resolve) => {
     if (signal?.aborted) resolve(undefined);
@@ -235,6 +237,7 @@ export async function runPreviewStep({
     const outcome = await Promise.race([
       ready.then(() => "ready"),
       exited.then((exit) => exit),
+      spawnFailed.then((error) => error),
       aborted.then(() => "aborted"),
       timedOut.then(() => "timeout"),
     ]);
@@ -243,9 +246,11 @@ export async function runPreviewStep({
     if (outcome === "aborted") {
       interrupted = true;
     } else if (outcome === "timeout") {
-      failure = `等待 ${Math.round(readyTimeoutMs / 60_000)} 分鐘仍未在輸出中找到 Ready on`;
+      failure ??= `等待 ${Math.round(readyTimeoutMs / 60_000)} 分鐘仍未在輸出中找到 Ready on`;
+    } else if (typeof outcome === "object" && outcome.kind === "error") {
+      failure ??= `無法啟動 preview：${outcome.message}`;
     } else if (typeof outcome === "object") {
-      failure = `preview 在就緒前結束（結束碼 ${outcome.code}），未在輸出中找到 Ready on`;
+      failure ??= `preview 在就緒前結束（結束碼 ${outcome.code}），未在輸出中找到 Ready on`;
     } else if (readyUrl !== null) {
       console.log(`\npreview 就緒：${readyUrl}`);
       for (const { path, title } of titles) {
