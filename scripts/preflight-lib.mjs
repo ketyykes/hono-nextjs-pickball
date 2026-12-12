@@ -262,3 +262,54 @@ export function formatSummary({ results, totalMs }) {
   lines.push(`總耗時 ${formatDuration(totalMs)}`);
   return lines.join("\n");
 }
+
+/** wrangler 的輸出帶色碼，不先去除的話網址前後會夾雜控制字元。 */
+const ANSI_PATTERN = /\u001b\[[0-9;]*[A-Za-z]/g;
+
+/**
+ * 網址只取自自己啟動的 preview 程序的輸出，不猜埠號；
+ * 埠被別的專案佔用時，wrangler 會改用其他埠並印在這一行。
+ *
+ * @param {string} text
+ * @returns {string | null}
+ */
+export function parseReadyUrl(text) {
+  const plain = text.replace(ANSI_PATTERN, "");
+  const match = /Ready on (https?:\/\/\S+)/.exec(plain);
+  return match ? match[1] : null;
+}
+
+/**
+ * 依 React 輸出文字節點的跳脫規則處理，才能比對進了 HTML 的標題。
+ *
+ * @param {string} text
+ * @returns {string}
+ */
+function escapeHtml(text) {
+  return text
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#x27;");
+}
+
+/**
+ * 只看 200 不夠：埠被別的專案佔用時照樣回 200，所以還要確認本文含本專案的標題。
+ * 狀態碼不跟隨轉址，3xx 一律算失敗。
+ *
+ * @param {{ path: string, status: number, body: string, expectedTitle: string }} response
+ * @returns {{ ok: true } | { ok: false, reason: string }}
+ */
+export function checkPreviewResponse({ path, status, body, expectedTitle }) {
+  if (status !== 200) {
+    return { ok: false, reason: `${path} 回應 ${status}，預期 200` };
+  }
+  if (!body.includes(escapeHtml(expectedTitle))) {
+    return {
+      ok: false,
+      reason: `${path} 的回應不含本專案標題，可能打到別的服務`,
+    };
+  }
+  return { ok: true };
+}
