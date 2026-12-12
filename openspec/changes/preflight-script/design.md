@@ -335,3 +335,7 @@ root `CLAUDE.md`「部署前檢查」的描述（lint → tsc → 前端 unit �
 - **(h) `usageText()`** 的結束碼說明補 143、129。
 - **Verify／Final 後不處理的項目**：`runSteps` 對 `now`／`onStepStart`／`onStepEnd` 拋錯不捕捉（`performance.now` 實際不會拋錯，風險低）；`formatDuration` 一分鐘以上取整數秒（捨去）與未滿一分鐘四捨五入的差異（spec 未規範）；第二次 SIGINT 的 `stopProcessTree` 未放入 `stops`（`sleep` 計時器會撐到輪詢結束，不會殘留）。
 - **已知限制（記入風險）**：① 經 `pnpm preflight` 執行並按 Ctrl+C 時，外層 pnpm 10.17 會讓 `echo $?` 為 0，「以 130 結束」只有 `node scripts/preflight.mjs` 直接執行才看得到；② POSIX 上 Ctrl+Z、Ctrl+\ 只送到 preflight，步驟子程序（已自成 session）收不到，Ctrl+\ 會讓 preflight 直接死掉並留下孤兒；③ 外部以 SIGKILL 殺 preflight 所在 group 時，步驟 process tree 不會一起被殺，需依印出的 PID 以 `kill -- -<pid>` 清除；④ 在 Linux 容器上以 coordinator 的 Bash 工具跑 `--full` 須用背景執行並直接呼叫 `node scripts/preflight.mjs --full`，工具逾時時以 `kill -TERM` 而非 SIGKILL。
+
+### Verify 處置紀錄
+
+- **第 1 輪（2026-12-12，`--full` gate 前）**：CRITICAL 0／WARNING 0／SUGGESTION 3。tasks 7.4～7.6 為 gate、verify、封存（本就待做）；delta 五條 ADDED 皆有實作與測試，純邏輯 Scenario 由 19 個 it 覆蓋，進入點 Scenario 由 5.1／5.2／7.1 指令驗收；「完整模式結束後不留下 preview 程序」待 7.4 實跑。SUGGESTION：① design D1／D5／D6／D7／D8 與實作的差異已集中記於「apply 偏離紀錄」，不逐段改寫原文；② 「以 130 結束」經 `pnpm preflight` 包裝時外層為 0，記為已知限制；③ 第 10 項不處理（見偏離紀錄）。均不處理。
