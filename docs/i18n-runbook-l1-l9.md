@@ -900,6 +900,10 @@ change/<change-id> 分支上，依 /opsx:apply 流程與該 change 的 execution
 | 中文 | 英文 | 備註 |
 |---|---|---|
 | 計分方式（句中受詞） | scoring method | 避免與句首 Scoring has started 重複；設定名稱仍為 Scoring（C2） |
+| 答錯的題目、錯題 | missed question(s) | 測驗結果頁；不用 wrong answers（指答案而非題目）、不用 mistakes（來源 change `quiz-review-links`） |
+| 只重考錯題 | Retry missed questions | 結果頁按鈕；與既有「再試一次＝Try again」區隔，不含 try again 字樣（來源 change `quiz-review-links`） |
+| 看規則（測驗結果頁連到指南段落） | Read in the guide | 部分題目連到器材段落，不一定是「rule」，所以英文以 guide 表達目的地（來源 change `quiz-review-links`） |
+| 你的答案／正確答案 | Your answer／Correct answer | 標籤，結尾冒號比照 Explanation:（來源 change `quiz-review-links`） |
 
 **Kitchen 全稱規則（術語整合裁定，補充既有「首次出現寫全稱」）**：「首次」以**使用者可能直接進入的閱讀單位**計——
 指南首頁與互動體驗各為一頁、測驗為每一題、實力分級說明（`skillLevelsEn`，可經 `/#levels` 錨點直接抵達）為一個單位。
