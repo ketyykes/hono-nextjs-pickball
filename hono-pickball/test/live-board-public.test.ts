@@ -3,7 +3,7 @@ import { LIVE_BOARD_UNAVAILABLE, LiveBoardResponseSchema, LiveShareCreateRespons
 import { projectLiveBoard } from "@pickball/core/matchmaker/live-board";
 import type { Round } from "@pickball/core/matchmaker/round-types";
 import type { Player } from "@pickball/core/matchmaker/types";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import app from "../src/index";
 import { getDb } from "../src/db/client";
 import { matchmakerPlayers } from "../src/db/schema";
@@ -308,6 +308,60 @@ describe("POST /api/live-board 公開看板端點", () => {
 			["成功", success],
 			["失敗", missing],
 		] as const) {
+			expect(res.headers.get("Cache-Control"), label).toBe("no-store");
+			expect(res.headers.get("X-Robots-Tag"), label).toBe("noindex");
+			expect(res.headers.get("Referrer-Policy"), label).toBe("no-referrer");
+		}
+	});
+
+	// regression guard：onError 與統一 404 的標頭、不洩漏分享碼的行為在實作時就已成立
+	it("名單資料列損壞時回 500，仍帶三個標頭，回應與 log 都不含分享碼", async () => {
+		const email = "live-public-corrupt@example.com";
+		const cookie = await seedAndSignIn(email);
+		const userId = await userIdOf(email);
+		const share = await createShareToken(cookie);
+		await env.DB.prepare(
+			"INSERT INTO matchmaker_players (user_id, id, data, sort_order, version, updated_at) VALUES (?, ?, ?, 0, 1, ?)",
+		)
+			.bind(userId, "corrupt-1", JSON.stringify({ id: "corrupt-1", name: 123 }), Date.now())
+			.run();
+		const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+
+		try {
+			const res = await postToken(share.token);
+
+			expect(res.status).toBe(500);
+			const text = await res.text();
+			expect(text).not.toContain(share.token);
+			expect(res.headers.get("Cache-Control")).toBe("no-store");
+			expect(res.headers.get("X-Robots-Tag")).toBe("noindex");
+			expect(res.headers.get("Referrer-Policy")).toBe("no-referrer");
+			expect(errorSpy).toHaveBeenCalled();
+			const logged = errorSpy.mock.calls.map((args) => args.map((arg) => String(arg)).join(" ")).join("\n");
+			expect(logged).not.toContain(share.token);
+		} finally {
+			errorSpy.mockRestore();
+		}
+	});
+
+	// regression guard：bodyLimit 與 auth 停用兩條 404 路徑在實作時就已帶標頭
+	it("body 超過上限與 auth 停用的 404 同樣帶三個標頭", async () => {
+		const tooLarge = await postPublic(JSON.stringify({ token: UNKNOWN_TOKEN, padding: "x".repeat(2048) }));
+		const disabled = await app.request(
+			"/api/live-board",
+			{
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ token: UNKNOWN_TOKEN }),
+			},
+			{ ...env, ENVIRONMENT: undefined, DB: undefined },
+		);
+
+		for (const [label, res] of [
+			["body 超過上限", tooLarge],
+			["auth 停用", disabled],
+		] as const) {
+			expect(res.status, label).toBe(404);
 			expect(res.headers.get("Cache-Control"), label).toBe("no-store");
 			expect(res.headers.get("X-Robots-Tag"), label).toBe("noindex");
 			expect(res.headers.get("Referrer-Policy"), label).toBe("no-referrer");
