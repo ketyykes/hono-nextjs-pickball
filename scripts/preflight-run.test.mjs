@@ -161,6 +161,8 @@ describe("formatDuration", () => {
     assert.equal(formatDuration(0), "0.0s");
     assert.equal(formatDuration(12_340), "12.3s");
     assert.equal(formatDuration(59_949), "59.9s");
+    assert.equal(formatDuration(59_950), "1m 00s");
+    assert.equal(formatDuration(59_999), "1m 00s");
     assert.equal(formatDuration(60_000), "1m 00s");
     assert.equal(formatDuration(245_000), "4m 05s");
   });
