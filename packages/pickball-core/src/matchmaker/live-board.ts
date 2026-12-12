@@ -32,7 +32,8 @@ function buildPlayerTable(players: readonly Player[], round: Round | null): {
 	readonly table: LiveBoardPlayer[];
 	readonly indexById: ReadonlyMap<string, number>;
 } {
-	const referenced = new Set(round === null ? [] : roundPlayerIds(round));
+	const roundIds = round === null ? [] : roundPlayerIds(round);
+	const referenced = new Set(roundIds);
 	const table: LiveBoardPlayer[] = [];
 	const indexById = new Map<string, number>();
 
@@ -45,12 +46,10 @@ function buildPlayerTable(players: readonly Player[], round: Round | null): {
 		}
 	}
 
-	if (round !== null) {
-		for (const id of roundPlayerIds(round)) {
-			if (!rosterIds.has(id) && !indexById.has(id)) {
-				indexById.set(id, table.length);
-				table.push(LEFT_ROSTER_PLAYER);
-			}
+	for (const id of roundIds) {
+		if (!rosterIds.has(id) && !indexById.has(id)) {
+			indexById.set(id, table.length);
+			table.push(LEFT_ROSTER_PLAYER);
 		}
 	}
 
