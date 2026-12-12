@@ -198,3 +198,17 @@ export const syncVersionFloors = sqliteTable("sync_version_floors", {
   version: integer("version").notNull(),
   updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
 });
+
+// 看板分享：每位使用者一列，重新建立即以 upsert 取代舊雜湊，舊分享碼立刻失效。
+// 只存分享碼的 SHA-256 雜湊，明文分享碼只在建立當下回給主持人一次；token_hash unique 供公開端點查詢。
+// version 只為符合使用者資料表慣例，不做樂觀鎖。
+export const matchmakerLiveShares = sqliteTable("matchmaker_live_shares", {
+  userId: text("user_id")
+    .primaryKey()
+    .references(() => user.id, { onDelete: "cascade" }),
+  tokenHash: text("token_hash").notNull().unique(),
+  version: integer("version").notNull(),
+  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
+  expiresAt: integer("expires_at", { mode: "timestamp_ms" }).notNull(),
+  updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
+});
