@@ -1,6 +1,6 @@
 import { RoundSchema, type Round } from "@pickball/core/matchmaker/round-types";
 import { PlayerSchema, type Player } from "@pickball/core/matchmaker/types";
-import { asc, eq, sql } from "drizzle-orm";
+import { asc, sql } from "drizzle-orm";
 import type { Db } from "../db/client";
 import { matchmakerLiveShares, matchmakerPlayers, matchmakerRound } from "../db/schema";
 
