@@ -261,8 +261,8 @@ Depends on: §8、§9
 
 - [ ] 10.1 驗收（指令）：`pnpm -r exec tsc --noEmit`、核心與後端 `typecheck` 皆 exit 0；`pnpm lint` 的 errors／warnings 與 1.1 相同。
 - [ ] 10.2 驗收（指令）：`pnpm test` 三個 workspace 全綠，數量與 1.1 相比：
-  - 前端檔數 **+9**、測試數 **+18**。
-  - 後端檔數 **+1**、測試數 **+4**。
+  - 前端檔數 **+9**、測試數 **+19**（Stage 2 修正追加 1 it）。
+  - 後端檔數 **+1**、測試數 **+6**（含 verify 補的 2 個授權 regression guard）。
   - 核心檔數 **+2**、測試數 **+7**。
 - [ ] 10.3 驗收（指令）：test-plan「指令驗收」表逐列執行並記錄。
   - 排序零修改、設定與相依零修改。
@@ -307,9 +307,12 @@ Depends on: §8、§9
 - 3.1 紅燈：4 failed；另 2 個為 regression guard（「名單只有暫停出場者…為 0」「…本人休息次數較高則保留」，行為早已存在，非 TDD 紅燈）。
 - 4.1 紅燈：新檔 4 failed（404）；守衛檔 1 failed，另 5 個為 regression guard。
 - 5.1 紅燈：佇列測試的紅燈型態為 `flush` 遇未知命令種類無限迴圈（vitest 卡住）；`startRemoteNewSession is not a function` 為乾淨失敗。
-- 6.1／7.1 紅燈：元件測試模組不存在（0 it）、頁面測試 1 failed（`text.trigger` undefined）。
+- 6.1 紅燈：store 測試 `startNewSession is not a function` 失敗（本機與雲端）。
+- 7.1 紅燈：元件測試模組不存在（0 it）、頁面測試 1 failed（`text.trigger` undefined）。
 - 2.3／3.3／4.3／7.3 REFACTOR 標註 skipped（無壞味道）；5.3／6.3 有 `4efd5f21`（`adoptRemotePlayers`）。
 - Stage 2 後追加：`e44eec33`（紅燈：送達前產生本輪須以歸零名單）→ `811f2815`（修正＋`flush` 窮盡檢查）。
 - 審查：A～G 合併為一次 Stage 1（PASS）與一次 Stage 2（CHANGES_REQUESTED，1 項已修），Final（opus）APPROVED；偏離於 design「apply 偏離紀錄」。
 - Final 建議未處理者（記為已知限制）：待送開新球聚期間 `recompute`／`resetIncompleteMatches` 的預測仍用舊休息次數（僅畫面，送出資料正確）；確認後焦點落到 body（a11y）；新增 Scenario 對應補強測試的 delta 不在 apply 修改，行為已由 it 守住。
 - 8.1 E2E 檔僅 `--list` 驗證（1187 tests／59 files），實際執行留待 10.6 gate。
+- Stage 2 修正的 commit 前綴為 `fix:`（`811f2815`），不在原 commit 規範清單內，不改寫歷史。
+- verify 第 1 輪：0 CRITICAL、3 WARNING、3 SUGGESTION，全數處理：前端 it 數量更正為 +19；已知限制補進 design Risks；`POST /new-session` 補「未登入 401」「auth 停用 404」兩個 regression guard（行為早已存在，非 TDD 紅燈）；6.1 與 7.1 紅燈拆開記錄；測試中未使用的 PUT 路由移除並改為斷言送達前未送出 PUT；`fix:` 前綴註記如上。

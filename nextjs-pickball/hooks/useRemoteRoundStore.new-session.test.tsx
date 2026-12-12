@@ -206,7 +206,6 @@ describe("useRemoteRoundStore 的開新球聚", () => {
 		const { result } = await mountSynced(round, 4, [], players);
 
 		onDeferred("POST", NEW_SESSION_PATH);
-		on("PUT", ROUND_PATH, 200, {});
 		act(() => {
 			result.current.startNewSession();
 		});
@@ -220,5 +219,7 @@ describe("useRemoteRoundStore 的開新球聚", () => {
 		const passed = spy.mock.calls[0][0].players;
 		expect(passed).toHaveLength(5);
 		expect(passed.map((player) => player.restCount)).toEqual([0, 0, 0, 0, 0]);
+		// 開新球聚尚未送達，回合 PUT 不得先送出
+		expect(callsOf("PUT", ROUND_PATH)).toHaveLength(0);
 	});
 });

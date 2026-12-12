@@ -5,8 +5,9 @@ import { createInitialState } from "@pickball/core/scoreboard/reducer";
 import { describe, expect, it } from "vitest";
 import { getDb } from "../src/db/client";
 import { matchmakerPlayers, scoreboardCurrent } from "../src/db/schema";
-import "../src/index";
+import app from "../src/index";
 import {
+	appRequestInit,
 	makeHistoryEntry,
 	makeMatch,
 	makeRound,
@@ -187,5 +188,22 @@ describe("POST /api/matchmaker/new-session", () => {
 		expect([staleRound.status, staleSlot.status, stalePlayer.status]).toEqual([409, 409, 409]);
 		expect(rebuilt.status).toBe(200);
 		expect(((await rebuilt.json()) as Versioned<unknown>).version).toBeGreaterThan(roundVersion);
+	});
+
+	// 以下兩個為 regression guard：授權閘門由 sub-app 的 use("*") 共用，行為早已存在，非 TDD 紅燈
+	it("未登入呼叫開新球聚回 401", async () => {
+		const res = await request(undefined, "POST", "/new-session");
+
+		expect(res.status).toBe(401);
+		expect(await res.json()).toEqual({ error: "UNAUTHORIZED" });
+	});
+
+	it("auth 停用且無 DB binding 時開新球聚回 404", async () => {
+		const disabledEnv = { ...env, ENVIRONMENT: undefined, DB: undefined };
+		const endpoint = { method: "POST", path: "/new-session" };
+
+		const res = await app.request(`/api/matchmaker${endpoint.path}`, appRequestInit(undefined, endpoint), disabledEnv);
+
+		expect(res.status).toBe(404);
 	});
 });
