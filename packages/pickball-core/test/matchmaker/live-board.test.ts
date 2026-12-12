@@ -176,14 +176,17 @@ describe("projectLiveBoard", () => {
     const nameById = new Map(players.map((player) => [player.id, player.name]));
 
     expect(projectedRound.matches.map((match) => match.courtNumber)).toEqual(round.matches.map((match) => match.courtNumber));
+    // 索引依名單順序遞增排列（不沿用回合內依強度排序的先後），因此只比對姓名集合
     round.matches.forEach((match, matchIndex) => {
       match.teams.forEach((team, teamIndex) => {
         const indices = projectedRound.matches[matchIndex].teams[teamIndex];
-        expect(indices.map((index) => board.players[index].name)).toEqual(team.playerIds.map((id) => nameById.get(id)));
+        expect(indices.map((index) => board.players[index].name).sort()).toEqual(
+          team.playerIds.map((id) => nameById.get(id)).sort(),
+        );
       });
     });
-    expect(projectedRound.resting.map((index) => board.players[index].name)).toEqual(
-      round.restingPlayerIds.map((id) => nameById.get(id)),
+    expect(projectedRound.resting.map((index) => board.players[index].name).sort()).toEqual(
+      round.restingPlayerIds.map((id) => nameById.get(id)).sort(),
     );
     expect(projectedRound.resting).toHaveLength(1);
 
@@ -192,6 +195,41 @@ describe("projectLiveBoard", () => {
     const ids = new Set(players.map((player) => player.id));
     for (const text of strings) {
       expect(ids.has(text), text).toBe(false);
+    }
+  });
+
+  it("看板的休息名單與每隊成員依名單順序遞增，不隨強度排序或強度分數變動", () => {
+    const ascending = (values: readonly number[]) => values.every((value, i) => i === 0 || values[i - 1] < value);
+    const projectRoundOnly = (players: readonly Player[], round: Round) =>
+      projectLiveBoard({ players, round, expiresAt: EXPIRES_AT }).round!;
+
+    const players = makeRoster(9);
+    const round = buildTwoCourtRound(players);
+    const projected = projectRoundOnly(players, round);
+
+    // 每個回合內的 playerIds 顛倒排列（等同強度排序的先後不同），投影結果必須相同
+    const reversedRound: Round = {
+      ...round,
+      matches: round.matches.map((match) => ({
+        ...match,
+        teams: [
+          { ...match.teams[0], playerIds: match.teams[0].playerIds.slice().reverse() },
+          { ...match.teams[1], playerIds: match.teams[1].playerIds.slice().reverse() },
+        ],
+      })),
+      restingPlayerIds: round.restingPlayerIds.slice().reverse(),
+    };
+    expect(projectRoundOnly(players, reversedRound)).toEqual(projected);
+
+    // 強度分數顛倒的名單產生的回合，序號同樣遞增
+    const swappedPlayers = makeRoster(9, { ratings: RATINGS.slice(0, 9).reverse() });
+    const swappedProjected = projectRoundOnly(swappedPlayers, buildTwoCourtRound(swappedPlayers));
+    for (const result of [projected, swappedProjected]) {
+      expect(ascending(result.resting)).toBe(true);
+      for (const match of result.matches) {
+        expect(ascending(match.teams[0])).toBe(true);
+        expect(ascending(match.teams[1])).toBe(true);
+      }
     }
   });
 
