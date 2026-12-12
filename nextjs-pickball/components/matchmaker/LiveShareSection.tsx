@@ -93,6 +93,12 @@ export function LiveShareSection() {
 	// 只有最新一次操作的回應能更新畫面：關閉對話框或再次操作後，較早的回應直接丟棄
 	const requestSeq = useRef(0);
 
+	// 讓所有在途的回應失效，並回傳這次操作的序號
+	const beginRequest = useCallback((): number => {
+		requestSeq.current += 1;
+		return requestSeq.current;
+	}, []);
+
 	// 帳號以參數傳入（不讀 render 當下的值）：一次性操作取點擊當下的帳號，計時器取訂閱當下的帳號
 	const load = useCallback(async (loadUserId: string) => {
 		requestSeq.current += 1;
@@ -126,6 +132,17 @@ export function LiveShareSection() {
 		dispatch({ type: "view", view });
 	}, [refreshSession]);
 
+	// 帳號在對話框開啟期間改變（換帳號、登出後另一帳號登入）：前一帳號的連結與 QR 不得留在畫面上，
+	// 在途回應也作廢，改以新帳號重新讀取
+	const previousUserId = useRef(userId);
+	useEffect(() => {
+		if (previousUserId.current === userId) return;
+		previousUserId.current = userId;
+		beginRequest();
+		dispatch({ type: "view", view: { kind: "loading" } });
+		if (open && userId !== null) void load(userId);
+	}, [userId, open, load, beginRequest]);
+
 	// 計時器要讀到最新的畫面狀態，又不能讓每次狀態變動都重建計時器
 	const viewRef = useRef<View>(state.view);
 	useEffect(() => {
@@ -149,11 +166,6 @@ export function LiveShareSection() {
 	if (mode !== "remote" || userId === null) return null;
 	// 一次性操作取點擊當下的帳號，與其他雲端操作相同
 	const actingUserId = userId;
-
-	function beginRequest(): number {
-		requestSeq.current += 1;
-		return requestSeq.current;
-	}
 
 	// 建立與重新產生共用：伺服器端的 POST 本來就是「建立或取代」
 	async function create() {
