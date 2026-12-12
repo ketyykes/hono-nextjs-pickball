@@ -17,6 +17,15 @@ function stripTags(value: string): string {
 	return normalize(value.replace(/<\/?srOnly>/g, ""));
 }
 
+/**
+ * 連結名稱的比對器：happy-dom 計算可及名稱時，會在一般文字與 sr-only 的 span 之間補一個空白，
+ * 所以以「忽略空白」比對，不綁死該空白。
+ */
+function linkNameOf(value: string): (accessibleName: string) => boolean {
+	const expected = stripTags(value).replace(/\s+/g, "");
+	return (accessibleName) => accessibleName.replace(/\s+/g, "") === expected;
+}
+
 /** 斷言 haystack 依序含有 needles（各自可在任意位置，但先後順序固定）。 */
 function expectInOrder(haystack: string, needles: string[]) {
 	let from = 0;
@@ -122,7 +131,7 @@ describe("WrongAnswerReview", () => {
 			const links = within(item).getAllByRole("link");
 			expect(links).toHaveLength(1);
 			expect(normalize(links[0].textContent)).toBe(stripTags(zh.quiz.result.reviewRuleLink));
-			expect(within(item).getByRole("link", { name: stripTags(zh.quiz.result.reviewRuleLink) })).toBe(links[0]);
+			expect(within(item).getByRole("link", { name: linkNameOf(zh.quiz.result.reviewRuleLink) })).toBe(links[0]);
 			expect(links[0].getAttribute("href")).toBe(expectedHrefs[index]);
 			expect(links[0].getAttribute("target")).toBe("_blank");
 			expect(links[0].getAttribute("rel")).toBe("noopener noreferrer");
@@ -158,7 +167,7 @@ describe("WrongAnswerReview", () => {
 		]);
 
 		for (const item of items) {
-			expect(within(item).getByRole("link", { name: stripTags(en.quiz.result.reviewRuleLink) })).toBeTruthy();
+			expect(within(item).getByRole("link", { name: linkNameOf(en.quiz.result.reviewRuleLink) })).toBeTruthy();
 		}
 		expect(container.textContent).not.toMatch(CJK_PATTERN);
 	});

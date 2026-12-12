@@ -364,7 +364,11 @@
       "encouragementMedium": "Nice work! A few more tries and you'll have the rules down",
       "encouragementLow": "Keep at it. Go back and read the guide again!",
       "retry": "Try again",
-      "backToGuide": "Back to the guide"
+      "backToGuide": "Back to the guide",
+      "reviewHeading": "Questions you missed",
+      "yourAnswerLabel": "Your answer: ",
+      "correctAnswerLabel": "Correct answer: ",
+      "reviewRuleLink": "Read in the guide<srOnly> (opens in a new tab)</srOnly>"
     }
   },
   "navbar": {

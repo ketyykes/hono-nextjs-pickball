@@ -16,7 +16,7 @@ interface QuestionCardProps {
 	isLastQuestion: boolean;
 }
 
-function getDisplayOptions(q: ShuffledQuestion, trueFalseLabels: [string, string]): string[] {
+export function getDisplayOptions(q: ShuffledQuestion, trueFalseLabels: [string, string]): string[] {
 	if (q.type === "true-false") return trueFalseLabels;
 	return q.options;
 }
