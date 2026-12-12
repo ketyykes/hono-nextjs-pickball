@@ -13,10 +13,12 @@ import {
 import {
   runCommand,
   runPreviewStep,
+  signalProcessTree,
   stopProcessTree,
 } from "./preflight-process.mjs";
 
 const REPO_ROOT = fileURLToPath(new URL("..", import.meta.url));
+const SIGINT_DEBOUNCE_MS = 500;
 
 /**
  * 標題取自翻譯檔而不寫死在腳本裡，翻譯改了這裡才不會悄悄失準。
@@ -61,15 +63,22 @@ async function main() {
   let interrupted = false;
   const abortController = new AbortController();
 
-  // 第 1～6 步的子程序與本程序同屬一個終端機，會自己收到 Ctrl+C，所以第一次只標記並等它們結束；
-  // preview 是自己另開的 process group，收不到，要立即收尾。第二次才強制結束目前的 process tree。
+  // 所有子程序都自成 process group，不會自己收到終端機的 Ctrl+C，所以第一次由這裡轉送給目前的 group，
+  // 讓它自行收尾，並等目前步驟結束；preview 則是立即收尾。第二次才強制結束目前的 process tree。
+  // macOS 上 pnpm 會再轉送一次 SIGINT，使同一次按鍵在極短時間內收到兩次，
+  // 與第一次相隔不到去抖時間的視為同一次，否則「第一次只等待」就名存實亡。
+  let firstSigintAt = 0;
   process.on("SIGINT", () => {
+    const now = performance.now();
     if (!interrupted) {
       interrupted = true;
+      firstSigintAt = now;
       abortController.abort();
+      if (currentChild) signalProcessTree(currentChild, "SIGINT");
       console.log("\n收到 Ctrl+C，等待目前步驟結束（再按一次強制結束）…");
       return;
     }
+    if (now - firstSigintAt < SIGINT_DEBOUNCE_MS) return;
     if (currentChild) void stopProcessTree(currentChild);
   });
 

@@ -49,6 +49,9 @@ function waitForExit(child, ms) {
  * 執行一個步驟指令，輸出與輸入都直接繼承終端機，保有 TTY 色彩與進度。
  * 以 shell 執行與 README 逐字相同的指令字串：Windows 不帶 shell 無法直接執行 `pnpm.cmd`，
  * 且指令都是固定字面量，沒有任何外部字串拼進來。
+ * POSIX 上讓子程序自成 process group：強制結束時才能整組收掉，
+ * 而不是只結束最外層的 shell、讓底下的孫程序變孤兒。代價是它不再自動收到終端機的 Ctrl+C，
+ * 由呼叫端以 signalProcessTree 轉送。
  *
  * @param {string} command
  * @param {{ cwd?: string, onSpawn?: (child: import("node:child_process").ChildProcess) => void }} [options]
@@ -59,6 +62,7 @@ export function runCommand(command, { cwd = REPO_ROOT, onSpawn } = {}) {
     const child = spawn(command, {
       shell: true,
       cwd,
+      detached: process.platform !== "win32",
       stdio: "inherit",
       env: process.env,
     });
@@ -68,6 +72,23 @@ export function runCommand(command, { cwd = REPO_ROOT, onSpawn } = {}) {
       resolve({ ok: code === 0, exitCode: code, signal });
     });
   });
+}
+
+/**
+ * 把訊號轉送給子程序所在的 process group。子程序已不屬於終端機的前景 group，
+ * 收不到使用者按下的 Ctrl+C，只能由這裡代送。Windows 的子程序仍與本程序共用 console，
+ * 會自己收到，不必也不能代送。
+ *
+ * @param {import("node:child_process").ChildProcess} child
+ * @param {NodeJS.Signals} signal
+ */
+export function signalProcessTree(child, signal) {
+  if (process.platform === "win32" || child.pid === undefined) return;
+  try {
+    process.kill(-child.pid, signal);
+  } catch {
+    // group 已經不存在，代表它自己結束了
+  }
 }
 
 /**
@@ -87,8 +108,8 @@ export async function stopProcessTree(child, { graceMs = STOP_GRACE_MS } = {}) {
     return;
   }
 
-  // preview 以 detached 啟動而自成 process group，負 PID 即整個 group。
-  // 未 detached 的子程序不是 group leader，kill(-pid) 會 ESRCH，退回只結束它本身。
+  // 所有子程序都以 detached 啟動而自成 process group，負 PID 即整個 group。
+  // 只有 group 不存在（ESRCH）時才退回結束它本身，那代表它已經自己結束。
   /** @param {NodeJS.Signals | 0} signal */
   const signalGroup = (signal) => {
     try {
