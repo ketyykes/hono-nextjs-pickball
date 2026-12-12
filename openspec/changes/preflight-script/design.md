@@ -307,3 +307,16 @@ root `CLAUDE.md`「部署前檢查」的描述（lint → tsc → 前端 unit �
 3. **README「常用指令」表的 `pnpm test:e2e` 列**寫「5 個 browser project＋需登入的 `user-data` project」，實際 project 為 8 個（另有 `recording`、`i18n`，Context 第 12 列）。不在清單內，本 change 不改。
 4. **root `pnpm test` 是否串接 `pnpm test:scripts`**：本 design 不串（D3）。串接的好處是一個指令涵蓋全部；代價是改變一個被 spec 定義為「workspace 彙總」的指令，且 pnpm 會把 `pnpm test` 後面的參數接到最後一段（`node --test`）而非 workspace 的 vitest。
 5. **runbook「整批完成判準」第 5 點**寫「`git diff <起點> -- pnpm-lock.yaml '**/package.json'` 只有 P4 的 script 一行」，本 change 會新增**兩行**（`preflight`、`test:scripts`）。請 coordinator 擇一：更新 runbook 為兩行；或拿掉 `test:scripts`，改以 `node --test "scripts/*.test.mjs"` 直接執行（D3、spec「root 工具腳本的純邏輯以 node:test 測試且不新增相依」需同步修改）。
+
+### apply 1.2 查證結果（2026-12-12，分支起點 `main@ae248eb4`）
+
+與 design 假設全部相符，無需改寫 design 或 delta：
+
+- ① `git diff 83dc8e67 HEAD --stat` 對 README、root `package.json`、`nextjs-pickball/package.json`、`playwright.config.ts` 無輸出；`CLAUDE.md` 多 13 行（P0 的「執行環境注意」，及後續合併的補述，屬預期）；`messages/*.json` 各 +7／−1（P3 新增的 5 個 key，`site.metaTitle` 未變）。
+- ② README 第 58 行起為「部署前手動檢查清單」，程式碼區塊 7 行指令與 D9 表逐字相同，第 8 步在區塊之後，說明句為「本專案**不使用 CI**，以下八步在推送前手動跑過」。
+- ③ root `package.json` 的 `scripts` 恰為 10 個（`dev`、`dev:web`、`dev:api`、`build`、`lint`、`typecheck`、`test`、`test:web`、`test:api`、`test:e2e`），無 `type`、`devDependencies`；`scripts/` 目錄不存在。
+- ④ `CLAUDE.md` 第 88 行有 `pnpm test:e2e` 一列；`site.metaTitle` zh-TW 為「匹克球新手完全入門：規則與球拍選購一次搞懂」、en 為「Pickleball for Beginners: Rules and Paddle Buying Guide」，與 Context 第 10 列相同。
+- ⑤ `.github`、`.husky` 皆不存在；`git config core.hooksPath` 無輸出。
+- ⑥ `openspec validate preflight-script --strict` valid。
+- 環境差異：apply 在 Linux 雲端容器進行，artifact 內 Windows 路徑、`netstat`／PowerShell 指令改用對應的 Linux 寫法（`ps`／`pgrep`、依 PID）；`scripts/preflight-process.mjs` 的 process tree 收尾須在 Linux 上也能運作（`detached` 與負 PID 的 process group）。若 design D6 只寫了 Windows 的 `taskkill`，於 5.1 一併處理並記入偏離。
+- 執行方式：與 P3 相同，巢狀 leader 無 Agent 工具，由 coordinator 兼 leader 直接派 Implementer（sonnet）／Stage 1（sonnet）／Stage 2、Final（opus），皆 effort high。

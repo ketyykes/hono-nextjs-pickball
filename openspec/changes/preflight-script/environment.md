@@ -70,15 +70,19 @@ cd C:/Users/user/Desktop/project/hono-nextjs-pickball && node -v && pnpm -v && p
     - `.github/`、`.husky/` 不存在；`git config core.hooksPath` 無值。
     - `DO_NOT_TRACK=1 openspec validate preflight-script --strict`：valid。
   - **runbook 起點基線**（P0 合併前，`main@3ce367f0`，僅供參考）：前端 259 檔／1620 測試、1 failed；後端 29／244、3～6 failed；核心 13／36；tsc 三段 exit 0；lint 0 errors／3 warnings。**本 change 以 P0 合併後的回填值為準。**
-  - **apply 1.1 實測**：（待回填：P0 前置檢查結果、`node -v`、`pnpm -v`、`pnpm exec node -v`、引用的 P0 合併後基線數字）
+  - **apply 1.1 實測**（2026-12-12，Linux 雲端容器，分支 `change/preflight-script`，起點 `main@ae248eb4`）：
+    - P0 前置條件全部成立：`archive/2026-12-10-windows-test-compat` 存在、`changes/windows-test-compat` 不存在；`.gitattributes` 存在；`hono-pickball/vitest.config.ts:42` 為 `testTimeout: 30_000`（恰一筆）；`git log --merges main` 含 `d0f1d88e merge: windows-test-compat`。
+    - `git status --porcelain` 為空；`git config core.autocrlf` 在本容器為**未設定**（非 `false`，Linux 容器常態，`.gitattributes` 已強制 LF；不得改 git 設定）。
+    - `node -v` = `v22.23.5`；`pnpm -v` = `10.17.0`；`pnpm exec node -v` = `v22.23.5`（本容器 Node 比 `.node-version` 的 22.22.2 新，pnpm 僅警告 engine）。
+    - 基線沿用 P3 合併後（`main@a8c7019c`）本容器實測：前端 266 檔／1648 測試全綠、後端 29／244、核心 13／36；tsc 三段與核心、後端 typecheck exit 0；lint 0 errors／2 warnings。runbook 起點基線欄為 Windows 值，僅供參考。
 - **完成後預期值**（供 §7 對照）：
   - `pnpm test:scripts`：3 檔、`# pass 19`、`# fail 0`。
   - `pnpm preflight`：第 1～5 步皆通過、結束碼 0；lint errors／warnings、前端／核心／後端的檔數與測試數與 P0 合併後基線相同。
   - `pnpm --filter ./hono-pickball typecheck`、`pnpm --filter ./packages/pickball-core typecheck` exit 0。
   - `playwright test --list` 不變（本 change 不動 E2E，不在實作期間量測）。
   - 封存後 `validate --specs --strict` 0 ERROR、WARNING 不多於封存前；`dev-workflow` 的 Requirement 數加 5、無重複。
-- **Initial commit hash**：（待 coordinator 建立分支後，由 leader 於 1.1 回填完整 SHA；預期為本 change artifact commit 進 `main` 後的 HEAD）
-- **Worktree path** (absolute): `C:/Users/user/Desktop/project/hono-nextjs-pickball`（主 repo，非 linked worktree）
+- **Initial commit hash**：`ae248eb49c733bbfebb283c03696e2715eff88c6`（`main`，分支 `change/preflight-script` 由此建立）
+- **Worktree path** (absolute): `/home/user/repo`（主 repo，非 linked worktree；artifact 內的 Windows 路徑一律讀成此路徑）
 
 ## Teardown
 

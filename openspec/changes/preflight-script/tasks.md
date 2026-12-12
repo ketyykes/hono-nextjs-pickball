@@ -26,7 +26,7 @@
 
 ## 1. 對齊與查證（leader，不寫程式碼）
 
-- [ ] 1.1 驗收（指令）：**前置條件與基線**，回填 environment.md「Verification」。
+- [x] 1.1 驗收（指令）：**前置條件與基線**，回填 environment.md「Verification」。
   - **P0 `windows-test-compat` 已合併封存**（任一項不符即停下回報 coordinator，不得開始 §2）：
     - `ls -d openspec/changes/archive/*-windows-test-compat` 有一筆，且 `openspec/changes/windows-test-compat` 不存在。
     - root `.gitattributes` 存在。
@@ -36,7 +36,7 @@
   - 記錄：`node -v`、`cd <repo> && pnpm -v`（預期 10.17.0）、`cd <repo> && pnpm exec node -v`（教訓 35，照實記錄）。
   - **基線不重跑全套**：前端、後端、核心的檔數／測試數、tsc、lint 沿用 runbook「起點基線」中 **P0 合併後**回填的數字（7.1 的 preflight 實跑即為修改後的全套）。若 runbook 尚未回填 P0 合併後的數字，停下回報 coordinator。
   - 回填 environment.md（含 `git rev-parse HEAD` 的完整 SHA），commit（`chore:`）。
-- [ ] 1.2 驗收（指令）：**對齊 main 並重新查證** design「Context」。
+- [x] 1.2 驗收（指令）：**對齊 main 並重新查證** design「Context」。
   - ① `git diff 83dc8e67 HEAD --stat -- README.md package.json CLAUDE.md nextjs-pickball/package.json nextjs-pickball/messages nextjs-pickball/playwright.config.ts`：若有輸出，逐檔確認下列 ②～④ 仍成立（P0 會改 `CLAUDE.md`「執行環境注意」，屬預期）。
   - ② README 第 58 行起的「部署前手動檢查清單」：程式碼區塊 7 行指令與 design D9 表逐字相同；第 8 步在區塊之後；清單上方的說明句仍為「本專案**不使用 CI**，以下八步……」。
   - ③ root `package.json` 的 `scripts` 恰為 design Context 第 2 列的 10 個，沒有 `"type"`、`devDependencies`；`scripts/` 目錄不存在。
