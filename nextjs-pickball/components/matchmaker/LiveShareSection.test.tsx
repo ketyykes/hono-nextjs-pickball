@@ -59,6 +59,18 @@ function signIn(): void {
 	});
 }
 
+function signInWithRefresh(userId = "user-a") {
+	const refresh = vi.fn();
+	vi.mocked(useSession).mockReturnValue({
+		status: "ready",
+		authEnabled: true,
+		user: { id: userId, email: `${userId}@example.com`, name: userId },
+		hydrated: true,
+		refresh,
+	});
+	return refresh;
+}
+
 function methodsOf(fetchMock: ReturnType<typeof stubFetch>): (string | undefined)[] {
 	return fetchMock.mock.calls.map(([, init]) => init?.method);
 }
@@ -298,5 +310,53 @@ describe("LiveShareSection", () => {
 		} finally {
 			intervalSpy.mockRestore();
 		}
+	});
+
+	it("讀取分享狀態遇到未授權時重新整理 session，並顯示失敗與重試", async () => {
+		const refresh = signInWithRefresh();
+		const user = userEvent.setup();
+		stubFetch(new Response(null, { status: 401 }));
+		render(<LiveShareSection />);
+
+		await user.click(screen.getByRole("button", { name: text.trigger }));
+
+		expect(await screen.findByText(text.failed)).not.toBeNull();
+		expect(screen.getByRole("button", { name: text.retry })).not.toBeNull();
+		expect(refresh).toHaveBeenCalledTimes(1);
+	});
+
+	it("建立分享遇到未授權時重新整理 session，其他失敗不重新整理", async () => {
+		const refresh = signInWithRefresh();
+		const user = userEvent.setup();
+		stubFetch(noShare(), new Response(null, { status: 401 }), noShare(), new Response(null, { status: 500 }));
+		render(<LiveShareSection />);
+
+		await user.click(screen.getByRole("button", { name: text.trigger }));
+		await user.click(await screen.findByRole("button", { name: text.create }));
+		expect(await screen.findByText(text.failed)).not.toBeNull();
+		expect(refresh).toHaveBeenCalledTimes(1);
+
+		// 其他失敗（伺服器錯誤）只顯示失敗，不觸發 refresh
+		await user.click(screen.getByRole("button", { name: text.retry }));
+		await user.click(await screen.findByRole("button", { name: text.create }));
+		expect(await screen.findByText(text.failed)).not.toBeNull();
+		expect(refresh).toHaveBeenCalledTimes(1);
+	});
+
+	it("停止分享遇到未授權時重新整理 session，並顯示失敗與重試", async () => {
+		const refresh = signInWithRefresh();
+		const user = userEvent.setup();
+		stubFetch(noShare(), created(), new Response(null, { status: 401 }));
+		render(<LiveShareSection />);
+
+		await user.click(screen.getByRole("button", { name: text.trigger }));
+		await user.click(await screen.findByRole("button", { name: text.create }));
+		await screen.findByLabelText(text.linkLabel);
+		await user.click(screen.getByRole("button", { name: text.stop }));
+		const confirm = await screen.findByRole("alertdialog");
+		await user.click(within(confirm).getByRole("button", { name: text.stop }));
+
+		expect(await screen.findByText(text.failed)).not.toBeNull();
+		expect(refresh).toHaveBeenCalledTimes(1);
 	});
 });
