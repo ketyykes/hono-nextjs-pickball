@@ -53,6 +53,11 @@ export const SubmitScoreResponseSchema = z.object({
   ),
 });
 
+/** 開新球聚成功回應：players 為全部參賽者（休息次數歸零後的新版本），依名單順序排列。 */
+export const NewSessionResponseSchema = z.object({
+  players: z.array(versionedItemSchema(PlayerSchema)),
+});
+
 export type RoundGetResponse = z.infer<typeof RoundGetResponseSchema>;
 export type RoundPutRequest = z.infer<typeof RoundPutRequestSchema>;
 export type MatchSlot = z.infer<typeof MatchSlotSchema>;
@@ -61,3 +66,4 @@ export type MatchSlotListResponse = z.infer<typeof MatchSlotListResponseSchema>;
 export type MatchSlotGetResponse = z.infer<typeof MatchSlotGetResponseSchema>;
 export type SubmitScoreRequest = z.infer<typeof SubmitScoreRequestSchema>;
 export type SubmitScoreResponse = z.infer<typeof SubmitScoreResponseSchema>;
+export type NewSessionResponse = z.infer<typeof NewSessionResponseSchema>;
