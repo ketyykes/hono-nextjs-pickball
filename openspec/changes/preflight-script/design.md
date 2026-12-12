@@ -320,3 +320,18 @@ root `CLAUDE.md`「部署前檢查」的描述（lint → tsc → 前端 unit �
 - ⑥ `openspec validate preflight-script --strict` valid。
 - 環境差異：apply 在 Linux 雲端容器進行，artifact 內 Windows 路徑、`netstat`／PowerShell 指令改用對應的 Linux 寫法（`ps`／`pgrep`、依 PID）；`scripts/preflight-process.mjs` 的 process tree 收尾須在 Linux 上也能運作（`detached` 與負 PID 的 process group）。若 design D6 只寫了 Windows 的 `taskkill`，於 5.1 一併處理並記入偏離。
 - 執行方式：與 P3 相同，巢狀 leader 無 Agent 工具，由 coordinator 兼 leader 直接派 Implementer（sonnet）／Stage 1（sonnet）／Stage 2、Final（opus），皆 effort high。
+
+### apply 偏離紀錄（2026-12-12，Stage 2 與 Final 審查後定稿）
+
+實作與上文 D1、D5、D6、D7、D8 的下列差異，經 Stage 2（opus）實測、Final（opus）認可後採納；以本節為準。
+
+- **(a) D7／Alternatives 第 3 點**：POSIX 上第 1～6 步**也以 `detached: true` 啟動**（自成 process group），Windows 維持 `detached: false`、不代送訊號。理由：第二次中斷要把整組收掉，否則孫程序變孤兒（審查實測 `sh -c 'sleep & sleep'`）。原否決理由（Windows 另開 console）只對 Windows 成立。
+- **(b) 新增 `signalProcessTree` 與 500ms 去抖**：第一次 SIGINT 由 preflight 代送給目前步驟的 group 並等它結束；與第一次相隔不到 500ms 的 SIGINT 視為同一次（包裝程序可能再轉送一次）；之後的 SIGINT 才以 `stopProcessTree` 整組收掉。
+- **(c) 新增 SIGTERM／SIGHUP**：不等目前步驟，直接 abort 並以 `stopProcessTree` 收尾，結束碼 143／129。理由：這類訊號來自外層，不會有第二次；preview 因 `detached` 脫離了終端機的 process group，不處理會在外層被 kill 時留下整組（審查實測）。
+- **(d) D1 匯出清單**增加 `signalProcessTree`、`isConnectionRefused`（`stopProcessTree` 之外的埠釋放判定，納入 `cause.errors`）、`PREVIEW_READY_TIMEOUT_MS`；`preflight-lib.mjs` 的純邏輯匯入邊界不變。
+- **(e) D5**：步驟子程序的環境為 `{ ...process.env, PLAYWRIGHT_HTML_OPEN: "never" }`（互動終端機下 E2E 失敗時 HTML report 會開啟並卡住 preflight）；仍不設 `CI`。每個步驟開始時印出 `子程序 PID`。
+- **(f) D8 第 3 點**：首頁請求的逾時為 `AbortSignal.any([使用者中斷, AbortSignal.timeout(60_000)])`，Ctrl+C 時立即中止；spawn 的 `error` 事件納入 race，無法啟動時立即失敗而非等滿 15 分鐘。
+- **(g) D6**：「保留最後約 4KB」改為逐行解析：只解析到最後一個換行，未結束的那一行保留上限 4096 字元，並以 `StringDecoder` 避免多位元組字元被切斷。
+- **(h) `usageText()`** 的結束碼說明補 143、129。
+- **Verify／Final 後不處理的項目**：`runSteps` 對 `now`／`onStepStart`／`onStepEnd` 拋錯不捕捉（`performance.now` 實際不會拋錯，風險低）；`formatDuration` 一分鐘以上取整數秒（捨去）與未滿一分鐘四捨五入的差異（spec 未規範）；第二次 SIGINT 的 `stopProcessTree` 未放入 `stops`（`sleep` 計時器會撐到輪詢結束，不會殘留）。
+- **已知限制（記入風險）**：① 經 `pnpm preflight` 執行並按 Ctrl+C 時，外層 pnpm 10.17 會讓 `echo $?` 為 0，「以 130 結束」只有 `node scripts/preflight.mjs` 直接執行才看得到；② POSIX 上 Ctrl+Z、Ctrl+\ 只送到 preflight，步驟子程序（已自成 session）收不到，Ctrl+\ 會讓 preflight 直接死掉並留下孤兒；③ 外部以 SIGKILL 殺 preflight 所在 group 時，步驟 process tree 不會一起被殺，需依印出的 PID 以 `kill -- -<pid>` 清除；④ 在 Linux 容器上以 coordinator 的 Bash 工具跑 `--full` 須用背景執行並直接呼叫 `node scripts/preflight.mjs --full`，工具逾時時以 `kill -TERM` 而非 SIGKILL。
