@@ -258,10 +258,15 @@ export async function runPreviewStep({
           interrupted = true;
           break;
         }
+        // 逾時與 Ctrl+C 都要能中止請求，否則按了 Ctrl+C 還要等請求逾時才會收尾。
+        const fetchSignal = AbortSignal.any([
+          ...(signal ? [signal] : []),
+          AbortSignal.timeout(PREVIEW_FETCH_TIMEOUT_MS),
+        ]);
         try {
           const response = await fetch(new URL(path, readyUrl), {
             redirect: "manual",
-            signal: AbortSignal.timeout(PREVIEW_FETCH_TIMEOUT_MS),
+            signal: fetchSignal,
           });
           const body = await response.text();
           const verdict = checkPreviewResponse({
@@ -277,6 +282,10 @@ export async function runPreviewStep({
             failure ??= verdict.reason;
           }
         } catch (error) {
+          if (signal?.aborted) {
+            interrupted = true;
+            break;
+          }
           const message = error instanceof Error ? error.message : String(error);
           console.log(`  ${path} → 請求失敗：${message}`);
           failure ??= `${path} 請求失敗：${message}`;
