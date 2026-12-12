@@ -5,8 +5,9 @@
 import { defaultGradient, paletteIndexOf, PALETTE_SIZE } from "./colors";
 import type { GradientPreset } from "./colors";
 import type { Gender, Player } from "@pickball/core/matchmaker/types";
+import { restCountOnJoin } from "@pickball/core/matchmaker/rest-baseline";
 
-/** 新增參賽者所需的輸入欄位。id／createdAt 由呼叫端另外注入，restCount／gamesPlayed 固定從 0 起算。 */
+/** 新增參賽者所需的輸入欄位。id／createdAt 由呼叫端另外注入，gamesPlayed 固定從 0 起算，restCount 取出場中參賽者的最小值。 */
 export interface AddPlayerInput {
 	name: string;
 	gender: Gender;
@@ -82,7 +83,11 @@ function replaceById(roster: readonly Player[], id: string, transform: (player: 
 	return [...roster.slice(0, index), updated, ...roster.slice(index + 1)];
 }
 
-/** 新增一位參賽者，回傳新陣列，原陣列不受影響。 */
+/**
+ * 新增一位參賽者，回傳新陣列，原陣列不受影響。
+ * restCount 取新增前出場中參賽者的最小值（沒有則為 0）：球聚進行到一半才加入的人若從 0 起算，
+ * 會因為次數最少而連續被排上場，對先到的人不公平。
+ */
 export function addPlayer(roster: readonly Player[], input: AddPlayerInput, context: AddPlayerContext): Player[] {
 	const gradient =
 		input.colorFrom !== undefined && input.colorTo !== undefined
@@ -96,7 +101,7 @@ export function addPlayer(roster: readonly Player[], input: AddPlayerInput, cont
 		colorFrom: gradient.colorFrom,
 		colorTo: gradient.colorTo,
 		rating: roundRating(input.rating),
-		restCount: 0,
+		restCount: restCountOnJoin(roster, context.id, 0),
 		gamesPlayed: 0,
 		isActive: true,
 		createdAt: context.now,
@@ -121,7 +126,14 @@ export function removePlayer(roster: readonly Player[], id: string): Player[] {
 	return roster.filter((p) => p.id !== id);
 }
 
-/** 切換參賽者的出場狀態，不影響 restCount。 */
+/**
+ * 切換參賽者的出場狀態。暫停出場時 restCount 不變；恢復出場時只升不降地提升到
+ * 其他出場中參賽者的最小值，避免離開一陣子的人回來後插隊。
+ */
 export function togglePlayerActive(roster: readonly Player[], id: string): Player[] {
-	return replaceById(roster, id, (player) => ({ ...player, isActive: !player.isActive }));
+	return replaceById(roster, id, (player) => {
+		const isActive = !player.isActive;
+		const restCount = isActive ? restCountOnJoin(roster, id, player.restCount) : player.restCount;
+		return { ...player, isActive, restCount };
+	});
 }
