@@ -10,7 +10,7 @@ import {
 } from "../../src/api/live-board";
 
 /** 43 字元 base64url 的假分享碼（測試專用，不是任何真實金鑰）。 */
-const VALID_TOKEN = "Ab3_-Ab3_-Ab3_-Ab3_-Ab3_-Ab3_-Ab3_-Ab3_-Ab3_-Ab3";
+const VALID_TOKEN = "Ab3_-Ab3_-Ab3_-Ab3_-Ab3_-Ab3_-Ab3_-Ab3_-Ab3";
 
 function makeBoard() {
   return {
