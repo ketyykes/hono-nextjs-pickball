@@ -96,7 +96,7 @@ const STRAY_PLUS = /[+＋]/gu;
 const PAREN_NOTE = /[(（][^)）]*[)）]?/gu;
 const BRACKET_NOTE = /[[【][^\]】]*[\]】]?/gu;
 const MENTION = /[@＠]\S+/gu;
-const EMOJI = /[\p{Extended_Pictographic}️‍⃣\u{1F3FB}-\u{1F3FF}]/gu;
+const EMOJI = /[\p{Extended_Pictographic}\uFE0F\u200D\u20E3\u{1F3FB}-\u{1F3FF}]/gu;
 const WHITESPACE_RUN = /\s+/gu;
 const HAN = /\p{Script=Han}/u;
 
