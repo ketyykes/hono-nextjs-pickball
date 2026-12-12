@@ -51,7 +51,7 @@ export interface RoundCommandQueueOptions {
 	) => ReturnType<typeof submitRemoteScore>;
 	/** 狀態轉換；與 createLatestWinsSaver 的 onResult 同一組事件。 */
 	onEvent: (event: SaverEvent) => void;
-	/** 任何請求成功後，已確認的回合與版本都已更新。 */
+	/** 回合 PUT 與送出比分成功後，已確認的回合與版本都已更新（開新球聚成功不經此回呼）。 */
 	onConfirmed: (round: Round, version: number) => void;
 	/** 送出比分成功後額外通知完整回應（名單與歷史資料由呼叫端接收）。 */
 	onSubmitted: (response: SubmitScoreResponse) => void;
@@ -206,6 +206,13 @@ export function createRoundCommandQueue({
 			if (head.kind === "newSession") {
 				sendNewSession(head);
 				return;
+			}
+			if (head.kind !== "transform") {
+				// 新增命令種類卻漏寫處理時，型別會在這裡報錯；執行期丟棄，避免 splice(0, 0) 造成無限迴圈
+				const unhandled: never = head;
+				void unhandled;
+				queue.shift();
+				continue;
 			}
 			const plan = planTransforms();
 			if (plan.changed && plan.round !== null) {

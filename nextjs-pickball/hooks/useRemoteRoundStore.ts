@@ -184,6 +184,7 @@ function pruneSlots(slots: SlotRecord, round: Round): SlotRecord {
 interface Controller {
 	enqueue: (command: RoundCommand) => void;
 	hasPendingSubmit: (matchId: string) => boolean;
+	hasPendingNewSession: () => boolean;
 	startNewSession: () => void;
 }
 
@@ -387,6 +388,8 @@ export function useRemoteRoundStore({
 					activeQueue
 						.getPending()
 						.some((command) => command.kind === "submit" && command.matchId === matchId),
+				hasPendingNewSession: () =>
+					activeQueue.getPending().some((command) => command.kind === "newSession"),
 				startNewSession: () => {
 					activeQueue.enqueue({
 						kind: "newSession",
@@ -433,9 +436,13 @@ export function useRemoteRoundStore({
 		if (notReady()) {
 			return { ok: false, code: ROUND_FAILURE_CODE.EMPTY_ROSTER, messageKey: "cloudNotReady" };
 		}
+		// 開新球聚尚未送達時 playersRef 仍是歸零前的休息次數；排在其後的回合要以歸零後的名單選人
+		const roster = controllerRef.current?.hasPendingNewSession()
+			? playersRef.current.map((player) => ({ ...player, restCount: 0 }))
+			: playersRef.current;
 		const result = createRound({
 			...input,
-			players: playersRef.current,
+			players: roster,
 			previousRound: roundRef.current,
 			now: new Date().toISOString(),
 			newMatchId: () => crypto.randomUUID(),
