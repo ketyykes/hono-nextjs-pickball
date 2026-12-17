@@ -13,7 +13,7 @@
 
 **未驗證**：iPhone Safari 真機、長時間錄影的發熱與記憶體、錄影中旋轉手機。使用者 2026-12-09 裁定不等 iPhone 真機，直接實作（朋友用 Android）。
 
-現況（`main@8cbb4228`，apply 1.2 以分支起點重新核對）：
+現況（propose 時為 `main@8cbb4228`；2026-12-17 對齊至 `main@9a152761`，表列檔案零差異；apply 1.2 以分支起點重新核對）：
 
 | 位置 | 現況 |
 |---|---|
@@ -26,6 +26,8 @@
 | `nextjs-pickball/lib/scoreboard/recording/captions.ts` | 字幕以 `MessageDescriptor` 回傳 key，由 hook 翻譯 |
 | `nextjs-pickball/lib/matchmaker/export-scene.ts`＋`scene-canvas.ts` | 既有範式：所有版面決策在純函式產生的 scene 內，canvas 繪製檔零分支、列為 TDD 例外層 |
 | `nextjs-pickball/components/scoreboard/TeamPanel.tsx` | 隊名取 `scoreboard.teams.{us,them}`；`teamPlayers` 的佔位值以 `isMissingPlayerName` 判斷後顯示 `scoreboard.missingPlayer` |
+
+2026-12-17 對齊時的相關變動：`scoreboard-wake-lock`（P2）在 `Scoreboard.tsx` 加入計分進行中的螢幕常亮 effect，與錄影自身的螢幕常亮並存、互不呼叫，不影響本 change 的設計；它新增的 `Scoreboard.wake-lock.test.tsx` 含 `RecordingSnapshot` 替身，已補入「既有測試檔變動清單」。
 
 限制：不新增 npm 相依；瀏覽器 API 只能在函式內呼叫（OpenNext prerender 在 workerd 執行）；`lib/**`、`hooks/**` 的純函式不得匯入 next-intl；happy-dom 沒有 `MediaRecorder`、`captureStream`、canvas 2D context；**實作期間不執行 E2E**（使用者規則），E2E 由 coordinator 在合併前一次跑。
 
@@ -365,6 +367,14 @@ nextjs-pickball/
 | `nextjs-pickball/tests/e2e/recording/i18n-scoreboard-recording.spec.ts` | 新增 1 個 test | 英文版面的 E2E 驗收 |
 
 其他以整份 `RecordingSnapshot` 或 `RecordingSessionDeps` 建立替身的既有測試檔（例如 `components/scoreboard/Scoreboard*.test.tsx`、`GameOverDialog*.test.tsx`），若因新增必填欄位而 tsc 失敗，只允許在其替身補上述欄位的預設值；apply 1.2 以 `git grep` 列出實際清單並補記於本節，清單之外需要改動時停下回報。
+
+2026-12-17 對齊時以 `git grep` 查得清單外另有四檔引用 `RecordingSnapshot`，適用上一段的規則：`nextjs-pickball/components/scoreboard/` 下的 `Scoreboard.test.tsx`、`Scoreboard.en.test.tsx`、`Scoreboard.locale-switch.test.tsx`、`Scoreboard.wake-lock.test.tsx`。
+
+## 沿用的 spec 警告
+
+`openspec validate add-recording-score-overlay --strict` 有 1 個 WARNING（exit 1）：MODIFIED「相機預覽懸浮框」本文超過 500 字。這是主 spec 同名 Requirement 既有的警告（已計入 `--specs --strict` 的 150 個），本 change 在該區塊只改一句，封存後警告數不增加。
+
+**決定：沿用，不拆分。** 拆分要搬動權限、拖曳、收合、疊放等與本 change 無關的規則與 8 個 Scenario；只精簡 delta 則會在封存時默默刪掉既有規範。驗收標準為 0 ERROR 且 WARNING 恰為此 1 個；七條 ADDED 仍須 ≤ 500 字。
 
 ## Risks / Trade-offs
 

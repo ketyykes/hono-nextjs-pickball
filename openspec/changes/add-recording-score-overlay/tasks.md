@@ -27,7 +27,7 @@
   ④ 讀過 `nextjs-pickball/lib/scoreboard/recording/network-free.test.ts`、`message-keys.test.ts`、`nextjs-pickball/messages/messages.test.ts`、`messages/rich-tags.test.ts`，確認新模組與 `recording.overlay` 的五個 key（含值為「{first} / {second}」的 `pair`）不違反既有守門；
   ⑤ 確認 `nextjs-pickball/messages/zh-TW.json` 有 `scoreboard.teams.us`、`scoreboard.teams.them`、`scoreboard.missingPlayer`，`nextjs-pickball/i18n/client-namespaces.ts` 的 `scoreboard` 範圍含 `scoreboard` 與 `recording`；
   ⑥ `git grep -n "scoreboard:recording-quality:v1\|RECORDING_QUALITY_KEY" -- nextjs-pickball` 的命中處，確認沒有列舉全部 storage key 的清單或測試需要同步新 key；有則列出；
-  ⑦ `DO_NOT_TRACK=1 openspec validate add-recording-score-overlay --strict` valid；ADDED 標題與主 spec 既有標題無逐字重複；七條 ADDED 本文 ≤ 500。
+  ⑦ `DO_NOT_TRACK=1 openspec validate add-recording-score-overlay --strict` 0 ERROR，WARNING 恰為 design「沿用的 spec 警告」所列的 1 個；ADDED 標題與主 spec 既有標題無逐字重複；七條 ADDED 本文 ≤ 500。
   任一項不符（③ 除外）：停下回報 coordinator，不得自行改寫修法或 delta。結果記入 design.md Open Questions 並 commit（`docs:`）
 
 ## 2. 純函式：偏好、比分條內容與版面、畫格判斷（A 組）
@@ -103,7 +103,7 @@ Depends on: §6
 - [ ] 7.3 驗收（指令）：`git diff main --stat -- nextjs-pickball hono-pickball packages` ⊆ proposal Impact＋design「既有測試檔變動清單」；test-plan「指令驗收」的守門、範圍、MODIFIED 比對、ADDED 長度與重複、E2E 載入五項通過
 - [ ] 7.4 驗收（指令）：先停 dev server、清 `.next`，雙鎖前端 build 成功且路由表的 ●／ƒ 與 `main` 相同（`main` 以 APFS 複本 `cp -cR` 至 `/tmp/pickball-main` 對照，主資料夾不切分支）。build 後清 `.next`、刪除複本
 - [ ] 7.5 文件（leader）：更新 `nextjs-pickball/CLAUDE.md`——「架構總覽」的錄影條目補上影片顯示比分（開關、合成串流、偏好 key）、「目錄約定」的 `lib/scoreboard/recording/` 補上三個純函式模組與例外層 `overlay-compositor.ts`、「TDD」例外清單加入 `overlay-compositor.ts` 與理由。只改這三處。commit（`docs:`）
-- [ ] 7.6 驗收（指令）：`DO_NOT_TRACK=1 openspec validate add-recording-score-overlay --strict` 通過；Stage 1、Stage 2 各組結論與 Final 結論記於本 task；本檔勾選數與 `git log main..HEAD` 對得上；commit 本檔（`chore:`）
+- [ ] 7.6 驗收（指令）：`DO_NOT_TRACK=1 openspec validate add-recording-score-overlay --strict` 0 ERROR，WARNING 恰為 design「沿用的 spec 警告」所列的 1 個；Stage 1、Stage 2 各組結論與 Final 結論記於本 task；本檔勾選數與 `git log main..HEAD` 對得上；commit 本檔（`chore:`）
 - [ ] 7.7 E2E 驗收（合併前 gate，coordinator）：verify 收斂後的最新 HEAD，清殘留 process、清 `.next`、雙鎖、預熱後，**先單獨跑 `--project=recording`**（16 個 test 全綠，特別是 6.1 的四個與既有的「開啟錄影後懸浮框預設不遮住兩顆贏這球按鈕」「英文錄影懸浮框在直向與橫向皆完整可見、不遮住贏球鈕且文字不溢出」），再執行全瀏覽器 gate。失敗不得自行判定為雜訊：隔離重跑 → 看負載 → 以 APFS 複本對照 `main`。數字記入本 task
 - [ ] 7.8 preview（coordinator）：最終 HEAD 清 `.next` 後以 workerd preview 檢查 `/scoreboard`、`/en/scoreboard` 為 200；以 Chromium 假攝影機走查：開啟錄影 → 開啟「比分」→ 預覽出現比分條 → 錄影並得分數次 → 停止、下載影片，以 ffprobe 確認為含影像與聲音的可播放檔，並抽一格目視比分條的版面（冒號置中、黃點、底線）。結果記入本 task
 - [ ] 7.9 verify（coordinator）：`/opsx:verify` 的 critical／warning／suggestion 全部處理後才封存（重跑最多四輪），各輪數字記入本 task，處置記入 design「Verify 處置紀錄」
