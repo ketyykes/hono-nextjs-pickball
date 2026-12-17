@@ -289,10 +289,31 @@ describe("RecordingPanel", () => {
 	it("預覽影像接上輸出串流", () => {
 		const stream = new MediaStream();
 		const outputStream = new MediaStream();
-		const { container } = renderPanel(buildSnapshot({ phase: "preview", stream, outputStream }));
+		const { container, rerender } = renderPanel(
+			buildSnapshot({ phase: "preview", stream, outputStream: stream }),
+		);
+		expect(container.querySelector("video")?.srcObject).toBe(stream);
+		rerender(
+			<RecordingPanel
+				snapshot={buildSnapshot({ phase: "preview", stream, outputStream })}
+				actions={buildActions()}
+				onStart={vi.fn()}
+			/>,
+		);
 
 		const video = container.querySelector("video");
 		expect(video?.srcObject).toBe(outputStream);
+
+		// 預覽中切換合成：相機串流不變、輸出串流換掉，預覽要跟著換
+		const nextOutput = new MediaStream();
+		rerender(
+			<RecordingPanel
+				snapshot={buildSnapshot({ phase: "preview", stream, outputStream: nextOutput })}
+				actions={buildActions()}
+				onStart={vi.fn()}
+			/>,
+		);
+		expect(container.querySelector("video")?.srcObject).toBe(nextOutput);
 	});
 
 	it("無法合成時開關停用並說明將錄製原始畫面", () => {

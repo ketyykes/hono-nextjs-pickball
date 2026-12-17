@@ -1,10 +1,10 @@
 import { act, configure, renderHook } from "@testing-library/react";
 import { createInitialState } from "@pickball/core/scoreboard/reducer";
 import type { ScoreboardState } from "@pickball/core/scoreboard/types";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import { describeScoreCaption } from "@/tests/zh-text/captions";
 import { createRecordingSession } from "@/lib/scoreboard/recording/session-store";
-import type { RecordingSessionDeps } from "@/lib/scoreboard/recording/session-store";
+import type { CompositorLike, RecordingSessionDeps } from "@/lib/scoreboard/recording/session-store";
 import { useRecordingSession } from "./useRecordingSession";
 
 // ---- 假媒體軌道、串流與錄影器（happy-dom 沒有 MediaRecorder 與相機） ----
@@ -65,15 +65,23 @@ class FakeRecorder extends FakeTarget {
 	}
 }
 
+interface FakeCompositor extends CompositorLike {
+	setContent: Mock<CompositorLike["setContent"]>;
+	setSizeLocked: Mock<CompositorLike["setSizeLocked"]>;
+	dispose: Mock<CompositorLike["dispose"]>;
+}
+
 interface Harness {
 	session: ReturnType<typeof createRecordingSession>;
 	streams: FakeStream[];
 	recorders: FakeRecorder[];
+	compositors: FakeCompositor[];
 }
 
-function createHarness(): Harness {
+function createHarness(overlayEnabled = false): Harness {
 	const streams: FakeStream[] = [];
 	const recorders: FakeRecorder[] = [];
+	const compositors: FakeCompositor[] = [];
 	const deps: RecordingSessionDeps = {
 		getSupport: () => "supported",
 		readQuality: () => "720p",
@@ -95,49 +103,11 @@ function createHarness(): Harness {
 		clearTimeout: (handle) => clearTimeout(handle as ReturnType<typeof setTimeout>),
 		addBeforeUnloadListener: () => {},
 		removeBeforeUnloadListener: () => {},
-		readOverlayEnabled: () => false,
-		writeOverlayEnabled: vi.fn(),
-		canComposite: () => true,
-		createCompositor: () => ({
-			stream: new FakeStream() as unknown as MediaStream,
-			setContent: vi.fn(),
-			setSizeLocked: vi.fn(),
-			dispose: vi.fn(),
-		}),
-	};
-	return { session: createRecordingSession(deps), streams, recorders };
-}
-
-function playingState(us: number, them: number): ScoreboardState {
-	return { ...createInitialState(), status: "playing", scores: { us, them } };
-}
-
-interface OverlayHarness {
-	session: ReturnType<typeof createRecordingSession>;
-	compositors: Array<{ setContent: ReturnType<typeof vi.fn> }>;
-}
-
-/** 偏好為 overlayEnabled、每次建立合成器都記錄下來的工作階段 */
-function createOverlayHarness(overlayEnabled: boolean): OverlayHarness {
-	const compositors: OverlayHarness["compositors"] = [];
-	const deps: RecordingSessionDeps = {
-		getSupport: () => "supported",
-		readQuality: () => "720p",
-		writeQuality: vi.fn(),
-		getUserMedia: async () => new FakeStream() as unknown as MediaStream,
-		isTypeSupported: () => true,
-		createRecorder: () => new FakeRecorder(),
-		now: () => Date.now(),
-		getDate: () => new Date(2026, 10, 28, 9, 5),
-		setTimeout: (callback, ms) => setTimeout(callback, ms),
-		clearTimeout: (handle) => clearTimeout(handle as ReturnType<typeof setTimeout>),
-		addBeforeUnloadListener: () => {},
-		removeBeforeUnloadListener: () => {},
 		readOverlayEnabled: () => overlayEnabled,
 		writeOverlayEnabled: vi.fn(),
 		canComposite: () => true,
 		createCompositor: () => {
-			const compositor = {
+			const compositor: FakeCompositor = {
 				stream: new FakeStream() as unknown as MediaStream,
 				setContent: vi.fn(),
 				setSizeLocked: vi.fn(),
@@ -147,7 +117,13 @@ function createOverlayHarness(overlayEnabled: boolean): OverlayHarness {
 			return compositor;
 		},
 	};
-	return { session: createRecordingSession(deps), compositors };
+	return { session: createRecordingSession(deps), streams, recorders, compositors };
+}
+
+const PLAYER_COLORS = { colorFrom: "#10b981", colorTo: "#047857", foreground: "#ffffff" };
+
+function playingState(us: number, them: number): ScoreboardState {
+	return { ...createInitialState(), status: "playing", scores: { us, them } };
 }
 
 // ---- 環境 stub：visibilityState 與 Wake Lock ----
@@ -377,7 +353,7 @@ describe("useRecordingSession", () => {
 	});
 
 	it("影片顯示比分開啟時計分狀態改變會更新比分條", async () => {
-		const { session, compositors } = createOverlayHarness(true);
+		const { session, compositors } = createHarness(true);
 		await session.openPanel();
 		const { rerender } = renderHook(
 			({ state }: { state: ScoreboardState }) => useRecordingSession(state, session),
@@ -393,10 +369,30 @@ describe("useRecordingSession", () => {
 
 		rerender({ state: playingState(1, 0) });
 		expect(setContent.mock.calls.at(-1)?.[0]?.us.score).toBe(1);
+
+		// 雙打且有球員姓名：查無此人的佔位值要換成計分板既有的文字
+		const withPlayers: ScoreboardState = {
+			...playingState(2, 0),
+			mode: "doubles",
+			teamPlayers: {
+				us: [
+					{ name: "小明", ...PLAYER_COLORS },
+					{ name: "已離開名單", ...PLAYER_COLORS },
+				],
+				them: [
+					{ name: "小華", ...PLAYER_COLORS },
+					{ name: "小美", ...PLAYER_COLORS },
+				],
+			},
+		};
+		rerender({ state: withPlayers });
+		const named = setContent.mock.calls.at(-1)?.[0];
+		expect(named?.us.label).toBe("小明／已離開名單");
+		expect(named?.them.label).toBe("小華／小美");
 	});
 
 	it("影片顯示比分關閉時不產生比分條內容", async () => {
-		const { session, compositors } = createOverlayHarness(false);
+		const { session, compositors } = createHarness(false);
 		await session.openPanel();
 		const setOverlayContent = vi.spyOn(session, "setOverlayContent");
 		const { rerender } = renderHook(
