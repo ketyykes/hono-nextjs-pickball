@@ -65,15 +65,24 @@ Depends on: §1
 
 Depends on: §2
 
-- [ ] 3.1 RED：`nextjs-pickball/lib/scoreboard/recording/session-store.ts` 加上**骨架**——`CompositorLike` 型別、`RecordingSessionDeps` 的四個新欄位、`RecordingSnapshot` 的三個新欄位（初始與之後皆為 `overlayEnabled: false`、`overlayAvailable: true`、`outputStream: null`）、`RecordingSession` 的 `setOverlayEnabled`／`setOverlayContent`（空函式）；新增 `nextjs-pickball/lib/scoreboard/recording/overlay-compositor.ts` **骨架**（匯出 `createOverlayCompositor`，內容只有 `throw new Error("not implemented")`）；`browser-deps.ts` 補上四個 deps 的轉接；依 design「既有測試檔變動清單」為既有測試的替身補欄位（只補預設值）。
+- [x] 3.1 RED：`nextjs-pickball/lib/scoreboard/recording/session-store.ts` 加上**骨架**——`CompositorLike` 型別、`RecordingSessionDeps` 的四個新欄位、`RecordingSnapshot` 的三個新欄位（初始與之後皆為 `overlayEnabled: false`、`overlayAvailable: true`、`outputStream: null`）、`RecordingSession` 的 `setOverlayEnabled`／`setOverlayContent`（空函式）；新增 `nextjs-pickball/lib/scoreboard/recording/overlay-compositor.ts` **骨架**（匯出 `createOverlayCompositor`，內容只有 `throw new Error("not implemented")`）；`browser-deps.ts` 補上四個 deps 的轉接；依 design「既有測試檔變動清單」為既有測試的替身補欄位（只補預設值）。
   `session-store.test.ts` 新增 7 個 it：「影片顯示比分關閉時預覽與錄影都使用相機串流」「影片顯示比分開啟時以合成串流預覽與錄影並帶入最新比分」「以合成串流錄影時相機影像軌結束仍會中斷錄影」「停止錄影、關閉相機或切換畫質時釋放合成器」「預覽中切換影片顯示比分會寫入偏好且不重新開啟相機」「不支援合成或建立合成器失敗時以相機串流錄影」（以上真紅燈）、「錄影中不接受影片顯示比分切換」（regression guard，骨架下即綠）。
   執行該檔：**預期 6 failed**，其餘（既有 it 與 1 個 regression guard）綠。`hooks/`、`components/scoreboard/` 全綠。tsc exit 0。記錄後 commit（`test:`）
-- [ ] 3.2 GREEN：依 design D2、D4 實作 store 的合成器生命週期、`outputStream`、`setOverlayEnabled`、`setOverlayContent` 與失敗退回。
+  - 紀錄：`b3883fea`。6 failed／13 passed，失敗皆為行為不存在（`createCompositor` 0 次、`outputStream` 為 `null`、`overlayAvailable` 為 `true`、`writeOverlayEnabled` 0 次）；「錄影中不接受影片顯示比分切換」加入即綠（regression guard）。
+- [x] 3.2 GREEN：依 design D2、D4 實作 store 的合成器生命週期、`outputStream`、`setOverlayEnabled`、`setOverlayContent` 與失敗退回。
   驗收：該檔全綠、既有 it 數量不減；`lib/scoreboard/recording/`、`hooks/`、`components/scoreboard/` 全綠；tsc exit 0；改動檔 ESLint 0 errors。commit（`feat:`）
-- [ ] 3.3 REFACTOR：檢查合成器的釋放點只有 `releaseStream` 一處、所有把 `stream` 設為 `null` 的 `commit` 都同步帶 `outputStream: null`；註解說明「內容為何不進快照」「軌道監聽為何掛在相機串流」「失敗為何不改寫偏好」；無壞味道註記 skipped
-- [ ] 3.4 RED（例外層，E2E 驗收（合併前 gate））：`overlay-compositor.ts` 依 design D3 不寫單元測試；其驗收為 6.1 的 test「開啟影片顯示比分後預覽出現置中的比分條」「開啟影片顯示比分錄影後下載的影片含比分條且字幕照常產生」。本項不產生程式碼：確認骨架丟例外時 store 的退回已由 3.1 的「不支援合成或建立合成器失敗時以相機串流錄影」覆蓋，註記後進 3.5
-- [ ] 3.5 GREEN：依 design D1、D3 實作 `createOverlayCompositor`（檔頭寫明例外層理由與驗收位置；所有瀏覽器 API 只在函式內呼叫；尺寸、縮放、節流、版面一律呼叫 §2 的純函式，檔內不得自行判斷）。
+  - 紀錄：`351e38d8`。19 passed（既有 12 個不變）；`lib/scoreboard/recording/`＋`hooks/`＋`components/scoreboard/` 410 passed。
+- [x] 3.3 REFACTOR：檢查合成器的釋放點只有 `releaseStream` 一處、所有把 `stream` 設為 `null` 的 `commit` 都同步帶 `outputStream: null`；註解說明「內容為何不進快照」「軌道監聽為何掛在相機串流」「失敗為何不改寫偏好」；無壞味道註記 skipped
+  - 紀錄：skipped（三則註解已隨 3.2 寫入，五處 `stream: null` 皆同步 `outputStream: null`）。與字面不同：`dispose()` 集中在 `releaseCompositor()`，除 `releaseStream` 外另有兩個呼叫點（`attachOutput` 的 catch、預覽中切換開關），這兩處相機不能停；Stage 1 判定可接受。
+- [x] 3.4 RED（例外層，E2E 驗收（合併前 gate））：`overlay-compositor.ts` 依 design D3 不寫單元測試；其驗收為 6.1 的 test「開啟影片顯示比分後預覽出現置中的比分條」「開啟影片顯示比分錄影後下載的影片含比分條且字幕照常產生」。本項不產生程式碼：確認骨架丟例外時 store 的退回已由 3.1 的「不支援合成或建立合成器失敗時以相機串流錄影」覆蓋，註記後進 3.5
+  - 紀錄：已由 3.1 的該 it 覆蓋，無程式碼。
+- [x] 3.5 GREEN：依 design D1、D3 實作 `createOverlayCompositor`（檔頭寫明例外層理由與驗收位置；所有瀏覽器 API 只在函式內呼叫；尺寸、縮放、節流、版面一律呼叫 §2 的純函式，檔內不得自行判斷）。
   驗收：`lib/scoreboard/recording/` 全綠（含 `network-free.test.ts`）；tsc exit 0；改動檔 ESLint 0 errors；`git grep -n "window\.\|document\.\|navigator\." -- nextjs-pickball/lib/scoreboard/recording/overlay-compositor.ts` 的命中皆在函式內。commit（`feat:`）
+  - 紀錄：`e6dd637a`。`lib/scoreboard/recording/` 58 passed；`document.` 命中 2 處皆在函式內。Stage 1 PASS（0 問題）；Stage 2 PASS（0 MUST-FIX、3 SHOULD、2 NIT），S1～S3 與 N1 由 3.6、3.7 處理，N2（CLAUDE.md 例外清單）由 §7 處理。
+- [ ] 3.6 RED（真紅燈，Stage 2 審查 S1）：`overlay-frame.ts` 的 `resolveCanvasSize` 簽章改為 design D6 的 `FrameSize | null`（判斷不變），`overlay-compositor.ts` 配合型別；在 it「預覽時畫布跟隨鏡頭影像尺寸，錄影中維持鎖定的尺寸」內新增（鎖定、`null`、720×1280）→ 720×1280 與（鎖定、`null`、0×0）→ `null` 兩個斷言，既有三個斷言不改。
+  執行該檔：**預期 1 failed／2 passed**。tsc exit 0。記錄後 commit（`test:`）
+- [ ] 3.7 GREEN：依 design D6 修正 `resolveCanvasSize`，`overlay-compositor.ts` 依 D3 改為以上次採用的尺寸判斷、首格前不畫、context 以 `{ alpha: false }` 取得；另在既有 it「停止錄影、關閉相機或切換畫質時釋放合成器」內補錯誤路徑的釋放斷言（regression guard，S3）。
+  驗收：`lib/scoreboard/recording/` 全綠；tsc exit 0；改動檔 ESLint 0 errors。commit（`feat:`／`test:` 分開）
 
 ## 4. hook：比分條內容與語系鎖定（C 組）
 
@@ -129,9 +138,11 @@ Android Chrome（朋友的手機，主要目標）：
 4. 1080p 錄 5 分鐘：畫面是否流暢
 5. 錄影中旋轉手機：影片是否仍可播放（預期出現黑邊）
 6. 從對戰分配進入計分板錄影：比分條顯示球員姓名，過長時截斷
+7. 直拿手機，相機一開啟就立刻按「開始」：成品應為直向滿版，不是直向畫面夾在橫向黑底中
 
 iPhone Safari（尚未驗證，開關預設關閉即為退路）：
 1. 開啟「比分」後預覽是否正常（不停格、不黑畫面）
 2. 錄 1 分鐘存到「照片」後能否播放與拖動
 3. 收合懸浮框後繼續錄影，成品是否完整
-4. 不可用時回報現象，另開 change 決定是否在 iOS 隱藏開關
+4. 預覽中切到其他 App 再回來後開始錄影：畫面是否仍在動（不是凍結畫面）
+5. 不可用時回報現象，另開 change 決定是否在 iOS 隱藏開關

@@ -95,8 +95,8 @@ export interface CompositorLike {
 `overlay-compositor.ts` 列為**例外層**（比照 `scene-canvas.ts`、`browser-deps.ts`）：happy-dom 沒有 2D context 與 `captureStream`，硬測只會驗證「我呼叫了我寫的呼叫」。它 SHALL NOT 含版面或內容判斷——尺寸、縮放、節流、版面全部呼叫 D5、D6 的純函式；檔內只允許「純函式回傳 `null`／`false` 就略過」這種轉接分支。以 `recording` project 的 E2E 驗收（像素取樣，見 D10）。
 
 合成器行為（定稿）：
-- 建立時：建 video 並 `play()`（`play()` 的 rejection 以 `.catch(() => {})` 吞掉，畫格未就緒時 `fitContain` 回 `null` 即不畫影像）；建 canvas，初始尺寸取相機影像軌 `getSettings()` 的寬高，讀不到用 1280×720；啟動 rAF 迴圈
-- 每個 rAF：`isOverlayFrameDue` 為否即略過；否則以 `resolveCanvasSize` 決定尺寸（有變才寫入 canvas）、整張塗黑、以 `fitContain` 的結果 `drawImage`、內容不為 `null` 時畫 `buildOverlayScene` 的清單
+- 建立時：建 video 並 `play()`（`play()` 的 rejection 以 `.catch(() => {})` 吞掉，畫格未就緒時 `resolveCanvasSize` 回 `null` 即整格不畫）；建 canvas，2D context 以 `{ alpha: false }` 取得（每格都整張塗黑，不需要透明；宣告不透明可免去擷取時的 alpha 處理），初始尺寸取相機影像軌 `getSettings()` 的寬高，讀不到用 1280×720；啟動 rAF 迴圈
+- 每個 rAF：`isOverlayFrameDue` 為否即略過；否則以 `resolveCanvasSize` 決定尺寸（`current` 為上次採用的影像尺寸，還沒採用過為 `null`；回傳 `null` 即略過這一格；有變才寫入 canvas）、整張塗黑、以 `fitContain` 的結果 `drawImage`、內容不為 `null` 時畫 `buildOverlayScene` 的清單
 - scene 以「內容物件參考＋畫布寬高」為快取鍵，內容與尺寸沒變就不重算（`measureText` 不必每格呼叫）
 - 文字字型固定為 `` `${weight} ${sizePx}px sans-serif` ``，`textBaseline = "middle"`
 - `dispose()`：`cancelAnimationFrame`、停止 canvas 影像軌、`video.srcObject = null`。**不停相機的音軌**（屬於相機串流，由 store 的 `releaseStream` 負責）
@@ -222,12 +222,12 @@ export const OVERLAY_FRAME_TOLERANCE_MS = 4;
 
 export interface FrameSize { width: number; height: number }
 
-export function resolveCanvasSize(locked: boolean, current: FrameSize, source: FrameSize): FrameSize;
+export function resolveCanvasSize(locked: boolean, current: FrameSize | null, source: FrameSize): FrameSize | null;
 export function fitContain(source: FrameSize, target: FrameSize): { x: number; y: number; width: number; height: number } | null;
 export function isOverlayFrameDue(now: number, lastDrawnAt: number | null): boolean;
 ```
 
-- `resolveCanvasSize`：`locked` 或 `source` 任一邊為 0 → `current`；否則 `source`
+- `resolveCanvasSize`：`source` 任一邊為 0 → `current`；`locked` 且 `current` 不為 `null` → `current`；否則 `source`。`current` 為 `null` 表示還沒採用過影像的實際尺寸
 - `fitContain`：`source` 任一邊為 0 → `null`；否則以 `Math.min(target.width / source.width, target.height / source.height)` 等比例縮放，寬高與位移皆 `Math.round`
 - `isOverlayFrameDue`：`lastDrawnAt === null` → `true`；否則 `now - lastDrawnAt >= OVERLAY_FRAME_INTERVAL_MS - OVERLAY_FRAME_TOLERANCE_MS`
 
@@ -236,6 +236,7 @@ export function isOverlayFrameDue(now: number, lastDrawnAt: number | null): bool
 **Rationale**：
 - 鎖定尺寸：錄影途中旋轉手機會讓影像軌寬高對調，canvas 若跟著改，`MediaRecorder` 的輸入解析度中途改變，mp4 容器很可能失效。鎖定後畫面以黑邊呈現，影片仍可用
 - 預覽時不鎖定：使用者在開始錄影前轉向，畫布要跟著變，否則一開始就錄出黑邊
+- 還沒採用過實際尺寸時鎖定不生效（B 組 Stage 2 審查補入）：Android 直拿時，Chromium 在第一個畫格送達前的 `getSettings()` 是感光元件的橫向尺寸；使用者若在那之前按下開始，直接鎖定會讓整段影片變成直向畫面夾在橫向黑底中
 - 節流：120Hz 的手機若每個顯示畫格都重畫 1080p，耗電是必要量的四倍；擷取端本來就只取 30fps
 
 **Alternatives considered**：
@@ -381,6 +382,7 @@ nextjs-pickball/
 - [Risk] iPhone Safari 的 canvas 錄影失敗、畫面凍結或脫離 DOM 的 video 停格 → Mitigation：開關預設關閉；`canComposite` 與建立失敗都退回原始錄法；真機清單列入。若只有「脫離 DOM 停格」，後續 change 可改為把 video 以透明、1px 大小掛到 `document.body`（合成器內部改動，不影響其他模組）
 - [Risk] 合成畫面比原始錄法耗電、發熱，長時間錄影可能掉格 → Mitigation：重畫上限 30fps；scene 快取；1080p 的既有提示已說明較易中斷；真機清單列入 20 分鐘錄影
 - [Risk] 錄影中旋轉手機 → Mitigation：錄影中鎖定畫布尺寸、等比例縮放置中，影片出現黑邊但不損壞；真機清單列入
+- [Risk] 第一個畫格到達前就開始錄影，`captureStream` 建立時的初始畫布（可能為橫向）仍可能先被錄影器收到一格 → Mitigation：首格前不重畫，且鎖定等採用實際尺寸後才生效（D6）；殘留機率未驗證，真機清單列入
 - [Risk] 開關讓懸浮框在某些寬度換行變高而遮住贏球鈕 → Mitigation：D8 與畫質同列；既有 E2E「開啟錄影後懸浮框預設不遮住兩顆贏這球按鈕」「英文錄影懸浮框在直向與橫向皆完整可見…」會直接檢查到新開關，另新增英文開啟狀態的 test；合併前 gate 失敗時以版面修正處理，不得放寬驗收
 - [Risk] 實作期間不跑 E2E，例外層（合成器）的錯誤要到合併前 gate 才會發現 → Mitigation：合成器不含決策、每個步驟對應 spike 已驗證的呼叫；coordinator 在 gate 前先單獨跑 `--project=recording`；spike 頁保留在 `/tmp/pickball-burnin-spike/` 可對照
 - [Risk] 頁面切到背景時 rAF 停止，合成畫面凍結 → Mitigation：既有行為在 `visibilitychange`（hidden）即停止錄影並保留成果，不會錄到凍結畫面
