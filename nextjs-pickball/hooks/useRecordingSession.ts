@@ -94,8 +94,8 @@ export function useRecordingSession(
 	const start = useCallback(async () => {
 		translatorRef.current = latestTranslatorRef.current;
 		lockedOverlayTextsRef.current = latestOverlayTextsRef.current;
-		// 開始錄影後第一格就要是鎖定語系的文字：此時 phase 還是 preview，
-		// 上面的 effect 會用最新語系，所以先在 session.start 之前以鎖定的文字送一次
+		// 內容 effect 不因語系改變而重跑，預覽中換過語系時合成器裡仍是舊語系的文字；
+		// 所以開始錄影前以鎖定的文字補送一次，第一格才會是正確的語系
 		const current = session.getSnapshot();
 		if (current.overlayEnabled && current.overlayAvailable && current.stream !== null) {
 			session.setOverlayContent(

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useReducer, useRef, useState } from "react";
+import { useEffect, useId, useReducer, useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 import { Maximize2, Minus, X } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -61,9 +61,9 @@ interface RecordingPanelProps {
 // 懸浮框貼右下角就不會相交；直向時兩顆按鈕佔住中央整條欄位、兩側放不下，
 // 只有 navbar 與上面那顆按鈕之間的空檔夠高（專注模式約 250px），所以改成貼上緣的
 // 近全寬精簡版面（影片在左、控制在右，見下方 portrait: 樣式）。
-// 「影片顯示比分」開關與畫質群組放在同一列（容器可換行）：直向的右欄高度已貼近上限，
-// 再多一整列會重現遮住贏球鈕的問題；橫向內寬只有 192px，英文可能放不下所以允許換行，
-// 懸浮框貼右下角，往上長高不會碰到贏球鈕。
+// 「影片顯示比分」開關與畫質群組放在同一列：直向的右欄高度已貼近上限，再多一整列會遮住贏球鈕。
+// 橫向可用寬只有 190px，三顆按鈕要用 px-2 才放得進同一列；一旦換行，懸浮框變高就會
+// 遮住贏球鈕或把標題列推出畫面。容器的 flex-wrap 只是字型異常放大時的退路。
 // z-30 低於 ActionBar 浮動膠囊（z-40）與所有 portal 對話框（z-50）
 const DEFAULT_PLACEMENT = "right-2 bottom-24 portrait:top-16 portrait:right-auto portrait:left-2 portrait:bottom-auto";
 
@@ -126,6 +126,7 @@ export function RecordingPanel({
 
 	const isLive = phase === "recording" || phase === "stopping";
 	// 無法合成時偏好仍保留，但畫面要顯示為關閉，與實際錄下的內容一致
+	const overlayHintId = useId();
 	const overlayOn = snapshot.overlayEnabled && snapshot.overlayAvailable;
 	const showsVideo = stream !== null && (phase === "preview" || isLive);
 	const canCollapse = phase === "preview" || isLive;
@@ -323,7 +324,7 @@ export function RecordingPanel({
 											disabled={isLive}
 											variant={quality === option ? "default" : "ghost"}
 											size="sm"
-											className="portrait:h-7"
+											className="px-2 portrait:h-7"
 											onClick={() => selectQuality(option)}
 										>
 											{option}
@@ -336,9 +337,10 @@ export function RecordingPanel({
 									aria-checked={overlayOn}
 									aria-label={t("overlay.toggleLabel")}
 									disabled={isLive || !snapshot.overlayAvailable}
+									aria-describedby={snapshot.overlayAvailable ? undefined : overlayHintId}
 									variant={overlayOn ? "default" : "outline"}
 									size="sm"
-									className="portrait:h-7"
+									className="px-2 portrait:h-7"
 									onClick={() => actions.setOverlayEnabled(!overlayOn)}
 								>
 									{t("overlay.toggle")}
@@ -350,7 +352,9 @@ export function RecordingPanel({
 								</p>
 							)}
 							{!snapshot.overlayAvailable && (
-								<p className={PORTRAIT_HINT_CLASS}>{t("overlay.unavailable")}</p>
+								<p id={overlayHintId} className={PORTRAIT_HINT_CLASS}>
+									{t("overlay.unavailable")}
+								</p>
 							)}
 							{wakeLockUnavailable && (
 								<p className={PORTRAIT_HINT_CLASS}>{t("hints.wakeLockUnavailable")}</p>
