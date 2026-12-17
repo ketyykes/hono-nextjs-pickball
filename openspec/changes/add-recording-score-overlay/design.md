@@ -382,7 +382,7 @@ nextjs-pickball/
 - [Risk] iPhone Safari 的 canvas 錄影失敗、畫面凍結或脫離 DOM 的 video 停格 → Mitigation：開關預設關閉；`canComposite` 與建立失敗都退回原始錄法；真機清單列入。若只有「脫離 DOM 停格」，後續 change 可改為把 video 以透明、1px 大小掛到 `document.body`（合成器內部改動，不影響其他模組）
 - [Risk] 合成畫面比原始錄法耗電、發熱，長時間錄影可能掉格 → Mitigation：重畫上限 30fps；scene 快取；1080p 的既有提示已說明較易中斷；真機清單列入 20 分鐘錄影
 - [Risk] 錄影中旋轉手機 → Mitigation：錄影中鎖定畫布尺寸、等比例縮放置中，影片出現黑邊但不損壞；真機清單列入
-- [Risk] 第一個畫格到達前就開始錄影，`captureStream` 建立時的初始畫布（可能為橫向）仍可能先被錄影器收到一格 → Mitigation：首格前不重畫，且鎖定等採用實際尺寸後才生效（D6）；殘留機率未驗證，真機清單列入
+- [Risk] 第一個畫格到達前就開始錄影，錄影器若先收到 `captureStream` 初始畫布的一格、再收到新尺寸，mp4 可能損壞（編碼參數只在檔頭寫一次）→ Mitigation：首格前不重畫，且鎖定等採用實際尺寸後才生效（D6）。依 Chromium main 原始碼判斷不會發生（擷取要等 canvas 有繪製才送出），Safari 與舊版 Chromium 未查證，真機清單列入。**首格前不可改回先畫黑底**
 - [Risk] 開關讓懸浮框在某些寬度換行變高而遮住贏球鈕 → Mitigation：D8 與畫質同列；既有 E2E「開啟錄影後懸浮框預設不遮住兩顆贏這球按鈕」「英文錄影懸浮框在直向與橫向皆完整可見…」會直接檢查到新開關，另新增英文開啟狀態的 test；合併前 gate 失敗時以版面修正處理，不得放寬驗收
 - [Risk] 實作期間不跑 E2E，例外層（合成器）的錯誤要到合併前 gate 才會發現 → Mitigation：合成器不含決策、每個步驟對應 spike 已驗證的呼叫；coordinator 在 gate 前先單獨跑 `--project=recording`；spike 頁保留在 `/tmp/pickball-burnin-spike/` 可對照
 - [Risk] 頁面切到背景時 rAF 停止，合成畫面凍結 → Mitigation：既有行為在 `visibilitychange`（hidden）即停止錄影並保留成果，不會錄到凍結畫面

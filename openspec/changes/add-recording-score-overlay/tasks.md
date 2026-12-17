@@ -79,10 +79,12 @@ Depends on: §2
 - [x] 3.5 GREEN：依 design D1、D3 實作 `createOverlayCompositor`（檔頭寫明例外層理由與驗收位置；所有瀏覽器 API 只在函式內呼叫；尺寸、縮放、節流、版面一律呼叫 §2 的純函式，檔內不得自行判斷）。
   驗收：`lib/scoreboard/recording/` 全綠（含 `network-free.test.ts`）；tsc exit 0；改動檔 ESLint 0 errors；`git grep -n "window\.\|document\.\|navigator\." -- nextjs-pickball/lib/scoreboard/recording/overlay-compositor.ts` 的命中皆在函式內。commit（`feat:`）
   - 紀錄：`e6dd637a`。`lib/scoreboard/recording/` 58 passed；`document.` 命中 2 處皆在函式內。Stage 1 PASS（0 問題）；Stage 2 PASS（0 MUST-FIX、3 SHOULD、2 NIT），S1～S3 與 N1 由 3.6、3.7 處理，N2（CLAUDE.md 例外清單）由 §7 處理。
-- [ ] 3.6 RED（真紅燈，Stage 2 審查 S1）：`overlay-frame.ts` 的 `resolveCanvasSize` 簽章改為 design D6 的 `FrameSize | null`（判斷不變），`overlay-compositor.ts` 配合型別；在 it「預覽時畫布跟隨鏡頭影像尺寸，錄影中維持鎖定的尺寸」內新增（鎖定、`null`、720×1280）→ 720×1280 與（鎖定、`null`、0×0）→ `null` 兩個斷言，既有三個斷言不改。
+- [x] 3.6 RED（真紅燈，Stage 2 審查 S1）：`overlay-frame.ts` 的 `resolveCanvasSize` 簽章改為 design D6 的 `FrameSize | null`（判斷不變），`overlay-compositor.ts` 配合型別；在 it「預覽時畫布跟隨鏡頭影像尺寸，錄影中維持鎖定的尺寸」內新增（鎖定、`null`、720×1280）→ 720×1280 與（鎖定、`null`、0×0）→ `null` 兩個斷言，既有三個斷言不改。
   執行該檔：**預期 1 failed／2 passed**。tsc exit 0。記錄後 commit（`test:`）
-- [ ] 3.7 GREEN：依 design D6 修正 `resolveCanvasSize`，`overlay-compositor.ts` 依 D3 改為以上次採用的尺寸判斷、首格前不畫、context 以 `{ alpha: false }` 取得；另在既有 it「停止錄影、關閉相機或切換畫質時釋放合成器」內補錯誤路徑的釋放斷言（regression guard，S3）。
+  - 紀錄：`48a93d88`。1 failed／2 passed；`expected null to deeply equal { width: 720, height: 1280 }`。
+- [x] 3.7 GREEN：依 design D6 修正 `resolveCanvasSize`，`overlay-compositor.ts` 依 D3 改為以上次採用的尺寸判斷、首格前不畫、context 以 `{ alpha: false }` 取得；另在既有 it「停止錄影、關閉相機或切換畫質時釋放合成器」內補錯誤路徑的釋放斷言（regression guard，S3）。
   驗收：`lib/scoreboard/recording/` 全綠；tsc exit 0；改動檔 ESLint 0 errors。commit（`feat:`／`test:` 分開）
+  - 紀錄：`01914e14`（S1、S2、N1）、`e03d7db4`（S3，加入即綠）。`lib/scoreboard/recording/` 15 檔／58 測試全綠；Stage 2 複核 PASS（0 問題）。
 
 ## 4. hook：比分條內容與語系鎖定（C 組）
 
