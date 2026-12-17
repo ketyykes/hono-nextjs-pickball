@@ -19,9 +19,9 @@ function hasNoSize(size: FrameSize): boolean {
  */
 export function resolveCanvasSize(
 	locked: boolean,
-	current: FrameSize,
+	current: FrameSize | null,
 	source: FrameSize,
-): FrameSize {
+): FrameSize | null {
 	if (locked || hasNoSize(source)) return current;
 	return source;
 }

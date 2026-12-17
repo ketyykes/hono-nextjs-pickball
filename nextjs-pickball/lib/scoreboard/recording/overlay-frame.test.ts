@@ -12,6 +12,9 @@ describe("overlay frame", () => {
 			width: 1280,
 			height: 720,
 		});
+		// 還沒採用過影像的實際尺寸：沒有可維持的尺寸，鎖定也要等第一個畫格
+		expect(resolveCanvasSize(true, null, rotated)).toEqual({ width: 720, height: 1280 });
+		expect(resolveCanvasSize(true, null, { width: 0, height: 0 })).toBeNull();
 	});
 
 	it("鏡頭影像與畫布比例不同時等比例縮放置中", () => {

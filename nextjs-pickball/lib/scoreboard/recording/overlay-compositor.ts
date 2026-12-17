@@ -33,10 +33,11 @@ function fontOf(sizePx: number, weight: number): string {
 
 function readInitialSize(cameraStream: MediaStream): FrameSize {
 	const settings = cameraStream.getVideoTracks()[0]?.getSettings();
-	return resolveCanvasSize(false, FALLBACK_CANVAS_SIZE, {
+	const size = resolveCanvasSize(false, null, {
 		width: settings?.width ?? 0,
 		height: settings?.height ?? 0,
 	});
+	return size ?? FALLBACK_CANVAS_SIZE;
 }
 
 function require2dContext(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
@@ -121,6 +122,7 @@ export function createOverlayCompositor(cameraStream: MediaStream): CompositorLi
 			{ width: canvas.width, height: canvas.height },
 			source,
 		);
+		if (!size) return;
 		// 寫入寬高會清空並重設畫布，即使值相同，所以有變才寫
 		if (size.width !== canvas.width) canvas.width = size.width;
 		if (size.height !== canvas.height) canvas.height = size.height;
