@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, vi } from "vitest";
 import { readOverlayEnabled, writeOverlayEnabled } from "./overlay-storage";
 
 describe("recording overlay storage", () => {
@@ -21,5 +21,22 @@ describe("recording overlay storage", () => {
 		writeOverlayEnabled(false);
 		expect(readOverlayEnabled()).toBe(false);
 		expect(localStorage.getItem("scoreboard:recording-overlay:v1")).toBe("off");
+
+		// 私密模式或配額已滿時讀寫會丟例外：讀回預設、寫入不拋錯
+		// （happy-dom 的 localStorage 不走 Storage.prototype，改以替身整個取代）
+		vi.stubGlobal("localStorage", {
+			getItem: () => {
+				throw new Error("denied");
+			},
+			setItem: () => {
+				throw new Error("quota");
+			},
+		});
+		try {
+			expect(readOverlayEnabled()).toBe(false);
+			expect(() => writeOverlayEnabled(true)).not.toThrow();
+		} finally {
+			vi.unstubAllGlobals();
+		}
 	});
 });

@@ -29,6 +29,13 @@ describe("overlay frame", () => {
 			width: 405,
 			height: 720,
 		});
+		// 受寬度限制的方向：橫向影像放進直向畫布，上下留白
+		expect(fitContain({ width: 1280, height: 720 }, { width: 720, height: 1280 })).toEqual({
+			x: 0,
+			y: 438,
+			width: 720,
+			height: 405,
+		});
 		expect(fitContain({ width: 0, height: 0 }, canvas)).toBeNull();
 	});
 

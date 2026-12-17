@@ -76,6 +76,12 @@ describe("buildScoreOverlayContent", () => {
 			zhTexts,
 		);
 		expect(usWon.us.marker).toBe("winner");
+
+		const themWonByScore = buildScoreOverlayContent(
+			makeState({ status: "finished", scores: { us: 9, them: 11 }, winner: null }),
+			zhTexts,
+		);
+		expect(themWonByScore.them.marker).toBe("winner");
 	});
 
 	it("綁定場次的比分條顯示球員姓名", () => {
@@ -126,11 +132,21 @@ function pickTexts(scene: OverlayScene) {
 	return { usLabel, usScore, colon, themScore, themLabel };
 }
 
+/** 截斷結果須是原文的非空前綴；再多留一個字就會超過寬度上限 */
+function expectMinimalTruncation(scene: OverlayScene, original: string, maxBarWidth: number): void {
+	const { usLabel } = pickTexts(scene);
+	const kept = usLabel.text.slice(0, -1);
+	expect(kept.length).toBeGreaterThan(0);
+	expect(original.startsWith(kept)).toBe(true);
+	const oneCharWidth = fakeMeasure("非", usLabel.sizePx, 700);
+	expect(scene.rects[0].width + 2 * oneCharWidth).toBeGreaterThan(maxBarWidth);
+}
+
 describe("buildOverlayScene", () => {
 	it("比分的冒號在畫面正中央且兩隊左右對稱", () => {
 		const size = { width: 1280, height: 720 };
 		const scene = buildOverlayScene(makeContent(), size, fakeMeasure);
-		const { usScore, colon, themScore } = pickTexts(scene);
+		const { usLabel, usScore, colon, themScore, themLabel } = pickTexts(scene);
 
 		expect(scene.rects).toHaveLength(3);
 		const bar = scene.rects[0];
@@ -156,7 +172,24 @@ describe("buildOverlayScene", () => {
 		for (const circle of scene.circles) {
 			expect(circle.color).toBe(HIGHLIGHT_COLOR);
 			expect(circle.cx).toBeLessThan(usSlotLeft);
+			// 圓點不疊到隊名
+			expect(circle.cx - circle.radius).toBeGreaterThanOrEqual(usLabel.x);
 		}
+
+		// 兩隊隊名都在底色矩形內（我方靠右對齊、對方靠左對齊）
+		const usLabelLeft = usLabel.x - fakeMeasure(usLabel.text, usLabel.sizePx, 700);
+		const themLabelRight = themLabel.x + fakeMeasure(themLabel.text, themLabel.sizePx, 700);
+		expect(usLabelLeft).toBeGreaterThanOrEqual(bar.x);
+		expect(themLabelRight).toBeLessThanOrEqual(bar.x + bar.width);
+
+		// 兩條底線等寬、貼齊底色矩形下緣、左右對稱於中央
+		const [, usUnderline, themUnderline] = scene.rects;
+		expect(usUnderline.width).toBeGreaterThan(0);
+		expect(themUnderline.width).toBeCloseTo(usUnderline.width, 5);
+		expect(usUnderline.y + usUnderline.height).toBeCloseTo(bar.y + bar.height, 5);
+		expect(themUnderline.y + themUnderline.height).toBeCloseTo(bar.y + bar.height, 5);
+		expect(640 - usUnderline.x).toBeCloseTo(themUnderline.x + themUnderline.width - 640, 5);
+		expect(640 - (usUnderline.x + usUnderline.width)).toBeCloseTo(themUnderline.x - 640, 5);
 
 		expect(scene.rects[1].color).toBe("#10b981");
 		expect(scene.rects[2].color).toBe("#f43f5e");
@@ -190,6 +223,13 @@ describe("buildOverlayScene", () => {
 			expect(other.texts.usLabel.x).toBe(first.texts.usLabel.x);
 			expect(other.texts.themLabel.x).toBe(first.texts.themLabel.x);
 		}
+
+		// 對方發球時圓點畫在對方分數槽之外
+		const themServeScene = scenes[1];
+		const themServeScore = pickTexts(themServeScene).themScore;
+		const themSlotRight = themServeScore.x + fakeMeasure("00", themServeScore.sizePx, 800);
+		expect(themServeScene.circles).toHaveLength(1);
+		expect(themServeScene.circles[0].cx).toBeGreaterThan(themSlotRight);
 	});
 
 	it("隊名過長時截斷且比分條不超過寬度上限", () => {
@@ -207,6 +247,7 @@ describe("buildOverlayScene", () => {
 		expect(landscapeBar.width).toBeLessThanOrEqual(896);
 		expect(landscapeBar.x).toBeGreaterThanOrEqual(0);
 		expect(landscapeBar.x + landscapeBar.width).toBeLessThanOrEqual(1280);
+		expectMinimalTruncation(landscape, longLabel, 896);
 
 		const portrait = buildOverlayScene(content, { width: 720, height: 1280 }, fakeMeasure);
 		const portraitLabel = pickTexts(portrait).usLabel.text;
@@ -216,6 +257,7 @@ describe("buildOverlayScene", () => {
 		expect(portraitBar.width).toBeLessThanOrEqual(648);
 		expect(portraitBar.x).toBeGreaterThanOrEqual(0);
 		expect(portraitBar.x + portraitBar.width).toBeLessThanOrEqual(720);
+		expectMinimalTruncation(portrait, longLabel, 648);
 
 		const short = buildOverlayScene(makeContent(), { width: 1280, height: 720 }, fakeMeasure);
 		expect(pickTexts(short).usLabel.text).toBe("我方");
@@ -250,5 +292,23 @@ describe("buildOverlayScene", () => {
 		expect(winnerText?.color).toBe(HIGHLIGHT_COLOR);
 		const usSlotLeft = usScore.x - fakeMeasure("00", usScore.sizePx, 800);
 		expect(winnerText?.x).toBeLessThan(usSlotLeft);
+		expect(winnerText?.align).toBe("right");
+
+		// 對方獲勝時鏡射：勝字靠左對齊、位在對方分數槽之外，同樣不畫發球點
+		const themWonScene = buildOverlayScene(
+			makeContent({
+				us: { label: "我方", score: 9, marker: "none", highlighted: false },
+				them: { label: "對方", score: 11, marker: "winner", highlighted: true },
+			}),
+			{ width: 1280, height: 720 },
+			fakeMeasure,
+		);
+		const { themScore } = pickTexts(themWonScene);
+		const themSlotRight = themScore.x + fakeMeasure("00", themScore.sizePx, 800);
+		const themWinnerText = themWonScene.texts.find((text) => text.text === "勝");
+		expect(themWinnerText).toBeDefined();
+		expect(themWinnerText?.align).toBe("left");
+		expect(themWinnerText?.x).toBeGreaterThan(themSlotRight);
+		expect(themWonScene.circles).toHaveLength(0);
 	});
 });
