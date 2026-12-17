@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import type { ScoreboardState } from "@pickball/core/scoreboard/types";
 import { getRecordingSession } from "@/lib/scoreboard/recording/browser-deps";
 import { describeScoreCaption } from "@/lib/scoreboard/recording/captions";
+import { buildScoreOverlayContent, type OverlayTexts } from "@/lib/scoreboard/recording/score-overlay";
 import type { RecordingSession, RecordingSnapshot } from "@/lib/scoreboard/recording/session-store";
 
 type CaptionTranslator = ReturnType<typeof useTranslations<"recording.caption">>;
@@ -50,6 +51,32 @@ export function useRecordingSession(
 		latestTranslatorRef.current = t;
 	});
 
+	// 比分條的文字與字幕同理：開始錄影時鎖定語系，同一段影片不會前半中文後半英文
+	const tScoreboard = useTranslations("scoreboard");
+	const tOverlay = useTranslations("recording.overlay");
+	const overlayTexts: OverlayTexts = {
+		teamUs: tScoreboard("teams.us"),
+		teamThem: tScoreboard("teams.them"),
+		missingPlayer: tScoreboard("missingPlayer"),
+		winner: tOverlay("winner"),
+		pair: (first, second) => tOverlay("pair", { first, second }),
+	};
+	const latestOverlayTextsRef = useRef<OverlayTexts>(overlayTexts);
+	const lockedOverlayTextsRef = useRef<OverlayTexts>(overlayTexts);
+	useEffect(() => {
+		latestOverlayTextsRef.current = overlayTexts;
+	});
+
+	const overlayActive = snapshot.overlayEnabled && snapshot.overlayAvailable && cameraOn;
+	const isCaptureLive = phase === "recording" || phase === "stopping";
+
+	// 預覽時用最新語系、錄影中用開始時鎖定的語系；關閉比分條時完全不組內容
+	useEffect(() => {
+		if (!overlayActive) return;
+		const texts = isCaptureLive ? lockedOverlayTextsRef.current : latestOverlayTextsRef.current;
+		session.setOverlayContent(buildScoreOverlayContent(state, texts));
+	}, [state, isCaptureLive, overlayActive, session]);
+
 	const buildCaption = useCallback((captionState: ScoreboardState): string => {
 		const translate = translatorRef.current;
 		return describeScoreCaption(captionState)
@@ -66,6 +93,15 @@ export function useRecordingSession(
 
 	const start = useCallback(async () => {
 		translatorRef.current = latestTranslatorRef.current;
+		lockedOverlayTextsRef.current = latestOverlayTextsRef.current;
+		// 開始錄影後第一格就要是鎖定語系的文字：此時 phase 還是 preview，
+		// 上面的 effect 會用最新語系，所以先在 session.start 之前以鎖定的文字送一次
+		const current = session.getSnapshot();
+		if (current.overlayEnabled && current.overlayAvailable && current.stream !== null) {
+			session.setOverlayContent(
+				buildScoreOverlayContent(stateRef.current, lockedOverlayTextsRef.current),
+			);
+		}
 		await session.start(buildCaption(stateRef.current));
 	}, [session, buildCaption]);
 
