@@ -125,8 +125,8 @@ export function RecordingPanel({
 	const { position, dragHandlers } = useDraggablePosition({ boxRef });
 
 	const isLive = phase === "recording" || phase === "stopping";
-	// 無法合成時偏好仍保留，但畫面要顯示為關閉，與實際錄下的內容一致
 	const overlayHintId = useId();
+	// 無法合成時偏好仍保留，但畫面要顯示為關閉，與實際錄下的內容一致
 	const overlayOn = snapshot.overlayEnabled && snapshot.overlayAvailable;
 	const showsVideo = stream !== null && (phase === "preview" || isLive);
 	const canCollapse = phase === "preview" || isLive;

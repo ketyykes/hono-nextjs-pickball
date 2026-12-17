@@ -270,6 +270,8 @@ describe("RecordingPanel", () => {
 		const toggle = screen.getByRole("switch", { name: "影片顯示比分" });
 		expect(toggle.getAttribute("aria-checked")).toBe("false");
 		expect((toggle as HTMLButtonElement).disabled).toBe(false);
+		// 可合成時沒有說明文字，不可指向不存在的 id
+		expect(toggle.getAttribute("aria-describedby")).toBeNull();
 
 		await user.click(toggle);
 		expect(actions.setOverlayEnabled).toHaveBeenCalledTimes(1);
