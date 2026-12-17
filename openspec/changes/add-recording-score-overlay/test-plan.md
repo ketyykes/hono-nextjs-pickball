@@ -24,7 +24,7 @@
 | 預覽中切換影片顯示比分會寫入偏好且不重新開啟相機 | 預覽中切換影片顯示比分會寫入偏好且不重新開啟相機 | 偏好 `false`、`openPanel` 後 `setOverlayEnabled(true)` → `writeOverlayEnabled` 收到 `true`、`createCompositor` 1 次、`outputStream` 為合成器串流；`setOverlayEnabled(false)` → `writeOverlayEnabled` 收到 `false`、該合成器 `dispose` 1 次、`outputStream` `toBe` `stream`；`getUserMedia` 共 1 次 | **真紅燈**：空的 action，`writeOverlayEnabled` 0 次 | unit |
 | 錄影中不接受影片顯示比分切換 | 錄影中不接受影片顯示比分切換 | 偏好 `false`、開始錄影後 `setOverlayEnabled(true)` → `overlayEnabled` 仍 `false`、`writeOverlayEnabled` 0 次、`createCompositor` 0 次 | regression guard：空的 action 下即綠，照實標註；GREEN 後守住錄影中的保護 | unit |
 | 影片顯示比分的選擇在重新整理後沿用 | 影片顯示比分的選擇在重新整理後沿用 | 開啟開關 → `reload()` → 再開啟懸浮框 → 開關 `aria-checked="true"` | E2E 驗收：真實 localStorage 與 `browser-deps.ts` 的接線只有瀏覽器驗得到 | e2e |
-| 窄螢幕開啟錄影後比分開關與畫質同列且不遮住贏球鈕 | 窄螢幕開啟錄影後比分開關與畫質同列且不遮住贏球鈕 | 360×660、專注模式，畫質偏好分別為 720p、1080p：開啟懸浮框 → 開關 bounding box 的垂直中心落在畫質 `radiogroup` 的上下緣之間；懸浮框在視窗內、與兩顆贏球鈕不相交 | E2E 驗收：開關一換行，懸浮框就高 32px 而遮住贏球鈕（C 組 Stage 2 量測發現），既有 test 只測 390 寬，抓不到 | e2e |
+| 窄螢幕開啟錄影後比分開關與畫質同列且不遮住贏球鈕 | 窄螢幕開啟錄影後比分開關與畫質同列且不遮住贏球鈕 | 專注模式，360×660＋720p、360×740＋1080p 兩組（1080p 多一行檔案大小提示，測試環境又必有螢幕常亮失敗提示，360×660 在沒有本開關時就已相交）；不關閉「建議橫向」提示列：開啟懸浮框 → 開關 bounding box 的垂直中心落在畫質 `radiogroup` 的上下緣之間；懸浮框在視窗內、與兩顆贏球鈕不相交 | E2E 驗收：開關一換行，懸浮框就高 32px 而遮住贏球鈕（C 組 Stage 2 量測發現），既有 test 只測 390 寬，抓不到 | e2e |
 
 ### Requirement: 比分條的內容
 

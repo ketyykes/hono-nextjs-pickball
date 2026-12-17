@@ -111,11 +111,14 @@ Depends on: §4
   - 紀錄：`a9661525`。兩檔 15 passed；`components/scoreboard/` 與 i18n 守門全綠。
 - [x] 5.3 REFACTOR：檢查開關的 class 與既有按鈕一致、`DEFAULT_PLACEMENT` 上方的版面註解補上「開關與畫質同列的原因」；無壞味道註記 skipped
   - 紀錄：skipped。Stage 1 PASS（0 問題）；Stage 2 **FAIL**（1 MUST-FIX、4 SHOULD、2 NIT）：開關在橫向與 360 寬直向會換行而遮住贏球鈕，design D8 的寬度估算不成立。已更新 spec、design D8、test-plan，由 5.4～5.6 與 6.1 處理。
-- [ ] 5.4 RED（真紅燈，Stage 2 審查）：在既有 it「無法合成時開關停用並說明將錄製原始畫面」內新增斷言：開關的 accessible description 為 `recording.overlay.unavailable` 的文字。
+- [x] 5.4 RED（真紅燈，Stage 2 審查）：在既有 it「無法合成時開關停用並說明將錄製原始畫面」內新增斷言：開關的 accessible description 為 `recording.overlay.unavailable` 的文字。
   執行該檔：**預期 1 failed**，其餘綠。tsc exit 0。記錄後 commit（`test:`）
-- [ ] 5.5 GREEN：依更新後的 design D8 加上 `aria-describedby`；畫質鈕與開關改為 `px-2 portrait:h-7`（版面為 E2E 驗收）；修正 `DEFAULT_PLACEMENT` 上方與 `useRecordingSession.ts` 預送內容兩處與事實不符的註解。
+  - 紀錄：`c16b578d`。1 failed／14 passed（`expected null to be truthy`，開關沒有 `aria-describedby`）。
+- [x] 5.5 GREEN：依更新後的 design D8 加上 `aria-describedby`；畫質鈕與開關改為 `px-2 portrait:h-7`（版面為 E2E 驗收）；修正 `DEFAULT_PLACEMENT` 上方與 `useRecordingSession.ts` 預送內容兩處與事實不符的註解。
   驗收：`components/scoreboard/`、`hooks/` 全綠；tsc exit 0；改動檔 ESLint 0 errors。commit（`fix:`）
-- [ ] 5.6 補強（regression guard）：依 test-plan 在既有 it 內補斷言——語系鎖定與預送、切換輸出串流後預覽更新、球員姓名與佔位值的對應；合併兩個 hook 測試檔內重複的測試工廠。不新增 it、不改既有斷言。commit（`test:`）
+  - 紀錄：`319f6bb1`。`components/scoreboard/`＋`hooks/` 49 檔／361 測試全綠。Stage 2 重新量測（含 navbar、螢幕常亮失敗與降級提示）：320 寬以外 14 種尺寸 2016 組皆不換行，與移除開關時的框高相同。
+- [x] 5.6 補強（regression guard）：依 test-plan 在既有 it 內補斷言——語系鎖定與預送、切換輸出串流後預覽更新、球員姓名與佔位值的對應；合併兩個 hook 測試檔內重複的測試工廠。不新增 it、不改既有斷言。commit（`test:`）
+  - 紀錄：`97d459aa`（加入即綠）。Stage 2 複核 PASS：先前列出的改壞方式全部會讓測試失敗。複核另提 1 個 E2E 尺寸修正（已更新 spec、test-plan）與 2 個 NIT（`useId` 位置、可合成時不帶 `aria-describedby` 的斷言），由 leader 修正。
 
 ## 6. E2E 撰寫（D 組，不執行）
 
