@@ -119,9 +119,9 @@ export interface CompositorLike {
 - `setOverlayContent(content)`：存成 store 內的 `overlayContent`，有合成器就 `setContent`。不 `commit`（內容不屬於快照，避免每次得分都通知訂閱者）
 - `beginRecording`：錄影器以 `snapshot.outputStream` 建立；有合成器則 `setSizeLocked(true)`。軌道 `ended` 監聽**仍掛在相機串流（`snapshot.stream`）的軌道**上
 - 釋放：`releaseStream()` 內先 `compositor?.dispose()` 再停相機軌道，並清掉 `compositor`；所有既有的 `commit({ stream: null, … })` 同步帶 `outputStream: null`。`finalizeRecording` 的順序不變（組好成果後才 `releaseStream()`），所以合成器必在錄影器 `stop` 事件之後才釋放
-- `overlayAvailable` 為 `false` 時，偏好（`overlayEnabled` 與 localStorage）不改寫；面板以 `overlayEnabled && overlayAvailable` 決定開關的顯示狀態
+- `overlayAvailable` 為 `false` 時，偏好（`overlayEnabled` 與 localStorage）不改寫；「比分是否真的會進影片」一律以 `session-store.ts` 的 `isOverlayOn(snapshot)`（`overlayEnabled && overlayAvailable`）判斷，store、hook 與面板共用
 
-**Rationale**：合成器與相機串流同生共死，釋放點只有 `releaseStream` 一處，不會漏。預覽中切換不重開相機，避免 iPhone 重複詢問權限。內容不進快照，計分頻繁時不造成多餘的 React render。
+**Rationale**：`dispose()` 集中在 `releaseCompositor()`：相機與合成器一起釋放的路徑都經 `releaseStream()`；另有兩處相機不能停，直接呼叫 `releaseCompositor()`——`attachOutput` 建立失敗、預覽中切換開關。預覽中切換不重開相機，避免 iPhone 重複詢問權限。內容不進快照，計分頻繁時不造成多餘的 React render。
 
 **Alternatives considered**：
 - 只在開始錄影時才建立合成器：預覽看不到比分條，違反所見即所錄

@@ -124,20 +124,28 @@ Depends on: §4
 
 Depends on: §5
 
-- [ ] 6.1 RED（E2E 驗收，合併前 gate）：`nextjs-pickball/tests/e2e/recording/scoreboard-recording.spec.ts` 新增 test「開啟影片顯示比分後預覽出現置中的比分條」「開啟影片顯示比分錄影後下載的影片含比分條且字幕照常產生」「影片顯示比分的選擇在重新整理後沿用」「窄螢幕開啟錄影後比分開關與畫質同列且不遮住贏球鈕」與像素取樣輔助函式（取樣點由匯入的 `overlayBarBox` 計算，design D10）；`i18n-scoreboard-recording.spec.ts` 新增 test「英文語系開啟影片顯示比分後懸浮框不溢出」。新 test 的文案取自 `messages/*.json`；開啟懸浮框、開始錄影、下載與版面檢查沿用同檔既有輔助函式；不使用固定等待。
+- [x] 6.1 RED（E2E 驗收，合併前 gate）：`nextjs-pickball/tests/e2e/recording/scoreboard-recording.spec.ts` 新增 test「開啟影片顯示比分後預覽出現置中的比分條」「開啟影片顯示比分錄影後下載的影片含比分條且字幕照常產生」「影片顯示比分的選擇在重新整理後沿用」「窄螢幕開啟錄影後比分開關與畫質同列且不遮住贏球鈕」與像素取樣輔助函式（取樣點由匯入的 `overlayBarBox` 計算，design D10）；`i18n-scoreboard-recording.spec.ts` 新增 test「英文語系開啟影片顯示比分後懸浮框不溢出」。新 test 的文案取自 `messages/*.json`；開啟懸浮框、開始錄影、下載與版面檢查沿用同檔既有輔助函式；不使用固定等待。
   **不執行**，只跑 `playwright test --list`：總數為 1.1 的值 ＋5（皆在 `recording` project）、檔數不變。tsc exit 0；改動檔 ESLint 0 errors。commit（`test:`）
-- [ ] 6.2 GREEN：不需實作（行為已由 §2～§5 提供）；註記 skipped
+  - 紀錄：`bc57acfe`（未執行 E2E）。`--list` 1214 tests／64 files、`recording` 17。Stage 1 PASS（0 問題）；Stage 2 **FAIL**（1 MUST-FIX：兩次 `getImageData` 觸發 console 警告使兩個 test 必定失敗；1 SHOULD：空白畫格會誤判為沒有比分條；3 NIT）→ `f41f1df7`、`1d87f995` 修正，複核 PASS。審查者以獨立腳本在 headless Chromium 跑過真實合成器：預覽、mp4、webm 皆含比分條。未採納 2 項：斷言螢幕常亮失敗提示（會把測試綁在執行環境）、移除 `videoWidth` 等待（spec 明列）。
+- [x] 6.2 GREEN：不需實作（行為已由 §2～§5 提供）；註記 skipped
+  - 紀錄：skipped。
 
 ## 7. 驗收
 
 Depends on: §6
 
-- [ ] 7.1 驗收（指令）：根目錄 tsc、核心與後端 `typecheck` 皆 exit 0；雙鎖前端 lint 的 errors／warnings 與 1.1 相同
-- [ ] 7.2 驗收（指令）：雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball test` 三個 workspace 全綠；前端為 1.1 的 ＋3 檔／＋30 個 it、後端與核心與 1.1 完全相同
-- [ ] 7.3 驗收（指令）：`git diff main --stat -- nextjs-pickball hono-pickball packages` ⊆ proposal Impact＋design「既有測試檔變動清單」；test-plan「指令驗收」的守門、範圍、MODIFIED 比對、ADDED 長度與重複、E2E 載入五項通過
-- [ ] 7.4 驗收（指令）：先停 dev server、清 `.next`，雙鎖前端 build 成功且路由表的 ●／ƒ 與 `main` 相同（`main` 以 APFS 複本 `cp -cR` 至 `/tmp/pickball-main` 對照，主資料夾不切分支）。build 後清 `.next`、刪除複本
-- [ ] 7.5 文件（leader）：更新 `nextjs-pickball/CLAUDE.md`——「架構總覽」的錄影條目補上影片顯示比分（開關、合成串流、偏好 key）、「目錄約定」的 `lib/scoreboard/recording/` 補上三個純函式模組與例外層 `overlay-compositor.ts`、「TDD」例外清單加入 `overlay-compositor.ts` 與理由。只改這三處。commit（`docs:`）
-- [ ] 7.6 驗收（指令）：`DO_NOT_TRACK=1 openspec validate add-recording-score-overlay --strict` 0 ERROR，WARNING 恰為 design「沿用的 spec 警告」所列的 1 個；Stage 1、Stage 2 各組結論與 Final 結論記於本 task；本檔勾選數與 `git log main..HEAD` 對得上；commit 本檔（`chore:`）
+- [x] 7.1 驗收（指令）：根目錄 tsc、核心與後端 `typecheck` 皆 exit 0；雙鎖前端 lint 的 errors／warnings 與 1.1 相同
+  - 紀錄（`690b9120`）：root tsc、核心與後端 typecheck 皆 exit 0；lint 0 errors／2 warnings，與基線相同。
+- [x] 7.2 驗收（指令）：雙鎖 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball test` 三個 workspace 全綠；前端為 1.1 的 ＋3 檔／＋30 個 it、後端與核心與 1.1 完全相同
+  - 紀錄（`690b9120`）：前端 298 檔／1773、後端 34／271、核心 17／53，全綠，與預期相同。
+- [x] 7.3 驗收（指令）：`git diff main --stat -- nextjs-pickball hono-pickball packages` ⊆ proposal Impact＋design「既有測試檔變動清單」；test-plan「指令驗收」的守門、範圍、MODIFIED 比對、ADDED 長度與重複、E2E 載入五項通過
+  - 紀錄：改動 22 個前端檔案，皆在範圍內；`hono-pickball`、`packages`、主 spec、schemas、lockfile、`playwright.config.ts`、`i18n/` 無改動；MODIFIED 區塊 76 行恰 1 行不同；ADDED 本文 286～449 字；無重複標題；「驗收」的測試名稱全部存在；`--list` 1214／64。
+- [x] 7.4 驗收（指令）：先停 dev server、清 `.next`，雙鎖前端 build 成功且路由表的 ●／ƒ 與 `main` 相同（`main` 以 APFS 複本 `cp -cR` 至 `/tmp/pickball-main` 對照，主資料夾不切分支）。build 後清 `.next`、刪除複本
+  - 紀錄：分支 build exit 0（`431b7646`，之後只改 E2E 與等價重構），路由表 14 條與 `main`（`deef4c0a`）相同。`main` 複本第一次 build 因下載 Google 字型失敗，重跑即成功。`.next` 與複本已清除。
+- [x] 7.5 文件（leader）：更新 `nextjs-pickball/CLAUDE.md`——「架構總覽」的錄影條目補上影片顯示比分（開關、合成串流、偏好 key）、「目錄約定」的 `lib/scoreboard/recording/` 補上三個純函式模組與例外層 `overlay-compositor.ts`、「TDD」例外清單加入 `overlay-compositor.ts` 與理由。只改這三處。commit（`docs:`）
+  - 紀錄：`431b7646`，三處。
+- [x] 7.6 驗收（指令）：`DO_NOT_TRACK=1 openspec validate add-recording-score-overlay --strict` 0 ERROR，WARNING 恰為 design「沿用的 spec 警告」所列的 1 個；Stage 1、Stage 2 各組結論與 Final 結論記於本 task；本檔勾選數與 `git log main..HEAD` 對得上；commit 本檔（`chore:`）
+  - 紀錄：0 ERROR、恰 1 個既有 WARNING。各組結論：A Stage 1 PASS／Stage 2 PASS；B PASS／PASS（另修 S1～S3）；C PASS／FAIL→修正後 PASS；D PASS／FAIL→修正後 PASS。Final PASS（0 MUST-FIX、0 SHOULD、2 NIT）：重複條件收成 `isOverlayOn`（`690b9120`）、design D4 過時敘述已改。
 - [ ] 7.7 E2E 驗收（合併前 gate，coordinator）：verify 收斂後的最新 HEAD，清殘留 process、清 `.next`、雙鎖、預熱後，**先單獨跑 `--project=recording`**（17 個 test 全綠，特別是 6.1 的五個與既有的「開啟錄影後懸浮框預設不遮住兩顆贏這球按鈕」「英文錄影懸浮框在直向與橫向皆完整可見、不遮住贏球鈕且文字不溢出」），再執行全瀏覽器 gate。失敗不得自行判定為雜訊：隔離重跑 → 看負載 → 以 APFS 複本對照 `main`。數字記入本 task
 - [ ] 7.8 preview（coordinator）：最終 HEAD 清 `.next` 後以 workerd preview 檢查 `/scoreboard`、`/en/scoreboard` 為 200；以 Chromium 假攝影機走查：開啟錄影 → 開啟「比分」→ 預覽出現比分條 → 錄影並得分數次 → 停止、下載影片，以 ffprobe 確認為含影像與聲音的可播放檔，並抽一格目視比分條的版面（冒號置中、黃點、底線）。結果記入本 task
 - [ ] 7.9 verify（coordinator）：`/opsx:verify` 的 critical／warning／suggestion 全部處理後才封存（重跑最多四輪），各輪數字記入本 task，處置記入 design「Verify 處置紀錄」
