@@ -95,9 +95,14 @@ function overlaySwitch(page: Page): Locator {
 	return recordingRegion(page).getByRole("switch", { name: OVERLAY_SWITCH_NAME });
 }
 
-// 回傳「比分條下方」減「比分條內」的綠色通道差；影像尚未就緒（尺寸為 0 或中途改變）回傳 null。
+// 回傳比分條內（最上緣）與比分條下方兩點的綠色通道；影像尚未就緒（尺寸為 0 或中途改變）回傳 null。
 // 取樣點由 overlayBarBox 依影像尺寸計算，不在測試裡重抄版面常數。
-async function sampleBarContrast(video: Locator): Promise<number | null> {
+interface BarSample {
+	inside: number;
+	below: number;
+}
+
+async function sampleBar(video: Locator): Promise<BarSample | null> {
 	const size = await video.evaluate((element) => {
 		const media = element as HTMLVideoElement;
 		return { width: media.videoWidth, height: media.videoHeight };
@@ -118,27 +123,48 @@ async function sampleBarContrast(video: Locator): Promise<number | null> {
 		const canvas = document.createElement("canvas");
 		canvas.width = target.width;
 		canvas.height = target.height;
-		const context = canvas.getContext("2d");
+		// 連續讀兩個點，不加 willReadFrequently 時 Chromium 會輸出 console 警告而讓測試失敗
+		const context = canvas.getContext("2d", { willReadFrequently: true });
 		if (!context) return null;
 		context.drawImage(media, 0, 0);
-		const inside = context.getImageData(target.x, target.insideY, 1, 1).data[1];
-		const below = context.getImageData(target.x, target.belowY, 1, 1).data[1];
-		return below - inside;
+		return {
+			inside: context.getImageData(target.x, target.insideY, 1, 1).data[1],
+			below: context.getImageData(target.x, target.belowY, 1, 1).data[1],
+		};
 	}, point);
 }
 
+// poll 的回傳值會出現在失敗訊息裡，所以直接回傳取樣數值
+async function describeBar(video: Locator): Promise<string> {
+	const sample = await sampleBar(video);
+	if (sample === null) return "尚無影像";
+	return `inside=${sample.inside} below=${sample.below} diff=${sample.below - sample.inside}`;
+}
+
 async function expectBarVisible(video: Locator): Promise<void> {
-	await expect.poll(() => sampleBarContrast(video)).toBeGreaterThan(OVERLAY_CONTRAST_THRESHOLD);
+	await expect
+		.poll(async () => {
+			const sample = await sampleBar(video);
+			if (sample === null) return "尚無影像";
+			const visible = sample.below - sample.inside > OVERLAY_CONTRAST_THRESHOLD;
+			return visible ? "visible" : await describeBar(video);
+		})
+		.toBe("visible");
 }
 
 async function expectBarAbsent(video: Locator): Promise<void> {
-	// 切換後預覽要等新的輸出串流送出第一格，期間 null 不算數
+	// 切換後有一小段時間 videoWidth 已大於 0、畫到的卻是空白（兩點皆 0）；
+	// 所以還要求條下方有真的鏡頭畫面（below 大於門檻），才不會把空白或全黑誤判為「沒有比分條」
 	await expect
 		.poll(async () => {
-			const contrast = await sampleBarContrast(video);
-			return contrast !== null && contrast < OVERLAY_CONTRAST_THRESHOLD;
+			const sample = await sampleBar(video);
+			if (sample === null) return "尚無影像";
+			const absent =
+				sample.below > OVERLAY_CONTRAST_THRESHOLD &&
+				sample.below - sample.inside < OVERLAY_CONTRAST_THRESHOLD;
+			return absent ? "absent" : await describeBar(video);
 		})
-		.toBe(true);
+		.toBe("absent");
 }
 
 async function enableOverlay(page: Page): Promise<void> {
@@ -192,6 +218,14 @@ async function expectSwitchOnQualityRow(page: Page, tag: string): Promise<void> 
 	const centerY = switchBox.y + switchBox.height / 2;
 	expect(centerY, `${tag} 開關應與畫質同列`).toBeGreaterThanOrEqual(groupBox.y);
 	expect(centerY, `${tag} 開關應與畫質同列`).toBeLessThanOrEqual(groupBox.y + groupBox.height);
+	// 日後拿掉換行時開關可能凸出懸浮框，垂直中心仍會同列，所以另查右緣
+	const regionBox = await recordingRegion(page).boundingBox();
+	expect(regionBox, `${tag} 懸浮框應可見`).not.toBeNull();
+	if (regionBox) {
+		expect(switchBox.x + switchBox.width, `${tag} 開關不應凸出懸浮框`).toBeLessThanOrEqual(
+			regionBox.x + regionBox.width,
+		);
+	}
 }
 
 test.describe("/scoreboard 錄影", () => {

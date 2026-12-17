@@ -199,6 +199,12 @@ test.describe("英文錄影", () => {
 
 			const regionBox = await region.boundingBox();
 			expect(regionBox, `${tag} 懸浮框應可見`).not.toBeNull();
+			// 日後拿掉換行時開關可能凸出懸浮框，垂直中心仍會同列，所以另查右緣
+			if (switchBox && regionBox) {
+				expect(switchBox.x + switchBox.width, `${tag} 開關不應凸出懸浮框`).toBeLessThanOrEqual(
+					regionBox.x + regionBox.width,
+				);
+			}
 			if (regionBox) {
 				expect(regionBox.x, tag).toBeGreaterThanOrEqual(0);
 				expect(regionBox.y, tag).toBeGreaterThanOrEqual(0);
