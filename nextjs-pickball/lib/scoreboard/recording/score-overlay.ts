@@ -27,12 +27,18 @@ export interface OverlayTexts {
 
 export type MeasureText = (text: string, sizePx: number, weight: number) => number;
 
+/**
+ * 一張畫面的繪製指令，順序固定，測試與繪製端都依賴它：
+ * - rects：底色、我方底線、對方底線
+ * - texts：我方隊名、我方分數、冒號、對方分數、對方隊名；比賽結束時勝字排最後
+ */
 export interface OverlayScene {
 	rects: Array<{ x: number; y: number; width: number; height: number; color: string }>;
 	circles: Array<{ cx: number; cy: number; radius: number; color: string }>;
 	texts: Array<{
 		text: string;
 		x: number;
+		/** 垂直中心；繪製端須以 textBaseline = "middle" 繪製 */
 		y: number;
 		align: "left" | "right" | "center";
 		sizePx: number;
@@ -159,7 +165,7 @@ export function buildOverlayScene(
 	measure: MeasureText,
 ): OverlayScene {
 	const { top, height: unit, centerX } = overlayBarBox(size);
-	const baselineY = top + unit / 2;
+	const centerY = top + unit / 2;
 	const labelSize = Math.round(unit * LABEL_FONT_RATIO);
 	const scoreSize = Math.round(unit * SCORE_FONT_RATIO);
 	const gap = Math.round(unit * GAP_RATIO);
@@ -177,9 +183,10 @@ export function buildOverlayScene(
 	const markerSlotWidth = Math.max(dotsWidth, winnerWidth);
 
 	// 冒號中心到隊名靠近中央那一側的距離（兩側鏡射，兩邊相同）
-	const labelEdgeOffset = colonWidth / 2 + gap + scoreSlotWidth + gap + markerSlotWidth + gap;
+	// 由內而外依 分數 → 標記 → 隊名 排列
 	const scoreEdgeOffset = colonWidth / 2 + gap;
 	const markerEdgeOffset = scoreEdgeOffset + scoreSlotWidth + gap;
+	const labelEdgeOffset = markerEdgeOffset + markerSlotWidth + gap;
 
 	const maxBarWidth = size.width * maxWidthRatio;
 	const labelMaxWidth = (maxBarWidth - labelEdgeOffset * 2) / 2 - pad;
@@ -225,7 +232,7 @@ export function buildOverlayScene(
 		{
 			text: usLabel,
 			x: centerX - labelEdgeOffset,
-			y: baselineY,
+			y: centerY,
 			align: "right",
 			sizePx: labelSize,
 			weight: LABEL_FONT_WEIGHT,
@@ -234,7 +241,7 @@ export function buildOverlayScene(
 		{
 			text: String(content.us.score),
 			x: centerX - scoreEdgeOffset,
-			y: baselineY,
+			y: centerY,
 			align: "right",
 			sizePx: scoreSize,
 			weight: SCORE_FONT_WEIGHT,
@@ -243,7 +250,7 @@ export function buildOverlayScene(
 		{
 			text: ":",
 			x: centerX,
-			y: baselineY,
+			y: centerY,
 			align: "center",
 			sizePx: scoreSize,
 			weight: SCORE_FONT_WEIGHT,
@@ -252,7 +259,7 @@ export function buildOverlayScene(
 		{
 			text: String(content.them.score),
 			x: centerX + scoreEdgeOffset,
-			y: baselineY,
+			y: centerY,
 			align: "left",
 			sizePx: scoreSize,
 			weight: SCORE_FONT_WEIGHT,
@@ -261,7 +268,7 @@ export function buildOverlayScene(
 		{
 			text: themLabel,
 			x: centerX + labelEdgeOffset,
-			y: baselineY,
+			y: centerY,
 			align: "left",
 			sizePx: labelSize,
 			weight: LABEL_FONT_WEIGHT,
@@ -276,7 +283,7 @@ export function buildOverlayScene(
 			scene.texts.push({
 				text: content.winnerText,
 				x: nearEdgeX,
-				y: baselineY,
+				y: centerY,
 				align: direction === -1 ? "right" : "left",
 				sizePx: labelSize,
 				weight: LABEL_FONT_WEIGHT,
@@ -289,7 +296,7 @@ export function buildOverlayScene(
 		for (let index = 0; index < dotCount; index += 1) {
 			scene.circles.push({
 				cx: nearEdgeX + direction * (dotRadius + index * dotSpacing),
-				cy: baselineY,
+				cy: centerY,
 				radius: dotRadius,
 				color: HIGHLIGHT_COLOR,
 			});

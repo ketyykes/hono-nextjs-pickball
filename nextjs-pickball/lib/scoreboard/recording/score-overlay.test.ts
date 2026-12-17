@@ -125,7 +125,7 @@ function makeContent(overrides: Partial<ScoreOverlayContent> = {}): ScoreOverlay
 	};
 }
 
-/** 依 design 定稿的順序取文字：我方隊名、我方分數、冒號、對方分數、對方隊名 */
+/** 依 OverlayScene 約定的順序取文字：我方隊名、我方分數、冒號、對方分數、對方隊名 */
 function pickTexts(scene: OverlayScene) {
 	expect(scene.texts.length).toBeGreaterThanOrEqual(5);
 	const [usLabel, usScore, colon, themScore, themLabel] = scene.texts;
