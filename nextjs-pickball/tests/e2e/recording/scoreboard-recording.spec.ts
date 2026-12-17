@@ -2,6 +2,9 @@ import { readFile, stat } from "node:fs/promises";
 import { test, expect } from "@playwright/test";
 import type { Download, Locator, Page } from "@playwright/test";
 
+import { overlayBarBox } from "@/lib/scoreboard/recording/score-overlay";
+import zhTW from "@/messages/zh-TW.json";
+
 // /scoreboard 錄影功能的 E2E 驗收。
 // 只在 recording project 執行：該 project 帶有 Chromium 專屬的假攝影機旗標與相機權限，
 // 其他瀏覽器不認得這些旗標，不能混進一般的 project。
@@ -78,6 +81,117 @@ function intersects(
 		a.y + a.height <= b.y ||
 		b.y + b.height <= a.y
 	);
+}
+
+// 比分條的像素取樣：假攝影機畫面上方中央為亮色背景，比分條底色為近黑的半透明色，
+// 所以比分條最上緣內的點會比條下方同一水平位置的點暗。只比較相對差異，不寫死顏色值。
+const OVERLAY_CONTRAST_THRESHOLD = 40;
+
+const OVERLAY_SWITCH_NAME = zhTW.recording.overlay.toggleLabel;
+const QUALITY_KEY = "scoreboard:recording-quality:v1";
+const DOWNLOADED_VIDEO_ID = "downloaded-video-probe";
+
+function overlaySwitch(page: Page): Locator {
+	return recordingRegion(page).getByRole("switch", { name: OVERLAY_SWITCH_NAME });
+}
+
+// 回傳「比分條下方」減「比分條內」的綠色通道差；影像尚未就緒（尺寸為 0 或中途改變）回傳 null。
+// 取樣點由 overlayBarBox 依影像尺寸計算，不在測試裡重抄版面常數。
+async function sampleBarContrast(video: Locator): Promise<number | null> {
+	const size = await video.evaluate((element) => {
+		const media = element as HTMLVideoElement;
+		return { width: media.videoWidth, height: media.videoHeight };
+	});
+	if (size.width === 0 || size.height === 0) return null;
+
+	const box = overlayBarBox(size);
+	const point = {
+		width: size.width,
+		height: size.height,
+		x: Math.floor(box.centerX),
+		insideY: box.top + 3,
+		belowY: box.top + box.height * 2,
+	};
+	return video.evaluate((element, target) => {
+		const media = element as HTMLVideoElement;
+		if (media.videoWidth !== target.width || media.videoHeight !== target.height) return null;
+		const canvas = document.createElement("canvas");
+		canvas.width = target.width;
+		canvas.height = target.height;
+		const context = canvas.getContext("2d");
+		if (!context) return null;
+		context.drawImage(media, 0, 0);
+		const inside = context.getImageData(target.x, target.insideY, 1, 1).data[1];
+		const below = context.getImageData(target.x, target.belowY, 1, 1).data[1];
+		return below - inside;
+	}, point);
+}
+
+async function expectBarVisible(video: Locator): Promise<void> {
+	await expect.poll(() => sampleBarContrast(video)).toBeGreaterThan(OVERLAY_CONTRAST_THRESHOLD);
+}
+
+async function expectBarAbsent(video: Locator): Promise<void> {
+	// 切換後預覽要等新的輸出串流送出第一格，期間 null 不算數
+	await expect
+		.poll(async () => {
+			const contrast = await sampleBarContrast(video);
+			return contrast !== null && contrast < OVERLAY_CONTRAST_THRESHOLD;
+		})
+		.toBe(true);
+}
+
+async function enableOverlay(page: Page): Promise<void> {
+	const toggle = overlaySwitch(page);
+	await toggle.click();
+	await expect(toggle).toHaveAttribute("aria-checked", "true");
+}
+
+// 把下載的影片檔內容送回頁面，以 <video> 載入後播放，之後即可像預覽一樣取畫格。
+// MediaRecorder 產生的檔案 duration 可能是 Infinity，所以不 seek，改用播放讓畫格出現。
+async function loadDownloadedVideo(page: Page, download: Download): Promise<Locator> {
+	const buffer = await readFile(await download.path());
+	const mimeType = download.suggestedFilename().endsWith(".mp4") ? "video/mp4" : "video/webm";
+	await page.evaluate(
+		async ({ base64, type, id }) => {
+			const binary = atob(base64);
+			const bytes = new Uint8Array(binary.length);
+			for (let index = 0; index < binary.length; index++) {
+				bytes[index] = binary.charCodeAt(index);
+			}
+			const video = document.createElement("video");
+			video.id = id;
+			video.muted = true;
+			video.playsInline = true;
+			video.style.cssText = "position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none";
+			const loaded = new Promise<void>((resolve, reject) => {
+				video.addEventListener("loadeddata", () => resolve(), { once: true });
+				video.addEventListener("error", () => reject(new Error("下載的影片無法由瀏覽器解碼")), {
+					once: true,
+				});
+			});
+			video.src = URL.createObjectURL(new Blob([bytes], { type }));
+			document.body.append(video);
+			await loaded;
+			await video.play();
+		},
+		{ base64: buffer.toString("base64"), type: mimeType, id: DOWNLOADED_VIDEO_ID },
+	);
+	return page.locator(`#${DOWNLOADED_VIDEO_ID}`);
+}
+
+// 開關與畫質群組在同一列：開關的垂直中心落在畫質 radiogroup 的上下緣之間
+async function expectSwitchOnQualityRow(page: Page, tag: string): Promise<void> {
+	const switchBox = await overlaySwitch(page).boundingBox();
+	const groupBox = await recordingRegion(page)
+		.getByRole("radiogroup", { name: zhTW.recording.quality.label })
+		.boundingBox();
+	expect(switchBox, `${tag} 開關應可見`).not.toBeNull();
+	expect(groupBox, `${tag} 畫質群組應可見`).not.toBeNull();
+	if (!switchBox || !groupBox) return;
+	const centerY = switchBox.y + switchBox.height / 2;
+	expect(centerY, `${tag} 開關應與畫質同列`).toBeGreaterThanOrEqual(groupBox.y);
+	expect(centerY, `${tag} 開關應與畫質同列`).toBeLessThanOrEqual(groupBox.y + groupBox.height);
 }
 
 test.describe("/scoreboard 錄影", () => {
@@ -366,5 +480,147 @@ test.describe("/scoreboard 錄影", () => {
 		await dialog.getByRole("button", { name: "停止錄影並存檔" }).click();
 		await expect(dialog).toBeHidden();
 		await expect(recordingRegion(page).getByRole("button", { name: "存影片" })).toBeVisible();
+	});
+
+	test("開啟影片顯示比分後預覽出現置中的比分條", async ({ page }) => {
+		const consoleIssues = trackConsoleIssues(page);
+		await page.setViewportSize({ width: 1280, height: 720 });
+		await page.goto("/scoreboard");
+		await openRecording(page);
+
+		const video = recordingRegion(page).locator("video");
+		await enableOverlay(page);
+		await expect
+			.poll(() => video.evaluate((element) => (element as HTMLVideoElement).videoWidth))
+			.toBeGreaterThan(0);
+		await expectBarVisible(video);
+
+		await overlaySwitch(page).click();
+		await expect(overlaySwitch(page)).toHaveAttribute("aria-checked", "false");
+		await expectBarAbsent(video);
+
+		expect(
+			consoleIssues,
+			`不應有 console error/warning：\n${consoleIssues.join("\n")}`,
+		).toEqual([]);
+	});
+
+	test("開啟影片顯示比分錄影後下載的影片含比分條且字幕照常產生", async ({ page }) => {
+		const consoleIssues = trackConsoleIssues(page);
+		await removeWebShare(page);
+		await page.setViewportSize({ width: 1280, height: 720 });
+		await page.goto("/scoreboard");
+		await openRecording(page);
+
+		const region = recordingRegion(page);
+		await enableOverlay(page);
+		// 預覽已有比分條才開始錄影，確保合成器已送出第一格
+		await expectBarVisible(region.locator("video"));
+
+		await region.getByRole("button", { name: zhTW.recording.panel.start }).click();
+		const timerPrefix = zhTW.recording.panel.timer.split("{elapsed}")[0];
+		await expect(region.getByText(new RegExp(`${timerPrefix}00:0[1-9]`))).toBeVisible();
+
+		await page.getByRole("button", { name: /^我方贏這一球/ }).click();
+		await expect(page.getByLabel(/我方目前 1 分/)).toBeVisible();
+		await region.getByRole("button", { name: zhTW.recording.panel.stop }).click();
+
+		const [videoDownload] = await Promise.all([
+			page.waitForEvent("download"),
+			region.getByRole("button", { name: zhTW.recording.result.saveVideo }).click(),
+		]);
+		const [srtDownload] = await Promise.all([
+			page.waitForEvent("download"),
+			region.getByRole("button", { name: zhTW.recording.result.downloadSrt }).click(),
+		]);
+
+		expect((await stat(await videoDownload.path())).size).toBeGreaterThan(0);
+		const probe = await loadDownloadedVideo(page, videoDownload);
+		await expectBarVisible(probe);
+
+		const videoName = videoDownload.suggestedFilename();
+		const srtName = srtDownload.suggestedFilename();
+		expect(videoName.replace(/\.(mp4|webm)$/, "")).toBe(srtName.replace(/\.srt$/, ""));
+		const { text: srt } = await readDownload(srtDownload);
+		const captionAfterWin = zhTW.recording.caption.score
+			.replace("{us}", "1")
+			.replace("{them}", "0");
+		expect(srt).toContain(captionAfterWin);
+
+		expect(
+			consoleIssues,
+			`不應有 console error/warning：\n${consoleIssues.join("\n")}`,
+		).toEqual([]);
+	});
+
+	test("影片顯示比分的選擇在重新整理後沿用", async ({ page }) => {
+		const consoleIssues = trackConsoleIssues(page);
+		await page.goto("/scoreboard");
+		await openRecording(page);
+		await enableOverlay(page);
+
+		await page.reload();
+		await openRecording(page);
+		await expect(overlaySwitch(page)).toHaveAttribute("aria-checked", "true");
+
+		expect(
+			consoleIssues,
+			`不應有 console error/warning：\n${consoleIssues.join("\n")}`,
+		).toEqual([]);
+	});
+
+	test("窄螢幕開啟錄影後比分開關與畫質同列且不遮住贏球鈕", async ({ page }) => {
+		// 不關閉「建議橫向」提示列：關掉會使贏球鈕上移而相交，不是使用者實際會遇到的狀況。
+		// 測試環境的螢幕常亮申請會失敗並多一行提示，屬正常。
+		const consoleIssues = trackConsoleIssues(page);
+		const scenarios = [
+			{ width: 360, height: 660, quality: "720p" },
+			{ width: 360, height: 740, quality: "1080p" },
+		];
+		for (const scenario of scenarios) {
+			const tag = `${scenario.width}x${scenario.height} ${scenario.quality}`;
+			await page.evaluate(() => window.localStorage.clear());
+			await page.setViewportSize({ width: scenario.width, height: scenario.height });
+			await page.goto("/scoreboard");
+			// 畫質偏好在開啟懸浮框時讀取，所以寫入後重新載入再開啟
+			await page.evaluate(
+				([key, quality]) => window.localStorage.setItem(key, quality),
+				[QUALITY_KEY, scenario.quality],
+			);
+			await page.goto("/scoreboard");
+			await page.getByRole("button", { name: zhTW.scoreboard.focus.enter }).click();
+			await expect(page.getByRole("button", { name: zhTW.scoreboard.focus.exit })).toBeVisible();
+			await openRecording(page);
+
+			await expectSwitchOnQualityRow(page, tag);
+
+			const regionBox = await recordingRegion(page).boundingBox();
+			expect(regionBox, `${tag} 懸浮框應可見`).not.toBeNull();
+			if (regionBox) {
+				expect(regionBox.x, tag).toBeGreaterThanOrEqual(0);
+				expect(regionBox.y, tag).toBeGreaterThanOrEqual(0);
+				expect(regionBox.x + regionBox.width, tag).toBeLessThanOrEqual(scenario.width);
+				expect(regionBox.y + regionBox.height, tag).toBeLessThanOrEqual(scenario.height);
+				for (const name of [/^我方贏這一球/, /^對方贏這一球/]) {
+					const buttonBox = await page.getByRole("button", { name }).boundingBox();
+					expect(buttonBox, `${tag} 贏球鈕應可見`).not.toBeNull();
+					if (buttonBox) {
+						expect(
+							intersects(regionBox, buttonBox),
+							`${tag} 懸浮框不應遮住 ${String(name)}`,
+						).toBe(false);
+					}
+				}
+			}
+
+			// 專注模式會附帶全螢幕，不退出就無法在下一輪調整視窗大小
+			await page.getByRole("button", { name: zhTW.scoreboard.focus.exit }).click();
+			await expect(page.getByRole("button", { name: zhTW.scoreboard.focus.enter })).toBeVisible();
+		}
+
+		expect(
+			consoleIssues,
+			`不應有 console error/warning：\n${consoleIssues.join("\n")}`,
+		).toEqual([]);
 	});
 });

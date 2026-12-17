@@ -160,4 +160,74 @@ test.describe("英文錄影", () => {
 		expect(srt).toContain("Us 1 : 0 Them");
 		expect(srt).not.toMatch(CJK_PATTERN);
 	});
+
+	test("英文語系開啟影片顯示比分後懸浮框不溢出", async ({ page }) => {
+		// 專注模式的 360×660 不關閉「建議橫向」提示列，與實際使用情境一致
+		const scenarios = [
+			{ width: 1280, height: 720, focus: false },
+			{ width: 390, height: 844, focus: false },
+			{ width: 360, height: 660, focus: true },
+		];
+		for (const scenario of scenarios) {
+			const tag = `${scenario.width}x${scenario.height}${scenario.focus ? " 專注模式" : ""}`;
+			await page.evaluate(() => window.localStorage.clear());
+			await page.setViewportSize({ width: scenario.width, height: scenario.height });
+			await page.goto("/en/scoreboard");
+			if (scenario.focus) {
+				await page.getByRole("button", { name: en.scoreboard.focus.enter }).click();
+				await expect(page.getByRole("button", { name: en.scoreboard.focus.exit })).toBeVisible();
+			}
+			await openRecording(page);
+
+			const region = recordingRegion(page);
+			const toggle = region.getByRole("switch", { name: en.recording.overlay.toggleLabel });
+			await toggle.click();
+			await expect(toggle).toHaveAttribute("aria-checked", "true");
+
+			// 開關與畫質群組在同一列：開關的垂直中心落在 radiogroup 的上下緣之間
+			const switchBox = await toggle.boundingBox();
+			const groupBox = await region
+				.getByRole("radiogroup", { name: en.recording.quality.label })
+				.boundingBox();
+			expect(switchBox, `${tag} 開關應可見`).not.toBeNull();
+			expect(groupBox, `${tag} 畫質群組應可見`).not.toBeNull();
+			if (switchBox && groupBox) {
+				const centerY = switchBox.y + switchBox.height / 2;
+				expect(centerY, `${tag} 開關應與畫質同列`).toBeGreaterThanOrEqual(groupBox.y);
+				expect(centerY, `${tag} 開關應與畫質同列`).toBeLessThanOrEqual(groupBox.y + groupBox.height);
+			}
+
+			const regionBox = await region.boundingBox();
+			expect(regionBox, `${tag} 懸浮框應可見`).not.toBeNull();
+			if (regionBox) {
+				expect(regionBox.x, tag).toBeGreaterThanOrEqual(0);
+				expect(regionBox.y, tag).toBeGreaterThanOrEqual(0);
+				expect(regionBox.x + regionBox.width, tag).toBeLessThanOrEqual(scenario.width);
+				expect(regionBox.y + regionBox.height, tag).toBeLessThanOrEqual(scenario.height);
+				for (const name of [/^Rally to Us/, /^Rally to Them/]) {
+					const buttonBox = await page.getByRole("button", { name }).boundingBox();
+					expect(buttonBox, `${tag} 贏球鈕應可見`).not.toBeNull();
+					if (buttonBox) {
+						expect(
+							intersects(regionBox, buttonBox),
+							`${tag} 懸浮框不應遮住 ${String(name)}`,
+						).toBe(false);
+					}
+				}
+			}
+
+			// 英文文案較長，文字元素與按鈕都不得水平溢出自己的容器
+			const overflowing = await region.evaluate((element) =>
+				Array.from(element.querySelectorAll<HTMLElement>("p, button, [role=combobox]"))
+					.filter((node) => node.scrollWidth > node.clientWidth + 1)
+					.map((node) => `${node.tagName} ${(node.textContent ?? "").trim().slice(0, 40)}`),
+			);
+			expect(overflowing, `${tag} 不應有水平溢出的元素`).toEqual([]);
+
+			if (scenario.focus) {
+				await page.getByRole("button", { name: en.scoreboard.focus.exit }).click();
+				await expect(page.getByRole("button", { name: en.scoreboard.focus.enter })).toBeVisible();
+			}
+		}
+	});
 });
