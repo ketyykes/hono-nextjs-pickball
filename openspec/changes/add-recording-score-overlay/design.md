@@ -377,6 +377,10 @@ nextjs-pickball/
 
 **決定：沿用，不拆分。** 拆分要搬動權限、拖曳、收合、疊放等與本 change 無關的規則與 8 個 Scenario；只精簡 delta 則會在封存時默默刪掉既有規範。驗收標準為 0 ERROR 且 WARNING 恰為此 1 個；七條 ADDED 仍須 ≤ 500 字。
 
+## Verify 處置紀錄
+
+- **第 1 輪（2026-12-18，`c8f7f25e`）**：CRITICAL 4（tasks 7.7～7.10 未完成，依計畫排在 verify 之後，非缺陷）、WARNING 0、SUGGESTION 0。8 個 Requirement 皆有實作；ADDED 的 35 個 Scenario「驗收」名稱都存在於對應測試檔；overview、proposal、execution-plan、environment 與最終程式碼一致；`validate --strict` 0 ERROR。無需修改，進行 7.7 E2E gate。
+
 ## Risks / Trade-offs
 
 - [Risk] iPhone Safari 的 canvas 錄影失敗、畫面凍結或脫離 DOM 的 video 停格 → Mitigation：開關預設關閉；`canComposite` 與建立失敗都退回原始錄法；真機清單列入。若只有「脫離 DOM 停格」，後續 change 可改為把 video 以透明、1px 大小掛到 `document.body`（合成器內部改動，不影響其他模組）
