@@ -37,6 +37,7 @@
 - 新增檔案（`nextjs-pickball/lib/scoreboard/recording/`）：
   - `score-overlay.ts`（比分條內容與版面的純函式）、`score-overlay.test.ts`
   - `overlay-storage.ts`（開關偏好讀寫）、`overlay-storage.test.ts`
+  - `overlay-frame.ts`（畫布尺寸、縮放與重畫節奏的純函式）、`overlay-frame.test.ts`
   - `overlay-compositor.ts`（canvas 合成，**新的 TDD 例外層**，以 `recording` project 的 E2E 驗收）
 - 修改檔案：
   - `nextjs-pickball/lib/scoreboard/storage-keys.ts`（新 key `scoreboard:recording-overlay:v1`）

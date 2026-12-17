@@ -17,10 +17,10 @@
 
 ## 1. 對齊與查證（leader，不寫程式碼）
 
-- [ ] 1.1 驗收（指令）：確認分支為 `change/add-recording-score-overlay`、工作樹乾淨；`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball install` 後 `git status --porcelain` 仍為空；確認 `/tmp/lock-fast.sh`、`/tmp/heavy-lock.sh` 存在（不存在則停下回報）；
+- [x] 1.1 驗收（指令）：確認分支為 `change/add-recording-score-overlay`、工作樹乾淨；`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball install` 後 `git status --porcelain` 仍為空；確認 `/tmp/lock-fast.sh`、`/tmp/heavy-lock.sh` 存在（不存在則停下回報）；
   雙鎖跑 `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball test`（記錄三組檔數／測試數）、根目錄 tsc、核心與後端 `typecheck`、雙鎖前端 lint（errors／warnings）、`playwright test --list`（總數與 `recording` project 數量）、`DO_NOT_TRACK=1 openspec validate --specs --strict`（ERROR／WARNING 數）；
   回填 environment.md Verification（含完整起點 SHA）並 commit（`chore:`）
-- [ ] 1.2 驗收（指令）：**現況查證**——
+- [x] 1.2 驗收（指令）：**現況查證**——
   ① 逐列核對 design「Context」現況表（特別是 `openCamera` 的 `commit` 內容、`beginRecording` 取 `snapshot.stream` 並在其軌道監聽 `ended`、`finalizeRecording` 組好成果後才 `releaseStream()`、`RecordingPanel` 預覽 effect 的依賴陣列、`useRecordingSession` 的 `translatorRef`／`latestTranslatorRef`）；
   ② `git grep -n "RecordingSnapshot\|RecordingSessionDeps\|RecordingPanelActions" -- nextjs-pickball ':!*.md'` 列出所有以整份快照、deps 或 actions 建立替身的測試檔，與 design「既有測試檔變動清單」比對，清單外的檔案補記於該節；
   ③ 以腳本比對 delta 的 MODIFIED「相機預覽懸浮框」與主 spec 同名 Requirement（預期行數相同、恰 1 行不同）；不符時以最新主 spec 重新產生該區塊並只套用那一句修改，記錄後繼續；

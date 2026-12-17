@@ -34,12 +34,12 @@ python3 /Users/m2_24gb/Desktop/project/mini4wd/app/scripts/heavy.py --label next
 
 ## Verification
 
-- **Baseline tests**（2026-12-17 更新，`main@9a152761`；`pnpm test` 的測試數與 lint **引用** `session-ops-runbook-p1-p7.md` P7 的紀錄（Linux 容器），本機未重跑，只核對三組測試檔數相符；其餘為本機實測；apply 1.1 以雙鎖重新實測並回填）：
-  - `pnpm test`：前端 **295 檔／1743 測試**、後端 **34／271**、核心 **17／53**（引用）
-  - 前端 lint：**0 errors／2 warnings**（引用）
+- **Baseline tests**（apply 1.1，2026-12-17 於分支起點 `deef4c0a` 以雙鎖在本機實測）：
+  - `pnpm test`：前端 **295 檔／1743 測試**、後端 **34／271**、核心 **17／53**，全綠
+  - 前端 lint：**0 errors／2 warnings**
   - `playwright test --list`：**1209 tests in 64 files**，其中 `recording` project **12 tests in 4 files**（實測）
   - `DO_NOT_TRACK=1 openspec validate --specs --strict`：**0 ERROR／150 WARNING**（實測）
-  - 根目錄 `pnpm -r exec tsc --noEmit`：exit 0（實測）
+  - 根目錄 `pnpm -r exec tsc --noEmit`、核心與後端 `typecheck`：皆 exit 0
 - **propose 時實測**：
   - `DO_NOT_TRACK=1 openspec validate add-recording-score-overlay`：valid；`--strict` 因 MODIFIED「相機預覽懸浮框」本文超過 500 字而有 1 個 WARNING、exit 1，屬主 spec 既有的過長本文（見 design「沿用的 spec 警告」）。原記載「`--strict` valid」與 2026-12-17 以 openspec 2.3.0 的實測不符，已更正
   - 七條 ADDED Requirement 本文長度：「影片顯示比分開關與偏好」413、「比分條的內容」397、「比分條的版面」449、「影片顯示比分的合成與錄製」437、「合成畫格的尺寸與重畫節奏」320、「無法合成時退回原始畫面」244、「影片顯示比分的英文語系呈現」392（皆 ≤ 500）
@@ -47,7 +47,7 @@ python3 /Users/m2_24gb/Desktop/project/mini4wd/app/scripts/heavy.py --label next
   - ADDED 的 Requirement 與 34 個 Scenario 標題和主 spec 既有標題無逐字重複；delta 內無重複標題
   - spike（`/tmp/pickball-burnin-spike/`，不在 repo、重開機會消失）：Chromium 148 假攝影機與 Playwright WebKit 26.4 模擬攝影機皆錄出含比分條的 mp4（H.264＋AAC、1280×720、約 30fps），video／canvas 掛或不掛進 DOM 皆可
 - **完成後預期值**（相對於 1.1 的實測值，供 §7 對照）：前端 **＋3 檔／＋30 個 it**（§2 14、§3 7、§4 4、§5 5），後端與核心不變——以上述基線為準即 **298 檔／1773 測試**；`--list` **＋4**（皆在 `recording` project），即 **1213 tests in 64 files**、`recording` 16；lint errors／warnings 不變；封存後 spec 警告數不多於 150。
-- **Initial commit hash**: 待 apply 1.1 回填（2026-12-17 對齊時 `main` 為 `9a152761a419332191175dc6dda58a59433b24d6`）
+- **Initial commit hash**: `deef4c0a576ddd0bec1d79da85e20e0b550b5bf9`（本機 `main` 的 HEAD；與 `origin/main@9a152761` 只差本 change 的文件 commit）
 - **Worktree path** (absolute): `/Users/m2_24gb/Desktop/project/nextjs-pickball`（主 repo，非 linked worktree）
 
 ## Teardown
@@ -66,7 +66,7 @@ git -C /Users/m2_24gb/Desktop/project/nextjs-pickball branch -d change/add-recor
 - 型別：`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball -r exec tsc --noEmit`（Stop hook 同款）不含 `packages/pickball-core/test/**` 與 `hono-pickball/test/**`，另跑 `pnpm --dir …/packages/pickball-core typecheck` 與 `pnpm --dir …/hono-pickball typecheck`。以 exit code 為準，編輯器診斷不可信。
 - 本 change 在主 repo（非 linked worktree）進行，Stop hook 對主 worktree 的 tsc 失敗會擋下：**每個 commit 都必須 tsc exit 0**（design D10 的骨架寫法就是為此）。
 - 重負載（全套 eslint、全套 vitest、build、dev server）一律雙鎖：`/tmp/lock-fast.sh nextjspickball "<說明>"` → `uptime` 確認 load < 20 → `python3 /Users/m2_24gb/Desktop/project/mini4wd/app/scripts/heavy.py --label nextjspickball -- <指令>` → `/tmp/heavy-lock.sh release nextjspickball`。單檔或單目錄 vitest 不需鎖。
-- **鎖腳本在暫存目錄**：propose 時（2026-12-09）`/tmp/heavy-lock.sh` 與 `/tmp/lock-fast.sh` 皆存在；**2026-12-17 已不存在**，apply 前須先重建。1.1 發現任一腳本不存在時停下回報 coordinator，不得略過雙鎖直接跑重負載。
+- **鎖腳本在暫存目錄**：propose 時（2026-12-09）`/tmp/heavy-lock.sh` 與 `/tmp/lock-fast.sh` 皆存在；2026-12-17 發現消失並已重建。1.1 發現任一腳本不存在時停下回報 coordinator，不得略過雙鎖直接跑重負載。
 - **實作期間不執行 E2E**（使用者指示）：只做 `playwright test --list`；E2E 由 coordinator 在合併前一次跑。本 change 的例外層（`overlay-compositor.ts`）只有 E2E 能驗收，gate 時先單獨跑 `--project=recording`。
 - 清 process 只 kill 路徑含本 repo 的 PID（必要時以 `lsof -a -p <pid> -d cwd -Fn` 比對 cwd），**禁止 `pkill -f`**。
 - **禁止任何遠端 CF 操作**（deploy、d1 create、`--remote`、secret put）；只允許 `--local`、`--dry-run`。後端測試在受限沙箱噴 `listen EPERM 127.0.0.1` 屬環境限制，放行後重跑。

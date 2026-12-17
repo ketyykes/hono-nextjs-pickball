@@ -399,3 +399,14 @@ nextjs-pickball/
 - iPhone Safari 真機是否可用（含脫離 DOM 的 video、存進「照片」後能否播放與拖動）：待使用者實測；不可用時是否在 iOS 上隱藏開關，另開 change 決定
 - 20 分鐘合成錄影在中階 Android 的發熱與掉格情形：待實測後決定是否需要再降重畫頻率或限制 1080p
 - 比分條位置是否需要可調（例如改放下方）：目前不做，視使用回饋
+
+### apply 1.2 現況查證（2026-12-17，分支起點 `deef4c0a`）
+
+- ① Context 現況表逐列核對相符：`openCamera`、`beginRecording`、`finalizeRecording`、預覽 effect 的依賴（`[stream, showsVideo]`）、`translatorRef`／`latestTranslatorRef` 皆如表列，`RecordingSessionDeps` 12 個欄位。
+- ② 以整份快照、deps 或 actions 建立替身者與「既有測試檔變動清單」相符；四個 `Scoreboard*.test.tsx` 以 `as unknown as RecordingSnapshot` 轉型，新增欄位不會造成 tsc 失敗，預期不需修改。
+- ③ MODIFIED「相機預覽懸浮框」與主 spec 同為 76 行、恰 1 行不同。
+- ④ 既有守門不受影響：`recording.overlay.*` 深度 3、camelCase、兩語系參數一致、無 rich text 標籤；新模組不含網路 API。
+- ⑤ 三個沿用的翻譯 key 存在；`CLIENT_NAMESPACES.scoreboard` 含 `scoreboard` 與 `recording`。
+- ⑥ 沒有列舉全部 storage key 的清單或測試需要同步。
+- ⑦ 0 ERROR、WARNING 恰為「沿用的 spec 警告」所列的 1 個；ADDED 標題無重複、本文皆 ≤ 500。
+- proposal Impact 的新增檔案清單原漏列 `overlay-frame.ts` 與 `overlay-frame.test.ts`（design D6 與 tasks 2.7 有列），已補上。
