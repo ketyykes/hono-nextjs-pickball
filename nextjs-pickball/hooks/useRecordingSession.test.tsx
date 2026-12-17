@@ -112,6 +112,44 @@ function playingState(us: number, them: number): ScoreboardState {
 	return { ...createInitialState(), status: "playing", scores: { us, them } };
 }
 
+interface OverlayHarness {
+	session: ReturnType<typeof createRecordingSession>;
+	compositors: Array<{ setContent: ReturnType<typeof vi.fn> }>;
+}
+
+/** 偏好為 overlayEnabled、每次建立合成器都記錄下來的工作階段 */
+function createOverlayHarness(overlayEnabled: boolean): OverlayHarness {
+	const compositors: OverlayHarness["compositors"] = [];
+	const deps: RecordingSessionDeps = {
+		getSupport: () => "supported",
+		readQuality: () => "720p",
+		writeQuality: vi.fn(),
+		getUserMedia: async () => new FakeStream() as unknown as MediaStream,
+		isTypeSupported: () => true,
+		createRecorder: () => new FakeRecorder(),
+		now: () => Date.now(),
+		getDate: () => new Date(2026, 10, 28, 9, 5),
+		setTimeout: (callback, ms) => setTimeout(callback, ms),
+		clearTimeout: (handle) => clearTimeout(handle as ReturnType<typeof setTimeout>),
+		addBeforeUnloadListener: () => {},
+		removeBeforeUnloadListener: () => {},
+		readOverlayEnabled: () => overlayEnabled,
+		writeOverlayEnabled: vi.fn(),
+		canComposite: () => true,
+		createCompositor: () => {
+			const compositor = {
+				stream: new FakeStream() as unknown as MediaStream,
+				setContent: vi.fn(),
+				setSizeLocked: vi.fn(),
+				dispose: vi.fn(),
+			};
+			compositors.push(compositor);
+			return compositor;
+		},
+	};
+	return { session: createRecordingSession(deps), compositors };
+}
+
 // ---- 環境 stub：visibilityState 與 Wake Lock ----
 
 let visibility: "visible" | "hidden" = "visible";
@@ -336,5 +374,40 @@ describe("useRecordingSession", () => {
 		});
 		await flush();
 		expect(lateSentinel.release).toHaveBeenCalledTimes(1);
+	});
+
+	it("影片顯示比分開啟時計分狀態改變會更新比分條", async () => {
+		const { session, compositors } = createOverlayHarness(true);
+		await session.openPanel();
+		const { rerender } = renderHook(
+			({ state }: { state: ScoreboardState }) => useRecordingSession(state, session),
+			{ initialProps: { state: playingState(0, 0) } },
+		);
+
+		expect(compositors).toHaveLength(1);
+		const setContent = compositors[0].setContent;
+		const firstContent = setContent.mock.calls.at(-1)?.[0];
+		expect(firstContent?.us.score).toBe(0);
+		expect(firstContent?.us.label).toBe("我方");
+		expect(firstContent?.them.label).toBe("對方");
+
+		rerender({ state: playingState(1, 0) });
+		expect(setContent.mock.calls.at(-1)?.[0]?.us.score).toBe(1);
+	});
+
+	it("影片顯示比分關閉時不產生比分條內容", async () => {
+		const { session, compositors } = createOverlayHarness(false);
+		await session.openPanel();
+		const setOverlayContent = vi.spyOn(session, "setOverlayContent");
+		const { rerender } = renderHook(
+			({ state }: { state: ScoreboardState }) => useRecordingSession(state, session),
+			{ initialProps: { state: playingState(0, 0) } },
+		);
+
+		rerender({ state: playingState(1, 0) });
+		rerender({ state: playingState(2, 1) });
+
+		expect(setOverlayContent).not.toHaveBeenCalled();
+		expect(compositors).toHaveLength(0);
 	});
 });

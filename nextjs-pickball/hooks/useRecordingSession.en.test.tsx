@@ -107,6 +107,44 @@ function singlesState(us: number, them: number): ScoreboardState {
 	};
 }
 
+interface OverlayHarness {
+	session: ReturnType<typeof createRecordingSession>;
+	compositors: Array<{ setContent: ReturnType<typeof vi.fn> }>;
+}
+
+/** 偏好為 overlayEnabled、每次建立合成器都記錄下來的工作階段 */
+function createOverlayHarness(overlayEnabled: boolean): OverlayHarness {
+	const compositors: OverlayHarness["compositors"] = [];
+	const deps: RecordingSessionDeps = {
+		getSupport: () => "supported",
+		readQuality: () => "720p",
+		writeQuality: vi.fn(),
+		getUserMedia: async () => new FakeStream() as unknown as MediaStream,
+		isTypeSupported: () => true,
+		createRecorder: () => new FakeRecorder(),
+		now: () => Date.now(),
+		getDate: () => new Date(2026, 10, 28, 9, 5),
+		setTimeout: (callback, ms) => setTimeout(callback, ms),
+		clearTimeout: (handle) => clearTimeout(handle as ReturnType<typeof setTimeout>),
+		addBeforeUnloadListener: () => {},
+		removeBeforeUnloadListener: () => {},
+		readOverlayEnabled: () => overlayEnabled,
+		writeOverlayEnabled: vi.fn(),
+		canComposite: () => true,
+		createCompositor: () => {
+			const compositor = {
+				stream: new FakeStream() as unknown as MediaStream,
+				setContent: vi.fn(),
+				setSizeLocked: vi.fn(),
+				dispose: vi.fn(),
+			};
+			compositors.push(compositor);
+			return compositor;
+		},
+	};
+	return { session: createRecordingSession(deps), compositors };
+}
+
 beforeEach(() => {
 	vi.useFakeTimers();
 });
@@ -173,5 +211,47 @@ describe("useRecordingSession 英文字幕", () => {
 		const srt = session.getSnapshot().result?.srt ?? "";
 		expect(srt).not.toMatch(CJK_PATTERN);
 		expect(srt).toContain("2\n00:00:02,000 --> 00:00:03,000\nUs 4 : 2 Them\nOur serve · Right court");
+	});
+});
+
+describe("useRecordingSession 英文比分條", () => {
+	it("英文語系的比分條以 Us 與 Them 為隊名", async () => {
+		setTestLocale("en");
+		const { session, compositors } = createOverlayHarness(true);
+		await session.openPanel();
+		const finished: ScoreboardState = {
+			...singlesState(11, 5),
+			status: "finished",
+			winner: "us",
+		};
+		renderHook(() => useRecordingSession(finished, session));
+
+		const content = compositors[0].setContent.mock.calls.at(-1)?.[0];
+		expect(content?.us.label).toBe("Us");
+		expect(content?.them.label).toBe("Them");
+		expect(content?.winnerText).toBe("WIN");
+		expect(content?.us.marker).toBe("winner");
+	});
+
+	it("錄影途中切換語系時比分條維持開始錄影時的語系", async () => {
+		setTestLocale("zh-TW");
+		const { session, compositors } = createOverlayHarness(true);
+		await session.openPanel();
+		const { result, rerender } = renderHook(
+			({ state }: { state: ScoreboardState }) => useRecordingSession(state, session),
+			{ initialProps: { state: singlesState(3, 2) } },
+		);
+
+		await act(async () => {
+			await result.current.start();
+		});
+
+		setTestLocale("en");
+		rerender({ state: singlesState(4, 2) });
+
+		const content = compositors[0].setContent.mock.calls.at(-1)?.[0];
+		expect(content?.us.score).toBe(4);
+		expect(content?.us.label).toBe("我方");
+		expect(content?.them.label).toBe("對方");
 	});
 });
