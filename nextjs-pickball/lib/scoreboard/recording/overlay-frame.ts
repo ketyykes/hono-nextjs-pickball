@@ -16,13 +16,18 @@ function hasNoSize(size: FrameSize): boolean {
  * 錄影途中旋轉手機會讓影像軌寬高對調，畫布若跟著改，錄影器的輸入解析度中途改變，
  * 影片很可能失效，所以錄影中（鎖定）維持原尺寸、以黑邊呈現；
  * 預覽時不鎖定，使用者在開始錄影前轉向才不會一開始就錄出黑邊。
+ *
+ * current 為 null 表示還沒採用過影像的實際尺寸，此時鎖定不生效：Android 直拿時，
+ * 第一個畫格送達前 getSettings() 回報的是感光元件的橫向尺寸，若在那之前就開始錄影並鎖住，
+ * 整段影片會變成直向畫面夾在橫向黑底中。回傳 null 表示影像也還沒有尺寸，這一格不必畫。
  */
 export function resolveCanvasSize(
 	locked: boolean,
 	current: FrameSize | null,
 	source: FrameSize,
 ): FrameSize | null {
-	if (locked || hasNoSize(source)) return current;
+	if (hasNoSize(source)) return current;
+	if (locked && current !== null) return current;
 	return source;
 }
 

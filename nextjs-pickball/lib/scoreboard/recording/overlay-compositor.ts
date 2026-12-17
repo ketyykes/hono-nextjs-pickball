@@ -21,7 +21,7 @@ import {
 import { buildOverlayScene, type OverlayScene, type ScoreOverlayContent } from "./score-overlay";
 import type { CompositorLike } from "./session-store";
 
-/** 讀不到相機解析度時的初始畫布尺寸；影像有畫格後，預覽中會改用實際尺寸 */
+/** 讀不到相機解析度時的初始畫布尺寸；第一個畫格送達後就改用影像的實際尺寸 */
 const FALLBACK_CANVAS_SIZE: FrameSize = { width: 1280, height: 720 };
 
 /** 影像沒蓋滿畫布時（例如錄影中旋轉手機）露出的黑邊 */
@@ -41,7 +41,8 @@ function readInitialSize(cameraStream: MediaStream): FrameSize {
 }
 
 function require2dContext(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
-	const ctx = canvas.getContext("2d");
+	// 每格都整張塗黑，不需要透明；宣告不透明可免去擷取時的 alpha 處理
+	const ctx = canvas.getContext("2d", { alpha: false });
 	if (!ctx) throw new Error("2D canvas context is unavailable");
 	return ctx;
 }
@@ -87,12 +88,15 @@ export function createOverlayCompositor(cameraStream: MediaStream): CompositorLi
 	video.muted = true;
 	video.playsInline = true;
 	video.srcObject = cameraStream;
-	// 播放被拒或因釋放而中止時沒有畫格可畫，迴圈會略過影像，不需要另外處理
+	// 因釋放而中止的 rejection 不需要處理；播放被拒時沒有畫格可畫，
+	// 輸出會停在空白畫面，不會退回相機串流
 	video.play().catch(() => {});
 
 	let content: ScoreOverlayContent | null = null;
 	let sizeLocked = false;
 	let lastDrawnAt: number | null = null;
+	// 不拿畫布目前的寬高當作「上次的尺寸」：初始寬高來自 getSettings()，不一定是影像的實際方向
+	let adoptedSize: FrameSize | null = null;
 	let cachedScene: { content: ScoreOverlayContent; size: FrameSize; scene: OverlayScene } | null =
 		null;
 
@@ -117,12 +121,9 @@ export function createOverlayCompositor(cameraStream: MediaStream): CompositorLi
 
 	function draw(): void {
 		const source = { width: video.videoWidth, height: video.videoHeight };
-		const size = resolveCanvasSize(
-			sizeLocked,
-			{ width: canvas.width, height: canvas.height },
-			source,
-		);
+		const size = resolveCanvasSize(sizeLocked, adoptedSize, source);
 		if (!size) return;
+		adoptedSize = size;
 		// 寫入寬高會清空並重設畫布，即使值相同，所以有變才寫
 		if (size.width !== canvas.width) canvas.width = size.width;
 		if (size.height !== canvas.height) canvas.height = size.height;
