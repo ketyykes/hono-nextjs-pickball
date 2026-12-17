@@ -165,6 +165,11 @@ export function isProtectedPhase(snapshot: RecordingSnapshot): boolean {
 	return snapshot.result !== null && !snapshot.result.videoSaved;
 }
 
+/** 比分是否真的會進影片：使用者有開啟，而且這個瀏覽器能合成。 */
+export function isOverlayOn(snapshot: RecordingSnapshot): boolean {
+	return snapshot.overlayEnabled && snapshot.overlayAvailable;
+}
+
 function classifyCameraError(error: unknown): RecordingErrorKind {
 	const name =
 		typeof error === "object" && error !== null && "name" in error
@@ -260,9 +265,8 @@ export function createRecordingSession(deps: RecordingSessionDeps): RecordingSes
 	function attachOutput(
 		cameraStream: MediaStream,
 	): Pick<RecordingSnapshot, "outputStream" | "overlayAvailable"> {
-		const { overlayEnabled, overlayAvailable } = snapshot;
-		if (!overlayEnabled || !overlayAvailable) {
-			return { outputStream: cameraStream, overlayAvailable };
+		if (!isOverlayOn(snapshot)) {
+			return { outputStream: cameraStream, overlayAvailable: snapshot.overlayAvailable };
 		}
 		try {
 			compositor = deps.createCompositor(cameraStream);

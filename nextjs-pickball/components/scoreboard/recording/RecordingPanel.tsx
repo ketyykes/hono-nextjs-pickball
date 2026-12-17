@@ -22,12 +22,13 @@ import {
 	type RecordingQuality,
 } from "@/lib/scoreboard/recording/quality";
 import { saveVideo, type SaveVideoDeps } from "@/lib/scoreboard/recording/save-video";
-import type {
-	RecordingErrorKind,
-	RecordingResult,
-	RecordingSession,
-	RecordingSnapshot,
-	RecordingStopReason,
+import {
+	isOverlayOn,
+	type RecordingErrorKind,
+	type RecordingResult,
+	type RecordingSession,
+	type RecordingSnapshot,
+	type RecordingStopReason,
 } from "@/lib/scoreboard/recording/session-store";
 import { RECORDING_SUPPORT_MESSAGE_KEYS } from "@/lib/scoreboard/recording/support";
 import { cn } from "@/lib/utils";
@@ -127,7 +128,7 @@ export function RecordingPanel({
 	const isLive = phase === "recording" || phase === "stopping";
 	const overlayHintId = useId();
 	// 無法合成時偏好仍保留，但畫面要顯示為關閉，與實際錄下的內容一致
-	const overlayOn = snapshot.overlayEnabled && snapshot.overlayAvailable;
+	const overlayOn = isOverlayOn(snapshot);
 	const showsVideo = stream !== null && (phase === "preview" || isLive);
 	const canCollapse = phase === "preview" || isLive;
 	const canClose =

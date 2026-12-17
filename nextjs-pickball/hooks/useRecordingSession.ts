@@ -6,7 +6,11 @@ import type { ScoreboardState } from "@pickball/core/scoreboard/types";
 import { getRecordingSession } from "@/lib/scoreboard/recording/browser-deps";
 import { describeScoreCaption } from "@/lib/scoreboard/recording/captions";
 import { buildScoreOverlayContent, type OverlayTexts } from "@/lib/scoreboard/recording/score-overlay";
-import type { RecordingSession, RecordingSnapshot } from "@/lib/scoreboard/recording/session-store";
+import {
+	isOverlayOn,
+	type RecordingSession,
+	type RecordingSnapshot,
+} from "@/lib/scoreboard/recording/session-store";
 
 type CaptionTranslator = ReturnType<typeof useTranslations<"recording.caption">>;
 
@@ -67,7 +71,7 @@ export function useRecordingSession(
 		latestOverlayTextsRef.current = overlayTexts;
 	});
 
-	const overlayActive = snapshot.overlayEnabled && snapshot.overlayAvailable && cameraOn;
+	const overlayActive = isOverlayOn(snapshot) && cameraOn;
 	const isCaptureLive = phase === "recording" || phase === "stopping";
 
 	// 預覽時用最新語系、錄影中用開始時鎖定的語系；關閉比分條時完全不組內容
@@ -97,7 +101,7 @@ export function useRecordingSession(
 		// 內容 effect 不因語系改變而重跑，預覽中換過語系時合成器裡仍是舊語系的文字；
 		// 所以開始錄影前以鎖定的文字補送一次，第一格才會是正確的語系
 		const current = session.getSnapshot();
-		if (current.overlayEnabled && current.overlayAvailable && current.stream !== null) {
+		if (isOverlayOn(current) && current.stream !== null) {
 			session.setOverlayContent(
 				buildScoreOverlayContent(stateRef.current, lockedOverlayTextsRef.current),
 			);
