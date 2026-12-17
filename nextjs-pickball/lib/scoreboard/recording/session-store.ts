@@ -13,6 +13,7 @@ import {
 	resolveQualityTier,
 	type RecordingQuality,
 } from "./quality";
+import type { ScoreOverlayContent } from "./score-overlay";
 import type { RecordingSupport } from "./support";
 
 /** 每秒切一次片段：中斷時已錄的部分不會全在最後一刻才產生。 */
@@ -69,7 +70,14 @@ export interface RecordingSnapshot {
 	warned: boolean;
 	collapsed: boolean;
 	result: RecordingResult | null;
+	/** 相機串流：媒體軌道的釋放與中斷偵測都以它為準 */
 	stream: MediaStream | null;
+	/** 使用者的「影片顯示比分」偏好；無法合成時不改寫，畫面須與 overlayAvailable 一起判斷 */
+	overlayEnabled: boolean;
+	/** 這個瀏覽器能否把比分合成進影片；false 時錄製原始畫面 */
+	overlayAvailable: boolean;
+	/** 預覽與錄影共用的輸出串流；未合成時與 stream 為同一物件 */
+	outputStream: MediaStream | null;
 }
 
 /** MediaRecorder 中本 store 用到的部分。 */
@@ -79,6 +87,14 @@ export interface RecorderLike {
 	stop(): void;
 	addEventListener(type: string, listener: (event: Event) => void): void;
 	removeEventListener(type: string, listener: (event: Event) => void): void;
+}
+
+/** 把相機畫面與比分條合成為一個串流的合成器。 */
+export interface CompositorLike {
+	readonly stream: MediaStream;
+	setContent(content: ScoreOverlayContent | null): void;
+	setSizeLocked(locked: boolean): void;
+	dispose(): void;
 }
 
 export interface RecordingSessionDeps {
@@ -99,6 +115,10 @@ export interface RecordingSessionDeps {
 	clearTimeout(handle: unknown): void;
 	addBeforeUnloadListener(listener: (event: Event) => void): void;
 	removeBeforeUnloadListener(listener: (event: Event) => void): void;
+	readOverlayEnabled(): boolean;
+	writeOverlayEnabled(enabled: boolean): void;
+	canComposite(): boolean;
+	createCompositor(cameraStream: MediaStream): CompositorLike;
 }
 
 export interface RecordingSession {
@@ -109,6 +129,8 @@ export interface RecordingSession {
 	openPanel(): Promise<void>;
 	closeCamera(): void;
 	setQuality(quality: RecordingQuality): Promise<void>;
+	setOverlayEnabled(enabled: boolean): void;
+	setOverlayContent(content: ScoreOverlayContent | null): void;
 	start(caption: string): Promise<void>;
 	recordCaption(caption: string): void;
 	stop(reason: RecordingStopReason): Promise<void>;
@@ -173,6 +195,9 @@ export function createRecordingSession(deps: RecordingSessionDeps): RecordingSes
 		collapsed: false,
 		result: null,
 		stream: null,
+		overlayEnabled: false,
+		overlayAvailable: true,
+		outputStream: null,
 	};
 	const listeners = new Set<() => void>();
 	let active: ActiveRecording | null = null;
@@ -476,6 +501,10 @@ export function createRecordingSession(deps: RecordingSessionDeps): RecordingSes
 				snapshot.phase === "preview" || snapshot.phase === "opening" || snapshot.phase === "error";
 			if (cameraWanted) await openCamera();
 		},
+
+		setOverlayEnabled() {},
+
+		setOverlayContent() {},
 
 		async start(caption) {
 			if (snapshot.phase === "recording" || snapshot.phase === "stopping") return;

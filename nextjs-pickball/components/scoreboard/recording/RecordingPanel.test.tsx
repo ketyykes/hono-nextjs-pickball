@@ -29,6 +29,10 @@ function buildSnapshot(patch: Partial<RecordingSnapshot> = {}): RecordingSnapsho
 		collapsed: false,
 		result: null,
 		stream: null,
+		overlayEnabled: false,
+		overlayAvailable: true,
+		// 未合成時輸出串流就是相機串流
+		outputStream: patch.stream ?? null,
 		...patch,
 	};
 }

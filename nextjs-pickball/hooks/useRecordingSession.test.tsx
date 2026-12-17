@@ -95,6 +95,15 @@ function createHarness(): Harness {
 		clearTimeout: (handle) => clearTimeout(handle as ReturnType<typeof setTimeout>),
 		addBeforeUnloadListener: () => {},
 		removeBeforeUnloadListener: () => {},
+		readOverlayEnabled: () => false,
+		writeOverlayEnabled: vi.fn(),
+		canComposite: () => true,
+		createCompositor: () => ({
+			stream: new FakeStream() as unknown as MediaStream,
+			setContent: vi.fn(),
+			setSizeLocked: vi.fn(),
+			dispose: vi.fn(),
+		}),
 	};
 	return { session: createRecordingSession(deps), streams, recorders };
 }
