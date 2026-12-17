@@ -182,8 +182,7 @@ export function buildOverlayScene(
 	// 標記槽固定預留兩顆點與勝字中較寬者，換發球或比賽結束時隊名位置才不會移動
 	const markerSlotWidth = Math.max(dotsWidth, winnerWidth);
 
-	// 冒號中心到隊名靠近中央那一側的距離（兩側鏡射，兩邊相同）
-	// 由內而外依 分數 → 標記 → 隊名 排列
+	// 冒號中心到各元素靠近中央那一側的距離（兩側鏡射），由內而外依分數、標記、隊名排列
 	const scoreEdgeOffset = colonWidth / 2 + gap;
 	const markerEdgeOffset = scoreEdgeOffset + scoreSlotWidth + gap;
 	const labelEdgeOffset = markerEdgeOffset + markerSlotWidth + gap;
