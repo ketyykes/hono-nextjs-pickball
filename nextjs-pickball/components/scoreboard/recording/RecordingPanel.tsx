@@ -61,6 +61,9 @@ interface RecordingPanelProps {
 // 懸浮框貼右下角就不會相交；直向時兩顆按鈕佔住中央整條欄位、兩側放不下，
 // 只有 navbar 與上面那顆按鈕之間的空檔夠高（專注模式約 250px），所以改成貼上緣的
 // 近全寬精簡版面（影片在左、控制在右，見下方 portrait: 樣式）。
+// 「影片顯示比分」開關與畫質群組放在同一列（容器可換行）：直向的右欄高度已貼近上限，
+// 再多一整列會重現遮住贏球鈕的問題；橫向內寬只有 192px，英文可能放不下所以允許換行，
+// 懸浮框貼右下角，往上長高不會碰到贏球鈕。
 // z-30 低於 ActionBar 浮動膠囊（z-40）與所有 portal 對話框（z-50）
 const DEFAULT_PLACEMENT = "right-2 bottom-24 portrait:top-16 portrait:right-auto portrait:left-2 portrait:bottom-auto";
 
@@ -112,7 +115,7 @@ export function RecordingPanel({
 	onStart,
 	wakeLockUnavailable = false,
 }: RecordingPanelProps) {
-	const { phase, quality, actual, collapsed, result, stream } = snapshot;
+	const { phase, quality, actual, collapsed, result, stream, outputStream } = snapshot;
 	const t = useTranslations("recording");
 	const boxRef = useRef<HTMLElement | null>(null);
 	const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -122,6 +125,8 @@ export function RecordingPanel({
 	const { position, dragHandlers } = useDraggablePosition({ boxRef });
 
 	const isLive = phase === "recording" || phase === "stopping";
+	// 無法合成時偏好仍保留，但畫面要顯示為關閉，與實際錄下的內容一致
+	const overlayOn = snapshot.overlayEnabled && snapshot.overlayAvailable;
 	const showsVideo = stream !== null && (phase === "preview" || isLive);
 	const canCollapse = phase === "preview" || isLive;
 	const canClose =
@@ -145,12 +150,12 @@ export function RecordingPanel({
 	useEffect(() => {
 		const video = videoRef.current;
 		if (!video) return;
-		video.srcObject = stream;
+		video.srcObject = outputStream;
 		return () => {
 			// 串流換掉或面板卸載時放掉參照，相機軌道停止後 video 不再持有已結束的串流
 			video.srcObject = null;
 		};
-	}, [stream, showsVideo]);
+	}, [outputStream, showsVideo]);
 
 	const selectQuality = (next: RecordingQuality): void => {
 		void actions.setQuality(next);
@@ -298,36 +303,54 @@ export function RecordingPanel({
 							{downgraded && actual && (
 								<p className="text-xs text-muted-foreground portrait:col-start-2 portrait:leading-tight">{t("quality.fallback", { width: actual.width, height: actual.height })}</p>
 							)}
-							<div
-								role="radiogroup"
-								aria-label={t("quality.label")}
-								className="flex items-center gap-1 self-start rounded-md border border-input p-1 portrait:col-start-2 portrait:p-0.5"
-								onKeyDown={handleQualityKeyDown}
-							>
-								{RECORDING_QUALITIES.map((option, index) => (
-									<Button
-										key={option}
-										ref={(element) => {
-											radioRefs.current[index] = element;
-										}}
-										type="button"
-										role="radio"
-										aria-checked={quality === option}
-										tabIndex={quality === option ? 0 : -1}
-										disabled={isLive}
-										variant={quality === option ? "default" : "ghost"}
-										size="sm"
-										className="portrait:h-7"
-										onClick={() => selectQuality(option)}
-									>
-										{option}
-									</Button>
-								))}
+							<div className="flex flex-wrap items-center gap-1 self-start portrait:col-start-2">
+								<div
+									role="radiogroup"
+									aria-label={t("quality.label")}
+									className="flex items-center gap-1 rounded-md border border-input p-1 portrait:p-0.5"
+									onKeyDown={handleQualityKeyDown}
+								>
+									{RECORDING_QUALITIES.map((option, index) => (
+										<Button
+											key={option}
+											ref={(element) => {
+												radioRefs.current[index] = element;
+											}}
+											type="button"
+											role="radio"
+											aria-checked={quality === option}
+											tabIndex={quality === option ? 0 : -1}
+											disabled={isLive}
+											variant={quality === option ? "default" : "ghost"}
+											size="sm"
+											className="portrait:h-7"
+											onClick={() => selectQuality(option)}
+										>
+											{option}
+										</Button>
+									))}
+								</div>
+								<Button
+									type="button"
+									role="switch"
+									aria-checked={overlayOn}
+									aria-label={t("overlay.toggleLabel")}
+									disabled={isLive || !snapshot.overlayAvailable}
+									variant={overlayOn ? "default" : "outline"}
+									size="sm"
+									className="portrait:h-7"
+									onClick={() => actions.setOverlayEnabled(!overlayOn)}
+								>
+									{t("overlay.toggle")}
+								</Button>
 							</div>
 							{quality === "1080p" && (
 								<p className={PORTRAIT_HINT_CLASS}>
 									{t("quality.hint1080p")}
 								</p>
+							)}
+							{!snapshot.overlayAvailable && (
+								<p className={PORTRAIT_HINT_CLASS}>{t("overlay.unavailable")}</p>
 							)}
 							{wakeLockUnavailable && (
 								<p className={PORTRAIT_HINT_CLASS}>{t("hints.wakeLockUnavailable")}</p>
