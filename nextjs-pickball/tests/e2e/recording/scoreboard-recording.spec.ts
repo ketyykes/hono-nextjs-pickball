@@ -135,8 +135,7 @@ async function sampleBar(video: Locator): Promise<BarSample | null> {
 }
 
 // poll 的回傳值會出現在失敗訊息裡，所以直接回傳取樣數值
-async function describeBar(video: Locator): Promise<string> {
-	const sample = await sampleBar(video);
+function describeBar(sample: BarSample | null): string {
 	if (sample === null) return "尚無影像";
 	return `inside=${sample.inside} below=${sample.below} diff=${sample.below - sample.inside}`;
 }
@@ -145,9 +144,9 @@ async function expectBarVisible(video: Locator): Promise<void> {
 	await expect
 		.poll(async () => {
 			const sample = await sampleBar(video);
-			if (sample === null) return "尚無影像";
-			const visible = sample.below - sample.inside > OVERLAY_CONTRAST_THRESHOLD;
-			return visible ? "visible" : await describeBar(video);
+			const visible =
+				sample !== null && sample.below - sample.inside > OVERLAY_CONTRAST_THRESHOLD;
+			return visible ? "visible" : describeBar(sample);
 		})
 		.toBe("visible");
 }
@@ -158,11 +157,11 @@ async function expectBarAbsent(video: Locator): Promise<void> {
 	await expect
 		.poll(async () => {
 			const sample = await sampleBar(video);
-			if (sample === null) return "尚無影像";
 			const absent =
+				sample !== null &&
 				sample.below > OVERLAY_CONTRAST_THRESHOLD &&
 				sample.below - sample.inside < OVERLAY_CONTRAST_THRESHOLD;
-			return absent ? "absent" : await describeBar(video);
+			return absent ? "absent" : describeBar(sample);
 		})
 		.toBe("absent");
 }
