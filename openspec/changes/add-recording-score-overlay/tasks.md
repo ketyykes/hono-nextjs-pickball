@@ -90,28 +90,39 @@ Depends on: §2
 
 Depends on: §3
 
-- [ ] 4.1 RED：`nextjs-pickball/messages/zh-TW.json`、`en.json` 新增 `recording.overlay` 的五個 key（design「介面文案」，純資料）；`nextjs-pickball/hooks/useRecordingSession.test.tsx` 新增 it「影片顯示比分開啟時計分狀態改變會更新比分條」（真紅燈）、「影片顯示比分關閉時不產生比分條內容」（regression guard）；`useRecordingSession.en.test.tsx` 新增 it「英文語系的比分條以 Us 與 Them 為隊名」「錄影途中切換語系時比分條維持開始錄影時的語系」（真紅燈）。既有 it 與替身不改。
+- [x] 4.1 RED：`nextjs-pickball/messages/zh-TW.json`、`en.json` 新增 `recording.overlay` 的五個 key（design「介面文案」，純資料）；`nextjs-pickball/hooks/useRecordingSession.test.tsx` 新增 it「影片顯示比分開啟時計分狀態改變會更新比分條」（真紅燈）、「影片顯示比分關閉時不產生比分條內容」（regression guard）；`useRecordingSession.en.test.tsx` 新增 it「英文語系的比分條以 Us 與 Them 為隊名」「錄影途中切換語系時比分條維持開始錄影時的語系」（真紅燈）。既有 it 與替身不改。
   執行兩檔：**預期 3 failed**（合成器 `setContent` 未收到內容），其餘綠；`messages/` 與 `i18n/` 的守門測試全綠。tsc exit 0。記錄後 commit（`test:`）
-- [ ] 4.2 GREEN：依 design D7 在 `useRecordingSession.ts` 組 `OverlayTexts`、鎖定語系並呼叫 `session.setOverlayContent`。
+  - 紀錄：`8d8e7dc0`。3 failed／8 passed（`setContent` 只收到 `null`）；「影片顯示比分關閉時不產生比分條內容」加入即綠（regression guard）。
+- [x] 4.2 GREEN：依 design D7 在 `useRecordingSession.ts` 組 `OverlayTexts`、鎖定語系並呼叫 `session.setOverlayContent`。
   驗收：兩檔全綠、既有 it 數量不減；`hooks/` 全綠（含 `hooksInventory.test.ts`）；tsc exit 0；改動檔 ESLint 0 errors。commit（`feat:`）
-- [ ] 4.3 REFACTOR：檢查 effect 依賴與 design D7 一致、鎖定與最新文字的選用沒有在 render 期間讀 ref；註解說明「為何在 `session.start` 之前先送一次內容」；無壞味道註記 skipped
+  - 紀錄：`215b5a5c`。兩檔 11 passed；`hooks/` 30 檔／296 測試全綠。
+- [x] 4.3 REFACTOR：檢查 effect 依賴與 design D7 一致、鎖定與最新文字的選用沒有在 render 期間讀 ref；註解說明「為何在 `session.start` 之前先送一次內容」；無壞味道註記 skipped
+  - 紀錄：skipped。effect 依賴以 `isCaptureLive` 取代 `phase`，Stage 1 判定等價可接受。
 
 ## 5. 懸浮框：開關、說明與預覽串流（C 組）
 
 Depends on: §4
 
-- [ ] 5.1 RED（真紅燈）：`nextjs-pickball/components/scoreboard/recording/RecordingPanel.test.tsx` 新增 it「預覽時可切換影片顯示比分」「錄影中影片顯示比分開關停用」「預覽影像接上輸出串流」「無法合成時開關停用並說明將錄製原始畫面」；`RecordingPanel.en.test.tsx` 新增 it「英文懸浮框的影片顯示比分開關與說明」。既有 it 不改。
+- [x] 5.1 RED（真紅燈）：`nextjs-pickball/components/scoreboard/recording/RecordingPanel.test.tsx` 新增 it「預覽時可切換影片顯示比分」「錄影中影片顯示比分開關停用」「預覽影像接上輸出串流」「無法合成時開關停用並說明將錄製原始畫面」；`RecordingPanel.en.test.tsx` 新增 it「英文懸浮框的影片顯示比分開關與說明」。既有 it 不改。
   執行兩檔：**預期 5 failed**，其餘綠。tsc exit 0。記錄後 commit（`test:`）
-- [ ] 5.2 GREEN：依 design D8 修改 `RecordingPanel.tsx`（開關與畫質同列、說明、預覽改接 `outputStream`、`RecordingPanelActions` 加入 `setOverlayEnabled`）。
+  - 紀錄：`2f89b176`。5 failed／10 passed（找不到 switch；`srcObject` 仍為相機串流）。
+- [x] 5.2 GREEN：依 design D8 修改 `RecordingPanel.tsx`（開關與畫質同列、說明、預覽改接 `outputStream`、`RecordingPanelActions` 加入 `setOverlayEnabled`）。
   驗收：兩檔全綠、既有 it 數量不減；`components/scoreboard/` 全綠；`i18n/hardcodedHan.test.ts`、`app/emojiFree.test.ts` 綠；tsc exit 0；改動檔 ESLint 0 errors。commit（`feat:`）
-- [ ] 5.3 REFACTOR：檢查開關的 class 與既有按鈕一致、`DEFAULT_PLACEMENT` 上方的版面註解補上「開關與畫質同列的原因」；無壞味道註記 skipped
+  - 紀錄：`a9661525`。兩檔 15 passed；`components/scoreboard/` 與 i18n 守門全綠。
+- [x] 5.3 REFACTOR：檢查開關的 class 與既有按鈕一致、`DEFAULT_PLACEMENT` 上方的版面註解補上「開關與畫質同列的原因」；無壞味道註記 skipped
+  - 紀錄：skipped。Stage 1 PASS（0 問題）；Stage 2 **FAIL**（1 MUST-FIX、4 SHOULD、2 NIT）：開關在橫向與 360 寬直向會換行而遮住贏球鈕，design D8 的寬度估算不成立。已更新 spec、design D8、test-plan，由 5.4～5.6 與 6.1 處理。
+- [ ] 5.4 RED（真紅燈，Stage 2 審查）：在既有 it「無法合成時開關停用並說明將錄製原始畫面」內新增斷言：開關的 accessible description 為 `recording.overlay.unavailable` 的文字。
+  執行該檔：**預期 1 failed**，其餘綠。tsc exit 0。記錄後 commit（`test:`）
+- [ ] 5.5 GREEN：依更新後的 design D8 加上 `aria-describedby`；畫質鈕與開關改為 `px-2 portrait:h-7`（版面為 E2E 驗收）；修正 `DEFAULT_PLACEMENT` 上方與 `useRecordingSession.ts` 預送內容兩處與事實不符的註解。
+  驗收：`components/scoreboard/`、`hooks/` 全綠；tsc exit 0；改動檔 ESLint 0 errors。commit（`fix:`）
+- [ ] 5.6 補強（regression guard）：依 test-plan 在既有 it 內補斷言——語系鎖定與預送、切換輸出串流後預覽更新、球員姓名與佔位值的對應；合併兩個 hook 測試檔內重複的測試工廠。不新增 it、不改既有斷言。commit（`test:`）
 
 ## 6. E2E 撰寫（D 組，不執行）
 
 Depends on: §5
 
-- [ ] 6.1 RED（E2E 驗收，合併前 gate）：`nextjs-pickball/tests/e2e/recording/scoreboard-recording.spec.ts` 新增 test「開啟影片顯示比分後預覽出現置中的比分條」「開啟影片顯示比分錄影後下載的影片含比分條且字幕照常產生」「影片顯示比分的選擇在重新整理後沿用」與像素取樣輔助函式（取樣點由匯入的 `overlayBarBox` 計算，design D10）；`i18n-scoreboard-recording.spec.ts` 新增 test「英文語系開啟影片顯示比分後懸浮框不溢出」。新 test 的文案取自 `messages/*.json`；開啟懸浮框、開始錄影、下載與版面檢查沿用同檔既有輔助函式；不使用固定等待。
-  **不執行**，只跑 `playwright test --list`：總數為 1.1 的值 ＋4（皆在 `recording` project）、檔數不變。tsc exit 0；改動檔 ESLint 0 errors。commit（`test:`）
+- [ ] 6.1 RED（E2E 驗收，合併前 gate）：`nextjs-pickball/tests/e2e/recording/scoreboard-recording.spec.ts` 新增 test「開啟影片顯示比分後預覽出現置中的比分條」「開啟影片顯示比分錄影後下載的影片含比分條且字幕照常產生」「影片顯示比分的選擇在重新整理後沿用」「窄螢幕開啟錄影後比分開關與畫質同列且不遮住贏球鈕」與像素取樣輔助函式（取樣點由匯入的 `overlayBarBox` 計算，design D10）；`i18n-scoreboard-recording.spec.ts` 新增 test「英文語系開啟影片顯示比分後懸浮框不溢出」。新 test 的文案取自 `messages/*.json`；開啟懸浮框、開始錄影、下載與版面檢查沿用同檔既有輔助函式；不使用固定等待。
+  **不執行**，只跑 `playwright test --list`：總數為 1.1 的值 ＋5（皆在 `recording` project）、檔數不變。tsc exit 0；改動檔 ESLint 0 errors。commit（`test:`）
 - [ ] 6.2 GREEN：不需實作（行為已由 §2～§5 提供）；註記 skipped
 
 ## 7. 驗收
@@ -124,7 +135,7 @@ Depends on: §6
 - [ ] 7.4 驗收（指令）：先停 dev server、清 `.next`，雙鎖前端 build 成功且路由表的 ●／ƒ 與 `main` 相同（`main` 以 APFS 複本 `cp -cR` 至 `/tmp/pickball-main` 對照，主資料夾不切分支）。build 後清 `.next`、刪除複本
 - [ ] 7.5 文件（leader）：更新 `nextjs-pickball/CLAUDE.md`——「架構總覽」的錄影條目補上影片顯示比分（開關、合成串流、偏好 key）、「目錄約定」的 `lib/scoreboard/recording/` 補上三個純函式模組與例外層 `overlay-compositor.ts`、「TDD」例外清單加入 `overlay-compositor.ts` 與理由。只改這三處。commit（`docs:`）
 - [ ] 7.6 驗收（指令）：`DO_NOT_TRACK=1 openspec validate add-recording-score-overlay --strict` 0 ERROR，WARNING 恰為 design「沿用的 spec 警告」所列的 1 個；Stage 1、Stage 2 各組結論與 Final 結論記於本 task；本檔勾選數與 `git log main..HEAD` 對得上；commit 本檔（`chore:`）
-- [ ] 7.7 E2E 驗收（合併前 gate，coordinator）：verify 收斂後的最新 HEAD，清殘留 process、清 `.next`、雙鎖、預熱後，**先單獨跑 `--project=recording`**（16 個 test 全綠，特別是 6.1 的四個與既有的「開啟錄影後懸浮框預設不遮住兩顆贏這球按鈕」「英文錄影懸浮框在直向與橫向皆完整可見、不遮住贏球鈕且文字不溢出」），再執行全瀏覽器 gate。失敗不得自行判定為雜訊：隔離重跑 → 看負載 → 以 APFS 複本對照 `main`。數字記入本 task
+- [ ] 7.7 E2E 驗收（合併前 gate，coordinator）：verify 收斂後的最新 HEAD，清殘留 process、清 `.next`、雙鎖、預熱後，**先單獨跑 `--project=recording`**（17 個 test 全綠，特別是 6.1 的五個與既有的「開啟錄影後懸浮框預設不遮住兩顆贏這球按鈕」「英文錄影懸浮框在直向與橫向皆完整可見、不遮住贏球鈕且文字不溢出」），再執行全瀏覽器 gate。失敗不得自行判定為雜訊：隔離重跑 → 看負載 → 以 APFS 複本對照 `main`。數字記入本 task
 - [ ] 7.8 preview（coordinator）：最終 HEAD 清 `.next` 後以 workerd preview 檢查 `/scoreboard`、`/en/scoreboard` 為 200；以 Chromium 假攝影機走查：開啟錄影 → 開啟「比分」→ 預覽出現比分條 → 錄影並得分數次 → 停止、下載影片，以 ffprobe 確認為含影像與聲音的可播放檔，並抽一格目視比分條的版面（冒號置中、黃點、底線）。結果記入本 task
 - [ ] 7.9 verify（coordinator）：`/opsx:verify` 的 critical／warning／suggestion 全部處理後才封存（重跑最多四輪），各輪數字記入本 task，處置記入 design「Verify 處置紀錄」
 - [ ] 7.10 合併封存（coordinator）：合併後複驗 tsc 與單元測試；archive；封存後 `DO_NOT_TRACK=1 openspec validate --specs --strict` 0 ERROR、WARNING 不多於封存前；`scoreboard-recording` 以 root `CLAUDE.md` 的 python 計數法確認無重複標題；把 design「新增翻譯用語」追加到 `docs/i18n-runbook-l1-l9.md` 的術語表；proposal「已知限制」與下方真機清單告知使用者

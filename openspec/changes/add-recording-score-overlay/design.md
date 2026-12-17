@@ -265,14 +265,14 @@ export function isOverlayFrameDue(now: number, lastDrawnAt: number | null): bool
 
 **Choice**（`RecordingPanel.tsx`）：
 
-- 把既有的畫質 `radiogroup` 與新開關包進同一個容器：`<div className="flex flex-wrap items-center gap-1 portrait:col-start-2">`（原本掛在 radiogroup 上的 `self-start`、`portrait:col-start-2` 移到這個容器，radiogroup 其餘 class 不變）
-- 開關：`<Button type="button" role="switch" aria-checked={overlayOn} aria-label={t("overlay.toggleLabel")} disabled={isLive || !snapshot.overlayAvailable} variant={overlayOn ? "default" : "outline"} size="sm" className="portrait:h-7" onClick={() => actions.setOverlayEnabled(!overlayOn)}>{t("overlay.toggle")}</Button>`，其中 `overlayOn = snapshot.overlayEnabled && snapshot.overlayAvailable`
-- `!snapshot.overlayAvailable` 時在提示區加一行 `<p className={PORTRAIT_HINT_CLASS}>{t("overlay.unavailable")}</p>`
+- 把既有的畫質 `radiogroup` 與新開關包進同一個容器：`<div className="flex flex-wrap items-center gap-1 portrait:col-start-2">`（原本掛在 radiogroup 上的 `self-start`、`portrait:col-start-2` 移到這個容器）。畫質鈕與開關都用 `className="px-2 portrait:h-7"`，縮小左右內距才放得進同一列（見 Rationale）
+- 開關：`<Button type="button" role="switch" aria-checked={overlayOn} aria-label={t("overlay.toggleLabel")} disabled={isLive || !snapshot.overlayAvailable} variant={overlayOn ? "default" : "outline"} size="sm" className="px-2 portrait:h-7" onClick={() => actions.setOverlayEnabled(!overlayOn)}>{t("overlay.toggle")}</Button>`，其中 `overlayOn = snapshot.overlayEnabled && snapshot.overlayAvailable`
+- `!snapshot.overlayAvailable` 時在提示區加一行 `<p id={overlayHintId} className={PORTRAIT_HINT_CLASS}>{t("overlay.unavailable")}</p>`（`useId()`），開關同時以 `aria-describedby` 指向它（比照 `NewSessionDialog.tsx`）
 - 開關與說明都在既有的 `!collapsed` 區塊內，顯示時機與畫質群組相同（`preview`、`opening`、錄影中）
 - 預覽 `<video>` 的 effect 改為 `video.srcObject = snapshot.outputStream`，依賴陣列的 `stream` 同步改為 `outputStream`；`showsVideo` 仍以 `stream !== null` 判斷
 - `RecordingPanelActions` 的 `Pick` 加入 `"setOverlayEnabled"`
 
-**Rationale**：直向精簡版面的高度已經貼近上限（前一個 change 為此改過版面並由使用者裁定），新增一整列的風險高。與畫質同列在直向（右欄約 210px：畫質群組約 122px＋開關約 52～62px）放得下；橫向懸浮框內寬 192px，中文放得下、英文接近上限，所以容器允許 `flex-wrap`（橫向懸浮框貼右下角，往上長高不會碰到贏球鈕）。開關每次都渲染，因此既有的「不遮住贏球鈕」「英文不溢出」E2E 會直接涵蓋新版面。開啟後預覽立刻出現比分條，可見文字用短詞「比分」即可理解，完整語意放 `aria-label`（包含可見文字，符合 label-in-name）。
+**Rationale**：直向精簡版面的高度已經貼近上限（前一個 change 為此改過版面並由使用者裁定），新增一整列的風險高。與畫質同列不增加高度，但必須真的放得下：C 組 Stage 2 以 headless Chromium 量測，`size="sm"` 預設的 `px-3` 會讓橫向（可用寬 190px，需要中文 193.5px／英文 202.9px）與 360 寬直向（右欄 178px）換行，懸浮框多 32～36px，在 360 寬蓋到贏球鈕、在 844×390 把收合與關閉鈕推出畫面。改為 `px-2` 後，13 種尺寸 × 中英文 × 各狀態共 416 組全部不換行。容器保留 `flex-wrap` 只作為字型異常放大時的退路。開關每次都渲染，因此既有的「不遮住贏球鈕」「英文不溢出」E2E 會直接涵蓋新版面。開啟後預覽立刻出現比分條，可見文字用短詞「比分」即可理解，完整語意放 `aria-label`（包含可見文字，符合 label-in-name）。
 
 **Alternatives considered**：
 - 獨立一列「影片顯示比分」＋開關：直向多約 32px，可能重現前一個 change 遮住贏球鈕的問題
@@ -364,7 +364,7 @@ nextjs-pickball/
 | `nextjs-pickball/hooks/useRecordingSession.en.test.tsx` | 假 deps 補同上四個欄位；新增 2 個 it | 同上 |
 | `nextjs-pickball/components/scoreboard/recording/RecordingPanel.test.tsx` | 快照工廠補 `overlayEnabled: false`、`overlayAvailable: true`、`outputStream`（與 `stream` 同值）；假 actions 補 `setOverlayEnabled`；新增 4 個 it | `RecordingSnapshot` 與 `RecordingPanelActions` 多了欄位 |
 | `nextjs-pickball/components/scoreboard/recording/RecordingPanel.en.test.tsx` | 同上的工廠補欄位；新增 1 個 it | 同上 |
-| `nextjs-pickball/tests/e2e/recording/scoreboard-recording.spec.ts` | 新增 3 個 test 與取樣輔助函式 | 新行為的 E2E 驗收 |
+| `nextjs-pickball/tests/e2e/recording/scoreboard-recording.spec.ts` | 新增 4 個 test 與取樣輔助函式 | 新行為的 E2E 驗收 |
 | `nextjs-pickball/tests/e2e/recording/i18n-scoreboard-recording.spec.ts` | 新增 1 個 test | 英文版面的 E2E 驗收 |
 
 其他以整份 `RecordingSnapshot` 或 `RecordingSessionDeps` 建立替身的既有測試檔（例如 `components/scoreboard/Scoreboard*.test.tsx`、`GameOverDialog*.test.tsx`），若因新增必填欄位而 tsc 失敗，只允許在其替身補上述欄位的預設值；apply 1.2 以 `git grep` 列出實際清單並補記於本節，清單之外需要改動時停下回報。
@@ -383,7 +383,7 @@ nextjs-pickball/
 - [Risk] 合成畫面比原始錄法耗電、發熱，長時間錄影可能掉格 → Mitigation：重畫上限 30fps；scene 快取；1080p 的既有提示已說明較易中斷；真機清單列入 20 分鐘錄影
 - [Risk] 錄影中旋轉手機 → Mitigation：錄影中鎖定畫布尺寸、等比例縮放置中，影片出現黑邊但不損壞；真機清單列入
 - [Risk] 第一個畫格到達前就開始錄影，錄影器若先收到 `captureStream` 初始畫布的一格、再收到新尺寸，mp4 可能損壞（編碼參數只在檔頭寫一次）→ Mitigation：首格前不重畫，且鎖定等採用實際尺寸後才生效（D6）。依 Chromium main 原始碼判斷不會發生（擷取要等 canvas 有繪製才送出），Safari 與舊版 Chromium 未查證，真機清單列入。**首格前不可改回先畫黑底**
-- [Risk] 開關讓懸浮框在某些寬度換行變高而遮住贏球鈕 → Mitigation：D8 與畫質同列；既有 E2E「開啟錄影後懸浮框預設不遮住兩顆贏這球按鈕」「英文錄影懸浮框在直向與橫向皆完整可見…」會直接檢查到新開關，另新增英文開啟狀態的 test；合併前 gate 失敗時以版面修正處理，不得放寬驗收
+- [Risk] 開關讓懸浮框在某些寬度換行變高而遮住贏球鈕 → Mitigation：D8 與畫質同列並縮小內距；新增 360×660 的 E2E「窄螢幕開啟錄影後比分開關與畫質同列且不遮住贏球鈕」；既有 E2E「開啟錄影後懸浮框預設不遮住兩顆贏這球按鈕」「英文錄影懸浮框在直向與橫向皆完整可見…」會直接檢查到新開關，另新增英文開啟狀態的 test；合併前 gate 失敗時以版面修正處理，不得放寬驗收
 - [Risk] 實作期間不跑 E2E，例外層（合成器）的錯誤要到合併前 gate 才會發現 → Mitigation：合成器不含決策、每個步驟對應 spike 已驗證的呼叫；coordinator 在 gate 前先單獨跑 `--project=recording`；spike 頁保留在 `/tmp/pickball-burnin-spike/` 可對照
 - [Risk] 頁面切到背景時 rAF 停止，合成畫面凍結 → Mitigation：既有行為在 `visibilitychange`（hidden）即停止錄影並保留成果，不會錄到凍結畫面
 - [Risk] 假攝影機畫面日後改版，像素取樣的前提（上方中央為亮色背景）不成立 → Mitigation：斷言為「比分條內比下方暗」的相對比較，並以「關閉開關後差異消失」對照，不寫死顏色值

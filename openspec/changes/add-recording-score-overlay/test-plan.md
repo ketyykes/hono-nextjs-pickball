@@ -24,6 +24,7 @@
 | 預覽中切換影片顯示比分會寫入偏好且不重新開啟相機 | 預覽中切換影片顯示比分會寫入偏好且不重新開啟相機 | 偏好 `false`、`openPanel` 後 `setOverlayEnabled(true)` → `writeOverlayEnabled` 收到 `true`、`createCompositor` 1 次、`outputStream` 為合成器串流；`setOverlayEnabled(false)` → `writeOverlayEnabled` 收到 `false`、該合成器 `dispose` 1 次、`outputStream` `toBe` `stream`；`getUserMedia` 共 1 次 | **真紅燈**：空的 action，`writeOverlayEnabled` 0 次 | unit |
 | 錄影中不接受影片顯示比分切換 | 錄影中不接受影片顯示比分切換 | 偏好 `false`、開始錄影後 `setOverlayEnabled(true)` → `overlayEnabled` 仍 `false`、`writeOverlayEnabled` 0 次、`createCompositor` 0 次 | regression guard：空的 action 下即綠，照實標註；GREEN 後守住錄影中的保護 | unit |
 | 影片顯示比分的選擇在重新整理後沿用 | 影片顯示比分的選擇在重新整理後沿用 | 開啟開關 → `reload()` → 再開啟懸浮框 → 開關 `aria-checked="true"` | E2E 驗收：真實 localStorage 與 `browser-deps.ts` 的接線只有瀏覽器驗得到 | e2e |
+| 窄螢幕開啟錄影後比分開關與畫質同列且不遮住贏球鈕 | 窄螢幕開啟錄影後比分開關與畫質同列且不遮住贏球鈕 | 360×660、專注模式，畫質偏好分別為 720p、1080p：開啟懸浮框 → 開關 bounding box 的垂直中心落在畫質 `radiogroup` 的上下緣之間；懸浮框在視窗內、與兩顆贏球鈕不相交 | E2E 驗收：開關一換行，懸浮框就高 32px 而遮住贏球鈕（C 組 Stage 2 量測發現），既有 test 只測 390 寬，抓不到 | e2e |
 
 ### Requirement: 比分條的內容
 
@@ -52,9 +53,9 @@
 | 影片顯示比分開啟時以合成串流預覽與錄影並帶入最新比分 | 影片顯示比分開啟時以合成串流預覽與錄影並帶入最新比分 | 偏好 `true`、先 `setOverlayContent(甲)` → `openPanel` 後 `createCompositor` 以相機串流呼叫 1 次、合成器 `setContent` 收到甲、`outputStream` `toBe` 合成器串流；`start` 後 `createRecorder` 第一個參數 `toBe` 合成器串流、`setSizeLocked` 收到 `true`；`setOverlayContent(乙)` → `setContent` 最後一次收到乙 | **真紅燈**：`createCompositor` 0 次；功能的 golden path | unit |
 | 以合成串流錄影時相機影像軌結束仍會中斷錄影 | 以合成串流錄影時相機影像軌結束仍會中斷錄影 | 偏好 `true`、錄影中（先確認 `createRecorder` 收到合成器串流）→ 相機影像軌 `emit("ended")`、錄影器發 `stop` → `phase` `"result"`、`result.stopReason` `"interrupted"` | **真紅燈**：錄影器收到的不是合成器串流；防止監聽掛錯串流 | unit |
 | 停止錄影、關閉相機或切換畫質時釋放合成器 | 停止錄影、關閉相機或切換畫質時釋放合成器 | 偏好 `true`：① 錄影後 `stop("manual")`，錄影器發 `stop` 事件前 `dispose` 0 次、之後 1 次；② 預覽中 `closeCamera()` → `dispose` 1 次；③ 預覽中 `setQuality("1080p")` → 舊合成器 `dispose` 1 次、`createCompositor` 共 2 次且第二次收到新的相機串流 | **真紅燈**：`createCompositor` 0 次；資源釋放與最後一段資料不遺失 | unit |
-| 影片顯示比分開啟時計分狀態改變會更新比分條 | 影片顯示比分開啟時計分狀態改變會更新比分條 | 真實 store＋假 deps（偏好 `true`）、`openPanel` 後以 0:0 的狀態 render → 假合成器 `setContent` 收到 `us.score` 0、`us.label` 「我方」、`them.label` 「對方」；rerender 為 1:0 → 最後一次收到 `us.score` 1 | **真紅燈**：hook 尚未呼叫 `setOverlayContent` | unit |
+| 影片顯示比分開啟時計分狀態改變會更新比分條 | 影片顯示比分開啟時計分狀態改變會更新比分條 | 真實 store＋假 deps（偏好 `true`）、`openPanel` 後以 0:0 的狀態 render → 假合成器 `setContent` 收到 `us.score` 0、`us.label` 「我方」、`them.label` 「對方」；rerender 為 1:0 → 最後一次收到 `us.score` 1；rerender 為有球員姓名的綁定場次 → 隊名依 `recording.overlay.pair` 的順序組成，缺人時用 `scoreboard.missingPlayer` | **真紅燈**：hook 尚未呼叫 `setOverlayContent` | unit |
 | 影片顯示比分關閉時不產生比分條內容 | 影片顯示比分關閉時不產生比分條內容 | 偏好 `false`、`openPanel` 後 rerender 不同比分 → 對 store 的 `setOverlayContent` spy 0 次 | regression guard：加入即綠，照實標註；GREEN 後守住關閉時零成本 | unit |
-| 預覽影像接上輸出串流 | 預覽影像接上輸出串流 | `phase: "preview"`、`stream` 與 `outputStream` 為兩個不同物件 → 懸浮框內 `video` 的 `srcObject` `toBe` `outputStream` | **真紅燈**：現況接的是 `stream` | unit |
+| 預覽影像接上輸出串流 | 預覽影像接上輸出串流 | `phase: "preview"`、`stream` 與 `outputStream` 為兩個不同物件 → 懸浮框內 `video` 的 `srcObject` `toBe` `outputStream`；`stream` 不變、只換 `outputStream` 後 rerender → `srcObject` 改為新的輸出串流 | **真紅燈**：現況接的是 `stream` | unit |
 | 開啟影片顯示比分後預覽出現置中的比分條 | 開啟影片顯示比分後預覽出現置中的比分條 | 1280×720：開啟開關 → 預覽 `videoWidth > 0`；取畫格比較 `overlayBarBox` 內 `(centerX, top + 3)` 與 `(centerX, top + height * 2)` 的綠色通道，後者減前者大於 40；關閉開關後差值小於 40 | E2E 驗收：例外層（合成器）唯一的驗收 | e2e |
 | 開啟影片顯示比分錄影後下載的影片含比分條且字幕照常產生 | 開啟影片顯示比分錄影後下載的影片含比分條且字幕照常產生 | 開啟開關、開始錄影、「我方贏這一球」、停止 → 下載影片大小 > 0；把檔案內容送回頁面以 `<video>` 載入（`loadeddata`）後取畫格，同上兩點差值大於 40；SRT 檔名與影片相同（副檔名除外）且內容含翻譯檔的比分字幕文字 | E2E 驗收：證明比分真的進了錄下的檔案 | e2e |
 
@@ -71,16 +72,16 @@
 | Test name | Scenario | Assertion | Why first | Tier |
 |-----------|----------|-----------|-----------|------|
 | 不支援合成或建立合成器失敗時以相機串流錄影 | 不支援合成或建立合成器失敗時以相機串流錄影 | 偏好 `true`：① `canComposite` 回 `false` → `openPanel` 後 `phase` `"preview"`、`overlayAvailable` `false`、`createCompositor` 0 次、`outputStream` `toBe` `stream`；② `createCompositor` 丟例外 → 同樣 `"preview"`、`overlayAvailable` `false`、`outputStream` `toBe` `stream`；兩者 `start` 後 `phase` `"recording"`、`createRecorder` 收到相機串流、`writeOverlayEnabled` 0 次 | **真紅燈**：骨架 `overlayAvailable` 恆為 `true`、`outputStream` 為 `null` | unit |
-| 無法合成時開關停用並說明將錄製原始畫面 | 無法合成時開關停用並說明將錄製原始畫面 | `phase: "preview"`、`overlayEnabled: true`、`overlayAvailable: false` → 開關 `disabled`、`aria-checked="false"`；畫面有翻譯檔 `recording.overlay.unavailable` 的文字 | **真紅燈**：開關與說明尚未渲染 | unit |
+| 無法合成時開關停用並說明將錄製原始畫面 | 無法合成時開關停用並說明將錄製原始畫面 | `phase: "preview"`、`overlayEnabled: true`、`overlayAvailable: false` → 開關 `disabled`、`aria-checked="false"`；畫面有翻譯檔 `recording.overlay.unavailable` 的文字；開關的 accessible description 為同一段文字 | **真紅燈**：開關與說明尚未渲染 | unit |
 
 ### Requirement: 影片顯示比分的英文語系呈現
 
 | Test name | Scenario | Assertion | Why first | Tier |
 |-----------|----------|-----------|-----------|------|
 | 英文語系的比分條以 Us 與 Them 為隊名 | 英文語系的比分條以 Us 與 Them 為隊名 | `setTestLocale("en")`、偏好 `true`、`openPanel` 後以 `finished`、我方獲勝的狀態 render → 假合成器 `setContent` 收到 `us.label` 「Us」、`them.label` 「Them」、`winnerText` 「WIN」、`us.marker` `"winner"` | **真紅燈**：hook 尚未產生內容 | unit |
-| 錄影途中切換語系時比分條維持開始錄影時的語系 | 錄影途中切換語系時比分條維持開始錄影時的語系 | 中文、偏好 `true`、`start()` 後 `setTestLocale("en")` 並 rerender 新比分 → `setContent` 最後一次收到的 `us.label` 仍為「我方」、`them.label` 為「對方」，且分數為新比分 | **真紅燈**：hook 尚未產生內容；與 SRT 一致的語系鎖定 | unit |
+| 錄影途中切換語系時比分條維持開始錄影時的語系 | 錄影途中切換語系時比分條維持開始錄影時的語系 | 預覽中切換語系但計分狀態不變就 `start()` → `setSizeLocked` 之前最後一次 `setContent` 已是開始當下的語系；中文、偏好 `true`、`start()` 後 `setTestLocale("en")` 並 rerender 新比分 → `setContent` 最後一次收到的 `us.label` 仍為「我方」、`them.label` 為「對方」，且分數為新比分 | **真紅燈**：hook 尚未產生內容；與 SRT 一致的語系鎖定 | unit |
 | 英文懸浮框的影片顯示比分開關與說明 | 英文懸浮框的影片顯示比分開關與說明 | `setTestLocale("en")`：預覽 → `getByRole("switch", { name: "Show score in video" })` 的文字為「Score」；`overlayAvailable: false` → 有 `en.json` `recording.overlay.unavailable` 的文字；懸浮框 `textContent` 不含中日韓字元 | **真紅燈**：開關尚未渲染 | unit |
-| 英文語系開啟影片顯示比分後懸浮框不溢出 | 英文語系開啟影片顯示比分後懸浮框不溢出 | `/en/scoreboard`，1280×720 與 390×844：開啟懸浮框並開啟開關 → `aria-checked="true"`；懸浮框 bounding box 在視窗內、與兩顆贏球鈕不相交；懸浮框內各文字元素 `scrollWidth <= clientWidth` | E2E 驗收：英文字串較長，版面只有瀏覽器驗得到 | e2e |
+| 英文語系開啟影片顯示比分後懸浮框不溢出 | 英文語系開啟影片顯示比分後懸浮框不溢出 | `/en/scoreboard`，1280×720、390×844、專注模式的 360×660：開啟懸浮框並開啟開關 → `aria-checked="true"`；開關與畫質 `radiogroup` 同列；懸浮框 bounding box 在視窗內、與兩顆贏球鈕不相交；懸浮框內各文字元素 `scrollWidth <= clientWidth` | E2E 驗收：英文字串較長，版面只有瀏覽器驗得到 | e2e |
 
 ### Requirement: 相機預覽懸浮框（MODIFIED）
 
@@ -97,7 +98,7 @@
 | 範圍 | `git diff main --stat -- hono-pickball packages openspec/specs openspec/schemas pnpm-lock.yaml '**/package.json' nextjs-pickball/playwright.config.ts nextjs-pickball/i18n` | 無輸出 |
 | MODIFIED 比對 | 以 python 取主 spec「相機預覽懸浮框」區塊與 delta 同名區塊逐行比較 | 行數相同，恰 1 行不同 |
 | ADDED 長度與重複 | 各 ADDED Requirement 本文字數；標題與主 spec、delta 內比對 | 皆 ≤ 500；無逐字重複 |
-| E2E 載入 | `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball exec playwright test --list` | 總數為 1.1 的 ＋4（皆在 `recording` project）、檔數不變 |
+| E2E 載入 | `pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball exec playwright test --list` | 總數為 1.1 的 ＋5（皆在 `recording` project）、檔數不變 |
 | build | 清 `.next` 後前端 build（雙鎖） | 成功，路由表的 ●／ƒ 與 `main` 相同 |
 
 ---

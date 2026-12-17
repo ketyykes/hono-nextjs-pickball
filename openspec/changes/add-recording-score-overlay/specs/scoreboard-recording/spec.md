@@ -4,7 +4,7 @@
 
 ### Requirement: 影片顯示比分開關與偏好
 
-錄影懸浮框 SHALL 在預覽時提供「影片顯示比分」開關（`role="switch"`，可見文字「比分」、`aria-label`「影片顯示比分」），與畫質群組同一列呈現，不得因此遮住兩顆「贏這球 +」按鈕。
+錄影懸浮框 SHALL 在預覽時提供「影片顯示比分」開關（`role="switch"`，可見文字「比分」、`aria-label`「影片顯示比分」），與畫質群組同一列呈現（中英文皆不換行），不得因此遮住兩顆「贏這球 +」按鈕。
 
 - 預設 MUST 為關閉；選擇 MUST 寫入 localStorage key `scoreboard:recording-overlay:v1`（值為 `"on"` 或 `"off"`），開啟懸浮框時讀取。不存在或無效的值 MUST 視為關閉。此 key 只存介面偏好，SHALL NOT 納入資料匯出入與雲端同步
 - 預覽中切換 MUST 立即生效且 SHALL NOT 重新向使用者要求相機
@@ -59,6 +59,13 @@
 - **WHEN** 開啟「影片顯示比分」，重新整理頁面後再開啟錄影懸浮框
 - **THEN** 開關為開啟狀態
 - **驗收**：`nextjs-pickball/tests/e2e/recording/scoreboard-recording.spec.ts`，test 名稱「影片顯示比分的選擇在重新整理後沿用」
+
+#### Scenario: 窄螢幕開啟錄影後比分開關與畫質同列且不遮住贏球鈕
+
+- **GIVEN** 中文語系，視窗 360×660、專注模式；畫質分別為 720p 與 1080p
+- **WHEN** 開啟錄影懸浮框
+- **THEN** 「影片顯示比分」開關與畫質群組在同一列；懸浮框完整位於視窗內，且不與兩顆贏球按鈕相交
+- **驗收**：`nextjs-pickball/tests/e2e/recording/scoreboard-recording.spec.ts`，test 名稱「窄螢幕開啟錄影後比分開關與畫質同列且不遮住贏球鈕」
 
 ### Requirement: 比分條的內容
 
@@ -244,7 +251,7 @@
 
 瀏覽器沒有 `HTMLCanvasElement.prototype.captureStream`，或建立合成器時發生例外時，工作階段 MUST 把快照的 `overlayAvailable` 設為 `false`、以相機串流作為輸出串流，錄影 SHALL 照常可用，SHALL NOT 進入相機錯誤畫面。
 
-此時懸浮框的「影片顯示比分」開關 MUST 停用並顯示為關閉，且 MUST 顯示「此瀏覽器無法在影片顯示比分，將錄製原始畫面」。使用者已存的偏好 SHALL NOT 因此被改寫。
+此時懸浮框的「影片顯示比分」開關 MUST 停用並顯示為關閉，且 MUST 顯示「此瀏覽器無法在影片顯示比分，將錄製原始畫面」，並以 `aria-describedby` 關聯到開關，讓螢幕閱讀器讀得到停用原因。使用者已存的偏好 SHALL NOT 因此被改寫。
 
 #### Scenario: 不支援合成或建立合成器失敗時以相機串流錄影
 
@@ -257,7 +264,7 @@
 
 - **GIVEN** 預覽中，快照的 `overlayEnabled` 為 `true`、`overlayAvailable` 為 `false`
 - **WHEN** 渲染懸浮框
-- **THEN** 開關為停用且 `aria-checked` 為 `false`；畫面有「此瀏覽器無法在影片顯示比分，將錄製原始畫面」
+- **THEN** 開關為停用且 `aria-checked` 為 `false`；畫面有「此瀏覽器無法在影片顯示比分，將錄製原始畫面」，且為開關的無障礙說明
 - **驗收**：`nextjs-pickball/components/scoreboard/recording/RecordingPanel.test.tsx`，it 名稱「無法合成時開關停用並說明將錄製原始畫面」
 
 ### Requirement: 影片顯示比分的英文語系呈現
@@ -289,9 +296,9 @@
 
 #### Scenario: 英文語系開啟影片顯示比分後懸浮框不溢出
 
-- **GIVEN** 英文語系，視窗分別為 1280×720 與 390×844
+- **GIVEN** 英文語系，視窗分別為 1280×720、390×844，以及專注模式下的 360×660
 - **WHEN** 開啟錄影懸浮框並開啟名稱為「Show score in video」的開關
-- **THEN** 開關為開啟狀態；懸浮框完整位於視窗內、內部文字不水平溢出，且不與兩顆贏球按鈕相交
+- **THEN** 開關為開啟狀態；開關與畫質群組在同一列；懸浮框完整位於視窗內、內部文字不水平溢出，且不與兩顆贏球按鈕相交
 - **驗收**：`nextjs-pickball/tests/e2e/recording/i18n-scoreboard-recording.spec.ts`，test 名稱「英文語系開啟影片顯示比分後懸浮框不溢出」
 
 ## MODIFIED Requirements

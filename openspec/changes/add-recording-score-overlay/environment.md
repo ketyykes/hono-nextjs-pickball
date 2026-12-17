@@ -46,7 +46,7 @@ python3 /Users/m2_24gb/Desktop/project/mini4wd/app/scripts/heavy.py --label next
   - MODIFIED「相機預覽懸浮框」：以 python 從主 spec 整段複製（76 行）後只替換一句；區塊尾端無 `---`
   - ADDED 的 Requirement 與 34 個 Scenario 標題和主 spec 既有標題無逐字重複；delta 內無重複標題
   - spike（`/tmp/pickball-burnin-spike/`，不在 repo、重開機會消失）：Chromium 148 假攝影機與 Playwright WebKit 26.4 模擬攝影機皆錄出含比分條的 mp4（H.264＋AAC、1280×720、約 30fps），video／canvas 掛或不掛進 DOM 皆可
-- **完成後預期值**（相對於 1.1 的實測值，供 §7 對照）：前端 **＋3 檔／＋30 個 it**（§2 14、§3 7、§4 4、§5 5），後端與核心不變——以上述基線為準即 **298 檔／1773 測試**；`--list` **＋4**（皆在 `recording` project），即 **1213 tests in 64 files**、`recording` 16；lint errors／warnings 不變；封存後 spec 警告數不多於 150。
+- **完成後預期值**（相對於 1.1 的實測值，供 §7 對照）：前端 **＋3 檔／＋30 個 it**（§2 14、§3 7、§4 4、§5 5），後端與核心不變——以上述基線為準即 **298 檔／1773 測試**；`--list` **＋5**（皆在 `recording` project），即 **1214 tests in 64 files**、`recording` 17；lint errors／warnings 不變；封存後 spec 警告數不多於 150。
 - **Initial commit hash**: `deef4c0a576ddd0bec1d79da85e20e0b550b5bf9`（本機 `main` 的 HEAD；與 `origin/main@9a152761` 只差本 change 的文件 commit）
 - **Worktree path** (absolute): `/Users/m2_24gb/Desktop/project/nextjs-pickball`（主 repo，非 linked worktree）
 
