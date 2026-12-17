@@ -302,5 +302,10 @@ describe("RecordingPanel", () => {
 		expect((toggle as HTMLButtonElement).disabled).toBe(true);
 		expect(toggle.getAttribute("aria-checked")).toBe("false");
 		expect(screen.getByText(zhMessages.recording.overlay.unavailable)).toBeTruthy();
+		const describedBy = toggle.getAttribute("aria-describedby");
+		expect(describedBy).toBeTruthy();
+		expect(document.getElementById(describedBy ?? "")?.textContent).toBe(
+			zhMessages.recording.overlay.unavailable,
+		);
 	});
 });
