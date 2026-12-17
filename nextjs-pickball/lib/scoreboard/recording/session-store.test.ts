@@ -692,6 +692,45 @@ describe("session-store", () => {
 		expect(switching.createCompositor).toHaveBeenLastCalledWith(switching.streams[1]);
 		expect(switching.compositors[1].dispose).not.toHaveBeenCalled();
 		expect(switching.session.getSnapshot().outputStream).toBe(switching.compositors[1].stream);
+		// 等待新相機的期間不可留著已釋放的輸出串流
+		const reopening = switching.session.setQuality("720p");
+		expect(switching.session.getSnapshot().outputStream).toBeNull();
+		await reopening;
+		expect(switching.session.getSnapshot().outputStream).toBe(switching.compositors[2].stream);
+
+		// 開始錄影失敗：錄影器建立不了，或建立了卻無法啟動
+		const expectReleasedOnStartFailure = async (harness: Harness): Promise<void> => {
+			await harness.session.openPanel();
+			await harness.session.start("我方 0 : 0 對方");
+			expect(harness.session.getSnapshot().phase).toBe("error");
+			expect(harness.session.getSnapshot().outputStream).toBeNull();
+			expect(harness.compositors[0].dispose).toHaveBeenCalledTimes(1);
+			expect(harness.streams[0].video.stop).toHaveBeenCalledTimes(1);
+		};
+		const recorderUnavailable = createHarness({ storedOverlay: true });
+		recorderUnavailable.deps.createRecorder = () => {
+			throw new Error("createRecorder failed");
+		};
+		await expectReleasedOnStartFailure(recorderUnavailable);
+
+		const recorderNotStarting = createHarness({ storedOverlay: true });
+		const createWorkingRecorder = recorderNotStarting.deps.createRecorder;
+		recorderNotStarting.deps.createRecorder = (stream, options) => {
+			const brokenRecorder = createWorkingRecorder(stream, options);
+			brokenRecorder.start = () => {
+				throw new Error("start failed");
+			};
+			return brokenRecorder;
+		};
+		await expectReleasedOnStartFailure(recorderNotStarting);
+		expect(recorderNotStarting.recorders).toHaveLength(1);
+
+		// 相機還沒開好就關閉：晚到的串流不可再建立合成器
+		const closedEarly = createHarness({ storedOverlay: true });
+		const opening = closedEarly.session.openPanel();
+		closedEarly.session.closeCamera();
+		await opening;
+		expect(closedEarly.createCompositor).not.toHaveBeenCalled();
 	});
 
 	it("預覽中切換影片顯示比分會寫入偏好且不重新開啟相機", async () => {
