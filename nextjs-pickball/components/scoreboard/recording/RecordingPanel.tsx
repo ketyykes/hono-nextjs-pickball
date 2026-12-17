@@ -44,6 +44,7 @@ export type RecordingPanelActions = Pick<
 	| "setCollapsed"
 	| "retry"
 	| "closeCamera"
+	| "setOverlayEnabled"
 	| "getElapsedMs"
 >;
 

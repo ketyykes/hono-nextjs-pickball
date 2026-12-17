@@ -6,6 +6,7 @@ import type {
 	RecordingSnapshot,
 } from "@/lib/scoreboard/recording/session-store";
 import { saveVideo } from "@/lib/scoreboard/recording/save-video";
+import zhMessages from "@/messages/zh-TW.json";
 import { downloadBlob } from "./downloadBlob";
 import { RecordingPanel, type RecordingPanelActions } from "./RecordingPanel";
 
@@ -63,6 +64,7 @@ function buildActions(elapsedMs = 0): RecordingPanelActions {
 		setCollapsed: vi.fn(),
 		retry: vi.fn().mockResolvedValue(undefined),
 		closeCamera: vi.fn(),
+		setOverlayEnabled: vi.fn(),
 		getElapsedMs: vi.fn().mockReturnValue(elapsedMs),
 	};
 }
@@ -258,5 +260,47 @@ describe("RecordingPanel", () => {
 		expect(start.disabled).toBe(false);
 		await user.click(start);
 		expect(onStart).toHaveBeenCalledTimes(1);
+	});
+
+	it("預覽時可切換影片顯示比分", async () => {
+		const user = userEvent.setup();
+		const actions = buildActions();
+		renderPanel(buildSnapshot({ phase: "preview", overlayEnabled: false, overlayAvailable: true }), actions);
+
+		const toggle = screen.getByRole("switch", { name: "影片顯示比分" });
+		expect(toggle.getAttribute("aria-checked")).toBe("false");
+		expect((toggle as HTMLButtonElement).disabled).toBe(false);
+
+		await user.click(toggle);
+		expect(actions.setOverlayEnabled).toHaveBeenCalledTimes(1);
+		expect(actions.setOverlayEnabled).toHaveBeenCalledWith(true);
+	});
+
+	it("錄影中影片顯示比分開關停用", () => {
+		renderPanel(
+			buildSnapshot({ phase: "recording", startedAt: 0, overlayEnabled: true, overlayAvailable: true }),
+		);
+
+		const toggle = screen.getByRole("switch", { name: "影片顯示比分" });
+		expect(toggle.getAttribute("aria-checked")).toBe("true");
+		expect((toggle as HTMLButtonElement).disabled).toBe(true);
+	});
+
+	it("預覽影像接上輸出串流", () => {
+		const stream = new MediaStream();
+		const outputStream = new MediaStream();
+		const { container } = renderPanel(buildSnapshot({ phase: "preview", stream, outputStream }));
+
+		const video = container.querySelector("video");
+		expect(video?.srcObject).toBe(outputStream);
+	});
+
+	it("無法合成時開關停用並說明將錄製原始畫面", () => {
+		renderPanel(buildSnapshot({ phase: "preview", overlayEnabled: true, overlayAvailable: false }));
+
+		const toggle = screen.getByRole("switch", { name: "影片顯示比分" });
+		expect((toggle as HTMLButtonElement).disabled).toBe(true);
+		expect(toggle.getAttribute("aria-checked")).toBe("false");
+		expect(screen.getByText(zhMessages.recording.overlay.unavailable)).toBeTruthy();
 	});
 });

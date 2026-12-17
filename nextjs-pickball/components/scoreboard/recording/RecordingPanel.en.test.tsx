@@ -67,6 +67,7 @@ function buildActions(elapsedMs = 0): RecordingPanelActions {
 		setCollapsed: vi.fn(),
 		retry: vi.fn().mockResolvedValue(undefined),
 		closeCamera: vi.fn(),
+		setOverlayEnabled: vi.fn(),
 		getElapsedMs: vi.fn().mockReturnValue(elapsedMs),
 	};
 }
@@ -240,5 +241,21 @@ describe("RecordingPanel 英文語系", () => {
 			buildSnapshot({ phase: "result", result: buildResult({ videoSaved: true }) }),
 		);
 		expect(screen.getByText("影片已存檔", EXACT_TEXT)).toBeTruthy();
+	});
+
+	it("英文懸浮框的影片顯示比分開關與說明", () => {
+		setTestLocale("en");
+
+		const available = renderPanel(buildSnapshot({ phase: "preview", overlayAvailable: true }));
+		const toggle = screen.getByRole("switch", { name: "Show score in video" });
+		expect(toggle.textContent).toBe("Score");
+		expect(available.container.textContent).not.toMatch(CJK_PATTERN);
+		available.unmount();
+
+		const unavailable = renderPanel(
+			buildSnapshot({ phase: "preview", overlayEnabled: true, overlayAvailable: false }),
+		);
+		expect(screen.getByText(en.recording.overlay.unavailable)).toBeTruthy();
+		expect(unavailable.container.textContent).not.toMatch(CJK_PATTERN);
 	});
 });
