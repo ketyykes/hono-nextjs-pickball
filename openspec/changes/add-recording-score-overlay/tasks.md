@@ -34,23 +34,32 @@
 
 Depends on: §1
 
-- [ ] 2.1 RED：`nextjs-pickball/lib/scoreboard/storage-keys.ts` 新增 `RECORDING_OVERLAY_KEY`（同步檔頭註解的 key 數量）；新增 `nextjs-pickball/lib/scoreboard/recording/overlay-storage.ts` **骨架**（`readOverlayEnabled` 恆回 `false`、`writeOverlayEnabled` 不做事）與 `overlay-storage.test.ts`，寫入 it「未存過或存了無效值時影片顯示比分預設為關閉」（regression guard，骨架下即綠）、「寫入的影片顯示比分選擇會在下次讀取時取回」（真紅燈）。
+- [x] 2.1 RED：`nextjs-pickball/lib/scoreboard/storage-keys.ts` 新增 `RECORDING_OVERLAY_KEY`（同步檔頭註解的 key 數量）；新增 `nextjs-pickball/lib/scoreboard/recording/overlay-storage.ts` **骨架**（`readOverlayEnabled` 恆回 `false`、`writeOverlayEnabled` 不做事）與 `overlay-storage.test.ts`，寫入 it「未存過或存了無效值時影片顯示比分預設為關閉」（regression guard，骨架下即綠）、「寫入的影片顯示比分選擇會在下次讀取時取回」（真紅燈）。
   執行該檔：**預期 1 failed／1 passed**。tsc exit 0。記錄後 commit（`test:`）
-- [ ] 2.2 GREEN：依 design D9 實作 `overlay-storage.ts`（錯誤處理比照 `quality-storage.ts`）。
+  - 紀錄：`d330c85d`。1 failed／1 passed；真紅燈「寫入的影片顯示比分選擇會在下次讀取時取回」（骨架不寫入）；另一個 it 加入即綠（regression guard）。
+- [x] 2.2 GREEN：依 design D9 實作 `overlay-storage.ts`（錯誤處理比照 `quality-storage.ts`）。
   驗收：該檔全綠；tsc exit 0；改動檔 ESLint 0 errors。commit（`feat:`）
-- [ ] 2.3 RED（真紅燈）：新增 `nextjs-pickball/lib/scoreboard/recording/score-overlay.ts` **骨架**（design D5 的全部型別與三個函式簽章；`buildScoreOverlayContent` 回傳兩側皆為空字串、0 分、`"none"`、不醒目的固定內容；`overlayBarBox` 回傳全 0；`buildOverlayScene` 回傳三個空陣列；不含任何分支）與 `score-overlay.test.ts`，先寫內容的 4 個 it：「獨立計分板的比分條以我方與對方為隊名並帶入兩隊分數」「只有雙打發球得分制以兩顆點表示第二發」「比賽結束時只標記獲勝方」「綁定場次的比分條顯示球員姓名」。
+  - 紀錄：`2f3e1d27`。2 passed。
+- [x] 2.3 RED（真紅燈）：新增 `nextjs-pickball/lib/scoreboard/recording/score-overlay.ts` **骨架**（design D5 的全部型別與三個函式簽章；`buildScoreOverlayContent` 回傳兩側皆為空字串、0 分、`"none"`、不醒目的固定內容；`overlayBarBox` 回傳全 0；`buildOverlayScene` 回傳三個空陣列；不含任何分支）與 `score-overlay.test.ts`，先寫內容的 4 個 it：「獨立計分板的比分條以我方與對方為隊名並帶入兩隊分數」「只有雙打發球得分制以兩顆點表示第二發」「比賽結束時只標記獲勝方」「綁定場次的比分條顯示球員姓名」。
   執行該檔：**預期 4 failed**。tsc exit 0；骨架 ESLint 0 errors。記錄後 commit（`test:`）
-- [ ] 2.4 GREEN：依 design D5「內容規則」實作 `buildScoreOverlayContent`。
+  - 紀錄：`b76ee117`。4 failed（骨架回傳空內容），it 名稱如上。
+- [x] 2.4 GREEN：依 design D5「內容規則」實作 `buildScoreOverlayContent`。
   驗收：該檔 4 passed；tsc exit 0；改動檔 ESLint 0 errors。commit（`feat:`）
-- [ ] 2.5 RED（真紅燈）：`score-overlay.test.ts` 新增版面的 5 個 it：「比分的冒號在畫面正中央且兩隊左右對稱」「換發球、分數進位或比賽結束時比分條不跳動」「隊名過長時截斷且比分條不超過寬度上限」「比分條大小依畫面短邊縮放」「比賽結束時在獲勝方的標記位置顯示勝字且不畫發球點」；假量測依 test-plan 檔頭。
+  - 紀錄：`3b99d3ff`。4 passed。
+- [x] 2.5 RED（真紅燈）：`score-overlay.test.ts` 新增版面的 5 個 it：「比分的冒號在畫面正中央且兩隊左右對稱」「換發球、分數進位或比賽結束時比分條不跳動」「隊名過長時截斷且比分條不超過寬度上限」「比分條大小依畫面短邊縮放」「比賽結束時在獲勝方的標記位置顯示勝字且不畫發球點」；假量測依 test-plan 檔頭。
   執行該檔：**預期 5 failed／4 passed**。tsc exit 0。記錄後 commit（`test:`）
-- [ ] 2.6 GREEN：依 design D5「版面規則」實作 `overlayBarBox` 與 `buildOverlayScene`（`rects`、`texts` 的順序依 design 定稿）。
+  - 紀錄：`a52aee6c`。5 failed／4 passed（骨架回傳空清單）。
+- [x] 2.6 GREEN：依 design D5「版面規則」實作 `overlayBarBox` 與 `buildOverlayScene`（`rects`、`texts` 的順序依 design 定稿）。
   驗收：該檔 9 passed；tsc exit 0；改動檔 ESLint 0 errors。commit（`feat:`）
-- [ ] 2.7 RED（真紅燈）：新增 `nextjs-pickball/lib/scoreboard/recording/overlay-frame.ts` **骨架**（design D6 的常數、型別與三個函式簽章；`resolveCanvasSize` 回傳 `{ width: 0, height: 0 }`、`fitContain` 回傳 `null`、`isOverlayFrameDue` 回傳 `false`）與 `overlay-frame.test.ts`，寫入 it「預覽時畫布跟隨鏡頭影像尺寸，錄影中維持鎖定的尺寸」「鏡頭影像與畫布比例不同時等比例縮放置中」「重畫以每秒 30 格為上限」。
+  - 紀錄：`fce484ed`。9 passed。
+- [x] 2.7 RED（真紅燈）：新增 `nextjs-pickball/lib/scoreboard/recording/overlay-frame.ts` **骨架**（design D6 的常數、型別與三個函式簽章；`resolveCanvasSize` 回傳 `{ width: 0, height: 0 }`、`fitContain` 回傳 `null`、`isOverlayFrameDue` 回傳 `false`）與 `overlay-frame.test.ts`，寫入 it「預覽時畫布跟隨鏡頭影像尺寸，錄影中維持鎖定的尺寸」「鏡頭影像與畫布比例不同時等比例縮放置中」「重畫以每秒 30 格為上限」。
   執行該檔：**預期 3 failed**。tsc exit 0；骨架 ESLint 0 errors。記錄後 commit（`test:`）
-- [ ] 2.8 GREEN：依 design D6 實作三個函式。
+  - 紀錄：`bfbd420e`。3 failed（骨架回傳 0×0／`null`／`false`）。
+- [x] 2.8 GREEN：依 design D6 實作三個函式。
   驗收：該檔 3 passed；`lib/scoreboard/recording/` 全綠（含 `network-free.test.ts`）；tsc exit 0；改動檔 ESLint 0 errors。commit（`feat:`）
-- [ ] 2.9 REFACTOR：檢查三個新模組的註解說明「為什麼」（兩側預留寬度以避免跳動、`Array.from` 截斷、鎖定尺寸的原因、節流容差的由來）；版面常數集中為具名常數、無魔術數字散落；無壞味道註記 skipped
+  - 紀錄：`68019e36`。3 passed；`lib/scoreboard/recording/` 15 檔／51 測試全綠。
+- [x] 2.9 REFACTOR：檢查三個新模組的註解說明「為什麼」（兩側預留寬度以避免跳動、`Array.from` 截斷、鎖定尺寸的原因、節流容差的由來）；版面常數集中為具名常數、無魔術數字散落；無壞味道註記 skipped
+  - 紀錄：Stage 1 PASS（0 問題）。Stage 2 PASS（0 MUST-FIX、3 SHOULD、5 NIT），全數處理：`300d2f81` 在既有 it 內補斷言（regression guard，不增加 it）、`cc6977e5` 重構（`centerY` 命名、`OverlayScene` 順序與垂直中心的約定、位移算式去重複）；複核 PASS。
 
 ## 3. 工作階段 store 與合成器（B 組）
 
