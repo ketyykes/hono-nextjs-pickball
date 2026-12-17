@@ -1,4 +1,5 @@
-import type { ScoreboardState } from "@pickball/core/scoreboard/types";
+import type { ScoreboardState, Team } from "@pickball/core/scoreboard/types";
+import { isMissingPlayerName } from "../missing-player";
 
 export type OverlayMarker = "none" | "serve1" | "serve2" | "winner";
 
@@ -40,14 +41,53 @@ export interface OverlayScene {
 	}>;
 }
 
+function buildTeamLabel(
+	state: ScoreboardState,
+	team: Team,
+	texts: OverlayTexts,
+): string {
+	if (state.teamPlayers === null) {
+		return team === "us" ? texts.teamUs : texts.teamThem;
+	}
+	const names = state.teamPlayers[team].map((player) =>
+		isMissingPlayerName(player.name) ? texts.missingPlayer : player.name,
+	);
+	if (names.length >= 2) return texts.pair(names[0], names[1]);
+	return names[0];
+}
+
+function resolveMarker(state: ScoreboardState, team: Team): OverlayMarker {
+	if (state.status === "finished") {
+		// 與 captions.ts 同一規則：winner 為 null 時以比分判定
+		const winner: Team = state.winner ?? (state.scores.us > state.scores.them ? "us" : "them");
+		return team === winner ? "winner" : "none";
+	}
+	if (team !== state.servingTeam) return "none";
+	// 只有雙打發球得分制有第二發球員，其餘一律一顆點
+	const isSecondServer =
+		state.mode === "doubles" && state.scoringMode === "sideOut" && state.serverNumber === 2;
+	return isSecondServer ? "serve2" : "serve1";
+}
+
+function buildSide(state: ScoreboardState, team: Team, texts: OverlayTexts): OverlaySideContent {
+	const marker = resolveMarker(state, team);
+	return {
+		label: buildTeamLabel(state, team, texts),
+		score: state.scores[team],
+		marker,
+		highlighted: marker !== "none",
+	};
+}
+
 export function buildScoreOverlayContent(
 	state: ScoreboardState,
 	texts: OverlayTexts,
 ): ScoreOverlayContent {
-	void state;
-	void texts;
-	const empty: OverlaySideContent = { label: "", score: 0, marker: "none", highlighted: false };
-	return { us: { ...empty }, them: { ...empty }, winnerText: "" };
+	return {
+		us: buildSide(state, "us", texts),
+		them: buildSide(state, "them", texts),
+		winnerText: texts.winner,
+	};
 }
 
 export function overlayBarBox(size: { width: number; height: number }): {
