@@ -147,6 +147,11 @@ Depends on: §6
 - [x] 7.6 驗收（指令）：`DO_NOT_TRACK=1 openspec validate add-recording-score-overlay --strict` 0 ERROR，WARNING 恰為 design「沿用的 spec 警告」所列的 1 個；Stage 1、Stage 2 各組結論與 Final 結論記於本 task；本檔勾選數與 `git log main..HEAD` 對得上；commit 本檔（`chore:`）
   - 紀錄：0 ERROR、恰 1 個既有 WARNING。各組結論：A Stage 1 PASS／Stage 2 PASS；B PASS／PASS（另修 S1～S3）；C PASS／FAIL→修正後 PASS；D PASS／FAIL→修正後 PASS。Final PASS（0 MUST-FIX、0 SHOULD、2 NIT）：重複條件收成 `isOverlayOn`（`690b9120`）、design D4 過時敘述已改。
 - [ ] 7.7 E2E 驗收（合併前 gate，coordinator）：verify 收斂後的最新 HEAD，清殘留 process、清 `.next`、雙鎖、預熱後，**先單獨跑 `--project=recording`**（17 個 test 全綠，特別是 6.1 的五個與既有的「開啟錄影後懸浮框預設不遮住兩顆贏這球按鈕」「英文錄影懸浮框在直向與橫向皆完整可見、不遮住贏球鈕且文字不溢出」），再執行全瀏覽器 gate。失敗不得自行判定為雜訊：隔離重跑 → 看負載 → 以 APFS 複本對照 `main`。數字記入本 task
+  - 進度（2026-12-18，`d44c9709`，**未完成**）：
+    ① `--project=recording` 17 passed（50.5s）。
+    ② 全瀏覽器 gate 600 passed／572 failed／42 skipped（2.2h）。分類：`page.goto` 或 `beforeEach` 逾時 487、其他逾時 58、非逾時 27（多為換頁後 `toHaveURL` 未及時成立）；失敗自第 100 個起隨 `next-server` 記憶體增至約 5 GB、swap 約 7 GB、load 最高 210 而遽增。`recording` 的 4 個皆為開頁或 `beforeEach` 逾時，無斷言失敗。
+    ③ 隔離重跑（新 dev server、清 `.next`）：404 類 4 個以 `--workers=1` 為 3 passed／1 failed（i18n `routing.spec.ts:165`「直接開啟或站內導覽進入 404 頁時正常渲染且不出現 Slot 錯誤」，`ERR_CONTENT_LENGTH_MISMATCH`，待單獨重跑）；其餘 568 個以 `--workers=2` 跑到 254／568、0 failed 時因關機中止。
+    ④ 續跑：失敗清單備份於 `~/pickball-e2e-resume/e2e-full-last-run.json`（已還原至 `nextjs-pickball/test-results/.last-run.json`）。雙鎖後清 `.next`，以 `--last-failed --grep-invert '404|not-found|關閉 JavaScript 時切換鈕仍指向|/en/no-such-page' --workers=2` 重跑 568 個；每次重跑前都要先把備份複製回 `.last-run.json`，因為每次跑完都會覆寫它。再單獨重跑上述 404 測試；仍失敗則以 APFS 複本對照 `main`
 - [ ] 7.8 preview（coordinator）：最終 HEAD 清 `.next` 後以 workerd preview 檢查 `/scoreboard`、`/en/scoreboard` 為 200；以 Chromium 假攝影機走查：開啟錄影 → 開啟「比分」→ 預覽出現比分條 → 錄影並得分數次 → 停止、下載影片，以 ffprobe 確認為含影像與聲音的可播放檔，並抽一格目視比分條的版面（冒號置中、黃點、底線）。結果記入本 task
 - [ ] 7.9 verify（coordinator）：`/opsx:verify` 的 critical／warning／suggestion 全部處理後才封存（重跑最多四輪），各輪數字記入本 task，處置記入 design「Verify 處置紀錄」
 - [ ] 7.10 合併封存（coordinator）：合併後複驗 tsc 與單元測試；archive；封存後 `DO_NOT_TRACK=1 openspec validate --specs --strict` 0 ERROR、WARNING 不多於封存前；`scoreboard-recording` 以 root `CLAUDE.md` 的 python 計數法確認無重複標題；把 design「新增翻譯用語」追加到 `docs/i18n-runbook-l1-l9.md` 的術語表；proposal「已知限制」與下方真機清單告知使用者
