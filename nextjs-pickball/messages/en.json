@@ -709,10 +709,10 @@
   },
   "glossary": {
     "metaTitle": "Pickleball Glossary: Terms in Plain English | Pickleball Guide",
-    "metaDescription": "What do dink, Erne, stacking, side out, and pickled mean? Common pickleball terms explained in a sentence or two, with search",
+    "metaDescription": "What do dink, Erne, stacking, side out, and pickled mean? Common pickleball terms explained in a sentence or two, with search.",
     "entryLink": "Look up more terms in the glossary",
     "heading": "Pickleball glossary",
-    "intro": "Look up what other players are talking about. Rules terms follow the 2027 USA Pickleball rulebook. Slang can vary from court to court.",
+    "intro": "Look up what other players are talking about. Rule definitions follow the 2027 USA Pickleball rulebook. Slang can vary from court to court.",
     "searchLabel": "Search terms",
     "resultLabel": "Matching terms: ",
     "noResult": "No match. Try another word.",
@@ -724,7 +724,7 @@
     "quizLink": "Test yourself with the quiz",
     "dink": {
       "name": "Dink",
-      "text": "A soft shot hit near the Kitchen line that lands in the opponent's Kitchen and is hard to attack."
+      "text": "A soft shot hit near the Kitchen (Non-Volley Zone) line that lands in the opponent's Kitchen and is hard to attack."
     },
     "dropShot": {
       "name": "Drop shot",
@@ -784,7 +784,7 @@
     },
     "erne": {
       "name": "Erne",
-      "text": "A volley hit close to the net from outside the sideline, next to the Kitchen. Neither foot may touch the Kitchen."
+      "text": "A volley hit close to the net from outside the sideline, next to the Kitchen. If you step in the Kitchen on the way, both feet must touch the ground outside it before you hit, and your momentum can't carry you in afterward."
     },
     "bert": {
       "name": "Bert",
@@ -792,7 +792,7 @@
     },
     "volleyServe": {
       "name": "Volley serve",
-      "text": "A serve hit out of the air after you release the ball. You must swing upward."
+      "text": "A serve hit out of the air after you release the ball. Swing upward, with the ball no higher than your waist and the paddle head no higher than your wrist."
     },
     "dropServe": {
       "name": "Drop serve",
@@ -808,11 +808,11 @@
     },
     "serverNumber": {
       "name": "Server number",
-      "text": "The third number in a doubles score call. It tells you whether the first or second server is serving."
+      "text": "The third number in a doubles score call with side-out scoring. It tells you whether the first or second server is serving. Rally scoring doesn't use it."
     },
     "zeroZeroTwo": {
-      "name": "Zero-zero-two start",
-      "text": "Each doubles game opens at 0-0-2. The team that serves first gets only one server before a side out."
+      "name": "Zero-zero-two start (0-0-2)",
+      "text": "With side-out scoring, each doubles game opens at 0-0-2. The team that serves first gets only one server before a side out."
     },
     "sideOut": {
       "name": "Side out",
@@ -824,7 +824,7 @@
     },
     "poach": {
       "name": "Poach",
-      "text": "Crossing to your partner's side to take a ball that was theirs to hit."
+      "text": "Crossing to your partner's side to take a ball that was theirs to hit. You can't do this on the return of serve."
     },
     "switch": {
       "name": "Switch",
@@ -852,7 +852,7 @@
     },
     "footFault": {
       "name": "Foot fault",
-      "text": "Touching the baseline or the court while hitting a serve. At least one foot must be on the ground behind the baseline."
+      "text": "While hitting a serve, touching the baseline, the court, or the ground outside the extended sideline or centerline, or having both feet off the ground."
     },
     "momentum": {
       "name": "Momentum rule",
@@ -868,7 +868,7 @@
     },
     "hinder": {
       "name": "Hinder",
-      "text": "Something not caused by a player that affects play, such as a ball from another court. If it counts, the rally is replayed."
+      "text": "Something not caused by a player that affects play, such as a ball from another court. Call it while the ball is live and the rally is replayed; once the rally is over, it's too late. Distracting an opponent is different: that's a fault."
     },
     "replay": {
       "name": "Replay",

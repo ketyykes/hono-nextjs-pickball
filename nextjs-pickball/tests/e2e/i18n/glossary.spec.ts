@@ -11,6 +11,32 @@ const LOCALES = [
 	{ path: "/en/glossary", text: en.glossary },
 ] as const;
 
+test("停用 JavaScript 時列出全部術語", async ({ browser }) => {
+	const context = await browser.newContext({ javaScriptEnabled: false });
+	const page = await context.newPage();
+	for (const { path, text } of LOCALES) {
+		await page.goto(path);
+		const names = Object.values(text).flatMap((value) => (typeof value === "string" ? [] : [value.name]));
+		await expect(page.locator("section dt")).toHaveCount(names.length);
+		await expect(page.locator("section dd").last()).toBeVisible();
+	}
+	await context.close();
+});
+
+test("首頁入口夠大且能到達術語表", async ({ page }) => {
+	test.setTimeout(120_000);
+	await page.setViewportSize({ width: 375, height: 760 });
+	for (const { path, text } of LOCALES) {
+		await page.goto(path.replace("/glossary", "") || "/");
+		const entry = page.getByRole("link", { name: text.entryLink, exact: true });
+		await waitForHydration(entry);
+		expect((await entry.boundingBox())!.height, path).toBeGreaterThanOrEqual(44);
+		await entry.click();
+		await expect(page).toHaveURL(path);
+		await expect(page.getByRole("heading", { level: 1, name: text.heading, exact: true })).toBeVisible();
+	}
+});
+
 test("由錨點開啟術語並搜尋", async ({ page }) => {
 	test.setTimeout(120_000);
 	for (const { path, text } of LOCALES) {

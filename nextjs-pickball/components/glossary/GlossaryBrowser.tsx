@@ -16,14 +16,15 @@ interface GlossaryBrowserProps {
 	labels: { search: string; result: string; noResult: string; jump: string };
 }
 
-/** speedup、speed up、Speed-up 視為相同 */
+/** speedup、speed up、Speed-up 視為相同，全形字也轉成半形 */
 function normalize(value: string): string {
-	return value.toLowerCase().replace(/[\s-]/g, "");
+	return value.normalize("NFKC").toLowerCase().replace(/[\s-]/g, "");
 }
 
 /** 文案由 server 元件傳入，這一頁就不必把整份翻譯送到瀏覽器。 */
 export function GlossaryBrowser({ groups, labels }: GlossaryBrowserProps) {
 	const inputId = useId();
+	const [value, setValue] = useState("");
 	const [query, setQuery] = useState("");
 
 	const keyword = normalize(query);
@@ -47,8 +48,14 @@ export function GlossaryBrowser({ groups, labels }: GlossaryBrowserProps) {
 			<Input
 				id={inputId}
 				type="search"
-				value={query}
-				onChange={(event) => setQuery(event.target.value)}
+				value={value}
+				onChange={(event) => {
+					setValue(event.target.value);
+					// 注音、拼音組字中先不篩選，選好字再查
+					const isComposing = event.nativeEvent instanceof InputEvent && event.nativeEvent.isComposing;
+					if (!isComposing) setQuery(event.target.value);
+				}}
+				onCompositionEnd={(event) => setQuery(event.currentTarget.value)}
 				autoComplete="off"
 				autoCapitalize="none"
 				spellCheck={false}
@@ -78,12 +85,12 @@ export function GlossaryBrowser({ groups, labels }: GlossaryBrowserProps) {
 					<h2 className="text-xl font-bold">{title}</h2>
 					<dl className="mt-2 divide-y">
 						{terms.map(({ id, name, english, text }) => (
-							// 由連結直接開到的那個詞以底色標示
-							<div key={id} id={id} className="-mx-3 scroll-mt-20 px-3 py-3 target:bg-accent">
+							// 由連結直接開到的那個詞以外框標示
+							<div key={id} id={id} className="-mx-3 scroll-mt-20 px-3 py-3 target:rounded-md target:ring-1 target:ring-foreground">
 								<dt className="font-bold">
-									{name}
+									{name}{" "}
 									{english && (
-										<span lang="en" className="ml-2 font-normal text-muted-foreground">
+										<span lang="en" className="ml-1 font-normal text-muted-foreground">
 											{english}
 										</span>
 									)}
