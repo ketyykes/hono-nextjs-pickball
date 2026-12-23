@@ -956,6 +956,8 @@ change/<change-id> 分支上，依 /opsx:apply 流程與該 change 的 execution
 | 最佳紀錄（報分練習） | best round | 以一輪答對題數計 |
 | 規則速查表 | Rules cheat sheet（標題用 Pickleball Rules Cheat Sheet） | 頁名（來源 change `add-rules-cheatsheet`） |
 | 雙打輪轉表 | doubles round-robin table | 固定號碼的換搭檔表；與「雙打發球輪轉 doubles serving rotation」不同（來源 change `add-doubles-rotation-tables`） |
+| 開團文 | sign-up post | 貼進群組開放接龍報名的文字（來源 change `add-signup-post-builder`） |
+| 主揪 | organizer | 開團並收單的人（來源 change `add-signup-post-builder`） |
 
 **Kitchen 全稱規則（術語整合裁定，補充既有「首次出現寫全稱」）**：「首次」以**使用者可能直接進入的閱讀單位**計——
 指南首頁與互動體驗各為一頁、測驗為每一題、實力分級說明（`skillLevelsEn`，可經 `/#levels` 錨點直接抵達）為一個單位。

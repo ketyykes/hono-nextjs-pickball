@@ -1541,3 +1541,13 @@ D1 的「每次 Worker 呼叫的 query 數」把一次 `db.batch()` 計為一個
 - **WHEN** 在 `/matchmaker` 點名四位、立刻建立第一輪，等名單與回合的寫入都成功後重新整理
 - **THEN** 雲端名單為這四位；雲端回合中的參賽者 id 都在名單內；畫面顯示同一輪
 - **驗收**：`nextjs-pickball/tests/e2e/user-data/match-stage-roll-call-sync.spec.ts`，test 名稱「登入時在對戰頁點名並立刻建立第一輪，重新整理後名單與回合一致」
+
+### Requirement: 接龍點名對話框的開團文入口
+
+接龍點名對話框在貼上文字的步驟 SHALL 提供前往開團文產生器的連結，預覽步驟 SHALL NOT 顯示。
+
+#### Scenario: 還沒有接龍文字
+
+- **WHEN** 以兩個語系開啟對話框，貼上文字後按預覽
+- **THEN** 貼上步驟有指向 `/signup-post` 的連結，預覽步驟沒有
+- **驗收**：`nextjs-pickball/components/matchmaker/RollCallDialog.signup-post.test.tsx`，it 名稱「貼上文字的步驟提供開團文連結，預覽時不顯示」
