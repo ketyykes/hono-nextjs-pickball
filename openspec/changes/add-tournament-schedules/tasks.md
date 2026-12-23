@@ -45,10 +45,10 @@ Depends on: §5
 ## 7. 驗收、合併與封存（coordinator）
 Depends on: §6
 
-- [ ] 7.1 tsc、lint、單元、build（指令）：`~/pickball-e2e-resume/accept.sh add-tournament-schedules offline`。前端單元測試比起點多 4 個檔、9 個 it；`/[locale]/tournament` 為靜態頁
-- [ ] 7.2 validate（指令）：`DO_NOT_TRACK=1 openspec validate add-tournament-schedules --strict` 0 ERROR
-- [ ] 7.3 範圍（指令）：與起點的 diff 恰為 proposal Impact 的檔案與本 change 文件
-- [ ] 7.4 E2E gate：`~/pickball-e2e-resume/gate-copy.sh change/add-tournament-schedules add-tournament-schedules`
-- [ ] 7.5 目視：375 與 1280 寬中英、8 隊循環賽與 16 隊單淘汰的 PDF
-- [ ] 7.6 合併進 `pre-develop`：`~/pickball-e2e-resume/land.sh`；不 push
-- [ ] 7.7 封存檢查：`openspec validate --specs --strict` 0 ERROR；沒有重複標題；再執行 `land.sh --finish`
+- [x] 7.1 tsc、lint、單元、build（指令）：`~/pickball-e2e-resume/accept.sh add-tournament-schedules offline`。前端單元測試比起點多 4 個檔、9 個 it；`/[locale]/tournament` 為靜態頁（結果：以最末分支執行：前端 407 檔 2162、後端 34／271、核心 17／53，tsc、lint 0 errors，離線 build 通過；＋4 檔＋9 it；/tournament 為靜態頁）
+- [x] 7.2 validate（指令）：`DO_NOT_TRACK=1 openspec validate add-tournament-schedules --strict` 0 ERROR（結果：valid）
+- [x] 7.3 範圍（指令）：與起點的 diff 恰為 proposal Impact 的檔案與本 change 文件（結果：相符）
+- [x] 7.4 E2E gate：`~/pickball-e2e-resume/gate-copy.sh change/add-tournament-schedules add-tournament-schedules`（結果：以最末分支 add-tournament-schedules（e9dd7290）執行：1417 個中 1375 passed、42 skipped、0 failed、0 flaky）
+- [x] 7.5 目視：375 與 1280 寬中英、8 隊循環賽與 16 隊單淘汰的 PDF（結果：皆正常；38 份 PDF 都是 1 頁）
+- [x] 7.6 合併進 `pre-develop`：`~/pickball-e2e-resume/land.sh`；不 push（結果：已合併，未 push）
+- [x] 7.7 封存檢查：`openspec validate --specs --strict` 0 ERROR；沒有重複標題；再執行 `land.sh --finish`（結果：0 ERROR、沒有重複標題）
