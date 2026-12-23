@@ -207,7 +207,7 @@
 - 回應為 200 且 JSON 的 `url` 為可解析、協定為 `https:` 的網址時，以該網址呼叫 `navigate` 一次並回傳 `{ ok: true }`；
 - 其他情況（非 200、JSON 解析失敗、缺 `url`、`url` 不是 `https:`、`fetch` 拋出例外）MUST 回傳 `{ ok: false }` 且 SHALL NOT 呼叫 `navigate`、SHALL NOT throw。
 
-`nextjs-pickball/components/auth/LoginForm.tsx` 呼叫時 MUST 以 `useLocale()` 取得目前語系，並以 `@/i18n/navigation` 的 `getPathname` 算出登入後頁面與登入頁在該語系的網址作為 `redirects`（由首頁或直接開啟登入頁時，中文為 `/`、`/login`，英文為 `/en`、`/en/login`；由對戰分配區段進入時見「登入後回到原本的對戰分配頁」），SHALL NOT 自行拼接語系前綴。
+`nextjs-pickball/components/auth/LoginForm.tsx` 呼叫時 MUST 以 `useLocale()` 取得目前語系，並以 `@/i18n/navigation` 的 `getPathname` 算出登入後頁面與登入頁在該語系的網址作為 `redirects`（不是由對戰分配區段進入時，中文為 `/`、`/login`，英文為 `/en`、`/en/login`；由對戰分配區段進入時見「登入後回到原本的對戰分配頁」），SHALL NOT 自行拼接語系前綴。
 
 Google 授權完成後由 better-auth 的 callback 設定 session cookie 並導向 `callbackURL`；授權失敗或使用者取消時導向 `errorCallbackURL`，不顯示失敗原因。後端不需變更：兩者皆為同源相對路徑。
 頁面導回後 session store 於該次載入第一次被訂閱時重新取得 session，不需另行 `refresh()`。
@@ -238,3 +238,63 @@ Google 授權完成後由 better-auth 的 callback 設定 session cookie 並導�
 - **WHEN** 分別在中文與英文語系渲染 `LoginForm` 並點擊 Google 按鈕
 - **THEN** 中文語系呼叫 `startGoogleSignIn` 時第二個參數為 `{ callbackURL: "/", errorCallbackURL: "/login" }`；英文語系為 `{ callbackURL: "/en", errorCallbackURL: "/en/login" }`
 - **驗收**：`nextjs-pickball/components/auth/LoginForm.locale.test.tsx`，it 名稱「中文語系下 Google 登入的導回網址為 / 與 /login」與「英文語系下 Google 登入的導回網址帶 /en 前綴」
+
+### Requirement: 上次登入提示的儲存與清除
+
+`nextjs-pickball/lib/auth/session-hint.ts` SHALL 匯出 `SIGNED_IN_HINT_STORAGE_KEY`（值為 `auth:signed-in-hint:v1`，沿用專案 `<領域>:<名稱>:v<版本>` 的 localStorage 命名慣例）、
+`readSignedInHint(): boolean`、`writeSignedInHint(): void`、`clearSignedInHint(): void`，是上次登入提示在 localStorage 的**唯一讀寫點**（瀏覽器 I/O 放 `lib/` 的既有慣例）。
+
+- 提示 MUST 只存固定字串 `"1"`；SHALL NOT 存 user id、email、name 或任何其他使用者資訊。讀取時只有值**恰為** `"1"` 才為 true，其他值（含舊格式或被竄改）一律為 false。
+- 三個函式 SHALL NOT throw：localStorage 不存在（SSR）、不可用或 `getItem`／`setItem`／`removeItem` 拋例外時，讀取回 false、寫入與清除靜默略過。
+- 寫入與清除時機：
+  - session store 每次**採用**一份**非 `null`** 的 `fetchSession()` 結果時（即 200 且形狀正確）：`authEnabled === true` 且 `user !== null` → `writeSignedInHint()`；其餘（未登入、auth 停用）→ `clearSignedInHint()`。
+    被丟棄的過時回應（已有更新的請求，或使用者已選擇本機備援）SHALL NOT 寫入或清除提示。
+  - 採用到 `null`（請求失敗）、帶提示等待逾時、呼叫 `chooseLocalFallback()` 三種情況 SHALL NOT 寫入或清除提示：登入狀態只是這次無法確認，下一次重新整理仍應先等待 session，而不是直接顯示本機資料
+    （逐一由「全頁共用的 session store 與 useSession」的無法確認、逾時與本機備援 Scenario 斷言提示仍在）。
+  - `startGoogleSignIn()` 取得合法的授權網址後、導向 Google 之前 MUST `writeSignedInHint()`；失敗時 SHALL NOT 寫入。登入後是整頁載入，沒有提示時會在 session 回應前先顯示訪客時期的本機資料。取消或失敗而回到本站時，由 session store 確認未登入後清除。
+  - `signOut()`（`lib/auth/session-client.ts`）在登出請求回 2xx 時 MUST 立即 `clearSignedInHint()`，不等之後的 `refresh()`——使用者在 refresh 完成前重新整理也不會進入等待中；登出失敗時 SHALL NOT 清除（使用者仍為登入狀態）。
+- 提示的生命週期跟隨 session，不屬於使用者資料：`data-transfer`「清除本機資料與其確認流程」SHALL NOT 清除它，JSON 備份與本機資料匯入雲端皆不讀取它。
+
+已知取捨：登出以外的方式結束 session（cookie 過期、在其他裝置撤銷），或導向 Google 後中途放棄時，提示會殘留，該瀏覽器下一次重新整理會先短暫顯示等待中，session 回應後回到本機畫面並清除提示。
+請求失敗不清除提示：後端或網路長時間異常時，帶提示的瀏覽器每次重新整理都會先等待、再顯示無法確認畫面（可選擇先用這台裝置的資料），直到 session 能夠確認為止。
+
+#### Scenario: 提示只以固定值寫入並可清除
+
+- **GIVEN** localStorage 為空
+- **WHEN** 依序呼叫 `readSignedInHint()`、`writeSignedInHint()`、`readSignedInHint()`、`clearSignedInHint()`、`readSignedInHint()`
+- **THEN** 依序為 false、（寫入後 `localStorage.getItem("auth:signed-in-hint:v1")` 恰為 `"1"`，且 localStorage 只多出這一個 key）、true、（key 已移除）、false；`SIGNED_IN_HINT_STORAGE_KEY` 為 `auth:signed-in-hint:v1`
+- **驗收**：`nextjs-pickball/lib/auth/session-hint.test.ts`，it 名稱「寫入後讀取為 true 且只存固定值，清除後讀取為 false」
+
+#### Scenario: 非固定值或 localStorage 不可用時不拋錯
+
+- **WHEN** 該 key 的值分別為 `"true"`、`"0"`、`"u1"` 時讀取；以及 `getItem`、`setItem`、`removeItem` 皆被替換為拋出例外時呼叫三個函式
+- **THEN** 讀取皆為 false；三個函式皆不拋錯
+- **驗收**：`nextjs-pickball/lib/auth/session-hint.test.ts`，it 名稱「值不是固定值或 localStorage 不可用時讀取為 false 且讀寫清除皆不拋錯」
+
+#### Scenario: session 確認結果決定寫入或清除提示
+
+- **GIVEN** `fetchSession` 依序回傳已登入使用者、`{ authEnabled: true, user: null }`、已登入使用者、`{ authEnabled: false, user: null }`
+- **WHEN** 訂閱後等待 ready，之後每次 `refresh()` 完成時檢查提示
+- **THEN** 依序為有提示、無提示、有提示、無提示
+- **驗收**：`nextjs-pickball/lib/auth/session-store.test.ts`，it 名稱「session 確認為已登入時寫入提示，確認為未登入或 auth 停用時清除提示」
+
+#### Scenario: 過時的 session 回應不改變提示
+
+- **GIVEN** 兩個進行中的請求 A（較舊）與 B（較新）
+- **WHEN** B 先回應已登入使用者，A 之後才回應 `{ authEnabled: true, user: null }`
+- **THEN** 提示維持存在（A 被丟棄），快照的 `user` 為 B 的使用者
+- **驗收**：`nextjs-pickball/lib/auth/session-store.test.ts`，it 名稱「被丟棄的過時 session 回應不改變提示」
+
+#### Scenario: 導向 Google 前寫入提示
+
+- **GIVEN** localStorage 沒有上次登入提示
+- **WHEN** `startGoogleSignIn()` 的請求分別回 500 與合法的授權網址
+- **THEN** 回 500 時沒有提示；取得授權網址時，`navigate` 被呼叫的當下提示已存在
+- **驗收**：`nextjs-pickball/lib/auth/session-client.redirects.test.ts`，it 名稱「startGoogleSignIn 導向前寫入上次登入提示，失敗時不寫入」
+
+#### Scenario: 登出成功時立即清除提示
+
+- **GIVEN** localStorage 有上次登入提示
+- **WHEN** `signOut()` 的請求分別回 200 與 500
+- **THEN** 回 200 時提示被清除；回 500 時提示仍在
+- **驗收**：`nextjs-pickball/lib/auth/session-client.test.ts`，it 名稱「signOut 成功時清除上次登入提示，失敗時保留」

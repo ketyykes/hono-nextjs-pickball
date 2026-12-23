@@ -1,7 +1,7 @@
 // 瀏覽器端的登入狀態與登入／登出請求。
 // 對應 hono-pickball 的 GET /api/session 與 better-auth 的 /api/auth/*（皆 same-origin）。
 // 四個函式絕不 throw：呼叫端（store、表單）不需要 try/catch。
-import { clearSignedInHint } from "./session-hint";
+import { clearSignedInHint, writeSignedInHint } from "./session-hint";
 
 export interface SessionUser {
 	id: string;
@@ -156,6 +156,9 @@ export async function startGoogleSignIn(
 				? (payload as Record<string, unknown>).url
 				: undefined;
 		if (!isHttpsUrl(url)) return { ok: false };
+		// 登入後整頁載入導回的頁面：先寫入提示，session 回應前顯示等待中，不會閃現訪客時期的本機資料。
+		// 取消或失敗而回到本站時，session store 確認未登入後會清除
+		writeSignedInHint();
 		navigate(url);
 		return { ok: true };
 	} catch {

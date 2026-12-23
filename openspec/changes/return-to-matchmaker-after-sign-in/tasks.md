@@ -18,13 +18,13 @@ Depends on: §1
 Depends on: §2
 
 - [x] 3.1 文件：前端 `CLAUDE.md` 的 `/login` 一節（結果：已更新 `/login` 一節）
-- [ ] 3.2 Final Code Review：critical、warning、suggestion 全部處理，或在 design 記錄不處理的理由
+- [x] 3.2 Final Code Review：critical、warning、suggestion 全部處理，或在 design 記錄不處理的理由（結果：critical 0、warning 1、suggestion 5 全部處理，見 design「審查處置」）
 
 ## 4. 驗收、合併與封存（coordinator）
 Depends on: §3
 
 - [ ] 4.1 tsc、lint、單元、build（指令）：`~/pickball-e2e-resume/accept.sh return-to-matchmaker-after-sign-in offline`
-- [ ] 4.2 validate（指令）：`DO_NOT_TRACK=1 openspec validate return-to-matchmaker-after-sign-in` 通過；`--strict` 0 ERROR、恰 3 個本文過長的 WARNING（design D4）
+- [ ] 4.2 validate（指令）：`DO_NOT_TRACK=1 openspec validate return-to-matchmaker-after-sign-in` 通過；`--strict` 0 ERROR、恰 4 個本文過長的 WARNING（design D5）
 - [ ] 4.3 範圍（指令）：與起點的 diff 恰為 proposal Impact 的檔案與本 change 文件
 - [ ] 4.4 E2E gate：`~/pickball-e2e-resume/gate-copy.sh change/return-to-matchmaker-after-sign-in return-to-matchmaker-after-sign-in`（可與相疊的 change 共用）
 - [ ] 4.5 目視：不適用，沒有畫面變更；由 E2E 確認流程
