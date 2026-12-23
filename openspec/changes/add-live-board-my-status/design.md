@@ -119,9 +119,10 @@ import { selectableNames, type MyStatus } from "@/lib/live-board/my-status";
 
 interface MyStatusPanelProps {
 	board: LiveBoard;
-	roundNumber: number;
+	/** 尚未產生本輪時為 null：不顯示選單，只留下空的狀態區。 */
+	roundNumber: number | null;
 	name: string;
-	/** 還沒選名字時為 null。 */
+	/** 還沒選名字或尚未產生本輪時為 null。 */
 	status: MyStatus | null;
 	onNameChange: (name: string) => void;
 }
@@ -138,7 +139,7 @@ export function MyStatusPanel({ board, roundNumber, name, status, onNameChange }
 		return new Intl.ListFormat(locale, { type: "conjunction" }).format(names);
 	}
 
-	function describeRound(found: Extract<MyStatus, { kind: "found" }>): string {
+	function describeRound(found: Extract<MyStatus, { kind: "found" }>, roundNumber: number): string {
 		const { round } = found;
 		if (round.kind === "resting") return t("my.resting", { roundNumber });
 		if (round.kind === "none") return t("my.notInRound", { roundNumber });
@@ -156,35 +157,40 @@ export function MyStatusPanel({ board, roundNumber, name, status, onNameChange }
 	}
 
 	return (
-		<div className="flex flex-col gap-2 rounded-xl border p-4">
-			<label htmlFor={selectId} className="font-semibold">
-				{t("my.label")}
-			</label>
-			<select
-				id={selectId}
-				aria-describedby={noteId}
-				// 記住的名字不在看板上時回到「選擇你的名字」，下方狀態會說明原因
-				value={status?.kind === "missing" ? "" : name}
-				onChange={(event) => onNameChange(event.target.value)}
-				className="min-h-11 w-full min-w-0 rounded-md border border-input bg-background px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring"
-			>
-				<option value="">{t("my.placeholder")}</option>
-				{selectableNames(board).map((option) => (
-					<option key={option} value={option}>
-						{option}
-					</option>
-				))}
-			</select>
-			<p id={noteId} className="text-sm text-muted-foreground">
-				{t("my.note")}
-			</p>
-			{/* 一直存在，內容改變才會播報；輪詢得到相同結論時文字不變，不會重複播報 */}
+		<div className={roundNumber === null ? "sr-only" : "flex flex-col gap-2 rounded-xl border p-4"}>
+			{roundNumber !== null && (
+				<>
+					<label htmlFor={selectId} className="font-semibold">
+						{t("my.label")}
+					</label>
+					<select
+						id={selectId}
+						aria-describedby={noteId}
+						value={name}
+						onChange={(event) => onNameChange(event.target.value)}
+						className="min-h-11 w-full min-w-0 rounded-md border border-input bg-background px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring"
+					>
+						<option value="">{t("my.placeholder")}</option>
+						{/* 記住的名字不在看板上時仍列出來，使用者才能改選或取消 */}
+						{status?.kind === "missing" && <option value={name}>{t("my.missingOption", { name })}</option>}
+						{selectableNames(board).map((option) => (
+							<option key={option} value={option}>
+								{option}
+							</option>
+						))}
+					</select>
+					<p id={noteId} className="text-sm text-muted-foreground">
+						{t("my.note")}
+					</p>
+				</>
+			)}
+			{/* 尚未產生本輪時就存在，內容改變才會播報；輪詢得到相同結論時文字不變，不會重複播報 */}
 			<div role="status" className="flex flex-col gap-1 wrap-anywhere">
 				{status?.kind === "missing" && <p>{t("my.missing", { name })}</p>}
 				{status?.kind === "duplicate" && <p>{t("my.duplicate", { name, count: status.count })}</p>}
-				{status?.kind === "found" && (
+				{status?.kind === "found" && roundNumber !== null && (
 					<>
-						<p className="text-lg font-semibold">{describeRound(status)}</p>
+						<p className="text-lg font-semibold">{describeRound(status, roundNumber)}</p>
 						{status.outlook !== null && status.outlook !== "unknown" && (
 							<p className="text-sm">{t("my.next", { outlook: t(`nextUp.${status.outlook}`) })}</p>
 						)}
@@ -208,13 +214,39 @@ export function MyStatusPanel({ board, roundNumber, name, status, onNameChange }
 ```tsx
 const [myName, setMyName] = useState(loadMyName);
 const myStatus = round === null || myName === "" ? null : findMyStatus(board, round, myName);
+
+// 同名時分不出是哪一位；其中一位離開後，剩下的不一定是自己，所以清除選擇，也不記到下次
+const isDuplicate = board.players.filter((player) => player.name === myName).length > 1;
+const [wasDuplicate, setWasDuplicate] = useState(isDuplicate);
+if (wasDuplicate !== isDuplicate) {
+	setWasDuplicate(isDuplicate);
+	if (wasDuplicate) setMyName("");
+}
+useEffect(() => {
+	if (isDuplicate) saveMyName("");
+}, [isDuplicate, myName]);
+
+function changeMyName(name: string): void {
+	setMyName(name);
+	setWasDuplicate(false);
+	saveMyName(name);
+}
 ```
 
-`round` 不為 `null` 時，在回合標題之前渲染 `MyStatusPanel`；整個內容包在 `MyIndexContext.Provider`，值為 `myStatus?.kind === "found" ? myStatus.index : null`。
+`MyStatusPanel` 一律渲染在最前面，`round` 為 `null` 時只留空的狀態區；整個內容包在 `MyIndexContext.Provider`，值為 `myStatus?.kind === "found" ? myStatus.index : null`。
 
 ### D5：文件
 
 `nextjs-pickball/CLAUDE.md` 的 `/live` 一節加一條「個人狀態」。
+
+### D6：審查處置
+
+- **同名者離開後指到別人**：同名時不記到下次；其中一位離開後清除選擇，由使用者重選。
+- **第一輪產生時讀屏聽不到**：狀態區改為一直存在，內容才隨回合出現。
+- **沒有測試守住的行為**：補上預估為 `unknown`、讀取失敗又恢復、說明文字關聯、序號越界。
+- **E2E 只看得到「第 1 輪」**：改為核對結論與被標示的位置一致，並檢查所有請求的網址與內容。
+- **找不到名字時無法取消**：選單列出「不在看板上」的名字；文案說明暫停出場者恢復後會自動顯示。
+- **不處理**：對手隊為空陣列時句子不完整（正常流程不會產生）；兩位對手都已離開時重複同一說法（少見，意思仍正確）。
 
 ## 使用者可見文案
 
@@ -232,7 +264,8 @@ const myStatus = round === null || myName === "" ? null : findMyStatus(board, ro
 | `my.resting` | 第 {roundNumber} 輪：你這輪休息。 | Round {roundNumber}: You're resting this round. |
 | `my.notInRound` | 第 {roundNumber} 輪：你還沒排進這一輪。 | Round {roundNumber}: You're not in this round yet. |
 | `my.next` | 下一輪預估：{outlook} | Next-round estimate: {outlook} |
-| `my.missing` | 看板上找不到「{name}」，可能是名字改了，或主持人先讓你暫停出場。請重新選擇。 | We can't find “{name}” on this board. The name may have changed, or the host may have sat you out. Please choose again. |
+| `my.missing` | 看板上找不到「{name}」。如果名字改了，請重新選擇；如果是暫停出場或已移出名單，回到看板後會自動顯示。 | We can't find “{name}” on this board. If the name changed, choose again. If you're sitting out or were taken off the roster, you'll show up here once you're back. |
+| `my.missingOption` | {name}（不在看板上） | {name} (not on the board) |
 | `my.duplicate` | 有 {count} 位都叫「{name}」，分不出哪一位是你，請直接看下方名單。 | {count} players are named “{name}”, so we can't tell which one is you. Please check the lists below. |
 | `my.leftPlayer` | 一位已離開的球友 | a player who left |
 
@@ -252,13 +285,14 @@ const myStatus = round === null || myName === "" ? null : findMyStatus(board, ro
 |---|---|---|
 | `lib/live-board/my-status.test.ts`（新） | 4 | 整檔載入失敗 |
 | `lib/live-board/my-name-storage.test.ts`（新） | 1 | 整檔載入失敗 |
-| `components/live-board/LiveBoardView.my-status.test.tsx`（新） | 6 | 6 failed |
+| `components/live-board/LiveBoardView.my-status.test.tsx`（新） | 6＋2 | 6 failed；審查後補的「同名者離開後…」1 failed，「下一輪無法預估時…」為 regression guard |
 
-共 11 個新 it，全部是真紅燈。
+共 13 個新 it：12 個真紅燈，1 個 regression guard。
 
 ## Risks / Trade-offs
 
 - [Risk] 主持人改名後看板找不到人 → 提示原因並請使用者重選。
+- [Risk] 記住的名字在另一場球聚剛好是別人 → 選單顯示目前的名字、結論寫出搭檔與對手，看得出不對；接受。
 - [Risk] 既有測試以姓名找元素，選單多出相同文字 → 既有斷言都限定在場地或名單區域內，實作後以既有測試確認。
 - [Trade-off] 下一輪預估仍可能改變；用語沿用「可能」「預估」，區塊內已有說明。
 

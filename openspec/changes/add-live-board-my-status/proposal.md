@@ -33,7 +33,7 @@
 以下路徑皆在 `nextjs-pickball/` 下。
 
 - **新增**：`lib/live-board/my-status.ts`、`lib/live-board/my-name-storage.ts`、`components/live-board/MyStatusPanel.tsx`
-- **修改**：`components/live-board/LiveBoardView.tsx`、`messages/{zh-TW,en}.json`（`liveBoard.my` 13 個 key）、`CLAUDE.md`
-- **測試**：新增 3 個單元測試檔（11 個 it）；`tests/e2e/user-data/live-board.spec.ts` 加 1 個 test；既有測試不修改
+- **修改**：`components/live-board/LiveBoardView.tsx`、`messages/{zh-TW,en}.json`（`liveBoard.my` 14 個 key）、`CLAUDE.md`
+- **測試**：新增 3 個單元測試檔（13 個 it）；`tests/e2e/user-data/live-board.spec.ts` 加 1 個 test；既有測試不修改
 - **不動**：後端、核心套件、公開看板的欄位、`i18n/client-namespaces.ts`（`liveBoard` 已登記）、`package.json`
 - **順序**：排在 `add-rules-cheatsheet` 之後
