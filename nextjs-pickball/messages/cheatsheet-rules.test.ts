@@ -18,14 +18,11 @@ const REQUIRED_PARTS = {
 
 describe("規則速查表的文案", () => {
 	it("速查表的關鍵規則敘述正確", () => {
-		const texts: Record<"zh" | "en", Record<string, string> | undefined> = {
-			zh: (zhMessages as Record<string, unknown>).cheatsheet as Record<string, string> | undefined,
-			en: (enMessages as Record<string, unknown>).cheatsheet as Record<string, string> | undefined,
-		};
-		for (const [key, parts] of Object.entries(REQUIRED_PARTS)) {
+		const texts = { zh: zhMessages.cheatsheet, en: enMessages.cheatsheet };
+		for (const key of Object.keys(REQUIRED_PARTS) as (keyof typeof REQUIRED_PARTS)[]) {
 			for (const lang of ["zh", "en"] as const) {
-				const value = texts[lang]?.[key] ?? "";
-				for (const part of parts[lang]) {
+				const value = texts[lang][key];
+				for (const part of REQUIRED_PARTS[key][lang]) {
 					expect(value.includes(part), `cheatsheet.${key}（${lang}）應含「${part}」：${value}`).toBe(true);
 				}
 			}
