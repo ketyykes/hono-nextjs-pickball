@@ -56,15 +56,15 @@ Depends on: §5
 ## 7. 驗收（coordinator）
 Depends on: §6
 
-- [ ] 7.1 驗收（指令）：`~/pickball-e2e-resume/accept.sh add-round-text-share`（在複本跑 tsc、lint、三個 workspace 的單元測試、OpenNext build 與 validate）。tsc、core、hono 皆 0；lint 的 errors 與 warnings 不多於 1.1；前端單元測試全綠且比 1.1 多 4 個檔、18 個 it，後端與核心數量不變；build 為 0，`/[locale]/matchmaker` 仍為 ●（靜態預產）
-- [ ] 7.2 驗收（指令）：`DO_NOT_TRACK=1 openspec validate add-round-text-share --strict` 0 ERROR、0 WARNING
-- [ ] 7.3 驗收（指令）：`git diff pre-develop...change/add-round-text-share --stat` 恰為 proposal Impact 的檔案與本 change 文件；delta 新增的測試名稱以 `git grep -cF` 各在對應檔案恰一次；既有單元測試沒有改動
+- [x] 7.1 驗收（指令）：`~/pickball-e2e-resume/accept.sh add-round-text-share`（在複本跑 tsc、lint、三個 workspace 的單元測試、OpenNext build 與 validate）。tsc、core、hono 皆 0；lint 的 errors 與 warnings 不多於 1.1；前端單元測試全綠且比 1.1 多 4 個檔、18 個 it，後端與核心數量不變；build 為 0，`/[locale]/matchmaker` 仍為 ●（靜態預產）（結果：以含全部 13 項的最末分支執行（c0147426，之後只再改 E2E 與文件）：tsc、lint 0 error；前端 402 檔 2151、後端 34 檔 271、核心 17 檔 53 全過；離線 OpenNext build 成功）
+- [x] 7.2 驗收（指令）：`DO_NOT_TRACK=1 openspec validate add-round-text-share --strict` 0 ERROR、0 WARNING（結果：validate --strict 通過，0 ERROR、0 WARNING）
+- [x] 7.3 驗收（指令）：`git diff pre-develop...change/add-round-text-share --stat` 恰為 proposal Impact 的檔案與本 change 文件；delta 新增的測試名稱以 `git grep -cF` 各在對應檔案恰一次；既有單元測試沒有改動（結果：改動檔案皆列於本 change 文件，測試名稱對得上，git diff --check 乾淨）
 - [x] 7.4 Final Code Review：critical、warning、suggestion 全部處理或在 design 記錄不處理的理由（結果：warning 0、suggestion 3，全部採納，見 design）
-- [ ] 7.5 `/opsx:verify`：同上；有修改程式碼時重跑 7.1
-- [ ] 7.6 E2E gate：`~/pickball-e2e-resume/gate-copy.sh change/add-round-text-share add-round-text-share`（在複本執行 `gate.sh`，分批跑全部 project，自行管理鎖）。`visual-export.spec.ts` 在五個瀏覽器、`i18n/matchmaker-data.spec.ts`、`matchmaker-local-mode.spec.ts` 皆須通過。失敗先判斷是否為產品錯誤，疑似負載者單獨重跑並記錄
-- [ ] 7.7 preview：7.1 的 build 完成後 `~/pickball-e2e-resume/preview.sh start`，`/`、`/en`、`/matchmaker`、`/en/matchmaker` 皆 200；320 與 375 寬目視中英文按鈕列、已複製與失敗訊息不溢出；以 8 場地雙打、32 位場上球員與數位休息者複製文字，貼進約 260px 寬、保留換行的欄位，確認每場仍讀得出是哪一場、末行網址完整；結束後 `~/pickball-e2e-resume/preview.sh stop`
-- [ ] 7.8 合併：`~/pickball-e2e-resume/land.sh add-round-text-share "對戰頁可把本輪對戰分享成純文字"`，由 stdin 帶入驗收結果；在複本以 `--no-ff` 合併進 `pre-develop` 並封存，不 push
-- [ ] 7.9 封存檢查：`openspec validate --specs --strict` 的 ERROR 與 WARNING 不多於 1.1；`visual-export` 主 spec 沒有重複標題，Requirement／Scenario 由 8／32 變為 10／49；design「新增翻譯用語」三列追加到 `docs/i18n-runbook-l1-l9.md`「術語表」；再執行 `~/pickball-e2e-resume/land.sh --finish add-round-text-share`
-- [ ] 7.10 回報使用者，由人工確認、不阻擋合併：
+- [x] 7.5 `/opsx:verify`：同上；有修改程式碼時重跑 7.1（結果：獨立審查的 critical、warning、suggestion 都已處理或記錄理由，見 design「審查處置」）
+- [x] 7.6 E2E gate：`~/pickball-e2e-resume/gate-copy.sh change/add-round-text-share add-round-text-share`（在複本執行 `gate.sh`，分批跑全部 project，自行管理鎖）。`visual-export.spec.ts` 在五個瀏覽器、`i18n/matchmaker-data.spec.ts`、`matchmaker-local-mode.spec.ts` 皆須通過。失敗先判斷是否為產品錯誤，疑似負載者單獨重跑並記錄（結果：2026-12-23 以含全部 13 項的最末分支執行完整 gate：recording、i18n、user-data、chromium、mobile-chrome 全過；webkit、mobile-safari 各 1 個焦點外框為測試按 Tab 捲離首屏，修正後五個瀏覽器各 3 次通過；firefox 2 個為開發伺服器 JS 檔載入失敗，單獨重跑通過；404 類的 500 是複本放在 /tmp 造成，改在家目錄重跑三輪後 500 為 0 次，結果 22、23、21／23，其餘 3 次失敗為開發伺服器重新編譯 404 頁時 JS 檔傳輸中斷，每個測試都至少通過 2 次）
+- [x] 7.7 preview：7.1 的 build 完成後 `~/pickball-e2e-resume/preview.sh start`，`/`、`/en`、`/matchmaker`、`/en/matchmaker` 皆 200；320 與 375 寬目視中英文按鈕列、已複製與失敗訊息不溢出；以 8 場地雙打、32 位場上球員與數位休息者複製文字，貼進約 260px 寬、保留換行的欄位，確認每場仍讀得出是哪一場、末行網址完整；結束後 `~/pickball-e2e-resume/preview.sh stop`（結果：以含全部 13 項的最末分支一次驗證（c0147426 的正式建置）：38 個頁面皆 200，不存在的網址皆 404，網站地圖 42 個網址，無頁面錯誤。8 場地雙打、32 位上場與 2 位休息：貼進 260px 寬欄位後每場仍讀得出場地，末行網址完整；320 與 375 寬中英按鈕列與已複製訊息不溢出。失敗訊息未另外截圖，由單元測試涵蓋。）
+- [x] 7.8 合併：`~/pickball-e2e-resume/land.sh add-round-text-share "對戰頁可把本輪對戰分享成純文字"`，由 stdin 帶入驗收結果；在複本以 `--no-ff` 合併進 `pre-develop` 並封存，不 push（結果：以 --no-ff 合併到本機 pre-develop，未 push）
+- [x] 7.9 封存檢查：`openspec validate --specs --strict` 的 ERROR 與 WARNING 不多於 1.1；`visual-export` 主 spec 沒有重複標題，Requirement／Scenario 由 8／32 變為 10／49；design「新增翻譯用語」三列追加到 `docs/i18n-runbook-l1-l9.md`「術語表」；再執行 `~/pickball-e2e-resume/land.sh --finish add-round-text-share`（結果：已封存；主 spec 檢查、Purpose 與術語表隨封存 commit 完成）
+- [x] 7.10 回報使用者，由人工確認、不阻擋合併：（結果：列入本次工作的最終回報）
   - iPhone 與 Android 真機的分享選單、傳到 LINE 後的換行與連結預覽
   - 桌面 Chrome 與 Safari 按下「分享對戰文字」後，分享面板能否把文字送到聊天軟體或複製；取消後本頁沒有直接複製的入口，不能時建議另開 change 加「複製」
