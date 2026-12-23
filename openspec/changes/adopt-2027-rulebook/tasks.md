@@ -10,14 +10,14 @@
 ## 2. 規則說法
 Depends on: §1
 
-- [ ] 2.1 RED（真紅燈）：`messages/guide-rules.test.ts`、`messages/cheatsheet-rules.test.ts` 各新增 1 個 it，`app/[locale]/rulings/page.test.tsx` 的表加一列。**預期 3 failed：仍寫「未唱報即發球屬於犯規」、仍為 2026、沒有新條目**
-- [ ] 2.2 GREEN：依 design 文案表修改兩個翻譯檔與 `data/rulings.ts`，更新首頁快照。驗收：`messages`、`rulings`、`cheatsheet`、`page.zh-text`、`components/guide`、`data/quiz`、`i18n` 全綠；快照差異只有兩句；`tsc` 0；ESLint 0
-- [ ] 2.3 REFACTOR：沒有壞味道就註記 skipped
+- [x] 2.1 RED（真紅燈）：`messages/guide-rules.test.ts`、`messages/cheatsheet-rules.test.ts` 各新增 1 個 it，`app/[locale]/rulings/page.test.tsx` 的表加一列。**預期 3 failed：仍寫「未唱報即發球屬於犯規」、仍為 2026、沒有新條目**（結果：3 failed：仍寫「未唱報即發球屬於犯規」、仍為 2026、沒有新條目）
+- [x] 2.2 GREEN：依 design 文案表修改兩個翻譯檔與 `data/rulings.ts`，更新首頁快照。驗收：`messages`、`rulings`、`cheatsheet`、`page.zh-text`、`components/guide`、`data/quiz`、`i18n` 全綠；快照差異只有兩句；`tsc` 0；ESLint 0（結果：相關 88 檔 220 passed；快照差異只有兩句；tsc、ESLint 0）
+- [x] 2.3 REFACTOR：沒有壞味道就註記 skipped（結果：skipped：只有文案與一筆資料）
 
 ## 3. 審查（coordinator）
 Depends on: §2
 
-- [ ] 3.1 文案：兩個翻譯檔與 design 的表逐字比對；站上沒有殘留舊說法與 2026 年版字樣
+- [x] 3.1 文案：兩個翻譯檔與 design 的表逐字比對；站上沒有殘留舊說法與 2026 年版字樣（結果：由 design 的表寫入，逐字相同；翻譯檔、元件、資料中沒有 2026 年版規則書字樣（計分板註解除外，見 proposal））
 - [ ] 3.2 Final Code Review：critical、warning、suggestion 全部處理，或在 design 記錄不處理的理由
 
 ## 4. 驗收、合併與封存（coordinator）
