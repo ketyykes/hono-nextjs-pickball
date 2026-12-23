@@ -5,7 +5,7 @@ const KEY = "quiz:score-call:best:v1";
 
 describe("報分練習的最佳紀錄", () => {
 	beforeEach(() => localStorage.clear());
-	afterEach(() => vi.restoreAllMocks());
+	afterEach(() => vi.unstubAllGlobals());
 
 	it("寫入後讀回最佳紀錄", () => {
 		saveBestScore(12);
@@ -27,8 +27,8 @@ describe("報分練習的最佳紀錄", () => {
 		const refuse = () => {
 			throw new DOMException("", "SecurityError");
 		};
-		vi.spyOn(Storage.prototype, "getItem").mockImplementation(refuse);
-		vi.spyOn(Storage.prototype, "setItem").mockImplementation(refuse);
+		// happy-dom 上同時 spy Storage.prototype 的兩個方法時，後一個不會生效，所以整個替換
+		vi.stubGlobal("localStorage", { getItem: refuse, setItem: refuse });
 		expect(loadBestScore()).toBe(0);
 		expect(() => saveBestScore(5)).not.toThrow();
 	});

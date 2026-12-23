@@ -57,6 +57,7 @@ describe("報分練習", () => {
 	beforeEach(() => localStorage.clear());
 	afterEach(() => {
 		cleanup();
+		vi.unstubAllGlobals();
 		vi.restoreAllMocks();
 		resetTestLocale();
 	});
@@ -202,9 +203,10 @@ describe("報分練習", () => {
 		cleanup();
 
 		localStorage.clear();
-		vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+		const setItem = vi.fn(() => {
 			throw new DOMException("", "QuotaExceededError");
 		});
+		vi.stubGlobal("localStorage", { getItem: () => null, setItem });
 		renderDrill();
 		finishPractice();
 		answer(FIRST_SCORED_ANSWER);
@@ -212,6 +214,7 @@ describe("報分練習", () => {
 		fireEvent.click(button(zh.result.retry));
 		fireEvent.click(button(zh.scoreCall.finish));
 		expect(document.body.textContent).toContain("這台裝置的最佳紀錄是 1 題");
+		expect(setItem).toHaveBeenCalled();
 	});
 
 	it("結束這一輪可提前看成績", () => {
