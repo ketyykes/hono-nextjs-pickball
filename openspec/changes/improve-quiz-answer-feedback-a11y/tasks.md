@@ -16,23 +16,23 @@
 ## 2. 題目卡的作答回饋（A 組）
 Depends on: §1
 
-- [ ] 2.1 RED（真紅燈）：新增 `components/quiz/QuestionCard.feedback.test.tsx`，5 個 it：「答錯時正確選項標示正確答案，所選選項標示你的答案」「答對時只有正確選項帶標示」「揭曉前狀態區為空，揭曉後先寫作答結果再接解說」「揭曉後選項以 aria-disabled 停用而不使用 disabled」「英文語系下選項標示與作答結果為英文」。**預期 5 failed／0 passed**，原因為缺標示、缺 `role="status"`、選項為 `disabled`
-- [ ] 2.2 GREEN：依 design D1、D2 修改 `components/quiz/QuestionCard.tsx`；兩個翻譯檔加 `correctAnswerBadge`、`yourAnswerBadge`、`correctFeedback`、`incorrectFeedback`。驗收：2.1 為 5 passed；`components/quiz`、`messages`、`i18n` 目錄的測試全綠；tsc exit 0；改動檔 ESLint 0 errors
-- [ ] 2.3 REFACTOR：檢查 `getOptionStyle` 與 `isCorrectOption`、`isWrongPick` 的判斷是否值得合併，作答前的 class 是否與變更前相同
+- [x] 2.1 RED（真紅燈）：新增 `components/quiz/QuestionCard.feedback.test.tsx`，5 個 it：「答錯時正確選項標示正確答案，所選選項標示你的答案」「答對時只有正確選項帶標示」「揭曉前狀態區為空，揭曉後先寫作答結果再接解說」「揭曉後選項以 aria-disabled 停用而不使用 disabled」「英文語系下選項標示與作答結果為英文」。**預期 5 failed／0 passed**，原因為缺標示、缺 `role="status"`、選項為 `disabled`（結果：5 failed／0 passed；標示 2 個 it 與英文 it 為選項文字不含標示，狀態區為找不到 `role="status"`，停用為 `aria-disabled` 是 `null`）
+- [x] 2.2 GREEN：依 design D1、D2 修改 `components/quiz/QuestionCard.tsx`；兩個翻譯檔加 `correctAnswerBadge`、`yourAnswerBadge`、`correctFeedback`、`incorrectFeedback`。驗收：2.1 為 5 passed；`components/quiz`、`messages`、`i18n` 目錄的測試全綠；tsc exit 0；改動檔 ESLint 0 errors（結果：2.1 為 5 passed；三個目錄 39 檔 97 passed；tsc exit 0；ESLint 0 errors）
+- [x] 2.3 REFACTOR：檢查 `getOptionStyle` 與 `isCorrectOption`、`isWrongPick` 的判斷是否值得合併，作答前的 class 是否與變更前相同（skipped：`getOptionStyle` 依 design D1 不變，兩個旗標只決定標示，合併不會更簡單；作答前按鈕的 class 與變更前相同）
 
 ## 3. 進度條語意（B 組）
 Depends on: §2
 
-- [ ] 3.1 RED（真紅燈）：新增 `components/quiz/QuizShell.progress.test.tsx`，2 個 it：「進度條提供名稱與已作答題數」「英文語系下進度條名稱為英文」。**預期 2 failed／0 passed**，原因為找不到 `progressbar`。第一個 it 同時斷言長條寬度 `0%`、`10%`、`10%`
-- [ ] 3.2 GREEN：依 design D4 修改 `components/quiz/QuizShell.tsx`；兩個翻譯檔加 `progressBarLabel`。驗收：3.1 為 2 passed；`components/quiz`、`messages` 全綠；tsc exit 0；ESLint 0 errors
-- [ ] 3.3 REFACTOR：檢查 `answeredCount` 與 `progressPercent` 是否只有一個計算來源；沒有壞味道就註記 skipped，不 commit
+- [x] 3.1 RED（真紅燈）：新增 `components/quiz/QuizShell.progress.test.tsx`，2 個 it：「進度條提供名稱與已作答題數」「英文語系下進度條名稱為英文」。**預期 2 failed／0 passed**，原因為找不到 `progressbar`。第一個 it 同時斷言長條寬度 `0%`、`10%`、`10%`（結果：2 failed／0 passed，皆為找不到 `progressbar`）
+- [x] 3.2 GREEN：依 design D4 修改 `components/quiz/QuizShell.tsx`；兩個翻譯檔加 `progressBarLabel`。驗收：3.1 為 2 passed；`components/quiz`、`messages` 全綠；tsc exit 0；ESLint 0 errors（結果：3.1 為 2 passed；兩個目錄 16 檔 52 passed；tsc exit 0；ESLint 0 errors）
+- [x] 3.3 REFACTOR：檢查 `answeredCount` 與 `progressPercent` 是否只有一個計算來源；沒有壞味道就註記 skipped，不 commit（skipped：`progressPercent` 只由 `answeredCount` 計算，`aria-valuenow` 取同一個變數）
 
 ## 4. 焦點移動（B 組）
 Depends on: §3
 
-- [ ] 4.1 RED（3 個真紅燈＋2 個 regression guard）：新增 `components/quiz/QuizShell.focus.test.tsx`，5 個 it。真紅燈：「按下一題後焦點移到新題目標題」「看結果後焦點移到分數區」「按只重考錯題或再試一次後焦點移到第一題標題」；regression guard：「首次載入時不移動焦點」（MUST 以 `StrictMode` 包住渲染）「揭曉後再點其他選項不改變作答結果」。**預期 3 failed／2 passed**，失敗原因為焦點沒有移動或找不到分數區
-- [ ] 4.2 GREEN：依 design D3 修改 `components/quiz/QuizShell.tsx`、`QuestionCard.tsx`（`headingRef` 與標題屬性）、`ResultScreen.tsx`（`scoreRef` 與分數區屬性）；兩個翻譯檔加 `result.scoreSummary`。驗收：4.1 為 5 passed；`components/quiz`、`hooks/useQuiz`、`messages`、`i18n` 全綠，既有 `QuizShell.review.test.tsx`、`ResultScreen*.test.tsx` 不改即綠；tsc exit 0；ESLint 0 errors
-- [ ] 4.3 REFACTOR：檢查 effect 註解是否說明原因、`QuizShell` 是否仍易讀
+- [x] 4.1 RED（3 個真紅燈＋2 個 regression guard）：新增 `components/quiz/QuizShell.focus.test.tsx`，5 個 it。真紅燈：「按下一題後焦點移到新題目標題」「看結果後焦點移到分數區」「按只重考錯題或再試一次後焦點移到第一題標題」；regression guard：「首次載入時不移動焦點」（MUST 以 `StrictMode` 包住渲染）「揭曉後再點其他選項不改變作答結果」。**預期 3 failed／2 passed**，失敗原因為焦點沒有移動或找不到分數區（結果：3 failed／2 passed；換題與重新開始為焦點停在 `body`，看結果為找不到 `role="group"`；2 個 regression guard 加入即綠）
+- [x] 4.2 GREEN：依 design D3 修改 `components/quiz/QuizShell.tsx`、`QuestionCard.tsx`（`headingRef` 與標題屬性）、`ResultScreen.tsx`（`scoreRef` 與分數區屬性）；兩個翻譯檔加 `result.scoreSummary`。驗收：4.1 為 5 passed；`components/quiz`、`hooks/useQuiz`、`messages`、`i18n` 全綠，既有 `QuizShell.review.test.tsx`、`ResultScreen*.test.tsx` 不改即綠；tsc exit 0；ESLint 0 errors（結果：4.1 為 5 passed；四個範圍 44 檔 128 passed，既有測試未改；tsc exit 0；ESLint 0 errors）
+- [x] 4.3 REFACTOR：檢查 effect 註解是否說明原因、`QuizShell` 是否仍易讀（skipped：effect 的註解已寫明為何比較前一個畫面、為何自行捲動；`QuizShell` 仍為單一 effect 加兩個分支）
 
 ## 5. 主要內容區域（C 組）
 Depends on: §4

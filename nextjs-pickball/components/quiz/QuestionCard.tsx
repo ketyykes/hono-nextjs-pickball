@@ -1,5 +1,6 @@
 "use client";
 
+import type { Ref } from "react";
 import { useTranslations } from "next-intl";
 import { Check, X, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -15,6 +16,8 @@ interface QuestionCardProps {
 	onSelect: (index: number) => void;
 	onNext: () => void;
 	isLastQuestion: boolean;
+	/** 題目標題，供換題後移動焦點。 */
+	headingRef?: Ref<HTMLHeadingElement>;
 }
 
 export function getDisplayOptions(q: ShuffledQuestion, trueFalseLabels: [string, string]): string[] {
@@ -67,6 +70,7 @@ export function QuestionCard({
 	onSelect,
 	onNext,
 	isLastQuestion,
+	headingRef,
 }: QuestionCardProps) {
 	const t = useTranslations("quiz");
 	const options = getDisplayOptions(question, [t("trueOption"), t("falseOption")]);
@@ -79,7 +83,9 @@ export function QuestionCard({
 				{t("progress", { current: questionNumber, total })}
 			</p>
 
-			<h2 className="text-xl font-semibold leading-snug">{question.text}</h2>
+			<h2 ref={headingRef} tabIndex={-1} className="scroll-mt-32 text-xl font-semibold leading-snug">
+				{question.text}
+			</h2>
 
 			<div className="flex flex-col gap-3">
 				{options.map((option, index) => {
