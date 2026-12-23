@@ -67,6 +67,13 @@
 - **THEN** 畫面切換為「建立第一輪」，焦點仍在原輸入框
 - **驗收**：`nextjs-pickball/components/matchmaker/EmptyStage.test.tsx`，it 名稱「不是點名造成的名單變動不移動焦點」
 
+#### Scenario: 焦點在文件本身時的名單變動
+
+- **GIVEN** 焦點不在任何控制項上，也沒有確認過點名
+- **WHEN** 名單由父層改為有可出場參賽者，或開啟頁面時就有可出場參賽者
+- **THEN** 顯示「建立第一輪」，焦點仍在文件本身
+- **驗收**：`nextjs-pickball/components/matchmaker/EmptyStage.test.tsx`，it 名稱「焦點在文件本身時，不是點名造成的名單變動也不移動焦點」
+
 #### Scenario: 點名未套用且焦點已在其他控制項
 
 - **GIVEN** 空名單的空白球場；已確認點名但名單沒有改變，使用者把焦點移到頁面上另一個輸入框

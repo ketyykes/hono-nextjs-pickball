@@ -234,7 +234,7 @@ export function EmptyStage({ players, hasActivePlayers, onRollCallApply, onGener
 
 ### Decision D5：文案
 
-只改一個 key，其餘沿用（標題、「加入參賽者」「建立第一輪」不變，既有測試不必改）。`matchStage.emptyStage.noPlayersDescription`：
+實作時只改一個 key（審查後另補匯入提示一句，見 D8），其餘沿用（標題、「加入參賽者」「建立第一輪」不變，既有測試不必改）。`matchStage.emptyStage.noPlayersDescription`：
 
 | 語系 | 原文 | 新文案 |
 |---|---|---|
@@ -264,6 +264,13 @@ export function EmptyStage({ players, hasActivePlayers, onRollCallApply, onGener
 - 改為：「參賽者頁，以及對戰頁沒有回合時的空白狀態，在名單 `synced` 且為空、本機有可匯入資料時顯示 `LocalImportNotice`（連到該錨點）」
 
 後面的「兩者只在雲端模式渲染，訪客 DOM 不變」仍成立，不改。
+
+### Decision D8：審查處置
+
+2026-12-23 獨立審查：warning 1、suggestion 1，全部採納。
+
+- W1：「不是點名造成的名單變動不移動焦點」把焦點放在輸入框，拿掉旗標判斷也不會轉紅 → 補一個焦點在 `body` 的測試（regression guard）。
+- S4：匯入提示沒有說明先後順序會影響結果 → `matchmakerData.notice.message` 兩語系各補一句「請先匯入，再新增參賽者或貼上接龍」，參賽者頁同樣適用。沒有測試寫死原文。
 
 ### 授權修改的既有測試
 

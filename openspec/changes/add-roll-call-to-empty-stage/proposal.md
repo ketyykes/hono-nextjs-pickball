@@ -20,7 +20,7 @@
 - **說明文字**：空白狀態的中英說明告知可以貼上接龍。
 - **避免重建名單**：登入者的雲端沒有參賽者、但這台裝置有訪客時期的資料時，空白狀態上方顯示既有的匯入提示。這項不在研究的 scope 內，是為了處理它列出的風險：在對戰頁貼上接龍會讓雲端不再是空的，之後就不能直接匯入本機資料。
 - 手機上空白狀態的按鈕高度改為至少 44px（目前 36px）。
-- 不新增翻譯 key，只改 `matchStage.emptyStage.noPlayersDescription` 的兩語系內容。沒有 **BREAKING** 變更。
+- 不新增翻譯 key，只改 `matchStage.emptyStage.noPlayersDescription` 與匯入提示 `matchmakerData.notice.message` 的兩語系內容。沒有 **BREAKING** 變更。
 
 不做：確認後自動產生回合、預填範例名單、改接龍解析或比對規則、改分配演算法、新增端點、在「本輪沒有場次」的畫面加入口、調整空白狀態在頁面上的位置。
 
@@ -42,6 +42,6 @@
 
 - **產品程式碼**（不新增檔案）：`lib/matchmaker/roll-call.ts`、`components/matchmaker/RollCallDialog.tsx`、`components/matchmaker/EmptyStage.tsx`、`app/[locale]/matchmaker/page.tsx`、`app/[locale]/matchmaker/players/page.tsx`、`messages/zh-TW.json`、`messages/en.json`；另有兩處只改註解：`i18n/client-namespaces.ts`、`components/matchmaker/LocalImportNotice.tsx`
 - **文件**：`CLAUDE.md`「本機資料匯入雲端」中 `LocalImportNotice` 的顯示位置補上對戰頁（只改一句）
-- **測試**：新增單元測試 4 檔、14 個 it，新增 E2E 3 檔、4 個 test。不修改既有測試。
+- **測試**：新增單元測試 4 檔、15 個 it，新增 E2E 3 檔、4 個 test。不修改既有測試。
 - **不動**：後端、核心套件、資料庫、名單與回合 store、部署設定、`package.json`、root `CLAUDE.md`。
 - **相依**：沒有程式碼相依。排在同批其他 change 之後合併。`fix-contrast-and-dark-mode-leak` 等前置 change 已改過 `RollCallDialog.tsx`（1 行）與 `players/page.tsx`（對話框焦點還原），和本 change 改的段落不同，本 change 以其結果為底；`EmptyStage.tsx` 沒有其他 change 修改。同一輪研究的 `add-round-text-share` 也修改 `app/[locale]/matchmaker/page.tsx`（匯出區）、`messages/*.json` 與 `CLAUDE.md`，delta 只動 `visual-export`，沒有重疊；後合併者以合併後的內容為底。
