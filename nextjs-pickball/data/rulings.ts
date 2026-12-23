@@ -31,6 +31,7 @@ export const RULING_GROUPS = [
 		items: [
 			{ id: "kitchen-dispute", key: "kitchenDispute", rule: "9.B.3" },
 			{ id: "stray-ball", key: "strayBall", rule: "9.C" },
+			{ id: "no-score-call", key: "noScoreCall", rule: "6.C.1, 6.G" },
 			{ id: "let-serve", key: "letServe", rule: "7.E" },
 		],
 	},

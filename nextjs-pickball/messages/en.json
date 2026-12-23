@@ -313,7 +313,7 @@
       "calloutDoubles": "<strong>Doubles</strong> uses three numbers: \"serving team's score, receiving team's score, server number (1 or 2)\"",
       "calloutExample": "For example, \"3-5-2\" means the serving team has 3, the receiving team has 5, and the second server is serving",
       "calloutSingles": "<strong>Singles</strong> needs only two numbers: \"server's score, receiver's score\"",
-      "calloutRule": "The score must be called before every serve; serving without calling it is a fault.",
+      "calloutRule": "Finish calling the score before you serve; serving while the score is still being called is a fault. Serving without calling it at all is not a fault: anyone can stop play before the return is hit, and the rally is replayed after the score is called. If no one stops play, the result stands.",
       "drillLink": "Practice calling the score",
       "p2": "A standard game is played to <strong>11 points</strong>, and you must <strong>win by 2</strong>. Tournaments may play to 15 or 21 points, but you must still win by 2. There is no point cap: at 10-10, play continues until one side leads by 2.",
       "tipLabel": "New rule",
@@ -324,7 +324,7 @@
       "title": "The Two-Bounce Rule and Kitchen faults are the two easiest traps to fall into",
       "p1": "Pickleball has one crucial and unusual rule: the <strong>Two-Bounce Rule</strong>. After the serve, the receiving side must let the ball bounce once before returning it; after the return, the serving side must also let it bounce once before hitting it. In other words, <strong>the first two shots of every rally (the serve and the return) must bounce before they are hit</strong>; after that, players may choose to volley or play the ball off the bounce.",
       "tipLabel": "Full list of faults",
-      "serveFaults": "<strong>Serving:</strong> serve out, serve short into the Kitchen, serve into the net, foot fault, illegal serving motion, failing to call the score",
+      "serveFaults": "<strong>Serving:</strong> serve out, serve short into the Kitchen, serve into the net, foot fault, illegal serving motion, serving while the score is still being called",
       "returnFaults": "<strong>Rallies:</strong> breaking the Two-Bounce Rule, hitting out or into the net, volleying in the Kitchen, momentum carrying you into the Kitchen after a volley",
       "otherFaults": "<strong>Other:</strong> touching the net, being hit by the ball (except on your paddle hand), letting the ball bounce twice on your side, hindering an opponent, dropping a spare ball (for example, from your pocket) onto the court",
       "p2": "What happens after a fault: if the serving side faults, the server loses the serve (in singles, or when the second server is serving in doubles, it is a side out; when the first server is serving in doubles, the serve passes to their partner); if the receiving side faults, the serving side scores a point."
@@ -501,7 +501,7 @@
     "metaTitle": "Pickleball Rules Cheat Sheet | Pickleball Guide",
     "metaDescription": "Pickleball rules on one page: the court, serving, scoring, the Two-Bounce Rule, the Kitchen, and common faults. Prints on a single sheet.",
     "heading": "Pickleball Rules Cheat Sheet",
-    "intro": "A quick review before you play. Simplified from the 2026 USA Pickleball rulebook, which has the final say. Uses side-out scoring.",
+    "intro": "A quick review before you play. Simplified from the 2027 USA Pickleball rulebook, which has the final say. Uses side-out scoring.",
     "entryLink": "Rules cheat sheet: a quick review that prints on one page",
     "print": "Print",
     "printBlocked": "Couldn't open the print dialog. Use Print in your browser menu instead.",
@@ -537,7 +537,7 @@
     "faultsTitle": "Common Faults",
     "faultsOut": "Hitting the ball out or into the net, or letting it bounce twice on your side",
     "faultsTouch": "Touching the net with your body or paddle, or being hit by the ball (except on your paddle hand)",
-    "faultsCall": "Serving without calling the score",
+    "faultsCall": "Serving while the score is still being called (not calling it at all is not a fault; stop play before the return and replay)",
     "faultsResult": "If the serving side faults, the server loses the serve; if the receiving side faults, the serving side scores a point",
     "shotsTitle": "Shot Terms"
   },
@@ -698,6 +698,11 @@
       "question": "A ball rolls in from the next court?",
       "answer": "If it interferes with play and you call it while the ball is live, replay the rally.",
       "reason": "Any player can call it. If you wait until the rally is over, the result stands."
+    },
+    "noScoreCall": {
+      "question": "Is it a fault to serve without calling the score?",
+      "answer": "No. If anyone stops play before the return is hit, call the score and replay the rally.",
+      "reason": "If no one stops play, the result stands. Stopping play for this after the return is a fault on the player who stopped. Serving while the score is still being called is a fault on the server."
     },
     "letServe": {
       "question": "The serve clipped the net. Do you re-serve?",
