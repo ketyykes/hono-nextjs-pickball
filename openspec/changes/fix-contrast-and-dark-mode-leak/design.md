@@ -125,10 +125,17 @@ const CARD_BUTTON_FOCUS = "focus-visible:ring-offset-2 focus-visible:ring-offset
 
 光環連同間隔共 5px，小於按鈕間距 8px 與卡片內距 16px，不會重疊或被裁掉。
 
-另外三處避免裁切與重疊：
+另外五處避免裁切與重疊：
 - `TocBar` 的連結加 `-outline-offset-2`：橫向捲動容器會裁掉外側的框。
 - `layout/navItemStyles.ts` 的 `NAV_ITEM_BASE` 加 `outline-offset-0`：窄螢幕連結之間沒有間距。
 - `matchmaker/RollCallDialog.tsx` 的捲動容器由 `min-h-0 flex-1 overflow-y-auto` 改為 `-m-1 min-h-0 flex-1 overflow-y-auto p-1`，並加註解說明原因：左緣的 checkbox、`<summary>` 與全寬輸入框的焦點框原本會被裁掉左右。寫法與 `LiveShareSection.tsx` 相同，內容位置不變。
+- `matchmaker/MatchmakerTabs.tsx` 的連結加 `-outline-offset-2`：分頁列緊貼固定導覽列下緣，外側的框上緣會被蓋住。
+- `guide/shared/ComparisonTable.tsx` 的外框加 `*:-outline-offset-2`：四張比較表在 375px 寬可橫向捲動（實測內容寬 330～627px、容器 309px），部分瀏覽器會讓捲動容器取得鍵盤焦點。
+
+三處原本會讓焦點框變淡（審查時補上）：
+- `ui/dialog.tsx` 的關閉鈕平時為 `opacity-70`：加 `focus:opacity-100`，光環由 2px 改為與其他控制項相同的 3px。
+- `quiz/QuestionCard.tsx` 揭曉後的其餘選項為 `opacity-50`，焦點框只剩 2.34:1：改以 `border-border/50`、`text-foreground/50` 淡化，外觀相近。
+- `quiz/DailyResultSummary.tsx` 的分享鈕在分享選單開啟期間為 `opacity-50`：改為 `aria-disabled:bg-primary/50`。
 
 不加的：`HighlightBox` 與比較表表頭是深色底，`PlayerTile`、`RestingPanel`、`PlayerStatsTable`、`LiveBoardView`、`PrintSheet`、`TeamPanel` 的球員色塊以 inline style 上色，但都沒有可操作的元素。
 

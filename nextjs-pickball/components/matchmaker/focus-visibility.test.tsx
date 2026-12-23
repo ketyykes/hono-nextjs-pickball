@@ -5,10 +5,16 @@ import type { Player } from "@pickball/core/matchmaker/types";
 import { contrastRatio } from "@/lib/matchmaker/colors";
 import zh from "@/messages/zh-TW.json";
 import { themeColor } from "@/tests/helpers/theme-colors";
+import { MatchmakerTabs } from "./MatchmakerTabs";
 import { PlayerCard } from "./PlayerCard";
 import { RollCallDialog } from "./RollCallDialog";
 
 const rollCall = zh.players.rollCall;
+
+vi.mock("next/navigation", () => ({
+	usePathname: () => "/matchmaker",
+	useRouter: () => ({ push: vi.fn() }),
+}));
 
 // 底色由使用者自選，深淺各取一組：前者配白字，後者配深字
 const CARD_COLORS = [
@@ -67,5 +73,15 @@ describe("對戰分配的焦點框", () => {
 		expect(scroller).not.toBe(dialog);
 		expect(scroller?.classList).toContain("-m-1");
 		expect(scroller?.classList).toContain("p-1");
+	});
+
+	it("分頁列的焦點框畫在連結內側，不被導覽列蓋住", () => {
+		render(<MatchmakerTabs />);
+
+		const links = screen.getAllByRole("link");
+		expect(links).toHaveLength(5);
+		for (const link of links) {
+			expect(Array.from(link.classList), link.textContent ?? "").toContain("-outline-offset-2");
+		}
 	});
 });

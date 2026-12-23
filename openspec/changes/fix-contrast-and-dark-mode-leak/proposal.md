@@ -45,8 +45,8 @@
 
 以下路徑皆在 `nextjs-pickball/` 下。
 
-- **產品程式碼**（22 檔）：`app/globals.css`、`app/[locale]/health/page.tsx`、`messages/zh-TW.json`、`components/ui/{button,input,textarea,select}.tsx`、`components/layout/{SiteNavbar.tsx,navItemStyles.ts}`、`components/guide/{Hero,TocBar,Conclusion}.tsx`、`components/guide/shared/{Section,MythRow,TipCard}.tsx`、`components/tour/{TourShell,TourSkipButton}.tsx`、`components/quiz/{QuestionCard,WrongAnswerReview}.tsx`、`components/matchmaker/{PlayerCard,RollCallDialog}.tsx`、`components/scoreboard/TeamPanel.tsx`；另有 2 檔 `components/scoreboard/ServeIndicator.tsx`、`components/tour/stages/ClosingStage.tsx` 只改註解
-- **測試**：新增單元測試 6 檔、helper 2 檔、E2E 1 檔；修改既有測試 6 檔（逐項列在 design「授權修改的既有測試」）
+- **產品程式碼**（26 檔）：`components/ui/dialog.tsx`、`components/quiz/{QuestionCard,DailyResultSummary}.tsx`、`components/matchmaker/MatchmakerTabs.tsx`、`components/guide/shared/ComparisonTable.tsx`、`app/globals.css`、`app/[locale]/health/page.tsx`、`messages/zh-TW.json`、`components/ui/{button,input,textarea,select}.tsx`、`components/layout/{SiteNavbar.tsx,navItemStyles.ts}`、`components/guide/{Hero,TocBar,Conclusion}.tsx`、`components/guide/shared/{Section,MythRow,TipCard}.tsx`、`components/tour/{TourShell,TourSkipButton}.tsx`、`components/quiz/{QuestionCard,WrongAnswerReview}.tsx`、`components/matchmaker/{PlayerCard,RollCallDialog}.tsx`、`components/scoreboard/TeamPanel.tsx`；另有 2 檔 `components/scoreboard/ServeIndicator.tsx`、`components/tour/stages/ClosingStage.tsx` 只改註解
+- **測試**：新增單元測試 8 檔、helper 2 檔、E2E 1 檔；修改既有測試 6 檔（逐項列在 design「授權修改的既有測試」）
 - **文件**：`CLAUDE.md` 加一條外觀規則
 - **影響範圍**：焦點框、標題斷行與 `dark:` 的改動套用到全站所有頁面
 - 不影響：後端、核心套件、資料庫、英文文案

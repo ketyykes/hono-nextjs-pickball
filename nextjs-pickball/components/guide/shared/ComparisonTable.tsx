@@ -26,7 +26,8 @@ export function ComparisonTable({
 	return (
 		<div
 			className={cn(
-				"my-8 overflow-hidden rounded-xl border border-border",
+				// 窄螢幕的表格可橫向捲動並取得鍵盤焦點，焦點框畫在內側才不會被 overflow-hidden 裁掉
+				"my-8 overflow-hidden rounded-xl border border-border *:-outline-offset-2",
 				className,
 			)}
 		>

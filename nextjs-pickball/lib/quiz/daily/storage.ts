@@ -77,3 +77,12 @@ export function saveDailyProgress(progress: DailyResult): void {
 		// 同上：不保存進度，仍可繼續作答
 	}
 }
+
+/** 清除指定編號的進度；進度屬於其他編號時不動，避免停在前一天的分頁刪掉今天的進度。 */
+export function clearDailyProgress(challengeNumber: number): void {
+	try {
+		if (loadDailyProgress()?.number === challengeNumber) localStorage.removeItem(DAILY_PROGRESS_KEY);
+	} catch {
+		// 同上：清不掉時，當天有紀錄就不會讀進度
+	}
+}

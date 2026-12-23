@@ -43,7 +43,7 @@
   - 新增 `lib/quiz/shuffle.ts`、`lib/quiz/daily/challenge.ts`、`lib/quiz/daily/record.ts`、`lib/quiz/daily/storage.ts`、`components/quiz/DailyChallenge.tsx`、`components/quiz/DailyResultSummary.tsx`、`app/[locale]/quiz/daily/page.tsx`、`app/[locale]/quiz/daily/DailyQuizClient.tsx`
   - 修改 `hooks/useQuiz.ts`、`components/quiz/QuizShell.tsx`、`components/quiz/ResultScreen.tsx`、`app/[locale]/quiz/page.tsx`、`i18n/page-metadata.ts`、`messages/zh-TW.json`、`messages/en.json`、`i18n/seo.ts`
 - **測試**
-  - 新增單元測試 8 檔、33 個 it；新增 E2E 2 檔
+  - 新增單元測試 8 檔、35 個 it；新增 E2E 2 檔
   - 修改既有測試的清單與範圍見 design「授權修改的既有測試」
 - **文件**：`nextjs-pickball/CLAUDE.md` 補路由與出題規則；合併時追加術語表。
 - **不動**：題庫內容、後端、核心套件、資料庫、部署設定、`package.json`。

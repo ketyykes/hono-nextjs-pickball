@@ -56,7 +56,7 @@ export function DailyResultSummary({ challengeNumber, answers, streak, bestStrea
 				size="lg"
 				// 不用 disabled：分享選單開啟期間按鈕會失去焦點。重複點擊由 handleShare 擋下。
 				aria-disabled={isSharing}
-				className="w-full aria-disabled:cursor-default aria-disabled:opacity-50"
+				className="w-full aria-disabled:cursor-default aria-disabled:bg-primary/50"
 				onClick={() => void handleShare()}
 			>
 				{t("share")}

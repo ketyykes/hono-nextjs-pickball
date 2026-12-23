@@ -74,6 +74,9 @@ Depends on: §5
 - [x] 6.4 文件：`CLAUDE.md`「專案規範提醒」末尾加一條「外觀：全站只有淺色外觀，`app/globals.css` 以 `@custom-variant dark` 停用跟隨系統的 `dark:` 樣式，`components/ui/` 以外的元件不要寫 `dark:`。鍵盤焦點框顏色取自 `--ring`，不要加透明度；新增深色底（含 inline style 上色）且含可操作元素的區塊時加上 `focus-on-dark`，焦點框才會改為白色；底色由使用者自選時改在按鈕加白色間隔，寫法見 `components/matchmaker/PlayerCard.tsx`」。commit `docs:`
   - 結果：已加在「專案規範提醒」末尾
 
+- [x] 6.5 審查修正（RED → GREEN）：對話框關閉鈕、揭曉後的測驗選項、分享進行中的按鈕、對戰分配分頁列與比較表的焦點框；「不使用 dark 樣式」的掃描納入 `.ts`
+  - 結果：實跑 4＋1 failed，實作後相關測試全綠；共新增 2 檔 5 個 it；tsc exit 0、ESLint 0 errors
+
 ## 7. 驗收（coordinator）
 Depends on: §6
 
