@@ -44,6 +44,16 @@ describe("互動體驗結尾", () => {
 		expect(links[0].previousElementSibling).toBe(screen.getByRole("button", { name: zh.backToGuide }));
 	});
 
+	it("測驗入口的外觀不隨系統深色模式改變", () => {
+		render(<ClosingStage />);
+
+		// 本站沒有深色主題，Button 變體內建的 dark: 樣式會在系統為深色模式時蓋掉入口的外框與底色
+		const darkStyles = Array.from(screen.getByRole("link").classList).filter((name) =>
+			/^dark:(?:hover:)?(?:bg|border|text)-/.test(name),
+		);
+		expect(darkStyles).toEqual([]);
+	});
+
 	it("返回按鈕仍以返回過場回到首頁", () => {
 		render(<ClosingStage />);
 
