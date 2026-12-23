@@ -26,15 +26,34 @@ export interface DrawRound {
 	byes: string[];
 }
 
-/** 行首的「1.」「2、」「3)」「4：」；後面緊接數字時是隊名的一部分（例如 3.5）。 */
-const LEADING_NUMBER = /^\d{1,2}[.．、)）:：](?!\d)/u;
+/** 看得出是編號的寫法：keycap、圈號、括號包住的數字，以及「1.」「2、」「3)」「4：」；標點後緊接數字時是隊名（例如 3.5）。 */
+const LEADING_NUMBER =
+	/^(?:(?:[0-9]\uFE0F?\u20E3)+|\u{1F51F}|[①-⑳]|[(（]\s*[0-9０-９]{1,2}\s*[)）]|[0-9０-９]{1,2}\s*[.．。、)）:：](?![0-9０-９]))/u;
+const NUMBER_AND_SPACE = /^([0-9０-９]{1,2})\s+/u;
+
+/** 比對隊名用：只差全半形、大小寫或空白的名字，在場上分不出來。 */
+function teamKey(name: string): string {
+	return name.normalize("NFKC").toLowerCase().replace(/\s+/gu, "");
+}
+
+/** 第一個與前面重複的隊名；沒有重複時為 undefined。 */
+export function findDuplicate(teams: readonly string[]): string | undefined {
+	const keys = teams.map(teamKey);
+	return teams.find((_, index) => keys.indexOf(keys[index]) !== index);
+}
 
 /** 一行一隊；從群組複製的名單常帶編號。 */
 export function parseTeams(text: string): string[] {
-	return text
+	const lines = text
 		.split("\n")
 		.map((line) => line.trim().replace(LEADING_NUMBER, "").trim())
 		.filter((name) => name !== "");
+	// 「1 小明」與「7 號隊」寫法相同：整份從 1 連續編號，而且去掉後不會同名，才當成編號
+	const isNumbered = lines.every(
+		(line, index) => Number(NUMBER_AND_SPACE.exec(line)?.[1].normalize("NFKC")) === index + 1,
+	);
+	const names = lines.map((line) => line.replace(NUMBER_AND_SPACE, ""));
+	return isNumbered && findDuplicate(names) === undefined ? names : lines;
 }
 
 /** 0 以上、小於 1 的亂數，來源為瀏覽器的密碼學亂數。 */

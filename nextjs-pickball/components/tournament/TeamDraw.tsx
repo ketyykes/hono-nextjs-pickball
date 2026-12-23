@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { MouseEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { flushSync } from "react-dom";
@@ -12,19 +12,23 @@ import { browserShareDeps, shareText, type ShareTextResult } from "@/lib/share/s
 import {
 	drawOrder,
 	drawRounds,
+	findDuplicate,
 	parseTeams,
 	TEAM_LIMITS,
 	type DrawMatch,
 	type DrawSide,
 	type TournamentFormat,
 } from "@/lib/tournament/draw";
-import { loadDraw, saveDraw, type DrawResult, type TeamDrawState } from "@/lib/tournament/draw-storage";
+import { loadDraw, saveDraw, TEAM_DRAW_KEY, type DrawResult, type TeamDrawState } from "@/lib/tournament/draw-storage";
 import { KNOCKOUT_ROUNDS } from "@/lib/tournament/schedule";
 
 const FORMATS = [
 	{ value: "round-robin", label: "roundRobin" },
 	{ value: "knockout", label: "knockout" },
 ] as const satisfies readonly { value: TournamentFormat; label: string }[];
+
+/** 這段時間內再按一次視為連點，避免剛抽出的結果馬上被換掉。 */
+const DOUBLE_TAP_MS = 500;
 
 /** 隊伍（不論順序）與賽制都相同。 */
 function isSameDraw(result: DrawResult, format: TournamentFormat, teams: readonly string[]): boolean {
@@ -37,13 +41,39 @@ export function TeamDraw() {
 	const tTournament = useTranslations("tournament");
 	const locale = useLocale();
 	const teamsId = useId();
+	const countId = useId();
 	const errorId = useId();
 	const headingRef = useRef<HTMLHeadingElement>(null);
+	const lastDrawAtRef = useRef(-Infinity);
+	// 每次抽籤加 1：分享完成時，若已重抽就不顯示舊結果的訊息
+	const revisionRef = useRef(0);
 	const [state, setState] = useState(loadDraw);
 	const [error, setError] = useState("");
 	const [isSharing, setIsSharing] = useState(false);
 	const [shareResult, setShareResult] = useState<ShareTextResult | null>(null);
 	const { result } = state;
+	const teams = parseTeams(state.text);
+
+	// 其他分頁抽籤後同步結果，否則這個分頁下次存檔會把它蓋掉；由上一頁回來（bfcache）時收不到 storage 事件
+	useEffect(() => {
+		function syncResult() {
+			setState((current) => ({ ...current, result: loadDraw().result }));
+			setShareResult(null);
+			revisionRef.current += 1;
+		}
+		function handleStorage({ key }: StorageEvent) {
+			if (key === TEAM_DRAW_KEY || key === null) syncResult();
+		}
+		function handlePageShow({ persisted }: PageTransitionEvent) {
+			if (persisted) syncResult();
+		}
+		window.addEventListener("storage", handleStorage);
+		window.addEventListener("pageshow", handlePageShow);
+		return () => {
+			window.removeEventListener("storage", handleStorage);
+			window.removeEventListener("pageshow", handlePageShow);
+		};
+	}, []);
 
 	const formatName = (format: TournamentFormat) => tTournament(format === "knockout" ? "knockout" : "roundRobin");
 
@@ -54,22 +84,28 @@ export function TeamDraw() {
 		setError("");
 	}
 
-	function handleDraw(event: MouseEvent) {
-		// 連點兩下只算一次，避免剛抽出的結果馬上被換掉
-		if (event.detail > 1) return;
+	function showError(text: string) {
+		// 先清空，同樣的錯誤再出現一次時讀屏才會重新讀出
+		flushSync(() => setError(""));
+		setError(text);
+	}
+
+	function handleDraw({ timeStamp }: MouseEvent) {
+		if (timeStamp - lastDrawAtRef.current < DOUBLE_TAP_MS) return;
 		const { format } = state;
-		const teams = parseTeams(state.text);
 		const { min, max } = TEAM_LIMITS[format];
 		if (teams.length < min || teams.length > max) {
-			setError(t("outOfRange", { format: formatName(format), min, max, count: teams.length }));
+			showError(t("outOfRange", { format: formatName(format), min, max, count: teams.length }));
 			return;
 		}
-		const duplicate = teams.find((name, index) => teams.indexOf(name) !== index);
+		const duplicate = findDuplicate(teams);
 		if (duplicate !== undefined) {
-			setError(t("duplicate", { name: duplicate }));
+			showError(t("duplicate", { name: duplicate }));
 			return;
 		}
 		const count = result && isSameDraw(result, format, teams) ? result.count + 1 : 1;
+		lastDrawAtRef.current = timeStamp;
+		revisionRef.current += 1;
 		// 結果在手機上位於文字框下方：先完成渲染再移動焦點，畫面會捲過去，讀屏也會讀出第幾次
 		flushSync(() => {
 			update({ result: { format, order: drawOrder(teams), count } });
@@ -118,12 +154,14 @@ export function TeamDraw() {
 		const text = [
 			[title, ...shown.numbers],
 			...shown.rounds.map((round) => [round.title, ...round.lines]),
+			[t("shareSchedule", { url: `${absoluteUrlFor(locale, "/tournament")}#${result.format}` })],
 		]
 			.map((lines) => lines.join("\n"))
 			.join("\n\n");
-		const url = `${absoluteUrlFor(locale, "/tournament")}#${result.format}`;
-		setShareResult(await shareText({ text, url }, browserShareDeps()));
+		const revision = revisionRef.current;
+		const outcome = await shareText({ text }, browserShareDeps());
 		setIsSharing(false);
+		if (revision === revisionRef.current) setShareResult(outcome);
 	}
 
 	let message = "";
@@ -141,9 +179,12 @@ export function TeamDraw() {
 						onChange={(event) => update({ text: event.target.value })}
 						placeholder={t("teamsExample")}
 						aria-invalid={error !== ""}
-						aria-describedby={errorId}
+						aria-describedby={`${countId} ${errorId}`}
 						className="min-h-40 md:text-base"
 					/>
+					<p id={countId} className="text-sm text-muted-foreground">
+						{t("teamCount", { count: teams.length })}
+					</p>
 				</div>
 				<fieldset>
 					<legend className="text-sm font-medium">{t("format")}</legend>
@@ -179,6 +220,19 @@ export function TeamDraw() {
 						{t("resultTitle", { count: result.count, teams: result.order.length })}
 					</h2>
 					<p className="mt-1 text-muted-foreground">{formatName(result.format)}</p>
+					{/* 放在對戰之前：16 隊的結果很長，公布前不必捲到最下面 */}
+					<Button
+						size="lg"
+						// 不用 disabled：分享選單開啟期間按鈕會失去焦點。重複點擊由 handleShare 擋下。
+						aria-disabled={isSharing}
+						className="mt-3 min-h-11 aria-disabled:cursor-default aria-disabled:bg-primary/50"
+						onClick={() => void handleShare()}
+					>
+						{t("share")}
+					</Button>
+					<p role="status" className="mt-2 min-h-5 text-sm text-muted-foreground">
+						{message}
+					</p>
 					<ul className="mt-3 grid gap-x-6 gap-y-1 sm:grid-cols-2">
 						{shown.numbers.map((line) => (
 							<li key={line} data-draw-line className="min-w-0 font-medium">
@@ -202,18 +256,6 @@ export function TeamDraw() {
 							</div>
 						))}
 					</div>
-					<Button
-						size="lg"
-						// 不用 disabled：分享選單開啟期間按鈕會失去焦點。重複點擊由 handleShare 擋下。
-						aria-disabled={isSharing}
-						className="mt-6 min-h-11 aria-disabled:cursor-default aria-disabled:bg-primary/50"
-						onClick={() => void handleShare()}
-					>
-						{t("share")}
-					</Button>
-					<p role="status" className="mt-2 min-h-5 text-sm text-muted-foreground">
-						{message}
-					</p>
 				</section>
 			)}
 		</>
