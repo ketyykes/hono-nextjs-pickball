@@ -283,7 +283,7 @@
 }
 
 /*
-  列印樣式：對戰分配頁的列印版、首頁指南、規則速查表與雙打輪轉表。
+  列印樣式：對戰分配頁的列印版、首頁指南、規則速查表、雙打輪轉表與比賽賽程表。
   規則集中於此、一律以 data-print 屬性選取，SHALL NOT 散落於各元件的 utility class——
   列印要關掉的東西橫跨全站導覽（app/layout.tsx）與對戰頁控制項（app/matchmaker/page.tsx）
   兩個不同擁有者，集中一處才追得動。
@@ -310,6 +310,13 @@
 }
 /* 雙打輪轉表的手寫名字格線同樣只在紙本出現 */
 [data-print="rotation-names"] {
+  display: none;
+}
+/* 比賽賽程表的名次表與比分空格也是 */
+[data-print="tournament-standings"] {
+  display: none;
+}
+[data-print="tournament-score"] {
   display: none;
 }
 
@@ -456,7 +463,7 @@
     display: block;
   }
 
-  /* 雙打輪轉表：只印出展開的表，並留下手寫名字的格線。 */
+  /* 雙打輪轉表與比賽賽程表：只印出展開的表，並留下手寫名字的格線。改這一段時兩頁都要檢查。 */
   body:has([data-print="rotation"]) > header,
   [data-print="rotation-section"]:not(:has(details[open])),
   [data-print="rotation-section"] details:not([open]) {
@@ -511,5 +518,38 @@
   }
   [data-print="rotation"]:has(details[open]) [data-print="rotation-hint"] {
     display: none;
+  }
+
+  /* 比賽賽程表自己的部分：循環賽的名次表與比分空格、單淘汰各輪並排。 */
+  [data-print="tournament-standings"] {
+    display: table;
+    width: 100%;
+    margin-top: 0.75rem;
+    border-collapse: collapse;
+  }
+  [data-print="tournament-standings"] :is(th, td) {
+    height: 1.75rem;
+    border: 1px solid;
+    padding: 0 0.5rem;
+    font-size: 0.875rem;
+  }
+  [data-print="tournament-standings"] th:nth-child(2) {
+    width: 45%;
+  }
+  [data-print="tournament-score"] {
+    display: inline;
+    margin-left: 1rem;
+    font-weight: 400;
+  }
+  /* 紙張寬度不一定達到螢幕的斷點，欄數在這裡固定 */
+  [data-print="tournament-bracket"] {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+  }
+  [data-print="tournament-bracket"] li {
+    break-inside: avoid;
   }
 }
