@@ -1,9 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { EMPTY_DAILY_RECORD, type DailyRecord } from "./record";
-import { loadDailyRecord, saveDailyRecord } from "./storage";
+import { loadDailyProgress, loadDailyRecord, saveDailyProgress, saveDailyRecord } from "./storage";
 
 const KEY = "quiz:daily:v1";
+const PROGRESS_KEY = "quiz:daily:progress:v1";
 
 const RECORD: DailyRecord = { last: { number: 16, choices: [0, 1, 2, 3, 0] }, streak: 3, bestStreak: 7 };
 
@@ -32,11 +33,33 @@ describe("每日挑戰紀錄的儲存", () => {
 			"null",
 			JSON.stringify({ ...RECORD, last: { number: 16, choices: [0, 1, 2, 3] } }),
 			JSON.stringify({ ...RECORD, streak: -1 }),
+			JSON.stringify({ ...RECORD, streak: 0 }),
 			JSON.stringify({ ...RECORD, last: { number: "16", choices: [0, 1, 2, 3, 0] } }),
 		];
 		for (const content of invalidContents) {
 			localStorage.setItem(KEY, content);
 			expect(loadDailyRecord(), content).toEqual(EMPTY_DAILY_RECORD);
+		}
+	});
+
+	it("作答進度儲存後可讀回，損壞或已答完 5 題時視為沒有進度", () => {
+		expect(loadDailyProgress()).toBeNull();
+
+		const progress = { number: 16, choices: [0, 3] };
+		saveDailyProgress(progress);
+		expect(loadDailyProgress()).toEqual(progress);
+
+		const invalidContents = [
+			"not json",
+			"null",
+			JSON.stringify({ number: 16, choices: [] }),
+			JSON.stringify({ number: 16, choices: [0, 1, 2, 3, 0] }),
+			JSON.stringify({ number: 16, choices: [-1] }),
+			JSON.stringify({ number: 0, choices: [0] }),
+		];
+		for (const content of invalidContents) {
+			localStorage.setItem(PROGRESS_KEY, content);
+			expect(loadDailyProgress(), content).toBeNull();
 		}
 	});
 
@@ -52,7 +75,9 @@ describe("每日挑戰紀錄的儲存", () => {
 
 		expect(loadDailyRecord()).toEqual(EMPTY_DAILY_RECORD);
 		expect(() => saveDailyRecord(RECORD)).not.toThrow();
-		expect(getItem).toHaveBeenCalledWith(KEY);
-		expect(setItem).toHaveBeenCalledOnce();
+		expect(loadDailyProgress()).toBeNull();
+		expect(() => saveDailyProgress({ number: 16, choices: [0] })).not.toThrow();
+		expect(getItem.mock.calls).toEqual([[KEY], [PROGRESS_KEY]]);
+		expect(setItem).toHaveBeenCalledTimes(2);
 	});
 });
