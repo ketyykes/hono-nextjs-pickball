@@ -58,7 +58,8 @@ async function openScheme(browser: Browser, colorScheme: ColorScheme): Promise<P
 interface FocusStyle {
 	outlineStyle: string;
 	outlineWidth: number;
-	outlineColor: Rgba;
+	/** 外框顏色；過場還沒結束時為 null。 */
+	outlineColor: Rgba | null;
 	/** 擴散 3px 的光環；沒有或過場還沒結束時為 null。 */
 	ringColor: Rgba | null;
 }
@@ -92,16 +93,18 @@ async function readFocusStyle(target: Locator): Promise<FocusStyle> {
 		return {
 			outlineStyle: style.outlineStyle,
 			outlineWidth: Number.parseFloat(style.outlineWidth),
-			outlineColor: toRgba(style.outlineColor),
+			outlineColor: isAnimating ? null : toRgba(style.outlineColor),
 			ringColor: ring && !isAnimating ? toRgba(ring[1]) : null,
 		};
 	});
 }
 
-/** 先按一次 Tab 進入鍵盤模式再移動焦點；不靠 Tab 走到目標，因為 WebKit 預設會略過連結。 */
-async function focusByKeyboard(page: Page, target: Locator): Promise<void> {
+/**
+ * 直接移動焦點，不按 Tab：WebKit 的 Tab 會略過連結、停在頁面下方的按鈕並把頁面捲離首屏，導覽列因此變成白底。
+ * 沒有用滑鼠點過頁面時，程式移動的焦點也會套用 :focus-visible，以下的斷言會確認。
+ */
+async function focusVisibly(target: Locator): Promise<void> {
 	await target.scrollIntoViewIfNeeded();
-	await page.keyboard.press("Tab");
 	await target.focus();
 	await expect(target).toBeFocused();
 	expect(await target.evaluate((element) => element.matches(":focus-visible"))).toBe(true);
@@ -113,18 +116,21 @@ function expectClear(color: Rgba, background: string): void {
 }
 
 /** 沒有自訂焦點樣式的連結：2px 實線外框。 */
-async function expectOutline(page: Page, target: Locator, background: string): Promise<void> {
-	await focusByKeyboard(page, target);
+async function expectOutline(target: Locator, background: string): Promise<void> {
+	await focusVisibly(target);
+	// transition-colors 也包含 outline-color，要等過場播完才讀得到最後的顏色
+	await expect.poll(async () => (await readFocusStyle(target)).outlineColor).not.toBeNull();
 	const style = await readFocusStyle(target);
 	expect(style.outlineStyle).toBe("solid");
 	// 非整數像素比的裝置會把外框寬度貼齊實體像素，讀回值可能略小於 2
 	expect(Math.abs(style.outlineWidth - 2)).toBeLessThan(0.5);
+	if (style.outlineColor === null) throw new Error("outline color is still animating");
 	expectClear(style.outlineColor, background);
 }
 
 /** 共用控制項：3px 光環，有過場，要等播完才讀得到最後的顏色。 */
-async function expectRing(page: Page, target: Locator, background: string): Promise<void> {
-	await focusByKeyboard(page, target);
+async function expectRing(target: Locator, background: string): Promise<void> {
+	await focusVisibly(target);
 	let ring: Rgba | null = null;
 	await expect
 		.poll(async () => {
@@ -194,13 +200,11 @@ test.describe("全站外觀", () => {
 		const scoringMode = page.getByRole("combobox", { name: zh.scoreboard.setup.scoringModeLabel });
 		await expect(scoringMode).toBeEnabled();
 		await expectOutline(
-			page,
 			page.locator("header").getByRole("link", { name: links.quiz, exact: true }),
 			LIGHT_BACKGROUND,
 		);
-		await expectRing(page, scoringMode, LIGHT_BACKGROUND);
+		await expectRing(scoringMode, LIGHT_BACKGROUND);
 		await expectRing(
-			page,
 			page.getByRole("button", { name: zh.scoreboard.focus.enter, exact: true }),
 			LIGHT_BACKGROUND,
 		);
@@ -208,24 +212,21 @@ test.describe("全站外觀", () => {
 		// 導覽列與目錄列捲離首屏後會改為白底，要在捲動之前量
 		await page.goto("/");
 		await expectOutline(
-			page,
 			page.locator("header").getByRole("link", { name: links.quiz, exact: true }),
 			DARK_BACKGROUND,
 		);
 		await expectOutline(
-			page,
 			page.locator("nav").getByRole("link", { name: tocItems[0].label, exact: true }),
 			DARK_BACKGROUND,
 		);
-		await expectRing(page, page.getByRole("link", { name: zh.home.tourCta, exact: true }), DARK_BACKGROUND);
+		await expectRing(page.getByRole("link", { name: zh.home.tourCta, exact: true }), DARK_BACKGROUND);
 		await expectOutline(
-			page,
 			page.getByRole("link", { name: zh.guide.conclusion.quizLink, exact: true }),
 			DARK_BACKGROUND,
 		);
 
 		await page.goto("/tour");
-		await expectRing(page, page.getByRole("button", { name: zh.tour.skip, exact: true }), DARK_BACKGROUND);
+		await expectRing(page.getByRole("button", { name: zh.tour.skip, exact: true }), DARK_BACKGROUND);
 	});
 
 	test("首屏向下箭頭水平置中且不與按鈕重疊", async ({ page }) => {

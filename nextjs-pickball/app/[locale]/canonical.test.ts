@@ -21,6 +21,7 @@ import { generateMetadata as generatePlayerTypeQuizMetadata } from "./quiz/type/
 import { generateMetadata as generatePlayerTypeMetadata, generateStaticParams as playerTypeParams } from "./quiz/type/[slug]/page";
 import { generateMetadata as generateCheatsheetMetadata } from "./cheatsheet/page";
 import { generateMetadata as generateRotationMetadata } from "./rotation/page";
+import { generateMetadata as generateSignupPostMetadata } from "./signup-post/page";
 import { generateMetadata as generateScoreCallMetadata } from "./quiz/score-call/page";
 import { generateMetadata as generateMatchmakerMetadata } from "./matchmaker/layout";
 import { generateMetadata as generateMatchmakerPlayersMetadata } from "./matchmaker/players/layout";
@@ -121,6 +122,11 @@ const PUBLIC_CASES: Record<PublicPath, PublicCase> = {
 		generate: generateRotationMetadata,
 		zh: "https://nextjs-pickball.wedsatcoming.workers.dev/rotation",
 		en: "https://nextjs-pickball.wedsatcoming.workers.dev/en/rotation",
+	},
+	"/signup-post": {
+		generate: generateSignupPostMetadata,
+		zh: "https://nextjs-pickball.wedsatcoming.workers.dev/signup-post",
+		en: "https://nextjs-pickball.wedsatcoming.workers.dev/en/signup-post",
 	},
 	"/matchmaker": {
 		generate: generateMatchmakerMetadata,
