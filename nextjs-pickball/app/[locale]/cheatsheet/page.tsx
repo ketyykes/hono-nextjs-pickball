@@ -15,11 +15,15 @@ interface CheatsheetPageProps {
 // anchor 為首頁指南的段落 id；雙彈跳規則與常見犯規在指南中是同一段
 const SECTIONS = [
 	{ title: "courtTitle", anchor: "court", items: ["courtSize", "courtNet", "courtKitchen", "courtLines"] },
-	{ title: "serveTitle", anchor: "serve", items: ["serveTarget", "serveFeet", "serveVolley", "serveDrop"] },
+	{
+		title: "serveTitle",
+		anchor: "serve",
+		items: ["serveTarget", "serveFeet", "serveVolley", "serveDrop", "serveRotation", "serveSides"],
+	},
 	{
 		title: "scoringTitle",
 		anchor: "scoring",
-		items: ["scoringPoint", "scoringDoubles", "scoringRotation", "scoringSingles", "scoringRally"],
+		items: ["scoringPoint", "scoringDoubles", "scoringSingles", "scoringRally"],
 	},
 	{ title: "bounceTitle", anchor: "fouls", items: ["bounceReturn", "bounceThird", "bounceAfter"] },
 	{
@@ -56,9 +60,18 @@ export default async function CheatsheetPage({ params }: CheatsheetPageProps) {
 	return (
 		<main data-print="cheatsheet" className="min-h-screen bg-background pt-14">
 			<div data-print="cheatsheet-body" className="mx-auto max-w-[960px] px-6 py-12">
-				<h1 className="font-outfit text-3xl font-bold tracking-tight">{t("heading")}</h1>
-				<p className="mt-2 text-muted-foreground">{t("intro")}</p>
-				<PrintButton label={t("print")} blockedMessage={t("printBlocked")} />
+				<div data-print="cheatsheet-header">
+					<div>
+						<h1 className="font-outfit text-3xl font-bold tracking-tight">{t("heading")}</h1>
+						<p className="mt-2 text-muted-foreground">{t("intro")}</p>
+						{/* 網址與 QR code 只在紙本出現：貼在球場時，掃描就能回到這一頁 */}
+						<p data-print="cheatsheet-source">{url}</p>
+						<PrintButton label={t("print")} blockedMessage={t("printBlocked")} />
+					</div>
+					<div data-print="cheatsheet-source">
+						<PageQrCode url={url} label={t("qrLabel")} />
+					</div>
+				</div>
 
 				<div data-print="cheatsheet-columns" className="mt-8 gap-10 leading-relaxed md:columns-2">
 					{SECTIONS.map(({ title, anchor, items }) => (
@@ -88,12 +101,6 @@ export default async function CheatsheetPage({ params }: CheatsheetPageProps) {
 						</dl>
 						{moreLink("shots", t("shotsTitle"))}
 					</section>
-				</div>
-
-				{/* 只在紙本出現：貼在球場時，掃描就能回到這一頁 */}
-				<div data-print="cheatsheet-footer">
-					<PageQrCode url={url} label={t("qrLabel")} />
-					<span>{url}</span>
 				</div>
 			</div>
 		</main>

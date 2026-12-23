@@ -283,7 +283,7 @@
 }
 
 /*
-  列印樣式：對戰分配頁的列印版，以及首頁指南。
+  列印樣式：對戰分配頁的列印版、首頁指南與規則速查表。
   規則集中於此、一律以 data-print 屬性選取，SHALL NOT 散落於各元件的 utility class——
   列印要關掉的東西橫跨全站導覽（app/layout.tsx）與對戰頁控制項（app/matchmaker/page.tsx）
   兩個不同擁有者，集中一處才追得動。
@@ -304,8 +304,8 @@
 [data-print="sheet"] {
   display: none;
 }
-/* 規則速查表的頁尾（網址與 QR code）同樣只在紙本出現 */
-[data-print="cheatsheet-footer"] {
+/* 規則速查表的網址與 QR code 同樣只在紙本出現 */
+[data-print="cheatsheet-source"] {
   display: none;
 }
 
@@ -425,11 +425,18 @@
   [data-print="cheatsheet-columns"] > section {
     margin-bottom: 0.75rem;
   }
-  [data-print="cheatsheet-footer"] {
+  [data-print="cheatsheet-columns"] h2 {
+    font-size: 0.875rem;
+  }
+  /* QR code 放在標題右側而不是頁尾：放在頁尾會多占一列，英文版因此變成兩張紙。 */
+  [data-print="cheatsheet-header"] {
     display: flex;
-    align-items: center;
-    gap: 0.75rem;
+    justify-content: space-between;
+    gap: 1.5rem;
     font-size: 0.75rem;
+  }
+  [data-print="cheatsheet-source"] {
+    display: block;
   }
 }
 
