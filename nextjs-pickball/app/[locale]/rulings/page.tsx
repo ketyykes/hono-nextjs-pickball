@@ -33,7 +33,7 @@ export default async function RulingsPage({ params }: RulingsPageProps) {
 					rel="noopener noreferrer"
 					className="inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4"
 				>
-					{t("rulebookLink")}
+					{t.rich("rulebookLink", { srOnly: (chunks) => <span className="sr-only">{chunks}</span> })}
 				</a>
 
 				<nav aria-label={t("jumpLabel")} className="mt-4">
@@ -57,7 +57,7 @@ export default async function RulingsPage({ params }: RulingsPageProps) {
 								const answer = t(`${key}.answer`);
 								return (
 									// 由分享連結進來的那一條以深色外框標示
-									<article key={id} id={id} className="scroll-mt-20 rounded-lg border p-4 target:border-foreground">
+									<article key={id} id={id} className="scroll-mt-20 rounded-lg border p-4 target:border-foreground target:ring-1 target:ring-foreground">
 										<h3 className="text-muted-foreground">{question}</h3>
 										<p className="mt-1 text-xl font-bold">{answer}</p>
 										<p className="mt-2 leading-relaxed">{t(`${key}.reason`)}</p>

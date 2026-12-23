@@ -41,10 +41,7 @@ export function ShareRulingButton({
 	if (result === "failed") message = failedMessage;
 
 	return (
-		<div className="flex flex-wrap items-center justify-end gap-x-3">
-			<p role="status" className="text-sm text-muted-foreground">
-				{message}
-			</p>
+		<>
 			<Button
 				variant="outline"
 				aria-label={accessibleLabel}
@@ -55,6 +52,10 @@ export function ShareRulingButton({
 			>
 				{label}
 			</Button>
-		</div>
+			{/* 放在按鈕之後並預留一行，訊息出現時按鈕不會移動 */}
+			<p role="status" className="min-h-5 w-full text-right text-sm text-muted-foreground">
+				{message}
+			</p>
+		</>
 	);
 }

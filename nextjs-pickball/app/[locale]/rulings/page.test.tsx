@@ -58,7 +58,10 @@ describe("常見爭議頁", () => {
 				text.replayTitle,
 			]);
 			expect(screen.getByText(text.intro)).not.toBeNull();
-			expect(screen.getByRole("link", { name: text.rulebookLink.replace(/<\/?srOnly>/g, "") }).getAttribute("href")).toBe(RULEBOOK_URL);
+			// 測試環境計算名稱時會在 span 前補空白，兩邊都去掉空白再比
+			const rulebookName = text.rulebookLink.replace(/<\/?srOnly>|\s/g, "");
+			const rulebookLink = screen.getByRole("link", { name: (name) => name.replace(/\s/g, "") === rulebookName });
+			expect(rulebookLink.getAttribute("href")).toBe(RULEBOOK_URL);
 
 			const sections = Array.from(container.querySelectorAll("section"));
 			expect(sections.map((section) => Array.from(section.querySelectorAll("article"), ({ id }) => id))).toEqual(

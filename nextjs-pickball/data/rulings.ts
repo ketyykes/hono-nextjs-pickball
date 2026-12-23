@@ -9,20 +9,20 @@ export const RULING_GROUPS = [
 		id: "lines",
 		title: "linesTitle",
 		items: [
-			{ id: "line-unclear", key: "lineUnclear", rule: "8.E, 8.F" },
+			{ id: "line-unclear", key: "lineUnclear", rule: "8.D, 8.E, 8.F" },
 			{ id: "who-calls", key: "whoCalls", rule: "8.A" },
 			{ id: "partners-disagree", key: "partnersDisagree", rule: "8.I" },
 			{ id: "ask-opponent", key: "askOpponent", rule: "8.J" },
-			{ id: "out-in-air", key: "outInAir", rule: "8.G.4" },
+			{ id: "out-in-air", key: "outInAir", rule: "8.G.1, 8.G.3, 8.G.4" },
 		],
 	},
 	{
 		id: "contact",
 		title: "contactTitle",
 		items: [
-			{ id: "paddle-hand", key: "paddleHand", rule: "10.C, 10.C.3" },
+			{ id: "paddle-hand", key: "paddleHand", rule: "7.E.4, 7.E.5, 10.C.3" },
 			{ id: "double-hit", key: "doubleHit", rule: "10.D" },
-			{ id: "around-post", key: "aroundPost", rule: "13.C" },
+			{ id: "around-post", key: "aroundPost", rule: "13.C, 13.D, 13.E" },
 		],
 	},
 	{
