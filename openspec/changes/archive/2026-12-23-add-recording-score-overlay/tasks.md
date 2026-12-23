@@ -158,7 +158,8 @@ Depends on: §6
   - 紀錄：2026-12-23，`97134304`（程式碼同 `690b9120`）：OpenNext build exit 0；workerd preview 的 `/`、`/en`、`/scoreboard`、`/en/scoreboard`、`/api/health` 皆 200。Chromium 假攝影機以中英文各走查一次（開啟比分 → 錄影 → 計 5 球 → 停止 → 下載影片與字幕），console 無 error／warning。ffprobe：1280×720 h264＋aac，約 6.3 秒、29～30 fps，完整解碼 0 錯誤、時間戳無倒退。目視畫格：冒號置中、發球方分數與圓點為黃色、兩側底線顏色正確，比分與字幕、計分板一致。
 - [x] 7.9 verify（coordinator）：`/opsx:verify` 的 critical／warning／suggestion 全部處理後才封存（重跑最多四輪），各輪數字記入本 task，處置記入 design「Verify 處置紀錄」
   - 紀錄：第 1 輪（2026-12-18）與第 2 輪（2026-12-23）皆為 WARNING 0、SUGGESTION 0；CRITICAL 只有當時尚未執行的驗收 task，非缺陷。
-- [ ] 7.10 合併封存（coordinator）：合併後複驗 tsc 與單元測試；archive；封存後 `DO_NOT_TRACK=1 openspec validate --specs --strict` 0 ERROR、WARNING 不多於封存前；`scoreboard-recording` 以 root `CLAUDE.md` 的 python 計數法確認無重複標題；把 design「新增翻譯用語」追加到 `docs/i18n-runbook-l1-l9.md` 的術語表；proposal「已知限制」與下方真機清單告知使用者
+- [x] 7.10 合併封存（coordinator）：合併後複驗 tsc 與單元測試；archive；封存後 `DO_NOT_TRACK=1 openspec validate --specs --strict` 0 ERROR、WARNING 不多於封存前；`scoreboard-recording` 以 root `CLAUDE.md` 的 python 計數法確認無重複標題；把 design「新增翻譯用語」追加到 `docs/i18n-runbook-l1-l9.md` 的術語表；proposal「已知限制」與下方真機清單告知使用者
+  - 紀錄（2026-12-23）：`merge --no-ff` 進本機 `main`（`c0124d71`，未 push）；合併後 tsc、核心與後端 typecheck exit 0，單元測試前端 298／1773、後端 34／271、核心 17／53 全綠。封存後主 spec Requirement 10 → 17、既有條目未變、無重複標題；`validate --specs --strict` 0 ERROR／150 WARNING，與封存前相同。術語表已追加 2 列。
 
 ## 8. 真機清單（使用者，不阻擋合併）
 

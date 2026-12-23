@@ -786,6 +786,8 @@ change/<change-id> 分支上，依 /opsx:apply 流程與該 change 的 execution
 | 字幕檔（SRT） | captions (SRT) | L4 |
 | 錄影尚未存檔 | Recording not saved | L4 |
 | 留在此頁／仍要離開 | Stay on this page／Leave anyway | L4 |
+| 影片顯示比分 | Show score in video | 錄影懸浮框的開關；可見文字為「比分」／Score（add-recording-score-overlay） |
+| 勝（比分條） | WIN | 燒進影片的比分條專用，全大寫；一般文案的獲勝仍用 We win／They win（add-recording-score-overlay） |
 
 **對戰分配**
 
