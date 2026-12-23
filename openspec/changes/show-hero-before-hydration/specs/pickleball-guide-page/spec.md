@@ -13,7 +13,8 @@
 - **GIVEN** 使用者未啟用減少動態
 - **WHEN** 在伺服器端渲染 `PartDivider`
 - **THEN** 外層元素的行內樣式為 `opacity:0` 與 `translateY(24px)`，作為捲入淡入的起點
-- **驗收**：`nextjs-pickball/components/guide/PartDivider.test.tsx`，it 名稱「一般情況下章節分隔以透明與位移為淡入起點」
+- **AND** 捲入後的終點為 `whileInView={{ opacity: 1, y: 0 }}`，且 `viewport.once === true`
+- **驗收**：`nextjs-pickball/components/guide/PartDivider.test.tsx`，it 名稱「一般情況下章節分隔以透明與位移為淡入起點」與「一般情況下章節分隔以 whileInView 淡入到終點且 viewport.once 為 true」
 
 #### Scenario: 減少動態時固定於終點狀態
 

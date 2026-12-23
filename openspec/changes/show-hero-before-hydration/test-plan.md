@@ -8,7 +8,7 @@
 
 單檔指令：`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball test --run <path>`
 
-真紅燈共 **6 個 it**、分 5 個 RED task；新增的 regression guard 3 個 it；E2E 新增 6 個 test。
+真紅燈共 **6 個 it**、分 5 個 RED task；新增的 regression guard 4 個 it；E2E 新增 6 個 test。
 
 ## tour-experience
 
@@ -34,6 +34,7 @@
 | Test name | Scenario | Assertion | Why first | Tier |
 |-----------|----------|-----------|-----------|------|
 | 一般情況下章節分隔以透明與位移為淡入起點 | 一般情況捲入時淡入 | `renderToString(<PartDivider num="01" title="規則" />)` → 最外層元素的 `style` 含 `opacity:0` 與 `translateY(24px)`；`h2` 文字為「規則」 | regression guard：現況即綠；守住一般情況不變 | unit |
+| 一般情況下章節分隔以 whileInView 淡入到終點且 viewport.once 為 true | 一般情況捲入時淡入 | 傳給 `motion.div` 的 `whileInView` 為 `{ opacity: 1, y: 0 }`、`viewport.once` 為 `true` | regression guard：加入即綠（第 1 輪審查補上）；`whileInView` 被移除時章節標題會永遠透明，起點的測試抓不到 | unit |
 | 減少動態時章節分隔固定於終點狀態 | 減少動態時固定於終點狀態 | 同上輸出 → 最外層元素的 `classList` 含 `motion-reduce:transform-none!` 與 `motion-reduce:opacity-100!` | **真紅燈**：現況沒有這兩個 class | unit |
 | 減少動態時章節分隔直接以終點狀態顯示 | 減少動態時章節分隔不捲動也看得到 | 減少動態、JavaScript 關與開各一次，不捲動 → 三個章節分隔累乘不透明度為 1、`transform` 為 `none` | E2E 驗收：單元測試抓不到「hydration 後停在透明」這類問題（design D2） | e2e |
 

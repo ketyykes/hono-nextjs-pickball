@@ -9,7 +9,7 @@
 
 ## 1. 對齊與基線
 
-- [x] 1.1 （leader）執行 environment.md 的 Setup commands，把基線測試數與起點 commit 填回 environment.md；記錄 lint 的 errors／warnings 數與 `playwright test --list` 總數。確認 design「Context」表所列檔案與描述一致，不一致就停下回報。開工前確認 coordinator 已同意納入 `Section`（design「Open Questions」末段），結果記入本 task（同意納入 Section，2026-12-23）
+- [ ] 1.1 （leader）執行 environment.md 的 Setup commands，把基線測試數與起點 commit 填回 environment.md；記錄 lint 的 errors／warnings 數與 `playwright test --list` 總數。確認 design「Context」表所列檔案與描述一致，不一致就停下回報。開工前確認 coordinator 已同意納入 `Section`（design「Open Questions」末段），結果記入本 task（部分完成：同意納入 Section，2026-12-23；起點 `3acbfc74` 與 `--list` 1214／64 已填入 environment.md。**待補**：起點的全套測試數與 lint 數沒有實測紀錄，第 1 輪審查後取消勾選，須在 `3acbfc74` 的內容上補量）
 - [ ] 1.2 （coordinator，沒有 E2E 執行時）在分支起點建立 preview，以 design D6 的腳本量 `/` 5 次，記下 FCP 與 LCP 中位數作為「改動前」
 
 ## 2. 首屏在 JavaScript 載入前可見
@@ -27,6 +27,7 @@
 - [x] 3.3 RED（**真紅燈** 1 個）：在 `components/guide/shared/Section.test.tsx` 新增 it「減少動態時段落以 CSS 固定於終點狀態」，寫法見 design D5，既有三個 it 與 mock 不動。預期 **1 failed／3 passed**，失敗原因為元素沒有兩個 `motion-reduce:` class（結果：RED 實際結果 1 failed／3 passed（缺 `motion-reduce:` class），`595dbf80`）
 - [x] 3.4 GREEN：依 design D2 修改 `components/guide/shared/Section.tsx`，只加兩個 class 與改寫註解。預期 4 passed；以檔頭的單檔指令執行 `components/guide` 整個目錄，全綠（結果：4 passed；`components/guide` 目錄 13 檔／33 測試全綠，`11fa5433`）
 - [x] 3.5 REFACTOR：無壞味道則註記 skipped（結果：skipped：無壞味道）
+- [x] 3.6 第 1 輪審查補上（**regression guard** 1 個，加入即綠，不是紅燈）：`components/guide/PartDivider.test.tsx` 新增 it「一般情況下章節分隔以 whileInView 淡入到終點且 viewport.once 為 true」，產品程式碼不動（結果：3 passed；`components/guide` 與 `app/globals` 共 15 檔／40 測試全綠）
 
 ## 4. 裝飾動畫與換發提示尊重減少動態
 
@@ -50,7 +51,7 @@ Depends on: §2、§3、§4
 
 - [ ] 7.1 （leader）repo root 執行 `pnpm -r exec tsc --noEmit`，exit 0
 - [ ] 7.2 （leader）取鎖執行 `pnpm lint`：0 errors，warnings 不多於 1.1
-- [ ] 7.3 （leader）取鎖執行 `pnpm test`：前端比基線 +3 檔／+9 個 it，後端與核心不變，全綠
+- [ ] 7.3 （leader）取鎖執行 `pnpm test`：前端比基線 +3 檔／+10 個 it，後端與核心不變，全綠
 - [ ] 7.4 （leader）執行 test-plan「指令驗收」第 1～3 列；`git diff --name-only` 只有 execution-plan 列出的檔案與本 change 文件
 - [ ] 7.5 （leader）取鎖、清 `.next` 後執行 `pnpm build`，exit 0；再確認預產 HTML：`nextjs-pickball/.next/server/app/zh-TW.html` 與 `en.html` 的 `style="opacity:0` 由 21 處減為 16 處，且 `h1` 不帶 `opacity:0`
 - [ ] 7.6 （leader）`DO_NOT_TRACK=1 openspec validate show-hero-before-hydration --strict` 為 valid，0 ERROR／0 WARNING

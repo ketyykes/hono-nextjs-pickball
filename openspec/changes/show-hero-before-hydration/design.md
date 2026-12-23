@@ -139,7 +139,8 @@ CSS 寫法沒有這個時間差：Tailwind 4.3.0 實際編譯結果為 `@media (
 **Choice**：`tests/e2e/i18n/guide.spec.ts` 的 `waitForHydratedHero` 改為：
 
 ```ts
-// h1 的進場位移由 motion 在 hydration 後才播放，播完 transform 為 none，用它確認頁面已 hydrate 且版面靜止；
+// h1 的進場位移由 motion 在 hydration 後才播放，播完 transform 為 none，用它確認頁面已 hydrate、h1 已回到原位；
+// 後面的副標、統計、CTA 依序延後進場，此時可能仍在位移，不可接著量垂直位置。
 // 不能用可見性或 opacity，伺服器輸出的首屏本來就可見
 async function waitForHydratedHero(page: Page): Promise<void> {
 	// gate 以多個 worker 同時打 dev server，首次編譯與 hydration 可能超過預設 5 秒
@@ -147,7 +148,7 @@ async function waitForHydratedHero(page: Page): Promise<void> {
 }
 ```
 
-**Rationale**：伺服器輸出為 `translateY(20px)`，計算值是矩陣；只有 hydration 後播完才是 `none`。語意與原本相同，改動前後的 Hero 都成立，可以先改。該檔兩個使用處都沒有啟用減少動態，條件不會提早成立。
+**Rationale**：伺服器輸出為 `translateY(20px)`，計算值是矩陣；只有 hydration 後播完才是 `none`。改動前後的 Hero 都成立，可以先改。條件只保證 h1 到位：五個項目以 `staggerChildren` 0.08 秒依序進場，後三項最晚約 0.24 秒後才停。三個呼叫處之後只讀文字、水平座標與目錄連結高度，不受影響；要量垂直位置時須改等最後一項（CTA 外層）。該檔三個呼叫處（兩個 test）都沒有啟用減少動態，條件不會提早成立。
 
 **Alternatives considered**：
 - 等 `history.state.__NA`（`view-transition-probe.ts` 的做法）：只代表 App Router 已 hydrate，不保證首屏位移播完，且依賴 Next.js 內部旗標。新 spec 的減少動態情境沒有位移可等，才用它。
@@ -156,7 +157,7 @@ async function waitForHydratedHero(page: Page): Promise<void> {
 
 **單元測試**（vitest，沿用 `tests/setup.ts` 的翻譯替身，匯入 `describe`／`it`／`expect`）：
 
-- `Hero.test.tsx`、`PartDivider.test.tsx`：以 `react-dom/server` 的 `renderToString` 取得 HTML，放進 `document.createElement("div")` 的 `innerHTML` 後查詢。不 mock motion，才測得到真正的伺服器輸出。Hero 的進場項目以 `[style*="translateY"]` 選取。
+- `Hero.test.tsx`、`PartDivider.test.tsx`：以 `react-dom/server` 的 `renderToString` 取得 HTML，放進 `document.createElement("div")` 的 `innerHTML` 後查詢。輸出由真正的 motion 產生，才測得到伺服器輸出；`PartDivider.test.tsx` 另在 `motion.div` 外包一層記錄 props，用來檢查捲入後的終點與 `viewport.once`。Hero 的進場項目以 `[style*="translateY"]` 選取。
 - `Section.test.tsx` 新增的 it 沿用該檔既有的 mock，以 `setReducedMotion(false)` 渲染（等同 hydration 的第一次 render），檢查 `#court` 的 `classList`。該檔 mock 了 motion，驗不到實際效果，由 E2E 補上。
 - `opacity:0` 的比對為 `/opacity:\s*0(?![.\d])/`，套用在各元素的 `style` 屬性，不比對整份 HTML（class 內有 `opacity-30`）。
 - `globals.reduced-motion.test.ts`：讀檔方式比照 `app/globals.print.test.ts`（`join(process.cwd(), "app", "globals.css")`）。先移除 `/* … */` 註解，再以大括號配對取出區塊：
@@ -279,3 +280,11 @@ const { chromium } = require(web + "/node_modules/@playwright/test");
 1. **向下箭頭在一般情況下偏左 14px（既有缺陷，未改）**：`-translate-x-1/2`（`translate` 屬性）與 `bounceDown` 內的 `translateX(-50%)`（`transform`）疊加，元素寬 28px，多移了一半。修法是刪掉 keyframe 內的 `translateX(-50%)`。不在 scope，也不阻擋本 change；是否另開 change 由 coordinator 決定。
 
 `Section` 的缺陷已納入本 change（D2），範圍比原 scope 多一個元件，開工前由 coordinator 確認（tasks 1.1）。若裁決不納入，須移除 tasks 3.3～3.4 與對應的 spec、測試，另開 change 並排在最前面，且 tasks 6.1 要註明 `Section` 是尚未修正的例外。
+
+## 審查處置
+
+### 第 1 輪（2026-12-23；WARNING 2／SUGGESTION 1）
+
+- **W1**（章節分隔的 `whileInView` 與 `once` 沒有測試）：成立，採 (a)。`PartDivider.test.tsx` 新增 it「一般情況下章節分隔以 whileInView 淡入到終點且 viewport.once 為 true」，加入即綠，標為 regression guard。做法是包一層真正的 `motion.div` 記錄 props，不整個替換成假元件，同檔的伺服器輸出測試才不會失效。不採 (b)：單元測試就能抓到，不必在五個瀏覽器多跑一個 test。
+- **W2**（task 1.1 已勾選，但基線未填）：成立。分支起點確為 `3acbfc74`，已填入 environment.md。查無起點的全套測試與 lint 實測紀錄，本輪也不得跑全套，因此取消勾選 1.1，由 leader 在起點補量；environment.md 另列前一次實測值作為參考，並註明不是起點的實測。
+- **S1**（`waitForHydratedHero` 的註解寫「版面靜止」）：成立，更正註解與 D4 同段文字。不改等 CTA：三個呼叫處都不量垂直位置，等 h1 已足夠。
