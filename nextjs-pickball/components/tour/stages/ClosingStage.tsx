@@ -8,7 +8,7 @@ import {
 	type MotionValue,
 } from "motion/react";
 import { useTranslations } from "next-intl";
-import { useRouter } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import { TourStage } from "@/components/tour/TourStage";
 import { useStageProgress } from "@/components/tour/shared/ScrollTimelineProvider";
 import { Button } from "@/components/ui/button";
@@ -87,6 +87,7 @@ function ConfettiPieceView({
 // 需要非預設旋轉軸心的元素（球拍繞握把）以 originX / originY 明確指定，
 // 避免 CSS transform 在 SVG 上預設以 bounding box 中心為 origin 造成的偏移（原版手臂脫臼的成因）。
 // 按鈕點擊以 nav-back transition type 觸發 view transition 反向過場並回到 /。
+// 返回按鈕旁並列測驗入口（nav-forward）：看完導覽的人可以直接接著測驗，不必先回首頁找。
 export function ClosingStage() {
 	const t = useTranslations("tour");
 	const ref = useRef<HTMLElement>(null);
@@ -275,12 +276,24 @@ export function ClosingStage() {
 								accent: (chunks) => <span className="text-lime-400">{chunks}</span>,
 							})}
 						</h2>
-						<Button
-							onClick={onBack}
-							className="h-auto min-h-9 max-w-full whitespace-normal bg-lime-400 text-slate-900 hover:bg-lime-300"
-						>
-							{t("backToGuide")}
-						</Button>
+						{/* 兩個入口橫向排列、放不下才換行，寬度足夠的視窗不增加高度 */}
+						<div className="flex flex-wrap items-center justify-center gap-3">
+							<Button
+								onClick={onBack}
+								className="h-auto min-h-9 max-w-full whitespace-normal bg-lime-400 text-slate-900 hover:bg-lime-300"
+							>
+								{t("backToGuide")}
+							</Button>
+							{/* 不用 outline 變體：它內建的 dark: 樣式在系統為深色模式時會蓋掉外框與透明底 */}
+							<Button
+								asChild
+								className="h-auto min-h-9 max-w-full whitespace-normal border border-lime-400 bg-transparent text-lime-400 hover:bg-lime-400/10 hover:text-lime-300"
+							>
+								<Link href="/quiz" transitionTypes={["nav-forward"]}>
+									{t("quizLink")}
+								</Link>
+							</Button>
+						</div>
 					</motion.div>
 				</div>
 			</div>

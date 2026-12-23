@@ -34,6 +34,7 @@ import {
 	writeLiveShareCache,
 } from "@/lib/live-board/share-cache";
 import { liveBoardUrl } from "@/lib/live-board/share-url";
+import { browserShareDeps, shareText } from "@/lib/share/share-text";
 import { resolveStorageMode } from "@/lib/sync/storage-mode";
 
 // 每分鐘更新一次剩餘時間；剩餘時間以分鐘為單位，更頻繁沒有意義
@@ -53,25 +54,33 @@ interface State {
 	view: View;
 	// 建立、重新產生或撤銷進行中：按鈕停用，避免連點送出重複請求
 	busy: boolean;
+	// 系統分享選單開啟中：只停用分享鈕
+	sharing: boolean;
 	copy: "idle" | "copied" | "failed";
 }
 
 type Action =
 	| { type: "view"; view: View }
 	| { type: "busy"; busy: boolean }
-	| { type: "copy"; copy: State["copy"] };
+	| { type: "copy"; copy: State["copy"] }
+	| { type: "shareStart" }
+	| { type: "shareEnd" };
 
-const INITIAL_STATE: State = { view: { kind: "loading" }, busy: false, copy: "idle" };
+const INITIAL_STATE: State = { view: { kind: "loading" }, busy: false, sharing: false, copy: "idle" };
 
 function reducer(state: State, action: Action): State {
 	switch (action.type) {
 		case "view":
 			// 換畫面一律結束進行中並清掉複製結果，舊連結的「已複製」不該留在新畫面
-			return { view: action.view, busy: false, copy: "idle" };
+			return { view: action.view, busy: false, sharing: false, copy: "idle" };
 		case "busy":
 			return { ...state, busy: action.busy };
 		case "copy":
 			return { ...state, copy: action.copy };
+		case "shareStart":
+			return { ...state, sharing: true, copy: "idle" };
+		case "shareEnd":
+			return { ...state, sharing: false };
 	}
 }
 
@@ -86,6 +95,7 @@ export function LiveShareSection() {
 	const userId = session.status === "ready" ? (session.user?.id ?? null) : null;
 	const linkInputId = useId();
 	const regenerateNoteId = useId();
+	const shareNoteId = useId();
 
 	const [open, setOpen] = useState(false);
 	const [state, dispatch] = useReducer(reducer, INITIAL_STATE);
@@ -223,6 +233,18 @@ export function LiveShareSection() {
 		}
 	}
 
+	async function shareLink(url: string) {
+		const seq = requestSeq.current;
+		// 分享進行中再按一次會讓 navigator.share 丟 InvalidStateError，所以暫時停用按鈕
+		dispatch({ type: "shareStart" });
+		const result = await shareText({ url }, browserShareDeps());
+		// 分享期間對話框已關閉或換成其他畫面
+		if (seq !== requestSeq.current) return;
+		dispatch({ type: "shareEnd" });
+		// 分享成功或取消時不動複製結果：分享期間使用者可能已按過「複製連結」
+		if (result === "copied" || result === "failed") dispatch({ type: "copy", copy: result });
+	}
+
 	const timeFormat = new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 	const { view, busy } = state;
 
@@ -273,6 +295,7 @@ export function LiveShareSection() {
 					view.token,
 				);
 				const remaining = remainingTime(view.expiresAt, now);
+				const canShare = browserShareDeps().share !== undefined;
 				return (
 					<div className="flex flex-col items-start gap-3">
 						<div className="flex w-full flex-col gap-1.5">
@@ -289,6 +312,21 @@ export function LiveShareSection() {
 								{state.copy === "copied" ? t("copied") : state.copy === "failed" ? t("copyFailed") : ""}
 							</p>
 						</div>
+						{canShare && (
+							<div className="flex flex-col items-start gap-1">
+								<Button
+									className="max-md:min-h-11"
+									disabled={busy || state.sharing}
+									aria-describedby={shareNoteId}
+									onClick={() => void shareLink(url)}
+								>
+									{t("share")}
+								</Button>
+								<p id={shareNoteId} className="text-sm text-muted-foreground">
+									{t("shareNote")}
+								</p>
+							</div>
+						)}
 						<LiveShareQr url={url} />
 						<p className="text-sm text-muted-foreground">
 							{t("expiresAt", {
@@ -354,12 +392,13 @@ export function LiveShareSection() {
 						{t("trigger")}
 					</Button>
 				</DialogTrigger>
-				<DialogContent>
+				<DialogContent className="flex max-h-[90dvh] flex-col">
 					<DialogHeader>
 						<DialogTitle>{t("title")}</DialogTitle>
 						<DialogDescription>{t("description")}</DialogDescription>
 					</DialogHeader>
-					{renderBody()}
+					{/* 捲動容器會裁掉超出邊界的內容，留 4px 給按鈕與輸入框的焦點外框；負邊界讓位置不變 */}
+					<div className="-m-1 min-h-0 flex-1 overflow-y-auto p-1">{renderBody()}</div>
 				</DialogContent>
 			</Dialog>
 		</div>

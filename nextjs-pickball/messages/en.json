@@ -216,7 +216,8 @@
     "kevlarDesc": "Extremely strong, a top pick for advanced players",
     "closingLabel": "Ready to get started?",
     "closingTitle": "Ready to <accent>get started?</accent>",
-    "backToGuide": "Back to the full guide"
+    "backToGuide": "Back to the full guide",
+    "quizLink": "Quiz yourself"
   },
   "home": {
     "heroBadge": "The Complete Beginner's Guide",
@@ -351,7 +352,10 @@
       "bounceTitle": "Let the first two shots bounce",
       "bounceText": "The Two-Bounce Rule takes away the serving side's head start",
       "kitchenTitle": "No volleys in the Kitchen",
-      "kitchenText": "You can step in, but you can't hit the ball out of the air there"
+      "kitchenText": "You can step in, but you can't hit the ball out of the air there",
+      "quizLink": "Take the rules quiz",
+      "scoreboardLink": "Open scoreboard",
+      "matchmakerLink": "Arrange matches"
     }
   },
   "quiz": {
@@ -377,6 +381,7 @@
       "encouragementMedium": "Nice work! A few more tries and you'll have the rules down",
       "encouragementLow": "Keep at it. Go back and read the guide again!",
       "retry": "Try again",
+      "openScoreboard": "Open scoreboard",
       "backToGuide": "Back to the guide",
       "reviewHeading": "Questions you missed",
       "yourAnswerLabel": "Your answer: ",
@@ -581,6 +586,8 @@
       "copy": "Copy link",
       "copied": "Copied",
       "copyFailed": "Couldn't copy. Press and hold the link to copy it.",
+      "share": "Share",
+      "shareNote": "Anyone with the link can view the board without signing in. Send it only to your players.",
       "qrLabel": "QR code for the board link",
       "expiresAt": "Valid until {time} (about {hours} h {minutes} min left)",
       "hiddenLink": "A link is active until {time}. It's only shown in the tab that created it. To show it here, generate a new one (the old link will stop working).",
@@ -873,6 +880,7 @@
     "updatedAt": "Updated at {time}",
     "retrying": "Can't refresh right now. Retrying automatically.",
     "unavailableTitle": "This board link isn't available",
-    "unavailableBody": "The link may have expired, the host may have stopped sharing, or the address may be incomplete. Ask the host for a new link."
+    "unavailableBody": "The link may have expired, the host may have stopped sharing, or the address may be incomplete. Ask the host for a new link.",
+    "hostOwn": "Arrange matches for my session"
   }
 }

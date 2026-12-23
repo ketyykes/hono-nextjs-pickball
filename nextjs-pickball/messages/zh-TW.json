@@ -216,7 +216,8 @@
     "kevlarDesc": "強度極高、進階首選",
     "closingLabel": "準備好開始了嗎？",
     "closingTitle": "準備好<accent>開始了嗎？</accent>",
-    "backToGuide": "回到完整指南"
+    "backToGuide": "回到完整指南",
+    "quizLink": "測驗看看學會多少"
   },
   "home": {
     "heroBadge": "完全入門指南",
@@ -351,7 +352,10 @@
       "bounceTitle": "前兩拍必須落地",
       "bounceText": "雙彈跳規則消除發球搶攻優勢",
       "kitchenTitle": "廚房裡不能截擊",
-      "kitchenText": "可以進去，但不能在裡面凌空打球"
+      "kitchenText": "可以進去，但不能在裡面凌空打球",
+      "quizLink": "做規則測驗",
+      "scoreboardLink": "開計分板",
+      "matchmakerLink": "安排球聚對戰"
     }
   },
   "quiz": {
@@ -377,6 +381,7 @@
       "encouragementMedium": "不錯！再練習幾次就能完全掌握規則",
       "encouragementLow": "繼續加油，回去再讀一次指南吧！",
       "retry": "再試一次",
+      "openScoreboard": "開計分板打一場",
       "backToGuide": "回到指南",
       "reviewHeading": "答錯的題目",
       "yourAnswerLabel": "你的答案：",
@@ -581,6 +586,8 @@
       "copy": "複製連結",
       "copied": "已複製",
       "copyFailed": "無法複製，請長按連結自行複製",
+      "share": "分享",
+      "shareNote": "拿到連結的人不需登入就能看到看板，請只傳給參加的球友。",
       "qrLabel": "看板連結的 QR code",
       "expiresAt": "有效至 {time}（約剩 {hours} 小時 {minutes} 分）",
       "hiddenLink": "已有分享連結，有效至 {time}。連結只顯示在建立它的分頁；要在這裡顯示，請重新產生（舊連結會失效）。",
@@ -873,6 +880,7 @@
     "updatedAt": "更新於 {time}",
     "retrying": "暫時無法更新，稍後自動重試",
     "unavailableTitle": "這個看板連結無法使用",
-    "unavailableBody": "連結可能已過期、主持人已停止分享，或網址不完整。請向主持人索取新的連結。"
+    "unavailableBody": "連結可能已過期、主持人已停止分享，或網址不完整。請向主持人索取新的連結。",
+    "hostOwn": "我也要安排球聚對戰"
   }
 }
