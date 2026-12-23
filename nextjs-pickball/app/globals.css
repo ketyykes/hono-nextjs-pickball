@@ -105,6 +105,13 @@
     font-family: var(--font-noto-sans-tc), "Noto Sans TC", sans-serif;
   }
 
+  /* 避免標題最後一行只剩一兩個字 */
+  h1,
+  h2,
+  h3 {
+    @apply text-balance;
+  }
+
   /* Tailwind v4 移除 button 預設 cursor: pointer；補回小手游標。 */
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]):not(:disabled) {
@@ -143,10 +150,10 @@
 @keyframes bounceDown {
   0%,
   100% {
-    transform: translateX(-50%) translateY(0);
+    transform: translateY(0);
   }
   50% {
-    transform: translateX(-50%) translateY(10px);
+    transform: translateY(10px);
   }
 }
 

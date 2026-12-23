@@ -50,12 +50,12 @@ export function Hero() {
 			</div>
 
 			{/* nav 偏移層：浮球與主內容掛在這層，padding-top 讓可用區從 nav 底部開始 */}
-			<div className="relative flex min-h-screen flex-col items-center justify-center pt-[calc(var(--site-nav-h)+var(--toc-bar-h))]">
+			<div className="relative flex min-h-screen flex-col items-center justify-center pt-[calc(var(--site-nav-h)+var(--toc-bar-h))] pb-20">
 				{/* 浮球：absolute child 的 top% 不受偏移層 pt 影響，需明確把 nav 高度加到 top calc 內，
 				    確保矮視窗下不會被 SiteNavbar + TocBar (合計 112px) 蓋到 */}
 				<div
 					aria-hidden
-					className="absolute top-[calc(var(--site-nav-h)+var(--toc-bar-h)+15%)] right-[12%] h-[60px] w-[60px] animate-float-ball rounded-full bg-lime-400 shadow-[0_0_60px_rgba(163,230,53,0.4)] max-md:top-[calc(var(--site-nav-h)+var(--toc-bar-h)+10%)] max-md:right-[8%] max-md:h-10 max-md:w-10"
+					className="absolute top-[calc(var(--site-nav-h)+var(--toc-bar-h)+15%)] right-[12%] h-[60px] w-[60px] animate-float-ball rounded-full bg-lime-400 shadow-[0_0_60px_rgba(163,230,53,0.4)] max-md:top-[calc(var(--site-nav-h)+var(--toc-bar-h)+10%)] max-md:right-[8%] max-md:h-10 max-md:w-10 max-[375px]:hidden"
 				>
 					<div className="absolute inset-2 rounded-full border-2 border-dashed border-black/15" />
 				</div>
@@ -112,8 +112,8 @@ export function Hero() {
 				</motion.div>
 			</div>
 
-			{/* scroll indicator：維持在 section 層級，bottom-8 相對 section。
-			    矮視窗下會與 CTA 重疊，純裝飾不得攔截點擊 */}
+			{/* scroll indicator：維持在 section 層級，bottom-8 相對 section；內容層的 pb-20 為它保留空間。
+			    純裝飾，字級放大時仍可能碰到 CTA，不得攔截點擊 */}
 			<div
 				aria-hidden
 				className="pointer-events-none absolute bottom-8 left-1/2 z-[2] -translate-x-1/2 animate-bounce-down"
