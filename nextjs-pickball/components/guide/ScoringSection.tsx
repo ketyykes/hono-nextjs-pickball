@@ -1,4 +1,5 @@
 import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { HighlightBox } from "./shared/HighlightBox";
 import { strong } from "./shared/rich-text";
 import { Section } from "./shared/Section";
@@ -20,6 +21,16 @@ export function ScoringSection() {
 				<p>{t.rich("scoring.calloutSingles", { strong })}</p>
 				<p>{t("scoring.calloutRule")}</p>
 			</HighlightBox>
+
+			<p data-print="hide">
+				<Link
+					href="/quiz/score-call"
+					transitionTypes={["nav-forward"]}
+					className="inline-flex min-h-11 items-center font-semibold text-foreground underline underline-offset-4"
+				>
+					{t("scoring.drillLink")}
+				</Link>
+			</p>
 
 			<p>{t.rich("scoring.p2", { strong })}</p>
 

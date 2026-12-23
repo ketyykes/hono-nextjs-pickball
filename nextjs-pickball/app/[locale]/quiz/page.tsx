@@ -49,6 +49,13 @@ export default async function QuizPage({ params }: QuizPageProps) {
 					>
 						{t("type.entryLink")}
 					</Link>
+					<Link
+						href="/quiz/score-call"
+						transitionTypes={["nav-forward"]}
+						className="mt-2 block w-fit text-sm font-medium underline underline-offset-4"
+					>
+						{t("scoreCall.entryLink")}
+					</Link>
 				</div>
 				<NextIntlClientProvider messages={pickMessages(messages, CLIENT_NAMESPACES.quiz)}>
 					<QuizClient questionBank={getQuestionBank(locale)} />
