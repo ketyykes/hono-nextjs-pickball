@@ -25,10 +25,10 @@ Depends on: §2
 ## 4. 驗收、合併與封存（coordinator）
 Depends on: §3
 
-- [ ] 4.1 tsc、lint、單元、build（指令）：`~/pickball-e2e-resume/accept.sh fix-rotation-footer-link-crash offline`；可與下一個 change 一起以最末分支執行
-- [ ] 4.2 validate（指令）：`DO_NOT_TRACK=1 openspec validate fix-rotation-footer-link-crash --strict` 0 ERROR
-- [ ] 4.3 範圍（指令）：與起點的 diff 恰為 proposal Impact 的檔案與本 change 文件
-- [ ] 4.4 E2E gate：`~/pickball-e2e-resume/gate-copy.sh`；可與下一個 change 一起以最末分支執行
-- [ ] 4.5 目視：輪轉表頁尾按鈕與修改前相同
-- [ ] 4.6 合併進 `pre-develop`：`~/pickball-e2e-resume/land.sh`；不 push
-- [ ] 4.7 封存檢查：`openspec validate --specs --strict` 0 ERROR；沒有重複標題；再執行 `land.sh --finish`
+- [x] 4.1 tsc、lint、單元、build（指令）：`~/pickball-e2e-resume/accept.sh fix-rotation-footer-link-crash offline`；可與下一個 change 一起以最末分支執行（結果：以最末分支執行：前端 407 檔 2162、後端 34／271、核心 17／53，tsc、lint 0 errors，離線 build 通過；＋1 檔＋1 it）
+- [x] 4.2 validate（指令）：`DO_NOT_TRACK=1 openspec validate fix-rotation-footer-link-crash --strict` 0 ERROR（結果：valid）
+- [x] 4.3 範圍（指令）：與起點的 diff 恰為 proposal Impact 的檔案與本 change 文件（結果：相符）
+- [x] 4.4 E2E gate：`~/pickball-e2e-resume/gate-copy.sh`；可與下一個 change 一起以最末分支執行（結果：以最末分支 add-tournament-schedules（e9dd7290）執行：1417 個中 1375 passed、42 skipped、0 failed、0 flaky）
+- [x] 4.5 目視：輪轉表頁尾按鈕與修改前相同（結果：與修改前相同；正式建置 120 次載入皆正常）
+- [x] 4.6 合併進 `pre-develop`：`~/pickball-e2e-resume/land.sh`；不 push（結果：已合併，未 push）
+- [x] 4.7 封存檢查：`openspec validate --specs --strict` 0 ERROR；沒有重複標題；再執行 `land.sh --finish`（結果：0 ERROR、沒有重複標題）
