@@ -2,8 +2,9 @@
 "use client";
 
 import { useEffect, useMemo, useReducer, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
+import { absoluteUrlFor } from "@/i18n/seo";
 import { EmptyStage } from "@/components/matchmaker/EmptyStage";
 import { ExportActions } from "@/components/matchmaker/ExportActions";
 import { LiveShareSection } from "@/components/matchmaker/LiveShareSection";
@@ -21,7 +22,9 @@ import type { RoundStoreMessageKey } from "@/lib/matchmaker/round-store-failure"
 import { isContentBlocked } from "@/lib/sync/sync-status";
 import type { DataStatus } from "@/lib/sync/sync-status";
 import { createExportSceneText } from "@/components/matchmaker/export-scene-text";
+import { createRoundTextLabels } from "@/components/matchmaker/round-text-labels";
 import { buildExportScene } from "@/lib/matchmaker/export-scene";
+import { buildRoundText } from "@/lib/matchmaker/round-text";
 import type { ExportScene } from "@/lib/matchmaker/export-scene";
 import { jpgExportFileName } from "@/lib/matchmaker/export-filename";
 import { resolveRoundSettings } from "@/lib/matchmaker/round-settings";
@@ -32,7 +35,7 @@ import { canStartNewSession } from "@pickball/core/matchmaker/rest-baseline";
 import { readMatchSlots, clearMatchSlots } from "@/lib/scoreboard/match-slots";
 import type { MatchSlots } from "@/lib/scoreboard/match-slots";
 
-// round 為 null 時 ExportActions 的兩顆按鈕皆為 disabled（見該元件 hasNoRound 判定），
+// round 為 null 時 ExportActions 的三顆按鈕皆為 disabled（見該元件 hasNoRound 判定），
 // 此時 fileName prop 不會被實際使用到；仍給一個型別合法的常數值，而非空字串或 undefined，
 // 避免這個「反正用不到」的角落被誤讀成尚未處理。
 // 值刻意取不含品牌前綴的中性字串（Minor-5）：舊值 "matchmaker-round-export.jpg" 手寫重複了
@@ -70,6 +73,7 @@ export default function MatchmakerPage() {
 	const tPage = useTranslations("matchStage.page");
 	const tRoundStore = useTranslations("roundStore");
 	const tExport = useTranslations("matchmakerExport");
+	const locale = useLocale();
 	const {
 		players,
 		updatePlayer,
@@ -216,6 +220,14 @@ export default function MatchmakerPage() {
 		() => (round === null ? null : buildExportScene(round, players, exportSceneText)),
 		[round, players, exportSceneText],
 	);
+	// 分享文字在 render 時就組好：按下後要立刻叫出系統分享，不能先等待。
+	const roundText = useMemo(
+		() =>
+			round === null
+				? null
+				: buildRoundText(round, players, absoluteUrlFor(locale, "/matchmaker"), createRoundTextLabels(tExport)),
+		[round, players, locale, tExport],
+	);
 
 	// 開新球聚會讓回合變成 null，而設定區的對戰方式與場地數在沒有回合時只剩 draft 可用，
 	// 所以要先把目前生效的設定存成草稿，之後才會沿用原本回合的設定而不是退回預設值。
@@ -276,7 +288,12 @@ export default function MatchmakerPage() {
 			    ExportActions 本身不接受 className／data 屬性，故以包裝 div 承載
 			    data-print="hide"，而非改動 ExportActions.tsx。 */}
 			<div data-print="hide">
-				<ExportActions scene={exportScene} fileName={exportFileName} exportJpg={downloadSceneAsJpeg} />
+				<ExportActions
+					scene={exportScene}
+					fileName={exportFileName}
+					exportJpg={downloadSceneAsJpeg}
+					roundText={roundText}
+				/>
 			</div>
 
 			{/* 分享即時看板只在雲端模式渲染（訪客、auth 停用與儲存模式未定時回傳 null，DOM 不變），

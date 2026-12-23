@@ -4,6 +4,7 @@ import type { Download, Locator, Page } from "@playwright/test";
 import { createTranslator } from "next-intl";
 
 import { HISTORY_STORAGE_KEY, ROSTER_STORAGE_KEY } from "@/lib/matchmaker/storage-keys";
+import { SITE_ORIGIN } from "@/lib/site-origin";
 import en from "@/messages/en.json";
 import { CJK_PATTERN } from "@/tests/cjk";
 import { ROSTER_CSV_HEADERS } from "@/tests/zh-text/csv-vocabulary";
@@ -350,14 +351,19 @@ test.describe("英文語系的資料工具頁", () => {
 		await page.getByRole("button", { name: en.matchStage.controls.generate, exact: true }).click();
 		const exportJpgButton = page.getByRole("button", { name: en.matchmakerExport.exportJpg, exact: true });
 		await expect(exportJpgButton).toBeEnabled();
-		// ExportActions 的按鈕列是兩顆按鈕的共同父層（flex flex-wrap）
+		// ExportActions 的按鈕列是三顆按鈕的共同父層（flex flex-wrap）
 		const exportRow = exportJpgButton.locator("..");
 		await expect(exportRow.getByRole("button", { name: en.matchmakerExport.print, exact: true })).toBeVisible();
+		await expect(exportRow.getByRole("button", { name: en.matchmakerExport.shareText, exact: true })).toBeVisible();
 
 		for (const width of NARROW_WIDTHS) {
 			await page.setViewportSize({ width, height: 800 });
 			await expectNoHorizontalScroll(page, `${width}px 對戰頁`);
 			expect(await findOverflowingControls(exportRow), `${width}px 匯出按鈕列溢出的控制項`).toEqual([]);
+			for (const button of await exportRow.getByRole("button").all()) {
+				const box = await button.boundingBox();
+				expect(box?.height ?? 0, `${width}px「${await button.innerText()}」的觸控高度`).toBeGreaterThanOrEqual(44);
+			}
 		}
 	});
 });
@@ -458,6 +464,32 @@ test.describe("英文語系的匯出圖與列印版", () => {
 		await expect(sheet).toBeVisible();
 		await expect(sheet.getByText(tLabels("court", { number: 1 }), { exact: true })).toBeVisible();
 		await expect(sheet.getByText(tLabels("team.teamA"), { exact: true }).first()).toBeVisible();
+	});
+
+	test("英文語系分享的對戰文字為英文且附英文頁網址", async ({ page }) => {
+		await seedRoster(page);
+		await page.addInitScript(() => {
+			const texts: string[] = [];
+			(window as unknown as { __sharedTexts: string[] }).__sharedTexts = texts;
+			Object.defineProperty(Navigator.prototype, "share", {
+				configurable: true,
+				value: async (data: ShareData) => {
+					texts.push(data.text ?? "");
+				},
+			});
+		});
+		await page.goto("/en/matchmaker");
+		await page.getByRole("button", { name: en.matchStage.controls.generate, exact: true }).click();
+
+		await page.getByRole("button", { name: en.matchmakerExport.shareText, exact: true }).click();
+
+		const readTexts = () =>
+			page.evaluate(() => (window as unknown as { __sharedTexts: string[] }).__sharedTexts);
+		await expect.poll(async () => (await readTexts()).length).toBe(1);
+		const [text] = await readTexts();
+		expect(text.split("\n")[0]).toBe(tScene("title", { round: 1, format: "singles" }));
+		expect(text).not.toMatch(CJK_PATTERN);
+		expect(text.endsWith(`${SITE_ORIGIN}/en/matchmaker`)).toBe(true);
 	});
 });
 

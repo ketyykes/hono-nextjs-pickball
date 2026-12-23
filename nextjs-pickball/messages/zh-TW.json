@@ -1022,6 +1022,17 @@
     "print": "列印 PDF",
     "noRound": "需先產生本輪對戰才能匯出。",
     "printBlocked": "目前無法開啟列印，請確認瀏覽器已允許本頁開啟彈出視窗權限後再試一次，或改用瀏覽器選單的列印功能（Ctrl／Cmd + P）。",
+    "shareText": "分享對戰文字",
+    "shareCopied": "已複製，可以貼到聊天群組",
+    "shareFailed": "無法分享，也無法複製，請改用「匯出 JPG」。",
+    "roundText": {
+      "court": "場地 {number}：{teamA} 對 {teamB}",
+      "courtWithScore": "場地 {number}：{teamA} 對 {teamB}（{a} : {b}）",
+      "resting": "休息：{names}",
+      "link": "免登入排對戰：{url}",
+      "partnerSeparator": "／",
+      "nameSeparator": "、"
+    },
     "scene": {
       "appName": "匹克球對戰分配機",
       "title": "匹克球對戰分配機　第 {round} 輪　{format, select, singles {單打} other {雙打}}",

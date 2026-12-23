@@ -45,7 +45,7 @@
   - 新增 `lib/quiz/player-type.ts`、`components/quiz/PlayerTypeQuiz.tsx`、`components/quiz/PlayerTypeActions.tsx`、`app/[locale]/quiz/type/page.tsx`、`app/[locale]/quiz/type/[slug]/page.tsx`
   - 修改 `app/[locale]/quiz/page.tsx`、`i18n/page-metadata.ts`、`i18n/seo.ts`、`messages/zh-TW.json`、`messages/en.json`
 - **測試**
-  - 新增單元測試 6 檔、20 個 it；新增 E2E 2 檔
+  - 新增單元測試 6 檔、22 個 it（含審查後 2 個）；新增 E2E 2 檔
   - 修改既有測試的清單與範圍見 design「授權修改的既有測試」
 - **文件**：`nextjs-pickball/CLAUDE.md` 補一條；封存時追加術語表，含「Kitchen 全稱規則」的例外。
 - **不動**：題庫、每日挑戰、後端、核心套件、資料庫、部署設定、`package.json`。
