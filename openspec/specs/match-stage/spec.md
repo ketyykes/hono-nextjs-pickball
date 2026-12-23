@@ -268,8 +268,11 @@ TDD。
 
 空白狀態 MUST 提供操作入口，且入口內容依名單狀態分流：
 - 已有可出場參賽者時 MUST 提供「建立第一輪」，按下即等同「產生本輪對戰」。
-- 名單為空（或全員暫停出場）時 MUST 提供導向 `/matchmaker/players` 的「加入參賽者」入口，
+- 名單為空（或全員暫停出場）時 MUST 以「貼上接龍點名」為主要動作（見 `player-roster`「對戰頁的接龍點名入口」），
+  並保留導向 `/matchmaker/players` 的「加入參賽者」為次要入口，
   SHALL NOT 只給一顆按不動的「建立第一輪」——那會讓使用者停在死路上。
+
+手機斷點下，空白狀態各入口的觸控高度 MUST 不小於 44px。
 
 #### Scenario: 有參賽者但尚無回合
 
@@ -285,14 +288,33 @@ TDD。
 - **THEN** 空白狀態提供「加入參賽者」入口，點擊後導向 `/matchmaker/players`
 - **驗收**：`nextjs-pickball/tests/e2e/specs/match-stage.spec.ts`，test 名稱「名單為空時空白狀態提供前往參賽者名單的入口」
 
+#### Scenario: 名單為空時以貼上接龍為主要動作
+
+- **GIVEN** 名單為空、尚無回合
+- **WHEN** 渲染空白球場
+- **THEN** 依序提供主要樣式的「貼上接龍點名」按鈕與次要樣式的「加入參賽者」連結，說明文字告知可貼上接龍；沒有「建立第一輪」
+- **驗收**：`nextjs-pickball/components/matchmaker/EmptyStage.test.tsx`，it 名稱「名單為空時以貼上接龍點名為主要動作並保留加入參賽者連結」
+
+#### Scenario: 全員暫停出場時同樣可貼上接龍
+
+- **GIVEN** 名單有 2 位參賽者，皆為暫停出場
+- **WHEN** 渲染空白球場，開啟「貼上接龍點名」並貼上其中一位的名字後預覽
+- **THEN** 同時提供「加入參賽者」連結；預覽把該位標示為恢復出場
+- **驗收**：`nextjs-pickball/components/matchmaker/EmptyStage.test.tsx`，it 名稱「全員暫停出場時同樣提供貼上接龍點名並可恢復出場」
+
+#### Scenario: 有可出場者時只有建立第一輪
+
+- **GIVEN** 名單有可出場參賽者、尚無回合
+- **WHEN** 渲染空白球場
+- **THEN** 只提供「建立第一輪」，沒有「貼上接龍點名」與「加入參賽者」
+- **驗收**：`nextjs-pickball/components/matchmaker/EmptyStage.test.tsx`，it 名稱「有可出場參賽者時只提供建立第一輪」
+
 #### Scenario: 空白狀態不顯示假資料
 
 - **GIVEN** 名單為空、無任何本機資料
 - **WHEN** 開啟 `/matchmaker`
 - **THEN** 畫面上不存在任何球員色塊、比分欄位或場地區塊
 - **驗收**：`nextjs-pickball/tests/e2e/specs/match-stage.spec.ts`，test 名稱「空白狀態不顯示任何球員色塊或比分欄位」
-
----
 
 ### Requirement: 手動輸入比分與送出
 
@@ -941,7 +963,7 @@ MUST 有文字隊伍標籤（例如「第一隊」／「第二隊」），球員
 
 ### Requirement: 對戰頁與區段導覽依語系呈現
 
-matchmaker 區段導覽（`MatchmakerTabs`）的 `aria-label` 與五個分頁名稱、對戰頁的標題與說明、空白球場（`EmptyStage`）與本輪無場次（`EmptyMatches`）的標題、說明、按鈕與連結文字 SHALL 取自翻譯檔（`matchmakerNav`、`matchStage`）：`/en` 顯示英文，`/` 與變更前逐字相同。分頁的 `href` 與 active 判定不變；`lib/matchmaker/section-nav.ts` 回傳 `labelKey`，由元件翻譯（見 `i18n`「對戰分配區段的邏輯模組只回傳翻譯 key」）。
+matchmaker 區段導覽（`MatchmakerTabs`）的 `aria-label` 與五個分頁名稱、對戰頁的標題與說明、空白球場（`EmptyStage`）與本輪無場次（`EmptyMatches`）的標題、說明、按鈕與連結文字 SHALL 取自翻譯檔（`matchmakerNav`、`matchStage`，空白球場的「貼上接龍點名」取自 `players.rollCall`）：`/en` 顯示英文，`/` 顯示中文。分頁的 `href` 與 active 判定不變；`lib/matchmaker/section-nav.ts` 回傳 `labelKey`，由元件翻譯（見 `i18n`「對戰分配區段的邏輯模組只回傳翻譯 key」）。
 
 #### Scenario: 英文語系的區段導覽
 
@@ -962,6 +984,13 @@ matchmaker 區段導覽（`MatchmakerTabs`）的 `aria-label` 與五個分頁名
 - **WHEN** 開啟 `/en/matchmaker`
 - **THEN** 頁面標題與說明、區段導覽、空白球場的標題與說明、「加入參賽者」連結皆為 `en.json` 的值；這些區塊的文字不含中日韓字元
 - **驗收**：`nextjs-pickball/tests/e2e/i18n/matchmaker-play.spec.ts`，test 名稱「英文對戰頁的標題、區段導覽與空白球場為英文」（E2E 驗收，合併前 gate）
+
+#### Scenario: 英文語系的空白球場入口
+
+- **GIVEN** 測試語系為 `en`，名單為空
+- **WHEN** 渲染 `EmptyStage`
+- **THEN** 說明、「貼上接龍點名」按鈕與「加入參賽者」連結皆為 `en.json` 的值，整個區塊不含中日韓字元
+- **驗收**：`nextjs-pickball/components/matchmaker/EmptyStage.en.test.tsx`，it 名稱「英文語系的空白球場以英文提供貼上接龍與加入參賽者」
 
 ### Requirement: 本輪設定控制項依語系呈現
 
