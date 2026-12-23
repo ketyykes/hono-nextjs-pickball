@@ -63,33 +63,46 @@
 
 ### Requirement: keyframes 與對應 utility 寫在 nextjs-pickball/app/globals.css
 
-系統 SHALL 在 `nextjs-pickball/app/globals.css` 只定義**實際被使用**的 `@keyframes` 與對應 `animate-*` utility class，SHALL NOT 保留零使用的動畫定義。
+系統 SHALL 在 `nextjs-pickball/app/globals.css` 只定義**實際被使用**的 `@keyframes` 與對應 `animate-*` utility class，SHALL NOT 保留零使用的定義。
 
-Hero 浮球 SHALL 套用 `animate-float-ball`（`@keyframes floatBall`）；scroll indicator SHALL 套用 `animate-bounce-down`（`@keyframes bounceDown`）；scoreboard 得分回饋 SHALL 套用 `animate-rally-feedback`（`@keyframes rallyFeedback`）。
+Hero 浮球 SHALL 套用 `animate-float-ball`（`floatBall`）；scroll indicator SHALL 套用 `animate-bounce-down`（`bounceDown`）；scoreboard 換發提示 SHALL 套用 `animate-rally-feedback`（`rallyFeedback`）。
 
-Hero 的 badge / 標題 / 統計區進場 SHALL 由 motion 的 `staggerChildren` 提供，SHALL NOT 使用 CSS keyframe（避免同一效果存在兩套機制）。section 內容的捲入淡入 SHALL 由 `motion` 的 `whileInView` 提供，見「section 捲入視窗時以 motion whileInView 淡入」Requirement。
+啟用 `prefers-reduced-motion: reduce` 時，前兩者 SHALL 停止；換發提示見 `scoreboard`「視覺回饋 Toast」。
+
+Hero 進場 SHALL 由 motion 的 `staggerChildren` 提供，SHALL NOT 使用 CSS keyframe（避免同一效果存在兩套機制）；section 捲入淡入亦由 motion 負責。
 
 #### Scenario: Hero 浮球持續上下漂浮
 
-- **GIVEN** 使用者開啟頁面
+- **GIVEN** 使用者未啟用減少動態並開啟頁面
 - **WHEN** Hero 渲染完成
 - **THEN** 浮球元素的 computed style 含有名稱為 `floatBall`（或對應 utility class `animate-float-ball`）的動畫且 `iteration-count` 為 `infinite`
+- **驗收**：`nextjs-pickball/app/globals.reduced-motion.test.ts`，it 名稱「未啟用減少動態時三個動畫維持原設定」
 
 #### Scenario: scroll indicator 持續上下跳動
 
-- **GIVEN** 使用者停留於 Hero 且尚未捲動
+- **GIVEN** 使用者未啟用減少動態，停留於 Hero 且尚未捲動
 - **WHEN** 渲染 scroll indicator
 - **THEN** scroll indicator 元素套用 `animate-bounce-down`（對應 `@keyframes bounceDown`）且 `iteration-count` 為 `infinite`
+- **驗收**：`nextjs-pickball/app/globals.reduced-motion.test.ts`，it 名稱「未啟用減少動態時三個動畫維持原設定」
 
 #### Scenario: 不存在零使用的動畫定義
 
 - **WHEN** 對 `nextjs-pickball/app/globals.css` 定義的每個 `animate-*` utility，於 `nextjs-pickball/app/**` 與 `nextjs-pickball/components/**` 搜尋其使用處
 - **THEN** 每個 utility 至少有一處使用；`animate-fade-in`、`animate-slide-up`、`animate-scale-in` 已連同其 `@keyframes` 一併移除
+- **驗收**：指令驗收（test-plan「指令驗收」第 1 列）
 
 #### Scenario: 不存在 fadeUp 動畫
 
 - **WHEN** 於 `nextjs-pickball/app/globals.css` 搜尋 `fadeUp` 或 `animate-fade-up`
 - **THEN** 零命中 —— Hero 進場改由 motion `staggerChildren` 提供（`nextjs-pickball/components/guide/Hero.tsx`），不再需要 CSS 版本
+- **驗收**：指令驗收（test-plan「指令驗收」第 2 列）
+
+#### Scenario: 減少動態時浮球與向下箭頭停止動畫
+
+- **GIVEN** 使用者啟用 `prefers-reduced-motion: reduce`
+- **WHEN** 檢查 `nextjs-pickball/app/globals.css` 的減少動態區塊
+- **THEN** `.animate-float-ball` 與 `.animate-bounce-down` 的 `animation` 為 `none`
+- **驗收**：`nextjs-pickball/app/globals.reduced-motion.test.ts`，it 名稱「減少動態時浮球與向下箭頭停止動畫」
 
 ### Requirement: 互動行為由三支 hooks 提供且各有 smoke test
 
@@ -232,7 +245,7 @@ section 的捲入淡入不再由 hook 提供，改由 motion `whileInView` 負�
 
 `nextjs-pickball/components/guide/shared/Section.tsx` SHALL 以 motion 的 `whileInView` 提供捲入淡入效果，且 `viewport.once` MUST 為 `true`（同一 section 只播放一次）。
 
-當使用者偏好 `prefers-reduced-motion: reduce` 時，Section SHALL NOT 套用位移動畫，MUST 直接以終點狀態渲染。此降級 MUST 由 `nextjs-pickball/hooks/useReducedMotion` 判定，SHALL NOT 依賴 `app/globals.css` 的 `@media (prefers-reduced-motion: reduce)` —— 該 media query 只作用於 `::view-transition-*`，管不到 motion 產生的 inline transform。
+啟用 `prefers-reduced-motion: reduce` 時，Section SHALL 自第一次繪製起以終點狀態顯示（不透明、無位移），不論是否已捲入視窗、是否已 hydrate。此降級 MUST 以 CSS media query 覆寫 motion 的行內樣式，SHALL NOT 只靠 `useReducedMotion` 切換 `initial`（理由同「章節分隔捲入淡入並在減少動態時直接顯示」）；該 hook 只用來省去 client 端掛載時的動畫。
 
 本 Requirement 取代先前由 `useFadeInOnView` hook 提供的等效行為；該 hook 已於 commit `17ce6c6` 移除。
 
@@ -246,9 +259,23 @@ section 的捲入淡入不再由 hook 提供，改由 motion `whileInView` 負�
 #### Scenario: reduced motion 下不套用位移
 
 - **GIVEN** 使用者系統偏好為 `prefers-reduced-motion: reduce`
-- **WHEN** 渲染 `Section`
+- **WHEN** 於 client 端掛載 `Section`（`useReducedMotion` 回傳 true）
 - **THEN** 不套用 `initial` 的位移狀態，內容直接以終點狀態顯示
 - **驗收**：`nextjs-pickball/components/guide/shared/Section.test.tsx`，it 名稱「prefers-reduced-motion 啟用時不套用 initial 位移」
+
+#### Scenario: hydration 的第一次 render 已帶有減少動態的降級
+
+- **GIVEN** `useReducedMotion` 回傳 false（伺服器端與 hydration 第一次 render 的固定值）
+- **WHEN** 渲染 `Section`
+- **THEN** 元素帶有減少動態時不透明且無位移的 class（`motion-reduce:opacity-100!` 與 `motion-reduce:transform-none!`）
+- **驗收**：`nextjs-pickball/components/guide/shared/Section.test.tsx`，it 名稱「減少動態時段落以 CSS 固定於終點狀態」
+
+#### Scenario: 減少動態時指南段落不捲動也看得到
+
+- **GIVEN** 瀏覽器啟用 `prefers-reduced-motion: reduce`，分別在關閉與啟用 JavaScript 下
+- **WHEN** 使用者開啟 `/` 且尚未捲動
+- **THEN** 13 個指南段落的不透明度皆為 1、`transform` 皆為 `none`
+- **驗收**：`nextjs-pickball/tests/e2e/specs/home-motion.spec.ts`，test 名稱「減少動態時指南段落直接以終點狀態顯示」（E2E 驗收，合併前 gate）
 
 #### Scenario: Section 結構不受動畫設定影響
 
@@ -430,24 +457,9 @@ section 的捲入淡入不再由 hook 提供，改由 motion `whileInView` 負�
 - **THEN** `#levels` 內每一列的級別、分類與說明都不超出列表右緣、也不在自身範圍內被裁切，分類與級別同一行、說明位於兩者下方並撐滿列寬，且整頁不需水平捲動
 - **驗收**：`nextjs-pickball/tests/e2e/specs/guide-skills.spec.ts`，test 名稱「375px 寬時實力分級不需水平捲動」
 
-### Requirement: 字型保留三套並由 nextjs-pickball/app/fonts.ts 以 next/font/google 載入
-
-系統 SHALL 在 `nextjs-pickball/app/fonts.ts` 使用 `next/font/google` 匯入 Noto Sans TC、Bebas Neue、Outfit 三家族（`variable` 依序為 `--font-noto-sans-tc`、`--font-bebas-neue`、`--font-outfit`），由 `nextjs-pickball/app/site-document.tsx`（`app/[locale]/layout.tsx` 與 `app/global-not-found.tsx` 共用的文件外殼）附加到 `<html>` 的 `className`。元件 SHALL 透過 Tailwind utility class（如 `font-bebas`、`font-outfit`）套用。`<html lang>` 依語系決定（中文為 `zh-Hant`，見 `i18n`）；全站預設 metadata 由 `app/[locale]/layout.tsx` 的 `generateMetadata` 產生，中文值與變更前逐字相同。
-
-#### Scenario: nextjs-pickball/app/fonts.ts 使用 next/font/google 載入三家族
-- **GIVEN** 完成實作
-- **WHEN** 檢查 `nextjs-pickball/app/fonts.ts` 與 `nextjs-pickball/app/site-document.tsx`
-- **THEN** `fonts.ts` 匯入 `Noto_Sans_TC`、`Bebas_Neue`、`Outfit`，各自指定 `variable`；`site-document.tsx` 把三者的 `variable` 附加到 `<html>` 的 `className`
-
-#### Scenario: HTML lang 與 metadata title 已設定
-- **GIVEN** 前後端 dev server 皆已啟動
-- **WHEN** 開啟 `/`
-- **THEN** `<html>` 的 `lang` 屬性為 `zh-Hant`，文件 `<title>` 為「匹克球新手完全入門：規則與球拍選購一次搞懂」（內含「匹克球新手完全入門」）
-- **驗收**：`nextjs-pickball/tests/e2e/i18n/routing.spec.ts`，test 名稱「英文首頁回應 200 且 html lang 為 en，中文首頁維持 zh-Hant」與「英文首頁的標題與描述為英文，中文首頁維持原文」
-
 ### Requirement: 首頁的英文語系呈現
 
-`/en` 首頁 SHALL 以英文呈現 Hero（標章、標題、副標、三項統計、互動體驗 CTA）、目錄列、三個 Part 標題、13 個段落（標籤、標題、散文、表格、提示卡）、結論與頁尾，以及所有無障礙名稱（球場示意圖、價位星級）；英文譯名依 runbook 術語表。段落散文取自 `guide` namespace、Hero 與目錄標籤取自 `home` namespace、列表與表格內容取自英文資料模組。英文版擊球術語卡片只顯示英文名稱與說明，SHALL NOT 顯示中文名稱列。中文首頁 SHALL 與變更前逐字相同（含空白、全形標點、強調範圍與無障礙名稱），唯一例外是「指南的規則敘述與 2026 USA Pickleball 規則書一致」列出的勘誤內容。主 spec 其他 Requirement 寫明的中文文案（如 `PriceStars` 的 `aria-label="價位 N／10 顆星"`、擊球術語「畫面上三者皆可見」、Part 03 的 `PartDivider` 標題「技術與實力進階」與好習慣段的標語）指 `zh-TW` 語系，英文依本 Requirement。
+`/en` 首頁 SHALL 以英文呈現 Hero（標章、標題、副標、三項統計、互動體驗 CTA）、目錄列、三個 Part 標題、13 個段落（標籤、標題、散文、表格、提示卡）、結論與頁尾，以及所有無障礙名稱（球場示意圖、價位星級）；英文譯名依 runbook 術語表。段落散文取自 `guide` namespace、Hero 與目錄標籤取自 `home` namespace、列表與表格內容取自英文資料模組。英文版擊球術語卡片只顯示英文名稱與說明，SHALL NOT 顯示中文名稱列。中文首頁除「指南的規則敘述與 2026 USA Pickleball 規則書一致」的勘誤與「結語的下一步入口」外，SHALL 與變更前逐字相同（含空白、全形標點、強調範圍與無障礙名稱）。主 spec 其他 Requirement 寫明的中文文案（如 `PriceStars` 的 `aria-label="價位 N／10 顆星"`、擊球術語「畫面上三者皆可見」、Part 03 的 `PartDivider` 標題「技術與實力進階」與好習慣段的標語）指 `zh-TW` 語系，英文依本 Requirement。
 
 #### Scenario: 英文首頁不含中日韓字元
 
@@ -474,8 +486,8 @@ section 的捲入淡入不再由 hook 提供，改由 motion `whileInView` 負�
 
 - **GIVEN** 測試語系為 `zh-TW`
 - **WHEN** 渲染首頁元件，取出 `textContent`、所有 `aria-label` 與強調片段（`strong` 及標題、段落內 accent `span` 的文字）
-- **THEN** 與快照完全相同；快照只隨「指南的規則敘述與 2026 USA Pickleball 規則書一致」的勘誤更新，差異限於勘誤內容的文字，強調片段與無障礙名稱不變
-- **驗收**：`nextjs-pickball/app/[locale]/page.zh-text.test.tsx`，it 名稱「中文首頁的文字與無障礙名稱與變更前逐字相同」（regression guard；快照只隨勘誤在指南內容修正的同一 commit 以 `-u` 更新）
+- **THEN** 與快照完全相同；快照只隨「指南的規則敘述與 2026 USA Pickleball 規則書一致」的勘誤與「結語的下一步入口」更新，差異限於勘誤內容與三個入口的文字，強調片段與無障礙名稱不變
+- **驗收**：`nextjs-pickball/app/[locale]/page.zh-text.test.tsx`，it 名稱「中文首頁的文字與無障礙名稱與變更前逐字相同」（regression guard；快照只在勘誤或入口實作的同一 commit 以 `-u` 更新）
 
 #### Scenario: 英文首頁在瀏覽器中沒有中文與缺漏翻譯
 
@@ -624,28 +636,28 @@ section 的捲入淡入不再由 hook 提供，改由 motion `whileInView` 負�
 
 ### Requirement: 中文字型以單一可變字重載入
 
-`nextjs-pickball/app/fonts.ts` SHALL 以可變字重（`weight: "variable"`）載入 Noto Sans TC，SHALL NOT 以陣列列出多個固定字重：Google 對每個字重回傳的是同一批可變字型檔，逐一列出只會讓每個檔案重複宣告，使每一頁都要先下載的 CSS 變大。建置產物中，每個 Noto Sans TC 字型檔 SHALL 恰由一條 `@font-face` 宣告，字重範圍為 `100 900`。
+`nextjs-pickball/app/fonts.ts` SHALL 匯入 Noto Sans TC 的可變字重樣式表，SHALL NOT 匯入多個固定字重的樣式表：逐一宣告固定字重會讓約 108 個分片各重複宣告多次，使每一頁都要先下載的 CSS 變大。建置產物中，每個 Noto Sans TC 字型檔 SHALL 恰由一條 `@font-face` 宣告，字重範圍為 `100 900`。
 
 字重 300、400、500、700、900 的呈現 SHALL 與逐一宣告固定字重時相同；字重 600（`font-semibold`）SHALL 以 600 呈現，不以 700 代替。
 
 #### Scenario: 中文字型只指定可變字重
 
-- **WHEN** 載入 `nextjs-pickball/app/fonts.ts`
-- **THEN** 傳給 `Noto_Sans_TC` 的 `weight` 為字串 `"variable"`，不是字重陣列
+- **WHEN** 讀取 `nextjs-pickball/app/fonts.ts` 匯入的樣式表中 `Noto Sans TC Variable` 的 `@font-face`
+- **THEN** 條數大於 0 且等於其中不重複的字型檔數，`font-weight` 只有 `100 900` 一種
 - **驗收**：`nextjs-pickball/app/fonts.test.ts`，it 名稱「中文字型以單一可變字重載入」
 
 #### Scenario: 三套字型的變數名稱與載入方式一致
 
-- **WHEN** 載入 `nextjs-pickball/app/fonts.ts`
-- **THEN** Noto Sans TC、Bebas Neue、Outfit 的 `variable` 依序為 `--font-noto-sans-tc`、`--font-bebas-neue`、`--font-outfit`，三者的 `subsets` 皆為 `["latin"]`、`display` 皆為 `"swap"`
+- **WHEN** 讀取 `nextjs-pickball/app/fonts.css` 與 `fonts.ts` 匯入的樣式表
+- **THEN** CSS 變數恰為 `--font-noto-sans-tc`、`--font-bebas-neue`、`--font-outfit`，三套字型都含拉丁字集分片，所有 `@font-face` 的 `font-display` 皆為 `swap`
 - **驗收**：`nextjs-pickball/app/fonts.test.ts`，it 名稱「三套字型的 CSS 變數名稱、字集與顯示方式不變」
 
 #### Scenario: 建置產物不重複宣告中文字型檔
 
-- **GIVEN** 已執行 OpenNext build
-- **WHEN** 統計 `.open-next/assets/_next/static/chunks/*.css` 中 Noto Sans TC 的 `@font-face`（不含 Fallback）
+- **GIVEN** 已執行 OpenNext build 並啟動 preview
+- **WHEN** 統計首頁樣式表中 `Noto Sans TC Variable` 的 `@font-face`
 - **THEN** 條數大於 0 且等於其中不重複的字型檔數，`font-weight` 只有 `100 900` 一種
-- **驗收**：tasks.md 指令驗收 C1 紀錄
+- **驗收**：tasks.md 指令驗收 C2 紀錄
 
 #### Scenario: 固定字重與可變字重的呈現相同
 
@@ -660,3 +672,108 @@ section 的捲入淡入不再由 hook 提供，改由 motion `whileInView` 負�
 - **WHEN** 在 Chromium 與 WebKit 以 600 與 700 各渲染同一段中英數字樣並截圖
 - **THEN** `100 900` 的家族，600 與 700 的截圖不同；固定字重的家族沒有宣告 600，兩者截圖相同
 - **驗收**：tasks.md 指令驗收 C3 紀錄
+
+### Requirement: 章節分隔捲入淡入並在減少動態時直接顯示
+
+`nextjs-pickball/components/guide/PartDivider.tsx` SHALL 以 motion 的 `whileInView` 讓三個 Part 的大數字與標題捲入時淡入並上移，且只播放一次。
+
+啟用 `prefers-reduced-motion: reduce` 時，章節分隔 SHALL 自第一次繪製起以終點狀態顯示（不透明、無位移），不論是否已捲入視窗、是否已 hydrate。此降級 SHALL 以 CSS media query 覆寫 motion 的行內樣式，SHALL NOT 以執行期 hook 切換 motion 的 `initial`：`initial` 只在掛載時讀取一次，而 hook 在 hydration 的第一次 render 固定回傳 false，內容會停在透明的起點。
+
+#### Scenario: 一般情況捲入時淡入
+
+- **GIVEN** 使用者未啟用減少動態
+- **WHEN** 在伺服器端渲染 `PartDivider`
+- **THEN** 外層元素的行內樣式為 `opacity:0` 與 `translateY(24px)`，作為捲入淡入的起點
+- **AND** 捲入後的終點為 `whileInView={{ opacity: 1, y: 0 }}`，且 `viewport.once === true`
+- **驗收**：`nextjs-pickball/components/guide/PartDivider.test.tsx`，it 名稱「一般情況下章節分隔以透明與位移為淡入起點」與「一般情況下章節分隔以 whileInView 淡入到終點且 viewport.once 為 true」
+
+#### Scenario: 減少動態時固定於終點狀態
+
+- **WHEN** 在伺服器端渲染 `PartDivider`
+- **THEN** 外層元素帶有減少動態時不透明且無位移的 class（`motion-reduce:opacity-100!` 與 `motion-reduce:transform-none!`）
+- **驗收**：`nextjs-pickball/components/guide/PartDivider.test.tsx`，it 名稱「減少動態時章節分隔固定於終點狀態」
+
+#### Scenario: 減少動態時章節分隔不捲動也看得到
+
+- **GIVEN** 瀏覽器啟用 `prefers-reduced-motion: reduce`，分別在關閉與啟用 JavaScript 下
+- **WHEN** 使用者開啟 `/` 且尚未捲動
+- **THEN** 三個 Part 的章節分隔不透明度皆為 1、`transform` 皆為 `none`
+- **驗收**：`nextjs-pickball/tests/e2e/specs/home-motion.spec.ts`，test 名稱「減少動態時章節分隔直接以終點狀態顯示」（E2E 驗收，合併前 gate）
+
+### Requirement: 字型保留三套並由 nextjs-pickball/app/fonts.ts 以套件內的字型檔載入
+
+系統 SHALL 在 `nextjs-pickball/app/fonts.ts` 匯入 Noto Sans TC、Bebas Neue、Outfit 三個字型套件的樣式表與 `app/fonts.css`，並在後者的 `:root` 定義 `--font-noto-sans-tc`、`--font-bebas-neue`、`--font-outfit`。`app/site-document.tsx`（`app/[locale]/layout.tsx` 與 `app/global-not-found.tsx` 共用的文件外殼）SHALL 匯入 `fonts.ts`，兩邊字型一致。元件 SHALL 透過 Tailwind utility class（如 `font-bebas`、`font-outfit`）套用。`<html lang>` 依語系決定（中文為 `zh-Hant`，見 `i18n`）；全站預設 metadata 由 `app/[locale]/layout.tsx` 的 `generateMetadata` 產生，中文值與變更前逐字相同。
+
+#### Scenario: nextjs-pickball/app/fonts.ts 匯入三個字型套件
+
+- **WHEN** 讀取 `nextjs-pickball/app/fonts.ts` 匯入的套件樣式表與 `nextjs-pickball/app/fonts.css`
+- **THEN** `fonts.ts` 匯入 `./fonts.css`，三個 CSS 變數定義在 `:root`，第一個字型家族依序為 `Noto Sans TC Variable`、`Bebas Neue`、`Outfit Variable`，三者都在匯入的樣式表中有 `@font-face` 宣告
+- **驗收**：`nextjs-pickball/app/fonts.test.ts`，it 名稱「三套字型的 CSS 變數名稱、字集與顯示方式不變」
+
+#### Scenario: HTML lang 與 metadata title 已設定
+- **GIVEN** 前後端 dev server 皆已啟動
+- **WHEN** 開啟 `/`
+- **THEN** `<html>` 的 `lang` 屬性為 `zh-Hant`，文件 `<title>` 為「匹克球新手完全入門：規則與球拍選購一次搞懂」（內含「匹克球新手完全入門」）
+- **驗收**：`nextjs-pickball/tests/e2e/i18n/routing.spec.ts`，test 名稱「英文首頁回應 200 且 html lang 為 en，中文首頁維持 zh-Hant」與「英文首頁的標題與描述為英文，中文首頁維持原文」
+
+### Requirement: 拉丁字集預先載入並以調整過度量的後備字型銜接
+
+文件外殼 SHALL 在渲染時預先載入三套字型的拉丁字集檔案，每套一個，靜態預產的頁面 SHALL 在 HTML 的 `<head>` 含對應的 preload（逐次渲染的 404 頁不要求）；網址 SHALL 與樣式表 `@font-face` 宣告的相同，避免重複下載。其他分片 SHALL NOT 預先載入，由瀏覽器依頁面用字取得。
+
+每套字型 SHALL 各有一個以 `local("Arial")` 為來源的後備字型，以 `size-adjust`、`ascent-override`、`descent-override`、`line-gap-override` 調整成與網頁字型相近的字寬與行高，讓網頁字型換上時版面位移維持在最小。
+
+#### Scenario: 預先載入的檔案就是樣式表宣告的拉丁字集
+
+- **WHEN** 呼叫 `nextjs-pickball/app/fonts.ts` 的 `preloadFonts()`
+- **THEN** 恰預先載入三個檔案，依序與三個套件樣式表中 unicode-range 以 `U+0000-00FF` 開頭的 `@font-face` 指向同一個檔案，選項為 `as: "font"`、`type: "font/woff2"`、`crossOrigin: "anonymous"`
+- **驗收**：`nextjs-pickball/app/fonts.test.ts`，it 名稱「預先載入三套字型宣告的拉丁字集檔案」
+
+#### Scenario: 文件外殼渲染時呼叫預先載入
+
+- **WHEN** 渲染 `nextjs-pickball/app/site-document.tsx` 的 `SiteDocument`
+- **THEN** `preloadFonts` 被呼叫一次，`<html>` 的 `className` 為 `antialiased`
+- **驗收**：`nextjs-pickball/app/site-document.test.tsx`，it 名稱「文件外殼預先載入字型且 html 不需要字型 class」
+
+#### Scenario: 建置產物的預先載入網址與樣式表一致
+
+- **GIVEN** 已執行 OpenNext build 並啟動 preview
+- **WHEN** 請求 `/`、`/en`
+- **THEN** 每份 HTML 恰有三個字型 preload，網址都在該頁樣式表宣告的字型檔內，且都回應 200 與長效快取
+- **驗收**：tasks.md 指令驗收 C2 紀錄
+
+#### Scenario: 後備字型的度量調整值
+
+- **WHEN** 讀取 `nextjs-pickball/app/fonts.css` 的三條 `@font-face`
+- **THEN** 來源皆為 `local("Arial")`，`size-adjust` 依 Noto Sans TC、Bebas Neue、Outfit 為 `104.76%`、`76.72%`、`99.82%`，其餘度量與改用套件前的建置產物相同
+- **驗收**：`nextjs-pickball/app/fonts.test.ts`，it 名稱「後備字型以 Arial 調整成網頁字型的度量」
+
+### Requirement: 結語的下一步入口
+
+首頁結語 SHALL 在三張結論卡之後，依序提供三個連結：「做規則測驗」（`/quiz`）、「開計分板」（`/scoreboard`）、「安排球聚對戰」（`/matchmaker`），導向目前語系的頁面並使用前進過場（`nav-forward`）。文案取自 `guide.conclusion`，`Conclusion` SHALL 維持 server component。入口為本站新增、原型無對應內容，是「首頁顯示含 Part 01～03 的完整匹克球指南」所定 Conclusion 與原型結構一致的例外；三張卡的內容與順序 SHALL NOT 改變。
+
+#### Scenario: 結語提供三個入口
+
+- **WHEN** 渲染 `Conclusion`
+- **THEN** 連結恰為 3 個，文字與 `href` 依序為「做規則測驗」`/quiz`、「開計分板」`/scoreboard`、「安排球聚對戰」`/matchmaker`，過場類型皆為 `nav-forward`，且都位於第三張卡的標題之後
+- **驗收**：`nextjs-pickball/components/guide/Conclusion.next-step.test.tsx`，it 名稱「結語在三張卡之後依序提供測驗、計分板與對戰分配的入口」
+
+#### Scenario: 英文語系的結語入口
+
+- **GIVEN** 測試語系為 `en`
+- **WHEN** 渲染 `Conclusion`
+- **THEN** 三個連結的文字依序等於 `en.json` 的 `guide.conclusion.quizLink`、`scoreboardLink`、`matchmakerLink`，且不含中日韓字元
+- **驗收**：`nextjs-pickball/components/guide/Conclusion.next-step.test.tsx`，it 名稱「英文語系的結語入口為英文」
+
+#### Scenario: E2E 結語入口導向對應頁面
+
+- **GIVEN** 前後端 dev server 皆已啟動
+- **WHEN** 從 `/` 依序點擊三個入口，每次都重新開啟 `/`
+- **THEN** 網址依序為 `/quiz`、`/scoreboard`、`/matchmaker`，各頁的主要內容可見
+- **驗收**：`nextjs-pickball/tests/e2e/specs/next-step.spec.ts`，test 名稱「首頁結語的三個入口導向測驗、計分板與對戰分配」（E2E 驗收，合併前 gate）
+
+#### Scenario: E2E 英文版的入口保留語系
+
+- **GIVEN** 前後端 dev server 皆已啟動
+- **WHEN** 依序點擊 `/en` 結語的三個入口、`/en/tour` 結尾的測驗入口、`/en/quiz` 結果頁的計分板入口與沒有分享碼的 `/en/live` 的開場入口
+- **THEN** 網址依序為 `/en/quiz`、`/en/scoreboard`、`/en/matchmaker`、`/en/quiz`、`/en/scoreboard`、`/en/matchmaker`，`<html lang>` 維持 `en`
+- **驗收**：`nextjs-pickball/tests/e2e/i18n/next-step.spec.ts`，test 名稱「英文版各頁的下一步入口導向英文頁面」（E2E 驗收，合併前 gate）

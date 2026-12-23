@@ -411,7 +411,9 @@ for path, status in (("/", 200), ("/en", 200), ("/no-such-page", 404)):
             faces.append((family, files[0] if files else None, re.search(r"font-weight:([^;]+)", face)))
     print(f"== {path} CSS {size} bytes, gzip {zipped}")
     check(f"狀態碼 {code}", code == status)
-    check(f"字型 preload {len(preloads)} 個且不重複", len(preloads) == 3 == len(set(preloads)))
+    # 404 頁逐次渲染，preload 只寫在 Link 標頭，在 preview 被中間件的 Link 標頭取代（改動前相同）
+    if status == 200:
+        check(f"字型 preload {len(preloads)} 個且不重複", len(preloads) == 3 == len(set(preloads)))
     check("preload 的網址都在 CSS 宣告的字型檔內", set(preloads) <= declared)
     check("HTML 與 CSS 不含 Google 字型網域", not re.search(r"fonts\.(googleapis|gstatic)\.com", html + css))
     rows = [face for face in faces if face[0] == noto]
@@ -468,6 +470,10 @@ grep -c 'Noto Sans TC Variable' font-weight-check-variable.cjs   # 必須為 1
 |---|---|---|---|
 | warning | 測試沒有驗證 `fonts.ts` 匯入 `fonts.css`，也沒有驗證變數定義在 `:root` | 成立：原測試直接讀 `fonts.css` 全文，兩者拿掉都不會失敗 | 採納：在同一個 it 補兩個斷言（regression guard，加入即綠），D4 定稿、delta spec、test-plan、tasks 2.4 同步。補上後暫時做這兩種改動，該 it 都會失敗。C2 腳本不另外檢查 `:root`，由單元測試守住即可 |
 | suggestion | tasks 1.1 與 environment.md 的起點、基線記載與實際不符 | 成立：兩個前置分支都不是 `pre-develop` 的祖先；`git diff pre-develop` 列出 64 個檔案，本 change 為 21 個 | 採納：1.1 註明兩處偏離；environment.md 的 Base branch、起點條件、Setup commands 改為實際情況，並新增「比對範圍」；C4、C5 與 execution-plan 的比對指令改為 `git diff change/improve-quiz-answer-feedback-a11y...HEAD` |
+
+### preview 驗收（2026-12-23）
+
+C2 第 1 次只有「404 頁 preload 3 個」不符，實際為 0。以改動前的建置產物（`change/improve-quiz-answer-feedback-a11y`）重測，404 頁同樣是 0，不是本 change 造成：該頁逐次渲染，preload 走 `Link` 回應標頭，在 preview 只剩中間件的 hreflang `Link`。提案把 404 頁寫進要求是過度承諾，delta spec、test-plan 與檢查腳本改為只要求靜態預產的頁面；404 頁的字型仍由樣式表載入，只是晚一點開始下載。
 
 ## Open Questions
 

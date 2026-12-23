@@ -115,23 +115,53 @@
 
 ### Requirement: Hero 入場動畫直接顯示全部內容
 
-系統 SHALL 在 `nextjs-pickball/components/guide/Hero.tsx` 以 motion `staggerChildren` 變體於頁面載入時依序帶出全部內容（badge / 主標題 / 副標 / 三項統計 / CTA），不依賴 scroll 進度控制顯示時機。所有元素 SHALL 於頁面載入後 1 秒內全部進場完成、永遠可見。
+系統 SHALL 在 `nextjs-pickball/components/guide/Hero.tsx` 以 motion `staggerChildren` 變體於頁面載入時依序帶出全部內容（badge、主標題、副標、三項統計、CTA），不依賴 scroll 進度。進場 SHALL 只有短距位移，SHALL NOT 改變透明度：伺服器輸出的 HTML 在 JavaScript 載入前即可見。所有元素 SHALL 於進場開始後 1 秒內完成並維持可見。
 
-新增之入場動畫 SHALL NOT 違反既有 `pickleball-guide-page` 規格之 Hero 既有要求（badge、主標題、三項統計仍須於頁面載入後可見）。
+啟用 `prefers-reduced-motion: reduce` 時，上述元素 SHALL 自第一次繪製起（不等 hydration）停在終點位置。
 
-> 原 design 規劃 Hero 為 scroll-driven（progress 約 90% 浮現 CTA），實作期間因 motion `useScroll` 在內部 scroll container 的 progress 計算與 CTA 在 viewport 中的時機難以對齊（CTA 永遠看不到），已簡化為直接 staggerChildren 全部載入。詳見 design doc 末尾 Implementation Changelog 第 3 項。
+入場動畫 SHALL NOT 違反 `pickleball-guide-page` 對 Hero 的要求。
+
+> 不採 scroll-driven：progress 與 CTA 進入視窗的時機對不上，CTA 會看不到（`docs/superpowers/specs/2026-05-08-scroll-driven-tour-design.md` 9.3）。
 
 #### Scenario: 載入 `/` 後 Hero 全部內容可見
 
 - **GIVEN** 使用者開啟 `/`
 - **WHEN** 頁面載入完成、stagger 入場動畫播完（約 1 秒內）
-- **THEN** 視窗內可見 badge「完全入門指南」、主標題「匹克球新手完全入門」、副標、三項統計、與「進入完整體驗 →」CTA
+- **THEN** 視窗內可見 badge「完全入門指南」、主標題「匹克球新手完全入門」、副標、三項統計、與「進入完整體驗 →」CTA，五個進場項目的 `transform` 皆為 `none`
+- **驗收**：`nextjs-pickball/tests/e2e/specs/home-motion.spec.ts`，test 名稱「首頁首屏進場播完後內容可見且回到原位」（E2E 驗收，合併前 gate）
 
 #### Scenario: reduced motion 下 Hero 行為向下相容
 
 - **GIVEN** 使用者瀏覽器 `prefers-reduced-motion: reduce` 啟用
 - **WHEN** 使用者開啟 `/`
-- **THEN** Hero 顯示 badge、主標題與三項統計（與既有 `pickleball-guide-page` 規格一致）
+- **THEN** Hero 顯示 badge、主標題與三項統計（與既有 `pickleball-guide-page` 規格一致）；伺服器輸出的五個進場項目皆帶有減少動態時固定於終點位置的 class（`motion-reduce:transform-none!`）
+- **驗收**：`nextjs-pickball/components/guide/Hero.test.tsx`，it 名稱「首屏五個進場項目在減少動態時固定於終點位置」
+
+#### Scenario: 伺服器輸出的 Hero 內容不透明
+
+- **WHEN** 在伺服器端渲染 `Hero`
+- **THEN** 輸出的 HTML 含主標題，且沒有任何 `opacity:0` 的行內樣式
+- **驗收**：`nextjs-pickball/components/guide/Hero.test.tsx`，it 名稱「伺服器輸出的首屏內容不帶 opacity 0」
+
+#### Scenario: 一般情況仍以短距位移依序進場
+
+- **WHEN** 在伺服器端渲染 `Hero`
+- **THEN** badge、主標題、副標、三項統計、CTA 五個項目都以 `translateY(20px)` 為起點
+- **驗收**：`nextjs-pickball/components/guide/Hero.test.tsx`，it 名稱「首屏五個項目以短距位移為進場起點」
+
+#### Scenario: 關閉 JavaScript 時 Hero 內容可見
+
+- **GIVEN** 瀏覽器關閉 JavaScript
+- **WHEN** 使用者開啟 `/`
+- **THEN** badge、主標題、副標、三項統計與 CTA 可見，且五個進場項目連同祖先元素的不透明度皆為 1
+- **驗收**：`nextjs-pickball/tests/e2e/specs/home-motion.spec.ts`，test 名稱「關閉 JavaScript 時首頁首屏內容可見」（E2E 驗收，合併前 gate）
+
+#### Scenario: 減少動態時 Hero 不位移且裝飾動畫停止
+
+- **GIVEN** 瀏覽器啟用 `prefers-reduced-motion: reduce`，分別在關閉與啟用 JavaScript 下
+- **WHEN** 使用者開啟 `/`
+- **THEN** 五個進場項目的 `transform` 皆為 `none`；浮球與向下箭頭沒有任何動畫，且向下箭頭水平置中
+- **驗收**：`nextjs-pickball/tests/e2e/specs/home-motion.spec.ts`，test 名稱「減少動態時首頁首屏不位移且裝飾動畫停止」（E2E 驗收，合併前 gate）
 
 ### Requirement: 首頁 CTA 串接並觸發方向性過場
 
@@ -165,26 +195,6 @@
 - **THEN** 網址依序變為 `/en/tour`、`/en/#court`（或等價的 `/en#court`），過場方向與中文版相同（前進由右滑入、返回由左滑入）
 - **驗收**：`nextjs-pickball/tests/e2e/i18n/route-view-transition.spec.ts`，test 名稱「英文首頁 CTA 與跳過按鈕播放與中文相同方向的過場」（E2E 驗收，合併前 gate）；轉傳契約另由既有 `nextjs-pickball/i18n/navigation.test.tsx`，it 名稱「Link 在英文語系帶 /en 前綴並原樣轉傳 transitionTypes」與「useRouter().push 在英文語系帶 /en 前綴並原樣轉傳 transitionTypes」守住（既有，不改）
 
-### Requirement: `/tour` 之 metadata
-
-系統 SHALL 為 `nextjs-pickball/app/[locale]/tour/page.tsx` 提供獨立 metadata：title 為「匹克球新手完全入門 · 互動體驗 | 匹克球指南」、description 為「用捲動的方式快速看完匹克球規則與器材重點，6 個互動場景帶你 5 分鐘上手」。`/tour` 為公開內容頁，SHALL 對搜尋引擎開放索引，SHALL NOT 設定 `robots.index: false`（兩個語系皆同，layout 亦不設定 robots，見 `i18n`；本頁 SHALL NOT 自行設定 robots）。
-
-本站目前不提供 `sitemap.xml`（`nextjs-pickball/app/` 下無 `sitemap.ts` 亦無 `robots.ts`）。若日後新增，`/tour` 不給高 priority。
-
-> 先前版本寫「sitemap 不給高 priority」，描述了一個不存在的產物。規格不得描述未實作的東西 ——
-> 那會讓讀者以為 sitemap 已存在而去找設定。
-
-#### Scenario: `/tour` head 中 title 與 description 設定正確
-
-- **GIVEN** 完成實作
-- **WHEN** 訪問 `/tour` 並檢查 document head
-- **THEN** title 含「匹克球新手完全入門 · 互動體驗」、meta description 為上述定義之文字
-
-#### Scenario: 目前不提供 sitemap
-
-- **WHEN** 列出 `nextjs-pickball/app/` 下的檔案
-- **THEN** 不存在 `sitemap.ts` 與 `robots.ts`；規格中關於 sitemap priority 的敘述為條件式（「若日後新增」）而非現況描述
-
 ### Requirement: stage 2 玩家成長資料純資料化
 
 系統 SHALL 將 PlayerGrowthStage 折線圖所需之台灣匹克球玩家年度資料抽出為 `nextjs-pickball/data/tour/playerGrowth.ts`：資料 SHALL 為 `readonly` 陣列，每筆含 `year`（西元年）、`players`（人數）兩欄；至少包含 6 筆年度（2020–2025），年份遞增不重複，人數遞增。
@@ -198,7 +208,7 @@
 
 ### Requirement: 互動體驗的英文語系呈現
 
-`/en/tour` 的六個 stage SHALL 以英文呈現標題、區域名稱（`aria-label`）、SVG 圖中文字（場地名稱、圖例、廚房線、犯規印章等）、說明文字與按鈕，進度條的無障礙名稱與「跳過」按鈕亦同；文案取自 `tour` namespace，英文譯名依 runbook 術語表。台灣玩家人數屬在地內容，英文標題 SHALL 標示 Taiwan。`data-stage-id`、stage 順序、動畫與 reduced-motion 終點狀態不因語系而異。英文首頁 CTA SHALL 導向 `/en/tour`，跳過與返回按鈕 SHALL 回到 `/en`。中文 `/tour` SHALL 與變更前逐字相同。主 spec 其他 Requirement 寫明的中文文案（如首頁 CTA「進入完整體驗 →」、「回到完整指南」按鈕、「跳過 →」按鈕與「準備好開始了嗎？」標題）指 `zh-TW` 語系，英文依本 Requirement。
+`/en/tour` 的六個 stage SHALL 以英文呈現標題、區域名稱（`aria-label`）、SVG 圖中文字（場地名稱、圖例、廚房線、犯規印章等）、說明文字與按鈕，進度條的無障礙名稱與「跳過」按鈕亦同；文案取自 `tour` namespace，英文譯名依 runbook 術語表。台灣玩家人數屬在地內容，英文標題 SHALL 標示 Taiwan。`data-stage-id`、stage 順序、動畫與 reduced-motion 終點狀態不因語系而異。英文首頁 CTA SHALL 導向 `/en/tour`，跳過與返回按鈕 SHALL 回到 `/en`。中文 `/tour` SHALL 與變更前逐字相同，唯一例外是「結尾的測驗入口」。主 spec 其他 Requirement 寫明的中文文案（如首頁 CTA「進入完整體驗 →」、「回到完整指南」按鈕、「跳過 →」按鈕與「準備好開始了嗎？」標題）指 `zh-TW` 語系，英文依本 Requirement。
 
 #### Scenario: 英文互動體驗不含中日韓字元
 
@@ -218,8 +228,8 @@
 
 - **GIVEN** 測試語系為 `zh-TW`
 - **WHEN** 渲染互動體驗頁，取出 `textContent`、所有 `aria-label` 與強調片段（標題、段落內 accent `span` 的文字）
-- **THEN** 與實作開始前拍下的快照完全相同（既有 `tests/e2e/specs/tour.spec.ts` 的 `STAGE_ARIAS` 因此不需修改）
-- **驗收**：`nextjs-pickball/app/[locale]/tour/page.zh-text.test.tsx`，it 名稱「中文互動體驗頁的文字與無障礙名稱與變更前逐字相同」（regression guard，快照於任何產品程式碼變動前提交）
+- **THEN** 與快照完全相同；快照只隨「結尾的測驗入口」更新，差異限於最後一個 stage 多出的入口文字，強調片段與無障礙名稱不變（既有 `tests/e2e/specs/tour.spec.ts` 的 `STAGE_ARIAS` 因此不需修改）
+- **驗收**：`nextjs-pickball/app/[locale]/tour/page.zh-text.test.tsx`，it 名稱「中文互動體驗頁的文字與無障礙名稱與變更前逐字相同」（regression guard；快照只在入口實作的同一 commit 以 `-u` 更新）
 
 #### Scenario: 瀏覽器中的英文 stage
 
@@ -305,3 +315,76 @@
 - **WHEN** 使用者點擊首頁 CTA
 - **THEN** URL 變為 `/tour`，啟動一次 transition types 含 `nav-forward` 的 view transition，且其所有 `::view-transition-*` 動畫的時長與延遲皆為 0
 - **驗收**：`nextjs-pickball/tests/e2e/specs/route-view-transition.spec.ts`，test 名稱「reduced motion 下換頁過場時長為 0」（E2E 驗收，合併前 gate）
+
+### Requirement: 首屏裝飾不攔截點擊
+
+首屏底部的向下箭頭為純裝飾，SHALL NOT 攔截點擊：矮視窗下它與 CTA 重疊時，CTA 仍 SHALL 可點擊。
+
+#### Scenario: 向下箭頭與 CTA 重疊時 CTA 仍可點擊
+
+- **GIVEN** 視窗較矮（1280×720 的英文首頁）且啟用減少動態，向下箭頭停在 CTA 上方
+- **WHEN** 使用者點擊 CTA
+- **THEN** 進入互動體驗；箭頭帶有 `pointer-events-none`
+- **驗收**：`nextjs-pickball/components/guide/Hero.test.tsx`，it 名稱「裝飾用的向下箭頭不攔截點擊」；`nextjs-pickball/tests/e2e/i18n/tour.spec.ts`，test 名稱「英文首頁 CTA 進入 /en/tour，跳過與返回按鈕回到英文首頁」（既有 E2E，合併前 gate）
+
+### Requirement: 結尾的測驗入口
+
+互動體驗最後一個 stage SHALL 在「回到完整指南」按鈕之後提供連結「測驗看看學會多少」，導向目前語系的 `/quiz` 並使用前進過場（`nav-forward`），文案取自 `tour.quizLink`。入口 SHALL 與標題、返回按鈕一起淡入，減少動態時直接可見。視窗寬度足夠時兩者 SHALL 同列，不足時換行；「互動體驗在 320px 寬不裁切、不與跳過按鈕重疊」SHALL 仍然成立。入口的外框與透明底 SHALL NOT 隨系統深色模式改變。返回按鈕的文字、外觀與返回過場 SHALL NOT 改變。
+
+#### Scenario: 結尾提供測驗入口
+
+- **WHEN** 渲染 `ClosingStage`
+- **THEN** 連結恰為 1 個，文字為「測驗看看學會多少」、`href` 為 `/quiz`、過場類型為 `nav-forward`，且位於「回到完整指南」按鈕之後、與它在同一個容器內
+- **驗收**：`nextjs-pickball/components/tour/stages/ClosingStage.test.tsx`，it 名稱「結尾在返回按鈕之後提供測驗入口」
+
+#### Scenario: 測驗入口不受系統深色模式影響
+
+- **WHEN** 渲染 `ClosingStage`，檢查測驗入口的樣式
+- **THEN** 入口沒有任何只在系統深色模式生效的底色、外框或文字顏色樣式（含滑過時）
+- **驗收**：`nextjs-pickball/components/tour/stages/ClosingStage.test.tsx`，it 名稱「測驗入口的外觀不隨系統深色模式改變」
+
+#### Scenario: 返回按鈕行為不變
+
+- **WHEN** 在 `ClosingStage` 按「回到完整指南」
+- **THEN** 以 `/` 與 `{ transitionTypes: ["nav-back"] }` 呼叫導覽 1 次
+- **驗收**：`nextjs-pickball/components/tour/stages/ClosingStage.test.tsx`，it 名稱「返回按鈕仍以返回過場回到首頁」
+
+#### Scenario: 英文語系的測驗入口
+
+- **GIVEN** 測試語系為 `en`
+- **WHEN** 渲染 `ClosingStage`
+- **THEN** 連結文字等於 `en.json` 的 `tour.quizLink`，且不含中日韓字元
+- **驗收**：`nextjs-pickball/components/tour/stages/ClosingStage.test.tsx`，it 名稱「英文語系的測驗入口為英文」
+
+#### Scenario: E2E 結尾入口導向測驗
+
+- **GIVEN** 前後端 dev server 皆已啟動，瀏覽器 `reducedMotion: "reduce"`
+- **WHEN** 開啟 `/tour`，捲到最後一個 stage，按「測驗看看學會多少」
+- **THEN** 網址為 `/quiz`，第一題的題號可見
+- **驗收**：`nextjs-pickball/tests/e2e/specs/next-step.spec.ts`，test 名稱「互動體驗結尾、測驗結果頁與失效看板的入口導向對應頁面」（E2E 驗收，合併前 gate）
+
+#### Scenario: E2E 320px 寬時入口不裁切
+
+- **GIVEN** 視窗 320×568，瀏覽器 `reducedMotion: "reduce"`
+- **WHEN** 開啟 `/tour` 與 `/en/tour` 並捲到最後一個 stage
+- **THEN** 測驗入口完整在 stage 可視範圍內，且不與「跳過」按鈕重疊（既有測試掃描 stage 內所有含直接文字的元素，自動涵蓋新入口）
+- **驗收**：`nextjs-pickball/tests/e2e/specs/tour.spec.ts`，test 名稱「320px 寬時互動體驗不裁切且不與跳過按鈕重疊」；`nextjs-pickball/tests/e2e/i18n/tour.spec.ts`，test 名稱「320px 寬時英文互動體驗不裁切且不與跳過按鈕重疊」（皆為既有測試，不改；E2E 驗收，合併前 gate）
+
+### Requirement: `/tour` 的標題、描述與搜尋收錄
+
+系統 SHALL 為 `nextjs-pickball/app/[locale]/tour/page.tsx` 提供獨立 metadata：title 為「匹克球新手完全入門 · 互動體驗 | 匹克球指南」、description 為「用捲動的方式快速看完匹克球規則與器材重點，6 個互動場景帶你 5 分鐘上手」。`/tour` 為公開內容頁，SHALL 對搜尋引擎開放索引，SHALL NOT 設定 `robots.index: false`（兩個語系皆同，layout 亦不設定 robots，見 `i18n`；本頁 SHALL NOT 自行設定 robots）。
+
+`/tour` 與 `/en/tour` SHALL 列入網站地圖，SHALL NOT 標示 priority；主要網址見 `i18n`「公開頁宣告自己語系的主要網址」。
+
+#### Scenario: `/tour` head 中 title 與 description 設定正確
+
+- **GIVEN** 完成實作
+- **WHEN** 訪問 `/tour` 並檢查 document head
+- **THEN** title 含「匹克球新手完全入門 · 互動體驗」、meta description 為上述定義之文字
+- **驗收**：`nextjs-pickball/app/[locale]/metadata.test.ts`，it 名稱「各頁 generateMetadata 在中文語系回傳原有的標題與描述」
+
+#### Scenario: `/tour` 列入網站地圖且不標示優先度
+
+- **WHEN** 呼叫 `nextjs-pickball/app/sitemap.ts` 的預設匯出
+- **THEN** 結果含 `/tour` 與 `/en/tour` 的正式站絕對網址，且兩個項目都只有 `url` 欄位
+- **驗收**：`nextjs-pickball/app/sitemap.test.ts`，it 名稱「網站地圖恰為兩語系的公開頁」

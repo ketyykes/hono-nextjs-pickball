@@ -58,14 +58,14 @@ Depends on: §5
 ## 8. 驗收（coordinator）
 Depends on: §2～§7
 
-- [ ] 8.1 型別與 lint：repo root `pnpm -r exec tsc --noEmit` exit 0；`pnpm lint` 0 errors，warnings 不多於 1.1
-- [ ] 8.2 單元測試：`pnpm test` 全綠；前端比 1.1 **＋5 檔／＋14 個 it**，後端與核心不變
-- [ ] 8.3 範圍：C4 通過；`git diff pre-develop --name-only --diff-filter=M -- '*.test.ts' '*.spec.ts'` 恰為授權的六個檔案；delta 引用的測試名稱在對應檔案各出現一次
-- [ ] 8.4 build（C2）：確認沒有 dev server 後清除 `.next`，`pnpm --filter ./nextjs-pickball build` exit 0；路由表與 1.1 比對只多 `/robots.txt`、`/sitemap.xml`，頁面的 ●／ƒ 不變；build 輸出沒有 `metadataBase` 警告
-- [ ] 8.5 validate：`DO_NOT_TRACK=1 openspec validate add-share-preview-and-search-metadata --strict` 0 ERROR、0 WARNING
-- [ ] 8.6 verify：Final Code Review 與 `/opsx:verify` 的 critical、warning、suggestion 全部處理完，處置記入 design
-- [ ] 8.7 E2E gate：verify 收斂後的 HEAD 執行 `~/pickball-e2e-resume/gate.sh add-share-preview-and-search-metadata`，分批跑全部八個 project 與最後的 404 批次（腳本自行取鎖，執行前不得先持有）。新增的 3 個 test 與 `metadata.spec.ts` 必須通過；失敗先單獨重跑，仍失敗就與 `pre-develop` 對照，不得逕行判定為雜訊
-- [ ] 8.8 preview（C3）：清除 `.next` 後以最終 HEAD 執行 `pnpm --filter ./nextjs-pickball preview`，網址以輸出的 `Ready on` 為準：
+- [x] 8.1 型別與 lint：repo root `pnpm -r exec tsc --noEmit` exit 0；`pnpm lint` 0 errors，warnings 不多於 1.1（結果：三項疊合後的 accept offline：tsc 三段 0、lint 0 errors／2 warnings、前端 319 檔／1841、核心 17／53、後端 34／271、離線 build 0）
+- [x] 8.2 單元測試：`pnpm test` 全綠；前端比 1.1 **＋5 檔／＋14 個 it**，後端與核心不變（結果：前端 319 檔／1841，後端 34／271，核心 17／53）
+- [x] 8.3 範圍：C4 通過；`git diff pre-develop --name-only --diff-filter=M -- '*.test.ts' '*.spec.ts'` 恰為授權的六個檔案；delta 引用的測試名稱在對應檔案各出現一次（結果：審查時核對通過）
+- [x] 8.4 build（C2）：確認沒有 dev server 後清除 `.next`，`pnpm --filter ./nextjs-pickball build` exit 0；路由表與 1.1 比對只多 `/robots.txt`、`/sitemap.xml`，頁面的 ●／ƒ 不變；build 輸出沒有 `metadataBase` 警告（結果：離線 build 0，只多 /robots.txt 與 /sitemap.xml，沒有 metadataBase 警告）
+- [x] 8.5 validate：`DO_NOT_TRACK=1 openspec validate add-share-preview-and-search-metadata --strict` 0 ERROR、0 WARNING（結果：通過）
+- [x] 8.6 verify：Final Code Review 與 `/opsx:verify` 的 critical、warning、suggestion 全部處理完，處置記入 design（結果：審查 2 輪，3→0）
+- [x] 8.7 E2E gate：verify 收斂後的 HEAD 執行 `~/pickball-e2e-resume/gate.sh add-share-preview-and-search-metadata`，分批跑全部八個 project 與最後的 404 批次（腳本自行取鎖，執行前不得先持有）。新增的 3 個 test 與 `metadata.spec.ts` 必須通過；失敗先單獨重跑，仍失敗就與 `pre-develop` 對照，不得逕行判定為雜訊（結果：三項疊合後以 change/add-share-preview-and-search-metadata@089e8b3b 分批跑：1208 passed、42 skipped；mobile-safari 的 scoreboard-binding 2 個逾時單獨重跑 32 passed；404 批次 17 passed、1 failed 為 routing.spec.ts 的 /foo.txt 在 next dev 隨機回 500——main@a33a5dfc 冷啟動同樣 4 次有 1 次，正式建置回 404，判定為既有的開發模式問題，另案處理）
+- [x] 8.8 preview（C3）：清除 `.next` 後以最終 HEAD 執行 `pnpm --filter ./nextjs-pickball preview`，網址以輸出的 `Ready on` 為準：（結果：八個路徑皆 200 且類型正確；sitemap 18 個 loc；robots 只有 Allow 與 Sitemap；og:image 各 1；Googlebot 的 head 內恰一個 canonical 指向 /en/scoreboard）
 
   ```bash
   origin=<preview 網址>
@@ -86,8 +86,8 @@ Depends on: §2～§7
   ```
 
   結果逐項記錄，任一項不符就停下回報；完成後只關閉自己啟動的 preview 並清除 `.next`
-- [ ] 8.9 合併：`merge --no-ff` 進本機 `pre-develop`（不 push），合併後重跑 8.1 的 tsc 與 8.2
-- [ ] 8.10 封存：archive 後 `DO_NOT_TRACK=1 openspec validate --specs --strict` 為 0 ERROR，WARNING 不多於 1.1；`i18n`、`tour-experience`、`scoreboard`、`live-board` 以 root `CLAUDE.md` 的 python 計數法確認無重複標題；design「新增翻譯用語」追加到術語表；提醒 `add-daily-quiz-challenge` 把 `/quiz/daily` 加入 `PUBLIC_PATHS`、`canonical.test.ts` 與 `sitemap.test.ts`；告知使用者 §9
+- [x] 8.9 合併：`merge --no-ff` 進本機 `pre-develop`（不 push），合併後重跑 8.1 的 tsc 與 8.2（結果：land.sh 以 --no-ff 合併，不 push）
+- [x] 8.10 封存：archive 後 `DO_NOT_TRACK=1 openspec validate --specs --strict` 為 0 ERROR，WARNING 不多於 1.1；`i18n`、`tour-experience`、`scoreboard`、`live-board` 以 root `CLAUDE.md` 的 python 計數法確認無重複標題；design「新增翻譯用語」追加到術語表；提醒 `add-daily-quiz-challenge` 把 `/quiz/daily` 加入 `PUBLIC_PATHS`、`canonical.test.ts` 與 `sitemap.test.ts`；告知使用者 §9（結果：見封存 commit；/quiz/daily 已由 add-daily-quiz-challenge 加入）
 
 ## 9. push 後確認（使用者，不計入進度）
 

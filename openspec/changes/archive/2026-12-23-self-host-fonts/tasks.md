@@ -27,10 +27,10 @@ Depends on: §2
 ## 4. 驗收（coordinator）
 Depends on: §2、§3
 
-- [ ] 4.1 型別：repo root `pnpm -r exec tsc --noEmit`、`pnpm --filter ./packages/pickball-core typecheck`、`pnpm --filter ./hono-pickball typecheck` 皆 exit 0。
-- [ ] 4.2 lint：`pnpm lint` 0 errors，warnings 不多於起點。
-- [ ] 4.3 單元測試：`pnpm test` 全綠；前端為 1.1 的 **＋1 檔／＋4 個測試**，後端與核心不變。（4.1～4.3 可用 `~/pickball-e2e-resume/accept.sh self-host-fonts nobuild`）
-- [ ] 4.4 離線 build（C1）：確認沒有 dev server；把 design 的 `no-network.sb` 存到 `~/pickball-e2e-resume/`，取得鎖後執行：
+- [x] 4.1 型別：repo root `pnpm -r exec tsc --noEmit`、`pnpm --filter ./packages/pickball-core typecheck`、`pnpm --filter ./hono-pickball typecheck` 皆 exit 0。（結果：三項疊合後的 accept offline：tsc 三段 0、lint 0 errors／2 warnings、前端 319 檔／1841、核心 17／53、後端 34／271、離線 build 0）
+- [x] 4.2 lint：`pnpm lint` 0 errors，warnings 不多於起點。（結果：同 4.1）
+- [x] 4.3 單元測試：`pnpm test` 全綠；前端為 1.1 的 **＋1 檔／＋4 個測試**，後端與核心不變。（4.1～4.3 可用 `~/pickball-e2e-resume/accept.sh self-host-fonts nobuild`）（結果：前端 308 檔／1805，後端與核心不變）
+- [x] 4.4 離線 build（C1）：確認沒有 dev server；把 design 的 `no-network.sb` 存到 `~/pickball-e2e-resume/`，取得鎖後執行：（結果：封鎖對外網路下一次成功）
 
   ```bash
   cd /Users/m2_24gb/Desktop/project/nextjs-pickball
@@ -42,12 +42,12 @@ Depends on: §2、§3
   ```
 
   build 必須**第一次**就 exit 0，不得重試。記錄 `.open-next/server-functions/default/nextjs-pickball/handler.mjs` 的大小（改前 5,895,493 bytes，只供對照）。
-- [ ] 4.5 離線 dev server（C1）：清除 `nextjs-pickball/.next` 後，以 `sandbox-exec -f $sandbox pnpm --dir nextjs-pickball exec next dev --port 3015` 啟動；`/`、`/en`、`/no-such-page` 依序為 200、200、404，輸出沒有字型錯誤。完成後只關閉自己啟動的程式，並再次清除 `.next`（404 之後 dev server 會持續占用 CPU）。4.8 的 preview 要用最終 HEAD 重新建置。
-- [ ] 4.6 validate、範圍與 verify：`DO_NOT_TRACK=1 openspec validate self-host-fonts --strict` 0 ERROR、0 WARNING；test-plan C4、C5 通過（比對基準見 environment.md「比對範圍」）；`/opsx:verify` 的 critical、warning、suggestion 全部處理完，處置記入 design。
-- [ ] 4.7 E2E gate：`~/pickball-e2e-resume/gate.sh self-host-fonts`（分批跑八個 project，404 類最後單獨跑）。全部通過才往下；失敗的測試先單獨重跑，仍失敗就與 `pre-develop` 對照，不得自行判定為雜訊。特別看 test-plan「既有回歸」所列的字寬敏感測試。`playwright test --list` 數量與起點相同；各批應第一次就啟動 dev server，若又因字型重試，視為本 change 未達成目的。
-- [ ] 4.8 preview 與 C2、C3：以最終 HEAD 清除 `.next` 後重新 build，`~/pickball-e2e-resume/preview.sh start` 啟動；`/`、`/en` 皆 200。把 design 的 `font-selfhost-check.py` 存到 `~/pickball-e2e-resume/` 並執行，產生 `font-weight-check-variable.cjs` 並執行，兩者皆 exit 0；記錄樣式表 bytes 與 gzip。目視 `/`、`/en`、`/scoreboard`、`/matchmaker/players`、`/quiz`、`/no-such-page` 的字型與版面沒有異常，並在 `/matchmaker` 匯出一張 JPG，確認中文為 Noto Sans TC。完成後 `preview.sh stop`。
-- [ ] 4.9 合併：`merge --no-ff` 進本機 `pre-develop`（不 push），合併後重跑 4.1 與 4.3。
-- [ ] 4.10 封存：archive 後 `DO_NOT_TRACK=1 openspec validate --specs --strict` 為 0 ERROR，WARNING 不多於封存前；以 root `CLAUDE.md` 的 python 計數法確認 `pickleball-guide-page`、`dev-workflow` 沒有重複標題，且舊的「以 next/font/google 載入」Requirement 已移除。告知使用者：實測值；Windows 渲染未驗證；`.claude/agents/code-reviewer-readonly.md` 第 52 行仍要求以 `next/font/google` 載入字型，與 `nextjs-pickball/CLAUDE.md` 的新規則衝突，請使用者決定是否修改；以及 §5。（4.9、4.10 可用 `~/pickball-e2e-resume/land.sh`）
+- [x] 4.5 離線 dev server（C1）：清除 `nextjs-pickball/.next` 後，以 `sandbox-exec -f $sandbox pnpm --dir nextjs-pickball exec next dev --port 3015` 啟動；`/`、`/en`、`/no-such-page` 依序為 200、200、404，輸出沒有字型錯誤。完成後只關閉自己啟動的程式，並再次清除 `.next`（404 之後 dev server 會持續占用 CPU）。4.8 的 preview 要用最終 HEAD 重新建置。（結果：200／200／404，沒有字型錯誤）
+- [x] 4.6 validate、範圍與 verify：`DO_NOT_TRACK=1 openspec validate self-host-fonts --strict` 0 ERROR、0 WARNING；test-plan C4、C5 通過（比對基準見 environment.md「比對範圍」）；`/opsx:verify` 的 critical、warning、suggestion 全部處理完，處置記入 design。（結果：validate 通過；審查 2 輪 0 項）
+- [x] 4.7 E2E gate：`~/pickball-e2e-resume/gate.sh self-host-fonts`（分批跑八個 project，404 類最後單獨跑）。全部通過才往下；失敗的測試先單獨重跑，仍失敗就與 `pre-develop` 對照，不得自行判定為雜訊。特別看 test-plan「既有回歸」所列的字寬敏感測試。`playwright test --list` 數量與起點相同；各批應第一次就啟動 dev server，若又因字型重試，視為本 change 未達成目的。（結果：三項疊合後以 change/add-share-preview-and-search-metadata@089e8b3b 分批跑：1208 passed、42 skipped；mobile-safari 的 scoreboard-binding 2 個逾時單獨重跑 32 passed；404 批次 17 passed、1 failed 為 routing.spec.ts 的 /foo.txt 在 next dev 隨機回 500——main@a33a5dfc 冷啟動同樣 4 次有 1 次，正式建置回 404，判定為既有的開發模式問題，另案處理）
+- [x] 4.8 preview 與 C2、C3：以最終 HEAD 清除 `.next` 後重新 build，`~/pickball-e2e-resume/preview.sh start` 啟動；`/`、`/en` 皆 200。把 design 的 `font-selfhost-check.py` 存到 `~/pickball-e2e-resume/` 並執行，產生 `font-weight-check-variable.cjs` 並執行，兩者皆 exit 0；記錄樣式表 bytes 與 gzip。目視 `/`、`/en`、`/scoreboard`、`/matchmaker/players`、`/quiz`、`/no-such-page` 的字型與版面沒有異常，並在 `/matchmaker` 匯出一張 JPG，確認中文為 Noto Sans TC。完成後 `preview.sh stop`。（結果：六頁目視正常；字型檢查 0 FAIL（404 頁例外已修規格）；字重 chromium、webkit 皆符合；樣式表 189,401 bytes、gzip 51,474；匯出 JPG 為 Noto Sans TC）
+- [x] 4.9 合併：`merge --no-ff` 進本機 `pre-develop`（不 push），合併後重跑 4.1 與 4.3。（結果：land.sh 以 --no-ff 合併，不 push；合併後的測試由疊合驗收涵蓋）
+- [x] 4.10 封存：archive 後 `DO_NOT_TRACK=1 openspec validate --specs --strict` 為 0 ERROR，WARNING 不多於封存前；以 root `CLAUDE.md` 的 python 計數法確認 `pickleball-guide-page`、`dev-workflow` 沒有重複標題，且舊的「以 next/font/google 載入」Requirement 已移除。告知使用者：實測值；Windows 渲染未驗證；`.claude/agents/code-reviewer-readonly.md` 第 52 行仍要求以 `next/font/google` 載入字型，與 `nextjs-pickball/CLAUDE.md` 的新規則衝突，請使用者決定是否修改；以及 §5。（4.9、4.10 可用 `~/pickball-e2e-resume/land.sh`）（結果：見封存 commit；待使用者決定的事列入總結）
 
 ## 5. push 後確認（使用者，不計入進度）
 

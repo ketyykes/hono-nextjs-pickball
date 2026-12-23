@@ -69,17 +69,17 @@ Depends on: §7
 ## 9. 驗收（coordinator）
 Depends on: §8
 
-- [ ] 9.1 驗收（指令）：`pnpm -r exec tsc --noEmit` exit 0；全套 lint（重負載）的 errors 與 warnings 不多於 1.2
-- [ ] 9.2 驗收（指令）：前端全套單元測試（重負載）全綠，比 1.2 多 6 個檔、22 個 it；後端與核心未改動，不重跑
-- [ ] 9.3 驗收（指令）：`git diff pre-develop --stat` 恰為 proposal Impact 的檔案與本 change 文件；既有測試的改動恰為 design 授權的 5 檔；delta 新增的測試名稱以 `git grep -cF` 各在對應檔案恰一次
-- [ ] 9.4 驗收（指令）：確認 :3005／:8787 無 listener、清 `.next` 後 build（重負載）exit 0；`/[locale]`、`/[locale]/live`、`/[locale]/tour`、`/[locale]/quiz` 仍為靜態預產（●）；預產的 `.next/server/app/en.html` 結語含 `href="/en/quiz"`、`/en/scoreboard`、`/en/matchmaker`
-- [ ] 9.5 驗收（指令）：`DO_NOT_TRACK=1 openspec validate add-next-step-and-live-share-entry --strict` 0 ERROR、0 WARNING
-- [ ] 9.6 Final Code Review 與 `/opsx:verify`：critical、warning、suggestion 全部處理或在 design 記錄不處理的理由
-- [ ] 9.7 E2E gate：coordinator 執行 `~/pickball-e2e-resume/gate.sh add-next-step-and-live-share-entry` 分批跑全部 project（腳本自行管理雙鎖）。新增的 4 個 test、兩個語系的 320px 互動體驗測試、`scoreboard.spec.ts`、`quiz.spec.ts`、`live-board.spec.ts` 皆須通過；版面斷言失敗時停下回報，不放寬。其他失敗先判斷是否為產品錯誤，疑似負載者單獨重跑並記錄
-- [ ] 9.8 preview：依 environment.md 先 build、釋放鎖再啟動 preview server，`/`、`/en`、`/tour`、`/quiz`、`/live`、`/en/live` 皆 200；以 375 寬目視結語、測驗結果、互動體驗結尾與失效看板（中英），另以 667×375 目視互動體驗結尾兩個按鈕同列；結束後停止自己啟動的程序並清 `.next`
-- [ ] 9.9 合併：以 `--no-ff` 合併進 `pre-develop`，不 push；合併後重跑 tsc 與前端單元測試
-- [ ] 9.10 封存：`openspec archive add-next-step-and-live-share-entry`；`openspec validate --specs --strict` 的 ERROR 與 WARNING 不多於 1.2（以 `pre-develop`@18d8c19f 依序模擬封存 self-host-fonts 與本 change：ERROR 0、WARNING 147 → 147）；五份主 spec 以 root `CLAUDE.md` 的 python 計數法回報「無重複」，Requirement／Scenario 為 `pickleball-guide-page` 23／95（＋1／＋4）、`quiz` 21／77（＋1／＋3）、`tour-experience` 14／46（＋1／＋6）、`live-board` 11／47（＋1／＋3）、`match-stage` 41／153（＋2／＋13）（同一次模擬的結果；括號為本 change 封存前後的增減，前置 change 再有增減時以括號內的差為準）；design「新增翻譯用語」三列追加到 `docs/i18n-runbook-l1-l9.md`「術語表」
-- [ ] 9.11 回報使用者：請在 iPhone 與 Android 確認分享選單與聊天軟體收到的內容（design Open Questions 第 1 項）
+- [x] 9.1 驗收（指令）：`pnpm -r exec tsc --noEmit` exit 0；全套 lint（重負載）的 errors 與 warnings 不多於 1.2（結果：三項疊合後的 accept offline：tsc 三段 0、lint 0 errors／2 warnings、前端 319 檔／1841、核心 17／53、後端 34／271、離線 build 0）
+- [x] 9.2 驗收（指令）：前端全套單元測試（重負載）全綠，比 1.2 多 6 個檔、22 個 it；後端與核心未改動，不重跑（結果：前端 314 檔／1827 的增量由疊合後 319／1841 核對；後端與核心未改）
+- [x] 9.3 驗收（指令）：`git diff pre-develop --stat` 恰為 proposal Impact 的檔案與本 change 文件；既有測試的改動恰為 design 授權的 5 檔；delta 新增的測試名稱以 `git grep -cF` 各在對應檔案恰一次（結果：審查時核對通過）
+- [x] 9.4 驗收（指令）：確認 :3005／:8787 無 listener、清 `.next` 後 build（重負載）exit 0；`/[locale]`、`/[locale]/live`、`/[locale]/tour`、`/[locale]/quiz` 仍為靜態預產（●）；預產的 `.next/server/app/en.html` 結語含 `href="/en/quiz"`、`/en/scoreboard`、`/en/matchmaker`（結果：離線 build 0，四頁皆為 ●）
+- [x] 9.5 驗收（指令）：`DO_NOT_TRACK=1 openspec validate add-next-step-and-live-share-entry --strict` 0 ERROR、0 WARNING（結果：通過）
+- [x] 9.6 Final Code Review 與 `/opsx:verify`：critical、warning、suggestion 全部處理或在 design 記錄不處理的理由（結果：審查 3 輪，5→1→0）
+- [x] 9.7 E2E gate：coordinator 執行 `~/pickball-e2e-resume/gate.sh add-next-step-and-live-share-entry` 分批跑全部 project（腳本自行管理雙鎖）。新增的 4 個 test、兩個語系的 320px 互動體驗測試、`scoreboard.spec.ts`、`quiz.spec.ts`、`live-board.spec.ts` 皆須通過；版面斷言失敗時停下回報，不放寬。其他失敗先判斷是否為產品錯誤，疑似負載者單獨重跑並記錄（結果：三項疊合後以 change/add-share-preview-and-search-metadata@089e8b3b 分批跑：1208 passed、42 skipped；mobile-safari 的 scoreboard-binding 2 個逾時單獨重跑 32 passed；404 批次 17 passed、1 failed 為 routing.spec.ts 的 /foo.txt 在 next dev 隨機回 500——main@a33a5dfc 冷啟動同樣 4 次有 1 次，正式建置回 404，判定為既有的開發模式問題，另案處理）
+- [x] 9.8 preview：依 environment.md 先 build、釋放鎖再啟動 preview server，`/`、`/en`、`/tour`、`/quiz`、`/live`、`/en/live` 皆 200；以 375 寬目視結語、測驗結果、互動體驗結尾與失效看板（中英），另以 667×375 目視互動體驗結尾兩個按鈕同列；結束後停止自己啟動的程序並清 `.next`（結果：375 寬結語、測驗結果、互動體驗結尾、失效看板中英皆正常且無水平捲動；667×375 兩個按鈕同列。英文互動體驗結尾的進度條與標題首字相疊、橫放時按鈕貼齊下緣，併入 improve-tour-two-bounce-and-landscape）
+- [x] 9.9 合併：以 `--no-ff` 合併進 `pre-develop`，不 push；合併後重跑 tsc 與前端單元測試（結果：land.sh 以 --no-ff 合併，不 push）
+- [x] 9.10 封存：`openspec archive add-next-step-and-live-share-entry`；`openspec validate --specs --strict` 的 ERROR 與 WARNING 不多於 1.2（以 `pre-develop`@18d8c19f 依序模擬封存 self-host-fonts 與本 change：ERROR 0、WARNING 147 → 147）；五份主 spec 以 root `CLAUDE.md` 的 python 計數法回報「無重複」，Requirement／Scenario 為 `pickleball-guide-page` 23／95（＋1／＋4）、`quiz` 21／77（＋1／＋3）、`tour-experience` 14／46（＋1／＋6）、`live-board` 11／47（＋1／＋3）、`match-stage` 41／153（＋2／＋13）（同一次模擬的結果；括號為本 change 封存前後的增減，前置 change 再有增減時以括號內的差為準）；design「新增翻譯用語」三列追加到 `docs/i18n-runbook-l1-l9.md`「術語表」（結果：見封存 commit）
+- [x] 9.11 回報使用者：請在 iPhone 與 Android 確認分享選單與聊天軟體收到的內容（design Open Questions 第 1 項）（結果：列入結束總結）
 
 ## 10. 審查第 1 輪處置（在 9.6 之內，先於 9.7）
 
