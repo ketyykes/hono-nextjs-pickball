@@ -389,6 +389,23 @@
       "correctAnswerLabel": "正確答案：",
       "reviewRuleLink": "看規則<srOnly>（另開分頁）</srOnly>",
       "retryWrong": "只重考錯題"
+    },
+    "daily": {
+      "metaTitle": "每日規則挑戰 | 匹克球指南",
+      "metaDescription": "每天 5 題匹克球規則，同一天所有人題目相同，做完可以把成績分享給球友",
+      "heading": "每日規則挑戰",
+      "intro": "每天 5 題，同一天所有人題目相同。台北時間午夜換新題目。",
+      "recordNote": "紀錄只存在這台裝置的瀏覽器，清除瀏覽器資料或換裝置就會重新起算。",
+      "entryLink": "每日規則挑戰：每天 5 題，和球友比同一份題目",
+      "number": "每日挑戰 #{challenge}",
+      "streak": "連續 {count} 天",
+      "streakSummary": "連續 {current} 天，最佳 {best} 天",
+      "shareText": "匹克球每日挑戰 #{challenge}　{correct}/{total}　連續 {streak} 天\n{grid}",
+      "share": "分享成績",
+      "shareCopied": "已複製，可以貼到聊天群組",
+      "shareFailed": "無法自動複製，請選取上方的文字手動複製",
+      "practice": "再練習 10 題",
+      "comeBack": "今天的挑戰完成了，明天再來"
     }
   },
   "navbar": {
