@@ -8,7 +8,7 @@ export function CourtDiagram() {
 	return (
 		<div
 			data-print="guide-figure"
-			className="relative my-10 overflow-hidden rounded-2xl bg-emerald-700 px-4 py-10 sm:px-10"
+			className="relative my-10 overflow-hidden rounded-2xl bg-emerald-900 px-4 py-10 sm:px-10"
 		>
 			<div className="mx-auto max-w-[500px]">
 				<svg
@@ -39,9 +39,6 @@ export function CourtDiagram() {
 						strokeWidth="4"
 						strokeDasharray="8 4"
 					/>
-					<text x="42" y="330" fill="white" fontSize="17">
-						{t("court.diagramNet")}
-					</text>
 					{/* 廚房 */}
 					<rect
 						x="30"
@@ -61,6 +58,10 @@ export function CourtDiagram() {
 						stroke="white"
 						strokeWidth="2"
 					/>
+					{/* 畫在廚房色塊之後，否則會被蓋上一層綠色 */}
+					<text x="42" y="330" fill="white" fontSize="17">
+						{t("court.diagramNet")}
+					</text>
 					<text
 						x="200"
 						y="287"

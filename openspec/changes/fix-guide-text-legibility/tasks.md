@@ -17,8 +17,8 @@ Depends on: §1
 ## 3. 審查（coordinator）
 Depends on: §2
 
-- [ ] 3.1 重新掃描全站文字對比，只剩裝飾與誤報
-- [ ] 3.2 Final Code Review：critical、warning、suggestion 全部處理，或在 design 記錄不處理的理由
+- [x] 3.1 重新掃描全站文字對比，只剩裝飾與誤報（結果：6,113 個元素，只剩章節大數字與疊在深色底上的「跳過」按鈕）
+- [x] 3.2 Final Code Review：critical、warning、suggestion 全部處理，或在 design 記錄不處理的理由（結果：critical 0、warning 2、suggestion 7，全部處理，見 design「審查處置」）
 
 ## 4. 驗收、合併與封存（coordinator）
 Depends on: §3

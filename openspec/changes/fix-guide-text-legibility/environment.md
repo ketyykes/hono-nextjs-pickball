@@ -18,7 +18,7 @@ pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball -r exec tsc --noEmit
 ## Verification
 
 - **Baseline tests**: 前端單元測試 418 檔／2202 it、後端 34／271、核心套件 17／53
-- **Initial commit hash**: `change/add-court-setup-guide` 的末端
+- **Initial commit hash**: `c3e901a1`（`change/add-court-setup-guide` 的末端）
 - **Worktree path** (absolute): `/Users/m2_24gb/Desktop/project/nextjs-pickball`（主 repo，非 linked worktree）
 - **完成後預期**：前端單元測試 ＋1 檔／＋3 it；E2E 五個瀏覽器 project 各 ＋2
 

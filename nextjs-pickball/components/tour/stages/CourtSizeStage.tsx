@@ -77,14 +77,14 @@ export function CourtSizeStage() {
 					{/* 計數器永遠走 motion，顯示 260→81 的動態變化；mobile 折兩行避免擠擠到 Skip 按鈕 */}
 					<div className="flex items-center gap-3 font-bebas text-4xl max-md:flex-col max-md:gap-1 max-md:text-3xl short:flex-col short:gap-1 short:self-start short:text-2xl">
 						<span className="flex items-baseline gap-2">
-							<span className="text-white/50">{t("tennisCourt")}</span>
+							<span className="text-white/70">{t("tennisCourt")}</span>
 							<span className="text-2xl text-white/60 max-md:text-xl">
 								260 {areaUnit}
 							</span>
 						</span>
 						<span className="text-white/60 max-md:rotate-90 short:rotate-90">→</span>
 						<span className="flex items-baseline gap-2">
-							<span className="text-white/50">{t("pickleballCourt")}</span>
+							<span className="text-white/70">{t("pickleballCourt")}</span>
 							<Counter value={counter} />
 							<span className="text-base text-white/60">{areaUnit}</span>
 						</span>

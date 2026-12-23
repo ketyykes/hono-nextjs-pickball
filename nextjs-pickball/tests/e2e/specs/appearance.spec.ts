@@ -304,6 +304,7 @@ test.describe("全站外觀", () => {
 			await page.goto(path);
 			const diagram = page.getByRole("img", { name: messages.guide.court.diagramLabel, exact: true });
 			await diagram.scrollIntoViewIfNeeded();
+			await page.evaluate(() => document.fonts.ready);
 			const { frame, scale, texts } = await diagram.evaluate((svg) => {
 				const box = (element: Element) => {
 					const { left, right, top, bottom } = element.getBoundingClientRect();

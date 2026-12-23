@@ -511,7 +511,7 @@ export function KitchenViolationStage() {
 
 					<motion.p
 						style={{ opacity: captionOpacity, y: captionY }}
-						className="max-w-md text-center text-sm text-white/60 short:self-start min-[375px]:max-md:px-10 short:px-0"
+						className="max-w-md text-center text-sm text-white/70 short:self-start min-[375px]:max-md:px-10 short:px-0"
 					>
 						{t.rich("kitchenCaption", {
 							accent: (chunks) => <span className="text-orange-400">{chunks}</span>,
