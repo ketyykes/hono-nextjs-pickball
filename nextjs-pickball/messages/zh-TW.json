@@ -33,7 +33,7 @@
   },
   "scoreboard": {
     "metaTitle": "計分板 | 匹克球指南",
-    "metaDescription": "支援單打與雙打的匹克球 Traditional 計分器",
+    "metaDescription": "匹克球計分板，支援單打與雙打、發球得分與落地得分，還能用手機錄影並把比分顯示在影片上。",
     "teams": {
       "us": "我方",
       "them": "對方"
@@ -499,6 +499,7 @@
   },
   "matchStage": {
     "metaTitle": "對戰分配 | 匹克球指南",
+    "metaDescription": "安排匹克球球聚的場地與對戰：自動分配單打或雙打組合、記錄比分，登入後還能分享即時看板給球友。",
     "page": {
       "title": "對戰分配",
       "description": "安排場地、產生本輪對戰並記錄比分。"
@@ -604,6 +605,7 @@
   },
   "players": {
     "metaTitle": "參賽者名單 | 匹克球指南",
+    "metaDescription": "管理匹克球球聚的參賽者名單：新增球員、設定強度分數與出場狀態，也能貼上接龍文字點名。",
     "page": {
       "title": "參賽者名單",
       "count": "共 {count} 位參賽者",
@@ -697,6 +699,7 @@
   },
   "matchmakerHistory": {
     "metaTitle": "對戰歷史 | 匹克球指南",
+    "metaDescription": "查看已完成的匹克球對戰紀錄，包含比分、勝負與強度分數變化。",
     "page": {
       "title": "對戰歷史",
       "description": "檢視已完成的對戰紀錄與分數變化。"
@@ -726,6 +729,7 @@
   },
   "matchmakerStats": {
     "metaTitle": "球員統計 | 匹克球指南",
+    "metaDescription": "依時間區間查看每位匹克球球員的出場數、勝負紀錄與強度分數變化。",
     "page": {
       "title": "球員統計",
       "description": "依區間排名每位球員的表現與強度消長。"
@@ -746,6 +750,7 @@
   },
   "matchmakerData": {
     "metaTitle": "資料匯入匯出 | 匹克球指南",
+    "metaDescription": "備份與還原匹克球對戰分配資料：匯出 JSON 或歷史賽果 CSV，也能從 CSV 匯入參賽者名單。",
     "page": {
       "title": "資料匯入匯出",
       "description": "CSV 匯出的是歷史賽果、匯入的是參賽者名單，兩者不構成 round-trip。需要完整還原請使用 JSON。"
@@ -855,6 +860,7 @@
   },
   "liveBoard": {
     "metaTitle": "即時看板 | 匹克球指南",
+    "metaDescription": "用手機查看球聚本輪的場地、對戰與比分，每 10 秒自動更新，不需登入。",
     "heading": "即時看板",
     "intro": "本頁每 10 秒自動更新，不需登入。",
     "loading": "正在載入看板…",
