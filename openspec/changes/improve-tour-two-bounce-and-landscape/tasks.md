@@ -5,7 +5,7 @@
 > **單檔測試**：`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball test --run <path>`（`--run` 前不加 `--`；含 `[locale]` 的路徑要加引號）。
 > **GREEN 共同驗收**：該組測試檔全綠、`pnpm -r exec tsc --noEmit` exit 0、改動的前端檔 ESLint 0 errors。
 > **實作期間不執行 E2E、不啟動 dev server。** 既有測試只能依 design「授權修改的既有測試」修改，其他既有測試轉紅時停下回報。
-> 共 14 個新 it，全部是真紅燈。以下路徑除另註明外皆在 `nextjs-pickball/` 下。
+> 共 17 個新 it：15 個真紅燈，審查後補的 2 個 regression guard。以下路徑除另註明外皆在 `nextjs-pickball/` 下。
 
 ## 1. 起點確認（coordinator）
 
@@ -48,14 +48,14 @@ Depends on: §4
 ## 6. 驗收（coordinator）
 Depends on: §5
 
-- [ ] 6.1 tsc、lint、單元、build（指令）：`~/pickball-e2e-resume/accept.sh improve-tour-two-bounce-and-landscape offline`。tsc、core、hono 皆 0；lint 的 errors 與 warnings 不多於 1.1；前端單元測試全綠且比 1.1 多 3 個檔、14 個 it，後端與核心套件數量不變；離線 build 為 0
-- [ ] 6.2 token 比對（指令）：`git diff --word-diff=plain <起點> -- nextjs-pickball/components/tour ':!*TwoBounceStage.tsx' ':!*twoBounceScene*' ':!*shared*'`，新增的 class token 都以 `short:` 開頭，例外只有三個 h2 的 `max-[375px]:px-4`、`min-[375px]:max-md:px-10`；沒有刪除任何既有 token
+- [ ] 6.1 tsc、lint、單元、build（指令）：`~/pickball-e2e-resume/accept.sh improve-tour-two-bounce-and-landscape offline`。tsc、core、hono 皆 0；lint 的 errors 與 warnings 不多於 1.1；前端單元測試全綠且比 1.1 多 3 個檔、17 個 it，後端與核心套件數量不變；離線 build 為 0
+- [x] 6.2 token 比對（指令）：`git diff --word-diff=plain <起點> -- nextjs-pickball/components/tour ':!*TwoBounceStage.tsx' ':!*twoBounceScene*' ':!*shared*'`，新增的 class token 都以 `short:` 開頭，例外只有三個 h2 的 `max-[375px]:px-4`、`min-[375px]:max-md:px-10` 與球場大小的 `max-md:pb-14`；既有 token 只有 `max-[375px]:` 改名為 `compact:`
 - [ ] 6.3 validate（指令）：`DO_NOT_TRACK=1 openspec validate improve-tour-two-bounce-and-landscape --strict` 0 ERROR、0 WARNING
 - [ ] 6.4 範圍（指令）：與起點的 diff 恰為 proposal Impact 的檔案與本 change 文件；delta 新增的測試名稱以 `git grep -cF` 各在對應檔案恰一次
-- [ ] 6.5 Final Code Review：critical、warning、suggestion 全部處理，或在 design 記錄不處理的理由
+- [x] 6.5 Final Code Review：critical、warning、suggestion 全部處理，或在 design 記錄不處理的理由（結果：4 warning、1 suggestion 全部處理，見 design D8；中英各 22 種尺寸實測，正式 E2E 保留 8 種）
 - [ ] 6.6 verify：`/opsx:verify` 同上處理；有修改程式碼時重跑 6.1
-- [ ] 6.7 E2E gate：`~/pickball-e2e-resume/gate-copy.sh change/improve-tour-two-bounce-and-landscape improve-tour-two-bounce-and-landscape`。`--list` 比 1.1 多 0 個檔、6 個 test；`specs/tour`、`specs/route-view-transition`、`i18n/tour`、`i18n/page-structure`、`i18n/no-cjk` 都須通過；裁切時依 design D4 的順序調整並重跑；疑似負載者單獨重跑並記錄
+- [ ] 6.7 E2E gate：`~/pickball-e2e-resume/gate-copy.sh change/improve-tour-two-bounce-and-landscape improve-tour-two-bounce-and-landscape`。`--list` 比 1.1 多 0 個檔、12 個 test；`specs/tour`、`specs/route-view-transition`、`i18n/tour`、`i18n/page-structure`、`i18n/no-cjk` 都須通過；裁切時依 design D4 的順序調整並重跑；疑似負載者單獨重跑並記錄
 - [ ] 6.8 preview：`~/pickball-e2e-resume/preview.sh start`；`/tour`、`/en/tour` 皆 200。以 667×375、844×390、320×568、375×667、390×844、1280×600、1280×800 目視六段；兩跳規則段落看一次完整演出，確認球落地時標記同步出現，按下與恢復犯規對照；再以減少動態看一次終點畫面。結束後 `~/pickball-e2e-resume/preview.sh stop`
 - [ ] 6.9 合併進 `pre-develop`：`~/pickball-e2e-resume/land.sh improve-tour-two-bounce-and-landscape "兩跳規則看得懂，手機橫放不裁切"`，由 stdin 帶入驗收結果；在複本以 `--no-ff` 合併並封存，不 push
-- [ ] 6.10 封存檢查：`openspec validate --specs --strict` 的 ERROR 與 WARNING 不多於 1.1；`tour-experience` 多 4 條 Requirement、16 個 Scenario，沒有重複標題；design D5「新增翻譯用語」2 列追加到術語表；再執行 `~/pickball-e2e-resume/land.sh --finish improve-tour-two-bounce-and-landscape`
+- [ ] 6.10 封存檢查：`openspec validate --specs --strict` 的 ERROR 與 WARNING 不多於 1.1；`tour-experience` 多 4 條 Requirement、19 個 Scenario，沒有重複標題；design D5「新增翻譯用語」2 列追加到術語表；再執行 `~/pickball-e2e-resume/land.sh --finish improve-tour-two-bounce-and-landscape`
 - [ ] 6.11 回報使用者（不阻擋合併）：iPhone 橫放請在真機看一次；未合併的 `change/site-editorial-redesign` 分支改到同一批檔案，日後合併會有衝突

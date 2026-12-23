@@ -74,7 +74,7 @@ shot  who         ball before the shot   volley allowed?
 │                                              │
 │  The serving side volleyed the return        │
 │  before it bounced: a fault ...              │
-│          [Show the legal rally]              │
+│        [Back to the legal rally]             │
 └──────────────────────────────────────────────┘
 
 === State 4: phone landscape, before ===

@@ -33,7 +33,7 @@
 | Test name | Scenario | Assertion | Why first | Tier |
 |-----------|----------|-----------|-----------|------|
 | 犯規對照停在回發球落地之前，擊球點在廚房外（`twoBounceScene.test.ts`） | 停在回發球落地之前 | 在 `EARLY_VOLLEY_AT`：`markOpacity` 對第一次落地為 1、第二次落地與第 3 拍為 0；球 y ＜ 觸地高度、x < `NET_X - 200 * 7 / 22`；`EARLY_VOLLEY_SERVER_X` 與球的水平距離等於 `ballPosition(0)` 與 `serverX(0)` 的水平距離（`toBeCloseTo`） | 規則 10.A.2，且不可混入廚房犯規 | unit |
-| 按下後顯示犯規與原因，再按一次恢復（`TwoBounceStage.test.tsx`） | 切換與恢復 | 點擊後出現「犯規」，兩種說明的 `invisible` 對調，按鈕為「看正確打法」；再點一次全部恢復 | golden path | unit |
+| 按下後顯示犯規與原因，再按一次恢復（`TwoBounceStage.test.tsx`） | 切換與恢復 | 點擊後出現「犯規」，兩種說明的 `invisible` 對調，按鈕為「回到正確打法」；再點一次全部恢復 | golden path | unit |
 
 ### Requirement: 互動體驗在手機橫放時不裁切
 
@@ -73,3 +73,12 @@
 - [x] Every Scenario (####) has at least one matching test
 - [x] Every row has a Tier value (unit | integration | e2e)
 - [x] Test names use imperative form（依本 repo 慣例以繁體中文描述行為）
+
+## 審查後補上
+
+| Test name | Scenario | Assertion | Tier |
+|-----------|----------|-----------|------|
+| 小螢幕樣式在窄螢幕與較矮的直放手機生效，並蓋過寬度斷點（`app/globals.short-viewport.test.ts`） | 小螢幕樣式的生效範圍 | 編譯後的媒體條件與順序（真紅燈） | unit |
+| 演出等速且在 5 秒內結束（`TwoBounceStage.test.tsx`） | 演出時間 | `useEnterAnimationProgress` 收到的 `duration` 大於 1.5、不超過 5，`ease` 為 `linear`（regression guard） | unit |
+| 犯規對照停在回發球落地之前，發球員移到球旁（同檔） | 犯規對照的畫面 | 四拍 1、1、0、0，落地 1、0，球與發球員的 `transform`（regression guard） | unit |
+| 直放高度較矮時（英文）互動體驗不裁切且不與跳過按鈕重疊（兩個 `tour.spec.ts`） | 較矮的直放手機 | `SHORT_PORTRAIT_VIEWPORTS` 三種尺寸 | e2e |

@@ -289,7 +289,7 @@ export function TwoBounceStage() {
 		<TourStage id="two-bounce" ariaLabel={t("twoBounceLabel")} stageRef={ref}>
 			<div className="flex h-full w-full items-center justify-center bg-slate-900 text-white max-md:pb-14 max-[375px]:px-4 short:pr-6 short:pb-14 short:pl-10">
 				<div className="flex flex-col items-center gap-8 max-md:gap-4 short:grid short:w-full short:max-w-[860px] short:grid-cols-[minmax(0,1fr)_auto] short:gap-x-6 short:gap-y-3">
-					<h2 className="text-center text-[clamp(2rem,5vw,4rem)] font-black max-[375px]:text-[1.75rem] max-[375px]:text-balance short:self-end short:text-2xl">
+					<h2 className="text-center text-[clamp(2rem,5vw,4rem)] font-black compact:text-[1.75rem] compact:text-balance short:self-end short:text-xl">
 						{t.rich("twoBounceTitle", {
 							accent: (chunks) => <span className="text-lime-400">{chunks}</span>,
 						})}
@@ -300,7 +300,7 @@ export function TwoBounceStage() {
 						<svg
 							viewBox="0 0 460 236"
 							aria-hidden="true"
-							className="h-[236px] w-[460px] max-md:h-[185px] max-md:w-[360px] max-[375px]:h-[148px]! max-[375px]:w-[288px]! short:h-[174px] short:w-[340px]"
+							className="h-[236px] w-[460px] max-md:h-[185px] max-md:w-[360px] compact:h-[148px]! compact:w-[288px]! short:h-[min(174px,calc(100dvh-9.5rem))] short:w-[340px]"
 						>
 							<line x1="0" y1={GROUND_Y} x2="460" y2={GROUND_Y} stroke="#475569" strokeWidth="2" />
 							<line x1={NET_X} y1={NET_TOP_Y} x2={NET_X} y2={GROUND_Y} stroke="#fff" strokeWidth="3" />
@@ -450,11 +450,18 @@ export function TwoBounceStage() {
 **Choice**：`app/globals.css` 在 `@custom-variant dark …` 之後加：
 
 ```css
-/* 手機橫放：高度不足以由上往下排列時改用這個變體。寬度下限排除直向的小手機（另有 max-[375px]: 的版面）。 */
+/* 手機橫放：高度不足以由上往下排列時改用這個變體。寬度下限排除直向的小手機（另有 compact: 的版面）。 */
 @custom-variant short (@media (min-width: 480px) and (max-height: 480px));
+
+/* 小螢幕：寬度小於 375px，或直放但可視高度不超過 660px（例如 iPhone SE 的 Safari 扣掉工具列後約 553px）。 */
+@custom-variant compact {
+  @media (width < 375px), ((width < 480px) and (height <= 660px)) {
+    @slot;
+  }
+}
 ```
 
-其他五個 stage 與跳過按鈕只在既有 class 字串**結尾**新增下列 token（`px-` 三個見 D7），不刪改既有 token、不改 DOM（兩跳 stage 的 `short:` 已寫在 D3）：
+其他五個 stage 與跳過按鈕在既有 class 字串結尾新增下列 token（`px-` 三個見 D7），並把既有的 `max-[375px]:` 改名為 `compact:`（`px-4` 除外，寬度 375px 以上的左右內距另有設定；見 D8），不改 DOM（兩跳 stage 的 `short:` 已寫在 D3）：
 
 | 檔案（`components/tour/` 下） | 元素 | 新增 token |
 |---|---|---|
@@ -467,11 +474,11 @@ export function TwoBounceStage() {
 | `PlayerGrowthStage.tsx` | 外層 | `short:pr-6 short:pb-14 short:pl-10` |
 | `PlayerGrowthStage.tsx` | 內層 | `short:grid short:w-full short:max-w-[860px] short:grid-cols-[minmax(0,1fr)_auto] short:gap-x-6 short:gap-y-3` |
 | `PlayerGrowthStage.tsx` | h2 | `short:row-span-2 short:text-2xl max-[375px]:px-4 min-[375px]:max-md:px-10 short:px-0` |
-| `PlayerGrowthStage.tsx` | 折線圖 | `short:h-[143px] short:w-[380px]` |
+| `PlayerGrowthStage.tsx` | 折線圖 | `short:h-[min(143px,calc(100dvh-11.25rem))] short:w-[380px]` |
 | `KitchenViolationStage.tsx` | 外層 | `short:pr-6 short:pb-14 short:pl-10` |
 | `KitchenViolationStage.tsx` | 內層 | `short:grid short:w-full short:max-w-[860px] short:grid-cols-[minmax(0,1fr)_auto] short:gap-x-6 short:gap-y-3` |
 | `KitchenViolationStage.tsx` | h2 | `short:self-end short:text-2xl max-[375px]:px-4 min-[375px]:max-md:px-10 short:px-0` |
-| `KitchenViolationStage.tsx` | 場景圖 | `short:col-start-2 short:row-span-2 short:row-start-1 short:h-[205px] short:w-[349px]` |
+| `KitchenViolationStage.tsx` | 場景圖 | `short:col-start-2 short:row-span-2 short:row-start-1 short:h-[min(205px,calc(100dvh-7.5rem))] short:w-[349px]` |
 | `KitchenViolationStage.tsx` | 說明 | `short:self-start` |
 | `MaterialsSpectrumStage.tsx` | 外層 | `short:gap-3 short:pb-14` |
 | `MaterialsSpectrumStage.tsx` | h2 | `short:text-2xl` |
@@ -480,14 +487,14 @@ export function TwoBounceStage() {
 | `MaterialsSpectrumStage.tsx` | 卡片名稱 | `short:text-3xl` |
 | `ClosingStage.tsx` | 外層 | `short:pr-6 short:pb-14 short:pl-10` |
 | `ClosingStage.tsx` | 內層 | `short:grid short:w-full short:max-w-[860px] short:grid-cols-[auto_minmax(0,1fr)] short:gap-x-6` |
-| `ClosingStage.tsx` | 場景圖 | `short:h-[192px] short:w-[340px]` |
+| `ClosingStage.tsx` | 場景圖 | `short:h-[min(192px,calc(100dvh-7.5rem))] short:w-[340px]` |
 | `ClosingStage.tsx` | 標題與按鈕 | `short:gap-4` |
 | `ClosingStage.tsx` | h2 | `short:text-2xl max-[375px]:px-4 min-[375px]:max-md:px-10 short:px-0` |
 | `TourSkipButton.tsx` | 按鈕 | `short:right-3 short:bottom-3` |
 
 做法：標題與文字在左、圖在右（結尾 stage 的圖在 DOM 中排在文字之前，所以圖在左）；球拍材質改為標題加三欄卡片。底部保留 56px 給跳過按鈕，按鈕本身改為距邊 12px。左側多留的內距避開進度條。
 
-**高度預算**（不含底部 56px；667×375 可用 263px，844×390 可用 278px）。以字級與行高估算，未在瀏覽器量測：
+**高度預算**（不含底部 56px；667×375 可用 263px，844×390 可用 278px）。以字級與行高估算，實測結果見 D8：
 
 | stage | 左欄 | 右欄 | 較高者 |
 |---|---|---|---|
@@ -498,9 +505,9 @@ export function TwoBounceStage() {
 | 球拍材質 | 標題 32＋12＋卡片約 110 | — | 154 |
 | 結尾 | 圖 192 | 標題 64＋16＋按鈕 84 | 192 |
 
-都不到 220px，也容得下 Safari 橫放時工具列再占去約 40px 的情況。
+都不到 220px。可視高度再低時由圖高的 `min()` 縮小（D8）。
 
-已以 Tailwind 4.3.0 編譯確認：`short:` 的規則排在 `max-md:` 與 `min-[375px]:max-md:` 之後，會蓋過它們；`max-[375px]:` 的 `!` 只在寬度小於 375px 時生效，與 `short:`（寬度至少 480px）不會同時成立；`short:row-span-2` 排在 `short:row-start-1` 之前，兩者可以並用。
+已以 Tailwind 4.3.0 編譯確認：`short:` 的規則排在 `max-md:` 與 `min-[375px]:max-md:` 之後，會蓋過它們；`compact:` 的 `!` 只在寬度小於 480px 時生效，與 `short:`（寬度至少 480px）不會同時成立；`short:row-span-2` 排在 `short:row-start-1` 之前，兩者可以並用。
 
 **Rationale**：六段都是「標題、圖、說明」三塊，用同一組 grid class 就能左右並排。1280×600 高於 480px，不受影響。
 
@@ -526,7 +533,7 @@ export function TwoBounceStage() {
 | `tour.twoBounceCaption` | 發球和回發球都要先落地才能打，從第四拍起可以直接截擊。 | The serve and the return must each bounce before being hit. Volleys are allowed from the fourth shot on. |
 | `tour.twoBounceFaultCaption` | 回發球還沒落地，發球方就直接截擊：發球方犯規。 | The serving side volleyed the return before it bounced: a fault against the serving side. |
 | `tour.showEarlyVolley` | 如果直接截擊回發球？ | What if you volley the return? |
-| `tour.showLegalRally` | 看正確打法 | Show the legal rally |
+| `tour.showLegalRally` | 回到正確打法 | Back to the legal rally |
 
 **新增翻譯用語**（合併時追加到 `docs/i18n-runbook-l1-l9.md`「術語表」）：
 
@@ -539,10 +546,10 @@ export function TwoBounceStage() {
 
 `tests/e2e/helpers/tour-narrow-layout.ts`：
 
-- 新增 `export const LANDSCAPE_VIEWPORTS = [{ width: 667, height: 375 }, { width: 844, height: 390 }] as const;`
+- 新增 `LANDSCAPE_VIEWPORTS`（667×375、844×390、640×360、802×293）與 `SHORT_PORTRAIT_VIEWPORTS`（375×553、430×660、375×661）
 - `expectTourFitsNarrowViewport(page, names, viewport: { width: number; height: number } = NARROW_VIEWPORT)`；函式內兩處 `NARROW_VIEWPORT.width` 改為 `viewport.width`；檔頭與函式註解補上橫放。既有呼叫端不改。
 
-`tests/e2e/specs/tour.spec.ts`、`tests/e2e/i18n/tour.spec.ts` 各新增 1 個 test，依序以 `LANDSCAPE_VIEWPORTS` 各開一個 `reducedMotion: "reduce"` 的 context，呼叫上述函式。既有函式以未捲出 stage 的外框檢查標題，stage 上緣就是導覽列下緣，因此已涵蓋「標題在導覽列以下」；`invisible` 的說明仍有外框，兩種說明都會被檢查。
+`tests/e2e/specs/tour.spec.ts`、`tests/e2e/i18n/tour.spec.ts` 各新增 2 個 test（橫放、較矮的直放），依序以該組尺寸各開一個 `reducedMotion: "reduce"` 的 context，呼叫上述函式。既有函式以未捲出 stage 的外框檢查標題，stage 上緣就是導覽列下緣，因此已涵蓋「標題在導覽列以下」；`invisible` 的說明仍有外框，兩種說明都會被檢查。
 
 `tests/e2e/i18n/tour.spec.ts` 的既有 test「375px 寬時英文互動體驗的 stage 內容與圖中文字不超出範圍」名稱與既有斷言不變，在最後加上進度條檢查：
 
@@ -579,7 +586,7 @@ for (const width of RAIL_CHECK_WIDTHS) {
 }
 ```
 
-`nextjs-pickball/CLAUDE.md`「目錄約定」的 `tour-experience：useEnterAnimationProgress…` 一列之後加一條：「`/tour` 的版面有兩組特例：`max-[375px]:`（窄螢幕直向）與 `short:`（手機橫放，定義在 `globals.css`）。窄螢幕的標題另以左右內距避開左側進度條。調整 stage 內容時兩組都要能放下，由 `tests/e2e/helpers/tour-narrow-layout.ts` 驗收；場景動畫的座標與時間軸寫在 `*Scene.ts` 純函式並附單元測試。」
+`nextjs-pickball/CLAUDE.md`「目錄約定」的 `tour-experience：useEnterAnimationProgress…` 一列之後加一條：「`/tour` 的版面有兩組特例，都定義在 `globals.css`：`compact:`（寬度小於 375px，或直放但可視高度不超過 660px）與 `short:`（手機橫放）。窄螢幕的標題另以左右內距避開左側進度條。調整 stage 內容時兩組都要能放下，由 `tests/e2e/helpers/tour-narrow-layout.ts` 驗收；場景動畫的座標與時間軸寫在 `*Scene.ts` 純函式並附單元測試。」
 
 ### D7：標題避開左側進度條
 
@@ -590,6 +597,16 @@ for (const width of RAIL_CHECK_WIDTHS) {
 **Alternatives considered**：
 - 六段都加：球場大小與球拍材質的標題在進度條上方，不會重疊，加了反而多一行。
 - 窄螢幕隱藏進度條：手機上就看不出還有幾段。
+
+### D8：審查處置
+
+- **較矮的直放手機**：審查推算兩跳規則段落在 375×553（iPhone SE 的 Safari）會被「跳過」蓋住。實測英文版六段都有重疊或裁切，中文版的球場大小段落也有。小螢幕版面改以 `compact:` 表達，寬度小於 375px 之外，也套用到直放且可視高度不超過 660px 的手機；球場大小段落的底部比照兩跳規則改為 `max-md:pb-14`。375×667 以上除了這個底部間距，版面不變。
+- **較矮的橫放**：實測 802×293（Android 瀏覽器扣掉工具列）有四段超出，圖高改為 `min(原高度, calc(100dvh - 其餘內容))`；640×360 英文兩跳規則的標題超出 5px，該標題改為 `short:text-xl`。
+- **支援下限**：規格寫明寬 640px、高 290px 以上保證完整。568×320（2016 年的 iPhone SE 橫放）不保證。
+- **實測範圍**：中英各 22 種尺寸，由 320×568 到 915×300，除下限以外全部通過；正式 E2E 保留 8 種。
+- **犯規對照的畫面沒有測試守住**：補上四拍、落地、球與發球員位置的檢查。
+- **「5 秒內結束」沒有守住**：補上實際收到的秒數與等速。
+- **「看正確打法」像是會重播**：改為「回到正確打法」。
 
 ### 授權修改的既有測試
 
@@ -611,14 +628,13 @@ for (const width of RAIL_CHECK_WIDTHS) {
 | `components/tour/stages/twoBounceScene.test.ts`（新） | 7 | 整檔失敗（`./twoBounceScene` 不存在，0 個 it 執行） |
 | `hooks/useEnterAnimationProgress.test.ts` | 1 | 1 failed，既有全過 |
 | `components/tour/shared/ScrollTimelineProvider.test.tsx` | 1 | 1 failed，既有 4 個全過 |
-| `components/tour/stages/TwoBounceStage.test.tsx`（新） | 4 | 4 failed |
-| `app/globals.short-viewport.test.ts`（新） | 1 | 1 failed |
+| `components/tour/stages/TwoBounceStage.test.tsx`（新） | 4＋2 | 4 failed；審查後補的 2 個為 regression guard |
+| `app/globals.short-viewport.test.ts`（新） | 2 | 各 1 failed |
 
-共 14 個新 it，全部是真紅燈。五個 stage 的 class token 屬樣式，由 E2E 驗收；E2E 不走紅燈流程（專案慣例）。
+共 17 個新 it：15 個真紅燈，2 個 regression guard。五個 stage 的 class token 屬樣式，由 E2E 驗收；E2E 不走紅燈流程（專案慣例）。
 
 ## Risks / Trade-offs
 
-- [Risk] 高度預算是估算，沒有在瀏覽器量測 → Mitigation：gate 的 12 段版面檢查把關，超出時依 D4 的順序調整。
 - [Risk] 320 寬時圖只有 288px 寬，圖中文字約 9～10px → Mitigation：規則由圖外 14px 的文字表達，圖中只有編號與短標籤。
 - [Risk] 標題寬度以字型檔計算，沒有在瀏覽器量測 → Mitigation：gate 以五種寬度實測文字與進度條的位置。
 - [Risk] 320×568 的英文版內容約 430px，可用 456px → Mitigation：既有的 320 寬 E2E 會檢查。
