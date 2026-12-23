@@ -80,7 +80,7 @@ subagent-driven
 - **default_model**: `opus`
 - **rationale**：確認整體 diff 沒有超出 proposal，且沒有殘留舊載入方式的敘述。
 - **Review checklist**:
-  - [ ] `git diff pre-develop --stat` 符合 test-plan C5？
+  - [ ] `git diff change/improve-quiz-answer-feedback-a11y...HEAD --stat` 符合 test-plan C5？
   - [ ] `CLAUDE.md`、`README.md` 的描述與 `fonts.ts`、`fonts.css` 的實際內容一致？
   - [ ] `git grep "next/font" -- nextjs-pickball` 只剩 `CLAUDE.md` 的禁用說明？
   - [ ] 全套單元測試在最終狀態為綠？

@@ -1,7 +1,8 @@
 # Test Plan: self-host-fonts
 
 > 只寫「測什麼、預期結果、為何先寫」。Test name 為 vitest 的 it 名稱，與 delta spec 的「驗收」逐字一致。
-> **真紅燈**：實作前執行必定失敗。本 change 的 6 個 it 都是真紅燈，沒有 regression guard。
+> **真紅燈**：實作前執行必定失敗。本 change 的 6 個 it 都是真紅燈。
+> **regression guard**：審查後在「三套字型的 CSS 變數名稱、字集與顯示方式不變」補的兩個斷言（`fonts.ts` 匯入 `./fonts.css`、變數定義在 `:root`），現有實作已符合，加入即綠。
 
 單檔指令（`--run` 前不可加 `--`）：
 
@@ -16,7 +17,7 @@
 
 | Test name | Scenario | Assertion | Why first | Tier |
 |-----------|----------|-----------|-----------|------|
-| 三套字型的 CSS 變數名稱、字集與顯示方式不變（改寫 `nextjs-pickball/app/fonts.test.ts`） | nextjs-pickball/app/fonts.ts 匯入三個字型套件 | 三個 CSS 變數的值符合期望；含拉丁字集的家族恰為三套 | **真紅燈**（golden path）：`fonts.css` 不存在，讀檔 `ENOENT` | unit |
+| 三套字型的 CSS 變數名稱、字集與顯示方式不變（改寫 `nextjs-pickball/app/fonts.test.ts`） | nextjs-pickball/app/fonts.ts 匯入三個字型套件 | `fonts.ts` 匯入 `./fonts.css`；`:root` 內三個 CSS 變數的值符合期望；含拉丁字集的家族恰為三套 | **真紅燈**（golden path）：`fonts.css` 不存在，讀檔 `ENOENT`；匯入與 `:root` 兩個斷言為後補的 regression guard | unit |
 | 英文首頁回應 200 且 html lang 為 en，中文首頁維持 zh-Hant（既有 `tests/e2e/i18n/routing.spec.ts`） | HTML lang 與 metadata title 已設定 | `/` 的 `lang` 為 `zh-Hant` | 既有測試，不修改；在 E2E gate 執行 | e2e |
 | 英文首頁的標題與描述為英文，中文首頁維持原文（同上） | HTML lang 與 metadata title 已設定 | `/` 的 `<title>` 與原文相同 | 同上 | e2e |
 
@@ -52,13 +53,15 @@
 
 ## 指令驗收
 
+C4、C5 以前置分支為比對基準，原因與前置分支合併後的替代寫法見 environment.md「比對範圍」。
+
 | 編號 | 做法 | 通過條件 |
 |---|---|---|
 | C1 | tasks 4.4、4.5：以 `no-network.sb` 沙箱執行 build 與 dev server | 沙箱內 `curl https://fonts.googleapis.com/` 先確認為 exit 7；build exit 0；三個網址狀態碼為 200、200、404 |
 | C2 | preview 運作時 `python3 -I ~/pickball-e2e-resume/font-selfhost-check.py <preview 網址>` | exit 0、沒有 FAIL；記錄樣式表合計 bytes 與 gzip（改前 188,852／52,914），gzip 高於 55,000 時停下查明 |
 | C3 | preview 運作時 `node ~/pickball-e2e-resume/font-weight-check-variable.cjs /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball <preview 網址> ~/pickball-e2e-resume` | exit 0；目視兩張 `font-weight-*.png` 為 Noto Sans TC 而非系統字型 |
-| C4 | `git diff pre-develop -- nextjs-pickball/CLAUDE.md nextjs-pickball/README.md nextjs-pickball/tests/e2e` | 只有 design D5 列出的五處，字句一致；`git diff --numstat` 的增刪行數為 `CLAUDE.md` 2／2、其餘三檔各 1／1；`git grep "透過 .next/font/google. 載入" -- nextjs-pickball/CLAUDE.md` 沒有輸出；`git grep -c "^- 減少動態：" -- nextjs-pickball/CLAUDE.md` 為 1 |
-| C5 | `git diff pre-develop --stat` | 只有 `nextjs-pickball/{app/fonts.ts,app/fonts.css,app/fonts.test.ts,app/site-document.tsx,app/site-document.test.tsx,package.json,CLAUDE.md,README.md}`、兩個 E2E 檔、`pnpm-lock.yaml` 與本 change 目錄 |
+| C4 | `git diff change/improve-quiz-answer-feedback-a11y...HEAD -- nextjs-pickball/CLAUDE.md nextjs-pickball/README.md nextjs-pickball/tests/e2e` | 只有 design D5 列出的五處，字句一致；`git diff --numstat` 的增刪行數為 `CLAUDE.md` 2／2、其餘三檔各 1／1；`git grep "透過 .next/font/google. 載入" -- nextjs-pickball/CLAUDE.md` 沒有輸出；`git grep -c "^- 減少動態：" -- nextjs-pickball/CLAUDE.md` 為 1 |
+| C5 | `git diff change/improve-quiz-answer-feedback-a11y...HEAD --stat` | 只有 `nextjs-pickball/{app/fonts.ts,app/fonts.css,app/fonts.test.ts,app/site-document.tsx,app/site-document.test.tsx,package.json,CLAUDE.md,README.md}`、兩個 E2E 檔、`pnpm-lock.yaml` 與本 change 目錄 |
 
 ## 既有回歸（除 design 列出的註解外不修改）
 

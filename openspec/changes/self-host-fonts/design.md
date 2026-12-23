@@ -257,7 +257,10 @@ describe("字型載入設定", () => {
 	});
 
 	it("三套字型的 CSS 變數名稱、字集與顯示方式不變", () => {
-		const variables = [...readFontsCss().matchAll(/(--font-[\w-]+):\s*([^;]+);/g)].map(([, name, value]) => [name, value]);
+		// 少了這行匯入或變數不在 :root，<html> 就沒有這三個變數，全站會失去網頁字型
+		expect(readFileSync(join(APP_DIR, "fonts.ts"), "utf-8")).toMatch(/^import "\.\/fonts\.css";$/m);
+		const rootBlock = /:root\s*\{([^}]*)\}/.exec(readFontsCss())?.[1] ?? "";
+		const variables = [...rootBlock.matchAll(/(--font-[\w-]+):\s*([^;]+);/g)].map(([, name, value]) => [name, value]);
 		expect(Object.fromEntries(variables)).toEqual({
 			"--font-noto-sans-tc": '"Noto Sans TC Variable", "Noto Sans TC Fallback"',
 			"--font-bebas-neue": '"Bebas Neue", "Bebas Neue Fallback"',
@@ -330,7 +333,7 @@ describe("SiteDocument", () => {
 });
 ```
 
-**Rationale**: 家族名稱與檔名由套件決定，測試直接讀安裝後的樣式表，升級時改名或拆檔會轉紅。propose 時已把 `fonts.test.ts` 的五個 it 以簡化的替身在 repo 外對真實套件檔案執行：新實作 5 項都通過，舊的 `fonts.ts` 5 項都失敗；兩個測試檔與 `fonts.ts` 以本專案的 tsconfig 檢查型別為 0 錯誤。**沒有以 vitest 執行過**；若因 vitest 環境差異失敗，修測試的讀取方式，不改斷言的內容。
+**Rationale**: 家族名稱與檔名由套件決定，測試直接讀安裝後的樣式表，升級時改名或拆檔會轉紅。propose 時已把 `fonts.test.ts` 的五個 it 以簡化的替身在 repo 外對真實套件檔案執行：新實作 5 項都通過，舊的 `fonts.ts` 5 項都失敗；兩個測試檔與 `fonts.ts` 以本專案的 tsconfig 檢查型別為 0 錯誤。**沒有以 vitest 執行過**；若因 vitest 環境差異失敗，修測試的讀取方式，不改斷言的內容。「三套字型的 CSS 變數名稱、字集與顯示方式不變」的前兩個斷言（匯入 `./fonts.css`、變數在 `:root`）是審查後補的 regression guard，見「審查處置」。
 
 **Alternatives considered**:
 - 新增 E2E 檢查字型請求：E2E 跑 dev server，preload 與雜湊檔名以 preview 驗收更接近正式站（C2）。
@@ -456,6 +459,15 @@ grep -c 'Noto Sans TC Variable' font-weight-check-variable.cjs   # 必須為 1
 
 - 部署：隨 `nextjs-pickball` 下一次部署生效，Workers Builds 依 lockfile 安裝新套件，不需 Dashboard 設定。push 由使用者執行。
 - 回滾：`git revert` 對應 commit 後重新部署；字型檔名帶雜湊，不受長效快取影響。
+
+## 審查處置
+
+### 第 1 輪（2026-12-23）
+
+| 級別 | 意見 | 查證 | 處置 |
+|---|---|---|---|
+| warning | 測試沒有驗證 `fonts.ts` 匯入 `fonts.css`，也沒有驗證變數定義在 `:root` | 成立：原測試直接讀 `fonts.css` 全文，兩者拿掉都不會失敗 | 採納：在同一個 it 補兩個斷言（regression guard，加入即綠），D4 定稿、delta spec、test-plan、tasks 2.4 同步。補上後暫時做這兩種改動，該 it 都會失敗。C2 腳本不另外檢查 `:root`，由單元測試守住即可 |
+| suggestion | tasks 1.1 與 environment.md 的起點、基線記載與實際不符 | 成立：兩個前置分支都不是 `pre-develop` 的祖先；`git diff pre-develop` 列出 64 個檔案，本 change 為 21 個 | 採納：1.1 註明兩處偏離；environment.md 的 Base branch、起點條件、Setup commands 改為實際情況，並新增「比對範圍」；C4、C5 與 execution-plan 的比對指令改為 `git diff change/improve-quiz-answer-feedback-a11y...HEAD` |
 
 ## Open Questions
 
