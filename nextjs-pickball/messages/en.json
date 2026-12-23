@@ -920,6 +920,82 @@
       "text": "Lining up paddles in order of arrival. You play when yours reaches the front."
     }
   },
+  "tools": {
+    "metaTitle": "Pickleball Tools and Guides | Pickleball Guide",
+    "metaDescription": "Free pickleball tools for sign-ups, matchmaking, scoring, tournaments, rules, and practice. No sign-in needed.",
+    "heading": "Tools and guides",
+    "intro": "Everything is free, and you don't need to sign in.",
+    "entryLink": "All tools: sign-ups, scoring, schedules, and practice",
+    "conclusionLink": "See all tools",
+    "playDayTitle": "Set up and play",
+    "tournamentTitle": "Run a tournament",
+    "rulesTitle": "Look up the rules",
+    "learnTitle": "Learn and practice",
+    "signupPost": {
+      "name": "Sign-up post maker",
+      "text": "Fill in the date, place, and spots to get a sign-up list for your group chat."
+    },
+    "matchmaker": {
+      "name": "Matchmaker",
+      "text": "Add your players and get balanced partners and opponents for every court."
+    },
+    "rotation": {
+      "name": "Doubles round-robin tables",
+      "text": "Rotate partners with 5 to 16 players. No names to enter, and you can print it."
+    },
+    "scoreboard": {
+      "name": "Scoreboard",
+      "text": "Keep score on your phone, or record the match with the score in the video."
+    },
+    "courtSetup": {
+      "name": "Court setup guide",
+      "text": "Turn a badminton court into a pickleball court with two extra lines."
+    },
+    "schedules": {
+      "name": "Tournament schedules",
+      "text": "Round robin for 3 to 8 teams, single elimination for 4 to 16. Printable."
+    },
+    "teamDraw": {
+      "name": "Team draw",
+      "text": "Enter team names to draw numbers and set the matchups."
+    },
+    "cheatsheet": {
+      "name": "Rules cheat sheet",
+      "text": "A quick review before you play. Prints on one page."
+    },
+    "rulings": {
+      "name": "How to call it",
+      "text": "One-line answers to common disputes, with rule numbers."
+    },
+    "glossary": {
+      "name": "Glossary",
+      "text": "Search for a term you heard on the court."
+    },
+    "tour": {
+      "name": "Interactive tour",
+      "text": "Scroll through the basic rules in 5 minutes."
+    },
+    "drills": {
+      "name": "Practice plans",
+      "text": "About 30 minutes each, for one, two, or four players."
+    },
+    "scoreCall": {
+      "name": "Score-calling practice",
+      "text": "See who won the rally, then pick the next call."
+    },
+    "quiz": {
+      "name": "Rules quiz",
+      "text": "Ten random questions with an explanation for each."
+    },
+    "daily": {
+      "name": "Daily rules challenge",
+      "text": "Five questions a day, the same for everyone."
+    },
+    "playerType": {
+      "name": "Player type quiz",
+      "text": "Find out what kind of player you are, just for fun."
+    }
+  },
   "rulings": {
     "metaTitle": "How to Call It: Common Pickleball Disputes | Pickleball Guide",
     "metaDescription": "Was it on the line? Did it hit your hand? Did they step in the Kitchen? One-line answers with rule numbers, ready to share with your group.",

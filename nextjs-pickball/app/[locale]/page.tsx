@@ -41,6 +41,7 @@ export default async function HomePage({ params }: HomePageProps) {
   const messages = await getMessages();
   const t = await getTranslations("guide");
   const tCheatsheet = await getTranslations("cheatsheet");
+  const tTools = await getTranslations("tools");
   return (
     <main data-print="guide" className="min-h-screen bg-background text-foreground">
       {/* 巢狀 provider 整包取代上層，只傳 home 範圍，指南散文由 server 元件渲染 */}
@@ -51,7 +52,7 @@ export default async function HomePage({ params }: HomePageProps) {
         <PartDivider num="01" title={t("part01Title")} />
 
         <div className="mx-auto max-w-[860px] px-8">
-          <p data-print="hide" className="pt-10">
+          <div data-print="hide" className="flex flex-col items-start pt-10">
             <Link
               href="/cheatsheet"
               transitionTypes={["nav-forward"]}
@@ -59,7 +60,14 @@ export default async function HomePage({ params }: HomePageProps) {
             >
               {tCheatsheet("entryLink")}
             </Link>
-          </p>
+            <Link
+              href="/tools"
+              transitionTypes={["nav-forward"]}
+              className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4"
+            >
+              {tTools("entryLink")}
+            </Link>
+          </div>
           <CourtSection />
           <Separator />
           <ServeSection />

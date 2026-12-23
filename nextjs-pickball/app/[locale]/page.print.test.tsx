@@ -69,7 +69,7 @@ describe("首頁的列印標記", () => {
 
 		const conclusionHeading = h2WithText(container, guide.conclusion.title);
 		const conclusion = conclusionHeading.closest("section");
-		for (const href of ["/quiz", "/scoreboard", "/matchmaker"]) {
+		for (const href of ["/quiz", "/scoreboard", "/matchmaker", "/tools"]) {
 			const link = conclusion?.querySelector(`a[href="${href}"]`);
 			expect(link && isHiddenInPrint(link), href).toBe(true);
 		}
