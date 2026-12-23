@@ -5,14 +5,20 @@ import zhMessages from "@/messages/zh-TW.json";
 // 速查表由首頁指南濃縮而來，濃縮後最容易失準的幾句以片段固定
 const REQUIRED_PARTS = {
 	serveVolley: {
-		zh: ["球不落地", "由下往上", "不高於腰部", "不高於手腕"],
-		en: ["Volley serve", "upward", "no higher than your waist", "no higher than your wrist"],
+		zh: ["球不落地", "由下往上", "擊球瞬間", "不高於腰部", "不高於手腕"],
+		en: ["Volley serve", "upward", "at contact", "no higher than your waist", "no higher than your wrist"],
 	},
-	serveDrop: { zh: ["彈地後再打", "沒有上面三項限制"], en: ["after it bounces", "don't apply"] },
+	// 只免除揮拍、腰部與手腕，站位與落點照舊；不可寫成「上面三項」，會被讀成上面三個條列
+	serveDrop: {
+		zh: ["自然落下", "彈地後再打", "沒有揮拍方向、腰部與手腕的限制", "站位與落點規定相同"],
+		en: ["let the ball drop", "after it bounces", "upward-swing, waist, and wrist limits don't apply", "foot and target rules still do"],
+	},
+	serveRotation: { zh: ["換對方發球"], en: ["side out"] },
 	scoringPoint: { zh: ["只有發球方能得分", "11 分", "領先 2 分"], en: ["Only the serving side scores", "11", "win by 2"] },
-	scoringDoubles: { zh: ["0-0-2"], en: ["0-0-2"] },
-	scoringRally: { zh: ["選用"], en: ["optional"] },
+	scoringDoubles: { zh: ["0-0-2", "只有一人發球"], en: ["0-0-2", "only one server"] },
+	scoringRally: { zh: ["選用", "換對方發球"], en: ["optional", "loses the serve"] },
 	bounceAfter: { zh: ["第四拍"], en: ["fourth shot"] },
+	faultsTouch: { zh: ["自己被球打到"], en: ["being hit by the ball"] },
 	kitchenMomentum: { zh: ["犯規", "衝力", "已經結束"], en: ["Fault", "momentum", "even if the rally is over"] },
 } as const;
 

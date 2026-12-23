@@ -37,7 +37,8 @@ test("中英文速查表以 A4 與 Letter 都印成一頁", async ({ page }) => 
 		}
 
 		await page.emulateMedia({ media: "print" });
-		await expect(page.locator('[data-print="cheatsheet-footer"]')).toBeVisible();
+		await expect(page.locator('[data-print="cheatsheet-source"]').last()).toBeVisible();
+		await expect(page.locator('[data-print="cheatsheet-source"]').first()).toBeVisible();
 		await expect(page.locator("body > header")).toBeHidden();
 		await expect(page.getByRole("button", { name: text.print, exact: true })).toBeHidden();
 		await page.emulateMedia({ media: "screen" });
@@ -51,9 +52,9 @@ test("從首頁進入速查表，手機寬度不溢出", async ({ page }) => {
 			const label = `${path} ${viewport.width}px`;
 			await page.goto(home);
 			await page.getByRole("link", { name: text.entryLink, exact: true }).click();
-			await expect(page).toHaveURL(new RegExp(`${path}$`));
+			await expect(page).toHaveURL((url) => url.pathname === path);
 			await expect(page.getByRole("heading", { level: 1, name: text.heading, exact: true })).toBeVisible();
-			await expect(page.locator('[data-print="cheatsheet-footer"]')).toBeHidden();
+			await expect(page.locator('[data-print="cheatsheet-source"]:visible')).toHaveCount(0);
 
 			const width = await page.evaluate(() => ({
 				scroll: document.documentElement.scrollWidth,
