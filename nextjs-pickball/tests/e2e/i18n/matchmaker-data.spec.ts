@@ -168,9 +168,13 @@ async function readDownloadText(download: Download): Promise<string> {
 
 // 列出溢出的互動元素，同時檢查兩種溢出：右緣超出可視寬度（document.documentElement.clientWidth，
 // 不含捲軸），以及文字撐出元素框外（scrollWidth > clientWidth）。失敗時能直接看出是哪顆按鈕。
-// 寬度為 0 的元素（隱藏）不算；表格本來就設計成在容器內水平捲動，不在掃描對象內
+// 寬度為 0 的元素（隱藏）不算；導覽列標誌以偽元素擴大點擊範圍（SiteNavbar.tsx），會算進 scrollWidth
+// 但不是內容溢出，量測時先移除；表格本來就設計成在容器內水平捲動，不在掃描對象內
 async function findOverflowingControls(scope: Page | Locator): Promise<string[]> {
 	return scope.locator("button, a, [role=combobox]").evaluateAll((elements) => {
+		const style = document.createElement("style");
+		style.textContent = "header a::before { content: none !important; }";
+		document.head.append(style);
 		const viewportWidth = document.documentElement.clientWidth;
 		const problems: string[] = [];
 		for (const element of elements) {
@@ -186,6 +190,7 @@ async function findOverflowingControls(scope: Page | Locator): Promise<string[]>
 				problems.push(`${label} (scrollWidth ${element.scrollWidth} > clientWidth ${element.clientWidth})`);
 			}
 		}
+		style.remove();
 		return problems;
 	});
 }
