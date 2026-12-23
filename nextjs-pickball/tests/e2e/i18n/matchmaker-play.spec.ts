@@ -107,13 +107,19 @@ async function expectNoCjk(locator: Locator, label: string): Promise<void> {
 	expect(text, `${label} 不應含中日韓字元`).not.toMatch(CJK_PATTERN);
 }
 
-// 列出溢出的元素文字：失敗時能直接看出是哪顆按鈕
+// 列出溢出的元素文字：失敗時能直接看出是哪顆按鈕。
+// 對話框關閉鈕以偽元素擴大點擊範圍（components/ui/dialog.tsx），會算進 scrollWidth 但不是內容溢出，量測時先移除
 async function findOverflowingControls(region: Locator): Promise<string[]> {
-	return region.locator("button, a, [role=combobox]").evaluateAll((elements) =>
-		elements
+	return region.locator("button, a, [role=combobox]").evaluateAll((elements) => {
+		const style = document.createElement("style");
+		style.textContent = '[data-slot="dialog-close"]::after { content: none !important; }';
+		document.head.append(style);
+		const overflowing = elements
 			.filter((element) => element.scrollWidth > element.clientWidth)
-			.map((element) => `${(element.textContent ?? "").trim()} (${element.scrollWidth} > ${element.clientWidth})`),
-	);
+			.map((element) => `${(element.textContent ?? "").trim()} (${element.scrollWidth} > ${element.clientWidth})`);
+		style.remove();
+		return overflowing;
+	});
 }
 
 async function expectNoPageOverflow(page: Page, width: number): Promise<void> {

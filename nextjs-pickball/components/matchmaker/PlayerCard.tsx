@@ -11,9 +11,10 @@ import type { Player } from "@pickball/core/matchmaker/types";
 
 interface PlayerCardProps {
 	player: Player;
-	onEdit: () => void;
+	/** opener 為被按下的按鈕，供對話框關閉後還原焦點（onDeleteRequest 同）。 */
+	onEdit: (opener: HTMLElement) => void;
 	onToggleActive: () => void;
-	onDeleteRequest: () => void;
+	onDeleteRequest: (opener: HTMLElement) => void;
 }
 
 // 單筆參賽者卡片：背景為使用者自訂的雙色漸層（colorFrom → colorTo），屬動態值
@@ -67,10 +68,14 @@ export function PlayerCard({ player, onEdit, onToggleActive, onDeleteRequest }: 
 					<Button variant="secondary" size="sm" onClick={onToggleActive}>
 						{player.isActive ? t("sitOut") : t("bringBack")}
 					</Button>
-					<Button variant="secondary" size="sm" onClick={onEdit}>
+					<Button variant="secondary" size="sm" onClick={(event) => onEdit(event.currentTarget)}>
 						{t("edit")}
 					</Button>
-					<Button variant="destructive" size="sm" onClick={onDeleteRequest}>
+					<Button
+						variant="destructive"
+						size="sm"
+						onClick={(event) => onDeleteRequest(event.currentTarget)}
+					>
 						{t("delete")}
 					</Button>
 				</div>

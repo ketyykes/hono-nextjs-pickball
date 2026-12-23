@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { RotateToLandscapeIcon } from "@/components/icons";
 import { X } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 const DISMISS_KEY = "scoreboard:hint-dismissed";
 
@@ -35,11 +36,12 @@ function dismiss(): void {
 
 interface OrientationHintProps {
 	visible: boolean; // 由父層依 orientation 決定
+	focusMode?: boolean; // 專注模式時右側讓出浮動退出鈕的位置
 }
 
 // 直式時顯示的提示橫幅；關閉狀態存 sessionStorage，分頁存活期間不再顯示。
 // 用 useSyncExternalStore 而非 useEffect+setState，避免 cascading render 並保留 SSR 安全
-export function OrientationHint({ visible }: OrientationHintProps) {
+export function OrientationHint({ visible, focusMode = false }: OrientationHintProps) {
 	const t = useTranslations("scoreboard.orientationHint");
 	const dismissed = useSyncExternalStore(subscribe, getClientSnapshot, getServerSnapshot);
 
@@ -48,7 +50,11 @@ export function OrientationHint({ visible }: OrientationHintProps) {
 	return (
 		<div
 			role="status"
-			className="flex items-center justify-between gap-2 border-b border-lime-500/20 bg-lime-500/10 px-4 py-2 text-sm"
+			className={cn(
+				"flex items-center justify-between gap-2 border-b border-lime-500/20 bg-lime-500/10 px-4 py-2 text-sm",
+				// 專注模式右上角有浮動退出鈕（right-2、36px），讓出位置才點得到關閉鈕
+				focusMode && "pr-14",
+			)}
 		>
 			<span className="inline-flex items-center gap-1.5">
 				<RotateToLandscapeIcon className="size-4" />

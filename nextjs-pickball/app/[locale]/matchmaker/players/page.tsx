@@ -1,7 +1,7 @@
 // app/[locale]/matchmaker/players/page.tsx
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { EmptyRoster } from "@/components/matchmaker/EmptyRoster";
@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/dialog";
 import { SyncStatusNotice } from "@/components/sync/SyncStatusNotice";
 import { useRosterStore } from "@/hooks/useRosterStore";
+import { returnFocusOnClose } from "@/lib/dialogFocus";
 import type { RollCallChanges } from "@/lib/matchmaker/roll-call";
 import { nextAutoGradient } from "@/lib/matchmaker/roster";
 import { isContentBlocked } from "@/lib/sync/sync-status";
@@ -38,6 +39,10 @@ export default function PlayersPage() {
 	const tDialog = useTranslations("players.dialog");
 	const [isAddOpen, setIsAddOpen] = useState(false);
 	const [editingPlayer, setEditingPlayer] = useState<Player | null>(null);
+	const titleRef = useRef<HTMLHeadingElement>(null);
+	// 開啟對話框的按鈕，關閉後把焦點還給它；每次開啟都會覆寫，不需要清除
+	const addOpenerRef = useRef<HTMLElement | null>(null);
+	const editOpenerRef = useRef<HTMLElement | null>(null);
 
 	// 新增表單的顏色選擇器預覽值，須與 addPlayer 實際套用的自動配色算法一致
 	// （使用者未動過顏色選擇器時，PlayerForm 不會送出 colorFrom／colorTo，
@@ -45,6 +50,16 @@ export default function PlayersPage() {
 	// 若改回 defaultGradient(players.length)，名單發生過刪除後兩者會算出不同顏色
 	// ——使用者在表單看到的預覽色會與送出後實際拿到的顏色不一致（6.8）。
 	const suggestedGradient = nextAutoGradient(players);
+
+	function openAddDialog(opener: HTMLElement) {
+		addOpenerRef.current = opener;
+		setIsAddOpen(true);
+	}
+
+	function openEditDialog(player: Player, opener: HTMLElement) {
+		editOpenerRef.current = opener;
+		setEditingPlayer(player);
+	}
 
 	function handleAddSubmit(values: PlayerFormSubmitValues) {
 		addPlayer(values);
@@ -89,13 +104,16 @@ export default function PlayersPage() {
 			{syncStatus === "synced" && players.length === 0 && <LocalImportNotice />}
 			<div className="flex flex-wrap items-center justify-between gap-3">
 				<div>
-					<h1 className="text-2xl font-bold">{tPage("title")}</h1>
+					{/* 開啟對話框的按鈕已不在畫面上時（刪除該列、由空名單入口新增成功），焦點移到這裡 */}
+					<h1 ref={titleRef} tabIndex={-1} className="text-2xl font-bold">
+						{tPage("title")}
+					</h1>
 					<p className="text-sm text-muted-foreground">
 						{tPage("count", { count: players.length })}
 					</p>
 				</div>
 				<div className="flex flex-wrap gap-2">
-					<Button onClick={() => setIsAddOpen(true)}>{tPage("add")}</Button>
+					<Button onClick={(event) => openAddDialog(event.currentTarget)}>{tPage("add")}</Button>
 					<RollCallDialog players={players} onApply={handleRollCallApply} />
 					<ResetRosterDialog onConfirm={resetRoster} />
 				</div>
@@ -112,18 +130,23 @@ export default function PlayersPage() {
 			)}
 
 			{players.length === 0 ? (
-				<EmptyRoster onAddPlayer={() => setIsAddOpen(true)} />
+				<EmptyRoster onAddPlayer={openAddDialog} />
 			) : (
 				<PlayerList
 					players={players}
-					onEdit={(player) => setEditingPlayer(player)}
+					onEdit={openEditDialog}
 					onRemove={removePlayer}
 					onToggleActive={togglePlayerActive}
+					fallbackFocusRef={titleRef}
 				/>
 			)}
 
 			<Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
-				<DialogContent>
+				<DialogContent
+					onCloseAutoFocus={(event) =>
+						returnFocusOnClose(event, addOpenerRef.current, titleRef.current)
+					}
+				>
 					<DialogHeader>
 						<DialogTitle>{tDialog("addTitle")}</DialogTitle>
 						<DialogDescription>{tDialog("addDescription")}</DialogDescription>
@@ -144,7 +167,11 @@ export default function PlayersPage() {
 					if (!open) setEditingPlayer(null);
 				}}
 			>
-				<DialogContent>
+				<DialogContent
+					onCloseAutoFocus={(event) =>
+						returnFocusOnClose(event, editOpenerRef.current, titleRef.current)
+					}
+				>
 					<DialogHeader>
 						<DialogTitle>{tDialog("editTitle")}</DialogTitle>
 						<DialogDescription>{tDialog("editDescription")}</DialogDescription>

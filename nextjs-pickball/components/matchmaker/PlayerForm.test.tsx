@@ -28,6 +28,21 @@ describe("PlayerForm", () => {
 		expect(advancedBtn).toBeTruthy();
 	});
 
+	it("送出後驗證失敗時焦點移到錯誤訊息，再次送出亦同", async () => {
+		const user = userEvent.setup();
+		const props = createDefaultProps();
+		render(<PlayerForm {...props} />);
+		const submit = screen.getByRole("button", { name: "新增參賽者" });
+
+		await user.click(submit);
+		expect(document.activeElement).toBe(screen.getByRole("alert"));
+
+		// 錯誤內容相同時也要再移一次，否則捲到底再按送出仍像沒反應
+		await user.click(submit);
+		expect(document.activeElement).toBe(screen.getByRole("alert"));
+		expect(props.onSubmit).not.toHaveBeenCalled();
+	});
+
 	it("快速帶入的級別名稱與實力分級表同分數的分類名稱一致", () => {
 		render(<PlayerForm {...createDefaultProps()} />);
 

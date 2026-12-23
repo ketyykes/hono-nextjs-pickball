@@ -789,4 +789,49 @@ test.describe("/scoreboard 計分器", () => {
 			).toBeLessThanOrEqual(TOLERANCE_PX);
 		}
 	});
+
+	test("直向專注模式可以關閉轉向提示", async ({ page }) => {
+		// 比照不支援全螢幕的 iPhone Safari，專注模式只切版面。
+		// 支援時會進全螢幕，Firefox 的視窗因此變成橫向，提示橫幅不渲染。
+		await page.addInitScript(() => {
+			Object.defineProperty(document, "fullscreenEnabled", { get: () => false });
+		});
+
+		for (const viewport of [
+			{ width: 375, height: 667 },
+			{ width: 320, height: 568 },
+		]) {
+			const tag = `${viewport.width}x${viewport.height}`;
+			// 前一輪已關閉提示，清掉紀錄後重新載入才會再顯示
+			await page.evaluate(() => window.sessionStorage.clear());
+			await page.setViewportSize(viewport);
+			await page.goto("/scoreboard");
+
+			const enterButton = page.getByRole("button", { name: zh.scoreboard.focus.enter });
+			await enterButton.click();
+			const exitButton = page.getByRole("button", { name: zh.scoreboard.focus.exit });
+			const dismissButton = page.getByRole("button", { name: zh.scoreboard.orientationHint.dismiss });
+			await expect(exitButton).toBeVisible();
+			await expect(dismissButton, `${tag} 專注模式仍應顯示提示`).toBeVisible();
+
+			const exitBox = await exitButton.boundingBox();
+			const dismissBox = await dismissButton.boundingBox();
+			if (!exitBox || !dismissBox) throw new Error(`${tag} 兩顆按鈕都應可見`);
+			const overlaps =
+				dismissBox.x < exitBox.x + exitBox.width &&
+				exitBox.x < dismissBox.x + dismissBox.width &&
+				dismissBox.y < exitBox.y + exitBox.height &&
+				exitBox.y < dismissBox.y + dismissBox.height;
+			expect(overlaps, `${tag} 關閉提示不應與退出鈕重疊`).toBe(false);
+
+			await dismissButton.click();
+			await expect(
+				page.getByRole("status").filter({ hasText: zh.scoreboard.orientationHint.message }),
+			).toBeHidden();
+			await expect(exitButton).toBeVisible();
+
+			await exitButton.click();
+			await expect(enterButton).toBeVisible();
+		}
+	});
 });

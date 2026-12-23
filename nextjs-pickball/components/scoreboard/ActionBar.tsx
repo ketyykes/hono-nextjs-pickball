@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import {
@@ -12,6 +11,7 @@ import {
 	AlertDialogFooter,
 	AlertDialogHeader,
 	AlertDialogTitle,
+	AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Undo2, RotateCcw, Video } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -36,10 +36,9 @@ export function ActionBar({
 }: ActionBarProps) {
 	const t = useTranslations("scoreboard");
 	const tRecording = useTranslations("recording");
-	const [confirmOpen, setConfirmOpen] = useState(false);
 	return (
 		// 專注模式時收為浮動縮小版，把整列的固定高度讓給分數面板。
-		// z-40 需低於 portal 到 body 的 AlertDialog/GameOverDialog（z-50），
+		// z-40 需低於 portal 到 body 的 AlertDialog/GameOverDialog（z-[130]），
 		// 否則浮動列會蓋在確認框之上。
 		<div
 			className={cn(
@@ -53,22 +52,13 @@ export function ActionBar({
 				<Undo2 className="mr-2 size-4" />
 				{t("actions.undo")}
 			</Button>
-			<Button variant="outline" onClick={() => setConfirmOpen(true)} aria-label={t("actions.resetLabel")}>
-				<RotateCcw className="mr-2 size-4" />
-				{t("actions.reset")}
-			</Button>
-			{onOpenRecording && (
-				<Button
-					variant="outline"
-					onClick={onOpenRecording}
-					aria-label={tRecording("entry.label")}
-					aria-expanded={recordingOpen}
-				>
-					<Video className="mr-2 size-4" />
-					{tRecording("entry.text")}
-				</Button>
-			)}
-			<AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+			<AlertDialog>
+				<AlertDialogTrigger asChild>
+					<Button variant="outline" aria-label={t("actions.resetLabel")}>
+						<RotateCcw className="mr-2 size-4" />
+						{t("actions.reset")}
+					</Button>
+				</AlertDialogTrigger>
 				<AlertDialogContent>
 					<AlertDialogHeader>
 						<AlertDialogTitle>{t("resetDialog.title")}</AlertDialogTitle>
@@ -88,6 +78,17 @@ export function ActionBar({
 					</AlertDialogFooter>
 				</AlertDialogContent>
 			</AlertDialog>
+			{onOpenRecording && (
+				<Button
+					variant="outline"
+					onClick={onOpenRecording}
+					aria-label={tRecording("entry.label")}
+					aria-expanded={recordingOpen}
+				>
+					<Video className="mr-2 size-4" />
+					{tRecording("entry.text")}
+				</Button>
+			)}
 		</div>
 	);
 }

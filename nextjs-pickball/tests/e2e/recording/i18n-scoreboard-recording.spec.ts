@@ -106,7 +106,7 @@ test.describe("英文錄影", () => {
 					}
 				}
 
-				// 外層的 z-index 才決定對 body 層級的疊放，MUST 低於對話框的 z-50
+				// 外層的 z-index 才決定對 body 層級的疊放，MUST 低於對話框的 z-[130]
 				const zIndex = await region.evaluate((element) => {
 					let outermost = 0;
 					let node: HTMLElement | null = element as HTMLElement;
