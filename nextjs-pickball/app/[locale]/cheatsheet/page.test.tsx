@@ -64,7 +64,8 @@ describe("規則速查表頁", () => {
 			expect(main.getAllByRole("heading", { level: 1 }).map((heading) => heading.textContent)).toEqual([text.heading]);
 			expect(main.getAllByRole("heading", { level: 2 }).map((heading) => heading.textContent)).toEqual(sections);
 
-			const links = main.getAllByRole("link");
+			// 前往常見爭議頁的入口由 rulings/entry-links.test.tsx 檢查
+			const links = main.getAllByRole("link").filter((link) => link.getAttribute("href") !== "/rulings");
 			expect(links.map((link) => link.getAttribute("href")), locale).toEqual(ANCHORS.map((anchor) => `/#${anchor}`));
 			for (const [index, link] of links.entries()) {
 				expect(link.textContent, locale).toBe(text.more.replace("{topic}", sections[index]));

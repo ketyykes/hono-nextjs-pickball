@@ -29,7 +29,9 @@ const GROUPS = [
 	],
 ] as const;
 
-type ItemKey = keyof typeof zh.rulings.items;
+type ItemKey = {
+	[Key in keyof typeof zh.rulings]: (typeof zh.rulings)[Key] extends { question: string } ? Key : never;
+}[keyof typeof zh.rulings];
 
 function itemKey(id: string): ItemKey {
 	return id.replace(/-(\w)/g, (_match, letter: string) => letter.toUpperCase()) as ItemKey;
@@ -68,7 +70,7 @@ describe("常見爭議頁", () => {
 
 			for (const [id, zhAnswer, rule] of GROUPS.flat()) {
 				const article = container.querySelector<HTMLElement>(`article[id="${id}"]`)!;
-				const { question, answer, reason } = text.items[itemKey(id)];
+				const { question, answer, reason } = text[itemKey(id)];
 				expect(within(article).getByRole("heading", { level: 3 }).textContent, id).toBe(question);
 				if (locale === "zh-TW") expect(answer, id).toBe(zhAnswer);
 				const ruleText = text.rule.replace("{rule}", rule);

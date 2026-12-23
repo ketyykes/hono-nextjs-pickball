@@ -326,7 +326,7 @@
       "tipLabel": "Full list of faults",
       "serveFaults": "<strong>Serving:</strong> serve out, serve short into the Kitchen, serve into the net, foot fault, illegal serving motion, failing to call the score",
       "returnFaults": "<strong>Rallies:</strong> breaking the Two-Bounce Rule, hitting out or into the net, volleying in the Kitchen, momentum carrying you into the Kitchen after a volley",
-      "otherFaults": "<strong>Other:</strong> touching the net, being hit by the ball, letting the ball bounce twice on your side, hindering an opponent, dropping a spare ball (for example, from your pocket) onto the court",
+      "otherFaults": "<strong>Other:</strong> touching the net, being hit by the ball (except on your paddle hand), letting the ball bounce twice on your side, hindering an opponent, dropping a spare ball (for example, from your pocket) onto the court",
       "p2": "What happens after a fault: if the serving side faults, the server loses the serve (in singles, or when the second server is serving in doubles, it is a side out; when the first server is serving in doubles, the serve passes to their partner); if the receiving side faults, the serving side scores a point."
     },
     "kitchen": {
@@ -536,10 +536,84 @@
     "kitchenExit": "Once you've been in the Kitchen, get both feet on the ground outside it before you volley",
     "faultsTitle": "Common Faults",
     "faultsOut": "Hitting the ball out or into the net, or letting it bounce twice on your side",
-    "faultsTouch": "Touching the net with your body or paddle, or being hit by the ball",
+    "faultsTouch": "Touching the net with your body or paddle, or being hit by the ball (except on your paddle hand)",
     "faultsCall": "Serving without calling the score",
     "faultsResult": "If the serving side faults, the server loses the serve; if the receiving side faults, the serving side scores a point",
     "shotsTitle": "Shot Terms"
+  },
+  "rulings": {
+    "metaTitle": "How to Call It: Common Pickleball Disputes | Pickleball Guide",
+    "metaDescription": "Was it on the line? Did it hit your hand? Did they step in the Kitchen? One-line answers with rule numbers, ready to share with your group.",
+    "heading": "How to Call It",
+    "intro": "Common disputes in games without a referee: the answer first, then the reason. Based on the 2027 USA Pickleball rulebook, including the rule numbers. In tournaments, the referee and tournament director have the final say.",
+    "rulebookLink": "2027 USA Pickleball rulebook (PDF)",
+    "jumpLabel": "Dispute topics",
+    "linesTitle": "In or Out",
+    "contactTitle": "Touching the Ball",
+    "replayTitle": "Replay or Play On",
+    "rule": "Rule {rule}",
+    "share": "Share",
+    "shareLabel": "Share: {question}",
+    "shareText": "{question}\n{answer}\n(2027 USA Pickleball rulebook, {rule})",
+    "shareCopied": "Copied. Paste it into your group chat.",
+    "shareFailed": "Couldn't share or copy. Select the text and copy it instead.",
+    "quizLink": "Test your rules knowledge",
+    "entryLink": "Can't agree on a call? See how to call it",
+    "lineUnclear": {
+      "question": "Can't tell if the ball hit the line?",
+      "answer": "It's in.",
+      "reason": "You can call it out only if you clearly see space between the ball and the line. When in doubt, the call goes in your opponent's favor."
+    },
+    "whoCalls": {
+      "question": "Who gets to call a ball out?",
+      "answer": "The side where the ball lands.",
+      "reason": "In doubles, either partner can make the call. If it lands on your opponent's side, the call is theirs."
+    },
+    "partnersDisagree": {
+      "question": "One partner says out, the other says in?",
+      "answer": "It's in.",
+      "reason": "When partners disagree on a line call, the team's call is in."
+    },
+    "askOpponent": {
+      "question": "You didn't see it. Can you ask your opponent?",
+      "answer": "Yes. If they give a clear answer, their call stands.",
+      "reason": "Ask before the next score call starts. Once you ask, you can't change the call in your own favor. If they aren't sure and you hadn't made a call, the ball is in."
+    },
+    "outInAir": {
+      "question": "You yell “Out!” while the ball is still in the air. Is that a call?",
+      "answer": "No. Keep playing.",
+      "reason": "Before the ball lands, it's just partners talking. To call it out, call it after it lands."
+    },
+    "paddleHand": {
+      "question": "The ball hit your paddle hand?",
+      "answer": "Below the wrist, play on.",
+      "reason": "That hand must be holding the paddle. If the ball hits you anywhere else, it's your fault. Serves are different: if a serve touches the receiving side before it bounces, even on the hand, it's a fault on the receiving side."
+    },
+    "doubleHit": {
+      "question": "The paddle touched the ball twice in one swing?",
+      "answer": "It counts if it's one player's continuous motion in one direction.",
+      "reason": "A second swing at the ball, or both partners hitting it, is a fault."
+    },
+    "aroundPost": {
+      "question": "The ball went around the net post. Does it count?",
+      "answer": "Yes, as long as it lands in your opponent's court.",
+      "reason": "The rules let you return the ball around the outside of the post. It doesn't have to go over the net."
+    },
+    "kitchenDispute": {
+      "question": "You say they volleyed from the Kitchen. They say they didn't?",
+      "answer": "Replay the rally.",
+      "reason": "When the teams disagree, you replay it. Make the call before the next score call starts. Kitchen faults and service foot faults are the only ones you can call on your opponent."
+    },
+    "strayBall": {
+      "question": "A ball rolls in from the next court?",
+      "answer": "If you call it while the ball is still in play, replay the rally.",
+      "reason": "Any player can call it. If you wait until the rally is over, the result stands."
+    },
+    "letServe": {
+      "question": "The serve clipped the net. Do you re-serve?",
+      "answer": "No. If it lands in the correct service court, play on.",
+      "reason": "If it clips the net and lands in the Kitchen, on the Kitchen line, or anywhere else, it's a fault."
+    }
   },
   "rotation": {
     "metaTitle": "Pickleball Round-Robin Tables for 5–16 Players | Pickleball Guide",

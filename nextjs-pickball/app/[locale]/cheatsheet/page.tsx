@@ -43,6 +43,7 @@ export default async function CheatsheetPage({ params }: CheatsheetPageProps) {
 	const { locale } = await params;
 	setRequestLocale(locale);
 	const t = await getTranslations({ locale, namespace: "cheatsheet" });
+	const tRulings = await getTranslations({ locale, namespace: "rulings" });
 	const { shotTerms } = getGuideData(locale);
 	const url = absoluteUrlFor(locale, "/cheatsheet");
 
@@ -83,6 +84,17 @@ export default async function CheatsheetPage({ params }: CheatsheetPageProps) {
 								))}
 							</ul>
 							{moreLink(anchor, t(title))}
+							{title === "faultsTitle" && (
+								<p data-print="hide">
+									<Link
+										href="/rulings"
+										transitionTypes={["nav-forward"]}
+										className="inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4"
+									>
+										{tRulings("entryLink")}
+									</Link>
+								</p>
+							)}
 						</section>
 					))}
 					{/* 術語較長，允許跨欄，兩欄才會等高 */}

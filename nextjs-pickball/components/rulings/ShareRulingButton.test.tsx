@@ -13,10 +13,8 @@ const PROPS = {
 
 function stubNavigator(features: { share?: (data: ShareData) => Promise<void>; writeText?: (text: string) => Promise<void> }) {
 	const { share, writeText } = features;
-	vi.stubGlobal(
-		"navigator",
-		Object.assign(Object.create(navigator), { share, clipboard: writeText ? { writeText } : undefined }),
-	);
+	Object.defineProperty(navigator, "share", { configurable: true, value: share });
+	Object.defineProperty(navigator, "clipboard", { configurable: true, value: writeText ? { writeText } : undefined });
 }
 
 const button = () => screen.getByRole("button", { name: PROPS.accessibleLabel });
@@ -30,7 +28,9 @@ async function press() {
 describe("ShareRulingButton", () => {
 	afterEach(() => {
 		cleanup();
-		vi.unstubAllGlobals();
+		// 刪掉實例上的替身，露出原型上的原本屬性
+		Reflect.deleteProperty(navigator, "share");
+		Reflect.deleteProperty(navigator, "clipboard");
 	});
 
 	it("優先開啟系統分享，不支援時複製文字與網址並告知結果", async () => {
