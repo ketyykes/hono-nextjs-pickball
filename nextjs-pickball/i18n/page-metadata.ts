@@ -16,6 +16,7 @@ type PageNamespace =
 	| "drills"
 	| "rotation"
 	| "tournament"
+	| "tournamentDraw"
 	| "signupPost"
 	| "typeQuiz"
 	| `playerTypes.${PlayerType}`

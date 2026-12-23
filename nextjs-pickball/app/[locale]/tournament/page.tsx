@@ -3,10 +3,11 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { PrintButton } from "@/components/cheatsheet/PrintButton";
 import { NextStepButton } from "@/components/layout/NextStepButton";
 import { pageMetadata } from "@/i18n/page-metadata";
+import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { canonicalFor } from "@/i18n/seo";
 import { restingPlayers } from "@/lib/rotation/summary";
-import { knockout, roundRobin } from "@/lib/tournament/schedule";
+import { KNOCKOUT_ROUNDS, knockout, roundRobin } from "@/lib/tournament/schedule";
 
 interface TournamentPageProps {
 	params: Promise<{ locale: Locale }>;
@@ -14,8 +15,6 @@ interface TournamentPageProps {
 
 const ROUND_ROBIN_TEAMS = [3, 4, 5, 6, 7, 8];
 const KNOCKOUT_TEAMS = [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
-/** 由最後一輪往回數的輪次名稱 */
-const KNOCKOUT_ROUNDS = ["final", "semifinals", "quarterfinals", "roundOf16"] as const;
 const DETAILS_CLASS = "mt-3 rounded-lg border";
 const SUMMARY_CLASS = "min-h-11 cursor-pointer px-4 py-2.5 font-semibold";
 
@@ -28,6 +27,7 @@ export default async function TournamentPage({ params }: TournamentPageProps) {
 	const { locale } = await params;
 	setRequestLocale(locale);
 	const t = await getTranslations({ locale, namespace: "tournament" });
+	const tDraw = await getTranslations({ locale, namespace: "tournamentDraw" });
 	const tRotation = await getTranslations({ locale, namespace: "rotation" });
 	const formats = [
 		{ id: "round-robin", title: t("roundRobin") },
@@ -59,6 +59,15 @@ export default async function TournamentPage({ params }: TournamentPageProps) {
 							))}
 						</ul>
 					</nav>
+					<p>
+						<Link
+							href="/tournament/draw"
+							transitionTypes={["nav-forward"]}
+							className="mt-2 inline-flex min-h-11 items-center font-medium underline underline-offset-4"
+						>
+							{tDraw("entryLink")}
+						</Link>
+					</p>
 					<PrintButton label={tRotation("print")} blockedMessage={tRotation("printBlocked")} />
 				</div>
 

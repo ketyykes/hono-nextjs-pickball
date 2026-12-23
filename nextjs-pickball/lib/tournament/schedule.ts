@@ -9,6 +9,9 @@ export interface KnockoutMatch {
 	slots: readonly [Slot, Slot];
 }
 
+/** 單淘汰由最後一輪往回數的輪次名稱（`tournament` namespace 的 key）。 */
+export const KNOCKOUT_ROUNDS = ["final", "semifinals", "quarterfinals", "roundOf16"] as const;
+
 /** 循環賽：每兩隊恰好交手一次。回傳各輪的對戰，隊數為奇數時每輪有一隊不在其中。 */
 export function roundRobin(teams: number): number[][][] {
 	// 1 號不動、其餘每輪轉一格；奇數隊補一個空位，對到空位的隊伍輪空
