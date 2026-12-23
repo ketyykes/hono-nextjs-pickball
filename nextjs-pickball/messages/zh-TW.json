@@ -1317,6 +1317,7 @@
       "openNote": "適合放在場邊的電視或平板。畫面會顯示 QR code，現場的人掃描就能看到這個看板。",
       "close": "離開大螢幕模式",
       "nextUp": "下一輪優先上場",
+      "nextUpPartial": "下一輪可能上場",
       "qrLabel": "這個看板的 QR code",
       "qrNote": "掃描後用手機看"
     },

@@ -1317,6 +1317,7 @@
       "openNote": "For a TV or tablet beside the courts. It shows a QR code, so anyone there can scan it and see this board.",
       "close": "Exit big-screen mode",
       "nextUp": "Up next",
+      "nextUpPartial": "May play next round",
       "qrLabel": "QR code for this live board",
       "qrNote": "Scan to view on your phone"
     },
