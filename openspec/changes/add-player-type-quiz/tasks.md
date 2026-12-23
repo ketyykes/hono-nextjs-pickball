@@ -22,38 +22,38 @@
 ## 2. 型別、權重與計分（A 組）
 Depends on: §1
 
-- [ ] 2.1 RED（真紅燈）：新增 `lib/quiz/player-type.test.ts`，6 個 it：「每題的三個選項涵蓋六型各一次，每一型主要與次要傾向各四次」「窮舉所有作答時六型都會出現且占比介於 12% 與 22%」「主要傾向得兩分、次要傾向得一分，總分最高者為結果」「同分時由最後一題往前比，留下得分較高的型別」「網址代號與型別互相對應，未知代號回傳 null」「最佳搭檔兩兩互為搭檔，指南段落存在於兩語系目錄」。**預期整檔載入失敗**
-- [ ] 2.2 GREEN：依 design D2 新增 `lib/quiz/player-type.ts`。驗收：6 passed；`components/quiz/question-bank-imports.test.ts` 不改即綠；tsc exit 0；ESLint 0 errors
-- [ ] 2.3 REFACTOR：檢查命名與註解是否說明平衡條件與代號不可改名
+- [x] 2.1 RED（真紅燈）：新增 `lib/quiz/player-type.test.ts`，6 個 it：「每題的三個選項涵蓋六型各一次，每一型主要與次要傾向各四次」「窮舉所有作答時六型都會出現且占比介於 12% 與 22%」「主要傾向得兩分、次要傾向得一分，總分最高者為結果」「同分時由最後一題往前比，留下得分較高的型別」「網址代號與型別互相對應，未知代號回傳 null」「最佳搭檔兩兩互為搭檔，指南段落存在於兩語系目錄」。**預期整檔載入失敗**（結果：6 個 it；紅燈提交時模組不存在，整檔無法載入）
+- [x] 2.2 GREEN：依 design D2 新增 `lib/quiz/player-type.ts`。驗收：6 passed；`components/quiz/question-bank-imports.test.ts` 不改即綠；tsc exit 0；ESLint 0 errors（結果：6 passed）
+- [x] 2.3 REFACTOR：檢查命名與註解是否說明平衡條件與代號不可改名（結果：skipped：沒有壞味道）
 
 ## 3. 作答與分享元件（B 組）
 Depends on: §2
 
-- [ ] 3.1 RED（真紅燈）：新增 `components/quiz/PlayerTypeQuiz.test.tsx`，4 個 it：「選擇後直接到下一題並更新題號與進度」「按上一題後可重新選擇，先前的選擇不計入結果」「選完最後一題後只導向一次對應的結果頁且不保存作答」「首次載入不移動焦點，換題後焦點移到題目標題」。**預期整檔載入失敗**
-- [ ] 3.2 GREEN：兩個翻譯檔加入 design 的 7 個 `quiz.type` key；依 D4 新增 `components/quiz/PlayerTypeQuiz.tsx`。驗收：4 passed；`messages`、`i18n` 目錄全綠；tsc exit 0；ESLint 0 errors
-- [ ] 3.3 RED（真紅燈）：新增 `components/quiz/PlayerTypeActions.test.tsx`，4 個 it：「支援系統分享時送出文字與結果頁網址」「不支援系統分享時複製文字與網址並提示」「取消分享時不提示，無法複製時提示改用網址列」「英文語系下按鈕與提示為英文且網址帶語系前綴」。**預期整檔載入失敗**
-- [ ] 3.4 GREEN：依 design D6 新增 `components/quiz/PlayerTypeActions.tsx`。驗收：4 passed；`components/quiz` 全綠；tsc exit 0；ESLint 0 errors
-- [ ] 3.5 REFACTOR：檢查兩個元件是否有可由 props 或 `answers` 推得的多餘狀態
+- [x] 3.1 RED（真紅燈）：新增 `components/quiz/PlayerTypeQuiz.test.tsx`，4 個 it：「選擇後直接到下一題並更新題號與進度」「按上一題後可重新選擇，先前的選擇不計入結果」「選完最後一題後只導向一次對應的結果頁且不保存作答」「首次載入不移動焦點，換題後焦點移到題目標題」。**預期整檔載入失敗**（結果：4 個 it；紅燈提交時元件不存在，整檔無法載入）
+- [x] 3.2 GREEN：兩個翻譯檔加入 design 的 7 個 `quiz.type` key；依 D4 新增 `components/quiz/PlayerTypeQuiz.tsx`。驗收：4 passed；`messages`、`i18n` 目錄全綠；tsc exit 0；ESLint 0 errors（結果：4 passed）
+- [x] 3.3 RED（真紅燈）：新增 `components/quiz/PlayerTypeActions.test.tsx`，4 個 it：「支援系統分享時送出文字與結果頁網址」「不支援系統分享時複製文字與網址並提示」「取消分享時不提示，無法複製時提示改用網址列」「英文語系下按鈕與提示為英文且網址帶語系前綴」。**預期整檔載入失敗**（結果：4 個 it；紅燈提交時元件不存在，整檔無法載入）
+- [x] 3.4 GREEN：依 design D6 新增 `components/quiz/PlayerTypeActions.tsx`。驗收：4 passed；`components/quiz` 全綠；tsc exit 0；ESLint 0 errors（結果：4 passed）
+- [x] 3.5 REFACTOR：檢查兩個元件是否有可由 props 或 `answers` 推得的多餘狀態（結果：skipped：沒有多餘狀態）
 
 ## 4. 頁面、公開範圍與入口（C 組）
 Depends on: §3
 
-- [ ] 4.1 RED（真紅燈）：新增 `app/[locale]/quiz/type/page.test.tsx`（2 個 it：「測驗頁以 main 包住標題、說明、趣味說明與第一題」「測驗頁的標題、描述與主要網址依語系產生且開放索引」）與 `app/[locale]/quiz/type/[slug]/page.test.tsx`（3 個 it：「六型的結果頁顯示特徵、強項、可加強處、最佳搭檔與趣味說明」「結果頁只預產六型，未知代號為找不到頁面」「結果頁的標題、描述與主要網址依語系與型別產生且開放索引」）；`canonical.test.ts` 與 `sitemap.test.ts` 依 design 授權範圍加入新路由。**預期兩個 `page.test.tsx` 與 `canonical.test.ts` 整檔載入失敗；`sitemap.test.ts` 1 failed／1 passed**
-- [ ] 4.2 GREEN：兩個翻譯檔加入 design 的 45 個 `typeQuiz` key 與 48 個 `playerTypes` key；依 D3、D5 新增兩個 `page.tsx`，修改 `i18n/page-metadata.ts`、`i18n/seo.ts`；`layout.metadata.test.ts` 的 `PAGE_GENERATORS` 加兩筆（regression guard）。驗收：4.1 四檔全綠（2＋3＋3＋2）；`app/`、`i18n`、`messages` 目錄全綠；tsc exit 0；ESLint 0 errors
-- [ ] 4.3 RED（真紅燈）：新增 `app/[locale]/quiz/type-entry.test.tsx`，1 個 it：「測驗頁在每日挑戰連結之後提供前往球友類型測驗的連結」。**預期 1 failed／0 passed**，原因為找不到連結
-- [ ] 4.4 GREEN：依 design D6 在 `app/[locale]/quiz/page.tsx` 加連結。驗收：1 passed；`app/[locale]/quiz/` 既有測試不改即綠；tsc exit 0
-- [ ] 4.5 REFACTOR：檢查兩個頁面的容器與標題 class 是否與 `/quiz`、`/quiz/daily` 一致
+- [x] 4.1 RED（真紅燈）：新增 `app/[locale]/quiz/type/page.test.tsx`（2 個 it：「測驗頁以 main 包住標題、說明、趣味說明與第一題」「測驗頁的標題、描述與主要網址依語系產生且開放索引」）與 `app/[locale]/quiz/type/[slug]/page.test.tsx`（3 個 it：「六型的結果頁顯示特徵、強項、可加強處、最佳搭檔與趣味說明」「結果頁只預產六型，未知代號為找不到頁面」「結果頁的標題、描述與主要網址依語系與型別產生且開放索引」）；`canonical.test.ts` 與 `sitemap.test.ts` 依 design 授權範圍加入新路由。**預期兩個 `page.test.tsx` 與 `canonical.test.ts` 整檔載入失敗；`sitemap.test.ts` 1 failed／1 passed**（結果：2＋3 個 it；紅燈提交時兩個頁面都不存在）
+- [x] 4.2 GREEN：兩個翻譯檔加入 design 的 45 個 `typeQuiz` key 與 48 個 `playerTypes` key；依 D3、D5 新增兩個 `page.tsx`，修改 `i18n/page-metadata.ts`、`i18n/seo.ts`；`layout.metadata.test.ts` 的 `PAGE_GENERATORS` 加兩筆（regression guard）。驗收：4.1 四檔全綠（2＋3＋3＋2）；`app/`、`i18n`、`messages` 目錄全綠；tsc exit 0；ESLint 0 errors（結果：全綠）
+- [x] 4.3 RED（真紅燈）：新增 `app/[locale]/quiz/type-entry.test.tsx`，1 個 it：「測驗頁在每日挑戰連結之後提供前往球友類型測驗的連結」。**預期 1 failed／0 passed**，原因為找不到連結（結果：1 個 it）
+- [x] 4.4 GREEN：依 design D6 在 `app/[locale]/quiz/page.tsx` 加連結。驗收：1 passed；`app/[locale]/quiz/` 既有測試不改即綠；tsc exit 0（結果：1 passed）
+- [x] 4.5 REFACTOR：檢查兩個頁面的容器與標題 class 是否與 `/quiz`、`/quiz/daily` 一致（結果：skipped：class 一致）
 
 ## 5. E2E 與文件（D 組）
 Depends on: §4
 
-- [ ] 5.1 E2E 驗收（合併前 gate）：新增 `tests/e2e/specs/player-type-quiz.spec.ts`（「從測驗頁進入球友類型測驗，完成後看結果、分享並前往搭檔型別」「不存在的型別代號顯示 404 頁」）與 `tests/e2e/i18n/player-type-quiz.spec.ts`（「英文球友類型測驗與六個結果頁皆為英文且手機寬度不溢出」），內容依 test-plan「E2E 內容」；`no-cjk.spec.ts` 的 `ROUTES` 加兩筆。不執行；驗收：`--list` 比 1.1 多 13 個 test、2 個檔；tsc exit 0；ESLint 0 errors
-- [ ] 5.2 文件：依 design D7 修改 `CLAUDE.md`。commit `docs:`
+- [x] 5.1 E2E 驗收（合併前 gate）：新增 `tests/e2e/specs/player-type-quiz.spec.ts`（「從測驗頁進入球友類型測驗，完成後看結果、分享並前往搭檔型別」「不存在的型別代號顯示 404 頁」）與 `tests/e2e/i18n/player-type-quiz.spec.ts`（「英文球友類型測驗與六個結果頁皆為英文且手機寬度不溢出」），內容依 test-plan「E2E 內容」；`no-cjk.spec.ts` 的 `ROUTES` 加兩筆。不執行；驗收：`--list` 比 1.1 多 13 個 test、2 個檔；tsc exit 0；ESLint 0 errors（結果：未執行；`--list` 1336 tests in 76 files，較 1.1 多 13 個 test、2 個檔；tsc exit 0；ESLint 0 errors、0 warnings）
+- [x] 5.2 文件：依 design D7 修改 `CLAUDE.md`。commit `docs:`（結果：兩處已改）
 
 ## 6. 審查（coordinator）
 Depends on: §5
 
-- [ ] 6.1 文案校對：兩個翻譯檔的 100 個 key 與 design 的 JSON 逐字比對（以腳本比較，不用目視）；確認沒有年齡、體型、性別、初學者的字眼，且搭檔沒有以「他／她」或 he／she 指稱（指對手的「他們」不在此限）；中文沒有「抽球」「換邊」
+- [x] 6.1 文案校對：兩個翻譯檔的 100 個 key 與 design 的 JSON 逐字比對（以腳本比較，不用目視）；確認沒有年齡、體型、性別、初學者的字眼，且搭檔沒有以「他／她」或 he／she 指稱（指對手的「他們」不在此限）；中文沒有「抽球」「換邊」（結果：以腳本比對，兩語系各 100 個 key 與 design 完全相同；禁用字眼掃描無命中）
 - [ ] 6.2 Final Code Review：critical、warning、suggestion 全部處理或在 design 記錄不處理的理由
 
 ## 7. 驗收、合併與封存（coordinator）
