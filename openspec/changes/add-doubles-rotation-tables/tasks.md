@@ -13,21 +13,21 @@
 ## 2. 資料與統計
 Depends on: §1
 
-- [ ] 2.1 RED（真紅燈）：新增 `data/rotation/tables.test.ts`（4 個 it）與 `lib/rotation/summary.test.ts`（1 個 it）。**預期兩檔整檔載入失敗**
-- [ ] 2.2 GREEN：新增 `data/rotation/tables.ts` 與 `lib/rotation/summary.ts`。驗收：5 passed；共同驗收
+- [x] 2.1 RED（真紅燈）：新增 `data/rotation/tables.test.ts`（4 個 it）與 `lib/rotation/summary.test.ts`（1 個 it）。**預期兩檔整檔載入失敗**（結果：兩檔整檔載入失敗，符合預期）
+- [x] 2.2 GREEN：新增 `data/rotation/tables.ts` 與 `lib/rotation/summary.ts`。驗收：5 passed；共同驗收（結果：5 passed）
 
 ## 3. 頁面、列印與入口
 Depends on: §2
 
-- [ ] 3.1 RED（真紅燈）：新增 `app/[locale]/rotation/page.test.tsx`（4 個 it）、`app/globals.rotation-print.test.ts`（1 個 it）、`components/matchmaker/EmptyStage.rotation.test.tsx`（1 個 it）；`canonical.test.ts`、`sitemap.test.ts` 依授權範圍加入新路由。**預期 `page.test.tsx`、`canonical.test.ts` 整檔載入失敗；其餘三檔各 1 failed**
-- [ ] 3.2 GREEN：依 design D3～D5 與文案表實作；`layout.metadata.test.ts` 加一筆（regression guard）。驗收：3.1 全綠；`app`、`i18n`、`messages`、`components/matchmaker` 目錄全綠；共同驗收
-- [ ] 3.3 REFACTOR：檢查新檔；沒有壞味道就註記 skipped
+- [x] 3.1 RED（真紅燈）：新增 `app/[locale]/rotation/page.test.tsx`（4 個 it）、`app/globals.rotation-print.test.ts`（1 個 it）、`components/matchmaker/EmptyStage.rotation.test.tsx`（1 個 it）；`canonical.test.ts`、`sitemap.test.ts` 依授權範圍加入新路由。**預期 `page.test.tsx`、`canonical.test.ts` 整檔載入失敗；其餘三檔各 1 failed**（結果：兩檔整檔載入失敗、其餘三檔各 1 failed，符合預期）
+- [x] 3.2 GREEN：依 design D3～D5 與文案表實作；`layout.metadata.test.ts` 加一筆（regression guard）。驗收：3.1 全綠；`app`、`i18n`、`messages`、`components/matchmaker` 目錄全綠；共同驗收（結果：`app`、`i18n`、`messages` 85 檔 224 passed，`components/matchmaker` 62 檔 323 passed；tsc、ESLint 0）
+- [x] 3.3 REFACTOR：檢查新檔；沒有壞味道就註記 skipped（結果：skipped，沒有壞味道）
 
 ## 4. E2E 與文件
 Depends on: §3
 
-- [ ] 4.1 E2E 驗收（合併前 gate）：新增 `tests/e2e/i18n/rotation.spec.ts`（2 個 test）；`no-cjk.spec.ts` 加 `/en/rotation`。驗收：`--list` 比 1.1 多 3 個 test、1 個檔
-- [ ] 4.2 文件：依 design D5 修改 `CLAUDE.md`
+- [x] 4.1 E2E 驗收（合併前 gate）：新增 `tests/e2e/i18n/rotation.spec.ts`（2 個 test）；`no-cjk.spec.ts` 加 `/en/rotation`。驗收：`--list` 比 1.1 多 3 個 test、1 個檔（結果：1407 個／88 檔，多 3 個、1 檔）
+- [x] 4.2 文件：依 design D5 修改 `CLAUDE.md`（結果：新增一條）
 
 ## 5. 審查（coordinator）
 Depends on: §4
