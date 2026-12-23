@@ -304,6 +304,10 @@
 [data-print="sheet"] {
   display: none;
 }
+/* 規則速查表的頁尾（網址與 QR code）同樣只在紙本出現 */
+[data-print="cheatsheet-footer"] {
+  display: none;
+}
 
 @media print {
   body:has([data-print="sheet"]) > header {
@@ -400,6 +404,32 @@
   }
   [data-print="guide-cards"] > * {
     flex: 1 1 16rem;
+  }
+
+  /* 規則速查表：印成一張紙。欄數與字級固定，不受紙張寬度對應的斷點影響。 */
+  body:has([data-print="cheatsheet"]) > header {
+    display: none !important;
+  }
+  [data-print="cheatsheet"],
+  [data-print="cheatsheet-body"] {
+    min-height: 0;
+    max-width: none;
+    padding: 0;
+  }
+  [data-print="cheatsheet-columns"] {
+    columns: 2;
+    margin-top: 0.75rem;
+    font-size: 0.75rem;
+    line-height: 1.45;
+  }
+  [data-print="cheatsheet-columns"] > section {
+    margin-bottom: 0.75rem;
+  }
+  [data-print="cheatsheet-footer"] {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.75rem;
   }
 }
 
