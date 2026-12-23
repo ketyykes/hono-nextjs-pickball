@@ -31,7 +31,7 @@ const USER: SessionBody = {
 };
 const DISABLED: SessionBody = { authEnabled: false, user: null };
 
-// Noto Sans TC 由 next/font 載入；字型換上前後字寬不同，會讓量測出現與入口無關的差異。
+// Noto Sans TC 以 font-display: swap 載入；字型換上前後字寬不同，會讓量測出現與入口無關的差異。
 async function fontsReady(page: Page): Promise<void> {
 	await page.evaluate(async () => {
 		await document.fonts.ready;

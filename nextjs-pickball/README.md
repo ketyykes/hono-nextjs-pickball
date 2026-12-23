@@ -37,7 +37,7 @@ pnpm dev        # http://localhost:3005
 
 ```
 app/              # Next.js App Router 進入點
-├── layout.tsx    # Root Layout（含 next/font/google 三家族）
+├── layout.tsx    # Root Layout（字型見 fonts.ts、fonts.css）
 ├── page.tsx      # 首頁（/）
 └── globals.css   # Tailwind + 自訂 keyframes + OKLCH 主題
 

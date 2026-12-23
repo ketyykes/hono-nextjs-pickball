@@ -13,14 +13,14 @@
 ## 2. 字型改由套件提供
 Depends on: §1
 
-- [ ] 2.1 RED：依 design D4 改寫 `nextjs-pickball/app/fonts.test.ts`（5 個 it）並新增 `nextjs-pickball/app/site-document.test.tsx`（1 個 it）。預期 **`fonts.test.ts` 5 failed、`site-document.test.tsx` 1 failed，0 passed**，原因依序見 test-plan：清單含 `app/fonts.ts`、條數為 0、`fonts.css` 讀檔 `ENOENT`（兩個）、載入舊 `fonts.ts` 失敗或 `preloadFonts` 不存在、替身沒有 `notoSansTc` 等匯出。此 commit 的 tsc 會有「`./fonts` 沒有 `preloadFonts`」的型別錯誤，屬 RED 的一部分。兩檔 ESLint 0 errors。commit `test:`。
-- [ ] 2.2 GREEN：依 D1 安裝三個套件；依 D2 改寫 `app/fonts.ts`、修改 `app/site-document.tsx`；依 D3 新增 `app/fonts.css`。兩個測試檔 6 passed；repo root `pnpm -r exec tsc --noEmit` exit 0；改動的 `.ts`、`.tsx` ESLint 0 errors；`git diff --stat` 的 lockfile 變動只含三個新套件。commit `fix:`（含 `package.json` 與 `pnpm-lock.yaml`）。
-- [ ] 2.3 REFACTOR：預期無壞味道，註記 skipped。
+- [x] 2.1 RED：依 design D4 改寫 `nextjs-pickball/app/fonts.test.ts`（5 個 it）並新增 `nextjs-pickball/app/site-document.test.tsx`（1 個 it）。預期 **`fonts.test.ts` 5 failed、`site-document.test.tsx` 1 failed，0 passed**，原因依序見 test-plan：清單含 `app/fonts.ts`、條數為 0、`fonts.css` 讀檔 `ENOENT`（兩個）、載入舊 `fonts.ts` 失敗或 `preloadFonts` 不存在、替身沒有 `notoSansTc` 等匯出。此 commit 的 tsc 會有「`./fonts` 沒有 `preloadFonts`」的型別錯誤，屬 RED 的一部分。兩檔 ESLint 0 errors。commit `test:`。（結果：`fonts.test.ts` 5 failed／0 passed，原因依序為清單含 `app/fonts.ts`、條數 0 不大於 0、`fonts.css` `ENOENT` 兩個、載入舊 `fonts.ts` 時 `Noto_Sans_TC is not a function`；`site-document.test.tsx` 1 failed／0 passed，原因為替身沒有 `notoSansTc` 匯出。前端 tsc 只有 1 個錯誤 TS2339「`preloadFonts` 不存在」；兩檔 ESLint 0 errors。commit `d52a6ce7`）
+- [x] 2.2 GREEN：依 D1 安裝三個套件；依 D2 改寫 `app/fonts.ts`、修改 `app/site-document.tsx`；依 D3 新增 `app/fonts.css`。兩個測試檔 6 passed；repo root `pnpm -r exec tsc --noEmit` exit 0；改動的 `.ts`、`.tsx` ESLint 0 errors；`git diff --stat` 的 lockfile 變動只含三個新套件。commit `fix:`（含 `package.json` 與 `pnpm-lock.yaml`）。（結果：兩個測試檔 6 passed／0 failed，`app/` 目錄 25 檔 64 passed；`pnpm -r exec tsc --noEmit` exit 0；改動的 `.ts`、`.tsx` ESLint 0 errors；`package.json` 新增 3 行、lockfile 新增 24 行，只含三個新套件。commit `be5572bf`）
+- [x] 2.3 REFACTOR：預期無壞味道，註記 skipped。（結果：skipped，實作與 design 定稿相同，無壞味道）
 
 ## 3. 文件與過時註解
 Depends on: §2
 
-- [ ] 3.1 文件：依 design D5 修改 `nextjs-pickball/CLAUDE.md` 兩處、`README.md` 一處與兩個 E2E 檔的註解，字句逐字照稿。「專案規範提醒」的字型那一條以開頭文字定位，不是該節最後一條；其後的「減少動態：」一條不動。完成後自行檢查 test-plan C4。commit `docs:`。
+- [x] 3.1 文件：依 design D5 修改 `nextjs-pickball/CLAUDE.md` 兩處、`README.md` 一處與兩個 E2E 檔的註解，字句逐字照稿。「專案規範提醒」的字型那一條以開頭文字定位，不是該節最後一條；其後的「減少動態：」一條不動。完成後自行檢查 test-plan C4。commit `docs:`。（結果：C4 通過——numstat 為 `CLAUDE.md` 2／2、其餘三檔各 1／1，舊條目 `git grep` 沒有輸出，「減少動態：」一條仍為 1 且未改動；`git grep "next/font" -- nextjs-pickball` 只剩 `CLAUDE.md` 的禁用說明；兩個 E2E 檔 ESLint 0 errors）
 
 ## 4. 驗收（coordinator）
 Depends on: §2、§3
