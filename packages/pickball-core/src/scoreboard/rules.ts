@@ -1,6 +1,7 @@
 import type { ScoreboardState, ServeSide, Team, TargetScore } from "./types";
 
-// 發球位置：發球方當局分數偶數 → 右場，奇數 → 左場
+// 單打的發球位置：發球方當局分數偶數 → 右場，奇數 → 左場。
+// 落地得分制也沿用；雙打發球得分制不能直接用，請呼叫 resolveServeSide
 export function getServeSide(servingTeamScore: number): ServeSide {
 	return servingTeamScore % 2 === 0 ? "right" : "left";
 }
@@ -67,4 +68,48 @@ export function applyRallyResult(
 		serverNumber: 1,
 		isFirstServiceOfGame: false,
 	};
+}
+
+/**
+ * 依完整對戰狀態判定發球位置。
+ *
+ * 雙打發球得分制（規則書 5.B）：每次換發後由站在右側的球員先發，之後每得一分左右交替，
+ * 所以看的是「本次取得發球權後得了幾分」，不是該隊總分；第二發球員是隊友，站在另一側。
+ * 得分數由 history 重播得出，不另存欄位，舊紀錄因此直接適用。
+ */
+export function resolveServeSide(state: ScoreboardState): ServeSide {
+	const servingScore = state.scores[state.servingTeam];
+	if (state.mode === "singles" || state.scoringMode === "rally") {
+		return getServeSide(servingScore);
+	}
+
+	// 從 0-0-2 開局重播；scoreAtSideOut 為發球方最近一次取得發球權時的分數，尚未換發過則為 null
+	let replayed: ScoreboardState = {
+		...state,
+		scores: { us: 0, them: 0 },
+		servingTeam: state.firstServer,
+		serverNumber: 2,
+		isFirstServiceOfGame: true,
+	};
+	let scoreAtSideOut: number | null = null;
+	for (const event of state.history) {
+		const next = applyRallyResult(replayed, event.winner);
+		if (next.servingTeam !== replayed.servingTeam) {
+			scoreAtSideOut = next.scores[next.servingTeam];
+		}
+		replayed = next;
+	}
+
+	const matchesHistory =
+		replayed.scores.us === state.scores.us &&
+		replayed.scores.them === state.scores.them &&
+		replayed.servingTeam === state.servingTeam &&
+		replayed.serverNumber === state.serverNumber;
+	// 開局第一輪只有先發球員一人發球，位置由該隊分數決定（5.B.3）；
+	// 歷史對不上時無從得知本輪得分，同樣以分數奇偶代替
+	if (scoreAtSideOut === null || !matchesHistory) return getServeSide(servingScore);
+
+	const firstServerSide = getServeSide(servingScore - scoreAtSideOut);
+	if (state.serverNumber === 1) return firstServerSide;
+	return firstServerSide === "right" ? "left" : "right";
 }

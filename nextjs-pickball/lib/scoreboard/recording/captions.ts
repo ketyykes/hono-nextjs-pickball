@@ -1,4 +1,4 @@
-import { getServeSide } from "@pickball/core/scoreboard/rules";
+import { resolveServeSide } from "@pickball/core/scoreboard/rules";
 import type { ScoreboardState, Team } from "@pickball/core/scoreboard/types";
 import type { MessageDescriptor } from "@/i18n/message-descriptor";
 import type zhTW from "@/messages/zh-TW.json";
@@ -34,7 +34,7 @@ export function describeScoreCaption(
 		return [scoreLine, { key: "finished", params: { winner } }];
 	}
 
-	const side = getServeSide(state.scores[state.servingTeam]);
+	const side = resolveServeSide(state);
 	// 落地得分制沒有發球員編號，單雙打都只顯示發球位置
 	if (state.mode === "doubles" && state.scoringMode === "sideOut") {
 		return [

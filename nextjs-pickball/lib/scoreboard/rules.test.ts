@@ -1,6 +1,12 @@
 import { describe, it, expect } from "vitest";
-import { getServeSide, isGameWon, applyRallyResult } from "@pickball/core/scoreboard/rules";
-import type { ScoreboardState } from "@pickball/core/scoreboard/types";
+import {
+	applyRallyResult,
+	getServeSide,
+	isGameWon,
+	resolveServeSide,
+} from "@pickball/core/scoreboard/rules";
+import type { ScoreboardState, Team } from "@pickball/core/scoreboard/types";
+import { playRallies } from "@/tests/helpers/play-rallies";
 
 function singlesInitial(overrides: Partial<ScoreboardState> = {}): ScoreboardState {
 	return {
@@ -139,7 +145,7 @@ describe("applyRallyResult — 雙打標準輪換", () => {
 		expect(next.scores).toEqual({ us: 3, them: 2 });
 	});
 
-	it("發球方贏 → 該方 +1，serverNumber 不變（左右場由分數奇偶推導）", () => {
+	it("發球方贏 → 該方 +1，serverNumber 不變", () => {
 		const state = doublesPlaying({ serverNumber: 2 });
 		const next = applyRallyResult(state, "us");
 		expect(next.scores).toEqual({ us: 4, them: 2 });
@@ -230,5 +236,152 @@ describe("applyRallyResult — 落地得分制", () => {
 		const next = applyRallyResult(state, "them");
 		expect(next.servingTeam).toBe("them");
 		expect(getServeSide(next.scores.them)).toBe("left");
+	});
+});
+
+// 只依規則書 5.B 搬動四位球員的站位追蹤器：刻意不看分數，也不使用被測模組的任何函式，
+// 才能獨立驗證 resolveServeSide
+interface CourtTracker {
+	right: Record<Team, string>;
+	left: Record<Team, string>;
+	servingTeam: Team;
+	server: string;
+	isSecondServer: boolean;
+}
+
+function startTracker(firstServer: Team): CourtTracker {
+	const right = { us: "us-A", them: "them-A" };
+	return {
+		right,
+		left: { us: "us-B", them: "them-B" },
+		servingTeam: firstServer,
+		server: right[firstServer],
+		isSecondServer: true, // 開局的先發球員視為第二發球員（5.B.2）
+	};
+}
+
+function trackRally(court: CourtTracker, winner: Team): CourtTracker {
+	const { servingTeam, right, left } = court;
+	// 發球方得分：兩位隊友互換左右，同一人續發
+	if (winner === servingTeam) {
+		return {
+			...court,
+			right: { ...right, [servingTeam]: left[servingTeam] },
+			left: { ...left, [servingTeam]: right[servingTeam] },
+		};
+	}
+	// 第一發球員失球：隊友在原地接著發
+	if (!court.isSecondServer) {
+		const partner = court.server === right[servingTeam] ? left[servingTeam] : right[servingTeam];
+		return { ...court, server: partner, isSecondServer: true };
+	}
+	// 換發：由對方站在右側的球員先發
+	return { ...court, servingTeam: winner, server: right[winner], isSecondServer: false };
+}
+
+describe("resolveServeSide", () => {
+	it("換發後第一發球員從右場先發，與該隊分數奇偶無關", () => {
+		const state = playRallies(["us", "us", "us", "them", "us", "us"]);
+		expect(state).toMatchObject({
+			scores: { us: 3, them: 0 },
+			servingTeam: "us",
+			serverNumber: 1,
+		});
+		expect(resolveServeSide(state)).toBe("right");
+	});
+
+	it("同一輪每得一分左右交替", () => {
+		const regained: Team[] = ["us", "us", "us", "them", "us", "us"];
+		const atFour = playRallies([...regained, "us"]);
+		expect(atFour.scores.us).toBe(4);
+		expect(resolveServeSide(atFour)).toBe("left");
+
+		const atFive = playRallies([...regained, "us", "us"]);
+		expect(atFive.scores.us).toBe(5);
+		expect(resolveServeSide(atFive)).toBe("right");
+	});
+
+	it("第一發球員失球後，第二發球員從另一側發球", () => {
+		const scoreless = playRallies(["us", "them"], { firstServer: "them" });
+		expect(scoreless).toMatchObject({
+			scores: { us: 0, them: 0 },
+			servingTeam: "us",
+			serverNumber: 2,
+		});
+		expect(resolveServeSide(scoreless)).toBe("left");
+
+		const afterOnePoint = playRallies(["us", "us", "them"], { firstServer: "them" });
+		expect(afterOnePoint).toMatchObject({
+			scores: { us: 1, them: 0 },
+			servingTeam: "us",
+			serverNumber: 2,
+		});
+		expect(resolveServeSide(afterOnePoint)).toBe("right");
+	});
+
+	it("開局 0-0-2 從右場發，第一輪依分數奇偶交替", () => {
+		const states = [playRallies([]), playRallies(["us"]), playRallies(["us", "us"])];
+		expect(states.map((state) => state.serverNumber)).toEqual([2, 2, 2]);
+		expect(states.map((state) => resolveServeSide(state))).toEqual(["right", "left", "right"]);
+	});
+
+	it("單打與落地得分制雙打沿用分數奇偶", () => {
+		const singles = playRallies(["us", "us", "us", "them", "us"], { mode: "singles" });
+		expect(singles).toMatchObject({ scores: { us: 3, them: 0 }, servingTeam: "us" });
+		expect(resolveServeSide(singles)).toBe("left");
+		expect(resolveServeSide(singles)).toBe(getServeSide(3));
+
+		const rallyDoubles = playRallies(["them", "us"], { scoringMode: "rally" });
+		expect(rallyDoubles).toMatchObject({ scores: { us: 1, them: 1 }, servingTeam: "us" });
+		expect(resolveServeSide(rallyDoubles)).toBe("left");
+		expect(resolveServeSide(rallyDoubles)).toBe(getServeSide(1));
+	});
+
+	it("得分歷史與狀態不符時退回分數奇偶且不拋錯", () => {
+		const state = doublesPlaying({
+			scores: { us: 7, them: 5 },
+			servingTeam: "them",
+			serverNumber: 2,
+			history: [],
+		});
+		expect(resolveServeSide(state)).toBe("left");
+		expect(resolveServeSide({ ...state, scores: { us: 7, them: 4 } })).toBe("right");
+	});
+
+	it("十球以內的所有局面都與四人站位追蹤器一致", () => {
+		const teams: Team[] = ["us", "them"];
+		const mismatches: string[] = [];
+		let visited = 0;
+
+		function visit(firstServer: Team, winners: Team[], court: CourtTracker) {
+			visited += 1;
+			const state = playRallies(winners, { firstServer });
+			const label = `${firstServer} 先發：${winners.join(" ")}`;
+
+			const trackedSide = court.server === court.right[court.servingTeam] ? "right" : "left";
+			const resolvedSide = resolveServeSide(state);
+			if (state.servingTeam !== court.servingTeam || resolvedSide !== trackedSide) {
+				mismatches.push(`${label} → 應為 ${trackedSide}，得到 ${resolvedSide}`);
+			}
+			// 追蹤器自身的檢查（5.B.3）：開局在右側的球員，於該隊偶數分時都在右側
+			for (const team of teams) {
+				const isStarterOnRight = court.right[team] === `${team}-A`;
+				if (isStarterOnRight !== (state.scores[team] % 2 === 0)) {
+					mismatches.push(`${label} → ${team} 的站位不符 5.B.3`);
+				}
+			}
+
+			if (winners.length === 10) return;
+			for (const winner of teams) {
+				visit(firstServer, [...winners, winner], trackRally(court, winner));
+			}
+		}
+
+		for (const firstServer of teams) {
+			visit(firstServer, [], startTracker(firstServer));
+		}
+
+		expect(visited).toBe(4094);
+		expect(mismatches).toEqual([]);
 	});
 });

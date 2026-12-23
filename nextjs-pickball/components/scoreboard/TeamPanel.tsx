@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { ServeIndicator } from "@/components/scoreboard/ServeIndicator";
 import { cn } from "@/lib/utils";
 import { isMissingPlayerName } from "@/lib/scoreboard/missing-player";
+import { resolveServeSide } from "@pickball/core/scoreboard/rules";
 import type { ScoreboardState, Team } from "@pickball/core/scoreboard/types";
 
 interface TeamPanelProps {
@@ -23,6 +24,8 @@ export function TeamPanel({ team, label, state, disabled, onWinRally }: TeamPane
 		isMissingPlayerName(name) ? t("missingPlayer") : name;
 	const score = state.scores[team];
 	const isServing = state.servingTeam === team;
+	// 非發球方的指示是隱藏的佔位，因此兩隊都用發球方的結果即可
+	const serveSide = resolveServeSide(state);
 	// 落地得分制的名稱行要帶出計分方式，專注模式下才看得出目前規則
 	let targetScoreText: string;
 	if (state.scoringMode === "rally") {
@@ -127,7 +130,7 @@ export function TeamPanel({ team, label, state, disabled, onWinRally }: TeamPane
 				{/* 永遠保留 indicator slot 佔位（含上下 gap）；非發球方用 invisible 隱藏內容但保留版面，避免「贏這球+」按鈕在發球權切換時上下跳動。aria-hidden 讓讀屏不重複讀出隱藏字串 */}
 				<div className={cn(!isServing && "invisible")} aria-hidden={!isServing}>
 					<ServeIndicator
-						servingTeamScore={score}
+						side={serveSide}
 						serverNumber={state.serverNumber}
 						showServerNumber={state.mode === "doubles" && state.scoringMode === "sideOut"}
 					/>

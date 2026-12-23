@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { createInitialState } from "@pickball/core/scoreboard/reducer";
 import type { ScoreboardState } from "@pickball/core/scoreboard/types";
+import { playRallies } from "@/tests/helpers/play-rallies";
 import { describeScoreCaption } from "@/tests/zh-text/captions";
 import {
 	buildCaptionCues,
@@ -22,8 +23,15 @@ describe("captions", () => {
 			serverNumber: 2,
 		});
 
-		// 對方 5 分為奇數 → 左場，由核心 getServeSide 決定
+		// 沒有得分歷史，退回分數奇偶：對方 5 分為奇數 → 左場
 		expect(describeScoreCaption(state)).toBe("我方 7 : 5 對方\n對方發球 #2 · 左場");
+	});
+
+	it("雙打字幕的發球位置依得分歷史判定", () => {
+		// 我方連得 3 分後失去發球權，再以 3 分拿回：總分是奇數，但換發後一律由右場先發
+		const state = playRallies(["us", "us", "us", "them", "us", "us"]);
+
+		expect(describeScoreCaption(state)).toBe("我方 3 : 0 對方\n我方發球 #1 · 右場");
 	});
 
 	it("單打字幕不顯示發球員編號", () => {
