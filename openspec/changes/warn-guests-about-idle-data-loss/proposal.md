@@ -2,7 +2,7 @@
 
 ## Why
 
-依 [WebKit 官方文件](https://webkit.org/tracking-prevention/)，使用者 7 天沒有點擊、輕觸或輸入，該網站的 localStorage 就會被刪除。訪客的名單、歷史賽果與強度分數都存在 localStorage，而每週打一次球的主揪正好落在這個期限上：只要一週沒開，或開了只捲動沒點，名單就可能不見。站上目前完全沒有說明，使用者只會覺得網站把資料弄丟。
+依 [WebKit 官方文件](https://webkit.org/tracking-prevention/)，使用者 7 天沒有點擊、輕觸或輸入，該網站的 localStorage 就會被刪除；天數以有使用 Safari 的日子計算（[說明](https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/)）。訪客的名單、歷史賽果與強度分數都存在 localStorage，而每週打一次球的主揪如果每天都用 Safari，正好落在這個期限上：一週沒開，或開了只捲動沒點，名單就可能不見。站上目前完全沒有說明，使用者只會覺得網站把資料弄丟。
 
 登入存雲端與匯出 JSON 備份都已經有了，缺的是告訴訪客。
 

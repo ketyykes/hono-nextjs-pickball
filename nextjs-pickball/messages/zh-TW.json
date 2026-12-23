@@ -1716,9 +1716,9 @@
       "signupPostLink": "還沒發接龍？產生開團文"
     },
     "idleStorage": {
-      "message": "名單和歷史只存在這個瀏覽器。在 iPhone、iPad 或 Safari 上，超過 7 天沒操作這個網站，瀏覽器可能會把它們清掉。",
-      "signIn": "登入改存雲端",
-      "backup": "到資料頁匯出備份"
+      "message": "名單和歷史只存在這個瀏覽器。在 iPhone、iPad 或 Safari 上，超過 7 天沒有點按或輸入，瀏覽器可能會把它們清掉。",
+      "backup": "匯出備份",
+      "signIn": "登入後匯入雲端"
     }
   },
   "matchmakerHistory": {

@@ -27,6 +27,11 @@ test.use({
 
 test("窄螢幕的提示不溢出，備份連結可到達資料頁", async ({ page }) => {
 	test.setTimeout(90_000);
+	await page.route("**/api/session", (route) =>
+		route.fulfill({
+			json: { authEnabled: true, user: null, signInMethods: { google: true, emailPassword: false } },
+		}),
+	);
 	await page.addInitScript((roster) => {
 		localStorage.setItem("matchmaker:roster:v1", roster);
 	}, JSON.stringify({ version: 1, players: [PLAYER] }));
@@ -38,10 +43,15 @@ test("窄螢幕的提示不溢出，備份連結可到達資料頁", async ({ pa
 		await page.goto(`${prefix}/matchmaker/players`);
 		const main = page.getByRole("main");
 		await expect(main.getByText(text.message, { exact: true })).toBeVisible();
+		const backup = main.getByRole("link", { name: text.backup, exact: true });
+		const signIn = main.getByRole("link", { name: text.signIn, exact: true });
+		await expect(signIn).toBeVisible();
 		expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 
-		const backup = main.getByRole("link", { name: text.backup, exact: true });
-		expect((await backup.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+		const [backupBox, signInBox] = [(await backup.boundingBox())!, (await signIn.boundingBox())!];
+		expect(Math.min(backupBox.height, signInBox.height)).toBeGreaterThanOrEqual(44);
+		// 同一列：登入連結晚一點出現時，下方的名單不會跟著移動
+		expect(signInBox.y).toBe(backupBox.y);
 		await backup.click();
 		await expect(page).toHaveURL(`${prefix}/matchmaker/data`, { timeout: NAVIGATION_TIMEOUT });
 		await expect(page.getByRole("heading", { level: 1, name: dataTitle, exact: true })).toBeVisible();

@@ -19,7 +19,7 @@ Depends on: §2
 
 - [x] 3.1 文件：前端 `CLAUDE.md` 記下判定規則與官方文件來源（結果：已記下判定規則與來源位置）
 - [x] 3.2 文案：兩個翻譯檔與 design 的表逐字比對（結果：逐字比對一致）
-- [ ] 3.3 Final Code Review：critical、warning、suggestion 全部處理，或在 design 記錄不處理的理由
+- [x] 3.3 Final Code Review：critical、warning、suggestion 全部處理，或在 design 記錄不處理的理由（結果：critical 0、warning 4、suggestion 6 全部處理，見 design「審查處置」）
 
 ## 4. 驗收、合併與封存（coordinator）
 Depends on: §3

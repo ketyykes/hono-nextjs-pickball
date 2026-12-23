@@ -19,7 +19,7 @@ git -C /Users/m2_24gb/Desktop/project/nextjs-pickball switch -c change/warn-gues
 - **Baseline tests**: 前端 434 檔／2260、後端 34／271、核心 17／53
 - **Initial commit hash**: `0074fcea`
 - **Worktree path** (absolute): `/Users/m2_24gb/Desktop/project/nextjs-pickball`（主 repo，非 linked worktree）
-- **完成後預期**：前端 ＋2 檔／＋5 it；`--list` ＋1 檔
+- **完成後預期**：前端 ＋2 檔／＋6 it；`--list` ＋1 檔
 
 ## Teardown
 

@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useSession } from "@/hooks/useSession";
 import { Link } from "@/i18n/navigation";
 import { deletesIdleStorage } from "@/lib/idle-storage-deletion";
+import { detectInAppBrowser } from "@/lib/in-app-browser";
 
 const LINK_CLASS = "inline-flex min-h-11 items-center font-medium underline underline-offset-4";
 
@@ -23,19 +24,23 @@ export function IdleStorageNotice() {
 		isHomeScreenApp: window.matchMedia("(display-mode: standalone)").matches,
 	});
 	if (!isAffected) return null;
+	// App 內建的瀏覽器不能用 Google 登入，改到手機瀏覽器登入又看不到這份名單
+	const canSignInHere =
+		session.status === "ready" && session.authEnabled && detectInAppBrowser(navigator.userAgent) === null;
 
 	return (
 		<div className="rounded-md border px-4 pt-3 pb-1 text-sm">
 			<p>{t("message")}</p>
 			<div className="flex flex-wrap gap-x-6">
-				{session.status === "ready" && session.authEnabled && (
+				{/* 備份在前：登入連結等 session 回應才出現，不能推動已經顯示的連結 */}
+				<Link href="/matchmaker/data" className={LINK_CLASS}>
+					{t("backup")}
+				</Link>
+				{canSignInHere && (
 					<Link href="/login" className={LINK_CLASS}>
 						{t("signIn")}
 					</Link>
 				)}
-				<Link href="/matchmaker/data" className={LINK_CLASS}>
-					{t("backup")}
-				</Link>
 			</div>
 		</div>
 	);
