@@ -602,12 +602,12 @@ section 的捲入淡入不再由 hook 提供，改由 motion `whileInView` 負�
 
 ### Requirement: 指南的規則敘述與 2026 USA Pickleball 規則書一致
 
-首頁指南（`guide` namespace 與 `data/guide/brands{,.en}.ts`）下列內容 SHALL 中英同步，規則敘述與 2026 USA Pickleball Official Rulebook 一致、器材與品牌敘述與規則書及品牌官方資料一致，且 SHALL NOT 再出現已勘誤說法：`starter.tip`（室內球孔洞較大、室外較小且較多）、JOOLA `origin`（美國，源自德國桌球品牌）、`scoring.p1`（接球方贏得回合不得分，結果依單雙打發球員而定）、`scoring.tip`（拉力計分含決勝分皆由回合勝方得分、報兩個數字、雙打換邊前僅一位發球員，屬暫行規則）、`serve.p1`（下手與三項限制只適用凌空發球）、`serve.p2`（擊球瞬間判定、至少一腳著地）、`serve.p3`（每局開始、發球員與隊友互換）、`serve.tip`（落地發球彈跳次數不限）、`kitchen.p2`（動量犯規以動量結束為限）、`fouls.p2`（發球員失去發球權）。勘誤 SHALL NOT 改變 key 集合與 rich text 標籤。
+首頁指南（`guide` namespace 與 `data/guide/brands{,.en}.ts`）下列內容 SHALL 中英同步，規則敘述與 2026 USA Pickleball Official Rulebook 一致、器材與品牌敘述與規則書及品牌官方資料一致，且 SHALL NOT 再出現已勘誤說法：`starter.tip`（室內球孔洞較大）、JOOLA `origin`（美國，源自德國桌球品牌）、`scoring.p1`（接球方贏得回合不得分）、`scoring.tip`（拉力計分含決勝分皆由回合勝方得分、報兩個數字、雙打換邊前僅一位發球員，屬暫行規則）、`serve.p1`（下手與三項限制只適用凌空發球）、`serve.p2`（擊球瞬間判定、至少一腳著地）、`serve.p3`（每局開始、發球員與隊友互換）、`serve.tip`（落地發球彈跳次數不限）、`kitchen.p2`（動量犯規以動量結束為限）、`fouls.p1`（第四拍起才可截擊）、`fouls.p2`（發球員失去發球權）。勘誤 SHALL NOT 改變 key 集合與 rich text 標籤。
 
 #### Scenario: 器材與品牌敘述正確
 
 - **WHEN** 讀取兩語系的 `guide.starter.tip`、`guide.twMarket.tip`，以及 `brands`、`brandsEn` 中 JOOLA 的 `origin`
-- **THEN** `starter.tip` 寫室內球孔洞較大、室外球孔洞較小（英文含 `indoor balls have larger holes` 與 `outdoor balls have smaller`），不再出現相反的舊說法；JOOLA 的 `origin` 分別為美國國旗加「美國（源自德國桌球品牌）」與美國國旗加 `USA (originally a German table tennis brand)`；`twMarket.tip` 仍稱 JOOLA 為美國品牌
+- **THEN** `starter.tip` 寫室內球孔洞較大、室外球孔洞較小且較多（英文含 `indoor balls have larger holes` 與 `outdoor balls have smaller, more numerous holes`），不再出現相反的舊說法；JOOLA 的 `origin` 分別為美國國旗加「美國（源自德國桌球品牌）」與美國國旗加 `USA (originally a German table tennis brand)`；`twMarket.tip` 仍稱 JOOLA 為美國品牌
 - **驗收**：`nextjs-pickball/messages/guide-rules.test.ts`，it 名稱「starter.tip 室內球孔洞較大、室外球孔洞較小」「JOOLA 產地兩語系皆為美國並註明源自德國桌球品牌」
 
 #### Scenario: 計分敘述正確
@@ -627,6 +627,12 @@ section 的捲入淡入不再由 hook 提供，改由 motion `whileInView` 負�
 - **WHEN** 讀取兩語系的 `guide.kitchen.p2`
 - **THEN** 內容寫明動量犯規以截擊產生的動量結束為限，並說明動量未結束是尚未恢復平衡與控制、且仍朝廚房移動（英文 `before you regain your balance and control or stop moving toward the Kitchen`），不再出現「甚至比賽已結束」「沒有時間限制」與 `the game is over`、`there is no time limit`
 - **驗收**：`nextjs-pickball/messages/guide-rules.test.ts`，it 名稱「kitchen.p2 動量犯規以動量結束為限」
+
+#### Scenario: 雙彈跳後可截擊的時機正確
+
+- **WHEN** 讀取兩語系的 `guide.fouls.p1`
+- **THEN** 中文寫明前兩拍回球是「接球方回發球、發球方打第三拍」，且「從第四拍開始」才可以選擇截擊，不再出現「從第三拍開始」；英文維持 `the first two shots of every rally (the serve and the return) must bounce before they are hit`
+- **驗收**：`nextjs-pickball/messages/guide-rules.test.ts`，it 名稱「fouls.p1 發球與回發球落地後，從第四拍起才可以截擊」
 
 #### Scenario: 犯規後果敘述正確
 
@@ -777,3 +783,19 @@ section 的捲入淡入不再由 hook 提供，改由 motion `whileInView` 負�
 - **WHEN** 依序點擊 `/en` 結語的三個入口、`/en/tour` 結尾的測驗入口、`/en/quiz` 結果頁的計分板入口與沒有分享碼的 `/en/live` 的開場入口
 - **THEN** 網址依序為 `/en/quiz`、`/en/scoreboard`、`/en/matchmaker`、`/en/quiz`、`/en/scoreboard`、`/en/matchmaker`，`<html lang>` 維持 `en`
 - **驗收**：`nextjs-pickball/tests/e2e/i18n/next-step.spec.ts`，test 名稱「英文版各頁的下一步入口導向英文頁面」（E2E 驗收，合併前 gate）
+
+### Requirement: 球場示意圖的左右發球區
+
+首頁球場示意圖（`nextjs-pickball/components/guide/CourtDiagram.tsx`）的發球區標籤 SHALL 以該半場球員面向球網的方向區分左右，與 2026 USA Pickleball 規則書圖 3-1 一致：下半場的右發球區在中線右側、左發球區在中線左側；上半場相反。同名的兩個發球區因此 SHALL 互為對角（7.E：發球須落在對角的發球區）。
+
+#### Scenario: 下半場的右發球區在中線右側
+
+- **WHEN** 渲染 `CourtDiagram`，取球網以下的兩個發球區標籤
+- **THEN** 「右發球區」的水平位置在中線右側，「左發球區」在中線左側
+- **驗收**：`nextjs-pickball/components/guide/CourtDiagram.test.tsx`，it 名稱「下半場的右發球區在中線右側、左發球區在左側」
+
+#### Scenario: 上半場的左右與下半場相反
+
+- **WHEN** 渲染 `CourtDiagram`，取球網以上的兩個發球區標籤
+- **THEN** 「右發球區」的水平位置在中線左側，「左發球區」在中線右側
+- **驗收**：`nextjs-pickball/components/guide/CourtDiagram.test.tsx`，it 名稱「上半場面向球網時左右相反，同名發球區互為對角」

@@ -49,9 +49,9 @@
 
 #### Scenario: 發球位置推導
 
-- **GIVEN** 發球方當局得分為 N
+- **GIVEN** 單打，發球方當局得分為 N
 - **WHEN** 顯示發球指示
-- **THEN** N 為偶數 → 從右場發（right）；N 為奇數 → 從左場發（left）
+- **THEN** N 為偶數 → 從右場發（right）；N 為奇數 → 從左場發（left）；雙打見「發球得分制雙打的發球位置」Requirement
 - **驗收**：`nextjs-pickball/lib/scoreboard/rules.test.ts`，it 名稱「發球方分數偶數時從右場發」與「發球方分數奇數時從左場發」
 
 #### Scenario: 首球由 setup 轉入 playing
@@ -1582,3 +1582,65 @@ UNDO 同樣 MUST 保留 `targetScore` 與 `matchId`：`UNDO` 以「重建初始 
 - **WHEN** 執行錄影 hook 既有的螢幕常亮測試
 - **THEN** 開啟相機時以 `"screen"` 申請、關閉後釋放、申請失敗時回報不可用，與本 change 前相同
 - **驗收**：`nextjs-pickball/hooks/useRecordingSession.test.tsx`，it 名稱「開啟相機且頁面可見時申請螢幕常亮，關閉後釋放」
+
+### Requirement: 發球得分制雙打的發球位置
+
+雙打且為發球得分制時，發球位置 SHALL 依 2026 USA Pickleball 規則書 5.B 判定，以發球方**本次取得發球權後的得分數**為準：第一發球員偶數分在右場、奇數分在左場；第二發球員相反。開局第一輪只有先發球員一人發球，SHALL 依該隊分數判定，偶數右場、奇數左場。
+
+此判定 SHALL 由核心 `resolveServeSide(state)` 提供（`packages/pickball-core/src/scoreboard/rules.ts`），得分數由 `history` 重播得出，SHALL NOT 為此新增儲存欄位。單打與落地得分制 SHALL 沿用 `getServeSide`。重播結果與狀態的比分、發球方或發球員編號不符時，SHALL 退回分數奇偶且不拋錯。計分板發球指示與錄影字幕 SHALL 使用此函式。
+
+#### Scenario: 換發後由右場先發
+
+- **GIVEN** 我方先發，我方連贏 3 球、對方贏 1 球、我方再贏 2 球，我方以 3 分拿回發球權
+- **WHEN** 判定發球位置
+- **THEN** 發球員為 #1，位置為右場
+- **驗收**：`nextjs-pickball/lib/scoreboard/rules.test.ts`，it 名稱「換發後第一發球員從右場先發，與該隊分數奇偶無關」
+
+#### Scenario: 同一輪得分後左右交替
+
+- **GIVEN** 承上，我方 3 分、第一發球員在右場
+- **WHEN** 我方再贏 1 球，接著再贏 1 球
+- **THEN** 4 分時為左場，5 分時為右場
+- **驗收**：`nextjs-pickball/lib/scoreboard/rules.test.ts`，it 名稱「同一輪每得一分左右交替」
+
+#### Scenario: 第二發球員從另一側接手
+
+- **GIVEN** 對方先發且第一球即失去發球權
+- **WHEN** 我方第一發球員分別在得 0 分與得 1 分後失球
+- **THEN** 我方第二發球員接手時，0 分者在左場、1 分者在右場
+- **驗收**：`nextjs-pickball/lib/scoreboard/rules.test.ts`，it 名稱「第一發球員失球後，第二發球員從另一側發球」
+
+#### Scenario: 開局第一輪依分數奇偶
+
+- **GIVEN** 雙打以 0-0-2 開局
+- **WHEN** 先發方尚未得分，以及連得 1 分、2 分
+- **THEN** 位置依序為右場、左場、右場
+- **驗收**：`nextjs-pickball/lib/scoreboard/rules.test.ts`，it 名稱「開局 0-0-2 從右場發，第一輪依分數奇偶交替」
+
+#### Scenario: 單打與落地得分制沿用分數奇偶
+
+- **GIVEN** 單打發球得分制，以及雙打落地得分制，發球方換發後皆為奇數分
+- **WHEN** 判定發球位置
+- **THEN** 兩者皆為左場，與 `getServeSide` 相同
+- **驗收**：`nextjs-pickball/lib/scoreboard/rules.test.ts`，it 名稱「單打與落地得分制雙打沿用分數奇偶」
+
+#### Scenario: 得分歷史對不上時退回分數奇偶
+
+- **GIVEN** 雙打發球得分制、我方 7 分、對方 5 分、對方發球、發球員 #2、`history` 為空
+- **WHEN** 判定發球位置
+- **THEN** 回傳左場（5 為奇數），不拋錯；對方為 4 分時回傳右場
+- **驗收**：`nextjs-pickball/lib/scoreboard/rules.test.ts`，it 名稱「得分歷史與狀態不符時退回分數奇偶且不拋錯」
+
+#### Scenario: 所有短局面與實際站位一致
+
+- **GIVEN** 只依規則書搬動四位球員的站位追蹤器，不使用分數計算位置
+- **WHEN** 窮舉 10 球以內、兩種先發方的所有局面
+- **THEN** 每個局面的發球位置都與追蹤器中發球員所站的一側相同；各隊開局在右側的球員，於該隊偶數分時都在右側（5.B.3）
+- **驗收**：`nextjs-pickball/lib/scoreboard/rules.test.ts`，it 名稱「十球以內的所有局面都與四人站位追蹤器一致」
+
+#### Scenario: 計分板發球指示採用新判定
+
+- **GIVEN** 雙打發球得分制：（一）我方以 3 分拿回發球權；（二）我方 0 分、第二發球員接手
+- **WHEN** 渲染我方面板
+- **THEN** 發球指示依序為「Server #1 · 右場」與「Server #2 · 左場」
+- **驗收**：`nextjs-pickball/components/scoreboard/TeamPanel.test.tsx`，it 名稱「換發後的第一發球員顯示右場」與「第二發球員接手後顯示另一側」
