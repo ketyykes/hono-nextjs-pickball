@@ -380,6 +380,7 @@
       "encouragementMedium": "Nice work! A few more tries and you'll have the rules down",
       "encouragementLow": "Keep at it. Go back and read the guide again!",
       "retry": "Try again",
+      "openScoreboard": "Open scoreboard",
       "backToGuide": "Back to the guide",
       "reviewHeading": "Questions you missed",
       "yourAnswerLabel": "Your answer: ",

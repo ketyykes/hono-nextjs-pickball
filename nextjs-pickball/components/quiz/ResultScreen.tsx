@@ -60,6 +60,9 @@ export function ResultScreen({ correctCount, total, onRestart, onRetryWrong, sco
 					</Button>
 				)}
 				<Button variant="outline" size="lg" className="w-full" asChild>
+					<Link href="/scoreboard" transitionTypes={["nav-forward"]}>{t("result.openScoreboard")}</Link>
+				</Button>
+				<Button variant="outline" size="lg" className="w-full" asChild>
 					<Link href="/">{t("result.backToGuide")}</Link>
 				</Button>
 			</div>
