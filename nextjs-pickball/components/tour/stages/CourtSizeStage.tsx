@@ -72,7 +72,7 @@ export function CourtSizeStage() {
 							<text
 								className="stroke-slate-900"
 								fill="#fb923c"
-								strokeWidth="8"
+								strokeWidth="12"
 								paintOrder="stroke"
 								fontSize="22"
 								fontWeight="bold"
