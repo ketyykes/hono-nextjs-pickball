@@ -8,7 +8,8 @@ vi.mock("@/components/layout/SiteNavbar", () => ({ SiteNavbar: () => null }));
 vi.mock("@/components/sync/LocalFallbackBanner", () => ({ LocalFallbackBanner: () => null }));
 
 import { SiteNavbar } from "@/components/layout/SiteNavbar";
-import { CONTENT_ANCHOR_ID, SkipToContentLink } from "@/components/layout/SkipToContentLink";
+import { SkipToContentLink } from "@/components/layout/SkipToContentLink";
+import { CONTENT_ANCHOR_ID } from "@/components/layout/content-anchor";
 import { SiteDocument } from "./site-document";
 
 describe("SiteDocument", () => {

@@ -2,9 +2,7 @@
 
 import type { MouseEvent } from "react";
 import { useTranslations } from "next-intl";
-
-/** JavaScript 停用時的跳轉目標；app/site-document.tsx 在頁面內容之前放這個錨點。 */
-export const CONTENT_ANCHOR_ID = "main-content";
+import { CONTENT_ANCHOR_ID } from "./content-anchor";
 
 // 鍵盤使用者的第一個停留點。平時只供報讀器讀取，取得焦點才顯示，層級高於導覽列（z-110）、低於對話框（z-130）。
 export function SkipToContentLink() {

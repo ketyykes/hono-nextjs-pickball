@@ -46,7 +46,7 @@
 路徑皆在 `nextjs-pickball/` 下。
 
 - **產品程式碼**
-  - 新增 `app/[locale]/error.tsx`、`app/global-error.tsx`、`app/global-error-messages.json`、`components/layout/ErrorPanel.tsx`、`components/layout/SkipToContentLink.tsx`
+  - 新增 `app/[locale]/error.tsx`、`app/global-error.tsx`、`app/global-error-messages.json`、`components/layout/ErrorPanel.tsx`、`components/layout/{SkipToContentLink.tsx,content-anchor.ts}`
   - 修改 `app/site-document.tsx`、`app/globals.css`、`app/[locale]/page.tsx`、`app/[locale]/live/page.tsx`、`app/[locale]/scoreboard/page.tsx`、`app/[locale]/login/page.tsx`、`app/[locale]/tour/page.tsx`、`components/layout/SiteNavbar.tsx`、`i18n/client-namespaces.ts`、`messages/zh-TW.json`、`messages/en.json`
 - **測試**
   - 新增單元測試 5 檔；既有 3 檔各加 1 個 it；共 18 個新 it
@@ -54,5 +54,5 @@
   - 新增 E2E 2 檔、5 個 test（只在 `i18n` project 執行）
 - **文件**：`nextjs-pickball/CLAUDE.md` 兩處
 - **不動**：後端、核心套件、資料庫、部署設定、`package.json`、`i18n/hardcoded-han-allowlist.ts`
-- **相依**：排在 `fix-contrast-and-dark-mode-leak`（使用它的全站焦點框，並與它同樣修改 `SiteNavbar.tsx`、`globals.css`）與 `add-player-type-quiz`（`i18n` 的底稿）之後。`add-score-call-drill` 會在本 change 新增的 `page-structure.spec.ts` 網址清單加一筆。`improve-quiz-answer-feedback-a11y`、`add-share-preview-and-search-metadata` 已在現有程式碼中。
+- **相依**：排在 `fix-contrast-and-dark-mode-leak`（使用它的全站焦點框，並與它同樣修改 `SiteNavbar.tsx`、`globals.css`）與 `add-player-type-quiz`（`i18n` 的底稿）之後。`page-structure.spec.ts` 的網址取自網站地圖，之後的 `add-score-call-drill` 會自動納入。`improve-quiz-answer-feedback-a11y`、`add-share-preview-and-search-metadata` 已在現有程式碼中。
 - **已知限制**：全站錯誤頁在開發模式會被除錯視窗蓋住，真實畫面以 preview 驗證。沒有做真機報讀器測試。

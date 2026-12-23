@@ -55,7 +55,7 @@ React 會把 `<title>` 移到 `document.head`，以 `document.title` 讀取。
 | 英文語系的計分板、登入與互動體驗頁標題為英文 | 英文語系 | 三頁 `h1` 為 spec 所列 | 雙語 | unit |
 | 每個公開頁恰有一個 main 與一個 h1 | 瀏覽器中的所有公開頁 | 逐頁 `toHaveCount(1)`；`main h1` 的 `textContent` 去空白後長度 > 0 | 一次守住全部頁面 | e2e |
 
-E2E 檔：`tests/e2e/i18n/page-structure.spec.ts`（新）。網址清單依開工時 `i18n/seo.ts` 的 `PUBLIC_PATHS` 手寫（不匯入，該模組會載入 next-intl 導覽），加上 `/login`、`/live`；含動態結果頁時取其中一個即可。這個 test 要開二十多頁，開發伺服器首次編譯較慢，設 `test.setTimeout(240_000)`（同 `metadata.spec.ts`）。
+E2E 檔：`tests/e2e/i18n/page-structure.spec.ts`（新）。網址取自 `/sitemap.xml`（審查後由手寫改為自動取得），加上 `/login`、`/live`；含動態結果頁時取其中一個即可。這個 test 要開二十多頁，開發伺服器首次編譯較慢，設 `test.setTimeout(240_000)`（同 `metadata.spec.ts`）。
 
 ### Requirement: 跳到主要內容
 
