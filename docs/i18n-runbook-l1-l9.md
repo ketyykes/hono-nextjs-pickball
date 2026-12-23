@@ -931,7 +931,7 @@ change/<change-id> 分支上，依 /opsx:apply 流程與該 change 的 execution
 | 連續 N 天 | N-day streak；Current streak | 完成即累積，與分數無關；中文不用「連勝」（來源 change `add-daily-quiz-challenge`） |
 | 分享成績 | Share result | 按鈕（來源 change `add-daily-quiz-challenge`） |
 | 再練習 10 題 | Practice 10 random questions | 每日挑戰結果頁連到 `/quiz`（來源 change `add-daily-quiz-challenge`） |
-
+| 撤銷（按鈕） | Undo | 計分板動作列的可見文字，accessible name 為「撤銷上一分」／Undo last point（來源 change `fix-contrast-and-dark-mode-leak`） |
 
 **Kitchen 全稱規則（術語整合裁定，補充既有「首次出現寫全稱」）**：「首次」以**使用者可能直接進入的閱讀單位**計——
 指南首頁與互動體驗各為一頁、測驗為每一題、實力分級說明（`skillLevelsEn`，可經 `/#levels` 錨點直接抵達）為一個單位。

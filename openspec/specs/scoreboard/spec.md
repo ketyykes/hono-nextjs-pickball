@@ -94,13 +94,13 @@
 
 #### Scenario: Undo 上一分
 
-- **WHEN** 使用者按下「Undo」且 history.length > 0
+- **WHEN** 使用者按下撤銷按鈕且 history.length > 0
 - **THEN** 以 `createInitialState({mode, firstServer})` 重建初始 state，replay `history.slice(0,-1)` 還原上一步
 - **驗收**：`nextjs-pickball/lib/scoreboard/reducer.test.ts`，it 名稱「UNDO 後 state 等於少做一次 RALLY_WON 的結果」
 
 #### Scenario: Undo 後回到開賽狀態
 
-- **WHEN** 使用者按下「Undo」且 history.length === 1（只打過一球）
+- **WHEN** 使用者按下撤銷按鈕且 history.length === 1（只打過一球）
 - **THEN** 分數回到 0-0，status 回到 `"setup"`，Undo 按鈕停用
 - **驗收**：`nextjs-pickball/lib/scoreboard/reducer.test.ts`，it 名稱「UNDO 退到開賽時 status 回到 setup」
 
@@ -109,8 +109,6 @@
 - **WHEN** history.length === 0
 - **THEN** state 不變；Undo 按鈕以原生 `disabled` 屬性停用（`ActionBar.tsx` 的 `disabled={!canUndo}`，非 `aria-disabled`）
 - **驗收**：`nextjs-pickball/lib/scoreboard/reducer.test.ts`，it 名稱「空 history 時 UNDO 不變 state」
-
----
 
 ### Requirement: RWD 排版
 
@@ -922,7 +920,7 @@ UNDO 同樣 MUST 保留 `targetScore` 與 `matchId`：`UNDO` 以「重建初始 
 
 ### Requirement: 計分板英文語系呈現
 
-`/en/scoreboard` 的計分板介面 SHALL 以 `messages/en.json` 的 `scoreboard` namespace 呈現可見文字與 accessible name：兩隊面板、發球指示、設定列、動作列、重置與比賽結束對話框、Side Out 與換發球員提示、綁定失效說明、轉向提示。中文語系 MUST 與變更前逐字相同。`components/scoreboard/` 下 SHALL NOT 有寫死的漢字；`lib/scoreboard/` 只允許 `storage.ts`、`match-slots.ts`（開發者 log）與 `missing-player.ts`（儲存佔位值）三個逐檔永久項目。
+`/en/scoreboard` 的計分板介面 SHALL 以 `messages/en.json` 的 `scoreboard` namespace 呈現可見文字與 accessible name：兩隊面板、發球指示、設定列、動作列、重置與比賽結束對話框、Side Out 與換發球員提示、綁定失效說明、轉向提示。中文語系 MUST 與加入英文版之前逐字相同，唯「計分板的中文用語」列出的兩處例外。`components/scoreboard/` 下 SHALL NOT 有寫死的漢字；`lib/scoreboard/` 只允許 `storage.ts`、`match-slots.ts`（開發者 log）與 `missing-player.ts`（儲存佔位值）三個逐檔永久項目。
 
 #### Scenario: 英文面板與發球指示
 
@@ -963,7 +961,7 @@ UNDO 同樣 MUST 保留 `targetScore` 與 `matchId`：`UNDO` 以「重建初始 
 
 - **GIVEN** 測試語系為預設的 `zh-TW`
 - **WHEN** 渲染面板、發球指示、設定列、動作列、Side Out 與換發球員提示、比賽結束對話框、綁定失效說明與轉向提示
-- **THEN** 文字與 accessible name 與變更前逐字相同（例：「贏這球 +」「我方贏這一球，當前 0 分」「Server #2 · 左場」「本輪 15 分制」「確定要重置比賽？」「Side Out · 換對方發球」「對方獲勝」「改用獨立計分板」「關閉提示」）；既有中文單元測試與 E2E 不改斷言仍通過
+- **THEN** 文字與 accessible name 與加入英文版之前逐字相同（例：「贏這球 +」「我方贏這一球，當前 0 分」「本輪 15 分制」「確定要重置比賽？」「Side Out · 換對方發球」「對方獲勝」「改用獨立計分板」「關閉提示」）；例外為撤銷按鈕的可見文字「撤銷」與發球指示「發球員 #2 · 左場」
 - **驗收**：各 `*.en.test.tsx` 內 it 名稱以「中文語系」開頭的 regression guard（見 test-plan），以及既有 `nextjs-pickball/tests/e2e/specs/scoreboard.spec.ts`、`scoreboard-binding.spec.ts`
 
 #### Scenario: 英文計分板頁不含中日韓字元
@@ -1152,20 +1150,20 @@ UNDO 同樣 MUST 保留 `targetScore` 與 `matchId`：`UNDO` 以「重建初始 
 
 ### Requirement: 落地得分制的發球指示與提示
 
-落地得分制下發球指示 SHALL 只顯示發球位置（`scoreboard.serve.sideOnly`），雙打亦 SHALL NOT 顯示發球員編號；發球得分制雙打 MUST 維持顯示發球員編號。「視覺回饋 Toast」的規則不變：落地得分制每一球都會改變分數，因此 SHALL NOT 顯示換發或換發球員提示，發球權的移轉由發球指示與分數顏色表達。
+落地得分制下發球指示 SHALL 只顯示發球位置（`scoreboard.serve.sideOnly`），雙打亦 SHALL NOT 顯示發球員編號；發球得分制雙打 MUST 維持顯示發球員編號。「視覺回饋 Toast」的規則不變：落地得分制每一球都會改變分數，因此 SHALL NOT 顯示換發或換發球員提示，發球權的移轉由發球指示與發球方面板的底色、外框表達。
 
 #### Scenario: 落地得分制雙打不顯示發球員編號
 
 - **GIVEN** 雙打、落地得分制、我方發球、我方 2 分
 - **WHEN** 渲染我方面板
-- **THEN** 發球指示為「右場」，不含「Server #」
+- **THEN** 發球指示為「右場」，不含「發球員 #」
 - **驗收**：`nextjs-pickball/components/scoreboard/TeamPanel.test.tsx`，it 名稱「落地得分制雙打的發球指示不顯示發球員編號」
 
 #### Scenario: 發球得分制雙打仍顯示發球員編號
 
 - **GIVEN** 雙打、發球得分制、我方發球、發球員 #2、我方 0 分
 - **WHEN** 渲染我方面板
-- **THEN** 發球指示為「Server #2 · 右場」
+- **THEN** 發球指示為「發球員 #2 · 右場」
 - **驗收**：`nextjs-pickball/components/scoreboard/TeamPanel.test.tsx`，it 名稱「發球得分制雙打的發球指示仍顯示發球員編號」
 
 #### Scenario: 落地得分制換發時不顯示提示
@@ -1640,7 +1638,7 @@ UNDO 同樣 MUST 保留 `targetScore` 與 `matchId`：`UNDO` 以「重建初始 
 
 - **GIVEN** 雙打發球得分制：（一）我方以 3 分拿回發球權；（二）我方 0 分、第二發球員接手
 - **WHEN** 渲染我方面板
-- **THEN** 發球指示依序為「Server #1 · 右場」與「Server #2 · 左場」
+- **THEN** 發球指示依序為「發球員 #1 · 右場」與「發球員 #2 · 左場」
 - **驗收**：`nextjs-pickball/components/scoreboard/TeamPanel.test.tsx`，it 名稱「換發後的第一發球員顯示右場」與「第二發球員接手後顯示另一側」
 
 ### Requirement: 專注模式的轉向提示與退出鈕不重疊
@@ -1672,3 +1670,51 @@ SHALL NOT 以隱藏橫幅來避開重疊：橫幅消失會讓上方的贏球鈕�
 - **WHEN** 按「重置比賽」後取消；再按一次後確認重置
 - **THEN** 兩次關閉後焦點都在「重置比賽」按鈕；`onReset` 只在確認時被呼叫一次
 - **驗收**：`nextjs-pickball/components/scoreboard/ActionBar.focus.test.tsx`，it 名稱「取消或確認重置後焦點回到重置按鈕」
+
+### Requirement: 發球方面板的標示與可讀性
+
+兩隊面板的分數 SHALL 使用相同的深色文字（`text-foreground`），SHALL NOT 以分數顏色表示發球權。發球方面板 SHALL 以淺萊姆底色加 4px 深萊姆外框標示，外框與面板內外的對比 MUST ≥ 3:1；外框 MUST 以不佔版面的方式繪製，發球權轉移時 SHALL NOT 改變任何元素的位置或尺寸，「面板內容須保留邊界安全餘量」照舊成立。發球方面板 SHALL 帶 `data-serving` 屬性，非發球方 SHALL NOT 帶。面板上的分數、名稱行與發球指示文字對面板底色的對比 MUST ≥ 4.5:1，SHALL NOT 以透明度淡化。發球權另有發球指示文字說明，SHALL NOT 只靠顏色。
+
+#### Scenario: 兩隊分數都是深色字
+
+- **GIVEN** 比賽進行中、我方發球
+- **WHEN** 渲染兩隊面板
+- **THEN** 兩邊分數的文字色相同，對各自面板底色的對比皆 ≥ 4.5:1
+- **驗收**：`nextjs-pickball/components/scoreboard/TeamPanel.contrast.test.tsx`，it 名稱「發球方與非發球方的分數都是深色字」
+
+#### Scenario: 以底色與外框標示發球方
+
+- **GIVEN** 比賽進行中、我方發球
+- **WHEN** 渲染兩隊面板並比較最外層元素
+- **THEN** 只有我方帶 `data-serving`、淺萊姆底色與 4px 內側外框，外框對白色與對面板底色皆 ≥ 3:1；除此之外兩者的 class 完全相同
+- **驗收**：`nextjs-pickball/components/scoreboard/TeamPanel.contrast.test.tsx`，it 名稱「發球方面板以底色與不佔版面的外框標示」
+
+#### Scenario: 名稱行與發球指示的文字清楚
+
+- **WHEN** 渲染發球方面板
+- **THEN** 名稱行（含「11 分制」）與發球指示的文字對面板底色 ≥ 4.5:1，且名稱行內沒有任何透明度樣式
+- **驗收**：`nextjs-pickball/components/scoreboard/TeamPanel.contrast.test.tsx`，it 名稱「名稱行與發球指示的文字對面板底色至少 4.5:1」
+
+#### Scenario: 發球權轉移後標示跟著移動
+
+- **GIVEN** 落地得分制、我方先發
+- **WHEN** 對方贏得這一球；之後重新整理頁面
+- **THEN** 帶 `data-serving` 的面板恰為一個，且為對方面板
+- **驗收**：`nextjs-pickball/tests/e2e/specs/scoreboard.spec.ts`，test 名稱「落地得分制下接發方贏球直接得分並取得發球權」與「重新整理後保留落地得分制」（E2E 驗收，合併前 gate）
+
+### Requirement: 計分板的中文用語
+
+中文介面的撤銷按鈕可見文字 SHALL 為「撤銷」、accessible name 維持「撤銷上一分」；發球指示的發球員編號 SHALL 寫作「發球員 #N」。動作列每個按鈕的 accessible name SHALL 以其可見文字開頭（WCAG 2.5.3），使語音控制說出畫面上的字即可操作；錄影按鈕（可見「錄影」、accessible name「開啟錄影」）包含可見文字即可。英文介面的文字 SHALL NOT 改變。
+
+#### Scenario: 撤銷按鈕的可見文字與名稱一致
+
+- **WHEN** 分別以中文與英文渲染動作列
+- **THEN** 撤銷按鈕的可見文字為「撤銷」與「Undo」，accessible name 為「撤銷上一分」與「Undo last point」；撤銷與重置按鈕的 accessible name 都以可見文字開頭
+- **驗收**：`nextjs-pickball/components/scoreboard/ActionBar.en.test.tsx`，it 名稱「撤銷與重置按鈕的名稱以可見文字開頭」
+
+#### Scenario: 中文發球指示
+
+- **GIVEN** 雙打、發球得分制、發球員 #2
+- **WHEN** 以中文渲染發球指示
+- **THEN** 文字以「發球員 #2 · 」開頭，不含「Server」
+- **驗收**：`nextjs-pickball/components/scoreboard/ServeIndicator.en.test.tsx`，it 名稱「中文語系的發球指示與變更前逐字相同」
