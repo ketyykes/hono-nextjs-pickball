@@ -64,7 +64,7 @@ type Action =
 	| { type: "busy"; busy: boolean }
 	| { type: "copy"; copy: State["copy"] }
 	| { type: "shareStart" }
-	| { type: "shareEnd"; copy: State["copy"] };
+	| { type: "shareEnd" };
 
 const INITIAL_STATE: State = { view: { kind: "loading" }, busy: false, sharing: false, copy: "idle" };
 
@@ -80,7 +80,7 @@ function reducer(state: State, action: Action): State {
 		case "shareStart":
 			return { ...state, sharing: true, copy: "idle" };
 		case "shareEnd":
-			return { ...state, sharing: false, copy: action.copy };
+			return { ...state, sharing: false };
 	}
 }
 
@@ -240,7 +240,9 @@ export function LiveShareSection() {
 		const result = await shareText({ url }, browserShareDeps());
 		// 分享期間對話框已關閉或換成其他畫面
 		if (seq !== requestSeq.current) return;
-		dispatch({ type: "shareEnd", copy: result === "copied" || result === "failed" ? result : "idle" });
+		dispatch({ type: "shareEnd" });
+		// 分享成功或取消時不動複製結果：分享期間使用者可能已按過「複製連結」
+		if (result === "copied" || result === "failed") dispatch({ type: "copy", copy: result });
 	}
 
 	const timeFormat = new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
