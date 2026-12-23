@@ -20,6 +20,7 @@ import { TwMarketSection } from "@/components/guide/TwMarketSection";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { CLIENT_NAMESPACES } from "@/i18n/client-namespaces";
+import { Link } from "@/i18n/navigation";
 import { pickMessages } from "@/i18n/pick-messages";
 import type { Locale } from "@/i18n/routing";
 import { canonicalFor } from "@/i18n/seo";
@@ -39,6 +40,7 @@ export default async function HomePage({ params }: HomePageProps) {
   setRequestLocale(locale);
   const messages = await getMessages();
   const t = await getTranslations("guide");
+  const tCheatsheet = await getTranslations("cheatsheet");
   return (
     <main data-print="guide" className="min-h-screen bg-background text-foreground">
       {/* 巢狀 provider 整包取代上層，只傳 home 範圍，指南散文由 server 元件渲染 */}
@@ -49,6 +51,15 @@ export default async function HomePage({ params }: HomePageProps) {
         <PartDivider num="01" title={t("part01Title")} />
 
         <div className="mx-auto max-w-[860px] px-8">
+          <p data-print="hide" className="pt-10">
+            <Link
+              href="/cheatsheet"
+              transitionTypes={["nav-forward"]}
+              className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4"
+            >
+              {tCheatsheet("entryLink")}
+            </Link>
+          </p>
           <CourtSection />
           <Separator />
           <ServeSection />
