@@ -640,6 +640,87 @@
       "harder": "Switch to regular doubles scoring and serve rotation. If the third shot hits the net or lands outside the far Kitchen, the serving team loses the rally. If the other team volleys it, play on."
     }
   },
+  "openPlay": {
+    "metaTitle": "Your First Pickleball Open Play: Lines, Rotation, and Etiquette | Pickleball Guide",
+    "metaDescription": "Going to pickleball open play on your own? What to bring, how paddle queues and rotation work, and what to do on the court.",
+    "heading": "Your First Open Play",
+    "intro": "At open play, you can show up without a partner and join in. These are common customs, not official rules, and every court does it a little differently, so follow the local way.",
+    "jumpLabel": "Open play steps",
+    "queueIntro": "Each court has its own system. These are the most common.",
+    "entryLink": "First open play? See how lines and rotation work",
+    "beforeTitle": "Before you go",
+    "askLevel": {
+      "name": "Check the level",
+      "text": "Read the post or ask the host what level the group plays. If there is a beginner session, start there."
+    },
+    "bring": {
+      "name": "Bring a paddle, water, and a towel",
+      "text": "Wear court shoes. If you don't have a paddle, ask about borrowing one, and ask whether you need to bring balls."
+    },
+    "markPaddle": {
+      "name": "Mark your grip",
+      "text": "Paddles get lined up together, and it's easy to grab the wrong one."
+    },
+    "knowBasics": {
+      "name": "Learn three things first",
+      "text": "How to serve, how to call the score, and when you can't hit from the Kitchen. You can pick up the rest as you play."
+    },
+    "queueTitle": "Getting in line",
+    "paddleQueue": {
+      "name": "Paddle queue",
+      "text": "Put your paddle in the rack or line it up courtside. The first four paddles play next."
+    },
+    "fourOff": {
+      "name": "Four on, four off",
+      "text": "After each game, all four players come off and the next four go on. Common when a lot of people are waiting."
+    },
+    "winnersStay": {
+      "name": "Winners stay",
+      "text": "The losing pair comes off and two new players go on. The winners usually split up and each partner with one of them. Many courts also limit how many games in a row you can stay."
+    },
+    "ask": {
+      "name": "Not sure? Ask these three questions",
+      "text": "“How does the line work?” “What do you play to?” “Do winners stay on?”"
+    },
+    "playTitle": "On the court",
+    "sayHi": {
+      "name": "Talk to your partner",
+      "text": "Say you're new, and agree on who takes balls down the middle."
+    },
+    "callScore": {
+      "name": "Call the score before you serve",
+      "text": "Say the whole score out loud, then serve. If you forget it, ask instead of guessing."
+    },
+    "lineCalls": {
+      "name": "Call your own lines",
+      "text": "You and your partner call balls that land on your side. If you can't tell, it's in."
+    },
+    "strayBall": {
+      "name": "If your ball rolls onto another court",
+      "text": "Call “Ball!” to warn them and wait until they stop before you get it. If their ball rolls onto yours, pick it up and roll it back gently."
+    },
+    "walkPast": {
+      "name": "Walking past another court",
+      "text": "Wait for the rally to end, then walk behind the players."
+    },
+    "mixedLevels": {
+      "name": "When levels are mixed",
+      "text": "Don't aim every ball at the weaker player, and don't coach unless someone asks."
+    },
+    "afterTitle": "After the game",
+    "paddleTap": {
+      "name": "Tap paddles at the net",
+      "text": "All four players tap paddles and say thanks."
+    },
+    "clearCourt": {
+      "name": "Clear the court if people are waiting",
+      "text": "Save the chat for the sidelines."
+    },
+    "requeue": {
+      "name": "Get back in line",
+      "text": "Put your paddle at the back of the line. If you're taking a break or leaving, take it out."
+    }
+  },
   "courtSetup": {
     "metaTitle": "Badminton to Pickleball Court: Lines and Measurements | Pickleball Guide",
     "metaDescription": "Add two lines and a pickleball net to a badminton court and you can play. Steps, a diagram, tape lengths, and net heights, plus how to lay out a full court from scratch",
@@ -994,6 +1075,10 @@
     "playerType": {
       "name": "Player type quiz",
       "text": "Find out what kind of player you are, just for fun."
+    },
+    "openPlay": {
+      "name": "Your first open play",
+      "text": "How lines and rotation work, and what to do on the court."
     }
   },
   "rulings": {

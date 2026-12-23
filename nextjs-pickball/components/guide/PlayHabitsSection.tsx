@@ -8,6 +8,7 @@ import { Section } from "./shared/Section";
 export function PlayHabitsSection() {
 	const t = useTranslations("guide");
 	const tDrills = useTranslations("drills");
+	const tOpenPlay = useTranslations("openPlay");
 	const { playHabits } = getGuideData(useLocale());
 
 	return (
@@ -43,7 +44,7 @@ export function PlayHabitsSection() {
 				</div>
 			</div>
 
-			<p data-print="hide">
+			<div data-print="hide" className="flex flex-col items-start gap-2">
 				<Link
 					href="/drills"
 					transitionTypes={["nav-forward"]}
@@ -51,7 +52,14 @@ export function PlayHabitsSection() {
 				>
 					{tDrills("entryLink")}
 				</Link>
-			</p>
+				<Link
+					href="/open-play"
+					transitionTypes={["nav-forward"]}
+					className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4"
+				>
+					{tOpenPlay("entryLink")}
+				</Link>
+			</div>
 
 			<HighlightBox title={t("habits.calloutTitle")}>
 				<p>{t("habits.calloutText")}</p>
