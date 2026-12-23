@@ -9,6 +9,7 @@ import { getDisplayOptions } from "./QuestionCard";
 
 const zh = zhMessages.quiz;
 const KEY = "quiz:daily:v1";
+const PROGRESS_KEY = "quiz:daily:progress:v1";
 
 // 時間固定在編號 16 的那一天
 const QUESTIONS = getDailyQuestions(QUESTION_BANK, 16);
@@ -117,6 +118,50 @@ describe("每日挑戰", () => {
 		expect(screen.getAllByRole("button").map((button) => button.textContent)).toEqual([zh.daily.share]);
 	});
 
+	it("答到一半重新載入時從下一題接續，已選的答案不能重選", () => {
+		const { unmount } = render(<DailyChallenge questionBank={QUESTION_BANK} />);
+		answer(ONE_WRONG_CHOICES.slice(0, 3));
+		// 第 3 題選錯後已看到正解，此時重新載入
+		unmount();
+		const resumed = render(<DailyChallenge questionBank={QUESTION_BANK} />);
+
+		expect(screen.getByText("第 4 題，共 5 題")).toBeTruthy();
+		expect(screen.getByRole("progressbar").getAttribute("aria-valuenow")).toBe("3");
+		answer(ONE_WRONG_CHOICES.slice(3), 3);
+		seeResults();
+
+		expectScore(4);
+		expect(readRecord()?.last).toEqual({ number: 16, choices: ONE_WRONG_CHOICES });
+
+		// 隔天不沿用前一天的進度
+		resumed.unmount();
+		setTime("2027-01-06T10:00:00+08:00");
+		render(<DailyChallenge questionBank={QUESTION_BANK} />);
+		expect(screen.getByText("第 1 題，共 5 題")).toBeTruthy();
+	});
+
+	it("另一個分頁已答得更多時不覆蓋進度", () => {
+		render(<DailyChallenge questionBank={QUESTION_BANK} />);
+		const further = JSON.stringify({ number: 16, choices: ONE_WRONG_CHOICES.slice(0, 3) });
+		localStorage.setItem(PROGRESS_KEY, further);
+
+		answer(CORRECT_CHOICES.slice(0, 1));
+
+		expect(localStorage.getItem(PROGRESS_KEY)).toBe(further);
+	});
+
+	it("保存的選項超出題目範圍時視為沒有紀錄與進度", () => {
+		writeRecord({ last: { number: 16, choices: [99, 99, 99, 99, 99] }, streak: 3, bestStreak: 3 });
+		localStorage.setItem(PROGRESS_KEY, JSON.stringify({ number: 16, choices: [99] }));
+		render(<DailyChallenge questionBank={QUESTION_BANK} />);
+
+		expect(screen.getByText("第 1 題，共 5 題")).toBeTruthy();
+		answer(CORRECT_CHOICES);
+
+		// 損壞的紀錄不能擋住這次的結果
+		expect(readRecord()).toEqual({ last: { number: 16, choices: CORRECT_CHOICES }, streak: 1, bestStreak: 1 });
+	});
+
 	it("作答中跨過午夜仍記為開始時的那一天", () => {
 		setTime("2027-01-05T23:59:00+08:00");
 		render(<DailyChallenge questionBank={QUESTION_BANK} />);
@@ -183,7 +228,8 @@ describe("每日挑戰", () => {
 		seeResults();
 
 		expect(getItem).toHaveBeenCalled();
-		expect(setItem).toHaveBeenCalledOnce();
+		// 每選一題各嘗試保存一次
+		expect(setItem).toHaveBeenCalledTimes(5);
 		expectScore(5);
 		expect(screen.getByRole("button", { name: zh.daily.share })).toBeTruthy();
 	});

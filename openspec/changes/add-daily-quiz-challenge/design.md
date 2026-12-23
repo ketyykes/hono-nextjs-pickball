@@ -80,7 +80,7 @@
 ## Goals
 
 - 同一天、任何語系與裝置，題目、題序與選項順序完全相同，成績可以直接比較。
-- 每天只有第一次作答算數；重新整理或隔天再來都有正確的畫面。
+- 每題只有第一次所選的答案算數；答到一半重新整理從下一題接續，隔天再來是新題目。
 - 分享內容貼到任何聊天軟體都看得懂，且不洩漏題目。
 - `/quiz` 與所有既有測試的行為不變。
 
@@ -180,8 +180,14 @@ export function getDailyQuestions(bank: readonly Question[], challengeNumber: nu
 ```ts
 export type CreateQuestions = (bank: readonly Question[]) => ShuffledQuestion[];
 
-export function useQuiz(bank: readonly Question[], createQuestions: CreateQuestions = buildShuffledQuestions): UseQuizReturn
+export function useQuiz(
+	bank: readonly Question[],
+	createQuestions: CreateQuestions = buildShuffledQuestions,
+	initialChoices: readonly number[] = [],
+): UseQuizReturn
 ```
+
+- `initialChoices` 為接續作答時已選的索引：由第 `initialChoices.length` 題開始，`answers` 由索引重算；`restart()` 不沿用。
 
 - `createInitialState(bank, createQuestions)` 以 `createQuestions(bank)` 取得 `questions`；`restart()` 用同一個函式。
 - `UseQuizReturn` 加 `choices: number[]`（既有的內部狀態，直接回傳）。
@@ -200,8 +206,10 @@ export function useQuiz(bank: readonly Question[], createQuestions: CreateQuesti
 ```ts
 export interface QuizChallenge {
 	createQuestions: CreateQuestions;
-	/** 選完最後一題時呼叫，參數為每題所選的選項索引。 */
-	onComplete: (choices: number[]) => void;
+	/** 上次作答到一半時已選的選項索引，從下一題接續。 */
+	initialChoices: readonly number[];
+	/** 每選完一題時呼叫，參數為到目前為止每題所選的選項索引。 */
+	onAnswer: (choices: number[]) => void;
 	/** 放在結果頁鼓勵文字與按鈕之間的內容。 */
 	renderSummary: (answers: readonly boolean[]) => ReactNode;
 }
@@ -213,13 +221,13 @@ interface QuizShellProps {
 }
 ```
 
-- `useQuiz(questionBank, challenge?.createQuestions)`。
+- `useQuiz(questionBank, challenge?.createQuestions, challenge?.initialChoices)`。
 - `onSelect` 改接：
 
 ```ts
 function handleSelect(index: number) {
-	// 選完就通知，不等「看結果」：看過正解後關掉頁面也算完成，不能重新作答。
-	if (phase === "answering" && isLastQuestion) challenge?.onComplete([...choices, index]);
+	// 選完就通知，不等「下一題」或「看結果」：看過正解後關掉頁面，也不能重新作答這一題。
+	if (phase === "answering") challenge?.onAnswer([...choices, index]);
 	selectOption(index);
 }
 ```
@@ -227,7 +235,7 @@ function handleSelect(index: number) {
 - 結果頁：`onRestart={challenge ? undefined : restart}`；`onRetryWrong` 只在沒有 `challenge` 且有錯題時傳入；`challenge?.renderSummary(answers)` 作為 `ResultScreen` 的 `children`。焦點、進度條與 `WrongAnswerReview` 沿用。
 - `ResultScreen`：`onRestart` 改為選用，未提供時不顯示「再試一次」；新增 `children?: ReactNode`，渲染在鼓勵文字與按鈕區之間。其餘按鈕與連結（含前面 change 加上的）不動。
 
-**Rationale**：三個欄位缺一不可，放在同一個物件就不會只傳一半。結果頁共用既有元件，前面 change 加的「下一步」連結自然保留。
+**Rationale**：四個欄位缺一不可，放在同一個物件就不會只傳一半。結果頁共用既有元件，前面 change 加的「下一步」連結自然保留。
 
 **Alternatives considered**：
 - 每日挑戰另寫外殼：會重複焦點與進度條邏輯，還得把焦點處理抽成 hook。不選。
@@ -270,7 +278,9 @@ export function loadDailyRecord(): DailyRecord; // 沒有、損壞、不可用 �
 export function saveDailyRecord(record: DailyRecord): void; // 失敗時靜默略過
 ```
 
-`storage.ts` 的檢查寫法比照 `lib/live-board/share-cache.ts`（型別守衛＋整段 `try/catch`，不印 console）：`last` 為 `null`，或 `number` 為 ≥ 1 的整數且 `choices` 為長度 `DAILY_QUESTION_COUNT` 的非負整數陣列；`streak`、`bestStreak` 為非負整數。
+`storage.ts` 的檢查寫法比照 `lib/live-board/share-cache.ts`（型別守衛＋整段 `try/catch`，不印 console）：`last` 為 `null`，或 `number` 為 ≥ 1 的整數且 `choices` 為長度 `DAILY_QUESTION_COUNT` 的非負整數陣列；`streak`、`bestStreak` 為非負整數，`last` 不為 `null` 時 `streak` ≥ 1。
+
+作答進度另存 `quiz:daily:progress:v1`（`loadDailyProgress`／`saveDailyProgress`），格式同 `DailyResult`，`choices` 為 1～4 個；與紀錄分開，連續天數的規則不必處理未完成的狀態。完成後不清除：當天有紀錄時不讀進度，隔天編號不符即失效。
 
 只存所選索引，不存對錯與分數：題組可由編號重算，單一來源不會互相矛盾，重看成績時也能列出錯題回顧。
 
@@ -279,24 +289,34 @@ export function saveDailyRecord(record: DailyRecord): void; // 失敗時靜默�
 ```tsx
 // 編號在載入時決定後就不再變：作答中跨過午夜，仍算開始的那一天。
 const [challengeNumber] = useState(() => getChallengeNumber(Date.now()));
-const [record, setRecord] = useState(() => loadDailyRecord());
+const [questions] = useState(() => getDailyQuestions(questionBank, challengeNumber));
+// 當天所選索引超出題目的選項範圍時，紀錄與進度都視為損壞。
+const [record, setRecord] = useState(() => loadUsableRecord(questions, challengeNumber));
+const [initialChoices] = useState(() => loadUsableProgress(questions, challengeNumber));
 // 只看載入當下：完成後 record 也會變成今天，但畫面要留在 QuizShell，讓使用者看完最後一題的解說。
 const [savedChoices] = useState(() => (record.last?.number === challengeNumber ? record.last.choices : null));
 const streak = currentStreak(record, challengeNumber);
 
-function handleComplete(choices: number[]) {
+function handleAnswer(choices: number[]) {
+	if (choices.length < DAILY_QUESTION_COUNT) {
+		// 另一個分頁可能已答得更多，較短的進度不可蓋掉它，否則重新載入後能重選看過正解的題目。
+		if (loadUsableProgress(questions, challengeNumber).length < choices.length) {
+			saveDailyProgress({ number: challengeNumber, choices });
+		}
+		return;
+	}
 	// 重新讀取而不用 state：另一個分頁可能已經完成今天的挑戰，先完成的那次才算。
 	const today = getChallengeNumber(Date.now());
-	const next = recordResult(loadDailyRecord(), { number: challengeNumber, choices }, today);
+	const next = recordResult(loadUsableRecord(questions, challengeNumber), { number: challengeNumber, choices }, today);
 	saveDailyRecord(next);
 	setRecord(next);
 }
 ```
 
 - 最外層 `<div className="flex flex-col gap-6">`；第一個子元素為 `<p className="flex flex-wrap gap-x-3 text-sm font-medium">`，內含 `<span>{t("number", { challenge: challengeNumber })}</span>`，`streak > 0` 時再加 `<span className="text-muted-foreground">{t("streak", { count: streak })}</span>`。
-- `savedChoices` 為 `null` → `<QuizShell questionBank={questionBank} challenge={{ createQuestions: (bank) => getDailyQuestions(bank, challengeNumber), onComplete: handleComplete, renderSummary }} />`。
-- 否則以 `getDailyQuestions(questionBank, challengeNumber)` 重算題組，`answers` 為每題 `choices[i] === question.shuffledCorrectIndex`，渲染 `ResultScreen`（不傳 `onRestart`、`onRetryWrong`，`children` 為同一個摘要）與 `WrongAnswerReview`（`collectWrongAnswers({ questions, answers, choices })`）。
-- `renderSummary(answers)` 回傳 `<DailyResultSummary challengeNumber={challengeNumber} answers={answers} streak={record.streak} bestStreak={record.bestStreak} />`。摘要只在完成後出現，此時 `record.streak` 就是目前的連續天數；不用 `streak`，因為紀錄屬於較新的編號時它會是 0。
+- `savedChoices` 為 `null` → `<QuizShell questionBank={questionBank} challenge={{ createQuestions: () => questions, initialChoices, onAnswer: handleAnswer, renderSummary }} />`。
+- 否則直接顯示成績，`answers` 為每題 `choices[i] === question.shuffledCorrectIndex`，渲染 `ResultScreen`（不傳 `onRestart`、`onRetryWrong`，`children` 為同一個摘要）與 `WrongAnswerReview`（`collectWrongAnswers({ questions, answers, choices })`）。
+- `renderSummary(answers)` 回傳 `<DailyResultSummary challengeNumber={challengeNumber} answers={answers} streak={record.streak} bestStreak={record.bestStreak} />`。摘要只在完成後出現，顯示完成當時的連續天數；不用 `streak`，因為紀錄屬於較新的編號時它會是 0。
 
 兩個分頁作答同一天的題目時，後完成的分頁顯示該次作答的分數，紀錄維持第一次。舊分頁停在前一天的題目、另一個分頁已完成今天的挑戰時亦同：舊分頁顯示舊題的分數與紀錄中的連續天數，上方那一行不顯示連續天數，重新整理後回到今天的成績。兩者都是可接受的少見情況。
 
@@ -394,7 +414,7 @@ async function handleShare() {
 
 ## Migration Plan
 
-沒有資料與設定變更。回復方式為 revert 合併 commit；使用者裝置上留下的 `quiz:daily:v1` 不影響其他功能。
+沒有資料與設定變更。回復方式為 revert 合併 commit；使用者裝置上留下的 `quiz:daily:v1`、`quiz:daily:progress:v1` 不影響其他功能。
 
 ## Open Questions
 
@@ -410,3 +430,9 @@ async function handleShare() {
 - **分享進行中按鈕失去焦點**（suggestion）：成立，改用 `aria-disabled` 並在 `handleShare` 開頭擋重複點擊。「支援系統分享時送出編號、分數、連續天數、方格與網址」先改斷言並看到紅燈。單元測試只能守住屬性與不重複呼叫；真機分享選單關閉後的焦點列入 Open Questions 第 1 點。`LiveShareSection.tsx` 的同樣寫法屬既有程式，不在本 change 範圍。
 - **入口位置只驗了一半**（suggestion）：成立。測驗內容的替身改為輸出元素，多斷言連結在說明之後、測驗內容之前；實作原本就正確，屬 regression guard，沒有紅燈。
 - **`i18n` 主 spec 的傳入位置不完整**（suggestion）：成立。delta 加入 MODIFIED「client 元件只收到所需的 namespace」，與主 spec 的差異只有 `quiz` 的傳入位置。閱讀核對：`CLIENT_NAMESPACES` 恰有八個範圍，成員與規格相同；以 `CLIENT_NAMESPACES.` 搜尋 `app/`，共 9 個傳入處，`quiz` 有兩處、其餘範圍各一處，與規格相符。
+
+### 第 2 輪（2026-12-23；WARNING 1／SUGGESTION 2，全部採納）
+
+- **答完前 4 題後重新整理就能重選**（warning）：成立，題組與選項順序每次相同，看過正解後可以重做拿滿分；不小心重新整理也會遺失進度。改為每選一題即保存進度、重新載入從下一題接續。沒有採用「列為已知限制」：分享成績的可信度依賴這一點，而修正只多一個 `localStorage` key。清除瀏覽器資料後仍可重玩，屬既有已知限制。
+- **所選索引超出選項範圍時顯示空白答案**（suggestion）：成立，改為視為沒有紀錄；`last` 存在但連續天數為 0 同樣視為損壞。
+- **舊分頁隔兩天以上才做完時的連續天數**（suggestion）：採用建議，規格寫明結果頁顯示完成當時的連續天數，行為不變。

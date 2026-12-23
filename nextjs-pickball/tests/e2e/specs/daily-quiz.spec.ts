@@ -73,9 +73,14 @@ async function stubShare(page: Page): Promise<void> {
 	}, COPIED_TEXT_KEY);
 }
 
-/** 依題序作答並看結果；每題先以題幹確認是期望的題目，missedIndex 那一題選錯。 */
-async function answerAll(page: Page, questions: readonly ShuffledQuestion[], missedIndex?: number): Promise<void> {
-	for (const [index, question] of questions.entries()) {
+/** 由第 from 題（0 起算）依序作答並看結果；每題先以題幹確認是期望的題目，missedIndex 那一題選錯。 */
+async function answerAll(
+	page: Page,
+	questions: readonly ShuffledQuestion[],
+	{ missedIndex, from = 0, to = questions.length }: { missedIndex?: number; from?: number; to?: number } = {},
+): Promise<void> {
+	for (let index = from; index < to; index++) {
+		const question = questions[index];
 		const progress = tQuiz("progress", { current: index + 1, total: QUESTION_COUNT });
 		await expect(page.getByText(progress, { exact: true })).toBeVisible();
 		await expect(page.getByRole("heading", { level: 2 })).toHaveText(question.text);
@@ -96,7 +101,7 @@ async function expectScore(page: Page, correct: number): Promise<void> {
 
 test.describe("每日挑戰", () => {
 	test("完成每日挑戰後重新整理仍顯示當天成績，隔天為新題目並累積連續天數", async ({ page }) => {
-		// 兩天各作答一輪加上兩次重新整理，在較慢的瀏覽器上可能超過預設逾時
+		// 兩天各作答一輪加上三次重新整理，在較慢的瀏覽器上可能超過預設逾時
 		test.slow();
 		const { consoleErrors, pageErrors, hydrationErrors } = setupConsoleMonitor(page);
 		const firstQuestions = getDailyQuestions(QUESTION_BANK, FIRST_CHALLENGE);
@@ -109,7 +114,10 @@ test.describe("每日挑戰", () => {
 		await page.clock.setFixedTime(FIRST_DAY);
 		await page.goto("/quiz/daily");
 
-		await answerAll(page, firstQuestions, MISSED_INDEX);
+		// 前 3 題（含選錯的那題）答完後重新整理，要從第 4 題接續
+		await answerAll(page, firstQuestions, { missedIndex: MISSED_INDEX, to: 3 });
+		await page.reload();
+		await answerAll(page, firstQuestions, { from: 3 });
 		await expectScore(page, 4);
 		await expect(page.getByText(`/ ${QUESTION_COUNT}`, { exact: true })).toBeVisible();
 		await expect(reviewItems).toHaveCount(1);

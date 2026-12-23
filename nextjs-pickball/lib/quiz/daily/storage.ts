@@ -3,21 +3,30 @@ import { DAILY_QUESTION_COUNT } from "./challenge";
 import { EMPTY_DAILY_RECORD, type DailyRecord, type DailyResult } from "./record";
 
 export const DAILY_RECORD_KEY = "quiz:daily:v1";
+export const DAILY_PROGRESS_KEY = "quiz:daily:progress:v1";
 
 function isNonNegativeInteger(value: unknown): value is number {
 	return typeof value === "number" && Number.isInteger(value) && value >= 0;
 }
 
-function isResult(value: unknown): value is DailyResult {
+/** 編號與所選索引的格式正確；題數由呼叫端檢查，已完成與作答中的要求不同。 */
+function hasChoices(value: unknown): value is DailyResult {
 	if (typeof value !== "object" || value === null) return false;
 	const result = value as Record<string, unknown>;
 	return (
 		isNonNegativeInteger(result.number) &&
 		result.number >= 1 &&
 		Array.isArray(result.choices) &&
-		result.choices.length === DAILY_QUESTION_COUNT &&
 		result.choices.every(isNonNegativeInteger)
 	);
+}
+
+function isResult(value: unknown): value is DailyResult {
+	return hasChoices(value) && value.choices.length === DAILY_QUESTION_COUNT;
+}
+
+function isProgress(value: unknown): value is DailyResult {
+	return hasChoices(value) && value.choices.length >= 1 && value.choices.length < DAILY_QUESTION_COUNT;
 }
 
 function isRecord(value: unknown): value is DailyRecord {
@@ -26,6 +35,8 @@ function isRecord(value: unknown): value is DailyRecord {
 	return (
 		(record.last === null || isResult(record.last)) &&
 		isNonNegativeInteger(record.streak) &&
+		// 有完成過就至少連續 1 天
+		(record.last === null || record.streak >= 1) &&
 		isNonNegativeInteger(record.bestStreak)
 	);
 }
@@ -46,5 +57,23 @@ export function saveDailyRecord(record: DailyRecord): void {
 		localStorage.setItem(DAILY_RECORD_KEY, JSON.stringify(record));
 	} catch {
 		// 無痕模式或儲存空間被禁用時只是不保存紀錄，不影響作答與看成績
+	}
+}
+
+/** 讀取作答到一半的進度：已選的索引，1 到 4 題。沒有進度或資料損壞時為 `null`。 */
+export function loadDailyProgress(): DailyResult | null {
+	try {
+		const parsed: unknown = JSON.parse(localStorage.getItem(DAILY_PROGRESS_KEY) ?? "null");
+		return isProgress(parsed) ? parsed : null;
+	} catch {
+		return null;
+	}
+}
+
+export function saveDailyProgress(progress: DailyResult): void {
+	try {
+		localStorage.setItem(DAILY_PROGRESS_KEY, JSON.stringify(progress));
+	} catch {
+		// 同上：不保存進度，仍可繼續作答
 	}
 }

@@ -75,11 +75,18 @@ Depends on: §7。各項理由見 design「審查處置」
 - [x] 7A.4 驗收（閱讀）：`i18n` delta 加入 MODIFIED「client 元件只收到所需的 namespace」；對照 `i18n/client-namespaces.ts` 與 `app/` 內的傳入處，八個範圍、成員與傳入位置皆與規格相符，`quiz` 由 `quiz/page.tsx` 與 `quiz/daily/page.tsx` 傳入
 - [x] 7A.5 文件：同步 delta spec、test-plan、proposal、overview、environment 與本檔；`openspec validate add-daily-quiz-challenge --strict` 通過
 
+## 7B. 第 2 輪審查意見
+Depends on: §7A。各項理由見 design「審查處置」
+
+- [x] 7B.1 RED：`DailyChallenge.test.tsx` 新增 3 個 it、`storage.test.ts` 新增 1 個 it 並補損壞案例（結果：兩檔 6 failed／8 passed；「另一個分頁已答得更多時不覆蓋進度」加入即綠，為 regression guard）
+- [x] 7B.2 GREEN：保存每題進度並接續作答，所選索引超出範圍視為損壞（結果：`components/quiz`、`lib/quiz`、`hooks/useQuiz*`、`app/[locale]/quiz` 23 檔 85 passed；tsc、ESLint exit 0）
+- [x] 7B.3 E2E 補重新整理接續作答；同步 delta spec、design、test-plan、proposal
+
 ## 8. 驗收（coordinator）
-Depends on: §7A
+Depends on: §7B
 
 - [ ] 8.1 驗收（指令）：`pnpm -r exec tsc --noEmit` exit 0；全套 lint（重負載）的 errors 與 warnings 不多於 1.1
-- [ ] 8.2 驗收（指令）：前端全套單元測試（重負載）全綠；以前置 change 驗收後的實測值為基準多 8 個檔、27 個 it（不以 1.1 的推算值 1840 為準），沒有該實測值時，單獨執行新增的 8 個檔為 27 passed；後端與核心未改動，不重跑
+- [ ] 8.2 驗收（指令）：前端全套單元測試（重負載）全綠；以前置 change 驗收後的實測值為基準多 8 個檔、31 個 it（不以 1.1 的推算值 1840 為準），沒有該實測值時，單獨執行新增的 8 個檔為 31 passed；後端與核心未改動，不重跑
 - [ ] 8.3 驗收（指令）：`git diff pre-develop...HEAD --stat`（前置 change 尚未合併時以 `change/add-share-preview-and-search-metadata` 代替 `pre-develop`）恰為 proposal Impact 的檔案與本 change 文件；修改的既有測試恰為 design 所列 5 檔；delta 新增的測試名稱以 `git grep -cF` 各在對應檔案恰一次
 - [ ] 8.4 驗收（指令）：確認 :3005／:8787 無 listener、清 `.next` 後 `pnpm --filter ./nextjs-pickball build`（重負載）exit 0，`/[locale]/quiz` 與 `/[locale]/quiz/daily` 皆為 ●，兩語系都預產
 - [ ] 8.5 驗收（指令）：`DO_NOT_TRACK=1 openspec validate add-daily-quiz-challenge --strict` 0 ERROR、0 WARNING

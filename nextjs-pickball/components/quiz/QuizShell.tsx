@@ -10,8 +10,10 @@ import { WrongAnswerReview } from "@/components/quiz/WrongAnswerReview";
 
 export interface QuizChallenge {
 	createQuestions: CreateQuestions;
-	/** 選完最後一題時呼叫，參數為每題所選的選項索引。 */
-	onComplete: (choices: number[]) => void;
+	/** 上次作答到一半時已選的選項索引，從下一題接續。 */
+	initialChoices: readonly number[];
+	/** 每選完一題時呼叫，參數為到目前為止每題所選的選項索引。 */
+	onAnswer: (choices: number[]) => void;
 	/** 放在結果頁鼓勵文字與按鈕之間的內容。 */
 	renderSummary: (answers: readonly boolean[]) => ReactNode;
 }
@@ -36,7 +38,7 @@ export function QuizShell({ questionBank, challenge }: QuizShellProps) {
 		nextQuestion,
 		retryWrong,
 		restart,
-	} = useQuiz(questionBank, challenge?.createQuestions);
+	} = useQuiz(questionBank, challenge?.createQuestions, challenge?.initialChoices);
 
 	const total = questions.length;
 	const correctCount = answers.filter(Boolean).length;
@@ -81,8 +83,8 @@ export function QuizShell({ questionBank, challenge }: QuizShellProps) {
 	const progressPercent = (answeredCount / total) * 100;
 
 	function handleSelect(index: number) {
-		// 選完就通知，不等「看結果」：看過正解後關掉頁面也算完成，不能重新作答。
-		if (phase === "answering" && isLastQuestion) challenge?.onComplete([...choices, index]);
+		// 選完就通知，不等「下一題」或「看結果」：看過正解後關掉頁面，也不能重新作答這一題。
+		if (phase === "answering") challenge?.onAnswer([...choices, index]);
 		selectOption(index);
 	}
 
