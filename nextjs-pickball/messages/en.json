@@ -35,7 +35,12 @@
     "googleSignIn": "Sign in with Google",
     "backHome": "Back to home",
     "email": "Email",
-    "password": "Password"
+    "password": "Password",
+    "inAppLine": "Google sign-in doesn't work in LINE's built-in browser. Open this page in your phone's browser instead.",
+    "inAppOther": "Google sign-in may not work in this app's built-in browser. Use the app's menu to open this page in your phone's browser, then sign in.",
+    "openInBrowser": "Open in browser",
+    "openInBrowserFallback": "If your browser doesn't open, use LINE's menu to open this page in it.",
+    "inAppDataNotice": "Rosters and records you created here stay here. They won't carry over to your browser."
   },
   "scoreboard": {
     "metaTitle": "Scoreboard | Pickleball Guide",

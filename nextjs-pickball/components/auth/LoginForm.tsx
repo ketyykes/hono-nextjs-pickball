@@ -13,6 +13,8 @@ import {
 	startGoogleSignIn,
 	type SignInMethods,
 } from "@/lib/auth/session-client";
+import { detectInAppBrowser } from "@/lib/in-app-browser";
+import { InAppBrowserNotice } from "./InAppBrowserNotice";
 
 // 快照不含 signInMethods 代表 Google 登入上線前的後端，當時只有測試帳號登入。
 const LEGACY_SIGN_IN_METHODS: SignInMethods = {
@@ -114,15 +116,20 @@ export function LoginForm() {
 		</p>
 	);
 
+	// 載入中不會走到這裡，所以只在瀏覽器執行，沒有 hydration 不一致的問題
+	const inAppBrowser = detectInAppBrowser(navigator.userAgent);
 	const googleButton = (
-		<Button
-			type="button"
-			variant="outline"
-			disabled={googlePending}
-			onClick={handleGoogleSignIn}
-		>
-			{t("googleSignIn")}
-		</Button>
+		<>
+			{inAppBrowser !== null && <InAppBrowserNotice browser={inAppBrowser} />}
+			<Button
+				type="button"
+				variant="outline"
+				disabled={googlePending}
+				onClick={handleGoogleSignIn}
+			>
+				{t("googleSignIn")}
+			</Button>
+		</>
 	);
 
 	if (!showEmailPassword) {
