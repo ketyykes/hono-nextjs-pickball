@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { render } from "@testing-library/react";
 import { buttonVariants } from "./button";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "./dialog";
 import { Input } from "./input";
 import { Select, SelectTrigger } from "./select";
 import { Textarea } from "./textarea";
@@ -46,5 +47,22 @@ describe("共用控制項的焦點框", () => {
 			const focusColors = classes.filter((className) => /^focus-visible:ring-[a-z]/.test(className));
 			expect(focusColors, name).toEqual(["focus-visible:ring-ring"]);
 		}
+	});
+
+	it("對話框關閉鈕取得焦點時不淡化焦點框", () => {
+		render(
+			<Dialog open>
+				<DialogContent>
+					<DialogTitle>標題</DialogTitle>
+					<DialogDescription>說明</DialogDescription>
+				</DialogContent>
+			</Dialog>,
+		);
+		const classes = slotClasses(document.body, "dialog-close");
+
+		// 按鈕平時為 opacity-70，焦點框會跟著變淡
+		expect(classes).toContain("focus:opacity-100");
+		expect(classes).toContain("focus:ring-ring");
+		expect(classes).toContain("focus:ring-[3px]");
 	});
 });
