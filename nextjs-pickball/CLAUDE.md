@@ -142,6 +142,7 @@ matchmaker 的儲存依登入態分流（引擎的分配、評分等純邏輯仍
 - `data/` — `guide/`、`quiz/`、`tour/` 純 TS 資料檔（`quiz/` 有中英兩個題庫模組 `questions.ts`／`questions.en.ts`，由 `question-bank.ts` 依語系選取）
 - **每日挑戰**（`/quiz/daily`）：`lib/quiz/daily/challenge.ts` 以台北時間日期算出編號，再以編號為種子從題庫取 5 題，全站與兩語系相同；起始日、種子、洗牌順序（`lib/quiz/shuffle.ts`，與 `useQuiz` 共用）**不可改**，改了所有日期的題目都會變。**增減題目或調整 `data/quiz/` 的題目順序，部署後會立即改變當天題組**，只改文字不影響。紀錄只存 `localStorage` 的 `quiz:daily:v1`（`lib/quiz/daily/storage.ts`），只記所選索引，分數與錯題由題組重算；作答到一半的進度另存 `quiz:daily:progress:v1`，重新載入後從下一題接續，已選的答案不能重選。測驗文案在 `quiz.daily`，不另開 client namespace 範圍
 - **球友類型測驗**（`/quiz/type`、`/quiz/type/[slug]`）：`lib/quiz/player-type.ts` 放型別、網址代號、題目權重與計分；每題三個選項合計六型各一次、每型主要與次要各 4 次，改權重要維持這個平衡（`player-type.test.ts` 窮舉守住）。網址代號已被分享出去，**不可改名**；增減型別時同步 `i18n/seo.ts` 的 `PUBLIC_PATHS`。文案在翻譯檔的 `typeQuiz`（題目與頁面）與 `playerTypes`（型別說明），兩者只在 server 端使用、不登記 client namespace，client 用的短句在 `quiz.type`。只開打法的玩笑，不提年齡、體型、性別、初學者，每頁都要有「純屬趣味」說明。作答不保存
+- **報分練習**（`/quiz/score-call`）：`lib/quiz/score-call/question.ts` 用核心 reducer 打出合法局面再出題，正解就是 reducer 的下一個狀態，發球側取 `resolveServeSide`，**不要另寫規則或加入落地得分制**（左右場規則待使用者裁決）；題目順序只改 `SCORED_STAGES`。一輪的進度在 `session.ts`，最佳紀錄只存 `localStorage` 的 `quiz:score-call:best:v1`（`storage.ts`）。元件的 `random` prop 供測試傳入 `tests/helpers/seeded-random.ts` 的固定種子。數字鍵只在焦點位於練習區內時有效，不要改掛到 `window`
 
 ### 多語系（i18n）
 

@@ -16,6 +16,7 @@ export const PUBLIC_PATHS = [
 	"/quiz/type/secret-sauce",
 	"/quiz/type/dishwasher",
 	"/quiz/type/head-chef",
+	"/quiz/score-call",
 	"/matchmaker",
 	"/matchmaker/players",
 	"/matchmaker/history",

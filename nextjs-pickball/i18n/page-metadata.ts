@@ -10,6 +10,7 @@ type PageNamespace =
 	| "tour"
 	| "quiz"
 	| "quiz.daily"
+	| "quiz.scoreCall"
 	| "typeQuiz"
 	| `playerTypes.${PlayerType}`
 	| "health"

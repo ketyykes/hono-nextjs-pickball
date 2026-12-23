@@ -19,6 +19,7 @@ import { generateMetadata as generateQuizMetadata } from "./quiz/page";
 import { generateMetadata as generateDailyQuizMetadata } from "./quiz/daily/page";
 import { generateMetadata as generatePlayerTypeQuizMetadata } from "./quiz/type/page";
 import { generateMetadata as generatePlayerTypeMetadata, generateStaticParams as playerTypeParams } from "./quiz/type/[slug]/page";
+import { generateMetadata as generateScoreCallMetadata } from "./quiz/score-call/page";
 import { generateMetadata as generateMatchmakerMetadata } from "./matchmaker/layout";
 import { generateMetadata as generateMatchmakerPlayersMetadata } from "./matchmaker/players/layout";
 import { generateMetadata as generateMatchmakerHistoryMetadata } from "./matchmaker/history/page";
@@ -103,6 +104,11 @@ const PUBLIC_CASES: Record<PublicPath, PublicCase> = {
 		generate: playerTypeMetadata("head-chef"),
 		zh: "https://nextjs-pickball.wedsatcoming.workers.dev/quiz/type/head-chef",
 		en: "https://nextjs-pickball.wedsatcoming.workers.dev/en/quiz/type/head-chef",
+	},
+	"/quiz/score-call": {
+		generate: generateScoreCallMetadata,
+		zh: "https://nextjs-pickball.wedsatcoming.workers.dev/quiz/score-call",
+		en: "https://nextjs-pickball.wedsatcoming.workers.dev/en/quiz/score-call",
 	},
 	"/matchmaker": {
 		generate: generateMatchmakerMetadata,
