@@ -135,6 +135,7 @@ matchmaker 的儲存依登入態分流（引擎的分配、評分等純邏輯仍
   - **瀏覽器 I/O 擺放慣例**（repo 級慣例）：`localStorage` 讀寫放 `lib/`（如 `matchmaker/round-storage.ts`、`scoreboard/storage.ts`）；`Blob`／`<a download>`／`File.text()` 等下載與選檔樣板放**元件層**（如 `components/matchmaker/downloadTextFile.ts`、`FileTextPicker.tsx`）。唯一例外：`lib/matchmaker/scene-canvas.ts`——canvas 繪製與 Blob 下載不可分割，理由見下方 TDD 例外清單與該檔檔頭
 - `i18n/` — 語系設定與守門，模組清單見「多語系（i18n）」；語系切換相關：`locale-switch.ts`（`switchTargetLocale`、`localeSwitchHref`，目標網址的唯一計算處）、`locale-names.ts`（`LOCALE_NATIVE_NAMES`，切換鈕上的語言名稱，允許清單的永久項目）、`seo.ts`（`openGraphFor` 只由 `app/[locale]/layout.tsx` 使用；`PUBLIC_PATHS`、`canonicalFor`、`absoluteUrlFor` 見「分享預覽與搜尋」）；`messages/{zh-TW,en}.json` 為翻譯檔
 - `data/` — `guide/`、`quiz/`、`tour/` 純 TS 資料檔（`quiz/` 有中英兩個題庫模組 `questions.ts`／`questions.en.ts`，由 `question-bank.ts` 依語系選取）
+- **每日挑戰**（`/quiz/daily`）：`lib/quiz/daily/challenge.ts` 以台北時間日期算出編號，再以編號為種子從題庫取 5 題，全站與兩語系相同；起始日、種子、洗牌順序（`lib/quiz/shuffle.ts`，與 `useQuiz` 共用）**不可改**，改了所有日期的題目都會變。**增減題目或調整 `data/quiz/` 的題目順序，部署後會立即改變當天題組**，只改文字不影響。紀錄只存 `localStorage` 的 `quiz:daily:v1`（`lib/quiz/daily/storage.ts`），只記所選索引，分數與錯題由題組重算。測驗文案在 `quiz.daily`，不另開 client namespace 範圍
 
 ### 多語系（i18n）
 
