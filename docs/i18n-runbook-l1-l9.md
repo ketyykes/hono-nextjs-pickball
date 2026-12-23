@@ -969,6 +969,7 @@ change/<change-id> 分支上，依 /opsx:apply 流程與該 change 的 execution
 | 輪空 | bye | （來源 change `add-tournament-schedules`） |
 | 四強賽／八強賽／十六強賽 | Semifinals／Quarterfinals／Round of 16 | （來源 change `add-tournament-schedules`） |
 | 得失分差 | point diff. | 名次表欄位（來源 change `add-tournament-schedules`） |
+| 大螢幕模式 | big-screen mode | 即時看板放在場邊電視或平板的版面 |
 
 **Kitchen 全稱規則（術語整合裁定，補充既有「首次出現寫全稱」）**：「首次」以**使用者可能直接進入的閱讀單位**計——
 指南首頁與互動體驗各為一頁、測驗為每一題、實力分級說明（`skillLevelsEn`，可經 `/#levels` 錨點直接抵達）為一個單位。
