@@ -11,8 +11,8 @@
 ## 2. 修正
 Depends on: §1
 
-- [ ] 2.1 RED（真紅燈）：`LANDSCAPE_VIEWPORTS` 加 640×290。**預期英文 1 failed，列出球場大小、兩跳規則與廚房三段**
-- [ ] 2.2 GREEN：依 design D1、D2 修改三個 stage。驗收：中英 `tour.spec.ts` 全過；`components/tour` 單元測試全綠；`tsc` 0；ESLint 0
+- [x] 2.1 RED（真紅燈）：`LANDSCAPE_VIEWPORTS` 加 640×290。**預期英文 1 failed**（結果：英文 1 failed，列出球場大小的標題上緣在 39（stage 上緣 56）；檢查在第一個不合格的段落就停，其餘兩段以 proposal 的量測為準。中文差 1px，在容許誤差內而通過）
+- [x] 2.2 GREEN：依 design D1、D2 修改三個 stage。驗收：中英 `tour.spec.ts` 全過；`components/tour` 單元測試全綠；`tsc` 0；ESLint 0（結果：i18n 與 chromium 的 tour 測試全過；單元 84 passed；tsc、ESLint 0）
 
 ## 3. 審查（coordinator）
 Depends on: §2
