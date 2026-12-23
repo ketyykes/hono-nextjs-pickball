@@ -8,6 +8,7 @@ import { RosterCsvImportSection } from "@/components/matchmaker/RosterCsvImportS
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
 import { pageMetadata } from "@/i18n/page-metadata";
+import { canonicalFor } from "@/i18n/seo";
 
 // 資料工具頁入口：集中放置 JSON 完整備份、歷史賽果 CSV 匯出、
 // 參賽者名單 CSV 匯入與清除本機資料四個功能區塊
@@ -25,7 +26,7 @@ interface MatchmakerDataPageProps {
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }): Promise<Metadata> {
 	const { locale } = await params;
-	return pageMetadata(locale, "matchmakerData");
+	return pageMetadata(locale, "matchmakerData", { alternates: canonicalFor(locale, "/matchmaker/data") });
 }
 
 export default async function MatchmakerDataPage({ params }: MatchmakerDataPageProps) {

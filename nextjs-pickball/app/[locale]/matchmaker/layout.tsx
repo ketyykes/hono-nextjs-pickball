@@ -8,12 +8,13 @@ import type { Locale } from "@/i18n/routing";
 import { CLIENT_NAMESPACES } from "@/i18n/client-namespaces";
 import { pickMessages } from "@/i18n/pick-messages";
 import { pageMetadata } from "@/i18n/page-metadata";
+import { canonicalFor } from "@/i18n/seo";
 
 // 對戰頁（/matchmaker）是 client component，無法匯出 generateMetadata，標題放在區段 layout。
 // 其餘子頁會由各自的 layout 或 page 覆蓋這個標題。
 export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }): Promise<Metadata> {
 	const { locale } = await params;
-	return pageMetadata(locale, "matchStage");
+	return pageMetadata(locale, "matchStage", { alternates: canonicalFor(locale, "/matchmaker") });
 }
 
 // matchmaker 區段外框：對戰頁（/matchmaker）、參賽者名單頁（/matchmaker/players）

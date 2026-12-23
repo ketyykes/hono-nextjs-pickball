@@ -1,4 +1,21 @@
+import { getPathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
+import { SITE_ORIGIN } from "@/lib/site-origin";
+
+/** 公開頁的唯一清單（不含語系前綴）。網站地圖與主要網址都由此產生；新增公開頁時加在這裡。 */
+export const PUBLIC_PATHS = [
+	"/",
+	"/tour",
+	"/scoreboard",
+	"/quiz",
+	"/matchmaker",
+	"/matchmaker/players",
+	"/matchmaker/history",
+	"/matchmaker/stats",
+	"/matchmaker/data",
+] as const;
+
+export type PublicPath = (typeof PUBLIC_PATHS)[number];
 
 export interface OpenGraphText {
 	siteName: string;
@@ -47,4 +64,14 @@ export function openGraphFor(locale: Locale, text: OpenGraphText): LocaleOpenGra
 			},
 		],
 	};
+}
+
+/** 公開頁在正式站的絕對網址；英文帶 /en，中文不帶前綴。 */
+export function absoluteUrlFor(locale: Locale, path: PublicPath): string {
+	return new URL(getPathname({ locale, href: path }), SITE_ORIGIN).href;
+}
+
+/** 公開頁的主要網址。固定由路徑產生，不含查詢字串，/scoreboard?match= 因此指回 /scoreboard。 */
+export function canonicalFor(locale: Locale, path: PublicPath): { canonical: string } {
+	return { canonical: absoluteUrlFor(locale, path) };
 }

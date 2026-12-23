@@ -4,6 +4,7 @@ import { HistoryModeSwitch } from "@/components/matchmaker/HistoryModeSwitch";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
 import { pageMetadata } from "@/i18n/page-metadata";
+import { canonicalFor } from "@/i18n/seo";
 
 // 歷史頁入口。本檔刻意不標 "use client"：畫面狀態與資料讀取全部委派 HistoryModeSwitch（依登入態擇一渲染 HistoryView 或 RemoteHistoryView）
 // （page.tsx 是 server component 慣例的入口層，
@@ -16,7 +17,7 @@ interface MatchmakerHistoryPageProps {
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }): Promise<Metadata> {
 	const { locale } = await params;
-	return pageMetadata(locale, "matchmakerHistory");
+	return pageMetadata(locale, "matchmakerHistory", { alternates: canonicalFor(locale, "/matchmaker/history") });
 }
 
 export default async function MatchmakerHistoryPage({ params }: MatchmakerHistoryPageProps) {
