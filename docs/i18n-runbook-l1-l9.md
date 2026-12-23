@@ -983,6 +983,7 @@ change/<change-id> 分支上，依 /opsx:apply 流程與該 change 的 execution
 | 雙打後發球線（羽球） | doubles long service line |
 | 單打邊線（羽球） | singles sideline |
 
+
 **Kitchen 全稱規則（術語整合裁定，補充既有「首次出現寫全稱」）**：「首次」以**使用者可能直接進入的閱讀單位**計——
 指南首頁與互動體驗各為一頁、測驗為每一題、實力分級說明（`skillLevelsEn`，可經 `/#levels` 錨點直接抵達）為一個單位。
 單位內第一處**內文**寫 `the Kitchen (Non-Volley Zone)`，其餘寫 `the Kitchen`；標題、目錄、按鈕、圖中標示等短標籤不計（可用 `Kitchen`／`Kitchen (NVZ)`）。
