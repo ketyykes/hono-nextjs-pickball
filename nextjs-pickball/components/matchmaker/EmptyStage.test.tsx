@@ -142,6 +142,20 @@ describe("空白球場點名後的焦點", () => {
 		expect(document.activeElement).toBe(input);
 	});
 
+	// 焦點在別處時本來就不搶，所以要在焦點位於 body 時驗證，才測得到「沒有點名過」這個條件
+	it("焦點在文件本身時，不是點名造成的名單變動也不移動焦點", () => {
+		const withPlayer = [makePlayer("甲")];
+		const { rerender, unmount } = render(stageBesideInput([], vi.fn()));
+		rerender(stageBesideInput(withPlayer, vi.fn()));
+		expect(screen.getByRole("button", { name: stageText.createFirstRound })).not.toBeNull();
+		expect(document.activeElement).toBe(document.body);
+		unmount();
+
+		// 已有名單、還沒有回合的人每次開啟對戰頁都是這個情況
+		render(stageBesideInput(withPlayer, vi.fn()));
+		expect(document.activeElement).toBe(document.body);
+	});
+
 	it("點名未套用且焦點已移到其他控制項時不移動焦點", async () => {
 		const user = userEvent.setup();
 		// 雲端名單正在重新載入時，點名不會改變名單
