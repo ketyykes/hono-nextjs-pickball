@@ -1094,3 +1094,13 @@ root `README.md`「正式站上線步驟」第 2 步的驗收 SHALL 更新為列
 - **WHEN** 閱讀 `nextjs-pickball/CLAUDE.md` 的「專案規範提醒」
 - **THEN** 說明字型由套件提供、不用 `next/font/google` 的原因、CSS 變數與後備字型的位置，以及升級套件後要確認的項目
 - **驗收**：tasks.md 指令驗收 C4 紀錄
+
+### Requirement: 使用 asChild 的元件須宣告為 client 元件
+
+`nextjs-pickball/app/` 與 `nextjs-pickball/components/` 內使用 `asChild` 的檔案 SHALL 以 `"use client"` 開頭。server 端的站內 `Link` 被 `asChild` 包住時，頁面在 React 接管時偶爾會整頁落到錯誤頁，偶發的錯誤無法靠執行測試穩定抓到，因此直接限制寫法。
+
+#### Scenario: 檢查所有使用 asChild 的檔案
+
+- **WHEN** 讀取 `app/` 與 `components/` 下所有非測試的 `.tsx` 檔並去掉註解
+- **THEN** 使用 `asChild` 的檔案不少於 15 個，且全部以 `"use client"` 開頭
+- **驗收**：`nextjs-pickball/app/server-as-child.test.ts`，it 名稱「使用 asChild 的檔案都宣告為 client 元件」
