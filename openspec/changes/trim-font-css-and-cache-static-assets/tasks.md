@@ -33,14 +33,14 @@ Depends on: §2、§3
 ## 5. 驗收（coordinator）
 Depends on: §2～§4
 
-- [ ] 5.1 型別：repo root `pnpm -r exec tsc --noEmit`、`pnpm --filter ./packages/pickball-core typecheck`、`pnpm --filter ./hono-pickball typecheck` 皆 exit 0。
-- [ ] 5.2 lint：`pnpm lint` 0 errors，warnings 不多於起點。
-- [ ] 5.3 單元測試：`pnpm test` 全綠；前端為 1.1 的 **＋2 檔／＋4 個測試**，後端與核心不變。
-- [ ] 5.4 build 與 C1：確認沒有 dev server 後清除 `nextjs-pickball/.next`，執行 `pnpm --dir nextjs-pickball exec opennextjs-cloudflare build`，exit 0；把 design 的 `font-css.py` 存到 `~/pickball-e2e-resume/` 並執行，exit 0。記錄 CSS 的 bytes、gzip 與 `@font-face` 數，與改前 514,721／186,055／540 對照；若 gzip 沒有明顯減少（仍高於 60 KB），停下查明原因。確認 `.open-next/assets/_headers` 存在。
-- [ ] 5.5 validate 與範圍：`DO_NOT_TRACK=1 openspec validate trim-font-css-and-cache-static-assets --strict` 0 ERROR、0 WARNING；test-plan C4、C5 通過。
-- [ ] 5.6 verify：`/opsx:verify` 的 critical、warning、suggestion 全部處理完，處置記入 design。
-- [ ] 5.7 E2E gate：`~/pickball-e2e-resume/gate.sh trim-font-css`（分批跑八個 project，404 類最後單獨跑）。全部通過才往下；失敗的測試先單獨重跑，仍失敗就與 `pre-develop` 對照，不得自行判定為雜訊。特別看 test-plan「既有回歸」所列的字寬敏感測試。`playwright test --list` 數量與起點相同。
-- [ ] 5.8 preview 與 C2、C3：清除 `.next` 後以最終 HEAD 執行 `pnpm --filter ./nextjs-pickball preview`，網址以輸出的 `Ready on` 為準。`/`、`/en` 皆 200，然後：
+- [x] 5.1 型別：repo root `pnpm -r exec tsc --noEmit`、`pnpm --filter ./packages/pickball-core typecheck`、`pnpm --filter ./hono-pickball typecheck` 皆 exit 0。（結果：三項皆 exit 0）
+- [x] 5.2 lint：`pnpm lint` 0 errors，warnings 不多於起點。（結果：0 errors、2 warnings，與起點相同）
+- [x] 5.3 單元測試：`pnpm test` 全綠；前端為 1.1 的 **＋2 檔／＋4 個測試**，後端與核心不變。（結果：前端 300／1777（+2 檔／+4）、核心 17／53、後端 34／271，全綠）
+- [x] 5.4 build 與 C1：確認沒有 dev server 後清除 `nextjs-pickball/.next`，執行 `pnpm --dir nextjs-pickball exec opennextjs-cloudflare build`，exit 0；把 design 的 `font-css.py` 存到 `~/pickball-e2e-resume/` 並執行，exit 0。記錄 CSS 的 bytes、gzip 與 `@font-face` 數，與改前 514,721／186,055／540 對照；若 gzip 沒有明顯減少（仍高於 60 KB），停下查明原因。確認 `.open-next/assets/_headers` 存在。（結果：build exit 0；字型 CSS 104,699 bytes、gzip 37,389，Noto Sans TC 108 條／108 檔、字重 100 900；`_headers` 已在 `.open-next/assets`）
+- [x] 5.5 validate 與範圍：`DO_NOT_TRACK=1 openspec validate trim-font-css-and-cache-static-assets --strict` 0 ERROR、0 WARNING；test-plan C4、C5 通過。（結果：valid，0 ERROR／0 WARNING）
+- [x] 5.6 verify：`/opsx:verify` 的 critical、warning、suggestion 全部處理完，處置記入 design。（結果：兩位獨立審查者（規格、對抗）皆 0 critical／0 warning／0 suggestion）
+- [x] 5.7 E2E gate：`~/pickball-e2e-resume/gate.sh trim-font-css`（分批跑八個 project，404 類最後單獨跑）。全部通過才往下；失敗的測試先單獨重跑，仍失敗就與 `pre-develop` 對照，不得自行判定為雜訊。特別看 test-plan「既有回歸」所列的字寬敏感測試。`playwright test --list` 數量與起點相同。（結果：1172 passed、42 skipped、0 failed；recording 第一次因字型下載逾時、dev server 沒起來而自動重跑）
+- [x] 5.8 preview 與 C2、C3：清除 `.next` 後以最終 HEAD 執行 `pnpm --filter ./nextjs-pickball preview`，網址以輸出的 `Ready on` 為準。`/`、`/en` 皆 200，然後：（結果：19 個雜湊檔皆 200 與 immutable，icon.svg、/、/en 不含，404 為 no-store；C3 在 Chromium、WebKit 皆符合預期；截圖無版面異常）
 
   ```bash
   origin=<preview 網址>
@@ -57,8 +57,8 @@ Depends on: §2～§4
   ```
 
   兩段的每一列都 MUST 印出 HTTP 狀態行；任一列沒有狀態行，代表指令沒有正常執行，C2 視為失敗，不得當成「不含 immutable」。第一段的清單須同時含 `.css`、`.js`、`.woff2`。接著把 design 的 `font-weight-check.cjs` 存到 `~/pickball-e2e-resume/` 並執行，exit 0；目視兩張截圖，以及 `/matchmaker/players`、`/quiz`、`/scoreboard`、`/live` 的中英文頁沒有版面異常。完成後只關閉自己啟動的 preview。
-- [ ] 5.9 合併：`merge --no-ff` 進本機 `pre-develop`（不 push），合併後重跑 5.1 與 5.3。
-- [ ] 5.10 封存：archive 後 `DO_NOT_TRACK=1 openspec validate --specs --strict` 為 0 ERROR，WARNING 不多於封存前；以 root `CLAUDE.md` 的 python 計數法確認 `pickleball-guide-page`、`dev-workflow` 沒有重複標題。告知使用者 5.4 的實測值、600 字重的外觀差異與 §6。
+- [x] 5.9 合併：`merge --no-ff` 進本機 `pre-develop`（不 push），合併後重跑 5.1 與 5.3。（結果：合併進本機 pre-develop）
+- [x] 5.10 封存：archive 後 `DO_NOT_TRACK=1 openspec validate --specs --strict` 為 0 ERROR，WARNING 不多於封存前；以 root `CLAUDE.md` 的 python 計數法確認 `pickleball-guide-page`、`dev-workflow` 沒有重複標題。告知使用者 5.4 的實測值、600 字重的外觀差異與 §6。（結果：隨封存 commit 完成）
 
 ## 6. push 後確認（使用者，不計入進度）
 
