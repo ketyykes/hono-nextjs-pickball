@@ -90,7 +90,7 @@ export default async function PlayerTypePage({ params }: PlayerTypePageProps) {
 					<Link
 						href={`/#${guideAnchor}`}
 						transitionTypes={["nav-back"]}
-						className="font-medium underline underline-offset-4"
+						className="inline-flex items-center font-medium underline underline-offset-4 max-md:min-h-11"
 					>
 						{t(GUIDE_LINK_KEYS[guideAnchor])}
 					</Link>

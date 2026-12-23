@@ -40,7 +40,7 @@ export function PlayerTypeActions({ slug, text }: PlayerTypeActionsProps) {
 				size="lg"
 				// 不用 disabled：分享選單開啟期間按鈕會失去焦點。重複點擊由 handleShare 擋下。
 				aria-disabled={isSharing}
-				className="w-full aria-disabled:cursor-default aria-disabled:bg-primary/50"
+				className="w-full max-md:min-h-11 aria-disabled:cursor-default aria-disabled:bg-primary/50"
 				onClick={() => void handleShare()}
 			>
 				{t("share")}
@@ -48,7 +48,7 @@ export function PlayerTypeActions({ slug, text }: PlayerTypeActionsProps) {
 			<p role="status" className="min-h-5 text-sm text-muted-foreground">
 				{message}
 			</p>
-			<Button variant="outline" size="lg" className="w-full" asChild>
+			<Button variant="outline" size="lg" className="w-full max-md:min-h-11" asChild>
 				<Link href="/quiz/type" transitionTypes={["nav-forward"]}>
 					{t("takeQuiz")}
 				</Link>
