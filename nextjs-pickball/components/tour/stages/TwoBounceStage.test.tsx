@@ -22,9 +22,10 @@ function isHidden(text: string): boolean {
 	return screen.getByText(text).classList.contains("invisible");
 }
 
-function opacities(kind: "shot" | "bounce"): string[] {
-	return Array.from(document.querySelectorAll<SVGGElement>(`[data-mark="${kind}"]`)).map(
-		(mark) => mark.style.opacity,
+// motion 對 SVG 元素以 opacity 屬性輸出，不是 style
+function opacities(kind: "shot" | "bounce"): (string | null)[] {
+	return Array.from(document.querySelectorAll(`[data-mark="${kind}"]`)).map((mark) =>
+		mark.getAttribute("opacity"),
 	);
 }
 
