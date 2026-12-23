@@ -12,10 +12,11 @@ import { CLIENT_NAMESPACES } from "@/i18n/client-namespaces";
 import { pickMessages } from "@/i18n/pick-messages";
 import type { Locale } from "@/i18n/routing";
 import { pageMetadata } from "@/i18n/page-metadata";
+import { canonicalFor } from "@/i18n/seo";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }): Promise<Metadata> {
 	const { locale } = await params;
-	return pageMetadata(locale, "tour");
+	return pageMetadata(locale, "tour", { alternates: canonicalFor(locale, "/tour") });
 }
 
 interface TourPageProps {

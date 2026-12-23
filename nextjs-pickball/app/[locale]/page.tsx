@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Separator } from "@/components/ui/separator";
 import { BrandsSection } from "@/components/guide/BrandsSection";
 import { Conclusion } from "@/components/guide/Conclusion";
@@ -21,9 +22,16 @@ import { getMessages, getTranslations, setRequestLocale } from "next-intl/server
 import { CLIENT_NAMESPACES } from "@/i18n/client-namespaces";
 import { pickMessages } from "@/i18n/pick-messages";
 import type { Locale } from "@/i18n/routing";
+import { canonicalFor } from "@/i18n/seo";
 
 interface HomePageProps {
   params: Promise<{ locale: Locale }>;
+}
+
+export async function generateMetadata({ params }: HomePageProps): Promise<Metadata> {
+  const { locale } = await params;
+  // 標題與描述沿用 layout，這裡只補首頁自己的主要網址
+  return { alternates: canonicalFor(locale, "/") };
 }
 
 export default async function HomePage({ params }: HomePageProps) {

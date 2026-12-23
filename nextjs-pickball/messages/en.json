@@ -1,7 +1,8 @@
 {
   "site": {
     "metaTitle": "Pickleball for Beginners: Rules and Paddle Buying Guide",
-    "metaDescription": "A complete beginner's guide to pickleball rules and choosing a paddle"
+    "metaDescription": "A complete beginner's guide to pickleball rules and choosing a paddle",
+    "shareImageAlt": "Pickleball rules, scoreboard, and matchmaker"
   },
   "notFound": {
     "metaTitle": "Page Not Found | Pickleball Guide",
@@ -32,7 +33,7 @@
   },
   "scoreboard": {
     "metaTitle": "Scoreboard | Pickleball Guide",
-    "metaDescription": "Pickleball scorekeeper with traditional (side-out) scoring for singles and doubles",
+    "metaDescription": "Pickleball scoreboard for singles and doubles with side-out or rally scoring. Record matches on your phone with the score shown in the video.",
     "teams": {
       "us": "Us",
       "them": "Them"
@@ -498,6 +499,7 @@
   },
   "matchStage": {
     "metaTitle": "Matchmaker | Pickleball Guide",
+    "metaDescription": "Arrange courts and matches for your pickleball session: generate singles or doubles pairings, record scores, and share a live board after signing in.",
     "page": {
       "title": "Matchmaker",
       "description": "Set up courts, generate matches for this round, and record scores."
@@ -603,6 +605,7 @@
   },
   "players": {
     "metaTitle": "Player Roster | Pickleball Guide",
+    "metaDescription": "Manage the roster for your pickleball session: add players, set ratings, choose who is sitting out, and run a roll call from a sign-up list.",
     "page": {
       "title": "Player Roster",
       "count": "{count, plural, one {# player} other {# players}}",
@@ -696,6 +699,7 @@
   },
   "matchmakerHistory": {
     "metaTitle": "Match History | Pickleball Guide",
+    "metaDescription": "Review completed pickleball matches with scores, results, and rating changes.",
     "page": {
       "title": "Match history",
       "description": "Review completed matches and rating changes."
@@ -725,6 +729,7 @@
   },
   "matchmakerStats": {
     "metaTitle": "Player Stats | Pickleball Guide",
+    "metaDescription": "See matches played, win-loss records, and rating changes for each pickleball player by time period.",
     "page": {
       "title": "Player stats",
       "description": "Players ranked by performance and rating changes in the selected period."
@@ -745,6 +750,7 @@
   },
   "matchmakerData": {
     "metaTitle": "Data Import & Export | Pickleball Guide",
+    "metaDescription": "Back up and restore pickleball Matchmaker data: export JSON or match history CSV, or import a player roster from CSV.",
     "page": {
       "title": "Data import & export",
       "description": "CSV export contains match results and CSV import reads a player roster, so the two do not round-trip. Use JSON for a full restore."
@@ -854,6 +860,7 @@
   },
   "liveBoard": {
     "metaTitle": "Live Board | Pickleball Guide",
+    "metaDescription": "See this round's courts, matches, and scores on your phone. Refreshes every 10 seconds, no sign-in needed.",
     "heading": "Live Board",
     "intro": "This page refreshes every 10 seconds. No sign-in needed.",
     "loading": "Loading the board…",

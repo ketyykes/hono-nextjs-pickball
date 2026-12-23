@@ -1,0 +1,46 @@
+import { describe, it, expect } from "vitest";
+
+import sitemap from "./sitemap";
+
+// 期望網址寫死完整字串：以 SITE_ORIGIN 或 absoluteUrlFor 組合的話，來源寫錯時測試也會跟著錯
+const EXPECTED_URLS = [
+	"https://nextjs-pickball.wedsatcoming.workers.dev/",
+	"https://nextjs-pickball.wedsatcoming.workers.dev/en",
+	"https://nextjs-pickball.wedsatcoming.workers.dev/tour",
+	"https://nextjs-pickball.wedsatcoming.workers.dev/en/tour",
+	"https://nextjs-pickball.wedsatcoming.workers.dev/scoreboard",
+	"https://nextjs-pickball.wedsatcoming.workers.dev/en/scoreboard",
+	"https://nextjs-pickball.wedsatcoming.workers.dev/quiz",
+	"https://nextjs-pickball.wedsatcoming.workers.dev/en/quiz",
+	"https://nextjs-pickball.wedsatcoming.workers.dev/matchmaker",
+	"https://nextjs-pickball.wedsatcoming.workers.dev/en/matchmaker",
+	"https://nextjs-pickball.wedsatcoming.workers.dev/matchmaker/players",
+	"https://nextjs-pickball.wedsatcoming.workers.dev/en/matchmaker/players",
+	"https://nextjs-pickball.wedsatcoming.workers.dev/matchmaker/history",
+	"https://nextjs-pickball.wedsatcoming.workers.dev/en/matchmaker/history",
+	"https://nextjs-pickball.wedsatcoming.workers.dev/matchmaker/stats",
+	"https://nextjs-pickball.wedsatcoming.workers.dev/en/matchmaker/stats",
+	"https://nextjs-pickball.wedsatcoming.workers.dev/matchmaker/data",
+	"https://nextjs-pickball.wedsatcoming.workers.dev/en/matchmaker/data",
+];
+
+describe("網站地圖", () => {
+	it("網站地圖恰為兩語系的公開頁", () => {
+		const entries = sitemap();
+		const urls = entries.map((entry) => entry.url);
+
+		expect([...urls].sort()).toEqual([...EXPECTED_URLS].sort());
+		expect(new Set(urls).size).toBe(18);
+		for (const entry of entries) {
+			expect(Object.keys(entry), entry.url).toEqual(["url"]);
+		}
+	});
+
+	// 只檢查排除規則，公開頁清單日後增加時仍成立
+	it("網站地圖不列出不索引的頁面與內部語系路徑", () => {
+		for (const { url } of sitemap()) {
+			expect(new URL(url).pathname, url).not.toMatch(/\/(login|health|live)$/);
+			expect(url).not.toContain("/zh-TW");
+		}
+	});
+});

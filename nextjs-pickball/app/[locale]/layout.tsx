@@ -4,6 +4,7 @@ import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import { openGraphFor } from "@/i18n/seo";
+import { SITE_ORIGIN } from "@/lib/site-origin";
 import { SiteDocument } from "../site-document";
 
 interface LocaleLayoutProps {
@@ -28,14 +29,20 @@ export async function generateMetadata({
     notFound();
   }
   const t = await getTranslations({ locale, namespace: "site" });
+  const tNavbar = await getTranslations({ locale, namespace: "navbar" });
 
   return {
+    // 只給相對路徑的分享預覽圖用；主要網址不能放在這裡，沒有自行宣告的頁面會繼承它
+    metadataBase: new URL(SITE_ORIGIN),
     title: t("metaTitle"),
     description: t("metaDescription"),
     icons: {
       icon: "/icon.svg",
     },
-    openGraph: openGraphFor(locale),
+    openGraph: openGraphFor(locale, {
+      siteName: tNavbar("brand"),
+      imageAlt: t("shareImageAlt"),
+    }),
   };
 }
 

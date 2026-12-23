@@ -26,7 +26,7 @@ type PageNamespace =
 export async function pageMetadata(
 	locale: Locale,
 	namespace: PageNamespace,
-	extra: Pick<Metadata, "robots"> = {},
+	extra: Pick<Metadata, "robots" | "alternates"> = {},
 ): Promise<Metadata> {
 	const t = await getTranslations({ locale, namespace });
 	const metadata: Metadata = { title: t("metaTitle"), ...extra };

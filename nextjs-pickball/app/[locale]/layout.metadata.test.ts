@@ -3,6 +3,7 @@ import { describe, it, expect, vi } from "vitest";
 
 import { openGraphFor } from "@/i18n/seo";
 import type { Locale } from "@/i18n/routing";
+import { SITE_ORIGIN } from "@/lib/site-origin";
 import messagesZh from "@/messages/zh-TW.json";
 import messagesEn from "@/messages/en.json";
 
@@ -12,6 +13,7 @@ vi.mock("../site-document", () => ({
 }));
 
 import { generateMetadata } from "./layout";
+import { generateMetadata as generateHomeMetadata } from "./page";
 import { generateMetadata as generateLoginMetadata } from "./login/page";
 import { generateMetadata as generateScoreboardMetadata } from "./scoreboard/page";
 import { generateMetadata as generateTourMetadata } from "./tour/page";
@@ -28,6 +30,7 @@ import { generateMetadata as generateLiveBoardMetadata } from "./live/page";
 type PageGenerateMetadata = (props: { params: Promise<{ locale: Locale }> }) => Promise<Metadata>;
 
 const PAGE_GENERATORS: ReadonlyArray<readonly [string, PageGenerateMetadata]> = [
+	["home", generateHomeMetadata],
 	["login", generateLoginMetadata],
 	["scoreboard", generateScoreboardMetadata],
 	["tour", generateTourMetadata],
@@ -52,13 +55,29 @@ describe("全站預設 metadata", () => {
 			"zh-TW": messagesZh.site,
 			en: messagesEn.site,
 		} as const;
+		const expectedSiteName = {
+			"zh-TW": messagesZh.navbar.brand,
+			en: messagesEn.navbar.brand,
+		} as const;
 		for (const locale of ["zh-TW", "en"] as const) {
 			const metadata = await generateMetadata(paramsFor(locale));
 			expect("robots" in metadata, locale).toBe(false);
-			expect(metadata.openGraph, locale).toEqual(openGraphFor(locale));
+			expect(metadata.openGraph, locale).toEqual(
+				openGraphFor(locale, {
+					siteName: expectedSiteName[locale],
+					imageAlt: expectedSite[locale].shareImageAlt,
+				}),
+			);
 			expect(metadata.title, locale).toBe(expectedSite[locale].metaTitle);
 			expect(metadata.description, locale).toBe(expectedSite[locale].metaDescription);
 			expect(metadata.icons, locale).toEqual({ icon: "/icon.svg" });
+		}
+	});
+
+	it("全站預設 metadata 以正式站網址為基準網址", async () => {
+		for (const locale of ["zh-TW", "en"] as const) {
+			const metadata = await generateMetadata(paramsFor(locale));
+			expect(metadata.metadataBase?.toString(), locale).toBe(`${SITE_ORIGIN}/`);
 		}
 	});
 
