@@ -58,7 +58,8 @@ async function openScheme(browser: Browser, colorScheme: ColorScheme): Promise<P
 interface FocusStyle {
 	outlineStyle: string;
 	outlineWidth: number;
-	outlineColor: Rgba;
+	/** 外框顏色；過場還沒結束時為 null。 */
+	outlineColor: Rgba | null;
 	/** 擴散 3px 的光環；沒有或過場還沒結束時為 null。 */
 	ringColor: Rgba | null;
 }
@@ -92,7 +93,7 @@ async function readFocusStyle(target: Locator): Promise<FocusStyle> {
 		return {
 			outlineStyle: style.outlineStyle,
 			outlineWidth: Number.parseFloat(style.outlineWidth),
-			outlineColor: toRgba(style.outlineColor),
+			outlineColor: isAnimating ? null : toRgba(style.outlineColor),
 			ringColor: ring && !isAnimating ? toRgba(ring[1]) : null,
 		};
 	});
@@ -115,10 +116,13 @@ function expectClear(color: Rgba, background: string): void {
 /** 沒有自訂焦點樣式的連結：2px 實線外框。 */
 async function expectOutline(page: Page, target: Locator, background: string): Promise<void> {
 	await focusByKeyboard(page, target);
+	// transition-colors 也包含 outline-color，要等過場播完才讀得到最後的顏色
+	await expect.poll(async () => (await readFocusStyle(target)).outlineColor).not.toBeNull();
 	const style = await readFocusStyle(target);
 	expect(style.outlineStyle).toBe("solid");
 	// 非整數像素比的裝置會把外框寬度貼齊實體像素，讀回值可能略小於 2
 	expect(Math.abs(style.outlineWidth - 2)).toBeLessThan(0.5);
+	if (style.outlineColor === null) throw new Error("outline color is still animating");
 	expectClear(style.outlineColor, background);
 }
 
