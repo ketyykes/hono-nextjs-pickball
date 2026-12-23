@@ -1,0 +1,81 @@
+# Tasks: add-daily-quiz-challenge
+
+> **標註**：真紅燈＝寫入當下執行必定失敗；「整檔載入失敗」＝模組不存在，vitest 顯示 1 個 failed suite、0 個 it；regression guard＝加入即綠，照實記錄，不偽造紅燈。
+> **commit**：每個 task 一個 commit，RED `test:`、GREEN `feat:`、REFACTOR `refactor:`（沒有壞味道就註記 skipped，不 commit）、文件 `docs:`、紀錄 `chore:`；繁體中文、不加任何 footer；只 `git add` 自己改的檔案。
+> **RED 與其 GREEN 在同一次派工內連續完成**：RED commit 有型別錯誤，主 repo 的 Stop hook 會擋。其餘 commit 都必須 `pnpm -r exec tsc --noEmit` exit 0。
+> **單檔測試**：`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball test --run <path>`（`--run` 前不加 `--`；含 `[locale]` 的路徑加引號）。
+> **重負載**：全套單元測試、全套 lint、build（含 preview 的 build）一律先取得 `/tmp/heavy-lock.sh`，再經 `heavy.py` 執行，成功或失敗都要 release；指令見 environment.md。`gate.sh` 自行管理鎖，執行前不得先持有。
+> **實作期間不執行 E2E、不啟動 dev server**，只允許 `playwright test --list`。
+> **範圍**：只動 proposal Impact 所列檔案。可修改的既有測試只有 design「授權修改的既有測試」所列；其他既有測試轉紅時停下回報。
+> 以下路徑除另註明外皆在 `nextjs-pickball/` 下。
+
+## 1. 起點確認（coordinator）
+
+- [x] 1.1 驗收（指令）：前面五個 change 都已合併進 `pre-develop` 並封存；確認分支為 `change/add-daily-quiz-challenge`、工作樹乾淨；依檔頭「重負載」跑前端全套單元測試與全套 lint，另跑 `pnpm -r exec tsc --noEmit`、`playwright test --list`、`openspec validate --specs --strict`；數字與起點 SHA 填入 environment.md「Verification」（結果：見 environment.md；疊在前一個 change 之上）
+- [ ] 1.2 重新比對主 spec 現文與程式碼：
+  - `i18n`「英文版各路由不含中日韓字元」與主 spec 現文逐字比對，差異只能是路由清單多出「每日規則挑戰」；不同時以主 spec 現文為底重寫
+  - 確認 `i18n` 主 spec「公開頁宣告自己語系的主要網址」「提供網站地圖與 robots」沒有寫死頁數或逐一列舉公開頁（封存時的數量附註除外），加入 `/quiz/daily` 後仍成立；不成立時補 MODIFIED 再開工
+  - 確認 `tests/e2e/i18n/seo.spec.ts` 沒有檢查 `<loc>` 數量；有的話先補進 design 授權清單
+  - 核對 `lib/share/share-text.ts` 的 `shareText`、`browserShareDeps`，`i18n/seo.ts` 的 `PUBLIC_PATHS`、`canonicalFor`，`pageMetadata` 的 `extra`，以及 `QuizShell`、`ResultScreen` 的現況與 design 相符；不符時先改 design 再開工
+  - 確認 `data/quiz/questions.ts` 仍為 25 題
+
+## 2. 編號與出題（A 組）
+Depends on: §1
+
+- [ ] 2.1 REFACTOR（先整理再加功能）：依 design D2 把洗牌函式搬到 `lib/quiz/shuffle.ts` 並加上亂數來源參數，`hooks/useQuiz.ts` 改為匯入。驗收：`hooks/`、`components/quiz` 的既有測試不改即綠；tsc exit 0。commit `refactor:`
+- [ ] 2.2 RED（真紅燈）：新增 `lib/quiz/daily/challenge.test.ts`，4 個 it：「挑戰編號依台北時間午夜換日」「同一編號的題目與選項順序固定」「五天輪完題庫且不重複，下一輪順序不同」「中英題庫同一天的題目與選項順序相同」。**預期整檔載入失敗**
+- [ ] 2.3 GREEN：依 design D1、D2 新增 `lib/quiz/daily/challenge.ts`。驗收：4 passed；期望值與 test-plan 不符時檢查實作，不改期望值；tsc exit 0；ESLint 0 errors
+- [ ] 2.4 REFACTOR：檢查命名與註解是否說明種子錯開與不可改的原因
+
+## 3. 紀錄與儲存（B 組）
+Depends on: §2
+
+- [ ] 3.1 RED（真紅燈）：新增 `lib/quiz/daily/record.test.ts`（5 個 it：「前一天也完成時連續天數加一並更新最佳紀錄」「中斷一天後從 1 起算且保留最佳紀錄」「同一天的第二次結果不改寫紀錄」「較舊的挑戰不覆蓋較新的紀錄，晚於今天的紀錄除外」「今天與昨天都沒完成時目前連續天數為 0」）與 `storage.test.ts`（3 個 it：「儲存後可讀回相同紀錄，沒有資料時為空紀錄」「資料損壞或格式不符時視為沒有紀錄」「localStorage 不可用時讀取回空紀錄且寫入不丟錯」）。**預期兩檔皆整檔載入失敗**
+- [ ] 3.2 GREEN：依 design D5 新增 `record.ts`、`storage.ts`。驗收：5＋3 passed；tsc exit 0；ESLint 0 errors
+- [ ] 3.3 REFACTOR：檢查型別守衛是否與 `lib/live-board/share-cache.ts` 的寫法一致
+
+## 4. 出題函式與成績摘要（C 組）
+Depends on: §3
+
+- [ ] 4.1 RED（真紅燈）：新增 `hooks/useQuiz.custom-questions.test.ts`，1 個 it：「提供出題函式時以其題組出題，重新開始時再次使用」。**預期 1 failed／0 passed**，原因為仍隨機抽題
+- [ ] 4.2 GREEN：依 design D3 修改 `hooks/useQuiz.ts`（第二個參數、`choices`、匯出 `collectWrongAnswers`）。驗收：4.1 為 1 passed；`hooks/useQuiz*.test.ts` 不改即綠；tsc exit 0
+- [ ] 4.3 RED（真紅燈）：新增 `components/quiz/DailyResultSummary.test.tsx`，4 個 it：「支援系統分享時送出編號、分數、連續天數、方格與網址」「不支援系統分享時複製成績並提示已複製」「取消分享時不提示，無法複製時提示手動複製」「英文語系下成績與分享內容為英文且單複數正確」。**預期整檔載入失敗**
+- [ ] 4.4 GREEN：兩個翻譯檔加入 design「使用者可見文案」的 15 個 `quiz.daily` key；依 D7 新增 `components/quiz/DailyResultSummary.tsx`。驗收：4 passed；`messages`、`i18n`、`app/emojiFree.test.ts` 全綠；tsc exit 0；ESLint 0 errors
+- [ ] 4.5 REFACTOR：檢查顯示內容與實際分享內容是否出自同一個值
+
+## 5. 每日挑戰元件（C 組）
+Depends on: §4
+
+- [ ] 5.1 RED（真紅燈）：新增 `components/quiz/DailyChallenge.test.tsx`，6 個 it：「選完第 5 題即保存當天結果，結果頁不提供重新作答」「當天已完成時直接顯示成績與錯題回顧，不再出題」「作答中跨過午夜仍記為開始時的那一天」「另一個分頁已完成較新的挑戰時不覆蓋紀錄」「無法保存時仍可完成作答並看到成績」「開始前顯示挑戰編號與目前連續天數」。**預期整檔載入失敗**
+- [ ] 5.2 GREEN：依 design D4、D5 修改 `QuizShell.tsx`、`ResultScreen.tsx`，新增 `DailyChallenge.tsx`。驗收：6 passed；`components/quiz` 全綠，既有 `QuizShell*.test.tsx`、`ResultScreen*.test.tsx` 不改即綠；tsc exit 0；ESLint 0 errors
+- [ ] 5.3 REFACTOR：檢查 `QuizShell` 內 `challenge` 的判斷是否集中、`DailyChallenge` 的兩條路徑是否共用摘要
+
+## 6. 頁面與入口（D 組）
+Depends on: §5
+
+- [ ] 6.1 RED（真紅燈）：新增 `app/[locale]/quiz/daily/page.test.tsx`（2 個 it：「每日挑戰頁以 main 包住標題、換題說明與紀錄保存說明」「每日挑戰頁的標題與描述依語系產生且開放索引」）；`canonical.test.ts` 的 `PUBLIC_CASES` 與 `app/sitemap.test.ts` 的期望網址加入新路由。**預期 `page.test.tsx`、`canonical.test.ts` 整檔載入失敗；`sitemap.test.ts` 1 failed／1 passed**
+- [ ] 6.2 GREEN：依 design D6 新增 `page.tsx`、`DailyQuizClient.tsx`，修改 `i18n/page-metadata.ts`、`i18n/seo.ts`；`layout.metadata.test.ts` 的 `PAGE_GENERATORS` 加一筆（regression guard）。驗收：6.1 三檔全綠（2＋3＋2）；`app/`、`i18n` 目錄全綠；tsc exit 0；ESLint 0 errors
+- [ ] 6.3 RED（真紅燈）：新增 `app/[locale]/quiz/daily-entry.test.tsx`，1 個 it：「測驗頁在標題說明之後提供前往每日挑戰的連結」。**預期 1 failed／0 passed**，原因為找不到連結
+- [ ] 6.4 GREEN：依 design D6 在 `app/[locale]/quiz/page.tsx` 加連結。驗收：1 passed；`app/[locale]/quiz/page.test.tsx` 不改即綠；tsc exit 0
+- [ ] 6.5 REFACTOR：檢查兩個 client wrapper 的載入中畫面是否一致；只有少量重複就保留
+
+## 7. 守門、E2E 與文件（E 組）
+Depends on: §6
+
+- [ ] 7.1 regression guard：`components/quiz/question-bank-imports.test.ts` 的 `inspectedFiles()` 加入 `app/[locale]/quiz/daily/DailyQuizClient.tsx` 與 `lib/quiz/`，並斷言受檢檔案含 design 所列兩檔。預期加入即綠
+- [ ] 7.2 E2E 驗收（合併前 gate）：新增 `tests/e2e/specs/daily-quiz.spec.ts`（「完成每日挑戰後重新整理仍顯示當天成績，隔天為新題目並累積連續天數」）與 `tests/e2e/i18n/daily-quiz.spec.ts`（「英文每日挑戰的作答與結果皆為英文且手機寬度不溢出」），內容依 test-plan「E2E 內容」；`no-cjk.spec.ts` 的 `ROUTES` 加一筆；`seo.spec.ts` 不改。不執行；驗收：`--list` 比 1.1 多 7 個 test、2 個檔；tsc exit 0；ESLint 0 errors
+- [ ] 7.3 文件：依 design D8 修改 `CLAUDE.md`。commit `docs:`
+
+## 8. 驗收（coordinator）
+Depends on: §7
+
+- [ ] 8.1 驗收（指令）：`pnpm -r exec tsc --noEmit` exit 0；全套 lint（重負載）的 errors 與 warnings 不多於 1.1
+- [ ] 8.2 驗收（指令）：前端全套單元測試（重負載）全綠，比 1.1 多 8 個檔、26 個 it；後端與核心未改動，不重跑
+- [ ] 8.3 驗收（指令）：`git diff pre-develop --stat` 恰為 proposal Impact 的檔案與本 change 文件；修改的既有測試恰為 design 所列 5 檔；delta 新增的測試名稱以 `git grep -cF` 各在對應檔案恰一次
+- [ ] 8.4 驗收（指令）：確認 :3005／:8787 無 listener、清 `.next` 後 `pnpm --filter ./nextjs-pickball build`（重負載）exit 0，`/[locale]/quiz` 與 `/[locale]/quiz/daily` 皆為 ●，兩語系都預產
+- [ ] 8.5 驗收（指令）：`DO_NOT_TRACK=1 openspec validate add-daily-quiz-challenge --strict` 0 ERROR、0 WARNING
+- [ ] 8.6 Final Code Review 與 `/opsx:verify`：critical、warning、suggestion 全部處理或在 design 記錄不處理的理由
+- [ ] 8.7 E2E gate：coordinator 執行 `~/pickball-e2e-resume/gate.sh add-daily-quiz-challenge` 分批跑全部 project（腳本自行管理雙鎖）；`daily-quiz.spec.ts` 在五個瀏覽器皆通過，既有 `quiz*.spec.ts` 通過。失敗先判斷是否為產品錯誤，疑似負載者單獨重跑並記錄
+- [ ] 8.8 preview：清 `.next` 後依 environment.md 先 build（重負載）、釋放鎖再啟動 preview server，`/`、`/en`、`/quiz`、`/quiz/daily`、`/en/quiz/daily`、`/sitemap.xml` 皆 200，網站地圖有 20 個 `<loc>`；目視 375 寬的作答畫面、結果頁與當天再次進入的畫面（中英）；結束後停止自己啟動的程序並清 `.next`
+- [ ] 8.9 合併：以 `--no-ff` 合併進 `pre-develop`，不 push
+- [ ] 8.10 封存：`openspec archive add-daily-quiz-challenge`；`openspec validate --specs --strict` 的 ERROR 與 WARNING 不多於 1.1；`daily-quiz`、`quiz`、`i18n` 主 spec 以 root `CLAUDE.md` 的 python 計數法回報「無重複」；design「新增翻譯用語」四列追加到 `docs/i18n-runbook-l1-l9.md`「術語表」
