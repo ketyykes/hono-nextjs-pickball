@@ -184,6 +184,7 @@ matchmaker 的儲存依登入態分流（引擎的分配、評分等純邏輯仍
   - `app/[locale]/layout.tsx` 的 `dynamicParams = false` 依賴此設定：拿掉它，OpenNext 下所有預產頁都會 404
   - 只有 `pnpm preview`（workerd）驗得到；dev server 與 E2E 抓不到這類問題
   - push 後必查：CF Dashboard 上 `nextjs-pickball` 的 deploy log 須出現「Populating Workers static assets...」，且正式站 `/`、`/en` 皆回 200（沒填入快取時所有預產頁會 404）
+- `public/_headers` — 只對 `/_next/static/*` 設 `Cache-Control: public,max-age=31536000,immutable`（預設為每次重新驗證；`next.config.ts` 的 `headers` 不會套用到靜態資源）。`public/` 其他檔案檔名不帶雜湊，**不得**納入。dev server 與 E2E 驗不到，以 `pnpm preview` 確認：`curl -s -o /dev/null -D - <preview 網址>/_next/static/<檔名>` 的 `Cache-Control` 含 `immutable`，`/icon.svg` 不含
 - `wrangler.jsonc` — `main` 指向 `.open-next/worker.js`，宣告 service binding `HONO_API → hono-pickball`
 - `cloudflare-env.d.ts` — `cf-typegen` 產物（`CloudflareEnv` 介面）；改 `wrangler.jsonc` 後 root hook 會自動重跑，不必手動
 - `types/cloudflare-fetcher.d.ts` — 最小 `Fetcher` 宣告；`cf-typegen` 以 `--include-runtime=false` 產生，因 workers runtime 型別會與 DOM lib 衝突（HTMLRewriter 的 `Element` 會污染全域）
@@ -195,5 +196,5 @@ matchmaker 的儲存依登入態分流（引擎的分配、評分等純邏輯仍
 - 所有註解與說明使用繁體中文（台灣用語）；程式碼命名使用英文
 - TypeScript `strict`、`verbatimModuleSyntax` 皆開啟——匯入純型別時需使用 `import type`
 - 使用 window / IntersectionObserver / useState 的元件務必標 `"use client"`；純靜態內容可留在 server component
-- 新增字型時於 `app/fonts.ts` 透過 `next/font/google` 載入，並在 `app/globals.css` 的 `@theme inline` 註冊對應 `--font-*` 變數才能被 Tailwind `font-*` utility class 取用
+- 新增字型時於 `app/fonts.ts` 透過 `next/font/google` 載入，並在 `app/globals.css` 的 `@theme inline` 註冊對應 `--font-*` 變數才能被 Tailwind `font-*` utility class 取用；有可變字重的中文字型用 `weight: "variable"`，不要列出多個固定字重（同一批字型檔會被重複宣告，字型 CSS 變大數倍）
 - 減少動態：伺服器輸出就要生效的進場動畫，用 `motion-reduce:transform-none!`／`motion-reduce:opacity-100!` 覆寫 motion 的行內樣式，不要只靠 `useReducedMotion` 切換 `initial`——`initial` 只在掛載時讀取一次，而該 hook 在 hydration 的第一次 render 固定為 `false`，整頁載入時內容會停在透明的起點（`Section` 曾因此讓減少動態的訪客看不到指南段落，它保留的 hook 只用來省去 client 端掛載時的動畫）；CSS 動畫的降級寫在 `app/globals.css` 的減少動態區塊

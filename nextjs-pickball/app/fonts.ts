@@ -4,9 +4,11 @@ import { Noto_Sans_TC, Bebas_Neue, Outfit } from "next/font/google";
 // 讓一般頁面的文件外殼與 global-not-found 共用同一組字型。
 
 // 主文本字型：繁體中文（需啟用 latin subset 作為 fallback）
+// 用可變字重而不列出固定字重：Google 對每個字重都回傳同一批字型檔，
+// 列出 5 個字重只會讓每個檔案重複宣告 5 次 @font-face
 export const notoSansTc = Noto_Sans_TC({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "700", "900"],
+  weight: "variable",
   variable: "--font-noto-sans-tc",
   display: "swap",
 });
