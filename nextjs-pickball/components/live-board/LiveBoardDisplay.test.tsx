@@ -40,24 +40,41 @@ const BOARD = board(["王小明", "林小華", "陳阿美", "張阿強", "李大
 const EN_BOARD = board(["Amy", "Ben", "Cara", "Dan", "Eve", "Finn", "Gina", null, "Hugo", "Iris"]);
 const NO_ROUND: LiveBoard = { ...EN_BOARD, round: null, nextUp: [{ players: [0, 1], outlook: "unknown" }] };
 
-/** happy-dom 沒有全螢幕，以替身模擬；supported 為 false 時連方法都沒有。 */
-function stubFullscreen(behaviour: "supported" | "rejected" | "unsupported") {
+/**
+ * happy-dom 沒有全螢幕，以替身模擬。unsupported 連方法都沒有；no-promise 是舊瀏覽器，方法不回傳 Promise；
+ * deferred 由測試以 settleRequest、settleExit 決定轉場何時完成。
+ */
+function stubFullscreen(behaviour: "supported" | "rejected" | "unsupported" | "no-promise" | "deferred") {
 	let current: Element | null = null;
 	const change = (next: Element | null) => {
 		current = next;
 		document.dispatchEvent(new Event("fullscreenchange"));
 	};
-	const request = vi.fn(async () => {
-		if (behaviour === "rejected") throw new TypeError("denied");
-		change(document.documentElement);
+	const pendingRequests: (() => void)[] = [];
+	const pendingExits: (() => void)[] = [];
+	const transition = (next: Element | null, pending: (() => void)[]) =>
+		new Promise<void>((resolve) => {
+			const finish = () => {
+				change(next);
+				resolve();
+			};
+			if (behaviour === "deferred") pending.push(finish);
+			else finish();
+		});
+	const request = vi.fn(() => {
+		if (behaviour === "rejected") return Promise.reject(new TypeError("denied"));
+		if (behaviour === "no-promise") return undefined;
+		return transition(document.documentElement, pendingRequests);
 	});
-	const exit = vi.fn(async () => change(null));
+	const exit = vi.fn(() => transition(null, pendingExits));
+	const settleRequest = () => act(async () => pendingRequests.shift()!());
+	const settleExit = () => act(async () => pendingExits.shift()!());
 	Object.defineProperty(document, "fullscreenElement", { configurable: true, get: () => current });
 	if (behaviour !== "unsupported") {
 		Object.defineProperty(document.documentElement, "requestFullscreen", { configurable: true, value: request });
 		Object.defineProperty(document, "exitFullscreen", { configurable: true, value: exit });
 	}
-	return { request, exit, change, isFullscreen: () => current !== null };
+	return { request, exit, change, settleRequest, settleExit, pendingExits, isFullscreen: () => current !== null };
 }
 
 function removeFullscreenStub(): void {
@@ -84,7 +101,8 @@ function drawnMatrix(svg: Element): boolean[][] {
 
 describe("看板的大螢幕模式", () => {
 	beforeEach(() => {
-		window.location.hash = TOKEN_HASH;
+		// 社群 App 開啟連結時會加上查詢字串
+		window.history.replaceState(null, "", `/live?fbclid=click-id${TOKEN_HASH}`);
 		holdScreenWakeLock.mockReset().mockReturnValue(() => {});
 	});
 
@@ -93,7 +111,7 @@ describe("看板的大螢幕模式", () => {
 		removeFullscreenStub();
 		resetTestLocale();
 		localStorage.clear();
-		window.location.hash = "";
+		window.history.replaceState(null, "", "/");
 	});
 
 	it("大螢幕模式列出各場地、休息與優先上場的人，並附目前網址的 QR code", async () => {
@@ -143,13 +161,13 @@ describe("看板的大螢幕模式", () => {
 		expect(dialog.textContent).not.toContain("（你）");
 
 		const qr = within(dialog).getByRole("img", { name: t.display.qrLabel });
-		expect(window.location.href).toContain(TOKEN_HASH);
-		expect(drawnMatrix(qr)).toEqual(qrMatrix(window.location.href));
+		expect(window.location.search).not.toBe("");
+		expect(drawnMatrix(qr)).toEqual(qrMatrix(`${window.location.origin}/live${TOKEN_HASH}`));
 		expect(within(dialog).getByText(t.display.qrNote)).not.toBeNull();
 	});
 
 	it("進入時切換全螢幕並保持常亮，任一方式離開都一併結束，不支援時只換版面", async () => {
-		for (const behaviour of ["supported", "rejected", "unsupported"] as const) {
+		for (const behaviour of ["supported", "rejected", "unsupported", "no-promise"] as const) {
 			const fullscreen = stubFullscreen(behaviour);
 			const release = vi.fn();
 			holdScreenWakeLock.mockReset().mockReturnValue(release);
@@ -171,7 +189,15 @@ describe("看板的大螢幕模式", () => {
 			expect(fullscreen.exit, behaviour).toHaveBeenCalledTimes(behaviour === "supported" ? 1 : 0);
 			expect(fullscreen.isFullscreen(), behaviour).toBe(false);
 
-			if (behaviour === "supported") {
+			// 不是全螢幕時按 Esc 由對話框處理
+			if (behaviour !== "supported") {
+				await open();
+				await act(async () => {
+					fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" });
+				});
+				await waitFor(() => expect(screen.queryByRole("dialog"), behaviour).toBeNull());
+				expect(release, behaviour).toHaveBeenCalledTimes(2);
+			} else {
 				// 全螢幕時按 Esc，瀏覽器自己離開全螢幕，網頁只收到 fullscreenchange
 				await open();
 				await act(async () => fullscreen.change(null));
@@ -183,8 +209,72 @@ describe("看板的大螢幕模式", () => {
 		}
 	});
 
+	it("全螢幕還沒完成就離開或看板失效，完成後立即離開全螢幕", async () => {
+		for (const leave of ["close", "unavailable"] as const) {
+			const fullscreen = stubFullscreen("deferred");
+			const { rerender } = render(<LiveBoardView state={{ status: "ready", board: BOARD, updatedAt: UPDATED_AT }} />);
+			const dialog = await open();
+			expect(fullscreen.isFullscreen(), leave).toBe(false);
+
+			await act(async () => {
+				if (leave === "close") fireEvent.click(within(dialog).getByRole("button", { name: t.display.close }));
+				else rerender(<LiveBoardView state={{ status: "unavailable" }} />);
+			});
+			await waitFor(() => expect(screen.queryByRole("dialog"), leave).toBeNull());
+
+			await fullscreen.settleRequest();
+			expect(fullscreen.pendingExits, leave).toHaveLength(1);
+			await fullscreen.settleExit();
+			expect(fullscreen.isFullscreen(), leave).toBe(false);
+			cleanup();
+			removeFullscreenStub();
+		}
+	});
+
+	it("上一次離開全螢幕的通知晚到時，不會關掉重新開啟的大螢幕模式", async () => {
+		const fullscreen = stubFullscreen("deferred");
+		render(<LiveBoardView state={{ status: "ready", board: BOARD, updatedAt: UPDATED_AT }} />);
+		const dialog = await open();
+		await fullscreen.settleRequest();
+		await act(async () => {
+			fireEvent.click(within(dialog).getByRole("button", { name: t.display.close }));
+		});
+		await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+
+		await open();
+		await fullscreen.settleExit();
+		expect(screen.queryByRole("dialog")).not.toBeNull();
+		await fullscreen.settleRequest();
+		expect(fullscreen.isFullscreen()).toBe(true);
+
+		// 這一次進入之後的離開照常生效
+		await act(async () => fullscreen.change(null));
+		await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+	});
+
+	it("沒有整層都排得進的人時，改列可能上場的人", async () => {
+		const withTiers = (nextUp: LiveBoard["nextUp"]): LiveBoard => ({ ...BOARD, nextUp });
+		const partialFirst = withTiers([
+			{ players: [9, 0], outlook: "partial" },
+			{ players: [1, 2], outlook: "rest" },
+		]);
+		render(<LiveBoardView state={{ status: "ready", board: partialFirst, updatedAt: UPDATED_AT }} />);
+		const dialog = await open();
+		const region = within(dialog).getByRole("region", { name: t.display.nextUpPartial });
+		expect(within(region).getAllByRole("listitem").map((item) => item.textContent)).toEqual(["蔡杉杉", "王小明"]);
+		expect(within(dialog).queryByRole("region", { name: t.display.nextUp })).toBeNull();
+		cleanup();
+
+		const unknown = withTiers([{ players: [0, 1], outlook: "unknown" }]);
+		render(<LiveBoardView state={{ status: "ready", board: unknown, updatedAt: UPDATED_AT }} />);
+		const names = within(await open()).getAllByRole("region").map((item) => item.querySelector("h3")?.textContent);
+		expect(names).toEqual(["第 1 場地", "第 2 場地", t.restingTitle]);
+	});
+
 	it("讀取失敗時保留內容並提示，連結失效時離開大螢幕模式", async () => {
 		const fullscreen = stubFullscreen("supported");
+		const release = vi.fn();
+		holdScreenWakeLock.mockReturnValue(release);
 		const { rerender } = render(<LiveBoardView state={{ status: "ready", board: BOARD, updatedAt: UPDATED_AT }} />);
 		const dialog = await open();
 		expect(within(dialog).queryByText(t.retrying)).toBeNull();
@@ -199,6 +289,7 @@ describe("看板的大螢幕模式", () => {
 		expect(screen.queryByText("王小明")).toBeNull();
 		expect(screen.getByRole("heading", { level: 1, name: t.unavailableTitle })).not.toBeNull();
 		expect(fullscreen.isFullscreen()).toBe(false);
+		expect(release).toHaveBeenCalledTimes(1);
 	});
 
 	it("尚未產生本輪時仍有 QR code，英文版不含中日韓字元", async () => {
