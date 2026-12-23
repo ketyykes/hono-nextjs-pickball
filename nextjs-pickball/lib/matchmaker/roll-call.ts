@@ -419,3 +419,19 @@ export function rollCallChanges(
 
 	return { updates, additions };
 }
+
+/** 名單 store 中點名會用到的兩個操作。 */
+export interface RollCallTarget {
+	readonly updatePlayer: (id: string, patch: UpdatePlayerPatch) => void;
+	readonly addPlayer: (input: AddPlayerInput) => void;
+}
+
+/**
+ * 把點名的變更套用到名單。先套用全部狀態變更再新增：新名字的休息次數取新增當下出場中者的最小值，
+ * 要等恢復出場與暫停都落定後算，才與預覽時的基準一致。
+ * 呼叫端須在同一個事件處理內呼叫：本機只寫入一次，雲端每筆各走一個佇列。
+ */
+export function applyRollCallChanges({ updates, additions }: RollCallChanges, target: RollCallTarget): void {
+	for (const { id, patch } of updates) target.updatePlayer(id, patch);
+	for (const input of additions) target.addPlayer(input);
+}
