@@ -224,10 +224,17 @@ export function PageQrCode({ url, label }: PageQrCodeProps) {
     columns: 2;
     margin-top: 0.75rem;
     font-size: 0.75rem;
-    line-height: 1.45;
+    /* 行高與間距以英文版在 Letter 也印成一頁為準；Letter 比 A4 矮約 18mm */
+    line-height: 1.35;
   }
   [data-print="cheatsheet-columns"] > section {
-    margin-bottom: 0.75rem;
+    margin-bottom: 0.5rem;
+  }
+  [data-print="cheatsheet-columns"] :is(ul, dl) {
+    margin-top: 0.25rem;
+  }
+  [data-print="cheatsheet-columns"] :is(li, dl > div) {
+    margin-block: 0.125rem;
   }
   [data-print="cheatsheet-columns"] h2 {
     font-size: 0.875rem;
@@ -272,6 +279,7 @@ export function PageQrCode({ url, label }: PageQrCodeProps) {
 ### D6：審查處置
 
 - **英文版印成兩張**：QR code 移到標題右側，列印時區塊標題縮為 14px。
+- **英文版在 Letter 仍印成兩張**（E2E 前實測發現）：縮小行高與條列間距，字級不變；中英 × A4／Letter 皆為一頁。同時修正 E2E：把媒體指定為 `screen` 後 `page.pdf()` 會改用螢幕樣式，須還原為 `null`。
 - **四處容易誤讀**：落地發球的「上面三項限制」會被讀成上面三個條列，改為寫明免除哪些、保留哪些；補上 0-0-2 的原因；「球打到身體」改為「自己被球打到」；「換邊」改為「換對方發球」。
 - **測試守不住內容**：逐區塊比對條列與術語、連結的列印隱藏與列印容器；列印按鈕補上實際使用的 `window.print` 路徑。
 - **建議事項**：雙打輪轉與單打左右側移到「發球」（指南中也在該段）；制度名稱附英文，與指南對得起來；「截擊」第一次出現時解釋；補「擊球瞬間」與「自然落下」；註明細節以規則書為準；術語表已有「發球得分制」，不重複新增；樣式總說明與 E2E 網址比對一併修正。

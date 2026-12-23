@@ -41,7 +41,8 @@ test("中英文速查表以 A4 與 Letter 都印成一頁", async ({ page }) => 
 		await expect(page.locator('[data-print="cheatsheet-source"]').first()).toBeVisible();
 		await expect(page.locator("body > header")).toBeHidden();
 		await expect(page.getByRole("button", { name: text.print, exact: true })).toBeHidden();
-		await page.emulateMedia({ media: "screen" });
+		// 還原成 null 而不是 screen：指定 screen 後，page.pdf() 會改用螢幕樣式輸出
+		await page.emulateMedia({ media: null });
 	}
 });
 
