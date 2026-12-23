@@ -31,6 +31,6 @@
 以下路徑皆在 `nextjs-pickball/` 下。
 
 - **新增**：`app/[locale]/court-setup/page.tsx`、`components/court-setup/BadmintonCourtDiagram.tsx`、`data/court-setup.ts`
-- **修改**：`components/guide/CourtSection.tsx`、`i18n/{seo,page-metadata}.ts`、`messages/{zh-TW,en}.json`（`courtSetup` 45 個 key）、`CLAUDE.md`
+- **修改**：`components/guide/CourtSection.tsx`、`i18n/{seo,page-metadata}.ts`、`messages/{zh-TW,en}.json`（`courtSetup` 48 個 key）、`CLAUDE.md`
 - **測試**：新增 1 個單元測試檔；`canonical`、`layout.metadata`、`sitemap` 與 `no-cjk` 的清單各加一筆；首頁中文快照更新
 - **不動**：後端、核心套件、`i18n/client-namespaces.ts`、`package.json`
