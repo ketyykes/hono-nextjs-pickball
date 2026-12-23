@@ -752,4 +752,41 @@ test.describe("/scoreboard 計分器", () => {
 		}));
 		expect(scrollHeight, "不應有垂直捲動").toBeLessThanOrEqual(clientHeight + 1);
 	});
+
+	test("減少動態時換發提示只淡入淡出且維持置中", async ({ page }) => {
+		const TOLERANCE_PX = 1;
+		await page.emulateMedia({ reducedMotion: "reduce" });
+		await page.goto("/scoreboard");
+		// 我方先發，接發方贏球必定出現換發提示
+		await page.getByRole("button", { name: /對方贏這一球/ }).click();
+
+		// 暫停動畫後指定時間點取樣（起點、停留、終點），結果不受執行快慢影響
+		const sample = await page.locator(".animate-rally-feedback").evaluate((element) => {
+			const animation = element.getAnimations()[0];
+			animation.pause();
+			const frames = [0, 800, 1600].map((time) => {
+				animation.currentTime = time;
+				const box = element.getBoundingClientRect();
+				return {
+					top: box.top,
+					centerX: box.left + box.width / 2,
+					opacity: Number(getComputedStyle(element).opacity),
+				};
+			});
+			return { frames, viewportCenter: document.documentElement.clientWidth / 2 };
+		});
+
+		const expectedOpacities = [0, 1, 0];
+		for (const [index, frame] of sample.frames.entries()) {
+			expect(frame.opacity, `第 ${index + 1} 個時間點的不透明度`).toBeCloseTo(expectedOpacities[index]);
+			expect(
+				Math.abs(frame.top - sample.frames[0].top),
+				`第 ${index + 1} 個時間點的上緣位移`,
+			).toBeLessThanOrEqual(TOLERANCE_PX);
+			expect(
+				Math.abs(frame.centerX - sample.viewportCenter),
+				`第 ${index + 1} 個時間點與視窗中心的距離`,
+			).toBeLessThanOrEqual(TOLERANCE_PX);
+		}
+	});
 });
