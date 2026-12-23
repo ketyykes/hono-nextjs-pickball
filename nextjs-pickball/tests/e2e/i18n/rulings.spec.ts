@@ -6,6 +6,7 @@ import { waitForHydration } from "../helpers/hydration";
 // 常見爭議頁：群組裡的連結會直接開到某一條，所以從錨點進入檢查。
 
 const ANCHOR = "stray-ball";
+const SITE_URL = "https://nextjs-pickball.wedsatcoming.workers.dev";
 const LOCALES = [
 	{ path: "/rulings", text: zh.rulings },
 	{ path: "/en/rulings", text: en.rulings },
@@ -47,13 +48,18 @@ test("由錨點開啟單條爭議並複製", async ({ page }) => {
 				}, label)
 				.toBe(true);
 			expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), label).toBe(true);
-			expect((await button.boundingBox())!.height, label).toBeGreaterThanOrEqual(44);
+			const buttonBox = (await button.boundingBox())!;
+			expect(buttonBox.height, label).toBeGreaterThanOrEqual(44);
 
 			await button.click();
 			await expect(article.getByRole("status")).toHaveText(text.shareCopied);
-			const lines = (await page.locator("html").getAttribute("data-copied"))!.split("\n");
-			expect(lines.slice(0, 2), label).toEqual([text.strayBall.question, text.strayBall.answer]);
-			expect(lines.at(-1), label).toMatch(new RegExp(`^https://.*${path}#${ANCHOR}$`));
+			// 訊息出現時按鈕留在原位，再按一次才不會按空
+			expect(await button.boundingBox(), label).toEqual(buttonBox);
+			const sharedText = text.shareText
+				.replace("{question}", text.strayBall.question)
+				.replace("{answer}", text.strayBall.answer)
+				.replace("{rule}", "9.C");
+			await expect(page.locator("html")).toHaveAttribute("data-copied", `${sharedText}\n${SITE_URL}${path}#${ANCHOR}`);
 		}
 	}
 });

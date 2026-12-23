@@ -11,20 +11,20 @@ const RULEBOOK_URL = "https://usapickleball.org/wp-content/uploads/usa-picklebal
 /** 每組依序列出 [錨點, 中文答案, 條號]；答案與條號對照過規則書原文，改動前要重新核對 */
 const GROUPS = [
 	[
-		["line-unclear", "算界內。", "8.E, 8.F"],
+		["line-unclear", "算界內。", "8.D, 8.E, 8.F"],
 		["who-calls", "球落在哪一邊，就由那一邊的人喊。", "8.A"],
 		["partners-disagree", "算界內。", "8.I"],
 		["ask-opponent", "可以。對手說得明確，就照對手的判定。", "8.J"],
-		["out-in-air", "不算，繼續打。", "8.G.4"],
+		["out-in-air", "不算，繼續打。", "8.G.1, 8.G.3, 8.G.4"],
 	],
 	[
-		["paddle-hand", "手腕以下打到球就繼續打。", "10.C, 10.C.3"],
+		["paddle-hand", "發球以外，打到手掌、手背或手指就繼續打。", "7.E.4, 7.E.5, 10.C.3"],
 		["double-hit", "同一個人、同一方向的連續動作，就算數。", "10.D"],
-		["around-post", "算數，只要落在對方場內。", "13.C"],
+		["around-post", "算數，只要落在對方場內。", "13.C, 13.D, 13.E"],
 	],
 	[
 		["kitchen-dispute", "重打這一球。", "9.B.3"],
-		["stray-ball", "球還在進行時喊停，就重打。", "9.C"],
+		["stray-ball", "影響到打球，而且在球還在進行時喊停，就重打。", "9.C"],
 		["let-serve", "不用，落在正確的發球區就繼續打。", "7.E"],
 	],
 ] as const;
@@ -58,7 +58,7 @@ describe("常見爭議頁", () => {
 				text.replayTitle,
 			]);
 			expect(screen.getByText(text.intro)).not.toBeNull();
-			expect(screen.getByRole("link", { name: text.rulebookLink }).getAttribute("href")).toBe(RULEBOOK_URL);
+			expect(screen.getByRole("link", { name: text.rulebookLink.replace(/<\/?srOnly>/g, "") }).getAttribute("href")).toBe(RULEBOOK_URL);
 
 			const sections = Array.from(container.querySelectorAll("section"));
 			expect(sections.map((section) => Array.from(section.querySelectorAll("article"), ({ id }) => id))).toEqual(
