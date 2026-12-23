@@ -104,6 +104,7 @@ describe("全站預設 metadata", () => {
 			);
 			expect(metadata.title, locale).toBe(expectedSite[locale].metaTitle);
 			expect(metadata.description, locale).toBe(expectedSite[locale].metaDescription);
+			expect(metadata.icons, locale).toMatchObject({ icon: "/icon.svg" });
 		}
 	});
 
@@ -114,7 +115,9 @@ describe("全站預設 metadata", () => {
 		] as const) {
 			const metadata = await generateMetadata(paramsFor(locale));
 			expect(metadata.icons, locale).toEqual({ icon: "/icon.svg", apple: "/apple-touch-icon.png" });
-			// 省略 capable 時 Next 預設為 true，由主畫面開啟會看不到 Safari 裡的名單
+			// Android 取 application-name，iPhone 取 appleWebApp.title
+			expect(metadata.applicationName, locale).toBe(name);
+			// 省略 capable 時 Next 預設為 true，會要求以網頁 App 開啟
 			expect(metadata.appleWebApp, locale).toEqual({ title: name, capable: false });
 		}
 	});
