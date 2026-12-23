@@ -57,6 +57,13 @@ function saveButton(): HTMLButtonElement {
 	return screen.getByRole<HTMLButtonElement>("button", { name: recapMessages.save });
 }
 
+/** 分享進行中以 aria-disabled 標示；用 disabled 的話，按鈕上的焦點會掉到 body。 */
+function isSaving(): boolean {
+	const button = saveButton();
+	expect(button.disabled).toBe(false);
+	return button.getAttribute("aria-disabled") === "true";
+}
+
 function hideNamesCheckbox(): HTMLInputElement {
 	return screen.getByRole<HTMLInputElement>("checkbox", { name: recapMessages.hideNames });
 }
@@ -199,12 +206,33 @@ describe("SessionRecapDialog", () => {
 		const [file] = share.mock.calls[0][0].files;
 		expect(file.name).toBe(FILE_NAME);
 		expect(file.type).toBe("image/png");
-		expect(saveButton().disabled).toBe(true);
+		expect(isSaving()).toBe(true);
 
 		await act(async () => sharing.reject(new DOMException("Share canceled", "AbortError")));
 
-		await waitFor(() => expect(saveButton().disabled).toBe(false));
+		await waitFor(() => expect(isSaving()).toBe(false));
 		expect(downloadBlob).not.toHaveBeenCalled();
+	});
+
+	it("分享期間按鈕以 aria-disabled 停用，再點一次不會重複開啟系統分享", async () => {
+		const share = vi.fn(() => new Promise<void>(() => {}));
+		setNavigatorMethod("share", share);
+		setNavigatorMethod("canShare", () => true);
+		vi.mocked(renderRecapPng).mockResolvedValue(pngBlob("named"));
+		openDialog();
+		await screen.findByRole("img");
+		expect(isSaving()).toBe(false);
+
+		fireEvent.click(saveButton());
+		expect(isSaving()).toBe(true);
+		fireEvent.click(saveButton());
+
+		expect(share).toHaveBeenCalledTimes(1);
+		expect(downloadBlob).not.toHaveBeenCalled();
+		// 整顆按鈕變淡時焦點框也會跟著變淡，所以只淡化底色；disabled: 的按鈕無法取得焦點，不列入
+		const classes = [...saveButton().classList];
+		expect(classes).toContain("aria-disabled:bg-primary/50");
+		expect(classes.filter((name) => /^(?!disabled:)(?:[^:]+:)*opacity-/.test(name))).toEqual([]);
 	});
 
 	it("不支援分享檔案時下載圖片", async () => {
@@ -214,7 +242,7 @@ describe("SessionRecapDialog", () => {
 
 		fireEvent.click(saveButton());
 
-		await waitFor(() => expect(saveButton().disabled).toBe(false));
+		await waitFor(() => expect(isSaving()).toBe(false));
 		expect(downloadBlob).toHaveBeenCalledTimes(1);
 		const [file, fileName] = vi.mocked(downloadBlob).mock.calls[0];
 		expect(fileName).toBe(FILE_NAME);
@@ -229,6 +257,6 @@ describe("SessionRecapDialog", () => {
 
 		await waitFor(() => expect(downloadBlob).toHaveBeenCalledTimes(2));
 		expect(share).not.toHaveBeenCalled();
-		await waitFor(() => expect(saveButton().disabled).toBe(false));
+		await waitFor(() => expect(isSaving()).toBe(false));
 	});
 });
