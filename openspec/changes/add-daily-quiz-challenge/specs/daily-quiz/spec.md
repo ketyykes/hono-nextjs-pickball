@@ -78,7 +78,7 @@
 
 ### Requirement: 選完最後一題即記錄當天結果
 
-每日挑戰 SHALL 在使用者選完第 5 題的當下保存結果，不等「看結果」。挑戰編號 MUST 在載入時決定，作答中跨過午夜仍記為該編號。當天已有紀錄時，載入後 SHALL 直接顯示分數、錯題回顧與分享區，SHALL NOT 出題。結果頁 SHALL 以編號說明已完成的挑戰、換題時間與要重新整理，SHALL NOT 宣稱「今天」已完成；SHALL NOT 顯示「再試一次」與「只重考錯題」，其餘按鈕與 `/quiz` 相同，另提供前往 `/quiz` 練習的連結；`quiz` 規格「測驗 UI 呈現」「結果頁的只重考錯題按鈕」對「再試一次」與「只重考錯題」的規定只適用於 `/quiz`。
+每日挑戰 SHALL 在使用者選完每一題的當下保存進度，重新載入後從下一題接續，已選的答案不能重選；選完第 5 題的當下保存結果，不等「看結果」。挑戰編號 MUST 在載入時決定，作答中跨過午夜仍記為該編號。當天已有紀錄時，載入後 SHALL 直接顯示分數、錯題回顧與分享區，SHALL NOT 出題。結果頁 SHALL 以編號說明已完成的挑戰、換題時間與要重新整理，SHALL NOT 宣稱「今天」已完成；SHALL NOT 顯示「再試一次」與「只重考錯題」，其餘按鈕與 `/quiz` 相同，另提供前往 `/quiz` 練習的連結；`quiz` 規格「測驗 UI 呈現」「結果頁的只重考錯題按鈕」對「再試一次」與「只重考錯題」的規定只適用於 `/quiz`。
 
 #### Scenario: 選完第 5 題即保存
 
@@ -93,6 +93,20 @@
 - **WHEN** 渲染 `DailyChallenge`
 - **THEN** 直接顯示「4 / 5」、該題的錯題回顧（題幹、當時所選的答案與正確答案）與分享按鈕；沒有進度條與選項按鈕
 - **驗收**：`nextjs-pickball/components/quiz/DailyChallenge.test.tsx`，it 名稱「當天已完成時直接顯示成績與錯題回顧，不再出題」
+
+#### Scenario: 答到一半重新載入
+
+- **GIVEN** 編號 16 的那一天已選完前 3 題，其中第 3 題選錯
+- **WHEN** 重新載入後答對其餘 2 題並看結果；隔天再載入
+- **THEN** 重新載入後為「第 4 題，共 5 題」、進度條為 3；結果為 4 分，`last.choices` 含重新載入前所選的索引；隔天從第 1 題開始
+- **驗收**：`nextjs-pickball/components/quiz/DailyChallenge.test.tsx`，it 名稱「答到一半重新載入時從下一題接續，已選的答案不能重選」
+
+#### Scenario: 兩個分頁的進度
+
+- **GIVEN** 分頁載入後，另一個分頁已保存同一天前 3 題的進度
+- **WHEN** 在原分頁選完第 1 題
+- **THEN** 保存的進度不變
+- **驗收**：`nextjs-pickball/components/quiz/DailyChallenge.test.tsx`，it 名稱「另一個分頁已答得更多時不覆蓋進度」
 
 #### Scenario: 作答中跨過午夜
 
@@ -111,13 +125,13 @@
 #### Scenario: E2E 完成、重新整理與隔天
 
 - **GIVEN** 前後端 dev server 皆已啟動，瀏覽器時間固定在編號 16 的那一天，系統分享設為不支援
-- **WHEN** 開啟 `/quiz/daily`，第 3 題選錯、其餘選對並看結果，按「分享成績」；重新整理；再把時間改為隔天並重新整理，答完 5 題
-- **THEN** 第一天的題目依序為 `getDailyQuestions(QUESTION_BANK, 16)`，複製的內容含「#16」「4/5」「■■□■■」與 `/quiz/daily` 網址且不含任何題幹；重新整理後仍為「/ 5」與 1 筆錯題回顧，沒有進度條；隔天為編號 17 的題目，開始前顯示連續 1 天，完成後為連續 2 天；hydration、console 與 page error 皆為 0
+- **WHEN** 開啟 `/quiz/daily`，第 3 題選錯後重新整理，再答對其餘 2 題並看結果，按「分享成績」；重新整理；再把時間改為隔天並重新整理，答完 5 題
+- **THEN** 重新整理後從第 4 題接續；第一天的題目依序為 `getDailyQuestions(QUESTION_BANK, 16)`，複製的內容含「#16」「4/5」「■■□■■」與 `/quiz/daily` 網址且不含任何題幹；重新整理後仍為「/ 5」與 1 筆錯題回顧，沒有進度條；隔天為編號 17 的題目，開始前顯示連續 1 天，完成後為連續 2 天；hydration、console 與 page error 皆為 0
 - **驗收**：`nextjs-pickball/tests/e2e/specs/daily-quiz.spec.ts`，test 名稱「完成每日挑戰後重新整理仍顯示當天成績，隔天為新題目並累積連續天數」（E2E 驗收，合併前 gate）
 
 ### Requirement: 紀錄與連續天數只存在這台裝置
 
-紀錄 SHALL 只存在 `localStorage` 的 `quiz:daily:v1`，內容為最近一次結果（編號與所選索引）、連續天數與最佳連續天數，SHALL NOT 送往伺服器。完成當天挑戰即累積，與分數無關：前一次為前一天時加 1，否則從 1 起算。同一天的第二次結果 MUST NOT 改寫紀錄；已有編號較新且不晚於今天的紀錄時，較舊編號的結果亦 MUST NOT 改寫。最近一次結果不是今天或昨天時，目前連續天數 MUST 視為 0。資料損壞或儲存不可用時 SHALL 視為沒有紀錄且仍可作答，SHALL NOT 丟出錯誤。
+紀錄 SHALL 只存在 `localStorage`，SHALL NOT 送往伺服器：`quiz:daily:v1` 為最近一次結果（編號與所選索引）、連續天數與最佳連續天數，`quiz:daily:progress:v1` 為作答中的編號與所選索引。結果頁顯示完成當時的連續天數。完成當天挑戰即累積，與分數無關：前一次為前一天時加 1，否則從 1 起算。同一天的第二次結果 MUST NOT 改寫紀錄；已有編號較新且不晚於今天的紀錄時，較舊編號的結果亦 MUST NOT 改寫。最近一次結果不是今天或昨天時，目前連續天數 MUST 視為 0。資料損壞或儲存不可用時 SHALL 視為沒有紀錄且仍可作答，SHALL NOT 丟出錯誤。
 
 #### Scenario: 連續兩天完成
 
@@ -162,9 +176,22 @@
 
 #### Scenario: 資料損壞
 
-- **WHEN** `quiz:daily:v1` 依序為非 JSON 字串、`null`、所選索引只有 4 個、連續天數為負數、編號為字串
+- **WHEN** `quiz:daily:v1` 依序為非 JSON 字串、`null`、所選索引只有 4 個、連續天數為負數、有結果但連續天數為 0、編號為字串
 - **THEN** 每次讀取皆回傳空紀錄
 - **驗收**：`nextjs-pickball/lib/quiz/daily/storage.test.ts`，it 名稱「資料損壞或格式不符時視為沒有紀錄」
+
+#### Scenario: 作答進度的讀寫
+
+- **WHEN** 儲存 2 題的進度後讀取；另依序以非 JSON 字串、`null`、0 題、5 題、負數索引、編號 0 的內容讀取
+- **THEN** 前者內容相同；後者皆視為沒有進度
+- **驗收**：`nextjs-pickball/lib/quiz/daily/storage.test.ts`，it 名稱「作答進度儲存後可讀回，損壞或已答完 5 題時視為沒有進度」
+
+#### Scenario: 所選索引超出選項範圍
+
+- **GIVEN** 當天的紀錄與進度所選索引皆為 99
+- **WHEN** 渲染 `DailyChallenge` 並答對 5 題
+- **THEN** 從第 1 題開始；保存為編號 16、連續 1、最佳 1
+- **驗收**：`nextjs-pickball/components/quiz/DailyChallenge.test.tsx`，it 名稱「保存的選項超出題目範圍時視為沒有紀錄與進度」
 
 #### Scenario: 儲存不可用
 

@@ -50,14 +50,19 @@ export function collectWrongAnswers({
 	);
 }
 
-function createInitialState(bank: readonly Question[], createQuestions: CreateQuestions): QuizState {
+function createInitialState(
+	bank: readonly Question[],
+	createQuestions: CreateQuestions,
+	initialChoices: readonly number[],
+): QuizState {
+	const questions = createQuestions(bank);
 	return {
-		questions: createQuestions(bank),
-		currentIndex: 0,
+		questions,
+		currentIndex: initialChoices.length,
 		phase: "answering",
 		selectedOption: null,
-		answers: [],
-		choices: [],
+		answers: initialChoices.map((choice, index) => choice === questions[index].shuffledCorrectIndex),
+		choices: [...initialChoices],
 	};
 }
 
@@ -78,12 +83,14 @@ export interface UseQuizReturn {
 	restart: () => void;
 }
 
+// initialChoices 為接續作答時已選的索引，題數必須少於題組；重新開始時不沿用。
 // bank 視為掛載期間不變：換語系會重新掛載整棵測驗樹，所以不另寫「bank 改變時重抽」。
 export function useQuiz(
 	bank: readonly Question[],
 	createQuestions: CreateQuestions = buildShuffledQuestions,
+	initialChoices: readonly number[] = [],
 ): UseQuizReturn {
-	const [state, setState] = useState<QuizState>(() => createInitialState(bank, createQuestions));
+	const [state, setState] = useState<QuizState>(() => createInitialState(bank, createQuestions, initialChoices));
 
 	function selectOption(index: number) {
 		// guard 必須讀 updater 內最新的 s.phase，避免同一 render 的 closure 連呼時漏擋。
@@ -137,7 +144,7 @@ export function useQuiz(
 	}
 
 	function restart() {
-		setState(() => createInitialState(bank, createQuestions));
+		setState(() => createInitialState(bank, createQuestions, []));
 	}
 
 	return {
