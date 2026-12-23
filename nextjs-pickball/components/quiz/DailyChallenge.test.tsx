@@ -176,6 +176,26 @@ describe("每日挑戰", () => {
 		expect(readRecord()).toEqual({ last: { number: 16, choices: CORRECT_CHOICES }, streak: 3, bestStreak: 7 });
 	});
 
+	it("完成後清除當天的進度，不動較新的進度", () => {
+		const first = render(<DailyChallenge questionBank={QUESTION_BANK} />);
+		answer(CORRECT_CHOICES.slice(0, 4));
+		expect(localStorage.getItem(PROGRESS_KEY)).not.toBeNull();
+		pickOption(CORRECT_CHOICES[4]);
+
+		// 留著的話，題庫變動而撤回當天結果時，前 4 題會被當成有效進度
+		expect(localStorage.getItem(PROGRESS_KEY)).toBeNull();
+
+		first.unmount();
+		localStorage.clear();
+		render(<DailyChallenge questionBank={QUESTION_BANK} />);
+		answer(CORRECT_CHOICES.slice(0, 4));
+		const newer = JSON.stringify({ number: 17, choices: [0] });
+		localStorage.setItem(PROGRESS_KEY, newer);
+		pickOption(CORRECT_CHOICES[4]);
+
+		expect(localStorage.getItem(PROGRESS_KEY)).toBe(newer);
+	});
+
 	it("作答中跨過午夜仍記為開始時的那一天", () => {
 		setTime("2027-01-05T23:59:00+08:00");
 		render(<DailyChallenge questionBank={QUESTION_BANK} />);
