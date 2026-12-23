@@ -932,6 +932,12 @@ change/<change-id> 分支上，依 /opsx:apply 流程與該 change 的 execution
 | 分享成績 | Share result | 按鈕（來源 change `add-daily-quiz-challenge`） |
 | 再練習 10 題 | Practice 10 random questions | 每日挑戰結果頁連到 `/quiz`（來源 change `add-daily-quiz-challenge`） |
 | 撤銷（按鈕） | Undo | 計分板動作列的可見文字，accessible name 為「撤銷上一分」／Undo last point（來源 change `fix-contrast-and-dark-mode-leak`） |
+| zh-TW | en | 備註 |
+| 戰報（球局戰報） | recap（Session Recap） | 當天對戰紀錄整理成的圖片 |
+| 最接近的一場 | Closest match | 分差最小的一場 |
+| 連勝 | win streak；`N wins` | 對戰連勝；每日挑戰的連續天數仍用「連續 N 天」 |
+| 隱藏姓名 | Hide player names | |
+| 並列 | tied | |
 
 **Kitchen 全稱規則（術語整合裁定，補充既有「首次出現寫全稱」）**：「首次」以**使用者可能直接進入的閱讀單位**計——
 指南首頁與互動體驗各為一頁、測驗為每一題、實力分級說明（`skillLevelsEn`，可經 `/#levels` 錨點直接抵達）為一個單位。
