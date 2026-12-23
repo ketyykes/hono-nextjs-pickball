@@ -1,0 +1,39 @@
+# Tasks: fix-tour-caption-edge-and-print-court
+
+> **commit**：RED `test:`、GREEN `fix:`、文件 `docs:`；繁體中文、不加 footer；只 `git add` 自己改的檔案。
+> **GREEN 共同驗收**：該組測試全綠、`pnpm -r exec tsc --noEmit` exit 0、改動的前端檔 ESLint 0 errors。
+> 以下路徑除另註明外皆在 `nextjs-pickball/` 下。
+
+## 1. 起點確認（coordinator）
+
+- [x] 1.1 驗收（指令）：分支正確、工作樹乾淨；記錄起點 SHA 與 `--list` 數（結果：工作樹乾淨；起點見 environment.md；--list 1411 個／89 檔）
+- [x] 1.2 比對前提：說明文字的 class 為 `max-w-md text-center text-sm text-white/60 short:self-start`；列印區塊的 `guide-figure` 只有兩個 `print-color-adjust` 宣告與 `break-inside`（結果：兩項皆相符）
+
+## 2. 廚房段落的說明文字
+Depends on: §1
+
+- [ ] 2.1 RED（真紅燈，E2E）：`tests/e2e/i18n/tour.spec.ts` 加 1 個 test。**預期 1 failed**，列出中文 375、390 與英文 375、390、430 寬不足 16px 的行
+- [ ] 2.2 GREEN：依 design D1 修改 class。驗收：該 test 通過；`i18n/tour.spec.ts` 與 `specs/tour.spec.ts` 全過；共同驗收
+
+## 3. 球場圖列印
+Depends on: §1
+
+- [ ] 3.1 RED（真紅燈）：`app/globals.guide-print.test.tsx` 加 1 個 it。**預期 1 failed**
+- [ ] 3.2 GREEN：依 design D2 修改 `app/globals.css`。驗收：該檔全綠；共同驗收
+- [ ] 3.3 REFACTOR：沒有壞味道就註記 skipped
+
+## 4. 審查（coordinator）
+Depends on: §2, §3
+
+- [ ] 4.1 Final Code Review：critical、warning、suggestion 全部處理，或在 design 記錄不處理的理由
+
+## 5. 驗收、合併與封存（coordinator）
+Depends on: §4
+
+- [ ] 5.1 tsc、lint、單元、build（指令）：`~/pickball-e2e-resume/accept.sh fix-tour-caption-edge-and-print-court offline`。前端單元測試比起點多 0 檔、1 個 it
+- [ ] 5.2 validate（指令）：`DO_NOT_TRACK=1 openspec validate fix-tour-caption-edge-and-print-court --strict` 0 ERROR
+- [ ] 5.3 範圍（指令）：與起點的 diff 恰為 proposal Impact 的檔案與本 change 文件
+- [ ] 5.4 E2E gate：`~/pickball-e2e-resume/gate-copy.sh change/fix-tour-caption-edge-and-print-court fix-tour-caption-edge-and-print-court`；可與下一個 change 一起以最末分支執行
+- [ ] 5.5 目視：375×667 中英的廚房段落；`/` 與 `/en` 的 A4、Letter PDF 前三頁
+- [ ] 5.6 合併進 `pre-develop`：`~/pickball-e2e-resume/land.sh`；不 push
+- [ ] 5.7 封存檢查：`openspec validate --specs --strict` 0 ERROR；沒有重複標題；再執行 `land.sh --finish`
