@@ -20,7 +20,7 @@ inline（coordinator 直接實作）；完成後由獨立 subagent 審查。不�
 - **default_model**: `opus`
 - **rationale**：與其他 change 一致；不使用 haiku。
 - **Review checklist**:
-  - [ ] 時間、日期、費用、電話仍不會變成名字
+  - [ ] 數字在中間或超過兩位的行仍不會變成名字
   - [ ] 開團文頁的往返仍成立
 
 ## Escalation

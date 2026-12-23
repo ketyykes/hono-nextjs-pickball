@@ -18,7 +18,7 @@ Depends on: §1
 Depends on: §2
 
 - [x] 3.1 文案：兩個翻譯檔與 design 的表逐字比對（結果：由 design 的表寫入，逐字相同）
-- [ ] 3.2 Final Code Review：critical、warning、suggestion 全部處理，或在 design 記錄不處理的理由
+- [x] 3.2 Final Code Review：critical、warning、suggestion 全部處理，或在 design 記錄不處理的理由（結果：0 critical、4 warning、4 suggestion，處理結果見 design「審查處置」）
 
 ## 4. 驗收、合併與封存（coordinator）
 Depends on: §3
