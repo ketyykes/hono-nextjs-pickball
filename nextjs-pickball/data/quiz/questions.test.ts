@@ -8,11 +8,13 @@ describe('QUESTION_BANK', () => {
     expect(QUESTION_BANK.length).toBeGreaterThanOrEqual(40)
   })
 
-  // 正確的比例太高時，不懂規則的人一路按「正確」也能拿高分。
-  it('是非題答案為正確的不超過六成', () => {
+  // 偏向任一邊時，不懂規則的人一路按同一個答案也能拿高分。
+  it('是非題答案為正確的佔四成到六成', () => {
     const trueFalse = QUESTION_BANK.filter((q) => q.type === 'true-false')
     const correctCount = trueFalse.filter((q) => q.correct).length
-    expect(correctCount / trueFalse.length).toBeLessThanOrEqual(0.6)
+    const ratio = correctCount / trueFalse.length
+    expect(ratio).toBeGreaterThanOrEqual(0.4)
+    expect(ratio).toBeLessThanOrEqual(0.6)
   })
 
   it('所有題目 id 全域唯一', () => {

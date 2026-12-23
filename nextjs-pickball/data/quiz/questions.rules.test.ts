@@ -208,7 +208,7 @@ describe('題庫規則勘誤', () => {
       ['kitchen-02', '雙腳都踩到廚房外的地面', 'Get both feet on the ground outside the Kitchen'],
       ['kitchen-03', true, true],
       ['kitchen-04', '你犯規', 'It is a fault on you'],
-      ['serve-06', '把球往地上丟，讓它彈得更高', 'Throwing the ball down so it bounces higher'],
+      ['serve-06', '把球用力往地上丟', 'Throwing the ball down at the ground'],
       ['serve-07', '左側', 'The left side'],
       ['serve-08', false, false],
       ['serve-09', '你們這一隊犯規', 'It is a fault on your team'],
@@ -218,7 +218,7 @@ describe('題庫規則勘誤', () => {
       ['play-01', false, false],
       ['play-02', false, false],
       ['play-03', '你犯規', 'It is a fault on you'],
-      ['play-04', '你犯規', 'It is a fault on you'],
+      ['play-04', '你贏了這一球', 'You win the rally'],
     ]
     const answerOf = (question: Question) =>
       question.type === 'true-false'
