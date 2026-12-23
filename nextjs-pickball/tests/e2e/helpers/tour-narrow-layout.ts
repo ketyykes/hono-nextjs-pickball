@@ -12,6 +12,8 @@ export const LANDSCAPE_VIEWPORTS = [
 	// 以下兩種扣掉了瀏覽器工具列
 	{ width: 640, height: 360 },
 	{ width: 802, height: 293 },
+	// 規格保證的下限
+	{ width: 640, height: 290 },
 ] as const;
 // 直放但瀏覽器工具列占去高度：iPhone SE 的 Safari，以及小螢幕版面的高度上限
 export const SHORT_PORTRAIT_VIEWPORTS = [
