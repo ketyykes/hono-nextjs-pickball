@@ -51,11 +51,16 @@ Depends on: §3
 ## 5. 計分板（B 組）
 Depends on: §4
 
-- [ ] 5.1 RED（真紅燈）：新增 `components/scoreboard/TeamPanel.contrast.test.tsx` 3 個 it：「發球方與非發球方的分數都是深色字」「發球方面板以底色與不佔版面的外框標示」「名稱行與發球指示的文字對面板底色至少 4.5:1」。**預期 3 failed**
-- [ ] 5.2 GREEN：依 design D4 修改 `TeamPanel.tsx`。驗收：5.1 為 3 passed；`components/scoreboard/TeamPanel` 開頭的既有測試不改即綠；共同驗收
-- [ ] 5.3 RED（真紅燈）：`ActionBar.en.test.tsx` 新增「撤銷與重置按鈕的名稱以可見文字開頭」；依 design「授權修改的既有測試」改 `ActionBar.en.test.tsx`、`ServeIndicator.en.test.tsx`、`TeamPanel.test.tsx` 的中文字面量。**預期三檔合計 6 failed**：新增 1 個，既有 5 個（「中文語系的動作列與重置確認對話框與變更前逐字相同」「中文語系的發球指示與變更前逐字相同」「發球得分制雙打的發球指示仍顯示發球員編號」「換發後的第一發球員顯示右場」「第二發球員接手後顯示另一側」）；「落地得分制雙打的發球指示不顯示發球員編號」為 regression guard，改完仍為綠
-- [ ] 5.4 GREEN：依 design D5 修改 `messages/zh-TW.json` 兩個 key 與 `ServeIndicator.tsx` 的註解。驗收：5.3 全綠；`components/scoreboard`、`i18n`、`messages` 目錄的測試為綠；`en.json` 沒有變動；共同驗收
-- [ ] 5.5 REFACTOR：沒有壞味道就註記 skipped
+- [x] 5.1 RED（真紅燈）：新增 `components/scoreboard/TeamPanel.contrast.test.tsx` 3 個 it：「發球方與非發球方的分數都是深色字」「發球方面板以底色與不佔版面的外框標示」「名稱行與發球指示的文字對面板底色至少 4.5:1」。**預期 3 failed**
+  - 結果：實跑 3 failed，與預期相同：發球方分數為 `#9ae600` 而非深色；沒有 `data-serving`；「11 分制」帶 `opacity-70`
+- [x] 5.2 GREEN：依 design D4 修改 `TeamPanel.tsx`。驗收：5.1 為 3 passed；`components/scoreboard/TeamPanel` 開頭的既有測試不改即綠；共同驗收
+  - 結果：5.1 為 3 passed；`TeamPanel` 開頭 4 檔 18 passed，既有測試沒有修改；tsc exit 0、ESLint 0 errors
+- [x] 5.3 RED（真紅燈）：`ActionBar.en.test.tsx` 新增「撤銷與重置按鈕的名稱以可見文字開頭」；依 design「授權修改的既有測試」改 `ActionBar.en.test.tsx`、`ServeIndicator.en.test.tsx`、`TeamPanel.test.tsx` 的中文字面量。**預期三檔合計 6 failed**：新增 1 個，既有 5 個（「中文語系的動作列與重置確認對話框與變更前逐字相同」「中文語系的發球指示與變更前逐字相同」「發球得分制雙打的發球指示仍顯示發球員編號」「換發後的第一發球員顯示右場」「第二發球員接手後顯示另一側」）；「落地得分制雙打的發球指示不顯示發球員編號」為 regression guard，改完仍為綠
+  - 結果：三檔合計 6 failed／5 passed，失敗的就是所列 6 個（畫面仍為「Undo」與「Server #」）；「落地得分制雙打的發球指示不顯示發球員編號」改完仍為綠（regression guard）
+- [x] 5.4 GREEN：依 design D5 修改 `messages/zh-TW.json` 兩個 key 與 `ServeIndicator.tsx` 的註解。驗收：5.3 全綠；`components/scoreboard`、`i18n`、`messages` 目錄的測試為綠；`en.json` 沒有變動；共同驗收
+  - 結果：5.3 全綠；`components/scoreboard`、`i18n`、`messages` 共 54 檔 153 passed；`en.json` 沒有變動；tsc exit 0、ESLint 0 errors
+- [x] 5.5 REFACTOR：沒有壞味道就註記 skipped
+  - 結果：skipped，沒有壞味道
 
 ## 6. E2E 與文件（C 組，只撰寫不執行）
 Depends on: §5
