@@ -406,6 +406,15 @@
       "shareFailed": "Couldn't copy automatically. Select the text above and copy it.",
       "practice": "Practice 10 random questions",
       "comeBack": "You've finished #{challenge}. New questions arrive every midnight, Taipei time. Reload the page after that to play."
+    },
+    "type": {
+      "entryLink": "What's your pickleball type? Find out in 8 questions",
+      "previous": "Previous question",
+      "loadingResult": "Plating your result",
+      "share": "Share with friends",
+      "shareCopied": "Copied. Paste it into your group chat.",
+      "shareFailed": "Couldn't copy automatically. Copy the link from your address bar instead.",
+      "takeQuiz": "Find my type"
     }
   },
   "navbar": {

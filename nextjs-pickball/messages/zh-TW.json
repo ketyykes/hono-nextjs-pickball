@@ -406,6 +406,15 @@
       "shareFailed": "無法自動複製，請選取上方的文字手動複製",
       "practice": "再練習 10 題",
       "comeBack": "#{challenge} 完成了。台北時間每天午夜換新題目，換題後重新整理頁面就能作答。"
+    },
+    "type": {
+      "entryLink": "你是哪一型球友？8 題看出你的廚房人格",
+      "previous": "上一題",
+      "loadingResult": "出菜中，馬上揭曉",
+      "share": "分享給球友",
+      "shareCopied": "已複製，可以貼到聊天群組",
+      "shareFailed": "無法自動複製，請複製網址列的網址",
+      "takeQuiz": "我也要測"
     }
   },
   "navbar": {
