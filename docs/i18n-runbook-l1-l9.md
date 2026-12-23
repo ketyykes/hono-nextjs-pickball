@@ -977,6 +977,8 @@ change/<change-id> 分支上，依 /opsx:apply 流程與該 change 的 execution
 | 練習菜單 | practice plan | 功能名稱（標題用 Practice Plans） |
 | 半場單打 | half-court singles | 也叫 skinny singles；與規則書依分數換半邊的 Mini-Singles 不同 |
 | 餵球 | feed | 練習時把球打給對方 |
+| 隊伍抽籤 | team draw | 功能名稱（標題用 Team Draw） |
+| 對（賽程表與抽籤） | vs. | 有句點；對戰文字的 `vs` 不變 |
 
 **Kitchen 全稱規則（術語整合裁定，補充既有「首次出現寫全稱」）**：「首次」以**使用者可能直接進入的閱讀單位**計——
 指南首頁與互動體驗各為一頁、測驗為每一題、實力分級說明（`skillLevelsEn`，可經 `/#levels` 錨點直接抵達）為一個單位。
