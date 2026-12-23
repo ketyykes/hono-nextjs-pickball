@@ -265,7 +265,7 @@
       "receiving": "Receiver",
       "courtLabel": "Court positions: Team A has {aRight} on the right and {aLeft} on the left; Team B has {bRight} on the right and {bLeft} on the left.",
       "serveLabel": "{server} serves to {receiver}.",
-      "teamWins": "Team {team} wins",
+      "teamWins": "Team {team} won the rally",
       "undo": "Undo",
       "reset": "Start over"
     }
