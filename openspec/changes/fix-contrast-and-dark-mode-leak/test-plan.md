@@ -99,14 +99,14 @@ mock 寫法沿用 `components/guide/TocBar.test.tsx` 與 `components/layout/Site
 
 檔案 `tests/e2e/specs/appearance.spec.ts`，`specs/` 的 5 個瀏覽器 project 都會跑（共 20 個）。文案匯入 `messages/*.json`；不使用 `waitForTimeout`，等待一律用 `expect.poll`。
 
-1. **深色模式**：以 `browser.newContext({ colorScheme })` 開 `light`、`dark` 兩個環境，其餘選項沿用 `testInfo.project.use` 的視窗與語系。每個環境先確認 `matchMedia("(prefers-color-scheme: dark)").matches` 符合設定。
-   - `/quiz/daily`：兩邊都選第一題的第一個選項並等解說出現；`/scoreboard`、`/matchmaker/data`：等標題出現。`/quiz/daily` 的題目依日期決定，兩個環境先開好頁面再作答，並斷言題目文字相同
-   - 以 `addStyleTag` 關閉過場與動畫後，收集 `body` 內所有元素（排除 `nextjs-portal`）的標籤與 `color`、`background-color`、`border-top-color`；先斷言數量大於 30，再以 `toEqual` 比較兩邊
+1. **深色模式**：以 `browser.newContext({ colorScheme })` 開 `light`、`dark` 兩個環境，視窗、語系等其餘選項由 Playwright 自動沿用 project 設定。每個環境先確認 `matchMedia("(prefers-color-scheme: dark)").matches` 符合設定。
+   - `/quiz/daily`：兩邊都選第一題的第一個選項並等解說出現；`/scoreboard`：沒有標題，等隊名出現；`/matchmaker/data`：等標題出現。`/quiz/daily` 的題目依日期決定，兩個環境先開好頁面再作答，並斷言題目文字相同
+   - 以 `addStyleTag` 關閉過場與動畫後，收集 `body` 內所有元素（排除 `nextjs-portal` 與不會畫出來的 `script`、`style`、`template`）的標籤與 `color`、`background-color`、`border-top-color`；等登入狀態確認且連續兩次讀到的結果相同才採用，先斷言數量大於 30，再以 `toEqual` 比較兩邊
 2. **焦點框**：每個目標先 `scrollIntoViewIfNeeded()`，在頁面按一次 `Tab` 讓瀏覽器進入鍵盤模式，再以 `locator.focus()` 移到目標並斷言符合 `:focus-visible`（不靠 Tab 走到連結，WebKit 預設會略過連結）。
-   - 量測依樣式分兩類，不依角色：導覽連結、目錄連結、結語連結讀 `outline-color`，並斷言 `outline-style` 為 `solid`、寬度為 `2px`；計分制下拉、專注模式按鈕、「進入完整體驗」（DOM 是連結，樣式是 `Button`，沒有 outline）、「跳過」從 `box-shadow` 取擴散 3px 那一層的顏色。`Button` 的光環有過場，以 `expect.poll` 讀到穩定為止。顏色畫進 1×1 的 canvas 後讀回 RGBA，斷言 alpha 為 255，再算對比
+   - 量測依樣式分兩類，不依角色：導覽連結、目錄連結、結語連結讀 `outline-color`，並斷言 `outline-style` 為 `solid`、寬度與 2px 相差小於 0.5px（Pixel 5 的像素比為 2.75，瀏覽器可能把寬度貼齊實體像素）；計分制下拉、專注模式按鈕、「進入完整體驗」（DOM 是連結，樣式是 `Button`，沒有 outline）、「跳過」從 `box-shadow` 取擴散 3px 那一層的顏色。`Button` 的光環有過場，以 `expect.poll` 讀到穩定為止。顏色畫進 1×1 的 canvas 後讀回 RGBA，斷言 alpha 為 255，再算對比
    - 淺色底（對白色 ≥ 3）：`/scoreboard` 的一個導覽連結、計分制下拉、專注模式按鈕
    - 深色底（對 slate-900 ≥ 3）：`/` 首屏的一個導覽連結、第一個目錄連結、「進入完整體驗」、結語第一個連結；`/tour` 的「跳過」。導覽與目錄連結要在捲動之前量
-3. **箭頭**：`/` 與 `/en` 各以 1280×720、1280×600、375×667 開啟，不啟用減少動態。等「進入完整體驗」可見且位置連續兩次相同後，以 `boundingBox()` 量：`.animate-bounce-down` 與首屏 `section` 的水平中心差 ≤ 1px；箭頭上緣 > 按鈕下緣
+3. **箭頭**：`/` 與 `/en` 各以 1280×720、1280×600、375×667 開啟，不啟用減少動態。等「進入完整體驗」可見、且它所在的最後一個進場項目 `transform` 為 `none` 後（hydration 前位置也不變，只看位置會量到進場起點），以 `boundingBox()` 量：`.animate-bounce-down` 與首屏 `section` 的水平中心差 ≤ 1px；箭頭上緣 > 按鈕下緣
 4. **浮球**：320×568 時 `.animate-float-ball` 為 `toBeHidden()`（先斷言元素恰 1 個）；375×667 時 `toBeVisible()`
 
 ## 不改即綠的既有測試

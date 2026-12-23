@@ -65,10 +65,14 @@ Depends on: §4
 ## 6. E2E 與文件（C 組，只撰寫不執行）
 Depends on: §5
 
-- [ ] 6.1 授權修改：`tests/e2e/specs/scoreboard.spec.ts` 的 4 處 `text-lime-400` 斷言依 design 改為檢查 `[data-serving]`，並更新註解。驗收：`git diff` 只有「落地得分制下接發方贏球直接得分並取得發球權」「重新整理後保留落地得分制」兩個 test；全檔不再有 `text-lime-400`。commit `test:`
-- [ ] 6.2 E2E 驗收（合併前 gate）：新增 `tests/e2e/specs/appearance.spec.ts` 4 個 test：「系統為深色模式時測驗、計分板與資料頁的顏色和淺色模式相同」「鍵盤焦點框在淺色底與深色底都清楚可見」「首屏向下箭頭水平置中且不與按鈕重疊」「寬度小於 375px 時首屏不顯示浮球」，內容依 test-plan「E2E 內容」
-- [ ] 6.3 驗收（指令）：`playwright test --list` 比 1.1 多 20 個、1 個檔；沒有 `waitForTimeout`；除 test 名稱與註解外沒有中文字面量；tsc exit 0；ESLint 0 errors
-- [ ] 6.4 文件：`CLAUDE.md`「專案規範提醒」末尾加一條「外觀：全站只有淺色外觀，`app/globals.css` 以 `@custom-variant dark` 停用跟隨系統的 `dark:` 樣式，`components/ui/` 以外的元件不要寫 `dark:`。鍵盤焦點框顏色取自 `--ring`，不要加透明度；新增深色底（含 inline style 上色）且含可操作元素的區塊時加上 `focus-on-dark`，焦點框才會改為白色；底色由使用者自選時改在按鈕加白色間隔，寫法見 `components/matchmaker/PlayerCard.tsx`」。commit `docs:`
+- [x] 6.1 授權修改：`tests/e2e/specs/scoreboard.spec.ts` 的 4 處 `text-lime-400` 斷言依 design 改為檢查 `[data-serving]`，並更新註解。驗收：`git diff` 只有「落地得分制下接發方贏球直接得分並取得發球權」「重新整理後保留落地得分制」兩個 test；全檔不再有 `text-lime-400`。commit `test:`
+  - 結果：只動兩個 test 與它們共用的新函式 `expectServingPanel`；原本由 class 斷言順帶確認的「我方分數存在」改為 `toBeVisible`，其他斷言不動；全檔沒有 `text-lime-400`
+- [x] 6.2 E2E 驗收（合併前 gate）：新增 `tests/e2e/specs/appearance.spec.ts` 4 個 test：「系統為深色模式時測驗、計分板與資料頁的顏色和淺色模式相同」「鍵盤焦點框在淺色底與深色底都清楚可見」「首屏向下箭頭水平置中且不與按鈕重疊」「寬度小於 375px 時首屏不顯示浮球」，內容依 test-plan「E2E 內容」
+  - 結果：4 個 test 已撰寫，尚未執行（合併前 gate）；等待方式與外框寬度容差的細節已同步到 test-plan
+- [x] 6.3 驗收（指令）：`playwright test --list` 比 1.1 多 20 個、1 個檔；沒有 `waitForTimeout`；除 test 名稱與註解外沒有中文字面量；tsc exit 0；ESLint 0 errors
+  - 結果：`--list` 為 1312 tests in 72 files（1292＋20、71＋1）；沒有 `waitForTimeout`；沒有中文字面量；tsc exit 0、ESLint 0 errors
+- [x] 6.4 文件：`CLAUDE.md`「專案規範提醒」末尾加一條「外觀：全站只有淺色外觀，`app/globals.css` 以 `@custom-variant dark` 停用跟隨系統的 `dark:` 樣式，`components/ui/` 以外的元件不要寫 `dark:`。鍵盤焦點框顏色取自 `--ring`，不要加透明度；新增深色底（含 inline style 上色）且含可操作元素的區塊時加上 `focus-on-dark`，焦點框才會改為白色；底色由使用者自選時改在按鈕加白色間隔，寫法見 `components/matchmaker/PlayerCard.tsx`」。commit `docs:`
+  - 結果：已加在「專案規範提醒」末尾
 
 ## 7. 驗收（coordinator）
 Depends on: §6
