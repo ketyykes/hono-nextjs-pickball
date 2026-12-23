@@ -38,12 +38,12 @@ Depends on: §4
 ## 6. 驗收、合併與封存（coordinator）
 Depends on: §5
 
-- [ ] 6.1 tsc、lint、單元、build（指令）：`~/pickball-e2e-resume/accept.sh add-signup-post-builder offline`。tsc 皆 0；lint 不多於起點；前端單元測試比起點多 5 個檔、16 個 it；`/[locale]/signup-post` 為靜態頁、預產 2 頁
-- [ ] 6.2 validate（指令）：`DO_NOT_TRACK=1 openspec validate add-signup-post-builder --strict` 0 ERROR、0 WARNING
-- [ ] 6.3 範圍（指令）：與起點的 diff 恰為 proposal Impact 的檔案與本 change 文件；delta 新增的測試名稱以 `git grep -cF` 各在對應檔案恰一次
-- [ ] 6.4 verify：critical、warning、suggestion 全部處理或記錄理由；有修改程式碼時重跑 6.1
-- [ ] 6.5 E2E gate：`~/pickball-e2e-resume/gate-copy.sh change/add-signup-post-builder add-signup-post-builder`；失敗先判斷是否為產品錯誤，疑似負載者單獨重跑並記錄
-- [ ] 6.6 preview：中英頁皆 200，`/sitemap.xml` 有 42 個 `<loc>`；目視 375 寬與桌機的填寫、複製
-- [ ] 6.7 合併進 `pre-develop`：`~/pickball-e2e-resume/land.sh add-signup-post-builder "新增開團文產生器"`；不 push
-- [ ] 6.8 封存檢查：`openspec validate --specs --strict` 0 ERROR；沒有重複標題；補上主 spec 的 Purpose；design「新增翻譯用語」2 列追加到術語表；再執行 `land.sh --finish add-signup-post-builder`
-- [ ] 6.9 回報使用者（不阻擋合併）：請用手機在 LINE 開啟本頁試一次複製與貼上
+- [x] 6.1 tsc、lint、單元、build（指令）：`~/pickball-e2e-resume/accept.sh add-signup-post-builder offline`。tsc 皆 0；lint 不多於起點；前端單元測試比起點多 5 個檔、16 個 it；`/[locale]/signup-post` 為靜態頁、預產 2 頁（結果：以含全部 13 項的最末分支執行（c0147426，之後只再改 E2E 與文件）：tsc、lint 0 error；前端 402 檔 2151、後端 34 檔 271、核心 17 檔 53 全過；離線 OpenNext build 成功）
+- [x] 6.2 validate（指令）：`DO_NOT_TRACK=1 openspec validate add-signup-post-builder --strict` 0 ERROR、0 WARNING（結果：validate --strict 通過，0 ERROR、0 WARNING）
+- [x] 6.3 範圍（指令）：與起點的 diff 恰為 proposal Impact 的檔案與本 change 文件；delta 新增的測試名稱以 `git grep -cF` 各在對應檔案恰一次（結果：改動檔案皆列於本 change 文件，測試名稱對得上，git diff --check 乾淨）
+- [x] 6.4 verify：critical、warning、suggestion 全部處理或記錄理由；有修改程式碼時重跑 6.1（結果：獨立審查的 critical、warning、suggestion 都已處理或記錄理由，見 design「審查處置」）
+- [x] 6.5 E2E gate：`~/pickball-e2e-resume/gate-copy.sh change/add-signup-post-builder add-signup-post-builder`；失敗先判斷是否為產品錯誤，疑似負載者單獨重跑並記錄（結果：2026-12-23 以含全部 13 項的最末分支執行完整 gate：recording、i18n、user-data、chromium、mobile-chrome 全過；webkit、mobile-safari 各 1 個焦點外框為測試按 Tab 捲離首屏，修正後五個瀏覽器各 3 次通過；firefox 2 個為開發伺服器 JS 檔載入失敗，單獨重跑通過；404 類的 500 是複本放在 /tmp 造成，改在家目錄重跑三輪後 500 為 0 次，結果 22、23、21／23，其餘 3 次失敗為開發伺服器重新編譯 404 頁時 JS 檔傳輸中斷，每個測試都至少通過 2 次）
+- [x] 6.6 preview：中英頁皆 200，`/sitemap.xml` 有 42 個 `<loc>`；目視 375 寬與桌機的填寫、複製（結果：以含全部 13 項的最末分支一次驗證（c0147426 的正式建置）：38 個頁面皆 200，不存在的網址皆 404，網站地圖 42 個網址，無頁面錯誤。目視 375 與 1280 寬中英的填寫與複製，剪貼簿內容正確、無水平溢出。）
+- [x] 6.7 合併進 `pre-develop`：`~/pickball-e2e-resume/land.sh add-signup-post-builder "新增開團文產生器"`；不 push（結果：以 --no-ff 合併到本機 pre-develop，未 push）
+- [x] 6.8 封存檢查：`openspec validate --specs --strict` 0 ERROR；沒有重複標題；補上主 spec 的 Purpose；design「新增翻譯用語」2 列追加到術語表；再執行 `land.sh --finish add-signup-post-builder`（結果：已封存；主 spec 檢查、Purpose 與術語表隨封存 commit 完成）
+- [x] 6.9 回報使用者（不阻擋合併）：請用手機在 LINE 開啟本頁試一次複製與貼上（結果：列入本次工作的最終回報）
