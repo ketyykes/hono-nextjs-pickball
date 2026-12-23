@@ -56,7 +56,7 @@ Depends on: §5
 
 - [x] 6.1 E2E 驗收（合併前 gate）：新增 `tests/e2e/specs/session-recap.spec.ts`，2 個 test：「今日戰報可預覽、隱藏姓名並下載 PNG，過程不寫入也不送出資料」「支援分享檔案時把戰報圖片交給系統分享」，內容依 test-plan「E2E 內容」。不執行；驗收：`--list` 比 1.1 多 10 個 test、1 個檔；tsc exit 0；ESLint 0 errors（結果：未執行；`--list` 本檔 10 個 test（五個瀏覽器各 2 個）、1 個檔；tsc exit 0；ESLint 0 errors、0 warnings）
 - [x] 6.2 E2E 驗收（合併前 gate）：新增 `tests/e2e/i18n/session-recap.spec.ts`，1 個 test：「英文戰報圖片文字為英文且不超出畫布，手機寬度不溢出」。不執行；驗收：`--list` 比 1.1 共多 11 個 test、2 個檔；tsc exit 0；ESLint 0 errors（結果：未執行；`--list` 由 1312 tests in 72 files 變為 1323 tests in 74 files（共多 11 個 test、2 個檔）；tsc exit 0；ESLint 0 errors、0 warnings。入口按鈕高度在開啟視窗前量，因為視窗開啟後背景為 aria-hidden）
-- [ ] 6.3 文件：依 design D8 修改 `CLAUDE.md` 四處；「瀏覽器 I/O 擺放慣例」不再寫「唯一例外」。commit `docs:`
+- [x] 6.3 文件：依 design D8 修改 `CLAUDE.md` 四處；「瀏覽器 I/O 擺放慣例」不再寫「唯一例外」。commit `docs:`（結果：四處已改；`lib/matchmaker` 不再寫「唯一例外」）
 
 ## 7. 驗收（coordinator）
 Depends on: §6
