@@ -313,11 +313,11 @@
       "calloutDoubles": "<strong>Doubles</strong> uses three numbers: \"serving team's score, receiving team's score, server number (1 or 2)\"",
       "calloutExample": "For example, \"3-5-2\" means the serving team has 3, the receiving team has 5, and the second server is serving",
       "calloutSingles": "<strong>Singles</strong> needs only two numbers: \"server's score, receiver's score\"",
-      "calloutRule": "Finish calling the score before you serve; serving while the score is still being called is a fault. Serving without calling it at all is not a fault: anyone can stop play before the return is hit, and the rally is replayed after the score is called. If no one stops play, the result stands.",
+      "calloutRule": "Finish calling the score before you serve; serving while the score is still being called is a fault. Serving without calling it at all is not a fault: any player can stop play before the return is hit, and the rally is replayed after the score is called. If no one stops play, or the rally is already over, the result stands.",
       "drillLink": "Practice calling the score",
       "p2": "A standard game is played to <strong>11 points</strong>, and you must <strong>win by 2</strong>. Tournaments may play to 15 or 21 points, but you must still win by 2. There is no point cap: at 10-10, play continues until one side leads by 2.",
       "tipLabel": "New rule",
-      "tip": "<strong>Rally scoring</strong> has been added as an optional rule: the winner of every rally scores a point, including the game-winning point. Under rally scoring, the score is called as two numbers (the serving side's score, then the receiving side's score), and in doubles only one player serves before each side out; once the serving side loses a rally, it is a side out. It is a provisional rule for singles and doubles; tournament directors decide whether to use it, though it is not allowed in some events (such as double-elimination doubles and the USA Pickleball National Championships)."
+      "tip": "<strong>Rally scoring</strong> has been added as an optional rule: the winner of every rally scores a point, including the game-winning point. Under rally scoring, the score is called as two numbers (the serving side's score, then the receiving side's score), and in doubles only one player serves before each side out; once the serving side loses a rally, it is a side out. It can be used for singles and doubles; tournament directors decide whether to use it, though it is not allowed in some events (such as double-elimination doubles and the USA Pickleball National Championships)."
     },
     "fouls": {
       "tag": "Faults and Violations",
@@ -326,7 +326,7 @@
       "tipLabel": "Full list of faults",
       "serveFaults": "<strong>Serving:</strong> serve out, serve short into the Kitchen, serve into the net, foot fault, illegal serving motion, serving while the score is still being called",
       "returnFaults": "<strong>Rallies:</strong> breaking the Two-Bounce Rule, hitting out or into the net, volleying in the Kitchen, momentum carrying you into the Kitchen after a volley",
-      "otherFaults": "<strong>Other:</strong> touching the net, being hit by the ball (except on your paddle hand), letting the ball bounce twice on your side, hindering an opponent, dropping a spare ball (for example, from your pocket) onto the court",
+      "otherFaults": "<strong>Other:</strong> touching the net, being hit by the ball (except on your paddle hand), letting the ball bounce twice on your side, distracting an opponent, dropping a spare ball (for example, from your pocket) onto the court",
       "p2": "What happens after a fault: if the serving side faults, the server loses the serve (in singles, or when the second server is serving in doubles, it is a side out; when the first server is serving in doubles, the serve passes to their partner); if the receiving side faults, the serving side scores a point."
     },
     "kitchen": {
@@ -537,7 +537,7 @@
     "faultsTitle": "Common Faults",
     "faultsOut": "Hitting the ball out or into the net, or letting it bounce twice on your side",
     "faultsTouch": "Touching the net with your body or paddle, or being hit by the ball (except on your paddle hand)",
-    "faultsCall": "Serving while the score is still being called (not calling it at all is not a fault; stop play before the return and replay)",
+    "faultsCall": "Serving while the score is still being called (not calling it at all is not a fault; before the return, any player can stop play for a replay)",
     "faultsResult": "If the serving side faults, the server loses the serve; if the receiving side faults, the serving side scores a point",
     "shotsTitle": "Shot Terms"
   },
@@ -701,8 +701,8 @@
     },
     "noScoreCall": {
       "question": "Is it a fault to serve without calling the score?",
-      "answer": "No. If anyone stops play before the return is hit, call the score and replay the rally.",
-      "reason": "If no one stops play, the result stands. Stopping play for this after the return is a fault on the player who stopped. Serving while the score is still being called is a fault on the server."
+      "answer": "No. Any player can stop play before the return is hit; then call the score and replay the rally.",
+      "reason": "The result stands if no one stops play, or if the serve is already out or did not clear the net. Stopping play for this after the return is a fault on the player who stopped. Serving while the score is still being called is a fault on the server."
     },
     "letServe": {
       "question": "The serve clipped the net. Do you re-serve?",

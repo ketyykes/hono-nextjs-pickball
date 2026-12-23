@@ -14,7 +14,7 @@ export const kitchenMyths: readonly MythFactPair[] = [
 	},
 	{
 		myth: "球拍不能伸入廚房上空",
-		fact: "球拍可以伸入上空截擊，只要腳不觸碰廚房",
+		fact: "球拍可以伸入上空截擊，只要你和身上、手上的東西都沒碰到廚房",
 	},
 	{
 		myth: "截擊後對手已回球，動量就不算",
