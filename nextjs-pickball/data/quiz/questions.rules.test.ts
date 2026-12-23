@@ -200,4 +200,36 @@ describe('題庫規則勘誤', () => {
       'the first two shots of every rally',
     ])
   })
+
+  // 正解逐題寫死；條號依據見中文題庫每題的註解。
+  it('情境判斷題的正解與兩版規則書一致', () => {
+    const expected: [id: string, zh: string | boolean, en: string | boolean][] = [
+      ['kitchen-01', false, false],
+      ['kitchen-02', '雙腳都踩到廚房外的地面', 'Get both feet on the ground outside the Kitchen'],
+      ['kitchen-03', true, true],
+      ['kitchen-04', '你犯規', 'It is a fault on you'],
+      ['serve-06', '把球往地上丟，讓它彈得更高', 'Throwing the ball down so it bounces higher'],
+      ['serve-07', '左側', 'The left side'],
+      ['serve-08', false, false],
+      ['serve-09', '你們這一隊犯規', 'It is a fault on your team'],
+      ['line-01', false, false],
+      ['line-02', '界內', 'In'],
+      ['line-03', false, false],
+      ['play-01', false, false],
+      ['play-02', false, false],
+      ['play-03', '你犯規', 'It is a fault on you'],
+      ['play-04', '你犯規', 'It is a fault on you'],
+    ]
+    const answerOf = (question: Question) =>
+      question.type === 'true-false'
+        ? question.correct
+        : question.options[question.correctIndex]
+
+    const actual = expected.map(([id]) => [
+      id,
+      answerOf(getQuestion('zh-TW', id)),
+      answerOf(getQuestion('en', id)),
+    ])
+    expect(actual).toEqual(expected)
+  })
 })

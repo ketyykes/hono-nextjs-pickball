@@ -4,8 +4,15 @@ import { QUESTION_BANK } from './questions'
 // 題庫自身的不變量。useQuiz.test.ts 驗的是「抽出的 10 題」，
 // 涵蓋不到題庫本身是否完整——那是這支測試的職責。
 describe('QUESTION_BANK', () => {
-  it('題庫至少提供 25 題', () => {
-    expect(QUESTION_BANK.length).toBeGreaterThanOrEqual(25)
+  it('題庫至少提供 40 題', () => {
+    expect(QUESTION_BANK.length).toBeGreaterThanOrEqual(40)
+  })
+
+  // 正確的比例太高時，不懂規則的人一路按「正確」也能拿高分。
+  it('是非題答案為正確的不超過六成', () => {
+    const trueFalse = QUESTION_BANK.filter((q) => q.type === 'true-false')
+    const correctCount = trueFalse.filter((q) => q.correct).length
+    expect(correctCount / trueFalse.length).toBeLessThanOrEqual(0.6)
   })
 
   it('所有題目 id 全域唯一', () => {
