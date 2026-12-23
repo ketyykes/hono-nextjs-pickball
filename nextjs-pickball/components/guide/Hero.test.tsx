@@ -35,4 +35,13 @@ describe("Hero 伺服器輸出", () => {
 
 		expect(items).toHaveLength(5);
 	});
+
+	it("首屏五個進場項目在減少動態時固定於終點位置", () => {
+		const items = findEnteringItems(renderServerHtml());
+
+		expect(items).toHaveLength(5);
+		for (const item of items) {
+			expect(item.classList).toContain("motion-reduce:transform-none!");
+		}
+	});
 });
