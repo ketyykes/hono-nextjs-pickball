@@ -24,10 +24,10 @@ Depends on: §2
 ## 4. 驗收、合併與封存（coordinator）
 Depends on: §3
 
-- [ ] 4.1 tsc、lint、單元、build（指令）：`~/pickball-e2e-resume/accept.sh add-glossary-page offline`
-- [ ] 4.2 validate（指令）：`DO_NOT_TRACK=1 openspec validate add-glossary-page --strict` 0 ERROR
-- [ ] 4.3 範圍（指令）：與起點的 diff 恰為 proposal Impact 的檔案與本 change 文件
-- [ ] 4.4 E2E gate：`~/pickball-e2e-resume/gate-copy.sh change/add-glossary-page add-glossary-page`（可與相疊的 change 共用）
-- [ ] 4.5 目視：320、375 與 1280 寬，中英各一；搜尋有結果與沒有結果；首頁入口
-- [ ] 4.6 合併進 `pre-develop`：`~/pickball-e2e-resume/land.sh`；不 push
-- [ ] 4.7 封存檢查：`openspec validate --specs --strict` 0 ERROR；Purpose 不是 TBD；再執行 `land.sh --finish`
+- [x] 4.1 tsc、lint、單元、build（指令）：`~/pickball-e2e-resume/accept.sh add-glossary-page offline`（結果：於 15028717：validate／core／hono／tsc／lint／test／build 皆 0；前端 421 檔 2211、後端 34 檔 271、核心 17 檔 53 全部通過）
+- [x] 4.2 validate（指令）：`DO_NOT_TRACK=1 openspec validate add-glossary-page --strict` 0 ERROR（結果：validate --strict 通過，0 ERROR）
+- [x] 4.3 範圍（指令）：與起點的 diff 恰為 proposal Impact 的檔案與本 change 文件（結果：與起點的 diff 恰為 proposal Impact 的檔案與本 change 文件）
+- [x] 4.4 E2E gate：`~/pickball-e2e-resume/gate-copy.sh change/add-glossary-page add-glossary-page`（可與相疊的 change 共用）（結果：於 15028717 完整執行：recording 17、i18n 135、user-data 64、chromium 240、firefox 227、webkit 227、mobile-chrome 237、mobile-safari 227 全過。404 段第 1 輪 Firefox 1 個失敗、第 2 輪 i18n 1 個失敗、第 3 輪 23 個全過；失敗原因已查明，只發生在開發伺服器：請求過不存在的網址後，next dev 會反覆重寫 404 頁的 chunk（30 秒 169 次），讀到一半即 ChunkLoadError，與本 change 無關）
+- [x] 4.5 目視：320、375 與 1280 寬，中英各一；搜尋有結果與沒有結果；首頁入口（結果：15028717 的正式建置以 preview 確認：320、375、1280 寬中英沒有水平捲動；搜尋有結果與沒有結果、錨點、首頁入口高度 44px 以上皆正常）
+- [x] 4.6 合併進 `pre-develop`：`~/pickball-e2e-resume/land.sh`；不 push（結果：以 --no-ff 合併到本機 pre-develop，未 push）
+- [x] 4.7 封存檢查：`openspec validate --specs --strict` 0 ERROR；Purpose 不是 TBD；再執行 `land.sh --finish`（結果：已封存；主 spec 檢查隨封存 commit 完成）
