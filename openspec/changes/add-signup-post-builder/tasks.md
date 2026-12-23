@@ -26,7 +26,7 @@ Depends on: §2
 ## 4. E2E 與文件
 Depends on: §3
 
-- [x] 4.1 E2E 驗收（合併前 gate）：新增 `tests/e2e/i18n/signup-post.spec.ts`（2 個 test）；`no-cjk.spec.ts` 加 `/en/signup-post`。驗收：`--list` 比 1.1 多 3 個 test、1 個檔（結果：1410 個／89 檔，多 3 個、1 檔）
+- [x] 4.1 E2E 驗收（合併前 gate）：新增 `tests/e2e/i18n/signup-post.spec.ts`（2 個 test）；`no-cjk.spec.ts` 加 `/en/signup-post`。驗收：`--list` 比 1.1 多 3 個 test、1 個檔（結果：1411 個／89 檔，多 3 個、1 檔）
 - [x] 4.2 文件：依 design D4 修改 `CLAUDE.md`（結果：新增一條）
 
 ## 5. 審查（coordinator）
