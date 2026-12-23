@@ -1,30 +1,25 @@
-import { Noto_Sans_TC, Bebas_Neue, Outfit } from "next/font/google";
+import { preload } from "react-dom";
+import "@fontsource-variable/noto-sans-tc/wght.css";
+import "@fontsource-variable/outfit/wght.css";
+import "@fontsource/bebas-neue/400.css";
+import "./fonts.css";
 
-// next/font 必須在模組頂層呼叫，因此獨立成檔，
-// 讓一般頁面的文件外殼與 global-not-found 共用同一組字型。
+// 三套字型的檔案都由 npm 套件提供，建置與開發時不連線到字型服務；
+// 一般頁面的文件外殼與 global-not-found 共用這個模組，兩邊的字型才會一致。
+// CSS 變數與後備字型寫在 fonts.css。
 
-// 主文本字型：繁體中文（需啟用 latin subset 作為 fallback）
-// 用可變字重而不列出固定字重：Google 對每個字重都回傳同一批字型檔，
-// 列出 5 個字重只會讓每個檔案重複宣告 5 次 @font-face
-export const notoSansTc = Noto_Sans_TC({
-  subsets: ["latin"],
-  weight: "variable",
-  variable: "--font-noto-sans-tc",
-  display: "swap",
-});
+// 首屏一定會用到的拉丁字集檔案。這裡寫的檔案要與套件 CSS 宣告的是同一個，
+// 打包後網址才會相同，否則瀏覽器會下載兩次。
+// new URL 的參數必須是字面量，打包工具才能換成帶雜湊的網址。
+const LATIN_FONT_HREFS = [
+  new URL("@fontsource-variable/noto-sans-tc/files/noto-sans-tc-latin-wght-normal.woff2", import.meta.url).href,
+  new URL("@fontsource-variable/outfit/files/outfit-latin-wght-normal.woff2", import.meta.url).href,
+  new URL("@fontsource/bebas-neue/files/bebas-neue-latin-400-normal.woff2", import.meta.url).href,
+];
 
-// 標題用展示字型
-export const bebasNeue = Bebas_Neue({
-  subsets: ["latin"],
-  weight: ["400"],
-  variable: "--font-bebas-neue",
-  display: "swap",
-});
-
-// UI 標籤字型
-export const outfit = Outfit({
-  subsets: ["latin"],
-  weight: ["300", "400", "600", "700", "800", "900"],
-  variable: "--font-outfit",
-  display: "swap",
-});
+/** 在 server component 渲染時呼叫，讓瀏覽器不必等 CSS 解析完才開始下載拉丁字集。 */
+export function preloadFonts(): void {
+  for (const href of LATIN_FONT_HREFS) {
+    preload(href, { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
+  }
+}

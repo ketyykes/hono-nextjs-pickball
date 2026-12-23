@@ -34,7 +34,7 @@ async function routeSession(page: Page, getBody: () => SessionBody): Promise<voi
 	});
 }
 
-// Noto Sans 由 next/font 載入；字型換上前後字寬不同，量測前先等字型就緒。
+// Noto Sans TC 以 font-display: swap 載入；字型換上前後字寬不同，量測前先等字型就緒。
 async function fontsReady(page: Page): Promise<void> {
 	await page.evaluate(async () => {
 		await document.fonts.ready;

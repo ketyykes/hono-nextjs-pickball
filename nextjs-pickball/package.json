@@ -17,6 +17,9 @@
     "cf-typegen": "wrangler types --env-interface CloudflareEnv --include-runtime=false cloudflare-env.d.ts"
   },
   "dependencies": {
+    "@fontsource-variable/noto-sans-tc": "5.3.2",
+    "@fontsource-variable/outfit": "5.3.1",
+    "@fontsource/bebas-neue": "5.3.1",
     "@opennextjs/cloudflare": "^1.19.11",
     "@pickball/core": "workspace:*",
     "@radix-ui/react-label": "^2.1.8",
