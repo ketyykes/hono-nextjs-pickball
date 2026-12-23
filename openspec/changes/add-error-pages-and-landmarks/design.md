@@ -349,13 +349,13 @@ async function breakRootComputedStyle(page: Page): Promise<void> {
 
 **Rationale**：Next 15.2 起開發模式也會渲染 `global-error`，因此不必另起正式伺服器。真實畫面在 tasks 7.7 以 preview 目視。
 
-### D10：`/foo.txt` 在開發伺服器偶發 500，不在本 change 修
+### D10：`/foo.txt` 與不存在的類型代號在開發伺服器回 500，是複本放在 `/tmp` 造成的
 
-**現象**：不經中間件的不存在網址（如 `/foo.txt`），`next dev` 有時回 500；同一個 process 內結果固定，重啟後可能變成 404。`main` 也有同樣問題，正式建置一律 404。受影響的是既有測試 `player-type-quiz.spec.ts`「不存在的型別代號顯示 404 頁」（`/quiz/type/[slug]` 同樣設 `dynamicParams = false`）與 `routing.spec.ts`「不經語系路由的非法語系網址回 404，SSR HTML 為完整中文 404 頁」。
+**現象**：不經中間件的不存在網址（如 `/foo.txt`）與 `/quiz/type/<不存在的代號>`，`next dev` 回 500；`main` 也有，正式建置一律 404。受影響的是 `player-type-quiz.spec.ts`「不存在的型別代號顯示 404 頁」與 `routing.spec.ts`「不經語系路由的非法語系網址回 404，SSR HTML 為完整中文 404 頁」。起初以為是偶發，對照後發現在 `/tmp/pickball-gate` 幾乎必定發生（類型頁 18／18 次）。
 
-**原因**（讀 `next@16.2.9` 的 `dist/server`）：`[locale]/layout.tsx` 設 `dynamicParams = false`，參數不在清單時 Next 內部丟出 `NoFallbackError`，由 `router-server.js` 接住後改走 `global-not-found`。各層都以 `instanceof NoFallbackError` 判斷。紀錄中的錯誤帶有 `page: '/foo.txt'`，這個欄位只在 `base-server.js` 判斷「不是 `NoFallbackError`」之後才會加上，可見丟出的與比對的不是同一份類別（模組被載入兩份），錯誤因此沒有被接住。為什麼會載入兩份沒有查明。
+**原因**：`[locale]/layout.tsx` 設 `dynamicParams = false`，參數不在清單時 Next 丟出 `NoFallbackError`，由 `router-server.js` 以 `instanceof` 接住後改走 `global-not-found`。記錄模組載入後看到：專案位於 `/private/tmp` 時，同一個 `no-fallback-error.external.js` 以 `node_modules/next/…` 與 `node_modules/.pnpm/next@…/…` 兩個路徑各載入一份，兩份類別不相等，錯誤沒有被接住。同一份程式放在家目錄時只載入一份，冷啟動 2 次都回 404；404 類 E2E 在家目錄的複本重跑，500 完全消失。Next 為何只在該位置以連結路徑解析，沒有再往下查。
 
-**Choice**：不改產品、不放寬測試。gate 遇到時重啟開發伺服器後單獨重跑該 test，並記錄。
+**Choice**：不改產品、不放寬測試；E2E 複本不放在 `/tmp` 下。
 
 **Alternatives considered**：
 - 拿掉 `dynamicParams = false`：正式建置會改由 `[locale]` 處理非法語系，為了開發環境的問題改動正常的正式行為。
