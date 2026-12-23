@@ -1,0 +1,74 @@
+# Tasks: add-session-recap-image
+
+> **標註**：真紅燈＝寫入當下執行必定失敗；「整檔載入失敗」＝模組不存在，vitest 顯示 1 個 failed suite、0 個 it；regression guard＝加入即綠，照實記錄，不偽造紅燈。
+> **commit**：每個 task 一個 commit，RED `test:`、GREEN `feat:`、REFACTOR `refactor:`（沒有壞味道就註記 skipped，不 commit）、文件 `docs:`、紀錄 `chore:`；繁體中文、不加任何 footer；只 `git add` 自己改的檔案。
+> **RED 與其 GREEN 在同一次派工內連續完成**：RED commit 有型別錯誤，主 repo 的 Stop hook 會擋。其餘 commit 都必須 `pnpm -r exec tsc --noEmit` exit 0。
+> **單檔測試**：`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball test --run <path>`（`--run` 前不加 `--`）。
+> **重負載**：全套單元測試、全套 lint、build（含 preview 的 build）一律先取得 `/tmp/heavy-lock.sh`，再經 `heavy.py` 執行，成功或失敗都要 release；指令見 environment.md。`gate.sh` 自行管理鎖，執行前不得先持有。
+> **實作期間不執行 E2E、不啟動 dev server**，只允許 `playwright test --list`。
+> **範圍**：只動 proposal Impact 所列檔案。本 change 不修改任何既有測試；既有測試轉紅時停下回報。
+> 以下路徑除另註明外皆在 `nextjs-pickball/` 下。
+
+## 1. 起點確認（coordinator）
+
+- [x] 1.1 驗收（指令）：前面六個 change 都已合併進 `pre-develop` 並封存；確認分支為 `change/add-session-recap-image`、工作樹乾淨；依檔頭「重負載」跑前端全套單元測試與全套 lint，另跑 `pnpm -r exec tsc --noEmit`、`playwright test --list`、`openspec validate --specs --strict`；數字與起點 SHA 填入 environment.md「Verification」（結果：見 environment.md；疊在前一個 change 之上，前置 change 尚未全部合併，基線為累加值）
+- [ ] 1.2 重新比對主 spec 現文與程式碼：
+  - `match-history` 主 spec 沒有與「歷史頁提供今日戰報入口」同名或衝突的 Requirement，也沒有名為 `session-recap` 的 capability（本 change 只有 ADDED，沒有要合併的舊文字）
+  - `lib/site-origin.ts` 匯出 `SITE_ORIGIN`；`saveVideo`、`SaveVideoDeps`、`RecordingPanel` 內的 `buildSaveVideoDeps`、`downloadBlob` 與 design Context 相符
+  - `HistoryView`、`RemoteHistoryView`「有紀錄」分支的結構，以及 `CLIENT_NAMESPACES.matchmaker` 仍含 `matchmakerHistory`、`ui`
+  - 任一項不符時先改 design 再開工
+
+## 2. 統計與版面（A 組）
+Depends on: §1
+
+- [ ] 2.1 RED（真紅燈）：新增 `lib/matchmaker/session-recap.test.ts`，6 個 it：「統計總場次、上場人數與總得分，且結果與傳入順序無關」「最接近的一場取分差最小者，同分差取總分較高者，再相同取較晚者」「最長連勝以平手與落敗中斷，未滿 5 場的球員不列入」「出場最多與最常搭檔列出所有並列者，最高只有 1 次時不列」「同一人當天改名時採最後一場的姓名，結果不含強度分數」「檔名日期採裝置時區」。**預期整檔載入失敗**
+- [ ] 2.2 GREEN：依 design D1 新增 `lib/matchmaker/session-recap.ts`。驗收：6 passed；tsc exit 0；ESLint 0 errors
+- [ ] 2.3 REFACTOR：檢查命名與註解；期望值不得為遷就實作而改
+- [ ] 2.4 RED（真紅燈）：新增 `lib/matchmaker/recap-scene.test.ts`，5 個 it：「依序排出站名、標題、日期、總計與各項目，頁尾為網址」「只有一場時標示為本場比分，沒有結果的項目不佔版面」「過長姓名截斷加刪節號，文字不超出畫布也不互相重疊」「並列超過兩人時只寫並列數量」「隱藏姓名時同一人編號相同且文字不含任何原姓名」。**預期整檔載入失敗**
+- [ ] 2.5 GREEN：依 design D2 新增 `lib/matchmaker/recap-scene.ts`。驗收：5 passed；tsc exit 0；ESLint 0 errors
+- [ ] 2.6 REFACTOR：檢查版面常數是否都有用到、沒有散落的數字需要命名
+
+## 3. 文案、文字物件與繪製（B 組）
+Depends on: §2
+
+- [ ] 3.1 RED（真紅燈）：新增 `components/matchmaker/recap-text.test.ts`，2 個 it：「中文戰報文字依翻譯檔組成」「英文戰報文字不含中日韓字元」。**預期整檔載入失敗**
+- [ ] 3.2 GREEN：兩個翻譯檔加入 design「使用者可見文案」的 24 個 `matchmakerHistory.recap` key；依 D4 新增 `components/matchmaker/recap-text.ts`。驗收：2 passed；`messages`、`i18n`、`app/emojiFree.test.ts` 全綠；tsc exit 0；ESLint 0 errors
+- [ ] 3.3 例外層（不宣稱紅燈）：依 design D3 新增 `lib/matchmaker/recap-canvas.ts`，由 6.1、6.2 的 E2E 驗收。驗收：tsc exit 0；ESLint 0 errors；檔內沒有內容或版面判斷；`document.fonts.load` 之後有等待 `document.fonts.ready`。commit `feat:`
+- [ ] 3.4 REFACTOR：檢查 `recap-text.ts` 與 `export-scene-text.ts` 的寫法是否一致
+
+## 4. 戰報視窗（C 組）
+Depends on: §3
+
+- [ ] 4.1 REFACTOR（先整理再加功能）：依 design D6 把 `buildSaveVideoDeps` 連同 iPhone 手勢註解搬到 `components/scoreboard/recording/build-save-video-deps.ts`，`RecordingPanel.tsx` 改為匯入並移除不再使用的匯入。驗收：`components/scoreboard/recording`、`lib/scoreboard/recording` 的既有測試不改即綠；tsc exit 0。commit `refactor:`
+- [ ] 4.2 RED（真紅燈）：新增 `components/matchmaker/SessionRecapDialog.test.tsx`，7 個 it：「開啟後產生預覽並提示圖片包含球員姓名」「勾選隱藏姓名後收起舊圖並重新產圖，完成前不能分享」「較晚完成的舊圖不會取代隱藏姓名的圖」「產圖失敗時顯示說明且不能分享」「關閉後釋放預覽圖，重新開啟時恢復顯示姓名」「支援分享檔案時在點擊當下開啟系統分享，取消時不下載」「不支援分享檔案時下載圖片」；新增 `SessionRecapDialog.en.test.tsx`，1 個 it：「英文語系的戰報視窗文字皆為英文」。**預期兩檔皆整檔載入失敗**
+- [ ] 4.3 GREEN：依 design D5 新增 `components/matchmaker/SessionRecapDialog.tsx`。驗收：7＋1 passed；tsc exit 0；ESLint 0 errors、0 warnings
+- [ ] 4.4 REFACTOR：檢查狀態是否都有必要、effect 的清除是否涵蓋切換與關閉
+
+## 5. 歷史頁入口（C 組）
+Depends on: §4
+
+- [ ] 5.1 RED：新增 `components/matchmaker/HistoryView.recap.test.tsx`，2 個 it：「今日有紀錄時在篩選器之後提供製作今日戰報，其他區間不提供」（真紅燈）「今日沒有紀錄時不提供製作今日戰報」（regression guard）；新增 `RemoteHistoryView.recap.test.tsx`，1 個 it：「雲端今日紀錄載入完成後提供製作今日戰報，載入中與其他區間不提供」（真紅燈）。**預期合計 2 failed／1 passed**，原因為找不到按鈕
+- [ ] 5.2 GREEN：依 design D7 修改 `HistoryView.tsx`、`RemoteHistoryView.tsx`。驗收：3 passed；`components/matchmaker` 全綠且既有測試不改；tsc exit 0；ESLint 0 errors
+- [ ] 5.3 REFACTOR：確認兩檔各只多一個判斷，沒有另外抽元件的必要
+
+## 6. E2E 與文件（D 組）
+Depends on: §5
+
+- [ ] 6.1 E2E 驗收（合併前 gate）：新增 `tests/e2e/specs/session-recap.spec.ts`，2 個 test：「今日戰報可預覽、隱藏姓名並下載 PNG，過程不寫入也不送出資料」「支援分享檔案時把戰報圖片交給系統分享」，內容依 test-plan「E2E 內容」。不執行；驗收：`--list` 比 1.1 多 10 個 test、1 個檔；tsc exit 0；ESLint 0 errors
+- [ ] 6.2 E2E 驗收（合併前 gate）：新增 `tests/e2e/i18n/session-recap.spec.ts`，1 個 test：「英文戰報圖片文字為英文且不超出畫布，手機寬度不溢出」。不執行；驗收：`--list` 比 1.1 共多 11 個 test、2 個檔；tsc exit 0；ESLint 0 errors
+- [ ] 6.3 文件：依 design D8 修改 `CLAUDE.md` 四處；「瀏覽器 I/O 擺放慣例」不再寫「唯一例外」。commit `docs:`
+
+## 7. 驗收（coordinator）
+Depends on: §6
+
+- [ ] 7.1 驗收（指令）：`pnpm -r exec tsc --noEmit` exit 0；全套 lint（重負載）的 errors 與 warnings 不多於 1.1
+- [ ] 7.2 驗收（指令）：前端全套單元測試（重負載）全綠，比 1.1 多 7 個檔、24 個 it；後端與核心未改動，不重跑
+- [ ] 7.3 驗收（指令）：`git diff pre-develop --stat` 恰為 proposal Impact 的檔案與本 change 文件，沒有修改既有測試檔；delta 的測試名稱以 `git grep -cF` 各在對應檔案恰一次
+- [ ] 7.4 驗收（指令）：確認 :3005／:8787 無 listener、清 `.next` 後 `pnpm --filter ./nextjs-pickball build`（重負載）exit 0，`/[locale]/matchmaker/history` 仍為 ●
+- [ ] 7.5 驗收（指令）：`DO_NOT_TRACK=1 openspec validate add-session-recap-image --strict` 0 ERROR、0 WARNING
+- [ ] 7.6 Final Code Review 與 `/opsx:verify`：critical、warning、suggestion 全部處理或在 design 記錄不處理的理由
+- [ ] 7.7 E2E gate：coordinator 執行 `~/pickball-e2e-resume/gate.sh add-session-recap-image` 分批跑全部 project（腳本自行管理雙鎖）；`specs/session-recap.spec.ts` 在五個瀏覽器皆通過，既有歷史、錄影、匯出的 spec 通過。失敗先判斷是否為產品錯誤，疑似負載者單獨重跑並記錄
+- [ ] 7.8 preview：清 `.next` 後依 environment.md 先 build（重負載）、釋放鎖再啟動 preview server，`/`、`/en`、`/matchmaker/history`、`/en/matchmaker/history` 皆 200；種入五場範例，目視中英文、顯示與隱藏姓名、一場與五場的圖片，以及 375 寬的視窗：字型正確、文字不重疊、按鈕完整可見；結束後停止自己啟動的程序並清 `.next`
+- [ ] 7.9 合併：以 `--no-ff` 合併進 `pre-develop`，不 push
+- [ ] 7.10 封存：`openspec archive add-session-recap-image`；`openspec validate --specs --strict` 的 ERROR 與 WARNING 不多於 1.1；`session-recap`、`match-history` 主 spec 以 root `CLAUDE.md` 的 python 計數法回報「無重複」；design「新增翻譯用語」五列追加到 `docs/i18n-runbook-l1-l9.md`「術語表」
+- [ ] 7.11 回報使用者：iPhone、Android 真機的系統分享與傳到 LINE 後的清晰度、Android 圖片上的中文字型是否一致，待確認
