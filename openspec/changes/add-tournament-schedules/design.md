@@ -97,6 +97,7 @@ export function knockout(teams: number): KnockoutMatch[][] {
 - 每個隊數一個 `<details>`，預設收合。
 - 循環賽：每輪列出「1 對 4」；輪空的隊伍用既有的 `restingPlayers(teams, round)` 算出。
 - 單淘汰：外層 `ol` 是各輪、內層 `ol` 是各場。窄螢幕由上往下排；`sm` 以上每輪一欄，內層以 grid 列對齊：共 `size / 2` 列，第 r 輪（從 0 起）的一場佔 `2^r` 列，起點為 `position × 2^r + 1`，所以每一場都在它的兩個來源中間。列數與起點以行內樣式給定，窄螢幕不是 grid、不受影響。
+- 頁尾按鈕與輪轉表頁尾的新連結都用 `components/layout/NextStepButton.tsx`。初版直接在伺服器元件用 `Button asChild` 包 `Link`，E2E 首次開啟就落到錯誤頁，因此先開 `fix-rotation-footer-link-crash` 修正。
 - 不畫連接線：每個位置已寫明「第 3 場勝者」。
 
 輪次名稱由最後一輪往回：決賽、四強賽、八強賽、十六強賽。

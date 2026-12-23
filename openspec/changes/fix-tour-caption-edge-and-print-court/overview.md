@@ -15,7 +15,7 @@
 ## What Changes
 
 - 手機直向時，廚房段落的說明文字左右各留 40px
-- 列印首頁時，球場圖最高 150mm，能接在前文之後
+- 列印首頁時，球場圖最高 150mm，能接在前文之後（英文 Letter 例外，見 design D2）
 
 ```
 === Print, before ===            === Print, after ===

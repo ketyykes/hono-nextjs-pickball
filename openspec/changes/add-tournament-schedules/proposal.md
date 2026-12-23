@@ -42,4 +42,4 @@
 - **修改**：`app/[locale]/rotation/page.tsx`（頁尾連結）、`app/globals.css`（列印）、`i18n/{seo,page-metadata}.ts`、`messages/{zh-TW,en}.json`（`tournament` 27 個 key、`rotation` 2 個 key）、`CLAUDE.md`
 - **測試**：新增 4 個單元測試檔、1 個 E2E 檔；修改 4 個既有測試檔（逐項列在 design D5）
 - **不動**：後端、核心套件、`i18n/client-namespaces.ts`、`package.json`、`data/rotation/tables.ts`
-- **順序**：排在 `fix-tour-caption-edge-and-print-court` 之後；列印沿用輪轉表的標記與 `PrintButton`
+- **順序**：排在 `fix-rotation-footer-link-crash` 之後（共用頁尾按鈕元件）；列印沿用輪轉表的標記與 `PrintButton`

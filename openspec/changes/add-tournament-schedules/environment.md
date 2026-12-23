@@ -5,19 +5,19 @@
 ## Branch
 
 - **Branch name**: `change/add-tournament-schedules`
-- **Base branch**: `change/fix-tour-caption-edge-and-print-court`（依序相疊，E2E 通過後依序合併進 `pre-develop`）
+- **Base branch**: `change/fix-rotation-footer-link-crash`（依序相疊，E2E 通過後依序合併進 `pre-develop`）
 
 ## Setup commands
 
 ```bash
 git -C /Users/m2_24gb/Desktop/project/nextjs-pickball status --porcelain
-git -C /Users/m2_24gb/Desktop/project/nextjs-pickball switch -c change/add-tournament-schedules change/fix-tour-caption-edge-and-print-court
+git -C /Users/m2_24gb/Desktop/project/nextjs-pickball switch -c change/add-tournament-schedules change/fix-rotation-footer-link-crash
 pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball -r exec tsc --noEmit
 ```
 
 ## Verification
 
-- **Baseline tests**: 前端單元測試 402 檔／2152 it（推算，全套執行於 accept）、後端 34／271、核心套件 17／53；E2E `--list` 1412 個／89 檔
+- **Baseline tests**: 前端單元測試 403 檔／2153 it（推算，全套執行於 accept）、後端 34／271、核心套件 17／53；E2E `--list` 1413 個／89 檔
 - **Initial commit hash**: `094ec138`
 - **Worktree path** (absolute): `/Users/m2_24gb/Desktop/project/nextjs-pickball`（主 repo，非 linked worktree）
 - **完成後預期**：前端單元測試 ＋4 檔／＋9 it；`--list` ＋1 檔／＋3
