@@ -14,21 +14,21 @@
 ## 2. 中文字型只宣告一次
 Depends on: §1
 
-- [ ] 2.1 RED：新增 `nextjs-pickball/app/fonts.test.ts`，兩個 it：「中文字型以單一可變字重載入」「三套字型的 CSS 變數名稱、字集與顯示方式不變」。預期 **1 failed | 1 passed**：前者因 `weight` 是陣列而失敗；後者為 regression guard，加入即綠。commit `test:`。
-- [ ] 2.2 GREEN：`nextjs-pickball/app/fonts.ts` 的 `notoSansTc` 改為 `weight: "variable"` 並補註解（design D1）。同檔 2 passed；`tsc` exit 0；兩檔 ESLint 0 errors。commit `feat:`。
-- [ ] 2.3 REFACTOR：預期無壞味道，註記 skipped。
+- [x] 2.1 RED：新增 `nextjs-pickball/app/fonts.test.ts`，兩個 it：「中文字型以單一可變字重載入」「三套字型的 CSS 變數名稱、字集與顯示方式不變」。預期 **1 failed | 1 passed**：前者因 `weight` 是陣列而失敗；後者為 regression guard，加入即綠。commit `test:`。
+- [x] 2.2 GREEN：`nextjs-pickball/app/fonts.ts` 的 `notoSansTc` 改為 `weight: "variable"` 並補註解（design D1）。同檔 2 passed；`tsc` exit 0；兩檔 ESLint 0 errors。commit `feat:`。
+- [x] 2.3 REFACTOR：預期無壞味道，註記 skipped。
 
 ## 3. 帶雜湊的建置檔長效快取
 Depends on: §1
 
-- [ ] 3.1 RED：新增 `nextjs-pickball/static-asset-headers.test.ts`，兩個 it：「帶雜湊的建置檔設為快取一年且不重新驗證」「長效快取只套用到 /_next/static/ 的檔案」。預期 **2 failed**，原因皆為讀不到 `public/_headers`（`ENOENT`）。commit `test:`。
-- [ ] 3.2 GREEN：新增 `nextjs-pickball/public/_headers`（design D4 全文）。同檔 2 passed；`git ls-files --eol nextjs-pickball/public/_headers` 為 `i/lf w/lf`；測試檔 ESLint 0 errors。commit `feat:`。
-- [ ] 3.3 REFACTOR：預期無壞味道，註記 skipped。
+- [x] 3.1 RED：新增 `nextjs-pickball/static-asset-headers.test.ts`，兩個 it：「帶雜湊的建置檔設為快取一年且不重新驗證」「長效快取只套用到 /_next/static/ 的檔案」。預期 **2 failed**，原因皆為讀不到 `public/_headers`（`ENOENT`）。commit `test:`。
+- [x] 3.2 GREEN：新增 `nextjs-pickball/public/_headers`（design D4 全文）。同檔 2 passed；`git ls-files --eol nextjs-pickball/public/_headers` 為 `i/lf w/lf`；測試檔 ESLint 0 errors。commit `feat:`。
+- [x] 3.3 REFACTOR：預期無壞味道，註記 skipped。
 
 ## 4. 文件
 Depends on: §2、§3
 
-- [ ] 4.1 文件：`nextjs-pickball/CLAUDE.md` 依 design D4 改兩處，字句逐字照稿。commit `docs:`。
+- [x] 4.1 文件：`nextjs-pickball/CLAUDE.md` 依 design D4 改兩處，字句逐字照稿。commit `docs:`。
 
 ## 5. 驗收（coordinator）
 Depends on: §2～§4
