@@ -167,6 +167,17 @@ describe("previewRollCall", () => {
 		expect(preview.duplicates).toEqual(parsed.duplicates);
 		expect(preview.ignored).toEqual(parsed.ignored);
 	});
+
+	it("名字最後帶數字的參賽者列為到場，不與沒有數字的同名者混淆", () => {
+		const roster = [makePlayer("a1", "Amy"), makePlayer("a2", "Amy2")];
+
+		const preview = previewOf(roster, "1. Amy2\n2. 小明2");
+
+		expect(preview.present.map((item) => item.id)).toEqual(["a2"]);
+		expect(preview.absent.map((item) => item.id)).toEqual(["a1"]);
+		expect(preview.newNames).toEqual([{ name: "小明2", companions: 0, similarTo: null, selected: true }]);
+		expect(preview.uncertain).toEqual([]);
+	});
 });
 
 describe("rollCallChanges", () => {
