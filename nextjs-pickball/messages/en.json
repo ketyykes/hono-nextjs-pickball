@@ -1622,6 +1622,19 @@
       "ratingChange": "Rating change",
       "topPartner": "Top partner",
       "topOpponent": "Top opponent"
+    },
+    "playerRecap": {
+      "trigger": "Create a player recap",
+      "title": "Player Recap",
+      "playerLabel": "Player",
+      "playerPlaceholder": "Choose a player",
+      "hiddenNotice": "The chosen player's name is left out, and other names are replaced with Player 1, Player 2, and so on.",
+      "previewAlt": "Player recap image preview. Matches: {matches}, wins: {wins}, team points: {points}",
+      "matchesLabel": "Matches",
+      "winsLabel": "Wins",
+      "pointsLabel": "Team points",
+      "closestWin": "Closest win",
+      "topPartner": "Top partner"
     }
   },
   "matchmakerData": {

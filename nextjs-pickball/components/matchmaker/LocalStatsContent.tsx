@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { EmptyHistory } from "@/components/matchmaker/EmptyHistory";
 import { HistoryRangeFilter } from "@/components/matchmaker/HistoryRangeFilter";
+import { PlayerRecapDialog } from "@/components/matchmaker/PlayerRecapDialog";
 import { PlayerStatsTable } from "@/components/matchmaker/PlayerStatsTable";
 import { SyncStatusNotice } from "@/components/sync/SyncStatusNotice";
 import { useRosterStore } from "@/hooks/useRosterStore";
@@ -90,6 +91,7 @@ export function LocalStatsContent() {
 				// 容器撐破而讓窄螢幕溢出。
 				<>
 					<HistoryRangeFilter value={selectedRange} onChange={setSelectedRange} />
+					<PlayerRecapDialog entries={filteredHistory} stats={stats} />
 					<PlayerStatsTable stats={stats} />
 				</>
 			)}

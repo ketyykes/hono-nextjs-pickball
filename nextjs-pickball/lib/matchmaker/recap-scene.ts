@@ -59,6 +59,35 @@ export interface RecapSceneOptions {
 	readonly measure: MeasureText;
 }
 
+/** 版面共用的固定文字 */
+export type RecapFrameText = Pick<RecapText, "siteName" | "siteUrl" | "nameSeparator" | "hiddenPlayer">;
+
+/** 項目由上往下排列：一場比賽、並列的球員與次數，或只有一段文字 */
+export type RecapItem =
+	| { readonly kind: "match"; readonly label: string; readonly match: RecapMatch }
+	| {
+			readonly kind: "leaders";
+			readonly label: string;
+			readonly leaders: RecapLeaders;
+			readonly detail: string;
+			readonly tied: (count: number) => string;
+	  }
+	| { readonly kind: "text"; readonly label: string; readonly value: string };
+
+/** 一張戰報圖片的內容 */
+export interface RecapContent {
+	readonly title: string;
+	readonly subtitle: string;
+	readonly totals: readonly { readonly value: number; readonly label: string }[];
+	readonly items: readonly RecapItem[];
+}
+
+export interface RecapLayoutOptions {
+	readonly text: RecapFrameText;
+	readonly hideNames: boolean;
+	readonly measure: MeasureText;
+}
+
 export const ELLIPSIS = "…";
 
 // 座標單位即圖片像素。手機聊天室約縮到三分之一顯示，字級因此不小於 36
@@ -86,6 +115,7 @@ const NAME_GAP = 32;
 /** 超過這個人數就不寫姓名，只寫並列人數：放不下，也不必挑誰來寫 */
 const MAX_NAMES = 2;
 
+const TITLE_SIZE = 84;
 const LABEL_SIZE = 36;
 const NAME_SIZE = 50;
 const TEAM_NAME_SIZE = 44;
@@ -110,7 +140,7 @@ function truncate(name: string, maxWidth: number, measureName: (text: string) =>
 }
 
 /** 隱藏姓名時依在圖上出現的先後編號，同一人在各項目的編號相同。 */
-function createNameOf(text: RecapText, hideNames: boolean): (player: RecapPlayer) => string {
+function createNameOf(text: RecapFrameText, hideNames: boolean): (player: RecapPlayer) => string {
 	if (!hideNames) return (player) => player.name;
 	const numbers = new Map<string, number>();
 	return ({ id }) => {
@@ -120,23 +150,21 @@ function createNameOf(text: RecapText, hideNames: boolean): (player: RecapPlayer
 	};
 }
 
-export function buildRecapScene(recap: SessionRecap, { text, hideNames, measure }: RecapSceneOptions): RecapScene {
+/** 今日戰報與個人戰績共用的版面。標題過長時截斷；要不要在標題寫姓名由呼叫端決定。 */
+export function layoutRecap(content: RecapContent, { text, hideNames, measure }: RecapLayoutOptions): RecapScene {
 	const rects: RecapSceneRect[] = [];
 	const texts: RecapSceneText[] = [];
 	const nameOf = createNameOf(text, hideNames);
 	const centerX = WIDTH / 2;
 
+	const title = truncate(content.title, CONTENT_WIDTH, (value) => measure(value, TITLE_SIZE, BLACK));
 	texts.push(
 		{ text: text.siteName, x: centerX, y: 92, align: "center", sizePx: LABEL_SIZE, weight: BOLD, color: ACCENT_COLOR },
-		{ text: text.title, x: centerX, y: 176, align: "center", sizePx: 84, weight: BLACK, color: TEXT_COLOR },
-		{ text: text.date(recap.latestPlayedAt), x: centerX, y: 256, align: "center", sizePx: 40, weight: REGULAR, color: MUTED_COLOR },
+		{ text: title, x: centerX, y: 176, align: "center", sizePx: TITLE_SIZE, weight: BLACK, color: TEXT_COLOR },
+		{ text: content.subtitle, x: centerX, y: 256, align: "center", sizePx: 40, weight: REGULAR, color: MUTED_COLOR },
 	);
 
-	const totals = [
-		{ value: recap.matchCount, label: text.matchesLabel },
-		{ value: recap.playerCount, label: text.playersLabel },
-		{ value: recap.pointCount, label: text.pointsLabel },
-	];
+	const { totals } = content;
 	const totalWidth = (CONTENT_WIDTH - TOTALS_GAP * (totals.length - 1)) / totals.length;
 	totals.forEach(({ value, label }, index) => {
 		const x = PADDING + index * (totalWidth + TOTALS_GAP);
@@ -207,13 +235,16 @@ export function buildRecapScene(recap: SessionRecap, { text, hideNames, measure 
 		);
 	};
 
-	const { closestMatch, longestWinStreak, mostPlayed, topPartners } = recap;
-	if (closestMatch) addMatchCard(text.closestMatch(recap.matchCount), closestMatch);
-	if (longestWinStreak) {
-		addLeaderCard(text.longestWinStreak, longestWinStreak, text.wins(longestWinStreak.count), text.tiedPlayers);
+	const addTextCard = (label: string, value: string): void => {
+		const centerY = addCard(label, LEADER_CARD_HEIGHT) + 120;
+		texts.push({ text: value, x: CARD_INNER_LEFT, y: centerY, align: "left", sizePx: NAME_SIZE, weight: BOLD, color: TEXT_COLOR });
+	};
+
+	for (const item of content.items) {
+		if (item.kind === "match") addMatchCard(item.label, item.match);
+		if (item.kind === "leaders") addLeaderCard(item.label, item.leaders, item.detail, item.tied);
+		if (item.kind === "text") addTextCard(item.label, item.value);
 	}
-	if (mostPlayed) addLeaderCard(text.mostPlayed, mostPlayed, text.matches(mostPlayed.count), text.tiedPlayers);
-	if (topPartners) addLeaderCard(text.topPartners, topPartners, text.matches(topPartners.count), text.tiedPairs);
 
 	const height = Math.max(MIN_HEIGHT, y - CARD_GAP + FOOTER_HEIGHT);
 	texts.push({
@@ -228,4 +259,33 @@ export function buildRecapScene(recap: SessionRecap, { text, hideNames, measure 
 	rects.unshift({ x: 0, y: 0, width: WIDTH, height, color: BACKGROUND_COLOR });
 
 	return { width: WIDTH, height, rects, texts };
+}
+
+export function buildRecapScene(recap: SessionRecap, { text, hideNames, measure }: RecapSceneOptions): RecapScene {
+	const { closestMatch, longestWinStreak, mostPlayed, topPartners } = recap;
+	const items: RecapItem[] = [];
+	if (closestMatch) items.push({ kind: "match", label: text.closestMatch(recap.matchCount), match: closestMatch });
+	const addLeaders = (
+		label: string,
+		leaders: RecapLeaders | null,
+		detail: (count: number) => string,
+		tied: (count: number) => string,
+	): void => {
+		if (leaders) items.push({ kind: "leaders", label, leaders, detail: detail(leaders.count), tied });
+	};
+	addLeaders(text.longestWinStreak, longestWinStreak, text.wins, text.tiedPlayers);
+	addLeaders(text.mostPlayed, mostPlayed, text.matches, text.tiedPlayers);
+	addLeaders(text.topPartners, topPartners, text.matches, text.tiedPairs);
+
+	const content: RecapContent = {
+		title: text.title,
+		subtitle: text.date(recap.latestPlayedAt),
+		totals: [
+			{ value: recap.matchCount, label: text.matchesLabel },
+			{ value: recap.playerCount, label: text.playersLabel },
+			{ value: recap.pointCount, label: text.pointsLabel },
+		],
+		items,
+	};
+	return layoutRecap(content, { text, hideNames, measure });
 }
