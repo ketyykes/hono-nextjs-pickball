@@ -38,7 +38,11 @@ export async function generateMetadata({
     description: t("metaDescription"),
     icons: {
       icon: "/icon.svg",
+      apple: "/apple-touch-icon.png",
     },
+    // capable 省略時 Next 預設為 true：iPhone 由主畫面會以網頁 App 開啟，
+    // 資料與 Safari 分開保存，訪客看不到原本的名單
+    appleWebApp: { title: t("homeScreenName"), capable: false },
     openGraph: openGraphFor(locale, {
       siteName: tNavbar("brand"),
       imageAlt: t("shareImageAlt"),
