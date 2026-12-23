@@ -1,6 +1,6 @@
 # Test Plan: warn-guests-about-idle-data-loss
 
-> 路徑皆在 `nextjs-pickball/` 下。`idle-storage-deletion.test.ts` 為整檔載入失敗的真紅燈；頁面測試前兩個 it 為斷言失敗，第三個 it（不顯示）在實作前就會通過，是 regression guard；E2E 在實作後執行。
+> 路徑皆在 `nextjs-pickball/` 下。`idle-storage-deletion.test.ts` 為整檔載入失敗的真紅燈；頁面測試三個 it 因翻譯 key 與提示不存在而失敗，其中第三個（不顯示）在 key 存在後即使沒有實作也會通過，屬 regression guard；E2E 在實作後執行。
 
 | Capability | Test name | Scenario | Assertion | Why first | Tier |
 |---|-----------|----------|-----------|-----------|------|

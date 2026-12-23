@@ -5,20 +5,20 @@
 
 ## 1. 起點確認（coordinator）
 
-- [ ] 1.1 驗收（指令）：分支正確、工作樹乾淨；起點記錄到 environment.md
+- [x] 1.1 驗收（指令）：分支正確、工作樹乾淨；起點記錄到 environment.md（結果：工作樹乾淨，起點見 environment.md）
 
 ## 2. 判定與提示
 Depends on: §1
 
-- [ ] 2.1 RED（真紅燈）：新增 `lib/idle-storage-deletion.test.ts`（2 個 it）與 `app/[locale]/matchmaker/players/page.idle-notice.test.tsx`（3 個 it）。**預期前者載入失敗，後者前兩個 it 斷言失敗；第三個 it 為 regression guard**
-- [ ] 2.2 GREEN：依 design 新增判定、提示與文案並接到參賽者頁；新增 E2E。驗收：新測試全綠；`app/[locale]/matchmaker`、`components/matchmaker`、`messages`、`i18n` 全綠；`tsc` 0；ESLint 0
-- [ ] 2.3 REFACTOR：沒有壞味道就註記 skipped
+- [x] 2.1 RED（真紅燈）：新增 `lib/idle-storage-deletion.test.ts`（2 個 it）與 `app/[locale]/matchmaker/players/page.idle-notice.test.tsx`（3 個 it）。**預期前者載入失敗，後者因翻譯 key 與提示不存在而失敗；第三個 it（不顯示）屬 regression guard**（結果：真紅燈：判定測試載入失敗；頁面測試 3 個皆因翻譯 key 與提示不存在而失敗）
+- [x] 2.2 GREEN：依 design 新增判定、提示與文案並接到參賽者頁；新增 E2E。驗收：新測試全綠；`app/[locale]/matchmaker`、`components/matchmaker`、`messages`、`i18n` 全綠；`tsc` 0；ESLint 0（結果：對戰分配頁、元件、messages、i18n 全綠；tsc 0；ESLint 0。「已登入」情境的測試替身回應格式寫錯，已修正）
+- [x] 2.3 REFACTOR：沒有壞味道就註記 skipped（結果：skipped，沒有壞味道）
 
 ## 3. 文件與審查
 Depends on: §2
 
-- [ ] 3.1 文件：前端 `CLAUDE.md` 記下判定規則與官方文件來源
-- [ ] 3.2 文案：兩個翻譯檔與 design 的表逐字比對
+- [x] 3.1 文件：前端 `CLAUDE.md` 記下判定規則與官方文件來源（結果：已記下判定規則與來源位置）
+- [x] 3.2 文案：兩個翻譯檔與 design 的表逐字比對（結果：逐字比對一致）
 - [ ] 3.3 Final Code Review：critical、warning、suggestion 全部處理，或在 design 記錄不處理的理由
 
 ## 4. 驗收、合併與封存（coordinator）
