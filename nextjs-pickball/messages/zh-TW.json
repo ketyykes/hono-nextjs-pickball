@@ -11,6 +11,12 @@
     "backHome": "回首頁",
     "goMatchmaker": "前往對戰分配"
   },
+  "errorPage": {
+    "title": "這個頁面出了點問題",
+    "description": "內容沒有載入成功。請重試一次；如果還是不行，請回首頁再進來。",
+    "retry": "重試",
+    "backHome": "回首頁"
+  },
   "health": {
     "metaTitle": "API 連線狀態 | 匹克球指南",
     "title": "API 連線狀態",

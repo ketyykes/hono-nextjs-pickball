@@ -8,8 +8,8 @@ type Namespace = keyof typeof zhTW;
  * 否則會被序列化進頁面 HTML。
  */
 export const CLIENT_NAMESPACES = {
-	// 文件外殼內的 client 元件
-	shell: ["navbar", "account", "localFallback"],
+	// 文件外殼內的 client 元件，以及頁面錯誤頁
+	shell: ["navbar", "account", "localFallback", "errorPage"],
 	// 登入頁：巢狀 provider 整包取代上層，account 必須再列一次
 	login: ["account", "login"],
 	// matchmaker 區段：同步提示用 sync，核心錯誤訊息用 errors，區段導覽用 matchmakerNav，
