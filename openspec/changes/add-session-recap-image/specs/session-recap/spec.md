@@ -53,7 +53,7 @@
 
 ### Requirement: 圖片內容與版面由純函式決定
 
-`nextjs-pickball/lib/matchmaker/recap-scene.ts` 的 `buildRecapScene` SHALL 依序排出站名、標題、日期、三個總計、有結果的項目與頁尾網址文字，寬固定 1080，高度依項目數量變化且不小於 1080。沒有結果的項目 MUST NOT 佔版面。只有一場時，最接近的一場 MUST 改標示為本場比分。並列者合計超過 2 位球員時，MUST 只寫並列數量，不寫姓名。過長的姓名 MUST 以「…」截斷，文字 MUST NOT 超出畫布或與同一列的比分、數字重疊。
+`nextjs-pickball/lib/matchmaker/recap-scene.ts` 的 `buildRecapScene` SHALL 依序排出站名、標題、日期、三個總計、有結果的項目與頁尾網址文字，寬固定 1080，高度依項目數量變化且不小於 1080。沒有結果的項目 MUST NOT 佔版面。只有一場時，最接近的一場 MUST 改標示為本場比分。並列者合計超過 2 位球員時，MUST 只寫並列數量，不寫姓名。過長的姓名 MUST 以「…」截斷，兩人同列時較短者用不到的寬度 MUST 讓給另一人，文字 MUST NOT 超出畫布或與同一列的比分、數字重疊。
 
 #### Scenario: 完整戰報的內容順序
 
@@ -76,6 +76,13 @@
 - **THEN** 姓名以「…」結尾，每段文字的左右緣都在 0～1080 之內，同一列的姓名與比分、數字不重疊
 - **驗收**：`nextjs-pickball/lib/matchmaker/recap-scene.test.ts`，it 名稱「過長姓名截斷加刪節號，文字不超出畫布也不互相重疊」
 
+#### Scenario: 一短一長的姓名
+
+- **GIVEN** 最常搭檔的兩人一個姓名很短、一個較長，兩人合計放得下
+- **WHEN** 組出圖片內容
+- **THEN** 兩個姓名都完整寫出；合計放不下時只截斷較長的姓名，兩個都長時平分寬度
+- **驗收**：`nextjs-pickball/lib/matchmaker/recap-scene.test.ts`，it 名稱「較短姓名用不到的寬度讓給另一人」
+
 #### Scenario: 多人並列
 
 - **GIVEN** 出場最多有兩人並列、三人並列，最常搭檔有兩組並列三種統計
@@ -96,12 +103,12 @@
 
 ### Requirement: 分享前可預覽並選擇隱藏姓名
 
-`nextjs-pickball/components/matchmaker/SessionRecapDialog.tsx` SHALL 在開啟視窗後即產生圖片並顯示預覽，預設顯示姓名，並提示圖片包含球員姓名。切換隱藏姓名 MUST 立即收起舊圖並重新產圖；完成前分享按鈕 MUST 停用，較晚完成的舊圖 MUST NOT 取代新圖。產圖失敗時 MUST 顯示說明並停用分享按鈕。關閉視窗 MUST 釋放預覽圖，重新開啟時恢復預設。
+`nextjs-pickball/components/matchmaker/SessionRecapDialog.tsx` SHALL 在開啟視窗後即產生圖片並顯示預覽，預設顯示姓名，並提示圖片包含球員姓名。切換隱藏姓名 MUST 立即收起舊圖並重新產圖；完成前分享按鈕 MUST 停用，較晚完成的舊圖 MUST NOT 取代新圖。產圖完成 MUST 以常駐的狀態列通知；重新產圖期間 MUST 保留圖片高度。等待字型 MUST 有時間上限，逾時以可用的字型繪製。產圖失敗時 MUST 顯示說明並停用分享按鈕。關閉視窗 MUST 釋放預覽圖，重新開啟時恢復預設。
 
 #### Scenario: 開啟視窗
 
 - **WHEN** 按下「製作今日戰報」
-- **THEN** 先顯示產圖中且分享按鈕停用；完成後顯示預覽圖，替代文字含總場次、人數與總得分，畫面提示圖片包含球員姓名
+- **THEN** 先顯示產圖中且分享按鈕停用；完成後狀態列改為可以分享，並顯示預覽圖，替代文字含總場次、人數與總得分，畫面提示圖片包含球員姓名
 - **驗收**：`nextjs-pickball/components/matchmaker/SessionRecapDialog.test.tsx`，it 名稱「開啟後產生預覽並提示圖片包含球員姓名」
 
 #### Scenario: 切換隱藏姓名
@@ -110,6 +117,19 @@
 - **WHEN** 勾選「隱藏姓名」
 - **THEN** 舊圖立即消失、分享按鈕停用，並以隱藏姓名重新產圖；完成後顯示新圖，提示改為說明姓名已改為編號
 - **驗收**：`nextjs-pickball/components/matchmaker/SessionRecapDialog.test.tsx`，it 名稱「勾選隱藏姓名後收起舊圖並重新產圖，完成前不能分享」
+
+#### Scenario: 重新產圖期間的版面
+
+- **GIVEN** 預覽已顯示
+- **WHEN** 勾選「隱藏姓名」且新圖尚未完成
+- **THEN** 預覽框仍在且長寬比不變；「隱藏姓名」的文字在手機寬度至少 44px 高
+- **驗收**：`nextjs-pickball/components/matchmaker/SessionRecapDialog.test.tsx`，it 名稱「重新產圖期間保留圖片高度，隱藏姓名的文字也有 44px 觸控高度」
+
+#### Scenario: 字型沒有回應
+
+- **WHEN** 等待的字型一直沒有完成，或提早完成
+- **THEN** 前者在時間上限時繼續，後者立即繼續且不留下計時器
+- **驗收**：`nextjs-pickball/lib/wait-at-most.test.ts`，it 名稱「一直沒有完成時，到時間上限即繼續」「提早完成時立即繼續且不留下計時器」
 
 #### Scenario: 舊圖較晚完成
 
@@ -133,7 +153,7 @@
 
 ### Requirement: 以系統分享或下載取得圖片
 
-圖片 SHALL 為 PNG，檔名為 `pickleball-recap-YYYYMMDD.png`，日期取最後一場的裝置時區日期。瀏覽器可分享該檔案時，按下按鈕 MUST 在點擊當下呼叫系統分享；使用者取消時 MUST NOT 改為下載。不支援分享檔案，或分享以取消以外的原因失敗時，MUST 改為下載。
+圖片 SHALL 為 PNG，檔名為 `pickleball-recap-YYYYMMDD.png`，日期取最後一場的裝置時區日期。瀏覽器可分享該檔案時，按下按鈕 MUST 在點擊當下呼叫系統分享；使用者取消時 MUST NOT 改為下載；分享進行中 MUST NOT 重複呼叫，按鈕 MUST 保留焦點。不支援分享檔案，或分享以取消以外的原因失敗時，MUST 改為下載。
 
 #### Scenario: 檔名日期
 
@@ -148,6 +168,13 @@
 - **WHEN** 按下「分享或下載圖片」，之後使用者取消
 - **THEN** 點擊處理結束前已呼叫系統分享，內容為該 PNG 檔；取消後沒有下載，按鈕恢復可用
 - **驗收**：`nextjs-pickball/components/matchmaker/SessionRecapDialog.test.tsx`，it 名稱「支援分享檔案時在點擊當下開啟系統分享，取消時不下載」；`nextjs-pickball/tests/e2e/specs/session-recap.spec.ts`，test 名稱「支援分享檔案時把戰報圖片交給系統分享」
+
+#### Scenario: 分享進行中再按一次
+
+- **GIVEN** 系統分享已開啟且尚未結束
+- **WHEN** 再按一次「分享或下載圖片」
+- **THEN** 不會再次呼叫系統分享，也不下載；按鈕以 `aria-disabled` 標示停用
+- **驗收**：`nextjs-pickball/components/matchmaker/SessionRecapDialog.test.tsx`，it 名稱「分享期間按鈕以 aria-disabled 停用，再點一次不會重複開啟系統分享」
 
 #### Scenario: 下載
 

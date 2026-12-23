@@ -37,6 +37,7 @@
 | `namesNotice` | 圖片包含球員姓名，分享前請先確認大家都同意。 | The image includes player names. Make sure everyone agrees before you share it. |
 | `hiddenNotice` | 圖片上的姓名會改為「球員 1」「球員 2」。 | Names in the image are replaced with Player 1, Player 2, and so on. |
 | `drawing` | 正在產生圖片… | Creating the image… |
+| `ready` | 圖片已產生，可以分享了。 | The image is ready to share. |
 | `failed` | 無法產生圖片，請關閉視窗後再試一次。 | Couldn't create the image. Close this window and try again. |
 | `previewAlt` | `戰報圖片預覽：{matches} 場、{players} 人、總得分 {points}` | `Recap image preview. Matches: {matches}, players: {players}, total points: {points}` |
 | `save` | 分享或下載圖片 | Share or download image |
@@ -890,7 +891,22 @@ export function buildSaveVideoDeps(): SaveVideoDeps {
 | `components/matchmaker/HistoryView.recap.test.tsx` | 2 | 1 failed／1 passed | 找不到按鈕；另一個是 regression guard |
 | `components/matchmaker/RemoteHistoryView.recap.test.tsx` | 1 | 1 failed | 找不到按鈕 |
 
-合計 7 檔、24 個 it，其中 23 個為真紅燈、1 個為加入即綠的 regression guard（今日沒有紀錄時不提供入口）。`buildSaveVideoDeps` 搬移是重構，由既有測試守住。`recap-canvas.ts` 為例外層，由 E2E 在合併前 gate 驗收，不宣稱紅燈。
+合計 7 檔、24 個 it（審查後增為 8 檔、29 個，見 D10），其中 23 個為真紅燈、1 個為加入即綠的 regression guard（今日沒有紀錄時不提供入口）。`buildSaveVideoDeps` 搬移是重構，由既有測試守住。`recap-canvas.ts` 為例外層，由 E2E 在合併前 gate 驗收，不宣稱紅燈。
+
+### Decision D10：審查處置
+
+2026-12-23 獨立審查 warning 2、suggestion 4，全部採納。以下與 D2、D3、D5 的程式碼片段不同之處，以本節與實際程式碼為準。
+
+| 意見 | 處置 |
+|---|---|
+| W1 分享期間按鈕用 `disabled`，焦點會遺失 | 改用 `aria-disabled`，重複點擊由 `save` 擋下；只淡化底色，不淡化焦點框。產圖中與失敗時仍為 `disabled` |
+| W2 「隱藏姓名」的 44px 高度加在不可點的容器上 | 移到 `<Label>`；英文 E2E 量它的高度 |
+| S1 產圖完成沒有通知報讀器 | 狀態列常駐，產圖中、完成後各有文字（新增 `ready`）；失敗時清空，由 `role="alert"` 說明 |
+| S2 切換隱藏姓名時視窗縮起再撐開 | 預覽框以 `aspect-ratio` 預留高度。尺寸取自 `buildRecapScene`：高度只由項目數量決定，與文字寬度、是否隱藏姓名無關。舊圖仍立即收起 |
+| S3 一短一長的兩個姓名，長的被不必要截斷 | 每人至少分到平均寬度，另一人用不到的寬度也讓出來；合計放得下就不截斷 |
+| S4 字型一直沒有回應時停在產圖中 | 新增 `lib/wait-at-most.ts`，最多等 5 秒，逾時以當下可用的字型繪製。等待規則有單元測試；字型實際卡住的情況沒有自動測試 |
+
+`RecordingPanel.tsx`、`LiveShareSection.tsx` 也有 W1 的寫法，屬既有程式，不在本 change 範圍。
 
 ## Risks / Trade-offs
 
