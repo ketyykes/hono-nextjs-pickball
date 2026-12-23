@@ -11,26 +11,26 @@
 ## 2. 版面計算
 Depends on: §1
 
-- [ ] 2.1 RED（真紅燈）：新增 `lib/live-board/display-layout.test.ts`（1 個 it）。**預期整檔載入失敗**
-- [ ] 2.2 GREEN：依 design D3 新增 `lib/live-board/display-layout.ts`。驗收：1 passed
+- [x] 2.1 RED（真紅燈）：新增 `lib/live-board/display-layout.test.ts`（1 個 it）。**預期整檔載入失敗**（結果：整檔載入失敗）
+- [x] 2.2 GREEN：依 design D3 新增 `lib/live-board/display-layout.ts`。驗收：1 passed（結果：1 passed）
 
 ## 3. 大螢幕模式
 Depends on: §2
 
-- [ ] 3.1 RED（真紅燈）：新增 `components/live-board/LiveBoardDisplay.test.tsx`（4 個 it），經 `LiveBoardView` 操作。**預期 4 failed，找不到按鈕**
-- [ ] 3.2 GREEN：依 design D1～D5 新增元件、文案，修改 `LiveBoardView`、`LiveShareQr`、`LiveShareSection`。驗收：4 passed；`components/live-board`、`components/matchmaker`、`messages`、`i18n` 全綠；`tsc` 0；ESLint 0
-- [ ] 3.3 REFACTOR：檢查新檔；沒有壞味道就註記 skipped
+- [x] 3.1 RED（真紅燈）：新增 `components/live-board/LiveBoardDisplay.test.tsx`（4 個 it），經 `LiveBoardView` 操作。**預期 4 failed，找不到按鈕**（結果：4 failed，翻譯與按鈕都還不存在）
+- [x] 3.2 GREEN：依 design D1～D5 新增元件、文案，修改 `LiveBoardView`、`LiveShareQr`、`LiveShareSection`。驗收：4 passed；`components/live-board`、`components/matchmaker`、`messages`、`i18n` 全綠；`tsc` 0；ESLint 0（結果：相關 454 passed；tsc、ESLint 0）
+- [x] 3.3 REFACTOR：檢查新檔；沒有壞味道就註記 skipped（結果：名單與場地的名字樣式不同，拆成兩個元件；略過損壞序號的邏輯抽成 pickPlayers）
 
 ## 4. E2E 與文件
 Depends on: §3
 
-- [ ] 4.1 E2E：新增 `tests/e2e/i18n/live-board-display.spec.ts`（2 個 test）。驗收：以 `one.sh` 單獨執行通過
-- [ ] 4.2 文件：前端 `CLAUDE.md` 的看板段落加一條
+- [x] 4.1 E2E：新增 `tests/e2e/i18n/live-board-display.spec.ts`（2 個 test）。驗收：以 `one.sh` 單獨執行通過（結果：2 passed；首次執行發現名單的色塊把 QR code 擠出 1280×720，已改為純文字）
+- [x] 4.2 文件：前端 `CLAUDE.md` 的看板段落加一條（結果：新增一條，QR code 段落補一句）
 
 ## 5. 審查（coordinator）
 Depends on: §4
 
-- [ ] 5.1 文案：兩個翻譯檔與 design 的表逐字比對
+- [x] 5.1 文案：兩個翻譯檔與 design 的表逐字比對（結果：逐字相同）
 - [ ] 5.2 Final Code Review：critical、warning、suggestion 全部處理，或在 design 記錄不處理的理由
 
 ## 6. 驗收、合併與封存（coordinator）
