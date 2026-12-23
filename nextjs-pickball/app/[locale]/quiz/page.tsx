@@ -24,7 +24,7 @@ export default async function QuizPage({ params }: QuizPageProps) {
 	const t = await getTranslations({ locale, namespace: "quiz" });
 	const messages = await getMessages();
 	return (
-		<div className="min-h-screen bg-background pt-14">
+		<main className="min-h-screen bg-background pt-14">
 			<div className="mx-auto max-w-[640px] px-6 py-12">
 				<div className="mb-8">
 					<h1 className="font-outfit text-3xl font-bold tracking-tight">
@@ -38,6 +38,6 @@ export default async function QuizPage({ params }: QuizPageProps) {
 					<QuizClient questionBank={getQuestionBank(locale)} />
 				</NextIntlClientProvider>
 			</div>
-		</div>
+		</main>
 	);
 }

@@ -9,7 +9,7 @@ import { CJK_PATTERN } from "@/tests/cjk";
 
 // 英文測驗頁的介面、題庫序列化與 namespace 範圍。
 // QuizShell 以 dynamic({ ssr: false }) 載入，作答前先等「Question 1 of 10」可見，才算 hydration 完成。
-// 測驗頁沒有 main landmark，CJK 檢查改掃 body 內 header 以外的內容：
+// CJK 檢查掃 body 內 header 以外的內容，範圍比 main 大：
 // 排除 navbar，避免日後 navbar 加入以其他語言書寫的項目時誤判。
 
 const QUESTION_COUNT = 10;

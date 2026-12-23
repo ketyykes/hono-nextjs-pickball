@@ -1,5 +1,6 @@
 "use client";
 
+import type { Ref } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { BicepsFlexed, BookOpen, Trophy, type LucideIcon } from "lucide-react";
@@ -11,6 +12,8 @@ interface ResultScreenProps {
 	onRestart: () => void;
 	/** 有值代表本輪有錯題可重考；未提供時不顯示按鈕。 */
 	onRetryWrong?: () => void;
+	/** 分數區，供進入結果頁後移動焦點。 */
+	scoreRef?: Ref<HTMLDivElement>;
 }
 
 type EncouragementKey = "encouragementHigh" | "encouragementMedium" | "encouragementLow";
@@ -22,13 +25,19 @@ function getEncouragement(correct: number, total: number): { key: EncouragementK
 	return { key: "encouragementLow", Icon: BookOpen };
 }
 
-export function ResultScreen({ correctCount, total, onRestart, onRetryWrong }: ResultScreenProps) {
+export function ResultScreen({ correctCount, total, onRestart, onRetryWrong, scoreRef }: ResultScreenProps) {
 	const t = useTranslations("quiz");
 	const { key: encouragementKey, Icon: EncouragementIcon } = getEncouragement(correctCount, total);
 
 	return (
 		<div className="flex flex-col items-center gap-8 py-8 text-center">
-			<div className="flex flex-col items-center gap-2">
+			<div
+				ref={scoreRef}
+				role="group"
+				aria-label={t("result.scoreSummary", { correct: correctCount, total })}
+				tabIndex={-1}
+				className="flex scroll-mt-20 flex-col items-center gap-2"
+			>
 				<p className="text-6xl font-bold tabular-nums">
 					{correctCount}
 					<span className="text-3xl font-normal text-muted-foreground"> / {total}</span>
