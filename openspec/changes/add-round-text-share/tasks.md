@@ -20,38 +20,38 @@
 ## 2. 分享文字（A 組）
 Depends on: §1
 
-- [ ] 2.1 RED（真紅燈）：新增 `lib/matchmaker/round-text.test.ts`，7 個 it：「雙打逐場一行列出場地與兩隊姓名，其後為休息名單與網址」「單打每隊只列一人，沒有人休息時不輸出休息行」「已完成場次附比分，計分中與未開打的場次不附」「場上球員已離開名單時以替代文字呈現，休息名單則略過」「姓名內的換行與連續空白合併為一個空白」「八個場地的雙打仍為一場一行，不以空格對齊」「文字不含強度與休息次數，也不修改輸入」。**預期整檔載入失敗：1 個檔案 failed、0 個 it 執行**
-- [ ] 2.2 GREEN：依 design D1 新增 `lib/matchmaker/round-text.ts`。驗收：7 passed；共同驗收
-- [ ] 2.3 REFACTOR：檢查命名與註解；沒有壞味道就註記 skipped
+- [x] 2.1 RED（真紅燈）：新增 `lib/matchmaker/round-text.test.ts`，7 個 it：「雙打逐場一行列出場地與兩隊姓名，其後為休息名單與網址」「單打每隊只列一人，沒有人休息時不輸出休息行」「已完成場次附比分，計分中與未開打的場次不附」「場上球員已離開名單時以替代文字呈現，休息名單則略過」「姓名內的換行與連續空白合併為一個空白」「八個場地的雙打仍為一場一行，不以空格對齊」「文字不含強度與休息次數，也不修改輸入」。**預期整檔載入失敗：1 個檔案 failed、0 個 it 執行**（結果：1 個檔案 failed、0 個 it 執行，模組不存在）
+- [x] 2.2 GREEN：依 design D1 新增 `lib/matchmaker/round-text.ts`。驗收：7 passed；共同驗收（結果：7 passed；tsc exit 0；ESLint 0 errors）
+- [x] 2.3 REFACTOR：檢查命名與註解；沒有壞味道就註記 skipped（結果：skipped：沒有壞味道）
 
 ## 3. 文案與文字物件（A 組）
 Depends on: §2
 
-- [ ] 3.1 RED（真紅燈）：新增 `components/matchmaker/round-text-labels.test.ts`，2 個 it：「中文分享文字的完整內容」「英文分享文字的完整內容不含中日韓字元」。**預期整檔載入失敗：1 個檔案 failed、0 個 it 執行**
-- [ ] 3.2 GREEN：兩個翻譯檔加入 design「使用者可見文案」的 9 個 key；依 D2 新增 `components/matchmaker/round-text-labels.ts`。驗收：2 passed；`messages`、`i18n` 目錄與 `app/emojiFree.test.ts` 全綠；共同驗收
-- [ ] 3.3 REFACTOR：檢查與 `export-scene-text.ts` 的寫法是否一致；沒有壞味道就註記 skipped
+- [x] 3.1 RED（真紅燈）：新增 `components/matchmaker/round-text-labels.test.ts`，2 個 it：「中文分享文字的完整內容」「英文分享文字的完整內容不含中日韓字元」。**預期整檔載入失敗：1 個檔案 failed、0 個 it 執行**（結果：1 個檔案 failed、0 個 it 執行，模組不存在）
+- [x] 3.2 GREEN：兩個翻譯檔加入 design「使用者可見文案」的 9 個 key；依 D2 新增 `components/matchmaker/round-text-labels.ts`。驗收：2 passed；`messages`、`i18n` 目錄與 `app/emojiFree.test.ts` 全綠；共同驗收（結果：2 passed；連同 messages、i18n、emojiFree 共 35 檔 96 passed；兩檔各加 9 個 key）
+- [x] 3.3 REFACTOR：檢查與 `export-scene-text.ts` 的寫法是否一致；沒有壞味道就註記 skipped（結果：skipped：寫法一致）
 
 ## 4. 匯出區的分享按鈕（A 組）
 Depends on: §3
 
-- [ ] 4.1 RED（真紅燈）：新增 `components/matchmaker/ExportActions.share.test.tsx`，6 個 it：「沒有回合時分享對戰文字停用並沿用既有說明，有回合時可點擊」「點擊當下以本輪文字開啟系統分享，進行中停用，取消後不顯示結果」「不支援系統分享時複製本輪文字並告知已複製」「分享與複製皆失敗時建議改用匯出 JPG」「本輪文字改變後不再顯示先前的複製結果」「英文語系的分享按鈕與結果訊息為英文」。**預期 6 failed**，原因皆為找不到按鈕
-- [ ] 4.2 GREEN：依 design D3 修改 `components/matchmaker/ExportActions.tsx`。驗收：6 passed；`ExportActions.test.tsx`、`ExportActions.en.test.tsx`、`ExportActions.zh.test.tsx` 不改即綠；共同驗收
-- [ ] 4.3 REFACTOR：確認元件上方註解已改為三顆按鈕、狀態都有必要；沒有壞味道就註記 skipped
+- [x] 4.1 RED（真紅燈）：新增 `components/matchmaker/ExportActions.share.test.tsx`，6 個 it：「沒有回合時分享對戰文字停用並沿用既有說明，有回合時可點擊」「點擊當下以本輪文字開啟系統分享，進行中停用，取消後不顯示結果」「不支援系統分享時複製本輪文字並告知已複製」「分享與複製皆失敗時建議改用匯出 JPG」「本輪文字改變後不再顯示先前的複製結果」「英文語系的分享按鈕與結果訊息為英文」。**預期 6 failed**，原因皆為找不到按鈕（結果：6 failed，皆為找不到按鈕）
+- [x] 4.2 GREEN：依 design D3 修改 `components/matchmaker/ExportActions.tsx`。驗收：6 passed；`ExportActions.test.tsx`、`ExportActions.en.test.tsx`、`ExportActions.zh.test.tsx` 不改即綠；共同驗收（結果：連同既有 3 檔共 19 passed，既有測試未改；分享中以 `aria-disabled` 標示）
+- [x] 4.3 REFACTOR：確認元件上方註解已改為三顆按鈕、狀態都有必要；沒有壞味道就註記 skipped（結果：skipped：註解已改，兩個狀態都有用途）
 
 ## 5. 對戰頁接線（A 組）
 Depends on: §4
 
-- [ ] 5.1 RED（真紅燈）：新增 `app/[locale]/matchmaker/page.round-text.test.tsx`，2 個 it：「對戰頁把目前回合與對戰分配網址交給系統分享」「英文對戰頁分享的文字附英文頁網址」。**預期 2 failed**，原因為按鈕停用、系統分享沒有被呼叫
-- [ ] 5.2 GREEN：依 design D4 修改 `app/[locale]/matchmaker/page.tsx`，含 `NO_ROUND_FILE_NAME_PLACEHOLDER` 註解的「兩顆」改「三顆」。驗收：2 passed；`app/[locale]/matchmaker`、`components/matchmaker` 目錄全綠；共同驗收
-- [ ] 5.3 REFACTOR：確認頁面沒有自行組字串或讀取 `window`；沒有壞味道就註記 skipped
+- [x] 5.1 RED（真紅燈）：新增 `app/[locale]/matchmaker/page.round-text.test.tsx`，2 個 it：「對戰頁把目前回合與對戰分配網址交給系統分享」「英文對戰頁分享的文字附英文頁網址」。**預期 2 failed**，原因為按鈕停用、系統分享沒有被呼叫（結果：2 failed，皆為系統分享未被呼叫）
+- [x] 5.2 GREEN：依 design D4 修改 `app/[locale]/matchmaker/page.tsx`，含 `NO_ROUND_FILE_NAME_PLACEHOLDER` 註解的「兩顆」改「三顆」。驗收：2 passed；`app/[locale]/matchmaker`、`components/matchmaker` 目錄全綠；共同驗收（結果：`app/[locale]/matchmaker` 9 檔 22 passed；tsc exit 0；ESLint 0 errors）
+- [x] 5.3 REFACTOR：確認頁面沒有自行組字串或讀取 `window`；沒有壞味道就註記 skipped（結果：skipped：頁面只傳網址與翻譯）
 
 ## 6. E2E 與文件（B 組，只撰寫不執行）
 Depends on: §5
 
-- [ ] 6.1 E2E 驗收（合併前 gate）：依 design「授權修改的既有測試」第 1 項與 test-plan「E2E 內容」第 1～4 項修改 `tests/e2e/specs/visual-export.spec.ts`（含兩處註解由兩個入口改為三個），新增 test「分享對戰文字把目前回合交給系統分享且不修改本機資料」「沒有系統分享時複製對戰文字並顯示已複製」。commit `test:`
-- [ ] 6.2 E2E 驗收（合併前 gate）：依同節第 2 項與「E2E 內容」第 5 項修改 `tests/e2e/i18n/matchmaker-data.spec.ts`，新增 test「英文語系分享的對戰文字為英文且附英文頁網址」。commit `test:`
-- [ ] 6.3 驗收（指令）：`--list` 比 1.1 多 11 個 test、檔案數不變；兩檔的 diff 沒有刪除或放寬既有斷言，新增內容沒有 `waitForTimeout`；tsc exit 0；ESLint 0 errors
-- [ ] 6.4 文件：依 design「文件改動」修改 `CLAUDE.md`，只加一行。commit `docs:`
+- [x] 6.1 E2E 驗收（合併前 gate）：依 design「授權修改的既有測試」第 1 項與 test-plan「E2E 內容」第 1～4 項修改 `tests/e2e/specs/visual-export.spec.ts`（含兩處註解由兩個入口改為三個），新增 test「分享對戰文字把目前回合交給系統分享且不修改本機資料」「沒有系統分享時複製對戰文字並顯示已複製」。commit `test:`（結果：未執行，由 7.6 驗收）
+- [x] 6.2 E2E 驗收（合併前 gate）：依同節第 2 項與「E2E 內容」第 5 項修改 `tests/e2e/i18n/matchmaker-data.spec.ts`，新增 test「英文語系分享的對戰文字為英文且附英文頁網址」。commit `test:`（結果：未執行，由 7.6 驗收）
+- [x] 6.3 驗收（指令）：`--list` 比 1.1 多 11 個 test、檔案數不變；兩檔的 diff 沒有刪除或放寬既有斷言，新增內容沒有 `waitForTimeout`；tsc exit 0；ESLint 0 errors（結果：`--list` 1347 tests in 76 files，多 11 個；只刪改三行註解；tsc exit 0；ESLint 0 errors）
+- [x] 6.4 文件：依 design「文件改動」修改 `CLAUDE.md`，只加一行。commit `docs:`（結果：只加一行）
 
 ## 7. 驗收（coordinator）
 Depends on: §6
