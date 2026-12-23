@@ -19,7 +19,7 @@ Depends on: §2
 
 - [x] 3.1 文件：前端 `CLAUDE.md` 的今日戰報圖片一節補上個人戰績（結果：已補上）
 - [x] 3.2 文案：兩個翻譯檔與 design 的表逐字比對（結果：翻譯檔由同一份表寫入，逐字相符）
-- [ ] 3.3 Final Code Review：critical、warning、suggestion 全部處理，或在 design 記錄不處理的理由
+- [x] 3.3 Final Code Review：critical、warning、suggestion 全部處理，或在 design 記錄不處理的理由（結果：critical 0、warning 6、suggestion 7；除午夜邊界不處理外全部處理，見 design「審查處置」）
 
 ## 4. 驗收、合併與封存（coordinator）
 Depends on: §3

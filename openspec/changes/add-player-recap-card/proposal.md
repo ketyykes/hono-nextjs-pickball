@@ -30,7 +30,7 @@
 
 以下路徑皆在 `nextjs-pickball/` 下。
 
-- **新增**：`lib/matchmaker/{player-recap,player-recap-scene}.ts`、`components/matchmaker/{PlayerRecapDialog,RecapImagePreview}.tsx`
+- **新增**：`lib/matchmaker/{player-recap,player-recap-scene}.ts`、`components/matchmaker/{PlayerRecapDialog,RecapImagePreview}.tsx`、`components/matchmaker/player-recap-text.ts`
 - **修改**：`lib/matchmaker/{session-recap,recap-scene,recap-canvas}.ts`、`components/matchmaker/{SessionRecapDialog,LocalStatsContent,RemoteStatsContent}.tsx`、`messages/{zh-TW,en}.json`（`matchmakerStats.playerRecap`）、`CLAUDE.md`
-- **測試**：新增 3 個單元測試檔與 `tests/e2e/i18n/player-recap.spec.ts`；今日戰報的既有測試零修改
+- **測試**：新增 5 個單元測試檔與 `tests/e2e/i18n/player-recap.spec.ts`；今日戰報的既有測試零修改
 - **不動**：後端、核心套件、`i18n/client-namespaces.ts`、`package.json`
