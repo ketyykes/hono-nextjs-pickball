@@ -73,7 +73,7 @@ describe("第一次去臨打頁", () => {
 			const { container } = await renderPage(locale);
 
 			expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(text.heading);
-			// 說明這是習慣、不是規則
+			// 分清楚哪些是習慣、哪些照規則
 			expect(screen.getByText(text.intro)).not.toBeNull();
 			const jumps = within(screen.getByRole("navigation", { name: text.jumpLabel })).getAllByRole("link");
 			expect(jumps.map((link) => [link.getAttribute("href"), link.textContent])).toEqual(
@@ -121,7 +121,7 @@ describe("第一次去臨打頁", () => {
 			],
 			[
 				"en",
-				"Your First Pickleball Open Play: Lines, Rotation, and Etiquette | Pickleball Guide",
+				"Your First Pickleball Open Play: Paddle Queues, Rotation, and Etiquette | Pickleball Guide",
 				en.openPlay.metaDescription,
 				"https://nextjs-pickball.wedsatcoming.workers.dev/en/open-play",
 			],

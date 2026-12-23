@@ -641,21 +641,21 @@
     }
   },
   "openPlay": {
-    "metaTitle": "Your First Pickleball Open Play: Lines, Rotation, and Etiquette | Pickleball Guide",
+    "metaTitle": "Your First Pickleball Open Play: Paddle Queues, Rotation, and Etiquette | Pickleball Guide",
     "metaDescription": "Going to pickleball open play on your own? What to bring, how paddle queues and rotation work, and what to do on the court.",
     "heading": "Your First Open Play",
-    "intro": "At open play, you can show up without a partner and join in. These are common customs, not official rules, and every court does it a little differently, so follow the local way.",
+    "intro": "At open play, you can show up without a partner and join in. Lining up, rotation, and etiquette vary from court to court, so go with what the locals do. Calling the score and calling lines follow the official rules.",
     "jumpLabel": "Open play steps",
-    "queueIntro": "Each court has its own system. These are the most common.",
-    "entryLink": "First open play? See how lines and rotation work",
+    "queueIntro": "Paddles usually hold your place in line, and players change after each game. How many change depends on the court. The two common ways are four on, four off and winners stay.",
+    "entryLink": "First open play? See how waiting and rotation work",
     "beforeTitle": "Before you go",
     "askLevel": {
       "name": "Check the level",
-      "text": "Read the post or ask the host what level the group plays. If there is a beginner session, start there."
+      "text": "Check the sign-up post or ask the organizer what level the group plays. If there is a beginner session, start there."
     },
     "bring": {
       "name": "Bring a paddle, water, and a towel",
-      "text": "Wear court shoes. If you don't have a paddle, ask about borrowing one, and ask whether you need to bring balls."
+      "text": "Wear court shoes, such as tennis or badminton shoes, not running shoes. If you don't have a paddle, ask about borrowing one, and ask whether you need to bring balls."
     },
     "markPaddle": {
       "name": "Mark your grip",
@@ -663,20 +663,20 @@
     },
     "knowBasics": {
       "name": "Learn three things first",
-      "text": "How to serve, how to call the score, and when you can't hit from the Kitchen. You can pick up the rest as you play."
+      "text": "1. How to serve and call the score. 2. The serve and the return must each bounce before they're hit. 3. You can't volley (hit the ball before it bounces) while standing in the Kitchen, the area next to the net. You can pick up the rest as you play."
     },
     "queueTitle": "Getting in line",
     "paddleQueue": {
       "name": "Paddle queue",
-      "text": "Put your paddle in the rack or line it up courtside. The first four paddles play next."
+      "text": "Put your paddle in the rack or line it up courtside in order of arrival. When yours reaches the front, you play."
     },
     "fourOff": {
       "name": "Four on, four off",
-      "text": "After each game, all four players come off and the next four go on. Common when a lot of people are waiting."
+      "text": "After each game, all four players come off and the next four in line go on. Common when a lot of people are waiting."
     },
     "winnersStay": {
       "name": "Winners stay",
-      "text": "The losing pair comes off and two new players go on. The winners usually split up and each partner with one of them. Many courts also limit how many games in a row you can stay."
+      "text": "The losing pair comes off and the next two in line go on. The winners usually split up and each partner with one of them. Many courts also limit how many games in a row you can stay."
     },
     "ask": {
       "name": "Not sure? Ask these three questions",
@@ -697,7 +697,7 @@
     },
     "strayBall": {
       "name": "If your ball rolls onto another court",
-      "text": "Call “Ball!” to warn them and wait until they stop before you get it. If their ball rolls onto yours, pick it up and roll it back gently."
+      "text": "Call “Ball!” to warn them and wait until they stop before you get it. If a ball rolls onto your court, stop play right away and replay the rally, then roll it back gently."
     },
     "walkPast": {
       "name": "Walking past another court",
@@ -1078,7 +1078,7 @@
     },
     "openPlay": {
       "name": "Your first open play",
-      "text": "How lines and rotation work, and what to do on the court."
+      "text": "How waiting and rotation work, and what to do on the court."
     }
   },
   "rulings": {
