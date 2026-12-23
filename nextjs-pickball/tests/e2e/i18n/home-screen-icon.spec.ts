@@ -11,11 +11,13 @@ test("頁面提供主畫面圖示與名稱，不要求以網頁 App 開啟", asy
 		{ path: "/en/scoreboard", name: en.site.homeScreenName },
 	]) {
 		await page.goto(path);
-		const head = page.locator("head");
-		await expect(head.locator('meta[name="apple-mobile-web-app-title"]'), path).toHaveAttribute("content", name);
-		await expect(head.locator('meta[name$="mobile-web-app-capable"], link[rel="manifest"]'), path).toHaveCount(0);
+		// 不限定 head：動態頁的 metadata 可能串流到 body
+		for (const meta of ["application-name", "apple-mobile-web-app-title"]) {
+			await expect(page.locator(`meta[name="${meta}"]`), `${path} ${meta}`).toHaveAttribute("content", name);
+		}
+		await expect(page.locator('meta[name$="mobile-web-app-capable"], link[rel="manifest"]'), path).toHaveCount(0);
 
-		const href = await head.locator('link[rel="apple-touch-icon"]').getAttribute("href");
+		const href = await page.locator('link[rel="apple-touch-icon"]').getAttribute("href");
 		const icon = await request.get(href!, { maxRedirects: 0 });
 		expect(icon.status(), path).toBe(200);
 		expect(icon.headers()["content-type"], path).toContain("image/png");

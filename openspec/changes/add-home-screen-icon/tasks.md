@@ -18,7 +18,7 @@ Depends on: §1
 Depends on: §2
 
 - [x] 3.1 文件：前端 `CLAUDE.md` 記下圖示的產生方式與不宣告網頁 App 的原因（結果：已記下產生方式與不宣告網頁 App 的原因）
-- [ ] 3.2 Final Code Review：critical、warning、suggestion 全部處理，或在 design 記錄不處理的理由
+- [x] 3.2 Final Code Review：critical、warning、suggestion 全部處理，或在 design 記錄不處理的理由（結果：critical 0、warning 3、suggestion 5 全部處理，見 design「審查處置」）
 
 ## 4. 驗收、合併與封存（coordinator）
 Depends on: §3

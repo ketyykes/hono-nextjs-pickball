@@ -16,8 +16,8 @@ git -C /Users/m2_24gb/Desktop/project/nextjs-pickball switch -c change/add-home-
 
 ## Verification
 
-- **Baseline tests**: 前端 436 檔／2265、後端 34／271、核心 17／53
-- **Initial commit hash**: `3bc5ca36`
+- **Baseline tests**: 前端 436 檔／2266、後端 34／271、核心 17／53
+- **Initial commit hash**: `41226b71`
 - **Worktree path** (absolute): `/Users/m2_24gb/Desktop/project/nextjs-pickball`（主 repo，非 linked worktree）
 - **完成後預期**：前端 ＋1 檔／＋2 it；`--list` ＋1 檔
 

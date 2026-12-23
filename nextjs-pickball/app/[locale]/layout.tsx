@@ -40,8 +40,10 @@ export async function generateMetadata({
       icon: "/icon.svg",
       apple: "/apple-touch-icon.png",
     },
-    // capable 省略時 Next 預設為 true：iPhone 由主畫面會以網頁 App 開啟，
-    // 資料與 Safari 分開保存，訪客看不到原本的名單
+    // 主畫面名稱：Android 取 applicationName，iPhone 取 appleWebApp.title。
+    // capable 省略時 Next 預設為 true，會要求以網頁 App 開啟；iPhone 的網頁 App 資料與 Safari 分開保存，
+    // 訪客看不到原本的名單（iOS 26 起使用者照預設加入仍是網頁 App，網站無法關閉）
+    applicationName: t("homeScreenName"),
     appleWebApp: { title: t("homeScreenName"), capable: false },
     openGraph: openGraphFor(locale, {
       siteName: tNavbar("brand"),
