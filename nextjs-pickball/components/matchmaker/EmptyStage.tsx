@@ -1,6 +1,7 @@
 // components/matchmaker/EmptyStage.tsx
 "use client";
 
+import { useEffect, useRef } from "react";
 import { useTranslations } from "next-intl";
 import type { Player } from "@pickball/core/matchmaker/types";
 import { Link } from "@/i18n/navigation";
@@ -24,6 +25,24 @@ export interface EmptyStageProps {
 // 另保留導向 /matchmaker/players 的「加入參賽者」。SHALL NOT 只給一顆按不動的「建立第一輪」。
 export function EmptyStage({ players, hasActivePlayers, onRollCallApply, onGenerate }: EmptyStageProps) {
 	const t = useTranslations("matchStage.emptyStage");
+	const createButtonRef = useRef<HTMLButtonElement>(null);
+	const focusCreateRef = useRef(false);
+
+	// 確認點名後，對話框與它的觸發按鈕一起移除，Radix 沒有元素可以還原焦點，
+	// 所以由這裡移到下一步。沒有確認過點名的名單變動不處理；點名因雲端重新載入而沒套用時
+	// 旗標會留到名單載入後，那時使用者可能已移到別的控制項，所以焦點還在別處就不搶。
+	useEffect(() => {
+		if (!hasActivePlayers || !focusCreateRef.current) return;
+		focusCreateRef.current = false;
+		const focused = document.activeElement;
+		if (focused !== null && focused !== document.body) return;
+		createButtonRef.current?.focus();
+	}, [hasActivePlayers]);
+
+	function handleRollCallApply(changes: RollCallChanges) {
+		focusCreateRef.current = true;
+		onRollCallApply(changes);
+	}
 
 	return (
 		<div
@@ -38,12 +57,12 @@ export function EmptyStage({ players, hasActivePlayers, onRollCallApply, onGener
 			</div>
 			<div className="flex flex-wrap justify-center gap-2 max-md:[&>*]:min-h-11">
 				{hasActivePlayers ? (
-					<Button type="button" onClick={onGenerate}>
+					<Button ref={createButtonRef} type="button" onClick={onGenerate}>
 						{t("createFirstRound")}
 					</Button>
 				) : (
 					<>
-						<RollCallDialog players={players} onApply={onRollCallApply} triggerVariant="default" />
+						<RollCallDialog players={players} onApply={handleRollCallApply} triggerVariant="default" />
 						<Button asChild variant="outline">
 							<Link href="/matchmaker/players">{t("addPlayers")}</Link>
 						</Button>
