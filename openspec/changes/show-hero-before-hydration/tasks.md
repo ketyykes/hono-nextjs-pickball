@@ -9,7 +9,7 @@
 
 ## 1. 對齊與基線
 
-- [ ] 1.1 （leader）執行 environment.md 的 Setup commands，把基線測試數與起點 commit 填回 environment.md；記錄 lint 的 errors／warnings 數與 `playwright test --list` 總數。確認 design「Context」表所列檔案與描述一致，不一致就停下回報。開工前確認 coordinator 已同意納入 `Section`（design「Open Questions」末段），結果記入本 task（部分完成：同意納入 Section，2026-12-23；起點 `3acbfc74` 與 `--list` 1214／64 已填入 environment.md。**待補**：起點的全套測試數與 lint 數沒有實測紀錄，第 1 輪審查後取消勾選，須在 `3acbfc74` 的內容上補量）
+- [x] 1.1 （leader）執行 environment.md 的 Setup commands，把基線測試數與起點 commit 填回 environment.md；記錄 lint 的 errors／warnings 數與 `playwright test --list` 總數。確認 design「Context」表所列檔案與描述一致，不一致就停下回報。開工前確認 coordinator 已同意納入 `Section`（design「Open Questions」末段），結果記入本 task（同意納入 Section，2026-12-23；起點 `3acbfc74`、單元測試 298／1773、lint 0 errors／2 warnings、`--list` 1214／64，皆已填入 environment.md）
 - [ ] 1.2 （coordinator，沒有 E2E 執行時）在分支起點建立 preview，以 design D6 的腳本量 `/` 5 次，記下 FCP 與 LCP 中位數作為「改動前」
 
 ## 2. 首屏在 JavaScript 載入前可見

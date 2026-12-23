@@ -30,9 +30,7 @@ python3 /Users/m2_24gb/Desktop/project/mini4wd/app/scripts/heavy.py --label next
 
 ## Verification
 
-- **Baseline tests**：**查無起點的實測紀錄**，待 leader 依 tasks 1.1 補量後填入（前端、後端、核心的檔數與測試數，以及 lint 的 errors／warnings 數）
-  - 參考值（不是起點的實測）：`c0124d71` 合併後單元測試為前端 298 檔／1773 測試、後端 34／271、核心 17／53；`690b9120` 的 lint 為 0 errors／2 warnings（皆引自 `archive/2026-12-23-add-recording-score-overlay/tasks.md`）
-  - `c0124d71` 到起點之間，程式碼只有 Playwright 升級與 E2E 檔的改動，沒有動到單元測試；起點的測試檔數以 `git ls-tree` 計為 298／34／17，與參考值相同
+- **Baseline tests**：前端 298 檔／1773、核心 17／53、後端 34／271，全綠；lint 0 errors／2 warnings。2026-12-23 由 coordinator 在起點 `3acbfc74` 的程式碼上實測（當時另一分支剛切出、尚未改任何程式）
 - **Initial commit hash**：`3acbfc7460782f923683f8a43926923d91f53960`（`git merge-base pre-develop HEAD`；撰寫提案時 `pre-develop` 為 `a33a5dfc`，其後合併了 Playwright 1.66.1 升級）
 - **E2E 清單**：起點 `playwright test --list` 為 1214 tests／64 files（tasks 5.4）
 - **Worktree path** (absolute): `/Users/m2_24gb/Desktop/project/nextjs-pickball`（主 repo，不是 linked worktree）
