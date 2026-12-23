@@ -2,7 +2,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { Player, Round } from "@pickball/core/matchmaker/types";
+import type { Round } from "@pickball/core/matchmaker/round-types";
+import type { Player } from "@pickball/core/matchmaker/types";
 import { useSession } from "@/hooks/useSession";
 import { ROSTER_STORAGE_KEY, ROUND_STORAGE_KEY } from "@/lib/matchmaker/storage-keys";
 import zhTW from "@/messages/zh-TW.json";

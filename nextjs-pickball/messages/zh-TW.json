@@ -708,7 +708,7 @@
     },
     "emptyStage": {
       "noPlayersTitle": "目前沒有可出場的參賽者",
-      "noPlayersDescription": "請先前往參賽者名單新增或恢復出場，才能開始安排對戰。",
+      "noPlayersDescription": "貼上 LINE 群組的接龍文字，就能一次加入參賽者或恢復出場；也可以前往參賽者名單逐一新增或恢復出場。",
       "readyTitle": "尚未產生任何回合",
       "readyDescription": "按下「建立第一輪」即可依目前設定產生本輪對戰。",
       "createFirstRound": "建立第一輪",

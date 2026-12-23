@@ -18,6 +18,7 @@ import { SyncStatusNotice } from "@/components/sync/SyncStatusNotice";
 import { useRosterStore } from "@/hooks/useRosterStore";
 import { useRoundStore } from "@/hooks/useRoundStore";
 import { describeError, type DescribableError } from "@/i18n/describe-error";
+import { applyRollCallChanges, type RollCallChanges } from "@/lib/matchmaker/roll-call";
 import type { RoundStoreMessageKey } from "@/lib/matchmaker/round-store-failure";
 import { isContentBlocked } from "@/lib/sync/sync-status";
 import type { DataStatus } from "@/lib/sync/sync-status";
@@ -76,6 +77,7 @@ export default function MatchmakerPage() {
 	const locale = useLocale();
 	const {
 		players,
+		addPlayer,
 		updatePlayer,
 		syncStatus: rosterSyncStatus,
 		applyRemotePlayers,
@@ -186,6 +188,10 @@ export default function MatchmakerPage() {
 			return tRoundStore(result.messageKey);
 		}
 		return describeError(tErrors, result);
+	}
+
+	function handleRollCallApply(changes: RollCallChanges) {
+		applyRollCallChanges(changes, { updatePlayer, addPlayer });
 	}
 
 	// generateRound 一次互動只呼叫一次（useRoundStore 的已知限制，見該檔註解）：
@@ -370,7 +376,12 @@ export default function MatchmakerPage() {
 			    取代，故隱藏。 */}
 			<div data-testid="match-stage-region" data-print="hide">
 				{round === null ? (
-					<EmptyStage hasActivePlayers={hasActivePlayers} onGenerate={() => handleGenerate(settings)} />
+					<EmptyStage
+						players={players}
+						hasActivePlayers={hasActivePlayers}
+						onRollCallApply={handleRollCallApply}
+						onGenerate={() => handleGenerate(settings)}
+					/>
 				) : (
 					<MatchStage
 						round={round}

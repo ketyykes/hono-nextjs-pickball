@@ -14,8 +14,8 @@ export const CLIENT_NAMESPACES = {
 	login: ["account", "login"],
 	// matchmaker 區段：同步提示用 sync，核心錯誤訊息用 errors，區段導覽用 matchmakerNav，
 	// 隊名與性別等共用標籤用 matchmakerLabels，對戰頁用 matchStage，hooks 回傳的失敗 key 用 roundStore，
-	// 參賽者頁用 players，歷史頁與統計頁共用 matchmakerHistory（區間篩選與空狀態），統計頁另用 matchmakerStats，資料頁與參賽者頁的匯入提示用 matchmakerData，
-	// 對戰頁的匯出與列印用 matchmakerExport，參賽者頁的對話框關閉鈕用 ui；巢狀 provider 整包取代上層，範圍內用到的 namespace 要逐項列出
+	// 參賽者頁與對戰頁的接龍點名用 players，歷史頁與統計頁共用 matchmakerHistory（區間篩選與空狀態），統計頁另用 matchmakerStats，資料頁、參賽者頁與對戰頁的匯入提示用 matchmakerData，
+	// 對戰頁的匯出與列印用 matchmakerExport，對話框關閉鈕用 ui；巢狀 provider 整包取代上層，範圍內用到的 namespace 要逐項列出
 	matchmaker: [
 		"sync",
 		"errors",
