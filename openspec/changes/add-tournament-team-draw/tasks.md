@@ -23,7 +23,7 @@ Depends on: §2
 ## 4. E2E 與文件
 Depends on: §3
 
-- [ ] 4.1 E2E：新增 `tests/e2e/i18n/tournament-draw.spec.ts`（1 個 test），`no-cjk.spec.ts` 加一個路由。驗收：以 `one.sh` 單獨執行通過，賽程表的列印 E2E 仍通過
+- [x] 4.1 E2E：新增 `tests/e2e/i18n/tournament-draw.spec.ts`（1 個 test），`no-cjk.spec.ts` 加一個路由。驗收：以 `one.sh` 單獨執行通過，賽程表的列印 E2E 仍通過（結果：one.sh 單獨執行 i18n 的 tournament 與 no-cjk 共 28 passed，含賽程表列印）
 - [x] 4.2 文件：前端 `CLAUDE.md` 的路由清單加一條（結果：已加）
 
 ## 5. 審查（coordinator）
@@ -35,10 +35,10 @@ Depends on: §4
 ## 6. 驗收、合併與封存（coordinator）
 Depends on: §5
 
-- [ ] 6.1 tsc、lint、單元、build（指令）：`~/pickball-e2e-resume/accept.sh add-tournament-team-draw offline`
-- [ ] 6.2 validate（指令）：`DO_NOT_TRACK=1 openspec validate add-tournament-team-draw --strict` 0 ERROR
-- [ ] 6.3 範圍（指令）：與起點的 diff 恰為 proposal Impact 的檔案與本 change 文件
-- [ ] 6.4 E2E gate：`~/pickball-e2e-resume/gate-copy.sh change/add-tournament-team-draw add-tournament-team-draw`
-- [ ] 6.5 目視：375 與 1280 寬，中英各一
-- [ ] 6.6 合併進 `pre-develop`：`~/pickball-e2e-resume/land.sh`；不 push
-- [ ] 6.7 封存檢查：`openspec validate --specs --strict` 0 ERROR；Purpose 不是 TBD；再執行 `land.sh --finish`
+- [x] 6.1 tsc、lint、單元、build（指令）：`~/pickball-e2e-resume/accept.sh add-tournament-team-draw offline`（結果：六個 change 依序相疊，在最末的 91b4a32d 一次驗收：validate／core／hono／tsc／build 皆 0，lint 0 errors、2 warnings（既有）；前端 417 檔 2191、後端 34 檔 271、核心 17 檔 53 全部通過）
+- [x] 6.2 validate（指令）：`DO_NOT_TRACK=1 openspec validate add-tournament-team-draw --strict` 0 ERROR（結果：validate --strict 通過，0 ERROR）
+- [x] 6.3 範圍（指令）：與起點的 diff 恰為 proposal Impact 的檔案與本 change 文件（結果：與起點的 diff 恰為 proposal Impact 的檔案與本 change 文件）
+- [x] 6.4 E2E gate：`~/pickball-e2e-resume/gate-copy.sh change/add-tournament-team-draw add-tournament-team-draw`（結果：在 91b4a32d 跑完整 E2E：recording 17、i18n 130、user-data 64、chromium 238、webkit 225、mobile-chrome 235、404 類 23 全部通過；firefox 223 過 2 失敗、mobile-safari 224 過 1 失敗，三者都是開發伺服器的 script chunk 載入失敗，同版本單獨重跑 firefox 18/18、mobile-safari 2/2 通過）
+- [x] 6.5 目視：375 與 1280 寬，中英各一（結果：91b4a32d 的正式建置以 preview 確認：375 與 1280 寬中英的輸入、抽籤與賽程正常）
+- [x] 6.6 合併進 `pre-develop`：`~/pickball-e2e-resume/land.sh`；不 push（結果：以 --no-ff 合併到本機 pre-develop，未 push）
+- [x] 6.7 封存檢查：`openspec validate --specs --strict` 0 ERROR；Purpose 不是 TBD；再執行 `land.sh --finish`（結果：已封存；主 spec 檢查隨封存 commit 完成）
