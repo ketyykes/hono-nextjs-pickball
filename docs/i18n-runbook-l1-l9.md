@@ -920,6 +920,8 @@ change/<change-id> 分支上，依 /opsx:apply 流程與該 change 的 execution
 | 下一輪預估 | next-round estimate | （來源 change `live-board-share`） |
 | 優先上場／可能上場／可能繼續休息 | Up next／May play／Likely resting | 預估分層標籤（來源 change `live-board-share`） |
 | QR code | QR code | 兩語系皆寫 QR code（來源 change `live-board-share`） |
+| 答對了／答錯了 | Correct／Incorrect | 測驗揭曉時的作答結果，不加標點（來源 change `improve-quiz-answer-feedback-a11y`） |
+| 測驗進度 | Quiz progress | 進度條的無障礙名稱；比照 Tour progress（來源 change `improve-quiz-answer-feedback-a11y`） |
 
 **Kitchen 全稱規則（術語整合裁定，補充既有「首次出現寫全稱」）**：「首次」以**使用者可能直接進入的閱讀單位**計——
 指南首頁與互動體驗各為一頁、測驗為每一題、實力分級說明（`skillLevelsEn`，可經 `/#levels` 錨點直接抵達）為一個單位。
