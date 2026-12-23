@@ -3,6 +3,7 @@ import { describe, it, expect, vi } from "vitest";
 
 import { openGraphFor } from "@/i18n/seo";
 import type { Locale } from "@/i18n/routing";
+import { SITE_ORIGIN } from "@/lib/site-origin";
 import messagesZh from "@/messages/zh-TW.json";
 import messagesEn from "@/messages/en.json";
 
@@ -52,13 +53,29 @@ describe("全站預設 metadata", () => {
 			"zh-TW": messagesZh.site,
 			en: messagesEn.site,
 		} as const;
+		const expectedSiteName = {
+			"zh-TW": messagesZh.navbar.brand,
+			en: messagesEn.navbar.brand,
+		} as const;
 		for (const locale of ["zh-TW", "en"] as const) {
 			const metadata = await generateMetadata(paramsFor(locale));
 			expect("robots" in metadata, locale).toBe(false);
-			expect(metadata.openGraph, locale).toEqual(openGraphFor(locale));
+			expect(metadata.openGraph, locale).toEqual(
+				openGraphFor(locale, {
+					siteName: expectedSiteName[locale],
+					imageAlt: expectedSite[locale].shareImageAlt,
+				}),
+			);
 			expect(metadata.title, locale).toBe(expectedSite[locale].metaTitle);
 			expect(metadata.description, locale).toBe(expectedSite[locale].metaDescription);
 			expect(metadata.icons, locale).toEqual({ icon: "/icon.svg" });
+		}
+	});
+
+	it("全站預設 metadata 以正式站網址為基準網址", async () => {
+		for (const locale of ["zh-TW", "en"] as const) {
+			const metadata = await generateMetadata(paramsFor(locale));
+			expect(metadata.metadataBase?.toString(), locale).toBe(`${SITE_ORIGIN}/`);
 		}
 	});
 
