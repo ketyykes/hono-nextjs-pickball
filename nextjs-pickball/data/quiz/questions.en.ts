@@ -303,4 +303,191 @@ export const QUESTION_BANK_EN: readonly Question[] = [
     explanation:
       'The Two-Bounce Rule means the first two shots of every rally (the serve and the return) must bounce before they are hit: the receiving side lets the serve bounce, then the serving side lets the return bounce. After that, both sides may volley.',
   },
+  // 廚房情境（4 題）
+  {
+    id: 'kitchen-01',
+    type: 'true-false',
+    guideAnchor: 'kitchen',
+    text: 'You volley from outside the Kitchen, the ball bounces twice on the other side, and only then does your momentum carry you into the Kitchen. This is not a fault.',
+    correct: false,
+    explanation:
+      'If the momentum from your volley carries you into the Kitchen, it is a fault, even if the ball is already dead.',
+  },
+  {
+    id: 'kitchen-02',
+    type: 'multiple-choice',
+    guideAnchor: 'kitchen',
+    text: 'You just stepped into the Kitchen to hit a ball off the bounce, and now you want to volley. What must you do first?',
+    options: [
+      'Get both feet on the ground outside the Kitchen',
+      'Get one foot on the ground outside the Kitchen',
+      'Jump from inside the Kitchen and volley in the air',
+      'Move back behind the baseline',
+    ],
+    correctIndex: 0,
+    explanation:
+      'After touching the Kitchen, you must get both feet on the ground completely outside it before you volley. Jumping from inside the Kitchen and volleying in the air is also a fault.',
+  },
+  {
+    id: 'kitchen-03',
+    type: 'true-false',
+    guideAnchor: 'kitchen',
+    text: 'After the ball crosses the net, you stand outside the Kitchen and reach over it to volley. Nothing touches the Kitchen at any point. This is legal.',
+    correct: true,
+    explanation:
+      'The Kitchen is only the ground, not the space above it. You may reach over it as long as neither you nor anything you wear or carry touches the Kitchen.',
+  },
+  {
+    id: 'kitchen-04',
+    type: 'multiple-choice',
+    guideAnchor: 'kitchen',
+    text: 'You volley from outside the Kitchen, and the motion makes your hat fall into the Kitchen. What happens?',
+    options: [
+      'It is a fault on you',
+      'Play continues',
+      'The rally is replayed',
+      'It is a fault only if the hat touches the ball',
+    ],
+    correctIndex: 0,
+    explanation:
+      'If something you wear or carry falls into the Kitchen because of your volley, it is a fault, just as if you had stepped in. That includes hats, sunglasses, and paddles.',
+  },
+  // 發球與站位情境（4 題）
+  {
+    id: 'serve-06',
+    type: 'multiple-choice',
+    guideAnchor: 'serve',
+    text: 'Which of these is a fault on a drop serve?',
+    options: [
+      'Throwing the ball down so it bounces higher',
+      'Letting the ball bounce two or more times before hitting it',
+      'Hitting it with a backhand',
+      'Hitting the ball above your waist',
+    ],
+    correctIndex: 0,
+    explanation:
+      'On a drop serve, just let the ball fall. You may not throw it down or toss it up. It can bounce any number of times, you may use a forehand or a backhand, and there is no waist-height limit.',
+  },
+  {
+    id: 'serve-07',
+    type: 'multiple-choice',
+    guideAnchor: 'serve',
+    text: 'In singles, your score is 7 and it is your serve. Which side do you serve from?',
+    options: [
+      'The left side',
+      'The right side',
+      'Either side',
+      'It depends on where your opponent stands',
+    ],
+    correctIndex: 0,
+    explanation:
+      'In singles, go by the server’s own score: serve from the right side at zero or an even score, and from the left side at an odd score.',
+  },
+  {
+    id: 'serve-08',
+    type: 'true-false',
+    guideAnchor: 'serve',
+    text: 'In doubles with traditional scoring, when the receiving side wins a rally, those two partners switch left and right sides.',
+    correct: false,
+    explanation:
+      'Only the serving team switches sides, and only after it scores a point. The receiving side does not score when it wins a rally, so its positions for the next serve stay the same.',
+  },
+  {
+    id: 'serve-09',
+    type: 'multiple-choice',
+    guideAnchor: 'fouls',
+    text: 'In doubles, the other side’s serve hits your partner before it bounces. What happens?',
+    options: [
+      'It is a fault on your team',
+      'It is a fault on the serving side',
+      'The serve is replayed',
+      'Play continues',
+    ],
+    correctIndex: 0,
+    explanation:
+      'If a serve touches either receiving player, or anything they wear or carry, before it bounces, it is a fault on the receiving side. That is true even if the serve looks like it is going out, so get out of the way.',
+  },
+  // 界內外判定（3 題）
+  {
+    id: 'line-01',
+    type: 'true-false',
+    guideAnchor: 'fouls',
+    text: 'With no referee, if you can’t tell whether the ball touched the line, you may call it out.',
+    correct: false,
+    explanation:
+      'You may call a ball out only if you clearly see a space between the ball and the line. If you are not sure, the ball is in.',
+  },
+  {
+    id: 'line-02',
+    type: 'multiple-choice',
+    guideAnchor: 'fouls',
+    text: 'In doubles with no referee, the ball lands on your side. You call it out, but your partner says it was in. What is the call?',
+    options: [
+      'In',
+      'Out',
+      'The rally is replayed',
+      'The opponents decide',
+    ],
+    correctIndex: 0,
+    explanation:
+      'When partners disagree on a line call, the team’s call is in.',
+  },
+  {
+    id: 'line-03',
+    type: 'true-false',
+    guideAnchor: 'fouls',
+    text: 'The ball is still in the air when your partner yells “Out!” The ball is out, so you can stop playing.',
+    correct: false,
+    explanation:
+      'A shout before the ball lands is communication between partners, not a line call, so keep playing. It is a line call only when you call the ball out right after it lands.',
+  },
+  // 來回中的情境（4 題）
+  {
+    id: 'play-01',
+    type: 'true-false',
+    guideAnchor: 'fouls',
+    text: 'During a rally, the ball hits your fingers while they are holding the paddle. This is a fault.',
+    correct: false,
+    explanation:
+      'Except on a serve, play continues if the ball hits the palm, back, or fingers of the hand holding the paddle. It is a fault if the ball hits your wrist, your arm, or any other part of your body.',
+  },
+  {
+    id: 'play-02',
+    type: 'true-false',
+    guideAnchor: 'fouls',
+    text: 'During a rally, your shot goes around the outside of the net post instead of over the net and lands in the opponents’ court. This is a fault.',
+    correct: false,
+    explanation:
+      'You may hit the ball around the outside of the net post; it does not have to go over the net. Hitting it under the net, or between the net and the post, is a fault.',
+  },
+  {
+    id: 'play-03',
+    type: 'multiple-choice',
+    guideAnchor: 'fouls',
+    text: 'You are standing behind the baseline. Your opponent’s shot is clearly going out, but it hits your foot before it lands. What happens?',
+    options: [
+      'It is a fault on you',
+      'It is a fault on your opponent',
+      'The rally is replayed',
+      'Play continues',
+    ],
+    correctIndex: 0,
+    explanation:
+      'If the ball hits your body before it lands, it is a fault on you, whether you are standing in or out of the court. If a ball looks like it is going out, let it land.',
+  },
+  {
+    id: 'play-04',
+    type: 'multiple-choice',
+    guideAnchor: 'fouls',
+    text: 'You hit a shot at the net, and your paddle touches the net before the ball lands. What happens?',
+    options: [
+      'It is a fault on you',
+      'Play continues',
+      'The rally is replayed',
+      'It is a fault only if the ball does not cross the net',
+    ],
+    correctIndex: 0,
+    explanation:
+      'While the ball is still in play, it is a fault if your body, paddle, or clothing touches the net or the net posts.',
+  },
 ]

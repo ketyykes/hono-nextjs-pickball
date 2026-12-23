@@ -328,4 +328,206 @@ export const QUESTION_BANK: readonly Question[] = [
     explanation:
       '兩跳規則確保前兩拍必須是落地球：接球方先讓發球落地，發球方再讓回球落地，之後雙方均可截擊。',
   },
+  // 廚房情境（4 題）
+  {
+    // 2027 規則書 11.A.2
+    id: 'kitchen-01',
+    type: 'true-false',
+    guideAnchor: 'kitchen',
+    text: '你在廚房（非截擊區）外截擊，球在對方場內彈了兩次之後，你才被衝力帶進廚房。這樣不算犯規。',
+    correct: false,
+    explanation:
+      '截擊的衝力把你帶進廚房，就算這一球已經結束，仍然是犯規。',
+  },
+  {
+    // 2027 規則書 11.A.3
+    id: 'kitchen-02',
+    type: 'multiple-choice',
+    guideAnchor: 'kitchen',
+    text: '你剛踩進廚房（非截擊區）打了一顆落地球，接著想截擊。你要先做到什麼？',
+    options: [
+      '雙腳都踩到廚房外的地面',
+      '一隻腳踩到廚房外的地面',
+      '從廚房裡跳起來，在空中截擊',
+      '退到底線後方',
+    ],
+    correctIndex: 0,
+    explanation:
+      '碰過廚房以後，雙腳都要完全踩到廚房外的地面才能截擊。從廚房裡跳起來在空中打，也是犯規。',
+  },
+  {
+    // 2027 規則書 3.A.4.c、11.A
+    id: 'kitchen-03',
+    type: 'true-false',
+    guideAnchor: 'kitchen',
+    text: '球過網後，你站在廚房（非截擊區）外，把球拍伸到廚房上方截擊。從頭到尾都沒有碰到廚房，這樣合法。',
+    correct: true,
+    explanation:
+      '廚房只算地面，不包括上方的空間。只要你和身上、手上的東西都沒有碰到廚房，就可以伸過去打。',
+  },
+  {
+    // 2027 規則書 10.J、11.A.1
+    id: 'kitchen-04',
+    type: 'multiple-choice',
+    guideAnchor: 'kitchen',
+    text: '你在廚房（非截擊區）外截擊，帽子因為這個動作掉進廚房。結果是？',
+    options: [
+      '你犯規',
+      '繼續打',
+      '重打這一球',
+      '帽子有碰到球才算犯規',
+    ],
+    correctIndex: 0,
+    explanation:
+      '截擊時，身上或手上的東西掉進廚房，和自己踩進去一樣是犯規，帽子、太陽眼鏡和球拍都算。',
+  },
+  // 發球與站位情境（4 題）
+  {
+    // 2027 規則書 7.D.1～7.D.5
+    id: 'serve-06',
+    type: 'multiple-choice',
+    guideAnchor: 'serve',
+    text: '用落地發球（Drop Serve）時，下列哪一種做法是犯規？',
+    options: [
+      '把球往地上丟，讓它彈得更高',
+      '讓球彈兩次以上再打',
+      '用反手打',
+      '在高於腰部的位置擊球',
+    ],
+    correctIndex: 0,
+    explanation:
+      '落地發球要讓球自然落下，不能往下丟，也不能往上拋。球彈幾次都可以，正手、反手都行，也沒有腰部高度的限制。',
+  },
+  {
+    // 2027 規則書 5.A.1
+    id: 'serve-07',
+    type: 'multiple-choice',
+    guideAnchor: 'serve',
+    text: '單打時你的分數是 7 分，輪到你發球。你要從哪一邊發？',
+    options: [
+      '左側',
+      '右側',
+      '兩側都可以',
+      '看對手站在哪一側',
+    ],
+    correctIndex: 0,
+    explanation:
+      '單打看發球員自己的分數：0 和偶數從右側發，奇數從左側發。',
+  },
+  {
+    // 2027 規則書 4.A、5.B.3、5.B.5
+    id: 'serve-08',
+    type: 'true-false',
+    guideAnchor: 'serve',
+    text: '傳統計分制的雙打中，接球方贏了這一球，兩位隊友就要互換左右位置。',
+    correct: false,
+    explanation:
+      '發球方得分後，發球的這一隊才互換左右。接球方贏球沒有得分，下一球的站位不變。',
+  },
+  {
+    // 2027 規則書 7.E.5
+    id: 'serve-09',
+    type: 'multiple-choice',
+    guideAnchor: 'fouls',
+    text: '雙打時，對方發的球還沒落地，就打到你的搭檔。結果是？',
+    options: [
+      '你們這一隊犯規',
+      '發球方犯規',
+      '重新發球',
+      '繼續打',
+    ],
+    correctIndex: 0,
+    explanation:
+      '發球落地前碰到接球方任何一人，或他們身上、手上的東西，都是接球方犯規。就算這一球看起來會出界也一樣，所以要閃開。',
+  },
+  // 界內外判定（3 題）
+  {
+    // 2027 規則書 8.E、8.F
+    id: 'line-01',
+    type: 'true-false',
+    guideAnchor: 'fouls',
+    text: '沒有裁判時，看不清楚球有沒有壓線，可以先喊出界。',
+    correct: false,
+    explanation:
+      '要清楚看到球和線之間有空隙，才能喊出界。沒有把握，就算界內。',
+  },
+  {
+    // 2027 規則書 8.I
+    id: 'line-02',
+    type: 'multiple-choice',
+    guideAnchor: 'fouls',
+    text: '雙打沒有裁判時，球落在你們這一邊，你喊出界，搭檔說界內。這一球怎麼算？',
+    options: [
+      '界內',
+      '出界',
+      '重打這一球',
+      '由對手決定',
+    ],
+    correctIndex: 0,
+    explanation:
+      '同一隊的說法不一致時，這一隊的判定就是界內。',
+  },
+  {
+    // 2027 規則書 8.G.1、8.G.4
+    id: 'line-03',
+    type: 'true-false',
+    guideAnchor: 'fouls',
+    text: '球還在空中，搭檔就喊「出界」。這一球算出界，可以停下來。',
+    correct: false,
+    explanation:
+      '球落地前喊的是搭檔之間的提醒，不是判定，要繼續打。球落地後馬上喊出界，才算判定。',
+  },
+  // 來回中的情境（4 題）
+  {
+    // 2027 規則書 10.C.3
+    id: 'play-01',
+    type: 'true-false',
+    guideAnchor: 'fouls',
+    text: '回擊時，球打到你正握著球拍的手指。這樣算犯規。',
+    correct: false,
+    explanation:
+      '發球以外，球打到握拍那隻手的手掌、手背或手指，都可以繼續打。打到手腕、手臂或身體其他部位，才是犯規。',
+  },
+  {
+    // 2027 規則書 13.C
+    id: 'play-02',
+    type: 'true-false',
+    guideAnchor: 'fouls',
+    text: '回擊時，球從網柱外側繞過去，沒有經過網子上方，但落在對方場內。這樣算犯規。',
+    correct: false,
+    explanation:
+      '球可以從網柱外側打回去，不一定要經過網子上方。從網子下面，或網子和網柱之間穿過去，才是犯規。',
+  },
+  {
+    // 2027 規則書 10.C.3
+    id: 'play-03',
+    type: 'multiple-choice',
+    guideAnchor: 'fouls',
+    text: '你站在底線後方，對手回擊的球眼看就要出界，卻在落地前打到你的腳。結果是？',
+    options: [
+      '你犯規',
+      '對手犯規',
+      '重打這一球',
+      '繼續打',
+    ],
+    correctIndex: 0,
+    explanation:
+      '球落地前碰到你的身體，就是你犯規，不論你站在場內還是場外。看起來會出界的球，要讓它落地。',
+  },
+  {
+    // 2027 規則書 13.G.1
+    id: 'play-04',
+    type: 'multiple-choice',
+    guideAnchor: 'fouls',
+    text: '你在網前打出一球，球還沒落地，你的球拍就碰到網子。結果是？',
+    options: [
+      '你犯規',
+      '繼續打',
+      '重打這一球',
+      '球沒有過網才算犯規',
+    ],
+    correctIndex: 0,
+    explanation:
+      '這一球還沒結束時，你的身體、球拍或衣物碰到網子或網柱，都是犯規。',
+  },
 ]

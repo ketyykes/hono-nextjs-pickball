@@ -75,6 +75,21 @@ describe('題庫的指南錨點', () => {
       'two-bounce-01': 'fouls',
       'two-bounce-02': 'fouls',
       'two-bounce-03': 'fouls',
+      'kitchen-01': 'kitchen',
+      'kitchen-02': 'kitchen',
+      'kitchen-03': 'kitchen',
+      'kitchen-04': 'kitchen',
+      'serve-06': 'serve',
+      'serve-07': 'serve',
+      'serve-08': 'serve',
+      'serve-09': 'fouls',
+      'line-01': 'fouls',
+      'line-02': 'fouls',
+      'line-03': 'fouls',
+      'play-01': 'fouls',
+      'play-02': 'fouls',
+      'play-03': 'fouls',
+      'play-04': 'fouls',
     }
 
     const actual = Object.fromEntries(
