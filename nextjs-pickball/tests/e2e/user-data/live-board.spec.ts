@@ -255,8 +255,17 @@ test.describe("即時看板（登入的主持人與未登入的看板）", () =>
 			const myLabel = fill(zhTW.liveBoard.my.me, { name: myName });
 			const resting = guestPage.getByRole("region", { name: zhTW.liveBoard.restingTitle });
 			await expect(courtRegion(guestPage, 1).or(resting).getByText(myLabel, { exact: true })).toBeVisible();
-			const isOnCourt = (await courtRegion(guestPage, 1).getByText(myLabel, { exact: true }).count()) === 1;
-			const template = isOnCourt ? zhTW.liveBoard.my.doubles.split("{partners}")[0] : zhTW.liveBoard.my.resting;
+			// 自動分配可能排出單打或雙打，以場上人數決定預期的句型
+			const courtText = await courtRegion(guestPage, 1).innerText();
+			const onCourtCount = ZH_NAMES.filter((name) => courtText.includes(name)).length;
+			let template = zhTW.liveBoard.my.resting;
+			if (courtText.includes(myLabel)) {
+				expect([2, 4]).toContain(onCourtCount);
+				template =
+					onCourtCount === 2
+						? zhTW.liveBoard.my.singles.split("{opponents}")[0]
+						: zhTW.liveBoard.my.doubles.split("{partners}")[0];
+			}
 			await expect(status).toContainText(fill(template, { roundNumber: 1, courtNumber: 1 }));
 			const statusText = await status.innerText();
 
