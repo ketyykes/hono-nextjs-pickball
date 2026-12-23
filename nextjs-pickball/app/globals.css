@@ -266,7 +266,7 @@
 }
 
 /*
-  matchmaker 列印樣式。
+  列印樣式：對戰分配頁的列印版，以及首頁指南。
   規則集中於此、一律以 data-print 屬性選取，SHALL NOT 散落於各元件的 utility class——
   列印要關掉的東西橫跨全站導覽（app/layout.tsx）與對戰頁控制項（app/matchmaker/page.tsx）
   兩個不同擁有者，集中一處才追得動。
@@ -277,8 +277,8 @@
 
   @media print 內的兩條 `body:has([data-print="sheet"]) ...` 規則，把「隱藏全站
   navbar／matchmaker 區段導覽」限縮在「本頁確實有掛列印版內容」的情況——用 :has()
-  收斂，避免這條 matchmaker 專屬的列印需求外溢到 matchmaker 以外的路由（例如 /
-  或 /quiz）的列印行為。:has() 支援：Chromium 105+／Safari 15.4+／Firefox 121+
+  收斂，避免這條 matchmaker 專屬的列印需求外溢到其他路由（例如 /quiz）
+  的列印行為；首頁以自己的 body:has([data-print="guide"]) 規則隱藏 navbar。:has() 支援：Chromium 105+／Safari 15.4+／Firefox 121+
   （prd.md 12.2「現代瀏覽器」範圍內）。降級後果：不支援 :has() 的舊瀏覽器列印
   matchmaker 頁面時會多印一條 navbar 與一條區段導覽 tab，是美觀問題而非功能失效，
   對戰資訊（[data-print="sheet"] 內容）仍完整顯示。不為此加 JS 版 fallback
@@ -322,6 +322,67 @@
   [data-print="court"] > div {
     margin-left: 1rem;
     margin-bottom: 0.25rem;
+  }
+
+  /* 首頁指南。段落與章節分隔的透明與位移由 motion 寫在行內樣式，必須用 !important 才蓋得過。 */
+  body:has([data-print="guide"]) > header {
+    display: none !important;
+  }
+
+  /* 導覽列與目錄列不印，首屏為它們預留的高度一併歸零。 */
+  [data-print="guide"] {
+    --site-nav-h: 0px;
+    --toc-bar-h: 0px;
+  }
+
+  [data-print="guide-section"],
+  [data-print="guide-divider"] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  /* 瀏覽器預設不印背景色，深底上的白字會看不清楚，一律改白底深字。
+     表頭列帶有顏色過場，不關掉的話剛切換到列印時還是原來的深底。 */
+  [data-print="guide-ink"],
+  [data-print="guide-ink"] * {
+    border-color: var(--border);
+    background: transparent;
+    color: var(--foreground);
+    transition: none;
+  }
+  [data-print="guide-ink"],
+  [data-print="guide-ink"] > * {
+    min-height: 0;
+  }
+
+  /* 球場圖外框的白字需要綠底才讀得到。 */
+  [data-print="guide-figure"] {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  [data-print="guide-divider"],
+  [data-print="guide-heading"],
+  [data-print="guide-ink"],
+  [data-print="guide-block"],
+  [data-print="guide-figure"],
+  [data-print="guide"] tr,
+  [data-print="guide"] li {
+    break-inside: avoid;
+  }
+  [data-print="guide-divider"],
+  [data-print="guide-heading"] {
+    break-after: avoid;
+  }
+
+  /* Chromium 有時會忽略標題與 CSS grid 之間的 break-after: avoid，標題會單獨留在前一頁；
+     列印時改成可換行的 flex，間距沿用元件的 gap，紙張寬度足夠時維持兩欄。 */
+  [data-print="guide-cards"] {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  [data-print="guide-cards"] > * {
+    flex: 1 1 16rem;
   }
 }
 
