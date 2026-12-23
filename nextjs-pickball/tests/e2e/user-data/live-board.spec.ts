@@ -229,6 +229,46 @@ test.describe("即時看板（登入的主持人與未登入的看板）", () =>
 		}
 	});
 
+	test("在看板選出自己後顯示本輪狀況，重新整理仍保留且不送出名字", async ({ page, browser }) => {
+		await seedCloudPlayers(page, ZH_NAMES);
+		await generateRound(page, { navigate: true });
+		const { url } = await createShare(page);
+
+		const guest = await browser.newContext({
+			storageState: { cookies: [], origins: [] },
+			viewport: { width: 320, height: 640 },
+		});
+		try {
+			const guestPage = await guest.newPage();
+			const boardRequests = trackBoardRequests(guestPage);
+			await guestPage.goto(url);
+
+			const [myName] = ZH_NAMES;
+			const picker = guestPage.getByRole("combobox", { name: zhTW.liveBoard.my.label });
+			await picker.selectOption(myName, { timeout: POLL_TIMEOUT });
+			const status = guestPage.locator("main").getByRole("status");
+			await expect(status).toContainText("第 1 輪：");
+			await expect(guestPage.getByText(fill(zhTW.liveBoard.my.me, { name: myName })).first()).toBeVisible();
+			const statusText = await status.innerText();
+
+			await guestPage.reload();
+			await expect(picker).toHaveValue(myName, { timeout: POLL_TIMEOUT });
+			await expect(status).toHaveText(statusText, { useInnerText: true });
+
+			const width = await guestPage.evaluate(() => ({
+				scroll: document.documentElement.scrollWidth,
+				client: document.documentElement.clientWidth,
+			}));
+			expect(width.scroll).toBeLessThanOrEqual(width.client);
+			expect(boardRequests.length).toBeGreaterThanOrEqual(2);
+			for (const request of boardRequests) {
+				expect(request.postData() ?? "").not.toContain(myName);
+			}
+		} finally {
+			await guest.close();
+		}
+	});
+
 	test("撤銷分享後看板顯示連結無法使用", async ({ page, browser }) => {
 		test.setTimeout(90_000);
 		await seedCloudPlayers(page, ZH_NAMES);
