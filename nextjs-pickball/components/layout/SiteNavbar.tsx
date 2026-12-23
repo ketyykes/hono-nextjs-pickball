@@ -63,11 +63,14 @@ export function SiteNavbar() {
 			    首頁連結與 logo 同路由，隱藏 logo 不會少一個入口。
 			    不做漢堡選單——只有 5 個連結，藏起來等於替每次導航多加一次點擊。 */}
 			<div className="mx-auto flex h-full max-w-[1200px] items-center gap-1 px-4 max-[375px]:px-3 sm:gap-6 sm:px-6">
+				{/* 窄螢幕只剩 16px 的符號：名稱改由 aria-label 提供；點擊範圍以偽元素外擴，
+				    左側到視窗邊緣、右側只到與導覽連結之間的 4px 間距，不影響排版。 */}
 				<Link
 					href="/"
+					aria-label={t("brand")}
 					transitionTypes={["nav-back"]}
 					className={cn(
-						"font-outfit inline-flex shrink-0 items-center gap-1.5 text-sm font-extrabold tracking-[2px] whitespace-nowrap uppercase max-[375px]:hidden",
+						"font-outfit relative inline-flex shrink-0 items-center gap-1.5 before:absolute before:-inset-y-3.5 before:-left-4 before:-right-1 text-sm font-extrabold tracking-[2px] whitespace-nowrap uppercase max-[375px]:hidden",
 						solid ? "text-slate-900" : "text-white",
 					)}
 				>
