@@ -19,6 +19,7 @@ import {
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import type { MessageDescriptor } from "@/i18n/message-descriptor";
+import { Link } from "@/i18n/navigation";
 import {
 	ROLL_CALL_DEFAULT_GENDER,
 	ROLL_CALL_DEFAULT_RATING,
@@ -328,6 +329,13 @@ export function RollCallDialog({ players, onApply, triggerVariant = "outline" }:
 									{t(error.key, error.params)}
 								</p>
 							)}
+							<Link
+								href="/signup-post"
+								transitionTypes={["nav-forward"]}
+								className="inline-flex min-h-11 items-center self-start text-sm underline underline-offset-4"
+							>
+								{t("rollCall.signupPostLink")}
+							</Link>
 						</div>
 					) : (
 						<PreviewView
