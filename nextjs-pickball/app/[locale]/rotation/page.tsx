@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { PrintButton } from "@/components/cheatsheet/PrintButton";
-import { Button } from "@/components/ui/button";
+import { NextStepButton } from "@/components/layout/NextStepButton";
 import { ROTATION_TABLES } from "@/data/rotation/tables";
-import { Link } from "@/i18n/navigation";
 import { pageMetadata } from "@/i18n/page-metadata";
 import type { Locale } from "@/i18n/routing";
 import { canonicalFor } from "@/i18n/seo";
@@ -117,11 +116,7 @@ export default async function RotationPage({ params }: RotationPageProps) {
 
 				<div data-print="hide" className="mt-12 border-t pt-6">
 					<p>{t("nextStep")}</p>
-					<Button asChild variant="outline" className="mt-3 h-auto min-h-11 max-w-full whitespace-normal">
-						<Link href="/matchmaker" transitionTypes={["nav-forward"]}>
-							{t("nextStepLink")}
-						</Link>
-					</Button>
+					<NextStepButton href="/matchmaker" label={t("nextStepLink")} />
 				</div>
 			</div>
 		</main>

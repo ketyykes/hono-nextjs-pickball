@@ -56,6 +56,22 @@ test("只印出展開的輪轉表，13 人的表印成一頁", async ({ page }) 
 	}
 });
 
+test("連續開啟輪轉表頁都正常顯示，頁尾按鈕前往對戰分配", async ({ context }) => {
+	for (const { home, path, text } of LOCALES) {
+		for (let visit = 1; visit <= 5; visit += 1) {
+			const page = await context.newPage();
+			const errors: string[] = [];
+			page.on("pageerror", (error) => errors.push(error.message));
+			await page.goto(path);
+			const nextStep = page.getByRole("link", { name: text.nextStepLink, exact: true });
+			await nextStep.click();
+			await expect(page, `${path} 第 ${visit} 次`).toHaveURL((url) => url.pathname === home);
+			expect(errors, `${path} 第 ${visit} 次`).toEqual([]);
+			await page.close();
+		}
+	}
+});
+
 test("展開兩張表時各印一頁", async ({ page }) => {
 	for (const { path } of LOCALES) {
 		await page.goto(path);
