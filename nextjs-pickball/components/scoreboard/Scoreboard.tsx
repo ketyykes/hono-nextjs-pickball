@@ -207,7 +207,7 @@ export function Scoreboard({ matchId = null }: ScoreboardProps) {
 				focusMode && "portrait:pb-16",
 			)}
 		>
-			<OrientationHint visible={!isLandscape} />
+			<OrientationHint visible={!isLandscape} focusMode={focusMode} />
 			{focusMode ? (
 				// 浮動退出鈕：z-40 低於 portal dialog（z-50），不會蓋住確認框
 				<Button
