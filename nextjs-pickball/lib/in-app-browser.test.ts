@@ -7,7 +7,10 @@ const CHROME = "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0";
 
 describe("detectInAppBrowser", () => {
 	it.each([
-		["LINE", `${IPHONE} Version/18.6 Mobile/15E148 Safari Line/15.12.1`, "line"],
+		["LINE iOS", `${IPHONE} Version/18.6 Mobile/15E148 Safari Line/15.12.1`, "line"],
+		// Android 的 LINE 同時帶有 WebView 標記，必須先判斷 LINE
+		["LINE Android", `${ANDROID}; wv) Version/4.0 ${CHROME} Mobile Safari/537.36 Line/15.12.1/IAB`, "line"],
+		["Messenger", `${IPHONE} Mobile/15E148 [FBAN/MessengerForiOS;FBAV/500.0.0.1;]`, "other"],
 		["Facebook iOS", `${IPHONE} Mobile/15E148 Safari/604.1 [FBAN/FBIOS;FBAV/575.0.0.30.70;FBBV/1]`, "other"],
 		["Facebook Android", `${ANDROID}) ${CHROME} Mobile Safari/537.36 [FB_IAB/FB4A;FBAV/575.1.0.55.73;]`, "other"],
 		["Instagram", `${IPHONE} Mobile/23F84 Instagram 444.0.0.31.65 (iPhone18,3; iOS 26_5_2) Safari/604.1`, "other"],

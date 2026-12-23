@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { useSession } from "@/hooks/useSession";
+import { startGoogleSignIn } from "@/lib/auth/session-client";
 import en from "@/messages/en.json";
 import zhTW from "@/messages/zh-TW.json";
 import { CJK_PATTERN } from "@/tests/cjk";
@@ -60,6 +61,11 @@ describe("LoginForm 在 App 內建瀏覽器", () => {
 			expect(screen.getByRole("link", { name: messages.openInBrowser }).getAttribute("href")).toBe(href);
 			expect(screen.queryByText(messages.inAppOther)).toBeNull();
 			expectGoogleUsable(messages.googleSignIn);
+			// 說明在按鈕之前，且讀到按鈕時也會念出，才能在按下去之前引導
+			const notice = screen.getByText(messages.inAppLine);
+			const button = screen.getByRole("button", { name: messages.googleSignIn });
+			expect(notice.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+			expect(document.getElementById(button.getAttribute("aria-describedby") ?? "")).toBe(notice);
 			if (locale === "en") expect(container.textContent).not.toMatch(CJK_PATTERN);
 			cleanup();
 		}
@@ -73,6 +79,20 @@ describe("LoginForm 在 App 內建瀏覽器", () => {
 		expect(screen.queryByRole("link", { name: zhTW.login.openInBrowser })).toBeNull();
 		expect(screen.queryByText(zhTW.login.inAppLine)).toBeNull();
 		expectGoogleUsable(zhTW.login.googleSignIn);
+	});
+
+	it("由上一頁快取返回時，Google 按鈕恢復可用", async () => {
+		vi.mocked(startGoogleSignIn).mockResolvedValue({ ok: true });
+		renderWith(LINE);
+		const button = screen.getByRole<HTMLButtonElement>("button", { name: zhTW.login.googleSignIn });
+		await act(async () => {
+			fireEvent.click(button);
+		});
+		expect(button.disabled).toBe(true);
+
+		fireEvent(window, Object.assign(new Event("pageshow"), { persisted: true }));
+
+		expect(button.disabled).toBe(false);
 	});
 
 	it("一般瀏覽器、沒有 Google 登入或已登入時不提示", () => {
