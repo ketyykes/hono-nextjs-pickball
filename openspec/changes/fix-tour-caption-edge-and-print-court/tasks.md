@@ -30,11 +30,11 @@ Depends on: §2, §3
 ## 5. 驗收、合併與封存（coordinator）
 Depends on: §4
 
-- [ ] 5.1 tsc、lint、單元、build（指令）：`~/pickball-e2e-resume/accept.sh fix-tour-caption-edge-and-print-court offline`。前端單元測試比起點多 0 檔、1 個 it
-- [ ] 5.2 validate（指令）：`DO_NOT_TRACK=1 openspec validate fix-tour-caption-edge-and-print-court --strict` 0 ERROR
-- [ ] 5.3 範圍（指令）：與起點的 diff 恰為 proposal Impact 的檔案與本 change 文件
+- [x] 5.1 tsc、lint、單元、build（指令）：`~/pickball-e2e-resume/accept.sh fix-tour-caption-edge-and-print-court offline`。前端單元測試比起點多 0 檔、1 個 it（結果：以最末分支執行：前端 407 檔 2162、後端 34／271、核心 17／53，tsc、lint 0 errors，離線 build 通過；＋0 檔＋1 it）
+- [x] 5.2 validate（指令）：`DO_NOT_TRACK=1 openspec validate fix-tour-caption-edge-and-print-court --strict` 0 ERROR（結果：valid）
+- [x] 5.3 範圍（指令）：與起點的 diff 恰為 proposal Impact 的檔案與本 change 文件（結果：相符）
 - [x] 5.4 token 比對（指令）：與起點的 diff 中，`components/tour/` 新增的 class token 恰為 `min-[375px]:max-md:px-10` 與 `short:px-0`（結果：新增的 token 恰為這兩個，沒有刪除或改寫既有 token）
-- [ ] 5.5 E2E gate：`~/pickball-e2e-resume/gate-copy.sh change/fix-tour-caption-edge-and-print-court fix-tour-caption-edge-and-print-court`；可與下一個 change 一起以最末分支執行
-- [ ] 5.6 目視：375×667 中英的廚房段落；`/` 與 `/en` 以 A4、Letter、邊界 1cm 輸出 PDF，記錄球場圖在第幾頁、同頁還有什麼內容。判定：四份的球場圖所在頁都有其他內容
-- [ ] 5.7 合併進 `pre-develop`：`~/pickball-e2e-resume/land.sh`；不 push
-- [ ] 5.8 封存檢查：`openspec validate --specs --strict` 0 ERROR；沒有重複標題；再執行 `land.sh --finish`
+- [x] 5.5 E2E gate：`~/pickball-e2e-resume/gate-copy.sh change/fix-tour-caption-edge-and-print-court fix-tour-caption-edge-and-print-court`；可與下一個 change 一起以最末分支執行（結果：以最末分支 add-tournament-schedules（e9dd7290）執行：1417 個中 1375 passed、42 skipped、0 failed、0 flaky）
+- [x] 5.6 目視：375×667 中英的廚房段落；`/` 與 `/en` 以 A4、Letter、邊界 1cm 輸出 PDF，記錄球場圖在第幾頁、同頁還有什麼內容。判定：四份的球場圖所在頁都有其他內容（結果：中文 A4 第 2 頁、中文 Letter 第 2 頁、英文 A4 第 2 頁、英文 Letter 第 3 頁，四份的球場圖所在頁都有其他內容；廚房段落兩側留白正常）
+- [x] 5.7 合併進 `pre-develop`：`~/pickball-e2e-resume/land.sh`；不 push（結果：已合併，未 push）
+- [x] 5.8 封存檢查：`openspec validate --specs --strict` 0 ERROR；沒有重複標題；再執行 `land.sh --finish`（結果：0 ERROR、沒有重複標題）
