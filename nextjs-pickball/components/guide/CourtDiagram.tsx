@@ -98,9 +98,9 @@ export function CourtDiagram() {
 					{/* 中線 */}
 					<line x1="200" y1="20" x2="200" y2="235" stroke="white" strokeWidth="2" />
 					<line x1="200" y1="445" x2="200" y2="660" stroke="white" strokeWidth="2" />
-					{/* 發球區標籤 */}
+					{/* 發球區標籤：左右以該半場球員面向球網的方向為準（規則書圖 3-1） */}
 					<text
-						x="115"
+						x="285"
 						y="140"
 						fill="rgba(255,255,255,0.65)"
 						fontSize="11"
@@ -109,7 +109,7 @@ export function CourtDiagram() {
 						{t("court.diagramLeftServiceCourt")}
 					</text>
 					<text
-						x="285"
+						x="115"
 						y="140"
 						fill="rgba(255,255,255,0.65)"
 						fontSize="11"
@@ -118,7 +118,7 @@ export function CourtDiagram() {
 						{t("court.diagramRightServiceCourt")}
 					</text>
 					<text
-						x="115"
+						x="285"
 						y="555"
 						fill="rgba(255,255,255,0.65)"
 						fontSize="11"
@@ -127,7 +127,7 @@ export function CourtDiagram() {
 						{t("court.diagramRightServiceCourt")}
 					</text>
 					<text
-						x="285"
+						x="115"
 						y="555"
 						fill="rgba(255,255,255,0.65)"
 						fontSize="11"
