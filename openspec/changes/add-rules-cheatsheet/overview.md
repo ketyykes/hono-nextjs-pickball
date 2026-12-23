@@ -16,7 +16,7 @@
 
 - 新公開頁，中英各一；網站地圖 36 變 38 個網址
 - 七個區塊，每塊連回指南對應段落
-- 列印為一張 A4 或 Letter，頁尾有 QR code
+- 列印為一張 A4 或 Letter，標題旁有 QR code
 - 首頁指南第一段之前多一個連結
 
 ```
@@ -35,7 +35,7 @@
 ```
 === Phone ===                 === Desktop / printed sheet ===
 ┌───────────────────────┐     ┌─────────────────────────────────────┐
-│ Rules Cheat Sheet     │     │ Rules Cheat Sheet                   │
+│ Rules Cheat Sheet     │     │ Rules Cheat Sheet  (paper only) [QR]│
 │ A quick review ...    │     │ A quick review ...                  │
 │ [ Print ]             │     │ [ Print ]        (screen only)      │
 │ Court                 │     │ Court            │ Kitchen          │
@@ -43,7 +43,7 @@
 │  Full guide: Court    │     │ Serving          │  - Fault ...     │
 │ Serving               │     │  - ...           │ Common Faults    │
 │  - ...                │     │ Scoring          │ Shot Terms       │
-│ ...                   │     │ [QR] url         (paper only)       │
+│ ...                   │     │                  │                  │
 └───────────────────────┘     └─────────────────────────────────────┘
 ```
 
