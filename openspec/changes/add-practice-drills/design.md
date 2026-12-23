@@ -32,7 +32,7 @@
 
 ### D3：過關標準是建議值
 
-參考頁面只有少數寫了次數（The Dink 的底線吊球一輪 20 球、對牆先能連續 50 下再練截擊），大多沒有標準。本頁的數字是為新手訂的較低門檻，頁首寫明是建議、太難可以減半，不宣稱出自教練或協會。
+參考頁面只有少數寫了次數（The Dink 的底線吊球一輪 20 球、對牆先能連續 50 下再練截擊），大多沒有標準。本頁的數字是為新手訂的較低門檻，頁首寫明次數與球數是建議、太難可以減半，不宣稱出自教練或協會。
 
 ### D4：入口在「好習慣」段落
 
@@ -40,7 +40,7 @@
 
 ## 參考
 
-練習方法讀過 [Pickleheads](https://www.pickleheads.com/guides/pickleball-drills)、[The Dink 對牆練習](https://thedinkpickleball.com/14-pickleball-wall-drills-that-build-real-game-skills)、[The Dink 新手練習](https://www.thedinkpickleball.com/the-best-drills-for-beginners-pickleball-training-routine/)、[PPA](https://ppatour.com/practicing-pickleball-on-your-own/)、[Pickleball Union](https://pickleballunion.com/pickleball-drills-for-beginners/)，文字全部自行撰寫。半場單打與兩個四人練習在這五頁沒有找到，是依規則與站上的好習慣設計的。
+練習方法讀過 [Pickleheads](https://www.pickleheads.com/guides/pickleball-drills)、[The Dink 對牆練習](https://thedinkpickleball.com/14-pickleball-wall-drills-that-build-real-game-skills)、[The Dink 新手練習](https://www.thedinkpickleball.com/the-best-drills-for-beginners-pickleball-training-routine/)、[PPA](https://ppatour.com/practicing-pickleball-on-your-own/)、[Pickleball Union](https://pickleballunion.com/pickleball-drills-for-beginners/)，文字全部自行撰寫。Pickleball Union 提到 skinny singles 但沒有說明玩法，兩個四人練習在這五頁沒有找到，都是依規則與站上的好習慣設計的。半場單打與規則書 14.B 的 Mini-Singles 不同：後者依各自的分數決定用左或右半邊，本頁固定同一半邊，並以每球得分縮短時間。
 
 ## 文案
 
@@ -51,7 +51,7 @@
 | `metaTitle` | 匹克球練習菜單：一個人、兩個人、四個人都能練 \| 匹克球指南 | Pickleball Practice Plans for One, Two, or Four Players \| Pickleball Guide |
 | `metaDescription` | 九個匹克球練習，依人數分成三份 30 分鐘菜單，每個都寫好站位、做法和過關標準，新手照著做就能開始。 | Nine pickleball drills in three 30-minute plans, sorted by how many players you have. Each one covers the setup, what to do, and a goal to hit. |
 | `heading` | 練習菜單 | Practice Plans |
-| `intro` | 依今天有幾個人選一份菜單，照順序做完大約 30 分鐘。過關標準是給新手的建議數字，太難就先減半。 | Pick a plan by how many players you have today. Doing it in order takes about 30 minutes. The goals are suggestions for newer players, so cut them in half if they feel too hard. |
+| `intro` | 依今天有幾個人選一份菜單，照順序做完大約 30 分鐘。除了對牆連打，都需要一面球場。次數和球數是給新手的建議，太難就先減半。 | Pick a plan by how many players you have today. Doing it in order takes about 30 minutes. Everything except the wall drill needs a court. The numbers are suggestions for newer players, so cut them in half if they feel too hard. |
 | `jumpLabel` | 依人數選菜單 | Plans by number of players |
 | `soloTitle` | 一個人練 | One Player |
 | `pairTitle` | 兩個人練 | Two Players |
@@ -60,7 +60,7 @@
 | `minutes` | {count} 分鐘 | {count} min |
 | `setupLabel` | 站位 | Setup |
 | `howLabel` | 做法 | What to do |
-| `targetLabel` | 過關 | Goal |
+| `targetLabel` | 過關標準 | Goal |
 | `harderLabel` | 太簡單的話 | Too easy? |
 | `matchmakerLink` | 練完了，安排球聚對戰 | Set up games for your group |
 | `entryLink` | 照菜單練：一個人、兩個人、四個人都有 | Practice plans for one, two, or four players |
@@ -75,9 +75,9 @@
 | `wall-rally` | harder | 不等球落地，直接截擊。 | Volley it instead of letting it bounce. |
 | `deep-serve` | name | 發球打深 | Deep Serves |
 | `deep-serve` | focus | 練發球的穩定度和深度 | Serve consistency and depth |
-| `deep-serve` | setup | 站在底線後，在斜對角發球區的後半放一條毛巾當目標。 | Stand behind the baseline. Lay a towel in the back half of the diagonal service court as a target. |
-| `deep-serve` | how | 往斜對角發 10 球，再換另一邊發 10 球。 | Hit 10 serves to the diagonal service court, then 10 from the other side. |
-| `deep-serve` | target | 每 10 球有 7 球落在發球區後半。 | 7 out of 10 land in the back half of the service court. |
+| `deep-serve` | setup | 準備幾顆球，站在底線後的右半邊。在斜對角的發球區，離廚房線約 2.3 公尺的地方橫放一條毛巾，當作深度線。 | Grab a few balls and stand behind the baseline on the right side. In the diagonal service court, lay a towel across the court about 7.5 feet behind the Kitchen line to mark the depth. |
+| `deep-serve` | how | 用下手發球或落地發球，發 10 球。再把毛巾移到另一個發球區，換到左半邊發 10 球。 | Hit 10 underhand or drop serves. Then move the towel to the other service court and hit 10 more from the left side. |
+| `deep-serve` | target | 每 10 球有 7 球越過毛巾，而且落在發球區內。 | 7 out of 10 land past the towel and inside the service court. |
 | `deep-serve` | harder | 把毛巾移到後面的角落，瞄準毛巾發。 | Move the towel to a back corner and aim for it. |
 | `solo-drop` | name | 自己拋球放短 | Self-Fed Drops |
 | `solo-drop` | focus | 練從後場把球放進廚房 | Dropping the ball into the Kitchen from deep |
@@ -88,46 +88,46 @@
 | `straight-dink` | name | 直線丁克 | Straight-Ahead Dinks |
 | `straight-dink` | focus | 練網前的手感 | Soft touch at the net |
 | `straight-dink` | setup | 兩個人面對面，各站在自己的廚房線後。 | Face each other, each just behind your own Kitchen line. |
-| `straight-dink` | how | 輕輕把球打進對面的廚房，等球彈一下再打回去。 | Dink the ball into the other Kitchen. Let it bounce once before you hit it back. |
+| `straight-dink` | how | 一個人讓球落地彈一下，輕輕打進對面的廚房開始。之後每一球都等彈一下再打回去。球太短時，可以走進廚房打落地後的球。 | One player drops the ball, lets it bounce, and dinks it into the other Kitchen to start. After that, let every ball bounce once before you hit it back. If a ball is short, you can step into the Kitchen to hit it after it bounces. |
 | `straight-dink` | target | 來回連續 20 球。 | 20 dinks in a row between you. |
 | `straight-dink` | harder | 改打斜對角。 | Switch to crosscourt. |
 | `soft-volley` | name | 輕截擊來回 | Soft Volleys |
 | `soft-volley` | focus | 練網前的反應 | Reactions at the net |
 | `soft-volley` | setup | 兩個人面對面，各站在廚房線後一步。 | Face each other, each one step behind the Kitchen line. |
-| `soft-volley` | how | 不讓球落地，輕輕互打截擊。截擊時不要踩到廚房線，打完也不要往前踏進廚房。 | Volley softly back and forth without letting the ball bounce. Don't touch the Kitchen line as you volley, and don't step into the Kitchen afterward. |
+| `soft-volley` | how | 一個人讓球落地彈一下，輕輕打給對方開始，之後都不讓球落地。截擊時不要踩到廚房線，打完也不要往前踏進廚房。 | One player drops the ball, lets it bounce, and hits it softly to the other to start. After that, don't let it bounce. Don't touch the Kitchen line as you volley, and don't step into the Kitchen afterward. |
 | `soft-volley` | target | 連續 20 下。 | 20 volleys in a row. |
 | `soft-volley` | harder | 輪流打對方的正手和反手，再慢慢加快。 | Alternate between your partner's forehand and backhand, then speed up little by little. |
 | `third-drop` | name | 第三拍放短 | Third Shot Drops |
-| `third-drop` | focus | 練從底線走到網前 | Getting from the baseline to the net |
+| `third-drop` | focus | 練把深球放進廚房 | Dropping deep balls into the Kitchen |
 | `third-drop` | setup | 一個人站在廚房線後餵球，另一個人站在底線。 | One player feeds from behind the Kitchen line. The other stands at the baseline. |
-| `third-drop` | how | 餵球的人把球打深，底線的人把球放進對面的廚房。打 10 球後交換。 | The feeder hits deep, and the baseline player drops the ball into the far Kitchen. Switch after 10 balls. |
+| `third-drop` | how | 餵球的人讓球彈一下，打到底線附近。底線的人等球落地彈起，再輕輕放進對面的廚房。打 10 球後交換。 | The feeder drops the ball, lets it bounce, and hits it near the baseline. The baseline player lets it bounce, then drops it softly into the far Kitchen. Switch after 10 balls. |
 | `third-drop` | target | 10 球有 6 球落在廚房。 | 6 out of 10 land in the Kitchen. |
 | `third-drop` | harder | 放短之後往前走，到廚房線後把這一球打完。 | Move forward after the drop and play out the rally from the Kitchen line. |
 | `half-court` | name | 半場單打 | Half-Court Singles |
 | `half-court` | focus | 把前面練的用在比賽裡 | Using it all in a game |
-| `half-court` | setup | 兩個人站在正對面，只用中線到同一條邊線的半邊場地。 | Stand straight across from each other. Use only the half of the court between the centerline and one sideline. |
-| `half-court` | how | 發球打正對面，不打斜對角，其他照單打規則。雙彈跳和廚房規則一樣適用。 | Serve straight ahead instead of crosscourt. Otherwise, play by singles rules, including the two-bounce and Kitchen rules. |
-| `half-court` | target | 先得 7 分的人贏，再換另外半邊打一局。 | First to 7 wins. Then play a game on the other half. |
-| `half-court` | harder | 規定發球的人第三拍要放短，沒落在對面的廚房就輸這一球。 | The server's third shot must be a drop. If it doesn't land in the far Kitchen, the server loses the rally. |
+| `half-court` | setup | 兩個人站在正對面，只用中線到同一條邊線的半邊場地。把中線想成一直延伸到球網，超過就是出界。 | Stand straight across from each other. Use only the half of the court between the centerline and one sideline. Picture the centerline running all the way to the net. Anything past it is out. |
+| `half-court` | how | 猜拳決定誰先發，之後由贏球的人發。不管幾分都站在這半邊，發球打正對面，不打斜對角。每一球都計分，雙彈跳和廚房規則一樣適用。 | Play rock-paper-scissors for the first serve. After that, whoever wins the rally serves. Stay on this half no matter the score, and serve straight ahead instead of crosscourt. Every rally scores a point. The two-bounce and Kitchen rules still apply. |
+| `half-court` | target | 先得 7 分的人贏，不用領先 2 分。有時間再換另外半邊打一局。 | First to 7 wins, and you don't have to win by 2. If there's time, play another game on the other half. |
+| `half-court` | harder | 規定發球的人第三拍要放短，掛網或落在對面的廚房外就輸這一球。對手在空中截到就繼續打。 | The server's third shot must be a drop. If it hits the net or lands outside the far Kitchen, the server loses the rally. If the opponent volleys it, play on. |
 | `dink-game` | name | 丁克對抗 | Dink Game |
 | `dink-game` | focus | 練耐心和落點 | Patience and placement |
 | `dink-game` | setup | 四個人都站在自己的廚房線後，兩人一隊。 | Two teams of two, all four players just behind their Kitchen lines. |
-| `dink-game` | how | 從丁克開始，只能把球打進對面的廚房。掛網或落在廚房外，就是對方得分。 | Start with a dink. Every shot has to land in the other Kitchen. Hit the net or land outside the Kitchen, and the other team gets the point. |
+| `dink-game` | how | 猜拳決定哪一隊先，之後由得分的隊伍開球。開球的人讓球彈一下，輕輕打進對面的廚房。掛網、落在廚房外，或球彈第二下之前沒接到，就是對方得分。站在廚房外可以截擊。 | Play rock-paper-scissors to see which team starts. After that, the team that scored starts. To start, drop the ball, let it bounce, and dink it into the other Kitchen. If your team hits the net, lands the ball outside the Kitchen, or lets it bounce twice, the other team gets the point. You can volley as long as you stay out of the Kitchen. |
 | `dink-game` | target | 先得 7 分的隊伍贏，打完換搭檔再來一局。 | First team to 7 wins. Then switch partners and play again. |
-| `dink-game` | harder | 來回五球之後，可以攻擊打太高的球。 | After five shots, you can attack any ball that pops up. |
+| `dink-game` | harder | 兩隊合計打滿 5 拍之後，可以攻擊打太高的球，這時整個場地都算界內。一樣不能在廚房裡截擊。 | Once the two teams have hit five shots in total, you can attack any ball that pops up, and the whole court is in play. You still can't volley from the Kitchen. |
 | `first-three` | name | 前三拍 | First Three Shots |
 | `first-three` | focus | 練發球、接發球和一起上網 | Serving, returning, and moving up together |
 | `first-three` | setup | 照雙打的站位站好。 | Line up as you would for doubles. |
-| `first-three` | how | 發球打深，接發球也打深，第三拍放短，發球方兩個人一起往前，再把這一球打完。每人發 5 球就換人。 | Serve deep, return deep, and hit a third shot drop. The serving team moves up together and plays out the rally. Change servers after 5 serves. |
+| `first-three` | how | 發球打深，接發球也打深，第三拍放短，發球方兩個人一起往前，再把這一球打完。每發一球就換一邊發，發滿 5 球換下一個人。 | Serve deep, return deep, and hit a third shot drop. The serving team moves up together and plays out the rally. Switch sides after each serve, and change servers after 5. |
 | `first-three` | target | 5 球裡有 3 球，發球方兩個人都走到廚房線。 | In 3 out of 5 rallies, both players on the serving team reach the Kitchen line. |
-| `first-three` | harder | 開始計分，第三拍沒有放短就輸這一球。 | Keep score. If the third shot isn't a drop, the serving team loses the rally. |
+| `first-three` | harder | 改用正式雙打的計分和換發。第三拍掛網或落在對面的廚房外，發球方就輸這一球；對手在空中截到就繼續打。 | Switch to regular doubles scoring and serve rotation. If the third shot hits the net or lands outside the far Kitchen, the serving team loses the rally. If the other team volleys it, play on. |
 
 **新增翻譯用語**（合併時追加到 `docs/i18n-runbook-l1-l9.md`「術語表」）：
 
 | 中文 | English | 備註 |
 |---|---|---|
 | 練習菜單 | practice plan | 功能名稱（標題用 Practice Plans） |
-| 半場單打 | half-court singles | 也叫 skinny singles |
+| 半場單打 | half-court singles | 也叫 skinny singles；與規則書依分數換半邊的 Mini-Singles 不同 |
 | 餵球 | feed | 練習時把球打給對方 |
 
 ## 既有測試
@@ -138,3 +138,15 @@
 
 - [Risk] 過關標準不適合每個人 → Mitigation：寫明是建議值，並附加難方式。
 - [Risk] 頁面偏長 → Mitigation：頁首依人數跳轉，每組最多四個練習。
+
+### 審查處置
+
+獨立審查（opus）0 critical、7 warning、9 suggestion，全部處理：
+
+- 補上每個練習怎麼開始、誰先打；第三拍放短寫明等球落地，並把練習重點改成實際練的事。
+- 半場單打改為固定同一半邊、每球得分、中線延伸到球網，不再寫「其他照單打規則」。
+- 丁克對抗補齊輸球情形，加難時全場算界內；「來回五球」改為兩隊合計 5 拍。
+- 放短的加難規則補「對手在空中截到就繼續打」。
+- 發球打深以毛巾當深度線，過關可以判定。
+- 欄位名改為「過關標準」；頁首寫明除了對牆都需要球場。
+- proposal 的流量數字更新，刪掉「等場地」；規格直接寫出錨點與分鐘數。
