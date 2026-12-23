@@ -45,7 +45,7 @@ describe("ActionBar 英文語系", () => {
 		const undo = screen.getByRole("button", { name: "撤銷上一分" });
 		const reset = screen.getByRole("button", { name: "重置比賽" });
 		const record = screen.getByRole("button", { name: "開啟錄影" });
-		expect(undo.textContent).toBe("Undo");
+		expect(undo.textContent).toBe("撤銷");
 		expect(reset.textContent).toBe("重置");
 		expect(record.textContent).toBe("錄影");
 
@@ -56,5 +56,22 @@ describe("ActionBar 英文語系", () => {
 		).toBeTruthy();
 		expect(within(dialog).getByRole("button", { name: "取消" })).toBeTruthy();
 		expect(within(dialog).getByRole("button", { name: "確定重置" })).toBeTruthy();
+	});
+
+	it("撤銷與重置按鈕的名稱以可見文字開頭", () => {
+		// 語音控制說出畫面上的字就要能操作（WCAG 2.5.3）
+		for (const [locale, undoText] of [["zh-TW", "撤銷"], ["en", "Undo"]] as const) {
+			setTestLocale(locale);
+			const view = renderBar();
+			const [undo, reset] = within(view.container).getAllByRole("button");
+
+			expect(undo.textContent, locale).toBe(undoText);
+			for (const button of [undo, reset]) {
+				const visibleText = button.textContent ?? "";
+				expect(visibleText, locale).not.toBe("");
+				expect(button.getAttribute("aria-label")?.startsWith(visibleText), `${locale} ${visibleText}`).toBe(true);
+			}
+			view.unmount();
+		}
 	});
 });
