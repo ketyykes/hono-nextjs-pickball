@@ -112,4 +112,18 @@ describe("useStageProgress", () => {
 
 		expect(result.current).toBe(fakeMotionValue);
 	});
+
+	it("stage 可自訂進場動畫的秒數與速度", async () => {
+		const { useEnterAnimationProgress } = await import("@/hooks/useEnterAnimationProgress");
+		renderHook(() => {
+			const ref = useRef<HTMLElement>(null);
+			return useStageProgress(ref, { duration: 4.8, ease: "linear" });
+		});
+
+		expect(vi.mocked(useEnterAnimationProgress).mock.lastCall?.[1]).toEqual({
+			duration: 4.8,
+			ease: "linear",
+			root: undefined,
+		});
+	});
 });

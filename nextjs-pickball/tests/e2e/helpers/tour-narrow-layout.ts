@@ -1,11 +1,24 @@
 import { expect } from "@playwright/test";
 import type { Page } from "@playwright/test";
 
-// 窄螢幕（320px）下 /tour 六個 stage 的版面檢查，中英兩個語系的 E2E 共用。
+// 窄螢幕（320px）、較矮的直放與手機橫放下 /tour 六個 stage 的版面檢查，中英兩個語系的 E2E 共用。
 // 以「含直接文字的元素」與最外層 <svg> 通掃，不依賴會翻譯的文字，也不需要在產品 DOM 加測試掛鉤。
 // 不使用 waitForTimeout：捲動對齊一律以 expect.poll 等待。
 
 export const NARROW_VIEWPORT = { width: 320, height: 568 } as const;
+export const LANDSCAPE_VIEWPORTS = [
+	{ width: 667, height: 375 },
+	{ width: 844, height: 390 },
+	// 以下兩種扣掉了瀏覽器工具列
+	{ width: 640, height: 360 },
+	{ width: 802, height: 293 },
+] as const;
+// 直放但瀏覽器工具列占去高度：iPhone SE 的 Safari，以及小螢幕版面的高度上限
+export const SHORT_PORTRAIT_VIEWPORTS = [
+	{ width: 375, height: 553 },
+	{ width: 430, height: 660 },
+	{ width: 375, height: 661 },
+] as const;
 // 子像素與描邊造成的誤差
 const TOLERANCE_PX = 1;
 
@@ -88,8 +101,12 @@ interface NarrowLayoutNames {
 	backToGuideName: string;
 }
 
-// 呼叫前頁面須已 goto 目標網址且視窗為 NARROW_VIEWPORT；本函式負責等字型與 hydration
-export async function expectTourFitsNarrowViewport(page: Page, names: NarrowLayoutNames): Promise<void> {
+// 呼叫前頁面須已 goto 目標網址且視窗為 viewport；本函式負責等字型與 hydration
+export async function expectTourFitsNarrowViewport(
+	page: Page,
+	names: NarrowLayoutNames,
+	viewport: { width: number; height: number } = NARROW_VIEWPORT,
+): Promise<void> {
 	await page.evaluate(() => document.fonts.ready);
 
 	// 進度條的 aria-valuenow 由 IntersectionObserver 在 hydration 後更新，到最後一個 stage 才等於 stage 數
@@ -140,7 +157,7 @@ export async function expectTourFitsNarrowViewport(page: Page, names: NarrowLayo
 		expect(overflow.mainScrollWidth, `${id}：main 不應水平捲動`).toBeLessThanOrEqual(overflow.mainClientWidth);
 
 		const violations = await stage.evaluate(inspectNarrowStage, {
-			viewportWidth: NARROW_VIEWPORT.width,
+			viewportWidth: viewport.width,
 			tolerance: TOLERANCE_PX,
 			skipRect,
 		});
@@ -155,5 +172,5 @@ export async function expectTourFitsNarrowViewport(page: Page, names: NarrowLayo
 	expect(backBox!.y, "回到完整指南上緣").toBeGreaterThanOrEqual(mainBox!.y - TOLERANCE_PX);
 	expect(backBox!.y + backBox!.height, "回到完整指南下緣").toBeLessThanOrEqual(mainBox!.y + mainBox!.height + TOLERANCE_PX);
 	expect(backBox!.x, "回到完整指南左緣").toBeGreaterThanOrEqual(-TOLERANCE_PX);
-	expect(backBox!.x + backBox!.width, "回到完整指南右緣").toBeLessThanOrEqual(NARROW_VIEWPORT.width + TOLERANCE_PX);
+	expect(backBox!.x + backBox!.width, "回到完整指南右緣").toBeLessThanOrEqual(viewport.width + TOLERANCE_PX);
 }

@@ -48,6 +48,13 @@ export function useTourScrollContainer():
 	return useContext(TourScrollContext).containerRef;
 }
 
+/** stage 進場動畫的選填設定；省略時為 1.5 秒 easeOut。 */
+interface StageAnimation {
+	/** 秒數 */
+	duration?: number;
+	ease?: "easeOut" | "linear";
+}
+
 // 統一抽象：stage 進入 viewport 時觸發一次性 0→1 motion 動畫，作為 stage 內部
 // useTransform 的進度來源。reduced-motion 時回 null，stage 元件以 fallback motion value
 // (= 1) 配 useTransform 直接顯示動畫終點狀態。
@@ -55,10 +62,11 @@ export function useTourScrollContainer():
 // 的中間態可看；進場一次性動畫直觀且每 stage snap 進入時都會播放完整動畫。
 export function useStageProgress(
 	target: RefObject<HTMLElement | null>,
+	animation: StageAnimation = {},
 ): MotionValue<number> | null {
 	const containerRef = useTourScrollContainer();
 	const reduced = useReducedMotion();
-	const progress = useEnterAnimationProgress(target, { root: containerRef });
+	const progress = useEnterAnimationProgress(target, { ...animation, root: containerRef });
 
 	if (reduced) return null;
 	return progress;

@@ -4,6 +4,8 @@ import { animate, useMotionValue, type MotionValue } from "motion/react";
 interface Options {
 	// 動畫從 0 跑到 1 的秒數，預設 1.5s
 	duration?: number;
+	// 動畫速度曲線，預設 easeOut
+	ease?: "easeOut" | "linear";
 	// 進入 viewport 的觸發比例（IntersectionObserver threshold），預設 0.5
 	amount?: number;
 	// 是否只觸發一次，預設 true（一次性進場動畫）
@@ -19,7 +21,7 @@ export function useEnterAnimationProgress(
 	target: RefObject<Element | null>,
 	options: Options = {},
 ): MotionValue<number> {
-	const { duration = 1.5, amount = 0.5, once = true, root } = options;
+	const { duration = 1.5, ease = "easeOut", amount = 0.5, once = true, root } = options;
 	const progress = useMotionValue(0);
 	const [isInView, setIsInView] = useState(false);
 
@@ -47,9 +49,9 @@ export function useEnterAnimationProgress(
 
 	useEffect(() => {
 		if (!isInView) return;
-		const controls = animate(progress, 1, { duration, ease: "easeOut" });
+		const controls = animate(progress, 1, { duration, ease });
 		return () => controls.stop();
-	}, [isInView, progress, duration]);
+	}, [isInView, progress, duration, ease]);
 
 	return progress;
 }
