@@ -134,12 +134,12 @@ export function ClosingStage() {
 
 	return (
 		<TourStage id="closing" ariaLabel={t("closingLabel")} stageRef={ref}>
-			<div className="flex h-full w-full items-center justify-center bg-slate-900 text-white max-[375px]:px-4 max-[375px]:pb-14">
-				<div className="flex flex-col items-center gap-8 max-[375px]:gap-6">
+			<div className="flex h-full w-full items-center justify-center bg-slate-900 text-white max-[375px]:px-4 max-[375px]:pb-14 short:pr-6 short:pb-14 short:pl-10">
+				<div className="flex flex-col items-center gap-8 max-[375px]:gap-6 short:grid short:w-full short:max-w-[860px] short:grid-cols-[auto_minmax(0,1fr)] short:gap-x-6">
 					{/* 收尾場景 SVG：球網 + 球飛行軌跡 + 球拍接球 + 慶祝粒子 */}
 					<svg
 						viewBox="0 0 460 260"
-						className="h-[260px] w-[460px] max-md:h-[190px] max-md:w-[336px] max-[375px]:h-[163px]! max-[375px]:w-[288px]!"
+						className="h-[260px] w-[460px] max-md:h-[190px] max-md:w-[336px] max-[375px]:h-[163px]! max-[375px]:w-[288px]! short:h-[192px] short:w-[340px]"
 					>
 						{/* 場景基礎：地面與側視球網 */}
 						<motion.g style={{ opacity: sceneOpacity }}>
@@ -269,9 +269,9 @@ export function ClosingStage() {
 					{/* 標題與按鈕 */}
 					<motion.div
 						style={{ opacity: ctaOpacity, y: ctaY }}
-						className="flex flex-col items-center gap-6"
+						className="flex flex-col items-center gap-6 short:gap-4"
 					>
-						<h2 className="text-center text-[clamp(2rem,5vw,4rem)] font-black max-[375px]:text-[1.75rem] max-[375px]:text-balance">
+						<h2 className="text-center text-[clamp(2rem,5vw,4rem)] font-black max-[375px]:text-[1.75rem] max-[375px]:text-balance short:text-2xl max-[375px]:px-4 min-[375px]:max-md:px-10 short:px-0">
 							{t.rich("closingTitle", {
 								accent: (chunks) => <span className="text-lime-400">{chunks}</span>,
 							})}

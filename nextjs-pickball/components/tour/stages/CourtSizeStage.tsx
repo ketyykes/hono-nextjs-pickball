@@ -36,15 +36,15 @@ export function CourtSizeStage() {
 
 	return (
 		<TourStage id="court-size" ariaLabel={t("courtSizeLabel")} stageRef={ref}>
-			<div className="flex h-full w-full items-center justify-center bg-slate-900 text-white max-[375px]:px-4 max-[375px]:pb-14">
-				<div className="flex flex-col items-center gap-10 max-[375px]:gap-6">
-					<h2 className="text-center text-[clamp(2rem,5vw,4rem)] font-black max-[375px]:text-[1.75rem] max-[375px]:text-balance">
+			<div className="flex h-full w-full items-center justify-center bg-slate-900 text-white max-[375px]:px-4 max-[375px]:pb-14 short:pr-6 short:pb-14 short:pl-10">
+				<div className="flex flex-col items-center gap-10 max-[375px]:gap-6 short:grid short:w-full short:max-w-[860px] short:grid-cols-[minmax(0,1fr)_auto] short:gap-x-6 short:gap-y-3">
+					<h2 className="text-center text-[clamp(2rem,5vw,4rem)] font-black max-[375px]:text-[1.75rem] max-[375px]:text-balance short:self-end short:text-2xl">
 						{t.rich("courtSizeTitle", {
 							accent: (chunks) => <span className="text-lime-400">{chunks}</span>,
 						})}
 					</h2>
 
-					<div className="relative h-[300px] w-[600px] max-md:h-[200px] max-md:w-[360px] max-[375px]:h-[160px]! max-[375px]:w-[288px]!">
+					<div className="relative h-[300px] w-[600px] max-md:h-[200px] max-md:w-[360px] max-[375px]:h-[160px]! max-[375px]:w-[288px]! short:col-start-2 short:row-span-2 short:row-start-1 short:h-[170px] short:w-[340px]">
 						{/* 網球場（大，lime 綠） */}
 						<svg
 							viewBox="0 0 600 300"
@@ -75,14 +75,14 @@ export function CourtSizeStage() {
 					</div>
 
 					{/* 計數器永遠走 motion，顯示 260→81 的動態變化；mobile 折兩行避免擠擠到 Skip 按鈕 */}
-					<div className="flex items-center gap-3 font-bebas text-4xl max-md:flex-col max-md:gap-1 max-md:text-3xl">
+					<div className="flex items-center gap-3 font-bebas text-4xl max-md:flex-col max-md:gap-1 max-md:text-3xl short:flex-col short:gap-1 short:self-start short:text-2xl">
 						<span className="flex items-baseline gap-2">
 							<span className="text-white/50">{t("tennisCourt")}</span>
 							<span className="text-2xl text-white/40 max-md:text-xl">
 								260 {areaUnit}
 							</span>
 						</span>
-						<span className="text-white/40 max-md:rotate-90">→</span>
+						<span className="text-white/40 max-md:rotate-90 short:rotate-90">→</span>
 						<span className="flex items-baseline gap-2">
 							<span className="text-white/50">{t("pickleballCourt")}</span>
 							<Counter value={counter} />
