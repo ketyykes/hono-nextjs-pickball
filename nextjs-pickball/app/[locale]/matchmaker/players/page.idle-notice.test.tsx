@@ -10,6 +10,10 @@ import { setTestLocale } from "@/tests/i18n-mock";
 import PlayersPage from "./page";
 
 vi.mock("@/hooks/useSession", () => ({ useSession: vi.fn() }));
+vi.mock("next/navigation", async (importOriginal) => ({
+	...(await importOriginal<typeof import("next/navigation")>()),
+	usePathname: () => "/matchmaker/players",
+}));
 
 const IPHONE =
 	"Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1";
