@@ -39,12 +39,12 @@ type the post by hand -> group replies -> paste into roll call -> fix stray line
 │ Start [19:00] End [22:00]  │
 │ Place   [Court 3         ] │
 │ Fee   [$5   ] Spots [8 v]  │
-│ [x] Add the cheat sheet    │
+│ [ ] Add the cheat sheet    │
 │ ┌ Preview ───────────────┐ │
 │ │ [Pickleball session]   │ │
 │ │ Date: Sat, 12/26       │ │
 │ │ Spots: 8               │ │
-│ │ 1. Amy                 │ │
+│ │ 1. Amy (organizer)     │ │
 │ │ 2.                     │ │
 │ └────────────────────────┘ │
 │ [ Copy text ] [ Share ]    │
@@ -61,5 +61,5 @@ app/[locale]/signup-post/page.tsx (server)
                                             |--> lib/signup-post/signup-post.ts (text)
                                             |--> lib/signup-post/storage.ts (this device)
                                             +--> lib/share/share-text.ts (copy / share)
-RollCallDialog --link--> /signup-post --link--> /matchmaker
+RollCallDialog --link--> /signup-post --link--> /matchmaker/players
 ```

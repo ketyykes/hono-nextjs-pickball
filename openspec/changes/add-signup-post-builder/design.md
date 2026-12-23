@@ -53,7 +53,8 @@ export const EMPTY_SIGNUP_POST: SignupPostFields = {
 	note: "",
 	host: "",
 	capacity: 8,
-	includeCheatsheet: true,
+	// 接龍時每個人都會重貼整則訊息，連結也跟著重貼，所以預設不加
+	includeCheatsheet: false,
 };
 
 /** 會各自輸出成一行的項目，依輸出順序。 */
@@ -68,8 +69,17 @@ export interface SignupPostWording {
 	readonly date: (date: string) => string;
 	readonly time: (start: string, end: string) => string;
 	readonly capacity: (count: number) => string;
+	/** 第 1 號的主揪；附註須放在括號內，貼回點名時才不會變成名字的一部分 */
+	readonly host: (name: string) => string;
 	readonly howTo: string;
 	readonly cheatsheet: string;
+}
+
+/** 是否為真的存在的日期（YYYY-MM-DD）；瀏覽器的日期欄位可以打出五位數的年份。 */
+export function isCalendarDate(value: string): boolean {
+	if (!/^\d{4}-\d{2}-\d{2}$/u.test(value)) return false;
+	const date = new Date(`${value}T00:00:00Z`);
+	return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value);
 }
 
 function singleLine(value: string): string {
@@ -80,7 +90,7 @@ function singleLine(value: string): string {
 export function buildSignupPost(fields: SignupPostFields, wording: SignupPostWording): string {
 	const { startTime, endTime } = fields;
 	const values: readonly (readonly [SignupPostLine, string])[] = [
-		["date", fields.date === "" ? "" : wording.date(fields.date)],
+		["date", isCalendarDate(fields.date) ? wording.date(fields.date) : ""],
 		["time", startTime === "" && endTime === "" ? "" : wording.time(startTime, endTime)],
 		["place", singleLine(fields.place)],
 		["fee", singleLine(fields.fee)],
@@ -89,9 +99,8 @@ export function buildSignupPost(fields: SignupPostFields, wording: SignupPostWor
 	];
 	const details = values.filter(([, value]) => value !== "").map(([name, value]) => wording.line(name, value));
 	const host = singleLine(fields.host);
-	const slots = Array.from({ length: fields.capacity }, (_, index) =>
-		`${index + 1}. ${index === 0 ? host : ""}`.trimEnd(),
-	);
+	const slots = Array.from({ length: fields.capacity }, (_, index) => `${index + 1}.`);
+	if (host !== "") slots[0] += ` ${wording.host(host)}`;
 
 	return [
 		wording.title(singleLine(fields.title) || wording.defaultTitle),
@@ -115,7 +124,7 @@ export function buildSignupPost(fields: SignupPostFields, wording: SignupPostWor
 
 ```ts
 // 上次填的開團內容：只存在這台裝置，下次開團只要改日期。
-import { EMPTY_SIGNUP_POST, MAX_CAPACITY, MIN_CAPACITY, type SignupPostFields } from "./signup-post";
+import { EMPTY_SIGNUP_POST, isCalendarDate, MAX_CAPACITY, MIN_CAPACITY, type SignupPostFields } from "./signup-post";
 
 export const SIGNUP_POST_KEY = "signup-post:draft:v1";
 
@@ -129,6 +138,7 @@ export function loadSignupPost(today: string): SignupPostFields {
 			const value = saved[key];
 			return typeof value === "string" ? value : "";
 		};
+		const time = (key: "startTime" | "endTime") => (/^\d{2}:\d{2}$/u.test(text(key)) ? text(key) : "");
 		const { capacity } = saved;
 		const isCapacityValid =
 			typeof capacity === "number" &&
@@ -139,16 +149,16 @@ export function loadSignupPost(today: string): SignupPostFields {
 		return {
 			title: text("title"),
 			// 同為 YYYY-MM-DD，字串順序即日期順序
-			date: /^\d{4}-\d{2}-\d{2}$/u.test(date) && date >= today ? date : "",
-			startTime: text("startTime"),
-			endTime: text("endTime"),
+			date: isCalendarDate(date) && date >= today ? date : "",
+			startTime: time("startTime"),
+			endTime: time("endTime"),
 			place: text("place"),
 			fee: text("fee"),
 			level: text("level"),
 			note: text("note"),
 			host: text("host"),
 			capacity: isCapacityValid ? capacity : EMPTY_SIGNUP_POST.capacity,
-			includeCheatsheet: saved.includeCheatsheet !== false,
+			includeCheatsheet: saved.includeCheatsheet === true,
 		};
 	} catch {
 		return EMPTY_SIGNUP_POST;
@@ -164,7 +174,7 @@ export function saveSignupPost(fields: SignupPostFields): void {
 }
 ```
 
-不納入「清除本機資料」：該功能的說明只涵蓋對戰分配與計分板。
+不納入「清除本機資料」：該功能的說明只涵蓋對戰分配與計分板。多個分頁同時填寫時以最後寫入的為準，不合併。
 
 ### D3：頁面與表單
 
@@ -173,7 +183,7 @@ export function saveSignupPost(fields: SignupPostFields): void {
 ```tsx
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import type { ComponentProps } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
@@ -184,6 +194,7 @@ import { absoluteUrlFor } from "@/i18n/seo";
 import { browserShareDeps, shareText, type ShareTextResult } from "@/lib/share/share-text";
 import {
 	buildSignupPost,
+	isCalendarDate,
 	MAX_CAPACITY,
 	MIN_CAPACITY,
 	type SignupPostFields,
@@ -202,19 +213,34 @@ function todayValue(): string {
 	return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 }
 
-interface TextInputProps extends Pick<ComponentProps<"input">, "type" | "placeholder"> {
+interface TextInputProps extends Pick<ComponentProps<"input">, "type" | "placeholder" | "min" | "max"> {
 	label: string;
 	value: string;
 	onChange: (value: string) => void;
+	/** 欄位下方的提示；沒有時不顯示。 */
+	hint?: string;
 	className?: string;
 }
 
-function TextInput({ label, value, onChange, className, ...inputProps }: TextInputProps) {
+function TextInput({ label, value, onChange, hint, className, ...inputProps }: TextInputProps) {
 	const id = useId();
+	const hintId = useId();
 	return (
 		<div className={`flex min-w-0 flex-col gap-1.5 ${className ?? ""}`}>
 			<Label htmlFor={id}>{label}</Label>
-			<Input id={id} value={value} onChange={(event) => onChange(event.target.value)} className="h-11" {...inputProps} />
+			<Input
+				id={id}
+				value={value}
+				onChange={(event) => onChange(event.target.value)}
+				aria-describedby={hint ? hintId : undefined}
+				className="h-11"
+				{...inputProps}
+			/>
+			{hint && (
+				<p id={hintId} className="text-sm text-muted-foreground">
+					{hint}
+				</p>
+			)}
 		</div>
 	);
 }
@@ -225,7 +251,11 @@ export function SignupPostForm() {
 	const locale = useLocale();
 	const capacityId = useId();
 	const previewId = useId();
-	const [fields, setFields] = useState(() => loadSignupPost(todayValue()));
+	const previewRef = useRef<HTMLTextAreaElement>(null);
+	// 每次修改加 1：複製或分享完成時，內容若已改過就不顯示結果
+	const revisionRef = useRef(0);
+	const [today] = useState(todayValue);
+	const [fields, setFields] = useState(() => loadSignupPost(today));
 	const [deps] = useState(browserShareDeps);
 	const [isSharing, setIsSharing] = useState(false);
 	const [result, setResult] = useState<ShareTextResult | null>(null);
@@ -244,6 +274,7 @@ export function SignupPostForm() {
 			return t("timeRange", { start, end });
 		},
 		capacity: (count) => t("capacityLine", { count }),
+		host: (name) => t("hostSlot", { name }),
 		howTo: t("howTo"),
 		cheatsheet: t("cheatsheetLine", { url: absoluteUrlFor(locale, "/cheatsheet") }),
 	});
@@ -252,6 +283,7 @@ export function SignupPostForm() {
 		const next = { ...fields, ...patch };
 		setFields(next);
 		saveSignupPost(next);
+		revisionRef.current += 1;
 		// 內容改了，先前的「已複製」就不是目前這份
 		setResult(null);
 	}
@@ -262,8 +294,15 @@ export function SignupPostForm() {
 		setIsSharing(true);
 		// 先清空，再次複製時讀屏才會重新讀出結果
 		setResult(null);
-		setResult(await shareText({ text }, mode === "share" ? deps : { writeText: deps.writeText }));
+		const revision = revisionRef.current;
+		const outcome = await shareText({ text }, mode === "share" ? deps : { writeText: deps.writeText });
 		setIsSharing(false);
+		if (revision !== revisionRef.current) return;
+		setResult(outcome);
+		if (outcome === "failed") {
+			previewRef.current?.focus();
+			previewRef.current?.select();
+		}
 	}
 
 	const textInput = (name: TextField, props: Partial<TextInputProps> = {}) => (
@@ -278,7 +317,13 @@ export function SignupPostForm() {
 		<div className="grid gap-8 md:grid-cols-2">
 			<div className="grid grid-cols-2 content-start gap-4">
 				{textInput("title", { placeholder: t("defaultTitle"), className: "col-span-2" })}
-				{textInput("date", { type: "date", className: "col-span-2" })}
+				{textInput("date", {
+					type: "date",
+					min: today,
+					max: "9999-12-31",
+					hint: isCalendarDate(fields.date) ? undefined : t("dateMissing"),
+					className: "col-span-2",
+				})}
 				{textInput("startTime", { type: "time" })}
 				{textInput("endTime", { type: "time" })}
 				{textInput("place", { placeholder: t("placeExample"), className: "col-span-2" })}
@@ -300,7 +345,7 @@ export function SignupPostForm() {
 				</div>
 				{textInput("level", { placeholder: t("levelExample"), className: "col-span-2" })}
 				{textInput("note", { placeholder: t("noteExample"), className: "col-span-2" })}
-				{textInput("host", { className: "col-span-2" })}
+				{textInput("host", { hint: t("hostHint"), className: "col-span-2" })}
 				<label className="col-span-2 flex min-h-11 items-center gap-2 text-sm">
 					<input
 						type="checkbox"
@@ -315,7 +360,7 @@ export function SignupPostForm() {
 			<div className="flex min-w-0 flex-col gap-3">
 				<Label htmlFor={previewId}>{t("preview")}</Label>
 				{/* 唯讀但可選取：內建瀏覽器不支援複製時，使用者仍能手動複製 */}
-				<Textarea id={previewId} readOnly value={text} className="min-h-64 break-words md:text-base" />
+				<Textarea ref={previewRef} id={previewId} readOnly value={text} className="min-h-64 break-words md:text-base" />
 				<div className="flex flex-wrap gap-3">
 					<Button
 						size="lg"
@@ -410,7 +455,7 @@ export default async function SignupPostPage({ params }: SignupPostPageProps) {
 				<div className="mt-10 border-t pt-6">
 					<p>{t("nextStep")}</p>
 					<Link
-						href="/matchmaker"
+						href="/matchmaker/players"
 						transitionTypes={["nav-forward"]}
 						className="inline-flex min-h-11 items-center font-medium underline underline-offset-4"
 					>
@@ -456,6 +501,7 @@ export default async function SignupPostPage({ params }: SignupPostPageProps) {
 | `signupPost.defaultTitle` | 匹克球開團 | Pickleball session |
 | `signupPost.titleLine` | 【{title}】 | [{title}] |
 | `signupPost.date` | 日期 | Date |
+| `signupPost.dateMissing` | 還沒選日期，開團文不會有日期。 | No date selected, so the post won't include one. |
 | `signupPost.time` | 時間 | Time |
 | `signupPost.startTime` | 開始時間 | Start time |
 | `signupPost.endTime` | 結束時間 | End time |
@@ -464,26 +510,28 @@ export default async function SignupPostPage({ params }: SignupPostPageProps) {
 | `signupPost.place` | 地點 | Place |
 | `signupPost.placeExample` | 例如：運動中心 3 號場 | e.g. Community center, court 3 |
 | `signupPost.fee` | 費用 | Fee |
-| `signupPost.feeExample` | 例如：場租平分 | e.g. Split evenly |
+| `signupPost.feeExample` | 例如：場租平分 | e.g. Split the court cost |
 | `signupPost.capacity` | 人數上限 | Spots |
 | `signupPost.capacityLine` | 人數：上限 {count} 人 | Spots: {count} |
 | `signupPost.level` | 程度 | Level |
 | `signupPost.levelExample` | 例如：新手可 | e.g. Beginners welcome |
 | `signupPost.note` | 備註 | Notes |
-| `signupPost.noteExample` | 例如：可借球拍 | e.g. Paddles to borrow |
-| `signupPost.host` | 主揪名字（排在第 1 位，可不填） | Organizer's name (takes spot 1, optional) |
+| `signupPost.noteExample` | 例如：可借球拍 | e.g. Loaner paddles available |
+| `signupPost.host` | 主揪名字（可不填） | Organizer's name (optional) |
+| `signupPost.hostHint` | 會排在第 1 位。只填名字，不要加數字或標點，貼回點名時才認得。 | Takes spot 1. Use letters only, no digits or punctuation, so roll call can recognize it. |
+| `signupPost.hostSlot` | {name}（主揪） | {name} (organizer) |
 | `signupPost.includeCheatsheet` | 附上規則速查表連結，給第一次打的人 | Add a link to the rules cheat sheet for first-timers |
 | `signupPost.cheatsheetLine` | 第一次打？先看規則：{url} | First time? Read the rules: {url} |
 | `signupPost.line` | {label}：{value} | {label}: {value} |
-| `signupPost.howTo` | 請複製整則訊息，在空號填上名字再送出： | Copy this whole message, add your name to an empty number, and send it: |
+| `signupPost.howTo` | 請複製整則訊息，在空號填上名字再送出（備註請加括號）： | Copy this whole message, add your name next to an open number, and send it (put any notes in parentheses): |
 | `signupPost.preview` | 預覽 | Preview |
 | `signupPost.copy` | 複製文字 | Copy text |
 | `signupPost.share` | 分享 | Share |
 | `signupPost.copied` | 已複製，可以貼到群組。 | Copied. Paste it into your group chat. |
-| `signupPost.failed` | 無法複製，請長按預覽文字手動複製。 | Could not copy. Select the preview text and copy it yourself. |
+| `signupPost.failed` | 無法複製，請選取預覽文字手動複製。 | Could not copy. Select the preview text and copy it yourself. |
 | `signupPost.raceNote` | 兩個人同時接龍時，後送出的那則可能少一個名字，收單前請核對。 | If two people reply at the same time, the later message may be missing a name. Check the list before you close sign-ups. |
-| `signupPost.nextStep` | 收單後，把最後一則訊息貼到對戰分配的「貼上接龍點名」，就能加入名單、開始分組。 | When sign-ups close, paste the last message into “Roll call from sign-up list” in Matchmaker to add everyone and make the first round. |
-| `signupPost.nextStepLink` | 前往對戰分配 | Go to Matchmaker |
+| `signupPost.nextStep` | 收單後，把最後一則訊息貼到參賽者頁的「貼上接龍點名」，就能把大家加入名單。名字後面直接寫數字或標點的人不會自動加入，確認前請看一下「未採用的行」。 | When sign-ups close, paste the last message into “Roll call from sign-up list” on the Players page to add everyone. Names followed directly by digits or punctuation are not added, so check “Lines not used” before you confirm. |
+| `signupPost.nextStepLink` | 前往參賽者名單 | Go to Players |
 | `players.rollCall.signupPostLink` | 還沒發接龍？產生開團文 | No sign-up list yet? Make a sign-up post |
 
 ## 新增翻譯用語
@@ -509,17 +557,29 @@ export default async function SignupPostPage({ params }: SignupPostPageProps) {
 
 | 檔案（皆為新檔） | 新 it | 預期紅燈 |
 |---|---|---|
-| `lib/signup-post/signup-post.test.ts` | 3 | 整檔載入失敗 |
+| `lib/signup-post/signup-post.test.ts` | 4 | 整檔載入失敗 |
 | `lib/signup-post/storage.test.ts` | 2 | 整檔載入失敗 |
-| `components/signup-post/SignupPostForm.test.tsx` | 4 | 整檔載入失敗 |
+| `components/signup-post/SignupPostForm.test.tsx` | 7 | 整檔載入失敗 |
 | `app/[locale]/signup-post/page.test.tsx` | 2 | 整檔載入失敗 |
 | `components/matchmaker/RollCallDialog.signup-post.test.tsx` | 1 | 1 failed |
 
-共 12 個新 it，全部是真紅燈。
+共 16 個新 it（審查後加 4 個），全部是真紅燈。
+
+### D5：審查處置
+
+獨立審查（0 critical、4 warning、8 suggestion）：
+
+- **已有名單的主揪找不到點名按鈕**：對戰頁只在空名單時顯示該按鈕，下一步改連到一定有按鈕的參賽者頁。
+- **五位數年份或不存在的日期使整頁出錯**：無效日期視為沒有填；日期欄加上下限；保存內容讀回時也檢查日期與時間格式。
+- **名字後直接寫數字或標點會漏人**：接龍說明請大家把備註放在括號內，主揪欄位與下一步也寫明；不改解析規則。
+- **測試缺口**：補上時區、複製與分享的區別、複製途中修改、兩個語系的實際文案貼回點名。
+- **速查表連結改為預設不加**：接龍時每個人都會重貼整則，連結也跟著重貼。
+- **沒有日期時提示、複製失敗時選取全部文字、第 1 號標示主揪、英文範例用語**：依建議修正。
+- 不採納：英文改用 12 小時制（在台灣使用英文版的球友也讀得懂 24 小時制，少一種格式較不易出錯）；增加其他站內入口（先看使用情況）。
 
 ## Risks / Trade-offs
 
-- [Risk] 速查表連結預設附上，可能被當成廣告 → 只有一行、預覽看得到、一次取消後記住。
+- [Risk] 接龍解析不認得「Amy 3.5」這類名字後直接寫數字的填法 → 說明請大家把備註放在括號內，並提醒確認「未採用的行」；放寬解析另開 change。
 - [Risk] 同時接龍會互相蓋掉名單 → 頁面如實說明，不宣稱解決。
 - [Trade-off] 名字欄位存在共用裝置上會被下一個人看到 → 頁面寫明存在這台裝置，欄位可直接清空。
 

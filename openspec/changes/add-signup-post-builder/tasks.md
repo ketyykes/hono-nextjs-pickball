@@ -32,13 +32,13 @@ Depends on: §3
 ## 5. 審查（coordinator）
 Depends on: §4
 
-- [ ] 5.1 文案：以腳本與 design 逐字比對
-- [ ] 5.2 Final Code Review：critical、warning、suggestion 全部處理，或在 design 記錄不處理的理由
+- [x] 5.1 文案：以腳本與 design 逐字比對（結果：以腳本比對，中英文案與 design 相同）
+- [x] 5.2 Final Code Review：critical、warning、suggestion 全部處理，或在 design 記錄不處理的理由（結果：獨立審查 0 critical、4 warning、8 suggestion，處置見 design D5）
 
 ## 6. 驗收、合併與封存（coordinator）
 Depends on: §5
 
-- [ ] 6.1 tsc、lint、單元、build（指令）：`~/pickball-e2e-resume/accept.sh add-signup-post-builder offline`。tsc 皆 0；lint 不多於起點；前端單元測試比起點多 5 個檔、12 個 it；`/[locale]/signup-post` 為靜態頁、預產 2 頁
+- [ ] 6.1 tsc、lint、單元、build（指令）：`~/pickball-e2e-resume/accept.sh add-signup-post-builder offline`。tsc 皆 0；lint 不多於起點；前端單元測試比起點多 5 個檔、16 個 it；`/[locale]/signup-post` 為靜態頁、預產 2 頁
 - [ ] 6.2 validate（指令）：`DO_NOT_TRACK=1 openspec validate add-signup-post-builder --strict` 0 ERROR、0 WARNING
 - [ ] 6.3 範圍（指令）：與起點的 diff 恰為 proposal Impact 的檔案與本 change 文件；delta 新增的測試名稱以 `git grep -cF` 各在對應檔案恰一次
 - [ ] 6.4 verify：critical、warning、suggestion 全部處理或記錄理由；有修改程式碼時重跑 6.1

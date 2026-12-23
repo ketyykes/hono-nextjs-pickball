@@ -10,8 +10,8 @@ LINE 群組手動接龍有現成的[教學](https://linemarketing.org/line-oa-tu
 
 - 新增公開頁 `/signup-post`（中英各一）：填標題、日期、時間、地點、費用、人數、程度、備註與主揪名字，即時產生接龍文字，可複製或分享。
 - 內容只存在這台裝置；下次開啟時過期的日期會清空，其餘保留。
-- 可附上規則速查表連結給第一次打的人，可取消。
-- 接龍點名對話框多一個前往本頁的連結；本頁下一步連到對戰分配。
+- 可附上規則速查表連結給第一次打的人，預設不加。
+- 接龍點名對話框多一個前往本頁的連結；本頁下一步連到參賽者頁。
 
 沒有 **BREAKING** 變更，不新增相依。
 
@@ -34,6 +34,6 @@ LINE 群組手動接龍有現成的[教學](https://linemarketing.org/line-oa-tu
 
 - **新增**：`lib/signup-post/{signup-post,storage}.ts`、`components/signup-post/SignupPostForm.tsx`、`app/[locale]/signup-post/{page,SignupPostClient}.tsx`
 - **修改**：`components/matchmaker/RollCallDialog.tsx`（連結）、`i18n/{seo,page-metadata,client-namespaces}.ts`、`messages/{zh-TW,en}.json`（`signupPost` namespace、`players.rollCall.signupPostLink`）、`CLAUDE.md`
-- **測試**：新增 5 個單元測試檔（12 個 it）、1 個 E2E 檔；修改 4 個既有測試檔（逐項列在 design）
+- **測試**：新增 5 個單元測試檔（16 個 it）、1 個 E2E 檔；修改 4 個既有測試檔（逐項列在 design）
 - **不動**：後端、核心套件、`lib/matchmaker/roll-call.ts`、`package.json`
 - **順序**：排在 `add-doubles-rotation-tables` 之後；規則速查表連結依賴 `add-rules-cheatsheet`
