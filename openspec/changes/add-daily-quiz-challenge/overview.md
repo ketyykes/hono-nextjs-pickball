@@ -124,7 +124,7 @@ User      DailyChallenge     QuizShell      storage      share-text
  │             │────────────────►│             │             │
  │ answer 1..5 │                 │             │             │
  │──────────────────────────────►│             │             │
- │             │ onComplete      │             │             │
+ │             │ onAnswer        │             │             │
  │             │◄────────────────│             │             │
  │             │ load, record, save ──────────►│             │
  │ see results │                 │             │             │
