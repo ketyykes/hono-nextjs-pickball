@@ -545,7 +545,7 @@
     "metaTitle": "Pickleball Practice Plans for One, Two, or Four Players | Pickleball Guide",
     "metaDescription": "Nine pickleball drills in three 30-minute plans, sorted by how many players you have. Each one covers the setup, what to do, and a goal to hit.",
     "heading": "Practice Plans",
-    "intro": "Pick a plan by how many players you have today. Doing it in order takes about 30 minutes. The goals are suggestions for newer players, so cut them in half if they feel too hard.",
+    "intro": "Pick a plan by how many players you have today. Doing it in order takes about 30 minutes. Everything except the wall drill needs a court. The numbers are suggestions for newer players, so cut them in half if they feel too hard.",
     "jumpLabel": "Plans by number of players",
     "soloTitle": "One Player",
     "pairTitle": "Two Players",
@@ -569,9 +569,9 @@
     "deepServe": {
       "name": "Deep Serves",
       "focus": "Serve consistency and depth",
-      "setup": "Stand behind the baseline. Lay a towel in the back half of the diagonal service court as a target.",
-      "how": "Hit 10 serves to the diagonal service court, then 10 from the other side.",
-      "target": "7 out of 10 land in the back half of the service court.",
+      "setup": "Grab a few balls and stand behind the baseline on the right side. In the diagonal service court, lay a towel across the court about 7.5 feet behind the Kitchen line to mark the depth.",
+      "how": "Hit 10 underhand or drop serves. Then move the towel to the other service court and hit 10 more from the left side.",
+      "target": "7 out of 10 land past the towel and inside the service court.",
       "harder": "Move the towel to a back corner and aim for it."
     },
     "soloDrop": {
@@ -586,7 +586,7 @@
       "name": "Straight-Ahead Dinks",
       "focus": "Soft touch at the net",
       "setup": "Face each other, each just behind your own Kitchen line.",
-      "how": "Dink the ball into the other Kitchen. Let it bounce once before you hit it back.",
+      "how": "One player drops the ball, lets it bounce, and dinks it into the other Kitchen to start. After that, let every ball bounce once before you hit it back. If a ball is short, you can step into the Kitchen to hit it after it bounces.",
       "target": "20 dinks in a row between you.",
       "harder": "Switch to crosscourt."
     },
@@ -594,41 +594,41 @@
       "name": "Soft Volleys",
       "focus": "Reactions at the net",
       "setup": "Face each other, each one step behind the Kitchen line.",
-      "how": "Volley softly back and forth without letting the ball bounce. Don't touch the Kitchen line as you volley, and don't step into the Kitchen afterward.",
+      "how": "One player drops the ball, lets it bounce, and hits it softly to the other to start. After that, don't let it bounce. Don't touch the Kitchen line as you volley, and don't step into the Kitchen afterward.",
       "target": "20 volleys in a row.",
       "harder": "Alternate between your partner's forehand and backhand, then speed up little by little."
     },
     "thirdDrop": {
       "name": "Third Shot Drops",
-      "focus": "Getting from the baseline to the net",
+      "focus": "Dropping deep balls into the Kitchen",
       "setup": "One player feeds from behind the Kitchen line. The other stands at the baseline.",
-      "how": "The feeder hits deep, and the baseline player drops the ball into the far Kitchen. Switch after 10 balls.",
+      "how": "The feeder drops the ball, lets it bounce, and hits it near the baseline. The baseline player lets it bounce, then drops it softly into the far Kitchen. Switch after 10 balls.",
       "target": "6 out of 10 land in the Kitchen.",
       "harder": "Move forward after the drop and play out the rally from the Kitchen line."
     },
     "halfCourt": {
       "name": "Half-Court Singles",
       "focus": "Using it all in a game",
-      "setup": "Stand straight across from each other. Use only the half of the court between the centerline and one sideline.",
-      "how": "Serve straight ahead instead of crosscourt. Otherwise, play by singles rules, including the two-bounce and Kitchen rules.",
-      "target": "First to 7 wins. Then play a game on the other half.",
-      "harder": "The server's third shot must be a drop. If it doesn't land in the far Kitchen, the server loses the rally."
+      "setup": "Stand straight across from each other. Use only the half of the court between the centerline and one sideline. Picture the centerline running all the way to the net. Anything past it is out.",
+      "how": "Play rock-paper-scissors for the first serve. After that, whoever wins the rally serves. Stay on this half no matter the score, and serve straight ahead instead of crosscourt. Every rally scores a point. The two-bounce and Kitchen rules still apply.",
+      "target": "First to 7 wins, and you don't have to win by 2. If there's time, play another game on the other half.",
+      "harder": "The server's third shot must be a drop. If it hits the net or lands outside the far Kitchen, the server loses the rally. If the opponent volleys it, play on."
     },
     "dinkGame": {
       "name": "Dink Game",
       "focus": "Patience and placement",
       "setup": "Two teams of two, all four players just behind their Kitchen lines.",
-      "how": "Start with a dink. Every shot has to land in the other Kitchen. Hit the net or land outside the Kitchen, and the other team gets the point.",
+      "how": "Play rock-paper-scissors to see which team starts. After that, the team that scored starts. To start, drop the ball, let it bounce, and dink it into the other Kitchen. If your team hits the net, lands the ball outside the Kitchen, or lets it bounce twice, the other team gets the point. You can volley as long as you stay out of the Kitchen.",
       "target": "First team to 7 wins. Then switch partners and play again.",
-      "harder": "After five shots, you can attack any ball that pops up."
+      "harder": "Once the two teams have hit five shots in total, you can attack any ball that pops up, and the whole court is in play. You still can't volley from the Kitchen."
     },
     "firstThree": {
       "name": "First Three Shots",
       "focus": "Serving, returning, and moving up together",
       "setup": "Line up as you would for doubles.",
-      "how": "Serve deep, return deep, and hit a third shot drop. The serving team moves up together and plays out the rally. Change servers after 5 serves.",
+      "how": "Serve deep, return deep, and hit a third shot drop. The serving team moves up together and plays out the rally. Switch sides after each serve, and change servers after 5.",
       "target": "In 3 out of 5 rallies, both players on the serving team reach the Kitchen line.",
-      "harder": "Keep score. If the third shot isn't a drop, the serving team loses the rally."
+      "harder": "Switch to regular doubles scoring and serve rotation. If the third shot hits the net or lands outside the far Kitchen, the serving team loses the rally. If the other team volleys it, play on."
     }
   },
   "rulings": {
