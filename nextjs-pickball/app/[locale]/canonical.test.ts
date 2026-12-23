@@ -83,16 +83,18 @@ const PUBLIC_CASES: Record<PublicPath, PublicCase> = {
 	},
 };
 
+// 不索引的頁面；新增頁面時要歸入這裡或 PUBLIC_CASES
+const NOINDEX_CASES: Record<string, GenerateMetadata> = {
+	"/health": generateHealthMetadata,
+	"/live": generateLiveBoardMetadata,
+	"/login": generateLoginMetadata,
+};
+
 const WITHOUT_CANONICAL: ReadonlyArray<readonly [string, GenerateMetadata]> = [
 	["layout", generateLayoutMetadata],
-	["login", generateLoginMetadata],
-	["health", generateHealthMetadata],
-	["live", generateLiveBoardMetadata],
 	["not-found", generateNotFoundMetadata],
+	...Object.entries(NOINDEX_CASES),
 ];
-
-// 不索引的頁面；新增頁面時要歸入這裡或 PUBLIC_PATHS
-const NOINDEX_PATHS = ["/health", "/live", "/login"];
 
 function paramsFor(locale: Locale) {
 	return { params: Promise.resolve({ locale }) };
@@ -118,6 +120,17 @@ describe("主要網址", () => {
 				const metadata = await generate(paramsFor(locale));
 				expect("alternates" in metadata, `${name} ${locale}`).toBe(false);
 			}
+			// /matchmaker 的主要網址宣告在區段 layout，底下的頁面不寫也會繼承
+			expect(name.startsWith("/matchmaker/"), `${name} 會繼承 /matchmaker 的主要網址`).toBe(false);
+		}
+	});
+
+	it("不索引的頁面都設定 noindex", async () => {
+		for (const [path, generate] of Object.entries(NOINDEX_CASES)) {
+			for (const locale of ["zh-TW", "en"] as const) {
+				const metadata = await generate(paramsFor(locale));
+				expect(metadata.robots, `${path} ${locale}`).toMatchObject({ index: false });
+			}
 		}
 	});
 
@@ -129,6 +142,6 @@ describe("主要網址", () => {
 			.map((file) => `/${file.slice(0, -"page.tsx".length)}`)
 			.map((route) => (route === "/" ? route : route.slice(0, -1)));
 
-		expect(routes.sort()).toEqual([...PUBLIC_PATHS, ...NOINDEX_PATHS].sort());
+		expect(routes.sort()).toEqual([...PUBLIC_PATHS, ...Object.keys(NOINDEX_CASES)].sort());
 	});
 });
