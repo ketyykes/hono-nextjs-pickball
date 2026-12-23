@@ -51,6 +51,7 @@
 - **修改**：`components/ui/{dialog,alert-dialog,select}.tsx`、`app/[locale]/matchmaker/players/page.tsx`、`components/matchmaker/{PlayerList,PlayerCard,EmptyRoster,PlayerForm}.tsx`、`components/scoreboard/{ActionBar,Scoreboard,OrientationHint}.tsx`、`CLAUDE.md`
 - **只改註解**：`components/scoreboard/recording/RecordingPanel.tsx`、`components/sync/LocalFallbackBanner.tsx`、`components/sync/LocalFallbackBanner.test.tsx`、`tests/e2e/recording/{scoreboard-recording,i18n-scoreboard-recording}.spec.ts`
 - **既有測試新增 it**：`components/matchmaker/PlayerForm.test.tsx`
+- **調整既有 E2E 的量測**：`tests/e2e/i18n/matchmaker-play.spec.ts`（排除關閉鈕的偽元素）
 - **檔尾新增 E2E**：`tests/e2e/specs/scoreboard.spec.ts`、`tests/e2e/i18n/dialog-close.spec.ts`
 - **影響範圍**：共用元件的改動會套用到全站所有對話框與下拉選單，包括計分板的比賽結束對話框。
 - 不影響：後端、核心套件、資料庫、API、`messages/*.json`
