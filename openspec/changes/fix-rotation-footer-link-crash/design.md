@@ -48,11 +48,13 @@ export function NextStepButton({ href, label }: NextStepButtonProps) {
 **Alternatives considered**：
 - 直接用 `Link` 加上按鈕樣式（結語的做法）：`Button` 的樣式要複製一份。
 
-### D2：守門測試掃描 `app/`
+### D2：使用 `asChild` 的檔案都要宣告 `"use client"`
 
-`app/server-as-child.test.ts` 讀取 `app/` 下所有非測試的 `.tsx`，沒有以 `"use client"` 開頭而含 `asChild` 的列為違規。
+`app/server-as-child.test.ts` 讀取 `app/` 與 `components/` 下所有非測試的 `.tsx`，去掉註解後，使用 `asChild` 卻沒有以 `"use client"` 開頭的列為違規。
 
-**Trade-off**：只掃 `app/`。`components/` 的檔案在哪一端執行取決於誰引用它，靜態文字判斷不出來；頁面檔則一定從 server 開始。`components/` 仍靠 `CLAUDE.md` 的規範。
+`HeroTourCta.tsx` 是唯一沒有宣告的既有檔案。它本來就在 client 端執行，補上宣告不改變行為，規則就不需要例外。
+
+**Trade-off**：不連結站內頁面的 `asChild` 也必須宣告。目前沒有這種 server 元件，換來的是規則簡單、不必判斷誰引用它。
 
 ## 文案
 
@@ -65,3 +67,11 @@ export function NextStepButton({ href, label }: NextStepButtonProps) {
 ## Risks
 
 - [Risk] 錯誤是偶發，E2E 通過不代表已修好 → Mitigation：守門測試直接禁止這種寫法；E2E 只當作回歸檢查。
+
+### 審查處置
+
+獨立審查：0 critical、1 warning、3 suggestion，全部處理。
+
+- E2E 可能在錯誤發生時仍通過：被錯誤頁接住的錯誤不會觸發 `pageerror`，且沒有等 React 接管就點擊。改為先等接管、確認標題，並收集 console 的 `Slot failed`。`waitForHydration` 抽到 `tests/e2e/helpers/hydration.ts`，與 `page-structure.spec.ts` 共用。
+- 守門測試會被註解誤報、`components/` 沒有涵蓋：見 D2。
+- 全站規則放在 `doubles-rotation`：移到 `dev-workflow`。

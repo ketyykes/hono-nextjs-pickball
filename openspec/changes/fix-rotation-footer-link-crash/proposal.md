@@ -10,7 +10,7 @@
 ## What Changes
 
 - 頁尾按鈕抽成 client 元件，外觀、文字與連結不變。
-- 新增守門測試：`app/` 下沒有 `"use client"` 的檔案不得使用 `asChild`。
+- 新增守門測試：`app/` 與 `components/` 內使用 `asChild` 的檔案都必須宣告 `"use client"`。唯一沒有宣告的 `HeroTourCta.tsx` 補上，行為不變。
 
 沒有 **BREAKING** 變更，不改文案。
 
@@ -23,11 +23,12 @@
 ### Modified Capabilities
 
 - `doubles-rotation`：ADDED「輪轉表頁尾按鈕不使頁面出錯」
+- `dev-workflow`：ADDED「使用 asChild 的元件須宣告為 client 元件」
 
 ## Impact
 
 以下路徑皆在 `nextjs-pickball/` 下。
 
-- **新增**：`components/layout/NextStepButton.tsx`、`app/server-as-child.test.ts`
-- **修改**：`app/[locale]/rotation/page.tsx`、`tests/e2e/i18n/rotation.spec.ts`（加 1 個 test）、`CLAUDE.md`（一句）
+- **新增**：`components/layout/NextStepButton.tsx`、`app/server-as-child.test.ts`、`tests/e2e/helpers/hydration.ts`
+- **修改**：`app/[locale]/rotation/page.tsx`、`components/guide/HeroTourCta.tsx`（一行宣告）、`tests/e2e/i18n/rotation.spec.ts`（加 1 個 test）、`tests/e2e/i18n/page-structure.spec.ts`（改用共用的等待函式）、`CLAUDE.md`（一句）
 - **不動**：翻譯檔、`globals.css`、後端、核心套件
