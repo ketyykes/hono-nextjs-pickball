@@ -405,7 +405,7 @@
       "shareCopied": "Copied. Paste it into your group chat.",
       "shareFailed": "Couldn't copy automatically. Select the text above and copy it.",
       "practice": "Practice 10 random questions",
-      "comeBack": "You've finished today's challenge. Come back tomorrow!"
+      "comeBack": "You've finished #{challenge}. New questions arrive every midnight, Taipei time. Reload the page after that to play."
     }
   },
   "navbar": {

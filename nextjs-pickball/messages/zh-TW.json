@@ -405,7 +405,7 @@
       "shareCopied": "已複製，可以貼到聊天群組",
       "shareFailed": "無法自動複製，請選取上方的文字手動複製",
       "practice": "再練習 10 題",
-      "comeBack": "今天的挑戰完成了，明天再來"
+      "comeBack": "#{challenge} 完成了。台北時間每天午夜換新題目，換題後重新整理頁面就能作答。"
     }
   },
   "navbar": {

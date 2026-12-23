@@ -32,7 +32,8 @@ export function DailyResultSummary({ challengeNumber, answers, streak, bestStrea
 	const url = `${window.location.origin}${getPathname({ href: "/quiz/daily", locale })}`;
 
 	async function handleShare() {
-		// 分享進行中再按一次會讓 navigator.share 丟 InvalidStateError，所以暫時停用按鈕
+		// 分享進行中再按一次會讓 navigator.share 丟 InvalidStateError
+		if (isSharing) return;
 		setIsSharing(true);
 		// 先清空，再次複製時讀屏才會重新讀出結果
 		setResult(null);
@@ -51,7 +52,13 @@ export function DailyResultSummary({ challengeNumber, answers, streak, bestStrea
 			<p className="select-all whitespace-pre-line break-words rounded-lg border bg-muted px-4 py-3 text-left text-sm">
 				{`${text}\n${url}`}
 			</p>
-			<Button size="lg" className="w-full" disabled={isSharing} onClick={() => void handleShare()}>
+			<Button
+				size="lg"
+				// 不用 disabled：分享選單開啟期間按鈕會失去焦點。重複點擊由 handleShare 擋下。
+				aria-disabled={isSharing}
+				className="w-full aria-disabled:cursor-default aria-disabled:opacity-50"
+				onClick={() => void handleShare()}
+			>
 				{t("share")}
 			</Button>
 			<p role="status" className="min-h-5 text-sm text-muted-foreground">
@@ -62,7 +69,8 @@ export function DailyResultSummary({ challengeNumber, answers, streak, bestStrea
 					{t("practice")}
 				</Link>
 			</Button>
-			<p className="text-sm text-muted-foreground">{t("comeBack")}</p>
+			{/* 不說「今天」已完成：跨過午夜才做完或分頁停留到隔天時，新題目已經開放。 */}
+			<p className="text-sm text-muted-foreground">{t("comeBack", { challenge: challengeNumber })}</p>
 		</div>
 	);
 }
