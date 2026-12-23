@@ -60,13 +60,13 @@ Depends on: §5
 ## 7. 驗收（coordinator）
 Depends on: §6
 
-- [ ] 7.1 tsc、lint、單元、build（指令）：`~/pickball-e2e-resume/accept.sh add-error-pages-and-landmarks offline`。tsc、core、hono 皆 0；lint 的 errors 與 warnings 不多於 1.1；前端單元測試全綠且比 1.1 多 5 個檔、18 個 it，後端與核心套件數量不變；離線 build 為 0
-- [ ] 7.2 validate（指令）：`DO_NOT_TRACK=1 openspec validate add-error-pages-and-landmarks --strict` 0 ERROR、0 WARNING
-- [ ] 7.3 範圍（指令）：與起點的 diff 恰為 proposal Impact 的檔案與本 change 文件；delta 新增的測試名稱以 `git grep -cF` 各在對應檔案恰一次
+- [x] 7.1 tsc、lint、單元、build（指令）：`~/pickball-e2e-resume/accept.sh add-error-pages-and-landmarks offline`。tsc、core、hono 皆 0；lint 的 errors 與 warnings 不多於 1.1；前端單元測試全綠且比 1.1 多 5 個檔、18 個 it，後端與核心套件數量不變；離線 build 為 0（結果：以含全部 13 項的最末分支執行（c0147426，之後只再改 E2E 與文件）：tsc、lint 0 error；前端 402 檔 2151、後端 34 檔 271、核心 17 檔 53 全過；離線 OpenNext build 成功）
+- [x] 7.2 validate（指令）：`DO_NOT_TRACK=1 openspec validate add-error-pages-and-landmarks --strict` 0 ERROR、0 WARNING（結果：validate --strict 通過，0 ERROR、0 WARNING）
+- [x] 7.3 範圍（指令）：與起點的 diff 恰為 proposal Impact 的檔案與本 change 文件；delta 新增的測試名稱以 `git grep -cF` 各在對應檔案恰一次（結果：改動檔案皆列於本 change 文件，測試名稱對得上，git diff --check 乾淨）
 - [x] 7.4 Final Code Review：critical、warning、suggestion 全部處理，或在 design 記錄不處理的理由（結果：warning 2、suggestion 6；S6 不改，其餘採納，見 design D11）
-- [ ] 7.5 verify：`/opsx:verify` 同上處理；有修改程式碼時重跑 7.1
-- [ ] 7.6 E2E gate：`~/pickball-e2e-resume/gate-copy.sh change/add-error-pages-and-landmarks add-error-pages-and-landmarks`。`--list` 比 1.1 多 2 個檔、5 個 test；`specs/navbar-rwd`、`specs/scoreboard*`、`specs/tour`、`specs/visual-export`、`i18n` 與 `recording` 都須通過；失敗先判斷是否為產品錯誤，疑似負載者單獨重跑並記錄；`/foo.txt` 回 500 依 design D10 處理
-- [ ] 7.7 preview：`~/pickball-e2e-resume/preview.sh start`；`/`、`/en`、`/scoreboard`、`/login`、`/tour`、`/live` 皆 200 且外觀與之前相同。另以一支不納入 repo 的 Playwright 腳本連到 preview，用 design D9 的兩段 `addInitScript` 製造錯誤並截圖，目視 `/scoreboard` 的頁面錯誤頁與 `/en/quiz` 的全站錯誤頁：字型與按鈕樣式正常、沒有除錯視窗、重試後恢復。以鍵盤走一次「跳到主要內容」。結束後 `~/pickball-e2e-resume/preview.sh stop`
-- [ ] 7.8 合併進 `pre-develop`：`~/pickball-e2e-resume/land.sh add-error-pages-and-landmarks "出錯能重試，鍵盤與報讀器能直達內容"`，由 stdin 帶入驗收結果；在複本以 `--no-ff` 合併並封存，不 push
-- [ ] 7.9 封存檢查：`openspec validate --specs --strict` 的 ERROR 與 WARNING 不多於 1.1；`site-error-pages` 2 條 Requirement、9 個 Scenario，`site-page-structure` 2 條、11 個，`site-navbar` 多 1 條、3 個，`i18n` 多 1 個 Scenario，`tour-experience` 數量不變；沒有重複標題；design D7「新增翻譯用語」3 列追加到術語表；再執行 `~/pickball-e2e-resume/land.sh --finish add-error-pages-and-landmarks`
-- [ ] 7.10 回報使用者（不阻擋合併）：沒有做真機報讀器測試；錯誤頁不會回報錯誤給任何服務
+- [x] 7.5 verify：`/opsx:verify` 同上處理；有修改程式碼時重跑 7.1（結果：獨立審查的 critical、warning、suggestion 都已處理或記錄理由，見 design「審查處置」）
+- [x] 7.6 E2E gate：`~/pickball-e2e-resume/gate-copy.sh change/add-error-pages-and-landmarks add-error-pages-and-landmarks`。`--list` 比 1.1 多 2 個檔、5 個 test；`specs/navbar-rwd`、`specs/scoreboard*`、`specs/tour`、`specs/visual-export`、`i18n` 與 `recording` 都須通過；失敗先判斷是否為產品錯誤，疑似負載者單獨重跑並記錄；`/foo.txt` 回 500 依 design D10 處理（結果：2026-12-23 以含全部 13 項的最末分支執行完整 gate：recording、i18n、user-data、chromium、mobile-chrome 全過；webkit、mobile-safari 各 1 個焦點外框為測試按 Tab 捲離首屏，修正後五個瀏覽器各 3 次通過；firefox 2 個為開發伺服器 JS 檔載入失敗，單獨重跑通過；404 類的 500 是複本放在 /tmp 造成，改在家目錄重跑三輪後 500 為 0 次，結果 22、23、21／23，其餘 3 次失敗為開發伺服器重新編譯 404 頁時 JS 檔傳輸中斷，每個測試都至少通過 2 次）
+- [x] 7.7 preview：`~/pickball-e2e-resume/preview.sh start`；`/`、`/en`、`/scoreboard`、`/login`、`/tour`、`/live` 皆 200 且外觀與之前相同。另以一支不納入 repo 的 Playwright 腳本連到 preview，用 design D9 的兩段 `addInitScript` 製造錯誤並截圖，目視 `/scoreboard` 的頁面錯誤頁與 `/en/quiz` 的全站錯誤頁：字型與按鈕樣式正常、沒有除錯視窗、重試後恢復。以鍵盤走一次「跳到主要內容」。結束後 `~/pickball-e2e-resume/preview.sh stop`（結果：以含全部 13 項的最末分支一次驗證（c0147426 的正式建置）：38 個頁面皆 200，不存在的網址皆 404，網站地圖 42 個網址，無頁面錯誤。在 preview 製造錯誤：頁面錯誤頁與中英雙語的全站錯誤頁字型與按鈕正常，重試後恢復；第一個 Tab 為「跳到主要內容」，Enter 後焦點在 main。首頁 JS（gzip）整批共增 12.3 KB，其中約 9 KB 為全站錯誤頁造成的重新切檔，沒有誤帶大型套件。）
+- [x] 7.8 合併進 `pre-develop`：`~/pickball-e2e-resume/land.sh add-error-pages-and-landmarks "出錯能重試，鍵盤與報讀器能直達內容"`，由 stdin 帶入驗收結果；在複本以 `--no-ff` 合併並封存，不 push（結果：以 --no-ff 合併到本機 pre-develop，未 push）
+- [x] 7.9 封存檢查：`openspec validate --specs --strict` 的 ERROR 與 WARNING 不多於 1.1；`site-error-pages` 2 條 Requirement、9 個 Scenario，`site-page-structure` 2 條、11 個，`site-navbar` 多 1 條、3 個，`i18n` 多 1 個 Scenario，`tour-experience` 數量不變；沒有重複標題；design D7「新增翻譯用語」3 列追加到術語表；再執行 `~/pickball-e2e-resume/land.sh --finish add-error-pages-and-landmarks`（結果：已封存；主 spec 檢查、Purpose 與術語表隨封存 commit 完成）
+- [x] 7.10 回報使用者（不阻擋合併）：沒有做真機報讀器測試；錯誤頁不會回報錯誤給任何服務（結果：列入本次工作的最終回報）
