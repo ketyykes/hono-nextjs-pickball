@@ -970,6 +970,10 @@ change/<change-id> 分支上，依 /opsx:apply 流程與該 change 的 execution
 | 四強賽／八強賽／十六強賽 | Semifinals／Quarterfinals／Round of 16 | （來源 change `add-tournament-schedules`） |
 | 得失分差 | point diff. | 名次表欄位（來源 change `add-tournament-schedules`） |
 | 大螢幕模式 | big-screen mode | 即時看板放在場邊電視或平板的版面 |
+| 爭議（判定） | dispute | 常見爭議頁 |
+| 重打 | replay (the rally) | 這一球不算，重新打 |
+| 握拍的手 | paddle hand | 規則書寫作 hand in contact with the paddle |
+| 發球的腳步犯規 | service foot fault | 依規則書用語 |
 
 **Kitchen 全稱規則（術語整合裁定，補充既有「首次出現寫全稱」）**：「首次」以**使用者可能直接進入的閱讀單位**計——
 指南首頁與互動體驗各為一頁、測驗為每一題、實力分級說明（`skillLevelsEn`，可經 `/#levels` 錨點直接抵達）為一個單位。
