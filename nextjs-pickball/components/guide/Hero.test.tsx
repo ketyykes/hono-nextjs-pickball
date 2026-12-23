@@ -44,4 +44,11 @@ describe("Hero 伺服器輸出", () => {
 			expect(item.classList).toContain("motion-reduce:transform-none!");
 		}
 	});
+
+	it("裝飾用的向下箭頭不攔截點擊", () => {
+		const arrows = renderServerHtml().querySelectorAll(".animate-bounce-down");
+
+		expect(arrows).toHaveLength(1);
+		expect(arrows[0].classList).toContain("pointer-events-none");
+	});
 });
