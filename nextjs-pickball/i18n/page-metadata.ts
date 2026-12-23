@@ -14,6 +14,7 @@ type PageNamespace =
 	| "cheatsheet"
 	| "rulings"
 	| "drills"
+	| "courtSetup"
 	| "rotation"
 	| "tournament"
 	| "tournamentDraw"
