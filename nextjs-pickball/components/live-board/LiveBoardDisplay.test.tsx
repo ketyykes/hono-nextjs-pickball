@@ -1,0 +1,223 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import type { LiveBoard } from "@pickball/core/api/live-board";
+import { qrMatrix } from "@/lib/live-board/qr";
+import en from "@/messages/en.json";
+import zh from "@/messages/zh-TW.json";
+import { CJK_PATTERN } from "@/tests/cjk";
+import { resetTestLocale, setTestLocale } from "@/tests/i18n-mock";
+import { LiveBoardView } from "./LiveBoardView";
+
+const holdScreenWakeLock = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/scoreboard/screen-wake-lock", () => ({ holdScreenWakeLock }));
+
+const t = zh.liveBoard;
+const TOKEN_HASH = "#abc_DEF-0123456789abcdefghijklmnopqrstuvwxy";
+const UPDATED_AT = new Date("2026-12-12T08:30:45.000Z");
+const COLORS = { colorFrom: "#0E6B63", colorTo: "#134E4A" };
+
+function board(names: readonly (string | null)[]): LiveBoard {
+	return {
+		expiresAt: "2026-12-12T20:00:00.000Z",
+		players: names.map((name) => (name === null ? { name, colorFrom: null, colorTo: null } : { name, ...COLORS })),
+		round: {
+			roundNumber: 3,
+			matches: [
+				{ courtNumber: 1, status: "completed", teams: [[0, 1], [2, 3]], score: { teamA: 11, teamB: 7 }, winner: "teamA" },
+				{ courtNumber: 2, status: "pending", teams: [[4, 5], [6, 7]], score: null, winner: null },
+			],
+			resting: [8, 9],
+		},
+		nextUp: [
+			{ players: [8], outlook: "play" },
+			{ players: [9, 0], outlook: "partial" },
+			{ players: [1, 2], outlook: "rest" },
+		],
+	};
+}
+
+const BOARD = board(["王小明", "林小華", "陳阿美", "張阿強", "李大雄", "黃靜香", "吳胖虎", null, "周小夫", "蔡杉杉"]);
+const EN_BOARD = board(["Amy", "Ben", "Cara", "Dan", "Eve", "Finn", "Gina", null, "Hugo", "Iris"]);
+const NO_ROUND: LiveBoard = { ...EN_BOARD, round: null, nextUp: [{ players: [0, 1], outlook: "unknown" }] };
+
+/** happy-dom 沒有全螢幕，以替身模擬；supported 為 false 時連方法都沒有。 */
+function stubFullscreen(behaviour: "supported" | "rejected" | "unsupported") {
+	let current: Element | null = null;
+	const change = (next: Element | null) => {
+		current = next;
+		document.dispatchEvent(new Event("fullscreenchange"));
+	};
+	const request = vi.fn(async () => {
+		if (behaviour === "rejected") throw new TypeError("denied");
+		change(document.documentElement);
+	});
+	const exit = vi.fn(async () => change(null));
+	Object.defineProperty(document, "fullscreenElement", { configurable: true, get: () => current });
+	if (behaviour !== "unsupported") {
+		Object.defineProperty(document.documentElement, "requestFullscreen", { configurable: true, value: request });
+		Object.defineProperty(document, "exitFullscreen", { configurable: true, value: exit });
+	}
+	return { request, exit, change, isFullscreen: () => current !== null };
+}
+
+function removeFullscreenStub(): void {
+	Reflect.deleteProperty(document, "fullscreenElement");
+	Reflect.deleteProperty(document, "exitFullscreen");
+	Reflect.deleteProperty(document.documentElement, "requestFullscreen");
+}
+
+async function open(name: string = t.display.open): Promise<HTMLElement> {
+	await act(async () => {
+		fireEvent.click(screen.getByRole("button", { name }));
+	});
+	return screen.getByRole("dialog");
+}
+
+/** QR code 逐格的明暗，還原成矩陣 */
+function drawnMatrix(svg: Element): boolean[][] {
+	const [background, ...cells] = svg.querySelectorAll("rect");
+	const size = Number(background.getAttribute("width"));
+	const matrix = Array.from({ length: size }, () => new Array<boolean>(size).fill(false));
+	for (const cell of cells) matrix[Number(cell.getAttribute("y"))][Number(cell.getAttribute("x"))] = true;
+	return matrix;
+}
+
+describe("看板的大螢幕模式", () => {
+	beforeEach(() => {
+		window.location.hash = TOKEN_HASH;
+		holdScreenWakeLock.mockReset().mockReturnValue(() => {});
+	});
+
+	afterEach(() => {
+		cleanup();
+		removeFullscreenStub();
+		resetTestLocale();
+		localStorage.clear();
+		window.location.hash = "";
+	});
+
+	it("大螢幕模式列出各場地、休息與優先上場的人，並附目前網址的 QR code", async () => {
+		localStorage.setItem("live-board:my-name:v1", "王小明");
+		render(<LiveBoardView state={{ status: "ready", board: BOARD, updatedAt: UPDATED_AT }} />);
+		expect(screen.getByText(t.display.openNote)).not.toBeNull();
+		expect(screen.queryByRole("dialog")).toBeNull();
+
+		const dialog = await open();
+		expect(screen.getByRole("dialog", { name: "第 3 輪" })).toBe(dialog);
+
+		const regions = within(dialog).getAllByRole("region");
+		expect(regions.map((region) => region.querySelector("h3")?.textContent)).toEqual([
+			"第 1 場地",
+			"第 2 場地",
+			t.restingTitle,
+			t.display.nextUp,
+		]);
+		const [court1, court2, resting, nextUp] = regions;
+		const sides = (court: HTMLElement) =>
+			within(court)
+				.getAllByRole("group")
+				.map((side) => [
+					side.getAttribute("aria-label"),
+					within(side).getAllByRole("listitem").map((item) => item.textContent),
+				]);
+		expect(sides(court1)).toEqual([
+			[t.teamA, ["王小明", "林小華"]],
+			[t.teamB, ["陳阿美", "張阿強"]],
+		]);
+		expect(sides(court2)).toEqual([
+			[t.teamA, ["李大雄", "黃靜香"]],
+			[t.teamB, ["吳胖虎", t.leftRoster]],
+		]);
+		const [winner, loser] = within(court1).getAllByRole("group");
+		expect(within(winner).getByText("11")).not.toBeNull();
+		expect(within(winner).getByText(t.win)).not.toBeNull();
+		expect(within(loser).getByText("7")).not.toBeNull();
+		expect(within(loser).queryByText(t.win)).toBeNull();
+		expect(within(court1).getByText(t.completed)).not.toBeNull();
+		expect(within(court2).getByText(t.inProgress)).not.toBeNull();
+		expect(court2.textContent).not.toMatch(/\d{2}|勝/);
+
+		expect(within(resting).getAllByRole("listitem").map((item) => item.textContent)).toEqual(["周小夫", "蔡杉杉"]);
+		// 只列優先上場的那一層
+		expect(within(nextUp).getAllByRole("listitem").map((item) => item.textContent)).toEqual(["周小夫"]);
+		expect(dialog.textContent).not.toContain("（你）");
+
+		const qr = within(dialog).getByRole("img", { name: t.display.qrLabel });
+		expect(window.location.href).toContain(TOKEN_HASH);
+		expect(drawnMatrix(qr)).toEqual(qrMatrix(window.location.href));
+		expect(within(dialog).getByText(t.display.qrNote)).not.toBeNull();
+	});
+
+	it("進入時切換全螢幕並保持常亮，任一方式離開都一併結束，不支援時只換版面", async () => {
+		for (const behaviour of ["supported", "rejected", "unsupported"] as const) {
+			const fullscreen = stubFullscreen(behaviour);
+			const release = vi.fn();
+			holdScreenWakeLock.mockReset().mockReturnValue(release);
+			render(<LiveBoardView state={{ status: "ready", board: BOARD, updatedAt: UPDATED_AT }} />);
+			expect(holdScreenWakeLock, behaviour).not.toHaveBeenCalled();
+
+			const dialog = await open();
+			expect(fullscreen.request, behaviour).toHaveBeenCalledTimes(behaviour === "unsupported" ? 0 : 1);
+			expect(fullscreen.isFullscreen(), behaviour).toBe(behaviour === "supported");
+			expect(holdScreenWakeLock, behaviour).toHaveBeenCalledTimes(1);
+			expect(release, behaviour).not.toHaveBeenCalled();
+			expect(within(dialog).queryByRole("alert"), behaviour).toBeNull();
+
+			await act(async () => {
+				fireEvent.click(within(dialog).getByRole("button", { name: t.display.close }));
+			});
+			await waitFor(() => expect(screen.queryByRole("dialog"), behaviour).toBeNull());
+			expect(release, behaviour).toHaveBeenCalledTimes(1);
+			expect(fullscreen.exit, behaviour).toHaveBeenCalledTimes(behaviour === "supported" ? 1 : 0);
+			expect(fullscreen.isFullscreen(), behaviour).toBe(false);
+
+			if (behaviour === "supported") {
+				// 全螢幕時按 Esc，瀏覽器自己離開全螢幕，網頁只收到 fullscreenchange
+				await open();
+				await act(async () => fullscreen.change(null));
+				await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+				expect(release).toHaveBeenCalledTimes(2);
+			}
+			cleanup();
+			removeFullscreenStub();
+		}
+	});
+
+	it("讀取失敗時保留內容並提示，連結失效時離開大螢幕模式", async () => {
+		const fullscreen = stubFullscreen("supported");
+		const { rerender } = render(<LiveBoardView state={{ status: "ready", board: BOARD, updatedAt: UPDATED_AT }} />);
+		const dialog = await open();
+		expect(within(dialog).queryByText(t.retrying)).toBeNull();
+
+		rerender(<LiveBoardView state={{ status: "retrying", board: BOARD, updatedAt: UPDATED_AT }} />);
+		expect(screen.getByRole("dialog")).toBe(dialog);
+		expect(within(dialog).getByText(t.retrying)).not.toBeNull();
+		expect(within(dialog).getAllByText("王小明")).toHaveLength(1);
+
+		await act(async () => rerender(<LiveBoardView state={{ status: "unavailable" }} />));
+		expect(screen.queryByRole("dialog")).toBeNull();
+		expect(screen.queryByText("王小明")).toBeNull();
+		expect(screen.getByRole("heading", { level: 1, name: t.unavailableTitle })).not.toBeNull();
+		expect(fullscreen.isFullscreen()).toBe(false);
+	});
+
+	it("尚未產生本輪時仍有 QR code，英文版不含中日韓字元", async () => {
+		setTestLocale("en");
+		for (const current of [NO_ROUND, EN_BOARD]) {
+			render(<LiveBoardView state={{ status: "ready", board: current, updatedAt: UPDATED_AT }} />);
+			expect(screen.getByText(en.liveBoard.display.openNote)).not.toBeNull();
+			const dialog = await open(en.liveBoard.display.open);
+
+			expect(within(dialog).getByRole("img", { name: en.liveBoard.display.qrLabel })).not.toBeNull();
+			if (current === NO_ROUND) {
+				expect(screen.getByRole("dialog", { name: en.liveBoard.heading })).toBe(dialog);
+				expect(within(dialog).getByText(en.liveBoard.noRound)).not.toBeNull();
+				expect(within(dialog).queryAllByRole("region")).toHaveLength(0);
+			}
+			const labels = Array.from(dialog.querySelectorAll("[aria-label]"), (element) => element.getAttribute("aria-label"));
+			expect(labels.length).toBeGreaterThan(0);
+			expect([dialog.textContent, ...labels].join(" ")).not.toMatch(CJK_PATTERN);
+			cleanup();
+		}
+	});
+});
