@@ -23,6 +23,7 @@ import { generateMetadata as generatePlayerTypeQuizMetadata } from "./quiz/type/
 import { generateMetadata as generatePlayerTypeMetadata } from "./quiz/type/[slug]/page";
 import { generateMetadata as generateCheatsheetMetadata } from "./cheatsheet/page";
 import { generateMetadata as generateRotationMetadata } from "./rotation/page";
+import { generateMetadata as generateRulingsMetadata } from "./rulings/page";
 import { generateMetadata as generateTournamentMetadata } from "./tournament/page";
 import { generateMetadata as generateSignupPostMetadata } from "./signup-post/page";
 import { generateMetadata as generateScoreCallMetadata } from "./quiz/score-call/page";
@@ -52,6 +53,7 @@ const PAGE_GENERATORS: ReadonlyArray<readonly [string, PageGenerateMetadata]> = 
 	],
 	["quiz/score-call", generateScoreCallMetadata],
 	["cheatsheet", generateCheatsheetMetadata],
+	["rulings", generateRulingsMetadata],
 	["rotation", generateRotationMetadata],
 	["tournament", generateTournamentMetadata],
 	["signupPost", generateSignupPostMetadata],
