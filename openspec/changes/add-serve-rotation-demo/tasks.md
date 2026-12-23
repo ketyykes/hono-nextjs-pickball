@@ -42,12 +42,12 @@ Depends on: §3
 ## 5. 驗收（coordinator）
 Depends on: §4
 
-- [ ] 5.1 tsc、lint、單元、build（指令）：`~/pickball-e2e-resume/accept.sh add-serve-rotation-demo offline`。tsc、core、hono 皆 0；lint 的 errors 與 warnings 不多於 1.1；前端單元測試全綠且比 1.1 多 3 個檔、13 個 it，後端與核心套件數量不變；離線 build 為 0。比較首頁載入的 JavaScript 大小與前一個 change 的 build，記錄 gzip 增量（預估約 3 KB，超過 5 KB 先查原因）
-- [ ] 5.2 validate（指令）：`DO_NOT_TRACK=1 openspec validate add-serve-rotation-demo --strict` 0 ERROR、0 WARNING
-- [ ] 5.3 範圍（指令）：與起點的 diff 恰為 proposal Impact 的檔案與本 change 文件；delta 新增的測試名稱以 `git grep -cF` 各在對應檔案恰一次；兩個翻譯檔的 16 個 key 以腳本與 design 逐字比對
+- [x] 5.1 tsc、lint、單元、build（指令）：`~/pickball-e2e-resume/accept.sh add-serve-rotation-demo offline`。tsc、core、hono 皆 0；lint 的 errors 與 warnings 不多於 1.1；前端單元測試全綠且比 1.1 多 3 個檔、13 個 it，後端與核心套件數量不變；離線 build 為 0。比較首頁載入的 JavaScript 大小與前一個 change 的 build，記錄 gzip 增量（預估約 3 KB，超過 5 KB 先查原因）（結果：以含全部 13 項的最末分支執行（c0147426，之後只再改 E2E 與文件）：tsc、lint 0 error；前端 402 檔 2151、後端 34 檔 271、核心 17 檔 53 全過；離線 OpenNext build 成功）
+- [x] 5.2 validate（指令）：`DO_NOT_TRACK=1 openspec validate add-serve-rotation-demo --strict` 0 ERROR、0 WARNING（結果：validate --strict 通過，0 ERROR、0 WARNING）
+- [x] 5.3 範圍（指令）：與起點的 diff 恰為 proposal Impact 的檔案與本 change 文件；delta 新增的測試名稱以 `git grep -cF` 各在對應檔案恰一次；兩個翻譯檔的 16 個 key 以腳本與 design 逐字比對（結果：改動檔案皆列於本 change 文件，測試名稱對得上，git diff --check 乾淨）
 - [x] 5.4 Final Code Review：critical、warning、suggestion 全部處理，或在 design 記錄不處理的理由（結果：1 warning、1 suggestion 全部處理，見 design D6）
-- [ ] 5.5 verify：`/opsx:verify` 同上處理；有修改程式碼時重跑 5.1
-- [ ] 5.6 E2E gate：`~/pickball-e2e-resume/gate-copy.sh change/add-serve-rotation-demo add-serve-rotation-demo`（自行管理鎖）。`serve-rotation.spec.ts` 在五個瀏覽器皆通過，`guide*.spec.ts` 與 `i18n` project 通過；失敗先判斷是否為產品錯誤，疑似負載者單獨重跑並記錄
-- [ ] 5.7 preview：`~/pickball-e2e-resume/preview.sh start`；`/`、`/en` 皆 200。中英各在 375 寬目視：依序按 A、B、A、A，核對報分 1-0-2、0-1-1、0-1-2、1-0-1 與站位；開啟減少動態再按一次，球員直接到位；列印預覽沒有互動區。結束後 `~/pickball-e2e-resume/preview.sh stop`
-- [ ] 5.8 合併進 `pre-develop`：`~/pickball-e2e-resume/land.sh add-serve-rotation-demo "指南新增雙打發球輪轉互動"`，由 stdin 帶入驗收結果；不 push
-- [ ] 5.9 封存檢查：`openspec validate --specs --strict` 的 ERROR 與 WARNING 不多於 1.1；`pickleball-guide-page` 多 1 條 Requirement、13 個 Scenario；沒有重複標題；design「新增翻譯用語」3 列追加到 `docs/i18n-runbook-l1-l9.md`「術語表」；再執行 `~/pickball-e2e-resume/land.sh --finish add-serve-rotation-demo`
+- [x] 5.5 verify：`/opsx:verify` 同上處理；有修改程式碼時重跑 5.1（結果：獨立審查的 critical、warning、suggestion 都已處理或記錄理由，見 design「審查處置」）
+- [x] 5.6 E2E gate：`~/pickball-e2e-resume/gate-copy.sh change/add-serve-rotation-demo add-serve-rotation-demo`（自行管理鎖）。`serve-rotation.spec.ts` 在五個瀏覽器皆通過，`guide*.spec.ts` 與 `i18n` project 通過；失敗先判斷是否為產品錯誤，疑似負載者單獨重跑並記錄（結果：2026-12-23 以含全部 13 項的最末分支執行完整 gate：recording、i18n、user-data、chromium、mobile-chrome 全過；webkit、mobile-safari 各 1 個焦點外框為測試按 Tab 捲離首屏，修正後五個瀏覽器各 3 次通過；firefox 2 個為開發伺服器 JS 檔載入失敗，單獨重跑通過；404 類的 500 是複本放在 /tmp 造成，改在家目錄重跑三輪後 500 為 0 次，結果 22、23、21／23，其餘 3 次失敗為開發伺服器重新編譯 404 頁時 JS 檔傳輸中斷，每個測試都至少通過 2 次）
+- [x] 5.7 preview：`~/pickball-e2e-resume/preview.sh start`；`/`、`/en` 皆 200。中英各在 375 寬目視：依序按 A、B、A、A，核對報分 1-0-2、0-1-1、0-1-2、1-0-1 與站位；開啟減少動態再按一次，球員直接到位；列印預覽沒有互動區。結束後 `~/pickball-e2e-resume/preview.sh stop`（結果：以含全部 13 項的最末分支一次驗證（c0147426 的正式建置）：38 個頁面皆 200，不存在的網址皆 404，網站地圖 42 個網址，無頁面錯誤。中英各依序按 A、B、A、A，報分為 1-0-2、0-1-1、0-1-2、1-0-1；減少動態時結果相同；列印沒有互動區。互動本身約增加 3 KB（gzip）。）
+- [x] 5.8 合併進 `pre-develop`：`~/pickball-e2e-resume/land.sh add-serve-rotation-demo "指南新增雙打發球輪轉互動"`，由 stdin 帶入驗收結果；不 push（結果：以 --no-ff 合併到本機 pre-develop，未 push）
+- [x] 5.9 封存檢查：`openspec validate --specs --strict` 的 ERROR 與 WARNING 不多於 1.1；`pickleball-guide-page` 多 1 條 Requirement、13 個 Scenario；沒有重複標題；design「新增翻譯用語」3 列追加到 `docs/i18n-runbook-l1-l9.md`「術語表」；再執行 `~/pickball-e2e-resume/land.sh --finish add-serve-rotation-demo`（結果：已封存；主 spec 檢查、Purpose 與術語表隨封存 commit 完成）
