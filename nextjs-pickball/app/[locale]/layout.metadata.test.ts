@@ -13,6 +13,7 @@ vi.mock("../site-document", () => ({
 }));
 
 import { generateMetadata } from "./layout";
+import { generateMetadata as generateHomeMetadata } from "./page";
 import { generateMetadata as generateLoginMetadata } from "./login/page";
 import { generateMetadata as generateScoreboardMetadata } from "./scoreboard/page";
 import { generateMetadata as generateTourMetadata } from "./tour/page";
@@ -29,6 +30,7 @@ import { generateMetadata as generateLiveBoardMetadata } from "./live/page";
 type PageGenerateMetadata = (props: { params: Promise<{ locale: Locale }> }) => Promise<Metadata>;
 
 const PAGE_GENERATORS: ReadonlyArray<readonly [string, PageGenerateMetadata]> = [
+	["home", generateHomeMetadata],
 	["login", generateLoginMetadata],
 	["scoreboard", generateScoreboardMetadata],
 	["tour", generateTourMetadata],

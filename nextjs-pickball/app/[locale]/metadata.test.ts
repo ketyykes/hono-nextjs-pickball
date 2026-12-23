@@ -182,12 +182,12 @@ describe("各頁 generateMetadata", () => {
 		for (const pageCase of MATCHMAKER_PAGE_CASES) {
 			const zhMetadata = await pageCase.generate(paramsFor("zh-TW"));
 			expect(zhMetadata.title, pageCase.name).toBe(pageCase.zhTitle);
-			expect(Object.keys(zhMetadata).sort(), pageCase.name).toEqual(["description", "title"]);
+			expect(Object.keys(zhMetadata).sort(), pageCase.name).toEqual(["alternates", "description", "title"]);
 
 			const enMetadata = await pageCase.generate(paramsFor("en"));
 			expect(enMetadata.title, pageCase.name).toBe(pageCase.enTitle);
 			expect(String(enMetadata.title), pageCase.name).not.toMatch(CJK_PATTERN);
-			expect(Object.keys(enMetadata).sort(), pageCase.name).toEqual(["description", "title"]);
+			expect(Object.keys(enMetadata).sort(), pageCase.name).toEqual(["alternates", "description", "title"]);
 		}
 	});
 

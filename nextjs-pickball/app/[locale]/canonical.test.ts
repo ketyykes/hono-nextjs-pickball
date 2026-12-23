@@ -1,0 +1,134 @@
+import { readdirSync } from "node:fs";
+import { join, sep } from "node:path";
+import type { Metadata } from "next";
+import { describe, it, expect, vi } from "vitest";
+
+import type { Locale } from "@/i18n/routing";
+import { PUBLIC_PATHS, type PublicPath } from "@/i18n/seo";
+
+// 隔離字型與 CSS，只測 generateMetadata
+vi.mock("../site-document", () => ({
+	SiteDocument: () => null,
+}));
+
+import { generateMetadata as generateLayoutMetadata } from "./layout";
+import { generateMetadata as generateHomeMetadata } from "./page";
+import { generateMetadata as generateTourMetadata } from "./tour/page";
+import { generateMetadata as generateScoreboardMetadata } from "./scoreboard/page";
+import { generateMetadata as generateQuizMetadata } from "./quiz/page";
+import { generateMetadata as generateMatchmakerMetadata } from "./matchmaker/layout";
+import { generateMetadata as generateMatchmakerPlayersMetadata } from "./matchmaker/players/layout";
+import { generateMetadata as generateMatchmakerHistoryMetadata } from "./matchmaker/history/page";
+import { generateMetadata as generateMatchmakerStatsMetadata } from "./matchmaker/stats/layout";
+import { generateMetadata as generateMatchmakerDataMetadata } from "./matchmaker/data/page";
+import { generateMetadata as generateLoginMetadata } from "./login/page";
+import { generateMetadata as generateHealthMetadata } from "./health/page";
+import { generateMetadata as generateLiveBoardMetadata } from "./live/page";
+import { generateMetadata as generateNotFoundMetadata } from "./not-found";
+
+type GenerateMetadata = (props: { params: Promise<{ locale: Locale }> }) => Promise<Metadata>;
+
+interface PublicCase {
+	generate: GenerateMetadata;
+	zh: string;
+	en: string;
+}
+
+// 期望網址寫死完整字串：以 SITE_ORIGIN 或 canonicalFor 組合的話，來源寫錯時測試也會跟著錯
+const PUBLIC_CASES: Record<PublicPath, PublicCase> = {
+	"/": {
+		generate: generateHomeMetadata,
+		zh: "https://nextjs-pickball.wedsatcoming.workers.dev/",
+		en: "https://nextjs-pickball.wedsatcoming.workers.dev/en",
+	},
+	"/tour": {
+		generate: generateTourMetadata,
+		zh: "https://nextjs-pickball.wedsatcoming.workers.dev/tour",
+		en: "https://nextjs-pickball.wedsatcoming.workers.dev/en/tour",
+	},
+	"/scoreboard": {
+		generate: generateScoreboardMetadata,
+		zh: "https://nextjs-pickball.wedsatcoming.workers.dev/scoreboard",
+		en: "https://nextjs-pickball.wedsatcoming.workers.dev/en/scoreboard",
+	},
+	"/quiz": {
+		generate: generateQuizMetadata,
+		zh: "https://nextjs-pickball.wedsatcoming.workers.dev/quiz",
+		en: "https://nextjs-pickball.wedsatcoming.workers.dev/en/quiz",
+	},
+	"/matchmaker": {
+		generate: generateMatchmakerMetadata,
+		zh: "https://nextjs-pickball.wedsatcoming.workers.dev/matchmaker",
+		en: "https://nextjs-pickball.wedsatcoming.workers.dev/en/matchmaker",
+	},
+	"/matchmaker/players": {
+		generate: generateMatchmakerPlayersMetadata,
+		zh: "https://nextjs-pickball.wedsatcoming.workers.dev/matchmaker/players",
+		en: "https://nextjs-pickball.wedsatcoming.workers.dev/en/matchmaker/players",
+	},
+	"/matchmaker/history": {
+		generate: generateMatchmakerHistoryMetadata,
+		zh: "https://nextjs-pickball.wedsatcoming.workers.dev/matchmaker/history",
+		en: "https://nextjs-pickball.wedsatcoming.workers.dev/en/matchmaker/history",
+	},
+	"/matchmaker/stats": {
+		generate: generateMatchmakerStatsMetadata,
+		zh: "https://nextjs-pickball.wedsatcoming.workers.dev/matchmaker/stats",
+		en: "https://nextjs-pickball.wedsatcoming.workers.dev/en/matchmaker/stats",
+	},
+	"/matchmaker/data": {
+		generate: generateMatchmakerDataMetadata,
+		zh: "https://nextjs-pickball.wedsatcoming.workers.dev/matchmaker/data",
+		en: "https://nextjs-pickball.wedsatcoming.workers.dev/en/matchmaker/data",
+	},
+};
+
+const WITHOUT_CANONICAL: ReadonlyArray<readonly [string, GenerateMetadata]> = [
+	["layout", generateLayoutMetadata],
+	["login", generateLoginMetadata],
+	["health", generateHealthMetadata],
+	["live", generateLiveBoardMetadata],
+	["not-found", generateNotFoundMetadata],
+];
+
+// 不索引的頁面；新增頁面時要歸入這裡或 PUBLIC_PATHS
+const NOINDEX_PATHS = ["/health", "/live", "/login"];
+
+function paramsFor(locale: Locale) {
+	return { params: Promise.resolve({ locale }) };
+}
+
+describe("主要網址", () => {
+	it("公開頁的主要網址指向同語系的正式網址", async () => {
+		expect(Object.keys(PUBLIC_CASES).sort()).toEqual([...PUBLIC_PATHS].sort());
+
+		for (const [path, { generate, zh, en }] of Object.entries(PUBLIC_CASES)) {
+			const zhMetadata = await generate(paramsFor("zh-TW"));
+			expect(zhMetadata.alternates, `${path} zh-TW`).toEqual({ canonical: zh });
+
+			const enMetadata = await generate(paramsFor("en"));
+			expect(enMetadata.alternates, `${path} en`).toEqual({ canonical: en });
+		}
+	});
+
+	// layout 一設主要網址，沒有自行宣告的頁面就會繼承到錯誤的網址
+	it("不公開的頁面、找不到頁面與 layout 不宣告主要網址", async () => {
+		for (const [name, generate] of WITHOUT_CANONICAL) {
+			for (const locale of ["zh-TW", "en"] as const) {
+				const metadata = await generate(paramsFor(locale));
+				expect("alternates" in metadata, `${name} ${locale}`).toBe(false);
+			}
+		}
+	});
+
+	it("每個頁面檔都列為公開頁或不索引的頁面", () => {
+		const routes = readdirSync(join(process.cwd(), "app/[locale]"), { recursive: true })
+			// Windows 以 \ 分隔，統一成 / 才能轉成路由
+			.map((file) => String(file).split(sep).join("/"))
+			.filter((file) => file === "page.tsx" || file.endsWith("/page.tsx"))
+			.map((file) => `/${file.slice(0, -"page.tsx".length)}`)
+			.map((route) => (route === "/" ? route : route.slice(0, -1)));
+
+		expect(routes.sort()).toEqual([...PUBLIC_PATHS, ...NOINDEX_PATHS].sort());
+	});
+});
