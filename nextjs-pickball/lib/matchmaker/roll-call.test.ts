@@ -201,6 +201,10 @@ describe("parseRollCall", () => {
 				"9. 時間7-9",
 				"10. Amy 3.5",
 				"11. 0912345678",
+				"12. Amy 2",
+				"13. 小強2（晚到）",
+				"14. 小美3 晚到",
+				"15. @Bob2",
 			].join("\n"),
 		);
 
@@ -210,9 +214,15 @@ describe("parseRollCall", () => {
 			["小華２", 0],
 			["Bob3", 1],
 			["Amy Chen2", 0],
+			["小強2", 0],
+			["小美3", 0],
+			["Bob2", 0],
 		]);
-		expect(result.ignored.map((item) => item.line)).toEqual([6, 7, 8, 9, 10, 11]);
+		expect(result.ignored.map((item) => item.line)).toEqual([6, 7, 8, 9, 10, 11, 12]);
 		expect(new Set(result.ignored.map((item) => item.reason.key))).toEqual(new Set(["rollCall.reasonNotName"]));
+
+		// 分解形式的 é 以組合符號結尾
+		expect(parseOk("1. Jose\u03012").names).toHaveLength(1);
 
 		const lines = parseOk("Amy2\n費用200");
 		expect(lines.mode).toBe("lines");

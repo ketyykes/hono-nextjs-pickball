@@ -160,8 +160,8 @@ const NOT_NAME_PATTERNS: readonly RegExp[] = [
 	/^[#＃]/u,
 ];
 const HAS_LETTER = /\p{L}/u;
-// 以數字區分同名者（小明2、Amy2）：只認緊接在字後、位於最後的一或兩位，時間、費用與電話才不會變成名字
-const TRAILING_NAME_NUMBER = new RegExp(`(\\p{L})${DIGIT}{1,2}$`, "u");
+// 以數字區分同名者（小明2、Amy2）：只認緊接在字後、位於最後的一或兩位，多數時間、費用與電話才不會變成名字
+const TRAILING_NAME_NUMBER = new RegExp(`([\\p{L}\\p{M}])${DIGIT}{1,2}$`, "u");
 
 function looksLikeName(name: string): boolean {
 	const withoutNumber = name.replace(TRAILING_NAME_NUMBER, "$1");
