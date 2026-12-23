@@ -14,7 +14,10 @@ function press(): string {
 }
 
 describe("速查表的列印按鈕", () => {
-	afterEach(cleanup);
+	afterEach(() => {
+		cleanup();
+		vi.unstubAllGlobals();
+	});
 
 	it("按下後呼叫列印，成功時沒有提示", () => {
 		const printer = vi.fn();
@@ -22,6 +25,15 @@ describe("速查表的列印按鈕", () => {
 
 		expect(press()).toBe("");
 		expect(printer).toHaveBeenCalledOnce();
+	});
+
+	it("沒有指定列印函式時使用瀏覽器的列印", () => {
+		const browserPrint = vi.fn();
+		vi.stubGlobal("print", browserPrint);
+		render(<PrintButton label="列印" blockedMessage={BLOCKED_MESSAGE} />);
+
+		expect(press()).toBe("");
+		expect(browserPrint).toHaveBeenCalledOnce();
 	});
 
 	it("無法列印時提示改用瀏覽器選單，之後成功則清除", () => {

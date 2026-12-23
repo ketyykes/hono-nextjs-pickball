@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, render, screen, within } from "@testing-library/react";
+import { getGuideData } from "@/data/guide/guide-data";
 import { tocItems } from "@/data/guide/tocItems";
 import { qrMatrix } from "@/lib/live-board/qr";
 import en from "@/messages/en.json";
@@ -25,6 +26,19 @@ const LOCALES = [
 	},
 ] as const;
 const ANCHORS = ["court", "serve", "scoring", "fouls", "kitchen", "fouls", "shots"];
+// 擊球術語以外六個區塊的條列，依序
+const ITEMS = [
+	["courtSize", "courtNet", "courtKitchen", "courtLines"],
+	["serveTarget", "serveFeet", "serveVolley", "serveDrop", "serveRotation", "serveSides"],
+	["scoringPoint", "scoringDoubles", "scoringSingles", "scoringRally"],
+	["bounceReturn", "bounceThird", "bounceAfter"],
+	["kitchenEnter", "kitchenReach", "kitchenVolley", "kitchenMomentum", "kitchenExit"],
+	["faultsOut", "faultsTouch", "faultsCall", "faultsResult"],
+] as const;
+
+function textsOf(root: ParentNode, selector: string): (string | null)[] {
+	return Array.from(root.querySelectorAll(selector), (element) => element.textContent);
+}
 
 async function renderPage(locale: "zh-TW" | "en") {
 	setTestLocale(locale);
@@ -54,8 +68,21 @@ describe("規則速查表頁", () => {
 			expect(links.map((link) => link.getAttribute("href")), locale).toEqual(ANCHORS.map((anchor) => `/#${anchor}`));
 			for (const [index, link] of links.entries()) {
 				expect(link.textContent, locale).toBe(text.more.replace("{topic}", sections[index]));
+				expect(link.closest('[data-print="hide"]'), locale).not.toBeNull();
 			}
-			expect(container.querySelectorAll("dt"), locale).toHaveLength(10);
+
+			// 七個區塊都在列印時排成兩欄的容器內
+			const blocks = Array.from(container.querySelectorAll('[data-print="cheatsheet"] [data-print="cheatsheet-columns"] > section'));
+			expect(blocks, locale).toHaveLength(7);
+			expect(blocks.slice(0, 6).map((block) => textsOf(block, "li")), locale).toEqual(
+				ITEMS.map((keys) => keys.map((key) => text[key])),
+			);
+			const { shotTerms } = getGuideData(locale);
+			expect(shotTerms, locale).toHaveLength(10);
+			expect(textsOf(blocks[6], "dt"), locale).toEqual(
+				shotTerms.map((term) => ("chinese" in term ? `${term.english} ${term.chinese}` : term.english)),
+			);
+			expect(textsOf(blocks[6], "dd"), locale).toEqual(shotTerms.map(({ description }) => description));
 			expect(main.getByRole("button", { name: text.print })).not.toBeNull();
 			cleanup();
 		}
@@ -80,13 +107,13 @@ describe("規則速查表頁", () => {
 		}
 	});
 
-	it("紙本頁尾有本頁的正式站網址與 QR code", async () => {
+	it("紙本頁首有本頁的正式站網址與 QR code", async () => {
 		for (const { locale, text, url } of LOCALES) {
 			const { container } = await renderPage(locale);
 
-			const footer = container.querySelector<HTMLElement>('[data-print="cheatsheet-footer"]')!;
-			expect(footer.textContent, locale).toBe(url);
-			const qrCode = within(footer).getByRole("img", { name: text.qrLabel });
+			const sources = Array.from(container.querySelectorAll<HTMLElement>('[data-print="cheatsheet-source"]'));
+			expect(sources.map((element) => element.textContent), locale).toEqual([url, ""]);
+			const qrCode = within(sources[1]).getByRole("img", { name: text.qrLabel });
 			const drawn = Array.from(
 				(qrCode.querySelector("path")?.getAttribute("d") ?? "").matchAll(/M(\d+) (\d+)h1v1h-1z/g),
 				([, x, y]) => `${x},${y}`,
