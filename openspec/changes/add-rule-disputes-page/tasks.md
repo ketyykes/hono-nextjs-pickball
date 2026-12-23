@@ -18,7 +18,7 @@ Depends on: §1
 ## 3. E2E 與文件
 Depends on: §2
 
-- [ ] 3.1 E2E：新增 `tests/e2e/i18n/rulings.spec.ts`（1 個 test），`no-cjk.spec.ts` 加一個路由。驗收：以 `one.sh` 單獨執行通過，速查表的列印 E2E 仍為一頁
+- [x] 3.1 E2E：新增 `tests/e2e/i18n/rulings.spec.ts`（1 個 test），`no-cjk.spec.ts` 加一個路由。驗收：以 `one.sh` 單獨執行通過，速查表的列印 E2E 仍為一頁（結果：單獨執行 25 passed（含速查表列印仍為一頁、no-cjk））
 - [x] 3.2 文件：前端 `CLAUDE.md` 的路由清單加一條（結果：已加）
 
 ## 4. 審查（coordinator）
