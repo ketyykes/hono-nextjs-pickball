@@ -44,7 +44,7 @@ pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball test -
 
 ## Verification
 
-- **Baseline tests**: 前端 365 檔／2019 it（由前一 change 起點 363／2010 加上它新增的 2 檔、9 個 it 推算，全套執行於 7.1）、`--list` 1366 tests／81 檔（實測）；lint 0 errors／2 warnings；`validate --specs --strict` 0 ERROR／147 WARNING
+- **Baseline tests**: 前端 365 檔／2021 it（由前一 change 起點 363／2012 加上它新增的 2 檔、9 個 it 推算，全套執行於 7.1）、`--list` 1366 tests／81 檔（實測）；lint 0 errors／2 warnings；`validate --specs --strict` 0 ERROR／147 WARNING
 - **Initial commit hash**: `3656474c`（`change/fix-guide-print-styles`）
 - **Worktree path** (absolute): `/Users/m2_24gb/Desktop/project/nextjs-pickball`（主 repo，非 linked worktree）
 - **完成後預期**（相對 1.1）：前端單元測試 ＋5 檔／＋18 it；E2E `--list` ＋2 檔／＋5；後端與核心套件數量不變；lint 與 spec 警告不增加
