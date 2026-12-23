@@ -41,9 +41,12 @@ Depends on: §2
 ## 4. 首屏、標題與指南小字（B 組）
 Depends on: §3
 
-- [ ] 4.1 RED（真紅燈）：`app/globals.appearance.test.ts` 加 2 個 it：「h1 到 h3 的標題平衡斷行」「向下箭頭的動畫只移動垂直位置」；`components/guide/Hero.test.tsx` 加 2 個 it：「寬度小於 375px 時不顯示浮球」「首屏內容下方保留向下箭頭的空間」；新增 `components/guide/shared/label-contrast.test.tsx` 1 個 it：「橘色小字標籤對底色至少 4.5:1，色邊維持原色」。**預期 5 failed**，既有的 it 全部 passed
-- [ ] 4.2 GREEN：依 design D6、D7 修改。驗收：4.1 全綠；`components/guide` 目錄、`app/[locale]/page` 開頭（中文快照不得用 `-u`）、`app/globals` 開頭的測試不改即綠；共同驗收
-- [ ] 4.3 REFACTOR：沒有壞味道就註記 skipped
+- [x] 4.1 RED（真紅燈）：`app/globals.appearance.test.ts` 加 2 個 it：「h1 到 h3 的標題平衡斷行」「向下箭頭的動畫只移動垂直位置」；`components/guide/Hero.test.tsx` 加 2 個 it：「寬度小於 375px 時不顯示浮球」「首屏內容下方保留向下箭頭的空間」；新增 `components/guide/shared/label-contrast.test.tsx` 1 個 it：「橘色小字標籤對底色至少 4.5:1，色邊維持原色」。**預期 5 failed**，既有的 it 全部 passed
+  - 結果：三檔合計 5 failed／9 passed，與預期相同。原因：沒有 `h1, h2, h3` 規則；`bounceDown` 含 `translateX(-50%)`；偏移層沒有 `pb-20`；浮球沒有 `max-[375px]:hidden`；段落標籤 2.89:1
+- [x] 4.2 GREEN：依 design D6、D7 修改。驗收：4.1 全綠；`components/guide` 目錄、`app/[locale]/page` 開頭（中文快照不得用 `-u`）、`app/globals` 開頭的測試不改即綠；共同驗收
+  - 結果：4.1 全綠；`components/guide`、`app/[locale]/page`、`app/globals`、`app/emojiFree` 開頭共 22 檔 65 passed，中文快照沒有更新；tsc exit 0、ESLint 0 errors
+- [x] 4.3 REFACTOR：沒有壞味道就註記 skipped
+  - 結果：skipped，沒有壞味道
 
 ## 5. 計分板（B 組）
 Depends on: §4
