@@ -1,7 +1,8 @@
 // components/matchmaker/PlayerList.tsx
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import type { RefObject } from "react";
 import { useTranslations } from "next-intl";
 import {
 	AlertDialog,
@@ -14,13 +15,16 @@ import {
 	AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { PlayerCard } from "@/components/matchmaker/PlayerCard";
+import { returnFocusOnClose } from "@/lib/dialogFocus";
 import type { Player } from "@pickball/core/matchmaker/types";
 
 interface PlayerListProps {
 	players: Player[];
-	onEdit: (player: Player) => void;
+	onEdit: (player: Player, opener: HTMLElement) => void;
 	onRemove: (id: string) => void;
 	onToggleActive: (id: string) => void;
+	/** 確認刪除後該列的按鈕已消失，焦點改移到這個元素。 */
+	fallbackFocusRef?: RefObject<HTMLElement | null>;
 }
 
 // 列表容器：組合 PlayerCard，並在此層集中管理「刪除確認」的本地 UI 狀態
@@ -28,9 +32,22 @@ interface PlayerListProps {
 // 故點擊卡片上的刪除鈕不會直接呼叫 onRemove，而是先開這裡的 AlertDialog。
 // 編輯則不在此層開 Dialog——交由父層（app/matchmaker/players/page.tsx）統一管理
 // 單一個編輯 Dialog，避免每筆卡片各自持有一份重複的編輯狀態與表單元件。
-export function PlayerList({ players, onEdit, onRemove, onToggleActive }: PlayerListProps) {
+export function PlayerList({
+	players,
+	onEdit,
+	onRemove,
+	onToggleActive,
+	fallbackFocusRef,
+}: PlayerListProps) {
 	const t = useTranslations("players.list");
 	const [pendingDelete, setPendingDelete] = useState<Player | null>(null);
+	// 開啟刪除確認的按鈕，關閉後把焦點還給它；每次開啟都會覆寫，不需要清除
+	const deleteOpenerRef = useRef<HTMLElement | null>(null);
+
+	function requestDelete(player: Player, opener: HTMLElement) {
+		deleteOpenerRef.current = opener;
+		setPendingDelete(player);
+	}
 
 	return (
 		<>
@@ -39,9 +56,9 @@ export function PlayerList({ players, onEdit, onRemove, onToggleActive }: Player
 					<PlayerCard
 						key={player.id}
 						player={player}
-						onEdit={() => onEdit(player)}
+						onEdit={(opener) => onEdit(player, opener)}
 						onToggleActive={() => onToggleActive(player.id)}
-						onDeleteRequest={() => setPendingDelete(player)}
+						onDeleteRequest={(opener) => requestDelete(player, opener)}
 					/>
 				))}
 			</div>
@@ -52,7 +69,11 @@ export function PlayerList({ players, onEdit, onRemove, onToggleActive }: Player
 					if (!open) setPendingDelete(null);
 				}}
 			>
-				<AlertDialogContent>
+				<AlertDialogContent
+					onCloseAutoFocus={(event) =>
+						returnFocusOnClose(event, deleteOpenerRef.current, fallbackFocusRef?.current ?? null)
+					}
+				>
 					<AlertDialogHeader>
 						<AlertDialogTitle>{t("deleteTitle")}</AlertDialogTitle>
 						<AlertDialogDescription>

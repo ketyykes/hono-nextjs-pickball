@@ -30,8 +30,8 @@ Depends on: §2
 - [x] 3.1 RED：新增兩個測試檔。**預期 `lib/dialogFocus.test.ts` 整檔載入失敗（0 個 it 執行）、`page.focus.test.tsx` 5 failed**，後者原因都是 `document.activeElement` 為 `body`（結果：dialogFocus.test.ts 因 ./dialogFocus 不存在而整檔載入失敗、0 個 it 執行；page.focus.test.tsx 5 failed，document.activeElement 皆為 body；tsc 只有這個缺模組的 TS2307）
   - `lib/dialogFocus.test.ts`，3 個 it：「開啟的按鈕還在時焦點回到它且不捲動頁面」「開啟的按鈕已移除時焦點移到替代元素」「沒有可還原的元素時只取消預設行為」
   - `app/[locale]/matchmaker/players/page.focus.test.tsx`，5 個 it：「取消新增參賽者後焦點回到頁首的新增按鈕」「由空名單入口取消時焦點回到入口，新增成功後移到名單標題」「編輯參賽者後焦點回到該列的編輯按鈕」「取消刪除後焦點回到刪除按鈕，確認刪除後移到名單標題」「點擊未讓按鈕取得焦點時仍能還原」
-- [ ] 3.2 GREEN：依 design D4 新增 `lib/dialogFocus.ts`，修改 `EmptyRoster.tsx`、`PlayerCard.tsx`、`PlayerList.tsx`、`players/page.tsx`。驗收：8 passed；`components/matchmaker`、`app/[locale]/matchmaker` 全綠且既有測試不改；tsc exit 0；ESLint 0 errors、0 warnings
-- [ ] 3.3 REFACTOR：檢查 `players/page.tsx`、`PlayerList.tsx` 檔頭註解與實作一致
+- [x] 3.2 GREEN：依 design D4 新增 `lib/dialogFocus.ts`，修改 `EmptyRoster.tsx`、`PlayerCard.tsx`、`PlayerList.tsx`、`players/page.tsx`。驗收：8 passed；`components/matchmaker`、`app/[locale]/matchmaker` 全綠且既有測試不改；tsc exit 0；ESLint 0 errors、0 warnings（結果：8 passed；components/matchmaker 與 app/[locale]/matchmaker 共 59 檔 306 個 it 全綠，既有測試未改；tsc exit 0；ESLint 0 errors／0 warnings）
+- [x] 3.3 REFACTOR：檢查 `players/page.tsx`、`PlayerList.tsx` 檔頭註解與實作一致（結果：兩檔檔頭註解仍與實作一致，不需改；沒有壞味道，skipped）
 
 ## 4. 重置確認的焦點還原（A 組）
 Depends on: §3
