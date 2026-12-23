@@ -10,11 +10,11 @@
 
 ## Setup commands
 
-由 coordinator 執行。前面五個 change 都合併封存、工作樹乾淨後才開始（提案當下工作樹正被 E2E 使用，且有未 commit 的 Playwright 升級）：
+由 coordinator 執行，工作樹乾淨後才開始。原訂等前面五個 change 都合併封存後由 `pre-develop` 開分支；實際開工時尚未全部合併，改為疊在前一個 change 的分支上：
 
 ```bash
 git -C /Users/m2_24gb/Desktop/project/nextjs-pickball status --porcelain
-git -C /Users/m2_24gb/Desktop/project/nextjs-pickball switch -c change/add-daily-quiz-challenge pre-develop
+git -C /Users/m2_24gb/Desktop/project/nextjs-pickball switch -c change/add-daily-quiz-challenge change/add-share-preview-and-search-metadata
 pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball install
 /tmp/heavy-lock.sh acquire nextjspickball "add-daily-quiz-challenge baseline"
 python3 /Users/m2_24gb/Desktop/project/mini4wd/app/scripts/heavy.py --label nextjspickball -- pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball test --run
@@ -41,10 +41,10 @@ pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball exec o
 
 ## Verification
 
-- **Baseline tests**: 前端 319 檔／1840（前置 change 的預定新增數累加，由其驗收核對）、後端 34／271、核心 17／53；lint 0 errors／2 warnings；`--list` 1264 tests／68 files；`validate --specs --strict` 0 ERROR／147 WARNING
+- **Baseline tests**: 前端 319 檔（`089e8b3b` 的檔數，已核對）／1840（前置 change 的預定新增數累加，屬推算值；全套單元測試未在起點實跑）、後端 34／271、核心 17／53；lint 0 errors／2 warnings；`--list` 1264 tests／68 files；`validate --specs --strict` 0 ERROR／147 WARNING
 - **Initial commit hash**: `089e8b3b`
 - **Worktree path** (absolute): `/Users/m2_24gb/Desktop/project/nextjs-pickball`（主 repo，非 linked worktree）
-- **完成後預期**（相對 1.1）：前端單元測試 ＋8 檔／＋26 it；`--list` ＋2 檔／＋7；lint 與 spec 警告不增加
+- **完成後預期**（相對 1.1）：前端單元測試 ＋8 檔／＋27 it（單獨執行新增的 8 檔為 27 passed）；全套總數以前置 change 驗收後的實測值為基準；`--list` ＋2 檔／＋7；lint 與 spec 警告不增加
 
 ## Teardown
 

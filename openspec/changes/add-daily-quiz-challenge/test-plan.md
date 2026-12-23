@@ -62,6 +62,7 @@
 | 選完第 5 題即保存當天結果，結果頁不提供重新作答 | 選完第 5 題即保存 | 選完第 5 題、按「看結果」之前讀 `quiz:daily:v1`；結果頁的分數、錯題回顧筆數、缺少的兩顆按鈕、練習連結的 `href` | 真紅燈（golden path）：模組不存在 | integration |
 | 當天已完成時直接顯示成績與錯題回顧，不再出題 | 當天已完成時直接顯示成績 | 預先寫入紀錄；`queryByRole("progressbar")` 為 `null`；分數 4；回顧含所選答案與正解文字 | 真紅燈：確認由索引重算 | integration |
 | 作答中跨過午夜仍記為開始時的那一天 | 作答中跨過午夜 | 第 5 題前把時間調到隔天 → `last.number` 為 16 | 真紅燈 | integration |
+| 跨過午夜後結果頁不宣稱今天已完成，重新載入即為新題目 | 跨過午夜後的換題說明 | 23:58 載入、00:01 答完並看結果 → 換題說明等於寫死的完整文案（`#16`）、畫面沒有「今天」；重新渲染 → `#17` 第 1 題與連續 1 天 | 真紅燈（審查第 1 輪補）：結果頁宣稱今天已完成 | integration |
 | E2E：完成每日挑戰後重新整理仍顯示當天成績，隔天為新題目並累積連續天數（`nextjs-pickball/tests/e2e/specs/daily-quiz.spec.ts`） | E2E 完成、重新整理與隔天 | 見下方「E2E 內容」 | E2E 驗收 | e2e |
 
 ### Requirement: 紀錄與連續天數只存在這台裝置
@@ -88,16 +89,16 @@
 
 | Test name | Scenario | Assertion | Why first | Tier |
 |-----------|----------|-----------|-----------|------|
-| 支援系統分享時送出編號、分數、連續天數、方格與網址 | 系統分享 | `share` 收到的 `text`、`url` 等於寫死的期望值；剪貼簿未呼叫；畫面有相同內容 | 真紅燈（golden path） | integration |
+| 支援系統分享時送出編號、分數、連續天數、方格與網址 | 系統分享 | `share` 收到的 `text`、`url` 等於寫死的期望值；剪貼簿未呼叫；畫面有相同內容；進行中按鈕為 `aria-disabled="true"` 而非 `disabled`，再按一次不重複呼叫，結束後恢復 | 真紅燈（golden path）；按鈕狀態於審查第 1 輪修改，亦為真紅燈 | integration |
 | 不支援系統分享時複製成績並提示已複製 | 不支援系統分享時複製 | `writeText` 收到「文字換行網址」；`role="status"` 為 `shareCopied` | 真紅燈 | integration |
 | 取消分享時不提示，無法複製時提示手動複製 | 取消與失敗 | `AbortError` → 狀態區為空、按鈕恢復可按、未寫入剪貼簿；寫入失敗 → `shareFailed` 且內容仍在 | 真紅燈 | integration |
-| 英文語系下成績與分享內容為英文且單複數正確 | 英文語系的成績 | 分享文字、網址、`streakSummary` 寫死比對；`container.textContent` 不命中 `CJK_PATTERN` | 真紅燈 | integration |
+| 英文語系下成績與分享內容為英文且單複數正確 | 英文語系的成績 | 分享文字、網址、`streakSummary` 與換題說明寫死比對；`container.textContent` 不命中 `CJK_PATTERN` | 真紅燈 | integration |
 
 ## quiz
 
 | Test name | Scenario | Assertion | Why first | Tier |
 |-----------|----------|-----------|-----------|------|
-| 測驗頁在標題說明之後提供前往每日挑戰的連結（`nextjs-pickball/app/[locale]/quiz/daily-entry.test.tsx`） | 測驗頁的每日挑戰連結 | 兩語系各渲染一次；`main` 內 `href` 為 `/quiz/daily` 的連結恰一個、名稱為該語系文案、以 `compareDocumentPosition` 確認在 `h1` 之後 | 真紅燈：找不到連結 | unit |
+| 測驗頁在標題說明之後提供前往每日挑戰的連結（`nextjs-pickball/app/[locale]/quiz/daily-entry.test.tsx`） | 測驗頁的每日挑戰連結 | 兩語系各渲染一次；`main` 內 `href` 為 `/quiz/daily` 的連結恰一個、名稱為該語系文案、以 `compareDocumentPosition` 確認順序為 `h1`、`intro`、連結、測驗內容的替身 | 真紅燈：找不到連結；`intro` 與測驗內容兩個位置為審查第 1 輪補的 regression guard | unit |
 | 提供出題函式時以其題組出題，重新開始時再次使用（`nextjs-pickball/hooks/useQuiz.custom-questions.test.ts`） | 由呼叫端提供出題函式 | 題組、`bank` 參數、`phase`、`choices`、`restart()` | 真紅燈：第二個參數被忽略；RED commit 有 TS2554 | unit |
 
 洗牌函式搬移是重構，由既有 `hooks/useQuiz*.test.ts` 守住，不另加測試。
@@ -106,6 +107,8 @@
 
 | Test name | Scenario | Assertion | Why first | Tier |
 |-----------|----------|-----------|-----------|------|
+| 閱讀驗收（tasks 7A.4） | 登記的範圍 | `quiz` 範圍由 `quiz/page.tsx` 與 `quiz/daily/page.tsx` 傳入；八個範圍與成員不變 | 主 spec 既有的閱讀驗收 | integration |
+| client 元件只收到所需的 namespace 的其他測試（不改） | 該 Requirement 的其他 Scenario | 不變 | regression guard | unit／e2e |
 | 英文版 /en/quiz/daily 的可見文字與可及名稱不含中日韓字元（`nextjs-pickball/tests/e2e/i18n/no-cjk.spec.ts`，`ROUTES` 加一筆） | 英文版每個路由不含中日韓字元 | 等待「Question 1 of 5」可見後掃描 | E2E 驗收 | e2e |
 | 公開頁的主要網址指向同語系的正式網址（`nextjs-pickball/app/[locale]/canonical.test.ts`） | 主 spec 既有 Scenario，套用到新頁面 | `PUBLIC_CASES` 加 `/quiz/daily` | 真紅燈：匯入的頁面不存在，整檔載入失敗 | unit |
 | 不公開的頁面、找不到頁面與 layout 不宣告主要網址（同檔，不改） | 主 spec 既有 Scenario | 不變 | regression guard（隨整檔載入失敗，頁面完成後轉綠） | unit |

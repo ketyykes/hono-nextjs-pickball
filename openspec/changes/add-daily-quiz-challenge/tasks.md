@@ -11,7 +11,7 @@
 
 ## 1. 起點確認（coordinator）
 
-- [x] 1.1 驗收（指令）：前面五個 change 都已合併進 `pre-develop` 並封存；確認分支為 `change/add-daily-quiz-challenge`、工作樹乾淨；依檔頭「重負載」跑前端全套單元測試與全套 lint，另跑 `pnpm -r exec tsc --noEmit`、`playwright test --list`、`openspec validate --specs --strict`；數字與起點 SHA 填入 environment.md「Verification」（結果：見 environment.md；疊在前一個 change 之上）
+- [x] 1.1 驗收（指令）：前面五個 change 都已合併進 `pre-develop` 並封存；確認分支為 `change/add-daily-quiz-challenge`、工作樹乾淨；依檔頭「重負載」跑前端全套單元測試與全套 lint，另跑 `pnpm -r exec tsc --noEmit`、`playwright test --list`、`openspec validate --specs --strict`；數字與起點 SHA 填入 environment.md「Verification」（結果：兩處與原訂不同。① 前面的 change 尚未全部合併進 `pre-develop`，`self-host-fonts`、`add-next-step-and-live-share-entry`、`add-share-preview-and-search-metadata` 仍在各自分支，本分支疊在 `change/add-share-preview-and-search-metadata@089e8b3b` 之上。② 前端全套單元測試未在起點實跑，environment.md 的 1840 為推算值，檔數 319 已核對。其餘數字見 environment.md）
 - [x] 1.2 重新比對主 spec 現文與程式碼（結果：全部相符，不需補 MODIFIED；只有 `canonical.test.ts` 現有 4 個 it 而非 3 個，已更正 design 與 6.2 的數字。`i18n` 差異只有路由清單的「每日規則挑戰」；網站地圖的規格只在數量附註寫九頁、18 個網址；`seo.spec.ts` 不檢查 `<loc>` 數量；中英題庫皆 25 題）：
   - `i18n`「英文版各路由不含中日韓字元」與主 spec 現文逐字比對，差異只能是路由清單多出「每日規則挑戰」；不同時以主 spec 現文為底重寫
   - 確認 `i18n` 主 spec「公開頁宣告自己語系的主要網址」「提供網站地圖與 robots」沒有寫死頁數或逐一列舉公開頁（封存時的數量附註除外），加入 `/quiz/daily` 後仍成立；不成立時補 MODIFIED 再開工
@@ -66,12 +66,21 @@ Depends on: §6
 - [x] 7.2 E2E 驗收（合併前 gate）：新增 `tests/e2e/specs/daily-quiz.spec.ts`（「完成每日挑戰後重新整理仍顯示當天成績，隔天為新題目並累積連續天數」）與 `tests/e2e/i18n/daily-quiz.spec.ts`（「英文每日挑戰的作答與結果皆為英文且手機寬度不溢出」），內容依 test-plan「E2E 內容」；`no-cjk.spec.ts` 的 `ROUTES` 加一筆；`seo.spec.ts` 不改。不執行；驗收：`--list` 比 1.1 多 7 個 test、2 個檔；tsc exit 0；ESLint 0 errors（結果：只撰寫不執行；`--list` 由 1264 tests／68 files 增為 1271／70（＋7／＋2）；tsc、ESLint exit 0）
 - [x] 7.3 文件：依 design D8 修改 `CLAUDE.md`。commit `docs:`（結果：已在「目錄約定」的 `data/` 一條之後新增「每日挑戰」一條）
 
+## 7A. 第 1 輪審查意見
+Depends on: §7。各項理由見 design「審查處置」
+
+- [x] 7A.1 RED（真紅燈）：`DailyChallenge.test.tsx` 新增 it「跨過午夜後結果頁不宣稱今天已完成，重新載入即為新題目」；`DailyResultSummary.test.tsx` 的「英文語系下成績與分享內容為英文且單複數正確」加上英文換題說明，「支援系統分享時送出編號、分數、連續天數、方格與網址」改查 `aria-disabled` 且進行中再按不重複呼叫（結果：兩檔 3 failed／8 passed，原因為文案仍宣稱今天已完成、分享中按鈕為 `disabled`；tsc exit 0）
+- [x] 7A.2 GREEN：依 design D7 與文案表修改 `DailyResultSummary.tsx` 與兩個翻譯檔（結果：`components/quiz`、`lib/quiz`、`hooks/useQuiz*`、`messages`、`i18n`、`app/emojiFree.test.ts`、`app/[locale]/quiz` 共 56 檔 167 passed；單獨執行本 change 新增的 8 個檔為 27 passed；tsc、ESLint exit 0）
+- [x] 7A.3 regression guard：`daily-entry.test.tsx` 多斷言連結在說明之後、測驗內容之前（結果：加入即綠，1 passed）
+- [x] 7A.4 驗收（閱讀）：`i18n` delta 加入 MODIFIED「client 元件只收到所需的 namespace」；對照 `i18n/client-namespaces.ts` 與 `app/` 內的傳入處，八個範圍、成員與傳入位置皆與規格相符，`quiz` 由 `quiz/page.tsx` 與 `quiz/daily/page.tsx` 傳入
+- [x] 7A.5 文件：同步 delta spec、test-plan、proposal、overview、environment 與本檔；`openspec validate add-daily-quiz-challenge --strict` 通過
+
 ## 8. 驗收（coordinator）
-Depends on: §7
+Depends on: §7A
 
 - [ ] 8.1 驗收（指令）：`pnpm -r exec tsc --noEmit` exit 0；全套 lint（重負載）的 errors 與 warnings 不多於 1.1
-- [ ] 8.2 驗收（指令）：前端全套單元測試（重負載）全綠，比 1.1 多 8 個檔、26 個 it；後端與核心未改動，不重跑
-- [ ] 8.3 驗收（指令）：`git diff pre-develop --stat` 恰為 proposal Impact 的檔案與本 change 文件；修改的既有測試恰為 design 所列 5 檔；delta 新增的測試名稱以 `git grep -cF` 各在對應檔案恰一次
+- [ ] 8.2 驗收（指令）：前端全套單元測試（重負載）全綠；以前置 change 驗收後的實測值為基準多 8 個檔、27 個 it（不以 1.1 的推算值 1840 為準），沒有該實測值時，單獨執行新增的 8 個檔為 27 passed；後端與核心未改動，不重跑
+- [ ] 8.3 驗收（指令）：`git diff pre-develop...HEAD --stat`（前置 change 尚未合併時以 `change/add-share-preview-and-search-metadata` 代替 `pre-develop`）恰為 proposal Impact 的檔案與本 change 文件；修改的既有測試恰為 design 所列 5 檔；delta 新增的測試名稱以 `git grep -cF` 各在對應檔案恰一次
 - [ ] 8.4 驗收（指令）：確認 :3005／:8787 無 listener、清 `.next` 後 `pnpm --filter ./nextjs-pickball build`（重負載）exit 0，`/[locale]/quiz` 與 `/[locale]/quiz/daily` 皆為 ●，兩語系都預產
 - [ ] 8.5 驗收（指令）：`DO_NOT_TRACK=1 openspec validate add-daily-quiz-challenge --strict` 0 ERROR、0 WARNING
 - [ ] 8.6 Final Code Review 與 `/opsx:verify`：critical、warning、suggestion 全部處理或在 design 記錄不處理的理由

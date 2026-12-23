@@ -74,7 +74,7 @@ result       : score, streak, share text, wrong answers (no retry)
 │ [ Share result                         ] │
 │ Copied. Paste it into your group chat.   │  <- role=status
 │ [ Practice 10 random questions         ] │
-│ Come back tomorrow!                      │
+│ You've finished #42. New questions ...   │
 │                                          │
 │ [ Open scoreboard ]                      │  <- shared buttons
 │ [ Back to the guide   ]                  │

@@ -78,7 +78,7 @@
 
 ### Requirement: 選完最後一題即記錄當天結果
 
-每日挑戰 SHALL 在使用者選完第 5 題的當下保存結果，不等「看結果」。挑戰編號 MUST 在載入時決定，作答中跨過午夜仍記為該編號。當天已有紀錄時，載入後 SHALL 直接顯示分數、錯題回顧與分享區，SHALL NOT 出題。結果頁 SHALL NOT 顯示「再試一次」與「只重考錯題」，其餘按鈕與 `/quiz` 相同，另提供前往 `/quiz` 練習的連結；`quiz` 規格「測驗 UI 呈現」「結果頁的只重考錯題按鈕」對「再試一次」與「只重考錯題」的規定只適用於 `/quiz`。
+每日挑戰 SHALL 在使用者選完第 5 題的當下保存結果，不等「看結果」。挑戰編號 MUST 在載入時決定，作答中跨過午夜仍記為該編號。當天已有紀錄時，載入後 SHALL 直接顯示分數、錯題回顧與分享區，SHALL NOT 出題。結果頁 SHALL 以編號說明已完成的挑戰、換題時間與要重新整理，SHALL NOT 宣稱「今天」已完成；SHALL NOT 顯示「再試一次」與「只重考錯題」，其餘按鈕與 `/quiz` 相同，另提供前往 `/quiz` 練習的連結；`quiz` 規格「測驗 UI 呈現」「結果頁的只重考錯題按鈕」對「再試一次」與「只重考錯題」的規定只適用於 `/quiz`。
 
 #### Scenario: 選完第 5 題即保存
 
@@ -100,6 +100,13 @@
 - **WHEN** 時間到 2027-01-06 00:01 後選完第 5 題
 - **THEN** 保存的 `last.number` 為 16
 - **驗收**：`nextjs-pickball/components/quiz/DailyChallenge.test.tsx`，it 名稱「作答中跨過午夜仍記為開始時的那一天」
+
+#### Scenario: 跨過午夜後的換題說明
+
+- **GIVEN** 於台北時間 2027-01-05 23:58 載入（編號 16）
+- **WHEN** 於 2027-01-06 00:01 選完第 5 題並看結果；再重新載入
+- **THEN** 結果頁說明「#16 完成了。台北時間每天午夜換新題目，換題後重新整理頁面就能作答。」且沒有「今天」二字；重新載入後為編號 17 的第 1 題，顯示連續 1 天
+- **驗收**：`nextjs-pickball/components/quiz/DailyChallenge.test.tsx`，it 名稱「跨過午夜後結果頁不宣稱今天已完成，重新載入即為新題目」
 
 #### Scenario: E2E 完成、重新整理與隔天
 
@@ -175,13 +182,13 @@
 
 ### Requirement: 每日挑戰成績可分享且不洩漏題目
 
-結果頁 SHALL 顯示分享內容並提供「分享成績」按鈕。內容為挑戰編號、答對題數、連續天數、依題序以「■」（答對）與「□」（答錯）組成的方格，以及目前語系的 `/quiz/daily` 網址，SHALL NOT 含題目、選項或 emoji。裝置支援系統分享時 MUST 使用系統分享，否則或分享失敗時複製到剪貼簿；結果以 `role="status"` 告知，使用者取消分享時 SHALL NOT 顯示失敗。
+結果頁 SHALL 顯示分享內容並提供「分享成績」按鈕。內容為挑戰編號、答對題數、連續天數、依題序以「■」（答對）與「□」（答錯）組成的方格，以及目前語系的 `/quiz/daily` 網址，SHALL NOT 含題目、選項或 emoji。裝置支援系統分享時 MUST 使用系統分享，否則或分享失敗時複製到剪貼簿；結果以 `role="status"` 告知，使用者取消分享時 SHALL NOT 顯示失敗。分享進行中按鈕 MUST 以 `aria-disabled` 標示而不用 `disabled`（避免失去焦點），再按 SHALL NOT 重複分享。
 
 #### Scenario: 系統分享
 
 - **GIVEN** 編號 42、作答結果為對、對、錯、對、對、連續 7 天；瀏覽器支援系統分享
 - **WHEN** 按「分享成績」
-- **THEN** 系統分享被呼叫 1 次，文字為「匹克球每日挑戰 #42　4/5　連續 7 天」換行加「■■□■■」，網址為 `<origin>/quiz/daily`；剪貼簿未被寫入；畫面上的分享內容與兩者相同
+- **THEN** 系統分享被呼叫 1 次，文字為「匹克球每日挑戰 #42　4/5　連續 7 天」換行加「■■□■■」，網址為 `<origin>/quiz/daily`；剪貼簿未被寫入；畫面上的分享內容與兩者相同；分享結束前按鈕為 `aria-disabled="true"` 且沒有 `disabled`，再按一次不會重複呼叫，結束後恢復
 - **驗收**：`nextjs-pickball/components/quiz/DailyResultSummary.test.tsx`，it 名稱「支援系統分享時送出編號、分數、連續天數、方格與網址」
 
 #### Scenario: 不支援系統分享時複製
@@ -201,5 +208,5 @@
 
 - **GIVEN** 測試語系為 `en`，編號 42、答對 4 題、連續 1 天、最佳 7 天
 - **WHEN** 渲染成績並按分享
-- **THEN** 分享文字為「Pickleball Daily Challenge #42 4/5 · 1-day streak」換行加方格，網址以 `/en/quiz/daily` 結尾；連續天數說明為「Current streak: 1 day · Best: 7 days」；整個區塊的文字不命中 `CJK_PATTERN`
+- **THEN** 分享文字為「Pickleball Daily Challenge #42 4/5 · 1-day streak」換行加方格，網址以 `/en/quiz/daily` 結尾；連續天數說明為「Current streak: 1 day · Best: 7 days」；換題說明為「You've finished #42. New questions arrive every midnight, Taipei time. Reload the page after that to play.」；整個區塊的文字不命中 `CJK_PATTERN`
 - **驗收**：`nextjs-pickball/components/quiz/DailyResultSummary.test.tsx`，it 名稱「英文語系下成績與分享內容為英文且單複數正確」

@@ -31,7 +31,7 @@
 ### Modified Capabilities
 
 - `quiz`：ADDED「測驗頁提供前往每日挑戰的入口」「`useQuiz` 可由呼叫端提供出題函式」。既有的抽題與洗牌規定不變。
-- `i18n`：MODIFIED「英文版各路由不含中日韓字元」（路由清單加入每日挑戰）。主要網址與網站地圖的規定由 `add-share-preview-and-search-metadata` 新增，內容不隨頁數改變，所以不修改；每日挑戰列入公開頁由 `daily-quiz` 規範，網站地圖因此由 18 個網址變為 20 個。
+- `i18n`：MODIFIED「英文版各路由不含中日韓字元」（路由清單加入每日挑戰）與「client 元件只收到所需的 namespace」（`quiz` 範圍多一個傳入位置，範圍與成員不變）。主要網址與網站地圖的規定由 `add-share-preview-and-search-metadata` 新增，內容不隨頁數改變，所以不修改；每日挑戰列入公開頁由 `daily-quiz` 規範，網站地圖因此由 18 個網址變為 20 個。
 
 `CLIENT_NAMESPACES`、hooks 歸屬清單與寫死漢字允許清單都不變（design D6）。
 
@@ -43,7 +43,7 @@
   - 新增 `lib/quiz/shuffle.ts`、`lib/quiz/daily/challenge.ts`、`lib/quiz/daily/record.ts`、`lib/quiz/daily/storage.ts`、`components/quiz/DailyChallenge.tsx`、`components/quiz/DailyResultSummary.tsx`、`app/[locale]/quiz/daily/page.tsx`、`app/[locale]/quiz/daily/DailyQuizClient.tsx`
   - 修改 `hooks/useQuiz.ts`、`components/quiz/QuizShell.tsx`、`components/quiz/ResultScreen.tsx`、`app/[locale]/quiz/page.tsx`、`i18n/page-metadata.ts`、`messages/zh-TW.json`、`messages/en.json`、`i18n/seo.ts`
 - **測試**
-  - 新增單元測試 8 檔、26 個 it；新增 E2E 2 檔
+  - 新增單元測試 8 檔、27 個 it；新增 E2E 2 檔
   - 修改既有測試的清單與範圍見 design「授權修改的既有測試」
 - **文件**：`nextjs-pickball/CLAUDE.md` 補路由與出題規則；合併時追加術語表。
 - **不動**：題庫內容、後端、核心套件、資料庫、部署設定、`package.json`。

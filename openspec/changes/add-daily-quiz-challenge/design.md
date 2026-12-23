@@ -2,7 +2,7 @@
 
 ## Context
 
-讀檔時 `pre-develop` 為 `a33a5dfc`；本 change 以「前面五個 change 都已合併封存」的程式碼為基準。路徑除另註明外皆在 `nextjs-pickball/` 下。
+讀檔時 `pre-develop` 為 `a33a5dfc`；本 change 以「前面五個 change 都已完成」的程式碼為基準，實際起點為 `change/add-share-preview-and-search-metadata@089e8b3b`（見 environment.md）。路徑除另註明外皆在 `nextjs-pickball/` 下。
 
 | # | 項目 | 查證結果 |
 |---|---|---|
@@ -62,7 +62,7 @@
 | `shareCopied` | 已複製，可以貼到聊天群組 | Copied. Paste it into your group chat. |
 | `shareFailed` | 無法自動複製，請選取上方的文字手動複製 | Couldn't copy automatically. Select the text above and copy it. |
 | `practice` | 再練習 10 題 | Practice 10 random questions |
-| `comeBack` | 今天的挑戰完成了，明天再來 | You've finished today's challenge. Come back tomorrow! |
+| `comeBack` | `#{challenge} 完成了。台北時間每天午夜換新題目，換題後重新整理頁面就能作答。` | `You've finished #{challenge}. New questions arrive every midnight, Taipei time. Reload the page after that to play.` |
 
 `\|` 只是表格跳脫，實際值為 `|`。`shareText` 的 `\n` 在 JSON 為換行跳脫；中文兩處間隔為全形空格 U+3000。題號、選項、解說、分數與錯題回顧沿用既有 `quiz` key。
 
@@ -315,7 +315,7 @@ function handleComplete(choices: number[]) {
 - metadata：`return pageMetadata(locale, "quiz.daily", { alternates: canonicalFor(locale, "/quiz/daily") })`；`i18n/page-metadata.ts` 的 `PageNamespace` 在 `"quiz"` 之後加 `"quiz.daily"`；`i18n/seo.ts` 的 `PUBLIC_PATHS` 在 `"/quiz"` 之後加 `"/quiz/daily"`，網站地圖隨之更新。
 - `/quiz` 入口：`app/[locale]/quiz/page.tsx` 在 `intro` 段落後加 `<Link href="/quiz/daily" transitionTypes={["nav-forward"]} className="mt-4 inline-block text-sm font-medium underline underline-offset-4">{t("daily.entryLink")}</Link>`，`Link` 取自 `@/i18n/navigation`。
 
-**Rationale**：文案放在 `quiz.daily` 而不是新 namespace，`CLIENT_NAMESPACES` 與 `i18n`「client 元件只收到所需的 namespace」的八個範圍都不必改；`/quiz` 只多帶約 1 KB 未壓縮的文案。
+**Rationale**：文案放在 `quiz.daily` 而不是新 namespace，`CLIENT_NAMESPACES` 與 `i18n`「client 元件只收到所需的 namespace」的八個範圍與成員都不必改；該規格 Scenario「登記的範圍」逐一列出傳入位置，所以 delta 只在 `quiz` 補上 `app/[locale]/quiz/daily/page.tsx`。`/quiz` 只多帶約 1 KB 未壓縮的文案。
 
 **Alternatives considered**：
 - 把每日挑戰放進 `/quiz` 並以分頁切換：分享連結無法直接開到每日題目，也會改動 `/quiz` 的既有行為。不選。
@@ -330,7 +330,7 @@ function handleComplete(choices: number[]) {
 3. `<Button size="lg" className="w-full">` 分享成績
 4. `<p role="status" className="min-h-5 text-sm text-muted-foreground">`：`copied` → `shareCopied`、`failed` → `shareFailed`、其餘為空
 5. `<Button variant="secondary" size="lg" className="w-full" asChild><Link href="/quiz" transitionTypes={["nav-forward"]}>` 再練習 10 題
-6. `<p className="text-sm text-muted-foreground">` 明天再來（`comeBack`）
+6. `<p className="text-sm text-muted-foreground">` 已完成的編號與換題說明（`comeBack`，帶 `challenge`）。不寫「今天已完成」：跨過午夜才做完，或分頁停留到隔天時，新題目已經開放
 
 容器為 `<div className="flex w-full max-w-xs flex-col gap-3">`。
 
@@ -340,7 +340,8 @@ function handleComplete(choices: number[]) {
 
 ```ts
 async function handleShare() {
-	// 分享進行中再按一次會讓 navigator.share 丟 InvalidStateError，所以暫時停用按鈕
+	// 分享進行中再按一次會讓 navigator.share 丟 InvalidStateError
+	if (isSharing) return;
 	setIsSharing(true);
 	setResult(null);
 	setResult(await shareText({ text, url }, browserShareDeps()));
@@ -348,7 +349,7 @@ async function handleShare() {
 }
 ```
 
-  按鈕 `disabled={isSharing}`；`setResult(null)` 讓再次複製時狀態區重新讀出。helper 複製時以換行連接文字與網址，與畫面上顯示的內容相同。
+  按鈕為 `aria-disabled={isSharing}`，不用 `disabled`：分享選單開啟期間按鈕會失去焦點（與 `QuestionCard` 的選項同一理由），半透明樣式以 `aria-disabled:` 補上；`setResult(null)` 讓再次複製時狀態區重新讀出。helper 複製時以換行連接文字與網址，與畫面上顯示的內容相同。
 - 分享的連續天數為完成後的天數，至少為 1。
 
 **Rationale**：純文字貼到任何聊天軟體都能顯示，不依賴預覽圖。先把內容顯示出來，使用者知道會送出什麼，複製失敗時也能自行選取。
@@ -375,11 +376,11 @@ async function handleShare() {
 | `lib/quiz/daily/storage.test.ts` | 3 | 整檔載入失敗 | 模組不存在 |
 | `hooks/useQuiz.custom-questions.test.ts` | 1 | 1 failed | 第二個參數被忽略，仍抽 10 題 |
 | `components/quiz/DailyResultSummary.test.tsx` | 4 | 整檔載入失敗 | 模組不存在 |
-| `components/quiz/DailyChallenge.test.tsx` | 6 | 整檔載入失敗 | 模組不存在 |
+| `components/quiz/DailyChallenge.test.tsx` | 7 | 6 個為整檔載入失敗；審查第 1 輪補的 1 個為 1 failed | 模組不存在；結果頁宣稱今天已完成 |
 | `app/[locale]/quiz/daily/page.test.tsx` | 2 | 整檔載入失敗 | 模組不存在 |
 | `app/[locale]/quiz/daily-entry.test.tsx` | 1 | 1 failed | 找不到連結 |
 
-合計 8 檔、26 個 it，全部是真紅燈；「整檔載入失敗」時 vitest 顯示 1 個 failed suite、0 個 it，照實記錄。`canonical.test.ts` 與 `sitemap.test.ts` 加入新路由後同樣先紅（前者整檔載入失敗、後者 1 failed），隨頁面實作轉綠。擴大題庫匯入守門範圍、`layout.metadata.test.ts` 加一筆皆為加入即綠的 regression guard。洗牌函式搬移是重構，由既有 `useQuiz*.test.ts` 守住。E2E 由合併前 gate 驗收，不宣稱紅燈。
+合計 8 檔、27 個 it，寫入時全部是真紅燈；審查第 1 輪另修改 `DailyResultSummary.test.tsx` 與 `daily-entry.test.tsx` 的斷言，it 名稱與數量不變（見「審查處置」）；「整檔載入失敗」時 vitest 顯示 1 個 failed suite、0 個 it，照實記錄。`canonical.test.ts` 與 `sitemap.test.ts` 加入新路由後同樣先紅（前者整檔載入失敗、後者 1 failed），隨頁面實作轉綠。擴大題庫匯入守門範圍、`layout.metadata.test.ts` 加一筆皆為加入即綠的 regression guard。洗牌函式搬移是重構，由既有 `useQuiz*.test.ts` 守住。E2E 由合併前 gate 驗收，不宣稱紅燈。
 
 ## Risks / Trade-offs
 
@@ -389,7 +390,7 @@ async function handleShare() {
 - [Risk] iPhone 的系統分享只能由真機確認 → Mitigation: 單元測試守住呼叫內容；真機確認列入 Open Questions。
 - [Risk] 部分聊天軟體的系統分享只取網址、丟掉文字 → Mitigation: 分享內容可直接選取複製。
 - [Risk] 清除瀏覽器資料或 Safari 長期未造訪時清除儲存，連續天數歸零 → Mitigation: 頁面說明紀錄只存在這台裝置。
-- [Trade-off] 頁面停留到隔天不會自動換題，要重新整理 → 接受；作答中換題反而會弄丟進度。
+- [Trade-off] 頁面停留到隔天不會自動換題，要重新整理 → 接受；作答中換題反而會弄丟進度。結果頁寫明換題時間與要重新整理。
 
 ## Migration Plan
 
@@ -397,5 +398,15 @@ async function handleShare() {
 
 ## Open Questions
 
-1. iPhone、Android 真機的系統分享畫面，以及貼到 LINE 後的實際排版未驗證，需要實體裝置；不阻擋合併。
+1. iPhone、Android 真機的系統分享畫面，分享選單關閉後焦點是否留在按鈕，以及貼到 LINE 後的實際排版未驗證，需要實體裝置；不阻擋合併。
 2. （已處理）happy-dom 的 `localStorage` 不理會 `vi.restoreAllMocks()`：替身的方法刪不掉，之後的測試仍會丟例外。`DailyChallenge.test.tsx` 的「無法保存時仍可完成作答並看到成績」改以 `onTestFinished` 逐一呼叫 `mockRestore()`。`storage.test.ts` 同樣寫法的 it 是該檔最後一個，不受影響；日後在它後面加測試時要一併改。
+
+## 審查處置
+
+### 第 1 輪（2026-12-23；WARNING 2／SUGGESTION 3，全部採納）
+
+- **起點紀錄與實際不符**（warning）：成立。前置 change 尚未全部併入 `pre-develop`；前端 1840 是累加的推算值，全套單元測試沒有在起點實跑。tasks 1.1 與 environment.md 改為照實記載，Setup commands 的起點改為實際分支。8.2 改以前置 change 驗收後的實測值為基準；本 change 的增量另以單獨執行新增的 8 個檔確認（8 檔 27 passed）。
+- **跨過午夜後結果頁仍說「今天的挑戰完成了，明天再來」**（warning）：成立，照做會漏掉一天、連續天數歸零。改為說明已完成的編號、換題時間與要重新整理，不論何時看到都正確。先寫失敗測試：新增 it「跨過午夜後結果頁不宣稱今天已完成，重新載入即為新題目」，英文文案加在「英文語系下成績與分享內容為英文且單複數正確」，兩者皆紅。沒有採用「切回分頁時重新計算編號並顯示重新載入按鈕」：要多一組狀態、事件監聽與按鈕，改文案已能避免誤導。
+- **分享進行中按鈕失去焦點**（suggestion）：成立，改用 `aria-disabled` 並在 `handleShare` 開頭擋重複點擊。「支援系統分享時送出編號、分數、連續天數、方格與網址」先改斷言並看到紅燈。單元測試只能守住屬性與不重複呼叫；真機分享選單關閉後的焦點列入 Open Questions 第 1 點。`LiveShareSection.tsx` 的同樣寫法屬既有程式，不在本 change 範圍。
+- **入口位置只驗了一半**（suggestion）：成立。測驗內容的替身改為輸出元素，多斷言連結在說明之後、測驗內容之前；實作原本就正確，屬 regression guard，沒有紅燈。
+- **`i18n` 主 spec 的傳入位置不完整**（suggestion）：成立。delta 加入 MODIFIED「client 元件只收到所需的 namespace」，與主 spec 的差異只有 `quiz` 的傳入位置。閱讀核對：`CLIENT_NAMESPACES` 恰有八個範圍，成員與規格相同；以 `CLIENT_NAMESPACES.` 搜尋 `app/`，共 9 個傳入處，`quiz` 有兩處、其餘範圍各一處，與規格相符。

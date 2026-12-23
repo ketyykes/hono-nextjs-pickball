@@ -9,7 +9,7 @@
 #### Scenario: 測驗頁的每日挑戰連結
 
 - **WHEN** 以 `zh-TW` 與 `en` 各渲染一次測驗頁
-- **THEN** `main` 內恰有一個 `href` 為 `/quiz/daily` 的連結（語系前綴由 `Link` 補上，單元測試替身不補），名稱為該語系的 `quiz.daily.entryLink`，位置在 level 1 標題之後
+- **THEN** `main` 內恰有一個 `href` 為 `/quiz/daily` 的連結（語系前綴由 `Link` 補上，單元測試替身不補），名稱為該語系的 `quiz.daily.entryLink`，位置在標題說明之後、測驗內容之前
 - **驗收**：`nextjs-pickball/app/[locale]/quiz/daily-entry.test.tsx`，it 名稱「測驗頁在標題說明之後提供前往每日挑戰的連結」
 
 ### Requirement: `useQuiz` 可由呼叫端提供出題函式
