@@ -420,10 +420,17 @@
     columns: 2;
     margin-top: 0.75rem;
     font-size: 0.75rem;
-    line-height: 1.45;
+    /* 行高與間距以英文版在 Letter 也印成一頁為準；Letter 比 A4 矮約 18mm */
+    line-height: 1.35;
   }
   [data-print="cheatsheet-columns"] > section {
-    margin-bottom: 0.75rem;
+    margin-bottom: 0.5rem;
+  }
+  [data-print="cheatsheet-columns"] :is(ul, dl) {
+    margin-top: 0.25rem;
+  }
+  [data-print="cheatsheet-columns"] :is(li, dl > div) {
+    margin-block: 0.125rem;
   }
   [data-print="cheatsheet-columns"] h2 {
     font-size: 0.875rem;
