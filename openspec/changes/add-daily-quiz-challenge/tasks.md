@@ -12,7 +12,7 @@
 ## 1. 起點確認（coordinator）
 
 - [x] 1.1 驗收（指令）：前面五個 change 都已合併進 `pre-develop` 並封存；確認分支為 `change/add-daily-quiz-challenge`、工作樹乾淨；依檔頭「重負載」跑前端全套單元測試與全套 lint，另跑 `pnpm -r exec tsc --noEmit`、`playwright test --list`、`openspec validate --specs --strict`；數字與起點 SHA 填入 environment.md「Verification」（結果：見 environment.md；疊在前一個 change 之上）
-- [ ] 1.2 重新比對主 spec 現文與程式碼：
+- [x] 1.2 重新比對主 spec 現文與程式碼（結果：全部相符，不需補 MODIFIED；只有 `canonical.test.ts` 現有 4 個 it 而非 3 個，已更正 design 與 6.2 的數字。`i18n` 差異只有路由清單的「每日規則挑戰」；網站地圖的規格只在數量附註寫九頁、18 個網址；`seo.spec.ts` 不檢查 `<loc>` 數量；中英題庫皆 25 題）：
   - `i18n`「英文版各路由不含中日韓字元」與主 spec 現文逐字比對，差異只能是路由清單多出「每日規則挑戰」；不同時以主 spec 現文為底重寫
   - 確認 `i18n` 主 spec「公開頁宣告自己語系的主要網址」「提供網站地圖與 robots」沒有寫死頁數或逐一列舉公開頁（封存時的數量附註除外），加入 `/quiz/daily` 後仍成立；不成立時補 MODIFIED 再開工
   - 確認 `tests/e2e/i18n/seo.spec.ts` 沒有檢查 `<loc>` 數量；有的話先補進 design 授權清單
@@ -22,17 +22,17 @@
 ## 2. 編號與出題（A 組）
 Depends on: §1
 
-- [ ] 2.1 REFACTOR（先整理再加功能）：依 design D2 把洗牌函式搬到 `lib/quiz/shuffle.ts` 並加上亂數來源參數，`hooks/useQuiz.ts` 改為匯入。驗收：`hooks/`、`components/quiz` 的既有測試不改即綠；tsc exit 0。commit `refactor:`
-- [ ] 2.2 RED（真紅燈）：新增 `lib/quiz/daily/challenge.test.ts`，4 個 it：「挑戰編號依台北時間午夜換日」「同一編號的題目與選項順序固定」「五天輪完題庫且不重複，下一輪順序不同」「中英題庫同一天的題目與選項順序相同」。**預期整檔載入失敗**
-- [ ] 2.3 GREEN：依 design D1、D2 新增 `lib/quiz/daily/challenge.ts`。驗收：4 passed；期望值與 test-plan 不符時檢查實作，不改期望值；tsc exit 0；ESLint 0 errors
-- [ ] 2.4 REFACTOR：檢查命名與註解是否說明種子錯開與不可改的原因
+- [x] 2.1 REFACTOR（先整理再加功能）：依 design D2 把洗牌函式搬到 `lib/quiz/shuffle.ts` 並加上亂數來源參數，`hooks/useQuiz.ts` 改為匯入。驗收：`hooks/`、`components/quiz` 的既有測試不改即綠；tsc exit 0。commit `refactor:`（結果：`hooks/useQuiz*` 與 `components/quiz` 14 檔 53 passed，tsc、ESLint exit 0）
+- [x] 2.2 RED（真紅燈）：新增 `lib/quiz/daily/challenge.test.ts`，4 個 it：「挑戰編號依台北時間午夜換日」「同一編號的題目與選項順序固定」「五天輪完題庫且不重複，下一輪順序不同」「中英題庫同一天的題目與選項順序相同」。**預期整檔載入失敗**（結果：1 failed suite、0 個 it，找不到 `./challenge`）
+- [x] 2.3 GREEN：依 design D1、D2 新增 `lib/quiz/daily/challenge.ts`。驗收：4 passed；期望值與 test-plan 不符時檢查實作，不改期望值；tsc exit 0；ESLint 0 errors（結果：4 passed，期望值與 test-plan 相同；tsc、ESLint exit 0）
+- [x] 2.4 REFACTOR：檢查命名與註解是否說明種子錯開與不可改的原因（結果：註解皆已說明，沒有壞味道，skipped）
 
 ## 3. 紀錄與儲存（B 組）
 Depends on: §2
 
-- [ ] 3.1 RED（真紅燈）：新增 `lib/quiz/daily/record.test.ts`（5 個 it：「前一天也完成時連續天數加一並更新最佳紀錄」「中斷一天後從 1 起算且保留最佳紀錄」「同一天的第二次結果不改寫紀錄」「較舊的挑戰不覆蓋較新的紀錄，晚於今天的紀錄除外」「今天與昨天都沒完成時目前連續天數為 0」）與 `storage.test.ts`（3 個 it：「儲存後可讀回相同紀錄，沒有資料時為空紀錄」「資料損壞或格式不符時視為沒有紀錄」「localStorage 不可用時讀取回空紀錄且寫入不丟錯」）。**預期兩檔皆整檔載入失敗**
-- [ ] 3.2 GREEN：依 design D5 新增 `record.ts`、`storage.ts`。驗收：5＋3 passed；tsc exit 0；ESLint 0 errors
-- [ ] 3.3 REFACTOR：檢查型別守衛是否與 `lib/live-board/share-cache.ts` 的寫法一致
+- [x] 3.1 RED（真紅燈）：新增 `lib/quiz/daily/record.test.ts`（5 個 it：「前一天也完成時連續天數加一並更新最佳紀錄」「中斷一天後從 1 起算且保留最佳紀錄」「同一天的第二次結果不改寫紀錄」「較舊的挑戰不覆蓋較新的紀錄，晚於今天的紀錄除外」「今天與昨天都沒完成時目前連續天數為 0」）與 `storage.test.ts`（3 個 it：「儲存後可讀回相同紀錄，沒有資料時為空紀錄」「資料損壞或格式不符時視為沒有紀錄」「localStorage 不可用時讀取回空紀錄且寫入不丟錯」）。**預期兩檔皆整檔載入失敗**（結果：2 failed suites、0 個 it，找不到 `./record`）
+- [x] 3.2 GREEN：依 design D5 新增 `record.ts`、`storage.ts`。驗收：5＋3 passed；tsc exit 0；ESLint 0 errors（結果：5＋3 passed，`lib/quiz` 共 3 檔 12 passed；tsc、ESLint exit 0）
+- [x] 3.3 REFACTOR：檢查型別守衛是否與 `lib/live-board/share-cache.ts` 的寫法一致（結果：同為型別守衛＋整段 `try/catch`、不印 console，沒有壞味道，skipped）
 
 ## 4. 出題函式與成績摘要（C 組）
 Depends on: §3
@@ -54,7 +54,7 @@ Depends on: §4
 Depends on: §5
 
 - [ ] 6.1 RED（真紅燈）：新增 `app/[locale]/quiz/daily/page.test.tsx`（2 個 it：「每日挑戰頁以 main 包住標題、換題說明與紀錄保存說明」「每日挑戰頁的標題與描述依語系產生且開放索引」）；`canonical.test.ts` 的 `PUBLIC_CASES` 與 `app/sitemap.test.ts` 的期望網址加入新路由。**預期 `page.test.tsx`、`canonical.test.ts` 整檔載入失敗；`sitemap.test.ts` 1 failed／1 passed**
-- [ ] 6.2 GREEN：依 design D6 新增 `page.tsx`、`DailyQuizClient.tsx`，修改 `i18n/page-metadata.ts`、`i18n/seo.ts`；`layout.metadata.test.ts` 的 `PAGE_GENERATORS` 加一筆（regression guard）。驗收：6.1 三檔全綠（2＋3＋2）；`app/`、`i18n` 目錄全綠；tsc exit 0；ESLint 0 errors
+- [ ] 6.2 GREEN：依 design D6 新增 `page.tsx`、`DailyQuizClient.tsx`，修改 `i18n/page-metadata.ts`、`i18n/seo.ts`；`layout.metadata.test.ts` 的 `PAGE_GENERATORS` 加一筆（regression guard）。驗收：6.1 三檔全綠（2＋4＋2）；`app/`、`i18n` 目錄全綠；tsc exit 0；ESLint 0 errors
 - [ ] 6.3 RED（真紅燈）：新增 `app/[locale]/quiz/daily-entry.test.tsx`，1 個 it：「測驗頁在標題說明之後提供前往每日挑戰的連結」。**預期 1 failed／0 passed**，原因為找不到連結
 - [ ] 6.4 GREEN：依 design D6 在 `app/[locale]/quiz/page.tsx` 加連結。驗收：1 passed；`app/[locale]/quiz/page.test.tsx` 不改即綠；tsc exit 0
 - [ ] 6.5 REFACTOR：檢查兩個 client wrapper 的載入中畫面是否一致；只有少量重複就保留

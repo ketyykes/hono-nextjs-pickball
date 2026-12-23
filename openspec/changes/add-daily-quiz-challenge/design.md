@@ -20,13 +20,13 @@
 | 12 | hooks 清單 | `hooks/hooksInventory.test.ts` 要求每支 hook 列在 `pickleball-guide-page` 主 spec，本 change 不新增 hook 檔 |
 | 13 | 既有決策 | openspec 與 docs 查無每日挑戰的相關決策；沒有測試或規格列舉全站的 localStorage key |
 
-前面 change 的介面，讀自各自的 design 與 delta（撰寫時都還沒實作，tasks 1.2 要核對合併後的實際程式碼）：
+前面 change 的介面（起草時讀自各自的 design 與 delta；tasks 1.2 已於 `089e8b3b` 逐項核對實際程式碼，簽章與行為皆相符）：
 
 | 來源 | 本 change 使用的部分 |
 |---|---|
 | `improve-quiz-answer-feedback-a11y` | `QuizShell` 的焦點處理、`ResultScreen` 的 `scoreRef`、`/quiz` 的 `main` |
 | `add-next-step-and-live-share-entry` | `lib/share/share-text.ts` 的 `shareText(payload, deps)`（回傳 `shared`／`copied`／`cancelled`／`failed`）與 `browserShareDeps()`；`ResultScreen` 的「開計分板打一場」連結 |
-| `add-share-preview-and-search-metadata` | `i18n/seo.ts` 的 `PUBLIC_PATHS`、`canonicalFor`；`pageMetadata` 的 `extra` 可帶 `alternates`；`app/[locale]/canonical.test.ts` 要求每個 `page.tsx` 都已歸類 |
+| `add-share-preview-and-search-metadata` | `i18n/seo.ts` 的 `PUBLIC_PATHS`、`canonicalFor`；`pageMetadata` 的 `extra` 可帶 `alternates`；`app/[locale]/canonical.test.ts` 要求每個 `page.tsx` 都已歸類，現有 4 個 it（審查後多出「不索引的頁面都設定 noindex」） |
 
 ### 授權修改的既有測試
 
