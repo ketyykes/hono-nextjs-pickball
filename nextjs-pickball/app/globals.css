@@ -570,4 +570,8 @@
     font-size: 0.75rem;
     line-height: 1.4;
   }
+  [data-print="tournament-bracket"] [data-print="tournament-score"] {
+    float: right;
+    margin-left: 0.25rem;
+  }
 }

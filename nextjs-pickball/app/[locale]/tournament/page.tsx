@@ -137,6 +137,10 @@ export default async function TournamentPage({ params }: TournamentPageProps) {
 					{KNOCKOUT_TEAMS.map((teams) => {
 						const rounds = knockout(teams);
 						const rows = 2 ** (rounds.length - 1);
+						const byes = restingPlayers(
+							teams,
+							rounds[0].map(({ slots }) => slots.flatMap((slot) => ("team" in slot ? [slot.team] : []))),
+						);
 						return (
 							<details key={teams} className={DETAILS_CLASS}>
 								<summary className={SUMMARY_CLASS}>
@@ -148,6 +152,11 @@ export default async function TournamentPage({ params }: TournamentPageProps) {
 											<li key={index}>{index + 1}</li>
 										))}
 									</ol>
+									{byes.length > 0 && (
+										<p data-byes className="mb-3 text-muted-foreground tabular-nums">
+											{t("firstRoundByes", { teams: byes.join(tRotation("separator")) })}
+										</p>
+									)}
 									<ol
 										data-print="tournament-bracket"
 										className="grid gap-4 sm:auto-cols-fr sm:grid-flow-col sm:gap-3"
@@ -155,10 +164,14 @@ export default async function TournamentPage({ params }: TournamentPageProps) {
 										{rounds.map((round, roundIndex) => {
 											// 每晉一輪，一場佔的列數加倍，剛好落在兩個來源場次的中間
 											const span = 2 ** roundIndex;
+											const titleId = `knockout-${teams}-round-${roundIndex + 1}`;
 											return (
 												<li key={roundIndex} data-round className="flex min-w-0 flex-col">
-													<p className="font-semibold">{t(KNOCKOUT_ROUNDS[rounds.length - 1 - roundIndex])}</p>
+													<p id={titleId} className="font-semibold">
+														{t(KNOCKOUT_ROUNDS[rounds.length - 1 - roundIndex])}
+													</p>
 													<ol
+														aria-labelledby={titleId}
 														className="mt-2 grid grow gap-2 max-sm:grid-rows-none!"
 														style={{ gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))` }}
 													>
@@ -175,6 +188,9 @@ export default async function TournamentPage({ params }: TournamentPageProps) {
 																		{"team" in slot
 																			? t("team", { team: slot.team })
 																			: t("winnerOf", { match: slot.winnerOf })}
+																		<span data-print="tournament-score" aria-hidden="true">
+																			____
+																		</span>
 																	</p>
 																))}
 															</li>

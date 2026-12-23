@@ -567,18 +567,19 @@
   },
   "tournament": {
     "metaTitle": "Pickleball Tournament Schedules: Round Robin and Brackets | Pickleball Guide",
-    "metaDescription": "Ready-made pickleball schedules: round robin for 3 to 8 teams and single elimination for 4 to 16. No sign-in needed. Pick your team count and play, or print a sheet with room for names, scores and standings.",
+    "metaDescription": "Ready-made pickleball schedules: round robin for 3 to 8 teams and single elimination for 4 to 16. No sign-in needed. Pick your team count and play, or print a sheet with room for names and scores, plus standings for round robin.",
     "heading": "Tournament Schedules",
     "intro": "For fixed partners who want a winner. Give each team a number, then play the matches as listed. It works for singles too: one player is one team.",
     "jumpLabel": "Choose a format",
     "roundRobin": "Round Robin",
     "roundRobinIntro": "Every team plays every other team once, so a loss doesn't end your day. Matches in the same round can be played at the same time; if you're short on courts, finish them in order before the next round. Rank teams by wins, and agree on a tiebreaker before you start.",
     "knockout": "Single Elimination",
-    "knockoutIntro": "Lose once and you're out, so it suits many teams and little time. Number the strongest team 1, the next strongest 2, and so on, or draw lots. If you don't have exactly 4, 8 or 16 teams, the lowest numbers skip the first round. To decide third place, have the two losing semifinalists play one more match.",
+    "knockoutIntro": "Lose once and you're out, so it suits many teams and little time. Number the strongest team 1, the next strongest 2, and so on, or draw lots. If you don't have exactly 4, 8 or 16 teams, the lowest numbers skip the first round. Matches in the same round can be played at the same time; if you're short on courts, go in match order, and give a team that has just played a short break. To decide third place, have the two losing semifinalists play one more match.",
     "roundRobinTitle": "{teams} teams: {matches} matches, {games} per team",
     "knockoutTitle": "{teams} teams: {matches} matches in {rounds} rounds",
     "pairing": "{a} vs. {b}",
     "bye": "Bye: {team}",
+    "firstRoundByes": "First-round byes: {teams}",
     "final": "Final",
     "semifinals": "Semifinals",
     "quarterfinals": "Quarterfinals",
@@ -591,8 +592,8 @@
     "standingsLosses": "Lost",
     "standingsDiff": "Point diff.",
     "standingsRank": "Rank",
-    "nextStep": "Just want to rotate partners, with no winner?",
-    "nextStepLink": "See the round-robin tables"
+    "nextStep": "Just want to rotate partners, without picking a winner?",
+    "nextStepLink": "See the rotating-partner tables"
   },
   "signupPost": {
     "metaTitle": "Pickleball Sign-Up Post Maker | Pickleball Guide",
