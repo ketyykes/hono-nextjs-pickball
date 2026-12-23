@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { renderRecapPng } from "@/lib/matchmaker/recap-canvas";
+import { buildRecapScene } from "@/lib/matchmaker/recap-scene";
 import { computeSessionRecap, recapFileName } from "@/lib/matchmaker/session-recap";
 import { saveVideo } from "@/lib/scoreboard/recording/save-video";
 import { createRecapText } from "./recap-text";
@@ -57,10 +58,13 @@ function RecapPreview({ entries }: SessionRecapProps) {
 	const hideNamesId = useId();
 	const noticeId = useId();
 	// 統計與文字在開啟時取一次，之後只有隱藏姓名會觸發重畫
-	const [source] = useState(() => ({
-		recap: computeSessionRecap(entries),
-		text: createRecapText(t, locale),
-	}));
+	const [source] = useState(() => {
+		const recap = computeSessionRecap(entries);
+		const text = createRecapText(t, locale);
+		// 圖片尺寸只由項目數量決定，與文字寬度、是否隱藏姓名無關
+		const { width, height } = buildRecapScene(recap, { text, hideNames: false, measure: () => 0 });
+		return { recap, text, aspectRatio: `${width} / ${height}` };
+	});
 	const [hideNames, setHideNames] = useState(false);
 	const [image, setImage] = useState<RecapImage>({ status: "drawing" });
 	const [saving, setSaving] = useState(false);
@@ -93,14 +97,20 @@ function RecapPreview({ entries }: SessionRecapProps) {
 	}
 
 	function save(file: File) {
+		// 分享進行中再按一次會讓 navigator.share 丟 InvalidStateError，接著被當成失敗而下載
+		if (saving) return;
 		setSaving(true);
 		void saveVideo(file, buildSaveVideoDeps()).finally(() => setSaving(false));
 	}
 
+	let statusMessage = "";
+	if (image.status === "drawing") statusMessage = t("drawing");
+	if (image.status === "ready") statusMessage = t("ready");
+
 	return (
 		<>
 			<div className="-m-1 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-1">
-				<div className="flex items-center gap-2 max-md:min-h-11">
+				<div className="flex items-center gap-2">
 					<input
 						id={hideNamesId}
 						type="checkbox"
@@ -110,38 +120,47 @@ function RecapPreview({ entries }: SessionRecapProps) {
 						aria-describedby={noticeId}
 						className="size-4 shrink-0 accent-primary"
 					/>
-					<Label htmlFor={hideNamesId}>{t("hideNames")}</Label>
+					<Label htmlFor={hideNamesId} className="max-md:min-h-11">
+						{t("hideNames")}
+					</Label>
 				</div>
 				<p id={noticeId} className="text-sm text-muted-foreground">
 					{hideNames ? t("hiddenNotice") : t("namesNotice")}
 				</p>
-				{image.status === "drawing" && (
-					<p role="status" className="text-sm text-muted-foreground">
-						{t("drawing")}
-					</p>
-				)}
-				{image.status === "failed" && (
-					<p role="alert" className="text-sm text-destructive">
-						{t("failed")}
-					</p>
-				)}
-				{image.status === "ready" && (
-					// eslint-disable-next-line @next/next/no-img-element -- 瀏覽器內產生的 blob 圖片，不經圖片最佳化服務
-					<img
-						src={image.url}
-						alt={t("previewAlt", {
-							matches: source.recap.matchCount,
-							players: source.recap.playerCount,
-							points: source.recap.pointCount,
-						})}
-						className="h-auto w-full rounded-md border"
-					/>
-				)}
+				<p role="status" className="min-h-5 text-sm text-muted-foreground">
+					{statusMessage}
+				</p>
+				{/* 三種狀態共用同一個框並預留圖片高度：重新產圖時視窗才不會縮起，讓勾選欄移位 */}
+				<div
+					data-testid="recap-preview"
+					className="w-full shrink-0 overflow-hidden rounded-md border"
+					style={{ aspectRatio: source.aspectRatio }}
+				>
+					{image.status === "failed" && (
+						<p role="alert" className="p-4 text-sm text-destructive">
+							{t("failed")}
+						</p>
+					)}
+					{image.status === "ready" && (
+						// eslint-disable-next-line @next/next/no-img-element -- 瀏覽器內產生的 blob 圖片，不經圖片最佳化服務
+						<img
+							src={image.url}
+							alt={t("previewAlt", {
+								matches: source.recap.matchCount,
+								players: source.recap.playerCount,
+								points: source.recap.pointCount,
+							})}
+							className="h-auto w-full"
+						/>
+					)}
+				</div>
 			</div>
 			<DialogFooter>
 				<Button
-					className="max-md:min-h-11"
-					disabled={image.status !== "ready" || saving}
+					className="aria-disabled:cursor-default aria-disabled:bg-primary/50 max-md:min-h-11"
+					disabled={image.status !== "ready"}
+					// 不用 disabled：分享選單開啟期間按鈕會失去焦點。重複點擊由 save 擋下。
+					aria-disabled={saving}
 					onClick={() => {
 						if (image.status === "ready") save(image.file);
 					}}

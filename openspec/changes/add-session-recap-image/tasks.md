@@ -58,11 +58,17 @@ Depends on: §5
 - [x] 6.2 E2E 驗收（合併前 gate）：新增 `tests/e2e/i18n/session-recap.spec.ts`，1 個 test：「英文戰報圖片文字為英文且不超出畫布，手機寬度不溢出」。不執行；驗收：`--list` 比 1.1 共多 11 個 test、2 個檔；tsc exit 0；ESLint 0 errors（結果：未執行；`--list` 由 1312 tests in 72 files 變為 1323 tests in 74 files（共多 11 個 test、2 個檔）；tsc exit 0；ESLint 0 errors、0 warnings。入口按鈕高度在開啟視窗前量，因為視窗開啟後背景為 aria-hidden）
 - [x] 6.3 文件：依 design D8 修改 `CLAUDE.md` 四處；「瀏覽器 I/O 擺放慣例」不再寫「唯一例外」。commit `docs:`（結果：四處已改；`lib/matchmaker` 不再寫「唯一例外」）
 
+## 6A. 獨立審查意見（design D10）
+
+- [x] 6A.1 RED／GREEN（W1）：分享期間改用 `aria-disabled`（結果：2 failed／6 passed → 9 passed，含英文檔）
+- [x] 6A.2 RED（W2、S1～S4）：新增與調整測試（結果：4 failed、`wait-at-most.test.ts` 整檔載入失敗；原因依序為姓名平分、沒有常駐狀態列、沒有預覽框、模組不存在）
+- [x] 6A.3 GREEN（W2、S1～S4）：依 D10 修改（結果：`lib/matchmaker`、`components/matchmaker`、`i18n`、`messages` 等 135 檔 904 passed；tsc exit 0；ESLint 0 errors、0 warnings）
+
 ## 7. 驗收（coordinator）
 Depends on: §6
 
 - [ ] 7.1 驗收（指令）：`pnpm -r exec tsc --noEmit` exit 0；全套 lint（重負載）的 errors 與 warnings 不多於 1.1
-- [ ] 7.2 驗收（指令）：前端全套單元測試（重負載）全綠，比 1.1 多 7 個檔、24 個 it；後端與核心未改動，不重跑
+- [ ] 7.2 驗收（指令）：前端全套單元測試（重負載）全綠，比 1.1 多 8 個檔、29 個 it；後端與核心未改動，不重跑
 - [ ] 7.3 驗收（指令）：`git diff pre-develop --stat` 恰為 proposal Impact 的檔案與本 change 文件，沒有修改既有測試檔；delta 的測試名稱以 `git grep -cF` 各在對應檔案恰一次
 - [ ] 7.4 驗收（指令）：確認 :3005／:8787 無 listener、清 `.next` 後 `pnpm --filter ./nextjs-pickball build`（重負載）exit 0，`/[locale]/matchmaker/history` 仍為 ●
 - [ ] 7.5 驗收（指令）：`DO_NOT_TRACK=1 openspec validate add-session-recap-image --strict` 0 ERROR、0 WARNING

@@ -41,9 +41,9 @@
 路徑皆在 `nextjs-pickball/` 下。
 
 - **產品程式碼**
-  - 新增 `lib/matchmaker/session-recap.ts`、`lib/matchmaker/recap-scene.ts`、`lib/matchmaker/recap-canvas.ts`、`components/matchmaker/recap-text.ts`、`components/matchmaker/SessionRecapDialog.tsx`、`components/scoreboard/recording/build-save-video-deps.ts`
+  - 新增 `lib/matchmaker/session-recap.ts`、`lib/matchmaker/recap-scene.ts`、`lib/matchmaker/recap-canvas.ts`、`components/matchmaker/recap-text.ts`、`components/matchmaker/SessionRecapDialog.tsx`、`components/scoreboard/recording/build-save-video-deps.ts`、`lib/wait-at-most.ts`
   - 修改 `components/matchmaker/HistoryView.tsx`、`components/matchmaker/RemoteHistoryView.tsx`、`components/scoreboard/recording/RecordingPanel.tsx`（只搬出一個函式）、`messages/zh-TW.json`、`messages/en.json`
-- **測試**：新增單元測試 7 檔、24 個 it；新增 E2E 2 檔。不修改既有測試。
+- **測試**：新增單元測試 8 檔、29 個 it；新增 E2E 2 檔。不修改既有測試。
 - **文件**：`nextjs-pickball/CLAUDE.md` 四處：模組清單、瀏覽器 I/O 擺放的例外、戰報說明、TDD 例外清單；合併時追加術語表。
 - **不動**：後端、核心套件、資料庫、部署設定、`package.json`。
 - **相依**：排在 `add-share-preview-and-search-metadata`（`lib/site-origin.ts`）之後。與 `add-next-step-and-live-share-entry` 沒有程式碼相依，只遵循相同的取消規則。

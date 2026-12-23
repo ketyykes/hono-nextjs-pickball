@@ -190,8 +190,16 @@ export function buildRecapScene(recap: SessionRecap, { text, hideNames, measure 
 		if (players.length <= MAX_NAMES) {
 			const measureName = (name: string): number => measure(name, NAME_SIZE, BOLD);
 			const available = CARD_INNER_WIDTH - NAME_GAP - measure(detail, NAME_SIZE, BLACK);
-			const nameWidth = (available - measureName(text.nameSeparator) * (players.length - 1)) / players.length;
-			value = players.map((player) => truncate(nameOf(player), nameWidth, measureName)).join(text.nameSeparator);
+			const namesWidth = available - measureName(text.nameSeparator) * (players.length - 1);
+			const names = players.map(nameOf);
+			const totalWidth = names.reduce((sum, name) => sum + measureName(name), 0);
+			value = names
+				.map((name) => {
+					// 至少分到平均寬度；其他人用不到的寬度也讓給這個人
+					const othersWidth = totalWidth - measureName(name);
+					return truncate(name, Math.max(namesWidth / names.length, namesWidth - othersWidth), measureName);
+				})
+				.join(text.nameSeparator);
 		}
 		texts.push(
 			{ text: value, x: CARD_INNER_LEFT, y: centerY, align: "left", sizePx: NAME_SIZE, weight: BOLD, color: TEXT_COLOR },

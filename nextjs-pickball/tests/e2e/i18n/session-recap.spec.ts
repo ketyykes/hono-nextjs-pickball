@@ -87,8 +87,8 @@ function horizontalEdges({ x, width, align }: FillTextLogEntry): { left: number;
 }
 
 /** 版面高度；不受視窗開啟動畫的縮放影響 */
-function layoutHeight(button: Locator): Promise<number> {
-	return button.evaluate((element) => (element as HTMLElement).offsetHeight);
+function layoutHeight(target: Locator): Promise<number> {
+	return target.evaluate((element) => (element as HTMLElement).offsetHeight);
 }
 
 test("英文戰報圖片文字為英文且不超出畫布，手機寬度不溢出", async ({ page }, testInfo) => {
@@ -145,6 +145,10 @@ test("英文戰報圖片文字為英文且不超出畫布，手機寬度不溢�
 		clientWidth: element.clientWidth,
 	}));
 	expect(dialogWidths.scrollWidth, "視窗不應水平捲動").toBeLessThanOrEqual(dialogWidths.clientWidth);
+	expect(
+		await layoutHeight(dialog.getByText(recapText.hideNames, { exact: true })),
+		"隱藏姓名文字的觸控高度",
+	).toBeGreaterThanOrEqual(44);
 	const saveButton = dialog.getByRole("button", { name: recapText.save, exact: true });
 	expect(await layoutHeight(saveButton), "分享按鈕高度").toBeGreaterThanOrEqual(44);
 

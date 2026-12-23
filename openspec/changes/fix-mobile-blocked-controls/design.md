@@ -206,6 +206,7 @@ className={cn(
 
 - `components/sync/LocalFallbackBanner.test.tsx`、`tests/e2e/recording/{scoreboard-recording,i18n-scoreboard-recording}.spec.ts`：只改 D7 所列註解，斷言不動
 - `tests/e2e/specs/scoreboard.spec.ts`、`tests/e2e/i18n/dialog-close.spec.ts`：只在既有 describe 內最後新增一個 test，既有 test 不動
+- `tests/e2e/i18n/matchmaker-play.spec.ts`：只改 `findOverflowingControls` 的量測方式。D3 的偽元素讓關閉鈕的 `scrollWidth` 變成 30（16＋右側外擴 14），被誤判為文字溢出；量測時先移除關閉鈕的偽元素，其他按鈕的判定不變，斷言不動
 
 其他既有測試都必須不改即綠；轉紅時停下回報。
 

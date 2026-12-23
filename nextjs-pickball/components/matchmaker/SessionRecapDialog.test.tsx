@@ -57,6 +57,13 @@ function saveButton(): HTMLButtonElement {
 	return screen.getByRole<HTMLButtonElement>("button", { name: recapMessages.save });
 }
 
+/** 分享進行中以 aria-disabled 標示；用 disabled 的話，按鈕上的焦點會掉到 body。 */
+function isSaving(): boolean {
+	const button = saveButton();
+	expect(button.disabled).toBe(false);
+	return button.getAttribute("aria-disabled") === "true";
+}
+
 function hideNamesCheckbox(): HTMLInputElement {
 	return screen.getByRole<HTMLInputElement>("checkbox", { name: recapMessages.hideNames });
 }
@@ -91,7 +98,8 @@ describe("SessionRecapDialog", () => {
 
 		openDialog();
 
-		expect(screen.getByRole("status").textContent).toBe(recapMessages.drawing);
+		const status = screen.getByRole("status");
+		expect(status.textContent).toBe(recapMessages.drawing);
 		expect(saveButton().disabled).toBe(true);
 		expect(vi.mocked(renderRecapPng).mock.calls[0][2]).toBe(false);
 		const describedBy = hideNamesCheckbox().getAttribute("aria-describedby") ?? "";
@@ -102,7 +110,9 @@ describe("SessionRecapDialog", () => {
 		const preview = screen.getByRole("img");
 		expect(preview.getAttribute("src")).toBe("blob:recap-1");
 		expect(preview.getAttribute("alt")).toBe("戰報圖片預覽：1 場、2 人、總得分 18");
-		expect(screen.queryByRole("status")).toBeNull();
+		// 狀態列常駐，內容改變時報讀器才會讀出「可以分享了」
+		expect(status.isConnected).toBe(true);
+		expect(status.textContent).toBe(recapMessages.ready);
 		expect(saveButton().disabled).toBe(false);
 	});
 
@@ -130,6 +140,27 @@ describe("SessionRecapDialog", () => {
 		expect(saveButton().disabled).toBe(false);
 	});
 
+	it("重新產圖期間保留圖片高度，隱藏姓名的文字也有 44px 觸控高度", async () => {
+		vi.mocked(renderRecapPng)
+			.mockResolvedValueOnce(pngBlob("named"))
+			.mockReturnValueOnce(new Promise(() => {}));
+		openDialog();
+		const frame = screen.getByTestId("recap-preview");
+		// 只有一場的圖片為 1080 × 1080，見 recap-scene.test.ts
+		expect(frame.style.aspectRatio).toBe("1080 / 1080");
+		expect((await screen.findByRole("img")).parentElement).toBe(frame);
+
+		fireEvent.click(hideNamesCheckbox());
+
+		expect(screen.queryByRole("img")).toBeNull();
+		expect(frame.isConnected).toBe(true);
+		expect(frame.style.aspectRatio).toBe("1080 / 1080");
+		// 捲動容器是 flex，不禁止收縮的話空框會被壓扁
+		expect([...frame.classList]).toContain("shrink-0");
+		// 觸控高度加在可點的標籤上，加在外層容器時點了沒有反應
+		expect([...screen.getByText(recapMessages.hideNames).classList]).toContain("max-md:min-h-11");
+	});
+
 	it("較晚完成的舊圖不會取代隱藏姓名的圖", async () => {
 		const named = createDeferred<Blob>();
 		const hidden = createDeferred<Blob>();
@@ -154,6 +185,7 @@ describe("SessionRecapDialog", () => {
 		openDialog();
 
 		expect((await screen.findByRole("alert")).textContent).toBe(recapMessages.failed);
+		expect(screen.getByRole("status").textContent).toBe("");
 		expect(screen.queryByRole("img")).toBeNull();
 		expect(saveButton().disabled).toBe(true);
 	});
@@ -199,12 +231,33 @@ describe("SessionRecapDialog", () => {
 		const [file] = share.mock.calls[0][0].files;
 		expect(file.name).toBe(FILE_NAME);
 		expect(file.type).toBe("image/png");
-		expect(saveButton().disabled).toBe(true);
+		expect(isSaving()).toBe(true);
 
 		await act(async () => sharing.reject(new DOMException("Share canceled", "AbortError")));
 
-		await waitFor(() => expect(saveButton().disabled).toBe(false));
+		await waitFor(() => expect(isSaving()).toBe(false));
 		expect(downloadBlob).not.toHaveBeenCalled();
+	});
+
+	it("分享期間按鈕以 aria-disabled 停用，再點一次不會重複開啟系統分享", async () => {
+		const share = vi.fn(() => new Promise<void>(() => {}));
+		setNavigatorMethod("share", share);
+		setNavigatorMethod("canShare", () => true);
+		vi.mocked(renderRecapPng).mockResolvedValue(pngBlob("named"));
+		openDialog();
+		await screen.findByRole("img");
+		expect(isSaving()).toBe(false);
+
+		fireEvent.click(saveButton());
+		expect(isSaving()).toBe(true);
+		fireEvent.click(saveButton());
+
+		expect(share).toHaveBeenCalledTimes(1);
+		expect(downloadBlob).not.toHaveBeenCalled();
+		// 整顆按鈕變淡時焦點框也會跟著變淡，所以只淡化底色；disabled: 的按鈕無法取得焦點，不列入
+		const classes = [...saveButton().classList];
+		expect(classes).toContain("aria-disabled:bg-primary/50");
+		expect(classes.filter((name) => /^(?!disabled:)(?:[^:]+:)*opacity-/.test(name))).toEqual([]);
 	});
 
 	it("不支援分享檔案時下載圖片", async () => {
@@ -214,7 +267,7 @@ describe("SessionRecapDialog", () => {
 
 		fireEvent.click(saveButton());
 
-		await waitFor(() => expect(saveButton().disabled).toBe(false));
+		await waitFor(() => expect(isSaving()).toBe(false));
 		expect(downloadBlob).toHaveBeenCalledTimes(1);
 		const [file, fileName] = vi.mocked(downloadBlob).mock.calls[0];
 		expect(fileName).toBe(FILE_NAME);
@@ -229,6 +282,6 @@ describe("SessionRecapDialog", () => {
 
 		await waitFor(() => expect(downloadBlob).toHaveBeenCalledTimes(2));
 		expect(share).not.toHaveBeenCalled();
-		await waitFor(() => expect(saveButton().disabled).toBe(false));
+		await waitFor(() => expect(isSaving()).toBe(false));
 	});
 });
