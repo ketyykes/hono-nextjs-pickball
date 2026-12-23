@@ -357,4 +357,44 @@ test.describe("即時看板（登入的主持人與未登入的看板）", () =>
 			await guest.close();
 		}
 	});
+
+	test("主持人在手機尺寸按分享會送出看板連結，且對話框可捲到停止分享", async ({ page }) => {
+		await seedCloudPlayers(page, ZH_NAMES);
+		// 真的系統分享選單無法自動操作：換成記錄參數後回報「使用者取消」的替身，載入頁面前就要就位
+		await page.addInitScript(() => {
+			const calls: ShareData[] = [];
+			Object.assign(window, { __shareCalls: calls });
+			Object.defineProperty(Navigator.prototype, "share", {
+				configurable: true,
+				value: (data: ShareData) => {
+					calls.push(data);
+					return Promise.reject(new DOMException("", "AbortError"));
+				},
+			});
+		});
+		await generateRound(page, { navigate: true });
+		const viewport = { width: 375, height: 667 };
+		await page.setViewportSize(viewport);
+		const { dialog, url } = await createShare(page);
+		const copy = zhTW.matchStage.liveShare;
+
+		const shareButton = dialog.getByRole("button", { name: copy.share, exact: true });
+		await shareButton.click();
+		await expect
+			.poll(() => page.evaluate(() => (window as unknown as { __shareCalls: ShareData[] }).__shareCalls))
+			.toEqual([{ url }]);
+		// 取消不是失敗：按鈕恢復可按，且不顯示已複製或無法複製
+		await expect(shareButton).toBeEnabled();
+		await expect(dialog.getByRole("status")).toHaveText("");
+
+		const stopButton = dialog.getByRole("button", { name: copy.stop, exact: true });
+		await stopButton.scrollIntoViewIfNeeded();
+		await expect(stopButton).toBeInViewport({ ratio: 1 });
+		// 只捲動內文：捲到最下面時關閉鈕仍在原位
+		await expect(dialog.getByRole("button", { name: zhTW.ui.dialog.close, exact: true })).toBeInViewport({ ratio: 1 });
+		const box = await dialog.boundingBox();
+		expect(box, "dialog should have a bounding box").not.toBeNull();
+		expect(box!.y, "dialog top edge").toBeGreaterThanOrEqual(0);
+		expect(box!.y + box!.height, "dialog bottom edge").toBeLessThanOrEqual(viewport.height);
+	});
 });
