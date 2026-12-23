@@ -225,4 +225,16 @@ describe("SiteNavbar", () => {
 		expect(logo!.textContent).not.toContain("\u{1F3D3}");
 		expect(logo!.textContent).toContain("匹克球指南");
 	});
+
+	// 品牌文字在窄螢幕以 display: none 隱藏；happy-dom 不計算 Tailwind 樣式，所以直接看屬性
+	it("標誌連結以品牌名稱作為無障礙名稱", () => {
+		render(<SiteNavbar />);
+
+		const nav = screen.getByRole("navigation");
+		const logo = screen.getAllByRole("link").find((link) => !nav.contains(link));
+
+		expect(logo?.getAttribute("href")).toBe("/");
+		expect(logo?.getAttribute("aria-label")).toBe("匹克球指南");
+		expect(logo?.querySelector("svg")?.getAttribute("aria-hidden")).toBe("true");
+	});
 });
