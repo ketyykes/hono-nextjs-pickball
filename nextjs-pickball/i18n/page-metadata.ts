@@ -13,6 +13,7 @@ type PageNamespace =
 	| "quiz.scoreCall"
 	| "cheatsheet"
 	| "rulings"
+	| "drills"
 	| "rotation"
 	| "tournament"
 	| "signupPost"
