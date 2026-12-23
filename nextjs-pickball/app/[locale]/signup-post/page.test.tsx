@@ -30,7 +30,7 @@ describe("開團文產生器頁", () => {
 		resetTestLocale();
 	});
 
-	it("以 main 包住標題、用法與保存方式，下一步前往對戰分配", async () => {
+	it("以 main 包住標題、用法與保存方式，下一步前往參賽者頁", async () => {
 		for (const { locale, text } of LOCALES) {
 			setTestLocale(locale);
 			render(await SignupPostPage({ params: Promise.resolve({ locale }) }));
@@ -41,7 +41,7 @@ describe("開團文產生器頁", () => {
 			for (const sentence of [text.intro, text.privacy, text.nextStep]) {
 				expect(screen.getByText(sentence), locale).not.toBeNull();
 			}
-			expect(screen.getByRole("link", { name: text.nextStepLink }).getAttribute("href"), locale).toBe("/matchmaker");
+			expect(screen.getByRole("link", { name: text.nextStepLink }).getAttribute("href"), locale).toBe("/matchmaker/players");
 			if (locale === "en") expect(mains[0].textContent).not.toMatch(CJK_PATTERN);
 			cleanup();
 		}
