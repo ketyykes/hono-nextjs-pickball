@@ -47,7 +47,7 @@ Depends on: §3
 ## 5. 歷史頁入口（C 組）
 Depends on: §4
 
-- [ ] 5.1 RED：新增 `components/matchmaker/HistoryView.recap.test.tsx`，2 個 it：「今日有紀錄時在篩選器之後提供製作今日戰報，其他區間不提供」（真紅燈）「今日沒有紀錄時不提供製作今日戰報」（regression guard）；新增 `RemoteHistoryView.recap.test.tsx`，1 個 it：「雲端今日紀錄載入完成後提供製作今日戰報，載入中與其他區間不提供」（真紅燈）。**預期合計 2 failed／1 passed**，原因為找不到按鈕
+- [x] 5.1 RED：新增 `components/matchmaker/HistoryView.recap.test.tsx`，2 個 it：「今日有紀錄時在篩選器之後提供製作今日戰報，其他區間不提供」（真紅燈）「今日沒有紀錄時不提供製作今日戰報」（regression guard）；新增 `RemoteHistoryView.recap.test.tsx`，1 個 it：「雲端今日紀錄載入完成後提供製作今日戰報，載入中與其他區間不提供」（真紅燈）。**預期合計 2 failed／1 passed**，原因為找不到按鈕（結果：合計 2 failed／1 passed；兩個失敗皆為找不到名為「製作今日戰報」的按鈕，通過的一個為 regression guard（加入即綠）；此時 tsc exit 0）
 - [ ] 5.2 GREEN：依 design D7 修改 `HistoryView.tsx`、`RemoteHistoryView.tsx`。驗收：3 passed；`components/matchmaker` 全綠且既有測試不改；tsc exit 0；ESLint 0 errors
 - [ ] 5.3 REFACTOR：確認兩檔各只多一個判斷，沒有另外抽元件的必要
 
