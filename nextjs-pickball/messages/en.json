@@ -216,7 +216,8 @@
     "kevlarDesc": "Extremely strong, a top pick for advanced players",
     "closingLabel": "Ready to get started?",
     "closingTitle": "Ready to <accent>get started?</accent>",
-    "backToGuide": "Back to the full guide"
+    "backToGuide": "Back to the full guide",
+    "quizLink": "Quiz yourself"
   },
   "home": {
     "heroBadge": "The Complete Beginner's Guide",

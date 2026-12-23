@@ -216,7 +216,8 @@
     "kevlarDesc": "強度極高、進階首選",
     "closingLabel": "準備好開始了嗎？",
     "closingTitle": "準備好<accent>開始了嗎？</accent>",
-    "backToGuide": "回到完整指南"
+    "backToGuide": "回到完整指南",
+    "quizLink": "測驗看看學會多少"
   },
   "home": {
     "heroBadge": "完全入門指南",
