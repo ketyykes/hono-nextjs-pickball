@@ -236,6 +236,12 @@ const ROUTES: RouteCase[] = [
 		},
 	},
 	{
+		route: "/en/quiz/score-call",
+		waitReady: async (page) => {
+			await expect(page.getByText("Practice 1 of 3, not counted", { exact: true })).toBeVisible();
+		},
+	},
+	{
 		route: "/en/scoreboard",
 		waitReady: async (page) => {
 			await expect(page.getByRole("button", { name: /^Rally to Us/ }).first()).toBeVisible();

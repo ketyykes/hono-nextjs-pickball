@@ -95,7 +95,7 @@ export function ScoreCallResult({ correctCount, missedTopics, previousBest, onRe
 					variant="secondary"
 					// 不用 disabled：分享選單開啟期間按鈕會失去焦點。重複點擊由 handleShare 擋下
 					aria-disabled={isSharing}
-					className="h-11 w-full aria-disabled:cursor-default aria-disabled:opacity-50"
+					className="h-11 w-full aria-disabled:cursor-default aria-disabled:text-foreground/50"
 					onClick={() => void handleShare()}
 				>
 					{tQuiz("daily.share")}
