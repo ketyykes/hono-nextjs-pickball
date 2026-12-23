@@ -4,6 +4,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useSession } from "@/hooks/useSession";
 import en from "@/messages/en.json";
+import zh from "@/messages/zh-TW.json";
 import { CJK_PATTERN } from "@/tests/cjk";
 import { setTestLocale } from "@/tests/i18n-mock";
 import { LiveShareSection } from "./LiveShareSection";
@@ -89,5 +90,28 @@ describe("LiveShareSection（英文語系）", () => {
 
 		// 對話框以 portal 渲染，整份文件都不能出現中日韓字元
 		expect(document.body.textContent ?? "").not.toMatch(CJK_PATTERN);
+	});
+
+	it("公開範圍說明寫明大螢幕模式會顯示 QR code", async () => {
+		vi.mocked(useSession).mockReturnValue({
+			status: "ready",
+			authEnabled: true,
+			user: { id: "user-a", email: "a@example.com", name: "A" },
+			hydrated: true,
+			refresh: vi.fn(),
+		});
+		vi.stubGlobal("fetch", vi.fn<typeof fetch>(async () => jsonResponse({ share: null })));
+		for (const [locale, messages] of [
+			["zh-TW", zh],
+			["en", en],
+		] as const) {
+			setTestLocale(locale);
+			const { unmount } = render(<LiveShareSection />);
+			await userEvent.click(screen.getByRole("button", { name: messages.matchStage.liveShare.trigger }));
+			const dialog = await screen.findByRole("dialog");
+			const scope = await within(dialog).findByText(/QR code/);
+			expect(scope.textContent?.toLowerCase(), locale).toContain(messages.liveBoard.display.open.toLowerCase());
+			unmount();
+		}
 	});
 });

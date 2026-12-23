@@ -96,7 +96,7 @@ function DisplayList({ id, title, indices, players }: { id: string; title: strin
 				{title}
 			</h3>
 			{/* 人數多，不加色塊才放得下 */}
-			<ul className="flex flex-wrap gap-x-[0.9em] leading-snug">
+			<ul className="flex flex-wrap gap-x-[0.9em] leading-tight">
 				{pickPlayers(indices, players).map(({ index, player }) => (
 					<li key={index} className="max-w-full truncate">
 						{player.name ?? t("leftRoster")}
@@ -157,7 +157,7 @@ function DisplayContent({ board, retrying }: LiveBoardDisplayProps) {
 					</div>
 				)}
 				{/* 橫放在右側由上往下；直放在下方，名單與 QR code 並排，QR code 才不會落在畫面外 */}
-				<div className="flex flex-col gap-[2vmin] text-[max(14px,min(2.4vh,1.4vw))] portrait:flex-row portrait:text-[max(14px,min(1.6vh,2.4vw))]">
+				<div className="flex flex-col gap-[2vmin] text-[max(14px,min(2.4vh,1.4vw))] portrait:flex-row portrait:text-[max(14px,min(1.4vh,2.4vw))]">
 					<div className="flex min-w-0 grow flex-col gap-[2vmin]">
 						{round !== null && round.resting.length > 0 && (
 							<DisplayList id="live-board-display-resting" title={t("restingTitle")} indices={round.resting} players={players} />
@@ -171,8 +171,8 @@ function DisplayContent({ board, retrying }: LiveBoardDisplayProps) {
 							/>
 						)}
 					</div>
-					<div className="mt-auto flex shrink-0 flex-col items-center gap-1 text-center">
-						<LiveShareQr url={boardUrl} label={t("display.qrLabel")} className="size-[clamp(120px,26vh,20vw)]" />
+					<div className="mt-auto flex shrink-0 flex-col items-center gap-1 text-center leading-tight portrait:w-min">
+						<LiveShareQr url={boardUrl} label={t("display.qrLabel")} className="size-[clamp(120px,26vh,20vw)] max-w-none portrait:size-[max(120px,17vw)]" />
 						<p>{t("display.qrNote")}</p>
 					</div>
 				</div>
