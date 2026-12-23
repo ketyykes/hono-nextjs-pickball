@@ -17,24 +17,24 @@
 ## 2. 列印標記（A 組）
 Depends on: §1
 
-- [ ] 2.1 RED（真紅燈）：新增 `app/[locale]/page.print.test.tsx`，3 個 it：「首頁根元素、13 段指南與三個章節分隔都帶列印標記」「目錄列、首屏裝飾與操作入口標為列印時隱藏」「深底區塊、卡片與球場圖都帶列印標記」。**預期 3 failed**，原因都是元素沒有 `data-print`
-- [ ] 2.2 GREEN：依 design D1 的表在 14 個元件檔（含 `app/[locale]/page.tsx`）加上 `data-print` 屬性，不改 class 與結構。驗收：2.1 為 3 passed；`components/guide` 目錄與 `app/[locale]/page` 開頭的測試不改即綠（含中文文字快照，不得用 `-u`）；`git diff` 只有新增屬性與因此產生的換行；共同驗收
-- [ ] 2.3 REFACTOR：沒有壞味道就註記 skipped
+- [x] 2.1 RED（真紅燈）：新增 `app/[locale]/page.print.test.tsx`，3 個 it：「首頁根元素、13 段指南與三個章節分隔都帶列印標記」「目錄列、首屏裝飾與操作入口標為列印時隱藏」「深底區塊、卡片與球場圖都帶列印標記」。**預期 3 failed**，原因都是元素沒有 `data-print`（結果：3 failed，皆為沒有標記）
+- [x] 2.2 GREEN：依 design D1 的表在 14 個元件檔（含 `app/[locale]/page.tsx`）加上 `data-print` 屬性，不改 class 與結構。驗收：2.1 為 3 passed；`components/guide` 目錄與 `app/[locale]/page` 開頭的測試不改即綠（含中文文字快照，不得用 `-u`）；`git diff` 只有新增屬性與因此產生的換行；共同驗收（結果：23 檔 62 passed，快照未更新；只加屬性與換行；tsc exit 0；ESLint 0 errors）
+- [x] 2.3 REFACTOR：沒有壞味道就註記 skipped（結果：skipped）
 
 ## 3. 列印規則（B 組）
 Depends on: §2
 
-- [ ] 3.1 RED（5 個真紅燈＋1 個 regression guard）：新增 `app/globals.guide-print.test.tsx`，6 個 it。真紅燈：「指南段落與章節分隔列印時強制不透明且不位移」「列印時隱藏全站導覽列的規則以首頁標記限定」「深底區塊列印時改為白底深字，球場圖保留底色」「標題、卡片、表格列與球場圖列印時不跨頁切斷」「首頁用到的列印標記與 globals.css 的列印規則一一對應」；regression guard：「指南的列印規則只寫在列印區塊內」。**預期 5 failed／1 passed**，前四個失敗原因為找不到選擇器，第五個為 CSS 端集合是空的
-- [ ] 3.2 GREEN：依 design D2 在 `app/globals.css` 的 `@media print` 區塊末尾加入規則，並改同檔列印註解的兩處。驗收：3.1 為 6 passed；`app/globals.print.test.ts`、`app/globals.reduced-motion.test.ts` 與 `components/matchmaker/PrintSheet` 開頭的測試不改即綠；`git diff` 中既有的 `sheet`、`court`、`hide` 規則沒有變動；共同驗收
-- [ ] 3.3 REFACTOR：確認註解都在說明原因、沒有重複宣告；沒有壞味道就註記 skipped
+- [x] 3.1 RED（5 個真紅燈＋1 個 regression guard）：新增 `app/globals.guide-print.test.tsx`，6 個 it。真紅燈：「指南段落與章節分隔列印時強制不透明且不位移」「列印時隱藏全站導覽列的規則以首頁標記限定」「深底區塊列印時改為白底深字，球場圖保留底色」「標題、卡片、表格列與球場圖列印時不跨頁切斷」「首頁用到的列印標記與 globals.css 的列印規則一一對應」；regression guard：「指南的列印規則只寫在列印區塊內」。**預期 5 failed／1 passed**，前四個失敗原因為找不到選擇器，第五個為 CSS 端集合是空的（結果：5 failed／1 passed，原因如預期）
+- [x] 3.2 GREEN：依 design D2 在 `app/globals.css` 的 `@media print` 區塊末尾加入規則，並改同檔列印註解的兩處。驗收：3.1 為 6 passed；`app/globals.print.test.ts`、`app/globals.reduced-motion.test.ts` 與 `components/matchmaker/PrintSheet` 開頭的測試不改即綠；`git diff` 中既有的 `sheet`、`court`、`hide` 規則沒有變動；共同驗收（結果：app/globals、PrintSheet 與首頁共 9 檔 40 passed；既有列印規則未變動）
+- [x] 3.3 REFACTOR：確認註解都在說明原因、沒有重複宣告；沒有壞味道就註記 skipped（結果：skipped）
 
 ## 4. E2E 與文件（C 組，只撰寫不執行）
 Depends on: §3
 
-- [ ] 4.1 授權修改：`tests/e2e/specs/visual-export.spec.ts` 依 design D6 把範例路由由 `/` 改為 `/quiz` 並更新註解。驗收：`git diff` 只有該 test 的註解與一行 `goto`；測試名稱與斷言不變。commit `test:`
-- [ ] 4.2 E2E 驗收（合併前 gate）：新增 helper `tests/e2e/helpers/guide-print.ts`（簽章見 design D7）、`tests/e2e/specs/guide-print.spec.ts`（2 個 test：「不捲動直接列印首頁時指南全部可見且不印導覽列」「列印首頁時深底改為白底深字且區塊不跨頁切斷」）與 `tests/e2e/i18n/guide-print.spec.ts`（1 個 test：「不捲動直接列印英文首頁時指南全部可見且不印導覽列」），內容依 test-plan「E2E 內容」
-- [ ] 4.3 驗收（指令）：`playwright test --list` 比 1.1 多 11 個、2 個檔；三個檔都沒有 `waitForTimeout`；除 test 名稱與註解外沒有中文字面量；tsc exit 0；ESLint 0 errors
-- [ ] 4.4 文件：`CLAUDE.md`「架構總覽」的 `/` 一項末尾加「列印首頁時由 `app/globals.css` 的 `@media print` 以 `data-print="guide*"` 標記處理（段落強制可見、深底改白底深字、不跨頁切斷）；首頁新增卡片、深底區塊或裝飾時要加上對應標記，由 `page.print.test.tsx` 與 `globals.guide-print.test.tsx` 守住」。commit `docs:`
+- [x] 4.1 授權修改：`tests/e2e/specs/visual-export.spec.ts` 依 design D6 把範例路由由 `/` 改為 `/quiz` 並更新註解。驗收：`git diff` 只有該 test 的註解與一行 `goto`；測試名稱與斷言不變。commit `test:`（結果：只改一行註解與一行 `goto`）
+- [x] 4.2 E2E 驗收（合併前 gate）：新增 helper `tests/e2e/helpers/guide-print.ts`（簽章見 design D7）、`tests/e2e/specs/guide-print.spec.ts`（2 個 test：「不捲動直接列印首頁時指南全部可見且不印導覽列」「列印首頁時深底改為白底深字且區塊不跨頁切斷」）與 `tests/e2e/i18n/guide-print.spec.ts`（1 個 test：「不捲動直接列印英文首頁時指南全部可見且不印導覽列」），內容依 test-plan「E2E 內容」（結果：未執行，由 5.4 驗收）
+- [x] 4.3 驗收（指令）：`playwright test --list` 比 1.1 多 11 個、2 個檔；三個檔都沒有 `waitForTimeout`；除 test 名稱與註解外沒有中文字面量；tsc exit 0；ESLint 0 errors（結果：`--list` 1366 tests in 81 files，多 11 個、2 檔；沒有 `waitForTimeout`；tsc exit 0；ESLint 0 errors）
+- [x] 4.4 文件：`CLAUDE.md`「架構總覽」的 `/` 一項末尾加「列印首頁時由 `app/globals.css` 的 `@media print` 以 `data-print="guide*"` 標記處理（段落強制可見、深底改白底深字、不跨頁切斷）；首頁新增卡片、深底區塊或裝飾時要加上對應標記，由 `page.print.test.tsx` 與 `globals.guide-print.test.tsx` 守住」。commit `docs:`（結果：只加一句）
 
 ## 5. 驗收（coordinator）
 Depends on: §4
