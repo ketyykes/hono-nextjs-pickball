@@ -65,6 +65,10 @@ function inspectDisplay(dialog: Element): string[] {
 	if (dialog.scrollHeight > dialog.clientHeight || dialog.scrollWidth > dialog.clientWidth) {
 		problems.push(`需要捲動：內容 ${dialog.scrollWidth}×${dialog.scrollHeight}，可見 ${dialog.clientWidth}×${dialog.clientHeight}`);
 	}
+	const courts = [...dialog.querySelectorAll("section:has([role='group'])")].map((court) => court.getBoundingClientRect());
+	const side = view.bottom > view.right ? 0 : view.right * 0.22;
+	const courtsRight = Math.max(...courts.map((box) => box.right));
+	if (courtsRight < (view.right - side) * 0.93) problems.push(`場地只排到 ${courtsRight}px，右邊留白`);
 	const blocks = [...dialog.querySelectorAll("section, svg")].map((element) => ({
 		name: element.querySelector("h3")?.textContent ?? "QR code",
 		box: element.getBoundingClientRect(),
@@ -80,6 +84,7 @@ function inspectDisplay(dialog: Element): string[] {
 	for (const section of dialog.querySelectorAll("section")) {
 		const frame = section.getBoundingClientRect();
 		for (const item of section.querySelectorAll("li")) {
+			if (item.scrollWidth > item.clientWidth + 1 || item.scrollHeight > item.clientHeight + 2) problems.push(`${item.textContent} 被截斷`);
 			const box = item.getBoundingClientRect();
 			if (box.bottom > frame.bottom + 1 || box.right > frame.right + 1) problems.push(`${item.textContent} 超出所在區塊`);
 		}
@@ -107,23 +112,31 @@ test("大螢幕模式在電視與平板不必捲動就看得完", async ({ page 
 			await page.goto(path);
 			await page.getByRole("button", { name: text.display.open, exact: true }).click();
 			const dialog = page.getByRole("dialog");
-			await expect(dialog.getByRole("group")).toHaveCount(courtCount * 2);
+			// 先確認內容都在，版面檢查才不會空過
+			await expect(dialog.getByRole("group").getByRole("listitem")).toHaveCount(courtCount * 4);
+			for (const name of [text.restingTitle, text.display.nextUp]) {
+				await expect(dialog.getByRole("region", { name, exact: true }).getByRole("listitem")).toHaveCount(RESTING_COUNT);
+			}
 			for (const [width, height] of [
 				[1920, 1080],
 				[1280, 720],
 				[1024, 768],
+				[1080, 1920],
+				[768, 1024],
 			]) {
 				await page.setViewportSize({ width, height });
 				await expect.poll(() => dialog.evaluate(inspectDisplay), `${path} ${courtCount} 面 ${width}×${height}`).toEqual([]);
 			}
 		}
 
-		await page.setViewportSize({ width: 375, height: 667 });
+		await page.setViewportSize({ width: 767, height: 900 });
 		await page.goto("about:blank");
 		await page.goto(path);
 		await expect(page.getByRole("heading", { level: 1, name: text.heading })).toBeVisible();
 		await expect(page.getByRole("heading", { level: 2, name: text.roundTitle.replace("{roundNumber}", "12") })).toBeVisible();
 		await expect(page.getByRole("button", { name: text.display.open, exact: true })).toBeHidden();
+		await page.setViewportSize({ width: 768, height: 900 });
+		await expect(page.getByRole("button", { name: text.display.open, exact: true })).toBeVisible();
 	}
 });
 
@@ -140,6 +153,15 @@ test("大螢幕模式可用 Esc 離開，看板失效時自動結束", async ({ 
 	await page.keyboard.press("Escape");
 	await expect(dialog).toBeHidden();
 	await expect.poll(() => isFullscreen(page)).toBe(false);
+
+	// 連按兩次 Enter：開啟後焦點移到離開鈕，第二次在全螢幕完成之前就離開
+	await openButton.focus();
+	await page.keyboard.press("Enter");
+	await page.keyboard.press("Enter");
+	await expect(dialog).toBeHidden();
+	// 等轉場結束再看，不能只看到還沒進入的那一刻
+	await page.waitForTimeout(1000);
+	expect(await isFullscreen(page)).toBe(false);
 
 	await openButton.click();
 	await expect.poll(() => isFullscreen(page)).toBe(true);
