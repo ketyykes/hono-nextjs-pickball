@@ -48,7 +48,7 @@
 
 | key | zh-TW | en |
 |---|---|---|
-| `metaTitle` | 羽球場改匹克球場：貼線步驟與尺寸 | Turn a Badminton Court into a Pickleball Court: Lines and Measurements |
+| `metaTitle` | 羽球場改匹克球場：貼線步驟與尺寸 | 匹克球指南 | Badminton to Pickleball Court: Lines and Measurements | Pickleball Guide |
 | `metaDescription` | 羽球場多貼兩條線、換上匹克球網就能打。附步驟、示意圖、膠帶長度與球網高度，也教你在空地從頭貼一個標準場地 | Add two lines and a pickleball net to a badminton court and you can play. Steps, a diagram, tape lengths, and net heights, plus how to lay out a full court from scratch |
 | `entryLink` | 用羽球場貼出匹克球場：步驟與尺寸 | Set up a pickleball court on a badminton court: steps and measurements |
 | `heading` | 怎麼貼出一個匹克球場 | How to set up a pickleball court |
