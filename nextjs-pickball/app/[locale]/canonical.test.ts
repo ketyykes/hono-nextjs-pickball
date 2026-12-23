@@ -17,6 +17,8 @@ import { generateMetadata as generateTourMetadata } from "./tour/page";
 import { generateMetadata as generateScoreboardMetadata } from "./scoreboard/page";
 import { generateMetadata as generateQuizMetadata } from "./quiz/page";
 import { generateMetadata as generateDailyQuizMetadata } from "./quiz/daily/page";
+import { generateMetadata as generatePlayerTypeQuizMetadata } from "./quiz/type/page";
+import { generateMetadata as generatePlayerTypeMetadata, generateStaticParams as playerTypeParams } from "./quiz/type/[slug]/page";
 import { generateMetadata as generateMatchmakerMetadata } from "./matchmaker/layout";
 import { generateMetadata as generateMatchmakerPlayersMetadata } from "./matchmaker/players/layout";
 import { generateMetadata as generateMatchmakerHistoryMetadata } from "./matchmaker/history/page";
@@ -28,6 +30,11 @@ import { generateMetadata as generateLiveBoardMetadata } from "./live/page";
 import { generateMetadata as generateNotFoundMetadata } from "./not-found";
 
 type GenerateMetadata = (props: { params: Promise<{ locale: Locale }> }) => Promise<Metadata>;
+
+/** 結果頁的路由參數多一個 slug，包成與其他頁相同的簽名 */
+function playerTypeMetadata(slug: string): GenerateMetadata {
+	return async ({ params }) => generatePlayerTypeMetadata({ params: Promise.resolve({ ...(await params), slug }) });
+}
 
 interface PublicCase {
 	generate: GenerateMetadata;
@@ -61,6 +68,41 @@ const PUBLIC_CASES: Record<PublicPath, PublicCase> = {
 		generate: generateDailyQuizMetadata,
 		zh: "https://nextjs-pickball.wedsatcoming.workers.dev/quiz/daily",
 		en: "https://nextjs-pickball.wedsatcoming.workers.dev/en/quiz/daily",
+	},
+	"/quiz/type": {
+		generate: generatePlayerTypeQuizMetadata,
+		zh: "https://nextjs-pickball.wedsatcoming.workers.dev/quiz/type",
+		en: "https://nextjs-pickball.wedsatcoming.workers.dev/en/quiz/type",
+	},
+	"/quiz/type/slow-cooker": {
+		generate: playerTypeMetadata("slow-cooker"),
+		zh: "https://nextjs-pickball.wedsatcoming.workers.dev/quiz/type/slow-cooker",
+		en: "https://nextjs-pickball.wedsatcoming.workers.dev/en/quiz/type/slow-cooker",
+	},
+	"/quiz/type/blowtorch": {
+		generate: playerTypeMetadata("blowtorch"),
+		zh: "https://nextjs-pickball.wedsatcoming.workers.dev/quiz/type/blowtorch",
+		en: "https://nextjs-pickball.wedsatcoming.workers.dev/en/quiz/type/blowtorch",
+	},
+	"/quiz/type/pizza-tosser": {
+		generate: playerTypeMetadata("pizza-tosser"),
+		zh: "https://nextjs-pickball.wedsatcoming.workers.dev/quiz/type/pizza-tosser",
+		en: "https://nextjs-pickball.wedsatcoming.workers.dev/en/quiz/type/pizza-tosser",
+	},
+	"/quiz/type/secret-sauce": {
+		generate: playerTypeMetadata("secret-sauce"),
+		zh: "https://nextjs-pickball.wedsatcoming.workers.dev/quiz/type/secret-sauce",
+		en: "https://nextjs-pickball.wedsatcoming.workers.dev/en/quiz/type/secret-sauce",
+	},
+	"/quiz/type/dishwasher": {
+		generate: playerTypeMetadata("dishwasher"),
+		zh: "https://nextjs-pickball.wedsatcoming.workers.dev/quiz/type/dishwasher",
+		en: "https://nextjs-pickball.wedsatcoming.workers.dev/en/quiz/type/dishwasher",
+	},
+	"/quiz/type/head-chef": {
+		generate: playerTypeMetadata("head-chef"),
+		zh: "https://nextjs-pickball.wedsatcoming.workers.dev/quiz/type/head-chef",
+		en: "https://nextjs-pickball.wedsatcoming.workers.dev/en/quiz/type/head-chef",
 	},
 	"/matchmaker": {
 		generate: generateMatchmakerMetadata,
@@ -146,7 +188,11 @@ describe("主要網址", () => {
 			.map((file) => String(file).split(sep).join("/"))
 			.filter((file) => file === "page.tsx" || file.endsWith("/page.tsx"))
 			.map((file) => `/${file.slice(0, -"page.tsx".length)}`)
-			.map((route) => (route === "/" ? route : route.slice(0, -1)));
+			.map((route) => (route === "/" ? route : route.slice(0, -1)))
+			// 動態路由以頁面自己宣告的代號展開
+			.flatMap((route) =>
+				route === "/quiz/type/[slug]" ? playerTypeParams().map(({ slug }) => `/quiz/type/${slug}`) : [route],
+			);
 
 		expect(routes.sort()).toEqual([...PUBLIC_PATHS, ...Object.keys(NOINDEX_CASES)].sort());
 	});

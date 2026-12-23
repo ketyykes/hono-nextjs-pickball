@@ -14,6 +14,20 @@ const EXPECTED_URLS = [
 	"https://nextjs-pickball.wedsatcoming.workers.dev/en/quiz",
 	"https://nextjs-pickball.wedsatcoming.workers.dev/quiz/daily",
 	"https://nextjs-pickball.wedsatcoming.workers.dev/en/quiz/daily",
+	"https://nextjs-pickball.wedsatcoming.workers.dev/quiz/type",
+	"https://nextjs-pickball.wedsatcoming.workers.dev/en/quiz/type",
+	"https://nextjs-pickball.wedsatcoming.workers.dev/quiz/type/slow-cooker",
+	"https://nextjs-pickball.wedsatcoming.workers.dev/en/quiz/type/slow-cooker",
+	"https://nextjs-pickball.wedsatcoming.workers.dev/quiz/type/blowtorch",
+	"https://nextjs-pickball.wedsatcoming.workers.dev/en/quiz/type/blowtorch",
+	"https://nextjs-pickball.wedsatcoming.workers.dev/quiz/type/pizza-tosser",
+	"https://nextjs-pickball.wedsatcoming.workers.dev/en/quiz/type/pizza-tosser",
+	"https://nextjs-pickball.wedsatcoming.workers.dev/quiz/type/secret-sauce",
+	"https://nextjs-pickball.wedsatcoming.workers.dev/en/quiz/type/secret-sauce",
+	"https://nextjs-pickball.wedsatcoming.workers.dev/quiz/type/dishwasher",
+	"https://nextjs-pickball.wedsatcoming.workers.dev/en/quiz/type/dishwasher",
+	"https://nextjs-pickball.wedsatcoming.workers.dev/quiz/type/head-chef",
+	"https://nextjs-pickball.wedsatcoming.workers.dev/en/quiz/type/head-chef",
 	"https://nextjs-pickball.wedsatcoming.workers.dev/matchmaker",
 	"https://nextjs-pickball.wedsatcoming.workers.dev/en/matchmaker",
 	"https://nextjs-pickball.wedsatcoming.workers.dev/matchmaker/players",
@@ -32,7 +46,7 @@ describe("網站地圖", () => {
 		const urls = entries.map((entry) => entry.url);
 
 		expect([...urls].sort()).toEqual([...EXPECTED_URLS].sort());
-		expect(new Set(urls).size).toBe(20);
+		expect(new Set(urls).size).toBe(34);
 		for (const entry of entries) {
 			expect(Object.keys(entry), entry.url).toEqual(["url"]);
 		}
