@@ -43,7 +43,7 @@ Depends on: §3
 ## 5. 專注模式的轉向提示（A 組）
 Depends on: §4
 
-- [ ] 5.1 RED（真紅燈）：新增 `components/scoreboard/Scoreboard.focus-mode.test.tsx`，1 個 it：「直向專注模式的提示橫幅右側讓出退出鈕的位置」。**預期 1 failed**，原因為進入專注模式後橫幅沒有 `pr-14`（橫幅本身找得到）
+- [x] 5.1 RED（真紅燈）：新增 `components/scoreboard/Scoreboard.focus-mode.test.tsx`，1 個 it：「直向專注模式的提示橫幅右側讓出退出鈕的位置」。**預期 1 failed**，原因為進入專注模式後橫幅沒有 `pr-14`（橫幅本身找得到）（結果：1 failed；進入專注模式後橫幅仍找得到，但 class 清單沒有 pr-14）
 - [ ] 5.2 GREEN：依 design D6 修改 `OrientationHint.tsx`、`Scoreboard.tsx`。驗收：1 passed；`OrientationHint*.test.tsx` 不改即綠；`components/scoreboard` 全綠；tsc exit 0；ESLint 0 errors
 - [ ] 5.3 REFACTOR：更新 `OrientationHint.tsx` 的 props 說明，與 `visible` 寫法一致
 
