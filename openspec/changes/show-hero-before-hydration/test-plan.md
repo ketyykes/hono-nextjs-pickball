@@ -8,7 +8,7 @@
 
 單檔指令：`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball test --run <path>`
 
-真紅燈共 **6 個 it**、分 5 個 RED task；新增的 regression guard 4 個 it；E2E 新增 6 個 test。
+真紅燈共 **7 個 it**、分 6 個 RED task；新增的 regression guard 4 個 it；E2E 新增 6 個 test。
 
 ## tour-experience
 
@@ -24,6 +24,13 @@
 | 首頁首屏進場播完後內容可見且回到原位 | 載入 `/` 後 Hero 全部內容可見 | 開啟 `/`（未啟用減少動態）→ 5 個項目的 `transform` 變為 `none`、累乘不透明度為 1；標章、副標、三項統計標籤與 CTA 可見 | E2E 驗收：確認 hydration 後動畫有播完 | e2e |
 | 關閉 JavaScript 時首頁首屏內容可見 | 關閉 JavaScript 時 Hero 內容可見 | 關閉 JavaScript 開啟 `/` → 5 個項目累乘不透明度皆為 1；標章、副標、三項統計標籤與 CTA 可見 | E2E 驗收：本 change 的主要目標 | e2e |
 | 減少動態時首頁首屏不位移且裝飾動畫停止 | 減少動態時 Hero 不位移且裝飾動畫停止 | 減少動態、JavaScript 關與開各一次 → 5 個項目 `transform` 為 `none`；浮球與箭頭的動畫數為 0；箭頭中心與 section 中心相差 1px 內 | E2E 驗收：media query 與優先順序只有瀏覽器驗得到 | e2e |
+
+### Requirement: 首屏裝飾不攔截點擊（ADDED）
+
+| Test name | Scenario | Assertion | Why first | Tier |
+|-----------|----------|-----------|-----------|------|
+| 裝飾用的向下箭頭不攔截點擊 | 向下箭頭與 CTA 重疊時 CTA 仍可點擊 | `renderToString(<Hero />)` → `.animate-bounce-down` 恰一個且帶 `pointer-events-none` | **真紅燈**：現況沒有此 class | unit |
+| 英文首頁 CTA 進入 /en/tour，跳過與返回按鈕回到英文首頁 | 同上 | 既有 E2E（`tests/e2e/i18n/tour.spec.ts`，1280×720、減少動態）| gate 第 1 次實際失敗：箭頭停在 CTA 上方攔截點擊 | e2e |
 
 ## pickleball-guide-page
 

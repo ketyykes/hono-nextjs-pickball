@@ -112,10 +112,11 @@ export function Hero() {
 				</motion.div>
 			</div>
 
-			{/* scroll indicator：維持在 section 層級，bottom-8 相對 section */}
+			{/* scroll indicator：維持在 section 層級，bottom-8 相對 section。
+			    矮視窗下會與 CTA 重疊，純裝飾不得攔截點擊 */}
 			<div
 				aria-hidden
-				className="absolute bottom-8 left-1/2 z-[2] -translate-x-1/2 animate-bounce-down"
+				className="pointer-events-none absolute bottom-8 left-1/2 z-[2] -translate-x-1/2 animate-bounce-down"
 			>
 				<ChevronDown className="h-7 w-7 stroke-white/30" strokeWidth={2} />
 			</div>

@@ -288,3 +288,7 @@ const { chromium } = require(web + "/node_modules/@playwright/test");
 - **W1**（章節分隔的 `whileInView` 與 `once` 沒有測試）：成立，採 (a)。`PartDivider.test.tsx` 新增 it「一般情況下章節分隔以 whileInView 淡入到終點且 viewport.once 為 true」，加入即綠，標為 regression guard。做法是包一層真正的 `motion.div` 記錄 props，不整個替換成假元件，同檔的伺服器輸出測試才不會失效。不採 (b)：單元測試就能抓到，不必在五個瀏覽器多跑一個 test。
 - **W2**（task 1.1 已勾選，但基線未填）：成立。分支起點確為 `3acbfc74`，已填入 environment.md。查無起點的全套測試與 lint 實測紀錄，本輪也不得跑全套，因此取消勾選 1.1，由 leader 在起點補量；environment.md 另列前一次實測值作為參考，並註明不是起點的實測。
 - **S1**（`waitForHydratedHero` 的註解寫「版面靜止」）：成立，更正註解與 D4 同段文字。不改等 CTA：三個呼叫處都不量垂直位置，等 h1 已足夠。
+
+### E2E gate 第 1 次（2026-12-23）
+
+`tests/e2e/i18n/tour.spec.ts`「英文首頁 CTA 進入 /en/tour…」失敗，單獨重跑 12／12 失敗，以正式建置版也重現。原因：減少動態時向下箭頭不再上下移動，1280×720 的英文首頁中剛好停在 CTA 正上方並攔截點擊；改動前箭頭一直在移動且偏左 14px，中心點沒有被擋住。處置：箭頭加 `pointer-events-none`（tasks 2.6）。矮視窗下箭頭與 CTA 視覺重疊是既有現象，連同偏左 14px 另開小修 change。

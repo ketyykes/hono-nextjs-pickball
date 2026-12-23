@@ -19,6 +19,7 @@
 - [x] 2.3 RED（**真紅燈** 1 個）：同檔新增 it「首屏五個進場項目在減少動態時固定於終點位置」。預期 **1 failed／2 passed**，失敗原因為元素沒有 `motion-reduce:transform-none!`（結果：RED 實際結果 1 failed／2 passed（缺 `motion-reduce:transform-none!`），`f08c5def`）
 - [x] 2.4 GREEN：依 design D2 在五個進場元素加上 `motion-reduce:transform-none!`，並補註解。預期 3 passed（結果：`Hero.test.tsx` 3 passed（連同 `Hero.en.test.tsx` 共 4 passed），`1f4e3b0a`）
 - [x] 2.5 REFACTOR：檢查 `Hero.tsx` 註解是否仍提到淡入或 fadeUp，更正過時敘述；沒有就註記 skipped（結果：skipped：GREEN 時已改寫 fadeUp 註解，無其他過時敘述）
+- [x] 2.6 RED／GREEN（**真紅燈** 1 個，gate 第 1 次後補上）：`Hero.test.tsx` 新增 it「裝飾用的向下箭頭不攔截點擊」，1 failed／3 passed；`Hero.tsx` 的向下箭頭加 `pointer-events-none` 後 4 passed，`components/guide` 全綠
 
 ## 3. 章節分隔與指南段落尊重減少動態
 

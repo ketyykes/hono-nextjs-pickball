@@ -1,5 +1,18 @@
 # Specification: tour-experience
 
+## ADDED Requirements
+
+### Requirement: 首屏裝飾不攔截點擊
+
+首屏底部的向下箭頭為純裝飾，SHALL NOT 攔截點擊：矮視窗下它與 CTA 重疊時，CTA 仍 SHALL 可點擊。
+
+#### Scenario: 向下箭頭與 CTA 重疊時 CTA 仍可點擊
+
+- **GIVEN** 視窗較矮（1280×720 的英文首頁）且啟用減少動態，向下箭頭停在 CTA 上方
+- **WHEN** 使用者點擊 CTA
+- **THEN** 進入互動體驗；箭頭帶有 `pointer-events-none`
+- **驗收**：`nextjs-pickball/components/guide/Hero.test.tsx`，it 名稱「裝飾用的向下箭頭不攔截點擊」；`nextjs-pickball/tests/e2e/i18n/tour.spec.ts`，test 名稱「英文首頁 CTA 進入 /en/tour，跳過與返回按鈕回到英文首頁」（既有 E2E，合併前 gate）
+
 ## MODIFIED Requirements
 
 ### Requirement: Hero 入場動畫直接顯示全部內容
