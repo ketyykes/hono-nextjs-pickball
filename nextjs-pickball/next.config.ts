@@ -25,6 +25,10 @@ const nextConfig: NextConfig = {
     viewTransition: true,
     // 語系在動態 segment 底下，未匹配的網址交由 app/global-not-found.tsx 渲染完整文件。
     globalNotFound: true,
+    // 只影響 next dev。預設的 debug channel 以 transferSize === 0 判斷頁面來自快取並重新載入，
+    // Firefox 在文件傳完前這個值就是 0，會連續重載多次並中斷 script 下載，E2E 因此失敗。
+    // 升級 Next.js 後可拿掉再測：Firefox 開首頁 20 次，每次只應有一個文件請求。
+    reactDebugChannel: false,
   },
 };
 
