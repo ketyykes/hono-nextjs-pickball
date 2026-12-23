@@ -19,25 +19,25 @@
 ## 2. 站位與說明（A 組）
 Depends on: §1
 
-- [ ] 2.1 REFACTOR（行為不變）：依 design D4 新增 `tests/helpers/court-tracker.ts` 並修改 `lib/scoreboard/rules.test.ts`。驗收：`rules.test.ts` 的 passed 數與搬移前相同；共同驗收
-- [ ] 2.2 RED（真紅燈）：新增 `lib/guide/serve-rotation.test.ts`，6 個 it：「開局由 A1 站右側發球給 B1，報 0-0-2」「發球方得分後同隊互換左右，同一人續發」「換邊發球與換第二發球員時四個人的站位不變」「十球以內的所有局面都與四人站位追蹤器一致」「每一球的說明對應實際發生的變化」「這局結束後沒有發球員，只報兩隊分數」。**預期整檔載入失敗**
-- [ ] 2.3 GREEN：依 design D1 新增 `lib/guide/serve-rotation.ts`。驗收：6 passed；共同驗收
-- [ ] 2.4 REFACTOR：檢查命名與註解；沒有壞味道就註記 skipped
+- [x] 2.1 REFACTOR（行為不變）：依 design D4 新增 `tests/helpers/court-tracker.ts` 並修改 `lib/scoreboard/rules.test.ts`。驗收：`rules.test.ts` 的 passed 數與搬移前相同；共同驗收（結果：28 passed，與搬移前相同）
+- [x] 2.2 RED（真紅燈）：新增 `lib/guide/serve-rotation.test.ts`，6 個 it：「開局由 A1 站右側發球給 B1，報 0-0-2」「發球方得分後同隊互換左右，同一人續發」「換邊發球與換第二發球員時四個人的站位不變」「十球以內的所有局面都與四人站位追蹤器一致」「每一球的說明對應實際發生的變化」「這局結束後沒有發球員，只報兩隊分數」。**預期整檔載入失敗**（結果：整檔失敗，`./serve-rotation` 不存在）
+- [x] 2.3 GREEN：依 design D1 新增 `lib/guide/serve-rotation.ts`。驗收：6 passed；共同驗收（結果：6 passed；tsc exit 0；ESLint 0 errors）
+- [x] 2.4 REFACTOR：檢查命名與註解；沒有壞味道就註記 skipped（結果：skipped）
 
 ## 3. 互動元件與接線（B 組）
 Depends on: §2
 
-- [ ] 3.1 RED（真紅燈）：新增 `components/guide/ServeRotationDemo.test.tsx`，6 個 it：「初始畫面就是 0-0-2 的完整站位」「按下哪隊贏球後更新報分、說明與站位」「上一步回到前一個局面，重來回到開局」「這局結束後不能再計分，仍可回上一步」「英文語系的畫面文字與無障礙名稱為英文」「移動過場在減少動態時關閉，列印時整塊隱藏」。**預期整檔載入失敗**
-- [ ] 3.2 GREEN：兩個翻譯檔加入 design 的 16 個 `home.rotation` key；依 D2 新增 `components/guide/ServeRotationDemo.tsx`。驗收：6 passed；`messages`、`i18n` 目錄全綠；共同驗收
-- [ ] 3.3 RED（真紅燈）：新增 `components/guide/ServeSection.rotation.test.tsx`，1 個 it：「輪轉互動位於雙打輪轉說明之後、單打說明之前」。**預期 1 failed**，原因為找不到 `role="group"`
-- [ ] 3.4 GREEN：依 design D3 修改 `components/guide/ServeSection.tsx`。先執行 `app/[locale]/page.zh-text.test.tsx`，預期 1 failed；核對差異只有授權的內容後，以 `-u` 更新該單一檔案，與接線同一個 commit。驗收：3.3 為 1 passed；`components/guide`、`app/[locale]/page*`、`app/globals*` 的測試不改即綠；共同驗收
-- [ ] 3.5 REFACTOR：檢查元件與測試；沒有壞味道就註記 skipped
+- [x] 3.1 RED（真紅燈）：新增 `components/guide/ServeRotationDemo.test.tsx`，6 個 it：「初始畫面就是 0-0-2 的完整站位」「按下哪隊贏球後更新報分、說明與站位」「上一步回到前一個局面，重來回到開局」「這局結束後不能再計分，仍可回上一步」「英文語系的畫面文字與無障礙名稱為英文」「移動過場在減少動態時關閉，列印時整塊隱藏」。**預期整檔載入失敗**（結果：整檔失敗，`./ServeRotationDemo` 不存在）
+- [x] 3.2 GREEN：兩個翻譯檔加入 design 的 16 個 `home.rotation` key；依 D2 新增 `components/guide/ServeRotationDemo.tsx`。驗收：6 passed；`messages`、`i18n` 目錄全綠；共同驗收（結果：34 檔 87 passed；tsc exit 0；ESLint 0 errors）
+- [x] 3.3 RED（真紅燈）：新增 `components/guide/ServeSection.rotation.test.tsx`，1 個 it：「輪轉互動位於雙打輪轉說明之後、單打說明之前」。**預期 1 failed**，原因為找不到 `role="group"`（結果：1 failed，找不到 `role="group"`）
+- [x] 3.4 GREEN：依 design D3 修改 `components/guide/ServeSection.tsx`。先執行 `app/[locale]/page.zh-text.test.tsx`，預期 1 failed；核對差異只有授權的內容後，以 `-u` 更新該單一檔案，與接線同一個 commit。驗收：3.3 為 1 passed；`components/guide`、`app/[locale]/page*`、`app/globals*` 的測試不改即綠；共同驗收（結果：快照差異以腳本逐字比對，只有互動區文字與球場圖名稱）
+- [x] 3.5 REFACTOR：檢查元件與測試；沒有壞味道就註記 skipped（結果：skipped）
 
 ## 4. E2E 與文件（B 組）
 Depends on: §3
 
-- [ ] 4.1 E2E 驗收（合併前 gate）：新增 `tests/e2e/specs/serve-rotation.spec.ts`，2 個 test：「在指南以鍵盤選哪隊贏球後更新報分」「手機寬度下互動區不溢出且按鈕不跳動」。不執行；驗收：`--list` 比 1.1 多 10 個 test、1 個檔；共同驗收
-- [ ] 4.2 文件：依 design D5 修改 `CLAUDE.md` 與 `i18n/client-namespaces.ts` 的一行註解。驗收：`i18n` 目錄測試全綠；共同驗收
+- [x] 4.1 E2E 驗收（合併前 gate）：新增 `tests/e2e/specs/serve-rotation.spec.ts`，2 個 test：「在指南以鍵盤選哪隊贏球後更新報分」「手機寬度下互動區不溢出且按鈕不跳動」。不執行；驗收：`--list` 比 1.1 多 10 個 test、1 個檔；共同驗收（結果：未執行，由 5.6 驗收；`--list` 1387 個／84 檔）
+- [x] 4.2 文件：依 design D5 修改 `CLAUDE.md` 與 `i18n/client-namespaces.ts` 的一行註解。驗收：`i18n` 目錄測試全綠；共同驗收（結果：兩處）
 
 ## 5. 驗收（coordinator）
 Depends on: §4
