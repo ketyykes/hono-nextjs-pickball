@@ -49,6 +49,7 @@
   - 新增 `app/[locale]/error.tsx`、`app/global-error.tsx`、`app/global-error-messages.json`、`components/layout/ErrorPanel.tsx`、`components/layout/{SkipToContentLink.tsx,content-anchor.ts}`
   - 修改 `app/site-document.tsx`、`app/globals.css`、`app/[locale]/page.tsx`、`app/[locale]/live/page.tsx`、`app/[locale]/scoreboard/page.tsx`、`app/[locale]/login/page.tsx`、`app/[locale]/tour/page.tsx`、`components/layout/SiteNavbar.tsx`、`i18n/client-namespaces.ts`、`messages/zh-TW.json`、`messages/en.json`
 - **測試**
+  - 調整既有 E2E 的量測：`tests/e2e/i18n/matchmaker-data.spec.ts`（排除標誌的偽元素）
   - 新增單元測試 5 檔；既有 3 檔各加 1 個 it；共 18 個新 it
   - 更新 1 個快照（`/tour` 多一個 `h1` 的文字）
   - 新增 E2E 2 檔、5 個 test（只在 `i18n` project 執行）
