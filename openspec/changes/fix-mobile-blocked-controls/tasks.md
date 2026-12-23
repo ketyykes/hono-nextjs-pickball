@@ -50,7 +50,7 @@ Depends on: §4
 ## 6. 註解、文件與 E2E（B 組）
 Depends on: §5
 
-- [ ] 6.1 E2E 驗收（合併前 gate）：依 test-plan「E2E 內容」新增 5 個 test，不執行：
+- [x] 6.1 E2E 驗收（合併前 gate）：依 test-plan「E2E 內容」新增 5 個 test，不執行（結果：--list 由 1271／70 檔增為 1292／71 檔，＋21／＋1；tsc exit 0；三個改動檔 ESLint 0 errors／0 warnings；測試本身未執行，由 7.4 驗收）：
   - 新增 `tests/e2e/specs/dialog-small-viewport.spec.ts`：「手機橫放時可捲動新增參賽者對話框並送出」「直向小螢幕的對話框疊在導覽列之上且關閉鈕容易點中」「刪除名單最後一位後焦點在名單標題且頁面不跳到頂端」
   - `tests/e2e/specs/scoreboard.spec.ts` 新增「直向專注模式可以關閉轉向提示」；進頁前先讓 `document.fullscreenEnabled` 回傳 `false`，否則 Firefox 必定失敗（design Context 12）
   - `tests/e2e/i18n/dialog-close.spec.ts` 新增「英文新增參賽者對話框在 375x667 疊在導覽列之上」
