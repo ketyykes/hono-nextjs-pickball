@@ -61,7 +61,7 @@
 #### Scenario: 選完導向結果頁
 
 - **WHEN** 8 題都選第一個選項，再點一次第 8 題的選項
-- **THEN** 只導向一次 `/quiz/type/pizza-tosser`，過場類型為 `nav-forward`；`role="status"` 顯示 `quiz.type.loadingResult`；選項標示為停用，沒有「上一題」；`localStorage` 與 `sessionStorage` 沒有任何資料
+- **THEN** 只導向一次 `/quiz/type/pizza-tosser`，過場類型為 `nav-forward`；`role="status"` 顯示 `quiz.type.loadingResult`；選項以 `aria-disabled` 標示停用且不以 `opacity` 淡化，沒有「上一題」；`localStorage` 與 `sessionStorage` 沒有任何資料
 - **驗收**：`nextjs-pickball/components/quiz/PlayerTypeQuiz.test.tsx`，it 名稱「選完最後一題後只導向一次對應的結果頁且不保存作答」
 
 #### Scenario: 焦點
@@ -143,13 +143,13 @@
 
 ### Requirement: 球友類型結果可分享
 
-結果頁 SHALL 提供「分享給球友」按鈕，內容為 `typeQuiz.shareText`（型別名稱與標語）與目前語系的結果頁網址，SHALL NOT 含作答內容、個人資料或 emoji。裝置支援系統分享時 MUST 使用系統分享，不支援或失敗時複製到剪貼簿；結果以 `role="status"` 告知，使用者取消時 SHALL NOT 顯示失敗。
+結果頁 SHALL 提供「分享給球友」按鈕，內容為 `typeQuiz.shareText`（型別名稱與標語）與目前語系的結果頁網址，SHALL NOT 含作答內容、個人資料或 emoji。裝置支援系統分享時 MUST 使用系統分享，不支援或失敗時複製到剪貼簿；結果以 `role="status"` 告知，使用者取消時 SHALL NOT 顯示失敗。分享進行中按鈕 MUST 以 `aria-disabled` 標示而不用 `disabled`（避免失去焦點），再按 SHALL NOT 重複分享。
 
 #### Scenario: 系統分享
 
 - **GIVEN** 瀏覽器支援系統分享
 - **WHEN** 以 `slug` 為 `dishwasher` 渲染 `PlayerTypeActions` 並按分享
-- **THEN** 系統分享被呼叫 1 次，內容為傳入的文字與 `<origin>/quiz/type/dishwasher`；剪貼簿未被寫入；狀態區為空
+- **THEN** 系統分享被呼叫 1 次，內容為傳入的文字與 `<origin>/quiz/type/dishwasher`；剪貼簿未被寫入；狀態區為空；分享結束前按鈕為 `aria-disabled="true"`、沒有 `disabled`、不以 `opacity` 淡化，再按不會重複呼叫，結束後恢復
 - **驗收**：`nextjs-pickball/components/quiz/PlayerTypeActions.test.tsx`，it 名稱「支援系統分享時送出文字與結果頁網址」
 
 #### Scenario: 不支援時複製

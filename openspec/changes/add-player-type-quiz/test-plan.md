@@ -35,7 +35,7 @@
 |-----------|----------|-----------|-----------|------|
 | 選擇後直接到下一題並更新題號與進度 | 選擇後到下一題 | 題號、題目、三個選項、`aria-valuenow` 與 `aria-valuemax`、「上一題」出現 | 真紅燈（golden path） | integration |
 | 按上一題後可重新選擇，先前的選擇不計入結果 | 回上一題重新選擇 | 回到第 1 題且進度 0；最後 `push` 的網址為 `/quiz/type/head-chef` | 真紅燈 | integration |
-| 選完最後一題後只導向一次對應的結果頁且不保存作答 | 選完導向結果頁 | `push` 恰 1 次，參數為網址與 `{ transitionTypes: ["nav-forward"] }`；狀態區文字；選項 `aria-disabled="true"`；沒有「上一題」；兩種 storage 的 `length` 為 0 | 真紅燈 | integration |
+| 選完最後一題後只導向一次對應的結果頁且不保存作答 | 選完導向結果頁 | `push` 恰 1 次，參數為網址與 `{ transitionTypes: ["nav-forward"] }`；狀態區文字；選項 `aria-disabled="true"` 且沒有 `opacity` class；沒有「上一題」；兩種 storage 的 `length` 為 0 | 真紅燈 | integration |
 | 首次載入不移動焦點，換題後焦點移到題目標題 | 焦點 | `StrictMode` 渲染後 `document.activeElement` 不在容器內；選擇與「上一題」後為 level 2 標題 | 真紅燈 | integration |
 | E2E：從測驗頁進入球友類型測驗，完成後看結果、分享並前往搭檔型別（`nextjs-pickball/tests/e2e/specs/player-type-quiz.spec.ts`） | E2E 完整流程 | 見下方「E2E 內容」 | E2E 驗收 | e2e |
 
@@ -65,7 +65,7 @@
 
 | Test name | Scenario | Assertion | Why first | Tier |
 |-----------|----------|-----------|-----------|------|
-| 支援系統分享時送出文字與結果頁網址 | 系統分享 | `share` 收到 `{ text, url }`；`writeText` 未呼叫；狀態區為空 | 真紅燈（golden path） | integration |
+| 支援系統分享時送出文字與結果頁網址 | 系統分享 | `share` 收到 `{ text, url }`；`writeText` 未呼叫；狀態區為空；進行中 `aria-disabled="true"`、沒有 `disabled` 與 `opacity` class、再按不重複呼叫，結束後恢復 | 真紅燈（golden path） | integration |
 | 不支援系統分享時複製文字與網址並提示 | 不支援時複製 | `writeText` 收到「文字換行網址」；`role="status"` 為 `shareCopied` | 真紅燈 | integration |
 | 取消分享時不提示，無法複製時提示改用網址列 | 取消與失敗 | `AbortError` → 狀態區為空、按鈕可按、未寫入剪貼簿；寫入失敗 → `shareFailed` | 真紅燈 | integration |
 | 英文語系下按鈕與提示為英文且網址帶語系前綴 | 英文語系的分享 | 網址以 `/en/quiz/type/dishwasher` 結尾；`container.textContent` 不命中 `CJK_PATTERN` | 真紅燈 | integration |
@@ -101,7 +101,7 @@
 
 ### E2E 內容
 
-共同寫法：console 監看比照 `tests/e2e/i18n/quiz.spec.ts`，並先以 `isBrowserNoise` 過濾；不用 `waitForTimeout`；每次點選前先等該題題號可見；選項以 `h2 + div button` 定位。
+共同寫法：console 監看比照 `tests/e2e/i18n/quiz.spec.ts`，並先以 `isBrowserNoise` 過濾；不用 `waitForTimeout`；每次點選前先等該題題號可見；選項以 `h2 + div button` 定位。第一題在伺服器端就渲染，hydration 前的點擊會遺失：由 `/quiz` 進入者先等該頁測驗題號（只在瀏覽器端渲染）可見再點連結；直接開啟 `/en/quiz/type` 者比照 `no-cjk.spec.ts` 攔截 `/api/session`，等登入連結出現後再作答。
 
 `specs/player-type-quiz.spec.ts`（文案取自 `zh-TW.json`）：
 

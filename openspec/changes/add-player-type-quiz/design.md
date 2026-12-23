@@ -19,6 +19,7 @@
 | 11 | hooks 清單 | `hooks/hooksInventory.test.ts` 要求每支 hook 列在 `pickleball-guide-page` 主 spec；本 change 不新增 hook 檔 |
 | 12 | 既有決策 | openspec 與 docs 查無球友類型測驗的相關決策 |
 | 13 | 試跑 | 2026-12-23 在 repo 外以本 design 的程式碼執行：窮舉 6,561 種作答，六型占比為 17.5%、15.8%、15.8%、17.8%、15.3%、17.8%；`tsc`（strict，前面 change 的模組以替身代替）0 錯誤；`eslint --stdin` 五個檔案 0 問題；全部文案經 next-intl 格式化後與原文相同（審查後修改的文案已重跑這一項） |
+| 14 | 開工前比對（tasks 1.2） | 介面、`PUBLIC_PATHS`、20 個網址與 `i18n` delta 皆相符。一處不符：`fix-contrast-and-dark-mode-leak` 規定焦點框不得被 `opacity` 淡化，`add-daily-quiz-challenge` 規定分享進行中用 `aria-disabled` 而不用 `disabled`（避免失去焦點）。D4 的選項與 D6 的分享按鈕已依此修正，寫法與 `QuestionCard`、`DailyResultSummary` 相同 |
 
 前面 change 的介面，讀自各自的 design 與 delta（撰寫時尚未全部合併，tasks 1.2 要核對）：
 
@@ -542,6 +543,7 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "@/i18n/navigation";
 import { PLAYER_TYPE_SLUGS, resolvePlayerType } from "@/lib/quiz/player-type";
+import { cn } from "@/lib/utils";
 
 export interface PlayerTypeQuestionText {
 	prompt: string;
@@ -612,10 +614,15 @@ export function PlayerTypeQuiz({ questions }: PlayerTypeQuizProps) {
 					<button
 						key={option}
 						type="button"
-						// 不用 disabled：按下的選項會失去焦點
+						// 不用 disabled：按下的選項會失去焦點；也不用 opacity：焦點框會跟著變淡
 						aria-disabled={isFinished}
 						onClick={() => handleSelect(index)}
-						className="w-full rounded-lg border border-border bg-background px-4 py-3 text-left text-sm font-medium transition-colors hover:border-slate-400 hover:bg-muted aria-disabled:cursor-default aria-disabled:opacity-50"
+						className={cn(
+							"w-full rounded-lg border bg-background px-4 py-3 text-left text-sm font-medium transition-colors",
+							isFinished
+								? "cursor-default border-border/50 text-foreground/50"
+								: "border-border hover:border-slate-400 hover:bg-muted",
+						)}
 					>
 						{option}
 					</button>
@@ -851,8 +858,10 @@ export function PlayerTypeActions({ slug, text }: PlayerTypeActionsProps) {
 	const [result, setResult] = useState<ShareTextResult | null>(null);
 
 	async function handleShare() {
-		// 分享進行中再按一次會讓 navigator.share 丟 InvalidStateError，所以暫時停用按鈕
+		// 分享進行中再按一次會讓 navigator.share 丟 InvalidStateError
+		if (isSharing) return;
 		setIsSharing(true);
+		// 先清空，再次複製時讀屏才會重新讀出結果
 		setResult(null);
 		const url = `${window.location.origin}${getPathname({ href: `/quiz/type/${slug}`, locale })}`;
 		setResult(await shareText({ text, url }, browserShareDeps()));
@@ -865,7 +874,13 @@ export function PlayerTypeActions({ slug, text }: PlayerTypeActionsProps) {
 
 	return (
 		<div className="flex w-full max-w-xs flex-col gap-3 self-center text-center">
-			<Button size="lg" className="w-full" disabled={isSharing} onClick={() => void handleShare()}>
+			<Button
+				size="lg"
+				// 不用 disabled：分享選單開啟期間按鈕會失去焦點。重複點擊由 handleShare 擋下。
+				aria-disabled={isSharing}
+				className="w-full aria-disabled:cursor-default aria-disabled:bg-primary/50"
+				onClick={() => void handleShare()}
+			>
 				{t("share")}
 			</Button>
 			<p role="status" className="min-h-5 text-sm text-muted-foreground">

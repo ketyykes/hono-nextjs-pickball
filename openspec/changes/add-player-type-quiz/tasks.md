@@ -12,7 +12,7 @@
 ## 1. 起點確認（coordinator）
 
 - [x] 1.1 驗收（指令）：前面七個 change（到 `add-session-recap-image` 為止）都已合併進 `pre-develop` 並封存；確認分支為 `change/add-player-type-quiz`、工作樹乾淨；依檔頭「重負載」跑前端全套單元測試與全套 lint，另跑 `pnpm -r exec tsc --noEmit`、`playwright test --list`、`openspec validate --specs --strict`；數字與起點 SHA 填入 environment.md「Verification」（結果：見 environment.md；疊在前一個 change 之上，前置 change 尚未全部合併，基線為累加值）
-- [ ] 1.2 重新比對主 spec 現文與程式碼，不符時先改本 change 的文件再開工：
+- [x] 1.2 重新比對主 spec 現文與程式碼，不符時先改本 change 的文件再開工（結果：`add-daily-quiz-challenge` 尚未封存，兩條 `i18n` 改以它的 delta 為底逐行比對，差異恰為下列兩處；網站地圖 20 個網址、`PUBLIC_PATHS` 含 `/quiz/daily`、`--list` 1323／74；介面相符。不符一處：停用樣式與分享按鈕，已改 design D4、D6、spec 與 test-plan，見 design Context 第 14 列）：
   - `i18n`「英文版各路由不含中日韓字元」與主 spec 現文逐字比對，差異只能是路由清單多出「球友類型測驗與其結果頁（一型）」；不同時以主 spec 現文為底重寫
   - `i18n`「client 元件只收到所需的 namespace」同樣比對，差異只能是情境「登記的範圍」中 `quiz` 範圍的傳入位置
   - 確認 `i18n` 主 spec「公開頁宣告自己語系的主要網址」「提供網站地圖與 robots」沒有寫死頁數（封存時的數量附註除外），加入七個路由後仍成立
