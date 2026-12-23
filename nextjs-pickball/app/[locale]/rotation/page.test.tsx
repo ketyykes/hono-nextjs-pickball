@@ -12,7 +12,7 @@ const LOCALES = [
 	{
 		locale: "zh-TW",
 		text: zh.rotation,
-		title: "匹克球雙打輪轉表：5～16 人換搭檔循環賽 | 匹克球指南",
+		title: "匹克球雙打輪轉表：5～16 人輪流換搭檔 | 匹克球指南",
 		url: "https://nextjs-pickball.wedsatcoming.workers.dev/rotation",
 		players: "8 人",
 		tables: ["1 面場地：共 8 輪，每人上場 4 場", "2 面場地：共 7 輪，每人上場 7 場"],
@@ -96,10 +96,24 @@ describe("雙打輪轉表頁", () => {
 		expect(rendered).toEqual(expected);
 		expect(table(container, 16, 1).textContent).not.toContain("休息");
 
-		expect(screen.getAllByText(/連續休息/)).toHaveLength(1);
-		expect(table(container, 8, 0).textContent).toContain(
+		// 每張表的說明寫死比對：對手次數、沒同場的組數、連續休息
+		expect(Array.from(container.querySelectorAll('[data-print="rotation-note"]'), (note) => note.textContent)).toEqual([
+			"同一位對手最多遇到 2 次。",
+			"同一位對手最多遇到 2 次。",
+			"同一位對手最多遇到 2 次。",
 			"同一位對手最多遇到 2 次。人多場地少，最多會連續休息 2 輪。",
-		);
+			"同一位對手最多遇到 2 次。",
+			"同一位對手最多遇到 3 次。",
+			"同一位對手最多遇到 3 次。",
+			"同一位對手最多遇到 2 次。有 1 對球友整張表都不會同場。",
+			"同一位對手最多遇到 2 次。",
+			"同一位對手最多遇到 2 次。",
+			"同一位對手最多遇到 2 次。",
+			"同一位對手最多遇到 2 次。有 3 對球友整張表都不會同場。",
+			"同一位對手最多遇到 2 次。有 1 對球友整張表都不會同場。",
+			"同一位對手最多遇到 1 次。有 7 對球友整張表都不會同場。",
+			"同一位對手最多遇到 2 次。",
+		]);
 		// 手寫格線每人一格
 		expect(table(container, 13, 0).querySelectorAll('[data-print="rotation-names"] > li')).toHaveLength(13);
 	});
