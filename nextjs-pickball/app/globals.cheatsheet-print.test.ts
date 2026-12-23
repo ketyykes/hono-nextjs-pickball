@@ -6,7 +6,8 @@ import { cssBlock } from "@/tests/helpers/compile-globals";
 
 describe("規則速查表的列印樣式", () => {
 	it("速查表列印時固定兩欄、顯示頁尾並隱藏導覽列", () => {
-		const css = readFileSync(join(process.cwd(), "app", "globals.css"), "utf-8");
+		// 註解也提到 @media print，先移除才找得到真正的區塊
+		const css = readFileSync(join(process.cwd(), "app", "globals.css"), "utf-8").replace(/\/\*[\s\S]*?\*\//g, "");
 		const printCss = cssBlock(css, "@media print");
 
 		// 平時不顯示的規則在列印區塊之前，列印時才會被後面的規則蓋過
