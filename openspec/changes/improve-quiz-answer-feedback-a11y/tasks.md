@@ -49,12 +49,12 @@ Depends on: §5
 ## 7. 驗收（coordinator）
 Depends on: §6
 
-- [ ] 7.1 驗收（指令）：`pnpm -r exec tsc --noEmit` exit 0；全套 lint（重負載）的 errors 與 warnings 不多於 1.1
-- [ ] 7.2 驗收（指令）：前端全套單元測試（重負載）全綠，比 1.1 多 4 個檔、13 個 it；後端與核心未改動，不重跑
+- [x] 7.1 驗收（指令）：`pnpm -r exec tsc --noEmit` exit 0；全套 lint（重負載）的 errors 與 warnings 不多於 1.1（結果：tsc 三項 exit 0；lint 0 errors／2 warnings）
+- [x] 7.2 驗收（指令）：前端全套單元測試（重負載）全綠，比 1.1 多 4 個檔、13 個 it；後端與核心未改動，不重跑（結果：前端 304／1790（+4 檔／+13），後端 34／271、核心 17／53，全綠）
 - [ ] 7.3 驗收（指令）：`git diff pre-develop --stat` 恰為 proposal Impact 的檔案與本 change 文件；`git diff pre-develop --name-status --diff-filter=M -- '*.test.ts' '*.test.tsx' '*.spec.ts'` 只有 `tests/e2e/i18n/quiz.spec.ts`；delta 新增的 14 個測試名稱以 `git grep -cF` 各在對應檔案恰一次
-- [ ] 7.4 驗收（指令）：確認 :3005／:8787 無 listener、清 `.next` 後 `pnpm --filter ./nextjs-pickball build`（重負載）exit 0，`/[locale]/quiz` 仍為靜態預產（●）
-- [ ] 7.5 驗收（指令）：`DO_NOT_TRACK=1 openspec validate improve-quiz-answer-feedback-a11y --strict` 0 ERROR、0 WARNING
-- [ ] 7.6 Final Code Review 與 `/opsx:verify`：critical、warning、suggestion 全部處理或在 design 記錄不處理的理由
+- [x] 7.4 驗收（指令）：確認 :3005／:8787 無 listener、清 `.next` 後 `pnpm --filter ./nextjs-pickball build`（重負載）exit 0，`/[locale]/quiz` 仍為靜態預產（●）（結果：OpenNext build exit 0）
+- [x] 7.5 驗收（指令）：`DO_NOT_TRACK=1 openspec validate improve-quiz-answer-feedback-a11y --strict` 0 ERROR、0 WARNING（結果：valid，0 ERROR／0 WARNING）
+- [x] 7.6 Final Code Review 與 `/opsx:verify`：critical、warning、suggestion 全部處理或在 design 記錄不處理的理由（結果：兩位獨立審查者皆 0 項）
 - [ ] 7.7 E2E gate：coordinator 執行 `~/pickball-e2e-resume/gate.sh improve-quiz-answer-feedback-a11y` 分批跑全部 project（腳本自行管理雙鎖）；`quiz-feedback.spec.ts` 在五個瀏覽器皆通過，既有 `quiz.spec.ts`、`quiz-review.spec.ts`（中英）通過。焦點或遮擋斷言失敗時停下回報，不放寬斷言。失敗先判斷是否為產品錯誤，疑似負載者單獨重跑並記錄
 - [ ] 7.8 preview：清 `.next` 後依 environment.md「重負載指令」先 build（重負載）、釋放鎖再啟動 preview server，`/`、`/en`、`/quiz`、`/en/quiz` 皆 200；目視 375 寬的揭曉畫面（中英）、選項標示不擠壓文字、滑鼠操作換題時標題的焦點框外觀；結束後停止自己啟動的程序並清 `.next`
 - [ ] 7.9 合併：以 `--no-ff` 合併進 `pre-develop`，不 push
