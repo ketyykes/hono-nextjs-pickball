@@ -31,9 +31,12 @@ Depends on: §1
 ## 3. 鍵盤焦點框（A 組）
 Depends on: §2
 
-- [ ] 3.1 RED（真紅燈）：新增 helper `tests/helpers/theme-colors.ts`；`app/globals.appearance.test.ts` 加 3 個 it：「焦點框顏色不透明且對淺色底至少 3:1」「鍵盤焦點的預設外框為 2px 實線」「深色底區塊的焦點框為白色」；新增 `components/ui/focus-ring.test.tsx` 1 個 it：「共用控制項的焦點框都是不透明的同一個顏色」；新增 `components/layout/focus-on-dark.test.tsx` 2 個 it：「首屏、結語與互動體驗使用白色焦點框」「導覽列與目錄列只在首屏範圍內使用白色焦點框」；新增 `components/matchmaker/focus-visibility.test.tsx` 2 個 it：「參賽者卡片按鈕的焦點框與卡片底色之間有白色間隔」「貼上接龍對話框的捲動區保留焦點框的空間」。**預期四檔合計 8 failed／2 passed**（2 passed 為 2.1 的兩個）
-- [ ] 3.2 GREEN：依 design D2、D3 修改。驗收：3.1 為 10 passed；`components/ui`、`components/layout`、`components/guide`、`components/tour`、`components/matchmaker` 目錄的測試不改即綠；`components/ui/` 的 diff 只有光環相關 class，`badge.tsx` 沒有變動；共同驗收
-- [ ] 3.3 REFACTOR：沒有壞味道就註記 skipped
+- [x] 3.1 RED（真紅燈）：新增 helper `tests/helpers/theme-colors.ts`；`app/globals.appearance.test.ts` 加 3 個 it：「焦點框顏色不透明且對淺色底至少 3:1」「鍵盤焦點的預設外框為 2px 實線」「深色底區塊的焦點框為白色」；新增 `components/ui/focus-ring.test.tsx` 1 個 it：「共用控制項的焦點框都是不透明的同一個顏色」；新增 `components/layout/focus-on-dark.test.tsx` 2 個 it：「首屏、結語與互動體驗使用白色焦點框」「導覽列與目錄列只在首屏範圍內使用白色焦點框」；新增 `components/matchmaker/focus-visibility.test.tsx` 2 個 it：「參賽者卡片按鈕的焦點框與卡片底色之間有白色間隔」「貼上接龍對話框的捲動區保留焦點框的空間」。**預期四檔合計 8 failed／2 passed**（2 passed 為 2.1 的兩個）
+  - 結果：四檔合計 8 failed／2 passed，與預期相同。原因：`--ring` 對白 2.63:1；沒有 `:focus-visible`、`.focus-on-dark` 規則；按鈕為 `ring-ring/50`；首屏、導覽列沒有 `focus-on-dark`；卡片按鈕沒有間隔；接龍捲動容器沒有內距
+- [x] 3.2 GREEN：依 design D2、D3 修改。驗收：3.1 為 10 passed；`components/ui`、`components/layout`、`components/guide`、`components/tour`、`components/matchmaker` 目錄的測試不改即綠；`components/ui/` 的 diff 只有光環相關 class，`badge.tsx` 沒有變動；共同驗收
+  - 結果：3.1 為 10 passed；五個目錄加 `app/globals` 開頭共 86 檔 434 passed，既有測試沒有修改；`components/ui/` 只動光環 class，`badge.tsx` 沒有變動；tsc exit 0、ESLint 0 errors。`navItemStyles`、`TourSkipButton`、`TocBar` 另加說明原因的註解
+- [x] 3.3 REFACTOR：沒有壞味道就註記 skipped
+  - 結果：skipped，沒有壞味道
 
 ## 4. 首屏、標題與指南小字（B 組）
 Depends on: §3
