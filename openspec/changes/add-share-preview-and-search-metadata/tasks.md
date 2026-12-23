@@ -27,16 +27,16 @@ Depends on: §1
 ## 3. 各頁描述（B 組）
 Depends on: §2
 
-- [ ] 3.1 RED（4 個真紅燈）：依 design「授權修改的既有測試」修改 `app/[locale]/metadata.test.ts`（鍵集合為 `description`、`title`），新增 it「對戰分配五頁的 generateMetadata 依語系回傳頁面描述」；`app/[locale]/live/metadata.test.ts` 新增 it「看板頁依語系輸出自己的描述」。**預期 `metadata.test.ts` 3 failed／2 passed、`live/metadata.test.ts` 1 failed／1 passed**，原因為計分板仍是舊描述、對戰五頁與看板沒有 `description`
-- [ ] 3.2 GREEN：依 design D5 逐字修改兩個翻譯檔（新增 6 個 key、改寫 1 個）。兩檔 7 passed；`messages`、`i18n`、`app/[locale]` 目錄全綠；tsc exit 0
-- [ ] 3.3 REFACTOR：只有文案，預期註記 skipped
+- [x] 3.1 RED（4 個真紅燈）：依 design「授權修改的既有測試」修改 `app/[locale]/metadata.test.ts`（鍵集合為 `description`、`title`），新增 it「對戰分配五頁的 generateMetadata 依語系回傳頁面描述」；`app/[locale]/live/metadata.test.ts` 新增 it「看板頁依語系輸出自己的描述」。**預期 `metadata.test.ts` 3 failed／2 passed、`live/metadata.test.ts` 1 failed／1 passed**，原因為計分板仍是舊描述、對戰五頁與看板沒有 `description`（結果：`metadata.test.ts` 3 failed／2 passed（計分板為舊描述、對戰五頁缺 `description` 鍵、描述為 `undefined`）；`live/metadata.test.ts` 1 failed／1 passed（`description` 為 `undefined`））
+- [x] 3.2 GREEN：依 design D5 逐字修改兩個翻譯檔（新增 6 個 key、改寫 1 個）。兩檔 7 passed；`messages`、`i18n`、`app/[locale]` 目錄全綠；tsc exit 0（結果：兩檔 7 passed；`messages`、`i18n`、`app/[locale]` 目錄全綠；tsc exit 0；ESLint 0 errors）
+- [x] 3.3 REFACTOR：只有文案，預期註記 skipped（結果：skipped，只有文案）
 
 ## 4. 主要網址（B 組）
 Depends on: §3
 
-- [ ] 4.1 RED（4 個真紅燈＋1 個 regression guard）：新增 `app/[locale]/canonical.test.ts`，3 個 it：「公開頁的主要網址指向同語系的正式網址」「不公開的頁面、找不到頁面與 layout 不宣告主要網址」（regression guard）「每個頁面檔都列為公開頁或不索引的頁面」；`metadata.test.ts` 的鍵集合加 `alternates`；`layout.metadata.test.ts` 的 `PAGE_GENERATORS` 加首頁。**預期 `canonical.test.ts` 2 failed／1 passed、`metadata.test.ts` 1 failed／4 passed、`layout.metadata.test.ts` 1 failed／2 passed**，原因為 `PUBLIC_PATHS` 與首頁的 `generateMetadata` 不存在、對戰五頁沒有 `alternates`
-- [ ] 4.2 GREEN：依 design D3 修改 `i18n/seo.ts`、`i18n/page-metadata.ts`、首頁與其餘八個檔案的 `generateMetadata`。三檔 11 passed；`i18n`、`app` 目錄全綠，`i18n/page-metadata.test.ts` 不改即綠；tsc exit 0；改動檔 ESLint 0 errors
-- [ ] 4.3 REFACTOR：檢查九頁寫法是否一致；沒有壞味道就註記 skipped
+- [x] 4.1 RED（4 個真紅燈＋1 個 regression guard）：新增 `app/[locale]/canonical.test.ts`，3 個 it：「公開頁的主要網址指向同語系的正式網址」「不公開的頁面、找不到頁面與 layout 不宣告主要網址」（regression guard）「每個頁面檔都列為公開頁或不索引的頁面」；`metadata.test.ts` 的鍵集合加 `alternates`；`layout.metadata.test.ts` 的 `PAGE_GENERATORS` 加首頁。**預期 `canonical.test.ts` 2 failed／1 passed、`metadata.test.ts` 1 failed／4 passed、`layout.metadata.test.ts` 1 failed／2 passed**，原因為 `PUBLIC_PATHS` 與首頁的 `generateMetadata` 不存在、對戰五頁沒有 `alternates`（結果：`canonical.test.ts` 2 failed／1 passed（`PUBLIC_PATHS` 不存在）；`metadata.test.ts` 1 failed／4 passed（缺 `alternates` 鍵）；`layout.metadata.test.ts` 1 failed／2 passed（首頁沒有 `generateMetadata`）；regression guard 加入即綠）
+- [x] 4.2 GREEN：依 design D3 修改 `i18n/seo.ts`、`i18n/page-metadata.ts`、首頁與其餘八個檔案的 `generateMetadata`。三檔 11 passed；`i18n`、`app` 目錄全綠，`i18n/page-metadata.test.ts` 不改即綠；tsc exit 0；改動檔 ESLint 0 errors（結果：三檔 11 passed；`i18n`、`app`、`messages` 目錄 56 檔 142 passed，`i18n/page-metadata.test.ts` 未改；tsc exit 0；ESLint 0 errors）
+- [x] 4.3 REFACTOR：檢查九頁寫法是否一致；沒有壞味道就註記 skipped（結果：skipped，八頁皆為 `pageMetadata` 加第三個參數、首頁只回傳 `alternates`，寫法一致）
 
 ## 5. 網站地圖與 robots（C 組）
 Depends on: §4
