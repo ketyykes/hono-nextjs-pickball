@@ -464,7 +464,7 @@ export default async function SignupPostPage({ params }: SignupPostPageProps) {
 | `signupPost.place` | 地點 | Place |
 | `signupPost.placeExample` | 例如：運動中心 3 號場 | e.g. Community center, court 3 |
 | `signupPost.fee` | 費用 | Fee |
-| `signupPost.feeExample` | 例如：150 元 | e.g. $5 |
+| `signupPost.feeExample` | 例如：場租平分 | e.g. Split evenly |
 | `signupPost.capacity` | 人數上限 | Spots |
 | `signupPost.capacityLine` | 人數：上限 {count} 人 | Spots: {count} |
 | `signupPost.level` | 程度 | Level |
