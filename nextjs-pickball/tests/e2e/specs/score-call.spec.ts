@@ -107,7 +107,10 @@ test.describe("報分練習", () => {
 			(key) => (window as unknown as Record<string, string | undefined>)[key] ?? "",
 			COPIED_TEXT_KEY,
 		);
-		expect(copied).toBe(`${t("shareText", { count: 2 })}\n${new URL(page.url()).origin}/quiz/score-call`);
+		const [copiedText, copiedUrl] = copied.split("\n");
+		expect(copiedText).toBe(t("shareText", { count: 2 }));
+		expect(copiedUrl.replace(/#c=[0-9a-z]+-2$/, "")).toBe(`${new URL(page.url()).origin}/quiz/score-call`);
+		expect(copiedUrl).toMatch(/#c=[0-9a-z]+-2$/);
 
 		const scoredStart = main.getByText(t("status", { correct: 0, left: 3 }), { exact: true });
 		await main.getByRole("button", { name: zh.quiz.result.retry, exact: true }).click();
@@ -115,6 +118,40 @@ test.describe("報分練習", () => {
 		// 已有最佳紀錄，重新整理後仍直接從計分題開始
 		await page.reload();
 		await expect(scoredStart).toBeVisible();
+
+		expect(hydrationErrors, `Hydration mismatch: ${hydrationErrors.join(", ")}`).toHaveLength(0);
+		expect(consoleErrors, `Console errors: ${consoleErrors.join(", ")}`).toHaveLength(0);
+		expect(pageErrors, `非 hydration 的 Page errors: ${pageErrors.join(", ")}`).toHaveLength(0);
+	});
+
+	test("挑戰連結做同一組題目並比較題數", async ({ page }) => {
+		const { consoleErrors, pageErrors, hydrationErrors } = setupConsoleMonitor(page);
+		const main = page.locator("main");
+		const heading = main.getByRole("heading", { level: 2 });
+		const notice = main.getByText(t("challengeNotice", { count: 2 }), { exact: true });
+		// 種子 72 的第一題；題目改變時已分享的連結也會跟著變
+		const firstCall = /現在報 1-3 /;
+		await page.setViewportSize({ width: 320, height: 640 });
+		// 有最佳紀錄就沒有練習題
+		await page.addInitScript(() => localStorage.setItem("quiz:score-call:best:v1", "5"));
+
+		await page.goto("/quiz/score-call#c=20-2");
+		await expect(notice).toBeVisible();
+		await expect(heading).toHaveText(firstCall);
+		await answerCurrentQuestion(page, true, zh.quiz.scoreCall.rallyWon);
+		await main.getByRole("button", { name: zh.quiz.scoreCall.finish, exact: true }).click();
+		await expect(main.getByText(t("challengeLost", { target: 2, count: 1 }), { exact: true })).toBeVisible();
+		await expect(main.getByText(/\/quiz\/score-call#c=20-1$/)).toBeVisible();
+		expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+
+		await main.getByRole("button", { name: zh.quiz.result.retry, exact: true }).click();
+		await expect(page).toHaveURL(/\/quiz\/score-call$/);
+		await expect(notice).toHaveCount(0);
+
+		// 停留在同一頁再開一次連結：只有網址片段改變，不會重新載入
+		await page.evaluate(() => window.location.assign("#c=20-2"));
+		await expect(notice).toBeVisible();
+		await expect(heading).toHaveText(firstCall);
 
 		expect(hydrationErrors, `Hydration mismatch: ${hydrationErrors.join(", ")}`).toHaveLength(0);
 		expect(consoleErrors, `Console errors: ${consoleErrors.join(", ")}`).toHaveLength(0);

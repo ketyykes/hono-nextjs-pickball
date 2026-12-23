@@ -499,7 +499,11 @@
       "topicSide": "which side to serve from",
       "reviewServe": "Review the serving rules",
       "reviewScoring": "Review scoring",
-      "shareText": "Pickleball score-calling practice: I got {count} right this round. Your turn:"
+      "shareText": "Pickleball score-calling practice: I got {count} right this round. Same questions, your turn:",
+      "challengeNotice": "Same-question challenge: they got {count} right. Your counted questions are the same as theirs.",
+      "challengeWon": "You win by {count}.",
+      "challengeTied": "It's a tie: {count} each.",
+      "challengeLost": "They got {target} right, {count} more than you."
     }
   },
   "cheatsheet": {

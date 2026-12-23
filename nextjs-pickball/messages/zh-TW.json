@@ -499,7 +499,11 @@
       "topicSide": "從哪一側發球",
       "reviewServe": "複習發球規則",
       "reviewScoring": "複習計分方式",
-      "shareText": "匹克球報分練習，我這一輪答對 {count} 題。換你報報看："
+      "shareText": "匹克球報分練習，我這一輪答對 {count} 題。同一組題目，換你報報看：",
+      "challengeNotice": "收到同題挑戰：對方答對 {count} 題，你這一輪的計分題和對方一樣。",
+      "challengeWon": "你贏了，比對方多答對 {count} 題。",
+      "challengeTied": "平手，你們都答對 {count} 題。",
+      "challengeLost": "對方答對 {target} 題，比你多 {count} 題。"
     }
   },
   "cheatsheet": {
