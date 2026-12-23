@@ -153,6 +153,15 @@ test.describe("報分練習", () => {
 		await expect(notice).toBeVisible();
 		await expect(heading).toHaveText(firstCall);
 
+		// 這樣開啟的挑戰，離開後按上一頁也要回得來
+		await answerCurrentQuestion(page, false, zh.quiz.scoreCall.rallyWon);
+		await main.getByRole("button", { name: zh.quiz.scoreCall.finish, exact: true }).click();
+		await main.getByRole("link", { name: zh.quiz.scoreCall.reviewScoring, exact: true }).click();
+		await expect(page).toHaveURL(/\/#scoring$/);
+		await page.goBack();
+		await expect(page).toHaveURL(/\/quiz\/score-call#c=20-2$/);
+		await expect(notice).toBeVisible();
+
 		expect(hydrationErrors, `Hydration mismatch: ${hydrationErrors.join(", ")}`).toHaveLength(0);
 		expect(consoleErrors, `Console errors: ${consoleErrors.join(", ")}`).toHaveLength(0);
 		expect(pageErrors, `非 hydration 的 Page errors: ${pageErrors.join(", ")}`).toHaveLength(0);

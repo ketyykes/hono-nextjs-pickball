@@ -11,7 +11,7 @@ const zh = zhMessages.quiz;
 const en = enMessages.quiz;
 const BEST_KEY = "quiz:score-call:best:v1";
 
-// 種子 2 從練習題開始時的題目，寫死在 test-plan 的表格
+// 種子 2 從練習題開始時的題目
 const PRACTICE_CHOICES = ["1-3", "4-4-2", "0-2-2"];
 const FIRST_SCORED_ANSWER = "4-4";
 const SCORED_KEYS = ["1", "3", "2", "3", "1", "2", "2"];
