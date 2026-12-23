@@ -16,13 +16,13 @@
 ## 2. 正式站網址與分享預覽圖（A 組）
 Depends on: §1
 
-- [ ] 2.1 RED（真紅燈）：新增 `lib/site-origin.test.ts`，2 個 it：「正式站網址為 https 且不帶路徑與尾斜線」「README 記載的正式站網址與設定相同」。**預期 1 個檔案失敗、0 個 it 執行**，原因為找不到 `@/lib/site-origin`
-- [ ] 2.2 GREEN：依 design D1 新增 `lib/site-origin.ts`。2 passed；tsc exit 0
-- [ ] 2.3 RED（2 個真紅燈）：`i18n/seo.test.ts` 兩個既有 it 補參數並改 `toMatchObject`，新增 it「依語系輸出分享預覽圖、網站名稱與類型」；`app/[locale]/layout.metadata.test.ts` 補參數，新增 it「全站預設 metadata 以正式站網址為基準網址」。**預期 `seo.test.ts` 1 failed／2 passed、`layout.metadata.test.ts` 1 failed／2 passed**，原因為沒有 `images` 等欄位、`metadataBase` 為 `undefined`
-- [ ] 2.4 GREEN：依 design D2 修改 `i18n/seo.ts` 的 `openGraphFor` 與 `app/[locale]/layout.tsx`；兩個翻譯檔加 `site.shareImageAlt`。兩檔 6 passed；`messages` 目錄全綠；tsc exit 0；改動檔 ESLint 0 errors
-- [ ] 2.5 RED（真紅燈）：新增 `i18n/share-image.test.ts`，1 個 it：「兩語系的分享預覽圖為 1200×630 的 PNG 且不超過 300 KB」。**預期 1 failed／0 passed**，原因為讀檔 `ENOENT`
-- [ ] 2.6 GREEN：依 design D2 新增 `scripts/build-share-images.mjs` 並執行（C1），commit 腳本與兩張 PNG。1 passed；目視兩張圖並記錄檔案大小；腳本 ESLint 0 errors。連不到 Google 字型服務時重跑一次，仍失敗就停下回報，不改用系統字型
-- [ ] 2.7 REFACTOR：檢查 `seo.ts` 的型別與註解；沒有壞味道就註記 skipped
+- [x] 2.1 RED（真紅燈）：新增 `lib/site-origin.test.ts`，2 個 it：「正式站網址為 https 且不帶路徑與尾斜線」「README 記載的正式站網址與設定相同」。**預期 1 個檔案失敗、0 個 it 執行**，原因為找不到 `@/lib/site-origin`（結果：1 個檔案 failed、0 個 it 執行；`@/lib/site-origin` 無法解析）
+- [x] 2.2 GREEN：依 design D1 新增 `lib/site-origin.ts`。2 passed；tsc exit 0（結果：2 passed；tsc exit 0）
+- [x] 2.3 RED（2 個真紅燈）：`i18n/seo.test.ts` 兩個既有 it 補參數並改 `toMatchObject`，新增 it「依語系輸出分享預覽圖、網站名稱與類型」；`app/[locale]/layout.metadata.test.ts` 補參數，新增 it「全站預設 metadata 以正式站網址為基準網址」。**預期 `seo.test.ts` 1 failed／2 passed、`layout.metadata.test.ts` 1 failed／2 passed**，原因為沒有 `images` 等欄位、`metadataBase` 為 `undefined`（結果：`seo.test.ts` 1 failed／2 passed（`type`、`siteName`、`images` 為 `undefined`）；`layout.metadata.test.ts` 1 failed／2 passed（`metadataBase` 為 `undefined`））
+- [x] 2.4 GREEN：依 design D2 修改 `i18n/seo.ts` 的 `openGraphFor` 與 `app/[locale]/layout.tsx`；兩個翻譯檔加 `site.shareImageAlt`。兩檔 6 passed；`messages` 目錄全綠；tsc exit 0；改動檔 ESLint 0 errors（結果：兩檔 6 passed；`messages` 目錄 7 檔 30 passed；tsc exit 0；ESLint 0 errors）
+- [x] 2.5 RED（真紅燈）：新增 `i18n/share-image.test.ts`，1 個 it：「兩語系的分享預覽圖為 1200×630 的 PNG 且不超過 300 KB」。**預期 1 failed／0 passed**，原因為讀檔 `ENOENT`（結果：1 failed／0 passed；`ENOENT`：`public/share-preview-zh-TW.png` 不存在）
+- [x] 2.6 GREEN：依 design D2 新增 `scripts/build-share-images.mjs` 並執行（C1），commit 腳本與兩張 PNG。1 passed；目視兩張圖並記錄檔案大小；腳本 ESLint 0 errors。字型取自 `@fontsource-variable/*` 套件、離線產圖；字型沒有載入時腳本會失敗，查明原因，不改用系統字型（結果：腳本 exit 0；中文 90,582 bytes、英文 82,301 bytes；1 passed；ESLint 0 errors；目視兩張圖：站名、說明、品牌文字完整，垂直置中，無切字、孤字或與球重疊；以暫時複本確認缺字與家族名稱錯誤時會失敗且不寫檔）
+- [x] 2.7 REFACTOR：檢查 `seo.ts` 的型別與註解；沒有壞味道就註記 skipped（結果：skipped，`seo.ts` 型別與註解符合 design，沒有壞味道）
 
 ## 3. 各頁描述（B 組）
 Depends on: §2

@@ -87,4 +87,4 @@ subagent-driven
 - Spec Reviewer 判斷前後不一致 → coordinator 釐清 spec，必要時詢問使用者
 - 風格歧見 → 以現有程式碼為準
 - 任一階段 `BLOCKED` 超過 30 分鐘 → 回報使用者
-- 產圖連不到 Google 字型服務 → 重跑一次；仍失敗就等網路恢復，不改用其他字型
+- 產圖回報字型沒有載入 → 確認已執行 `pnpm install`、字型套件的家族名稱沒有改變；不改用系統字型

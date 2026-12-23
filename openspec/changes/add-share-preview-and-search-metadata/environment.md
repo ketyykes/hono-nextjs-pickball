@@ -34,7 +34,7 @@ python3 /Users/m2_24gb/Desktop/project/mini4wd/app/scripts/heavy.py --label next
 
 全套單元測試、全套 lint、build（含 preview 的 build）依序執行：先 `/tmp/heavy-lock.sh acquire nextjspickball "<說明>"`，再 `python3 /Users/m2_24gb/Desktop/project/mini4wd/app/scripts/heavy.py --label nextjspickball -- <指令>`，成功或失敗都要 `/tmp/heavy-lock.sh release nextjspickball`。`gate.sh` 自行取鎖，不要先持鎖再呼叫。
 
-產圖腳本（tasks 2.6）與 build 都需要連到 Google 字型服務；產圖只短暫啟動一次 Chromium，不需取鎖，但不得在別人的 E2E 執行時進行。
+產圖腳本（tasks 2.6）與 build 的字型都來自 npm 套件，不連線到字型服務；產圖只短暫啟動一次 Chromium，不需取鎖，但不得在別人的 E2E 執行時進行。
 
 ## Verification
 

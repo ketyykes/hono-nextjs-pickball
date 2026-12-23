@@ -138,34 +138,64 @@ return {
 
 這個 key 同時是圖上的第二行文字與替代文字，兩者因此不會不一致；第一行用既有的 `navbar.brand`。圖上不放網址，日後換網域不必重做。
 
-產圖腳本 `nextjs-pickball/scripts/build-share-images.mjs` 全文如下。版面已在撰寫時以同一份 HTML 實際產圖並目視確認（中文 90,582 bytes、英文 82,301 bytes）：
+產圖腳本 `nextjs-pickball/scripts/build-share-images.mjs` 全文如下。字型取自網站使用的 npm 套件（`@fontsource-variable/noto-sans-tc`、`@fontsource-variable/outfit`）：腳本把套件樣式表內的 woff2 換成 data URL 內嵌，瀏覽器以離線模式開啟，不連線到任何字型服務。實際產圖並目視確認（中文 90,582 bytes、英文 82,301 bytes）：
 
 ```js
 // 產生分享預覽圖 public/share-preview-<語系>.png（1200×630）。
-// 用法：在 nextjs-pickball/ 執行 node scripts/build-share-images.mjs（需能連到 Google 字型服務）。
+// 用法：在 nextjs-pickball/ 執行 node scripts/build-share-images.mjs（不需要網路）。
 // 產出的 PNG 要 commit，建置流程不會執行這支腳本。文字取自翻譯檔，改文案後重跑即可。
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { chromium } from "@playwright/test";
 
 const WORKSPACE_ROOT = path.resolve(import.meta.dirname, "..");
 const VIEWPORT = { width: 1200, height: 630 };
 // 球的左緣為 810px，文字右緣不得超過這條線
 const TEXT_RIGHT_LIMIT = 800;
-const FONTS_CSS =
-	"https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@100..900&family=Outfit:wght@100..900&display=block";
 
+// 樣式表與 app/fonts.ts 匯入的相同，圖上的字型才會與網站一致
 const VARIANTS = [
-	{ locale: "zh-TW", lang: "zh-Hant", family: "Noto Sans TC", titlePx: 132, subtitlePx: 46 },
-	{ locale: "en", lang: "en", family: "Outfit", titlePx: 88, subtitlePx: 40 },
+	{
+		locale: "zh-TW",
+		lang: "zh-Hant",
+		stylesheet: "@fontsource-variable/noto-sans-tc/wght.css",
+		family: "Noto Sans TC Variable",
+		titlePx: 132,
+		subtitlePx: 46,
+	},
+	{
+		locale: "en",
+		lang: "en",
+		stylesheet: "@fontsource-variable/outfit/wght.css",
+		family: "Outfit Variable",
+		titlePx: 88,
+		subtitlePx: 40,
+	},
 ];
 
-function pageHtml({ lang, family, titlePx, subtitlePx }, { title, subtitle, icon }) {
+/** 讀出字型套件的樣式表，並把字型檔內嵌成 data URL，頁面才不必連線或讀取本機檔案。 */
+async function readInlinedFontCss(stylesheet) {
+	const cssUrl = new URL(import.meta.resolve(stylesheet));
+	const css = await readFile(cssUrl, "utf-8");
+	const files = [...new Set([...css.matchAll(/url\(([^)]+)\)/g)].map((match) => match[1]))];
+	const dataUrls = new Map(
+		await Promise.all(
+			files.map(async (file) => {
+				const font = await readFile(fileURLToPath(new URL(file, cssUrl)));
+				return [file, `data:font/woff2;base64,${font.toString("base64")}`];
+			}),
+		),
+	);
+	return css.replace(/url\(([^)]+)\)/g, (_, file) => `url(${dataUrls.get(file)})`);
+}
+
+function pageHtml({ lang, family, titlePx, subtitlePx }, { fontCss, title, subtitle, icon }) {
 	return `<!doctype html>
 <html lang="${lang}">
 <head>
 <meta charset="utf-8">
-<link rel="stylesheet" href="${FONTS_CSS}">
+<style>${fontCss}</style>
 <style>
 * { box-sizing: border-box; margin: 0; }
 body { position: relative; width: 1200px; height: 630px; overflow: hidden; background: #0f172a; color: #fff; font-family: "${family}"; }
@@ -186,34 +216,41 @@ const icon = await readFile(path.join(WORKSPACE_ROOT, "public/icon.svg"), "utf-8
 const browser = await chromium.launch();
 const outputs = [];
 try {
-	const page = await browser.newPage({ viewport: VIEWPORT, deviceScaleFactor: 1 });
+	const page = await browser.newPage({ viewport: VIEWPORT, deviceScaleFactor: 1, offline: true });
 	for (const variant of VARIANTS) {
 		const messagesPath = path.join(WORKSPACE_ROOT, `messages/${variant.locale}.json`);
 		const messages = JSON.parse(await readFile(messagesPath, "utf-8"));
 		const title = messages.navbar.brand;
 		const subtitle = messages.site.shareImageAlt;
-		await page.setContent(pageHtml(variant, { title, subtitle, icon }), { waitUntil: "load" });
+		const fontCss = await readInlinedFontCss(variant.stylesheet);
+		await page.setContent(pageHtml(variant, { fontCss, title, subtitle, icon }), { waitUntil: "load" });
 
-		const { fontsLoaded, textRight } = await page.evaluate(
+		const { missingCharacters, textRight } = await page.evaluate(
 			async ({ family, titleText, subtitleText }) => {
-				// 樣式表載入失敗時 load() 回傳空陣列而不丟錯，要自行判斷，否則會以系統字型出圖
-				const loads = await Promise.all([
-					document.fonts.load(`900 100px "${family}"`, titleText),
-					document.fonts.load(`500 40px "${family}"`, subtitleText),
-				]);
+				// 字型依字元範圍分成許多檔案，沒有任何檔案涵蓋的字會以系統字型顯示而不丟錯。
+				// document.fonts.check() 在這種情況也回傳 true，所以逐字確認有載入的字型
+				const missing = [];
+				for (const [font, text] of [
+					[`900 100px "${family}"`, titleText],
+					[`500 40px "${family}"`, subtitleText],
+				]) {
+					for (const character of new Set(text)) {
+						const faces = await document.fonts.load(font, character);
+						if (!faces.some((face) => face.status === "loaded")) {
+							missing.push(character);
+						}
+					}
+				}
 				await document.fonts.ready;
 				const rights = [...document.querySelectorAll("h1, p")].map(
 					(element) => element.getBoundingClientRect().right,
 				);
-				return {
-					fontsLoaded: loads.every((faces) => faces.length > 0),
-					textRight: Math.max(...rights),
-				};
+				return { missingCharacters: missing, textRight: Math.max(...rights) };
 			},
 			{ family: variant.family, titleText: title, subtitleText: subtitle },
 		);
-		if (!fontsLoaded) {
-			throw new Error(`字型沒有載入：${variant.family}`);
+		if (missingCharacters.length > 0) {
+			throw new Error(`${variant.family} 沒有載入這些字：${missingCharacters.join("")}`);
 		}
 		if (textRight > TEXT_RIGHT_LIMIT) {
 			throw new Error(`${variant.locale} 的文字會與球重疊（右緣 ${textRight}px）`);
@@ -242,6 +279,8 @@ for (const { file, image } of outputs) {
 - `app/[locale]/opengraph-image.png` 檔案慣例：兩個語系會共用同一張圖，且圖片網址帶 `[locale]` 內部路徑。
 - `openGraphFor` 自行匯入翻譯檔：前端慣例禁止以值匯入整份翻譯檔。
 - 把站名寫在 `seo.ts`：會被寫死漢字守門擋下。
+- 產圖時從 Google 載入字型：專案已改用 npm 套件提供字型，產圖不應多一個外部相依。
+- 以 `document.fonts.check()` 確認字型：沒有任何字型檔涵蓋該字、將以系統字型顯示時它也回傳 `true`（2026-12-23 實測），所以改為逐字 `document.fonts.load()` 並確認有已載入的字型。
 
 ### Decision: D3 — 主要網址由各頁明確宣告
 
@@ -536,7 +575,7 @@ test.describe("社群爬蟲", () => {
 - [Risk] 動態頁的標籤串流到 `body`，不在 Next 名單上的爬蟲讀不到 → Mitigation：只有 `/scoreboard` 與 `/health` 是動態頁；主要聊天軟體的爬蟲在名單上，E2E 以關閉 JavaScript 的方式守住。Googlebot 不在名單上，而 Google 只採用 `head` 內的主要網址，所以 C3 另以 Googlebot 的 User-Agent 確認 `/en/scoreboard?match=m1` 的主要網址在 `</head>` 之前（2026-12-23 以同一 User-Agent 讀正式站，`/scoreboard` 與 `/en/scoreboard?match=m1` 的 `<title>` 都在 `head` 內，目前沒有這個問題）。不自訂 `htmlLimitedBots`，它會取代內建名單。
 - [Risk] 聊天軟體快取舊預覽 → Mitigation：告知使用者；日後換圖改檔名。
 - [Risk] 部分聊天軟體把圖裁成方形，左側文字會被切掉 → Mitigation：標題與描述仍以文字顯示；球在畫面右側，不為此改版面。
-- [Risk] 產圖時字型沒載入而以系統字型出圖 → Mitigation：腳本檢查載入結果，兩個語系都通過才寫檔，並目視兩張圖（C1）。
+- [Risk] 產圖時字型沒載入而以系統字型出圖 → Mitigation：腳本逐字確認由已載入的套件字型涵蓋，兩個語系都通過才寫檔，並目視兩張圖（C1）。
 - [Risk] OpenNext 下 `/sitemap.xml`、`/robots.txt` 的回應與 dev server 不同 → Mitigation：C3 在 preview 確認。
 
 ## Migration Plan
@@ -547,3 +586,4 @@ test.describe("社群爬蟲", () => {
 
 - 採用現行正式站網址的前提是近期不換網域。若使用者打算換，建議先決定新網域再 push；程式碼只需改 `SITE_ORIGIN` 與 README。
 - 部署後的實際呈現（LINE、Facebook）與是否提交 Search Console，由使用者決定並確認。
+- 已處理（2026-12-23，實作 §2 時）：原稿的產圖腳本從 Google 字型服務載入字型，寫於字型改由 npm 套件提供之前。改為內嵌套件的 woff2，家族名稱改為 `Noto Sans TC Variable`、`Outfit Variable`，載入檢查由整段文字改為逐字。版面不變，兩張圖的檔案大小與原稿記載相同；規格不需修改。

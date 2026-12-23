@@ -104,7 +104,7 @@
 
 | 編號 | 做法 | 通過條件 |
 |---|---|---|
-| C1 | 在 `nextjs-pickball/` 執行 `node scripts/build-share-images.mjs`，以圖片檢視工具打開兩張 PNG | exit 0；站名與說明完整、字型正確、無缺字、截斷或重疊 |
+| C1 | 在 `nextjs-pickball/` 執行 `node scripts/build-share-images.mjs`，以圖片檢視工具打開兩張 PNG。腳本以離線模式使用 npm 套件的字型，任一個字沒有對應的已載入字型就會失敗 | exit 0；站名與說明完整、字型為 Noto Sans TC 與 Outfit、無缺字、截斷或重疊 |
 | C2 | 清除 `.next` 後 `pnpm --filter ./nextjs-pickball build`，與起點的路由表比對 | 只多 `/robots.txt`、`/sitemap.xml`（皆為靜態）；頁面的 ●／ƒ 全部不變 |
 | C3 | preview 運作時執行 tasks 8.8 的指令 | 如 tasks 8.8 所列 |
 | C4 | `git diff pre-develop --stat` | 恰為 proposal Impact 的檔案與本 change 目錄 |
