@@ -13,26 +13,26 @@
 ## 2. 邏輯與儲存
 Depends on: §1
 
-- [ ] 2.1 RED（真紅燈）：新增 `lib/live-board/my-status.test.ts`（4 個 it）與 `lib/live-board/my-name-storage.test.ts`（1 個 it）。**預期兩檔整檔載入失敗**
-- [ ] 2.2 GREEN：依 design D1、D2 新增兩個模組。驗收：5 passed；共同驗收
+- [x] 2.1 RED（真紅燈）：新增 `lib/live-board/my-status.test.ts`（4 個 it）與 `lib/live-board/my-name-storage.test.ts`（1 個 it）。**預期兩檔整檔載入失敗**（結果：兩檔整檔載入失敗，符合預期）
+- [x] 2.2 GREEN：依 design D1、D2 新增兩個模組。驗收：5 passed；共同驗收（結果：5 passed）
 
 ## 3. 畫面
 Depends on: §2
 
-- [ ] 3.1 RED（真紅燈）：新增 `components/live-board/LiveBoardView.my-status.test.tsx`（6 個 it）。**預期 6 failed**
-- [ ] 3.2 GREEN：依 design D3、D4 與文案表新增 `MyStatusPanel.tsx`、修改 `LiveBoardView.tsx` 與兩個翻譯檔。驗收：6 passed；`components/live-board`、`lib/live-board`、`messages`、`i18n` 全綠且既有測試未改；共同驗收
-- [ ] 3.3 REFACTOR：檢查新檔與 `LiveBoardView.tsx`；沒有壞味道就註記 skipped
+- [x] 3.1 RED（真紅燈）：新增 `components/live-board/LiveBoardView.my-status.test.tsx`（6 個 it）。**預期 6 failed**（結果：6 failed，找不到選單，符合預期；之後把「已離開名單」改成完整說法，測試先改）
+- [x] 3.2 GREEN：依 design D3、D4 與文案表新增 `MyStatusPanel.tsx`、修改 `LiveBoardView.tsx` 與兩個翻譯檔。驗收：6 passed；`components/live-board`、`lib/live-board`、`messages`、`i18n` 全綠且既有測試未改；共同驗收（結果：6 passed；四個目錄 48 檔 115 passed，既有測試未改；tsc、ESLint 0）
+- [x] 3.3 REFACTOR：檢查新檔與 `LiveBoardView.tsx`；沒有壞味道就註記 skipped（結果：skipped，沒有壞味道）
 
 ## 4. E2E 與文件
 Depends on: §3
 
-- [ ] 4.1 E2E 驗收（合併前 gate）：`tests/e2e/user-data/live-board.spec.ts` 加 1 個 test。驗收：`--list` 比 1.1 多 1 個 test
-- [ ] 4.2 文件：依 design D5 修改 `CLAUDE.md`
+- [x] 4.1 E2E 驗收（合併前 gate）：`tests/e2e/user-data/live-board.spec.ts` 加 1 個 test。驗收：`--list` 比 1.1 多 1 個 test（結果：1404 個／87 檔，多 1 個 test）
+- [x] 4.2 文件：依 design D5 修改 `CLAUDE.md`（結果：新增一條）
 
 ## 5. 審查（coordinator）
 Depends on: §4
 
-- [ ] 5.1 文案：兩個翻譯檔的 12 個 key 以腳本與 design 逐字比對
+- [ ] 5.1 文案：兩個翻譯檔的 13 個 key 以腳本與 design 逐字比對
 - [ ] 5.2 Final Code Review：critical、warning、suggestion 全部處理，或在 design 記錄不處理的理由
 
 ## 6. 驗收、合併與封存（coordinator）

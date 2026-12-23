@@ -134,7 +134,7 @@ export function MyStatusPanel({ board, roundNumber, name, status, onNameChange }
 	const noteId = useId();
 
 	function joinNames(indices: readonly number[]): string {
-		const names = indices.map((index) => board.players[index]?.name ?? t("leftRoster"));
+		const names = indices.map((index) => board.players[index]?.name ?? t("my.leftPlayer"));
 		return new Intl.ListFormat(locale, { type: "conjunction" }).format(names);
 	}
 
@@ -234,6 +234,7 @@ const myStatus = round === null || myName === "" ? null : findMyStatus(board, ro
 | `my.next` | 下一輪預估：{outlook} | Next-round estimate: {outlook} |
 | `my.missing` | 看板上找不到「{name}」，可能是名字改了，或主持人先讓你暫停出場。請重新選擇。 | We can't find “{name}” on this board. The name may have changed, or the host may have sat you out. Please choose again. |
 | `my.duplicate` | 有 {count} 位都叫「{name}」，分不出哪一位是你，請直接看下方名單。 | {count} players are named “{name}”, so we can't tell which one is you. Please check the lists below. |
+| `my.leftPlayer` | 一位已離開的球友 | a player who left |
 
 名單的連接詞由 `Intl.ListFormat` 依語系產生（「小明和阿強」「A and B」）。
 
