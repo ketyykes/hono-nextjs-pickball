@@ -93,7 +93,7 @@ mock 寫法沿用 `components/guide/TocBar.test.tsx` 與 `components/layout/Site
 
 ## tour-experience
 
-「首屏裝飾不攔截點擊」只改敘述：Scenario「向下箭頭與 CTA 重疊時 CTA 仍可點擊」因前提不再成立，改名為「矮視窗下 CTA 可點擊」並改寫 GIVEN，驗收測試不變。由既有測試守住，不改即綠（regression guard）：`components/guide/Hero.test.tsx` 的「裝飾用的向下箭頭不攔截點擊」、`tests/e2e/i18n/tour.spec.ts` 的「英文首頁 CTA 進入 /en/tour，跳過與返回按鈕回到英文首頁」。
+「首屏裝飾不攔截點擊」只改敘述：Scenario「向下箭頭與 CTA 重疊時 CTA 仍可點擊」的 GIVEN 改寫為重疊只在例外情況發生，名稱與驗收測試不變。由既有測試守住，不改即綠（regression guard）：`components/guide/Hero.test.tsx` 的「裝飾用的向下箭頭不攔截點擊」、`tests/e2e/i18n/tour.spec.ts` 的「英文首頁 CTA 進入 /en/tour，跳過與返回按鈕回到英文首頁」。
 
 ## E2E 內容
 

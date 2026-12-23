@@ -39,7 +39,7 @@
 
 - `scoreboard`：ADDED「發球方面板的標示與可讀性」「計分板的中文用語」；MODIFIED「計分板英文語系呈現」「落地得分制的發球指示與提示」「發球得分制雙打的發球位置」（只改寫死的「Server #N」與「以分數顏色表達發球權」的敘述）與「Undo 機制」（只把兩處「按下「Undo」」改為「按下撤銷按鈕」；其餘的 Undo 是機制名稱，不改）
 - `pickleball-guide-page`：ADDED「首屏向下箭頭置中且不與按鈕重疊」「指南小字標籤的對比」；MODIFIED「Hero 浮球與主內容避開 fixed nav 合計高度」（極窄視窗不顯示浮球；本文同時精簡，要求不變）
-- `tour-experience`：MODIFIED「首屏裝飾不攔截點擊」（箭頭平時不再與按鈕重疊）。Scenario「向下箭頭與 CTA 重疊時 CTA 仍可點擊」的前提不再成立，改名為「矮視窗下 CTA 可點擊」並改寫 GIVEN，驗收測試不變；不是刪除
+- `tour-experience`：MODIFIED「首屏裝飾不攔截點擊」（箭頭平時不再與按鈕重疊）。Scenario「向下箭頭與 CTA 重疊時 CTA 仍可點擊」的 GIVEN 改寫為重疊只在例外情況發生，名稱與驗收測試不變
 
 ## Impact
 
