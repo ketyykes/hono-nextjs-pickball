@@ -5,19 +5,19 @@
 
 ## 1. 起點確認（coordinator）
 
-- [ ] 1.1 驗收（指令）：分支正確、工作樹乾淨；起點記錄到 environment.md
+- [x] 1.1 驗收（指令）：分支正確、工作樹乾淨；起點記錄到 environment.md（結果：工作樹乾淨，起點見 environment.md）
 
 ## 2. 登入後回到原頁
 Depends on: §1
 
-- [ ] 2.1 RED（真紅燈）：新增三個單元測試檔（5 個 it），更新閒置資料提示測試的登入連結。**預期純函式測試因模組不存在而失敗，其餘為斷言失敗**
-- [ ] 2.2 GREEN：依 design 新增 `lib/auth/login-return.ts` 並接到三個元件；新增 E2E。驗收：新測試全綠；`components`、`lib/auth`、參賽者頁既有測試全綠；`tsc` 0；ESLint 0
-- [ ] 2.3 REFACTOR：沒有壞味道就註記 skipped
+- [x] 2.1 RED（真紅燈）：新增三個單元測試檔（5 個 it），更新閒置資料提示測試的登入連結。**預期純函式測試因模組不存在而失敗，其餘為斷言失敗**（結果：真紅燈：login-return.test.ts 因模組不存在而失敗，其餘 4 個為斷言失敗）
+- [x] 2.2 GREEN：依 design 新增 `lib/auth/login-return.ts` 並接到三個元件；新增 E2E。驗收：新測試全綠；`components`、`lib/auth`、參賽者頁既有測試全綠；`tsc` 0；ESLint 0（結果：components、lib/auth、app/[locale] 共 223 檔／899 passed；tsc 0、ESLint 0；E2E 待合併前執行）
+- [x] 2.3 REFACTOR：沒有壞味道就註記 skipped（結果：skipped：沒有壞味道）
 
 ## 3. 文件與審查
 Depends on: §2
 
-- [ ] 3.1 文件：前端 `CLAUDE.md` 的 `/login` 一節
+- [x] 3.1 文件：前端 `CLAUDE.md` 的 `/login` 一節（結果：已更新 `/login` 一節）
 - [ ] 3.2 Final Code Review：critical、warning、suggestion 全部處理，或在 design 記錄不處理的理由
 
 ## 4. 驗收、合併與封存（coordinator）
