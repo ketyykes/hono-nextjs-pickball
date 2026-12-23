@@ -9,7 +9,10 @@ interface BrandCardProps {
 // 對應原型 .brand-card：白底、hover 微浮升 + shadow 加深。
 export function BrandCard({ brand }: BrandCardProps) {
 	return (
-		<Card className="gap-2 rounded-2xl border border-border p-7 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-lg">
+		<Card
+			data-print="guide-block"
+			className="gap-2 rounded-2xl border border-border p-7 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-lg"
+		>
 			<div className="font-outfit text-lg font-extrabold text-foreground">
 				{brand.name}
 			</div>

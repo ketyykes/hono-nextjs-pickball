@@ -28,6 +28,7 @@ export function TocBar() {
 
 	return (
 		<nav
+			data-print="hide"
 			className={cn(
 				"fixed top-14 right-0 left-0 z-[100] transition-[background-color,box-shadow,backdrop-filter] duration-300",
 				pastHero

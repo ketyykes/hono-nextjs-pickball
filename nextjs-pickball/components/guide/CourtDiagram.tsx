@@ -5,7 +5,10 @@ export function CourtDiagram() {
 	const t = useTranslations("guide");
 
 	return (
-		<div className="relative my-10 overflow-hidden rounded-2xl bg-emerald-700 px-10 py-10">
+		<div
+			data-print="guide-figure"
+			className="relative my-10 overflow-hidden rounded-2xl bg-emerald-700 px-10 py-10"
+		>
 			<div className="mx-auto max-w-[500px]">
 				<svg
 					viewBox="0 0 400 680"

@@ -33,16 +33,21 @@ export function Hero() {
 	const t = useTranslations("home");
 
 	return (
-		<section className="relative min-h-screen overflow-hidden bg-slate-900 focus-on-dark">
+		<section
+			data-print="guide-ink"
+			className="relative min-h-screen overflow-hidden bg-slate-900 focus-on-dark"
+		>
 			{/* 背景光暈：鋪滿整個 section（含 nav 區），不受偏移層影響 */}
 			<div
 				aria-hidden
+				data-print="hide"
 				className="absolute inset-0 bg-[radial-gradient(ellipse_at_20%_80%,rgba(163,230,53,0.15)_0%,transparent_50%),radial-gradient(ellipse_at_80%_20%,rgba(249,115,22,0.1)_0%,transparent_50%)]"
 			/>
 
 			{/* 透視場地：絕對置中於整個 section（包含 nav 區），是設計感的一部分，不搬入偏移層 */}
 			<div
 				aria-hidden
+				data-print="hide"
 				className="absolute top-1/2 left-1/2 h-[700px] w-[340px] border-[3px] border-white/12 opacity-30 [transform:translate(-50%,-50%)_perspective(800px)_rotateX(55deg)_rotateZ(-5deg)] max-md:h-[500px] max-md:w-[240px]"
 			>
 				<div className="absolute top-0 right-0 left-0 h-[35%] border-b-[3px] border-white/12" />
@@ -55,6 +60,7 @@ export function Hero() {
 				    確保矮視窗下不會被 SiteNavbar + TocBar (合計 112px) 蓋到 */}
 				<div
 					aria-hidden
+					data-print="hide"
 					className="absolute top-[calc(var(--site-nav-h)+var(--toc-bar-h)+15%)] right-[12%] h-[60px] w-[60px] animate-float-ball rounded-full bg-lime-400 shadow-[0_0_60px_rgba(163,230,53,0.4)] max-md:top-[calc(var(--site-nav-h)+var(--toc-bar-h)+10%)] max-md:right-[8%] max-md:h-10 max-md:w-10 max-[375px]:hidden"
 				>
 					<div className="absolute inset-2 rounded-full border-2 border-dashed border-black/15" />
@@ -116,6 +122,7 @@ export function Hero() {
 			    純裝飾，字級放大時仍可能碰到 CTA，不得攔截點擊 */}
 			<div
 				aria-hidden
+				data-print="hide"
 				className="pointer-events-none absolute bottom-8 left-1/2 z-[2] -translate-x-1/2 animate-bounce-down"
 			>
 				<ChevronDown className="h-7 w-7 stroke-white/30" strokeWidth={2} />

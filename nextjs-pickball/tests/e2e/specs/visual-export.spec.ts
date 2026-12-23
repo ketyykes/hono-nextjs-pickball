@@ -490,10 +490,10 @@ test.describe("/matchmaker 匯出功能", () => {
 	});
 
 	// self-review checklist 額外驗收：@media print 的規則以 body:has([data-print="sheet"])
-	// 收斂，SHALL NOT 外溢到 matchmaker 以外的路由——在沒有 PrintSheet 的首頁驗證
+	// 收斂，SHALL NOT 外溢到其他路由——首頁另有自己的列印規則，這裡以測驗頁驗證
 	// navbar 於列印媒體下仍可見。
 	test("非 matchmaker 路由的全站導覽不受列印樣式影響", async ({ page }) => {
-		await page.goto("/");
+		await page.goto("/quiz");
 		await page.emulateMedia({ media: "print" });
 
 		await expect(page.locator("body > header")).toBeVisible();

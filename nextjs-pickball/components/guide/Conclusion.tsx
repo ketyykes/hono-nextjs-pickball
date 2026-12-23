@@ -45,7 +45,10 @@ export function Conclusion() {
 	const t = useTranslations("guide");
 
 	return (
-		<section className="relative mt-16 overflow-hidden bg-gradient-to-b from-slate-900 to-slate-950 px-8 py-20 text-white focus-on-dark">
+		<section
+			data-print="guide-ink"
+			className="relative mt-16 overflow-hidden bg-gradient-to-b from-slate-900 to-slate-950 px-8 py-20 text-white focus-on-dark"
+		>
 			<div className="pointer-events-none absolute -right-20 -bottom-20 h-72 w-72 rounded-full bg-lime-400/10" />
 
 			<div className="relative mx-auto max-w-[860px]">
@@ -78,7 +81,7 @@ export function Conclusion() {
 					})}
 				</div>
 
-				<div className="mt-10 flex flex-wrap justify-center gap-3">
+				<div data-print="hide" className="mt-10 flex flex-wrap justify-center gap-3">
 					{nextStepLinks.map((link) => (
 						<Link
 							key={link.href}
