@@ -11,7 +11,7 @@
 ## 1. 起點確認（coordinator）
 
 - [x] 1.1 驗收（指令）：`fix-doubles-serve-side` 以前的 change 都已合併進 `pre-develop` 並封存；除 `openspec/changes/` 下尚未 commit 的提案外，工作樹沒有其他改動；依 environment.md「Setup commands」建立分支並以本 change 的提案文件作為第一個 commit。記錄起點 SHA、前端測試檔數與 it 數、lint errors／warnings、`playwright test --list` 總數與檔數、`openspec validate --specs --strict` 的 ERROR／WARNING，填入 environment.md「Verification」（結果：見 environment.md；疊在 change/fix-doubles-serve-side 之上，前置 change 尚未全部合併，基線為累加值）
-- [ ] 1.2 重新比對主 spec 現文與程式碼：
+- [x] 1.2 重新比對主 spec 現文與程式碼（結果：三條 MODIFIED 與主 spec 各只差 1 行，皆為層級敘述；五條 ADDED 在主 spec 都沒有同名；`z-50` 共 14 行＝ui 5／tour 2／註解 7；最高層級仍為 120；Context 2、5、8、11、12 核對程式碼後仍成立）：
   - `scoreboard`「專注模式」、`scoreboard-recording`「相機預覽懸浮框」、`user-data-sync`「session 無法確認時的阻擋畫面與本機備援」的主 spec 文字，除本 change 改的層級敘述外與 delta 一致；五條 ADDED Requirement（`site-navbar` 1、`player-roster` 2、`scoreboard` 2）在主 spec 沒有同名 Requirement
   - `git grep -nwF 'z-50' -- nextjs-pickball/components nextjs-pickball/app nextjs-pickball/lib nextjs-pickball/hooks nextjs-pickball/tests` 恰為 14 行：`components/ui/` 5 行、`components/tour/` 2 行（不改）、design D7 的註解 7 行
   - 沒有新的元素層級高於 120；design Context 2、5、8、11、12 仍成立（12 只核對程式碼，不重新開瀏覽器）
