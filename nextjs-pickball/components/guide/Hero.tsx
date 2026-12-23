@@ -16,11 +16,10 @@ const heroContainerVariants: Variants = {
 	},
 };
 
-// 子層 fadeUp：縮短 duration 至 0.4s 並降低 translateY 距離以維持輕快觀感。
+// 子層進場：只做短距位移、不改變透明度，伺服器輸出的 HTML 在 JavaScript 載入前就看得到。
 const heroItemVariants: Variants = {
-	hidden: { opacity: 0, y: 20 },
+	hidden: { y: 20 },
 	show: {
-		opacity: 1,
 		y: 0,
 		transition: { duration: 0.4, ease: "easeOut" },
 	},
