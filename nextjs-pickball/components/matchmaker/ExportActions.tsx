@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { requestPrint } from "@/lib/matchmaker/print-guard";
 import type { ExportScene } from "@/lib/matchmaker/export-scene";
 import type { RequestPrintResult } from "@/lib/matchmaker/print-guard";
+import { browserShareDeps, shareText } from "@/lib/share/share-text";
+import type { ShareTextResult } from "@/lib/share/share-text";
 
 // 欄位不加 readonly：components/matchmaker/ 既有十個 props 介面（RestingPanelProps、
 // CourtCardProps、RoundControlsProps 等）一律不在欄位上加，只在陣列元素型別用
@@ -18,13 +20,16 @@ export interface ExportActionsProps {
 	exportJpg: (scene: ExportScene, fileName: string) => Promise<void>;
 	/** 列印函式的注入點；省略時元件層取 window.print。 */
 	printer?: unknown;
+	/** 本輪對戰的分享文字，由呼叫端先組好；省略或 null 時分享按鈕停用。 */
+	roundText?: string | null;
 }
 
-// 對戰頁的匯出入口（spec「對戰頁的匯出入口與可用狀態」）：兩顆按鈕、觸發匯出、被擋提示。
+// 對戰頁的匯出入口（spec「對戰頁的匯出入口與可用狀態」）：三顆按鈕、觸發匯出、被擋提示。
+// 分享文字由 roundText 傳入，本元件只負責送出與顯示結果。
 // 資料與注入點一律走 props，本元件不 import 任何 store（沿用對戰頁「store 只在 page 層」
 // 的分層），也不做任何比分／勝方／姓名的字串組裝——那些全在 ExportScene 內完成
 // （ExportScene 是唯一的內容真相來源）。
-export function ExportActions({ scene, fileName, exportJpg, printer }: ExportActionsProps) {
+export function ExportActions({ scene, fileName, exportJpg, printer, roundText = null }: ExportActionsProps) {
 	const t = useTranslations("matchmakerExport");
 	// 列印被阻擋時的提示訊息 key；null 代表目前沒有提示，MUST 在每次點擊列印時重新判定
 	// （成功時清除前一次的錯誤訊息，spec：列印成功時 MUST NOT 顯示任何錯誤訊息）。
@@ -32,6 +37,10 @@ export function ExportActions({ scene, fileName, exportJpg, printer }: ExportAct
 	const [printMessage, setPrintMessage] = useState<Extract<RequestPrintResult, { ok: false }>["message"] | null>(null);
 	// JPG 匯出進行中旗標：繪製與編碼是非同步操作，連點會產生多份下載（spec：匯出入口的可用性與無障礙）。
 	const [isExportingJpg, setIsExportingJpg] = useState(false);
+	// 系統分享選單開啟中：再按一次會讓 navigator.share 丟 InvalidStateError
+	const [isSharing, setIsSharing] = useState(false);
+	// 連同送出的文字一起記：目前內容與送出的不同時，先前的「已複製」不該顯示
+	const [shareOutcome, setShareOutcome] = useState<{ text: string; result: ShareTextResult } | null>(null);
 
 	const hasNoRound = scene === null;
 
@@ -66,6 +75,27 @@ export function ExportActions({ scene, fileName, exportJpg, printer }: ExportAct
 		setPrintMessage(result.message);
 	}
 
+	async function handleShareText() {
+		if (roundText === null || isSharing) {
+			return;
+		}
+		setIsSharing(true);
+		setShareOutcome(null);
+		// 之前不可有 await：系統分享只能在使用者點擊的同一個呼叫堆疊內叫出
+		const result = await shareText({ text: roundText }, browserShareDeps());
+		setShareOutcome({ text: roundText, result });
+		setIsSharing(false);
+	}
+
+	let shareMessage = "";
+	if (shareOutcome !== null && shareOutcome.text === roundText) {
+		if (shareOutcome.result === "copied") {
+			shareMessage = t("shareCopied");
+		} else if (shareOutcome.result === "failed") {
+			shareMessage = t("shareFailed");
+		}
+	}
+
 	return (
 		<div className="flex flex-col gap-2">
 			<div className="flex flex-wrap gap-2">
@@ -75,6 +105,23 @@ export function ExportActions({ scene, fileName, exportJpg, printer }: ExportAct
 				<Button type="button" variant="outline" disabled={hasNoRound} onClick={handlePrint}>
 					{t("print")}
 				</Button>
+				<Button
+					type="button"
+					variant="outline"
+					disabled={hasNoRound || roundText === null}
+					// 不用 disabled：分享選單開啟期間按鈕會失去焦點。重複點擊由 handleShareText 擋下。
+					aria-disabled={isSharing}
+					className="aria-disabled:cursor-default aria-disabled:text-foreground/50"
+					onClick={() => void handleShareText()}
+				>
+					{t("shareText")}
+				</Button>
+				{/* 先掛空的 live region 再填文字，讀屏才會播報；沒有回合時不掛，訪客的空頁面沒有 role="status" */}
+				{!hasNoRound && (
+					<p role="status" className="self-center text-sm text-muted-foreground">
+						{shareMessage}
+					</p>
+				)}
 			</div>
 			{hasNoRound && <p className="text-xs text-muted-foreground">{t("noRound")}</p>}
 			{printMessage !== null && (
