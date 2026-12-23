@@ -21,7 +21,7 @@
 
 ### Modified Capabilities
 
-- `score-call-drill`：ADDED「報分練習的同題挑戰」；MODIFIED「報分練習的成績分享」（連結與文字）
+- `score-call-drill`：ADDED「報分練習的同題挑戰」；MODIFIED「報分練習的成績分享」（連結與文字）、「報分練習的作答與回饋」與「報分練習的成績與最佳紀錄」（驗收用的種子與按鍵，行為不變）
 
 ## Impact
 

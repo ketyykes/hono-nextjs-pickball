@@ -25,7 +25,7 @@
 
 ### D3：再試一次就離開挑戰
 
-同一組題目做第二次等於背答案，比較沒有意義。用 `history.replaceState` 移除片段，重新整理才不會又回到挑戰。
+同一組題目做第二次等於背答案，比較沒有意義。用 `history.replaceState` 移除片段，重新整理才不會又回到挑戰。挑戰途中或結束後重新整理、切換語系，會從第一題重做同一組題目：途中本來就該留在同一個挑戰，結束後重做則刻意接受。
 
 ### D4：每次都附種子，不另外做「挑戰」按鈕
 
@@ -47,11 +47,25 @@
 | `challengeTied` | 平手，你們都答對 {count} 題。 | It's a tie: {count} each. |
 | `challengeLost` | 對方答對 {target} 題，比你多 {count} 題。 | They got {target} right, {count} more than you. |
 
+### D6：同頁改開挑戰時補上歷史紀錄狀態
+
+使用者自己改變網址片段時，瀏覽器新增的歷史紀錄沒有 Next.js 的狀態；Next.js 16.2.9 按上一頁遇到這種紀錄會直接忽略，網址變了畫面不變。所以接受挑戰時以 `history.replaceState` 寫回目前網址，讓 Next.js 補上狀態。
+
 ## 新增翻譯用語（合併時追加到 `docs/i18n-runbook-l1-l9.md`「術語表」）
 
 | 中文 | English |
 |---|---|
 | 同題挑戰 | same-question challenge |
+
+### 審查處置（2026-12-24）
+
+critical 0、warning 3、suggestion 5，全部處理：
+
+- 主 spec 兩個 Scenario 的種子與按鍵改列 MODIFIED。
+- 補上歷史紀錄狀態（D6），E2E 加上一頁的檢查。
+- 補上第一次使用、練習途中改開挑戰、保留查詢字串的測試。
+- 挑戰提示在開頭併入標題說明；題數放寬為四位數；重新整理的行為寫進 D3；刪除過時註解。
+- 審查者以 4,000 個種子確認正解位置與輸贏分布平均，20 萬個種子的轉換零錯誤。
 
 ## Risks
 
