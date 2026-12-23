@@ -551,6 +551,7 @@
   },
   "navbar": {
     "brand": "Pickleball Guide",
+    "skipToContent": "Skip to main content",
     "links": {
       "home": "Home",
       "tour": "Tour",

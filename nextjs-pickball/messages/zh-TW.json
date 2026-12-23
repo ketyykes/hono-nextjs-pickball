@@ -551,6 +551,7 @@
   },
   "navbar": {
     "brand": "匹克球指南",
+    "skipToContent": "跳到主要內容",
     "links": {
       "home": "首頁",
       "tour": "完整體驗",

@@ -100,6 +100,13 @@
     outline: 2px solid var(--ring);
     outline-offset: 2px;
   }
+  /* 「跳到主要內容」把焦點移到 main：停在固定導覽列下方；main 不是可操作的元素，不畫焦點框。 */
+  main {
+    scroll-margin-top: var(--site-nav-h);
+  }
+  main[tabindex="-1"]:focus {
+    outline: none;
+  }
   body {
     @apply bg-background text-foreground;
     font-family: var(--font-noto-sans-tc), "Noto Sans TC", sans-serif;
