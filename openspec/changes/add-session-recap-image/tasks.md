@@ -31,7 +31,7 @@ Depends on: §1
 ## 3. 文案、文字物件與繪製（B 組）
 Depends on: §2
 
-- [ ] 3.1 RED（真紅燈）：新增 `components/matchmaker/recap-text.test.ts`，2 個 it：「中文戰報文字依翻譯檔組成」「英文戰報文字不含中日韓字元」。**預期整檔載入失敗**
+- [x] 3.1 RED（真紅燈）：新增 `components/matchmaker/recap-text.test.ts`，2 個 it：「中文戰報文字依翻譯檔組成」「英文戰報文字不含中日韓字元」。**預期整檔載入失敗**（結果：1 failed suite、0 個 it，`Failed to resolve import "./recap-text"`）
 - [ ] 3.2 GREEN：兩個翻譯檔加入 design「使用者可見文案」的 24 個 `matchmakerHistory.recap` key；依 D4 新增 `components/matchmaker/recap-text.ts`。驗收：2 passed；`messages`、`i18n`、`app/emojiFree.test.ts` 全綠；tsc exit 0；ESLint 0 errors
 - [ ] 3.3 例外層（不宣稱紅燈）：依 design D3 新增 `lib/matchmaker/recap-canvas.ts`，由 6.1、6.2 的 E2E 驗收。驗收：tsc exit 0；ESLint 0 errors；檔內沒有內容或版面判斷；`document.fonts.load` 之後有等待 `document.fonts.ready`。commit `feat:`
 - [ ] 3.4 REFACTOR：檢查 `recap-text.ts` 與 `export-scene-text.ts` 的寫法是否一致
