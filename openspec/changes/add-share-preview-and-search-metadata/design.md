@@ -346,7 +346,7 @@ export function canonicalFor(locale: Locale, path: PublicPath): { canonical: str
 
 **Rationale**: 主要網址與網站地圖共用 `absoluteUrlFor`，兩邊不會不一致。首頁的 HTML 會是不帶尾斜線的 origin（Next 的輸出方式），網站地圖則帶 `/`；依網址正規化規則兩者相同，E2E 以 `new URL().href` 比對。
 
-`/matchmaker` 的宣告位於區段 layout，子頁若漏寫會繼承它；`canonical.test.ts` 以 `Record<PublicPath, …>` 強制每個公開頁都有一筆，並檢查所有 `page.tsx` 都已歸類。
+`/matchmaker` 的宣告位於區段 layout，子頁若漏寫會繼承它；`canonical.test.ts` 以 `Record<PublicPath, …>` 強制每個公開頁都有一筆，並檢查所有 `page.tsx` 都已歸類。不索引的頁面放在 `/matchmaker` 之下同樣會繼承，因此同一測試也擋下這個位置。
 
 **Alternatives considered**:
 - 在 layout 設定：layout 不知道目前路徑，讀標頭會讓頁面退化為動態。
@@ -423,11 +423,13 @@ export default function robots(): MetadataRoute.Robots {
 
 1. `lib/site-origin.test.ts`（2 個 it）：`new URL(SITE_ORIGIN).protocol` 為 `https:` 且 `.origin === SITE_ORIGIN`；以 `join(process.cwd(), "..", "README.md")` 讀檔，內容含 `` `輸入 ${SITE_ORIGIN}（無尾端斜線）` ``。
 2. `i18n/share-image.test.ts`（1 個 it）：對兩個語系取 `openGraphFor(locale, { siteName: "", imageAlt: "" }).images[0]`，讀 `join(process.cwd(), "public", image.url)`；前 8 bytes 為 PNG 簽章 `89504e470d0a1a0a`，`readUInt32BE(16)`、`readUInt32BE(20)` 等於 `image.width`、`image.height`（1200、630），`byteLength <= 300 * 1024`。
-3. `app/[locale]/canonical.test.ts`（3 個 it）：
+3. `app/[locale]/canonical.test.ts`（4 個 it）：
    - 以 `vi.mock("../site-document", () => ({ SiteDocument: () => null }))` 隔離字型。
    - `PUBLIC_CASES: Record<PublicPath, { generate; zh: string; en: string }>`，期望網址**寫死**完整字串，不用 `SITE_ORIGIN` 組合。第一個 it 先斷言 `Object.keys(PUBLIC_CASES).sort()` 等於 `[...PUBLIC_PATHS].sort()`，再逐頁比對 `metadata.alternates` 等於 `{ canonical: <期望網址> }`。
-   - 第二個 it 對 layout、login、health、live、not-found 斷言 `"alternates" in metadata` 為 `false`。
-   - 第三個 it 以 `readdirSync(join(process.cwd(), "app/[locale]"), { recursive: true })` 找出 `page.tsx`，路徑先以 `split(sep).join("/")` 正規化再轉成路由，等於 `[...PUBLIC_PATHS, "/health", "/live", "/login"]`（兩邊排序）。
+   - `NOINDEX_CASES: Record<string, GenerateMetadata>`（`/health`、`/live`、`/login`）是不索引頁面的唯一清單，下列三個 it 都由它取得頁面。
+   - 第二個 it 對 layout、not-found 與 `NOINDEX_CASES` 每一頁斷言 `"alternates" in metadata` 為 `false`，且路徑不在 `/matchmaker/` 之下。
+   - 第三個 it 對 `NOINDEX_CASES` 每一頁斷言 `robots` 的 `index` 為 `false`。
+   - 第四個 it 以 `readdirSync(join(process.cwd(), "app/[locale]"), { recursive: true })` 找出 `page.tsx`，路徑先以 `split(sep).join("/")` 正規化再轉成路由，等於 `PUBLIC_PATHS` 加 `NOINDEX_CASES` 的 key（兩邊排序）。
 4. `app/sitemap.test.ts`（2 個 it）：期望的 18 個網址寫死；`new Set(urls).size` 為 18；每項 `Object.keys(entry)` 為 `["url"]`。
 5. `app/robots.test.ts`（1 個 it）：`toEqual` 完整物件，`sitemap` 寫死完整網址。
 
@@ -540,7 +542,7 @@ test.describe("社群爬蟲", () => {
 4. 在「key 命名與 metadata」之後新增一條：
 
    ```
-   - **分享預覽與搜尋**：正式站網址只寫在 `lib/site-origin.ts` 的 `SITE_ORIGIN`（換網域時另需同步 root `README.md`、後端 secret `BETTER_AUTH_URL` 與 Google 用戶端的重新導向 URI）。公開頁清單只有 `i18n/seo.ts` 的 `PUBLIC_PATHS`，`/sitemap.xml` 與主要網址都由它產生：**新增公開頁**要加進 `PUBLIC_PATHS`，並在該頁 `generateMetadata` 傳 `{ alternates: canonicalFor(locale, path) }`；不索引的頁面設 noindex、不宣告主要網址，並加進 `app/[locale]/canonical.test.ts` 的清單（漏了任一項該測試會轉紅）。主要網址**不得放在 layout**，沒有自行宣告的頁面會繼承它；`app/robots.ts` 不得以 `Disallow` 擋 noindex 的頁面。分享預覽圖 `public/share-preview-<語系>.png` 以 `node scripts/build-share-images.mjs` 產生後 commit，圖上文字為 `navbar.brand` 與 `site.shareImageAlt`，改了任一個就要重跑；聊天軟體以網址快取圖片，換圖時一併改檔名
+   - **分享預覽與搜尋**：正式站網址只寫在 `lib/site-origin.ts` 的 `SITE_ORIGIN`（換網域時另需同步 root `README.md`、後端 secret `BETTER_AUTH_URL` 與 Google 用戶端的重新導向 URI）。公開頁清單只有 `i18n/seo.ts` 的 `PUBLIC_PATHS`，`/sitemap.xml` 與主要網址都由它產生：**新增公開頁**要加進 `PUBLIC_PATHS`，並在該頁 `generateMetadata` 傳 `{ alternates: canonicalFor(locale, path) }`；不索引的頁面設 noindex、不宣告主要網址、不放在 `/matchmaker` 之下（會繼承該區段 layout 的主要網址）。兩種頁面都要加進 `app/[locale]/canonical.test.ts` 的對照表（公開頁 `PUBLIC_CASES`、不索引的頁面 `NOINDEX_CASES`），漏了任一項該測試會轉紅。主要網址**不得放在 layout**，沒有自行宣告的頁面會繼承它；`app/robots.ts` 不得以 `Disallow` 擋 noindex 的頁面。分享預覽圖 `public/share-preview-<語系>.png` 以 `node scripts/build-share-images.mjs` 產生後 commit，圖上文字為 `navbar.brand` 與 `site.shareImageAlt`，改了任一個就要重跑；聊天軟體以網址快取圖片，換圖時一併改檔名
    ```
 
 5. 「測試架構」列出單元測試的那一條，`` `app/[locale]/layout.metadata.test.ts`（layout 的 `og:locale`、不設 robots、 `` 改為 `` `app/[locale]/layout.metadata.test.ts`（layout 的 `openGraph`、`metadataBase`、不設 robots、 ``。
@@ -571,12 +573,13 @@ test.describe("社群爬蟲", () => {
 
 - [Risk] 正式站目前是 workers.dev 子網域，日後換網域時已被收錄的網址會失效 → Mitigation：程式碼只改 `SITE_ORIGIN`，其餘步驟寫進 `CLAUDE.md`；換網域時需另外處理舊網址轉址。
 - [Risk] 主要網址寫錯會讓整頁不被收錄 → Mitigation：單元測試寫死完整網址，E2E 與 preview 再查實際輸出。
-- [Risk] 新增公開頁時漏加清單 → Mitigation：`canonical.test.ts` 比對所有 `page.tsx`。
+- [Risk] 新增頁面時漏加清單，或不索引的頁面漏設 noindex → Mitigation：`canonical.test.ts` 比對所有 `page.tsx`，並逐頁檢查不索引的頁面。
 - [Risk] 動態頁的標籤串流到 `body`，不在 Next 名單上的爬蟲讀不到 → Mitigation：只有 `/scoreboard` 與 `/health` 是動態頁；主要聊天軟體的爬蟲在名單上，E2E 以關閉 JavaScript 的方式守住。Googlebot 不在名單上，而 Google 只採用 `head` 內的主要網址，所以 C3 另以 Googlebot 的 User-Agent 確認 `/en/scoreboard?match=m1` 的主要網址在 `</head>` 之前（2026-12-23 以同一 User-Agent 讀正式站，`/scoreboard` 與 `/en/scoreboard?match=m1` 的 `<title>` 都在 `head` 內，目前沒有這個問題）。不自訂 `htmlLimitedBots`，它會取代內建名單。
 - [Risk] 聊天軟體快取舊預覽 → Mitigation：告知使用者；日後換圖改檔名。
 - [Risk] 部分聊天軟體把圖裁成方形，左側文字會被切掉 → Mitigation：標題與描述仍以文字顯示；球在畫面右側，不為此改版面。
 - [Risk] 產圖時字型沒載入而以系統字型出圖 → Mitigation：腳本逐字確認由已載入的套件字型涵蓋，兩個語系都通過才寫檔，並目視兩張圖（C1）。
 - [Risk] OpenNext 下 `/sitemap.xml`、`/robots.txt` 的回應與 dev server 不同 → Mitigation：C3 在 preview 確認。
+- [Risk] Cloudflare 邊緣改寫 `/robots.txt`，E2E 與 preview 都看不到 → Mitigation：列入 tasks §9 的 push 後確認。正式站目前沒有這個檔案，`/robots.txt` 仍回應 200，內容是 Cloudflare 代填的 Content Signals 說明（只有註解）。依 [Cloudflare 文件](https://developers.cloudflare.com/bots/additional-configurations/managed-robots-txt/)，代填只發生在網站沒有自己的檔案時；有檔案時原樣送出，除非在 Dashboard 開啟 Bot Preference Sync 並設了封鎖的政策，才會在前面附加內容。
 
 ## Migration Plan
 
@@ -587,3 +590,10 @@ test.describe("社群爬蟲", () => {
 - 採用現行正式站網址的前提是近期不換網域。若使用者打算換，建議先決定新網域再 push；程式碼只需改 `SITE_ORIGIN` 與 README。
 - 部署後的實際呈現（LINE、Facebook）與是否提交 Search Console，由使用者決定並確認。
 - 已處理（2026-12-23，實作 §2 時）：原稿的產圖腳本從 Google 字型服務載入字型，寫於字型改由 npm 套件提供之前。改為內嵌套件的 woff2，家族名稱改為 `Noto Sans TC Variable`、`Outfit Variable`，載入檢查由整段文字改為逐字。版面不變，兩張圖的檔案大小與原稿記載相同；規格不需修改。
+
+## 審查處置
+
+### 第 1 輪（2026-12-23；WARNING 1／SUGGESTION 2，全部採納）
+
+- **不索引的頁面沒有守門，`CLAUDE.md` 卻寫漏了會轉紅**（warning，另一則 suggestion 為同一問題）：成立。兩份清單合成 `NOINDEX_CASES`，新增 it「不索引的頁面都設定 noindex」，既有三個 it 名稱不變；規格補上「不索引的頁面必須設定 noindex」。suggestion 提到的 `/matchmaker/*` 繼承問題，只檢查頁面本身的回傳值抓不到，另加路徑檢查。現有三頁本來就正確，所以是 regression guard，沒有紅燈。以暫時新增的探測頁確認守門有效（確認後已刪除）：漏設 noindex、誤宣告主要網址、放在 `/matchmaker` 之下，三種情況都有 1 個 it 失敗。
+- **正式站的 `/robots.txt` 由 Cloudflare 代填**（suggestion）：成立。2026-12-23 以 `curl` 重現：`/robots.txt` 為 200、1248 bytes 的 Content Signals 說明，`/sitemap.xml` 為 404。查 Cloudflare 文件，部署自己的檔案後應不再代填，但只能在部署後證實，因此 tasks §9 加入確認指令，並補進 Risks。

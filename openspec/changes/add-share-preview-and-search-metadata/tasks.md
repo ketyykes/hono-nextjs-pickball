@@ -59,7 +59,7 @@ Depends on: §5
 Depends on: §2～§7
 
 - [ ] 8.1 型別與 lint：repo root `pnpm -r exec tsc --noEmit` exit 0；`pnpm lint` 0 errors，warnings 不多於 1.1
-- [ ] 8.2 單元測試：`pnpm test` 全綠；前端比 1.1 **＋5 檔／＋13 個 it**，後端與核心不變
+- [ ] 8.2 單元測試：`pnpm test` 全綠；前端比 1.1 **＋5 檔／＋14 個 it**，後端與核心不變
 - [ ] 8.3 範圍：C4 通過；`git diff pre-develop --name-only --diff-filter=M -- '*.test.ts' '*.spec.ts'` 恰為授權的六個檔案；delta 引用的測試名稱在對應檔案各出現一次
 - [ ] 8.4 build（C2）：確認沒有 dev server 後清除 `.next`，`pnpm --filter ./nextjs-pickball build` exit 0；路由表與 1.1 比對只多 `/robots.txt`、`/sitemap.xml`，頁面的 ●／ƒ 不變；build 輸出沒有 `metadataBase` 警告
 - [ ] 8.5 validate：`DO_NOT_TRACK=1 openspec validate add-share-preview-and-search-metadata --strict` 0 ERROR、0 WARNING
@@ -91,5 +91,22 @@ Depends on: §2～§7
 
 ## 9. push 後確認（使用者，不計入進度）
 
+- 確認正式站的兩個檔案沒有被 Cloudflare 邊緣改寫（E2E 與 preview 都不經過邊緣；本 change 部署前 `/robots.txt` 是 Cloudflare 代填的內容）：
+
+  ```bash
+  origin=https://nextjs-pickball.wedsatcoming.workers.dev
+  curl -s "$origin/robots.txt"                                # 含 Allow: / 與 Sitemap: <origin>/sitemap.xml，沒有 Disallow
+  curl -s -o /dev/null -w '%{http_code}\n' "$origin/sitemap.xml"   # 200
+  curl -s "$origin/sitemap.xml" | grep -o '<loc>' | wc -l      # 18
+  ```
+
+  `/robots.txt` 若出現 `Disallow` 或 Content Signals 說明，到 Cloudflare Dashboard 檢查 AI 爬蟲政策與 Bot Preference Sync 的設定。
 - 把正式站首頁、計分板、即時看板連結各貼到 LINE 一次，確認圖片、標題與描述。曾經貼過的網址可能仍是舊預覽。
 - 是否把 `/sitemap.xml` 提交到 Google Search Console。
+
+## 10. 審查第 1 輪處置（在 8.6 之內，先於 8.7）
+
+處置理由見 design「審查處置」。
+
+- [x] 10.1 守門（regression guard，沒有紅燈）：`app/[locale]/canonical.test.ts` 的不索引頁面合成 `NOINDEX_CASES`，新增 it「不索引的頁面都設定 noindex」，並檢查不索引的頁面不在 `/matchmaker/` 之下（結果：該檔 4 passed，加入即綠；三種探測頁各使 1 個 it 失敗，已刪除；`app/[locale]`、`i18n`、sitemap、robots 共 49 檔 100 passed；tsc exit 0；ESLint 0 errors）
+- [x] 10.2 文件：`CLAUDE.md`、design、delta spec、test-plan、environment 同步，§9 加入正式站 `/robots.txt` 與 `/sitemap.xml` 的確認；`openspec validate add-share-preview-and-search-metadata --strict` 通過（結果：valid，0 ERROR、0 WARNING；`i18n` delta 各 Requirement 本文最長 493 字元）

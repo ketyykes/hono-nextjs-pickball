@@ -49,7 +49,7 @@
 
 `nextjs-pickball/i18n/seo.ts` 的 `PUBLIC_PATHS` SHALL 是公開頁的唯一清單，涵蓋 `app/[locale]/` 下除 `/login`、`/health`、`/live` 以外的每個頁面。每個公開頁的 `generateMetadata` MUST 以 `canonicalFor(locale, path)` 回傳 `alternates.canonical`，值為 `SITE_ORIGIN` 下該語系的絕對網址，不帶查詢字串，英文頁指向自己的 `/en` 網址，SHALL NOT 出現 `/zh-TW`。
 
-layout SHALL NOT 設定主要網址，否則沒有自行宣告的頁面會繼承錯誤的網址。`/login`、`/health`、`/live` 與找不到頁面 SHALL NOT 宣告。新增頁面時 MUST 歸入公開頁或不索引的頁面。
+layout SHALL NOT 設定主要網址，否則沒有自行宣告的頁面會繼承錯誤的網址。`/login`、`/health`、`/live` 與找不到頁面 SHALL NOT 宣告。新增頁面時 MUST 歸入公開頁或不索引的頁面；不索引的頁面 MUST 設定 noindex，且 SHALL NOT 放在 `/matchmaker` 之下（會繼承該區段的主要網址）。
 
 #### Scenario: 公開頁指向同語系的正式網址
 
@@ -60,8 +60,14 @@ layout SHALL NOT 設定主要網址，否則沒有自行宣告的頁面會繼承
 #### Scenario: 不公開的頁面不宣告主要網址
 
 - **WHEN** 以兩個語系呼叫 `layout.tsx`、`login`、`health`、`live` 頁與 `not-found.tsx` 的 `generateMetadata`
-- **THEN** 回傳值皆不含 `alternates` 鍵
+- **THEN** 回傳值皆不含 `alternates` 鍵，且不索引的頁面都不在 `/matchmaker/` 之下
 - **驗收**：`nextjs-pickball/app/[locale]/canonical.test.ts`，it 名稱「不公開的頁面、找不到頁面與 layout 不宣告主要網址」（regression guard）
+
+#### Scenario: 不索引的頁面設定 noindex
+
+- **WHEN** 以兩個語系呼叫 `login`、`health`、`live` 頁的 `generateMetadata`
+- **THEN** `robots` 的 `index` 皆為 `false`
+- **驗收**：`nextjs-pickball/app/[locale]/canonical.test.ts`，it 名稱「不索引的頁面都設定 noindex」（regression guard）
 
 #### Scenario: 每個頁面檔都已歸類
 

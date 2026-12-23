@@ -41,7 +41,7 @@ python3 /Users/m2_24gb/Desktop/project/mini4wd/app/scripts/heavy.py --label next
 - **Baseline tests**: 前端 314 檔／1827（前置 change 的實測值加預定新增數，由其驗收核對）、後端 34／271、核心 17／53；lint 0 errors／2 warnings；`--list` 1261 tests／68 files；`validate --specs --strict` 0 ERROR／147 WARNING
 - **Initial commit hash**: `da47c073`
 - **Worktree path** (absolute): `/Users/m2_24gb/Desktop/project/nextjs-pickball`（主 repo）
-- **預期結果**（相對於基線）：前端 ＋5 檔／＋13 個 it，後端與核心不變；`playwright test --list` ＋3 個、檔案數不變；lint 的 errors 與 warnings 不增加
+- **預期結果**（相對於基線）：前端 ＋5 檔／＋14 個 it，後端與核心不變；`playwright test --list` ＋3 個、檔案數不變；lint 的 errors 與 warnings 不增加
 
 ## Teardown
 

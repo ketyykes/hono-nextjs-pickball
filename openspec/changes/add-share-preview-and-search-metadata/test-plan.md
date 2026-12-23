@@ -25,7 +25,8 @@
 | Test name | Scenario | Assertion | Why first | Tier |
 |-----------|----------|-----------|-----------|------|
 | 公開頁的主要網址指向同語系的正式網址（新增 `app/[locale]/canonical.test.ts`） | 公開頁指向同語系的正式網址 | 九頁兩語系的 `alternates` 等於寫死的完整網址；案例恰為 `PUBLIC_PATHS` | **真紅燈**（golden path）：清單與宣告都不存在 | unit |
-| 不公開的頁面、找不到頁面與 layout 不宣告主要網址（同檔） | 不公開的頁面不宣告主要網址 | layout、login、health、live、not-found 皆無 `alternates` | **regression guard**：放錯位置會讓不公開的頁面繼承錯誤網址 | unit |
+| 不公開的頁面、找不到頁面與 layout 不宣告主要網址（同檔） | 不公開的頁面不宣告主要網址 | layout、login、health、live、not-found 皆無 `alternates`；不索引的頁面不在 `/matchmaker/` 之下 | **regression guard**：放錯位置會讓不公開的頁面繼承錯誤網址 | unit |
+| 不索引的頁面都設定 noindex（同檔） | 不索引的頁面設定 noindex | login、health、live 兩語系的 `robots.index` 為 `false` | **regression guard**：之後新增不索引的頁面漏設 noindex 會被擋下 | unit |
 | 每個頁面檔都列為公開頁或不索引的頁面（同檔） | 每個頁面檔都已歸類 | 所有 `page.tsx` 的路由恰為公開頁加三個不索引頁 | **真紅燈**（清單不存在）：之後新增頁面漏登記會被擋下 | unit |
 | 公開頁的主要網址指向自己語系的正式網址且不帶參數（`tests/e2e/i18n/seo.spec.ts`） | 帶參數的計分板仍指向原頁 | 五個網址各有一個正確的 `link[rel="canonical"]`；`/login` 沒有 | E2E 驗收：真實語系前綴與 Next 的輸出 | e2e |
 
@@ -111,7 +112,7 @@
 
 ## 數量
 
-- 單元測試：＋5 檔、＋13 個 it（新檔 9 個，既有檔 4 個）
+- 單元測試：＋5 檔、＋14 個 it（新檔 10 個，既有檔 4 個）
 - E2E：`i18n` project ＋3 個 test，檔案數不變；名稱都不符合 `gate.sh` 的 404 過濾字樣
 
 ---
