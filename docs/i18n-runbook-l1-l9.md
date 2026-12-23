@@ -963,6 +963,12 @@ change/<change-id> 分支上，依 /opsx:apply 流程與該 change 的 execution
 | 匹克球互動體驗 | Interactive pickleball tour | `/tour` 僅供報讀器的 h1；頁面標題仍為 Interactive Tour；來源 change `add-error-pages-and-landmarks` |
 | 第三拍／第四拍 | third shot／fourth shot | 發球為第一拍；來源 change `improve-tour-two-bounce-and-landscape` |
 | 落地（圖中標記） | Bounce | 名詞；句中用 bounce 作動詞；來源 change `improve-tour-two-bounce-and-landscape` |
+| 比賽賽程表 | tournament schedules | 固定隊伍的循環賽與單淘汰；換搭檔的是「雙打輪轉表 doubles round-robin table」（來源 change `add-tournament-schedules`） |
+| 循環賽 | round robin | 固定隊伍（來源 change `add-tournament-schedules`） |
+| 單淘汰 | single elimination | （來源 change `add-tournament-schedules`） |
+| 輪空 | bye | （來源 change `add-tournament-schedules`） |
+| 四強賽／八強賽／十六強賽 | Semifinals／Quarterfinals／Round of 16 | （來源 change `add-tournament-schedules`） |
+| 得失分差 | point diff. | 名次表欄位（來源 change `add-tournament-schedules`） |
 
 **Kitchen 全稱規則（術語整合裁定，補充既有「首次出現寫全稱」）**：「首次」以**使用者可能直接進入的閱讀單位**計——
 指南首頁與互動體驗各為一頁、測驗為每一題、實力分級說明（`skillLevelsEn`，可經 `/#levels` 錨點直接抵達）為一個單位。
