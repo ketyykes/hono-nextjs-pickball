@@ -457,21 +457,6 @@ section 的捲入淡入不再由 hook 提供，改由 motion `whileInView` 負�
 - **THEN** `#levels` 內每一列的級別、分類與說明都不超出列表右緣、也不在自身範圍內被裁切，分類與級別同一行、說明位於兩者下方並撐滿列寬，且整頁不需水平捲動
 - **驗收**：`nextjs-pickball/tests/e2e/specs/guide-skills.spec.ts`，test 名稱「375px 寬時實力分級不需水平捲動」
 
-### Requirement: 字型保留三套並由 nextjs-pickball/app/fonts.ts 以 next/font/google 載入
-
-系統 SHALL 在 `nextjs-pickball/app/fonts.ts` 使用 `next/font/google` 匯入 Noto Sans TC、Bebas Neue、Outfit 三家族（`variable` 依序為 `--font-noto-sans-tc`、`--font-bebas-neue`、`--font-outfit`），由 `nextjs-pickball/app/site-document.tsx`（`app/[locale]/layout.tsx` 與 `app/global-not-found.tsx` 共用的文件外殼）附加到 `<html>` 的 `className`。元件 SHALL 透過 Tailwind utility class（如 `font-bebas`、`font-outfit`）套用。`<html lang>` 依語系決定（中文為 `zh-Hant`，見 `i18n`）；全站預設 metadata 由 `app/[locale]/layout.tsx` 的 `generateMetadata` 產生，中文值與變更前逐字相同。
-
-#### Scenario: nextjs-pickball/app/fonts.ts 使用 next/font/google 載入三家族
-- **GIVEN** 完成實作
-- **WHEN** 檢查 `nextjs-pickball/app/fonts.ts` 與 `nextjs-pickball/app/site-document.tsx`
-- **THEN** `fonts.ts` 匯入 `Noto_Sans_TC`、`Bebas_Neue`、`Outfit`，各自指定 `variable`；`site-document.tsx` 把三者的 `variable` 附加到 `<html>` 的 `className`
-
-#### Scenario: HTML lang 與 metadata title 已設定
-- **GIVEN** 前後端 dev server 皆已啟動
-- **WHEN** 開啟 `/`
-- **THEN** `<html>` 的 `lang` 屬性為 `zh-Hant`，文件 `<title>` 為「匹克球新手完全入門：規則與球拍選購一次搞懂」（內含「匹克球新手完全入門」）
-- **驗收**：`nextjs-pickball/tests/e2e/i18n/routing.spec.ts`，test 名稱「英文首頁回應 200 且 html lang 為 en，中文首頁維持 zh-Hant」與「英文首頁的標題與描述為英文，中文首頁維持原文」
-
 ### Requirement: 首頁的英文語系呈現
 
 `/en` 首頁 SHALL 以英文呈現 Hero（標章、標題、副標、三項統計、互動體驗 CTA）、目錄列、三個 Part 標題、13 個段落（標籤、標題、散文、表格、提示卡）、結論與頁尾，以及所有無障礙名稱（球場示意圖、價位星級）；英文譯名依 runbook 術語表。段落散文取自 `guide` namespace、Hero 與目錄標籤取自 `home` namespace、列表與表格內容取自英文資料模組。英文版擊球術語卡片只顯示英文名稱與說明，SHALL NOT 顯示中文名稱列。中文首頁 SHALL 與變更前逐字相同（含空白、全形標點、強調範圍與無障礙名稱），唯一例外是「指南的規則敘述與 2026 USA Pickleball 規則書一致」列出的勘誤內容。主 spec 其他 Requirement 寫明的中文文案（如 `PriceStars` 的 `aria-label="價位 N／10 顆星"`、擊球術語「畫面上三者皆可見」、Part 03 的 `PartDivider` 標題「技術與實力進階」與好習慣段的標語）指 `zh-TW` 語系，英文依本 Requirement。
@@ -651,28 +636,28 @@ section 的捲入淡入不再由 hook 提供，改由 motion `whileInView` 負�
 
 ### Requirement: 中文字型以單一可變字重載入
 
-`nextjs-pickball/app/fonts.ts` SHALL 以可變字重（`weight: "variable"`）載入 Noto Sans TC，SHALL NOT 以陣列列出多個固定字重：Google 對每個字重回傳的是同一批可變字型檔，逐一列出只會讓每個檔案重複宣告，使每一頁都要先下載的 CSS 變大。建置產物中，每個 Noto Sans TC 字型檔 SHALL 恰由一條 `@font-face` 宣告，字重範圍為 `100 900`。
+`nextjs-pickball/app/fonts.ts` SHALL 匯入 Noto Sans TC 的可變字重樣式表，SHALL NOT 匯入多個固定字重的樣式表：逐一宣告固定字重會讓約 108 個分片各重複宣告多次，使每一頁都要先下載的 CSS 變大。建置產物中，每個 Noto Sans TC 字型檔 SHALL 恰由一條 `@font-face` 宣告，字重範圍為 `100 900`。
 
 字重 300、400、500、700、900 的呈現 SHALL 與逐一宣告固定字重時相同；字重 600（`font-semibold`）SHALL 以 600 呈現，不以 700 代替。
 
 #### Scenario: 中文字型只指定可變字重
 
-- **WHEN** 載入 `nextjs-pickball/app/fonts.ts`
-- **THEN** 傳給 `Noto_Sans_TC` 的 `weight` 為字串 `"variable"`，不是字重陣列
+- **WHEN** 讀取 `nextjs-pickball/app/fonts.ts` 匯入的樣式表中 `Noto Sans TC Variable` 的 `@font-face`
+- **THEN** 條數大於 0 且等於其中不重複的字型檔數，`font-weight` 只有 `100 900` 一種
 - **驗收**：`nextjs-pickball/app/fonts.test.ts`，it 名稱「中文字型以單一可變字重載入」
 
 #### Scenario: 三套字型的變數名稱與載入方式一致
 
-- **WHEN** 載入 `nextjs-pickball/app/fonts.ts`
-- **THEN** Noto Sans TC、Bebas Neue、Outfit 的 `variable` 依序為 `--font-noto-sans-tc`、`--font-bebas-neue`、`--font-outfit`，三者的 `subsets` 皆為 `["latin"]`、`display` 皆為 `"swap"`
+- **WHEN** 讀取 `nextjs-pickball/app/fonts.css` 與 `fonts.ts` 匯入的樣式表
+- **THEN** CSS 變數恰為 `--font-noto-sans-tc`、`--font-bebas-neue`、`--font-outfit`，三套字型都含拉丁字集分片，所有 `@font-face` 的 `font-display` 皆為 `swap`
 - **驗收**：`nextjs-pickball/app/fonts.test.ts`，it 名稱「三套字型的 CSS 變數名稱、字集與顯示方式不變」
 
 #### Scenario: 建置產物不重複宣告中文字型檔
 
-- **GIVEN** 已執行 OpenNext build
-- **WHEN** 統計 `.open-next/assets/_next/static/chunks/*.css` 中 Noto Sans TC 的 `@font-face`（不含 Fallback）
+- **GIVEN** 已執行 OpenNext build 並啟動 preview
+- **WHEN** 統計首頁樣式表中 `Noto Sans TC Variable` 的 `@font-face`
 - **THEN** 條數大於 0 且等於其中不重複的字型檔數，`font-weight` 只有 `100 900` 一種
-- **驗收**：tasks.md 指令驗收 C1 紀錄
+- **驗收**：tasks.md 指令驗收 C2 紀錄
 
 #### Scenario: 固定字重與可變字重的呈現相同
 
@@ -714,3 +699,50 @@ section 的捲入淡入不再由 hook 提供，改由 motion `whileInView` 負�
 - **WHEN** 使用者開啟 `/` 且尚未捲動
 - **THEN** 三個 Part 的章節分隔不透明度皆為 1、`transform` 皆為 `none`
 - **驗收**：`nextjs-pickball/tests/e2e/specs/home-motion.spec.ts`，test 名稱「減少動態時章節分隔直接以終點狀態顯示」（E2E 驗收，合併前 gate）
+
+### Requirement: 字型保留三套並由 nextjs-pickball/app/fonts.ts 以套件內的字型檔載入
+
+系統 SHALL 在 `nextjs-pickball/app/fonts.ts` 匯入 Noto Sans TC、Bebas Neue、Outfit 三個字型套件的樣式表與 `app/fonts.css`，並在後者的 `:root` 定義 `--font-noto-sans-tc`、`--font-bebas-neue`、`--font-outfit`。`app/site-document.tsx`（`app/[locale]/layout.tsx` 與 `app/global-not-found.tsx` 共用的文件外殼）SHALL 匯入 `fonts.ts`，兩邊字型一致。元件 SHALL 透過 Tailwind utility class（如 `font-bebas`、`font-outfit`）套用。`<html lang>` 依語系決定（中文為 `zh-Hant`，見 `i18n`）；全站預設 metadata 由 `app/[locale]/layout.tsx` 的 `generateMetadata` 產生，中文值與變更前逐字相同。
+
+#### Scenario: nextjs-pickball/app/fonts.ts 匯入三個字型套件
+
+- **WHEN** 讀取 `nextjs-pickball/app/fonts.ts` 匯入的套件樣式表與 `nextjs-pickball/app/fonts.css`
+- **THEN** `fonts.ts` 匯入 `./fonts.css`，三個 CSS 變數定義在 `:root`，第一個字型家族依序為 `Noto Sans TC Variable`、`Bebas Neue`、`Outfit Variable`，三者都在匯入的樣式表中有 `@font-face` 宣告
+- **驗收**：`nextjs-pickball/app/fonts.test.ts`，it 名稱「三套字型的 CSS 變數名稱、字集與顯示方式不變」
+
+#### Scenario: HTML lang 與 metadata title 已設定
+- **GIVEN** 前後端 dev server 皆已啟動
+- **WHEN** 開啟 `/`
+- **THEN** `<html>` 的 `lang` 屬性為 `zh-Hant`，文件 `<title>` 為「匹克球新手完全入門：規則與球拍選購一次搞懂」（內含「匹克球新手完全入門」）
+- **驗收**：`nextjs-pickball/tests/e2e/i18n/routing.spec.ts`，test 名稱「英文首頁回應 200 且 html lang 為 en，中文首頁維持 zh-Hant」與「英文首頁的標題與描述為英文，中文首頁維持原文」
+
+### Requirement: 拉丁字集預先載入並以調整過度量的後備字型銜接
+
+文件外殼 SHALL 在渲染時預先載入三套字型的拉丁字集檔案，每套一個，靜態預產的頁面 SHALL 在 HTML 的 `<head>` 含對應的 preload（逐次渲染的 404 頁不要求）；網址 SHALL 與樣式表 `@font-face` 宣告的相同，避免重複下載。其他分片 SHALL NOT 預先載入，由瀏覽器依頁面用字取得。
+
+每套字型 SHALL 各有一個以 `local("Arial")` 為來源的後備字型，以 `size-adjust`、`ascent-override`、`descent-override`、`line-gap-override` 調整成與網頁字型相近的字寬與行高，讓網頁字型換上時版面位移維持在最小。
+
+#### Scenario: 預先載入的檔案就是樣式表宣告的拉丁字集
+
+- **WHEN** 呼叫 `nextjs-pickball/app/fonts.ts` 的 `preloadFonts()`
+- **THEN** 恰預先載入三個檔案，依序與三個套件樣式表中 unicode-range 以 `U+0000-00FF` 開頭的 `@font-face` 指向同一個檔案，選項為 `as: "font"`、`type: "font/woff2"`、`crossOrigin: "anonymous"`
+- **驗收**：`nextjs-pickball/app/fonts.test.ts`，it 名稱「預先載入三套字型宣告的拉丁字集檔案」
+
+#### Scenario: 文件外殼渲染時呼叫預先載入
+
+- **WHEN** 渲染 `nextjs-pickball/app/site-document.tsx` 的 `SiteDocument`
+- **THEN** `preloadFonts` 被呼叫一次，`<html>` 的 `className` 為 `antialiased`
+- **驗收**：`nextjs-pickball/app/site-document.test.tsx`，it 名稱「文件外殼預先載入字型且 html 不需要字型 class」
+
+#### Scenario: 建置產物的預先載入網址與樣式表一致
+
+- **GIVEN** 已執行 OpenNext build 並啟動 preview
+- **WHEN** 請求 `/`、`/en`
+- **THEN** 每份 HTML 恰有三個字型 preload，網址都在該頁樣式表宣告的字型檔內，且都回應 200 與長效快取
+- **驗收**：tasks.md 指令驗收 C2 紀錄
+
+#### Scenario: 後備字型的度量調整值
+
+- **WHEN** 讀取 `nextjs-pickball/app/fonts.css` 的三條 `@font-face`
+- **THEN** 來源皆為 `local("Arial")`，`size-adjust` 依 Noto Sans TC、Bebas Neue、Outfit 為 `104.76%`、`76.72%`、`99.82%`，其餘度量與改用套件前的建置產物相同
+- **驗收**：`nextjs-pickball/app/fonts.test.ts`，it 名稱「後備字型以 Arial 調整成網頁字型的度量」
