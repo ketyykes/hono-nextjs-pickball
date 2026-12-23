@@ -137,7 +137,7 @@
   Scoreboard rally feedback toast:
   - 用於提示 side-out（換對方發球）或換發球員（雙打 #1↔#2）等不會立即加分的事件
   - 從上方滑入、停留約 1s、再滑出；總長 1.6s
-  - translate(-50%) 來自父層 left-1/2 -translate-x-1/2，故 keyframe 內只動 Y 與 opacity
+  - 水平置中靠 keyframe 內的 translate(-50%)，元素本身沒有 -translate-x-1/2
 */
 @keyframes rallyFeedback {
   0% {
@@ -152,6 +152,20 @@
   100% {
     opacity: 0;
     transform: translate(-50%, -12px);
+  }
+}
+
+/* 減少動態時的提示：時間點與 rallyFeedback 相同，只淡入淡出 */
+@keyframes rallyFeedbackFade {
+  0% {
+    opacity: 0;
+  }
+  15%,
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
   }
 }
 
@@ -206,13 +220,24 @@
   }
 }
 
-/* 尊重使用者的 reduced motion 偏好；瞬間切換內容、不做位移動畫。 */
+/* 尊重使用者的 reduced motion 偏好：換頁瞬間切換、裝飾動畫停止、換發提示只淡入淡出。 */
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(*),
   ::view-transition-new(*),
   ::view-transition-group(*) {
     animation-duration: 0s !important;
     animation-delay: 0s !important;
+  }
+
+  .animate-float-ball,
+  .animate-bounce-down {
+    animation: none;
+  }
+
+  /* rallyFeedbackFade 只改透明度，水平置中的位移必須在這裡補回 */
+  .animate-rally-feedback {
+    animation-name: rallyFeedbackFade;
+    transform: translate(-50%, 0);
   }
 }
 

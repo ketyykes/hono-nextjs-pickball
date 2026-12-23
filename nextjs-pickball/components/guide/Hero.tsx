@@ -16,11 +16,10 @@ const heroContainerVariants: Variants = {
 	},
 };
 
-// 子層 fadeUp：縮短 duration 至 0.4s 並降低 translateY 距離以維持輕快觀感。
+// 子層進場：只做短距位移、不改變透明度，伺服器輸出的 HTML 在 JavaScript 載入前就看得到。
 const heroItemVariants: Variants = {
-	hidden: { opacity: 0, y: 20 },
+	hidden: { y: 20 },
 	show: {
-		opacity: 1,
 		y: 0,
 		transition: { duration: 0.4, ease: "easeOut" },
 	},
@@ -29,6 +28,7 @@ const heroItemVariants: Variants = {
 // Hero：以 staggerChildren 在頁面載入後一次帶出全部內容（含 CTA）。
 // 取消 scroll-driven 控制 opacity 的設計——scroll 進入區間和 CTA 在視窗中的時機難以匹配，
 // 改成 CTA 永遠可見、捲動只走自然版面流動。
+// 減少動態以 CSS（motion-reduce:）覆寫行內樣式，因為 motion 的 initial 只在掛載時讀取一次。
 export function Hero() {
 	const t = useTranslations("home");
 
@@ -69,14 +69,14 @@ export function Hero() {
 				>
 					<motion.div
 						variants={heroItemVariants}
-						className="mb-8 inline-block rounded-full bg-lime-400 px-6 py-2 font-outfit text-xs font-bold uppercase tracking-[3px] text-slate-900"
+						className="mb-8 inline-block rounded-full bg-lime-400 px-6 py-2 font-outfit text-xs font-bold uppercase tracking-[3px] text-slate-900 motion-reduce:transform-none!"
 					>
 						{t("heroBadge")}
 					</motion.div>
 
 					<motion.h1
 						variants={heroItemVariants}
-						className="mb-6 text-[clamp(2.4rem,6vw,4.5rem)] font-black leading-[1.2] text-white"
+						className="mb-6 text-[clamp(2.4rem,6vw,4.5rem)] font-black leading-[1.2] text-white motion-reduce:transform-none!"
 					>
 						{t.rich("heroTitle", {
 							accent: (chunks) => <span className="text-lime-400">{chunks}</span>,
@@ -85,13 +85,13 @@ export function Hero() {
 
 					<motion.p
 						variants={heroItemVariants}
-						className="mx-auto mb-10 max-w-[600px] text-[1.15rem] font-light text-white/70"
+						className="mx-auto mb-10 max-w-[600px] text-[1.15rem] font-light text-white/70 motion-reduce:transform-none!"
 					>
 						{t("heroSubtitle")}
 					</motion.p>
 
 					<motion.div
-						className="mb-10 flex flex-wrap justify-center gap-12 max-md:gap-6"
+						className="mb-10 flex flex-wrap justify-center gap-12 max-md:gap-6 motion-reduce:transform-none!"
 						variants={heroItemVariants}
 					>
 						{heroStatKeys.map((statKey) => (
@@ -106,16 +106,17 @@ export function Hero() {
 						))}
 					</motion.div>
 
-					<motion.div variants={heroItemVariants}>
+					<motion.div variants={heroItemVariants} className="motion-reduce:transform-none!">
 						<HeroTourCta />
 					</motion.div>
 				</motion.div>
 			</div>
 
-			{/* scroll indicator：維持在 section 層級，bottom-8 相對 section */}
+			{/* scroll indicator：維持在 section 層級，bottom-8 相對 section。
+			    矮視窗下會與 CTA 重疊，純裝飾不得攔截點擊 */}
 			<div
 				aria-hidden
-				className="absolute bottom-8 left-1/2 z-[2] -translate-x-1/2 animate-bounce-down"
+				className="pointer-events-none absolute bottom-8 left-1/2 z-[2] -translate-x-1/2 animate-bounce-down"
 			>
 				<ChevronDown className="h-7 w-7 stroke-white/30" strokeWidth={2} />
 			</div>
