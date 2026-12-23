@@ -1,0 +1,53 @@
+# Tasks: add-tournament-schedules
+
+> **標註**：真紅燈＝寫入當下執行必定失敗；「整檔載入失敗」＝模組不存在，0 個 it 執行。
+> **commit**：RED `test:`、GREEN `feat:`、REFACTOR `refactor:`（沒有壞味道註記 skipped）、文件 `docs:`；繁體中文、不加 footer；只 `git add` 自己改的檔案。
+> **GREEN 共同驗收**：該組測試全綠、`pnpm -r exec tsc --noEmit` exit 0、改動的前端檔 ESLint 0 errors。
+> 以下路徑除另註明外皆在 `nextjs-pickball/` 下。
+
+## 1. 起點確認（coordinator）
+
+- [x] 1.1 驗收（指令）：分支正確、工作樹乾淨；起點 SHA 記錄到 environment.md（結果：工作樹乾淨；起點見 environment.md）
+- [x] 1.2 比對前提：`restingPlayers` 接受任意長度的對戰陣列；`rotation*` 列印規則只依標記、不依頁面；`PrintButton` 可由其他頁使用（結果：三項皆相符）
+
+## 2. 賽程
+Depends on: §1
+
+- [ ] 2.1 RED（真紅燈）：新增 `lib/tournament/schedule.test.ts`（3 個 it）。**預期整檔載入失敗**
+- [ ] 2.2 GREEN：依 design D1 新增 `lib/tournament/schedule.ts`。驗收：3 passed；共同驗收
+
+## 3. 頁面與入口
+Depends on: §2
+
+- [ ] 3.1 RED（真紅燈）：新增 `app/[locale]/tournament/page.test.tsx`（4 個 it）與 `app/[locale]/rotation/page.tournament-link.test.tsx`（1 個 it）；依 design D5 在 `canonical`、`layout.metadata`、`sitemap` 三個測試加項目。**預期前者整檔載入失敗、後者 1 failed，三個既有檔失敗**
+- [ ] 3.2 GREEN：依 design D2、D4、D5 新增頁面、文案與登記，修改輪轉表頁尾。驗收：上述測試與 `messages`、`i18n`、`app` 全綠；共同驗收
+
+## 4. 列印
+Depends on: §3
+
+- [ ] 4.1 RED（真紅燈）：新增 `app/globals.tournament-print.test.ts`（1 個 it）。**預期 1 failed**
+- [ ] 4.2 GREEN：依 design D3 修改 `app/globals.css`。驗收：`app/globals*` 全綠；共同驗收
+- [ ] 4.3 REFACTOR：檢查新檔；沒有壞味道就註記 skipped
+
+## 5. E2E 與文件
+Depends on: §4
+
+- [ ] 5.1 E2E：新增 `tests/e2e/i18n/tournament.spec.ts`（2 個 test），`no-cjk.spec.ts` 加一條路由。驗收：`--list` 比起點多 1 檔、3 個；以 `one.sh` 單獨執行通過
+- [ ] 5.2 文件：前端 `CLAUDE.md` 加一條
+
+## 6. 審查（coordinator）
+Depends on: §5
+
+- [ ] 6.1 文案：兩個翻譯檔與 design 的表以腳本逐字比對
+- [ ] 6.2 Final Code Review：critical、warning、suggestion 全部處理，或在 design 記錄不處理的理由
+
+## 7. 驗收、合併與封存（coordinator）
+Depends on: §6
+
+- [ ] 7.1 tsc、lint、單元、build（指令）：`~/pickball-e2e-resume/accept.sh add-tournament-schedules offline`。前端單元測試比起點多 4 個檔、9 個 it；`/[locale]/tournament` 為靜態頁
+- [ ] 7.2 validate（指令）：`DO_NOT_TRACK=1 openspec validate add-tournament-schedules --strict` 0 ERROR
+- [ ] 7.3 範圍（指令）：與起點的 diff 恰為 proposal Impact 的檔案與本 change 文件
+- [ ] 7.4 E2E gate：`~/pickball-e2e-resume/gate-copy.sh change/add-tournament-schedules add-tournament-schedules`
+- [ ] 7.5 目視：375 與 1280 寬中英、8 隊循環賽與 16 隊單淘汰的 PDF
+- [ ] 7.6 合併進 `pre-develop`：`~/pickball-e2e-resume/land.sh`；不 push
+- [ ] 7.7 封存檢查：`openspec validate --specs --strict` 0 ERROR；沒有重複標題；再執行 `land.sh --finish`
