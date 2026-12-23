@@ -98,6 +98,8 @@ export function knockout(teams: number): KnockoutMatch[][] {
 - 循環賽：每輪列出「1 對 4」；輪空的隊伍用既有的 `restingPlayers(teams, round)` 算出。
 - 單淘汰：外層 `ol` 是各輪、內層 `ol` 是各場。窄螢幕由上往下排；`sm` 以上每輪一欄，內層以 grid 列對齊：共 `size / 2` 列，第 r 輪（從 0 起）的一場佔 `2^r` 列，起點為 `position × 2^r + 1`，所以每一場都在它的兩個來源中間。列數與起點以行內樣式給定，窄螢幕不是 grid、不受影響。
 - 頁尾按鈕與輪轉表頁尾的新連結都用 `components/layout/NextStepButton.tsx`。初版直接在伺服器元件用 `Button asChild` 包 `Link`，E2E 首次開啟就落到錯誤頁，因此先開 `fix-rotation-footer-link-crash` 修正。
+- 單淘汰有隊伍首輪輪空時，在表的上方列出號碼。放進第一輪那一欄會讓各欄的列對不齊。
+- 內層 `ol` 以 `aria-labelledby` 指向輪次名稱。
 - 不畫連接線：每個位置已寫明「第 3 場勝者」。
 
 輪次名稱由最後一輪往回：決賽、四強賽、八強賽、十六強賽。
@@ -107,7 +109,7 @@ export function knockout(teams: number): KnockoutMatch[][] {
 沿用輪轉表的標記，得到相同的行為（只印展開的表、多張各自換頁、沒展開時印提示、隱藏導覽列）：`main` 為 `rotation`、內容為 `rotation-body`、兩個段落為 `rotation-section`、提示為 `rotation-hint`、說明為 `rotation-note`、循環賽各輪為 `rotation-rounds`、單淘汰的隊名格線為 `rotation-names`。新增三個標記：
 
 - `tournament-standings`：循環賽的名次表（隊名、勝、負、得失分差、名次），只在列印時顯示，取代隊名格線。
-- `tournament-score`：循環賽每一場後面的比分空格，只在列印時顯示。
+- `tournament-score`：比分空格，只在列印時顯示。循環賽每一場後面一個，單淘汰每一方的右側一個。
 - `tournament-bracket`：單淘汰各輪並排，列印時固定用多欄，不依賴斷點。
 
 ```css
@@ -133,18 +135,19 @@ export function knockout(teams: number): KnockoutMatch[][] {
 | key | zh-TW | en |
 |---|---|---|
 | `metaTitle` | 匹克球比賽賽程表：循環賽與單淘汰 \| 匹克球指南 | Pickleball Tournament Schedules: Round Robin and Brackets \| Pickleball Guide |
-| `metaDescription` | 3 到 8 隊循環賽、4 到 16 隊單淘汰的匹克球賽程表，不用登入。選好隊數就能照表打，印出來有填隊名、比分與名次的欄位。 | Ready-made pickleball schedules: round robin for 3 to 8 teams and single elimination for 4 to 16. No sign-in needed. Pick your team count and play, or print a sheet with room for names, scores and standings. |
+| `metaDescription` | 3 到 8 隊循環賽、4 到 16 隊單淘汰的匹克球賽程表，不用登入。選好隊數就能照表打，印出來可以填隊名和比分，循環賽還附名次表。 | Ready-made pickleball schedules: round robin for 3 to 8 teams and single elimination for 4 to 16. No sign-in needed. Pick your team count and play, or print a sheet with room for names and scores, plus standings for round robin. |
 | `heading` | 比賽賽程表 | Tournament Schedules |
 | `intro` | 搭檔固定、想分出名次時使用。先給每一隊一個號碼，再照表上的號碼對打。單打也能用，一個人就是一隊。 | For fixed partners who want a winner. Give each team a number, then play the matches as listed. It works for singles too: one player is one team. |
 | `jumpLabel` | 選擇賽制 | Choose a format |
 | `roundRobin` | 循環賽 | Round Robin |
 | `roundRobinIntro` | 每一隊都會跟其他隊各打一場，輸了也能繼續打。同一輪的比賽可以同時開打，場地不夠就依序打完再換下一輪。名次先比勝場；勝場相同時怎麼比，開打前先說好。 | Every team plays every other team once, so a loss doesn't end your day. Matches in the same round can be played at the same time; if you're short on courts, finish them in order before the next round. Rank teams by wins, and agree on a tiebreaker before you start. |
 | `knockout` | 單淘汰 | Single Elimination |
-| `knockoutIntro` | 輸一場就出局，隊伍多、時間少時適合。實力最強的隊伍當 1 號，次強的當 2 號，依此類推；不想排實力就用抽籤。隊數不是 4、8、16 時，號碼小的隊伍第一輪輪空。想分出第三名，就讓四強賽輸的兩隊再打一場。 | Lose once and you're out, so it suits many teams and little time. Number the strongest team 1, the next strongest 2, and so on, or draw lots. If you don't have exactly 4, 8 or 16 teams, the lowest numbers skip the first round. To decide third place, have the two losing semifinalists play one more match. |
+| `knockoutIntro` | 輸一場就出局，隊伍多、時間少時適合。實力最強的隊伍當 1 號，次強的當 2 號，依此類推；不想排實力就用抽籤。隊數不是 4、8、16 時，號碼小的隊伍第一輪輪空。同一輪的比賽可以同時開打，場地不夠就依場次號碼打；剛打完又要上場的隊伍，先讓他們休息一下。想分出第三名，就讓四強賽輸的兩隊再打一場。 | Lose once and you're out, so it suits many teams and little time. Number the strongest team 1, the next strongest 2, and so on, or draw lots. If you don't have exactly 4, 8 or 16 teams, the lowest numbers skip the first round. Matches in the same round can be played at the same time; if you're short on courts, go in match order, and give a team that has just played a short break. To decide third place, have the two losing semifinalists play one more match. |
 | `roundRobinTitle` | {teams} 隊：共 {matches} 場，每隊打 {games} 場 | {teams} teams: {matches} matches, {games} per team |
 | `knockoutTitle` | {teams} 隊：共 {matches} 場，分 {rounds} 輪 | {teams} teams: {matches} matches in {rounds} rounds |
 | `pairing` | {a} 對 {b} | {a} vs. {b} |
 | `bye` | 輪空：{team} | Bye: {team} |
+| `firstRoundByes` | 第一輪輪空：{teams} | First-round byes: {teams} |
 | `final` | 決賽 | Final |
 | `semifinals` | 四強賽 | Semifinals |
 | `quarterfinals` | 八強賽 | Quarterfinals |
@@ -157,8 +160,8 @@ export function knockout(teams: number): KnockoutMatch[][] {
 | `standingsLosses` | 負 | Lost |
 | `standingsDiff` | 得失分差 | Point diff. |
 | `standingsRank` | 名次 | Rank |
-| `nextStep` | 不分名次，只想輪流換搭檔？ | Just want to rotate partners, with no winner? |
-| `nextStepLink` | 看雙打輪轉表 | See the round-robin tables |
+| `nextStep` | 不分名次，只想輪流換搭檔？ | Just want to rotate partners, without picking a winner? |
+| `nextStepLink` | 看雙打輪轉表 | See the rotating-partner tables |
 
 `rotation` 新增：
 
@@ -192,3 +195,14 @@ export function knockout(teams: number): KnockoutMatch[][] {
 - [Risk] 十六隊的表印不進一頁 → Mitigation：E2E 以 A4 與 Letter 實際計算頁數。
 - [Risk] 與輪轉表混淆（英文都有 round robin）→ Mitigation：兩頁互相連結，並寫明「搭檔固定」與「輪流換搭檔」。
 - [Risk] 共用 `rotation*` 標記，改輪轉表列印時會影響這一頁 → Mitigation：`globals.css` 註解與 `CLAUDE.md` 寫明，兩頁各有列印 E2E。
+
+### 審查處置
+
+獨立審查：0 critical、2 warning、7 suggestion，全部處理。賽程另以不同的演算法比對，3 至 8 隊循環賽與 4 至 16 隊單淘汰全部相符。
+
+- 搜尋描述寫有比分與名次欄，單淘汰卻沒有：單淘汰每一方加比分空格，描述寫明名次表只有循環賽附。
+- 英文頁尾連結與本頁的 Round Robin 混淆：改為「See the rotating-partner tables」。
+- 沒說明開打順序、沒列出輪空的隊伍：說明補一句，表的上方列出號碼。
+- 同時展開兩張表、說明文字沒有測試：E2E 加 1 個 test，單元測試加斷言。沒有展開任何表時的提示沿用輪轉表的規則，由輪轉表的 E2E 涵蓋。
+- 單淘汰內層清單沒有名稱：加 `aria-labelledby`。
+- environment.md 的起點、proposal 的需求敘述：已更正。

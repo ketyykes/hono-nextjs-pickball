@@ -39,7 +39,8 @@ Depends on: §4
 Depends on: §5
 
 - [x] 6.1 文案：兩個翻譯檔與 design 的表以腳本逐字比對（結果：逐字相同）
-- [ ] 6.2 Final Code Review：critical、warning、suggestion 全部處理，或在 design 記錄不處理的理由
+- [x] 6.2 審查後追加（真紅燈）：單淘汰的比分空格、首輪輪空、輪次名稱（結果：1 failed，訊息為輪空清單不符；實作後通過。說明文字的斷言與「分成兩頁」E2E 為 regression guard）
+- [x] 6.3 Final Code Review：critical、warning、suggestion 全部處理，或在 design 記錄不處理的理由（結果：0 critical、2 warning、7 suggestion，全部處理，見 design「審查處置」）
 
 ## 7. 驗收、合併與封存（coordinator）
 Depends on: §6

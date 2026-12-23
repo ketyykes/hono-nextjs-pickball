@@ -18,9 +18,9 @@ pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball -r exec tsc --noEmit
 ## Verification
 
 - **Baseline tests**: 前端單元測試 403 檔／2153 it（推算，全套執行於 accept）、後端 34／271、核心套件 17／53；E2E `--list` 1413 個／89 檔
-- **Initial commit hash**: `094ec138`
+- **Initial commit hash**: `7f1b1aa2`（起初為 `094ec138`，之後併入 `fix-rotation-footer-link-crash`）
 - **Worktree path** (absolute): `/Users/m2_24gb/Desktop/project/nextjs-pickball`（主 repo，非 linked worktree）
-- **完成後預期**：前端單元測試 ＋4 檔／＋9 it；`--list` ＋1 檔／＋3
+- **完成後預期**：前端單元測試 ＋4 檔／＋9 it；`--list` ＋1 檔／＋4
 
 ## Teardown
 

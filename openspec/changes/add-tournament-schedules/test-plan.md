@@ -1,6 +1,6 @@
 # Test Plan: add-tournament-schedules
 
-> 路徑皆在 `nextjs-pickball/` 下。9 個新 it 全為真紅燈；E2E 2 個新 test 加 `no-cjk` 1 條路由，由合併前 gate 驗收。
+> 路徑皆在 `nextjs-pickball/` 下。9 個新 it 全為真紅燈；E2E 3 個新 test 加 `no-cjk` 1 條路由，由合併前 gate 驗收。
 
 ## tournament-schedules
 
@@ -19,6 +19,7 @@
 ## E2E（`tests/e2e/i18n/tournament.spec.ts`）
 
 - 「8 隊循環賽與 16 隊單淘汰各印成一頁」
+- 「兩種賽制各展開一張時分成兩頁」
 - 「單淘汰在寬螢幕各輪並排、手機由上往下排且不溢出」
 - `no-cjk.spec.ts` 加 `/en/tournament`；`page-structure.spec.ts` 依網站地圖自動納入新頁
 
