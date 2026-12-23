@@ -21,41 +21,41 @@
 ## 2. 頁面錯誤頁（A 組）
 Depends on: §1
 
-- [ ] 2.1 RED（真紅燈）：新增 `i18n/client-namespaces-shell.test.ts`（1 個 it「shell 範圍恰為 navbar、account、localFallback 與 errorPage，其他範圍不含 errorPage」）與 `app/[locale]/error.test.tsx`（3 個 it：「錯誤頁以中文顯示說明、重試與回首頁，不顯示錯誤內容」「按重試會重新取得並繪製這一頁」「英文語系的錯誤頁為英文，回首頁連結帶 /en」）。**預期前者 1 failed（缺 `errorPage`）；後者整檔失敗，原因為 `./error` 不存在**
-- [ ] 2.2 GREEN：依 design D7 新增 `errorPage` 的 4 個 key（兩個翻譯檔），依 D1、D2 新增 `components/layout/ErrorPanel.tsx`、`app/[locale]/error.tsx`，並改 `i18n/client-namespaces.ts`。驗收：1 passed、3 passed；`i18n`、`messages` 目錄全綠；共同驗收
-- [ ] 2.3 REFACTOR：檢查命名與註解；沒有壞味道就註記 skipped
+- [x] 2.1 RED（真紅燈）：新增 `i18n/client-namespaces-shell.test.ts`（1 個 it「shell 範圍恰為 navbar、account、localFallback 與 errorPage，其他範圍不含 errorPage」）與 `app/[locale]/error.test.tsx`（3 個 it：「錯誤頁以中文顯示說明、重試與回首頁，不顯示錯誤內容」「按重試會重新取得並繪製這一頁」「英文語系的錯誤頁為英文，回首頁連結帶 /en」）。**預期前者 1 failed（缺 `errorPage`）；後者整檔失敗，原因為 `./error` 不存在**（結果：前者 1 failed；後者整檔失敗，`./error` 不存在）
+- [x] 2.2 GREEN：依 design D7 新增 `errorPage` 的 4 個 key（兩個翻譯檔），依 D1、D2 新增 `components/layout/ErrorPanel.tsx`、`app/[locale]/error.tsx`，並改 `i18n/client-namespaces.ts`。驗收：1 passed、3 passed；`i18n`、`messages` 目錄全綠；共同驗收（結果：34 檔 84 passed；tsc exit 0；ESLint 0 errors）
+- [x] 2.3 REFACTOR：檢查命名與註解；沒有壞味道就註記 skipped（結果：skipped）
 
 ## 3. 全站錯誤頁（A 組）
 Depends on: §2
 
-- [ ] 3.1 RED（真紅燈）：依 test-plan 新增 `app/global-error.test.tsx`，3 個 it：「全站錯誤頁是完整文件且中英文並列」「兩個語系都有可用的重試與首頁連結」「全站錯誤頁的文案與翻譯檔相同，且不匯入整份翻譯檔」。**預期整檔失敗，原因為 `./global-error` 不存在**
-- [ ] 3.2 GREEN：依 design D3 新增 `app/global-error.tsx`、`app/global-error-messages.json`。驗收：3 passed；`i18n/hardcodedHan.test.ts`、`i18n/hardcoded-han-final.test.ts`、`app/emojiFree.test.ts`、`app/fonts.test.ts` 不改即綠；共同驗收
-- [ ] 3.3 E2E（不執行）：依 design D9 新增 `tests/e2e/i18n/error-pages.spec.ts`，2 個 test：「頁面內容出錯時顯示該語系的錯誤頁，按重試後恢復」「導覽列出錯時顯示中英文並列的全站錯誤頁，按重試後恢復」。驗收：tsc exit 0、ESLint 0 errors；commit `test:`
-- [ ] 3.4 REFACTOR：沒有壞味道就註記 skipped
+- [x] 3.1 RED（真紅燈）：依 test-plan 新增 `app/global-error.test.tsx`，3 個 it：「全站錯誤頁是完整文件且中英文並列」「兩個語系都有可用的重試與首頁連結」「全站錯誤頁的文案與翻譯檔相同，且不匯入整份翻譯檔」。**預期整檔失敗，原因為 `./global-error` 不存在**（結果：整檔失敗，`./global-error` 不存在）
+- [x] 3.2 GREEN：依 design D3 新增 `app/global-error.tsx`、`app/global-error-messages.json`。驗收：3 passed；`i18n/hardcodedHan.test.ts`、`i18n/hardcoded-han-final.test.ts`、`app/emojiFree.test.ts`、`app/fonts.test.ts` 不改即綠；共同驗收（結果：11 檔 29 passed；tsc exit 0；ESLint 0 errors）
+- [x] 3.3 E2E（不執行）：依 design D9 新增 `tests/e2e/i18n/error-pages.spec.ts`，2 個 test：「頁面內容出錯時顯示該語系的錯誤頁，按重試後恢復」「導覽列出錯時顯示中英文並列的全站錯誤頁，按重試後恢復」。驗收：tsc exit 0、ESLint 0 errors；commit `test:`（結果：未執行，由 7.6 驗收）
+- [x] 3.4 REFACTOR：沒有壞味道就註記 skipped（結果：skipped）
 
 ## 4. 各頁的 main 與 h1（B 組）
 Depends on: §3
 
-- [ ] 4.1 RED（真紅燈）：依 test-plan 新增 `app/[locale]/page-structure.test.tsx`，6 個 it：「首頁的內容放在 main 內且只有一個 h1」「計分板頁有 main 與僅供報讀器的 h1」「登入頁有僅供報讀器的 h1」「互動體驗頁有僅供報讀器的 h1」「即時看板頁的內容放在 main 內」「英文語系的計分板、登入與互動體驗頁標題為英文」。**預期 6 failed**，原因為找不到 `main` 或 `h1`
-- [ ] 4.2 GREEN：依 design D4、D7 修改五個 `page.tsx` 並新增 `tour.heading`。先執行 `app/[locale]/tour/page.zh-text.test.tsx`，預期 1 failed；核對差異只有「匹克球互動體驗」後以 `-u` 更新該單一檔案，與產品程式碼同一個 commit。驗收：6 passed；`app/[locale]` 目錄全綠（`page.zh-text.test.tsx` 的首頁快照不得改變）；共同驗收
-- [ ] 4.3 REFACTOR：沒有壞味道就註記 skipped
+- [x] 4.1 RED（真紅燈）：依 test-plan 新增 `app/[locale]/page-structure.test.tsx`，6 個 it：「首頁的內容放在 main 內且只有一個 h1」「計分板頁有 main 與僅供報讀器的 h1」「登入頁有僅供報讀器的 h1」「互動體驗頁有僅供報讀器的 h1」「即時看板頁的內容放在 main 內」「英文語系的計分板、登入與互動體驗頁標題為英文」。**預期 6 failed**，原因為找不到 `main` 或 `h1`（結果：6 failed，皆為沒有 `main`）
+- [x] 4.2 GREEN：依 design D4、D7 修改五個 `page.tsx` 並新增 `tour.heading`。先執行 `app/[locale]/tour/page.zh-text.test.tsx`，預期 1 failed；核對差異只有「匹克球互動體驗」後以 `-u` 更新該單一檔案，與產品程式碼同一個 commit。驗收：6 passed；`app/[locale]` 目錄全綠（`page.zh-text.test.tsx` 的首頁快照不得改變）；共同驗收（結果：快照差異只有「匹克球互動體驗」；68 檔 203 passed；tsc exit 0；ESLint 0 errors）
+- [x] 4.3 REFACTOR：沒有壞味道就註記 skipped（結果：skipped）
 
 ## 5. 跳到主要內容與標誌連結（B 組）
 Depends on: §4
 
-- [ ] 5.1 RED（真紅燈）：新增 `components/layout/SkipToContentLink.test.tsx`（2 個 it：「按下後焦點移到 main，網址不變」「英文語系的連結文字為英文」）；`app/site-document.test.tsx` 新增 it「文件外殼把跳到主要內容放在導覽列之前，並提供錨點」。**預期兩檔整檔失敗，原因為 `SkipToContentLink` 不存在**
-- [ ] 5.2 GREEN：依 design D5、D7 新增 `components/layout/SkipToContentLink.tsx` 與 `navbar.skipToContent`，修改 `app/site-document.tsx`、`app/globals.css`。驗收：2 passed、2 passed（含既有 1）；`app/globals*.test.ts` 不改即綠；共同驗收
-- [ ] 5.3 RED（真紅燈）：`components/layout/SiteNavbar.test.tsx` 新增 it「標誌連結以品牌名稱作為無障礙名稱」、`components/layout/SiteNavbar.en.test.tsx` 新增 it「英文語系的標誌連結以英文品牌名稱作為無障礙名稱」。**預期各 1 failed，既有全過**，原因為沒有 `aria-label`
-- [ ] 5.4 GREEN：依 design D6 修改 `components/layout/SiteNavbar.tsx`。驗收：`components/layout` 目錄全綠；既有 class 沒有刪改；共同驗收
-- [ ] 5.5 E2E（不執行）：依 test-plan 新增 `tests/e2e/i18n/page-structure.spec.ts`，3 個 test：「每個公開頁恰有一個 main 與一個 h1」「第一次按 Tab 出現跳到主要內容，按下後焦點在 main 且不被導覽列蓋住」「窄螢幕的標誌連結有品牌名稱且點擊範圍放大」。驗收：tsc exit 0、ESLint 0 errors；commit `test:`
-- [ ] 5.6 REFACTOR：沒有壞味道就註記 skipped
+- [x] 5.1 RED（真紅燈）：新增 `components/layout/SkipToContentLink.test.tsx`（2 個 it：「按下後焦點移到 main，網址不變」「英文語系的連結文字為英文」）；`app/site-document.test.tsx` 新增 it「文件外殼把跳到主要內容放在導覽列之前，並提供錨點」。**預期兩檔整檔失敗，原因為 `SkipToContentLink` 不存在**（結果：兩檔整檔失敗，元件不存在）
+- [x] 5.2 GREEN：依 design D5、D7 新增 `components/layout/SkipToContentLink.tsx` 與 `navbar.skipToContent`，修改 `app/site-document.tsx`、`app/globals.css`。驗收：2 passed、2 passed（含既有 1）；`app/globals*.test.ts` 不改即綠；共同驗收（結果：49 檔 155 passed；tsc exit 0；ESLint 0 errors）
+- [x] 5.3 RED（真紅燈）：`components/layout/SiteNavbar.test.tsx` 新增 it「標誌連結以品牌名稱作為無障礙名稱」、`components/layout/SiteNavbar.en.test.tsx` 新增 it「英文語系的標誌連結以英文品牌名稱作為無障礙名稱」。**預期各 1 failed，既有全過**，原因為沒有 `aria-label`（結果：各 1 failed，既有 19 passed）
+- [x] 5.4 GREEN：依 design D6 修改 `components/layout/SiteNavbar.tsx`。驗收：`components/layout` 目錄全綠；既有 class 沒有刪改；共同驗收（結果：10 檔 48 passed；既有 class 未刪改）
+- [x] 5.5 E2E（不執行）：依 test-plan 新增 `tests/e2e/i18n/page-structure.spec.ts`，3 個 test：「每個公開頁恰有一個 main 與一個 h1」「第一次按 Tab 出現跳到主要內容，按下後焦點在 main 且不被導覽列蓋住」「窄螢幕的標誌連結有品牌名稱且點擊範圍放大」。驗收：tsc exit 0、ESLint 0 errors；commit `test:`（結果：未執行，由 7.6 驗收；`--list` 1371 tests in 83 files，多 5 個、2 檔）
+- [x] 5.6 REFACTOR：沒有壞味道就註記 skipped（結果：skipped）
 
 ## 6. 文件（B 組）
 Depends on: §5
 
-- [ ] 6.1 依 design D8 修改 `nextjs-pickball/CLAUDE.md` 兩處；commit `docs:`
-- [ ] 6.2 驗收（指令）：`grep -rn "<main" app components --include=*.tsx` 逐一核對：每個公開頁路徑同一時間只輸出一個 `main`
-- [ ] 6.3 驗收（閱讀）：`i18n/client-namespaces.ts` 對照 delta 情境「登記的範圍」，記錄範圍數與各範圍成員
+- [x] 6.1 依 design D8 修改 `nextjs-pickball/CLAUDE.md` 兩處；commit `docs:`（結果：兩處）
+- [x] 6.2 驗收（指令）：`grep -rn "<main" app components --include=*.tsx` 逐一核對：每個公開頁路徑同一時間只輸出一個 `main`（結果：每頁同一時間只有一個 `main`；`matchmaker/page.tsx`、`players/page.tsx` 各有兩個互斥分支，`stats` 的 `main` 分別在頁面與 `LocalStatsContent` 的互斥分支）
+- [x] 6.3 驗收（閱讀）：`i18n/client-namespaces.ts` 對照 delta 情境「登記的範圍」，記錄範圍數與各範圍成員（結果：`shell` 四項，其餘不變）
 
 ## 7. 驗收（coordinator）
 Depends on: §6
