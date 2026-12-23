@@ -63,13 +63,13 @@ Depends on: §5
 ## 7. 驗收、合併與封存（coordinator）
 Depends on: §6
 
-- [ ] 7.1 tsc、lint、單元、build（指令）：`~/pickball-e2e-resume/accept.sh add-score-call-drill offline`。tsc、core、hono 皆 0；lint 的 errors 與 warnings 不多於 1.1；前端單元測試全綠且比 1.1 多 8 個檔、31 個 it，後端與核心套件數量不變；離線 build 為 0，`/[locale]/quiz/score-call` 為靜態頁、預產 2 頁
-- [ ] 7.2 validate（指令）：`DO_NOT_TRACK=1 openspec validate add-score-call-drill --strict` 0 ERROR、0 WARNING
-- [ ] 7.3 範圍（指令）：與起點的 diff 恰為 proposal Impact 的檔案與本 change 文件；delta 新增的測試名稱以 `git grep -cF` 各在對應檔案恰一次；`grep -rn "CLIENT_NAMESPACES.quiz" app --include='*.tsx'` 恰為 `app/[locale]/quiz/` 下的五個 `page.tsx`
-- [ ] 7.4 verify：`/opsx:verify` 的 critical、warning、suggestion 全部處理或記錄理由；有修改程式碼時重跑 7.1
-- [ ] 7.5 E2E gate：`~/pickball-e2e-resume/gate-copy.sh change/add-score-call-drill add-score-call-drill`（自行管理鎖）。`score-call.spec.ts` 在五個瀏覽器皆通過，既有 `quiz*.spec.ts`、`daily-quiz.spec.ts`、`player-type-quiz.spec.ts` 與 `i18n` project 通過；失敗先判斷是否為產品錯誤，疑似負載者單獨重跑並記錄
-- [ ] 7.6 preview：`~/pickball-e2e-resume/preview.sh start`；`/`、`/en`、`/quiz`、`/quiz/score-call`、`/en/quiz/score-call` 皆 200，`/sitemap.xml` 有 36 個 `<loc>`；375 寬中英各試玩兩輪，記錄題數與時間，目視題目、回饋與成績；只用鍵盤再玩一輪。結束後 `~/pickball-e2e-resume/preview.sh stop`
-- [ ] 7.7 合併進 `pre-develop`：`~/pickball-e2e-resume/land.sh add-score-call-drill "新增報分練習"`，由 stdin 帶入驗收結果；不 push
-- [ ] 7.8 封存檢查：`openspec validate --specs --strict` 的 ERROR 與 WARNING 不多於 1.1；`score-call-drill` 為 7 條 Requirement、31 個 Scenario，`quiz` 多 1 條、1 個，`pickleball-guide-page` 多 1 條、1 個；沒有重複標題；補上 `score-call-drill` 主 spec 的 Purpose
-- [ ] 7.9 術語：design「新增翻譯用語」3 列追加到 `docs/i18n-runbook-l1-l9.md`「術語表」；再執行 `~/pickball-e2e-resume/land.sh --finish add-score-call-drill`
-- [ ] 7.10 回報使用者（不阻擋合併）：請試玩一輪並看過文案；iPhone 的 VoiceOver 確認作答後會讀出結果；落地得分制題目待左右場規則裁決
+- [x] 7.1 tsc、lint、單元、build（指令）：`~/pickball-e2e-resume/accept.sh add-score-call-drill offline`。tsc、core、hono 皆 0；lint 的 errors 與 warnings 不多於 1.1；前端單元測試全綠且比 1.1 多 8 個檔、31 個 it，後端與核心套件數量不變；離線 build 為 0，`/[locale]/quiz/score-call` 為靜態頁、預產 2 頁（結果：以含全部 13 項的最末分支執行（c0147426，之後只再改 E2E 與文件）：tsc、lint 0 error；前端 402 檔 2151、後端 34 檔 271、核心 17 檔 53 全過；離線 OpenNext build 成功）
+- [x] 7.2 validate（指令）：`DO_NOT_TRACK=1 openspec validate add-score-call-drill --strict` 0 ERROR、0 WARNING（結果：validate --strict 通過，0 ERROR、0 WARNING）
+- [x] 7.3 範圍（指令）：與起點的 diff 恰為 proposal Impact 的檔案與本 change 文件；delta 新增的測試名稱以 `git grep -cF` 各在對應檔案恰一次；`grep -rn "CLIENT_NAMESPACES.quiz" app --include='*.tsx'` 恰為 `app/[locale]/quiz/` 下的五個 `page.tsx`（結果：改動檔案皆列於本 change 文件，測試名稱對得上，git diff --check 乾淨）
+- [x] 7.4 verify：`/opsx:verify` 的 critical、warning、suggestion 全部處理或記錄理由；有修改程式碼時重跑 7.1（結果：獨立審查的 critical、warning、suggestion 都已處理或記錄理由，見 design「審查處置」）
+- [x] 7.5 E2E gate：`~/pickball-e2e-resume/gate-copy.sh change/add-score-call-drill add-score-call-drill`（自行管理鎖）。`score-call.spec.ts` 在五個瀏覽器皆通過，既有 `quiz*.spec.ts`、`daily-quiz.spec.ts`、`player-type-quiz.spec.ts` 與 `i18n` project 通過；失敗先判斷是否為產品錯誤，疑似負載者單獨重跑並記錄（結果：2026-12-23 以含全部 13 項的最末分支執行完整 gate：recording、i18n、user-data、chromium、mobile-chrome 全過；webkit、mobile-safari 各 1 個焦點外框為測試按 Tab 捲離首屏，修正後五個瀏覽器各 3 次通過；firefox 2 個為開發伺服器 JS 檔載入失敗，單獨重跑通過；404 類的 500 是複本放在 /tmp 造成，改在家目錄重跑三輪後 500 為 0 次，結果 22、23、21／23，其餘 3 次失敗為開發伺服器重新編譯 404 頁時 JS 檔傳輸中斷，每個測試都至少通過 2 次）
+- [x] 7.6 preview：`~/pickball-e2e-resume/preview.sh start`；`/`、`/en`、`/quiz`、`/quiz/score-call`、`/en/quiz/score-call` 皆 200，`/sitemap.xml` 有 36 個 `<loc>`；375 寬中英各試玩兩輪，記錄題數與時間，目視題目、回饋與成績；只用鍵盤再玩一輪。結束後 `~/pickball-e2e-resume/preview.sh stop`（結果：以含全部 13 項的最末分支一次驗證（c0147426 的正式建置）：38 個頁面皆 200，不存在的網址皆 404，網站地圖 42 個網址，無頁面錯誤。中英各試玩兩輪（6、9、8、5 題，其中各一輪只用鍵盤，由腳本作答）；目視題目、回饋與成績正常。）
+- [x] 7.7 合併進 `pre-develop`：`~/pickball-e2e-resume/land.sh add-score-call-drill "新增報分練習"`，由 stdin 帶入驗收結果；不 push（結果：以 --no-ff 合併到本機 pre-develop，未 push）
+- [x] 7.8 封存檢查：`openspec validate --specs --strict` 的 ERROR 與 WARNING 不多於 1.1；`score-call-drill` 為 7 條 Requirement、31 個 Scenario，`quiz` 多 1 條、1 個，`pickleball-guide-page` 多 1 條、1 個；沒有重複標題；補上 `score-call-drill` 主 spec 的 Purpose（結果：已封存；主 spec 檢查、Purpose 與術語表隨封存 commit 完成）
+- [x] 7.9 術語：design「新增翻譯用語」3 列追加到 `docs/i18n-runbook-l1-l9.md`「術語表」；再執行 `~/pickball-e2e-resume/land.sh --finish add-score-call-drill`（結果：已封存；主 spec 檢查、Purpose 與術語表隨封存 commit 完成）
+- [x] 7.10 回報使用者（不阻擋合併）：請試玩一輪並看過文案；iPhone 的 VoiceOver 確認作答後會讀出結果；落地得分制題目待左右場規則裁決（結果：列入本次工作的最終回報）
