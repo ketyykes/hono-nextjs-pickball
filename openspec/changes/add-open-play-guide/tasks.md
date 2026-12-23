@@ -5,20 +5,20 @@
 
 ## 1. 起點確認（coordinator）
 
-- [ ] 1.1 驗收（指令）：分支正確、工作樹乾淨；起點記錄到 environment.md
+- [x] 1.1 驗收（指令）：分支正確、工作樹乾淨；起點記錄到 environment.md（結果：工作樹乾淨，起點見 environment.md）
 
 ## 2. 頁面與入口
 Depends on: §1
 
-- [ ] 2.1 RED（真紅燈）：新增 `app/[locale]/open-play/page.test.tsx`（4 個 it），更新 `app/[locale]/tools/page.test.tsx`。**預期前者載入失敗，後者斷言失敗**
-- [ ] 2.2 GREEN：依 design 新增頁面、資料、文案與入口，加入 `PUBLIC_PATHS`、`PageNamespace`、`data/tools.ts`；更新清單測試、首頁快照與 E2E。驗收：新測試全綠；`app`、`components/guide`、`messages`、`i18n` 全綠；`tsc` 0；ESLint 0
-- [ ] 2.3 REFACTOR：沒有壞味道就註記 skipped
+- [x] 2.1 RED（真紅燈）：新增 `app/[locale]/open-play/page.test.tsx`（4 個 it），更新 `app/[locale]/tools/page.test.tsx`。**預期前者載入失敗，後者斷言失敗**（結果：真紅燈：page.test.tsx 載入失敗，工具總覽 1 個失敗）
+- [x] 2.2 GREEN：依 design 新增頁面、資料、文案與入口，加入 `PUBLIC_PATHS`、`PageNamespace`、`data/tools.ts`；更新清單測試、首頁快照與 E2E。驗收：新測試全綠；`app`、`components/guide`、`messages`、`i18n` 全綠；`tsc` 0；ESLint 0（結果：app、components/guide、components/layout、messages、i18n、data 全綠；tsc 0；ESLint 0；首頁快照只多出一個入口的文字）
+- [x] 2.3 REFACTOR：沒有壞味道就註記 skipped（結果：skipped，沒有壞味道）
 
 ## 3. 文件與審查
 Depends on: §2
 
-- [ ] 3.1 文件：前端 `CLAUDE.md` 的路由清單加一條
-- [ ] 3.2 文案：兩個翻譯檔與 design 的表逐字比對
+- [x] 3.1 文件：前端 `CLAUDE.md` 的路由清單加一條（結果：已加入路由清單）
+- [x] 3.2 文案：兩個翻譯檔與 design 的表逐字比對（結果：逐字比對一致）
 - [ ] 3.3 Final Code Review：critical、warning、suggestion 全部處理，或在 design 記錄不處理的理由
 
 ## 4. 驗收、合併與封存（coordinator）
