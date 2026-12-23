@@ -1622,6 +1622,20 @@
       "ratingChange": "強度淨變化",
       "topPartner": "最常搭檔",
       "topOpponent": "最常對手"
+    },
+    "playerRecap": {
+      "trigger": "製作個人戰績圖",
+      "title": "個人戰績",
+      "playerLabel": "球員",
+      "playerPlaceholder": "選擇球員",
+      "offRosterPlayer": "{name}（已不在名單）",
+      "hiddenNotice": "圖片不會出現任何姓名。比賽與搭檔中的球員，包括所選的球員，會改為「球員 1」「球員 2」。",
+      "previewAlt": "個人戰績圖片預覽：出場 {matches} 場、勝 {wins} 場、隊伍得分 {points}",
+      "matchesLabel": "出場",
+      "winsLabel": "勝場",
+      "pointsLabel": "隊伍得分",
+      "closestWin": "{count, plural, =1 {獲勝的一場} other {贏得最驚險的一場}}",
+      "topPartner": "最常搭檔"
     }
   },
   "matchmakerData": {

@@ -12,6 +12,7 @@ import { computePlayerStats } from "@/lib/matchmaker/player-stats";
 import { isContentBlocked } from "@/lib/sync/sync-status";
 import { EmptyHistory } from "./EmptyHistory";
 import { HistoryRangeFilter } from "./HistoryRangeFilter";
+import { PlayerRecapDialog } from "./PlayerRecapDialog";
 import { PlayerStatsTable } from "./PlayerStatsTable";
 
 // 雲端模式的統計頁內容：只掛名單與雲端歷史兩個 hook，
@@ -43,10 +44,8 @@ export function RemoteStatsContent() {
 	}
 
 	// 後端已依區間篩選，items 直接交給與本機相同的 computePlayerStats
-	const stats = computePlayerStats(
-		items.map((item) => item.data),
-		players,
-	);
+	const entries = items.map((item) => item.data);
+	const stats = computePlayerStats(entries, players);
 
 	// 歷史載入中或失敗時沒有可信的排行榜；顯示空排行榜會誤導使用者，所以只把內容區塊換成提示。
 	// 篩選器與它前後的槽位在各狀態下位置固定，React 才會沿用同一個 DOM 節點：
@@ -64,7 +63,12 @@ export function RemoteStatsContent() {
 		// 會被誤導成從未打過（player-stats 空狀態的呈現 Requirement）
 		content = <EmptyHistory range={null} />;
 	} else {
-		content = <PlayerStatsTable stats={stats} />;
+		content = (
+			<>
+				<PlayerRecapDialog entries={entries} stats={stats} />
+				<PlayerStatsTable stats={stats} />
+			</>
+		);
 	}
 
 	return (

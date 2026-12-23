@@ -5,7 +5,7 @@ import type { MatchHistoryEntry } from "@pickball/core/matchmaker/history";
 /** 勝負類項目的最低出場數；場次太少時幾場的結果沒有代表性 */
 const MIN_MATCHES_FOR_WIN_STREAK = 5;
 /** 各項最高值至少要 2 才列出：最高只有 1 時幾乎人人並列 */
-const MIN_LEADER_COUNT = 2;
+export const MIN_LEADER_COUNT = 2;
 
 export interface RecapPlayer {
 	readonly id: string;
@@ -55,7 +55,7 @@ function addOne(tallies: Map<string, Tally>, playerIds: readonly string[]): void
 }
 
 /** 由舊到新；同一時間的紀錄依 matchId 排序，結果才不受傳入順序影響。 */
-function sortByPlayedAt(entries: readonly MatchHistoryEntry[]): MatchHistoryEntry[] {
+export function sortByPlayedAt(entries: readonly MatchHistoryEntry[]): MatchHistoryEntry[] {
 	return [...entries].sort((a, b) => {
 		const difference = Date.parse(a.playedAt) - Date.parse(b.playedAt);
 		if (difference !== 0) return difference;
@@ -64,7 +64,7 @@ function sortByPlayedAt(entries: readonly MatchHistoryEntry[]): MatchHistoryEntr
 }
 
 /** 分差較小者優先，同分差取總分較高者，再相同取較晚者（呼叫端由舊到新傳入）。0 比 0 沒有真的打，不算。 */
-function isCloser(candidate: MatchHistoryEntry, current: MatchHistoryEntry | null): boolean {
+export function isCloser(candidate: MatchHistoryEntry, current: MatchHistoryEntry | null): boolean {
 	const total = candidate.scoreA + candidate.scoreB;
 	if (total === 0) return false;
 	if (current === null) return true;
@@ -75,7 +75,7 @@ function isCloser(candidate: MatchHistoryEntry, current: MatchHistoryEntry | nul
 }
 
 /** 每位球員最長的連續勝場；平手與落敗都會中斷。 */
-function longestWinStreaks(matches: readonly MatchHistoryEntry[]): Map<string, number> {
+export function longestWinStreaks(matches: readonly MatchHistoryEntry[]): Map<string, number> {
 	const current = new Map<string, number>();
 	const longest = new Map<string, number>();
 	for (const match of matches) {
