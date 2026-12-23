@@ -40,11 +40,11 @@ function heroSection(page: Page): Locator {
 	return page.getByRole("heading", { level: 1 }).locator("xpath=ancestor::section[1]");
 }
 
-// h1 的進場動畫由 motion 在 hydration 後才播放，播完 opacity 為 1，用它確認頁面已 hydrate；
-// 不能只等可見性，因為 Playwright 把 opacity: 0 視為可見
+// h1 的進場位移由 motion 在 hydration 後才播放，播完 transform 為 none，用它確認頁面已 hydrate 且版面靜止；
+// 不能用可見性或 opacity，伺服器輸出的首屏本來就可見
 async function waitForHydratedHero(page: Page): Promise<void> {
 	// gate 以多個 worker 同時打 dev server，首次編譯與 hydration 可能超過預設 5 秒
-	await expect(page.getByRole("heading", { level: 1 })).toHaveCSS("opacity", "1", { timeout: 15_000 });
+	await expect(page.getByRole("heading", { level: 1 })).toHaveCSS("transform", "none", { timeout: 15_000 });
 }
 
 // 收集 console error 與未捕捉的例外；任何一則都視為失敗（缺翻譯的 MISSING_MESSAGE 也在其中）
