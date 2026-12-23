@@ -9,7 +9,7 @@ export function HeroTourCta() {
 	const t = useTranslations("home");
 
 	return (
-		<div className="flex flex-col items-center gap-3">
+		<div data-print="hide" className="flex flex-col items-center gap-3">
 			<p className="text-sm tracking-wider text-white/60">
 				{t("tourCtaPrompt")}
 			</p>

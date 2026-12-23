@@ -12,6 +12,7 @@ interface PartDividerProps {
 export function PartDivider({ num, title }: PartDividerProps) {
 	return (
 		<motion.div
+			data-print="guide-divider"
 			initial={{ opacity: 0, y: 24 }}
 			whileInView={{ opacity: 1, y: 0 }}
 			viewport={{ once: true, amount: 0.1, margin: "0px 0px -40px 0px" }}

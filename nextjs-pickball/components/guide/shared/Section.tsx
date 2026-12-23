@@ -22,13 +22,14 @@ export function Section({ id, tag, title, children, className }: SectionProps) {
 	return (
 		<motion.section
 			id={id}
+			data-print="guide-section"
 			initial={reduced ? false : { opacity: 0, y: 24 }}
 			whileInView={reduced ? undefined : { opacity: 1, y: 0 }}
 			viewport={{ once: true, amount: 0.1, margin: "0px 0px -40px 0px" }}
 			transition={reduced ? { duration: 0 } : { duration: 0.7, ease: "easeOut" }}
 			className={cn("py-16 scroll-mt-[70px] motion-reduce:transform-none! motion-reduce:opacity-100!", className)}
 		>
-			<div className="mb-8">
+			<div data-print="guide-heading" className="mb-8">
 				<div className="mb-1 font-outfit text-[0.7rem] font-bold uppercase tracking-[3px] text-orange-700">
 					{tag}
 				</div>

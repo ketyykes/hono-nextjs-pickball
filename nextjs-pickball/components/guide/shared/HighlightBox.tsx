@@ -14,6 +14,7 @@ interface HighlightBoxProps {
 export function HighlightBox({ title, children, className }: HighlightBoxProps) {
 	return (
 		<Card
+			data-print="guide-ink"
 			className={cn(
 				"relative my-8 gap-3 overflow-hidden rounded-2xl border-0 bg-gradient-to-br from-slate-900 to-slate-800 px-10 py-8 text-white shadow-md",
 				className,

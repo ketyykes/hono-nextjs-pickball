@@ -33,7 +33,7 @@ export function ComparisonTable({
 		>
 			<Table>
 				<TableHeader>
-					<TableRow className="border-b-0 bg-slate-900 hover:bg-slate-900">
+					<TableRow data-print="guide-ink" className="border-b-0 bg-slate-900 hover:bg-slate-900">
 						{headers.map((header) => (
 							<TableHead
 								key={header}

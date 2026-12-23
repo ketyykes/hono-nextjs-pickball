@@ -27,6 +27,7 @@ export function TipCard({
 
 	return (
 		<Card
+			data-print="guide-block"
 			className={cn(
 				"my-8 gap-2 rounded-l-none rounded-r-xl border-l-4 px-8 py-6 shadow-sm",
 				accent,
