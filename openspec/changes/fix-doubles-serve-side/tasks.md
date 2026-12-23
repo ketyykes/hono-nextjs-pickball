@@ -36,7 +36,7 @@ Depends on: §2
 Depends on: §2
 
 - [x] 4.1 RED（真紅燈）：`lib/scoreboard/recording/captions.test.ts` 新增 it「雙打字幕的發球位置依得分歷史判定」，並依授權清單改一處註解。**預期 1 failed、6 passed**，原因為顯示「左場」（結果：1 failed、6 passed；應為「我方發球 #1 · 右場」，實際為「左場」）
-- [ ] 4.2 GREEN：依 design D3 修改 `lib/scoreboard/recording/captions.ts`。驗收：7 passed；`lib/scoreboard/recording` 目錄與 `hooks/useRecordingSession` 開頭的測試不改即綠；`grep -rn "getServeSide" components lib hooks --include=*.ts --include=*.tsx` 只剩 `rules.test.ts`；共同驗收
+- [x] 4.2 GREEN：依 design D3 修改 `lib/scoreboard/recording/captions.ts`。驗收：7 passed；`lib/scoreboard/recording` 目錄與 `hooks/useRecordingSession` 開頭的測試不改即綠；`grep -rn "getServeSide" components lib hooks --include=*.ts --include=*.tsx` 只剩 `rules.test.ts`；共同驗收（結果：7 passed；`lib/scoreboard/recording` 與 `hooks/useRecordingSession*` 共 17 檔 70 passed，未改其他測試；`getServeSide` 只剩 `rules.test.ts`；tsc 0；ESLint 0）
 
 ## 5. 指南勘誤與球場圖（B 組）
 Depends on: §4
