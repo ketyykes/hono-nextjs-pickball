@@ -1,0 +1,14 @@
+{
+  "zh-TW": {
+    "title": "這個頁面出了點問題",
+    "description": "內容沒有載入成功。請重試一次；如果還是不行，請回首頁再進來。",
+    "retry": "重試",
+    "backHome": "回首頁"
+  },
+  "en": {
+    "title": "Something went wrong",
+    "description": "This page didn't load. Try again, or go back to the home page if it keeps happening.",
+    "retry": "Try again",
+    "backHome": "Back to home"
+  }
+}
