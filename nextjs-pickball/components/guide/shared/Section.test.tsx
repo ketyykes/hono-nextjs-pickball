@@ -95,4 +95,19 @@ describe("Section", () => {
 		expect(screen.getByText("非截擊區")).toBeTruthy();
 		expect(screen.getByText("廚房規則說明")).toBeTruthy();
 	});
+
+	it("減少動態時段落以 CSS 固定於終點狀態", async () => {
+		// hydration 的第一次 render 固定回傳 false，降級必須在這時就存在
+		await setReducedMotion(false);
+
+		const { container } = render(
+			<Section id="court" tag="Part 01" title="球場規則">
+				<p>內容</p>
+			</Section>,
+		);
+
+		const section = container.querySelector("#court");
+		expect(section?.classList).toContain("motion-reduce:transform-none!");
+		expect(section?.classList).toContain("motion-reduce:opacity-100!");
+	});
 });
