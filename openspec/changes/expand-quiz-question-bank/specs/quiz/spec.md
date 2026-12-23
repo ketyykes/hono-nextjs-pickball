@@ -88,6 +88,18 @@
 - **THEN** 恰為：`court-01`、`court-03`、`court-04`、`foul-01` → `court`；`court-02`、`foul-02`、`foul-05`、`kitchen-01`～`kitchen-04` → `kitchen`；`serve-01`～`serve-08`、`foul-04` → `serve`；`score-01`～`score-04` → `scoring`；`foul-03`、`two-bounce-01`～`two-bounce-03`、`serve-09`、`line-01`～`line-03`、`play-01`～`play-04` → `fouls`；`equip-01` → `materials`；`equip-03` → `specs`；`equip-02`、`equip-04` → `starter`
 - **驗收**：`nextjs-pickball/data/quiz/guide-anchors.test.ts`，it 名稱「每一題的指南錨點符合題目與指南段落的對應表」
 
+### Requirement: `/quiz` 之 metadata
+
+系統 SHALL 為 `nextjs-pickball/app/[locale]/quiz/page.tsx` 以依語系的 `generateMetadata` 提供獨立 metadata（經 `nextjs-pickball/i18n/page-metadata.ts` 取翻譯檔 `quiz.metaTitle`、`quiz.metaDescription`；英文值見 `i18n`「各頁 metadata 依語系產生」）。中文 title 為「規則隨堂測驗 | 匹克球指南」、description 為「從題庫中隨機抽 10 題，測驗你對匹克球規則的掌握程度」。
+
+`/quiz` 為公開內容頁，SHALL 對搜尋引擎開放索引，SHALL NOT 設定 `robots.index: false` —— noindex 只適用於 `/health` 這類內部診斷路由（見 `api-connectivity` capability）。
+
+#### Scenario: `/quiz` 匯出 metadata 且開放索引
+
+- **WHEN** 以 `params` 為 `{ locale: "zh-TW" }` 呼叫 `nextjs-pickball/app/[locale]/quiz/page.tsx` 匯出的 `generateMetadata`
+- **THEN** 回傳值的 title 與 description 如上；回傳值不含 `robots` key（layout 兩語系皆不設定 robots，見 `i18n`「兩個語系的公開頁開放搜尋索引並宣告語系對應」）
+- **驗收**：`nextjs-pickball/app/[locale]/metadata.test.ts`，it 名稱「各頁 generateMetadata 在中文語系回傳原有的標題與描述」與「公開內容頁的 generateMetadata 不設定 robots」
+
 ## ADDED Requirements
 
 ### Requirement: 情境判斷題的答案與規則書一致

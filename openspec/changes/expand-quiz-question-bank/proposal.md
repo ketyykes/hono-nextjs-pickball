@@ -26,12 +26,12 @@
 
 ### Modified Capabilities
 
-- `quiz`：MODIFIED「題庫資料結構」（至少 40 題、是非題答案比例）、「題庫依語系分為資料模組」（允許新增題目）與「每題標記對應的指南段落」（新題的對應）；ADDED「情境判斷題的答案與規則書一致」
+- `quiz`：MODIFIED「題庫資料結構」（至少 40 題、是非題答案比例）、「題庫依語系分為資料模組」（允許新增題目）、「每題標記對應的指南段落」（新題的對應）與「`/quiz` 之 metadata」（描述不再寫題數）；ADDED「情境判斷題的答案與規則書一致」
 
 ## Impact
 
 以下路徑皆在 `nextjs-pickball/` 下。
 
-- **修改**：`data/quiz/questions.ts`、`data/quiz/questions.en.ts`（各新增 15 題，既有題目不動）
-- **測試**：`data/quiz/questions.test.ts`（題數門檻改為 40、新增 1 個 it）、`data/quiz/questions.rules.test.ts`（新增 1 個 it）、`data/quiz/guide-anchors.test.ts`（對應表加 15 筆）、`components/quiz/DailyChallenge.test.tsx`（不再假設當天第 1 題的題型）
-- **不動**：後端、核心套件、元件、翻譯檔、`package.json`
+- **修改**：`data/quiz/questions.ts`、`data/quiz/questions.en.ts`（各新增 15 題，既有題目不動）、`messages/{zh-TW,en}.json`（`quiz.metaDescription` 拿掉題數）
+- **測試**：`data/quiz/questions.test.ts`（題數門檻改為 40、新增 1 個 it）、`data/quiz/questions.rules.test.ts`（新增 1 個 it）、`data/quiz/guide-anchors.test.ts`（對應表加 15 筆）、`components/quiz/DailyChallenge.test.tsx`（不再假設當天第 1 題的題型）、`app/[locale]/metadata.test.ts`（描述）
+- **不動**：後端、核心套件、元件、`package.json`
