@@ -44,7 +44,7 @@ Depends on: §4
 ## 6. E2E spec（C 組）
 Depends on: §5
 
-- [ ] 6.1 E2E 驗收（合併前 gate）：新增 `tests/e2e/specs/quiz-feedback.spec.ts`，1 個 test「以鍵盤完成一輪測驗時焦點不遺失也不被導覽列遮住」，內容依 test-plan「E2E 內容」。不執行；驗收：`--list` 比 1.1 多 5 個 test、1 個檔，五個瀏覽器 project 各一；tsc exit 0；ESLint 0 errors；除 test 名稱與註解外沒有中文字面量。commit `test:`
+- [x] 6.1 E2E 驗收（合併前 gate）：新增 `tests/e2e/specs/quiz-feedback.spec.ts`，1 個 test「以鍵盤完成一輪測驗時焦點不遺失也不被導覽列遮住」，內容依 test-plan「E2E 內容」。不執行；驗收：`--list` 比 1.1 多 5 個 test、1 個檔，五個瀏覽器 project 各一；tsc exit 0；ESLint 0 errors；除 test 名稱與註解外沒有中文字面量。commit `test:`（結果：未執行；`--list` 1219 tests／65 files，比 1.1 的 1214／64 多 5 個 test、1 個檔，五個瀏覽器 project 各一；tsc exit 0；ESLint 0 errors；唯一的中文字面量為 test 名稱）
 
 ## 7. 驗收（coordinator）
 Depends on: §6
