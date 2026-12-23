@@ -54,13 +54,13 @@ Depends on: §4
 Depends on: §5
 
 - [x] 6.1 文案校對：兩個翻譯檔的 100 個 key 與 design 的 JSON 逐字比對（以腳本比較，不用目視）；確認沒有年齡、體型、性別、初學者的字眼，且搭檔沒有以「他／她」或 he／she 指稱（指對手的「他們」不在此限）；中文沒有「抽球」「換邊」（結果：以腳本比對，兩語系各 100 個 key 與 design 完全相同；禁用字眼掃描無命中）
-- [ ] 6.2 Final Code Review：critical、warning、suggestion 全部處理或在 design 記錄不處理的理由
+- [x] 6.2 Final Code Review：critical、warning、suggestion 全部處理或在 design 記錄不處理的理由（結果：warning 1、suggestion 4，採納 4 項、1 項維持現狀，見 design D9；RED 2 failed，GREEN 後測驗相關 67 passed；tsc 與 ESLint 皆 0）
 
 ## 7. 驗收、合併與封存（coordinator）
 Depends on: §6
 
 - [ ] 7.1 驗收（指令）：`pnpm -r exec tsc --noEmit` exit 0；全套 lint（重負載）的 errors 與 warnings 不多於 1.1
-- [ ] 7.2 驗收（指令）：前端全套單元測試（重負載）全綠，比 1.1 多 6 個檔、20 個 it；後端與核心未改動，不重跑
+- [ ] 7.2 驗收（指令）：前端全套單元測試（重負載）全綠，比 1.1 多 6 個檔、22 個 it；後端與核心未改動，不重跑
 - [ ] 7.3 驗收（指令）：`git diff pre-develop --stat` 恰為 proposal Impact 的檔案與本 change 文件；修改的既有測試恰為 design 所列 4 檔；delta 新增的測試名稱以 `git grep -cF` 各在對應檔案恰一次；閱讀 `i18n/client-namespaces.ts` 對照「登記的範圍」，並以 `grep -rln "CLIENT_NAMESPACES.quiz" app --include=page.tsx` 確認恰為 `app/[locale]/quiz/` 下的四個 `page.tsx`
 - [ ] 7.4 驗收（指令）：確認 :3005／:8787 無 listener、清 `.next` 後 `pnpm --filter ./nextjs-pickball build`（重負載）exit 0，`/[locale]/quiz/type` 與 `/[locale]/quiz/type/[slug]` 皆為 ●，預產 2 頁與 12 頁；既有靜態頁仍為 ●
 - [ ] 7.5 驗收（指令）：`DO_NOT_TRACK=1 openspec validate add-player-type-quiz --strict` 0 ERROR、0 WARNING

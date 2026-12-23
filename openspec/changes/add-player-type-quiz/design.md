@@ -938,11 +938,23 @@ export function PlayerTypeActions({ slug, text }: PlayerTypeActionsProps) {
 
 合計 6 檔、20 個 it，全部是真紅燈；「整檔載入失敗」時 vitest 顯示 1 個 failed suite、0 個 it，照實記錄。`canonical.test.ts`（整檔載入失敗）與 `sitemap.test.ts`（1 failed／1 passed）加入新路由後同樣先紅，隨頁面實作轉綠。`layout.metadata.test.ts` 加兩筆為 regression guard。E2E 由合併前 gate 驗收，不宣稱紅燈。
 
+### Decision D9：審查處置
+
+2026-12-23 獨立審查 warning 1、suggestion 4。D4～D6 的程式碼片段與本節不同之處，以本節與實際程式碼為準。
+
+| 意見 | 處置 |
+|---|---|
+| W1 第 7 題連點兩下會誤選第 8 題，且沒有「上一題」可補救 | 選擇後 300ms 內選項為 `aria-disabled` 並忽略點擊，外觀不變。不用 `event.detail` 判斷：手機連點時的值沒有驗證 |
+| S1 由往返快取還原時停在已完成的畫面 | `pageshow` 且 `persisted` 時清空作答。以單元測試模擬事件，沒有在瀏覽器重現 |
+| S2 手機觸控高度低於 44px | 「上一題」、結果頁兩顆按鈕與指南連結加 `max-md:min-h-11`，英文 E2E 量高度 |
+| S3 結果頁送出整份 `quiz` 翻譯（約 2.6 KB） | 維持現狀：量小，範圍登記方式與其他頁一致 |
+| S4 `CLAUDE.md` 漏列 `lib/wait-at-most.ts` | 已補（檔案來自 `add-session-recap-image`） |
+
 ## Risks / Trade-offs
 
 - [Risk] 好不好笑無法用測試判斷 → Mitigation: 文案集中在本檔，使用者可在推送前審閱；要改字只動翻譯檔。真的不滿意時，拿掉 `/quiz` 的入口連結即可先不曝光。
 - [Risk] 被當成實力評分或有根據的測驗 → Mitigation: 測驗頁與每個結果頁都有趣味說明；不接強度分數、不顯示統計。
-- [Risk] 快速連點可能多選一題 → Mitigation: 每題都有「上一題」；不加延遲，以免一般使用者覺得遲鈍。
+- [Risk] 快速連點可能多選一題 → Mitigation: 選擇後 300ms 內不接受下一次選擇（D9）。
 - [Risk] 未知代號在 Workers 環境沒有回 404 → Mitigation: E2E 與 preview（tasks 7.8）各驗一次。
 - [Risk] iPhone 的系統分享只能由真機確認 → Mitigation: 單元測試守住呼叫內容；列入 Open Questions。
 - [Trade-off] 結果頁的 HTML 會帶整份 `quiz` 翻譯，實際只用到 4 個短句 → 接受；量小，且不必新增 client 範圍。

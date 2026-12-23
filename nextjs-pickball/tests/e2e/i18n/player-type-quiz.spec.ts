@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import type { Page, Route } from "@playwright/test";
+import type { Locator, Page, Route } from "@playwright/test";
 
 import en from "@/messages/en.json";
 import { CJK_PATTERN } from "@/tests/cjk";
@@ -106,6 +106,11 @@ async function expectEnglishWithoutOverflow(page: Page, label: string): Promise<
 	expect(await hasHorizontalScroll(page), `${label}不應出現水平捲動`).toBe(false);
 }
 
+async function expectTouchHeight(control: Locator): Promise<void> {
+	const box = await control.boundingBox();
+	expect(box?.height ?? 0, `${await control.innerText()} 的觸控高度`).toBeGreaterThanOrEqual(44);
+}
+
 test.describe("英文球友類型測驗（手機寬度）", () => {
 	test.use({ viewport: { width: 375, height: 667 } });
 
@@ -124,11 +129,15 @@ test.describe("英文球友類型測驗（手機寬度）", () => {
 		for (let number = 1; number <= QUESTION_COUNT; number++) {
 			await expect(page.getByText(`Question ${number} of ${QUESTION_COUNT}`, { exact: true })).toBeVisible();
 			await expectEnglishWithoutOverflow(page, `第 ${number} 題`);
+			if (number === 2) await expectTouchHeight(page.getByRole("button", { name: en.quiz.type.previous, exact: true }));
 			await page.locator("h2 + div").getByRole("button").nth(2).click();
 		}
 
 		await expect(page).toHaveURL(/\/en\/quiz\/type\/dishwasher$/);
 		await expect(heading).toHaveText(en.playerTypes.dishwasher.name);
+		await expectTouchHeight(page.getByRole("button", { name: en.quiz.type.share, exact: true }));
+		await expectTouchHeight(page.getByRole("link", { name: en.quiz.type.takeQuiz, exact: true }));
+		await expectTouchHeight(page.getByRole("link", { name: en.typeQuiz.guideHabits, exact: true }));
 		await page.getByRole("button", { name: en.quiz.type.share, exact: true }).click();
 		await expect(page.getByRole("status").filter({ hasText: en.quiz.type.shareCopied })).toBeVisible();
 		expect(await readCopiedText(page)).toMatch(/\n\S+\/en\/quiz\/type\/dishwasher$/);

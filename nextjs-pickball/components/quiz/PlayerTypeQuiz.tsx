@@ -7,6 +7,9 @@ import { useRouter } from "@/i18n/navigation";
 import { PLAYER_TYPE_SLUGS, resolvePlayerType } from "@/lib/quiz/player-type";
 import { cn } from "@/lib/utils";
 
+/** 換題後多久內不接受選擇。連點兩下的第二下會落在下一題，最後一題選完又沒有「上一題」可以補救 */
+const SELECT_LOCK_MS = 300;
+
 export interface PlayerTypeQuestionText {
 	prompt: string;
 	options: readonly string[];
@@ -21,6 +24,7 @@ export function PlayerTypeQuiz({ questions }: PlayerTypeQuizProps) {
 	const t = useTranslations("quiz");
 	const router = useRouter();
 	const [answers, setAnswers] = useState<readonly number[]>([]);
+	const [isLocked, setIsLocked] = useState(false);
 	const headingRef = useRef<HTMLHeadingElement>(null);
 
 	const total = questions.length;
@@ -38,8 +42,24 @@ export function PlayerTypeQuiz({ questions }: PlayerTypeQuizProps) {
 		headingRef.current?.scrollIntoView({ block: "nearest" });
 	}, [currentIndex]);
 
+	useEffect(() => {
+		if (!isLocked) return;
+		const timer = setTimeout(() => setIsLocked(false), SELECT_LOCK_MS);
+		return () => clearTimeout(timer);
+	}, [isLocked]);
+
+	// 整頁載入結果頁後按上一頁，瀏覽器可能還原選完的畫面，此時沒有任何可按的按鈕
+	useEffect(() => {
+		function handlePageShow(event: PageTransitionEvent) {
+			if (event.persisted) setAnswers([]);
+		}
+		window.addEventListener("pageshow", handlePageShow);
+		return () => window.removeEventListener("pageshow", handlePageShow);
+	}, []);
+
 	function handleSelect(option: number) {
-		if (isFinished) return;
+		if (isFinished || isLocked) return;
+		setIsLocked(true);
 		const nextAnswers = [...answers, option];
 		setAnswers(nextAnswers);
 		if (nextAnswers.length === total) {
@@ -77,7 +97,7 @@ export function PlayerTypeQuiz({ questions }: PlayerTypeQuizProps) {
 						key={option}
 						type="button"
 						// 不用 disabled：按下的選項會失去焦點；也不用 opacity：焦點框會跟著變淡
-						aria-disabled={isFinished}
+						aria-disabled={isFinished || isLocked}
 						onClick={() => handleSelect(index)}
 						className={cn(
 							"w-full rounded-lg border bg-background px-4 py-3 text-left text-sm font-medium transition-colors",
@@ -92,7 +112,7 @@ export function PlayerTypeQuiz({ questions }: PlayerTypeQuizProps) {
 			</div>
 
 			{answers.length > 0 && !isFinished && (
-				<Button variant="ghost" className="self-start" onClick={() => setAnswers(answers.slice(0, -1))}>
+				<Button variant="ghost" className="self-start max-md:min-h-11" onClick={() => setAnswers(answers.slice(0, -1))}>
 					{t("type.previous")}
 				</Button>
 			)}
