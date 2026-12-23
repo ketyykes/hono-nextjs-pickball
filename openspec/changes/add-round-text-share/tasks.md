@@ -7,7 +7,7 @@
 > **GREEN 共同驗收**：該組測試檔全綠、tsc exit 0、改動檔 ESLint 0 errors。
 > **實作期間不執行 E2E、不啟動 dev server**，只允許 `playwright test --list`。重負載指令見 environment.md；驗收腳本自行管理鎖，執行前不得先持有。
 > **範圍**：只動 proposal Impact 所列檔案。既有單元測試一律不改，轉紅時停下回報；E2E 只能依 design「授權修改的既有測試」修改。
-> 本 change 共 4 個 RED task、17 個 it，全部是真紅燈。以下路徑除另註明外皆在 `nextjs-pickball/` 下。
+> 本 change 共 4 個 RED task、17 個 it，全部是真紅燈；審查後另加 1 個 regression guard。以下路徑除另註明外皆在 `nextjs-pickball/` 下。
 
 ## 1. 起點確認（coordinator）
 
@@ -56,10 +56,10 @@ Depends on: §5
 ## 7. 驗收（coordinator）
 Depends on: §6
 
-- [ ] 7.1 驗收（指令）：`~/pickball-e2e-resume/accept.sh add-round-text-share`（在複本跑 tsc、lint、三個 workspace 的單元測試、OpenNext build 與 validate）。tsc、core、hono 皆 0；lint 的 errors 與 warnings 不多於 1.1；前端單元測試全綠且比 1.1 多 4 個檔、17 個 it，後端與核心數量不變；build 為 0，`/[locale]/matchmaker` 仍為 ●（靜態預產）
+- [ ] 7.1 驗收（指令）：`~/pickball-e2e-resume/accept.sh add-round-text-share`（在複本跑 tsc、lint、三個 workspace 的單元測試、OpenNext build 與 validate）。tsc、core、hono 皆 0；lint 的 errors 與 warnings 不多於 1.1；前端單元測試全綠且比 1.1 多 4 個檔、18 個 it，後端與核心數量不變；build 為 0，`/[locale]/matchmaker` 仍為 ●（靜態預產）
 - [ ] 7.2 驗收（指令）：`DO_NOT_TRACK=1 openspec validate add-round-text-share --strict` 0 ERROR、0 WARNING
 - [ ] 7.3 驗收（指令）：`git diff pre-develop...change/add-round-text-share --stat` 恰為 proposal Impact 的檔案與本 change 文件；delta 新增的測試名稱以 `git grep -cF` 各在對應檔案恰一次；既有單元測試沒有改動
-- [ ] 7.4 Final Code Review：critical、warning、suggestion 全部處理或在 design 記錄不處理的理由
+- [x] 7.4 Final Code Review：critical、warning、suggestion 全部處理或在 design 記錄不處理的理由（結果：warning 0、suggestion 3，全部採納，見 design）
 - [ ] 7.5 `/opsx:verify`：同上；有修改程式碼時重跑 7.1
 - [ ] 7.6 E2E gate：`~/pickball-e2e-resume/gate-copy.sh change/add-round-text-share add-round-text-share`（在複本執行 `gate.sh`，分批跑全部 project，自行管理鎖）。`visual-export.spec.ts` 在五個瀏覽器、`i18n/matchmaker-data.spec.ts`、`matchmaker-local-mode.spec.ts` 皆須通過。失敗先判斷是否為產品錯誤，疑似負載者單獨重跑並記錄
 - [ ] 7.7 preview：7.1 的 build 完成後 `~/pickball-e2e-resume/preview.sh start`，`/`、`/en`、`/matchmaker`、`/en/matchmaker` 皆 200；320 與 375 寬目視中英文按鈕列、已複製與失敗訊息不溢出；以 8 場地雙打、32 位場上球員與數位休息者複製文字，貼進約 260px 寬、保留換行的欄位，確認每場仍讀得出是哪一場、末行網址完整；結束後 `~/pickball-e2e-resume/preview.sh stop`

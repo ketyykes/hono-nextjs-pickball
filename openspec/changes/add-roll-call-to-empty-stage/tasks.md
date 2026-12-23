@@ -68,9 +68,9 @@ Depends on: §6
 ## 8. 驗收（coordinator）
 Depends on: §7
 
-- [ ] 8.1 驗收（指令）：`~/pickball-e2e-resume/accept.sh add-roll-call-to-empty-stage`（在複本跑 tsc、lint、單元、build 與本 change 的 validate；腳本自行管理鎖）。tsc 三段皆 0；lint 的 errors 與 warnings 不多於 1.1；前端單元測試全綠，比 1.1 多 4 個檔、14 個 it；build 成功；`openspec validate add-roll-call-to-empty-stage --strict` 0 ERROR、0 WARNING
+- [ ] 8.1 驗收（指令）：`~/pickball-e2e-resume/accept.sh add-roll-call-to-empty-stage`（在複本跑 tsc、lint、單元、build 與本 change 的 validate；腳本自行管理鎖）。tsc 三段皆 0；lint 的 errors 與 warnings 不多於 1.1；前端單元測試全綠，比 1.1 多 4 個檔、15 個 it；build 成功；`openspec validate add-roll-call-to-empty-stage --strict` 0 ERROR、0 WARNING
 - [ ] 8.2 驗收（指令）：`git diff pre-develop --stat` 恰為 proposal Impact 的檔案與本 change 文件，沒有修改既有測試檔；delta 中新增的測試名稱以 `git grep -cF` 各在對應檔案恰一次
-- [ ] 8.3 Final Code Review 與 `/opsx:verify`：critical、warning、suggestion 全部處理，或在 design 記錄不處理的理由
+- [x] 8.3 Final Code Review 與 `/opsx:verify`：critical、warning、suggestion 全部處理，或在 design 記錄不處理的理由（結果：warning 1、suggestion 1，全部採納，見 design D8）
 - [ ] 8.4 E2E gate：coordinator 執行 `~/pickball-e2e-resume/gate-copy.sh change/add-roll-call-to-empty-stage add-roll-call-to-empty-stage`（在複本以 `gate.sh` 分批跑全部 project）。新增的 4 個 test 在各自的 project 通過，`match-stage`、`roll-call`、`new-session`、`local-import`、`data-pending`、`matchmaker-play` 的既有 spec 通過。失敗先判斷是否為產品錯誤，疑似負載者單獨重跑並記錄
 - [ ] 8.5 preview：8.1 完成後執行 `~/pickball-e2e-resume/preview.sh start`；`/`、`/en`、`/matchmaker`、`/en/matchmaker` 皆 200；以 375 與 1280 寬目視空白狀態的中英文與明暗兩種外觀，並實際貼上一段接龍到建立第一輪；結束後 `preview.sh stop`
 - [ ] 8.6 合併與封存：以驗收結果執行 `~/pickball-e2e-resume/land.sh add-roll-call-to-empty-stage "對戰頁空白狀態可直接貼上接龍"`，封存後的 ERROR 與 WARNING 不多於封存前、沒有重複標題，再執行 `land.sh --finish add-roll-call-to-empty-stage`。只合併進本機 `pre-develop`，不 push。沒有新術語要追加
