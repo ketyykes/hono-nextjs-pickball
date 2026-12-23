@@ -459,7 +459,7 @@ section 的捲入淡入不再由 hook 提供，改由 motion `whileInView` 負�
 
 ### Requirement: 首頁的英文語系呈現
 
-`/en` 首頁 SHALL 以英文呈現 Hero（標章、標題、副標、三項統計、互動體驗 CTA）、目錄列、三個 Part 標題、13 個段落（標籤、標題、散文、表格、提示卡）、結論與頁尾，以及所有無障礙名稱（球場示意圖、價位星級）；英文譯名依 runbook 術語表。段落散文取自 `guide` namespace、Hero 與目錄標籤取自 `home` namespace、列表與表格內容取自英文資料模組。英文版擊球術語卡片只顯示英文名稱與說明，SHALL NOT 顯示中文名稱列。中文首頁 SHALL 與變更前逐字相同（含空白、全形標點、強調範圍與無障礙名稱），唯一例外是「指南的規則敘述與 2026 USA Pickleball 規則書一致」列出的勘誤內容。主 spec 其他 Requirement 寫明的中文文案（如 `PriceStars` 的 `aria-label="價位 N／10 顆星"`、擊球術語「畫面上三者皆可見」、Part 03 的 `PartDivider` 標題「技術與實力進階」與好習慣段的標語）指 `zh-TW` 語系，英文依本 Requirement。
+`/en` 首頁 SHALL 以英文呈現 Hero（標章、標題、副標、三項統計、互動體驗 CTA）、目錄列、三個 Part 標題、13 個段落（標籤、標題、散文、表格、提示卡）、結論與頁尾，以及所有無障礙名稱（球場示意圖、價位星級）；英文譯名依 runbook 術語表。段落散文取自 `guide` namespace、Hero 與目錄標籤取自 `home` namespace、列表與表格內容取自英文資料模組。英文版擊球術語卡片只顯示英文名稱與說明，SHALL NOT 顯示中文名稱列。中文首頁除「指南的規則敘述與 2026 USA Pickleball 規則書一致」的勘誤與「結語的下一步入口」外，SHALL 與變更前逐字相同（含空白、全形標點、強調範圍與無障礙名稱）。主 spec 其他 Requirement 寫明的中文文案（如 `PriceStars` 的 `aria-label="價位 N／10 顆星"`、擊球術語「畫面上三者皆可見」、Part 03 的 `PartDivider` 標題「技術與實力進階」與好習慣段的標語）指 `zh-TW` 語系，英文依本 Requirement。
 
 #### Scenario: 英文首頁不含中日韓字元
 
@@ -486,8 +486,8 @@ section 的捲入淡入不再由 hook 提供，改由 motion `whileInView` 負�
 
 - **GIVEN** 測試語系為 `zh-TW`
 - **WHEN** 渲染首頁元件，取出 `textContent`、所有 `aria-label` 與強調片段（`strong` 及標題、段落內 accent `span` 的文字）
-- **THEN** 與快照完全相同；快照只隨「指南的規則敘述與 2026 USA Pickleball 規則書一致」的勘誤更新，差異限於勘誤內容的文字，強調片段與無障礙名稱不變
-- **驗收**：`nextjs-pickball/app/[locale]/page.zh-text.test.tsx`，it 名稱「中文首頁的文字與無障礙名稱與變更前逐字相同」（regression guard；快照只隨勘誤在指南內容修正的同一 commit 以 `-u` 更新）
+- **THEN** 與快照完全相同；快照只隨「指南的規則敘述與 2026 USA Pickleball 規則書一致」的勘誤與「結語的下一步入口」更新，差異限於勘誤內容與三個入口的文字，強調片段與無障礙名稱不變
+- **驗收**：`nextjs-pickball/app/[locale]/page.zh-text.test.tsx`，it 名稱「中文首頁的文字與無障礙名稱與變更前逐字相同」（regression guard；快照只在勘誤或入口實作的同一 commit 以 `-u` 更新）
 
 #### Scenario: 英文首頁在瀏覽器中沒有中文與缺漏翻譯
 
@@ -746,3 +746,34 @@ section 的捲入淡入不再由 hook 提供，改由 motion `whileInView` 負�
 - **WHEN** 讀取 `nextjs-pickball/app/fonts.css` 的三條 `@font-face`
 - **THEN** 來源皆為 `local("Arial")`，`size-adjust` 依 Noto Sans TC、Bebas Neue、Outfit 為 `104.76%`、`76.72%`、`99.82%`，其餘度量與改用套件前的建置產物相同
 - **驗收**：`nextjs-pickball/app/fonts.test.ts`，it 名稱「後備字型以 Arial 調整成網頁字型的度量」
+
+### Requirement: 結語的下一步入口
+
+首頁結語 SHALL 在三張結論卡之後，依序提供三個連結：「做規則測驗」（`/quiz`）、「開計分板」（`/scoreboard`）、「安排球聚對戰」（`/matchmaker`），導向目前語系的頁面並使用前進過場（`nav-forward`）。文案取自 `guide.conclusion`，`Conclusion` SHALL 維持 server component。入口為本站新增、原型無對應內容，是「首頁顯示含 Part 01～03 的完整匹克球指南」所定 Conclusion 與原型結構一致的例外；三張卡的內容與順序 SHALL NOT 改變。
+
+#### Scenario: 結語提供三個入口
+
+- **WHEN** 渲染 `Conclusion`
+- **THEN** 連結恰為 3 個，文字與 `href` 依序為「做規則測驗」`/quiz`、「開計分板」`/scoreboard`、「安排球聚對戰」`/matchmaker`，過場類型皆為 `nav-forward`，且都位於第三張卡的標題之後
+- **驗收**：`nextjs-pickball/components/guide/Conclusion.next-step.test.tsx`，it 名稱「結語在三張卡之後依序提供測驗、計分板與對戰分配的入口」
+
+#### Scenario: 英文語系的結語入口
+
+- **GIVEN** 測試語系為 `en`
+- **WHEN** 渲染 `Conclusion`
+- **THEN** 三個連結的文字依序等於 `en.json` 的 `guide.conclusion.quizLink`、`scoreboardLink`、`matchmakerLink`，且不含中日韓字元
+- **驗收**：`nextjs-pickball/components/guide/Conclusion.next-step.test.tsx`，it 名稱「英文語系的結語入口為英文」
+
+#### Scenario: E2E 結語入口導向對應頁面
+
+- **GIVEN** 前後端 dev server 皆已啟動
+- **WHEN** 從 `/` 依序點擊三個入口，每次都重新開啟 `/`
+- **THEN** 網址依序為 `/quiz`、`/scoreboard`、`/matchmaker`，各頁的主要內容可見
+- **驗收**：`nextjs-pickball/tests/e2e/specs/next-step.spec.ts`，test 名稱「首頁結語的三個入口導向測驗、計分板與對戰分配」（E2E 驗收，合併前 gate）
+
+#### Scenario: E2E 英文版的入口保留語系
+
+- **GIVEN** 前後端 dev server 皆已啟動
+- **WHEN** 依序點擊 `/en` 結語的三個入口、`/en/tour` 結尾的測驗入口、`/en/quiz` 結果頁的計分板入口與沒有分享碼的 `/en/live` 的開場入口
+- **THEN** 網址依序為 `/en/quiz`、`/en/scoreboard`、`/en/matchmaker`、`/en/quiz`、`/en/scoreboard`、`/en/matchmaker`，`<html lang>` 維持 `en`
+- **驗收**：`nextjs-pickball/tests/e2e/i18n/next-step.spec.ts`，test 名稱「英文版各頁的下一步入口導向英文頁面」（E2E 驗收，合併前 gate）
