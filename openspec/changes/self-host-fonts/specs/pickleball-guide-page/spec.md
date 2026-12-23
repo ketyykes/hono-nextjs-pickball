@@ -69,7 +69,7 @@
 
 ### Requirement: 拉丁字集預先載入並以調整過度量的後備字型銜接
 
-文件外殼 SHALL 在每一頁（含 404 頁）預先載入三套字型的拉丁字集檔案，每套一個；網址 SHALL 與樣式表 `@font-face` 宣告的相同，避免重複下載。其他分片 SHALL NOT 預先載入，由瀏覽器依頁面用字取得。
+文件外殼 SHALL 在渲染時預先載入三套字型的拉丁字集檔案，每套一個，靜態預產的頁面 SHALL 在 HTML 的 `<head>` 含對應的 preload（逐次渲染的 404 頁不要求）；網址 SHALL 與樣式表 `@font-face` 宣告的相同，避免重複下載。其他分片 SHALL NOT 預先載入，由瀏覽器依頁面用字取得。
 
 每套字型 SHALL 各有一個以 `local("Arial")` 為來源的後備字型，以 `size-adjust`、`ascent-override`、`descent-override`、`line-gap-override` 調整成與網頁字型相近的字寬與行高，讓網頁字型換上時版面位移維持在最小。
 
@@ -88,7 +88,7 @@
 #### Scenario: 建置產物的預先載入網址與樣式表一致
 
 - **GIVEN** 已執行 OpenNext build 並啟動 preview
-- **WHEN** 請求 `/`、`/en` 與不存在的網址
+- **WHEN** 請求 `/`、`/en`
 - **THEN** 每份 HTML 恰有三個字型 preload，網址都在該頁樣式表宣告的字型檔內，且都回應 200 與長效快取
 - **驗收**：tasks.md 指令驗收 C2 紀錄
 

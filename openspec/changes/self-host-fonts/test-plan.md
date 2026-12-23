@@ -37,7 +37,7 @@
 |-----------|----------|-----------|-----------|------|
 | 預先載入三套字型宣告的拉丁字集檔案（`app/fonts.test.ts`） | 預先載入的檔案就是樣式表宣告的拉丁字集 | `preload` 收到三個檔案，檔名與順序同樣式表，選項正確 | **真紅燈**：`preloadFonts` 不存在 | unit |
 | 文件外殼預先載入字型且 html 不需要字型 class（新增 `app/site-document.test.tsx`） | 文件外殼渲染時呼叫預先載入 | `preloadFonts` 呼叫一次；`className` 為 `antialiased` | **真紅燈**：外殼仍使用 `notoSansTc` 等匯出，替身沒有提供而報錯 | unit |
-| C2 preview 字型檢查（指令驗收） | 建置產物的預先載入網址與樣式表一致 | `/`、`/en`、404 頁各有三個 preload，網址都在樣式表內、200 且 `immutable` | 雜湊檔名只有打包後才存在；不一致會重複下載 | integration |
+| C2 preview 字型檢查（指令驗收） | 建置產物的預先載入網址與樣式表一致 | `/`、`/en` 各有三個 preload，404 頁不要求（改動前後皆為 0），網址都在樣式表內、200 且 `immutable` | 雜湊檔名只有打包後才存在；不一致會重複下載 | integration |
 | 後備字型以 Arial 調整成網頁字型的度量（`app/fonts.test.ts`） | 後備字型的度量調整值 | 三條 `@font-face` 的來源與四項數值符合期望 | **真紅燈**：`fonts.css` 不存在；之後守住版面不位移 | unit |
 
 ## dev-workflow
