@@ -69,7 +69,7 @@ describe("看板頁的個人狀態", () => {
 		expect(screen.queryByText(/（你）/)).toBeNull();
 
 		expect(choose("李大雄")).toBe(
-			"第 3 輪：你在第 2 場地，搭檔是黃靜香，對手是吳胖虎和已離開名單。下一輪預估：可能上場",
+			"第 3 輪：你在第 2 場地，搭檔是黃靜香，對手是吳胖虎和一位已離開的球友。下一輪預估：可能上場",
 		);
 		expect(screen.getAllByText("李大雄（你）")).toHaveLength(2);
 		const court = within(screen.getByRole("region", { name: "第 2 場地" }));
@@ -149,7 +149,7 @@ describe("看板頁的個人狀態", () => {
 
 		const expected = {
 			Amy: "Round 3: Your match on Court 1 is finished.Next-round estimate: May play",
-			Carl: "Round 3: You're on Court 2 with Dana, against Eli and Left the roster.Next-round estimate: May play",
+			Carl: "Round 3: You're on Court 2 with Dana, against Eli and a player who left.Next-round estimate: May play",
 			Finn: "Round 3: You're resting this round.Next-round estimate: Up next",
 			Gail: "Round 3: You're not in this round yet.Next-round estimate: Up next",
 			Hugo: "Round 3: You're on Court 3 against Iris.Next-round estimate: Likely resting",
