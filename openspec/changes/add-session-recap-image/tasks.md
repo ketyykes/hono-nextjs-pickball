@@ -67,14 +67,14 @@ Depends on: §5
 ## 7. 驗收（coordinator）
 Depends on: §6
 
-- [ ] 7.1 驗收（指令）：`pnpm -r exec tsc --noEmit` exit 0；全套 lint（重負載）的 errors 與 warnings 不多於 1.1
-- [ ] 7.2 驗收（指令）：前端全套單元測試（重負載）全綠，比 1.1 多 8 個檔、29 個 it；後端與核心未改動，不重跑
-- [ ] 7.3 驗收（指令）：`git diff pre-develop --stat` 恰為 proposal Impact 的檔案與本 change 文件，沒有修改既有測試檔；delta 的測試名稱以 `git grep -cF` 各在對應檔案恰一次
-- [ ] 7.4 驗收（指令）：確認 :3005／:8787 無 listener、清 `.next` 後 `pnpm --filter ./nextjs-pickball build`（重負載）exit 0，`/[locale]/matchmaker/history` 仍為 ●
-- [ ] 7.5 驗收（指令）：`DO_NOT_TRACK=1 openspec validate add-session-recap-image --strict` 0 ERROR、0 WARNING
-- [ ] 7.6 Final Code Review 與 `/opsx:verify`：critical、warning、suggestion 全部處理或在 design 記錄不處理的理由
-- [ ] 7.7 E2E gate：coordinator 執行 `~/pickball-e2e-resume/gate.sh add-session-recap-image` 分批跑全部 project（腳本自行管理雙鎖）；`specs/session-recap.spec.ts` 在五個瀏覽器皆通過，既有歷史、錄影、匯出的 spec 通過。失敗先判斷是否為產品錯誤，疑似負載者單獨重跑並記錄
-- [ ] 7.8 preview：清 `.next` 後依 environment.md 先 build（重負載）、釋放鎖再啟動 preview server，`/`、`/en`、`/matchmaker/history`、`/en/matchmaker/history` 皆 200；種入五場範例，目視中英文、顯示與隱藏姓名、一場與五場的圖片，以及 375 寬的視窗：字型正確、文字不重疊、按鈕完整可見；結束後停止自己啟動的程序並清 `.next`
-- [ ] 7.9 合併：以 `--no-ff` 合併進 `pre-develop`，不 push
-- [ ] 7.10 封存：`openspec archive add-session-recap-image`；`openspec validate --specs --strict` 的 ERROR 與 WARNING 不多於 1.1；`session-recap`、`match-history` 主 spec 以 root `CLAUDE.md` 的 python 計數法回報「無重複」；design「新增翻譯用語」五列追加到 `docs/i18n-runbook-l1-l9.md`「術語表」
-- [ ] 7.11 回報使用者：iPhone、Android 真機的系統分享與傳到 LINE 後的清晰度、Android 圖片上的中文字型是否一致，待確認
+- [x] 7.1 驗收（指令）：`pnpm -r exec tsc --noEmit` exit 0；全套 lint（重負載）的 errors 與 warnings 不多於 1.1（結果：以含全部 13 項的最末分支執行（c0147426，之後只再改 E2E 與文件）：tsc、lint 0 error；前端 402 檔 2151、後端 34 檔 271、核心 17 檔 53 全過；離線 OpenNext build 成功）
+- [x] 7.2 驗收（指令）：前端全套單元測試（重負載）全綠，比 1.1 多 8 個檔、29 個 it；後端與核心未改動，不重跑（結果：以含全部 13 項的最末分支執行（c0147426，之後只再改 E2E 與文件）：tsc、lint 0 error；前端 402 檔 2151、後端 34 檔 271、核心 17 檔 53 全過；離線 OpenNext build 成功）
+- [x] 7.3 驗收（指令）：`git diff pre-develop --stat` 恰為 proposal Impact 的檔案與本 change 文件，沒有修改既有測試檔；delta 的測試名稱以 `git grep -cF` 各在對應檔案恰一次（結果：改動檔案皆列於本 change 文件，測試名稱對得上，git diff --check 乾淨）
+- [x] 7.4 驗收（指令）：確認 :3005／:8787 無 listener、清 `.next` 後 `pnpm --filter ./nextjs-pickball build`（重負載）exit 0，`/[locale]/matchmaker/history` 仍為 ●（結果：以含全部 13 項的最末分支執行（c0147426，之後只再改 E2E 與文件）：tsc、lint 0 error；前端 402 檔 2151、後端 34 檔 271、核心 17 檔 53 全過；離線 OpenNext build 成功）
+- [x] 7.5 驗收（指令）：`DO_NOT_TRACK=1 openspec validate add-session-recap-image --strict` 0 ERROR、0 WARNING（結果：validate --strict 通過，0 ERROR、0 WARNING）
+- [x] 7.6 Final Code Review 與 `/opsx:verify`：critical、warning、suggestion 全部處理或在 design 記錄不處理的理由（結果：獨立審查的 critical、warning、suggestion 都已處理或記錄理由，見 design「審查處置」）
+- [x] 7.7 E2E gate：coordinator 執行 `~/pickball-e2e-resume/gate.sh add-session-recap-image` 分批跑全部 project（腳本自行管理雙鎖）；`specs/session-recap.spec.ts` 在五個瀏覽器皆通過，既有歷史、錄影、匯出的 spec 通過。失敗先判斷是否為產品錯誤，疑似負載者單獨重跑並記錄（結果：2026-12-23 以含全部 13 項的最末分支執行完整 gate：recording、i18n、user-data、chromium、mobile-chrome 全過；webkit、mobile-safari 各 1 個焦點外框為測試按 Tab 捲離首屏，修正後五個瀏覽器各 3 次通過；firefox 2 個為開發伺服器 JS 檔載入失敗，單獨重跑通過；404 類的 500 是複本放在 /tmp 造成，改在家目錄重跑三輪後 500 為 0 次，結果 22、23、21／23，其餘 3 次失敗為開發伺服器重新編譯 404 頁時 JS 檔傳輸中斷，每個測試都至少通過 2 次）
+- [x] 7.8 preview：清 `.next` 後依 environment.md 先 build（重負載）、釋放鎖再啟動 preview server，`/`、`/en`、`/matchmaker/history`、`/en/matchmaker/history` 皆 200；種入五場範例，目視中英文、顯示與隱藏姓名、一場與五場的圖片，以及 375 寬的視窗：字型正確、文字不重疊、按鈕完整可見；結束後停止自己啟動的程序並清 `.next`（結果：以含全部 13 項的最末分支一次驗證（c0147426 的正式建置）：38 個頁面皆 200，不存在的網址皆 404，網站地圖 42 個網址，無頁面錯誤。種入 1 場與 5 場，目視中英文、顯示與隱藏姓名共 6 張圖片與 375 寬視窗：字型正確、長姓名截斷、文字不重疊、按鈕可見。）
+- [x] 7.9 合併：以 `--no-ff` 合併進 `pre-develop`，不 push（結果：以 --no-ff 合併到本機 pre-develop，未 push）
+- [x] 7.10 封存：`openspec archive add-session-recap-image`；`openspec validate --specs --strict` 的 ERROR 與 WARNING 不多於 1.1；`session-recap`、`match-history` 主 spec 以 root `CLAUDE.md` 的 python 計數法回報「無重複」；design「新增翻譯用語」五列追加到 `docs/i18n-runbook-l1-l9.md`「術語表」（結果：已封存；主 spec 檢查、Purpose 與術語表隨封存 commit 完成）
+- [x] 7.11 回報使用者：iPhone、Android 真機的系統分享與傳到 LINE 後的清晰度、Android 圖片上的中文字型是否一致，待確認（結果：列入本次工作的最終回報）
