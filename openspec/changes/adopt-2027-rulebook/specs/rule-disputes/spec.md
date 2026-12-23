@@ -9,7 +9,7 @@
 #### Scenario: 每條的答案與條號
 
 - **WHEN** 分別以 `zh-TW` 與 `en` 渲染頁面
-- **THEN** 三組的條目順序、錨點、中文答案與條號逐一等於 `add-rule-disputes-page` design 的表，並在「隔壁場的球滾進來」之後加上 `no-score-call`（答案「不算。對方回發球前喊停，就報分重打。」，條號 6.C.1, 6.G）；每條的問題為標題，之後依序為答案、理由、條號；英文頁不含中日韓字元；規則書連結指向 2027 年版
+- **THEN** 三組的條目順序、錨點、中文答案與條號逐一為：「界內還是界外」`line-unclear`（8.D, 8.E, 8.F）、`who-calls`（8.A）、`partners-disagree`（8.I）、`ask-opponent`（8.J）、`out-in-air`（8.G.1, 8.G.3, 8.G.4）；「碰到球算不算」`paddle-hand`（7.E.4, 7.E.5, 10.C.3）、`double-hit`（10.D）、`around-post`（13.C, 13.D, 13.E）；「重打還是繼續打」`kitchen-dispute`（9.B.3）、`stray-ball`（9.C）、`no-score-call`（6.C.1, 6.G）、`let-serve`（7.E）；中文答案等於測試中逐條寫死的文字；每條的問題為標題，之後依序為答案、理由、條號；英文頁不含中日韓字元；規則書連結指向 2027 年版
 - **驗收**：`nextjs-pickball/app/[locale]/rulings/page.test.tsx`，it 名稱「依分類列出每條爭議的答案、理由與規則條號」
 
 #### Scenario: 頁面的標題與主要網址
@@ -17,3 +17,9 @@
 - **WHEN** 分別以 `zh-TW` 與 `en` 產生 metadata
 - **THEN** 標題與描述為該語系的文案，主要網址為該語系的 `/rulings`
 - **驗收**：`nextjs-pickball/app/[locale]/rulings/page.test.tsx`，it 名稱「頁面有自己的標題、描述與主要網址」
+
+#### Scenario: 沒有報分的發球與其他頁一致
+
+- **WHEN** 讀取兩語系的 `rulings.noScoreCall`
+- **THEN** 答案為不算犯規、任何球員在對方回發球前都可以喊停重打；理由寫明沒有人喊停或發球已出界、沒過網則結果照算，回發球後才喊停是喊停的人犯規，報分到一半就發球是發球方犯規
+- **驗收**：`nextjs-pickball/messages/guide-rules.test.ts`，it 名稱「爭議頁的沒有報分條目與指南一致」

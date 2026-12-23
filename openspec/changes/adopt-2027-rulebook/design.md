@@ -23,7 +23,7 @@
 
 ### D2：期限寫「對方回發球前」
 
-6.G 的條件是回發球擊出前，而且球還沒有成為死球。發球直接掛網或出界時球已經結束，結果照算，由「沒有人喊停，結果照算」涵蓋，不另外寫死球。
+6.G 的條件是回發球擊出前，而且球還沒有成為死球，以先發生者為準。發球掛網或出界時球已經結束，發球員不能再以沒報分為由要求重打，所以指南與爭議頁都寫明「已經結束就照算」。可以喊停的是場上任何球員，不限接球方。速查表空間有限，只寫回發球前。
 
 ### D3：規格名稱不帶年份
 
@@ -31,19 +31,27 @@
 
 ### D4：核對範圍
 
-以程式比對兩版條文：站上指南、速查表與既有 25 題引用的規則（場地、發球站位與揮拍、計分、發球輪轉、雙彈跳、廚房與動量、碰網、球打到人、壓線、落地得分制）在 2027 年版內容相同或只改用詞。只有「沒有報分的發球」需要修改。落地得分制在 2027 年版仍屬暫行，全國錦標賽與雙敗淘汰制的雙打仍不採用（15.C.2 另列 Golden Ticket 賽事，站上寫「部分賽事不得採用，例如…」，仍正確）。
+以程式比對兩版條文，並逐項看過官方變更清單：站上指南、速查表與題庫引用的規則（場地、發球站位與揮拍、計分、發球輪轉、雙彈跳、廚房與動量、碰網、球打到人、壓線）在 2027 年版內容相同或只改用詞。需要修改的有兩處：
+
+- 沒有報分的發球（6.G，新增）。
+- 落地得分制：2026 年版 14.A 與 15.C.2 標題前有「(Provisional Rule)」，2027 年版已拿掉，只剩第一節簡介寫 provisionally approved；變更清單沒有列出這一項。站上改為只稱「選擇性規則」，兩種讀法都成立。雙敗淘汰制的雙打與全國錦標賽不採用仍正確。
+
+2027 年版把球的規格移到 Equipment Standards Manual，規則書不再寫室內球孔洞較大；站上說法沒有錯，依據改為該手冊與品牌資料，文案不改。
 
 ## 文案
 
 | key | zh-TW | en |
 |---|---|---|
-| `guide.scoring.calloutRule` | 發球前要先報完比分，邊報分邊發球是犯規。完全沒有報分就發球不算犯規：對方回發球前，任何人都可以喊停，報分後重打；沒有人喊停，這一球的結果照算。 | Finish calling the score before you serve; serving while the score is still being called is a fault. Serving without calling it at all is not a fault: anyone can stop play before the return is hit, and the rally is replayed after the score is called. If no one stops play, the result stands. |
+| `guide.scoring.calloutRule` | 發球前要先報完比分，邊報分邊發球是犯規。完全沒有報分就發球不算犯規：對方回發球前，任何球員都可以喊停，報分後重打；沒有人喊停，或這一球已經結束，結果照算。 | Finish calling the score before you serve; serving while the score is still being called is a fault. Serving without calling it at all is not a fault: any player can stop play before the return is hit, and the rally is replayed after the score is called. If no one stops play, or the rally is already over, the result stands. |
 | `guide.fouls.serveFaults（最後一項）` | 邊報分邊發球 | serving while the score is still being called |
 | `cheatsheet.intro` | 依 USA Pickleball 2027 年版規則書簡化 | Simplified from the 2027 USA Pickleball rulebook |
-| `cheatsheet.faultsCall` | 邊報分邊發球（完全沒報不算犯規，對方回發球前喊停就重打） | Serving while the score is still being called (not calling it at all is not a fault; stop play before the return and replay) |
+| `cheatsheet.faultsCall` | 邊報分邊發球（完全沒報不算犯規；對方回發球前，任何球員都可喊停重打） | Serving while the score is still being called (not calling it at all is not a fault; before the return, any player can stop play for a replay) |
 | `rulings.noScoreCall.question` | 沒有報分就發球，算犯規嗎？ | Is it a fault to serve without calling the score? |
-| `rulings.noScoreCall.answer` | 不算。對方回發球前喊停，就報分重打。 | No. If anyone stops play before the return is hit, call the score and replay the rally. |
-| `rulings.noScoreCall.reason` | 沒有人喊停，打完的結果照算。對方回發球之後才為了沒報分喊停，是喊停的人犯規。報分報到一半就發球，則是發球方犯規。 | If no one stops play, the result stands. Stopping play for this after the return is a fault on the player who stopped. Serving while the score is still being called is a fault on the server. |
+| `rulings.noScoreCall.answer` | 不算。對方回發球前，任何球員都可以喊停，報分後重打。 | No. Any player can stop play before the return is hit; then call the score and replay the rally. |
+| `rulings.noScoreCall.reason` | 沒有人喊停，或發球已經出界、沒過網，結果都照算。對方回發球之後才為了沒報分喊停，是喊停的人犯規。報分報到一半就發球，則是發球方犯規。 | The result stands if no one stops play, or if the serve is already out or did not clear the net. Stopping play for this after the return is a fault on the player who stopped. Serving while the score is still being called is a fault on the server. |
+| `guide.scoring.tip（拿掉一句）` | 單打與雙打皆可採用 | It can be used for singles and doubles |
+| `guide.fouls.otherFaults（英文用詞）` | （不變） | distracting an opponent |
+| `kitchenMyths 第 3 筆的 fact` | 球拍可以伸入上空截擊，只要你和身上、手上的東西都沒碰到廚房 | Your paddle can reach over it to volley, as long as neither you nor anything you wear or carry touches it |
 
 `guide.fouls.serveFaults` 與 `cheatsheet.intro` 只替換表中的片段，其餘不變。`rulings` 新條目的錨點為 `no-score-call`，條號 `6.C.1, 6.G`，排在「重打還是繼續打」的第三條。
 
@@ -53,10 +61,21 @@
 
 ## 既有測試
 
-- 首頁中文快照因兩句改寫而更新，差異只限這兩句。
+- 首頁中文快照因四處改寫而更新，差異只限這四處。
 - 爭議頁測試的條目表加一列。
 
 ## Risks
 
 - [Risk] 2027 年版生效前上線，和現行版次不同 → Mitigation：頁面寫明版次；2026 年版對這個情況沒有規定，新說法不與它衝突。
 - [Risk] 速查表多一行而印成兩頁 → Mitigation：既有的列印 E2E 檢查 A4 與 Letter 為一頁。
+
+### 審查處置
+
+獨立審查（opus）0 critical、5 warning、7 suggestion，全部處理：
+
+- 補上「這一球已經結束就照算」；「對方回發球前喊停」會被讀成只有對方能喊，改為「任何球員都可以喊停」。
+- 落地得分制拿掉「暫行規則」；球場示意圖的規格拿掉年份。
+- 測驗頁描述仍寫 25 題，在 `expand-quiz-question-bank` 修正。
+- 測驗規格補回「接球方贏得 rally 不得分」；爭議頁的規格直接列出 12 條，並以測試固定新條目的中英內容。
+- 換版說明加上速查表、指南與題庫。
+- 廚房迷思與英文 `hindering` 為既有的不準確說法，一併修正。

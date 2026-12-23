@@ -95,9 +95,25 @@
 - **THEN** `/en` 不含中文 `shotTerms` 第一則的說明；`/` 不含英文 `shotTerms` 第一則的說明
 - **驗收**：`nextjs-pickball/tests/e2e/i18n/guide.spec.ts`，test 名稱「首頁 HTML 只含當前語系的指南內容，不含互動體驗的翻譯」（E2E 驗收，合併前 gate）
 
+### Requirement: 球場示意圖的左右發球區
+
+首頁球場示意圖（`nextjs-pickball/components/guide/CourtDiagram.tsx`）的發球區標籤 SHALL 以該半場球員面向球網的方向區分左右，與 USA Pickleball 規則書圖 3-1 一致：下半場的右發球區在中線右側、左發球區在中線左側；上半場相反。同名的兩個發球區因此 SHALL 互為對角（7.E：發球須落在對角的發球區）。
+
+#### Scenario: 下半場的右發球區在中線右側
+
+- **WHEN** 渲染 `CourtDiagram`，取球網以下的兩個發球區標籤
+- **THEN** 「右發球區」的水平位置在中線右側，「左發球區」在中線左側
+- **驗收**：`nextjs-pickball/components/guide/CourtDiagram.test.tsx`，it 名稱「下半場的右發球區在中線右側、左發球區在左側」
+
+#### Scenario: 上半場的左右與下半場相反
+
+- **WHEN** 渲染 `CourtDiagram`，取球網以上的兩個發球區標籤
+- **THEN** 「右發球區」的水平位置在中線左側，「左發球區」在中線右側
+- **驗收**：`nextjs-pickball/components/guide/CourtDiagram.test.tsx`，it 名稱「上半場面向球網時左右相反，同名發球區互為對角」
+
 ### Requirement: 指南的規則敘述與 USA Pickleball 規則書一致
 
-首頁指南（`guide` namespace 與 `data/guide/brands{,.en}.ts`）下列內容 SHALL 中英同步，規則敘述與 2027 年版 USA Pickleball Official Rulebook 一致、器材與品牌敘述與規則書及品牌官方資料一致，且 SHALL NOT 再出現已勘誤說法。適用的 key 與正確說法由以下 Scenario 逐項列出：`starter.tip`、JOOLA 的 `origin`、`scoring.p1`、`scoring.tip`、`scoring.calloutRule`、`serve.p1`～`serve.p3`、`serve.tip`、`kitchen.p2`、`fouls.p1`、`fouls.p2`、`fouls.serveFaults`。勘誤 SHALL NOT 改變 key 集合與 rich text 標籤。
+首頁指南（`guide` namespace 與 `data/guide/{brands,kitchenMyths}{,.en}.ts`）下列內容 SHALL 中英同步，規則敘述與 2027 年版 USA Pickleball Official Rulebook 一致、器材與品牌敘述與規則書及品牌官方資料一致，且 SHALL NOT 再出現已勘誤說法。適用的 key 與正確說法由以下 Scenario 逐項列出：`starter.tip`、JOOLA 的 `origin`、`scoring.p1`、`scoring.tip`、`scoring.calloutRule`、`serve.p1`～`serve.p3`、`serve.tip`、`kitchen.p2`、`fouls.p1`、`fouls.p2`、`fouls.serveFaults`、`fouls.otherFaults`、廚房迷思「球拍不能伸入廚房上空」。勘誤 SHALL NOT 改變 key 集合與 rich text 標籤。
 
 #### Scenario: 器材與品牌敘述正確
 
@@ -108,8 +124,8 @@
 #### Scenario: 計分敘述正確
 
 - **WHEN** 讀取兩語系的 `guide.scoring.p1` 與 `guide.scoring.tip`
-- **THEN** `scoring.p1` 寫明接球方贏得回合不得分，並區分單打、雙打第一發球員與第二發球員的結果，且以「發球員」失去發球權為主詞，不再出現「只是拿回發球權」與 `wins back the serve`；`scoring.tip` 寫明決勝分同樣由回合勝方取得、屬暫行規則（`provisional`）且錦標賽由主辦單位決定是否採用，並寫明報分只報兩個數字、雙打每次換邊前只有一位發球員（英文 `called as two numbers`、`only one player serves before each side out`），不再出現「決勝分仍須由發球方取得」「僅限部分錦標賽」與 `must still be won by the serving side`、`only in some tournaments`
-- **驗收**：`nextjs-pickball/messages/guide-rules.test.ts`，it 名稱「scoring.p1 接球方贏得回合不得分且結果依單打與雙打發球員而定」「scoring.tip 拉力計分的決勝分不限發球方且屬暫行規則」「scoring.tip 拉力計分只報兩個數字且雙打換邊前只有一位發球員」
+- **THEN** `scoring.p1` 寫明接球方贏得回合不得分，並區分單打、雙打第一發球員與第二發球員的結果，且以「發球員」失去發球權為主詞，不再出現「只是拿回發球權」與 `wins back the serve`；`scoring.tip` 寫明決勝分同樣由回合勝方取得、屬選擇性規則且錦標賽由主辦單位決定是否採用，並寫明報分只報兩個數字、雙打每次換邊前只有一位發球員（英文 `called as two numbers`、`only one player serves before each side out`），不再出現「暫行規則」與 `provisional`、「決勝分仍須由發球方取得」「僅限部分錦標賽」與 `must still be won by the serving side`、`only in some tournaments`
+- **驗收**：`nextjs-pickball/messages/guide-rules.test.ts`，it 名稱「scoring.p1 接球方贏得回合不得分且結果依單打與雙打發球員而定」「scoring.tip 拉力計分的決勝分不限發球方且屬選擇性規則」「scoring.tip 拉力計分只報兩個數字且雙打換邊前只有一位發球員」
 
 #### Scenario: 發球敘述正確
 
@@ -138,5 +154,11 @@
 #### Scenario: 沒有報分的發球
 
 - **WHEN** 讀取兩語系的 `guide.scoring.calloutRule` 與 `guide.fouls.serveFaults`
-- **THEN** `scoring.calloutRule` 寫明邊報分邊發球是犯規，完全沒有報分就發球不算犯規、對方回發球前可以喊停重打、沒有人喊停則結果照算；`fouls.serveFaults` 列出邊報分邊發球；兩者不再出現「未唱報」與 `without calling it is a fault`、`failing to call`
+- **THEN** `scoring.calloutRule` 寫明邊報分邊發球是犯規，完全沒有報分就發球不算犯規、對方回發球前任何球員都可以喊停重打、沒有人喊停或這一球已結束則結果照算；`fouls.serveFaults` 列出邊報分邊發球；兩者不再出現「未唱報」與 `without calling it is a fault`、`failing to call`
 - **驗收**：`nextjs-pickball/messages/guide-rules.test.ts`，it 名稱「沒有報分就發球不算犯規，邊報分邊發球才是」
+
+#### Scenario: 廚房上空與干擾對手
+
+- **WHEN** 讀取兩語系廚房迷思的第 3 筆與英文 `guide.fouls.otherFaults`
+- **THEN** 廚房迷思寫明人與身上、手上的東西都不可碰到廚房，不再只提腳；`otherFaults` 以 `distracting an opponent` 稱呼干擾對手，不使用規則書中指場外干擾的 `hinder`
+- **驗收**：`nextjs-pickball/messages/guide-rules.test.ts`，it 名稱「廚房上空可以截擊的條件包含身上與手上的東西，英文以 distracting 稱呼干擾對手」

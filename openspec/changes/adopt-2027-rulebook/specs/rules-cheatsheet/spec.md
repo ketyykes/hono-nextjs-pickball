@@ -34,5 +34,5 @@
 #### Scenario: 規則書版次與沒有報分的發球
 
 - **WHEN** 讀取兩語系的 `cheatsheet.intro` 與 `cheatsheet.faultsCall`
-- **THEN** `intro` 含 2027、不含 2026；`faultsCall` 寫明犯規的是邊報分邊發球，完全沒有報分不算犯規、對方回發球前喊停就重打
+- **THEN** `intro` 含 2027、不含 2026；`faultsCall` 寫明犯規的是邊報分邊發球，完全沒有報分不算犯規、對方回發球前任何球員都可喊停重打
 - **驗收**：`nextjs-pickball/messages/cheatsheet-rules.test.ts`，it 名稱「速查表依 2027 年版規則書，沒有報分就發球不算犯規」
