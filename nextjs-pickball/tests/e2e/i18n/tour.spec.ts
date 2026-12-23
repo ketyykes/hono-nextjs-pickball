@@ -18,6 +18,8 @@ const MOBILE_VIEWPORT = { width: 375, height: 667 } as const;
 const TOLERANCE_PX = 1;
 // 常見的直向手機寬度
 const RAIL_CHECK_WIDTHS = [360, 375, 390, 412, 430] as const;
+// 說明文字與螢幕左右緣的最小距離
+const MIN_TEXT_GAP_PX = 16;
 
 type TourKey = keyof typeof en.tour;
 
@@ -272,6 +274,15 @@ function findRailOverlaps(stage: Element): string[] {
 	});
 }
 
+// 段落外框是整欄寬，要用 Range 量每一行文字實際的左右緣
+function readTextLineEdges(element: Element): { left: number; right: number }[] {
+	const range = document.createRange();
+	range.selectNodeContents(element);
+	return Array.from(range.getClientRects())
+		.filter((box) => box.width > 0)
+		.map(({ left, right }) => ({ left, right }));
+}
+
 test("英文互動體驗的六個 stage 區域名稱與標題為英文", async ({ browser }) => {
 	await withContext(browser, { reducedMotion: "reduce" }, async (page) => {
 		await page.goto("/en/tour");
@@ -409,6 +420,27 @@ test("375px 寬時英文互動體驗的 stage 內容與圖中文字不超出範�
 					.toEqual([]);
 			}
 		}
+	});
+});
+
+test("手機直向時廚房段落的說明文字離螢幕兩側至少 16px", async ({ browser }) => {
+	await withContext(browser, { reducedMotion: "reduce", viewport: MOBILE_VIEWPORT }, async (page) => {
+		const caption = stageLocator(page, "kitchen-violation").locator("p");
+		const violations: string[] = [];
+		for (const path of ["/tour", "/en/tour"]) {
+			await page.goto(path);
+			await page.evaluate(() => document.fonts.ready);
+			for (const width of RAIL_CHECK_WIDTHS) {
+				await page.setViewportSize({ width, height: MOBILE_VIEWPORT.height });
+				const lines = await caption.evaluate(readTextLineEdges);
+				expect(lines.length, `${path} ${width}px 應量到每一行文字`).toBeGreaterThanOrEqual(2);
+				for (const { left, right } of lines) {
+					const gap = Math.min(left, width - right);
+					if (gap < MIN_TEXT_GAP_PX) violations.push(`${path} ${width}px 寬：只離螢幕邊緣 ${gap.toFixed(1)}px`);
+				}
+			}
+		}
+		expect([...new Set(violations)]).toEqual([]);
 	});
 });
 
