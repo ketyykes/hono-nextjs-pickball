@@ -1,0 +1,182 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import { QUESTION_BANK } from "@/data/quiz/questions";
+import { getDailyQuestions } from "@/lib/quiz/daily/challenge";
+import type { DailyRecord } from "@/lib/quiz/daily/record";
+import zhMessages from "@/messages/zh-TW.json";
+import { DailyChallenge } from "./DailyChallenge";
+import { getDisplayOptions } from "./QuestionCard";
+
+const zh = zhMessages.quiz;
+const KEY = "quiz:daily:v1";
+
+// 時間固定在編號 16 的那一天
+const QUESTIONS = getDailyQuestions(QUESTION_BANK, 16);
+const CORRECT_CHOICES = QUESTIONS.map((question) => question.shuffledCorrectIndex);
+// 第 3 題選錯，其餘選對；每題至少兩個選項，0 與 1 必有一個是錯的
+const WRONG_CHOICE = CORRECT_CHOICES[2] === 0 ? 1 : 0;
+const ONE_WRONG_CHOICES = CORRECT_CHOICES.map((correct, index) => (index === 2 ? WRONG_CHOICE : correct));
+
+function setTime(time: string): void {
+	vi.setSystemTime(new Date(time));
+}
+
+function writeRecord(record: DailyRecord): void {
+	localStorage.setItem(KEY, JSON.stringify(record));
+}
+
+function readRecord(): DailyRecord | null {
+	return JSON.parse(localStorage.getItem(KEY) ?? "null") as DailyRecord | null;
+}
+
+function currentHeading(): HTMLElement {
+	return screen.getByRole("heading", { level: 2 });
+}
+
+/** 點選目前這一題的第 index 個選項；選項容器緊接在題幹之後。 */
+function pickOption(index: number): void {
+	const options = currentHeading().nextElementSibling;
+	if (!(options instanceof HTMLElement)) throw new Error("找不到選項容器");
+	fireEvent.click(within(options).getAllByRole("button")[index]);
+}
+
+/** 由第 from 題（0 起算）依序作答，每題都確認題幹；最後一題停在揭曉畫面，不按「看結果」。 */
+function answer(choices: readonly number[], from = 0): void {
+	choices.forEach((choice, offset) => {
+		const index = from + offset;
+		expect(currentHeading().textContent).toBe(QUESTIONS[index].text);
+		pickOption(choice);
+		if (index < QUESTIONS.length - 1) fireEvent.click(screen.getByRole("button", { name: zh.nextQuestion }));
+	});
+}
+
+function seeResults(): void {
+	fireEvent.click(screen.getByRole("button", { name: zh.seeResults }));
+}
+
+/** 結果頁分數區的可及名稱，例如「答對 4 題，共 5 題」。 */
+function expectScore(correct: number): void {
+	const name = zh.result.scoreSummary.replace("{correct}", String(correct)).replace("{total}", "5");
+	const score = screen.getByRole("group", { name });
+	expect(score.textContent).toContain(`${correct} / 5`);
+}
+
+describe("每日挑戰", () => {
+	beforeEach(() => {
+		localStorage.clear();
+		// 只固定 Date，其餘計時器照常執行
+		vi.useFakeTimers({ toFake: ["Date"] });
+		setTime("2027-01-05T10:00:00+08:00");
+	});
+
+	afterEach(() => {
+		vi.useRealTimers();
+		vi.restoreAllMocks();
+		localStorage.clear();
+	});
+
+	it("選完第 5 題即保存當天結果，結果頁不提供重新作答", () => {
+		render(<DailyChallenge questionBank={QUESTION_BANK} />);
+
+		answer(ONE_WRONG_CHOICES.slice(0, 4));
+		expect(readRecord()).toBeNull();
+		answer(ONE_WRONG_CHOICES.slice(4), 4);
+
+		// 還沒按「看結果」就已保存，且畫面留在最後一題的解說
+		expect(readRecord()).toEqual({ last: { number: 16, choices: ONE_WRONG_CHOICES }, streak: 1, bestStreak: 1 });
+		expect(currentHeading().textContent).toBe(QUESTIONS[4].text);
+
+		seeResults();
+
+		expectScore(4);
+		const items = screen.getAllByRole("listitem");
+		expect(items).toHaveLength(1);
+		expect(items[0].textContent).toContain(QUESTIONS[2].text);
+		expect(screen.queryByRole("button", { name: zh.result.retry })).toBeNull();
+		expect(screen.queryByRole("button", { name: zh.result.retryWrong })).toBeNull();
+		expect(screen.getByRole("link", { name: zh.daily.practice }).getAttribute("href")).toBe("/quiz");
+		expect(screen.getByRole("link", { name: zh.result.openScoreboard })).toBeTruthy();
+		expect(screen.getByRole("link", { name: zh.result.backToGuide })).toBeTruthy();
+	});
+
+	it("當天已完成時直接顯示成績與錯題回顧，不再出題", () => {
+		writeRecord({ last: { number: 16, choices: ONE_WRONG_CHOICES }, streak: 3, bestStreak: 7 });
+		render(<DailyChallenge questionBank={QUESTION_BANK} />);
+
+		expectScore(4);
+		const items = screen.getAllByRole("listitem");
+		expect(items).toHaveLength(1);
+		const wrong = QUESTIONS[2];
+		const options = getDisplayOptions(wrong, [zh.trueOption, zh.falseOption]);
+		expect(items[0].textContent).toContain(wrong.text);
+		expect(items[0].textContent).toContain(`${zh.result.yourAnswerLabel}${options[WRONG_CHOICE]}`);
+		expect(items[0].textContent).toContain(`${zh.result.correctAnswerLabel}${options[wrong.shuffledCorrectIndex]}`);
+		expect(screen.getByText("連續 3 天，最佳 7 天")).toBeTruthy();
+
+		// 沒有進度條與選項，按鈕只剩分享
+		expect(screen.queryByRole("progressbar")).toBeNull();
+		expect(screen.getAllByRole("button").map((button) => button.textContent)).toEqual([zh.daily.share]);
+	});
+
+	it("作答中跨過午夜仍記為開始時的那一天", () => {
+		setTime("2027-01-05T23:59:00+08:00");
+		render(<DailyChallenge questionBank={QUESTION_BANK} />);
+		answer(CORRECT_CHOICES.slice(0, 4));
+
+		setTime("2027-01-06T00:01:00+08:00");
+		answer(CORRECT_CHOICES.slice(4), 4);
+
+		expect(readRecord()?.last).toEqual({ number: 16, choices: CORRECT_CHOICES });
+	});
+
+	it("另一個分頁已完成較新的挑戰時不覆蓋紀錄", () => {
+		render(<DailyChallenge questionBank={QUESTION_BANK} />);
+		answer(CORRECT_CHOICES.slice(0, 4));
+
+		setTime("2027-01-06T10:00:00+08:00");
+		const newer: DailyRecord = { last: { number: 17, choices: [0, 0, 0, 0, 0] }, streak: 5, bestStreak: 5 };
+		writeRecord(newer);
+		answer(CORRECT_CHOICES.slice(4), 4);
+		expect(readRecord()).toEqual(newer);
+
+		seeResults();
+		expectScore(5);
+		expect(screen.getByText("連續 5 天，最佳 5 天")).toBeTruthy();
+		expect(screen.getByText((content) => content.includes("■■■■■")).textContent).toContain("#16");
+	});
+
+	it("無法保存時仍可完成作答並看到成績", () => {
+		const getItem = vi.spyOn(localStorage, "getItem").mockImplementation(() => {
+			throw new Error("storage disabled");
+		});
+		const setItem = vi.spyOn(localStorage, "setItem").mockImplementation(() => {
+			throw new Error("storage disabled");
+		});
+		render(<DailyChallenge questionBank={QUESTION_BANK} />);
+
+		answer(CORRECT_CHOICES);
+		seeResults();
+
+		expect(getItem).toHaveBeenCalled();
+		expect(setItem).toHaveBeenCalledOnce();
+		expectScore(5);
+		expect(screen.getByRole("button", { name: zh.daily.share })).toBeTruthy();
+	});
+
+	it("開始前顯示挑戰編號與目前連續天數", () => {
+		const cases = [
+			{ lastNumber: 15, streakText: "連續 3 天" },
+			{ lastNumber: 13, streakText: null },
+		];
+		for (const { lastNumber, streakText } of cases) {
+			writeRecord({ last: { number: lastNumber, choices: [0, 0, 0, 0, 0] }, streak: 3, bestStreak: 3 });
+			const { unmount } = render(<DailyChallenge questionBank={QUESTION_BANK} />);
+
+			expect(screen.getByText("每日挑戰 #16")).toBeTruthy();
+			expect(screen.getByText("第 1 題，共 5 題")).toBeTruthy();
+			expect(currentHeading().textContent).toBe(QUESTIONS[0].text);
+			expect(screen.queryByText(/^連續/)?.textContent ?? null).toBe(streakText);
+			unmount();
+		}
+	});
+});
