@@ -113,6 +113,7 @@ matchmaker 的儲存依登入態分流（引擎的分配、評分等純邏輯仍
   - quiz：`useQuiz`；player-roster：`useRosterStore`；round-lifecycle：`useRoundStore`、`useRoundTimer`
   - scoreboard：`useScoreboardStore`、`useFullscreen`、`useOrientation`、`useFocusMode`
   - tour-experience：`useEnterAnimationProgress`、`useReducedMotion`
+    - `/tour` 的版面有兩組特例：`max-[375px]:`（窄螢幕直向）與 `short:`（手機橫放，定義在 `globals.css`）。窄螢幕的標題另以左右內距避開左側進度條。調整 stage 內容時兩組都要能放下，由 `tests/e2e/helpers/tour-narrow-layout.ts` 驗收；場景動畫的座標與時間軸寫在 `*Scene.ts` 純函式並附單元測試
   - scoreboard-recording：`useRecordingSession`（訂閱錄影 store、錄影中依比分變化記錄字幕、切到背景停止、螢幕常亮、卸載時以微任務確認真的卸載才停止，避開 Strict Mode 雙掛載）、`useLeaveConfirm`（document 捕獲階段攔截站內連結，判定交給 `lib/scoreboard/recording/navigation-guard.ts`）、`useDraggablePosition`（Pointer Events 拖曳，邊界交給 `drag-bounds.ts`）
   - auth：`useSession`（回傳含 `hydrated`：伺服器快照為 false、hydration 後為 true，供 `resolveStorageMode` 判斷）
   - matchmaker 歷史雲端讀取：`useRemoteHistory`（歸 match-history 清單；唯讀，收 `enabled`、`userId`、`range`、`onUnauthorized`，依 `rangeBounds` 算界線並帶 `expectedUserId` 請求，換帳號即換世代、以擁有者標記擋前一帳號的資料；回傳 `items`、`total`、`droppedCount`、`syncStatus`）。使用端為 `RemoteHistoryView`、`RemoteStatsContent`；`HistoryModeSwitch` 與統計頁入口負責本機與雲端擇一
