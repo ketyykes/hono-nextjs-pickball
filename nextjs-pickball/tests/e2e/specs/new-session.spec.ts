@@ -3,6 +3,7 @@ import type { Page } from "@playwright/test";
 
 import { ROSTER_STORAGE_KEY, ROUND_STORAGE_KEY } from "@/lib/matchmaker/storage-keys";
 import zhTW from "@/messages/zh-TW.json";
+import { isBrowserNoise } from "../helpers/browser-noise";
 
 // 開新球聚與恢復出場的休息次數基準。種資料沿用 match-stage.spec.ts 的做法：以 addInitScript
 // 在頁面 script 執行前寫入 localStorage（init script 每次導覽都會重跑，所以每個 test 只導覽一次）。
@@ -19,6 +20,7 @@ const KNOWN_DEV_ONLY_NOISE = /ChunkLoadError.*(hmr-client|global-error)/;
 function trackConsoleIssues(page: Page): string[] {
 	const issues: string[] = [];
 	page.on("console", (msg) => {
+		if (isBrowserNoise(msg.text())) return;
 		if (msg.type() === "error" || msg.type() === "warning") {
 			issues.push(`[console.${msg.type()}] ${msg.text()}`);
 		}

@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
+import { isBrowserNoise } from "../helpers/browser-noise";
 
 // /matchmaker 對戰頁的回合計時器 E2E 驗收（spec match-stage
 // 「計時器顯示與時間到提示」的兩個 Scenario）。
@@ -53,6 +54,7 @@ const FAKE_CLOCK_START = "2026-03-01T09:00:00.000Z";
 function trackConsoleIssues(page: Page): string[] {
 	const issues: string[] = [];
 	page.on("console", (msg) => {
+		if (isBrowserNoise(msg.text())) return;
 		if (msg.type() === "error" || msg.type() === "warning") {
 			issues.push(`[console.${msg.type()}] ${msg.text()}`);
 		}

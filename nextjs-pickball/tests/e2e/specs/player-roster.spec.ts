@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { isBrowserNoise } from "../helpers/browser-noise";
 
 // /matchmaker/players 參賽者名單頁的 E2E 驗收
 // 驗收範圍：空白初始狀態、reload 持久化、
@@ -38,6 +39,7 @@ const KNOWN_DEV_ONLY_NOISE = /ChunkLoadError.*(hmr-client|global-error)/;
 function trackConsoleIssues(page: Page): string[] {
 	const issues: string[] = [];
 	page.on("console", (msg) => {
+		if (isBrowserNoise(msg.text())) return;
 		if (msg.type() === "error" || msg.type() === "warning") {
 			issues.push(`[console.${msg.type()}] ${msg.text()}`);
 		}

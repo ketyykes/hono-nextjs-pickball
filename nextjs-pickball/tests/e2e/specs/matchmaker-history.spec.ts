@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import type { Page } from "@playwright/test";
+import { isBrowserNoise } from "../helpers/browser-noise";
 
 // /matchmaker/history 歷史頁的 E2E 驗收。
 // 涵蓋：直接開啟路由、預設區間、
@@ -28,6 +29,7 @@ const KNOWN_DEV_ONLY_NOISE = /ChunkLoadError.*(hmr-client|global-error)/;
 function trackConsoleIssues(page: Page): string[] {
 	const issues: string[] = [];
 	page.on("console", (msg) => {
+		if (isBrowserNoise(msg.text())) return;
 		if (msg.type() === "error" || msg.type() === "warning") {
 			issues.push(`[console.${msg.type()}] ${msg.text()}`);
 		}

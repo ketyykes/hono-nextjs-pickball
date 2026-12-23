@@ -3,6 +3,7 @@
 import { Buffer } from "node:buffer";
 import { test, expect } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
+import { isBrowserNoise } from "../helpers/browser-noise";
 
 // 對戰頁（/matchmaker）匯出 JPG／列印 PDF 兩個入口的 E2E 驗收。
 // 涵蓋：入口可見性、
@@ -163,6 +164,7 @@ async function readCornerPixels(
 function trackConsoleIssues(page: Page): string[] {
 	const issues: string[] = [];
 	page.on("console", (msg) => {
+		if (isBrowserNoise(msg.text())) return;
 		if (msg.type() === "error" || msg.type() === "warning") {
 			issues.push(`[console.${msg.type()}] ${msg.text()}`);
 		}
@@ -570,7 +572,11 @@ test.describe("/matchmaker 匯出功能", () => {
 		// （debug 實測：firefox 卡在最後一顆「送出比分」按鈕原地不動）。清空 focus 讓起點
 		// 回到中性狀態（document.activeElement 為 body），與「使用者剛載入頁面、尚未點擊
 		// 任何東西就開始按 Tab」的情境等價，三種桌面瀏覽器行為才會一致。
-		await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+		// Firefox 162 起光是 blur 不夠：它仍從剛才那顆按鈕的位置接著走，要再把選取範圍移到文件開頭。
+		await page.evaluate(() => {
+			(document.activeElement as HTMLElement | null)?.blur();
+			window.getSelection()?.collapse(document.body, 0);
+		});
 
 		const exportJpgButton = page.getByRole("button", { name: "匯出 JPG" });
 		const printPdfButton = page.getByRole("button", { name: "列印 PDF" });

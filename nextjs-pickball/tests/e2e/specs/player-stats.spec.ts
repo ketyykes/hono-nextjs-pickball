@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import type { Page } from "@playwright/test";
+import { isBrowserNoise } from "../helpers/browser-noise";
 
 // /matchmaker/stats 球員統計與排行榜頁的 E2E 驗收。
 // 涵蓋五條 e2e 錨點：空狀態、直接開啟路由載入表格、切換區間後只反映該區間、
@@ -43,6 +44,7 @@ const KNOWN_DEV_ONLY_NOISE = /ChunkLoadError.*(hmr-client|global-error)/;
 function trackConsoleIssues(page: Page): string[] {
 	const issues: string[] = [];
 	page.on("console", (msg) => {
+		if (isBrowserNoise(msg.text())) return;
 		if (msg.type() === "error" || msg.type() === "warning") {
 			issues.push(`[console.${msg.type()}] ${msg.text()}`);
 		}
