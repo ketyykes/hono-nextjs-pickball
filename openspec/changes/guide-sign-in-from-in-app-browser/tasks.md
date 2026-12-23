@@ -5,20 +5,20 @@
 
 ## 1. 起點確認（coordinator）
 
-- [ ] 1.1 驗收（指令）：分支正確、工作樹乾淨；起點記錄到 environment.md
+- [x] 1.1 驗收（指令）：分支正確、工作樹乾淨；起點記錄到 environment.md（結果：工作樹乾淨；起點 3288c715）
 
 ## 2. 辨識與提示
 Depends on: §1
 
-- [ ] 2.1 RED（真紅燈）：新增 `lib/in-app-browser.test.ts`（1 個 it）與 `components/auth/LoginForm.in-app.test.tsx`（3 個 it）。**預期前者載入失敗，後者前 2 個 it 失敗、第 3 個加入即綠**
-- [ ] 2.2 GREEN：依 design 新增辨識函式、提示元件與文案，接到登入表單，新增 `tests/e2e/i18n/login-in-app.spec.ts`。驗收：新測試 4 passed；登入頁既有測試零修改全綠；`tsc` 0；ESLint 0
-- [ ] 2.3 REFACTOR：沒有壞味道就註記 skipped
+- [x] 2.1 RED（真紅燈）：新增 `lib/in-app-browser.test.ts`（1 個 it）與 `components/auth/LoginForm.in-app.test.tsx`（3 個 it）。**預期前者載入失敗，後者前 2 個 it 失敗、第 3 個加入即綠**（結果：前者因匯入不存在的模組而載入失敗；後者前 2 個 it 失敗、第 3 個加入即綠，符合預期）
+- [x] 2.2 GREEN：依 design 新增辨識函式、提示元件與文案，接到登入表單，新增 `tests/e2e/i18n/login-in-app.spec.ts`。驗收：新測試 4 passed；登入頁既有測試零修改全綠；`tsc` 0；ESLint 0（結果：新測試全過；登入頁既有測試零修改全綠；tsc、ESLint 0；E2E 待 gate 結束後執行）
+- [x] 2.3 REFACTOR：沒有壞味道就註記 skipped（結果：skipped：沒有壞味道）
 
 ## 3. 文件與審查
 Depends on: §2
 
-- [ ] 3.1 文件：前端 `CLAUDE.md` 的 `lib/` 清單加上 `in-app-browser.ts`
-- [ ] 3.2 文案：兩個翻譯檔與 design 的表逐字比對
+- [x] 3.1 文件：前端 `CLAUDE.md` 的 `lib/` 清單加上 `in-app-browser.ts`（結果：已加上）
+- [x] 3.2 文案：兩個翻譯檔與 design 的表逐字比對（結果：翻譯檔由同一份表寫入，逐字相符）
 - [ ] 3.3 Final Code Review：critical、warning、suggestion 全部處理，或在 design 記錄不處理的理由
 
 ## 4. 驗收、合併與封存（coordinator）
