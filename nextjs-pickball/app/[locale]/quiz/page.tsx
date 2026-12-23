@@ -9,6 +9,7 @@ import { pickMessages } from "@/i18n/pick-messages";
 import { pageMetadata } from "@/i18n/page-metadata";
 import { canonicalFor } from "@/i18n/seo";
 import { getQuestionBank } from "@/data/quiz/question-bank";
+import { Link } from "@/i18n/navigation";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: Locale }> }): Promise<Metadata> {
 	const { locale } = await params;
@@ -34,6 +35,13 @@ export default async function QuizPage({ params }: QuizPageProps) {
 					<p className="mt-2 text-muted-foreground">
 						{t("intro")}
 					</p>
+					<Link
+						href="/quiz/daily"
+						transitionTypes={["nav-forward"]}
+						className="mt-4 inline-block text-sm font-medium underline underline-offset-4"
+					>
+						{t("daily.entryLink")}
+					</Link>
 				</div>
 				<NextIntlClientProvider messages={pickMessages(messages, CLIENT_NAMESPACES.quiz)}>
 					<QuizClient questionBank={getQuestionBank(locale)} />

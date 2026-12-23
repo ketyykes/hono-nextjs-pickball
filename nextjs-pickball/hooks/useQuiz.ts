@@ -3,46 +3,19 @@
 import { useState } from "react";
 // 題庫只能以型別匯入：題庫由呼叫端（server 端頁面依語系選定）傳入，
 // 否則所有語系的題庫都會被打進 client bundle。
-import type { Question, ShuffledQuestion, MultipleChoiceQuestion } from "@/data/quiz/questions";
+import type { Question, ShuffledQuestion } from "@/data/quiz/questions";
+import { shuffleArray, shuffleOptions, toShuffledQuestion } from "@/lib/quiz/shuffle";
 
 const QUIZ_SIZE = 10;
 
-function shuffleArray<T>(arr: T[]): T[] {
-	const result = [...arr];
-	for (let i = result.length - 1; i > 0; i--) {
-		const j = Math.floor(Math.random() * (i + 1));
-		[result[i], result[j]] = [result[j], result[i]];
-	}
-	return result;
-}
+/** 由題庫產生一輪的題組；題數以回傳的題組為準。 */
+export type CreateQuestions = (bank: readonly Question[]) => ShuffledQuestion[];
 
-/**
- * 洗牌單選題的選項並回傳洗牌後正解的索引。
- * 初次抽題與「只重考錯題」共用：重考時使用者已看過綠色正解，不重洗就只是在背位置。
- */
-function shuffleOptions(options: readonly string[], correctIndex: number) {
-	const indices = shuffleArray([...options.keys()]);
-	return {
-		options: indices.map((i) => options[i]),
-		shuffledCorrectIndex: indices.indexOf(correctIndex),
-	};
-}
-
-/**
- * 從傳入的題庫抽 QUIZ_SIZE 題並洗牌：
- * - multiple-choice：選項 Fisher-Yates 洗牌，shuffledCorrectIndex 同步更新。
- * - true-false：選項固定為「正確在前、錯誤在後」（文字由 QuestionCard 依語系帶入），shuffledCorrectIndex = correct ? 0 : 1。
- */
+/** 從傳入的題庫抽 QUIZ_SIZE 題並洗牌選項。 */
 function buildShuffledQuestions(bank: readonly Question[]): ShuffledQuestion[] {
-	const picked = shuffleArray([...bank]).slice(0, QUIZ_SIZE);
-	return picked.map((q) => {
-		if (q.type === "true-false") {
-			return { ...q, shuffledCorrectIndex: q.correct ? 0 : 1 };
-		}
-		const mc = q as MultipleChoiceQuestion;
-		const { correctIndex, ...rest } = mc;
-		return { ...rest, ...shuffleOptions(mc.options, correctIndex) };
-	});
+	return shuffleArray(bank)
+		.slice(0, QUIZ_SIZE)
+		.map((question) => toShuffledQuestion(question));
 }
 
 type QuizPhase = "answering" | "revealed" | "finished";
@@ -63,20 +36,33 @@ interface QuizState {
 }
 
 // 錯題由 questions、answers、choices 衍生，不另存一份，避免狀態不同步。
-function collectWrongAnswers(s: QuizState): WrongAnswer[] {
-	return s.answers.flatMap((isCorrect, i) =>
-		isCorrect ? [] : [{ question: s.questions[i], selectedOption: s.choices[i] }],
+export function collectWrongAnswers({
+	questions,
+	answers,
+	choices,
+}: {
+	questions: readonly ShuffledQuestion[];
+	answers: readonly boolean[];
+	choices: readonly number[];
+}): WrongAnswer[] {
+	return answers.flatMap((isCorrect, i) =>
+		isCorrect ? [] : [{ question: questions[i], selectedOption: choices[i] }],
 	);
 }
 
-function createInitialState(bank: readonly Question[]): QuizState {
+function createInitialState(
+	bank: readonly Question[],
+	createQuestions: CreateQuestions,
+	initialChoices: readonly number[],
+): QuizState {
+	const questions = createQuestions(bank);
 	return {
-		questions: buildShuffledQuestions(bank),
-		currentIndex: 0,
+		questions,
+		currentIndex: initialChoices.length,
 		phase: "answering",
 		selectedOption: null,
-		answers: [],
-		choices: [],
+		answers: initialChoices.map((choice, index) => choice === questions[index].shuffledCorrectIndex),
+		choices: [...initialChoices],
 	};
 }
 
@@ -86,6 +72,8 @@ export interface UseQuizReturn {
 	phase: QuizPhase;
 	selectedOption: number | null;
 	answers: boolean[];
+	/** 每題所選的選項索引，與 answers 平行。 */
+	choices: number[];
 	/** 本輪已作答且答錯的題目，依作答順序。 */
 	wrongAnswers: WrongAnswer[];
 	selectOption: (index: number) => void;
@@ -95,9 +83,14 @@ export interface UseQuizReturn {
 	restart: () => void;
 }
 
+// initialChoices 為接續作答時已選的索引，題數必須少於題組；重新開始時不沿用。
 // bank 視為掛載期間不變：換語系會重新掛載整棵測驗樹，所以不另寫「bank 改變時重抽」。
-export function useQuiz(bank: readonly Question[]): UseQuizReturn {
-	const [state, setState] = useState<QuizState>(() => createInitialState(bank));
+export function useQuiz(
+	bank: readonly Question[],
+	createQuestions: CreateQuestions = buildShuffledQuestions,
+	initialChoices: readonly number[] = [],
+): UseQuizReturn {
+	const [state, setState] = useState<QuizState>(() => createInitialState(bank, createQuestions, initialChoices));
 
 	function selectOption(index: number) {
 		// guard 必須讀 updater 內最新的 s.phase，避免同一 render 的 closure 連呼時漏擋。
@@ -151,7 +144,7 @@ export function useQuiz(bank: readonly Question[]): UseQuizReturn {
 	}
 
 	function restart() {
-		setState(() => createInitialState(bank));
+		setState(() => createInitialState(bank, createQuestions, []));
 	}
 
 	return {
@@ -160,6 +153,7 @@ export function useQuiz(bank: readonly Question[]): UseQuizReturn {
 		phase: state.phase,
 		selectedOption: state.selectedOption,
 		answers: state.answers,
+		choices: state.choices,
 		wrongAnswers: collectWrongAnswers(state),
 		selectOption,
 		nextQuestion,

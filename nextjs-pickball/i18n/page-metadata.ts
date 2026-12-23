@@ -8,6 +8,7 @@ type PageNamespace =
 	| "scoreboard"
 	| "tour"
 	| "quiz"
+	| "quiz.daily"
 	| "health"
 	| "notFound"
 	| "matchStage"

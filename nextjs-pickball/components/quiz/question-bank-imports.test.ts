@@ -7,7 +7,7 @@ const ROOT = process.cwd();
 const QUIZ_COMPONENTS_DIR = join(ROOT, "components/quiz");
 const BANK_DIR = "data/quiz";
 
-// 受檢檔：hook、client wrapper，以及 components/quiz/ 下所有非測試檔。
+// 受檢檔：hook、兩個 client wrapper，以及 components/quiz/ 與 lib/quiz/ 下所有非測試檔。
 // 以目錄走訪取得，日後新增元件自動納入。
 function collectComponentFiles(dir: string): string[] {
 	const files: string[] = [];
@@ -26,6 +26,8 @@ function inspectedFiles(): string[] {
 	return [
 		join(ROOT, "hooks/useQuiz.ts"),
 		join(ROOT, "app/[locale]/quiz/QuizClient.tsx"),
+		join(ROOT, "app/[locale]/quiz/daily/DailyQuizClient.tsx"),
+		...collectComponentFiles(join(ROOT, "lib/quiz")),
 		...collectComponentFiles(QUIZ_COMPONENTS_DIR),
 	];
 }
@@ -94,6 +96,12 @@ describe("client 端測驗模組的題庫匯入", () => {
 	it("client 端的測驗模組只以型別匯入題庫模組", () => {
 		const files = inspectedFiles();
 		expect(files.length).toBeGreaterThan(0);
+		expect(files).toEqual(
+			expect.arrayContaining([
+				join(ROOT, "lib/quiz/daily/challenge.ts"),
+				join(ROOT, "app/[locale]/quiz/daily/DailyQuizClient.tsx"),
+			]),
+		);
 		const violations = findBankValueImports(files);
 		expect(violations, `違規敘述：\n${violations.join("\n")}`).toEqual([]);
 	});

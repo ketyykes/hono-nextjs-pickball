@@ -389,6 +389,23 @@
       "correctAnswerLabel": "Correct answer: ",
       "reviewRuleLink": "Read in the guide<srOnly> (opens in a new tab)</srOnly>",
       "retryWrong": "Retry missed questions"
+    },
+    "daily": {
+      "metaTitle": "Daily Rules Challenge | Pickleball Guide",
+      "metaDescription": "Five pickleball rules questions a day, the same for everyone. Share your result with your friends.",
+      "heading": "Daily Rules Challenge",
+      "intro": "Five questions a day, the same for everyone. New questions every midnight, Taipei time.",
+      "recordNote": "Your record is saved only in this browser. Clearing browser data or switching devices starts it over.",
+      "entryLink": "Daily Rules Challenge: 5 questions a day, the same for everyone",
+      "number": "Daily Challenge #{challenge}",
+      "streak": "{count}-day streak",
+      "streakSummary": "Current streak: {current, plural, one {# day} other {# days}} · Best: {best, plural, one {# day} other {# days}}",
+      "shareText": "Pickleball Daily Challenge #{challenge} {correct}/{total} · {streak}-day streak\n{grid}",
+      "share": "Share result",
+      "shareCopied": "Copied. Paste it into your group chat.",
+      "shareFailed": "Couldn't copy automatically. Select the text above and copy it.",
+      "practice": "Practice 10 random questions",
+      "comeBack": "You've finished #{challenge}. New questions arrive every midnight, Taipei time. Reload the page after that to play."
     }
   },
   "navbar": {

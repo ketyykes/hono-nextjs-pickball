@@ -8,6 +8,7 @@ export const PUBLIC_PATHS = [
 	"/tour",
 	"/scoreboard",
 	"/quiz",
+	"/quiz/daily",
 	"/matchmaker",
 	"/matchmaker/players",
 	"/matchmaker/history",

@@ -12,6 +12,8 @@ const EXPECTED_URLS = [
 	"https://nextjs-pickball.wedsatcoming.workers.dev/en/scoreboard",
 	"https://nextjs-pickball.wedsatcoming.workers.dev/quiz",
 	"https://nextjs-pickball.wedsatcoming.workers.dev/en/quiz",
+	"https://nextjs-pickball.wedsatcoming.workers.dev/quiz/daily",
+	"https://nextjs-pickball.wedsatcoming.workers.dev/en/quiz/daily",
 	"https://nextjs-pickball.wedsatcoming.workers.dev/matchmaker",
 	"https://nextjs-pickball.wedsatcoming.workers.dev/en/matchmaker",
 	"https://nextjs-pickball.wedsatcoming.workers.dev/matchmaker/players",
@@ -30,7 +32,7 @@ describe("網站地圖", () => {
 		const urls = entries.map((entry) => entry.url);
 
 		expect([...urls].sort()).toEqual([...EXPECTED_URLS].sort());
-		expect(new Set(urls).size).toBe(18);
+		expect(new Set(urls).size).toBe(20);
 		for (const entry of entries) {
 			expect(Object.keys(entry), entry.url).toEqual(["url"]);
 		}
