@@ -17,7 +17,8 @@ Depends on: §1
 ## 3. 審查（coordinator）
 Depends on: §2
 
-- [ ] 3.1 Final Code Review：critical、warning、suggestion 全部處理，或在 design 記錄不處理的理由
+- [x] 2.3 審查後修改：改用 auto margin，重跑 2.2 的驗收（結果：i18n、chromium、firefox、webkit 的 tour 測試 36 passed；單元 84 passed；tsc、ESLint 0）
+- [x] 3.1 Final Code Review：critical、warning、suggestion 全部處理，或在 design 記錄不處理的理由（結果：0 critical、2 warning、4 suggestion，全部處理，見 design「審查處置」）
 
 ## 4. 驗收、合併與封存（coordinator）
 Depends on: §3

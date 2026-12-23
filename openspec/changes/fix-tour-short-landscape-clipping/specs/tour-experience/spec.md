@@ -2,7 +2,7 @@
 
 ### Requirement: 互動體驗在手機橫放時不裁切
 
-視窗高度不超過 480px 且寬度至少 480px 時，`/tour` 與 `/en/tour` 的六個 stage SHALL 改用矮視窗版面：縮小標題、圖與間距，需要時圖文左右並排。每個 stage 的標題 SHALL 完整在導覽列以下，文字與圖 SHALL 完整在 stage 可視範圍內，且 SHALL NOT 與「跳過」按鈕重疊；最後一個 stage 的按鈕 SHALL 完整可見。以上完整性在寬 640px、高 290px 以上的視窗 SHALL 成立；更小的橫放視窗不保證。內容比可用高度高時 SHALL 從 stage 上方開始排、只往下延伸，SHALL NOT 往上溢出。停靠捲動、內容與順序不變。這些樣式 SHALL 集中以 `nextjs-pickball/app/globals.css` 自訂的 `short` 變體表達，SHALL NOT 影響其他視窗大小。
+視窗高度不超過 480px 且寬度至少 480px 時，`/tour` 與 `/en/tour` 的六個 stage SHALL 改用矮視窗版面：縮小標題、圖與間距，需要時圖文左右並排。每個 stage 的標題 SHALL 完整在導覽列以下，文字與圖 SHALL 完整在 stage 可視範圍內，且 SHALL NOT 與「跳過」按鈕重疊；最後一個 stage 的按鈕 SHALL 完整可見。以上完整性在寬 640px、高 290px 以上的視窗 SHALL 成立；更小的橫放視窗不保證。球場大小、兩跳規則與廚房三個 stage 的內容比可用高度高時，SHALL 從 stage 上方開始排、只往下延伸，這是 stage 垂直置中的例外。停靠捲動、內容與順序不變。這些樣式 SHALL 集中以 `nextjs-pickball/app/globals.css` 自訂的 `short` 變體表達，SHALL NOT 影響其他視窗大小。
 
 #### Scenario: 矮視窗樣式的生效範圍
 
