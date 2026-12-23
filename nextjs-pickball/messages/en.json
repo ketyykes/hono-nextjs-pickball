@@ -417,6 +417,131 @@
       "takeQuiz": "Find my type"
     }
   },
+  "typeQuiz": {
+    "metaTitle": "What's Your Pickleball Type? | Pickleball Guide",
+    "metaDescription": "Eight on-court situations, six kitchen-inspired types. Are you a Slow Cooker or a Blowtorch? Just for fun, no sign-in needed.",
+    "heading": "What's Your Pickleball Type?",
+    "intro": "Every court has a Kitchen (Non-Volley Zone), and every player has a role in it. Picture eight situations and pick what you'd really do. There are no right answers.",
+    "disclaimer": "Just for fun. This isn't a skill rating, and there's no research behind it.",
+    "styleHeading": "You on the court",
+    "strengthHeading": "Signature dish",
+    "improveHeading": "Needs a pinch of salt",
+    "partnerHeading": "Pairs well with",
+    "guideKitchen": "Review the Kitchen rules",
+    "guideShots": "Review the shot terms",
+    "guideHabits": "See the dos and don'ts",
+    "shareText": "On the pickleball court, I'm {name}. {tagline}\nWhat's your type?",
+    "q1": {
+      "prompt": "It's warm-up time. What are you actually doing?",
+      "a": "Ripping drives from the baseline to see how far they go",
+      "b": "Dinking at the Kitchen line until someone asks if we can start",
+      "c": "Rallying politely while noting everyone's weaker side"
+    },
+    "q2": {
+      "prompt": "Your team served, the return came back deep, and both opponents are at the Kitchen line. What's your third shot?",
+      "a": "A soft drop with some backspin, so it moves into the Kitchen and won't leave",
+      "b": "A lob over their heads, then \"Go, go, go!\" to my partner",
+      "c": "A steady drive over the net. No drama, no mistakes"
+    },
+    "q3": {
+      "prompt": "You've called the score and it's your serve. What's going through your head?",
+      "a": "Just get it in. I only get one, so no rush",
+      "b": "New spin this time. I want to see their faces",
+      "c": "Deep, fast, and straight at the weaker side"
+    },
+    "q4": {
+      "prompt": "Fifteen dinks into the rally, nobody dares to blink. What do you do?",
+      "a": "Lob one sky-high. Everyone's neck could use a stretch",
+      "b": "Change direction and dink to the corner nobody's watching",
+      "c": "Keep dinking. I've got all night"
+    },
+    "q5": {
+      "prompt": "They pop one up, and it's floating right in front of you. What do you do?",
+      "a": "Smash it. That ball has my name on it",
+      "b": "Wait a beat, find the gap, and place it there gently",
+      "c": "Wind up for a smash, then drop it softly into the Kitchen"
+    },
+    "q6": {
+      "prompt": "A lob sails over your head. What do you do?",
+      "a": "Chase it down, send one back just as high, and stroll into position",
+      "b": "Yell \"Switch!\" so loudly that the next court switches too",
+      "c": "Scoop it back while facing the fence. Don't ask how it cleared the net"
+    },
+    "q7": {
+      "prompt": "The ball is heading right between you and your partner. What do you do?",
+      "a": "Shout \"Mine!\" about a second after I've hit it",
+      "b": "Let my partner take it and cover the space behind",
+      "c": "Lob it deep so we both have time to reset"
+    },
+    "q8": {
+      "prompt": "It's 10-10, and every point counts. What do you do?",
+      "a": "Whisper to my partner: \"They're crowding the net. Go over them.\"",
+      "b": "Bring out the shot I've practiced for months and never once landed",
+      "c": "Play it like the first point. The ball doesn't know the score"
+    }
+  },
+  "playerTypes": {
+    "slowCooker": {
+      "metaTitle": "The Slow Cooker: What's Your Pickleball Type? | Pickleball Guide",
+      "metaDescription": "No rush. I can let this point simmer for ten more dinks. Answer 8 questions to find your own type.",
+      "name": "The Slow Cooker",
+      "tagline": "No rush. I can let this point simmer for ten more dinks.",
+      "style": "You settle in at the Kitchen (Non-Volley Zone) line and dink, and dink, and dink, like someone watching a pot of soup. Opponents wait for you to miss. Then they miss.",
+      "strength": "Patience and touch. You keep the ball so low and soft that there's nothing to attack.",
+      "improve": "Sooner or later, soup has to be served. When they pop the ball up, turn up the heat and finish the point.",
+      "partner": "You wear them down. The moment a ball floats up, your partner finishes the job."
+    },
+    "blowtorch": {
+      "metaTitle": "The Blowtorch: What's Your Pickleball Type? | Pickleball Guide",
+      "metaDescription": "Dinner is served in three shots or less. Answer 8 questions to find your own type.",
+      "name": "The Blowtorch",
+      "tagline": "Dinner is served in three shots or less.",
+      "style": "If it can be driven, you drive it. If it can be smashed, you already have. When you wind up, the other side quietly takes half a step back.",
+      "strength": "You commit. When a ball pops up, the point is pretty much over.",
+      "improve": "Not every dish needs an open flame. Mix in some dinks, and your big shots get much harder to read.",
+      "partner": "Your partner simmers until someone pops one up. All you have to do is light it."
+    },
+    "pizzaTosser": {
+      "metaTitle": "The Pizza Tosser: What's Your Pickleball Type? | Pickleball Guide",
+      "metaDescription": "There's no problem a good high toss can't fix. Answer 8 questions to find your own type.",
+      "name": "The Pizza Tosser",
+      "tagline": "There's no problem a good high toss can't fix.",
+      "style": "Other people's shots fly at net height. Yours fly at ceiling height. Just as your opponents get settled at the Kitchen (Non-Volley Zone) line, they have to turn and run.",
+      "strength": "You change the pace. One lob breaks up their attack and their formation.",
+      "improve": "A short lob is a free smash for the other side. Think depth first, height second.",
+      "partner": "You send it to the ceiling. If it comes down short, your partner digs out the smash."
+    },
+    "secretSauce": {
+      "metaTitle": "The Secret Sauce: What's Your Pickleball Type? | Pickleball Guide",
+      "metaDescription": "The recipe is a secret. Honestly, even I'm not sure what's in it. Answer 8 questions to find your own type.",
+      "name": "The Secret Sauce",
+      "tagline": "The recipe is a secret. Honestly, even I'm not sure what's in it.",
+      "style": "Topspin, backspin, a huge windup that turns into a soft drop. Your ball saves its best trick for after the bounce, and opponents swing at where it was supposed to be.",
+      "strength": "Variety. Nobody guesses you right twice in a row.",
+      "improve": "Sauce needs something to go on. Build one shot you can count on, then add the flavor.",
+      "partner": "You bring the surprises. Your partner remembers what the plan was."
+    },
+    "dishwasher": {
+      "metaTitle": "The Dishwasher: What's Your Pickleball Type? | Pickleball Guide",
+      "metaDescription": "Send me your worst. It's coming back spotless. Answer 8 questions to find your own type.",
+      "name": "The Dishwasher",
+      "tagline": "Send me your worst. It's coming back spotless.",
+      "style": "Drives, smashes, balls that clip the net: whatever they load in, you send back clean. By the end of the rally, they're counting how many of you there are.",
+      "strength": "Footwork and consistency. You win points by making them hit one more ball, and then one more.",
+      "improve": "You don't have to politely return everything. When you get a chance, attack instead of waiting for a mistake.",
+      "partner": "One lob from your partner buys you just enough time to get back into position."
+    },
+    "headChef": {
+      "metaTitle": "The Head Chef: What's Your Pickleball Type? | Pickleball Guide",
+      "metaDescription": "\"Mine!\" \"Yours!\" \"Order up!\" Answer 8 questions to find your own type.",
+      "name": "The Head Chef",
+      "tagline": "\"Mine!\" \"Yours!\" \"Order up!\"",
+      "style": "You play and call the orders at the same time. Before the ball crosses the net, you know where it should go and where your partner should stand.",
+      "strength": "You read the whole court. You find their weaker side and never leave a gap on yours.",
+      "improve": "A head chef doesn't cook every dish. Give your partner some room, and let them call \"Mine!\" once in a while.",
+      "partner": "You plan the point. Your partner adds the one ingredient nobody saw coming."
+    }
+  },
   "navbar": {
     "brand": "Pickleball Guide",
     "links": {
