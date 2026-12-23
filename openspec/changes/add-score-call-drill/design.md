@@ -697,7 +697,7 @@ export function ScoreCallResult({ correctCount, missedTopics, previousBest, onRe
 					variant="secondary"
 					// 不用 disabled：分享選單開啟期間按鈕會失去焦點。重複點擊由 handleShare 擋下
 					aria-disabled={isSharing}
-					className="h-11 w-full aria-disabled:cursor-default aria-disabled:opacity-50"
+					className="h-11 w-full aria-disabled:cursor-default aria-disabled:text-foreground/50"
 					onClick={() => void handleShare()}
 				>
 					{tQuiz("daily.share")}
@@ -965,7 +965,6 @@ en：
 | `app/sitemap.test.ts` | 期望網址加兩筆，總數 34 改為 36 |
 | `app/[locale]/layout.metadata.test.ts` | `PAGE_GENERATORS` 加 `quiz/score-call` 一筆 |
 | `tests/e2e/i18n/no-cjk.spec.ts` | `ROUTES` 在球友類型結果頁之後加 `/en/quiz/score-call`，等待「Practice 1 of 3, not counted」可見 |
-| `tests/e2e/i18n/page-structure.spec.ts` | 手寫的公開頁網址清單加 `/quiz/score-call` 一筆（`add-error-pages-and-landmarks` 規定新增公開頁時要加） |
 | `app/[locale]/__snapshots__/page.zh-text.test.tsx.snap` | 以 `-u` 更新；差異只能是 `text` 與計分段落所屬的 `blocks` 項目多出入口文字，`ariaLabels`、`emphasis` 不變 |
 
 其他既有測試轉紅時停下回報，不改測試遷就。

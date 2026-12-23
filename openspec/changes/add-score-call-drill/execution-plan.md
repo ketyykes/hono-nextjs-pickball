@@ -11,7 +11,7 @@ subagent-driven
 | A | §2 | 出題、進度、紀錄 | `lib/quiz/score-call/**`、`tests/helpers/seeded-random.ts` |
 | B | §3 | 作答與成績元件、文案 | `components/quiz/ScoreCall{Drill,Result}.tsx` 與其測試、`messages/{zh-TW,en}.json` |
 | C | §4 | 頁面、公開頁登記、兩個入口 | `app/[locale]/quiz/score-call/**`、`app/[locale]/quiz/{page.tsx,score-call-entry.test.tsx}`、`components/guide/ScoringSection.tsx` 與 `ScoringSection.drill-link.test.tsx`、`i18n/{seo,page-metadata}.ts`、`messages/{zh-TW,en}.json`、`app/[locale]/{canonical,layout.metadata}.test.ts`、`app/sitemap.test.ts`、首頁中文快照 |
-| D | §5 | E2E 與文件 | `tests/e2e/specs/score-call.spec.ts`、`tests/e2e/i18n/{score-call,no-cjk,page-structure}.spec.ts`、`CLAUDE.md` |
+| D | §5 | E2E 與文件 | `tests/e2e/specs/score-call.spec.ts`、`tests/e2e/i18n/{score-call,no-cjk}.spec.ts`、`tests/e2e/helpers/score-call.ts`、`CLAUDE.md` |
 
 §1、§6～§7 由 coordinator 執行。
 

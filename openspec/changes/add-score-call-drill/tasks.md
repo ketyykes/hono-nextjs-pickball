@@ -22,37 +22,37 @@
 ## 2. 出題、進度與紀錄（A 組）
 Depends on: §1
 
-- [ ] 2.1 RED（真紅燈）：新增 helper `tests/helpers/seeded-random.ts` 與 `lib/quiz/score-call/question.test.ts`，5 個 it：「每一種題目的正解都符合計分規則」「報分題固定三個選項且恰有一個正解」「相同種子得到相同的題目」「計分題由單打開始逐步變難，最後輪流出發球側與綜合題」「各種題目只出該種局面」。**預期整檔載入失敗**
-- [ ] 2.2 GREEN：依 design D1 新增 `lib/quiz/score-call/question.ts`。驗收：5 passed；共同驗收
-- [ ] 2.3 RED（真紅燈）：新增 `lib/quiz/score-call/session.test.ts`，5 個 it：「前三題為練習題，答錯不計次」「不含練習題時直接從計分題開始」「答錯三題後結束，之前答對的題數保留」「作答後不能改答案，未作答不能前往下一題」「最常錯的類別取次數最多者，次數相同取最近錯的」。**預期整檔載入失敗**
-- [ ] 2.4 GREEN：依 design D2 新增 `lib/quiz/score-call/session.ts`。驗收：5 passed；共同驗收
-- [ ] 2.5 RED（真紅燈）：新增 `lib/quiz/score-call/storage.test.ts`，2 個 it：「寫入後讀回最佳紀錄」「沒有紀錄、內容損壞或儲存不可用時為 0 且不拋錯」。**預期整檔載入失敗**
-- [ ] 2.6 GREEN：依 design D3 新增 `lib/quiz/score-call/storage.ts`。驗收：2 passed；`lib/quiz` 與 `components/quiz/question-bank-imports.test.ts` 全綠；共同驗收
-- [ ] 2.7 REFACTOR：檢查三個模組；沒有壞味道就註記 skipped
+- [x] 2.1 RED（真紅燈）：新增 helper `tests/helpers/seeded-random.ts` 與 `lib/quiz/score-call/question.test.ts`，5 個 it：「每一種題目的正解都符合計分規則」「報分題固定三個選項且恰有一個正解」「相同種子得到相同的題目」「計分題由單打開始逐步變難，最後輪流出發球側與綜合題」「各種題目只出該種局面」。**預期整檔載入失敗**（結果：整檔載入失敗，符合預期）
+- [x] 2.2 GREEN：依 design D1 新增 `lib/quiz/score-call/question.ts`。驗收：5 passed；共同驗收（結果：5 passed）
+- [x] 2.3 RED（真紅燈）：新增 `lib/quiz/score-call/session.test.ts`，5 個 it：「前三題為練習題，答錯不計次」「不含練習題時直接從計分題開始」「答錯三題後結束，之前答對的題數保留」「作答後不能改答案，未作答不能前往下一題」「最常錯的類別取次數最多者，次數相同取最近錯的」。**預期整檔載入失敗**（結果：整檔載入失敗，符合預期）
+- [x] 2.4 GREEN：依 design D2 新增 `lib/quiz/score-call/session.ts`。驗收：5 passed；共同驗收（結果：5 passed）
+- [x] 2.5 RED（真紅燈）：新增 `lib/quiz/score-call/storage.test.ts`，2 個 it：「寫入後讀回最佳紀錄」「沒有紀錄、內容損壞或儲存不可用時為 0 且不拋錯」。**預期整檔載入失敗**（結果：整檔載入失敗，符合預期）
+- [x] 2.6 GREEN：依 design D3 新增 `lib/quiz/score-call/storage.ts`。驗收：2 passed；`lib/quiz` 與 `components/quiz/question-bank-imports.test.ts` 全綠；共同驗收（結果：2 passed；`lib/quiz` 與題庫守門 8 檔 34 passed；tsc 0）
+- [x] 2.7 REFACTOR：檢查三個模組；沒有壞味道就註記 skipped（結果：skipped，無壞味道）
 
 ## 3. 作答與成績元件（B 組）
 Depends on: §2
 
-- [ ] 3.1 RED（真紅燈）：新增 `components/quiz/ScoreCallResult.test.tsx`，4 個 it：「系統分享送出題數與練習頁網址」「不支援時複製並提示，無法複製時提示手動複製」「依最常錯的類別連到發球或計分段落，沒有錯題時不顯示」「英文語系的分享內容為英文且網址帶語系前綴」。**預期整檔載入失敗**
-- [ ] 3.2 GREEN：兩個翻譯檔加入 design 的 41 個 `quiz.scoreCall` key；依 D5 新增 `components/quiz/ScoreCallResult.tsx`。驗收：4 passed；`messages`、`i18n` 目錄全綠；共同驗收
-- [ ] 3.3 RED（真紅燈）：新增 `components/quiz/ScoreCallDrill.test.tsx`，9 個 it：「第一題顯示報分、這一球輸贏、欄位說明與三個選項」「答對與答錯都顯示結果與原因，答錯時標出正解」「數字鍵作答後焦點移到下一題，換題後移到題目」「答錯三題後顯示答對題數、最佳紀錄與最常錯的類別」「再試一次直接出計分題且不再出練習題」「有最佳紀錄時跳過練習題」「刷新紀錄時立即寫入，儲存不可用時仍可練習」「結束這一輪可提前看成績」「英文語系的題目、回饋與成績為英文」。**預期整檔載入失敗**
-- [ ] 3.4 GREEN：依 design D4 新增 `components/quiz/ScoreCallDrill.tsx`。驗收：9 passed；`components/quiz` 目錄既有測試不改即綠；共同驗收
-- [ ] 3.5 REFACTOR：檢查兩個元件；沒有壞味道就註記 skipped
+- [x] 3.1 RED（真紅燈）：新增 `components/quiz/ScoreCallResult.test.tsx`，4 個 it：「系統分享送出題數與練習頁網址」「不支援時複製並提示，無法複製時提示手動複製」「依最常錯的類別連到發球或計分段落，沒有錯題時不顯示」「英文語系的分享內容為英文且網址帶語系前綴」。**預期整檔載入失敗**（結果：整檔載入失敗，符合預期）
+- [x] 3.2 GREEN：兩個翻譯檔加入 design 的 41 個 `quiz.scoreCall` key；依 D5 新增 `components/quiz/ScoreCallResult.tsx`。驗收：4 passed；`messages`、`i18n` 目錄全綠；共同驗收（結果：4 passed；連同 `messages`、`i18n` 共 34 檔 85 passed；tsc 0。分享鈕的停用樣式改用文字顏色，與站內其他分享鈕一致，design 已同步）
+- [x] 3.3 RED（真紅燈）：新增 `components/quiz/ScoreCallDrill.test.tsx`，9 個 it：「第一題顯示報分、這一球輸贏、欄位說明與三個選項」「答對與答錯都顯示結果與原因，答錯時標出正解」「數字鍵作答後焦點移到下一題，換題後移到題目」「答錯三題後顯示答對題數、最佳紀錄與最常錯的類別」「再試一次直接出計分題且不再出練習題」「有最佳紀錄時跳過練習題」「刷新紀錄時立即寫入，儲存不可用時仍可練習」「結束這一輪可提前看成績」「英文語系的題目、回饋與成績為英文」。**預期整檔載入失敗**（結果：整檔載入失敗，符合預期）
+- [x] 3.4 GREEN：依 design D4 新增 `components/quiz/ScoreCallDrill.tsx`。驗收：9 passed；`components/quiz` 目錄既有測試不改即綠；共同驗收（結果：9 passed；`components/quiz` 18 檔 70 passed；tsc、ESLint 0）
+- [x] 3.5 REFACTOR：檢查兩個元件；沒有壞味道就註記 skipped（結果：skipped，無壞味道）
 
 ## 4. 頁面與入口（C 組）
 Depends on: §3
 
-- [ ] 4.1 RED（真紅燈）：新增 `app/[locale]/quiz/score-call/page.test.tsx`，2 個 it：「報分練習頁以 main 包住標題、玩法與計分方式說明」「報分練習頁的標題、描述與主要網址依語系產生且開放索引」；`canonical.test.ts`、`sitemap.test.ts` 依授權範圍加入新路由。**預期 `page.test.tsx` 與 `canonical.test.ts` 整檔載入失敗；`sitemap.test.ts` 1 failed／1 passed**
-- [ ] 4.2 GREEN：依 design D6 新增 `page.tsx`、`ScoreCallClient.tsx`，修改 `i18n/seo.ts`、`i18n/page-metadata.ts`；`layout.metadata.test.ts` 的 `PAGE_GENERATORS` 加一筆（regression guard）。驗收：4.1 三檔全綠；`app`、`i18n` 目錄全綠；共同驗收
-- [ ] 4.3 RED（真紅燈）：新增 `app/[locale]/quiz/score-call-entry.test.tsx`，1 個 it：「測驗頁在球友類型測驗連結之後提供前往報分練習的連結」；新增 `components/guide/ScoringSection.drill-link.test.tsx`，1 個 it：「計分段落在唱報說明之後提供報分練習的連結，列印時不顯示」。**預期各 1 failed**，原因為找不到連結
-- [ ] 4.4 GREEN：兩個翻譯檔加入 `guide.scoring.drillLink`；依 design D7 修改 `app/[locale]/quiz/page.tsx` 與 `components/guide/ScoringSection.tsx`。先執行 `app/[locale]/page.zh-text.test.tsx`，預期 1 failed；核對差異只有入口文字後，以 `-u` 更新該單一檔案，與入口同一個 commit。驗收：4.3 為 2 passed；`app`、`components/guide`、`messages` 目錄全綠；共同驗收
-- [ ] 4.5 REFACTOR：檢查頁面容器與標題 class 是否與 `/quiz/daily` 一致；沒有壞味道就註記 skipped
+- [x] 4.1 RED（真紅燈）：新增 `app/[locale]/quiz/score-call/page.test.tsx`，2 個 it：「報分練習頁以 main 包住標題、玩法與計分方式說明」「報分練習頁的標題、描述與主要網址依語系產生且開放索引」；`canonical.test.ts`、`sitemap.test.ts` 依授權範圍加入新路由。**預期 `page.test.tsx` 與 `canonical.test.ts` 整檔載入失敗；`sitemap.test.ts` 1 failed／1 passed**（結果：`page.test.tsx`、`canonical.test.ts` 整檔載入失敗；`sitemap.test.ts` 1 failed／1 passed，符合預期）
+- [x] 4.2 GREEN：依 design D6 新增 `page.tsx`、`ScoreCallClient.tsx`，修改 `i18n/seo.ts`、`i18n/page-metadata.ts`；`layout.metadata.test.ts` 的 `PAGE_GENERATORS` 加一筆（regression guard）。驗收：4.1 三檔全綠；`app`、`i18n` 目錄全綠；共同驗收（結果：`app`、`i18n` 73 檔 184 passed；tsc 0）
+- [x] 4.3 RED（真紅燈）：新增 `app/[locale]/quiz/score-call-entry.test.tsx`，1 個 it：「測驗頁在球友類型測驗連結之後提供前往報分練習的連結」；新增 `components/guide/ScoringSection.drill-link.test.tsx`，1 個 it：「計分段落在唱報說明之後提供報分練習的連結，列印時不顯示」。**預期各 1 failed**，原因為找不到連結（結果：各 1 failed，找不到連結，符合預期）
+- [x] 4.4 GREEN：兩個翻譯檔加入 `guide.scoring.drillLink`；依 design D7 修改 `app/[locale]/quiz/page.tsx` 與 `components/guide/ScoringSection.tsx`。先執行 `app/[locale]/page.zh-text.test.tsx`，預期 1 failed；核對差異只有入口文字後，以 `-u` 更新該單一檔案，與入口同一個 commit。驗收：4.3 為 2 passed；`app`、`components/guide`、`messages` 目錄全綠；共同驗收（結果：2 passed；快照先 1 failed，差異只有入口文字，更新後相關目錄全綠；tsc、ESLint 0）
+- [x] 4.5 REFACTOR：檢查頁面容器與標題 class 是否與 `/quiz/daily` 一致；沒有壞味道就註記 skipped（結果：skipped，無壞味道）
 
 ## 5. E2E 與文件（D 組）
 Depends on: §4
 
-- [ ] 5.1 E2E 驗收（合併前 gate）：新增 `tests/e2e/specs/score-call.spec.ts`（「從測驗頁進入報分練習，答錯三題後看成績、分享並再玩一輪」）與 `tests/e2e/i18n/score-call.spec.ts`（「英文報分練習在手機寬度不溢出且全程為英文」）；`no-cjk.spec.ts` 的 `ROUTES` 與 `page-structure.spec.ts` 的網址清單各加一筆。不執行；驗收：`--list` 比 1.1 多 7 個 test、2 個檔；共同驗收
-- [ ] 5.2 文件：依 design D8 修改 `CLAUDE.md`
+- [x] 5.1 E2E 驗收（合併前 gate）：新增 `tests/e2e/specs/score-call.spec.ts`（「從測驗頁進入報分練習，答錯三題後看成績、分享並再玩一輪」）與 `tests/e2e/i18n/score-call.spec.ts`（「英文報分練習在手機寬度不溢出且全程為英文」），共用 helper `tests/e2e/helpers/score-call.ts`；`no-cjk.spec.ts` 的 `ROUTES` 加一筆（`page-structure.spec.ts` 的網址取自網站地圖，自動納入本頁）。不執行；驗收：`--list` 比 1.1 多 7 個 test、2 個檔；共同驗收（結果：Total: 1394 tests in 86 files，比 1.1 多 7 個 test、2 個檔）
+- [x] 5.2 文件：依 design D8 修改 `CLAUDE.md`（結果：已新增「報分練習」一條）
 
 ## 6. 審查（coordinator）
 Depends on: §5

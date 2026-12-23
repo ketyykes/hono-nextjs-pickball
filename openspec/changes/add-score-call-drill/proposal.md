@@ -61,7 +61,7 @@
 ## Impact
 
 - **產品程式碼**（`nextjs-pickball/` 下）：新增 `lib/quiz/score-call/{question,session,storage}.ts`、`components/quiz/{ScoreCallDrill,ScoreCallResult}.tsx`、`app/[locale]/quiz/score-call/{page,ScoreCallClient}.tsx`；修改 `app/[locale]/quiz/page.tsx`、`components/guide/ScoringSection.tsx`、`i18n/seo.ts`、`i18n/page-metadata.ts`、`messages/{zh-TW,en}.json`（各 42 個 key）、`CLAUDE.md`
-- **測試**：新增 8 個單元測試檔（29 個 it）、helper `tests/helpers/seeded-random.ts`、2 個 E2E 檔；修改 5 個既有測試檔與首頁中文快照（逐項列在 design「授權修改的既有測試」）
+- **測試**：新增 8 個單元測試檔（29 個 it）、helper `tests/helpers/seeded-random.ts` 與 `tests/e2e/helpers/score-call.ts`、2 個 E2E 檔；修改 4 個既有測試檔與首頁中文快照（逐項列在 design「授權修改的既有測試」）
 - 網站地圖由 34 個網址變 36 個
 - 測驗相關的四種頁面共用 `quiz` 翻譯範圍，每頁 HTML 會多帶本練習的文案
 - 沒有新相依、資料庫變更或 **BREAKING** 變更；後端與核心套件不改

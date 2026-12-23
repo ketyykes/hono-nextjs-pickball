@@ -120,7 +120,7 @@ function expectedAnswer({ ask, currentCall, currentSide, outcome }: DrillQuestio
 | 每個頁面檔都列為公開頁或不索引的頁面（`app/[locale]/canonical.test.ts`，加一筆） | 列入公開頁與網站地圖 | 頁面檔集合等於公開頁加不索引頁 | 真紅燈：匯入的頁面不存在 | unit |
 | 網站地圖恰為兩語系的公開頁（`app/sitemap.test.ts`，加兩筆） | 列入公開頁與網站地圖 | 共 36 個網址 | 真紅燈：1 failed | unit |
 
-E2E（不宣稱紅燈）。共同寫法：console 監看先過 `isBrowserNoise`；分享與剪貼簿替身比照 `daily-quiz.spec.ts` 的 `stubShare`；正解由測試檔內的小函式從畫面上的報分與「贏了／輸了」文字算出（前 5 題計分題不會出現發球側題）。
+E2E（不宣稱紅燈）。共同寫法：console 監看先過 `isBrowserNoise`；分享與剪貼簿替身比照 `daily-quiz.spec.ts` 的 `stubShare`；正解由 helper `tests/e2e/helpers/score-call.ts` 從畫面上的報分與「贏了／輸了」文字算出（前 5 題計分題不會出現發球側題）。
 
 | Test name | Scenario | Assertion | Why first | Tier |
 |-----------|----------|-----------|-----------|------|
