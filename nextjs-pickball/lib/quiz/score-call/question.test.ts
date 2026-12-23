@@ -109,6 +109,15 @@ describe("報分練習的出題", () => {
 			const [serving, receiving] = currentCall.split("-").map(Number);
 			expect(Math.min(serving, receiving), currentCall).toBeGreaterThanOrEqual(10);
 		}
+		// 延長題領先、平手、落後都要出現，否則很快就重複
+		const leads = questionsOf("deuce").map(({ currentCall }) => {
+			const [serving, receiving] = currentCall.split("-").map(Number);
+			return Math.sign(serving - receiving);
+		});
+		expect(new Set(leads)).toEqual(new Set([-1, 0, 1]));
+		const mixed = questionsOf("mixed");
+		expect(new Set(mixed.map(({ outcome }) => outcome))).toEqual(new Set(["point", "secondServer", "sideOut"]));
+		expect(mixed.every(({ ask, mode }) => ask === "call" && mode === "doubles")).toBe(true);
 		for (const { ask } of questionsOf("side")) expect(ask).toBe("side");
 	});
 });

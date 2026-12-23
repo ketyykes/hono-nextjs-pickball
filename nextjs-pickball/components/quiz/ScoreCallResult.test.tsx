@@ -33,9 +33,17 @@ function setupUser() {
 	return { user, writeText };
 }
 
-function renderResult(missedTopics: readonly DrillTopic[] = ["point", "secondServer", "sideOut"]) {
+function renderResult(
+	missedTopics: readonly DrillTopic[] = ["point", "secondServer", "sideOut"],
+	{ correctCount = 4, previousBest = 6 } = {},
+) {
 	return render(
-		<ScoreCallResult correctCount={4} missedTopics={missedTopics} previousBest={6} onRetry={() => {}} />,
+		<ScoreCallResult
+			correctCount={correctCount}
+			missedTopics={missedTopics}
+			previousBest={previousBest}
+			onRetry={() => {}}
+		/>,
 	);
 }
 
@@ -49,6 +57,21 @@ describe("報分練習的成績", () => {
 		Reflect.deleteProperty(navigator, "share");
 		vi.restoreAllMocks();
 		resetTestLocale();
+	});
+
+	it("超過最佳紀錄才顯示刷新，沒有紀錄又答對 0 題時不顯示紀錄", () => {
+		const cases = [
+			{ correctCount: 5, previousBest: 4, expected: zh.scoreCall.newBest },
+			{ correctCount: 4, previousBest: 4, expected: "這台裝置的最佳紀錄是 4 題" },
+			{ correctCount: 0, previousBest: 4, expected: "這台裝置的最佳紀錄是 4 題" },
+			{ correctCount: 0, previousBest: 0, expected: null },
+		];
+		for (const { expected, ...counts } of cases) {
+			renderResult([], counts);
+			const record = screen.queryByText((content) => content.includes("最佳紀錄"));
+			expect(record?.textContent ?? null, JSON.stringify(counts)).toBe(expected);
+			cleanup();
+		}
 	});
 
 	it("系統分享送出題數與練習頁網址", async () => {

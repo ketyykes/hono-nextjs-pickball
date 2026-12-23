@@ -11,6 +11,10 @@ describe("報分練習的最佳紀錄", () => {
 		saveBestScore(12);
 		expect(localStorage.getItem(KEY)).toBe("12");
 		expect(loadBestScore()).toBe(12);
+
+		// 另一個分頁可能已寫入更高的紀錄
+		saveBestScore(5);
+		expect(loadBestScore()).toBe(12);
 	});
 
 	it("沒有紀錄、內容損壞或儲存不可用時為 0 且不拋錯", () => {
