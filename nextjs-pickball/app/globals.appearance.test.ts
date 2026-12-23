@@ -5,7 +5,9 @@
 import { describe, it, expect } from "vitest";
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
+import { contrastRatio } from "@/lib/matchmaker/colors";
 import { compileGlobals, cssBlock } from "@/tests/helpers/compile-globals";
+import { themeColor } from "@/tests/helpers/theme-colors";
 
 const WORKSPACE_ROOT = process.cwd();
 // shadcn 元件內建 dark: 樣式，由自訂變體統一停用，不列入掃描
@@ -37,5 +39,32 @@ describe("全站只有淺色外觀", () => {
 			readFileSync(join(WORKSPACE_ROOT, path), "utf-8").includes("dark:"),
 		);
 		expect(filesWithDark).toEqual([]);
+	});
+});
+
+describe("鍵盤焦點框", () => {
+	it("焦點框顏色不透明且對淺色底至少 3:1", async () => {
+		const ring = themeColor("ring");
+		// lime-50 是計分板發球方面板的底色
+		for (const background of ["white", "lime-50"]) {
+			expect(contrastRatio(ring, themeColor(background)), background).toBeGreaterThanOrEqual(3);
+		}
+
+		const outline = cssBlock(await compileGlobals([]), "*");
+		expect(outline).toContain("outline-color: var(--ring);");
+		expect(outline).not.toContain("color-mix");
+	});
+
+	it("鍵盤焦點的預設外框為 2px 實線", async () => {
+		const rule = cssBlock(await compileGlobals([]), ":focus-visible");
+
+		expect(rule).toContain("outline: 2px solid var(--ring);");
+		expect(rule).toContain("outline-offset: 2px;");
+	});
+
+	it("深色底區塊的焦點框為白色", async () => {
+		const css = await compileGlobals(["focus-on-dark"]);
+
+		expect(cssBlock(css, ".focus-on-dark")).toContain("--ring: white;");
 	});
 });
