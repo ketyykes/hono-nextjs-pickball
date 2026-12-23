@@ -1,7 +1,7 @@
 # Test Plan: add-score-call-drill
 
 > 路徑除另註明外皆在 `nextjs-pickball/` 下。種子一律指 `tests/helpers/seeded-random.ts` 的 `createSeededRandom(seed)`。
-> 共 29 個新 it，全部是真紅燈；E2E 2 個檔、7 個 test（含 `no-cjk` 一條）由合併前 gate 驗收。
+> 共 31 個新 it，全部是真紅燈；E2E 2 個檔、7 個 test（含 `no-cjk` 一條）由合併前 gate 驗收。
 
 種子為 2、從練習題開始、依序按第 1、2、3 個選項循環時的題目（已在 repo 外試跑取得，元件測試以此寫死）：
 
@@ -89,6 +89,7 @@ function expectedAnswer({ ask, currentCall, currentSide, outcome }: DrillQuestio
 | 第一題顯示報分、這一球輸贏、欄位說明與三個選項 | 第一題的內容 | 依上表練習 1；三個按鈕的可及名稱恰為 `1-3`、`1-2`、`2-1`；`document.activeElement` 為 `body` | golden path | integration |
 | 答對與答錯都顯示結果與原因，答錯時標出正解 | 對錯與原因 | 練習 1 選 `1-3` → 狀態含「答錯了，正確答案是 1-2」與 `reasonSinglesSideOut`；名稱含「1-2 正確答案」「1-3 你的答案」的按鈕各一；練習 2 選 `3-4-2` → 「答對了」與 `reasonPoint`；三個選項 `aria-disabled="true"` 且 `disabled` 為 `false`；`role="status"` 在作答前已存在 | 學習的核心 | integration |
 | 數字鍵作答後焦點移到下一題，換題後移到題目 | 鍵盤作答 | 聚焦練習區；Ctrl＋1、4 後仍沒有「下一題」；按 2 → 焦點文字為「下一題」；按下後焦點為 `h2` 且含 `2-4-2`；焦點在練習區外時對 `document.body` 按 1 沒有作用 | 連續作答 | integration |
+| 發球側題顯示這一球從哪一側發，選項與原因依語系顯示 | 發球側題 | 種子 29、先存 5；標題整句寫死；第 11 題按 3 無作用、按 2 為正解；第 13 題正解為左側 | 第 11 題起才出現，容易漏測 | integration |
 | 英文語系的題目、回饋與成績為英文 | 英文語系 | `setTestLocale("en")`；做完練習題、答對計分 1、按「End this round」；每一步 `container.textContent` 不命中 `CJK_PATTERN`；標題為 `1 correct call this round` | 雙語 | integration |
 
 ### Requirement: 報分練習的成績與最佳紀錄
@@ -97,7 +98,8 @@ function expectedAnswer({ ask, currentCall, currentSide, outcome }: DrillQuestio
 |-----------|----------|-----------|-----------|------|
 | 答錯三題後顯示答對題數、最佳紀錄與最常錯的類別（`components/quiz/ScoreCallDrill.test.tsx`） | 三次答錯後的成績 | 依上表以數字鍵作答；第三次錯後按鈕為「看結果」且沒有「結束這一輪」；標題「這一輪答對 4 題」取得焦點；含「這是這台裝置的最佳紀錄」與「最常錯的是「雙打換邊發球」。」；`localStorage` 為 `4` | 整合流程 | integration |
 | 刷新紀錄時立即寫入，儲存不可用時仍可練習（同檔） | 刷新紀錄時立即寫入 | 答對計分 1 後 `localStorage` 為 `1`；另一次渲染時 `vi.spyOn(Storage.prototype, "setItem")` 拋錯，答對計分 1 後仍可到下一題，結束後「再試一次」再立刻結束，顯示「這台裝置的最佳紀錄是 1 題」 | 無痕模式 | integration |
-| 寫入後讀回最佳紀錄（`lib/quiz/score-call/storage.test.ts`） | 讀寫最佳紀錄 | 寫 12 讀 12；key 為 `quiz:score-call:best:v1` | golden path | unit |
+| 超過最佳紀錄才顯示刷新，沒有紀錄又答對 0 題時不顯示紀錄（`components/quiz/ScoreCallResult.test.tsx`） | 成績頁的紀錄文字 | 四組數字各渲染一次 | 平紀錄與 0 題的邊界 | integration |
+| 寫入後讀回最佳紀錄（`lib/quiz/score-call/storage.test.ts`） | 讀寫最佳紀錄 | 寫 12 讀 12，再寫 5 仍為 12；key 為 `quiz:score-call:best:v1` | golden path | unit |
 | 沒有紀錄、內容損壞或儲存不可用時為 0 且不拋錯（同檔） | 紀錄不存在或損壞 | 空、`{`、`-1`、`1.5`、`"3"`（含引號）皆為 0；`getItem`、`setItem` 拋錯時不拋出 | 不可讓頁面壞掉 | unit |
 | 依最常錯的類別連到發球或計分段落，沒有錯題時不顯示（`components/quiz/ScoreCallResult.test.tsx`） | 複習連結 | 五種類別各渲染一次，核對類別文字、連結名稱與 `href`；空陣列時沒有連結 | 接回指南 | integration |
 

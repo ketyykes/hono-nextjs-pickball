@@ -41,7 +41,7 @@
 #### Scenario: 每一種只出該種局面
 
 - **WHEN** 各種題目各以 500 個種子出題
-- **THEN** 單打的報分為兩個數字；換第二發球員的目前報分以 1 結尾；換邊發球以 2 結尾；開局恆為「0-0-2」；延長時兩隊都至少 10 分；三種指定結果的題目，這一球的結果與種類相同
+- **THEN** 單打的報分為兩個數字；換第二發球員的目前報分以 1 結尾；換邊發球以 2 結尾；開局恆為「0-0-2」；延長時兩隊都至少 10 分，發球方領先、平手、落後都會出現；綜合題為三種結果都有的雙打報分題；三種指定結果的題目，這一球的結果與種類相同
 - **驗收**：`nextjs-pickball/lib/quiz/score-call/question.test.ts`，it 名稱「各種題目只出該種局面」
 
 ### Requirement: 一輪練習的進行與結束
@@ -88,7 +88,7 @@
 
 ### Requirement: 報分練習的作答與回饋
 
-題目 SHALL 顯示單打或雙打、目前的報分與發球方這一球的輸贏；發球側題另顯示這一球從哪一側發。作答後 SHALL 在既有的 `role="status"` 內顯示對錯與一句原因，並以圖示與可及名稱標出正解與所選答案，不只靠顏色。選項 SHALL 至少 44px 高。焦點在練習區內時，數字鍵 1～3 SHALL 等同按下對應選項；焦點在練習區外或帶有修飾鍵時 SHALL NOT 作用。作答後焦點 SHALL 移到「下一題」，換題後移到題目，並捲進畫面；首次載入 SHALL NOT 移動焦點。
+題目 SHALL 顯示單打或雙打、目前的報分與發球方這一球的輸贏；發球側題另在題目標題內顯示這一球從哪一側發，練習題的欄位說明 SHALL 以 `aria-describedby` 連到題目標題，讓焦點移到題目時能一併讀出。「結束這一輪」SHALL 位於題目之前，不與「下一題」相鄰。作答後 SHALL 在既有的 `role="status"` 內顯示對錯與一句原因，並以圖示與可及名稱標出正解與所選答案，不只靠顏色。選項 SHALL 至少 44px 高。焦點在練習區內時，數字鍵 1～3 SHALL 等同按下對應選項；焦點在練習區外或帶有修飾鍵時 SHALL NOT 作用。作答後焦點 SHALL 移到「下一題」，換題後移到題目，並捲進畫面；首次載入 SHALL NOT 移動焦點。
 
 #### Scenario: 第一題的內容
 
@@ -106,9 +106,16 @@
 #### Scenario: 鍵盤作答
 
 - **GIVEN** 焦點在練習區內
-- **WHEN** 按 Ctrl＋1、按 4、再按 2，接著在「下一題」上按下
-- **THEN** 前兩者沒有作用；按 2 後選中第二個選項且焦點在「下一題」；換題後焦點在題目標題
+- **WHEN** 按 Ctrl＋1、按 4、按住 1 不放的重複事件、再按 2，接著在「下一題」上按下
+- **THEN** 前三者沒有作用；按 2 後選中第二個選項且焦點在「下一題」；換題後焦點在題目標題
 - **驗收**：`nextjs-pickball/components/quiz/ScoreCallDrill.test.tsx`，it 名稱「數字鍵作答後焦點移到下一題，換題後移到題目」
+
+#### Scenario: 發球側題
+
+- **GIVEN** 已有最佳紀錄，亂數種子為 29，兩個語系各一次
+- **WHEN** 答對前 10 題後看第 11 題，按 3 再按 2；接著答對第 12 題，第 13 題選「右側」
+- **THEN** 第 11 題的標題依序為報分、「這一球是從左側發的」、輸贏與「下一球從哪一側發？」，焦點在標題；按 3 沒有作用，按 2 答對「右側」並顯示得分後換側的原因；第 13 題正解為「左側」，顯示換第二發球員的原因；英文不含中日韓字元
+- **驗收**：`nextjs-pickball/components/quiz/ScoreCallDrill.test.tsx`，it 名稱「發球側題顯示這一球從哪一側發，選項與原因依語系顯示」
 
 #### Scenario: 英文語系
 
@@ -126,7 +133,7 @@
 
 ### Requirement: 報分練習的成績與最佳紀錄
 
-成績 SHALL 顯示這一輪答對的題數與這台裝置的最佳紀錄；刷新時改為顯示這是最佳紀錄。有錯題時 SHALL 顯示最常錯的類別（次數相同取最近錯的），並連到首頁對應段落：單打與發球方得分為 `/#scoring`，其餘為 `/#serve`。最佳紀錄 SHALL 只存在 `localStorage` 的 `quiz:score-call:best:v1`，在刷新當下寫入。儲存不可用或內容損壞時 SHALL 視為沒有紀錄，仍可練習。
+成績 SHALL 顯示這一輪答對的題數與這台裝置的最佳紀錄；刷新時改為顯示這是最佳紀錄；沒有紀錄又答對 0 題時不顯示紀錄。有錯題時 SHALL 顯示最常錯的類別（次數相同取最近錯的），並連到首頁對應段落：單打與發球方得分為 `/#scoring`，其餘為 `/#serve`。最佳紀錄 SHALL 只存在 `localStorage` 的 `quiz:score-call:best:v1`，在刷新當下寫入，SHALL NOT 以較低的題數覆寫。儲存不可用或內容損壞時 SHALL 視為沒有紀錄，仍可練習。
 
 #### Scenario: 三次答錯後的成績
 
@@ -141,10 +148,16 @@
 - **THEN** 前者 `localStorage` 已為 1；後者沒有錯誤，仍可前往下一題，並以這次造訪的成績比較下一輪
 - **驗收**：`nextjs-pickball/components/quiz/ScoreCallDrill.test.tsx`，it 名稱「刷新紀錄時立即寫入，儲存不可用時仍可練習」
 
+#### Scenario: 成績頁的紀錄文字
+
+- **WHEN** 答對題數與先前紀錄依序為 5／4、4／4、0／4、0／0
+- **THEN** 依序顯示刷新紀錄、紀錄 4 題、紀錄 4 題、不顯示
+- **驗收**：`nextjs-pickball/components/quiz/ScoreCallResult.test.tsx`，it 名稱「超過最佳紀錄才顯示刷新，沒有紀錄又答對 0 題時不顯示紀錄」
+
 #### Scenario: 讀寫最佳紀錄
 
-- **WHEN** 寫入 12 後讀回
-- **THEN** 得到 12
+- **WHEN** 寫入 12 後讀回，再寫入 5
+- **THEN** 兩次讀回都是 12
 - **驗收**：`nextjs-pickball/lib/quiz/score-call/storage.test.ts`，it 名稱「寫入後讀回最佳紀錄」
 
 #### Scenario: 紀錄不存在或損壞
@@ -171,9 +184,9 @@
 
 #### Scenario: 系統分享
 
-- **GIVEN** 答對 7 題，瀏覽器支援系統分享
+- **GIVEN** 答對 4 題，瀏覽器支援系統分享
 - **WHEN** 按「分享成績」
-- **THEN** 送出文字「匹克球報分練習，我這一輪答對 7 題。換你報報看：」與網址 `<origin>/quiz/score-call`；剪貼簿未被寫入；畫面顯示相同內容
+- **THEN** 送出文字「匹克球報分練習，我這一輪答對 4 題。換你報報看：」與網址 `<origin>/quiz/score-call`；剪貼簿未被寫入；畫面顯示相同內容
 - **驗收**：`nextjs-pickball/components/quiz/ScoreCallResult.test.tsx`，it 名稱「系統分享送出題數與練習頁網址」
 
 #### Scenario: 複製與失敗
@@ -185,9 +198,9 @@
 
 #### Scenario: 英文語系的分享
 
-- **GIVEN** 測試語系為 `en`，答對 7 題
+- **GIVEN** 測試語系為 `en`，答對 4 題
 - **WHEN** 渲染成績並按分享
-- **THEN** 文字為「Pickleball score-calling practice: I got 7 right this round. Your turn:」，網址以 `/en/quiz/score-call` 結尾；整個區塊不含中日韓字元
+- **THEN** 文字為「Pickleball score-calling practice: I got 4 right this round. Your turn:」，網址以 `/en/quiz/score-call` 結尾；整個區塊不含中日韓字元
 - **驗收**：`nextjs-pickball/components/quiz/ScoreCallResult.test.tsx`，it 名稱「英文語系的分享內容為英文且網址帶語系前綴」
 
 ### Requirement: 報分練習頁

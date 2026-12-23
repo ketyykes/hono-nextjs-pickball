@@ -54,14 +54,14 @@
 | 首頁的英文語系呈現 | `add-serve-rotation-demo` 的 delta（它以 `add-next-step-and-live-share-entry` 為底） | 本 change 只再加一個例外 |
 | 英文版各路由不含中日韓字元 | `add-player-type-quiz` 的 delta（它以 `add-daily-quiz-challenge` 為底） | 只在路由清單加「報分練習」 |
 
-`add-error-pages-and-landmarks` 要求每個公開頁恰有一個 `main` 與一個 `h1`，本頁符合；它的 E2E 網址清單是手寫的，本 change 加一筆。
+`add-error-pages-and-landmarks` 要求每個公開頁恰有一個 `main` 與一個 `h1`，本頁符合；它的 E2E 網址取自網站地圖，自動納入本頁。
 
 `i18n`「client 元件只收到所需的 namespace」不必修改：`add-player-type-quiz` 已把 `quiz` 範圍的傳入位置寫成 `app/[locale]/quiz/` 下的每個 `page.tsx`，本頁包含在內（tasks 1.2 確認）。
 
 ## Impact
 
 - **產品程式碼**（`nextjs-pickball/` 下）：新增 `lib/quiz/score-call/{question,session,storage}.ts`、`components/quiz/{ScoreCallDrill,ScoreCallResult}.tsx`、`app/[locale]/quiz/score-call/{page,ScoreCallClient}.tsx`；修改 `app/[locale]/quiz/page.tsx`、`components/guide/ScoringSection.tsx`、`i18n/seo.ts`、`i18n/page-metadata.ts`、`messages/{zh-TW,en}.json`（各 42 個 key）、`CLAUDE.md`
-- **測試**：新增 8 個單元測試檔（29 個 it）、helper `tests/helpers/seeded-random.ts` 與 `tests/e2e/helpers/score-call.ts`、2 個 E2E 檔；修改 4 個既有測試檔與首頁中文快照（逐項列在 design「授權修改的既有測試」）
+- **測試**：新增 8 個單元測試檔（31 個 it）、helper `tests/helpers/seeded-random.ts` 與 `tests/e2e/helpers/score-call.ts`、2 個 E2E 檔；修改 4 個既有測試檔與首頁中文快照（逐項列在 design「授權修改的既有測試」）
 - 網站地圖由 34 個網址變 36 個
 - 測驗相關的四種頁面共用 `quiz` 翻譯範圍，每頁 HTML 會多帶本練習的文案
 - 沒有新相依、資料庫變更或 **BREAKING** 變更；後端與核心套件不改

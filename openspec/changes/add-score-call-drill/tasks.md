@@ -5,7 +5,7 @@
 > **單檔測試**：`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball test --run <path>`（`--run` 前不加 `--`；含 `[locale]` 的路徑要加引號）。
 > **GREEN 共同驗收**：該組測試檔全綠、`pnpm -r exec tsc --noEmit` exit 0、改動的前端檔 ESLint 0 errors。
 > **實作期間不執行 E2E、不啟動 dev server**，只允許 `playwright test --list`。既有測試只能依 design「授權修改的既有測試」修改，其他既有測試轉紅時停下回報。
-> 共 29 個新 it，全部是真紅燈。以下路徑除另註明外皆在 `nextjs-pickball/` 下。
+> 共 31 個新 it（含審查後補的 2 個），全部是真紅燈。以下路徑除另註明外皆在 `nextjs-pickball/` 下。
 
 ## 1. 起點確認（coordinator）
 
@@ -57,19 +57,19 @@ Depends on: §4
 ## 6. 審查（coordinator）
 Depends on: §5
 
-- [ ] 6.1 文案：兩個翻譯檔的 42 個 key 以腳本與 design 逐字比對；每一句原因對照規則書 5.A、5.B、6.B
-- [ ] 6.2 Final Code Review：critical、warning、suggestion 全部處理，或在 design 記錄不處理的理由
+- [x] 6.1 文案：兩個翻譯檔的 42 個 key 以腳本與 design 逐字比對；每一句原因對照規則書 5.A、5.B、6.B（結果：腳本比對 41 個 `quiz.scoreCall` key 與入口文字皆逐字相同；審查對照規則書 4.A、5.A、5.B、6.B 原文相符）
+- [x] 6.2 Final Code Review：critical、warning、suggestion 全部處理，或在 design 記錄不處理的理由（結果：1 critical（測試 helper）、5 warning、7 suggestion 全部處理，見 design D9；先補測試 6 failed 後轉綠，`components/quiz`、`lib/quiz/score-call`、`messages`、`i18n` 54 檔 165 passed）
 
 ## 7. 驗收、合併與封存（coordinator）
 Depends on: §6
 
-- [ ] 7.1 tsc、lint、單元、build（指令）：`~/pickball-e2e-resume/accept.sh add-score-call-drill offline`。tsc、core、hono 皆 0；lint 的 errors 與 warnings 不多於 1.1；前端單元測試全綠且比 1.1 多 8 個檔、29 個 it，後端與核心套件數量不變；離線 build 為 0，`/[locale]/quiz/score-call` 為靜態頁、預產 2 頁
+- [ ] 7.1 tsc、lint、單元、build（指令）：`~/pickball-e2e-resume/accept.sh add-score-call-drill offline`。tsc、core、hono 皆 0；lint 的 errors 與 warnings 不多於 1.1；前端單元測試全綠且比 1.1 多 8 個檔、31 個 it，後端與核心套件數量不變；離線 build 為 0，`/[locale]/quiz/score-call` 為靜態頁、預產 2 頁
 - [ ] 7.2 validate（指令）：`DO_NOT_TRACK=1 openspec validate add-score-call-drill --strict` 0 ERROR、0 WARNING
 - [ ] 7.3 範圍（指令）：與起點的 diff 恰為 proposal Impact 的檔案與本 change 文件；delta 新增的測試名稱以 `git grep -cF` 各在對應檔案恰一次；`grep -rn "CLIENT_NAMESPACES.quiz" app --include='*.tsx'` 恰為 `app/[locale]/quiz/` 下的五個 `page.tsx`
 - [ ] 7.4 verify：`/opsx:verify` 的 critical、warning、suggestion 全部處理或記錄理由；有修改程式碼時重跑 7.1
 - [ ] 7.5 E2E gate：`~/pickball-e2e-resume/gate-copy.sh change/add-score-call-drill add-score-call-drill`（自行管理鎖）。`score-call.spec.ts` 在五個瀏覽器皆通過，既有 `quiz*.spec.ts`、`daily-quiz.spec.ts`、`player-type-quiz.spec.ts` 與 `i18n` project 通過；失敗先判斷是否為產品錯誤，疑似負載者單獨重跑並記錄
 - [ ] 7.6 preview：`~/pickball-e2e-resume/preview.sh start`；`/`、`/en`、`/quiz`、`/quiz/score-call`、`/en/quiz/score-call` 皆 200，`/sitemap.xml` 有 36 個 `<loc>`；375 寬中英各試玩兩輪，記錄題數與時間，目視題目、回饋與成績；只用鍵盤再玩一輪。結束後 `~/pickball-e2e-resume/preview.sh stop`
 - [ ] 7.7 合併進 `pre-develop`：`~/pickball-e2e-resume/land.sh add-score-call-drill "新增報分練習"`，由 stdin 帶入驗收結果；不 push
-- [ ] 7.8 封存檢查：`openspec validate --specs --strict` 的 ERROR 與 WARNING 不多於 1.1；`score-call-drill` 為 7 條 Requirement、29 個 Scenario，`quiz` 多 1 條、1 個，`pickleball-guide-page` 多 1 條、1 個；沒有重複標題；補上 `score-call-drill` 主 spec 的 Purpose
+- [ ] 7.8 封存檢查：`openspec validate --specs --strict` 的 ERROR 與 WARNING 不多於 1.1；`score-call-drill` 為 7 條 Requirement、31 個 Scenario，`quiz` 多 1 條、1 個，`pickleball-guide-page` 多 1 條、1 個；沒有重複標題；補上 `score-call-drill` 主 spec 的 Purpose
 - [ ] 7.9 術語：design「新增翻譯用語」3 列追加到 `docs/i18n-runbook-l1-l9.md`「術語表」；再執行 `~/pickball-e2e-resume/land.sh --finish add-score-call-drill`
 - [ ] 7.10 回報使用者（不阻擋合併）：請試玩一輪並看過文案；iPhone 的 VoiceOver 確認作答後會讀出結果；落地得分制題目待左右場規則裁決

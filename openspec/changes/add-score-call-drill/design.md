@@ -154,7 +154,7 @@ function buildSituation(stage: DrillStage, random: RandomSource): Situation {
 
 	let state =
 		stage === "deuce"
-			? playRandomRallies(playToTenAll(start), randomInt(random, 0, 2), random)
+			? playRandomRallies(playToTenAll(start), randomInt(random, 0, 8), random)
 			: playRandomRallies(start, randomInt(random, 4, 20), random);
 
 	switch (stage) {
@@ -340,7 +340,9 @@ export function loadBestScore(): number {
 	}
 }
 
+/** 只在超過目前紀錄時寫入；每次都重新讀取，另一個分頁寫入的較高紀錄才不會被蓋掉。 */
 export function saveBestScore(score: number): void {
+	if (score <= loadBestScore()) return;
 	try {
 		localStorage.setItem(SCORE_CALL_BEST_KEY, JSON.stringify(score));
 	} catch {
@@ -358,7 +360,7 @@ export function saveBestScore(score: number): void {
 ```tsx
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { useTranslations } from "next-intl";
 import { Check, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -420,6 +422,7 @@ export function ScoreCallDrill({ random = Math.random }: ScoreCallDrillProps) {
 	const [session, setSession] = useState<DrillSession>(() => startSession(random, { withPractice: previousBest === 0 }));
 	const headingRef = useRef<HTMLHeadingElement>(null);
 	const nextButtonRef = useRef<HTMLButtonElement>(null);
+	const hintId = useId();
 	const focusedSession = useRef(session);
 
 	const { question, selected, isFinished } = session;
@@ -444,8 +447,8 @@ export function ScoreCallDrill({ random = Math.random }: ScoreCallDrillProps) {
 
 	function handleAnswer(index: number) {
 		const answered = answerQuestion(session, index);
-		if (answered.correctCount > session.correctCount && answered.correctCount > previousBest) {
-			// 每次破紀錄就存，中途離開頁面也不會遺失
+		if (answered.correctCount > session.correctCount) {
+			// 答對就存，中途離開頁面也不會遺失；沒破紀錄時 saveBestScore 不會寫入
 			saveBestScore(answered.correctCount);
 		}
 		setSession(answered);
@@ -494,33 +497,49 @@ export function ScoreCallDrill({ random = Math.random }: ScoreCallDrillProps) {
 			className="flex flex-col gap-5 outline-none"
 			onKeyDown={handleKeyDown}
 		>
-			<p className="text-sm font-medium text-muted-foreground">
-				{isPractice
-					? t("practice", {
-							current: PRACTICE_STAGES.length - session.practiceLeft + 1,
-							total: PRACTICE_STAGES.length,
-						})
-					: t("status", { correct: session.correctCount, left: missesLeft })}
-			</p>
+			{/* 「結束這一輪」放在這裡而不是「下一題」旁邊：換題後版面高度會變，連點「下一題」才不會誤按 */}
+			<div className="flex min-h-11 items-center justify-between gap-3">
+				<p className="text-sm font-medium text-muted-foreground">
+					{isPractice
+						? t("practice", {
+								current: PRACTICE_STAGES.length - session.practiceLeft + 1,
+								total: PRACTICE_STAGES.length,
+							})
+						: t("status", { correct: session.correctCount, left: missesLeft })}
+				</p>
+				{!isPractice && missesLeft > 0 && (
+					<Button variant="ghost" className="h-11" onClick={() => setSession(finishSession(session))}>
+						{t("finish")}
+					</Button>
+				)}
+			</div>
 
-			<h2 ref={headingRef} tabIndex={-1} className="scroll-mt-24 text-center text-lg leading-snug font-semibold">
-				{/* 每段結尾留空白，讀屏與可及名稱才不會把三段黏在一起 */}
+			<h2
+				ref={headingRef}
+				tabIndex={-1}
+				aria-describedby={isPractice ? hintId : undefined}
+				className="scroll-mt-24 text-center text-lg leading-snug font-semibold"
+			>
+				{/* 每段結尾留空白，讀屏與可及名稱才不會把各段黏在一起 */}
 				<span className="block text-sm font-medium text-muted-foreground">
 					{t("currentCall", { mode: question.mode })}{" "}
 				</span>
 				<span className="block font-outfit text-6xl leading-tight font-bold tabular-nums">
 					{question.currentCall}{" "}
 				</span>
+				{/* 寫在標題內：換題後焦點在標題，讀屏才會讀到作答需要的發球側 */}
+				{question.ask === "side" && (
+					<span className="block text-sm font-normal text-muted-foreground">
+						{t("currentSide", { side: question.currentSide })}{" "}
+					</span>
+				)}
 				<span className="block">
 					{question.outcome === "point" ? t("rallyWon") : t("rallyLost")}{" "}
 					{question.ask === "side" ? t("askSide") : t("askCall")}
 				</span>
 			</h2>
-			{question.ask === "side" && (
-				<p className="text-center text-sm text-muted-foreground">{t("currentSide", { side: question.currentSide })}</p>
-			)}
 			{isPractice && (
-				<p className="text-center text-sm text-muted-foreground">
+				<p id={hintId} className="text-center text-sm text-muted-foreground">
 					{question.mode === "singles" ? t("hintSingles") : t("hintDoubles")}
 				</p>
 			)}
@@ -570,14 +589,7 @@ export function ScoreCallDrill({ random = Math.random }: ScoreCallDrillProps) {
 				)}
 			</div>
 
-			<div className="flex flex-wrap items-center justify-between gap-3">
-				<p className="hidden text-sm text-muted-foreground sm:block">{t("keyboardHint")}</p>
-				{!isPractice && missesLeft > 0 && (
-					<Button variant="ghost" className="ml-auto h-11" onClick={() => setSession(finishSession(session))}>
-						{t("finish")}
-					</Button>
-				)}
-			</div>
+			<p className="hidden text-sm text-muted-foreground sm:block">{t("keyboardHint")}</p>
 		</div>
 	);
 }
@@ -666,9 +678,11 @@ export function ScoreCallResult({ correctCount, missedTopics, previousBest, onRe
 				<h2 ref={headingRef} tabIndex={-1} className="scroll-mt-32 text-2xl font-bold">
 					{t("resultHeading", { count: correctCount })}
 				</h2>
-				<p className="mt-2 text-muted-foreground">
-					{correctCount > previousBest ? t("newBest") : t("best", { count: previousBest })}
-				</p>
+				{Math.max(correctCount, previousBest) > 0 && (
+					<p className="mt-2 text-muted-foreground">
+						{correctCount > previousBest ? t("newBest") : t("best", { count: previousBest })}
+					</p>
+				)}
 			</div>
 
 			<Button size="lg" className="h-11 w-full max-w-xs" onClick={onRetry}>
@@ -842,6 +856,19 @@ export function createSeededRandom(seed: number): RandomSource {
 - **報分練習**（`/quiz/score-call`）：`lib/quiz/score-call/question.ts` 用核心 reducer 打出合法局面再出題，正解就是 reducer 的下一個狀態，發球側取 `resolveServeSide`，**不要另寫規則或加入落地得分制**（左右場規則待使用者裁決）；題目順序只改 `SCORED_STAGES`。一輪的進度在 `session.ts`，最佳紀錄只存 `localStorage` 的 `quiz:score-call:best:v1`（`storage.ts`）。元件的 `random` prop 供測試傳入 `tests/helpers/seeded-random.ts` 的固定種子。數字鍵只在焦點位於練習區內時有效，不要改掛到 `window`
 ```
 
+### D9：審查處置
+
+獨立審查沒有發現出題或規則錯誤（八種題目各抽 20,000 題與另寫的模型比對，0 個錯誤）。意見全部處理：
+
+- **換題後連點誤按「結束這一輪」**：按鈕移到題目上方的狀態列。
+- **讀屏聽不到發球側與欄位說明**：發球側寫進題目標題；欄位說明以 `aria-describedby` 連結。
+- **鍵盤提示一進頁面就不成立**：首次載入仍不搶焦點，改文案為「點一下題目後，可按 1、2、3 作答」。
+- **兩個分頁互相蓋掉紀錄**：`saveBestScore` 每次重新讀取，只寫入更高的紀錄。
+- **延長題只有四種報分**：10-10 之後再打的球數由最多 2 球改為最多 8 球，500 個種子有 13 種報分，含發球方落後。
+- **文案**：英文「雙打發球方得分」改為 points won by the serving side in doubles；沒有紀錄又答對 0 題時不顯示紀錄。
+- **測試缺口**：發球側題、較低分不覆寫、平紀錄、雙打原因、綜合題種類、按住不放，都補上檢查。
+- **E2E 讀取選項時併入編號**：helper 先移除 `aria-hidden` 的編號。
+
 ## 使用者可見文案
 
 中英各 42 個 key，原樣貼入。`quiz.scoreCall` 41 個，放在 `quiz.type` 之後。
@@ -877,7 +904,7 @@ zh-TW：
 	"reasonSidePoint": "發球方得分後，兩位隊友互換左右，同一個人換到另一側發。",
 	"reasonSideSecondServer": "換第二發球員時大家站的位置不變，隊友站在另一側，就從那一側發。",
 	"reasonSideSideOut": "換邊發球後，一律由站在右側的人先發。",
-	"keyboardHint": "鍵盤可按 1、2、3 作答，按 Enter 到下一題",
+	"keyboardHint": "點一下題目後，可按 1、2、3 作答，按 Enter 到下一題",
 	"finish": "結束這一輪",
 	"resultHeading": "這一輪答對 {count} 題",
 	"best": "這台裝置的最佳紀錄是 {count} 題",
@@ -925,14 +952,14 @@ en：
 	"reasonSidePoint": "After scoring, the partners swap sides, so the same player serves from the other side.",
 	"reasonSideSecondServer": "No one moves when the serve goes to server 2. The partner is already on the other side and serves from there.",
 	"reasonSideSideOut": "After a side out, the player on the right always serves first.",
-	"keyboardHint": "Press 1, 2 or 3 to answer, then Enter for the next question",
+	"keyboardHint": "Click the question, then press 1, 2 or 3 to answer and Enter to continue",
 	"finish": "End this round",
 	"resultHeading": "{count, plural, one {# correct call} other {# correct calls}} this round",
 	"best": "Your best round on this device: {count}",
 	"newBest": "That's your best round on this device",
 	"weakSpot": "Most missed: {topic}.",
 	"topicSingles": "calling singles scores",
-	"topicPoint": "serving side scores in doubles",
+	"topicPoint": "points won by the serving side in doubles",
 	"topicSecondServer": "switching to server 2",
 	"topicSideOut": "side outs in doubles",
 	"topicSide": "which side to serve from",
@@ -976,13 +1003,13 @@ en：
 | `lib/quiz/score-call/question.test.ts` | 純函式 | 5 | 整檔載入失敗（1 個 failed suite、0 個 it） |
 | `lib/quiz/score-call/session.test.ts` | 純函式 | 5 | 整檔載入失敗 |
 | `lib/quiz/score-call/storage.test.ts` | I/O 薄層 | 2 | 整檔載入失敗 |
-| `components/quiz/ScoreCallResult.test.tsx` | 元件 | 4 | 整檔載入失敗 |
-| `components/quiz/ScoreCallDrill.test.tsx` | 元件 | 9 | 整檔載入失敗 |
+| `components/quiz/ScoreCallResult.test.tsx` | 元件 | 5 | 整檔載入失敗 |
+| `components/quiz/ScoreCallDrill.test.tsx` | 元件 | 10 | 整檔載入失敗 |
 | `app/[locale]/quiz/score-call/page.test.tsx` | 頁面 | 2 | 整檔載入失敗 |
 | `app/[locale]/quiz/score-call-entry.test.tsx` | 頁面 | 1 | 1 failed：找不到連結 |
 | `components/guide/ScoringSection.drill-link.test.tsx` | 元件 | 1 | 1 failed：找不到連結 |
 
-合計 8 檔、29 個 it，全部是真紅燈。`canonical.test.ts`（整檔載入失敗）與 `sitemap.test.ts`（1 failed／1 passed）加入新路由後同樣先紅，隨頁面實作轉綠。`layout.metadata.test.ts` 加一筆為 regression guard。E2E 由合併前 gate 驗收，不宣稱紅燈。
+合計 8 檔、31 個 it，全部是真紅燈。`canonical.test.ts`（整檔載入失敗）與 `sitemap.test.ts`（1 failed／1 passed）加入新路由後同樣先紅，隨頁面實作轉綠。`layout.metadata.test.ts` 加一筆為 regression guard。E2E 由合併前 gate 驗收，不宣稱紅燈。
 
 ## Risks / Trade-offs
 
