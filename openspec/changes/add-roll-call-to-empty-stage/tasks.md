@@ -21,49 +21,49 @@
 ## 2. 共用套用函式（A 組）
 Depends on: §1
 
-- [ ] 2.1 RED（真紅燈）：新增 `lib/matchmaker/roll-call.apply.test.ts`，1 個 it：「先依序套用狀態變更，再依序新增參賽者」。**預期 1 failed**，原因為 `applyRollCallChanges` 不是函式
-- [ ] 2.2 GREEN：依 design D1 在 `lib/matchmaker/roll-call.ts` 加入 `RollCallTarget`、`applyRollCallChanges`。驗收：1 passed；tsc exit 0；ESLint 0 errors
-- [ ] 2.3 REFACTOR：`app/[locale]/matchmaker/players/page.tsx` 的 `handleRollCallApply` 改用共用函式，移除原註解。驗收：`app/[locale]/matchmaker/players/page.roll-call.test.tsx` 不改即 4 passed；tsc exit 0；ESLint 0 errors。commit `refactor:`
+- [x] 2.1 RED（真紅燈）：新增 `lib/matchmaker/roll-call.apply.test.ts`，1 個 it：「先依序套用狀態變更，再依序新增參賽者」。**預期 1 failed**，原因為 `applyRollCallChanges` 不是函式（結果：1 failed，`applyRollCallChanges is not a function`）
+- [x] 2.2 GREEN：依 design D1 在 `lib/matchmaker/roll-call.ts` 加入 `RollCallTarget`、`applyRollCallChanges`。驗收：1 passed；tsc exit 0；ESLint 0 errors（結果：1 passed；tsc exit 0；ESLint 0 errors）
+- [x] 2.3 REFACTOR：`app/[locale]/matchmaker/players/page.tsx` 的 `handleRollCallApply` 改用共用函式，移除原註解。驗收：`app/[locale]/matchmaker/players/page.roll-call.test.tsx` 不改即 4 passed；tsc exit 0；ESLint 0 errors。commit `refactor:`（結果：參賽者頁 9 passed，既有測試未改）
 
 ## 3. 空白狀態的貼接龍入口（A 組）
 Depends on: §2
 
-- [ ] 3.1 RED：新增三個測試檔。**預期合計 6 failed／1 passed**，失敗原因都是找不到「貼上接龍點名」按鈕
+- [x] 3.1 RED：新增三個測試檔。**預期合計 6 failed／1 passed**，失敗原因都是找不到「貼上接龍點名」按鈕（結果：6 failed／1 passed，皆為找不到按鈕）
   - `components/matchmaker/EmptyStage.test.tsx`，3 個 it：「名單為空時以貼上接龍點名為主要動作並保留加入參賽者連結」「全員暫停出場時同樣提供貼上接龍點名並可恢復出場」（真紅燈）「有可出場參賽者時只提供建立第一輪」（regression guard）
   - `components/matchmaker/EmptyStage.en.test.tsx`，1 個 it：「英文語系的空白球場以英文提供貼上接龍與加入參賽者」（真紅燈）
   - `app/[locale]/matchmaker/page.roll-call.test.tsx`，3 個 it：「名單為空時在對戰頁點名後可直接建立第一輪」「全員暫停時在對戰頁點名會先恢復出場再新增」「在對戰頁取消點名時名單與空白狀態不變」（真紅燈）
-- [ ] 3.2 GREEN：依 design D2、D3、D5 與 D4 的第 1、2 步，修改 `RollCallDialog.tsx`、`EmptyStage.tsx`（不含焦點處理）、`page.tsx`（先不加匯入提示，也不加外層 `div`）、`messages/zh-TW.json`、`messages/en.json`、`i18n/client-namespaces.ts` 的註解。驗收：7 passed；`components/matchmaker`、`app/[locale]/matchmaker`、`messages`、`i18n` 全綠且既有測試不改；tsc exit 0；ESLint 0 errors、0 warnings
-- [ ] 3.3 REFACTOR：檢查 `EmptyStage.tsx` 檔頭註解與實作一致、對戰頁沒有重複的套用邏輯
+- [x] 3.2 GREEN：依 design D2、D3、D5 與 D4 的第 1、2 步，修改 `RollCallDialog.tsx`、`EmptyStage.tsx`（不含焦點處理）、`page.tsx`（先不加匯入提示，也不加外層 `div`）、`messages/zh-TW.json`、`messages/en.json`、`i18n/client-namespaces.ts` 的註解。驗收：7 passed；`components/matchmaker`、`app/[locale]/matchmaker`、`messages`、`i18n` 全綠且既有測試不改；tsc exit 0；ESLint 0 errors、0 warnings（結果：相關 103 檔 422 passed；tsc exit 0；ESLint 0 errors）
+- [x] 3.3 REFACTOR：檢查 `EmptyStage.tsx` 檔頭註解與實作一致、對戰頁沒有重複的套用邏輯（結果：skipped：註解與實作一致，沒有重複的套用邏輯）
 
 ## 4. 確認後的焦點（A 組）
 Depends on: §3
 
-- [ ] 4.1 RED：在 `EmptyStage.test.tsx` 加 3 個 it：「確認點名後焦點移到建立第一輪」（真紅燈）「不是點名造成的名單變動不移動焦點」「點名未套用且焦點已移到其他控制項時不移動焦點」（regression guard）。**預期該檔 1 failed／5 passed**，原因為焦點不在「建立第一輪」
-- [ ] 4.2 GREEN：依 design D3 在 `EmptyStage.tsx` 加入兩個 ref、effect（含「焦點在其他控制項時不移動」的判斷）與 `handleRollCallApply`。驗收：該檔 6 passed；`app/[locale]/matchmaker` 全綠；tsc exit 0；ESLint 0 errors、0 warnings
-- [ ] 4.3 REFACTOR：檢查 effect 的條件與註解
+- [x] 4.1 RED：在 `EmptyStage.test.tsx` 加 3 個 it：「確認點名後焦點移到建立第一輪」（真紅燈）「不是點名造成的名單變動不移動焦點」「點名未套用且焦點已移到其他控制項時不移動焦點」（regression guard）。**預期該檔 1 failed／5 passed**，原因為焦點不在「建立第一輪」（結果：1 failed／5 passed，焦點在 `body`）
+- [x] 4.2 GREEN：依 design D3 在 `EmptyStage.tsx` 加入兩個 ref、effect（含「焦點在其他控制項時不移動」的判斷）與 `handleRollCallApply`。驗收：該檔 6 passed；`app/[locale]/matchmaker` 全綠；tsc exit 0；ESLint 0 errors、0 warnings（結果：相關 12 檔 32 passed；tsc exit 0；ESLint 0 errors）
+- [x] 4.3 REFACTOR：檢查 effect 的條件與註解（結果：skipped：條件與註解一致）
 
 ## 5. 雲端先後順序（A 組）
 Depends on: §4
 
-- [ ] 5.1 regression guard（不宣稱紅燈）：在 `app/[locale]/matchmaker/page.roll-call.test.tsx` 加 `stubCloud` 與 1 個 it：「雲端模式點名後立刻建立第一輪，回合先送達時重新載入仍一致」。**預期加入即綠**（該檔 4 passed）；若為紅燈，代表 design D6 的前提不成立，停下回報，不得自行改 store。commit `test:`
+- [x] 5.1 regression guard（不宣稱紅燈）：在 `app/[locale]/matchmaker/page.roll-call.test.tsx` 加 `stubCloud` 與 1 個 it：「雲端模式點名後立刻建立第一輪，回合先送達時重新載入仍一致」。**預期加入即綠**（該檔 4 passed）；若為紅燈，代表 design D6 的前提不成立，停下回報，不得自行改 store。commit `test:`（結果：加入即綠，4 passed。`Round` 沒有 id 欄位，改以整份回合比對）
 
 ## 6. 匯入提示（A 組）
 Depends on: §5
 
-- [ ] 6.1 RED：在 `app/[locale]/matchmaker/page.roll-call.test.tsx` 加 2 個 it：「雲端名單為空且本機有資料時對戰頁顯示匯入提示」（真紅燈）「訪客、雲端名單非空或本機無資料時對戰頁不顯示匯入提示」（regression guard）。**預期該檔 1 failed／5 passed**，原因為找不到 `local-import-notice`
-- [ ] 6.2 GREEN：依 design D4 第 3 步修改 `page.tsx`，並更新 `LocalImportNotice.tsx` 檔頭註解。驗收：該檔 6 passed；`components/matchmaker`、`app/[locale]/matchmaker` 全綠；tsc exit 0；ESLint 0 errors、0 warnings
-- [ ] 6.3 REFACTOR：確認提示與 `EmptyStage` 在 JSX 中的位置固定（出現與消失不會重新掛載）
+- [x] 6.1 RED：在 `app/[locale]/matchmaker/page.roll-call.test.tsx` 加 2 個 it：「雲端名單為空且本機有資料時對戰頁顯示匯入提示」（真紅燈）「訪客、雲端名單非空或本機無資料時對戰頁不顯示匯入提示」（regression guard）。**預期該檔 1 failed／5 passed**，原因為找不到 `local-import-notice`（結果：1 failed／5 passed，找不到 `local-import-notice`）
+- [x] 6.2 GREEN：依 design D4 第 3 步修改 `page.tsx`，並更新 `LocalImportNotice.tsx` 檔頭註解。驗收：該檔 6 passed；`components/matchmaker`、`app/[locale]/matchmaker` 全綠；tsc exit 0；ESLint 0 errors、0 warnings（結果：71 檔 348 passed；tsc exit 0；ESLint 0 errors）
+- [x] 6.3 REFACTOR：確認提示與 `EmptyStage` 在 JSX 中的位置固定（出現與消失不會重新掛載）（結果：skipped：提示固定為第一個子節點）
 
 ## 7. E2E 與文件（B 組）
 Depends on: §6
 
-- [ ] 7.1 E2E 驗收（合併前 gate）：依 test-plan「E2E 內容」新增三檔、4 個 test，不執行：
+- [x] 7.1 E2E 驗收（合併前 gate）：依 test-plan「E2E 內容」新增三檔、4 個 test，不執行：（結果：未執行，由 8.4 驗收；`--list` 1355 tests in 79 files，多 8 個、3 檔；tsc exit 0；ESLint 0 errors）
   - `tests/e2e/specs/match-stage-roll-call.spec.ts`：「訪客在對戰頁貼上接龍後不換頁就能建立第一輪」
   - `tests/e2e/i18n/match-stage-roll-call.spec.ts`：「英文對戰頁的接龍點名為英文且窄螢幕不溢出」
   - `tests/e2e/user-data/match-stage-roll-call-sync.spec.ts`：「登入時在對戰頁點名並立刻建立第一輪，重新整理後名單與回合一致」「雲端名單為空且本機有資料時對戰頁顯示匯入提示，點名後消失」
 
   驗收：`playwright test --list` 比 1.1 多 8 個 test（5＋1＋2）、3 個檔；tsc exit 0；ESLint 0 errors
-- [ ] 7.2 文件：依 design D7 修改 `CLAUDE.md`，只改一句。驗收：`git diff --stat` 只有該檔 1 行增、1 行刪。commit `docs:`
+- [x] 7.2 文件：依 design D7 修改 `CLAUDE.md`，只改一句。驗收：`git diff --stat` 只有該檔 1 行增、1 行刪。commit `docs:`（結果：只改一句）
 
 ## 8. 驗收（coordinator）
 Depends on: §7

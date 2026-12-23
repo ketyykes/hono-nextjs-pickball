@@ -70,7 +70,7 @@
 
 | Test name | Scenario | Assertion | Why first | Tier |
 |-----------|----------|-----------|-----------|------|
-| 雲端模式點名後立刻建立第一輪，回合先送達時重新載入仍一致（`app/[locale]/matchmaker/page.roll-call.test.tsx`） | 回合先於名單送達 | 扣住三筆名單 `PUT`；等回合 `PUT` 存入後才放行；回合的出場與休息者 id 集合等於三筆名單 `PUT` 的 id 集合；沒有 `/import` 請求；等 `synced` 後 unmount 再 render，三個名字都在畫面上，回合 id 相同 | regression guard：入口完成後才能寫，順序由既有佇列保證 | integration |
+| 雲端模式點名後立刻建立第一輪，回合先送達時重新載入仍一致（`app/[locale]/matchmaker/page.roll-call.test.tsx`） | 回合先於名單送達 | 扣住三筆名單 `PUT`；等回合 `PUT` 存入後才放行；回合的出場與休息者 id 集合等於三筆名單 `PUT` 的 id 集合；沒有 `/import` 請求；等 `synced` 後 unmount 再 render，三個名字都在畫面上，回合內容相同 | regression guard：入口完成後才能寫，順序由既有佇列保證 | integration |
 | 登入時在對戰頁點名並立刻建立第一輪，重新整理後名單與回合一致（`tests/e2e/user-data/match-stage-roll-call-sync.spec.ts`） | E2E 登入時點名後立刻建立第一輪 | 見「E2E 內容」3 | E2E 驗收 | e2e |
 
 ## data-transfer
@@ -87,9 +87,9 @@
 
 共通：名字一律用英文字母；文案取自 `messages/*.json`；收集 console 時先過 `isBrowserNoise`，`pageerror` 另以 `KNOWN_DEV_ONLY_NOISE = /ChunkLoadError.*(hmr-client|global-error)/` 排除（寫法同 `tests/e2e/specs/roll-call.spec.ts` 的 `trackConsoleIssues`；WebKit 在換頁或重新整理中斷 dev server 的延遲載入時才出現）；等待以可見性、response 或 `expect.poll` 為準，不用固定延遲；不修改既有 E2E 檔。
 
-1. **訪客**（五個瀏覽器）：viewport 390×844，開 `/matchmaker`，等 `empty-stage`。量「貼上接龍點名」與「加入參賽者」的 `boundingBox().height` ≥ 44，`scrollWidth <= clientWidth + 1`。貼上 `1. Amy` 到 `4. Dan`、預覽、確認；對話框消失，`建立第一輪` `toBeFocused()` 且高度 ≥ 44。按 `page.keyboard.press("Enter")`，`empty-stage` 消失，`match-stage-courts` 內有 1 個場地；`expect.poll` 讀 LocalStorage 的名單為四個名字。記下回合 id，`page.reload()` 後場地仍在、回合 id 相同。URL 全程為 `/matchmaker`，console 無錯誤。不用 `addInitScript` 種資料，否則重新整理會被蓋掉。
+1. **訪客**（五個瀏覽器）：viewport 390×844，開 `/matchmaker`，等 `empty-stage`。量「貼上接龍點名」與「加入參賽者」的 `boundingBox().height` ≥ 44，`scrollWidth <= clientWidth + 1`。貼上 `1. Amy` 到 `4. Dan`、預覽、確認；對話框消失，`建立第一輪` `toBeFocused()` 且高度 ≥ 44。按 `page.keyboard.press("Enter")`，`empty-stage` 消失，`match-stage-courts` 內有 1 個場地；`expect.poll` 讀 LocalStorage 的名單為四個名字。記下回合內容，`page.reload()` 後場地仍在、回合內容相同。URL 全程為 `/matchmaker`，console 無錯誤。不用 `addInitScript` 種資料，否則重新整理會被蓋掉。
 2. **英文**（`i18n` project）：viewport 320×640，開 `/en/matchmaker`。空白球場的按鈕、連結、說明為 `en.json` 的值；頁面無水平捲動；開啟對話框後 `innerText()` 不含 `CJK_PATTERN`；貼上兩個英文名字並確認，「Create first round」取得焦點，空白球場不含中日韓字元，頁面仍無水平捲動。
-3. **登入、立刻建立**（`user-data` project）：`clearTestAccountUserData()` 後開 `/matchmaker` 等 `synced`。先註冊 response 監聽，點名四位並確認，不等同步就按「建立第一輪」。`expect.poll` 等到 4 筆名單 `PUT` 與 1 筆回合 `PUT` 都成功，再等 `synced`。以 API 讀雲端：名單恰為四個名字，回合的出場與休息者 id 都在名單內。`page.reload()` 後等 `synced`，場地仍在；雲端回合 id 不變。
+3. **登入、立刻建立**（`user-data` project）：`clearTestAccountUserData()` 後開 `/matchmaker` 等 `synced`。先註冊 response 監聽，點名四位並確認，不等同步就按「建立第一輪」。`expect.poll` 等到 4 筆名單 `PUT` 與 1 筆回合 `PUT` 都成功，再等 `synced`。以 API 讀雲端：名單恰為四個名字，回合的出場與休息者 id 都在名單內。`page.reload()` 後等 `synced`，場地仍在；雲端回合內容不變。
 4. **匯入提示**（`user-data` project）：清空雲端後先到 `/quiz` 寫入一位訪客名單到 LocalStorage，再開 `/matchmaker` 等 `synced`；提示可見、連結為 `/matchmaker/data#local-import`。讀一次本機名單為基準，點名並確認後提示消失；等 `synced` 後本機名單與基準逐字相同。
 
 ## Checklist
