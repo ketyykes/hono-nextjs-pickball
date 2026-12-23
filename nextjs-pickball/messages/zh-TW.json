@@ -369,6 +369,7 @@
     "yourAnswerBadge": "你的答案",
     "correctFeedback": "答對了",
     "incorrectFeedback": "答錯了",
+    "progressBarLabel": "測驗進度",
     "result": {
       "scoreLabel": "{count, plural, other {答對題數}}",
       "encouragementHigh": "太強了！你已經是規則達人了",

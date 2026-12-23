@@ -369,6 +369,7 @@
     "yourAnswerBadge": "Your answer",
     "correctFeedback": "Correct",
     "incorrectFeedback": "Incorrect",
+    "progressBarLabel": "Quiz progress",
     "result": {
       "scoreLabel": "{count, plural, one {correct answer} other {correct answers}}",
       "encouragementHigh": "Amazing! You're already a rules expert",

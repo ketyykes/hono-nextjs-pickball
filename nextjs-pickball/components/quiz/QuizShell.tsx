@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useQuiz } from "@/hooks/useQuiz";
 import type { Question } from "@/data/quiz/questions";
 import { QuestionCard } from "@/components/quiz/QuestionCard";
@@ -11,6 +12,7 @@ interface QuizShellProps {
 }
 
 export function QuizShell({ questionBank }: QuizShellProps) {
+	const t = useTranslations("quiz");
 	const {
 		questions,
 		currentIndex,
@@ -43,12 +45,19 @@ export function QuizShell({ questionBank }: QuizShellProps) {
 
 	const currentQuestion = questions[currentIndex];
 	const isLastQuestion = currentIndex === total - 1;
-	const progressPercent =
-		((currentIndex + (phase === "revealed" ? 1 : 0)) / total) * 100;
+	const answeredCount = currentIndex + (phase === "revealed" ? 1 : 0);
+	const progressPercent = (answeredCount / total) * 100;
 
 	return (
 		<div className="flex flex-col gap-4">
-			<div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
+			<div
+				role="progressbar"
+				aria-label={t("progressBarLabel")}
+				aria-valuemin={0}
+				aria-valuemax={total}
+				aria-valuenow={answeredCount}
+				className="h-1.5 w-full overflow-hidden rounded-full bg-muted"
+			>
 				<div
 					className="h-full rounded-full bg-primary transition-all duration-300"
 					style={{ width: `${progressPercent}%` }}
