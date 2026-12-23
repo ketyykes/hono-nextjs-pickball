@@ -128,6 +128,27 @@ describe("每日挑戰", () => {
 		expect(readRecord()?.last).toEqual({ number: 16, choices: CORRECT_CHOICES });
 	});
 
+	it("跨過午夜後結果頁不宣稱今天已完成，重新載入即為新題目", () => {
+		setTime("2027-01-05T23:58:00+08:00");
+		const { unmount } = render(<DailyChallenge questionBank={QUESTION_BANK} />);
+		answer(CORRECT_CHOICES.slice(0, 4));
+		setTime("2027-01-06T00:01:00+08:00");
+		answer(CORRECT_CHOICES.slice(4), 4);
+		seeResults();
+
+		// 寫死完整內容：此時 #17 已開放，說明只能針對 #16，且要告訴使用者怎麼換題
+		expect(
+			screen.getByText("#16 完成了。台北時間每天午夜換新題目，換題後重新整理頁面就能作答。"),
+		).toBeTruthy();
+		expect(document.body.textContent).not.toContain("今天");
+
+		unmount();
+		render(<DailyChallenge questionBank={QUESTION_BANK} />);
+		expect(screen.getByText("每日挑戰 #17")).toBeTruthy();
+		expect(screen.getByText("第 1 題，共 5 題")).toBeTruthy();
+		expect(screen.getByText("連續 1 天")).toBeTruthy();
+	});
+
 	it("另一個分頁已完成較新的挑戰時不覆蓋紀錄", () => {
 		render(<DailyChallenge questionBank={QUESTION_BANK} />);
 		answer(CORRECT_CHOICES.slice(0, 4));
