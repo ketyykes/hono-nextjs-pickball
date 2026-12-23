@@ -37,9 +37,9 @@ Depends on: §3
 ## 5. 主要內容區域（C 組）
 Depends on: §4
 
-- [ ] 5.1 RED（真紅燈）：新增 `app/[locale]/quiz/page.test.tsx`，1 個 it：「測驗頁以 main 包住頁首與測驗內容」。**預期 1 failed／0 passed**，原因為找不到 `main`
-- [ ] 5.2 GREEN：依 design D5 把 `app/[locale]/quiz/page.tsx` 最外層改為 `main`；`tests/e2e/i18n/quiz.spec.ts` 檔頭註解改為 design「授權修改的既有測試」的新文字。驗收：5.1 為 1 passed；`app/[locale]/metadata.test.ts`、`app/[locale]/layout.metadata.test.ts` 全綠；`git diff` 顯示該 E2E 檔只改一行註解；tsc exit 0
-- [ ] 5.3 REFACTOR：只換標籤名稱，預期沒有可重構處，確認後註記 skipped，不 commit
+- [x] 5.1 RED（真紅燈）：新增 `app/[locale]/quiz/page.test.tsx`，1 個 it：「測驗頁以 main 包住頁首與測驗內容」。**預期 1 failed／0 passed**，原因為找不到 `main`（結果：1 failed／0 passed，找不到 `main`）
+- [x] 5.2 GREEN：依 design D5 把 `app/[locale]/quiz/page.tsx` 最外層改為 `main`；`tests/e2e/i18n/quiz.spec.ts` 檔頭註解改為 design「授權修改的既有測試」的新文字。驗收：5.1 為 1 passed；`app/[locale]/metadata.test.ts`、`app/[locale]/layout.metadata.test.ts` 全綠；`git diff` 顯示該 E2E 檔只改一行註解；tsc exit 0（結果：5.1 為 1 passed；`metadata.test.ts` 4 passed、`layout.metadata.test.ts` 2 passed；E2E 檔只改一行註解；tsc exit 0；ESLint 0 errors）
+- [x] 5.3 REFACTOR：只換標籤名稱，預期沒有可重構處，確認後註記 skipped，不 commit（結果：skipped：只換標籤名稱，沒有可重構處）
 
 ## 6. E2E spec（C 組）
 Depends on: §5
