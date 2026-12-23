@@ -958,11 +958,16 @@ change/<change-id> 分支上，依 /opsx:apply 流程與該 change 的 execution
 | 雙打輪轉表 | doubles round-robin table | 固定號碼的換搭檔表；與「雙打發球輪轉 doubles serving rotation」不同（來源 change `add-doubles-rotation-tables`） |
 | 開團文 | sign-up post | 貼進群組開放接龍報名的文字（來源 change `add-signup-post-builder`） |
 | 主揪 | organizer | 開團並收單的人（來源 change `add-signup-post-builder`） |
+| 跳到主要內容 | Skip to main content | 鍵盤與報讀器用的連結；來源 change `add-error-pages-and-landmarks` |
+| 出了點問題 | Something went wrong | 錯誤頁標題；來源 change `add-error-pages-and-landmarks` |
+| 匹克球互動體驗 | Interactive pickleball tour | `/tour` 僅供報讀器的 h1；頁面標題仍為 Interactive Tour；來源 change `add-error-pages-and-landmarks` |
+| 第三拍／第四拍 | third shot／fourth shot | 發球為第一拍；來源 change `improve-tour-two-bounce-and-landscape` |
+| 落地（圖中標記） | Bounce | 名詞；句中用 bounce 作動詞；來源 change `improve-tour-two-bounce-and-landscape` |
 
 **Kitchen 全稱規則（術語整合裁定，補充既有「首次出現寫全稱」）**：「首次」以**使用者可能直接進入的閱讀單位**計——
 指南首頁與互動體驗各為一頁、測驗為每一題、實力分級說明（`skillLevelsEn`，可經 `/#levels` 錨點直接抵達）為一個單位。
 單位內第一處**內文**寫 `the Kitchen (Non-Volley Zone)`，其餘寫 `the Kitchen`；標題、目錄、按鈕、圖中標示等短標籤不計（可用 `Kitchen`／`Kitchen (NVZ)`）。
-同時提到兩個名稱時一律 Kitchen 在前（`the Kitchen, or Non-Volley Zone`），不寫成 Non-Volley Zone 在前。
+同時提到兩個名稱時一律 Kitchen 在前（`the Kitchen, or Non-Volley Zone`），不寫成 Non-Volley Zone 在前。球友類型測驗（`/quiz/type`）為例外，以整頁為一個單位，由頁首說明寫全稱，各題不重複；六個結果頁各為一個單位（來源 change `add-player-type-quiz`）。
 
 ## 教訓（沿用，細節見兩份歸檔手冊的「教訓」節）
 
