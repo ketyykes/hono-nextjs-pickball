@@ -52,10 +52,10 @@ export function CourtSizeStage() {
 						>
 							<rect x="20" y="20" width="560" height="260" fill="none" stroke="#a3e635" strokeWidth="3" />
 							<line x1="300" y1="20" x2="300" y2="280" stroke="#a3e635" strokeWidth="2" />
-							<text x="50" y="55" fill="#a3e635" fontSize="22" fontWeight="bold" fontFamily="sans-serif">
+							<text x="50" y="52" fill="#a3e635" fontSize="22" fontWeight="bold" fontFamily="sans-serif">
 								{t("tennisCourt")}
 							</text>
-							<text x="50" y="84" fill="#a3e635" fontSize="21" fontFamily="sans-serif">
+							<text x="50" y="88" fill="#a3e635" fontSize="21" fontFamily="sans-serif">
 								260 {areaUnitText}
 							</text>
 						</svg>
