@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { QUESTION_BANK } from "@/data/quiz/questions";
 import { getDailyQuestions } from "@/lib/quiz/daily/challenge";
@@ -71,7 +71,6 @@ describe("每日挑戰", () => {
 
 	afterEach(() => {
 		vi.useRealTimers();
-		vi.restoreAllMocks();
 		localStorage.clear();
 	});
 
@@ -151,6 +150,11 @@ describe("每日挑戰", () => {
 		});
 		const setItem = vi.spyOn(localStorage, "setItem").mockImplementation(() => {
 			throw new Error("storage disabled");
+		});
+		// happy-dom 的 localStorage 不理會 restoreAllMocks，要逐一 mockRestore，否則會影響後面的測試
+		onTestFinished(() => {
+			getItem.mockRestore();
+			setItem.mockRestore();
 		});
 		render(<DailyChallenge questionBank={QUESTION_BANK} />);
 

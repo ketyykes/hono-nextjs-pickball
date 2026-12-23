@@ -1,18 +1,28 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { useQuiz } from "@/hooks/useQuiz";
+import { useQuiz, type CreateQuestions } from "@/hooks/useQuiz";
 import type { Question } from "@/data/quiz/questions";
 import { QuestionCard } from "@/components/quiz/QuestionCard";
 import { ResultScreen } from "@/components/quiz/ResultScreen";
 import { WrongAnswerReview } from "@/components/quiz/WrongAnswerReview";
 
-interface QuizShellProps {
-	questionBank: readonly Question[];
+export interface QuizChallenge {
+	createQuestions: CreateQuestions;
+	/** 選完最後一題時呼叫，參數為每題所選的選項索引。 */
+	onComplete: (choices: number[]) => void;
+	/** 放在結果頁鼓勵文字與按鈕之間的內容。 */
+	renderSummary: (answers: readonly boolean[]) => ReactNode;
 }
 
-export function QuizShell({ questionBank }: QuizShellProps) {
+interface QuizShellProps {
+	questionBank: readonly Question[];
+	/** 每日挑戰：固定題組、只作答一次。未提供時為隨機 10 題的練習。 */
+	challenge?: QuizChallenge;
+}
+
+export function QuizShell({ questionBank, challenge }: QuizShellProps) {
 	const t = useTranslations("quiz");
 	const {
 		questions,
@@ -20,12 +30,13 @@ export function QuizShell({ questionBank }: QuizShellProps) {
 		phase,
 		selectedOption,
 		answers,
+		choices,
 		wrongAnswers,
 		selectOption,
 		nextQuestion,
 		retryWrong,
 		restart,
-	} = useQuiz(questionBank);
+	} = useQuiz(questionBank, challenge?.createQuestions);
 
 	const total = questions.length;
 	const correctCount = answers.filter(Boolean).length;
@@ -55,9 +66,11 @@ export function QuizShell({ questionBank }: QuizShellProps) {
 					scoreRef={scoreRef}
 					correctCount={correctCount}
 					total={total}
-					onRestart={restart}
-					onRetryWrong={wrongAnswers.length > 0 ? retryWrong : undefined}
-				/>
+					onRestart={challenge ? undefined : restart}
+					onRetryWrong={!challenge && wrongAnswers.length > 0 ? retryWrong : undefined}
+				>
+					{challenge?.renderSummary(answers)}
+				</ResultScreen>
 				<WrongAnswerReview wrongAnswers={wrongAnswers} />
 			</>
 		);
@@ -66,6 +79,12 @@ export function QuizShell({ questionBank }: QuizShellProps) {
 	const isLastQuestion = currentIndex === total - 1;
 	const answeredCount = currentIndex + (phase === "revealed" ? 1 : 0);
 	const progressPercent = (answeredCount / total) * 100;
+
+	function handleSelect(index: number) {
+		// 選完就通知，不等「看結果」：看過正解後關掉頁面也算完成，不能重新作答。
+		if (phase === "answering" && isLastQuestion) challenge?.onComplete([...choices, index]);
+		selectOption(index);
+	}
 
 	return (
 		<div className="flex flex-col gap-4">
@@ -90,7 +109,7 @@ export function QuizShell({ questionBank }: QuizShellProps) {
 				total={total}
 				phase={phase}
 				selectedOption={selectedOption}
-				onSelect={selectOption}
+				onSelect={handleSelect}
 				onNext={nextQuestion}
 				isLastQuestion={isLastQuestion}
 			/>

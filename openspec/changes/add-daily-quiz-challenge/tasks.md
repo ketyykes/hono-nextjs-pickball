@@ -37,18 +37,18 @@ Depends on: §2
 ## 4. 出題函式與成績摘要（C 組）
 Depends on: §3
 
-- [ ] 4.1 RED（真紅燈）：新增 `hooks/useQuiz.custom-questions.test.ts`，1 個 it：「提供出題函式時以其題組出題，重新開始時再次使用」。**預期 1 failed／0 passed**，原因為仍隨機抽題
-- [ ] 4.2 GREEN：依 design D3 修改 `hooks/useQuiz.ts`（第二個參數、`choices`、匯出 `collectWrongAnswers`）。驗收：4.1 為 1 passed；`hooks/useQuiz*.test.ts` 不改即綠；tsc exit 0
-- [ ] 4.3 RED（真紅燈）：新增 `components/quiz/DailyResultSummary.test.tsx`，4 個 it：「支援系統分享時送出編號、分數、連續天數、方格與網址」「不支援系統分享時複製成績並提示已複製」「取消分享時不提示，無法複製時提示手動複製」「英文語系下成績與分享內容為英文且單複數正確」。**預期整檔載入失敗**
-- [ ] 4.4 GREEN：兩個翻譯檔加入 design「使用者可見文案」的 15 個 `quiz.daily` key；依 D7 新增 `components/quiz/DailyResultSummary.tsx`。驗收：4 passed；`messages`、`i18n`、`app/emojiFree.test.ts` 全綠；tsc exit 0；ESLint 0 errors
-- [ ] 4.5 REFACTOR：檢查顯示內容與實際分享內容是否出自同一個值
+- [x] 4.1 RED（真紅燈）：新增 `hooks/useQuiz.custom-questions.test.ts`，1 個 it：「提供出題函式時以其題組出題，重新開始時再次使用」。**預期 1 failed／0 passed**，原因為仍隨機抽題（結果：1 failed／0 passed，題目為隨機抽的 `bank-*` 而非傳入的題組；tsc 另有預期的 TS2554、TS2339）
+- [x] 4.2 GREEN：依 design D3 修改 `hooks/useQuiz.ts`（第二個參數、`choices`、匯出 `collectWrongAnswers`）。驗收：4.1 為 1 passed；`hooks/useQuiz*.test.ts` 不改即綠；tsc exit 0（結果：4.1 為 1 passed，`hooks/useQuiz*` 4 檔 25 passed，既有 3 檔不改；tsc、ESLint exit 0）
+- [x] 4.3 RED（真紅燈）：新增 `components/quiz/DailyResultSummary.test.tsx`，4 個 it：「支援系統分享時送出編號、分數、連續天數、方格與網址」「不支援系統分享時複製成績並提示已複製」「取消分享時不提示，無法複製時提示手動複製」「英文語系下成績與分享內容為英文且單複數正確」。**預期整檔載入失敗**（結果：1 failed suite、0 個 it，找不到 `./DailyResultSummary`）
+- [x] 4.4 GREEN：兩個翻譯檔加入 design「使用者可見文案」的 15 個 `quiz.daily` key；依 D7 新增 `components/quiz/DailyResultSummary.tsx`。驗收：4 passed；`messages`、`i18n`、`app/emojiFree.test.ts` 全綠；tsc exit 0；ESLint 0 errors（結果：4 passed；連同 `messages`、`i18n`、`app/emojiFree.test.ts` 共 34 檔 90 passed；tsc、ESLint exit 0）
+- [x] 4.5 REFACTOR：檢查顯示內容與實際分享內容是否出自同一個值（結果：畫面、系統分享與複製都用同一組 `text`、`url`，沒有壞味道，skipped）
 
 ## 5. 每日挑戰元件（C 組）
 Depends on: §4
 
-- [ ] 5.1 RED（真紅燈）：新增 `components/quiz/DailyChallenge.test.tsx`，6 個 it：「選完第 5 題即保存當天結果，結果頁不提供重新作答」「當天已完成時直接顯示成績與錯題回顧，不再出題」「作答中跨過午夜仍記為開始時的那一天」「另一個分頁已完成較新的挑戰時不覆蓋紀錄」「無法保存時仍可完成作答並看到成績」「開始前顯示挑戰編號與目前連續天數」。**預期整檔載入失敗**
-- [ ] 5.2 GREEN：依 design D4、D5 修改 `QuizShell.tsx`、`ResultScreen.tsx`，新增 `DailyChallenge.tsx`。驗收：6 passed；`components/quiz` 全綠，既有 `QuizShell*.test.tsx`、`ResultScreen*.test.tsx` 不改即綠；tsc exit 0；ESLint 0 errors
-- [ ] 5.3 REFACTOR：檢查 `QuizShell` 內 `challenge` 的判斷是否集中、`DailyChallenge` 的兩條路徑是否共用摘要
+- [x] 5.1 RED（真紅燈）：新增 `components/quiz/DailyChallenge.test.tsx`，6 個 it：「選完第 5 題即保存當天結果，結果頁不提供重新作答」「當天已完成時直接顯示成績與錯題回顧，不再出題」「作答中跨過午夜仍記為開始時的那一天」「另一個分頁已完成較新的挑戰時不覆蓋紀錄」「無法保存時仍可完成作答並看到成績」「開始前顯示挑戰編號與目前連續天數」。**預期整檔載入失敗**（結果：1 failed suite、0 個 it，找不到 `./DailyChallenge`）
+- [x] 5.2 GREEN：依 design D4、D5 修改 `QuizShell.tsx`、`ResultScreen.tsx`，新增 `DailyChallenge.tsx`。驗收：6 passed；`components/quiz` 全綠，既有 `QuizShell*.test.tsx`、`ResultScreen*.test.tsx` 不改即綠；tsc exit 0；ESLint 0 errors（結果：6 passed；`components/quiz`、`hooks/useQuiz*`、`lib/quiz` 共 20 檔 76 passed，既有測試不改；tsc、ESLint exit 0。第一次執行為 5 passed／1 failed，原因是測試替身沒有還原，已修正測試的還原寫法、斷言不變，見 design「Open Questions」第 2 點）
+- [x] 5.3 REFACTOR：檢查 `QuizShell` 內 `challenge` 的判斷是否集中、`DailyChallenge` 的兩條路徑是否共用摘要（結果：`challenge` 只影響出題、選完通知、結果頁兩顆按鈕與摘要；兩條路徑共用 `renderSummary`，沒有壞味道，skipped）
 
 ## 6. 頁面與入口（D 組）
 Depends on: §5

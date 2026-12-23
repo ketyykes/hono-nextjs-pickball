@@ -398,3 +398,4 @@ async function handleShare() {
 ## Open Questions
 
 1. iPhone、Android 真機的系統分享畫面，以及貼到 LINE 後的實際排版未驗證，需要實體裝置；不阻擋合併。
+2. （已處理）happy-dom 的 `localStorage` 不理會 `vi.restoreAllMocks()`：替身的方法刪不掉，之後的測試仍會丟例外。`DailyChallenge.test.tsx` 的「無法保存時仍可完成作答並看到成績」改以 `onTestFinished` 逐一呼叫 `mockRestore()`。`storage.test.ts` 同樣寫法的 it 是該檔最後一個，不受影響；日後在它後面加測試時要一併改。

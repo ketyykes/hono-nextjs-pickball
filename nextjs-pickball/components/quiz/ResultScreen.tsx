@@ -1,6 +1,6 @@
 "use client";
 
-import type { Ref } from "react";
+import type { ReactNode, Ref } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { BicepsFlexed, BookOpen, Trophy, type LucideIcon } from "lucide-react";
@@ -9,11 +9,14 @@ import { Button } from "@/components/ui/button";
 interface ResultScreenProps {
 	correctCount: number;
 	total: number;
-	onRestart: () => void;
+	/** 未提供時不顯示「再試一次」。 */
+	onRestart?: () => void;
 	/** 有值代表本輪有錯題可重考；未提供時不顯示按鈕。 */
 	onRetryWrong?: () => void;
 	/** 分數區，供進入結果頁後移動焦點。 */
 	scoreRef?: Ref<HTMLDivElement>;
+	/** 放在鼓勵文字與按鈕之間的內容。 */
+	children?: ReactNode;
 }
 
 type EncouragementKey = "encouragementHigh" | "encouragementMedium" | "encouragementLow";
@@ -25,7 +28,14 @@ function getEncouragement(correct: number, total: number): { key: EncouragementK
 	return { key: "encouragementLow", Icon: BookOpen };
 }
 
-export function ResultScreen({ correctCount, total, onRestart, onRetryWrong, scoreRef }: ResultScreenProps) {
+export function ResultScreen({
+	correctCount,
+	total,
+	onRestart,
+	onRetryWrong,
+	scoreRef,
+	children,
+}: ResultScreenProps) {
 	const t = useTranslations("quiz");
 	const { key: encouragementKey, Icon: EncouragementIcon } = getEncouragement(correctCount, total);
 
@@ -50,10 +60,14 @@ export function ResultScreen({ correctCount, total, onRestart, onRetryWrong, sco
 				<EncouragementIcon className="size-5" />
 			</p>
 
+			{children}
+
 			<div className="flex w-full max-w-xs flex-col gap-3">
-				<Button onClick={onRestart} size="lg" className="w-full">
-					{t("result.retry")}
-				</Button>
+				{onRestart && (
+					<Button onClick={onRestart} size="lg" className="w-full">
+						{t("result.retry")}
+					</Button>
+				)}
 				{onRetryWrong && (
 					<Button onClick={onRetryWrong} variant="secondary" size="lg" className="w-full">
 						{t("result.retryWrong")}
