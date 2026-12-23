@@ -44,7 +44,7 @@ pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball test -
 
 ## Verification
 
-- **Baseline tests**: 前端 327 檔／1872（前置 change `add-share-preview-and-search-metadata` 實測 319／1841，加 `add-daily-quiz-challenge` 新增的 8 檔 31 個 it；由其驗收核對）、後端 34／271、核心 17／53；lint 0 errors／2 warnings；`validate --specs --strict` 0 ERROR／147 WARNING
+- **Baseline tests**: 前端 327 檔／1874（前置 change `add-share-preview-and-search-metadata` 實測 319／1841，加 `add-daily-quiz-challenge` 的 8 檔 33 個 it；由其驗收核對）、後端 34／271、核心 17／53；lint 0 errors／2 warnings；`validate --specs --strict` 0 ERROR／147 WARNING
 - **Initial commit hash**: `b2019559`
 - **Worktree path** (absolute): `/Users/m2_24gb/Desktop/project/nextjs-pickball`（主 repo，非 linked worktree）
 - **完成後預期**（相對 1.1）：前端單元測試 ＋1 檔／＋13 it；後端、核心套件與 E2E 數量不變；lint 與 spec 警告不增加

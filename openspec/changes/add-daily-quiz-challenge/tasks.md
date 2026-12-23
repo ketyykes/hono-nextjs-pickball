@@ -82,11 +82,18 @@ Depends on: §7A。各項理由見 design「審查處置」
 - [x] 7B.2 GREEN：保存每題進度並接續作答，所選索引超出範圍視為損壞（結果：`components/quiz`、`lib/quiz`、`hooks/useQuiz*`、`app/[locale]/quiz` 23 檔 85 passed；tsc、ESLint exit 0）
 - [x] 7B.3 E2E 補重新整理接續作答；同步 delta spec、design、test-plan、proposal
 
+## 7C. 第 3 輪審查意見
+Depends on: §7B。各項理由見 design「審查處置」
+
+- [x] 7C.1 RED：改寫兩個 it、新增「停在前一天的分頁不覆蓋今天的進度」（結果：3 failed／8 passed）
+- [x] 7C.2 GREEN：新增 `canReplaceProgress`、`withdrawResult`，`DailyChallenge` 改用（結果：見 7C.3）
+- [x] 7C.3 補 `useQuiz` 接續作答的 regression guard、`CLAUDE.md` 與 delta（結果：`components/quiz`、`lib/quiz`、`hooks/useQuiz*`、`app/[locale]/quiz` 全綠；tsc、ESLint exit 0）
+
 ## 8. 驗收（coordinator）
-Depends on: §7B
+Depends on: §7C
 
 - [ ] 8.1 驗收（指令）：`pnpm -r exec tsc --noEmit` exit 0；全套 lint（重負載）的 errors 與 warnings 不多於 1.1
-- [ ] 8.2 驗收（指令）：前端全套單元測試（重負載）全綠；以前置 change 驗收後的實測值為基準多 8 個檔、31 個 it（不以 1.1 的推算值 1840 為準），沒有該實測值時，單獨執行新增的 8 個檔為 31 passed；後端與核心未改動，不重跑
+- [ ] 8.2 驗收（指令）：前端全套單元測試（重負載）全綠；以前置 change 驗收後的實測值為基準多 8 個檔、33 個 it（不以 1.1 的推算值 1840 為準），沒有該實測值時，單獨執行新增的 8 個檔為 33 passed；後端與核心未改動，不重跑
 - [ ] 8.3 驗收（指令）：`git diff pre-develop...HEAD --stat`（前置 change 尚未合併時以 `change/add-share-preview-and-search-metadata` 代替 `pre-develop`）恰為 proposal Impact 的檔案與本 change 文件；修改的既有測試恰為 design 所列 5 檔；delta 新增的測試名稱以 `git grep -cF` 各在對應檔案恰一次
 - [ ] 8.4 驗收（指令）：確認 :3005／:8787 無 listener、清 `.next` 後 `pnpm --filter ./nextjs-pickball build`（重負載）exit 0，`/[locale]/quiz` 與 `/[locale]/quiz/daily` 皆為 ●，兩語系都預產
 - [ ] 8.5 驗收（指令）：`DO_NOT_TRACK=1 openspec validate add-daily-quiz-challenge --strict` 0 ERROR、0 WARNING

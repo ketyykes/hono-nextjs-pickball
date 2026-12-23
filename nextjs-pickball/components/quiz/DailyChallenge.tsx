@@ -11,7 +11,14 @@ import { ResultScreen } from "@/components/quiz/ResultScreen";
 import { WrongAnswerReview } from "@/components/quiz/WrongAnswerReview";
 import { collectWrongAnswers } from "@/hooks/useQuiz";
 import { DAILY_QUESTION_COUNT, getChallengeNumber, getDailyQuestions } from "@/lib/quiz/daily/challenge";
-import { currentStreak, EMPTY_DAILY_RECORD, recordResult, type DailyRecord } from "@/lib/quiz/daily/record";
+import {
+	canReplaceProgress,
+	currentStreak,
+	recordResult,
+	withdrawResult,
+	type DailyRecord,
+	type DailyResult,
+} from "@/lib/quiz/daily/record";
 import {
 	loadDailyProgress,
 	loadDailyRecord,
@@ -31,17 +38,17 @@ function fitQuestions(questions: readonly ShuffledQuestion[], choices: readonly 
 	});
 }
 
-/** 讀取紀錄；當天的作答對不上題組時視為損壞，當作沒有紀錄。 */
+/** 讀取紀錄；當天的作答對不上題組（例如當天更動題庫）時無法重看成績，當作今天還沒完成，連續天數不歸零。 */
 function loadUsableRecord(questions: readonly ShuffledQuestion[], challengeNumber: number): DailyRecord {
 	const record = loadDailyRecord();
 	const { last } = record;
-	return last?.number === challengeNumber && !fitQuestions(questions, last.choices) ? EMPTY_DAILY_RECORD : record;
+	return last?.number === challengeNumber && !fitQuestions(questions, last.choices) ? withdrawResult(record) : record;
 }
 
-/** 讀取當天已選的索引，沒有可接續的進度時為空陣列。 */
-function loadUsableProgress(questions: readonly ShuffledQuestion[], challengeNumber: number): readonly number[] {
+/** 讀取作答進度；當天的作答對不上題組時當作沒有進度。 */
+function loadUsableProgress(questions: readonly ShuffledQuestion[], challengeNumber: number): DailyResult | null {
 	const progress = loadDailyProgress();
-	return progress?.number === challengeNumber && fitQuestions(questions, progress.choices) ? progress.choices : [];
+	return progress?.number === challengeNumber && !fitQuestions(questions, progress.choices) ? null : progress;
 }
 
 /** 每日挑戰：當天沒做過就出題，做到一半就接續，做過就直接顯示成績。會讀日期與 `localStorage`，只能在 `ssr: false` 之下渲染。 */
@@ -51,22 +58,26 @@ export function DailyChallenge({ questionBank }: DailyChallengeProps) {
 	const [challengeNumber] = useState(() => getChallengeNumber(Date.now()));
 	const [questions] = useState(() => getDailyQuestions(questionBank, challengeNumber));
 	const [record, setRecord] = useState(() => loadUsableRecord(questions, challengeNumber));
-	const [initialChoices] = useState(() => loadUsableProgress(questions, challengeNumber));
+	const [initialChoices] = useState(() => {
+		const progress = loadUsableProgress(questions, challengeNumber);
+		return progress?.number === challengeNumber ? progress.choices : [];
+	});
 	// 只看載入當下：完成後 record 也會變成今天，但畫面要留在 QuizShell，讓使用者看完最後一題的解說。
 	const [savedChoices] = useState(() => (record.last?.number === challengeNumber ? record.last.choices : null));
 	const streak = currentStreak(record, challengeNumber);
 
 	function handleAnswer(choices: number[]) {
+		const today = getChallengeNumber(Date.now());
+		const result: DailyResult = { number: challengeNumber, choices };
 		if (choices.length < DAILY_QUESTION_COUNT) {
-			// 另一個分頁可能已答得更多，較短的進度不可蓋掉它，否則重新載入後能重選看過正解的題目。
-			if (loadUsableProgress(questions, challengeNumber).length < choices.length) {
-				saveDailyProgress({ number: challengeNumber, choices });
+			// 重新讀取再比對：另一個分頁可能已有進度，蓋掉它會讓看過正解的題目在重新載入後能重選。
+			if (canReplaceProgress(loadUsableProgress(questions, challengeNumber), result, today)) {
+				saveDailyProgress(result);
 			}
 			return;
 		}
 		// 重新讀取而不用 state：另一個分頁可能已經完成今天的挑戰，先完成的那次才算。
-		const today = getChallengeNumber(Date.now());
-		const next = recordResult(loadUsableRecord(questions, challengeNumber), { number: challengeNumber, choices }, today);
+		const next = recordResult(loadUsableRecord(questions, challengeNumber), result, today);
 		saveDailyRecord(next);
 		setRecord(next);
 	}

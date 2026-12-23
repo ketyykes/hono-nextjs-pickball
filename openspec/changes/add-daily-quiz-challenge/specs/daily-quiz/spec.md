@@ -103,10 +103,10 @@
 
 #### Scenario: 兩個分頁的進度
 
-- **GIVEN** 分頁載入後，另一個分頁已保存同一天前 3 題的進度
-- **WHEN** 在原分頁選完第 1 題
-- **THEN** 保存的進度不變
-- **驗收**：`nextjs-pickball/components/quiz/DailyChallenge.test.tsx`，it 名稱「另一個分頁已答得更多時不覆蓋進度」
+- **GIVEN** 編號 16 的分頁載入後，另一個分頁已保存同一天前 3 題的進度，第 3 題所選不同；另一次為隔天已保存編號 17 的進度
+- **WHEN** 在原分頁依序選完前 4 題；另一次選完第 1 題
+- **THEN** 保存的進度都不變
+- **驗收**：`nextjs-pickball/components/quiz/DailyChallenge.test.tsx`，it 名稱「另一個分頁已保存的進度不會被改寫」「停在前一天的分頁不覆蓋今天的進度」
 
 #### Scenario: 作答中跨過午夜
 
@@ -131,7 +131,7 @@
 
 ### Requirement: 紀錄與連續天數只存在這台裝置
 
-紀錄 SHALL 只存在 `localStorage`，SHALL NOT 送往伺服器：`quiz:daily:v1` 為最近一次結果（編號與所選索引）、連續天數與最佳連續天數，`quiz:daily:progress:v1` 為作答中的編號與所選索引。結果頁顯示完成當時的連續天數。完成當天挑戰即累積，與分數無關：前一次為前一天時加 1，否則從 1 起算。同一天的第二次結果 MUST NOT 改寫紀錄；已有編號較新且不晚於今天的紀錄時，較舊編號的結果亦 MUST NOT 改寫。最近一次結果不是今天或昨天時，目前連續天數 MUST 視為 0。資料損壞或儲存不可用時 SHALL 視為沒有紀錄且仍可作答，SHALL NOT 丟出錯誤。
+紀錄 SHALL 只存在 `localStorage`，SHALL NOT 送往伺服器：`quiz:daily:v1` 為最近一次結果（編號與所選索引）、連續天數與最佳連續天數，`quiz:daily:progress:v1` 為作答中的編號與所選索引。結果頁顯示完成當時的連續天數。完成當天挑戰即累積，與分數無關：前一次為前一天時加 1，否則從 1 起算。同一天的第二次結果 MUST NOT 改寫紀錄；已有編號較新且不晚於今天的紀錄時，較舊編號的結果亦 MUST NOT 改寫。最近一次結果不是今天或昨天時，目前連續天數 MUST 視為 0。資料損壞或儲存不可用時 SHALL 視為沒有紀錄且仍可作答，SHALL NOT 丟出錯誤；只有當天所選索引對不上題組時，SHALL 視為當天尚未完成並保留先前的連續天數。
 
 #### Scenario: 連續兩天完成
 
@@ -188,10 +188,10 @@
 
 #### Scenario: 所選索引超出選項範圍
 
-- **GIVEN** 當天的紀錄與進度所選索引皆為 99
+- **GIVEN** 當天紀錄所選索引皆為 99、連續 3、最佳 7；當天進度在是非題選了索引 2
 - **WHEN** 渲染 `DailyChallenge` 並答對 5 題
-- **THEN** 從第 1 題開始；保存為編號 16、連續 1、最佳 1
-- **驗收**：`nextjs-pickball/components/quiz/DailyChallenge.test.tsx`，it 名稱「保存的選項超出題目範圍時視為沒有紀錄與進度」
+- **THEN** 從第 1 題開始，顯示連續 2 天；保存為編號 16、連續 3、最佳 7
+- **驗收**：`nextjs-pickball/components/quiz/DailyChallenge.test.tsx`，it 名稱「當天所選索引對不上題目時重新出題，連續天數不歸零」
 
 #### Scenario: 儲存不可用
 
