@@ -58,6 +58,7 @@ const round: Round = {
 	format: "doubles",
 	courtCount: 2,
 	targetScore: 11,
+	scoringMode: "sideOut",
 	matches: [
 		makeMatch(1, ["p1", "p2", "p3", "p4"]),
 		{

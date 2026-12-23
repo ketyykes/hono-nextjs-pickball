@@ -69,6 +69,7 @@ function makeRound(overrides: Partial<Round>): Round {
 		format: "doubles",
 		courtCount: 1,
 		targetScore: 11,
+		scoringMode: "sideOut",
 		matches: [],
 		restingPlayerIds: [],
 		seenSignatures: { teammateKeys: [], opponentKeys: [], fullMatchKeys: [] },

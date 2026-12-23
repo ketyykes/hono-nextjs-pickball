@@ -1022,6 +1022,17 @@
     "print": "Print PDF",
     "noRound": "Generate the round before exporting.",
     "printBlocked": "Printing could not be opened. Make sure your browser allows pop-ups for this page and try again, or use the Print option in your browser menu (Ctrl/Cmd + P).",
+    "shareText": "Share as text",
+    "shareCopied": "Copied. Paste it into your group chat.",
+    "shareFailed": "Couldn't share or copy. Use Export JPG instead.",
+    "roundText": {
+      "court": "Court {number}: {teamA} vs {teamB}",
+      "courtWithScore": "Court {number}: {teamA} vs {teamB} ({a} : {b})",
+      "resting": "Resting: {names}",
+      "link": "Set up matches, no sign-in needed: {url}",
+      "partnerSeparator": " / ",
+      "nameSeparator": ", "
+    },
     "scene": {
       "appName": "Pickleball Matchmaker",
       "title": "Pickleball Matchmaker · Round {round} · {format, select, singles {Singles} other {Doubles}}",
