@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { Link, getPathname, useRouter } from "@/i18n/navigation";
-import { useState, type FormEvent } from "react";
+import { useEffect, useId, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -33,6 +33,16 @@ export function LoginForm() {
 	const [errorMessage, setErrorMessage] = useState<string | null>(null);
 	const [pending, setPending] = useState(false);
 	const [googlePending, setGooglePending] = useState(false);
+	const inAppNoticeId = useId();
+
+	// 導向 Google 後按鈕維持停用；從 Google 按上一頁由快取還原時，要讓使用者能再試一次
+	useEffect(() => {
+		function handlePageShow({ persisted }: PageTransitionEvent) {
+			if (persisted) setGooglePending(false);
+		}
+		window.addEventListener("pageshow", handlePageShow);
+		return () => window.removeEventListener("pageshow", handlePageShow);
+	}, []);
 
 	// 載入中不渲染任何內容，避免閃現表單或未開放訊息。
 	if (session.status === "loading") {
@@ -120,11 +130,12 @@ export function LoginForm() {
 	const inAppBrowser = detectInAppBrowser(navigator.userAgent);
 	const googleButton = (
 		<>
-			{inAppBrowser !== null && <InAppBrowserNotice browser={inAppBrowser} />}
+			{inAppBrowser !== null && <InAppBrowserNotice browser={inAppBrowser} descriptionId={inAppNoticeId} />}
 			<Button
 				type="button"
 				variant="outline"
 				disabled={googlePending}
+				aria-describedby={inAppBrowser === null ? undefined : inAppNoticeId}
 				onClick={handleGoogleSignIn}
 			>
 				{t("googleSignIn")}
