@@ -49,7 +49,7 @@ function getJoolaOrigin(list: readonly BrandCardData[], label: string): string {
 	return found.origin;
 }
 
-// 指南依 2026 USA Pickleball 規則書勘誤：正向片段須存在、舊的錯誤說法不得回來。
+// 指南依 USA Pickleball 規則書勘誤（版次見規格）：正向片段須存在、舊的錯誤說法不得回來。
 describe("指南規則勘誤", () => {
 	it("starter.tip 室內球孔洞較大、室外球孔洞較小", () => {
 		mustInclude("zh-TW", "starter.tip", ["室內球孔洞較大", "室外球孔洞較小且較多"]);
@@ -213,5 +213,29 @@ describe("指南規則勘誤", () => {
 			"before you regain your balance and control or stop moving toward the Kitchen",
 		]);
 		mustExclude("en", "kitchen.p2", ["the game is over", "there is no time limit"]);
+	});
+
+	// 2027 年版 6.C.1 與 6.G：兩種情況的結果不同，不可混為一談
+	it("沒有報分就發球不算犯規，邊報分邊發球才是", () => {
+		mustInclude("zh-TW", "scoring.calloutRule", [
+			"邊報分邊發球是犯規",
+			"完全沒有報分就發球不算犯規",
+			"對方回發球前",
+			"報分後重打",
+			"沒有人喊停，這一球的結果照算",
+		]);
+		mustExclude("zh-TW", "scoring.calloutRule", ["未唱報"]);
+		mustInclude("en", "scoring.calloutRule", [
+			"serving while the score is still being called is a fault",
+			"Serving without calling it at all is not a fault",
+			"before the return is hit",
+			"replayed after the score is called",
+			"If no one stops play, the result stands",
+		]);
+		mustExclude("en", "scoring.calloutRule", ["without calling it is a fault"]);
+		mustInclude("zh-TW", "fouls.serveFaults", ["邊報分邊發球"]);
+		mustExclude("zh-TW", "fouls.serveFaults", ["未唱報"]);
+		mustInclude("en", "fouls.serveFaults", ["serving while the score is still being called"]);
+		mustExclude("en", "fouls.serveFaults", ["failing to call"]);
 	});
 });

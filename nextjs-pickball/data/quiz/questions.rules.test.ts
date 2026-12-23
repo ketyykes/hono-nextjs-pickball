@@ -38,7 +38,7 @@ function mustExclude(lang: Lang, id: string, field: string, value: string, parts
   })
 }
 
-// 依 2026 USA Pickleball 規則書勘誤的題目：正向片段須存在、舊的錯誤說法不得回來。
+// 依 USA Pickleball 規則書勘誤的題目（版次見規格）：正向片段須存在、舊的錯誤說法不得回來。
 describe('題庫規則勘誤', () => {
   it('court-04 球網兩側高度在邊線處量測', () => {
     const zh = getMultipleChoice('zh-TW', 'court-04')
