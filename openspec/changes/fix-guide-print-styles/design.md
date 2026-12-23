@@ -207,6 +207,12 @@ export async function expectGuidePrintsWithoutScrolling(
 ): Promise<void>;
 ```
 
+### D8: 審查處置
+
+2026-12-23 獨立審查（與 `add-error-pages-and-landmarks` 一起）：本 change 只有 1 個 suggestion，已採納。
+
+- 刪掉高度變數歸零或深底區塊的框線顏色，單元測試仍全綠 → 在既有 it「列印時隱藏全站導覽列的規則以首頁標記限定」「深底區塊列印時改為白底深字，球場圖保留底色」各補一筆斷言（regression guard）。
+
 ## 文案
 
 沒有新增或修改任何使用者可見文字，兩個翻譯檔都不動。

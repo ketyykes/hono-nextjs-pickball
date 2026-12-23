@@ -51,7 +51,7 @@
 
 - **GIVEN** 前後端 dev server 皆已啟動，訪客未登入、沒有任何紀錄
 - **WHEN** 以兩個語系逐一開啟網站地圖中的每個公開頁（同一個動態路由取一頁），以及 `/login` 與沒有分享碼的 `/live`
-- **THEN** 每一頁都恰有一個 `main` 與一個 `h1`，`h1` 在 `main` 內且文字不為空
+- **THEN** 前端程式接管後，每一頁都恰有一個 `main` 與一個 `h1`，`h1` 在 `main` 內且文字不為空；`/live` 為「連結無法使用」的畫面
 - **驗收**：`nextjs-pickball/tests/e2e/i18n/page-structure.spec.ts`，test 名稱「每個公開頁恰有一個 main 與一個 h1」（E2E 驗收，合併前 gate）
 
 ### Requirement: 跳到主要內容
@@ -81,6 +81,6 @@
 #### Scenario: 瀏覽器中以鍵盤使用
 
 - **GIVEN** 前後端 dev server 皆已啟動
-- **WHEN** 分別在 `/quiz`、`/en/scoreboard`、`/tour` 載入後按一次 Tab，再按 Enter
-- **THEN** Tab 後連結完整可見，且沒有被導覽列蓋住；Enter 後連結消失、焦點在 `main`、網址不變；`/quiz` 的 `h1` 上緣在導覽列下緣以下
+- **WHEN** 分別在 `/quiz`、`/matchmaker/data`（先捲到底）、`/en/scoreboard`、`/tour` 載入後按一次 Tab，再按 Enter
+- **THEN** Tab 後連結完整可見，且沒有被導覽列蓋住；Enter 後連結消失、焦點在 `main` 且不畫焦點框、網址不變；前兩頁的 `h1` 上緣在導覽列下緣以下
 - **驗收**：`nextjs-pickball/tests/e2e/i18n/page-structure.spec.ts`，test 名稱「第一次按 Tab 出現跳到主要內容，按下後焦點在 main 且不被導覽列蓋住」（E2E 驗收，合併前 gate）

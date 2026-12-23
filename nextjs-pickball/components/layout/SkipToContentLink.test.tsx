@@ -24,7 +24,10 @@ describe("跳到主要內容", () => {
 
 		fireEvent.click(screen.getByRole("link", { name: "跳到主要內容" }));
 
-		expect(document.activeElement).toBe(screen.getByRole("main"));
+		const main = screen.getByRole("main");
+		expect(document.activeElement).toBe(main);
+		// happy-dom 允許任何元素取得焦點，瀏覽器則需要 tabindex
+		expect(main.getAttribute("tabindex")).toBe("-1");
 		expect(window.location.hash).toBe("#share-token");
 		expect(scrollIntoView.mock.calls).toEqual([[{ block: "start" }]]);
 	});

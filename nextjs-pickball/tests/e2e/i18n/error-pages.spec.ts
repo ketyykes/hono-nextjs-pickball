@@ -7,7 +7,7 @@ import zh from "@/messages/zh-TW.json";
 // 開發模式的除錯視窗會蓋在頁面上，按鈕因此以 dispatchEvent 觸發；
 // 這裡必然有 console 錯誤，不收集。真實畫面由合併前的 preview 目視。
 
-type BrokenWindow = Window & { __e2eBroken?: boolean };
+type BrokenWindow = Window & { __e2eBroken?: boolean; __e2eMarker?: boolean };
 
 /** 計分板以這個查詢判斷橫直向（hooks/useOrientation.ts），只有該頁使用，丟錯會進入頁面錯誤頁。 */
 async function breakOrientationQuery(page: Page): Promise<void> {
@@ -62,6 +62,18 @@ test("頁面內容出錯時顯示該語系的錯誤頁，按重試後恢復", as
 			home,
 		);
 
+		// 回首頁必須整頁載入：首頁自己出錯時，站內換頁的路徑沒有改變，錯誤畫面不會清除。
+		// 站內換頁會保留 window 上的標記，整頁載入則不會。
+		await page.evaluate(() => {
+			(window as BrokenWindow).__e2eMarker = true;
+		});
+		await main.getByRole("link", { name: messages.errorPage.backHome, exact: true }).dispatchEvent("click");
+		await expect.poll(() => new URL(page.url()).pathname).toBe(home);
+		await expect(page.locator("main h1")).toBeVisible();
+		expect(await page.evaluate(() => (window as BrokenWindow).__e2eMarker)).toBeUndefined();
+
+		await page.goto(path);
+		await expect(errorHeading).toBeVisible();
 		await repair(page);
 		await main.getByRole("button", { name: messages.errorPage.retry, exact: true }).dispatchEvent("click");
 

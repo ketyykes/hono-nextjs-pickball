@@ -69,6 +69,8 @@ describe("首頁指南的列印規則", () => {
 	it("列印時隱藏全站導覽列的規則以首頁標記限定", () => {
 		const css = readPrintCss();
 		expectDeclarations(css, `body:has(${mark("guide")}) > header`, { display: "none !important" });
+		// 導覽列與目錄列不印，為它們預留的高度也要歸零
+		expectDeclarations(css, mark("guide"), { "--site-nav-h": "0px", "--toc-bar-h": "0px" });
 
 		const headerSelectors = [...css.rules.keys()].filter((selector) => /(^|[\s>])header$/.test(selector));
 		expect(headerSelectors.length).toBeGreaterThanOrEqual(2);
@@ -82,6 +84,7 @@ describe("首頁指南的列印規則", () => {
 		const ink = mark("guide-ink");
 		for (const selector of [ink, `${ink} *`]) {
 			expectDeclarations(css, selector, {
+				"border-color": "var(--border)",
 				background: "transparent",
 				color: "var(--foreground)",
 				transition: "none",

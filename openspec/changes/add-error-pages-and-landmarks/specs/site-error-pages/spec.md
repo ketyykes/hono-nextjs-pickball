@@ -37,6 +37,13 @@
 - **THEN** 出錯時導覽列仍可見，`h1` 為該語系的錯誤標題，首頁連結分別指向 `/` 與 `/en`；按下後錯誤標題消失，計分板的 `h1` 出現，網址不變
 - **驗收**：`nextjs-pickball/tests/e2e/i18n/error-pages.spec.ts`，test 名稱「頁面內容出錯時顯示該語系的錯誤頁，按重試後恢復」（E2E 驗收，合併前 gate）
 
+#### Scenario: 瀏覽器中按回首頁
+
+- **GIVEN** 同上，計分板頁顯示錯誤頁
+- **WHEN** 按「回首頁」
+- **THEN** 以整頁載入前往該語系的首頁（按下前寫在 `window` 的標記不再存在），首頁的 `h1` 可見
+- **驗收**：`nextjs-pickball/tests/e2e/i18n/error-pages.spec.ts`，test 名稱「頁面內容出錯時顯示該語系的錯誤頁，按重試後恢復」（E2E 驗收，合併前 gate）
+
 ### Requirement: 文件外殼出錯時的全站錯誤頁
 
 導覽列或文件外殼出錯時，SHALL 以 `nextjs-pickball/app/global-error.tsx` 取代整份文件。它 SHALL 自行輸出 `<html>`、`<body>`、`<title>` 與站台的樣式及字型，SHALL NOT 依賴翻譯 provider、導覽列或頁面路由狀態。內容 SHALL 中英文並列、各自標示 `lang`，每個語系都有標題、說明、重試與指向該語系首頁的連結；整份文件恰有一個 `main` 與一個 `h1`。文案來自 `nextjs-pickball/app/global-error-messages.json`，SHALL 與兩個翻譯檔的 `errorPage` 相同。它會隨每一頁送出，所以 SHALL NOT 匯入整份翻譯檔。
