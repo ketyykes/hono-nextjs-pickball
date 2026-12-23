@@ -164,11 +164,13 @@ describe("每日挑戰", () => {
 
 	it("當天所選索引對不上題目時重新出題，連續天數不歸零", () => {
 		writeRecord({ last: { number: 16, choices: [99, 99, 99, 99, 99] }, streak: 3, bestStreak: 7 });
-		// #16 第 1 題是是非題，只有索引 0 與 1
-		localStorage.setItem(PROGRESS_KEY, JSON.stringify({ number: 16, choices: [2] }));
+		// 是非題只有索引 0 與 1；它前面的題目都選對，只有這一題對不上
+		const trueFalseIndex = QUESTIONS.findIndex((question) => question.type === "true-false");
+		expect(trueFalseIndex).toBeGreaterThanOrEqual(0);
+		const choices = [...CORRECT_CHOICES.slice(0, trueFalseIndex), 2];
+		localStorage.setItem(PROGRESS_KEY, JSON.stringify({ number: 16, choices }));
 		render(<DailyChallenge questionBank={QUESTION_BANK} />);
 
-		expect(QUESTIONS[0].type).toBe("true-false");
 		expect(screen.getByText("第 1 題，共 5 題")).toBeTruthy();
 		expect(screen.getByText("連續 2 天")).toBeTruthy();
 		answer(CORRECT_CHOICES);

@@ -55,7 +55,7 @@ const PAGE_CASES: readonly PageCase[] = [
 		name: "quiz",
 		generate: generateQuizMetadata,
 		zhTitle: "規則隨堂測驗 | 匹克球指南",
-		zhDescription: "從 25 道題庫中隨機抽 10 題，測驗你對匹克球規則的掌握程度",
+		zhDescription: "從題庫中隨機抽 10 題，測驗你對匹克球規則的掌握程度",
 		enTitle: "Rules Quiz | Pickleball Guide",
 	},
 	{
