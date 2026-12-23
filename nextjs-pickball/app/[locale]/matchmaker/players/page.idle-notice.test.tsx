@@ -68,7 +68,7 @@ describe("訪客名單可能被瀏覽器清掉的提示", () => {
 			expect(await screen.findByText(text.message), locale).not.toBeNull();
 			// 備份在前：登入連結等 session 回應才出現，不能推動已經顯示的連結
 			const links = [text.backup, text.signIn].map((name) => screen.getByRole("link", { name }));
-			expect(links.map((link) => link.getAttribute("href")), locale).toEqual(["/matchmaker/data", "/login"]);
+			expect(links.map((link) => link.getAttribute("href")), locale).toEqual(["/matchmaker/data", "/login?from=/matchmaker/players"]);
 			expect(links[0].compareDocumentPosition(links[1]), locale).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
 			cleanup();
 		}
