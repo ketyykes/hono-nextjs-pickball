@@ -23,7 +23,14 @@ export async function answerCurrentQuestion(page: Page, isCorrect: boolean, rall
 
 	const options = scoreOptions(page);
 	await expect(options).toHaveCount(3);
-	const labels = (await options.allTextContents()).map((label) => /\d+-\d+(?:-\d)?/.exec(label)?.[0] ?? "");
+	// 選項前的編號（1～3）只給看得到的人看，先移除，否則會與報分連成一個數字
+	const labels = await options.evaluateAll((buttons) =>
+		buttons.map((button) => {
+			const clone = button.cloneNode(true) as HTMLElement;
+			clone.querySelectorAll('[aria-hidden="true"]').forEach((element) => element.remove());
+			return (clone.textContent ?? "").trim();
+		}),
+	);
 	expect(labels, `題目「${text}」的選項應包含 ${answer}`).toContain(answer);
 	const index = isCorrect ? labels.indexOf(answer) : labels.findIndex((label) => label !== answer);
 	await options.nth(index).click();
