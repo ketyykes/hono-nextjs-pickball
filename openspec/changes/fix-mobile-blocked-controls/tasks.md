@@ -56,7 +56,7 @@ Depends on: §5
   - `tests/e2e/i18n/dialog-close.spec.ts` 新增「英文新增參賽者對話框在 375x667 疊在導覽列之上」
 
   驗收：`playwright test --list` 比 1.1 多 21 個 test、1 個檔；tsc exit 0；ESLint 0 errors
-- [ ] 6.2 註解：依 design D7 的表格把 7 處註解的 `z-50` 改為 `z-[130]`，不動斷言。驗收：`components/sync`、`components/scoreboard` 全綠；三個測試檔的 `git diff` 只有註解行。commit `docs:`
+- [x] 6.2 註解：依 design D7 的表格把 7 處註解的 `z-50` 改為 `z-[130]`，不動斷言。驗收：`components/sync`、`components/scoreboard` 全綠；三個測試檔的 `git diff` 只有註解行。commit `docs:`（結果：7 處皆只改數字；components/sync 與 components/scoreboard 共 25 檔 74 個 it 全綠；三個測試檔的 diff 各只有 1 行註解）
 - [ ] 6.3 文件：依 design D7 修改 `CLAUDE.md` 兩處。commit `docs:`
 - [ ] 6.4 驗收（指令）：以 1.2 的 `git grep` 重查，只剩 `components/tour/` 的 2 行（導覽動畫自己的元素，與對話框無關）
 

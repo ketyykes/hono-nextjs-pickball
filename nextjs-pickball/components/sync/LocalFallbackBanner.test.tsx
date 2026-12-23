@@ -25,7 +25,7 @@ describe("LocalFallbackBanner", () => {
 		});
 		const fallback = render(<LocalFallbackBanner />);
 		expect(screen.getByRole("status").textContent).toBe(LOCAL_FALLBACK_NOTICE);
-		// 層級須低於 ActionBar 專注模式的 z-40 與對話框的 z-50，且不可擋操作、列印時隱藏
+		// 層級須低於 ActionBar 專注模式的 z-40 與對話框的 z-[130]，且不可擋操作、列印時隱藏
 		const root = fallback.container.firstElementChild;
 		expect(root).not.toBeNull();
 		expect(root?.classList.contains("fixed")).toBe(true);

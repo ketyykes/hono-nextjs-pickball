@@ -38,7 +38,7 @@ export function ActionBar({
 	const tRecording = useTranslations("recording");
 	return (
 		// 專注模式時收為浮動縮小版，把整列的固定高度讓給分數面板。
-		// z-40 需低於 portal 到 body 的 AlertDialog/GameOverDialog（z-50），
+		// z-40 需低於 portal 到 body 的 AlertDialog/GameOverDialog（z-[130]），
 		// 否則浮動列會蓋在確認框之上。
 		<div
 			className={cn(

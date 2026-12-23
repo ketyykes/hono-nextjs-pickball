@@ -65,7 +65,7 @@ interface RecordingPanelProps {
 // 「影片顯示比分」開關與畫質群組放在同一列：直向的右欄高度已貼近上限，再多一整列會遮住贏球鈕。
 // 橫向可用寬只有 190px，三顆按鈕要用 px-2 才放得進同一列；一旦換行，懸浮框變高就會
 // 遮住贏球鈕或把標題列推出畫面。容器的 flex-wrap 只是字型異常放大時的退路。
-// z-30 低於 ActionBar 浮動膠囊（z-40）與所有 portal 對話框（z-50）
+// z-30 低於 ActionBar 浮動膠囊（z-40）與所有 portal 對話框（z-[130]）
 const DEFAULT_PLACEMENT = "right-2 bottom-24 portrait:top-16 portrait:right-auto portrait:left-2 portrait:bottom-auto";
 
 // 直向的提示整列排在最後（order-last），縮小字級與行距以壓低高度

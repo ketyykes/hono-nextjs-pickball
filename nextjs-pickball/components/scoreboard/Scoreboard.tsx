@@ -209,7 +209,7 @@ export function Scoreboard({ matchId = null }: ScoreboardProps) {
 		>
 			<OrientationHint visible={!isLandscape} focusMode={focusMode} />
 			{focusMode ? (
-				// 浮動退出鈕：z-40 低於 portal dialog（z-50），不會蓋住確認框
+				// 浮動退出鈕：z-40 低於 portal dialog（z-[130]），不會蓋住確認框
 				<Button
 					variant="outline"
 					size="icon"
