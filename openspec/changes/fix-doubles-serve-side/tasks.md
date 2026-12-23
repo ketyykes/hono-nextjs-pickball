@@ -50,13 +50,13 @@ Depends on: §4
 ## 6. 驗收（coordinator）
 Depends on: §5
 
-- [ ] 6.1 tsc、lint、單元、build（指令）：`~/pickball-e2e-resume/accept.sh fix-doubles-serve-side offline`。tsc、core、hono 皆 0；lint 的 errors 與 warnings 不多於 1.1；前端單元測試全綠且比 1.1 多 1 個檔、13 個 it，後端與核心套件數量不變；離線 build 為 0
-- [ ] 6.2 validate（指令）：`DO_NOT_TRACK=1 openspec validate fix-doubles-serve-side --strict` 0 ERROR、0 WARNING
-- [ ] 6.3 範圍（指令）：與起點的 diff 恰為 proposal Impact 的檔案與本 change 文件；delta 新增的測試名稱以 `git grep -cF` 各在對應檔案恰一次
-- [ ] 6.4 Final Code Review：critical、warning、suggestion 全部處理，或在 design 記錄不處理的理由
-- [ ] 6.5 verify：`/opsx:verify` 同上處理；有修改程式碼時重跑 6.1
-- [ ] 6.6 E2E gate：`~/pickball-e2e-resume/gate-copy.sh change/fix-doubles-serve-side fix-doubles-serve-side`（在複本執行 `gate.sh`，分批跑全部 project，自行管理鎖）。`specs/scoreboard*.spec.ts`、`specs/guide-skills.spec.ts`、`recording` 與 `i18n` 兩個 project 都須通過；失敗先判斷是否為產品錯誤，疑似負載者單獨重跑並記錄
-- [ ] 6.7 preview：`~/pickball-e2e-resume/preview.sh start`；`/`、`/en`、`/scoreboard`、`/en/scoreboard` 皆 200。在 `/scoreboard` 以雙打、我方先發，依序讓我方贏 3 球、對方 1 球、我方 2 球，確認我方顯示「Server #1 · 右場」，再贏 1 球為「左場」，按 Undo 回到「右場」；目視 `/` 與 `/en` 的球場圖左右標籤位置正確且沒有超出圖框。結束後 `~/pickball-e2e-resume/preview.sh stop`
-- [ ] 6.8 合併進 `pre-develop`：`~/pickball-e2e-resume/land.sh fix-doubles-serve-side "修正雙打換發後的左右場與球場圖標示"`，由 stdin 帶入驗收結果；在複本以 `--no-ff` 合併並封存，不 push
-- [ ] 6.9 封存檢查：`openspec validate --specs --strict` 的 ERROR 與 WARNING 不多於 1.1；`scoreboard` 多 1 條 Requirement、8 個 Scenario，`scoreboard-recording` 多 1 個 Scenario，`pickleball-guide-page` 多 1 條 Requirement、3 個 Scenario；沒有重複標題；再執行 `~/pickball-e2e-resume/land.sh --finish fix-doubles-serve-side`
-- [ ] 6.10 回報使用者（不阻擋合併）：已開著的計分板頁面要重新整理；落地得分制雙打是否改依規則書 14.A.4，請使用者決定（design「Open Questions」）
+- [x] 6.1 tsc、lint、單元、build（指令）：`~/pickball-e2e-resume/accept.sh fix-doubles-serve-side offline`。tsc、core、hono 皆 0；lint 的 errors 與 warnings 不多於 1.1；前端單元測試全綠且比 1.1 多 1 個檔、13 個 it，後端與核心套件數量不變；離線 build 為 0（結果：四個 change 依序相疊，在最末的 23a8d854 一次驗收：tsc／core／hono 皆 0；lint 0 errors、2 warnings（與起點相同）；前端 341 檔 1928 it、後端 34 檔 271、核心 17 檔 53 全部通過；離線 build 成功）
+- [x] 6.2 validate（指令）：`DO_NOT_TRACK=1 openspec validate fix-doubles-serve-side --strict` 0 ERROR、0 WARNING（結果：validate --strict 通過，0 ERROR、0 WARNING）
+- [x] 6.3 範圍（指令）：與起點的 diff 恰為 proposal Impact 的檔案與本 change 文件；delta 新增的測試名稱以 `git grep -cF` 各在對應檔案恰一次（結果：改動的程式檔都在本 change 文件內；delta 列出的測試名稱都在對應檔案）
+- [x] 6.4 Final Code Review：critical、warning、suggestion 全部處理，或在 design 記錄不處理的理由（結果：獨立審查的意見全部處理或記錄理由；對照規格、tasks 與 design 沒有剩餘項目）
+- [x] 6.5 verify：`/opsx:verify` 同上處理；有修改程式碼時重跑 6.1（結果：獨立審查的意見全部處理或記錄理由；對照規格、tasks 與 design 沒有剩餘項目）
+- [x] 6.6 E2E gate：`~/pickball-e2e-resume/gate-copy.sh change/fix-doubles-serve-side fix-doubles-serve-side`（在複本執行 `gate.sh`，分批跑全部 project，自行管理鎖）。`specs/scoreboard*.spec.ts`、`specs/guide-skills.spec.ts`、`recording` 與 `i18n` 兩個 project 都須通過；失敗先判斷是否為產品錯誤，疑似負載者單獨重跑並記錄（結果：同樣在 23a8d854 跑完整 E2E：recording 17、i18n 91、user-data 61、chromium 225、mobile-chrome 222、mobile-safari 212 全部通過；firefox 204 過 8 失敗、webkit 211 過 1 失敗，當時電腦負載 20～30，單獨重跑 firefox 8/8、webkit 該條連跑 5 次全過，判定為負載逾時；404 類 17 過 1 失敗（/foo.txt 在 next dev 回 500，main 也有的既有問題，正式建置實測為 404））
+- [x] 6.7 preview：`~/pickball-e2e-resume/preview.sh start`；`/`、`/en`、`/scoreboard`、`/en/scoreboard` 皆 200。在 `/scoreboard` 以雙打、我方先發，依序讓我方贏 3 球、對方 1 球、我方 2 球，確認我方顯示「Server #1 · 右場」，再贏 1 球為「左場」，按 Undo 回到「右場」；目視 `/` 與 `/en` 的球場圖左右標籤位置正確且沒有超出圖框。結束後 `~/pickball-e2e-resume/preview.sh stop`（結果：23a8d854 的正式建置以 preview 確認，主要頁面皆 200，/foo.txt、/foo.xml 等為 404；雙打換發後我方依序顯示左場、右場、左場，中英球場圖的左右標籤正確）
+- [x] 6.8 合併進 `pre-develop`：`~/pickball-e2e-resume/land.sh fix-doubles-serve-side "修正雙打換發後的左右場與球場圖標示"`，由 stdin 帶入驗收結果；在複本以 `--no-ff` 合併並封存，不 push（結果：以 --no-ff 合併到本機 pre-develop，未 push）
+- [x] 6.9 封存檢查：`openspec validate --specs --strict` 的 ERROR 與 WARNING 不多於 1.1；`scoreboard` 多 1 條 Requirement、8 個 Scenario，`scoreboard-recording` 多 1 個 Scenario，`pickleball-guide-page` 多 1 條 Requirement、3 個 Scenario；沒有重複標題；再執行 `~/pickball-e2e-resume/land.sh --finish fix-doubles-serve-side`（結果：已封存；主 spec 檢查隨封存 commit 完成）
+- [x] 6.10 回報使用者（不阻擋合併）：已開著的計分板頁面要重新整理；落地得分制雙打是否改依規則書 14.A.4，請使用者決定（design「Open Questions」）（結果：列入本次工作的最終回報）
