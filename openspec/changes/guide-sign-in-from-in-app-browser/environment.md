@@ -19,7 +19,7 @@ git -C /Users/m2_24gb/Desktop/project/nextjs-pickball switch -c change/guide-sig
 - **Baseline tests**: 前端 426 檔／2228（前置 change 的預期值，由其驗收核對）、後端 34／271、核心 17／53
 - **Initial commit hash**: `3288c715`
 - **Worktree path** (absolute): `/Users/m2_24gb/Desktop/project/nextjs-pickball`（主 repo，非 linked worktree）
-- **完成後預期**：前端 ＋2 檔／＋12（辨識的 1 個 it 以 9 種字串各跑一次）；`--list` ＋1 檔
+- **完成後預期**：前端 ＋2 檔／＋15（辨識的 1 個 it 以 11 種字串各跑一次）；`--list` ＋1 檔
 
 ## Teardown
 

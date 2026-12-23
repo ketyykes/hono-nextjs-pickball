@@ -7,6 +7,7 @@
 ## What Changes
 
 - 登入頁辨識 LINE 與其他 App 的內建瀏覽器，說明原因並引導改用手機的瀏覽器。
+- 從 Google 的錯誤頁按上一頁時，Google 按鈕恢復可用（原本會一直停用）。
 - LINE 另提供「用瀏覽器開啟」，連結帶 [`openExternalBrowser=1`](https://developers.line.biz/en/docs/line-login/using-line-url-scheme/)。
 
 沒有 **BREAKING** 變更，不新增相依，不改後端。

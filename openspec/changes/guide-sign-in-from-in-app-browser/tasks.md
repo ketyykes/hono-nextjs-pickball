@@ -11,7 +11,7 @@
 Depends on: §1
 
 - [x] 2.1 RED（真紅燈）：新增 `lib/in-app-browser.test.ts`（1 個 it）與 `components/auth/LoginForm.in-app.test.tsx`（3 個 it）。**預期前者載入失敗，後者前 2 個 it 失敗、第 3 個加入即綠**（結果：前者因匯入不存在的模組而載入失敗；後者前 2 個 it 失敗、第 3 個加入即綠，符合預期）
-- [x] 2.2 GREEN：依 design 新增辨識函式、提示元件與文案，接到登入表單，新增 `tests/e2e/i18n/login-in-app.spec.ts`。驗收：新測試 4 passed；登入頁既有測試零修改全綠；`tsc` 0；ESLint 0（結果：新測試全過；登入頁既有測試零修改全綠；tsc、ESLint 0；E2E 待 gate 結束後執行）
+- [x] 2.2 GREEN：依 design 新增辨識函式、提示元件與文案，接到登入表單，新增 `tests/e2e/i18n/login-in-app.spec.ts`。驗收：4 個 it 全過；登入頁既有測試零修改全綠；`tsc` 0；ESLint 0（結果：新測試全過；登入頁既有測試零修改全綠；tsc、ESLint 0；E2E 待 gate 結束後執行）
 - [x] 2.3 REFACTOR：沒有壞味道就註記 skipped（結果：skipped：沒有壞味道）
 
 ## 3. 文件與審查
@@ -19,7 +19,7 @@ Depends on: §2
 
 - [x] 3.1 文件：前端 `CLAUDE.md` 的 `lib/` 清單加上 `in-app-browser.ts`（結果：已加上）
 - [x] 3.2 文案：兩個翻譯檔與 design 的表逐字比對（結果：翻譯檔由同一份表寫入，逐字相符）
-- [ ] 3.3 Final Code Review：critical、warning、suggestion 全部處理，或在 design 記錄不處理的理由
+- [x] 3.3 Final Code Review：critical、warning、suggestion 全部處理，或在 design 記錄不處理的理由（結果：critical 0、warning 3、suggestion 8，全部處理，見 design「審查處置」）
 
 ## 4. 驗收、合併與封存（coordinator）
 Depends on: §3
@@ -30,4 +30,5 @@ Depends on: §3
 - [ ] 4.4 E2E gate：`~/pickball-e2e-resume/gate-copy.sh change/guide-sign-in-from-in-app-browser guide-sign-in-from-in-app-browser`（可與相疊的 change 共用）
 - [ ] 4.5 目視：320 與 1280 寬，中英各一；LINE 與其他 App
 - [ ] 4.6 合併進 `pre-develop`：`~/pickball-e2e-resume/land.sh`；不 push
-- [ ] 4.7 封存檢查：`openspec validate --specs --strict` 0 ERROR；再執行 `land.sh --finish`
+- [ ] 4.7 封存檢查：`openspec validate --specs --strict` 0 ERROR；術語追加到術語表；再執行 `land.sh --finish`
+- [ ] 4.8 回報使用者待實機確認：iPhone 與 Android 的 LINE 點「用瀏覽器開啟」是否跳出、選單的實際名稱
