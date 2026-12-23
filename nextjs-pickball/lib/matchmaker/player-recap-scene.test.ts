@@ -12,7 +12,7 @@ const text: PlayerRecapText = {
 	matchesLabel: "MATCHES",
 	winsLabel: "WINS",
 	pointsLabel: "POINTS",
-	closestWin: "CLOSEST",
+	closestWin: (count) => `CLOSEST of ${count}`,
 	longestWinStreak: "STREAK",
 	topPartner: "PARTNER",
 	dateRange: (first, last) => `${first}~${last}`,
@@ -65,7 +65,7 @@ describe("buildPlayerRecapScene", () => {
 		expect(wordsOf(build(recap))).toEqual([
 			...head,
 			...totals,
-			...["CLOSEST", "名c", "名a", "11 : 9", "名d", "名e"],
+			...["CLOSEST of 4", "名c", "名a", "11 : 9", "名d", "名e"],
 			...["STREAK", "3W"],
 			...["PARTNER", "名b+名c", "2M"],
 			"site.example",
@@ -81,7 +81,7 @@ describe("buildPlayerRecapScene", () => {
 
 		expect(words.slice(0, 3)).toEqual(["SITE", "TITLE", "D1~D2"]);
 		expect(words.slice(9)).toEqual([
-			...["CLOSEST", "P1", "P2", "11 : 9", "P3", "P4"],
+			...["CLOSEST of 4", "P1", "P2", "11 : 9", "P3", "P4"],
 			...["STREAK", "3W"],
 			...["PARTNER", "P5+P1", "2M"],
 			"site.example",

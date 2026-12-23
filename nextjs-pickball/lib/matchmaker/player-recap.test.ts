@@ -107,4 +107,19 @@ describe("computePlayerRecap", () => {
 		expect(recap.topPartners).toEqual({ count: 2, holders: [[player("b")], [player("c")]] });
 		expect(JSON.stringify(recap)).not.toContain(String(RATING));
 	});
+
+	it("其他人採區間內最後一場的姓名，即使那一場所選球員沒有上場", () => {
+		const entries = buildEntries([
+			[["a", "b"], ["c", "d"], 11, 4],
+			[["a", "b"], ["c", "d"], 11, 7],
+			[["b", "c"], ["d", "e"], 11, 7],
+		]);
+		entries[2].teamA.players[0].name = "新名字";
+
+		const recap = computePlayerRecap(entries, PLAYER_A);
+
+		const renamed = { id: "b", name: "新名字" };
+		expect(recap.topPartners?.holders).toEqual([[renamed]]);
+		expect(recap.closestWin?.teamA).toEqual([PLAYER_A, renamed]);
+	});
 });

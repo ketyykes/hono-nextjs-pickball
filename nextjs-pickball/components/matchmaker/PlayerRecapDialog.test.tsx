@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { MatchHistoryEntry } from "@pickball/core/matchmaker/history";
+import type { Player } from "@pickball/core/matchmaker/types";
 import { downloadBlob } from "@/components/scoreboard/recording/downloadBlob";
 import { computePlayerStats } from "@/lib/matchmaker/player-stats";
 import { renderPlayerRecapPng } from "@/lib/matchmaker/recap-canvas";
@@ -27,22 +28,30 @@ const entries: MatchHistoryEntry[] = [
 	},
 ];
 
-/** 名單上但沒有上場的球員 */
-const benched = {
-	id: "p3",
-	name: "丙",
-	gender: "male",
-	rating: 5,
-	colorFrom: "#000000",
-	colorTo: "#000000",
-} as unknown as Parameters<typeof computePlayerStats>[1][number];
-
-function renderDialog(history: readonly MatchHistoryEntry[]): void {
-	render(<PlayerRecapDialog entries={history} stats={computePlayerStats(history, [benched])} />);
+function buildPlayer(id: string, name: string, rating: number): Player {
+	return {
+		id,
+		name,
+		gender: "male",
+		colorFrom: "#0E6B63",
+		colorTo: "#134E4A",
+		rating,
+		restCount: 0,
+		gamesPlayed: 0,
+		isActive: true,
+		createdAt: "2026-08-23T00:00:00.000Z",
+	};
 }
 
-function openDialog(): HTMLSelectElement {
-	renderDialog(entries);
+/** 丙在名單上但沒有上場；強度最高，排在統計的第一位 */
+const roster = [buildPlayer("p1", "甲", 4), buildPlayer("p2", "乙", 3), buildPlayer("p3", "丙", 5)];
+
+function renderDialog(history: readonly MatchHistoryEntry[], players: readonly Player[] = roster): void {
+	render(<PlayerRecapDialog entries={history} stats={computePlayerStats(history, players)} />);
+}
+
+function openDialog(players?: readonly Player[]): HTMLSelectElement {
+	renderDialog(entries, players);
 	fireEvent.click(screen.getByRole("button", { name: messages.trigger }));
 	return screen.getByRole<HTMLSelectElement>("combobox", { name: messages.playerLabel });
 }
@@ -60,6 +69,8 @@ beforeEach(() => {
 
 afterEach(() => {
 	cleanup();
+	Reflect.deleteProperty(navigator, "share");
+	Reflect.deleteProperty(navigator, "canShare");
 	vi.resetAllMocks();
 	vi.restoreAllMocks();
 });
@@ -83,6 +94,52 @@ describe("PlayerRecapDialog", () => {
 		expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:recap-1");
 		expect((await screen.findByRole("img")).getAttribute("src")).toBe("blob:recap-2");
 		expect(drawnPlayers()).toEqual(["甲:false", "乙:false"]);
+	});
+
+	it("已不在名單的球員在選單中加上標示", () => {
+		const select = openDialog([buildPlayer("p1", "甲", 4)]);
+
+		expect([...select.options].map((option) => option.text)).toEqual([
+			messages.playerPlaceholder,
+			"甲",
+			`乙（${zhTW.matchmakerLabels.notOnRoster}）`,
+		]);
+	});
+
+	it("更換球員後維持隱藏姓名", async () => {
+		const select = openDialog();
+		fireEvent.change(select, { target: { value: "p1" } });
+		await screen.findByRole("img");
+		fireEvent.click(screen.getByRole("checkbox", { name: shared.hideNames }));
+		await screen.findByRole("img");
+
+		fireEvent.change(select, { target: { value: "p2" } });
+
+		expect(screen.getByRole<HTMLInputElement>("checkbox", { name: shared.hideNames }).checked).toBe(true);
+		await screen.findByRole("img");
+		expect(drawnPlayers()).toEqual(["甲:false", "甲:true", "乙:true"]);
+	});
+
+	it("分享進行中更換球員，結束前不能再次分享", async () => {
+		let finishSharing!: () => void;
+		const share = vi.fn(() => new Promise<void>((resolve) => (finishSharing = resolve)));
+		Object.defineProperty(navigator, "share", { configurable: true, value: share });
+		Object.defineProperty(navigator, "canShare", { configurable: true, value: () => true });
+		const select = openDialog();
+		fireEvent.change(select, { target: { value: "p1" } });
+		await screen.findByRole("img");
+		const isSaving = () => screen.getByRole("button", { name: shared.save }).getAttribute("aria-disabled") === "true";
+		fireEvent.click(screen.getByRole("button", { name: shared.save }));
+
+		fireEvent.change(select, { target: { value: "p2" } });
+		await screen.findByRole("img");
+		expect(isSaving()).toBe(true);
+		fireEvent.click(screen.getByRole("button", { name: shared.save }));
+		expect(share).toHaveBeenCalledTimes(1);
+		expect(downloadBlob).not.toHaveBeenCalled();
+
+		await act(async () => finishSharing());
+		expect(isSaving()).toBe(false);
 	});
 
 	it("區間內沒有人上場時不顯示按鈕", () => {
