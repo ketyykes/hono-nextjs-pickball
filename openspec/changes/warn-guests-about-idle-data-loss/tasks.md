@@ -1,0 +1,33 @@
+# Tasks: warn-guests-about-idle-data-loss
+
+> **commit**：RED `test:`、GREEN `feat:`、文件 `docs:`；繁體中文、不加 footer；只 `git add` 自己改的檔案。
+> 以下路徑除另註明外皆在 `nextjs-pickball/` 下。
+
+## 1. 起點確認（coordinator）
+
+- [ ] 1.1 驗收（指令）：分支正確、工作樹乾淨；起點記錄到 environment.md
+
+## 2. 判定與提示
+Depends on: §1
+
+- [ ] 2.1 RED（真紅燈）：新增 `lib/idle-storage-deletion.test.ts`（2 個 it）與 `app/[locale]/matchmaker/players/page.idle-notice.test.tsx`（3 個 it）。**預期前者載入失敗，後者前兩個 it 斷言失敗；第三個 it 為 regression guard**
+- [ ] 2.2 GREEN：依 design 新增判定、提示與文案並接到參賽者頁；新增 E2E。驗收：新測試全綠；`app/[locale]/matchmaker`、`components/matchmaker`、`messages`、`i18n` 全綠；`tsc` 0；ESLint 0
+- [ ] 2.3 REFACTOR：沒有壞味道就註記 skipped
+
+## 3. 文件與審查
+Depends on: §2
+
+- [ ] 3.1 文件：前端 `CLAUDE.md` 記下判定規則與官方文件來源
+- [ ] 3.2 文案：兩個翻譯檔與 design 的表逐字比對
+- [ ] 3.3 Final Code Review：critical、warning、suggestion 全部處理，或在 design 記錄不處理的理由
+
+## 4. 驗收、合併與封存（coordinator）
+Depends on: §3
+
+- [ ] 4.1 tsc、lint、單元、build（指令）：`~/pickball-e2e-resume/accept.sh warn-guests-about-idle-data-loss offline`
+- [ ] 4.2 validate（指令）：`DO_NOT_TRACK=1 openspec validate warn-guests-about-idle-data-loss --strict` 0 ERROR
+- [ ] 4.3 範圍（指令）：與起點的 diff 恰為 proposal Impact 的檔案與本 change 文件
+- [ ] 4.4 E2E gate：`~/pickball-e2e-resume/gate-copy.sh change/warn-guests-about-idle-data-loss warn-guests-about-idle-data-loss`（可與相疊的 change 共用）
+- [ ] 4.5 目視：320 與 1280 寬，中英各一；可登入與不可登入
+- [ ] 4.6 合併進 `pre-develop`：`~/pickball-e2e-resume/land.sh`；不 push
+- [ ] 4.7 封存檢查：`openspec validate --specs --strict` 0 ERROR；再執行 `land.sh --finish`
