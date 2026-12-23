@@ -32,7 +32,7 @@ export async function expectGuidePrintsWithoutScrolling(
 	await expect(tocNav).toHaveCount(1);
 	await expect(tocNav).toBeVisible();
 	await expect(tourLink).toHaveCount(1);
-	await expect(nextStepLinks).toHaveCount(3);
+	await expect(nextStepLinks).toHaveCount(4);
 	expect(tocItems).toHaveLength(13);
 	const lastSection = page.locator("#levels");
 	await expect(lastSection).toHaveCSS("opacity", "0");

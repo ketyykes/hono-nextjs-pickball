@@ -19,7 +19,7 @@ Depends on: §2
 
 - [x] 3.1 文件：前端 `CLAUDE.md` 的路由清單加一條（結果：已加入路由清單）
 - [x] 3.2 文案：兩個翻譯檔與 design 的表逐字比對（結果：逐字比對一致）
-- [ ] 3.3 Final Code Review：critical、warning、suggestion 全部處理，或在 design 記錄不處理的理由
+- [x] 3.3 Final Code Review：critical、warning、suggestion 全部處理，或在 design 記錄不處理的理由（結果：critical 1、warning 4、suggestion 5 全部處理，見 design「審查處置」）
 
 ## 4. 驗收、合併與封存（coordinator）
 Depends on: §3

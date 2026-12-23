@@ -52,7 +52,7 @@ export default async function HomePage({ params }: HomePageProps) {
         <PartDivider num="01" title={t("part01Title")} />
 
         <div className="mx-auto max-w-[860px] px-8">
-          <div data-print="hide" className="flex flex-col items-start pt-10">
+          <div data-print="hide" className="flex flex-col items-start gap-2 pt-10">
             <Link
               href="/cheatsheet"
               transitionTypes={["nav-forward"]}

@@ -941,7 +941,7 @@
     },
     "rotation": {
       "name": "Doubles round-robin tables",
-      "text": "Rotate partners with 5 to 16 players. No names to enter, and you can print it."
+      "text": "Rotate partners with 5 to 16 players. No names to enter, and the tables are printable."
     },
     "scoreboard": {
       "name": "Scoreboard",
@@ -949,7 +949,7 @@
     },
     "courtSetup": {
       "name": "Court setup guide",
-      "text": "Turn a badminton court into a pickleball court with two extra lines."
+      "text": "Turn a badminton court into a pickleball court with two lines of tape and a pickleball net."
     },
     "schedules": {
       "name": "Tournament schedules",
@@ -973,7 +973,7 @@
     },
     "tour": {
       "name": "Interactive tour",
-      "text": "Scroll through the basic rules in 5 minutes."
+      "text": "Scroll through the key rules and gear in 5 minutes."
     },
     "drills": {
       "name": "Practice plans",

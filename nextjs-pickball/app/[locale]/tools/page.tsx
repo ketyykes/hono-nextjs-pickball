@@ -35,7 +35,7 @@ export default async function ToolsPage({ params }: ToolsPageProps) {
 									<Link
 										href={href}
 										transitionTypes={["nav-forward"]}
-										className="block h-full rounded-lg border p-4 transition-colors hover:bg-muted"
+										className="block h-full rounded-lg border p-4 transition-colors hover:border-slate-500"
 									>
 										{/* 結尾留空白，讀屏才不會把名稱與說明黏在一起 */}
 										<span className="block font-bold underline underline-offset-4">{t(`${key}.name`)} </span>

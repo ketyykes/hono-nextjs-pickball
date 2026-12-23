@@ -49,11 +49,11 @@
 | `matchmaker.name` | 對戰分配 | Matchmaker |
 | `matchmaker.text` | 輸入球友名單，依程度排出每一場的搭檔與對手。 | Add your players and get balanced partners and opponents for every court. |
 | `rotation.name` | 雙打輪轉表 | Doubles round-robin tables |
-| `rotation.text` | 5 到 16 人照表輪流換搭檔，不用輸入名字，可以印出來。 | Rotate partners with 5 to 16 players. No names to enter, and you can print it. |
+| `rotation.text` | 5 到 16 人照表輪流換搭檔，不用輸入名字，可以印出來。 | Rotate partners with 5 to 16 players. No names to enter, and the tables are printable. |
 | `scoreboard.name` | 計分板 | Scoreboard |
 | `scoreboard.text` | 用手機計分，也能錄影並把比分顯示在影片上。 | Keep score on your phone, or record the match with the score in the video. |
 | `courtSetup.name` | 場地貼線教學 | Court setup guide |
-| `courtSetup.text` | 羽球場多貼兩條線就能打，附步驟與尺寸。 | Turn a badminton court into a pickleball court with two extra lines. |
+| `courtSetup.text` | 羽球場多貼兩條線、換上匹克球網就能打，附步驟與尺寸。 | Turn a badminton court into a pickleball court with two lines of tape and a pickleball net. |
 | `tournamentTitle` | 辦比賽 | Run a tournament |
 | `schedules.name` | 比賽賽程表 | Tournament schedules |
 | `schedules.text` | 循環賽 3 到 8 隊、單淘汰 4 到 16 隊，照表打，也可以印出來。 | Round robin for 3 to 8 teams, single elimination for 4 to 16. Printable. |
@@ -68,17 +68,27 @@
 | `glossary.text` | 聽不懂球友說的詞，用中文或英文都查得到。 | Search for a term you heard on the court. |
 | `learnTitle` | 學習與練習 | Learn and practice |
 | `tour.name` | 互動體驗 | Interactive tour |
-| `tour.text` | 往下捲動，5 分鐘看懂基本規則。 | Scroll through the basic rules in 5 minutes. |
+| `tour.text` | 往下捲動，5 分鐘看完規則與器材重點。 | Scroll through the key rules and gear in 5 minutes. |
 | `drills.name` | 練習菜單 | Practice plans |
 | `drills.text` | 一個人、兩個人或四個人都能練，每份大約 30 分鐘。 | About 30 minutes each, for one, two, or four players. |
 | `scoreCall.name` | 報分練習 | Score-calling practice |
 | `scoreCall.text` | 看這球誰贏，選出下一球怎麼報。 | See who won the rally, then pick the next call. |
 | `quiz.name` | 規則測驗 | Rules quiz |
-| `quiz.text` | 隨機 10 題，答完看每一題的說明。 | Ten random questions with an explanation for each. |
+| `quiz.text` | 隨機 10 題，每答一題就看說明。 | Ten random questions with an explanation for each. |
 | `daily.name` | 每日規則挑戰 | Daily rules challenge |
 | `daily.text` | 每天 5 題，所有人的題目都一樣。 | Five questions a day, the same for everyone. |
 | `playerType.name` | 球友類型測驗 | Player type quiz |
 | `playerType.text` | 看看你是哪一型球友，純屬趣味。 | Find out what kind of player you are, just for fun. |
+
+### 審查處置（2026-12-24）
+
+critical 1、warning 4、suggestion 5，全部處理：
+
+- 首頁列印 E2E 的共用檢查把結語連結數寫死為 3，改為 4。
+- 場地貼線補上「換上匹克球網」；互動體驗改為「規則與器材重點」；規則測驗與英文輪轉表的說明改得更準確。
+- 滑過卡片時改變邊框而不是底色，說明文字的對比維持 4.77:1（換底色會降到 4.35:1）。
+- 首頁兩個入口之間加間距，折成兩行時才分得出來。
+- E2E 在兩種寬度都量高度、放寬換頁等待、網址改為完整比對。
 
 ## Risks
 

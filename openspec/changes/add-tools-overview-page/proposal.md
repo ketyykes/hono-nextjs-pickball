@@ -33,5 +33,5 @@
 
 - **新增**：`app/[locale]/tools/page.tsx`、`data/tools.ts`
 - **修改**：`app/[locale]/page.tsx`、`components/guide/Conclusion.tsx`、`i18n/{seo,page-metadata}.ts`、`messages/{zh-TW,en}.json`（`tools`）、`CLAUDE.md`
-- **測試**：新增 `app/[locale]/tools/page.test.tsx`、`tests/e2e/i18n/tools.spec.ts`；更新 `app/sitemap.test.ts`、`app/[locale]/{canonical,layout.metadata}.test.ts`、`app/[locale]/page.print.test.tsx`、首頁快照、`components/guide/Conclusion.next-step.test.tsx`、`tests/e2e/i18n/no-cjk.spec.ts`
+- **測試**：新增 `app/[locale]/tools/page.test.tsx`、`tests/e2e/i18n/tools.spec.ts`；更新 `tests/e2e/helpers/guide-print.ts`、`app/sitemap.test.ts`、`app/[locale]/{canonical,layout.metadata}.test.ts`、`app/[locale]/page.print.test.tsx`、首頁快照、`components/guide/Conclusion.next-step.test.tsx`、`tests/e2e/i18n/no-cjk.spec.ts`
 - **不動**：後端、核心套件、導覽列、`package.json`

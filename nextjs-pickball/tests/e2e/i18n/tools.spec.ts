@@ -11,6 +11,8 @@ const LOCALES = [
 	{ prefix: "/en", messages: en },
 ] as const;
 const MIN_TARGET_HEIGHT = 44;
+// 第一次請求總覽頁時，開發伺服器要先編譯，換頁會比預設的 5 秒久
+const NAVIGATION_TIMEOUT = 15_000;
 
 test("總覽頁的每個連結都能開啟", async ({ page }) => {
 	// 開發伺服器第一次請求每一頁都要編譯
@@ -24,18 +26,17 @@ test("總覽頁的每個連結都能開啟", async ({ page }) => {
 				() => document.documentElement.scrollWidth - document.documentElement.clientWidth,
 			);
 			expect(overflow, `${prefix}/tools ${width}`).toBe(0);
+			const heights = await page
+				.locator("main a")
+				.evaluateAll((anchors) => anchors.map((anchor) => anchor.getBoundingClientRect().height));
+			expect(Math.min(...heights), `${prefix}/tools ${width}`).toBeGreaterThanOrEqual(MIN_TARGET_HEIGHT);
 		}
 
-		const links = page.locator("main a");
-		const targets = await links.evaluateAll((anchors) =>
-			anchors.map((anchor) => ({
-				href: anchor.getAttribute("href") ?? "",
-				height: anchor.getBoundingClientRect().height,
-			})),
-		);
-		expect(targets.length).toBeGreaterThan(10);
-		for (const { href, height } of targets) {
-			expect(height, href).toBeGreaterThanOrEqual(MIN_TARGET_HEIGHT);
+		const hrefs = await page
+			.locator("main a")
+			.evaluateAll((anchors) => anchors.map((anchor) => anchor.getAttribute("href") ?? ""));
+		expect(hrefs.length).toBeGreaterThan(10);
+		for (const href of hrefs) {
 			expect(href.startsWith("/en/"), href).toBe(prefix === "/en");
 			const response = await page.request.get(href, { maxRedirects: 0 });
 			expect(response.status(), href).toBe(200);
@@ -53,7 +54,7 @@ test("首頁的兩個入口都能到達總覽頁", async ({ page }) => {
 			await link.scrollIntoViewIfNeeded();
 			expect((await link.boundingBox())?.height ?? 0, name).toBeGreaterThanOrEqual(MIN_TARGET_HEIGHT);
 			await link.click();
-			await expect(page).toHaveURL(new RegExp(`${prefix}/tools$`));
+			await expect(page).toHaveURL(`${prefix}/tools`, { timeout: NAVIGATION_TIMEOUT });
 			await expect(page.getByRole("heading", { level: 1, name: messages.tools.heading, exact: true })).toBeVisible();
 		}
 	}
