@@ -4,7 +4,7 @@ import type { Browser, Page } from "@playwright/test";
 import en from "@/messages/en.json";
 import zhTw from "@/messages/zh-TW.json";
 import { CJK_PATTERN } from "@/tests/cjk";
-import { LANDSCAPE_VIEWPORTS, NARROW_VIEWPORT, expectTourFitsNarrowViewport } from "../helpers/tour-narrow-layout";
+import { LANDSCAPE_VIEWPORTS, NARROW_VIEWPORT, SHORT_PORTRAIT_VIEWPORTS, expectTourFitsNarrowViewport } from "../helpers/tour-narrow-layout";
 
 // 英文互動體驗（/en/tour）的瀏覽器驗收：stage 的區域名稱與標題、缺漏翻譯、入口與返回、
 // 關閉 JavaScript 的伺服器輸出，以及 375px 與 320px 窄螢幕下的版面。期望值取自翻譯檔，不寫死英文。
@@ -424,6 +424,19 @@ test("320px 寬時英文互動體驗不裁切且不與跳過按鈕重疊", async
 
 test("手機橫放時英文互動體驗不裁切且不與跳過按鈕重疊", async ({ browser }) => {
 	for (const viewport of LANDSCAPE_VIEWPORTS) {
+		await withContext(browser, { reducedMotion: "reduce", viewport }, async (page) => {
+			await page.goto("/en/tour");
+			await expectTourFitsNarrowViewport(
+				page,
+				{ skipName: en.tour.skip, backToGuideName: en.tour.backToGuide },
+				viewport,
+			);
+		});
+	}
+});
+
+test("直放高度較矮時英文互動體驗不裁切且不與跳過按鈕重疊", async ({ browser }) => {
+	for (const viewport of SHORT_PORTRAIT_VIEWPORTS) {
 		await withContext(browser, { reducedMotion: "reduce", viewport }, async (page) => {
 			await page.goto("/en/tour");
 			await expectTourFitsNarrowViewport(

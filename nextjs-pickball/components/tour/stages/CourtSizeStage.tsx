@@ -36,15 +36,15 @@ export function CourtSizeStage() {
 
 	return (
 		<TourStage id="court-size" ariaLabel={t("courtSizeLabel")} stageRef={ref}>
-			<div className="flex h-full w-full items-center justify-center bg-slate-900 text-white max-[375px]:px-4 max-[375px]:pb-14 short:pr-6 short:pb-14 short:pl-10">
-				<div className="flex flex-col items-center gap-10 max-[375px]:gap-6 short:grid short:w-full short:max-w-[860px] short:grid-cols-[minmax(0,1fr)_auto] short:gap-x-6 short:gap-y-3">
-					<h2 className="text-center text-[clamp(2rem,5vw,4rem)] font-black max-[375px]:text-[1.75rem] max-[375px]:text-balance short:self-end short:text-2xl">
+			<div className="flex h-full w-full items-center justify-center bg-slate-900 text-white max-md:pb-14 max-[375px]:px-4 short:pr-6 short:pb-14 short:pl-10">
+				<div className="flex flex-col items-center gap-10 compact:gap-6 short:grid short:w-full short:max-w-[860px] short:grid-cols-[minmax(0,1fr)_auto] short:gap-x-6 short:gap-y-3">
+					<h2 className="text-center text-[clamp(2rem,5vw,4rem)] font-black compact:text-[1.75rem] compact:text-balance short:self-end short:text-2xl">
 						{t.rich("courtSizeTitle", {
 							accent: (chunks) => <span className="text-lime-400">{chunks}</span>,
 						})}
 					</h2>
 
-					<div className="relative h-[300px] w-[600px] max-md:h-[200px] max-md:w-[360px] max-[375px]:h-[160px]! max-[375px]:w-[288px]! short:col-start-2 short:row-span-2 short:row-start-1 short:h-[170px] short:w-[340px]">
+					<div className="relative h-[300px] w-[600px] max-md:h-[200px] max-md:w-[360px] compact:h-[160px]! compact:w-[288px]! short:col-start-2 short:row-span-2 short:row-start-1 short:h-[170px] short:w-[340px]">
 						{/* 網球場（大，lime 綠） */}
 						<svg
 							viewBox="0 0 600 300"

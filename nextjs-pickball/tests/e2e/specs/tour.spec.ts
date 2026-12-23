@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 
 import zhTw from "@/messages/zh-TW.json";
-import { LANDSCAPE_VIEWPORTS, NARROW_VIEWPORT, expectTourFitsNarrowViewport } from "../helpers/tour-narrow-layout";
+import { LANDSCAPE_VIEWPORTS, NARROW_VIEWPORT, SHORT_PORTRAIT_VIEWPORTS, expectTourFitsNarrowViewport } from "../helpers/tour-narrow-layout";
 
 // /tour 體驗 + Hero CTA 的端對端驗收
 // - 對應 spec: tour-experience › 對應 E2E 驗收
@@ -121,6 +121,22 @@ test.describe("/tour 體驗", () => {
 
 	test("手機橫放時互動體驗不裁切且不與跳過按鈕重疊", async ({ browser }) => {
 		for (const viewport of LANDSCAPE_VIEWPORTS) {
+			const context = await browser.newContext({ viewport, reducedMotion: "reduce" });
+			try {
+				const page = await context.newPage();
+				await page.goto("/tour");
+				await expectTourFitsNarrowViewport(
+					page,
+					{ skipName: zhTw.tour.skip, backToGuideName: zhTw.tour.backToGuide },
+					viewport,
+				);
+			} finally {
+				await context.close();
+			}
+		}
+	});
+	test("直放高度較矮時互動體驗不裁切且不與跳過按鈕重疊", async ({ browser }) => {
+		for (const viewport of SHORT_PORTRAIT_VIEWPORTS) {
 			const context = await browser.newContext({ viewport, reducedMotion: "reduce" });
 			try {
 				const page = await context.newPage();

@@ -18,7 +18,7 @@ describe("矮視窗樣式", () => {
 
 		const compactSelector = ".compact\\:gap-2";
 		expect(cssBlock(css, compactSelector)).toContain(
-			"@media (width < 375px), ((width < 480px) and (height <= 640px))",
+			"@media (width < 375px), ((width < 480px) and (height <= 660px))",
 		);
 		const widthIndex = css.indexOf(".max-md\\:gap-4");
 		expect(widthIndex).toBeGreaterThan(-1);
