@@ -8,7 +8,7 @@
 
 ### Requirement: 規則速查表的內容
 
-`/cheatsheet` 與 `/en/cheatsheet` SHALL 依序呈現球場、發球、計分與報分、雙彈跳規則、廚房、常見犯規、擊球術語七個區塊，每個區塊 SHALL 有標題、條列內容與回到首頁指南對應段落的連結。擊球術語 SHALL 取自首頁指南的同一份資料。內容 SHALL NOT 與首頁指南矛盾，也 SHALL NOT 提供首頁指南沒有的規則說法。頁面 SHALL 可被搜尋引擎索引並列入網站地圖。
+`/cheatsheet` 與 `/en/cheatsheet` SHALL 依序呈現球場、發球、計分與報分、雙彈跳規則、廚房、常見犯規、擊球術語七個區塊，每個區塊 SHALL 有標題、條列內容與回到首頁指南對應段落的連結。擊球術語 SHALL 取自首頁指南的同一份資料。內容 SHALL NOT 與首頁指南矛盾，也 SHALL NOT 提供首頁指南沒有的規則說法。頁首 SHALL 寫明依據 USA Pickleball 2027 年版規則書。頁面 SHALL 可被搜尋引擎索引並列入網站地圖。
 
 #### Scenario: 七個區塊與連結
 
@@ -34,6 +34,12 @@
 - **WHEN** 讀取兩語系的 `cheatsheet` 文案
 - **THEN** 揮拍的三項限制只寫在不落地發球，落地發球寫明只免除這三項、站位與落點規定相同；只有發球方能得分、打到 11 分領先 2 分；雙打每局從 0-0-2 開始，並說明先發球的隊伍只有一人發球；從第四拍起可以截擊；截擊後的衝力踏進廚房，即使該球已結束仍為犯規；落地得分制標明為選用
 - **驗收**：`nextjs-pickball/messages/cheatsheet-rules.test.ts`，it 名稱「速查表的關鍵規則敘述正確」
+
+#### Scenario: 規則書版次與沒有報分的發球
+
+- **WHEN** 讀取兩語系的 `cheatsheet.intro` 與 `cheatsheet.faultsCall`
+- **THEN** `intro` 含 2027、不含 2026；`faultsCall` 寫明犯規的是邊報分邊發球，完全沒有報分不算犯規、對方回發球前任何球員都可喊停重打
+- **驗收**：`nextjs-pickball/messages/cheatsheet-rules.test.ts`，it 名稱「速查表依 2027 年版規則書，沒有報分就發球不算犯規」
 
 ### Requirement: 規則速查表的列印
 
