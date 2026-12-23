@@ -541,6 +541,27 @@
     "faultsResult": "If the serving side faults, the server loses the serve; if the receiving side faults, the serving side scores a point",
     "shotsTitle": "Shot Terms"
   },
+  "rotation": {
+    "metaTitle": "Pickleball Round-Robin Tables for 5–16 Players | Pickleball Guide",
+    "metaDescription": "Doubles round-robin tables for 5 to 16 pickleball players. No names to enter, no repeated partners, and even playing time. Pick your group size and courts, then play or print.",
+    "heading": "Doubles Round-Robin Tables",
+    "intro": "For a fixed group that doesn't want to enter names. Everyone picks a number and changes partners by the table, starting from round 1.",
+    "fairness": "You never get the same partner twice in a table. Whenever you stop, nobody has played more than one game more than anyone else.",
+    "jumpLabel": "Choose the number of players",
+    "players": "{players} players",
+    "printHint": "To print, open the table you need first. Only open tables are printed.",
+    "print": "Print",
+    "printBlocked": "Couldn't open the print dialog. Use Print in your browser menu instead.",
+    "tableTitle": "{courts, plural, one {# court} other {# courts}}: {rounds} rounds, {games} games each",
+    "opponents": "You face the same opponent at most {count, plural, one {once} other {# times}}.",
+    "rests": " With this many players on so few courts, you may rest {count} rounds in a row.",
+    "round": "Round {round}",
+    "match": "Court {court}: {a1} & {a2} vs. {b1} & {b2}",
+    "resting": "Resting: {players}",
+    "separator": ", ",
+    "nextStep": "Want to use names, keep score, or let people join and leave partway through?",
+    "nextStepLink": "Use Matchmaker"
+  },
   "typeQuiz": {
     "metaTitle": "What's Your Pickleball Type? | Pickleball Guide",
     "metaDescription": "Eight on-court situations, six kitchen-inspired types. Are you a Slow Cooker or a Blowtorch? Just for fun, no sign-in needed.",
@@ -837,7 +858,8 @@
       "readyTitle": "No rounds yet",
       "readyDescription": "Press \"Create first round\" to generate matches with the current settings.",
       "createFirstRound": "Create first round",
-      "addPlayers": "Add players"
+      "addPlayers": "Add players",
+      "rotationLink": "Don't want to enter names? See the round-robin tables"
     },
     "emptyMatches": {
       "title": "No matches this round",

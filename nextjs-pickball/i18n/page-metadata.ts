@@ -12,6 +12,7 @@ type PageNamespace =
 	| "quiz.daily"
 	| "quiz.scoreCall"
 	| "cheatsheet"
+	| "rotation"
 	| "typeQuiz"
 	| `playerTypes.${PlayerType}`
 	| "health"

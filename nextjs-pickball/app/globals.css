@@ -283,7 +283,7 @@
 }
 
 /*
-  列印樣式：對戰分配頁的列印版、首頁指南與規則速查表。
+  列印樣式：對戰分配頁的列印版、首頁指南、規則速查表與雙打輪轉表。
   規則集中於此、一律以 data-print 屬性選取，SHALL NOT 散落於各元件的 utility class——
   列印要關掉的東西橫跨全站導覽（app/layout.tsx）與對戰頁控制項（app/matchmaker/page.tsx）
   兩個不同擁有者，集中一處才追得動。
@@ -306,6 +306,10 @@
 }
 /* 規則速查表的網址與 QR code 同樣只在紙本出現 */
 [data-print="cheatsheet-source"] {
+  display: none;
+}
+/* 雙打輪轉表的手寫名字格線同樣只在紙本出現 */
+[data-print="rotation-names"] {
   display: none;
 }
 
@@ -438,5 +442,32 @@
   [data-print="cheatsheet-source"] {
     display: block;
   }
-}
 
+  /* 雙打輪轉表：只印出展開的表，並留下手寫名字的格線。 */
+  body:has([data-print="rotation"]) > header,
+  [data-print="rotation-section"]:not(:has(details[open])),
+  [data-print="rotation-section"] details:not([open]) {
+    display: none !important;
+  }
+  [data-print="rotation"],
+  [data-print="rotation-body"] {
+    min-height: 0;
+    max-width: none;
+    padding: 0;
+  }
+  [data-print="rotation-names"] {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.75rem 1rem;
+    margin-top: 0.75rem;
+  }
+  [data-print="rotation-names"] > li {
+    border-bottom: 1px solid;
+  }
+  [data-print="rotation-rounds"] {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  [data-print="rotation-rounds"] > li {
+    break-inside: avoid;
+  }
+}

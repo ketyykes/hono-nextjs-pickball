@@ -18,6 +18,7 @@ export const PUBLIC_PATHS = [
 	"/quiz/type/head-chef",
 	"/quiz/score-call",
 	"/cheatsheet",
+	"/rotation",
 	"/matchmaker",
 	"/matchmaker/players",
 	"/matchmaker/history",
