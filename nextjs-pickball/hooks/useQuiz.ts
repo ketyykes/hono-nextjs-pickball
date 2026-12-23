@@ -8,6 +8,9 @@ import { shuffleArray, shuffleOptions, toShuffledQuestion } from "@/lib/quiz/shu
 
 const QUIZ_SIZE = 10;
 
+/** 由題庫產生一輪的題組；題數以回傳的題組為準。 */
+export type CreateQuestions = (bank: readonly Question[]) => ShuffledQuestion[];
+
 /** 從傳入的題庫抽 QUIZ_SIZE 題並洗牌選項。 */
 function buildShuffledQuestions(bank: readonly Question[]): ShuffledQuestion[] {
 	return shuffleArray(bank)
@@ -33,15 +36,23 @@ interface QuizState {
 }
 
 // 錯題由 questions、answers、choices 衍生，不另存一份，避免狀態不同步。
-function collectWrongAnswers(s: QuizState): WrongAnswer[] {
-	return s.answers.flatMap((isCorrect, i) =>
-		isCorrect ? [] : [{ question: s.questions[i], selectedOption: s.choices[i] }],
+export function collectWrongAnswers({
+	questions,
+	answers,
+	choices,
+}: {
+	questions: readonly ShuffledQuestion[];
+	answers: readonly boolean[];
+	choices: readonly number[];
+}): WrongAnswer[] {
+	return answers.flatMap((isCorrect, i) =>
+		isCorrect ? [] : [{ question: questions[i], selectedOption: choices[i] }],
 	);
 }
 
-function createInitialState(bank: readonly Question[]): QuizState {
+function createInitialState(bank: readonly Question[], createQuestions: CreateQuestions): QuizState {
 	return {
-		questions: buildShuffledQuestions(bank),
+		questions: createQuestions(bank),
 		currentIndex: 0,
 		phase: "answering",
 		selectedOption: null,
@@ -56,6 +67,8 @@ export interface UseQuizReturn {
 	phase: QuizPhase;
 	selectedOption: number | null;
 	answers: boolean[];
+	/** 每題所選的選項索引，與 answers 平行。 */
+	choices: number[];
 	/** 本輪已作答且答錯的題目，依作答順序。 */
 	wrongAnswers: WrongAnswer[];
 	selectOption: (index: number) => void;
@@ -66,8 +79,11 @@ export interface UseQuizReturn {
 }
 
 // bank 視為掛載期間不變：換語系會重新掛載整棵測驗樹，所以不另寫「bank 改變時重抽」。
-export function useQuiz(bank: readonly Question[]): UseQuizReturn {
-	const [state, setState] = useState<QuizState>(() => createInitialState(bank));
+export function useQuiz(
+	bank: readonly Question[],
+	createQuestions: CreateQuestions = buildShuffledQuestions,
+): UseQuizReturn {
+	const [state, setState] = useState<QuizState>(() => createInitialState(bank, createQuestions));
 
 	function selectOption(index: number) {
 		// guard 必須讀 updater 內最新的 s.phase，避免同一 render 的 closure 連呼時漏擋。
@@ -121,7 +137,7 @@ export function useQuiz(bank: readonly Question[]): UseQuizReturn {
 	}
 
 	function restart() {
-		setState(() => createInitialState(bank));
+		setState(() => createInitialState(bank, createQuestions));
 	}
 
 	return {
@@ -130,6 +146,7 @@ export function useQuiz(bank: readonly Question[]): UseQuizReturn {
 		phase: state.phase,
 		selectedOption: state.selectedOption,
 		answers: state.answers,
+		choices: state.choices,
 		wrongAnswers: collectWrongAnswers(state),
 		selectOption,
 		nextQuestion,
