@@ -338,3 +338,7 @@ function HostOwnLink() {
 - **測驗入口在系統深色模式下外觀跑掉**（warning）：成立。先補失敗測試（class 實際含 `dark:bg-input/30`、`dark:border-input`、`dark:hover:bg-input/50`），再改用預設變體。以編譯後的 `globals.css` 在 Chromium 與 WebKit 量測，light 與 dark 的外框、底色、文字顏色與滑過樣式皆相同，高度同為 38px。測驗結果頁與看板頁的入口仍用 `outline`：兩者在淺色底上，與同頁既有的按鈕一致，不在此輪修改。
 - **分享結束時清掉剛出現的「已複製」**（suggestion）：成立。先補失敗測試，再讓 `shareEnd` 只結束進行中狀態，只有 `copied`／`failed` 才寫入結果。分享選單開啟時真機能否點到頁面仍未驗證。
 - **中英 E2E 各有一份相同的步驟**（suggestion）：採納。四個函式移到 `tests/e2e/helpers/next-step.ts`，以語系、翻譯檔與路徑前綴建立；`<html lang>` 的斷言改由 helper 依語系判定，中文版因此也會檢查。test 名稱與 `--list` 數量（1261）不變；依分工未執行 E2E，由 tasks 9.7 驗收。
+
+### 第 2 輪（2026-12-23；SUGGESTION 1，採納）
+
+- **tasks 9.10 的封存後預期數過期**（suggestion）：成立。在暫存複本以 `pre-develop`@18d8c19f 的主 spec 依序執行 `openspec archive self-host-fonts` 與本 change：`pickleball-guide-page` 為 23／95（原寫 22／91）、`tour-experience` 為 14／46（原寫 13／45），其餘三份與原值相符。原因是提案後前置 change 有增減（多了 self-host-fonts，show-hero-before-hydration 多 1 個 Requirement），第 1 輪只在舊值上加 1。除了更正數字，也附上本 change 封存前後的增減，前置 change 再變動時仍可核對。

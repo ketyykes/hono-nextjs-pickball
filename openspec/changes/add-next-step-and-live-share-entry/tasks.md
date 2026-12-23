@@ -78,7 +78,7 @@ Depends on: §8
 - [ ] 9.7 E2E gate：coordinator 執行 `~/pickball-e2e-resume/gate.sh add-next-step-and-live-share-entry` 分批跑全部 project（腳本自行管理雙鎖）。新增的 4 個 test、兩個語系的 320px 互動體驗測試、`scoreboard.spec.ts`、`quiz.spec.ts`、`live-board.spec.ts` 皆須通過；版面斷言失敗時停下回報，不放寬。其他失敗先判斷是否為產品錯誤，疑似負載者單獨重跑並記錄
 - [ ] 9.8 preview：依 environment.md 先 build、釋放鎖再啟動 preview server，`/`、`/en`、`/tour`、`/quiz`、`/live`、`/en/live` 皆 200；以 375 寬目視結語、測驗結果、互動體驗結尾與失效看板（中英），另以 667×375 目視互動體驗結尾兩個按鈕同列；結束後停止自己啟動的程序並清 `.next`
 - [ ] 9.9 合併：以 `--no-ff` 合併進 `pre-develop`，不 push；合併後重跑 tsc 與前端單元測試
-- [ ] 9.10 封存：`openspec archive add-next-step-and-live-share-entry`；`openspec validate --specs --strict` 的 ERROR 與 WARNING 不多於 1.2（提案時依序模擬四個 change 封存：WARNING 147 → 147）；五份主 spec 以 root `CLAUDE.md` 的 python 計數法回報「無重複」，Requirement／Scenario 為 `pickleball-guide-page` 22／91、`quiz` 21／77、`tour-experience` 13／45、`live-board` 11／47、`match-stage` 41／153（提案時的模擬值，加上審查第 1 輪補的 2 個 Scenario）；design「新增翻譯用語」三列追加到 `docs/i18n-runbook-l1-l9.md`「術語表」
+- [ ] 9.10 封存：`openspec archive add-next-step-and-live-share-entry`；`openspec validate --specs --strict` 的 ERROR 與 WARNING 不多於 1.2（以 `pre-develop`@18d8c19f 依序模擬封存 self-host-fonts 與本 change：ERROR 0、WARNING 147 → 147）；五份主 spec 以 root `CLAUDE.md` 的 python 計數法回報「無重複」，Requirement／Scenario 為 `pickleball-guide-page` 23／95（＋1／＋4）、`quiz` 21／77（＋1／＋3）、`tour-experience` 14／46（＋1／＋6）、`live-board` 11／47（＋1／＋3）、`match-stage` 41／153（＋2／＋13）（同一次模擬的結果；括號為本 change 封存前後的增減，前置 change 再有增減時以括號內的差為準）；design「新增翻譯用語」三列追加到 `docs/i18n-runbook-l1-l9.md`「術語表」
 - [ ] 9.11 回報使用者：請在 iPhone 與 Android 確認分享選單與聊天軟體收到的內容（design Open Questions 第 1 項）
 
 ## 10. 審查第 1 輪處置（在 9.6 之內，先於 9.7）
@@ -89,3 +89,7 @@ Depends on: §8
 - [x] 10.2 GREEN：`ClosingStage.tsx` 的測驗入口改用預設變體；`LiveShareSection.tsx` 的 `shareEnd` 不再帶 `copy`（結果：`components/tour`、`app/[locale]/tour` 與 `LiveShareSection` 各測試檔共 9 檔 70 passed；tsc exit 0；ESLint 0 errors）
 - [x] 10.3 REFACTOR：中英 `next-step.spec.ts` 的共用步驟移到 `tests/e2e/helpers/next-step.ts`（結果：`--list` 維持 1261 tests／68 files；tsc exit 0；ESLint 0 errors；未執行，由 9.7 驗收）
 - [x] 10.4 文件：delta spec、test-plan、design、proposal、environment 同步；`openspec validate add-next-step-and-live-share-entry --strict` 通過（結果：valid，0 ERROR、0 WARNING；各 Requirement 本文最長 499 字元）
+
+## 11. 審查第 2 輪處置（在 9.6 之內，先於 9.7）
+
+- [x] 11.1 文件：9.10 的封存後預期數依目前的分支疊合順序重新模擬並更正，附上封存前後的增減（結果：在暫存複本實際執行 `openspec archive`，五份主 spec 皆無重複條目；只改文件，未改程式與規格）
