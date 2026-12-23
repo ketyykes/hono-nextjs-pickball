@@ -12,7 +12,7 @@ export const kitchenMythsEn: readonly MythFactPair[] = [
 	},
 	{
 		myth: "Your paddle can't reach over the Kitchen",
-		fact: "Your paddle can reach over it to volley, as long as your feet stay out",
+		fact: "Your paddle can reach over it to volley, as long as neither you nor anything you wear or carry touches it",
 	},
 	{
 		myth: "Once your opponent returns your volley, momentum no longer counts",
