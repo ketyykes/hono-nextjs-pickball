@@ -222,6 +222,20 @@ const ROUTES: RouteCase[] = [
 		},
 	},
 	{
+		route: "/en/quiz/type",
+		waitReady: async (page) => {
+			await expect(page.getByText("Question 1 of 8", { exact: true })).toBeVisible();
+		},
+	},
+	{
+		route: "/en/quiz/type/slow-cooker",
+		waitReady: async (page) => {
+			await expect(
+				page.getByRole("main").getByRole("heading", { level: 1, name: en.playerTypes.slowCooker.name }),
+			).toBeVisible();
+		},
+	},
+	{
 		route: "/en/scoreboard",
 		waitReady: async (page) => {
 			await expect(page.getByRole("button", { name: /^Rally to Us/ }).first()).toBeVisible();

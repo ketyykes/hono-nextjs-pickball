@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
+import type { PlayerType } from "@/lib/quiz/player-type";
 
 /** 有 metaTitle 的 namespace；新增頁面時在此加一筆 */
 type PageNamespace =
@@ -9,6 +10,8 @@ type PageNamespace =
 	| "tour"
 	| "quiz"
 	| "quiz.daily"
+	| "typeQuiz"
+	| `playerTypes.${PlayerType}`
 	| "health"
 	| "notFound"
 	| "matchStage"

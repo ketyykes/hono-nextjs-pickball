@@ -19,6 +19,8 @@ import { generateMetadata as generateScoreboardMetadata } from "./scoreboard/pag
 import { generateMetadata as generateTourMetadata } from "./tour/page";
 import { generateMetadata as generateQuizMetadata } from "./quiz/page";
 import { generateMetadata as generateDailyQuizMetadata } from "./quiz/daily/page";
+import { generateMetadata as generatePlayerTypeQuizMetadata } from "./quiz/type/page";
+import { generateMetadata as generatePlayerTypeMetadata } from "./quiz/type/[slug]/page";
 import { generateMetadata as generateHealthMetadata } from "./health/page";
 import { generateMetadata as generateNotFoundMetadata } from "./not-found";
 import { generateMetadata as generateMatchmakerMetadata } from "./matchmaker/layout";
@@ -37,6 +39,12 @@ const PAGE_GENERATORS: ReadonlyArray<readonly [string, PageGenerateMetadata]> = 
 	["tour", generateTourMetadata],
 	["quiz", generateQuizMetadata],
 	["quiz/daily", generateDailyQuizMetadata],
+	["quiz/type", generatePlayerTypeQuizMetadata],
+	[
+		"quiz/type/[slug]",
+		async ({ params }) =>
+			generatePlayerTypeMetadata({ params: Promise.resolve({ ...(await params), slug: "slow-cooker" }) }),
+	],
 	["health", generateHealthMetadata],
 	["not-found", generateNotFoundMetadata],
 	["matchmaker", generateMatchmakerMetadata],
