@@ -750,6 +750,7 @@
       "namesNotice": "The image includes player names. Make sure everyone agrees before you share it.",
       "hiddenNotice": "Names in the image are replaced with Player 1, Player 2, and so on.",
       "drawing": "Creating the image…",
+      "ready": "The image is ready to share.",
       "failed": "Couldn't create the image. Close this window and try again.",
       "previewAlt": "Recap image preview. Matches: {matches}, players: {players}, total points: {points}",
       "save": "Share or download image",
