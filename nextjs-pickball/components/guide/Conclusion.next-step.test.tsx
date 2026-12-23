@@ -25,7 +25,7 @@ describe("首頁結語的下一步入口", () => {
 		resetTestLocale();
 	});
 
-	it("結語在三張卡之後依序提供測驗、計分板與對戰分配的入口", () => {
+	it("結語在三張卡之後依序提供測驗、計分板、對戰分配與工具總覽的入口", () => {
 		render(<Conclusion />);
 
 		const links = screen.getAllByRole("link");
@@ -35,6 +35,7 @@ describe("首頁結語的下一步入口", () => {
 			[zh.quizLink, "/quiz", "nav-forward"],
 			[zh.scoreboardLink, "/scoreboard", "nav-forward"],
 			[zh.matchmakerLink, "/matchmaker", "nav-forward"],
+			["看全部工具", "/tools", "nav-forward"],
 		]);
 		const lastCardTitle = screen.getByText(zh.kitchenTitle, { exact: true });
 		expect(lastCardTitle.compareDocumentPosition(links[0]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -45,7 +46,7 @@ describe("首頁結語的下一步入口", () => {
 		render(<Conclusion />);
 
 		const texts = screen.getAllByRole("link").map((link) => link.textContent);
-		expect(texts).toEqual([en.quizLink, en.scoreboardLink, en.matchmakerLink]);
+		expect(texts).toEqual([en.quizLink, en.scoreboardLink, en.matchmakerLink, "See all tools"]);
 		for (const text of texts) {
 			expect(text).not.toMatch(CJK_PATTERN);
 		}
