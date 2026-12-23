@@ -9,7 +9,7 @@
 ## What Changes
 
 - 新增公開頁 `/rotation`（中英各一）：5 至 16 人、共 15 張雙打輪轉表，以號碼代表球員。
-- 每張表：搭檔不重複；打到任何一輪停下來，上場數最多差 1 場；寫明同一對手最多遇到幾次。
+- 每張表：搭檔不重複；打到任何一輪停下來，上場數最多差 1 場；寫明同一對手最多遇到幾次、有沒有人不會同場。
 - 展開需要的表再按列印，只印那一張，附手寫名字的格線。
 - 對戰頁沒有可出場參賽者時，多一個連到輪轉表的連結；輪轉表頁尾連回對戰分配。
 
@@ -32,7 +32,7 @@
 以下路徑皆在 `nextjs-pickball/` 下。
 
 - **新增**：`data/rotation/tables.ts`、`lib/rotation/summary.ts`、`app/[locale]/rotation/page.tsx`
-- **修改**：`components/matchmaker/EmptyStage.tsx`（連結）、`app/globals.css`（列印）、`i18n/{seo,page-metadata}.ts`、`messages/{zh-TW,en}.json`（`rotation` 19 個 key、`matchStage.emptyStage.rotationLink`）、`CLAUDE.md`
-- **測試**：新增 5 個單元測試檔（11 個 it）、1 個 E2E 檔；修改 4 個既有測試檔（逐項列在 design）
+- **修改**：`components/matchmaker/EmptyStage.tsx`（連結）、`app/globals.css`（列印）、`i18n/{seo,page-metadata}.ts`、`messages/{zh-TW,en}.json`（`rotation` 20 個 key、`matchStage.emptyStage.rotationLink`）、`CLAUDE.md`
+- **測試**：新增 5 個單元測試檔（12 個 it）、1 個 E2E 檔；修改 4 個既有測試檔（逐項列在 design）
 - **不動**：後端、核心套件（含既有分配引擎）、`i18n/client-namespaces.ts`、`package.json`
 - **順序**：排在 `add-live-board-my-status` 之後；列印按鈕沿用 `add-rules-cheatsheet` 的 `PrintButton`
