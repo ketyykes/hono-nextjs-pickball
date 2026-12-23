@@ -102,12 +102,12 @@ export function PlayerGrowthStage() {
 								<Person key={i} source={source} order={i} x={px} y={py} />
 							);
 						})}
+						{/* 中心放在 655：英文較長，再往右會超出圖的右緣；用一般字重，桌面才不會比年份搶眼 */}
 						<text
-							x="700"
-							y="270"
+							x="655"
+							y="272"
 							fill="#a3e635"
-							fontSize="14"
-							fontWeight="bold"
+							fontSize="28"
 							textAnchor="middle"
 							fontFamily="sans-serif"
 						>

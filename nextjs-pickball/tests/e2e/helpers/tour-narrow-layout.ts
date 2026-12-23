@@ -23,6 +23,8 @@ export const SHORT_PORTRAIT_VIEWPORTS = [
 ] as const;
 // 子像素與描邊造成的誤差
 const TOLERANCE_PX = 1;
+// 圖會隨螢幕縮小，圖中文字縮放後的字級下限
+const MIN_DIAGRAM_TEXT_PX = 10;
 
 const STAGE_IDS = [
 	"court-size",
@@ -43,13 +45,14 @@ interface Rect {
 interface NarrowStageArgs {
 	viewportWidth: number;
 	tolerance: number;
+	minDiagramTextPx: number;
 	skipRect: Rect;
 }
 
 // 在瀏覽器內檢查一個已捲到定位的 stage，回傳違規描述（空陣列代表通過）。
 // 函式必須自成一體（不引用外部變數），才能直接交給 page.evaluate／locator.evaluate 序列化執行。
 function inspectNarrowStage(stage: Element, args: NarrowStageArgs): string[] {
-	const { viewportWidth, tolerance, skipRect } = args;
+	const { viewportWidth, tolerance, minDiagramTextPx, skipRect } = args;
 	const violations: string[] = [];
 	const stageId = stage.getAttribute("data-stage-id");
 	// stage 是 overflow-hidden 的裁切框，捲動對齊後等同 <main> 可視範圍
@@ -94,6 +97,40 @@ function inspectNarrowStage(stage: Element, args: NarrowStageArgs): string[] {
 			violations.push(`${stageId}：${describe(element)} ${rect} 與跳過按鈕重疊`);
 		}
 	}
+
+	let diagramTextCount = 0;
+	for (const svg of outermostSvgs) {
+		if (!svg.checkVisibility()) continue;
+		const svgBox = svg.getBoundingClientRect();
+		const texts = Array.from(svg.querySelectorAll("text"), (text) => ({ text, box: text.getBoundingClientRect() }));
+		diagramTextCount += texts.length;
+		for (const [index, { text, box }] of texts.entries()) {
+			// 印章等有旋轉的文字，以矩陣的長度取縮放倍率
+			const matrix = text.getScreenCTM()!;
+			const size = Number.parseFloat(getComputedStyle(text).fontSize) * Math.hypot(matrix.a, matrix.b);
+			if (!(size >= minDiagramTextPx)) {
+				violations.push(`${stageId}：圖中文字 ${describe(text)} 只有 ${size.toFixed(1)}px`);
+			}
+			if (
+				box.left < svgBox.left - tolerance ||
+				box.right > svgBox.right + tolerance ||
+				box.top < svgBox.top - tolerance ||
+				box.bottom > svgBox.bottom + tolerance
+			) {
+				violations.push(`${stageId}：圖中文字 ${describe(text)} 超出圖外`);
+			}
+			for (const other of texts.slice(index + 1)) {
+				const overlapX = Math.min(box.right, other.box.right) - Math.max(box.left, other.box.left);
+				const overlapY = Math.min(box.bottom, other.box.bottom) - Math.max(box.top, other.box.top);
+				if (overlapX > tolerance && overlapY > tolerance) {
+					violations.push(`${stageId}：圖中文字 ${describe(text)} 與 ${describe(other.text)} 重疊`);
+				}
+			}
+		}
+	}
+	// 前四個 stage 的圖都有文字；量不到就代表檢查失效
+	const hasDiagramText = stageId !== "materials-spectrum" && stageId !== "closing";
+	if (hasDiagramText && diagramTextCount === 0) violations.push(`${stageId}：沒有量到圖中文字`);
 
 	return violations;
 }
@@ -161,6 +198,7 @@ export async function expectTourFitsNarrowViewport(
 		const violations = await stage.evaluate(inspectNarrowStage, {
 			viewportWidth: viewport.width,
 			tolerance: TOLERANCE_PX,
+			minDiagramTextPx: MIN_DIAGRAM_TEXT_PX,
 			skipRect,
 		});
 		expect(violations, `${id} 的版面違規`).toEqual([]);

@@ -16,8 +16,8 @@ import { useStageProgress } from "@/components/tour/shared/ScrollTimelineProvide
 export function CourtSizeStage() {
 	const t = useTranslations("tour");
 	const locale = useLocale();
-	// 英文名稱比中文長、必然跨過中線（x=300）；16px 讓中線落在兩個字之間（依 Arial／Helvetica 字寬）
-	const pickleballNameFontSize = locale === "en" ? 16 : 18;
+	// 英文名稱一行放不進球場框，依空格分行；中文沒有空格，維持一行
+	const pickleballNameLines = t("pickleballCourt").split(" ");
 	const areaUnitText = t("areaUnit");
 	// 計數列是 Bebas Neue（只有大寫字形），英文 m² 的 m 會顯示成 M，改用無襯線字型；
 	// 中文 ㎡ 本來就由後備字型顯示，維持原本的純文字節點
@@ -52,10 +52,10 @@ export function CourtSizeStage() {
 						>
 							<rect x="20" y="20" width="560" height="260" fill="none" stroke="#a3e635" strokeWidth="3" />
 							<line x1="300" y1="20" x2="300" y2="280" stroke="#a3e635" strokeWidth="2" />
-							<text x="50" y="55" fill="#a3e635" fontSize="22" fontWeight="bold" fontFamily="sans-serif">
+							<text x="50" y="52" fill="#a3e635" fontSize="22" fontWeight="bold" fontFamily="sans-serif">
 								{t("tennisCourt")}
 							</text>
-							<text x="50" y="82" fill="#a3e635" fontSize="16" fontFamily="sans-serif">
+							<text x="50" y="88" fill="#a3e635" fontSize="21" fontFamily="sans-serif">
 								260 {areaUnitText}
 							</text>
 						</svg>
@@ -68,8 +68,23 @@ export function CourtSizeStage() {
 						>
 							<rect x="215" y="90" width="170" height="120" fill="none" stroke="#fb923c" strokeWidth="3" />
 							<line x1="300" y1="90" x2="300" y2="210" stroke="#fb923c" strokeWidth="2" />
-							<text x="225" y="122" fill="#fb923c" fontSize={pickleballNameFontSize} fontWeight="bold" fontFamily="sans-serif">
-								{t("pickleballCourt")}
+							{/* 名稱必然跨過中線，以背景色外框讓中線在文字後面中斷 */}
+							<text
+								className="stroke-slate-900"
+								fill="#fb923c"
+								strokeWidth="12"
+								paintOrder="stroke"
+								fontSize="22"
+								fontWeight="bold"
+								textAnchor="middle"
+								fontFamily="sans-serif"
+							>
+								{pickleballNameLines.map((line, index) => (
+									<tspan key={line} x="300" y={158 + (index - (pickleballNameLines.length - 1) / 2) * 26}>
+										{index > 0 && " "}
+										{line}
+									</tspan>
+								))}
 							</text>
 						</motion.svg>
 					</div>

@@ -100,12 +100,12 @@ export function TwoBounceStage() {
 						})}
 					</h2>
 
-					<div className="flex max-w-full flex-col items-center gap-3 short:col-start-2 short:row-span-2 short:row-start-1 short:self-start">
+					<div className="flex max-w-full flex-col items-center gap-3 short:gap-2 short:col-start-2 short:row-span-2 short:row-start-1 short:self-start">
 						{/* 規則由圖外的四拍文字與說明完整表達，圖對報讀器隱藏 */}
 						<svg
 							viewBox="0 0 460 236"
 							aria-hidden="true"
-							className="h-[236px] w-[460px] max-md:h-[185px] max-md:w-[360px] compact:h-[148px]! compact:w-[288px]! short:h-[min(174px,calc(100dvh-9.5rem))] short:w-[340px]"
+							className="h-[236px] w-[460px] max-md:h-[185px] max-md:w-[360px] compact:h-[148px]! compact:w-[288px]! short:h-[min(174px,calc(100dvh-9.25rem))] short:w-[340px]"
 						>
 							<line x1="0" y1={GROUND_Y} x2="460" y2={GROUND_Y} stroke="#475569" strokeWidth="2" />
 							<line x1={NET_X} y1={NET_TOP_Y} x2={NET_X} y2={GROUND_Y} stroke="#fff" strokeWidth="3" />
@@ -132,7 +132,7 @@ export function TwoBounceStage() {
 										y={GROUND_Y + 24}
 										textAnchor="middle"
 										fill="#a3e635"
-										fontSize="16"
+										fontSize="17"
 										fontWeight="bold"
 										fontFamily="sans-serif"
 									>
@@ -149,7 +149,7 @@ export function TwoBounceStage() {
 									<Player facing={-1} paddleY={-48} />
 								</motion.g>
 							</g>
-							<text x="4" y={GROUND_Y + 24} fill="#cbd5e1" fontSize="14" fontFamily="sans-serif">
+							<text x="4" y={GROUND_Y + 24} fill="#cbd5e1" fontSize="17" fontFamily="sans-serif">
 								{t("serverLabel")}
 							</text>
 							<text
@@ -157,7 +157,7 @@ export function TwoBounceStage() {
 								y={GROUND_Y + 24}
 								textAnchor="end"
 								fill="#cbd5e1"
-								fontSize="14"
+								fontSize="17"
 								fontFamily="sans-serif"
 							>
 								{t("receiverLabel")}
@@ -171,7 +171,7 @@ export function TwoBounceStage() {
 										y={mark.y + 5}
 										textAnchor="middle"
 										fill="#0f172a"
-										fontSize="15"
+										fontSize="17"
 										fontWeight="bold"
 										fontFamily="sans-serif"
 									>
