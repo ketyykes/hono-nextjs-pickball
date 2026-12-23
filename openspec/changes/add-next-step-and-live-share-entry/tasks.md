@@ -8,11 +8,11 @@
 > **重負載**：全套單元測試、全套 lint、build 先取鎖，指令見 environment.md；`gate.sh` 自行管理鎖，執行前不得先持有。
 > **實作期間不執行 E2E、不啟動 dev server**，只允許 `playwright test --list`。
 > **範圍**：只動 proposal Impact 所列檔案。既有測試只能依 design「授權修改的既有測試」修改；其他既有測試轉紅時停下回報。
-> 本 change 共 6 個 RED task，真紅燈合計 18 個 it、regression guard 2 個。以下路徑除另註明外皆在 `nextjs-pickball/` 下。
+> 本 change 共 6 個 RED task，真紅燈合計 18 個 it（審查第 1 輪另補 2 個，見 §10）、regression guard 2 個。以下路徑除另註明外皆在 `nextjs-pickball/` 下。
 
 ## 1. 開工檢查（coordinator）
 
-- [x] 1.1 驗收（指令）：重新比對主 spec 現文。確認前三個 change 已封存；以主 spec 現文逐字比對本 change 三條 MODIFIED 的底稿（`pickleball-guide-page`「首頁的英文語系呈現」、`tour-experience`「互動體驗的英文語系呈現」、`live-board`「看板頁的唯讀呈現」），差異只能是本 change 要改的句子；有其他差異就以現文為底重做 delta 並重跑 validate。同時核對 design「Context」所列檔案與「授權修改的既有測試」的定位字串仍存在；`ResultScreen.tsx` 以合併後的版本為底（分數區已改為 `role="group"`，按鈕區應未變）（結果：MODIFIED 三條與主 spec 現文的差異只有本 change 要改的句子；ADDED 皆不重名（前置 change 為疊合狀態，尚未全部封存，合併前再比對一次））
+- [x] 1.1 驗收（指令）：重新比對主 spec 現文。確認前三個 change 已封存；以主 spec 現文逐字比對本 change 三條 MODIFIED 的底稿（`pickleball-guide-page`「首頁的英文語系呈現」、`tour-experience`「互動體驗的英文語系呈現」、`live-board`「看板頁的唯讀呈現」），差異只能是本 change 要改的句子；有其他差異就以現文為底重做 delta 並重跑 validate。同時核對 design「Context」所列檔案與「授權修改的既有測試」的定位字串仍存在；`ResultScreen.tsx` 以合併後的版本為底（分數區已改為 `role="group"`，按鈕區應未變）（結果：MODIFIED 三條與主 spec 現文的差異只有本 change 要改的句子（審查第 1 輪發現「首頁的英文語系呈現」另有兩處措辭縮寫，已還原，見 §10）；ADDED 皆不重名（前置 change 為疊合狀態，尚未全部封存，合併前再比對一次））
 - [x] 1.2 驗收（指令）：確認分支為 `change/add-next-step-and-live-share-entry`、工作樹乾淨；跑前端全套單元測試與全套 lint（重負載）、`pnpm -r exec tsc --noEmit`、`playwright test --list`、`openspec validate --specs --strict`；數字與起點 SHA 填入 environment.md「Verification」（結果：見 environment.md）
 
 ## 2. 分享 helper（A 組）
@@ -70,7 +70,7 @@ Depends on: §7
 Depends on: §8
 
 - [ ] 9.1 驗收（指令）：`pnpm -r exec tsc --noEmit` exit 0；全套 lint（重負載）的 errors 與 warnings 不多於 1.2
-- [ ] 9.2 驗收（指令）：前端全套單元測試（重負載）全綠，比 1.2 多 6 個檔、20 個 it；後端與核心未改動，不重跑
+- [ ] 9.2 驗收（指令）：前端全套單元測試（重負載）全綠，比 1.2 多 6 個檔、22 個 it；後端與核心未改動，不重跑
 - [ ] 9.3 驗收（指令）：`git diff pre-develop --stat` 恰為 proposal Impact 的檔案與本 change 文件；既有測試的改動恰為 design 授權的 5 檔；delta 新增的測試名稱以 `git grep -cF` 各在對應檔案恰一次
 - [ ] 9.4 驗收（指令）：確認 :3005／:8787 無 listener、清 `.next` 後 build（重負載）exit 0；`/[locale]`、`/[locale]/live`、`/[locale]/tour`、`/[locale]/quiz` 仍為靜態預產（●）；預產的 `.next/server/app/en.html` 結語含 `href="/en/quiz"`、`/en/scoreboard`、`/en/matchmaker`
 - [ ] 9.5 驗收（指令）：`DO_NOT_TRACK=1 openspec validate add-next-step-and-live-share-entry --strict` 0 ERROR、0 WARNING
@@ -78,5 +78,14 @@ Depends on: §8
 - [ ] 9.7 E2E gate：coordinator 執行 `~/pickball-e2e-resume/gate.sh add-next-step-and-live-share-entry` 分批跑全部 project（腳本自行管理雙鎖）。新增的 4 個 test、兩個語系的 320px 互動體驗測試、`scoreboard.spec.ts`、`quiz.spec.ts`、`live-board.spec.ts` 皆須通過；版面斷言失敗時停下回報，不放寬。其他失敗先判斷是否為產品錯誤，疑似負載者單獨重跑並記錄
 - [ ] 9.8 preview：依 environment.md 先 build、釋放鎖再啟動 preview server，`/`、`/en`、`/tour`、`/quiz`、`/live`、`/en/live` 皆 200；以 375 寬目視結語、測驗結果、互動體驗結尾與失效看板（中英），另以 667×375 目視互動體驗結尾兩個按鈕同列；結束後停止自己啟動的程序並清 `.next`
 - [ ] 9.9 合併：以 `--no-ff` 合併進 `pre-develop`，不 push；合併後重跑 tsc 與前端單元測試
-- [ ] 9.10 封存：`openspec archive add-next-step-and-live-share-entry`；`openspec validate --specs --strict` 的 ERROR 與 WARNING 不多於 1.2（提案時依序模擬四個 change 封存：WARNING 147 → 147）；五份主 spec 以 root `CLAUDE.md` 的 python 計數法回報「無重複」，Requirement／Scenario 為 `pickleball-guide-page` 22／91、`quiz` 21／77、`tour-experience` 13／44、`live-board` 11／47、`match-stage` 41／152（提案時的模擬值）；design「新增翻譯用語」三列追加到 `docs/i18n-runbook-l1-l9.md`「術語表」
+- [ ] 9.10 封存：`openspec archive add-next-step-and-live-share-entry`；`openspec validate --specs --strict` 的 ERROR 與 WARNING 不多於 1.2（提案時依序模擬四個 change 封存：WARNING 147 → 147）；五份主 spec 以 root `CLAUDE.md` 的 python 計數法回報「無重複」，Requirement／Scenario 為 `pickleball-guide-page` 22／91、`quiz` 21／77、`tour-experience` 13／45、`live-board` 11／47、`match-stage` 41／153（提案時的模擬值，加上審查第 1 輪補的 2 個 Scenario）；design「新增翻譯用語」三列追加到 `docs/i18n-runbook-l1-l9.md`「術語表」
 - [ ] 9.11 回報使用者：請在 iPhone 與 Android 確認分享選單與聊天軟體收到的內容（design Open Questions 第 1 項）
+
+## 10. 審查第 1 輪處置（在 9.6 之內，先於 9.7）
+
+處置理由見 design「審查處置」。
+
+- [x] 10.1 RED（2 個真紅燈）：`ClosingStage.test.tsx` 加「測驗入口的外觀不隨系統深色模式改變」、`LiveShareSection.share.test.tsx` 加「分享進行中按了複製，分享取消或完成後仍顯示已複製」（結果：2 failed／9 passed；前者 class 含三個 `dark:` 樣式，後者狀態區為空字串而非「已複製」）
+- [x] 10.2 GREEN：`ClosingStage.tsx` 的測驗入口改用預設變體；`LiveShareSection.tsx` 的 `shareEnd` 不再帶 `copy`（結果：`components/tour`、`app/[locale]/tour` 與 `LiveShareSection` 各測試檔共 9 檔 70 passed；tsc exit 0；ESLint 0 errors）
+- [x] 10.3 REFACTOR：中英 `next-step.spec.ts` 的共用步驟移到 `tests/e2e/helpers/next-step.ts`（結果：`--list` 維持 1261 tests／68 files；tsc exit 0；ESLint 0 errors；未執行，由 9.7 驗收）
+- [x] 10.4 文件：delta spec、test-plan、design、proposal、environment 同步；`openspec validate add-next-step-and-live-share-entry --strict` 通過（結果：valid，0 ERROR、0 WARNING；各 Requirement 本文最長 499 字元）

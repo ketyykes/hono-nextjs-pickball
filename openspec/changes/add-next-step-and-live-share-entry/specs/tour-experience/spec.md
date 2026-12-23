@@ -4,13 +4,19 @@
 
 ### Requirement: 結尾的測驗入口
 
-互動體驗最後一個 stage SHALL 在「回到完整指南」按鈕之後提供連結「測驗看看學會多少」，導向目前語系的 `/quiz` 並使用前進過場（`nav-forward`），文案取自 `tour.quizLink`。入口 SHALL 與標題、返回按鈕一起淡入，減少動態時直接可見。視窗寬度足夠時兩者 SHALL 同列，不足時換行；「互動體驗在 320px 寬不裁切、不與跳過按鈕重疊」SHALL 仍然成立。返回按鈕的文字、外觀與返回過場 SHALL NOT 改變。
+互動體驗最後一個 stage SHALL 在「回到完整指南」按鈕之後提供連結「測驗看看學會多少」，導向目前語系的 `/quiz` 並使用前進過場（`nav-forward`），文案取自 `tour.quizLink`。入口 SHALL 與標題、返回按鈕一起淡入，減少動態時直接可見。視窗寬度足夠時兩者 SHALL 同列，不足時換行；「互動體驗在 320px 寬不裁切、不與跳過按鈕重疊」SHALL 仍然成立。入口的外框與透明底 SHALL NOT 隨系統深色模式改變。返回按鈕的文字、外觀與返回過場 SHALL NOT 改變。
 
 #### Scenario: 結尾提供測驗入口
 
 - **WHEN** 渲染 `ClosingStage`
 - **THEN** 連結恰為 1 個，文字為「測驗看看學會多少」、`href` 為 `/quiz`、過場類型為 `nav-forward`，且位於「回到完整指南」按鈕之後、與它在同一個容器內
 - **驗收**：`nextjs-pickball/components/tour/stages/ClosingStage.test.tsx`，it 名稱「結尾在返回按鈕之後提供測驗入口」
+
+#### Scenario: 測驗入口不受系統深色模式影響
+
+- **WHEN** 渲染 `ClosingStage`，檢查測驗入口的樣式
+- **THEN** 入口沒有任何只在系統深色模式生效的底色、外框或文字顏色樣式（含滑過時）
+- **驗收**：`nextjs-pickball/components/tour/stages/ClosingStage.test.tsx`，it 名稱「測驗入口的外觀不隨系統深色模式改變」
 
 #### Scenario: 返回按鈕行為不變
 

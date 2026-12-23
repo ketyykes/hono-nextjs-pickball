@@ -50,7 +50,7 @@ pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball exec o
 - **Baseline tests**: 前端 308 檔／1805（疊在 change/self-host-fonts 上，由其驗收實跑核對）；lint 0 errors／2 warnings；`--list` 1249 tests／66 files；`validate --specs --strict` 0 ERROR／150 WARNING
 - **Initial commit hash**: `c709d428`（`change/self-host-fonts`；前置 change 依序合併進 `pre-develop`，比對範圍在合併前用 `git diff change/self-host-fonts...HEAD`）
 - **Worktree path** (absolute): `/Users/m2_24gb/Desktop/project/nextjs-pickball`（主 repo，非 linked worktree）
-- **完成後預期**（相對 1.2）：前端單元測試 ＋6 檔／＋20 it；`--list` ＋2 檔／＋12；lint 與 spec 警告不增加
+- **完成後預期**（相對 1.2）：前端單元測試 ＋6 檔／＋22 it；`--list` ＋2 檔／＋12；lint 與 spec 警告不增加
 
 ## Teardown
 

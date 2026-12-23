@@ -142,7 +142,7 @@ export function browserShareDeps(): ShareTextDeps {
 
 **Choice**：`LiveShareSection.tsx` 的改動：
 
-1. `State` 加 `sharing: boolean`，`INITIAL_STATE` 為 `false`；`Action` 加 `{ type: "shareStart" }` 與 `{ type: "shareEnd"; copy: State["copy"] }`：
+1. `State` 加 `sharing: boolean`，`INITIAL_STATE` 為 `false`；`Action` 加 `{ type: "shareStart" }` 與 `{ type: "shareEnd" }`：
 
 ```ts
 case "view":
@@ -151,7 +151,7 @@ case "view":
 case "shareStart":
 	return { ...state, sharing: true, copy: "idle" };
 case "shareEnd":
-	return { ...state, sharing: false, copy: action.copy };
+	return { ...state, sharing: false };
 ```
 
 2. 新增 `const shareNoteId = useId();`，以及 `copyLink` 之後的函式：
@@ -164,7 +164,9 @@ async function shareLink(url: string) {
 	const result = await shareText({ url }, browserShareDeps());
 	// 分享期間對話框已關閉或換成其他畫面
 	if (seq !== requestSeq.current) return;
-	dispatch({ type: "shareEnd", copy: result === "copied" || result === "failed" ? result : "idle" });
+	dispatch({ type: "shareEnd" });
+	// 分享成功或取消時不動複製結果：分享期間使用者可能已按過「複製連結」
+	if (result === "copied" || result === "failed") dispatch({ type: "copy", copy: result });
 }
 ```
 
@@ -255,10 +257,10 @@ const nextStepLinks = [
 ```tsx
 <div className="flex flex-wrap items-center justify-center gap-3">
 	{/* 既有的「回到完整指南」Button */}
+	{/* 不用 outline 變體：它內建的 dark: 樣式在系統為深色模式時會蓋掉外框與透明底 */}
 	<Button
 		asChild
-		variant="outline"
-		className="h-auto min-h-9 max-w-full whitespace-normal border-lime-400 bg-transparent text-lime-400 hover:bg-lime-400/10 hover:text-lime-300"
+		className="h-auto min-h-9 max-w-full whitespace-normal border border-lime-400 bg-transparent text-lime-400 hover:bg-lime-400/10 hover:text-lime-300"
 	>
 		<Link href="/quiz" transitionTypes={["nav-forward"]}>{t("quizLink")}</Link>
 	</Button>
@@ -267,8 +269,11 @@ const nextStepLinks = [
 
 **Rationale**：兩個檔案都是 client component，`Button asChild` 可用。橫向換行讓寬度足夠的視窗不增加高度。320×568 時估算：圖 163、間距 24、標題最多兩行 84、間距 24、兩列按鈕 84，共約 379px，可用高度為 512 − 56 ＝ 456px，放得下；實際由既有的 320px E2E 判定。
 
+測驗入口沿用預設變體並覆寫顏色（與旁邊的返回按鈕相同），不用 `outline`：本站沒有深色主題，`dark:` 跟著系統設定生效，`outline` 內建的深色樣式不會被一般的 `border-*`、`bg-*` 覆寫。
+
 **Alternatives considered**：
 - 直向堆疊：手機橫放時高度已經不足，會多裁一列。不選。
+- 保留 `outline`，再補三個 `dark:` 覆寫：變體日後增減深色樣式時要跟著改。不選。
 - 用 `router.push` 的按鈕：連結可另開分頁、可預先載入。既有返回按鈕不動。不選。
 - MODIFIED `quiz`「測驗 UI 呈現」：同批前一個 change 剛改過該條；ADDED 內註明該條的「兩個行動按鈕」不含本入口，即可避免數量不一致。不選。
 
@@ -299,13 +304,13 @@ function HostOwnLink() {
 | 測試檔 | it 數 | 寫入時預期 | 失敗原因 |
 |---|---|---|---|
 | `lib/share/share-text.test.ts` | 5 | 整檔載入失敗（1 個檔案 failed、0 個 it 執行） | 模組不存在 |
-| `components/matchmaker/LiveShareSection.share.test.tsx` | 6 | 5 failed／1 passed | 沒有分享鈕；「不支援系統分享時…」加入即綠，屬 regression guard |
+| `components/matchmaker/LiveShareSection.share.test.tsx` | 7 | 5 failed／1 passed；審查第 1 輪補的 1 個為 1 failed | 沒有分享鈕；分享結束時清掉複製結果；「不支援系統分享時…」加入即綠，屬 regression guard |
 | `components/guide/Conclusion.next-step.test.tsx` | 2 | 2 failed | 沒有連結 |
 | `components/quiz/ResultScreen.next-step.test.tsx` | 2 | 2 failed | 只有「回到指南」一個連結 |
-| `components/tour/stages/ClosingStage.test.tsx` | 3 | 2 failed／1 passed | 沒有連結；「返回按鈕仍以返回過場…」屬 regression guard |
+| `components/tour/stages/ClosingStage.test.tsx` | 4 | 2 failed／1 passed；審查第 1 輪補的 1 個為 1 failed | 沒有連結；`outline` 內建深色樣式；「返回按鈕仍以返回過場…」屬 regression guard |
 | `components/live-board/LiveBoardView.next-step.test.tsx` | 2 | 2 failed | 沒有連結 |
 
-合計 6 檔 20 個 it：18 個真紅燈（其中 5 個以整檔載入失敗呈現）、2 個 regression guard。E2E 新增 4 個 test（`--list` ＋12、＋2 檔），由合併前 gate 驗收，不宣稱紅燈。對話框的高度上限與捲動屬樣式，只由 E2E 驗。
+合計 6 檔 22 個 it：20 個真紅燈（其中 5 個以整檔載入失敗呈現）、2 個 regression guard。E2E 新增 4 個 test（`--list` ＋12、＋2 檔），由合併前 gate 驗收，不宣稱紅燈。對話框的高度上限與捲動屬樣式，只由 E2E 驗。
 
 ## Risks / Trade-offs
 
@@ -323,3 +328,13 @@ function HostOwnLink() {
 
 1. iPhone 與 Android 真機的分享選單（尤其是 LINE 收到的內容）需由使用者確認，不阻擋合併。
 2. 手機橫放時互動體驗結尾的可用高度本來就不足（估算 667×375 時內容約 332px、可用 319px），本 change 不增加高度也不修正；是否另開小修由 coordinator 決定。
+
+## 審查處置
+
+### 第 1 輪（2026-12-23；WARNING 1／SUGGESTION 4，全部採納）
+
+- **結語入口沒有點名是哪一條的例外**（suggestion）：採納。ADDED「結語的下一步入口」註明它是「首頁顯示含 Part 01～03 的完整匹克球指南」所定 Conclusion 與原型結構一致的例外。
+- **「首頁的英文語系呈現」多改兩處無關措辭**（suggestion）：採納，還原為主 spec 現文，改由本 change 新增的例外句縮短（「除…外」句型），本文不超過 500 字元。
+- **測驗入口在系統深色模式下外觀跑掉**（warning）：成立。先補失敗測試（class 實際含 `dark:bg-input/30`、`dark:border-input`、`dark:hover:bg-input/50`），再改用預設變體。以編譯後的 `globals.css` 在 Chromium 與 WebKit 量測，light 與 dark 的外框、底色、文字顏色與滑過樣式皆相同，高度同為 38px。測驗結果頁與看板頁的入口仍用 `outline`：兩者在淺色底上，與同頁既有的按鈕一致，不在此輪修改。
+- **分享結束時清掉剛出現的「已複製」**（suggestion）：成立。先補失敗測試，再讓 `shareEnd` 只結束進行中狀態，只有 `copied`／`failed` 才寫入結果。分享選單開啟時真機能否點到頁面仍未驗證。
+- **中英 E2E 各有一份相同的步驟**（suggestion）：採納。四個函式移到 `tests/e2e/helpers/next-step.ts`，以語系、翻譯檔與路徑前綴建立；`<html lang>` 的斷言改由 helper 依語系判定，中文版因此也會檢查。test 名稱與 `--list` 數量（1261）不變；依分工未執行 E2E，由 tasks 9.7 驗收。

@@ -39,7 +39,7 @@
 以下路徑除另註明外皆在 `nextjs-pickball/` 下。
 
 - **產品程式碼**：新增 `lib/share/share-text.ts`；修改 `components/guide/Conclusion.tsx`、`components/quiz/ResultScreen.tsx`、`components/tour/stages/ClosingStage.tsx`、`components/live-board/LiveBoardView.tsx`、`components/matchmaker/LiveShareSection.tsx`、`messages/zh-TW.json`、`messages/en.json`
-- **測試**（新增 8 檔）：`lib/share/share-text.test.ts`、`components/matchmaker/LiveShareSection.share.test.tsx`、`components/guide/Conclusion.next-step.test.tsx`、`components/quiz/ResultScreen.next-step.test.tsx`、`components/tour/stages/ClosingStage.test.tsx`、`components/live-board/LiveBoardView.next-step.test.tsx`、`tests/e2e/specs/next-step.spec.ts`、`tests/e2e/i18n/next-step.spec.ts`
+- **測試**（新增 8 檔）：`lib/share/share-text.test.ts`、`components/matchmaker/LiveShareSection.share.test.tsx`、`components/guide/Conclusion.next-step.test.tsx`、`components/quiz/ResultScreen.next-step.test.tsx`、`components/tour/stages/ClosingStage.test.tsx`、`components/live-board/LiveBoardView.next-step.test.tsx`、`tests/e2e/specs/next-step.spec.ts`、`tests/e2e/i18n/next-step.spec.ts`；兩個 `next-step.spec.ts` 共用的 helper `tests/e2e/helpers/next-step.ts`
 - **既有測試**（授權修改 5 檔，逐行列在 design）：兩份中文文字快照、`tests/e2e/specs/scoreboard.spec.ts`、`tests/e2e/specs/quiz.spec.ts`、`tests/e2e/user-data/live-board.spec.ts`
 - **文件**：`CLAUDE.md`（`lib/` 目錄約定加一項）；合併後術語表 `docs/i18n-runbook-l1-l9.md` 追加
 - **不動**：後端、核心套件、資料庫、`i18n/**`、`app/**` 的頁面檔、`package.json`、部署設定

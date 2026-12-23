@@ -34,6 +34,7 @@
 |-----------|----------|-----------|-----------|------|
 | 支援系統分享時顯示分享鈕與公開範圍提醒，按下即以看板連結分享 | 支援系統分享時以看板連結分享 | 建立分享後有精確名稱「分享」的按鈕，`aria-describedby` 指向內容為 `shareNote` 的元素；`fireEvent.click` 後不 `await`，`share` 已呼叫 1 次，參數等於 `{ url: 輸入框的值 }`；完成後 `role="status"` 為空 | 真紅燈（golden path）：沒有分享鈕 | integration |
 | 分享進行中按鈕停用，使用者取消後不顯示任何結果 | 取消分享不視為失敗 | `share` 為未完成的 Promise 時按鈕 `disabled`；以 `AbortError` 拒絕後可按、狀態區為空、`writeText` 未呼叫 | 真紅燈 | integration |
+| 分享進行中按了複製，分享取消或完成後仍顯示已複製 | 分享期間的複製結果保留 | 分享未完成時按「複製連結」→ 狀態區為 `copied`；分別以 `AbortError` 拒絕與完成後，狀態區仍為 `copied`、分享鈕可按；第二次按分享時狀態區先清空 | 真紅燈（審查第 1 輪）：結束分享會把結果清成空字串 | integration |
 | 系統分享失敗時改為複製連結，連複製也失敗時顯示無法複製 | 系統分享失敗時改為複製 | `share` 以 `NotAllowedError` 拒絕：`writeText` 收到看板連結、狀態區為 `copied`；再讓 `writeText` 拒絕後重按 → `copyFailed` | 真紅燈 | integration |
 | 不支援系統分享時對話框的按鈕與變更前相同 | 不支援系統分享時維持原樣 | 未設定 `navigator.share`：對話框內所有按鈕的 `textContent` 依序為 `copy`、`regenerate`、`stop` 與關閉鈕文字；QR code 存在 | regression guard：桌面使用者的畫面不變 | integration |
 | 分享途中關閉再重開對話框，晚到的結果不影響新畫面 | 晚到的分享結果不影響新畫面 | 分享未完成時關閉、重開（查詢回相同 `createdAt`）；再以 `NotAllowedError` 拒絕並等待 → 狀態區為空、分享鈕可按 | 真紅燈：守住以 `requestSeq` 丟棄晚到結果 | integration |
@@ -75,6 +76,7 @@ MODIFIED「首頁的英文語系呈現」其餘四個 Scenario（英文 Hero 與
 | Test name | Scenario | Assertion | Why first | Tier |
 |-----------|----------|-----------|-----------|------|
 | 結尾在返回按鈕之後提供測驗入口 | 結尾提供測驗入口 | 恰 1 個連結，文字、`href`、`data-transition` 相符；`previousElementSibling` 為「回到完整指南」按鈕 | 真紅燈（golden path） | unit |
+| 測驗入口的外觀不隨系統深色模式改變 | 測驗入口不受系統深色模式影響 | 連結的 class 沒有 `dark:`（含 `dark:hover:`）開頭的 `bg-`、`border-`、`text-` | 真紅燈（審查第 1 輪）：`outline` 變體內建三個 `dark:` 樣式 | unit |
 | 返回按鈕仍以返回過場回到首頁 | 返回按鈕行為不變 | 點擊後 `push` 以 `("/", { transitionTypes: ["nav-back"] })` 呼叫 1 次 | regression guard：把按鈕搬進新容器時不改到行為 | unit |
 | 英文語系的測驗入口為英文 | 英文語系的測驗入口 | 連結文字等於 `en` 的值，不命中 `CJK_PATTERN` | 真紅燈 | unit |
 | 中文互動體驗頁的文字與無障礙名稱與變更前逐字相同（`app/[locale]/tour/page.zh-text.test.tsx` 既有，只更新快照） | 中文互動體驗逐字不變（MODIFIED） | 差異只有結尾入口文字 | regression guard，處理方式同首頁快照 | unit |
@@ -98,7 +100,7 @@ MODIFIED「看板頁的唯讀呈現」其餘五個 Scenario 沿用 delta 所列�
 
 ## E2E 內容
 
-文案取自翻譯檔；不用 `waitForTimeout`；連結一律以 `exact: true` 定位；計分板頁以 `scoreboard.teams.us` 的精確文字、測驗頁以第 1 題題號、對戰分配頁以 `level: 1` 標題判定已載入。
+文案取自翻譯檔；第 1～3 項的導向判定與作答步驟由中英共用的 `tests/e2e/helpers/next-step.ts` 提供；不用 `waitForTimeout`；連結一律以 `exact: true` 定位；計分板頁以 `scoreboard.teams.us` 的精確文字、測驗頁以第 1 題題號、對戰分配頁以 `level: 1` 標題判定已載入。
 
 1. **首頁結語**（中文，五個瀏覽器）：`/` → 捲到入口並點擊 → 斷言網址與目的頁內容；三個入口各重新開啟 `/` 一次。
 2. **互動體驗結尾、測驗結果頁、失效看板**（中文，五個瀏覽器，`test.slow()`，context 設 `reducedMotion: "reduce"`）：以 `test.step` 分三段。`/tour` 捲到最後一個 stage 點測驗入口 → `/quiz` 第 1 題；接著答完 10 題（每題點 `h2 + div` 內第一個選項，再按下一題或看結果），點「開計分板打一場」→ `/scoreboard`；`/live`（無分享碼）點開場入口 → 網址的 `pathname`、`search`、`hash` 為 `/matchmaker`、空、空。

@@ -10,7 +10,7 @@ subagent-driven
 |---|---|---|---|
 | A | §2、§3 | 分享 helper 與分享鈕 | 新增 `lib/share/share-text.ts`、`lib/share/share-text.test.ts`、`components/matchmaker/LiveShareSection.share.test.tsx`；修改 `components/matchmaker/LiveShareSection.tsx`、`messages/*.json` |
 | B | §4～§7 | 四個下一步入口 | 新增 `components/guide/Conclusion.next-step.test.tsx`、`components/quiz/ResultScreen.next-step.test.tsx`、`components/tour/stages/ClosingStage.test.tsx`、`components/live-board/LiveBoardView.next-step.test.tsx`；修改 `components/guide/Conclusion.tsx`、`components/quiz/ResultScreen.tsx`、`components/tour/stages/ClosingStage.tsx`、`components/live-board/LiveBoardView.tsx`、`messages/*.json`、兩份中文文字快照 |
-| C | §8 | E2E 與文件 | 新增 `tests/e2e/specs/next-step.spec.ts`、`tests/e2e/i18n/next-step.spec.ts`；修改 `tests/e2e/specs/scoreboard.spec.ts`、`tests/e2e/specs/quiz.spec.ts`、`tests/e2e/user-data/live-board.spec.ts`、`CLAUDE.md` |
+| C | §8 | E2E 與文件 | 新增 `tests/e2e/specs/next-step.spec.ts`、`tests/e2e/i18n/next-step.spec.ts`、`tests/e2e/helpers/next-step.ts`；修改 `tests/e2e/specs/scoreboard.spec.ts`、`tests/e2e/specs/quiz.spec.ts`、`tests/e2e/user-data/live-board.spec.ts`、`CLAUDE.md` |
 
 §1、§9 由 coordinator 執行。
 

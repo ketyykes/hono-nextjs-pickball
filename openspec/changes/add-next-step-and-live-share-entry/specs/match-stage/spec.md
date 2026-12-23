@@ -4,7 +4,7 @@
 
 ### Requirement: 分享對話框的系統分享按鈕
 
-分享對話框顯示看板連結時，瀏覽器提供 `navigator.share` 者 SHALL 另外顯示「分享」按鈕與公開範圍提醒（`matchStage.liveShare.shareNote`）；不提供者 SHALL NOT 顯示兩者。複製鈕與 QR code SHALL 照常。按下時 MUST 在同一個點擊事件內直接呼叫系統分享，內容只有看板網址；分享進行中按鈕 SHALL 停用。使用者取消 SHALL NOT 顯示任何結果；其他失敗 SHALL 改為複製連結並顯示既有的已複製或無法複製訊息。分享期間對話框關閉或換成其他畫面時，晚到的結果 SHALL NOT 影響新畫面。內容高於視窗時 SHALL 可在框內捲動，標題與關閉鈕 SHALL 固定。
+分享對話框顯示看板連結時，瀏覽器提供 `navigator.share` 者 SHALL 另外顯示「分享」按鈕與公開範圍提醒（`matchStage.liveShare.shareNote`）；不提供者 SHALL NOT 顯示兩者。複製鈕與 QR code SHALL 照常。按下時 MUST 在同一個點擊事件內直接呼叫系統分享，內容只有看板網址；分享進行中按鈕 SHALL 停用。使用者取消 SHALL NOT 顯示任何結果；分享完成或取消 SHALL NOT 清除分享期間按複製鈕得到的結果；其他失敗 SHALL 改為複製連結並顯示既有的已複製或無法複製訊息。分享期間對話框關閉或換成其他畫面時，晚到的結果 SHALL NOT 影響新畫面。內容高於視窗時 SHALL 可在框內捲動，標題與關閉鈕 SHALL 固定。
 
 #### Scenario: 支援系統分享時以看板連結分享
 
@@ -19,6 +19,13 @@
 - **WHEN** 檢查分享鈕，再讓系統分享以 `AbortError` 結束
 - **THEN** 進行中按鈕為停用；結束後恢復可按，結果訊息為空，且沒有寫入剪貼簿
 - **驗收**：`nextjs-pickball/components/matchmaker/LiveShareSection.share.test.tsx`，it 名稱「分享進行中按鈕停用，使用者取消後不顯示任何結果」
+
+#### Scenario: 分享期間的複製結果保留
+
+- **GIVEN** 系統分享尚未結束，使用者按「複製連結」並看到 `copied`
+- **WHEN** 系統分享以 `AbortError` 結束；再重做一次，改為分享成功
+- **THEN** 兩次結束後都仍顯示 `copied`，分享鈕恢復可按；重新按「分享」時先清除上一次的結果
+- **驗收**：`nextjs-pickball/components/matchmaker/LiveShareSection.share.test.tsx`，it 名稱「分享進行中按了複製，分享取消或完成後仍顯示已複製」
 
 #### Scenario: 系統分享失敗時改為複製
 
