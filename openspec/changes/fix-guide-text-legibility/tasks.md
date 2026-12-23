@@ -10,9 +10,9 @@
 ## 2. 文字可讀性
 Depends on: §1
 
-- [ ] 2.1 RED（真紅燈）：`CourtDiagram.test.tsx` 1 個 it、`components/tour/text-contrast.test.ts` 2 個 it、`appearance.spec.ts` 2 個 test。**預期單元 1 failed 加整檔載入失敗（常數尚未匯出），E2E（chromium）2 failed**
-- [ ] 2.2 GREEN：依 design 修改。驗收：上述測試全過；`components/guide`、`components/tour`、`app` 全綠；`tsc` 0；ESLint 0；首頁快照不變
-- [ ] 2.3 REFACTOR：沒有壞味道就註記 skipped
+- [x] 2.1 RED（真紅燈）：`CourtDiagram.test.tsx` 1 個 it、`components/tour/text-contrast.test.ts` 2 個 it、`appearance.spec.ts` 2 個 test。**預期單元 1 failed 加整檔載入失敗（常數尚未匯出），E2E（chromium）2 failed**（結果：單元 3 failed（球場圖文字色、過淡的白字、常數不存在），E2E chromium 2 failed（粗體為深色、「球網」6.35px），皆符合預期）
+- [x] 2.2 GREEN：依 design 修改。驗收：上述測試全過；`components/guide`、`components/tour`、`app` 全綠；`tsc` 0；ESLint 0；首頁快照不變（結果：單元 components/guide、components/tour、app 共 282 passed；E2E 五個 project 加列印共 20 passed；首頁快照不變；tsc、ESLint 0）
+- [x] 2.3 REFACTOR：沒有壞味道就註記 skipped（結果：skipped：沒有壞味道）
 
 ## 3. 審查（coordinator）
 Depends on: §2
