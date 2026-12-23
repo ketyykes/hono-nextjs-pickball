@@ -5,26 +5,26 @@
 
 ## 1. 起點確認（coordinator）
 
-- [ ] 1.1 驗收（指令）：分支正確、工作樹乾淨；起點記錄到 environment.md
+- [x] 1.1 驗收（指令）：分支正確、工作樹乾淨；起點記錄到 environment.md（結果：起點 9269d5b7，工作樹乾淨）
 
 ## 2. 種子與連結格式
 Depends on: §1
 
-- [ ] 2.1 RED（真紅燈）：新增 `lib/quiz/score-call/session.seed.test.ts`（1 個 it）與 `challenge.test.ts`（2 個 it）。**預期前者斷言失敗，後者載入失敗**
-- [ ] 2.2 GREEN：計分題改由種子與題號決定；新增 `challenge.ts`；固定種子的亂數移到 `lib/quiz/shuffle.ts`。驗收：新測試全綠；`session`、`question`、每日挑戰的既有測試零修改全綠
+- [x] 2.1 RED（真紅燈）：新增 `lib/quiz/score-call/session.seed.test.ts`（1 個 it）與 `challenge.test.ts`（2 個 it）。**預期前者斷言失敗，後者載入失敗**（結果：真紅燈：session.seed 斷言失敗（seed 為 undefined）、challenge 載入失敗，commit 7000e129）
+- [x] 2.2 GREEN：計分題改由種子與題號決定；新增 `challenge.ts`；固定種子的亂數移到 `lib/quiz/shuffle.ts`。驗收：新測試全綠；`session`、`question`、每日挑戰的既有測試零修改全綠（結果：lib/quiz 9 檔 35 passed；session、question、每日挑戰測試零修改）
 
 ## 3. 畫面
 Depends on: §2
 
-- [ ] 3.1 RED（真紅燈）：新增 `components/quiz/ScoreCallDrill.challenge.test.tsx`（3 個 it），更新 `ScoreCallResult.test.tsx` 的分享內容。**預期新 it 全部失敗**
-- [ ] 3.2 GREEN：接上練習與成績元件、文案，更新 `ScoreCallDrill.test.tsx` 寫死的答案與 E2E。驗收：練習相關測試全綠；`tsc` 0；ESLint 0
-- [ ] 3.3 REFACTOR：沒有壞味道就註記 skipped
+- [x] 3.1 RED（真紅燈）：新增 `components/quiz/ScoreCallDrill.challenge.test.tsx`（3 個 it），更新 `ScoreCallResult.test.tsx` 的分享內容。**預期新 it 全部失敗**（結果：真紅燈：新 3 個與分享內容 3 個共 6 failed、12 passed）
+- [x] 3.2 GREEN：接上練習與成績元件、文案，更新 `ScoreCallDrill.test.tsx` 寫死的答案與 E2E。驗收：練習相關測試全綠；`tsc` 0；ESLint 0（結果：quiz、messages、i18n 共 62 檔 196 passed；tsc 0；ESLint 0。ScoreCallDrill.test.tsx 的答案因出題改用種子，在 3.1 一併更新）
+- [x] 3.3 REFACTOR：沒有壞味道就註記 skipped（結果：skipped，沒有壞味道）
 
 ## 4. 文件與審查
 Depends on: §3
 
-- [ ] 4.1 文件：前端 `CLAUDE.md` 的報分練習一節寫明連結格式不可改、種子的用途
-- [ ] 4.2 文案：兩個翻譯檔與 design 的表逐字比對
+- [x] 4.1 文件：前端 `CLAUDE.md` 的報分練習一節寫明連結格式不可改、種子的用途（結果：CLAUDE.md 報分練習一節）
+- [x] 4.2 文案：兩個翻譯檔與 design 的表逐字比對（結果：逐字比對一致）
 - [ ] 4.3 Final Code Review：critical、warning、suggestion 全部處理，或在 design 記錄不處理的理由
 
 ## 5. 驗收、合併與封存（coordinator）
