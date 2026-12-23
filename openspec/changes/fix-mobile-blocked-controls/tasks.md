@@ -65,6 +65,8 @@ Depends on: §5
 - [x] 6A.1 RED：`PlayerForm.test.tsx` 新增「送出後驗證失敗時焦點移到錯誤訊息，再次送出亦同」（結果：1 failed／9 passed，焦點仍在送出鈕）
 - [x] 6A.2 GREEN：`PlayerForm.tsx` 驗證失敗後把焦點移到錯誤訊息；橫放 E2E 補空白送出後看得到錯誤（結果：10 passed；tsc、ESLint exit 0）
 
+- [x] 6A.3 E2E 量測：合併前 gate 的 `i18n` 有 1 個失敗（`Close (30 > 16)`），依 design「授權修改的既有測試」調整 `matchmaker-play.spec.ts`。驗收：該 test 通過（結果：先只移除偽元素即由失敗轉為通過，確認成因；matchmaker-play、matchmaker-data、dialog-close 共 17 passed）
+
 ## 7. 驗收（coordinator）
 Depends on: §6
 
