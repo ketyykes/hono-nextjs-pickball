@@ -32,10 +32,13 @@
 `globals.css` 的 `@media print` 內：
 
 ```css
-  /* 示意圖不可跨頁切斷，照螢幕大小會佔滿一張紙、讓前一頁大半空白。 */
+  /* 球場圖外框的白字需要綠底才讀得到。
+     圖不可跨頁切斷，照螢幕大小會佔滿一張紙、讓前一頁大半空白，所以限制高度。 */
   [data-print="guide-figure"] {
     margin-block: 1.5rem;
     padding-block: 1.5rem;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
   [data-print="guide-figure"] svg {
     max-height: 150mm;

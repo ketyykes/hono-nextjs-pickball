@@ -12,15 +12,15 @@
 ## 2. 廚房段落的說明文字
 Depends on: §1
 
-- [ ] 2.1 RED（真紅燈，E2E）：`tests/e2e/i18n/tour.spec.ts` 加 1 個 test。**預期 1 failed**，列出中文 375、390 與英文 375、390、430 寬不足 16px 的行
-- [ ] 2.2 GREEN：依 design D1 修改 class。驗收：該 test 通過；`i18n/tour.spec.ts` 與 `specs/tour.spec.ts` 全過；共同驗收
+- [x] 2.1 RED（真紅燈，E2E）：`tests/e2e/i18n/tour.spec.ts` 加 1 個 test。**預期 1 failed**，列出中文 375、390 與英文 375、390、430 寬不足 16px 的行（結果：1 failed，列出中文 375、390 與英文 375、390、430 寬）
+- [x] 2.2 GREEN：依 design D1 修改 class。驗收：該 test 通過；`i18n/tour.spec.ts` 與 `specs/tour.spec.ts` 全過；共同驗收（結果：i18n 與五個瀏覽器的 tour、guide-print 共 65 passed；tsc、ESLint 0）
 
 ## 3. 球場圖列印
 Depends on: §1
 
-- [ ] 3.1 RED（真紅燈）：`app/globals.guide-print.test.tsx` 加 1 個 it。**預期 1 failed**
-- [ ] 3.2 GREEN：依 design D2 修改 `app/globals.css`。驗收：該檔全綠；共同驗收
-- [ ] 3.3 REFACTOR：沒有壞味道就註記 skipped
+- [x] 3.1 RED（真紅燈）：`app/globals.guide-print.test.tsx` 加 1 個 it。**預期 1 failed**（結果：1 failed，找不到 margin-block 宣告）
+- [x] 3.2 GREEN：依 design D2 修改 `app/globals.css`。驗收：該檔全綠；共同驗收（結果：globals 相關 7 檔 24 passed；兩條規則併入既有的 guide-figure 區塊，design D2 同步）
+- [x] 3.3 REFACTOR：沒有壞味道就註記 skipped（結果：skipped，沒有壞味道）
 
 ## 4. 審查（coordinator）
 Depends on: §2, §3
