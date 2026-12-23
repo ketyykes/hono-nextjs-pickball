@@ -1,0 +1,49 @@
+# Tasks: add-live-board-my-status
+
+> **標註**：真紅燈＝寫入當下執行必定失敗；「整檔載入失敗」＝模組不存在，0 個 it 執行；regression guard＝加入即綠，照實記錄。
+> **commit**：RED `test:`、GREEN `feat:`、REFACTOR `refactor:`（沒有壞味道註記 skipped）、文件 `docs:`；繁體中文、不加 footer；只 `git add` 自己改的檔案。
+> **GREEN 共同驗收**：該組測試全綠、`pnpm -r exec tsc --noEmit` exit 0、改動的前端檔 ESLint 0 errors。
+> 實作期間不執行 E2E，只允許 `--list`。既有測試不修改。以下路徑除另註明外皆在 `nextjs-pickball/` 下。
+
+## 1. 起點確認（coordinator）
+
+- [x] 1.1 驗收（指令）：分支為 `change/add-live-board-my-status`、工作樹乾淨；起點 SHA 與測試數、`--list` 記錄到 environment.md（結果：工作樹乾淨；數字見 environment.md）
+- [x] 1.2 比對前提，不符時先改文件：`LiveBoard` 型別沒有參賽者 id；`liveBoard` 在 `CLIENT_NAMESPACES.live`；`LiveBoardView` 的元件結構與 design D4 相符（結果：三項皆相符）
+
+## 2. 邏輯與儲存
+Depends on: §1
+
+- [ ] 2.1 RED（真紅燈）：新增 `lib/live-board/my-status.test.ts`（4 個 it）與 `lib/live-board/my-name-storage.test.ts`（1 個 it）。**預期兩檔整檔載入失敗**
+- [ ] 2.2 GREEN：依 design D1、D2 新增兩個模組。驗收：5 passed；共同驗收
+
+## 3. 畫面
+Depends on: §2
+
+- [ ] 3.1 RED（真紅燈）：新增 `components/live-board/LiveBoardView.my-status.test.tsx`（6 個 it）。**預期 6 failed**
+- [ ] 3.2 GREEN：依 design D3、D4 與文案表新增 `MyStatusPanel.tsx`、修改 `LiveBoardView.tsx` 與兩個翻譯檔。驗收：6 passed；`components/live-board`、`lib/live-board`、`messages`、`i18n` 全綠且既有測試未改；共同驗收
+- [ ] 3.3 REFACTOR：檢查新檔與 `LiveBoardView.tsx`；沒有壞味道就註記 skipped
+
+## 4. E2E 與文件
+Depends on: §3
+
+- [ ] 4.1 E2E 驗收（合併前 gate）：`tests/e2e/user-data/live-board.spec.ts` 加 1 個 test。驗收：`--list` 比 1.1 多 1 個 test
+- [ ] 4.2 文件：依 design D5 修改 `CLAUDE.md`
+
+## 5. 審查（coordinator）
+Depends on: §4
+
+- [ ] 5.1 文案：兩個翻譯檔的 12 個 key 以腳本與 design 逐字比對
+- [ ] 5.2 Final Code Review：critical、warning、suggestion 全部處理，或在 design 記錄不處理的理由
+
+## 6. 驗收、合併與封存（coordinator）
+Depends on: §5
+
+- [ ] 6.1 tsc、lint、單元、build（指令）：`~/pickball-e2e-resume/accept.sh add-live-board-my-status offline`。tsc 皆 0；lint 不多於起點；前端單元測試比起點多 3 個檔、11 個 it；`/[locale]/live` 仍為靜態頁
+- [ ] 6.2 validate（指令）：`DO_NOT_TRACK=1 openspec validate add-live-board-my-status --strict` 0 ERROR、0 WARNING
+- [ ] 6.3 範圍（指令）：與起點的 diff 恰為 proposal Impact 的檔案與本 change 文件；delta 的測試名稱以 `git grep -cF` 各在對應檔案恰一次
+- [ ] 6.4 verify：critical、warning、suggestion 全部處理或記錄理由；有修改程式碼時重跑 6.1
+- [ ] 6.5 E2E gate：`~/pickball-e2e-resume/gate-copy.sh change/add-live-board-my-status add-live-board-my-status`；失敗先判斷是否為產品錯誤，疑似負載者單獨重跑並記錄
+- [ ] 6.6 preview 目視：375 寬中英各一次，含選擇前、場上、休息
+- [ ] 6.7 合併進 `pre-develop`：`~/pickball-e2e-resume/land.sh add-live-board-my-status "即時看板可選出自己"`；不 push
+- [ ] 6.8 封存檢查：`openspec validate --specs --strict` 0 ERROR；沒有重複標題；再執行 `land.sh --finish add-live-board-my-status`
+- [ ] 6.9 回報使用者（不阻擋合併）：請用手機實際選一次名字
