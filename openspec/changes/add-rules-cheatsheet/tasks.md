@@ -13,31 +13,31 @@
 ## 2. 文案與列印按鈕
 Depends on: §1
 
-- [ ] 2.1 RED（真紅燈）：新增 `messages/cheatsheet-rules.test.ts`，1 個 it：「速查表的關鍵規則敘述正確」。**預期 1 failed**
-- [ ] 2.2 GREEN：兩個翻譯檔依 design 加入 `cheatsheet` 41 個 key。驗收：1 passed；`messages`、`i18n` 目錄全綠；共同驗收
-- [ ] 2.3 RED（真紅燈）：新增 `components/cheatsheet/PrintButton.test.tsx`，2 個 it：「按下後呼叫列印，成功時沒有提示」「無法列印時提示改用瀏覽器選單，之後成功則清除」。**預期整檔載入失敗**
-- [ ] 2.4 GREEN：依 design D1 新增 `components/cheatsheet/PrintButton.tsx`。驗收：2 passed；共同驗收
+- [x] 2.1 RED（真紅燈）：新增 `messages/cheatsheet-rules.test.ts`，1 個 it：「速查表的關鍵規則敘述正確」。**預期 1 failed**（結果：1 failed，沒有 `cheatsheet`，符合預期）
+- [x] 2.2 GREEN：兩個翻譯檔依 design 加入 `cheatsheet` 41 個 key。驗收：1 passed；`messages`、`i18n` 目錄全綠；共同驗收（結果：1 passed；`messages`、`i18n` 82 passed）
+- [x] 2.3 RED（真紅燈）：新增 `components/cheatsheet/PrintButton.test.tsx`，2 個 it：「按下後呼叫列印，成功時沒有提示」「無法列印時提示改用瀏覽器選單，之後成功則清除」。**預期整檔載入失敗**（結果：整檔載入失敗，符合預期）
+- [x] 2.4 GREEN：依 design D1 新增 `components/cheatsheet/PrintButton.tsx`。驗收：2 passed；共同驗收（結果：2 passed）
 
 ## 3. 頁面與列印
 Depends on: §2
 
-- [ ] 3.1 RED（真紅燈）：新增 `app/[locale]/cheatsheet/page.test.tsx`，4 個 it：「速查表依序列出七個區塊，並各連回指南的對應段落」「英文速查表不含中日韓字元」「速查表的標題、描述與主要網址依語系產生且開放索引」「紙本頁尾有本頁的正式站網址與 QR code」；`canonical.test.ts`、`sitemap.test.ts` 依授權範圍加入新路由。**預期 `page.test.tsx`、`canonical.test.ts` 整檔載入失敗；`sitemap.test.ts` 1 failed**
-- [ ] 3.2 GREEN：依 design D1、D2、D4 新增 `PageQrCode.tsx`、`page.tsx`，修改 `i18n/seo.ts`、`i18n/page-metadata.ts`；`layout.metadata.test.ts` 加一筆（regression guard）。驗收：3.1 三檔全綠；`app`、`i18n` 目錄全綠；共同驗收
-- [ ] 3.3 RED（真紅燈）：新增 `app/globals.cheatsheet-print.test.ts`，1 個 it：「速查表列印時固定兩欄、顯示頁尾並隱藏導覽列」。**預期 1 failed**
-- [ ] 3.4 GREEN：依 design D3 修改 `app/globals.css`。驗收：1 passed；既有列印守門測試不改即綠
-- [ ] 3.5 REFACTOR：檢查三個新檔；沒有壞味道就註記 skipped
+- [x] 3.1 RED（真紅燈）：新增 `app/[locale]/cheatsheet/page.test.tsx`，4 個 it：「速查表依序列出七個區塊，並各連回指南的對應段落」「英文速查表不含中日韓字元」「速查表的標題、描述與主要網址依語系產生且開放索引」「紙本頁尾有本頁的正式站網址與 QR code」；`canonical.test.ts`、`sitemap.test.ts` 依授權範圍加入新路由。**預期 `page.test.tsx`、`canonical.test.ts` 整檔載入失敗；`sitemap.test.ts` 1 failed**（結果：兩檔整檔載入失敗、`sitemap.test.ts` 1 failed，符合預期）
+- [x] 3.2 GREEN：依 design D1、D2、D4 新增 `PageQrCode.tsx`、`page.tsx`，修改 `i18n/seo.ts`、`i18n/page-metadata.ts`；`layout.metadata.test.ts` 加一筆（regression guard）。驗收：3.1 三檔全綠；`app`、`i18n` 目錄全綠；共同驗收（結果：`app`、`i18n`、`components/cheatsheet` 76 檔 192 passed；tsc、ESLint 0）
+- [x] 3.3 RED（真紅燈）：新增 `app/globals.cheatsheet-print.test.ts`，1 個 it：「速查表列印時固定兩欄、顯示頁尾並隱藏導覽列」。**預期 1 failed**（結果：1 failed，找不到頁尾規則，符合預期）
+- [x] 3.4 GREEN：依 design D3 修改 `app/globals.css`。驗收：1 passed；既有列印守門測試不改即綠（結果：1 passed；測試先移除註解才找得到真正的列印區塊，修正後再確認拿掉規則會轉紅）
+- [x] 3.5 REFACTOR：檢查三個新檔；沒有壞味道就註記 skipped（結果：文案測試去掉多餘的轉型，其餘無壞味道）
 
 ## 4. 首頁入口
 Depends on: §3
 
-- [ ] 4.1 RED（真紅燈）：新增 `app/[locale]/page.cheatsheet-link.test.tsx`，1 個 it：「首頁在球場段落之前提供速查表連結，列印時不顯示」。**預期 1 failed**
-- [ ] 4.2 GREEN：依 design D4 修改 `app/[locale]/page.tsx`。首頁中文快照先執行確認差異只有入口文字，再以 `-u` 更新該單一檔案，同一個 commit。驗收：1 passed；`app`、`components/guide` 目錄全綠；共同驗收
+- [x] 4.1 RED（真紅燈）：新增 `app/[locale]/page.cheatsheet-link.test.tsx`，1 個 it：「首頁在球場段落之前提供速查表連結，列印時不顯示」。**預期 1 failed**（結果：1 failed，找不到連結，符合預期）
+- [x] 4.2 GREEN：依 design D4 修改 `app/[locale]/page.tsx`。首頁中文快照先執行確認差異只有入口文字，再以 `-u` 更新該單一檔案，同一個 commit。驗收：1 passed；`app`、`components/guide` 目錄全綠；共同驗收（結果：1 passed；快照差異只有入口文字；`app`、`components/guide`、`messages`、`i18n` 全綠）
 
 ## 5. E2E 與文件
 Depends on: §4
 
-- [ ] 5.1 E2E 驗收（合併前 gate）：新增 `tests/e2e/i18n/cheatsheet.spec.ts`（「中英文速查表以 A4 與 Letter 都印成一頁」「從首頁進入速查表，手機寬度不溢出」）；`no-cjk.spec.ts` 的 `ROUTES` 加 `/en/cheatsheet`。驗收：`--list` 比 1.1 多 3 個 test、1 個檔
-- [ ] 5.2 文件：依 design D5 修改 `CLAUDE.md`
+- [x] 5.1 E2E 驗收（合併前 gate）：新增 `tests/e2e/i18n/cheatsheet.spec.ts`（「中英文速查表以 A4 與 Letter 都印成一頁」「從首頁進入速查表，手機寬度不溢出」）；`no-cjk.spec.ts` 的 `ROUTES` 加 `/en/cheatsheet`。驗收：`--list` 比 1.1 多 3 個 test、1 個檔（結果：1403 個／87 檔，多 3 個、1 檔）
+- [x] 5.2 文件：依 design D5 修改 `CLAUDE.md`（結果：新增一條）
 
 ## 6. 審查（coordinator）
 Depends on: §5
