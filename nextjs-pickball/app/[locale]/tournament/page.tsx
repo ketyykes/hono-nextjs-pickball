@@ -1,0 +1,205 @@
+import type { Metadata } from "next";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { PrintButton } from "@/components/cheatsheet/PrintButton";
+import { Button } from "@/components/ui/button";
+import { Link } from "@/i18n/navigation";
+import { pageMetadata } from "@/i18n/page-metadata";
+import type { Locale } from "@/i18n/routing";
+import { canonicalFor } from "@/i18n/seo";
+import { restingPlayers } from "@/lib/rotation/summary";
+import { knockout, roundRobin } from "@/lib/tournament/schedule";
+
+interface TournamentPageProps {
+	params: Promise<{ locale: Locale }>;
+}
+
+const ROUND_ROBIN_TEAMS = [3, 4, 5, 6, 7, 8];
+const KNOCKOUT_TEAMS = [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
+/** 由最後一輪往回數的輪次名稱 */
+const KNOCKOUT_ROUNDS = ["final", "semifinals", "quarterfinals", "roundOf16"] as const;
+const DETAILS_CLASS = "mt-3 rounded-lg border";
+const SUMMARY_CLASS = "min-h-11 cursor-pointer px-4 py-2.5 font-semibold";
+
+export async function generateMetadata({ params }: TournamentPageProps): Promise<Metadata> {
+	const { locale } = await params;
+	return pageMetadata(locale, "tournament", { alternates: canonicalFor(locale, "/tournament") });
+}
+
+export default async function TournamentPage({ params }: TournamentPageProps) {
+	const { locale } = await params;
+	setRequestLocale(locale);
+	const t = await getTranslations({ locale, namespace: "tournament" });
+	const tRotation = await getTranslations({ locale, namespace: "rotation" });
+	const formats = [
+		{ id: "round-robin", title: t("roundRobin") },
+		{ id: "knockout", title: t("knockout") },
+	];
+
+	return (
+		// 列印行為與雙打輪轉表相同，沿用它的 data-print 標記
+		<main data-print="rotation" className="min-h-screen bg-background pt-14">
+			<div data-print="rotation-body" className="mx-auto max-w-[960px] px-6 py-12">
+				<h1 className="font-outfit text-3xl font-bold tracking-tight">{t("heading")}</h1>
+				<p className="mt-2">{t("intro")}</p>
+				<p data-print="rotation-hint" className="mt-2 text-muted-foreground">
+					{tRotation("printHint")}
+				</p>
+
+				<div data-print="hide" className="mt-6">
+					<nav aria-label={t("jumpLabel")}>
+						<ul className="flex flex-wrap gap-2">
+							{formats.map(({ id, title }) => (
+								<li key={id}>
+									<a
+										href={`#${id}`}
+										className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md border px-3 font-medium"
+									>
+										{title}
+									</a>
+								</li>
+							))}
+						</ul>
+					</nav>
+					<PrintButton label={tRotation("print")} blockedMessage={tRotation("printBlocked")} />
+				</div>
+
+				<section id="round-robin" data-print="rotation-section" className="mt-8 scroll-mt-20">
+					<h2 className="text-xl font-bold">{t("roundRobin")}</h2>
+					<p data-print="rotation-note" className="mt-2 text-muted-foreground">
+						{t("roundRobinIntro")}
+					</p>
+					{ROUND_ROBIN_TEAMS.map((teams) => {
+						const rounds = roundRobin(teams);
+						return (
+							<details key={teams} className={DETAILS_CLASS}>
+								<summary className={SUMMARY_CLASS}>
+									{t("roundRobinTitle", { teams, matches: rounds.flat().length, games: teams - 1 })}
+								</summary>
+								<div className="border-t px-4 py-3">
+									{/* 印出來後手寫 */}
+									<table data-print="tournament-standings" aria-hidden="true">
+										<thead>
+											<tr>
+												<th />
+												<th>{t("standingsTeam")}</th>
+												<th>{t("standingsWins")}</th>
+												<th>{t("standingsLosses")}</th>
+												<th>{t("standingsDiff")}</th>
+												<th>{t("standingsRank")}</th>
+											</tr>
+										</thead>
+										<tbody>
+											{Array.from({ length: teams }, (_, index) => (
+												<tr key={index}>
+													<td>{index + 1}</td>
+													<td />
+													<td />
+													<td />
+													<td />
+													<td />
+												</tr>
+											))}
+										</tbody>
+									</table>
+									<ol data-print="rotation-rounds" className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
+										{rounds.map((round, roundIndex) => {
+											const byes = restingPlayers(teams, round);
+											return (
+												<li key={roundIndex} data-round>
+													<p className="font-semibold">{tRotation("round", { round: roundIndex + 1 })}</p>
+													{round.map(([a, b]) => (
+														<p key={a} className="font-medium tabular-nums">
+															{t("pairing", { a, b })}
+															<span data-print="tournament-score" aria-hidden="true">
+																____ : ____
+															</span>
+														</p>
+													))}
+													{byes.map((team) => (
+														<p key={team} className="text-muted-foreground tabular-nums">
+															{t("bye", { team })}
+														</p>
+													))}
+												</li>
+											);
+										})}
+									</ol>
+								</div>
+							</details>
+						);
+					})}
+				</section>
+
+				<section id="knockout" data-print="rotation-section" className="mt-10 scroll-mt-20">
+					<h2 className="text-xl font-bold">{t("knockout")}</h2>
+					<p data-print="rotation-note" className="mt-2 text-muted-foreground">
+						{t("knockoutIntro")}
+					</p>
+					{KNOCKOUT_TEAMS.map((teams) => {
+						const rounds = knockout(teams);
+						const rows = 2 ** (rounds.length - 1);
+						return (
+							<details key={teams} className={DETAILS_CLASS}>
+								<summary className={SUMMARY_CLASS}>
+									{t("knockoutTitle", { teams, matches: teams - 1, rounds: rounds.length })}
+								</summary>
+								<div className="border-t px-4 py-3">
+									<ol data-print="rotation-names" aria-hidden="true">
+										{Array.from({ length: teams }, (_, index) => (
+											<li key={index}>{index + 1}</li>
+										))}
+									</ol>
+									<ol
+										data-print="tournament-bracket"
+										className="grid gap-4 sm:auto-cols-fr sm:grid-flow-col sm:gap-3"
+									>
+										{rounds.map((round, roundIndex) => {
+											// 每晉一輪，一場佔的列數加倍，剛好落在兩個來源場次的中間
+											const span = 2 ** roundIndex;
+											return (
+												<li key={roundIndex} data-round className="flex min-w-0 flex-col">
+													<p className="font-semibold">{t(KNOCKOUT_ROUNDS[rounds.length - 1 - roundIndex])}</p>
+													<ol
+														className="mt-2 grid grow gap-2 max-sm:grid-rows-none!"
+														style={{ gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))` }}
+													>
+														{round.map(({ number, position, slots }) => (
+															<li
+																key={number}
+																data-match={number}
+																className="self-center rounded-md border px-2 py-1.5 text-sm max-sm:row-auto!"
+																style={{ gridRow: `${position * span + 1} / span ${span}` }}
+															>
+																<p className="text-muted-foreground">{t("matchNumber", { match: number })}</p>
+																{slots.map((slot, side) => (
+																	<p key={side} className="border-t py-0.5 font-medium tabular-nums">
+																		{"team" in slot
+																			? t("team", { team: slot.team })
+																			: t("winnerOf", { match: slot.winnerOf })}
+																	</p>
+																))}
+															</li>
+														))}
+													</ol>
+												</li>
+											);
+										})}
+									</ol>
+								</div>
+							</details>
+						);
+					})}
+				</section>
+
+				<div data-print="hide" className="mt-12 border-t pt-6">
+					<p>{t("nextStep")}</p>
+					<Button asChild variant="outline" className="mt-3 h-auto min-h-11 max-w-full whitespace-normal">
+						<Link href="/rotation" transitionTypes={["nav-forward"]}>
+							{t("nextStepLink")}
+						</Link>
+					</Button>
+				</div>
+			</div>
+		</main>
+	);
+}

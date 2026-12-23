@@ -122,6 +122,12 @@ export default async function RotationPage({ params }: RotationPageProps) {
 							{t("nextStepLink")}
 						</Link>
 					</Button>
+					<p className="mt-6">{t("tournamentPrompt")}</p>
+					<Button asChild variant="outline" className="mt-3 h-auto min-h-11 max-w-full whitespace-normal">
+						<Link href="/tournament" transitionTypes={["nav-forward"]}>
+							{t("tournamentLink")}
+						</Link>
+					</Button>
 				</div>
 			</div>
 		</main>
