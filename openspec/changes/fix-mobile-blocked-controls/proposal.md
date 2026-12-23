@@ -48,8 +48,9 @@
 以下路徑除另註明外皆在 `nextjs-pickball/` 下。
 
 - **新增**：`lib/dialogFocus.ts`；單元測試 5 檔（`components/ui/dialog.layout.test.tsx`、`lib/dialogFocus.test.ts`、`app/[locale]/matchmaker/players/page.focus.test.tsx`、`components/scoreboard/ActionBar.focus.test.tsx`、`components/scoreboard/Scoreboard.focus-mode.test.tsx`）；E2E 1 檔（`tests/e2e/specs/dialog-small-viewport.spec.ts`）
-- **修改**：`components/ui/{dialog,alert-dialog,select}.tsx`、`app/[locale]/matchmaker/players/page.tsx`、`components/matchmaker/{PlayerList,PlayerCard,EmptyRoster}.tsx`、`components/scoreboard/{ActionBar,Scoreboard,OrientationHint}.tsx`、`CLAUDE.md`
+- **修改**：`components/ui/{dialog,alert-dialog,select}.tsx`、`app/[locale]/matchmaker/players/page.tsx`、`components/matchmaker/{PlayerList,PlayerCard,EmptyRoster,PlayerForm}.tsx`、`components/scoreboard/{ActionBar,Scoreboard,OrientationHint}.tsx`、`CLAUDE.md`
 - **只改註解**：`components/scoreboard/recording/RecordingPanel.tsx`、`components/sync/LocalFallbackBanner.tsx`、`components/sync/LocalFallbackBanner.test.tsx`、`tests/e2e/recording/{scoreboard-recording,i18n-scoreboard-recording}.spec.ts`
+- **既有測試新增 it**：`components/matchmaker/PlayerForm.test.tsx`
 - **檔尾新增 E2E**：`tests/e2e/specs/scoreboard.spec.ts`、`tests/e2e/i18n/dialog-close.spec.ts`
 - **影響範圍**：共用元件的改動會套用到全站所有對話框與下拉選單，包括計分板的比賽結束對話框。
 - 不影響：後端、核心套件、資料庫、API、`messages/*.json`
