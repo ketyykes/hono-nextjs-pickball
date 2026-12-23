@@ -22,8 +22,8 @@
 Depends on: §1
 
 - [x] 2.1 RED（真紅燈）：新增 `lib/matchmaker/session-recap.test.ts`，6 個 it：「統計總場次、上場人數與總得分，且結果與傳入順序無關」「最接近的一場取分差最小者，同分差取總分較高者，再相同取較晚者」「最長連勝以平手與落敗中斷，未滿 5 場的球員不列入」「出場最多與最常搭檔列出所有並列者，最高只有 1 次時不列」「同一人當天改名時採最後一場的姓名，結果不含強度分數」「檔名日期採裝置時區」。**預期整檔載入失敗**（結果：1 failed suite、0 個 it，`Failed to resolve import "./session-recap"`）
-- [ ] 2.2 GREEN：依 design D1 新增 `lib/matchmaker/session-recap.ts`。驗收：6 passed；tsc exit 0；ESLint 0 errors
-- [ ] 2.3 REFACTOR：檢查命名與註解；期望值不得為遷就實作而改
+- [x] 2.2 GREEN：依 design D1 新增 `lib/matchmaker/session-recap.ts`。驗收：6 passed；tsc exit 0；ESLint 0 errors（結果：6 passed；tsc exit 0；ESLint 0 errors、0 warnings；程式碼與 design D1 逐字相同）
+- [x] 2.3 REFACTOR：檢查命名與註解；期望值不得為遷就實作而改（結果：skipped：沒有壞味道；期望值未改）
 - [ ] 2.4 RED（真紅燈）：新增 `lib/matchmaker/recap-scene.test.ts`，5 個 it：「依序排出站名、標題、日期、總計與各項目，頁尾為網址」「只有一場時標示為本場比分，沒有結果的項目不佔版面」「過長姓名截斷加刪節號，文字不超出畫布也不互相重疊」「並列超過兩人時只寫並列數量」「隱藏姓名時同一人編號相同且文字不含任何原姓名」。**預期整檔載入失敗**
 - [ ] 2.5 GREEN：依 design D2 新增 `lib/matchmaker/recap-scene.ts`。驗收：5 passed；tsc exit 0；ESLint 0 errors
 - [ ] 2.6 REFACTOR：檢查版面常數是否都有用到、沒有散落的數字需要命名
