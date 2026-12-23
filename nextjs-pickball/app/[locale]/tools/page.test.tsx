@@ -43,6 +43,7 @@ const GROUPS = [
 	[
 		"learnTitle",
 		[
+			["/open-play", "openPlay"],
 			["/tour", "tour"],
 			["/drills", "drills"],
 			["/quiz/score-call", "scoreCall"],
