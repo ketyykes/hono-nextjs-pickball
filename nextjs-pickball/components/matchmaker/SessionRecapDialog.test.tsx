@@ -1,5 +1,6 @@
 // components/matchmaker/SessionRecapDialog.test.tsx
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { MockInstance } from "vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { MatchHistoryEntry } from "@pickball/core/matchmaker/history";
@@ -60,8 +61,8 @@ function hideNamesCheckbox(): HTMLInputElement {
 	return screen.getByRole<HTMLInputElement>("checkbox", { name: recapMessages.hideNames });
 }
 
-let createObjectURL: ReturnType<typeof vi.spyOn<typeof URL, "createObjectURL">>;
-let revokeObjectURL: ReturnType<typeof vi.spyOn<typeof URL, "revokeObjectURL">>;
+let createObjectURL: MockInstance<typeof URL.createObjectURL>;
+let revokeObjectURL: MockInstance<typeof URL.revokeObjectURL>;
 
 beforeEach(() => {
 	// 預設永遠不完成；需要產圖結果的測試自行覆寫
