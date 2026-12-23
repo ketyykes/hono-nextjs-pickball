@@ -81,7 +81,7 @@ Erne、Bert、Pickled、Nasty Nelson 沒有固定中文，中文名稱寫意思�
 | `volley-serve` | 凌空發球 | Volley serve | 放開球後，球還沒落地就打出去的發球。必須由下往上揮拍。 | A serve hit out of the air after you release the ball. You must swing upward. |
 | `drop-serve` | 落地發球 | Drop serve | 讓球自然落下，彈起後才打的發球。不能把球往下丟或往上拋。 | A serve hit after you let the ball drop and bounce. You may not throw it down or toss it up. |
 | `return` | 回發球 | Return of serve | 接發球員把發球打回去的那一拍。必須等球落地才能打。 | The shot that sends the serve back. The receiver must let the ball bounce first. |
-| `two-bounce-rule` | 兩跳規則 | Two-Bounce Rule | 發球和回發球都要先落地才能打，第四拍起才可以截擊。發球方要到第五拍才輪得到。 | The serve and the return must each bounce before being hit. Volleys are allowed from then on. |
+| `two-bounce-rule` | 兩跳規則 | Two-Bounce Rule | 發球和回發球都要先落地才能打，第四拍起才可以截擊。 | The serve and the return must each bounce before being hit. Volleys are allowed from then on. |
 | `server-number` | 發球員編號 | Server number | 雙打報分的第三個數字，表示現在是隊上第一位還是第二位發球員。 | The third number in a doubles score call. It tells you whether the first or second server is serving. |
 | `zero-zero-two` | 零零二開局 | Zero-zero-two start | 雙打每局第一次報分是 0-0-2：先發球的隊伍只有一位能發球，輸球就換邊發球。 | Each doubles game opens at 0-0-2. The team that serves first gets only one server before a side out. |
 | `side-out` | 換邊發球 | Side out | 發球方失去發球權，換對方發球。雙打通常要兩位發球員都輸球才會換邊。 | The serve goes to the other side. In doubles, this usually takes both servers losing a rally. |

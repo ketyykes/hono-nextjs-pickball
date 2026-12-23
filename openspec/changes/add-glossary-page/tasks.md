@@ -10,15 +10,15 @@
 ## 2. 頁面、搜尋與入口
 Depends on: §1
 
-- [ ] 2.1 RED（真紅燈）：新增 `app/[locale]/glossary/page.test.tsx`（3 個 it）與 `components/glossary/GlossaryBrowser.test.tsx`（1 個 it）。**預期兩檔都載入失敗**
-- [ ] 2.2 GREEN：依 design 新增頁面、搜尋元件、資料、文案與入口，加入 `PUBLIC_PATHS`、`PageNamespace`；更新三個清單測試、`no-cjk.spec.ts`、`glossary.spec.ts` 與首頁快照。驗收：新測試 4 passed；`app`、`components/guide`、`messages`、`i18n` 全綠；`tsc` 0；ESLint 0
-- [ ] 2.3 REFACTOR：沒有壞味道就註記 skipped
+- [x] 2.1 RED（真紅燈）：新增 `app/[locale]/glossary/page.test.tsx`（3 個 it）與 `components/glossary/GlossaryBrowser.test.tsx`（1 個 it）。**預期兩檔都載入失敗**（結果：兩檔皆因匯入不存在的模組而載入失敗，符合預期）
+- [x] 2.2 GREEN：依 design 新增頁面、搜尋元件、資料、文案與入口，加入 `PUBLIC_PATHS`、`PageNamespace`；更新三個清單測試、`no-cjk.spec.ts`、`glossary.spec.ts` 與首頁快照。驗收：新測試 4 passed；`app`、`components/guide`、`messages`、`i18n` 全綠；`tsc` 0；ESLint 0（結果：新測試 4 passed；app、components/guide、messages、i18n 全綠；tsc、ESLint 0；首頁快照只多出入口文字）
+- [x] 2.3 REFACTOR：沒有壞味道就註記 skipped（結果：skipped：沒有壞味道）
 
 ## 3. 文件與審查
 Depends on: §2
 
-- [ ] 3.1 文件：前端 `CLAUDE.md` 的路由清單加一條
-- [ ] 3.2 文案：兩個翻譯檔與 design 的表逐字比對
+- [x] 3.1 文件：前端 `CLAUDE.md` 的路由清單加一條（結果：已加入路由清單）
+- [x] 3.2 文案：兩個翻譯檔與 design 的表逐字比對（結果：逐字相符）
 - [ ] 3.3 Final Code Review：critical、warning、suggestion 全部處理，或在 design 記錄不處理的理由
 
 ## 4. 驗收、合併與封存（coordinator）
