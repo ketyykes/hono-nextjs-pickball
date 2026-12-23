@@ -1714,6 +1714,11 @@
       "ignoredLine": "Line {line} “{text}”: {reason}",
       "noChanges": "The roster already matches the list. Nothing to change.",
       "signupPostLink": "No sign-up list yet? Make a sign-up post"
+    },
+    "idleStorage": {
+      "message": "Your roster and history are saved only in this browser. On iPhone, iPad, or Safari, the browser may delete them after 7 days without using this site.",
+      "signIn": "Sign in to save to the cloud",
+      "backup": "Export a backup on the Data page"
     }
   },
   "matchmakerHistory": {

@@ -98,7 +98,7 @@ describe("訪客名單可能被瀏覽器清掉的提示", () => {
 		seedRoster([PLAYER]);
 		vi.stubGlobal(
 			"fetch",
-			vi.fn(async () => Response.json({ players: [{ ...PLAYER, version: 1 }], droppedCount: 0 })),
+			vi.fn(async () => Response.json({ items: [{ data: PLAYER, version: 1 }] })),
 		);
 		vi.mocked(useSession).mockReturnValue({ ...guest, user: { id: "u1", name: "Amy", email: "a@example.com" } });
 		await expectHidden("已登入", rosterShown);
