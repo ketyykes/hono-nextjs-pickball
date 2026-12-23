@@ -37,6 +37,23 @@ describe("Google 登入（非 development）", () => {
 		expect(scopes).toEqual(expect.arrayContaining(["openid", "email", "profile"]));
 	});
 
+	it("sign-in/social 接受帶語系與來源頁的導回網址", async () => {
+		const res = await app.request(
+			"/api/auth/sign-in/social",
+			{
+				method: "POST",
+				headers: { "Content-Type": "application/json", Origin: origin },
+				body: JSON.stringify({
+					provider: "google",
+					callbackURL: "/en/matchmaker/players",
+					errorCallbackURL: "/en/login?from=/matchmaker/players",
+				}),
+			},
+			googleEnv,
+		);
+		expect(res.status).toBe(200);
+	});
+
 	it("非 development 且 Google 設定齊全時使用者資料 API 未登入回 401", async () => {
 		// 閘門放行、由 requireSession 拒絕，而不是 404
 		const scoreboardRes = await app.request("/api/scoreboard/current", {}, googleEnv);
