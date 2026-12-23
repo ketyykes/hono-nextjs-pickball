@@ -33,5 +33,5 @@
 
 - **新增**：`components/live-board/LiveBoardDisplay.tsx`、`lib/live-board/display-layout.ts`
 - **修改**：`components/live-board/LiveBoardView.tsx`（放入按鈕）、`components/matchmaker/{LiveShareQr,LiveShareSection}.tsx`（QR code 的標籤改由呼叫端傳入）、`messages/{zh-TW,en}.json`（`liveBoard.display` 7 個 key、修改 `matchStage.liveShare.privacyBody`）、`CLAUDE.md`
-- **測試**：新增 2 個單元測試檔、1 個 E2E 檔
+- **測試**：新增 2 個單元測試檔、1 個 E2E 檔；`LiveShareSection.en.test.tsx` 加 1 個 it
 - **不動**：後端、核心套件、`i18n/client-namespaces.ts`、`package.json`
