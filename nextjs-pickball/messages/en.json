@@ -398,7 +398,7 @@
   },
   "quiz": {
     "metaTitle": "Rules Quiz | Pickleball Guide",
-    "metaDescription": "Test your knowledge of pickleball rules with 10 random questions from a bank of 25",
+    "metaDescription": "Test your knowledge of pickleball rules with 10 random questions",
     "heading": "Rules Quiz",
     "intro": "Answer 10 random questions to test your knowledge of pickleball rules",
     "progress": "Question {current} of {total}",
