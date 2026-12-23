@@ -1197,6 +1197,21 @@
       "rest": "Likely resting",
       "unknown": "Available after the host generates a round"
     },
+    "my": {
+      "label": "Which player are you?",
+      "placeholder": "Choose your name",
+      "note": "We'll point out your court. Your choice stays on this device and isn't sent anywhere.",
+      "me": "{name} (you)",
+      "doubles": "Round {roundNumber}: You're on Court {courtNumber} with {partners}, against {opponents}.",
+      "singles": "Round {roundNumber}: You're on Court {courtNumber} against {opponents}.",
+      "completed": "Round {roundNumber}: Your match on Court {courtNumber} is finished.",
+      "resting": "Round {roundNumber}: You're resting this round.",
+      "notInRound": "Round {roundNumber}: You're not in this round yet.",
+      "next": "Next-round estimate: {outlook}",
+      "missing": "We can't find “{name}” on this board. The name may have changed, or the host may have sat you out. Please choose again.",
+      "duplicate": "{count} players are named “{name}”, so we can't tell which one is you. Please check the lists below.",
+      "leftPlayer": "a player who left"
+    },
     "updatedAt": "Updated at {time}",
     "retrying": "Can't refresh right now. Retrying automatically.",
     "unavailableTitle": "This board link isn't available",
