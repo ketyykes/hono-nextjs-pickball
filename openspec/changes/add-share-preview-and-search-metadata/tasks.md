@@ -41,19 +41,19 @@ Depends on: §3
 ## 5. 網站地圖與 robots（C 組）
 Depends on: §4
 
-- [ ] 5.1 RED（真紅燈）：新增 `app/sitemap.test.ts`（「網站地圖恰為兩語系的公開頁」「網站地圖不列出不索引的頁面與內部語系路徑」）與 `app/robots.test.ts`（「允許所有爬蟲抓取並指向網站地圖」）。**預期 2 個檔案失敗、0 個 it 執行**，原因為找不到 `./sitemap`、`./robots`
-- [ ] 5.2 GREEN：依 design D4 新增 `app/sitemap.ts`、`app/robots.ts`。3 passed；tsc exit 0；ESLint 0 errors
-- [ ] 5.3 REFACTOR：預期註記 skipped
+- [x] 5.1 RED（真紅燈）：新增 `app/sitemap.test.ts`（「網站地圖恰為兩語系的公開頁」「網站地圖不列出不索引的頁面與內部語系路徑」）與 `app/robots.test.ts`（「允許所有爬蟲抓取並指向網站地圖」）。**預期 2 個檔案失敗、0 個 it 執行**，原因為找不到 `./sitemap`、`./robots`（結果：2 個檔案失敗、no tests；`Failed to resolve import "./sitemap"`（`app/robots.test.ts` 同為找不到 `./robots`））
+- [x] 5.2 GREEN：依 design D4 新增 `app/sitemap.ts`、`app/robots.ts`。3 passed；tsc exit 0；ESLint 0 errors（結果：3 passed；`app`、`i18n`、`messages` 目錄 60 檔 152 passed；tsc exit 0；ESLint 0 errors）
+- [x] 5.3 REFACTOR：預期註記 skipped（結果：skipped，兩檔各只有一個預設匯出，沒有壞味道）
 
 ## 6. E2E（C 組，只撰寫不執行）
 Depends on: §5
 
-- [ ] 6.1 E2E 驗收（合併前 gate）：依 design D7 在 `tests/e2e/i18n/seo.spec.ts` 新增 3 個 test：「公開頁的主要網址指向自己語系的正式網址且不帶參數」「網站地圖與 robots 可直接取得且不經語系路由」「社群爬蟲取得的 head 含完整的分享預覽標籤且圖片可下載」；`tests/e2e/i18n/metadata.spec.ts` 的對戰五頁補 `enDescription`。`--list` 比 1.1 多 3 個、檔案數不變；`git diff` 確認既有三個 test 未動；tsc exit 0；ESLint 0 errors。commit `test:`
+- [x] 6.1 E2E 驗收（合併前 gate）：依 design D7 在 `tests/e2e/i18n/seo.spec.ts` 新增 3 個 test：「公開頁的主要網址指向自己語系的正式網址且不帶參數」「網站地圖與 robots 可直接取得且不經語系路由」「社群爬蟲取得的 head 含完整的分享預覽標籤且圖片可下載」；`tests/e2e/i18n/metadata.spec.ts` 的對戰五頁補 `enDescription`。`--list` 比 1.1 多 3 個、檔案數不變；`git diff` 確認既有三個 test 未動；tsc exit 0；ESLint 0 errors。commit `test:`（結果：`--list` 由 1261 tests／68 files 變為 1264／68；`git diff` 確認 `seo.spec.ts` 只新增匯入與 3 個 test、`metadata.spec.ts` 只改五個 `enDescription`；tsc exit 0；ESLint 0 errors；未執行，留待 8.7）
 
 ## 7. 文件（C 組）
 Depends on: §5
 
-- [ ] 7.1 `CLAUDE.md` 依 design D8 改五處，字句逐字照稿。commit `docs:`
+- [x] 7.1 `CLAUDE.md` 依 design D8 改五處，字句逐字照稿。commit `docs:`（結果：`nextjs-pickball/CLAUDE.md` 五處照 D8 修改）
 
 ## 8. 驗收（coordinator）
 Depends on: §2～§7
