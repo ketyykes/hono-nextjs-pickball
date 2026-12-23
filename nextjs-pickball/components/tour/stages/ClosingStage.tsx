@@ -284,7 +284,6 @@ export function ClosingStage() {
 							>
 								{t("backToGuide")}
 							</Button>
-							{/* 不用 outline 變體：它內建的 dark: 樣式在系統為深色模式時會蓋掉外框與透明底 */}
 							<Button
 								asChild
 								className="h-auto min-h-9 max-w-full whitespace-normal border border-lime-400 bg-transparent text-lime-400 hover:bg-lime-400/10 hover:text-lime-300"

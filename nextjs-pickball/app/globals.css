@@ -1,6 +1,13 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+/*
+  本站只有淺色外觀。Tailwind 的 dark: 預設跟隨系統設定，shadcn 元件內建的 dark: 樣式會在
+  系統為深色模式時單獨生效，在白底頁面上變成突兀的黑塊。這裡限定只在帶有 .dark 的範圍內生效，
+  而站內沒有任何元素帶這個 class。
+*/
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme inline {
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);

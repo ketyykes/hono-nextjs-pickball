@@ -28,15 +28,15 @@ export function WrongAnswerReview({ wrongAnswers }: WrongAnswerReviewProps) {
 						<li key={question.id} className="flex flex-col gap-3 rounded-lg border px-4 py-4 break-words">
 							<p className="font-semibold leading-snug">{question.text}</p>
 							{/* 配色沿用 QuestionCard 揭曉後的語意：所選錯誤答案紅色、正解綠色。 */}
-							<p className="rounded-lg border border-red-500 bg-red-50 px-4 py-3 text-sm font-medium text-red-800 dark:bg-red-950 dark:text-red-200">
+							<p className="rounded-lg border border-red-500 bg-red-50 px-4 py-3 text-sm font-medium text-red-800">
 								<span className="font-semibold">{t("result.yourAnswerLabel")}</span>
 								{options[selectedOption]}
 							</p>
-							<p className="rounded-lg border border-green-500 bg-green-50 px-4 py-3 text-sm font-medium text-green-800 dark:bg-green-950 dark:text-green-200">
+							<p className="rounded-lg border border-green-500 bg-green-50 px-4 py-3 text-sm font-medium text-green-800">
 								<span className="font-semibold">{t("result.correctAnswerLabel")}</span>
 								{options[question.shuffledCorrectIndex]}
 							</p>
-							<p className="rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-800 dark:border-blue-800 dark:bg-blue-950 dark:text-blue-200">
+							<p className="rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-800">
 								<span className="font-semibold">{t("explanationLabel")}</span>
 								{question.explanation}
 							</p>
