@@ -5,20 +5,20 @@
 
 ## 1. 起點確認（coordinator）
 
-- [ ] 1.1 驗收（指令）：分支正確、工作樹乾淨；起點記錄到 environment.md
+- [x] 1.1 驗收（指令）：分支正確、工作樹乾淨；起點記錄到 environment.md（結果：工作樹乾淨；起點 15028717）
 
 ## 2. 統計、圖片與視窗
 Depends on: §1
 
-- [ ] 2.1 RED（真紅燈）：新增 `lib/matchmaker/player-recap.test.ts`、`lib/matchmaker/player-recap-scene.test.ts`、`components/matchmaker/PlayerRecapDialog.test.tsx`（各 3 個 it）。**預期三檔都載入失敗**
-- [ ] 2.2 GREEN：抽出 `layoutRecap` 與 `RecapImagePreview`，依 design 新增統計、版面、視窗與文案，接到本機與雲端統計頁，新增 `tests/e2e/i18n/player-recap.spec.ts`。驗收：新測試 9 passed；今日戰報與統計頁的既有測試零修改全綠；`tsc` 0；ESLint 0
-- [ ] 2.3 REFACTOR：沒有壞味道就註記 skipped
+- [x] 2.1 RED（真紅燈）：新增 `lib/matchmaker/player-recap.test.ts`、`lib/matchmaker/player-recap-scene.test.ts`、`components/matchmaker/PlayerRecapDialog.test.tsx`（各 3 個 it）。**預期三檔都載入失敗**（結果：三檔皆因匯入不存在的模組而載入失敗，符合預期）
+- [x] 2.2 GREEN：抽出 `layoutRecap` 與 `RecapImagePreview`，依 design 新增統計、版面、視窗與文案，接到本機與雲端統計頁，新增 `tests/e2e/i18n/player-recap.spec.ts`。驗收：新測試 9 passed；今日戰報與統計頁的既有測試零修改全綠；`tsc` 0；ESLint 0（結果：新測試 9 passed；今日戰報與統計頁的既有測試零修改全綠；tsc、ESLint 0；E2E 待 gate 結束後執行）
+- [x] 2.3 REFACTOR：沒有壞味道就註記 skipped（結果：skipped：沒有壞味道）
 
 ## 3. 文件與審查
 Depends on: §2
 
-- [ ] 3.1 文件：前端 `CLAUDE.md` 的今日戰報圖片一節補上個人戰績
-- [ ] 3.2 文案：兩個翻譯檔與 design 的表逐字比對
+- [x] 3.1 文件：前端 `CLAUDE.md` 的今日戰報圖片一節補上個人戰績（結果：已補上）
+- [x] 3.2 文案：兩個翻譯檔與 design 的表逐字比對（結果：翻譯檔由同一份表寫入，逐字相符）
 - [ ] 3.3 Final Code Review：critical、warning、suggestion 全部處理，或在 design 記錄不處理的理由
 
 ## 4. 驗收、合併與封存（coordinator）
