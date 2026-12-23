@@ -18,13 +18,31 @@
 
 ### Requirement: 術語表的搜尋
 
-頁面 SHALL 提供搜尋欄，以名稱（中文頁含英文名稱）篩選，忽略大小寫、空白與連字號。搜尋時 SHALL 只列出符合的詞與其分類、收起分類連結，並以狀態訊息告知符合的數量；沒有符合時 SHALL 顯示提示。清空後 SHALL 恢復全部內容。
+頁面 SHALL 提供搜尋欄，以名稱（中文頁含英文名稱）篩選，忽略大小寫、全形半形、空白與連字號；輸入法組字中 SHALL NOT 篩選。搜尋時 SHALL 只列出符合的詞與其分類、收起分類連結，並以狀態訊息告知符合的數量；沒有符合時 SHALL 顯示提示。清空後 SHALL 恢復全部內容。
 
 #### Scenario: 篩選術語
 
 - **WHEN** 依序輸入英文大小寫混合的名稱、少了連字號的名稱、中文名稱、查無此詞的文字，最後清空
 - **THEN** 前三者只列出符合的詞並顯示數量；查無此詞時沒有任何詞並顯示提示；清空後列出全部，狀態訊息為空
 - **驗收**：`nextjs-pickball/components/glossary/GlossaryBrowser.test.tsx`，it 名稱「依中英文名稱篩選，忽略大小寫、空白與連字號」
+
+#### Scenario: 輸入法組字
+
+- **WHEN** 以注音輸入，組字尚未完成，接著選字完成
+- **THEN** 組字中清單不變且沒有狀態訊息；完成後只列出符合的詞
+- **驗收**：`nextjs-pickball/components/glossary/GlossaryBrowser.test.tsx`，it 名稱「注音組字中不篩選，選好字才篩選」
+
+#### Scenario: 站上其他頁面的說法
+
+- **WHEN** 在中文頁搜尋 `0-0-2`、`雙彈跳`、`回合`、`讓球`、`殺球`
+- **THEN** 各找到對應的一個詞
+- **驗收**：`nextjs-pickball/app/[locale]/glossary/page.test.tsx`，it 名稱「用站上其他頁面的說法也搜尋得到」
+
+#### Scenario: 停用 JavaScript
+
+- **WHEN** 停用 JavaScript 開啟 `/glossary` 與 `/en/glossary`
+- **THEN** 全部術語都看得到
+- **驗收**：`nextjs-pickball/tests/e2e/i18n/glossary.spec.ts`，test 名稱「停用 JavaScript 時列出全部術語」（E2E 驗收，合併前 gate）
 
 #### Scenario: 由錨點開啟與搜尋
 
@@ -41,3 +59,9 @@
 - **WHEN** 分別以 `zh-TW` 與 `en` 渲染擊球術語段落
 - **THEN** 恰有一個 `href` 為 `/glossary` 的連結（單元測試替身不補語系前綴），名稱為該語系的 `glossary.entryLink`，並位於 `data-print="hide"` 的元素內
 - **驗收**：`nextjs-pickball/app/[locale]/glossary/page.test.tsx`，it 名稱「首頁擊球術語段落有前往術語表的連結，列印時不顯示」
+
+#### Scenario: 入口的點擊範圍
+
+- **WHEN** 開啟 `/` 與 `/en`，點擊該入口
+- **THEN** 連結高度至少 44px，點擊後到達該語系的術語表
+- **驗收**：`nextjs-pickball/tests/e2e/i18n/glossary.spec.ts`，test 名稱「首頁入口夠大且能到達術語表」（E2E 驗收，合併前 gate）
