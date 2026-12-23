@@ -29,15 +29,16 @@ function leaveFullscreen(): void {
 	if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
 }
 
-function PlayerNames({ indices, players, className }: { indices: readonly number[]; players: BoardPlayers; className: string }) {
+/** 序號只由後端投影產生；萬一資料損壞，略過該位置而不是讓整個看板崩潰。 */
+function pickPlayers(indices: readonly number[], players: BoardPlayers): { index: number; player: BoardPlayers[number] }[] {
+	return indices.flatMap((index) => (index in players ? [{ index, player: players[index] }] : []));
+}
+
+function CourtPlayers({ indices, players }: { indices: readonly number[]; players: BoardPlayers }) {
 	const t = useTranslations("liveBoard");
 	return (
-		<ul className={className}>
-			{indices.map((index) => {
-				// 序號只由後端投影產生；萬一資料損壞，略過該位置而不是讓整個看板崩潰
-				const player: BoardPlayers[number] | undefined = players[index];
-				if (player === undefined) return null;
-				const { name, colorFrom, colorTo } = player;
+		<ul className="flex min-w-0 flex-col items-start gap-[0.2em]">
+			{pickPlayers(indices, players).map(({ index, player: { name, colorFrom, colorTo } }) => {
 				const style: CSSProperties =
 					colorFrom === null || colorTo === null
 						? {}
@@ -71,7 +72,7 @@ function DisplayCourt({ match, players }: { match: BoardMatch; players: BoardPla
 					aria-label={t(team)}
 					className="flex items-center justify-between gap-[0.4em] border-t pt-[0.4em]"
 				>
-					<PlayerNames indices={match.teams[side]} players={players} className="flex min-w-0 flex-col items-start gap-[0.2em]" />
+					<CourtPlayers indices={match.teams[side]} players={players} />
 					{match.score !== null && (
 						<div className="flex shrink-0 flex-col items-center">
 							<span className="font-outfit text-[1.6em] leading-none font-bold tabular-nums">{match.score[team]}</span>
@@ -85,12 +86,20 @@ function DisplayCourt({ match, players }: { match: BoardMatch; players: BoardPla
 }
 
 function DisplayList({ id, title, indices, players }: { id: string; title: string; indices: readonly number[]; players: BoardPlayers }) {
+	const t = useTranslations("liveBoard");
 	return (
-		<section aria-labelledby={id} className="flex flex-col gap-[0.4em]">
+		<section aria-labelledby={id} className="flex flex-col gap-[0.2em]">
 			<h3 id={id} className="font-outfit font-bold">
 				{title}
 			</h3>
-			<PlayerNames indices={indices} players={players} className="flex flex-wrap gap-[0.3em]" />
+			{/* 人數多，不加色塊才放得下 */}
+			<ul className="flex flex-wrap gap-x-[0.9em] leading-snug">
+				{pickPlayers(indices, players).map(({ index, player }) => (
+					<li key={index} className="max-w-full truncate">
+						{player.name ?? t("leftRoster")}
+					</li>
+				))}
+			</ul>
 		</section>
 	);
 }
