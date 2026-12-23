@@ -45,10 +45,20 @@ function stubShare() {
 }
 
 // 由測試決定何時結束的系統分享，用來檢查分享進行中的畫面
-function pendingShare(share: ReturnType<typeof stubShare>): (errorName: string) => void {
+// 不帶錯誤名稱代表分享成功
+function pendingShare(share: ReturnType<typeof stubShare>): (errorName?: string) => void {
+	let resolveShare: () => void = () => {};
 	let rejectShare: (reason: unknown) => void = () => {};
-	share.mockReturnValueOnce(new Promise<void>((_, reject) => (rejectShare = reject)));
-	return (errorName) => rejectShare(new DOMException("", errorName));
+	share.mockReturnValueOnce(
+		new Promise<void>((resolve, reject) => {
+			resolveShare = resolve;
+			rejectShare = reject;
+		}),
+	);
+	return (errorName) => {
+		if (errorName === undefined) resolveShare();
+		else rejectShare(new DOMException("", errorName));
+	};
 }
 
 // userEvent.setup() 會換掉 clipboard，所以監看一律在它之後建立
@@ -132,6 +142,28 @@ describe("LiveShareSection 的系統分享", () => {
 		expect(button.disabled).toBe(false);
 		expect(within(dialog).getByRole("status").textContent).toBe("");
 		expect(writeText).not.toHaveBeenCalled();
+	});
+
+	it("分享進行中按了複製，分享取消或完成後仍顯示已複製", async () => {
+		const share = stubShare();
+		const { user } = setupUser();
+		stubFetch(noShare(), created());
+		const dialog = await openCreatedShare(user);
+		const button = shareButton(dialog);
+		const status = within(dialog).getByRole("status");
+
+		for (const errorName of ["AbortError", undefined]) {
+			const finishShare = pendingShare(share);
+			await user.click(button);
+			// 重新分享時清掉上一次的結果，下面的「已複製」才確定來自這一次
+			expect(status.textContent).toBe("");
+			await user.click(within(dialog).getByRole("button", { name: text.copy }));
+			expect(status.textContent).toBe(text.copied);
+
+			await act(async () => finishShare(errorName));
+			expect(button.disabled).toBe(false);
+			expect(status.textContent).toBe(text.copied);
+		}
 	});
 
 	it("系統分享失敗時改為複製連結，連複製也失敗時顯示無法複製", async () => {
