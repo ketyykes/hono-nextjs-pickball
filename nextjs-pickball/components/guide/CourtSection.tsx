@@ -1,5 +1,6 @@
 import { useLocale, useTranslations } from "next-intl";
 import { getGuideData } from "@/data/guide/guide-data";
+import { Link } from "@/i18n/navigation";
 import { ComparisonTable } from "./shared/ComparisonTable";
 import { strong } from "./shared/rich-text";
 import { Section } from "./shared/Section";
@@ -7,6 +8,7 @@ import { CourtDiagram } from "./CourtDiagram";
 
 export function CourtSection() {
 	const t = useTranslations("guide");
+	const tSetup = useTranslations("courtSetup");
 	const { courtComparison } = getGuideData(useLocale());
 
 	return (
@@ -16,6 +18,16 @@ export function CourtSection() {
 			<p>{t.rich("court.p3", { strong })}</p>
 
 			<CourtDiagram />
+
+			<p data-print="hide">
+				<Link
+					href="/court-setup"
+					transitionTypes={["nav-forward"]}
+					className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4"
+				>
+					{tSetup("entryLink")}
+				</Link>
+			</p>
 
 			<ComparisonTable
 				headers={courtComparison.headers}

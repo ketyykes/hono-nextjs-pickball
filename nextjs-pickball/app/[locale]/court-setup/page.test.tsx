@@ -131,7 +131,7 @@ describe("場地貼線教學頁", () => {
 			],
 			[
 				"en",
-				"Turn a Badminton Court into a Pickleball Court: Lines and Measurements | Pickleball Guide",
+				"Badminton to Pickleball Court: Lines and Measurements | Pickleball Guide",
 				en.courtSetup.metaDescription,
 				"https://nextjs-pickball.wedsatcoming.workers.dev/en/court-setup",
 			],

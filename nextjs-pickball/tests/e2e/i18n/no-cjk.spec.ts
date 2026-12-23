@@ -260,6 +260,12 @@ const ROUTES: RouteCase[] = [
 		},
 	},
 	{
+		route: "/en/court-setup",
+		waitReady: async (page) => {
+			await expect(page.getByRole("heading", { level: 1, name: en.courtSetup.heading, exact: true })).toBeVisible();
+		},
+	},
+	{
 		route: "/en/tournament/draw",
 		waitReady: async (page) => {
 			await expect(page.getByRole("button", { name: en.tournamentDraw.draw, exact: true })).toBeVisible();
