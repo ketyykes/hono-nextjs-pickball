@@ -351,7 +351,10 @@
       "bounceTitle": "前兩拍必須落地",
       "bounceText": "雙彈跳規則消除發球搶攻優勢",
       "kitchenTitle": "廚房裡不能截擊",
-      "kitchenText": "可以進去，但不能在裡面凌空打球"
+      "kitchenText": "可以進去，但不能在裡面凌空打球",
+      "quizLink": "做規則測驗",
+      "scoreboardLink": "開計分板",
+      "matchmakerLink": "安排球聚對戰"
     }
   },
   "quiz": {

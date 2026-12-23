@@ -351,7 +351,10 @@
       "bounceTitle": "Let the first two shots bounce",
       "bounceText": "The Two-Bounce Rule takes away the serving side's head start",
       "kitchenTitle": "No volleys in the Kitchen",
-      "kitchenText": "You can step in, but you can't hit the ball out of the air there"
+      "kitchenText": "You can step in, but you can't hit the ball out of the air there",
+      "quizLink": "Take the rules quiz",
+      "scoreboardLink": "Open scoreboard",
+      "matchmakerLink": "Arrange matches"
     }
   },
   "quiz": {

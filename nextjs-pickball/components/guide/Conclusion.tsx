@@ -6,6 +6,7 @@ import {
 	ServeDiagonalIcon,
 	type IconProps,
 } from "@/components/icons";
+import { Link } from "@/i18n/navigation";
 
 interface ConclusionCard {
 	icon: ComponentType<IconProps>;
@@ -31,7 +32,15 @@ const conclusionCards: readonly ConclusionCard[] = [
 	},
 ] as const;
 
+const nextStepLinks = [
+	{ href: "/quiz", labelKey: "conclusion.quizLink" },
+	{ href: "/scoreboard", labelKey: "conclusion.scoreboardLink" },
+	{ href: "/matchmaker", labelKey: "conclusion.matchmakerLink" },
+] as const;
+
 // 對應原型 .conclusion：深色漸層 + 結語 + 三張總結卡。
+// 卡片下方的下一步入口是本站新增，原型沒有。
+// 維持 server component：直接用 Link，不經 Button asChild 的 Slot。
 export function Conclusion() {
 	const t = useTranslations("guide");
 
@@ -67,6 +76,19 @@ export function Conclusion() {
 							</div>
 						);
 					})}
+				</div>
+
+				<div className="mt-10 flex flex-wrap justify-center gap-3">
+					{nextStepLinks.map((link) => (
+						<Link
+							key={link.href}
+							href={link.href}
+							transitionTypes={["nav-forward"]}
+							className="inline-flex min-h-11 items-center justify-center rounded-md border border-lime-400 px-5 py-2 text-sm font-semibold text-lime-400 transition-colors hover:bg-lime-400/10"
+						>
+							{t(link.labelKey)}
+						</Link>
+					))}
 				</div>
 			</div>
 		</section>
