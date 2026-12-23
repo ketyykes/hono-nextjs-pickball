@@ -8,7 +8,7 @@ import { CLIENT_NAMESPACES } from "@/i18n/client-namespaces";
 import { htmlLangOf } from "@/i18n/html-lang";
 import { pickMessages } from "@/i18n/pick-messages";
 import type { Locale } from "@/i18n/routing";
-import { bebasNeue, notoSansTc, outfit } from "./fonts";
+import { preloadFonts } from "./fonts";
 import "./globals.css";
 
 interface SiteDocumentProps {
@@ -19,13 +19,11 @@ interface SiteDocumentProps {
 // 全站文件外殼。[locale]/layout.tsx 與 global-not-found.tsx 都必須自行輸出
 // <html>／<body>，共用這個元件才能保證兩邊的字型、導覽列與樣式完全一致。
 export async function SiteDocument({ locale, children }: SiteDocumentProps) {
+  preloadFonts();
   const messages = await getMessages();
 
   return (
-    <html
-      lang={htmlLangOf(locale)}
-      className={`${notoSansTc.variable} ${bebasNeue.variable} ${outfit.variable} antialiased`}
-    >
+    <html lang={htmlLangOf(locale)} className="antialiased">
       <body>
         <NextIntlClientProvider
           messages={pickMessages(messages, CLIENT_NAMESPACES.shell)}

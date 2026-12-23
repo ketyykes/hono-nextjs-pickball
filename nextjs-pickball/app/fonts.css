@@ -1,0 +1,37 @@
+/*
+ * 三套字型的 CSS 變數與載入完成前的後備字型；字型檔由 fonts.ts 匯入的套件宣告。
+ * 後備字型以 Arial 調整成與網頁字型相近的字寬與行高，換上網頁字型時版面才不會跳動。
+ * 換字型或升級套件時，家族名稱與這些數值都要重新確認。
+ */
+@font-face {
+  font-family: "Noto Sans TC Fallback";
+  src: local("Arial");
+  ascent-override: 110.73%;
+  descent-override: 27.49%;
+  line-gap-override: 0%;
+  size-adjust: 104.76%;
+}
+
+@font-face {
+  font-family: "Bebas Neue Fallback";
+  src: local("Arial");
+  ascent-override: 117.32%;
+  descent-override: 39.11%;
+  line-gap-override: 0%;
+  size-adjust: 76.72%;
+}
+
+@font-face {
+  font-family: "Outfit Fallback";
+  src: local("Arial");
+  ascent-override: 100.18%;
+  descent-override: 26.05%;
+  line-gap-override: 0%;
+  size-adjust: 99.82%;
+}
+
+:root {
+  --font-noto-sans-tc: "Noto Sans TC Variable", "Noto Sans TC Fallback";
+  --font-bebas-neue: "Bebas Neue", "Bebas Neue Fallback";
+  --font-outfit: "Outfit Variable", "Outfit Fallback";
+}
