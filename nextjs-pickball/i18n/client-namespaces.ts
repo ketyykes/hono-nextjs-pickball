@@ -42,4 +42,6 @@ export const CLIENT_NAMESPACES = {
 	live: ["liveBoard"],
 	// 開團文產生器頁：表單的欄位名稱、輸出文字與狀態訊息
 	signupPost: ["signupPost"],
+	// 隊伍抽籤頁：賽制、輪次與對戰的寫法沿用賽程表的 tournament
+	tournamentDraw: ["tournamentDraw", "tournament"],
 } as const satisfies Record<string, readonly Namespace[]>;
