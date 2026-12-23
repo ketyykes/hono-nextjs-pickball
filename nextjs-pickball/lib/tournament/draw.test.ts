@@ -15,6 +15,13 @@ describe("隊伍抽籤", () => {
 			"7 號隊",
 		]);
 		expect(parseTeams("")).toEqual([]);
+
+		const styles = ["１．甲", "２、乙", "(3) 丙", "（4）丁", "⑤ 戊", "6️⃣ 己", "1️⃣2️⃣庚", "🔟 辛", "9。壬", "10 . 癸"];
+		expect(parseTeams(styles.join("\n")).join("")).toBe("甲乙丙丁戊己庚辛壬癸");
+		// 只有編號加空白時，整份從 1 連續編號才視為編號；「1 號隊」去掉編號會全部同名，保持原樣
+		expect(parseTeams("1 小明\n\n2 小華\n3 阿福")).toEqual(["小明", "小華", "阿福"]);
+		expect(parseTeams("1 號隊\n2 號隊\n3 號隊")).toEqual(["1 號隊", "2 號隊", "3 號隊"]);
+		expect(parseTeams("3 Dinks\n2 Lobs")).toEqual(["3 Dinks", "2 Lobs"]);
 	});
 
 	it("抽籤結果為全部隊伍各一次，每種順序都可能出現", () => {

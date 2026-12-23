@@ -8,8 +8,19 @@ const LOCALES = [
 ] as const;
 const TEAMS = ["A".repeat(60), ...Array.from({ length: 15 }, (_, index) => `Team ${index + 2}`)];
 
-test("手機上抽十六隊單淘汰，複製並在重新整理後還原", async ({ page, context }) => {
-	await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+test("手機上抽十六隊單淘汰，複製並在重新整理後還原", async ({ page }) => {
+	await page.addInitScript(() => {
+		// 固定走複製的路徑，內容才讀得到
+		Object.defineProperty(navigator, "share", { configurable: true, value: undefined });
+		Object.defineProperty(navigator, "clipboard", {
+			configurable: true,
+			value: {
+				writeText: async (value: string) => {
+					document.documentElement.dataset.copied = value;
+				},
+			},
+		});
+	});
 	await page.setViewportSize({ width: 320, height: 640 });
 	for (const { path, messages } of LOCALES) {
 		const { tournamentDraw: text, tournament } = messages;
@@ -30,10 +41,9 @@ test("手機上抽十六隊單淘汰，複製並在重新整理後還原", async
 			.toBe(true);
 		expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), path).toBe(true);
 
-		// 測試瀏覽器沒有系統分享，會改為複製
 		await page.getByRole("button", { name: text.share, exact: true }).click();
 		await expect(page.locator("main").getByRole("status")).toHaveText(text.copied);
-		const copied = await page.evaluate(() => navigator.clipboard.readText());
+		const copied = (await page.locator("html").getAttribute("data-copied"))!;
 		const matchLine = new RegExp(`^${text.match.replace("{match}", "\\d+").replace("{a}", ".+").replace("{b}", ".+")}$`, "gmu");
 		expect(copied.match(matchLine), path).toHaveLength(15);
 		for (const team of TEAMS) expect(copied).toContain(team);
