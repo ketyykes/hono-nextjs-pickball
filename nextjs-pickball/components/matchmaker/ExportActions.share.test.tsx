@@ -142,6 +142,22 @@ describe("ExportActions 的分享對戰文字", () => {
 		expect(writeText).toHaveBeenLastCalledWith(NEXT_ROUND_TEXT);
 	});
 
+	// 訊息沒有先清空的話，狀態區的文字前後相同，讀屏不會再播報一次
+	it("再次複製時先清空先前的結果", async () => {
+		const { user, writeText } = setupUser();
+		render(actions(ROUND_TEXT));
+		await user.click(buttonNamed(text.shareText));
+		await waitFor(() => expect(screen.getByRole("status").textContent).toBe(text.shareCopied));
+
+		let finishWriting = () => {};
+		writeText.mockImplementationOnce(() => new Promise<void>((resolve) => (finishWriting = resolve)));
+		await user.click(buttonNamed(text.shareText));
+		expect(screen.getByRole("status").textContent).toBe("");
+
+		await act(async () => finishWriting());
+		expect(screen.getByRole("status").textContent).toBe(text.shareCopied);
+	});
+
 	it("英文語系的分享按鈕與結果訊息為英文", async () => {
 		setTestLocale("en");
 		const { user, writeText } = setupUser();
