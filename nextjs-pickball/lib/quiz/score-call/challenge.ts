@@ -6,7 +6,7 @@ export interface ScoreCallChallenge {
 	score: number;
 }
 
-const CHALLENGE_PATTERN = /^#c=([0-9a-z]{1,7})-(\d{1,3})$/;
+const CHALLENGE_PATTERN = /^#c=([0-9a-z]{1,7})-(\d{1,4})$/;
 
 export function challengeHash({ seed, score }: ScoreCallChallenge): string {
 	return `#c=${seed.toString(36)}-${score}`;

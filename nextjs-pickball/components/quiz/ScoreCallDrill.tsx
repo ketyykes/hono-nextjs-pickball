@@ -67,12 +67,18 @@ export function ScoreCallDrill({ random = Math.random }: ScoreCallDrillProps) {
 	const headingRef = useRef<HTMLHeadingElement>(null);
 	const nextButtonRef = useRef<HTMLButtonElement>(null);
 	const hintId = useId();
+	const noticeId = useId();
 	const focusedSession = useRef(session);
 
 	const { question, selected, isFinished } = session;
 	const isAnswered = selected !== null;
 	const isPractice = session.practiceLeft > 0;
 	const missesLeft = MAX_MISSES - session.missedTopics.length;
+	const isOpeningQuestion = isPractice
+		? session.practiceLeft === PRACTICE_STAGES.length
+		: session.correctCount + session.missedTopics.length === 0;
+	// 換題後焦點直接到標題，標題外的說明要連過來才聽得到；挑戰提示只在開頭讀，不必每題重複
+	const headingNotes = [challenge !== null && isOpeningQuestion ? noticeId : "", isPractice ? hintId : ""].filter(Boolean);
 
 	// 作答後焦點移到「下一題」、換題後移到題目，鍵盤與讀屏才能連續作答；剛載入時不搶焦點
 	useEffect(() => {
@@ -109,7 +115,10 @@ export function ScoreCallDrill({ random = Math.random }: ScoreCallDrillProps) {
 	// 停留在頁面時貼上另一個挑戰連結，只會改變網址片段、不會重新載入
 	const handleHashChange = useEffectEvent(() => {
 		const nextChallenge = parseChallenge(window.location.hash);
-		if (nextChallenge !== null) startRound(nextChallenge);
+		if (nextChallenge === null) return;
+		// 改變網址片段產生的歷史紀錄沒有 Next.js 的狀態，不補上的話，離開後按上一頁只會換網址、不換畫面
+		window.history.replaceState(null, "", window.location.href);
+		startRound(nextChallenge);
 	});
 	useEffect(() => {
 		const listener = () => handleHashChange();
@@ -166,7 +175,9 @@ export function ScoreCallDrill({ random = Math.random }: ScoreCallDrillProps) {
 			onKeyDown={handleKeyDown}
 		>
 			{challenge !== null && (
-				<p className="rounded-lg border bg-muted px-4 py-3 text-sm">{t("challengeNotice", { count: challenge.score })}</p>
+				<p id={noticeId} className="rounded-lg border bg-muted px-4 py-3 text-sm">
+					{t("challengeNotice", { count: challenge.score })}
+				</p>
 			)}
 			{/* 「結束這一輪」放在這裡而不是「下一題」旁邊：換題後版面高度會變，連點「下一題」才不會誤按 */}
 			<div className="flex min-h-11 items-center justify-between gap-3">
@@ -188,7 +199,7 @@ export function ScoreCallDrill({ random = Math.random }: ScoreCallDrillProps) {
 			<h2
 				ref={headingRef}
 				tabIndex={-1}
-				aria-describedby={isPractice ? hintId : undefined}
+				aria-describedby={headingNotes.join(" ") || undefined}
 				className="scroll-mt-24 text-center text-lg leading-snug font-semibold"
 			>
 				{/* 每段結尾留空白，讀屏與可及名稱才不會把各段黏在一起 */}
