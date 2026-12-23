@@ -523,7 +523,8 @@
   /* 比賽賽程表自己的部分：循環賽的名次表與比分空格、單淘汰各輪並排。 */
   [data-print="tournament-standings"] {
     display: table;
-    width: 100%;
+    /* 合併框線有一半畫在表格外，寬度佔滿時右框線會被紙張邊界切掉 */
+    width: calc(100% - 1px);
     margin-top: 0.75rem;
     border-collapse: collapse;
   }
@@ -551,5 +552,22 @@
   }
   [data-print="tournament-bracket"] li {
     break-inside: avoid;
+  }
+  /* 字級與間距以 16 隊的表在 A4 與 Letter 都印成一頁為準 */
+  [data-print="rotation-note"] {
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+  [data-print="tournament-bracket"] ol > li {
+    padding-block: 0.125rem;
+  }
+  [data-print="tournament-bracket"] ol {
+    gap: 0.25rem;
+    margin-top: 0.25rem;
+  }
+  [data-print="tournament-bracket"] ol p {
+    padding-block: 0;
+    font-size: 0.75rem;
+    line-height: 1.4;
   }
 }

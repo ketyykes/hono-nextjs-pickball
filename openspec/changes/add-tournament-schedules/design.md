@@ -122,6 +122,8 @@ export function knockout(teams: number): KnockoutMatch[][] {
 }
 ```
 
+單淘汰的每一場在列印時縮小字級與間距，讓 16 隊的表在 A4 與 Letter 都是一頁；`rotation-note` 的列印字級一併定為 0.875rem（輪轉表的說明原本就是這個大小）。
+
 供手寫的欄位以 `aria-hidden` 隱藏，讀屏不會讀到空表。
 
 ### D4：文案
@@ -138,7 +140,7 @@ export function knockout(teams: number): KnockoutMatch[][] {
 | `roundRobin` | 循環賽 | Round Robin |
 | `roundRobinIntro` | 每一隊都會跟其他隊各打一場，輸了也能繼續打。同一輪的比賽可以同時開打，場地不夠就依序打完再換下一輪。名次先比勝場；勝場相同時怎麼比，開打前先說好。 | Every team plays every other team once, so a loss doesn't end your day. Matches in the same round can be played at the same time; if you're short on courts, finish them in order before the next round. Rank teams by wins, and agree on a tiebreaker before you start. |
 | `knockout` | 單淘汰 | Single Elimination |
-| `knockoutIntro` | 輸一場就出局，隊伍多、時間少時適合。實力最強的隊伍當 1 號，次強的當 2 號，依此類推；不想排實力就用抽籤。隊數不是 4、8、16 時，號碼小的隊伍第一輪輪空。想分出第三名，就讓四強賽的兩支輸隊再打一場。 | Lose once and you're out, so it suits many teams and little time. Number the strongest team 1, the next strongest 2, and so on, or draw lots. If you don't have exactly 4, 8 or 16 teams, the lowest numbers skip the first round. To decide third place, have the two losing semifinalists play one more match. |
+| `knockoutIntro` | 輸一場就出局，隊伍多、時間少時適合。實力最強的隊伍當 1 號，次強的當 2 號，依此類推；不想排實力就用抽籤。隊數不是 4、8、16 時，號碼小的隊伍第一輪輪空。想分出第三名，就讓四強賽輸的兩隊再打一場。 | Lose once and you're out, so it suits many teams and little time. Number the strongest team 1, the next strongest 2, and so on, or draw lots. If you don't have exactly 4, 8 or 16 teams, the lowest numbers skip the first round. To decide third place, have the two losing semifinalists play one more match. |
 | `roundRobinTitle` | {teams} 隊：共 {matches} 場，每隊打 {games} 場 | {teams} teams: {matches} matches, {games} per team |
 | `knockoutTitle` | {teams} 隊：共 {matches} 場，分 {rounds} 輪 | {teams} teams: {matches} matches in {rounds} rounds |
 | `pairing` | {a} 對 {b} | {a} vs. {b} |

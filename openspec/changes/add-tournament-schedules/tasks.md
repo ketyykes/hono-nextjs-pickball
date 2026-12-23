@@ -13,32 +13,32 @@
 ## 2. 賽程
 Depends on: §1
 
-- [ ] 2.1 RED（真紅燈）：新增 `lib/tournament/schedule.test.ts`（3 個 it）。**預期整檔載入失敗**
-- [ ] 2.2 GREEN：依 design D1 新增 `lib/tournament/schedule.ts`。驗收：3 passed；共同驗收
+- [x] 2.1 RED（真紅燈）：新增 `lib/tournament/schedule.test.ts`（3 個 it）。**預期整檔載入失敗**（結果：整檔載入失敗，符合預期）
+- [x] 2.2 GREEN：依 design D1 新增 `lib/tournament/schedule.ts`。驗收：3 passed；共同驗收（結果：3 passed）
 
 ## 3. 頁面與入口
 Depends on: §2
 
-- [ ] 3.1 RED（真紅燈）：新增 `app/[locale]/tournament/page.test.tsx`（4 個 it）與 `app/[locale]/rotation/page.tournament-link.test.tsx`（1 個 it）；依 design D5 在 `canonical`、`layout.metadata`、`sitemap` 三個測試加項目。**預期前者整檔載入失敗、後者 1 failed，三個既有檔失敗**
-- [ ] 3.2 GREEN：依 design D2、D4、D5 新增頁面、文案與登記，修改輪轉表頁尾。驗收：上述測試與 `messages`、`i18n`、`app` 全綠；共同驗收
+- [x] 3.1 RED（真紅燈）：新增 `app/[locale]/tournament/page.test.tsx`（4 個 it）與 `app/[locale]/rotation/page.tournament-link.test.tsx`（1 個 it）；依 design D5 在 `canonical`、`layout.metadata`、`sitemap` 三個測試加項目。**預期前者整檔載入失敗、後者 1 failed，三個既有檔失敗**（結果：賽程表頁與 canonical、layout.metadata 整檔載入失敗；入口 1 failed；sitemap 1 failed）
+- [x] 3.2 GREEN：依 design D2、D4、D5 新增頁面、文案與登記，修改輪轉表頁尾。驗收：上述測試與 `messages`、`i18n`、`app` 全綠；共同驗收（結果：app、messages、i18n、lib/tournament 共 89 檔 235 passed；tsc、ESLint 0；之後改用 NextStepButton，重跑 app 全過）
 
 ## 4. 列印
 Depends on: §3
 
-- [ ] 4.1 RED（真紅燈）：新增 `app/globals.tournament-print.test.ts`（1 個 it）。**預期 1 failed**
-- [ ] 4.2 GREEN：依 design D3 修改 `app/globals.css`。驗收：`app/globals*` 全綠；共同驗收
-- [ ] 4.3 REFACTOR：檢查新檔；沒有壞味道就註記 skipped
+- [x] 4.1 RED（真紅燈）：新增 `app/globals.tournament-print.test.ts`（1 個 it）。**預期 1 failed**（結果：1 failed）
+- [x] 4.2 GREEN：依 design D3 修改 `app/globals.css`。驗收：`app/globals*` 全綠；共同驗收（結果：globals 相關全過；16 隊英文 Letter 原本 2 頁，縮小字級與間距後 1 頁；名次表寬度少 1px 以免右框線被切）
+- [x] 4.3 REFACTOR：檢查新檔；沒有壞味道就註記 skipped（結果：skipped，沒有壞味道）
 
 ## 5. E2E 與文件
 Depends on: §4
 
-- [ ] 5.1 E2E：新增 `tests/e2e/i18n/tournament.spec.ts`（2 個 test），`no-cjk.spec.ts` 加一條路由。驗收：`--list` 比起點多 1 檔、3 個；以 `one.sh` 單獨執行通過
-- [ ] 5.2 文件：前端 `CLAUDE.md` 加一條
+- [x] 5.1 E2E：新增 `tests/e2e/i18n/tournament.spec.ts`（2 個 test），`no-cjk.spec.ts` 加一條路由。驗收：`--list` 比起點多 1 檔、3 個；以 `one.sh` 單獨執行通過（結果：--list 1416 個／90 檔；tournament 與 rotation 共 6 passed。首次執行抓到整頁落到錯誤頁，原因與修正見 fix-rotation-footer-link-crash）
+- [x] 5.2 文件：前端 `CLAUDE.md` 加一條（結果：新增一條）
 
 ## 6. 審查（coordinator）
 Depends on: §5
 
-- [ ] 6.1 文案：兩個翻譯檔與 design 的表以腳本逐字比對
+- [x] 6.1 文案：兩個翻譯檔與 design 的表以腳本逐字比對（結果：逐字相同）
 - [ ] 6.2 Final Code Review：critical、warning、suggestion 全部處理，或在 design 記錄不處理的理由
 
 ## 7. 驗收、合併與封存（coordinator）
