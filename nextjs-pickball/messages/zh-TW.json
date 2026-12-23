@@ -742,6 +742,33 @@
       "win": "勝",
       "matchId": "對戰 ID：{id}"
     },
+    "recap": {
+      "trigger": "製作今日戰報",
+      "title": "球局戰報",
+      "description": "圖片只在這台裝置上產生，不會上傳。",
+      "hideNames": "隱藏姓名",
+      "namesNotice": "圖片包含球員姓名，分享前請先確認大家都同意。",
+      "hiddenNotice": "圖片上的姓名會改為「球員 1」「球員 2」。",
+      "drawing": "正在產生圖片…",
+      "ready": "圖片已產生，可以分享了。",
+      "failed": "無法產生圖片，請關閉視窗後再試一次。",
+      "previewAlt": "戰報圖片預覽：{matches} 場、{players} 人、總得分 {points}",
+      "save": "分享或下載圖片",
+      "siteName": "匹克球指南",
+      "nameSeparator": "、",
+      "matchesLabel": "總場次",
+      "playersLabel": "上場人數",
+      "pointsLabel": "總得分",
+      "closestMatch": "{count, plural, =1 {本場比分} other {最接近的一場}}",
+      "longestWinStreak": "最長連勝",
+      "mostPlayed": "出場最多",
+      "topPartners": "最常搭檔",
+      "wins": "{count} 連勝",
+      "matches": "{count} 場",
+      "tiedPlayers": "{count} 人並列",
+      "tiedPairs": "{count} 組並列",
+      "hiddenPlayer": "球員 {number}"
+    },
     "droppedNotice": "有 {count} 筆損毀的歷史紀錄已略過，其餘歷史紀錄不受影響。"
   },
   "matchmakerStats": {

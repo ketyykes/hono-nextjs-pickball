@@ -21,7 +21,7 @@ import {
 	RECORDING_QUALITIES,
 	type RecordingQuality,
 } from "@/lib/scoreboard/recording/quality";
-import { saveVideo, type SaveVideoDeps } from "@/lib/scoreboard/recording/save-video";
+import { saveVideo } from "@/lib/scoreboard/recording/save-video";
 import {
 	isOverlayOn,
 	type RecordingErrorKind,
@@ -32,6 +32,7 @@ import {
 } from "@/lib/scoreboard/recording/session-store";
 import { RECORDING_SUPPORT_MESSAGE_KEYS } from "@/lib/scoreboard/recording/support";
 import { cn } from "@/lib/utils";
+import { buildSaveVideoDeps } from "./build-save-video-deps";
 import { downloadBlob } from "./downloadBlob";
 
 /** 懸浮框會呼叫的動作；整個 RecordingSession 可直接傳入，測試則只需提供這幾個 */
@@ -93,21 +94,6 @@ function formatClock(ms: number): string {
 	const minutes = String(Math.floor(totalSeconds / 60)).padStart(2, "0");
 	const seconds = String(totalSeconds % 60).padStart(2, "0");
 	return `${minutes}:${seconds}`;
-}
-
-// 分享與下載都在這裡組好，且只在使用者點擊的同一個呼叫堆疊內使用：
-// iPhone 的 navigator.share 必須在使用者手勢內直接呼叫
-function buildSaveVideoDeps(): SaveVideoDeps {
-	const deps: SaveVideoDeps = {
-		download: (file, fileName) => downloadBlob(file, fileName),
-	};
-	if (typeof navigator.canShare === "function") {
-		deps.canShare = (data) => navigator.canShare(data);
-	}
-	if (typeof navigator.share === "function") {
-		deps.share = (data) => navigator.share(data);
-	}
-	return deps;
 }
 
 export function RecordingPanel({

@@ -11,6 +11,7 @@ import type { MatchHistoryEntry } from "@pickball/core/matchmaker/history";
 import { EmptyHistory } from "./EmptyHistory";
 import { HistoryRangeFilter } from "./HistoryRangeFilter";
 import { HistoryRecordCard } from "./HistoryRecordCard";
+import { SessionRecapDialog } from "./SessionRecapDialog";
 
 // hydration 後一次取樣的「現在」與讀回的歷史紀錄：render 期間
 // SHALL NOT 取用時鐘或 localStorage，避免 SSR／CSR 輸出不一致產生 hydration mismatch。
@@ -90,11 +91,14 @@ export function HistoryView() {
 				// 跨月週使「本月」成為空區間即屬此分支（design Risks）。
 				<EmptyHistory range={selectedRange} />
 			) : (
-				<div className="flex flex-col gap-3">
-					{filteredEntries.map((entry) => (
-						<HistoryRecordCard key={entry.matchId} entry={entry} />
-					))}
-				</div>
+				<>
+					{selectedRange === "today" && <SessionRecapDialog entries={filteredEntries} />}
+					<div className="flex flex-col gap-3">
+						{filteredEntries.map((entry) => (
+							<HistoryRecordCard key={entry.matchId} entry={entry} />
+						))}
+					</div>
+				</>
 			)}
 		</div>
 	);
