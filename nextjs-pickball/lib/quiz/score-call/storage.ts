@@ -10,7 +10,9 @@ export function loadBestScore(): number {
 	}
 }
 
+/** 只在超過目前紀錄時寫入；每次都重新讀取，另一個分頁寫入的較高紀錄才不會被蓋掉。 */
 export function saveBestScore(score: number): void {
+	if (score <= loadBestScore()) return;
 	try {
 		localStorage.setItem(SCORE_CALL_BEST_KEY, JSON.stringify(score));
 	} catch {

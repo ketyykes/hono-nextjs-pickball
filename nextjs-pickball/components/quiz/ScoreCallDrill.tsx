@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { useTranslations } from "next-intl";
 import { Check, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -62,6 +62,7 @@ export function ScoreCallDrill({ random = Math.random }: ScoreCallDrillProps) {
 	const [session, setSession] = useState<DrillSession>(() => startSession(random, { withPractice: previousBest === 0 }));
 	const headingRef = useRef<HTMLHeadingElement>(null);
 	const nextButtonRef = useRef<HTMLButtonElement>(null);
+	const hintId = useId();
 	const focusedSession = useRef(session);
 
 	const { question, selected, isFinished } = session;
@@ -86,8 +87,8 @@ export function ScoreCallDrill({ random = Math.random }: ScoreCallDrillProps) {
 
 	function handleAnswer(index: number) {
 		const answered = answerQuestion(session, index);
-		if (answered.correctCount > session.correctCount && answered.correctCount > previousBest) {
-			// 每次破紀錄就存，中途離開頁面也不會遺失
+		if (answered.correctCount > session.correctCount) {
+			// 答對就存，中途離開頁面也不會遺失；沒破紀錄時 saveBestScore 不會寫入
 			saveBestScore(answered.correctCount);
 		}
 		setSession(answered);
@@ -136,33 +137,49 @@ export function ScoreCallDrill({ random = Math.random }: ScoreCallDrillProps) {
 			className="flex flex-col gap-5 outline-none"
 			onKeyDown={handleKeyDown}
 		>
-			<p className="text-sm font-medium text-muted-foreground">
-				{isPractice
-					? t("practice", {
-							current: PRACTICE_STAGES.length - session.practiceLeft + 1,
-							total: PRACTICE_STAGES.length,
-						})
-					: t("status", { correct: session.correctCount, left: missesLeft })}
-			</p>
+			{/* 「結束這一輪」放在這裡而不是「下一題」旁邊：換題後版面高度會變，連點「下一題」才不會誤按 */}
+			<div className="flex min-h-11 items-center justify-between gap-3">
+				<p className="text-sm font-medium text-muted-foreground">
+					{isPractice
+						? t("practice", {
+								current: PRACTICE_STAGES.length - session.practiceLeft + 1,
+								total: PRACTICE_STAGES.length,
+							})
+						: t("status", { correct: session.correctCount, left: missesLeft })}
+				</p>
+				{!isPractice && missesLeft > 0 && (
+					<Button variant="ghost" className="h-11" onClick={() => setSession(finishSession(session))}>
+						{t("finish")}
+					</Button>
+				)}
+			</div>
 
-			<h2 ref={headingRef} tabIndex={-1} className="scroll-mt-24 text-center text-lg leading-snug font-semibold">
-				{/* 每段結尾留空白，讀屏與可及名稱才不會把三段黏在一起 */}
+			<h2
+				ref={headingRef}
+				tabIndex={-1}
+				aria-describedby={isPractice ? hintId : undefined}
+				className="scroll-mt-24 text-center text-lg leading-snug font-semibold"
+			>
+				{/* 每段結尾留空白，讀屏與可及名稱才不會把各段黏在一起 */}
 				<span className="block text-sm font-medium text-muted-foreground">
 					{t("currentCall", { mode: question.mode })}{" "}
 				</span>
 				<span className="block font-outfit text-6xl leading-tight font-bold tabular-nums">
 					{question.currentCall}{" "}
 				</span>
+				{/* 寫在標題內：換題後焦點在標題，讀屏才會讀到作答需要的發球側 */}
+				{question.ask === "side" && (
+					<span className="block text-sm font-normal text-muted-foreground">
+						{t("currentSide", { side: question.currentSide })}{" "}
+					</span>
+				)}
 				<span className="block">
 					{question.outcome === "point" ? t("rallyWon") : t("rallyLost")}{" "}
 					{question.ask === "side" ? t("askSide") : t("askCall")}
 				</span>
 			</h2>
-			{question.ask === "side" && (
-				<p className="text-center text-sm text-muted-foreground">{t("currentSide", { side: question.currentSide })}</p>
-			)}
 			{isPractice && (
-				<p className="text-center text-sm text-muted-foreground">
+				<p id={hintId} className="text-center text-sm text-muted-foreground">
 					{question.mode === "singles" ? t("hintSingles") : t("hintDoubles")}
 				</p>
 			)}
@@ -212,14 +229,7 @@ export function ScoreCallDrill({ random = Math.random }: ScoreCallDrillProps) {
 				)}
 			</div>
 
-			<div className="flex flex-wrap items-center justify-between gap-3">
-				<p className="hidden text-sm text-muted-foreground sm:block">{t("keyboardHint")}</p>
-				{!isPractice && missesLeft > 0 && (
-					<Button variant="ghost" className="ml-auto h-11" onClick={() => setSession(finishSession(session))}>
-						{t("finish")}
-					</Button>
-				)}
-			</div>
+			<p className="hidden text-sm text-muted-foreground sm:block">{t("keyboardHint")}</p>
 		</div>
 	);
 }

@@ -481,7 +481,7 @@
       "reasonSidePoint": "發球方得分後，兩位隊友互換左右，同一個人換到另一側發。",
       "reasonSideSecondServer": "換第二發球員時大家站的位置不變，隊友站在另一側，就從那一側發。",
       "reasonSideSideOut": "換邊發球後，一律由站在右側的人先發。",
-      "keyboardHint": "鍵盤可按 1、2、3 作答，按 Enter 到下一題",
+      "keyboardHint": "點一下題目後，可按 1、2、3 作答，按 Enter 到下一題",
       "finish": "結束這一輪",
       "resultHeading": "這一輪答對 {count} 題",
       "best": "這台裝置的最佳紀錄是 {count} 題",

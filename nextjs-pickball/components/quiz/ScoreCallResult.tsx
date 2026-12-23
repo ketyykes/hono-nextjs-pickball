@@ -64,9 +64,11 @@ export function ScoreCallResult({ correctCount, missedTopics, previousBest, onRe
 				<h2 ref={headingRef} tabIndex={-1} className="scroll-mt-32 text-2xl font-bold">
 					{t("resultHeading", { count: correctCount })}
 				</h2>
-				<p className="mt-2 text-muted-foreground">
-					{correctCount > previousBest ? t("newBest") : t("best", { count: previousBest })}
-				</p>
+				{Math.max(correctCount, previousBest) > 0 && (
+					<p className="mt-2 text-muted-foreground">
+						{correctCount > previousBest ? t("newBest") : t("best", { count: previousBest })}
+					</p>
+				)}
 			</div>
 
 			<Button size="lg" className="h-11 w-full max-w-xs" onClick={onRetry}>

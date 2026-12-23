@@ -113,7 +113,7 @@ function buildSituation(stage: DrillStage, random: RandomSource): Situation {
 
 	let state =
 		stage === "deuce"
-			? playRandomRallies(playToTenAll(start), randomInt(random, 0, 2), random)
+			? playRandomRallies(playToTenAll(start), randomInt(random, 0, 8), random)
 			: playRandomRallies(start, randomInt(random, 4, 20), random);
 
 	switch (stage) {
