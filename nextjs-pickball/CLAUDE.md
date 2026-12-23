@@ -31,6 +31,7 @@ Next.js 16 App Router + React 19 + TypeScript + Tailwind CSS v4 + shadcn/ui。**
   `lib/matchmaker/export-scene.ts` 的同一份 `ExportScene`，JPG 走 `lib/matchmaker/scene-canvas.ts`
   的 canvas 手繪（**零外部套件**），PDF 走瀏覽器列印流程（`window.print()` + `app/globals.css`
   的 `@media print` 區塊 + `components/matchmaker/PrintSheet.tsx` 列印版）
+  另有**分享對戰文字**：`lib/matchmaker/round-text.ts` 把本輪組成純文字（一場一行，末行為正式站的對戰分配網址），由 `ExportActions` 經 `lib/share/share-text.ts` 交給系統分享，不支援或失敗時複製；內容與 `ExportScene` 分開組（匯出圖沒有休息名單）
   各場地色塊的「進入計分板」入口導向 `/scoreboard?match=<matchId>` 時，兩隊名稱行會顯示該隊球員姓名與雙色漸層色塊；獨立開啟 `/scoreboard`（無 `match` 參數）維持「我方」／「對方」純文字
 - `/matchmaker/players` — 參賽者名單。**不在全站 navbar**，由 matchmaker 區段導覽抵達。navbar 的「對戰分配」在 `/matchmaker/*` 子頁亦標示 active（`aria-current="page"`），判定在 `lib/navActive.ts`
 - `/matchmaker/history`、`/matchmaker/data` — 歷史賽果與資料匯入匯出，同樣不在全站 navbar
