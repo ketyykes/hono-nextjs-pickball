@@ -26,10 +26,10 @@ export default async function LiveBoardPage({ params }: LiveBoardPageProps) {
 	setRequestLocale(locale);
 	const messages = await getMessages();
 	return (
-		<div className="min-h-screen bg-background pt-14">
+		<main className="min-h-screen bg-background pt-14">
 			<NextIntlClientProvider messages={pickMessages(messages, CLIENT_NAMESPACES.live)}>
 				<LiveBoardClient />
 			</NextIntlClientProvider>
-		</div>
+		</main>
 	);
 }

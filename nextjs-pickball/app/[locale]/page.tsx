@@ -40,7 +40,7 @@ export default async function HomePage({ params }: HomePageProps) {
   const messages = await getMessages();
   const t = await getTranslations("guide");
   return (
-    <div data-print="guide" className="min-h-screen bg-background text-foreground">
+    <main data-print="guide" className="min-h-screen bg-background text-foreground">
       {/* 巢狀 provider 整包取代上層，只傳 home 範圍，指南散文由 server 元件渲染 */}
       <NextIntlClientProvider messages={pickMessages(messages, CLIENT_NAMESPACES.home)}>
         <Hero />
@@ -90,6 +90,6 @@ export default async function HomePage({ params }: HomePageProps) {
           {t("footer")}
         </footer>
       </NextIntlClientProvider>
-    </div>
+    </main>
   );
 }
