@@ -31,7 +31,7 @@ const PLAYERS: ReadonlyArray<{ team: Team; player: PlayerLabel }> = [
 
 const TEAMS = ["us", "them"] as const satisfies readonly Team[];
 
-const BUTTON_CLASS = "h-11 px-2 aria-disabled:cursor-default aria-disabled:opacity-50";
+const BUTTON_CLASS = "h-11 px-2 leading-tight whitespace-normal aria-disabled:cursor-default aria-disabled:opacity-50";
 
 export function ServeRotationDemo() {
 	const t = useTranslations("home.rotation");

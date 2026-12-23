@@ -94,7 +94,7 @@ export function TwoBounceStage() {
 		<TourStage id="two-bounce" ariaLabel={t("twoBounceLabel")} stageRef={ref}>
 			<div className="flex h-full w-full items-center justify-center bg-slate-900 text-white max-md:pb-14 max-[375px]:px-4 short:pr-6 short:pb-14 short:pl-10">
 				<div className="flex flex-col items-center gap-8 max-md:gap-4 short:grid short:w-full short:max-w-[860px] short:grid-cols-[minmax(0,1fr)_auto] short:gap-x-6 short:gap-y-3">
-					<h2 className="text-center text-[clamp(2rem,5vw,4rem)] font-black max-[375px]:text-[1.75rem] max-[375px]:text-balance short:self-end short:text-2xl">
+					<h2 className="text-center text-[clamp(2rem,5vw,4rem)] font-black compact:text-[1.75rem] compact:text-balance short:self-end short:text-xl">
 						{t.rich("twoBounceTitle", {
 							accent: (chunks) => <span className="text-lime-400">{chunks}</span>,
 						})}
@@ -105,7 +105,7 @@ export function TwoBounceStage() {
 						<svg
 							viewBox="0 0 460 236"
 							aria-hidden="true"
-							className="h-[236px] w-[460px] max-md:h-[185px] max-md:w-[360px] max-[375px]:h-[148px]! max-[375px]:w-[288px]! short:h-[174px] short:w-[340px]"
+							className="h-[236px] w-[460px] max-md:h-[185px] max-md:w-[360px] compact:h-[148px]! compact:w-[288px]! short:h-[min(174px,calc(100dvh-9.5rem))] short:w-[340px]"
 						>
 							<line x1="0" y1={GROUND_Y} x2="460" y2={GROUND_Y} stroke="#475569" strokeWidth="2" />
 							<line x1={NET_X} y1={NET_TOP_Y} x2={NET_X} y2={GROUND_Y} stroke="#fff" strokeWidth="3" />

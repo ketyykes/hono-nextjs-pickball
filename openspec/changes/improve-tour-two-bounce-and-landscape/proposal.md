@@ -44,7 +44,7 @@
   - 重寫 `components/tour/stages/TwoBounceStage.tsx`
   - 修改 `components/tour/stages/{CourtSizeStage,PlayerGrowthStage,KitchenViolationStage,MaterialsSpectrumStage,ClosingStage}.tsx`、`components/tour/TourSkipButton.tsx`（只加 class）、`components/tour/shared/ScrollTimelineProvider.tsx`、`hooks/useEnterAnimationProgress.ts`、`app/globals.css`、`messages/zh-TW.json`、`messages/en.json`
 - **測試**
-  - 新增單元測試 3 檔；既有 2 檔各加 1 個 it；共 14 個新 it
+  - 新增單元測試 3 檔；既有 2 檔各加 1 個 it；共 17 個新 it
   - 更新 1 個快照（兩跳規則段落的文字）
   - E2E 修改 1 個 helper、2 個檔各加 1 個 test（列表 ＋6）；既有的 375px 英文 test 加上進度條檢查
 - **文件**：`nextjs-pickball/CLAUDE.md` 一處

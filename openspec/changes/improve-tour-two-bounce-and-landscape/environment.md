@@ -47,7 +47,7 @@ pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball test -
 - **Baseline tests**: 前端單元測試 370 檔／2039 it（由前一 change 起點 365／2021 加上它新增的 5 檔、18 個 it；全套執行於 accept）、後端 34／271、核心套件 17／53；lint 0 errors／2 warnings；E2E `--list` 1371 個／83 檔；`openspec validate --specs --strict` 0 ERROR／147 WARNING
 - **Initial commit hash**: `1d50edf3`
 - **Worktree path** (absolute): `/Users/m2_24gb/Desktop/project/nextjs-pickball`（主 repo，非 linked worktree）
-- **完成後預期**（相對 1.1）：前端單元測試 ＋3 檔／＋14 it；E2E `--list` ＋0 檔／＋6；後端與核心套件數量不變；lint 與 spec 警告不增加
+- **完成後預期**（相對 1.1）：前端單元測試 ＋3 檔／＋17 it；E2E `--list` ＋0 檔／＋12；後端與核心套件數量不變；lint 與 spec 警告不增加
 
 ## Teardown
 

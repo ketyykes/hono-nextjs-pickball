@@ -25,7 +25,7 @@
 
 - **GIVEN** A 隊得 1 分
 - **WHEN** B 隊贏一球，接著 A 隊贏一球
-- **THEN** 報分依序為「0-1-1」（B1 從右側發給 A2）與「0-1-2」（B2 從左側發給 A1）；這兩球四個人的站位都不變
+- **THEN** 報分依序為「0-1-1」（B1 從右側發給 A2）與「0-1-2」（B2 從左側發給 A1）；這兩球四個人的站位都不變；圖上的發球、接球標示與落點區塊隨之更新
 - **驗收**：`nextjs-pickball/lib/guide/serve-rotation.test.ts`，it 名稱「換邊發球與換第二發球員時四個人的站位不變」；`nextjs-pickball/components/guide/ServeRotationDemo.test.tsx`，it 名稱「按下哪隊贏球後更新報分、說明與站位」
 
 #### Scenario: 所有短局面與實際站位一致

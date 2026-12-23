@@ -32,6 +32,20 @@ function player(name: string): SVGGElement {
 	return document.querySelector<SVGGElement>(`[data-player="${name}"]`)!;
 }
 
+/** 圖上四個人的位置、角色標示與落點區塊 */
+function courtState() {
+	const entries = ["A1", "A2", "B1", "B2"].map((name) => {
+		const [x, y] = /translate\((\d+)px, (\d+)px\)/.exec(player(name).style.transform)!.slice(1).map(Number);
+		const role = [zh.serving, zh.receiving].filter((label) => player(name).textContent?.includes(label)).join();
+		return [name, [x, y, role]] as const;
+	});
+	const target = document.querySelector('[data-part="target"]');
+	return {
+		...Object.fromEntries(entries),
+		target: [Number(target?.getAttribute("x")), Number(target?.getAttribute("y"))],
+	};
+}
+
 describe("雙打發球輪轉互動", () => {
 	afterEach(() => {
 		cleanup();
@@ -68,16 +82,37 @@ describe("雙打發球輪轉互動", () => {
 		press(A_WINS);
 		expect(statusText()).toContain("1-0-2");
 		expect(statusText()).toContain("A1 和 A2 互換左右");
-		expect(player("A1").style.transform).toBe("translate(90px, 236px)");
+		// B 隊面向另一邊，所以右側畫在畫面左邊
+		expect(courtState()).toEqual({
+			A1: [90, 236, zh.serving],
+			A2: [230, 236, ""],
+			B1: [90, 64, ""],
+			B2: [230, 64, zh.receiving],
+			target: [160, 10],
+		});
 
 		press(B_WINS);
 		expect(statusText()).toContain("0-1-1");
 		expect(statusText()).toContain("B1 先發");
+		expect(courtState()).toEqual({
+			A1: [90, 236, ""],
+			A2: [230, 236, zh.receiving],
+			B1: [90, 64, zh.serving],
+			B2: [230, 64, ""],
+			target: [160, 194],
+		});
 
 		press(A_WINS);
 		expect(statusText()).toContain("0-1-2");
 		expect(statusText()).toContain("第二發球員 B2 從左側發");
 		expect(courtLabel()?.endsWith("B2 發球給 A1。")).toBe(true);
+		expect(courtState()).toEqual({
+			A1: [90, 236, zh.receiving],
+			A2: [230, 236, ""],
+			B1: [90, 64, ""],
+			B2: [230, 64, zh.serving],
+			target: [20, 194],
+		});
 		// 換掉整個元素的話，報讀器不會播報更新
 		expect(screen.getByRole("status")).toBe(status);
 	});

@@ -215,7 +215,7 @@
     "twoBounceCaption": "The serve and the return must each bounce before being hit. Volleys are allowed from the fourth shot on.",
     "twoBounceFaultCaption": "The serving side volleyed the return before it bounced: a fault against the serving side.",
     "showEarlyVolley": "What if you volley the return?",
-    "showLegalRally": "Show the legal rally",
+    "showLegalRally": "Back to the legal rally",
     "kitchenLabel": "The Kitchen: never volley while standing in it",
     "kitchenTitle": "The Kitchen: <accent>no volleys</accent>",
     "kitchenLine": "Kitchen line",
@@ -265,7 +265,7 @@
       "receiving": "Receiver",
       "courtLabel": "Court positions: Team A has {aRight} on the right and {aLeft} on the left; Team B has {bRight} on the right and {bLeft} on the left.",
       "serveLabel": "{server} serves to {receiver}.",
-      "teamWins": "Team {team} wins",
+      "teamWins": "Team {team} won the rally",
       "undo": "Undo",
       "reset": "Start over"
     }

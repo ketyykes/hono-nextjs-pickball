@@ -151,7 +151,7 @@ const PLAYERS: ReadonlyArray<{ team: Team; player: PlayerLabel }> = [
 
 const TEAMS = ["us", "them"] as const satisfies readonly Team[];
 
-const BUTTON_CLASS = "h-11 px-2 aria-disabled:cursor-default aria-disabled:opacity-50";
+const BUTTON_CLASS = "h-11 px-2 leading-tight whitespace-normal aria-disabled:cursor-default aria-disabled:opacity-50";
 
 export function ServeRotationDemo() {
 	const t = useTranslations("home.rotation");
@@ -338,6 +338,11 @@ export function ServeRotationDemo() {
 
 `CLAUDE.md`「目錄約定」中 `guide/` 的 client／server 分界：client component 清單的 `PartDivider` 之後加 `ServeRotationDemo`（該清單列出 `Hero`、`TocBar`、`PartDivider`、`shared/{…}`），括號內的原因補上「`ServeRotationDemo` 需要互動，規則一律取自核心 reducer 與 `resolveServeSide`，換算在 `lib/guide/serve-rotation.ts`，翻譯取 `home.rotation`」。
 
+### D6：審查處置
+
+- **圖上的角色標示與落點區塊沒有測試守住**：「按下哪隊贏球後…」每一步都核對四個人的座標、發球與接球標示，以及落點區塊的位置（regression guard；四種故意改壞都會轉紅）。
+- **英文按鈕 Team A wins 像是贏整局**：改為「Team A won the rally」，與說明文字用詞一致；窄螢幕一行放不下時在按鈕內換行。
+
 ## 使用者可見文案
 
 中英各 16 個 key，放在 `home` 的最後（`tocLabel` 之後），原樣貼入。
@@ -382,7 +387,7 @@ en：
 	"receiving": "Receiver",
 	"courtLabel": "Court positions: Team A has {aRight} on the right and {aLeft} on the left; Team B has {bRight} on the right and {bLeft} on the left.",
 	"serveLabel": "{server} serves to {receiver}.",
-	"teamWins": "Team {team} wins",
+	"teamWins": "Team {team} won the rally",
 	"undo": "Undo",
 	"reset": "Start over"
 }
