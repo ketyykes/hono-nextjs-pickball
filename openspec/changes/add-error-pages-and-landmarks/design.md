@@ -351,7 +351,7 @@ async function breakRootComputedStyle(page: Page): Promise<void> {
 
 ### D10：`/foo.txt` 在開發伺服器偶發 500，不在本 change 修
 
-**現象**：不經中間件的不存在網址（如 `/foo.txt`），`next dev` 有時回 500；同一個 process 內結果固定，重啟後可能變成 404。`main` 也有同樣問題，正式建置一律 404。受影響的是既有測試 `routing.spec.ts`「不經語系路由的非法語系網址回 404，SSR HTML 為完整中文 404 頁」。
+**現象**：不經中間件的不存在網址（如 `/foo.txt`），`next dev` 有時回 500；同一個 process 內結果固定，重啟後可能變成 404。`main` 也有同樣問題，正式建置一律 404。受影響的是既有測試 `player-type-quiz.spec.ts`「不存在的型別代號顯示 404 頁」（`/quiz/type/[slug]` 同樣設 `dynamicParams = false`）與 `routing.spec.ts`「不經語系路由的非法語系網址回 404，SSR HTML 為完整中文 404 頁」。
 
 **原因**（讀 `next@16.2.9` 的 `dist/server`）：`[locale]/layout.tsx` 設 `dynamicParams = false`，參數不在清單時 Next 內部丟出 `NoFallbackError`，由 `router-server.js` 接住後改走 `global-not-found`。各層都以 `instanceof NoFallbackError` 判斷。紀錄中的錯誤帶有 `page: '/foo.txt'`，這個欄位只在 `base-server.js` 判斷「不是 `NoFallbackError`」之後才會加上，可見丟出的與比對的不是同一份類別（模組被載入兩份），錯誤因此沒有被接住。為什麼會載入兩份沒有查明。
 
@@ -371,6 +371,7 @@ async function breakRootComputedStyle(page: Page): Promise<void> {
 | `components/layout/SiteNavbar.en.test.tsx` | 新增 1 個 it | D6 |
 | `app/site-document.test.tsx` | 新增 1 個 it | D5 |
 | `app/[locale]/tour/__snapshots__/page.zh-text.test.tsx.snap` | 以 `-u` 更新：`text` 在「跳過 →」之後、`blocks` 在「跳過 →」項目之後，各多出「匹克球互動體驗」 | D4 |
+| `tests/e2e/i18n/matchmaker-data.spec.ts` | 只改 `findOverflowingControls` 的量測方式：D6 的偽元素讓標誌的 `scrollWidth` 變成 20（16＋右側外擴 4），被誤判為文字溢出；量測時先移除標誌的偽元素，斷言不動 | D6 |
 
 預期不改即綠：`app/[locale]/page.zh-text.test.tsx`（只看 `container.firstElementChild`，換標籤不影響）、`page.en.test.tsx`、`i18n/client-namespaces*.test.ts`、`messages/messages.test.ts`、寫死漢字與 emoji 守門、`components/tour/**`、`components/scoreboard/**`。
 
