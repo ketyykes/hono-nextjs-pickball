@@ -99,6 +99,13 @@ describe("首頁指南的列印規則", () => {
 		});
 	});
 
+	it("球場圖列印時限制高度，不獨佔一頁", () => {
+		const css = readPrintCss();
+		const figure = mark("guide-figure");
+		expectDeclarations(css, figure, { "margin-block": "1.5rem", "padding-block": "1.5rem" });
+		expectDeclarations(css, `${figure} svg`, { "max-height": "150mm" });
+	});
+
 	it("標題、卡片、表格列與球場圖列印時不跨頁切斷", () => {
 		const css = readPrintCss();
 		const unbreakable = [
