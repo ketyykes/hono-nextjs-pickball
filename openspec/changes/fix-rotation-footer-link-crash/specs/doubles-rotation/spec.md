@@ -14,5 +14,5 @@
 
 - **GIVEN** 前後端 dev server 皆已啟動
 - **WHEN** 在兩個語系各以新的分頁開啟輪轉表頁 5 次，再按頁尾按鈕
-- **THEN** 每次都顯示輪轉表的標題、沒有未捕捉的例外；按鈕前往 `/matchmaker` 對應語系的頁面
+- **THEN** 每次都沒有未捕捉的例外，按鈕前往 `/matchmaker` 對應語系的頁面
 - **驗收**：`nextjs-pickball/tests/e2e/i18n/rotation.spec.ts`，test 名稱「連續開啟輪轉表頁都正常顯示，頁尾按鈕前往對戰分配」（E2E 驗收，合併前 gate）

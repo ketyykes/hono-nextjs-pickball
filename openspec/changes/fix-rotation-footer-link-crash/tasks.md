@@ -11,10 +11,10 @@
 ## 2. 修正
 Depends on: §1
 
-- [ ] 2.1 RED（真紅燈）：新增 `app/server-as-child.test.ts`（1 個 it）。**預期 1 failed，列出 `app/[locale]/rotation/page.tsx`**
-- [ ] 2.2 GREEN：依 design D1 新增元件並改用。驗收：該測試與 `app/[locale]/rotation` 全綠；`tsc` 0；ESLint 0
-- [ ] 2.3 regression guard：`tests/e2e/i18n/rotation.spec.ts` 加 1 個 test。驗收：以 `one.sh` 單獨執行通過
-- [ ] 2.4 文件：`CLAUDE.md` 該條規範補上可共用的元件與守門測試
+- [x] 2.1 RED（真紅燈）：新增 `app/server-as-child.test.ts`（1 個 it）。**預期 1 failed，列出 `app/[locale]/rotation/page.tsx`**（結果：1 failed，列出 [locale]/rotation/page.tsx）
+- [x] 2.2 GREEN：依 design D1 新增元件並改用。驗收：該測試與 `app/[locale]/rotation` 全綠；`tsc` 0；ESLint 0（結果：5 passed；tsc、ESLint 0）
+- [x] 2.3 regression guard：`tests/e2e/i18n/rotation.spec.ts` 加 1 個 test。驗收：以 `one.sh` 單獨執行通過（結果：rotation.spec.ts 4 個全過，兩語系各開啟 5 次皆正常；加入即綠）
+- [x] 2.4 文件：`CLAUDE.md` 該條規範補上可共用的元件與守門測試（結果：規範補上共用元件與守門測試）
 
 ## 3. 審查（coordinator）
 Depends on: §2
