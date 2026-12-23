@@ -116,3 +116,13 @@
 - **WHEN** 在兩個語系各以新的分頁開啟輪轉表頁 5 次，等 React 接管頁尾按鈕後按下它
 - **THEN** 每次按下前仍顯示輪轉表的標題；沒有未捕捉的例外，console 也沒有 `Slot failed`；按鈕前往 `/matchmaker` 對應語系的頁面
 - **驗收**：`nextjs-pickball/tests/e2e/i18n/rotation.spec.ts`，test 名稱「連續開啟輪轉表頁都正常顯示，頁尾按鈕前往對戰分配」（E2E 驗收，合併前 gate）
+
+### Requirement: 雙打輪轉表前往賽程表的入口
+
+`/rotation` 與 `/en/rotation` 的頁尾 SHALL 說明固定搭檔、想分出名次時的去處，並提供前往 `/tournament` 的站內連結。
+
+#### Scenario: 頁尾的賽程表連結
+
+- **WHEN** 以 `zh-TW` 與 `en` 渲染輪轉表頁
+- **THEN** 恰有一個指向 `/tournament` 的連結，文字為該語系的 `rotation.tournamentLink`，位於列印時隱藏的區塊內
+- **驗收**：`nextjs-pickball/app/[locale]/rotation/page.tournament-link.test.tsx`，it 名稱「輪轉表頁尾提供前往比賽賽程表的連結」
