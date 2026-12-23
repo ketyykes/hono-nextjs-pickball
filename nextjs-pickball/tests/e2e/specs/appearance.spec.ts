@@ -280,4 +280,58 @@ test.describe("全站外觀", () => {
 		await page.setViewportSize({ width: 375, height: 667 });
 		await expect(ball).toBeVisible();
 	});
+
+	test("深色提示卡內的粗體與內文同色", async ({ page }) => {
+		await page.goto("/");
+		const emphasis = page.locator("#scoring [data-print='guide-ink'] strong");
+		await expect(emphasis).toHaveCount(2);
+		const colors = () =>
+			emphasis.evaluateAll((elements) =>
+				elements.map((element) => [getComputedStyle(element).color, getComputedStyle(element.closest("p") ?? element).color]),
+			);
+		for (const [strong, paragraph] of await colors()) expect(strong).toBe(paragraph);
+
+		await page.emulateMedia({ media: "print" });
+		for (const [strong, paragraph] of await colors()) expect(strong).toBe(paragraph);
+	});
+
+	test("手機寬度的首頁球場圖文字夠大且沒有被裁切", async ({ page }) => {
+		await page.setViewportSize({ width: 375, height: 760 });
+		for (const [path, messages] of [
+			["/", zh],
+			["/en", en],
+		] as const) {
+			await page.goto(path);
+			const diagram = page.getByRole("img", { name: messages.guide.court.diagramLabel, exact: true });
+			await diagram.scrollIntoViewIfNeeded();
+			const { frame, scale, texts } = await diagram.evaluate((svg) => {
+				const box = (element: Element) => {
+					const { left, right, top, bottom } = element.getBoundingClientRect();
+					return { left, right, top, bottom };
+				};
+				return {
+					frame: box(svg),
+					scale: svg.getBoundingClientRect().width / (svg as SVGSVGElement).viewBox.baseVal.width,
+					texts: Array.from(svg.querySelectorAll("text"), (text) => ({
+						name: text.textContent ?? "",
+						size: Number.parseFloat(getComputedStyle(text).fontSize),
+						...box(text),
+					})),
+				};
+			});
+			expect(texts).toHaveLength(12);
+			for (const [index, text] of texts.entries()) {
+				expect(text.size * scale, `${path} ${text.name} 的字級`).toBeGreaterThanOrEqual(11);
+				expect(text.left, `${path} ${text.name} 左緣`).toBeGreaterThanOrEqual(frame.left);
+				expect(text.right, `${path} ${text.name} 右緣`).toBeLessThanOrEqual(frame.right);
+				expect(text.top, `${path} ${text.name} 上緣`).toBeGreaterThanOrEqual(frame.top);
+				expect(text.bottom, `${path} ${text.name} 下緣`).toBeLessThanOrEqual(frame.bottom);
+				for (const other of texts.slice(index + 1)) {
+					const overlaps =
+						text.left < other.right && other.left < text.right && text.top < other.bottom && other.top < text.bottom;
+					expect(overlaps, `${path} ${text.name} 與 ${other.name} 重疊`).toBe(false);
+				}
+			}
+		}
+	});
 });
