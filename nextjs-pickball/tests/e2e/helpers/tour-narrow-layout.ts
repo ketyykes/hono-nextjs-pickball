@@ -1,7 +1,7 @@
 import { expect } from "@playwright/test";
 import type { Page } from "@playwright/test";
 
-// 窄螢幕（320px）與手機橫放下 /tour 六個 stage 的版面檢查，中英兩個語系的 E2E 共用。
+// 窄螢幕（320px）、較矮的直放與手機橫放下 /tour 六個 stage 的版面檢查，中英兩個語系的 E2E 共用。
 // 以「含直接文字的元素」與最外層 <svg> 通掃，不依賴會翻譯的文字，也不需要在產品 DOM 加測試掛鉤。
 // 不使用 waitForTimeout：捲動對齊一律以 expect.poll 等待。
 
@@ -9,6 +9,15 @@ export const NARROW_VIEWPORT = { width: 320, height: 568 } as const;
 export const LANDSCAPE_VIEWPORTS = [
 	{ width: 667, height: 375 },
 	{ width: 844, height: 390 },
+	// 以下兩種扣掉了瀏覽器工具列
+	{ width: 640, height: 360 },
+	{ width: 802, height: 293 },
+] as const;
+// 直放但瀏覽器工具列占去高度：iPhone SE 的 Safari，以及小螢幕版面的高度上限
+export const SHORT_PORTRAIT_VIEWPORTS = [
+	{ width: 375, height: 553 },
+	{ width: 430, height: 660 },
+	{ width: 375, height: 661 },
 ] as const;
 // 子像素與描邊造成的誤差
 const TOLERANCE_PX = 1;
