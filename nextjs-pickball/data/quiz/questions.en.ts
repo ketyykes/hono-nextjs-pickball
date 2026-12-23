@@ -308,7 +308,7 @@ export const QUESTION_BANK_EN: readonly Question[] = [
     id: 'kitchen-01',
     type: 'true-false',
     guideAnchor: 'kitchen',
-    text: 'You volley from outside the Kitchen, the ball bounces twice on the other side, and only then does your momentum carry you into the Kitchen. This is not a fault.',
+    text: 'You volley from outside the Kitchen, the ball bounces twice on the other side, and only then does your momentum carry you into the Kitchen. This is legal.',
     correct: false,
     explanation:
       'If the momentum from your volley carries you into the Kitchen, it is a fault, even if the ball is already dead.',
@@ -359,7 +359,7 @@ export const QUESTION_BANK_EN: readonly Question[] = [
     guideAnchor: 'serve',
     text: 'Which of these is a fault on a drop serve?',
     options: [
-      'Throwing the ball down so it bounces higher',
+      'Throwing the ball down at the ground',
       'Letting the ball bounce two or more times before hitting it',
       'Hitting it with a backhand',
       'Hitting the ball above your waist',
@@ -381,22 +381,22 @@ export const QUESTION_BANK_EN: readonly Question[] = [
     ],
     correctIndex: 0,
     explanation:
-      'In singles, go by the server’s own score: serve from the right side at zero or an even score, and from the left side at an odd score.',
+      "In singles, go by the server's own score: serve from the right side at zero or an even score, and from the left side at an odd score.",
   },
   {
     id: 'serve-08',
     type: 'true-false',
     guideAnchor: 'serve',
-    text: 'In doubles with traditional scoring, when the receiving side wins a rally, those two partners switch left and right sides.',
+    text: 'In doubles with traditional (side-out) scoring, when the receiving side wins a rally, those two partners switch left and right sides.',
     correct: false,
     explanation:
-      'Only the serving team switches sides, and only after it scores a point. The receiving side does not score when it wins a rally, so its positions for the next serve stay the same.',
+      'Only the serving team switches left and right sides, and only after it scores a point. The receiving side does not score when it wins a rally, so its positions for the next serve stay the same.',
   },
   {
     id: 'serve-09',
     type: 'multiple-choice',
     guideAnchor: 'fouls',
-    text: 'In doubles, the other side’s serve hits your partner before it bounces. What happens?',
+    text: "In doubles, the other side's serve hits your partner before it bounces. What happens?",
     options: [
       'It is a fault on your team',
       'It is a fault on the serving side',
@@ -412,10 +412,10 @@ export const QUESTION_BANK_EN: readonly Question[] = [
     id: 'line-01',
     type: 'true-false',
     guideAnchor: 'fouls',
-    text: 'With no referee, if you can’t tell whether the ball touched the line, you may call it out.',
+    text: "With no referee, if you can't tell whether the ball touched the line, you may call it out.",
     correct: false,
     explanation:
-      'You may call a ball out only if you clearly see a space between the ball and the line. If you are not sure, the ball is in.',
+      'You may call a ball out only if you clearly see a space between the ball and the line. If you are not sure, the ball is in. The one exception is a serve: if it touches the Kitchen line, it is out.',
   },
   {
     id: 'line-02',
@@ -430,7 +430,7 @@ export const QUESTION_BANK_EN: readonly Question[] = [
     ],
     correctIndex: 0,
     explanation:
-      'When partners disagree on a line call, the team’s call is in.',
+      "When partners disagree on a line call, the team's call is in.",
   },
   {
     id: 'line-03',
@@ -446,7 +446,7 @@ export const QUESTION_BANK_EN: readonly Question[] = [
     id: 'play-01',
     type: 'true-false',
     guideAnchor: 'fouls',
-    text: 'During a rally, the ball hits your fingers while they are holding the paddle. This is a fault.',
+    text: 'During a rally, a shot other than the serve hits your fingers while they are holding the paddle. This is a fault.',
     correct: false,
     explanation:
       'Except on a serve, play continues if the ball hits the palm, back, or fingers of the hand holding the paddle. It is a fault if the ball hits your wrist, your arm, or any other part of your body.',
@@ -455,7 +455,7 @@ export const QUESTION_BANK_EN: readonly Question[] = [
     id: 'play-02',
     type: 'true-false',
     guideAnchor: 'fouls',
-    text: 'During a rally, your shot goes around the outside of the net post instead of over the net and lands in the opponents’ court. This is a fault.',
+    text: "During a rally, your shot goes around the outside of the net post instead of over the net and lands in the opponents' court. This is a fault.",
     correct: false,
     explanation:
       'You may hit the ball around the outside of the net post; it does not have to go over the net. Hitting it under the net, or between the net and the post, is a fault.',
@@ -464,7 +464,7 @@ export const QUESTION_BANK_EN: readonly Question[] = [
     id: 'play-03',
     type: 'multiple-choice',
     guideAnchor: 'fouls',
-    text: 'You are standing behind the baseline. Your opponent’s shot is clearly going out, but it hits your foot before it lands. What happens?',
+    text: "You are standing behind the baseline. Your opponent's shot is clearly going out, but it hits your foot before it lands. What happens?",
     options: [
       'It is a fault on you',
       'It is a fault on your opponent',
@@ -473,21 +473,21 @@ export const QUESTION_BANK_EN: readonly Question[] = [
     ],
     correctIndex: 0,
     explanation:
-      'If the ball hits your body before it lands, it is a fault on you, whether you are standing in or out of the court. If a ball looks like it is going out, let it land.',
+      'If the ball hits your body (except your paddle hand) before it lands, it is a fault on you, whether you are standing in or out of the court. If a ball looks like it is going out, let it land.',
   },
   {
     id: 'play-04',
     type: 'multiple-choice',
     guideAnchor: 'fouls',
-    text: 'You hit a shot at the net, and your paddle touches the net before the ball lands. What happens?',
+    text: 'You volley at the net, the ball bounces twice on the other side, and only then does your paddle touch the net. What happens?',
     options: [
+      'You win the rally',
       'It is a fault on you',
-      'Play continues',
       'The rally is replayed',
-      'It is a fault only if the ball does not cross the net',
+      'Your opponents decide whether to replay it',
     ],
     correctIndex: 0,
     explanation:
-      'While the ball is still in play, it is a fault if your body, paddle, or clothing touches the net or the net posts.',
+      'The rally ended on the second bounce, so touching the net after that does not matter. It is a fault only if your body, paddle, or clothing touches the net or the net posts while the ball is still in play.',
   },
 ]
