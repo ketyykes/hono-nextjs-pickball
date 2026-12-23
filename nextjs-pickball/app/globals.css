@@ -8,6 +8,9 @@
 */
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* 手機橫放：高度不足以由上往下排列時改用這個變體。寬度下限排除直向的小手機（另有 max-[375px]: 的版面）。 */
+@custom-variant short (@media (min-width: 480px) and (max-height: 480px));
+
 /* 深色底的區塊加上這個 class，鍵盤焦點框改用白色；預設的 --ring 在深底上只有約 2.4:1。 */
 @utility focus-on-dark {
   --ring: white;
