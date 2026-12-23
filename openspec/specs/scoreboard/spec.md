@@ -192,7 +192,7 @@
 
 系統 SHALL 提供手動切換的「專注模式」：設定列右側按鈕 MUST 永遠渲染（SHALL NOT 因 `document.fullscreenEnabled === false` 而隱藏），`aria-label` 為「進入專注模式」／「退出專注模式」、`aria-pressed` 反映當前狀態。
 
-進入專注模式時：系統 MUST 於 `document.documentElement` 掛上 `sb-focus` class（SiteNavbar 據此隱藏，見 site-navbar capability）、不渲染 ScoreboardSetup 設定列、改渲染一顆 fixed 浮動退出鈕、ActionBar 收為浮動縮小版（按鈕 role 與 name 不變）、外層容器頂部 padding 歸零。SHALL NOT 以「整頁 fixed 高 z-index 覆蓋 navbar」實作 —— 重置確認 AlertDialog 與 GameOverDialog 為 portal 至 body 的 z-50，會被蓋死。
+進入專注模式時：系統 MUST 於 `document.documentElement` 掛上 `sb-focus` class（SiteNavbar 據此隱藏，見 site-navbar capability）、不渲染 ScoreboardSetup 設定列、改渲染一顆 fixed 浮動退出鈕、ActionBar 收為浮動縮小版（按鈕 role 與 name 不變）、外層容器頂部 padding 歸零。SHALL NOT 以「整頁 fixed 高 z-index 覆蓋 navbar」實作 —— 重置確認 AlertDialog 與 GameOverDialog 為 portal 至 body（層級 130，見 `site-navbar`「對話框與下拉選單疊在導覽列之上」），覆蓋層若更高會把它們蓋死。
 
 瀏覽器支援 Fullscreen API（`fullscreenEnabled === true`）時，切換專注模式 MUST 附帶呼叫 `requestFullscreen()`／`exitFullscreen()` 作 progressive enhancement；不支援時只切換版面。使用者以 Esc／系統手勢退出全螢幕（`isFullscreen` 由 true 變 false）時系統 MUST 同步退出專注模式；判定 MUST 以「前值為 true」為條件，SHALL NOT 在 `isFullscreen` 恆為 false 的裝置（如 iPhone Safari）誤退。
 
@@ -238,8 +238,6 @@
 - **WHEN** 點擊「進入專注模式」
 - **THEN** navbar 連結與「比賽形式」combobox 皆 hidden、浮動的「退出專注模式」鈕 visible；點擊退出鈕後 navbar 與設定列恢復 visible
 - **驗收**：`nextjs-pickball/tests/e2e/specs/scoreboard.spec.ts`，test 名稱「專注模式：進入後隱藏 navbar 與設定列、退出後恢復」
-
----
 
 ### Requirement: 視覺回饋 Toast
 
@@ -1644,3 +1642,33 @@ UNDO 同樣 MUST 保留 `targetScore` 與 `matchId`：`UNDO` 以「重建初始 
 - **WHEN** 渲染我方面板
 - **THEN** 發球指示依序為「Server #1 · 右場」與「Server #2 · 左場」
 - **驗收**：`nextjs-pickball/components/scoreboard/TeamPanel.test.tsx`，it 名稱「換發後的第一發球員顯示右場」與「第二發球員接手後顯示另一側」
+
+### Requirement: 專注模式的轉向提示與退出鈕不重疊
+
+直向的「建議橫向使用」提示橫幅在專注模式 SHALL 照常顯示，其關閉鈕 SHALL NOT 與浮動退出鈕重疊，兩顆按鈕 MUST 各自點得到。一般模式的橫幅版面不變。
+
+SHALL NOT 以隱藏橫幅來避開重疊：橫幅消失會讓上方的贏球鈕上移，在窄螢幕與錄影懸浮框的預設位置相交（見 `scoreboard-recording`「窄螢幕開啟錄影後比分開關與畫質同列且不遮住贏球鈕」）。
+
+#### Scenario: 直向專注模式的提示橫幅讓出退出鈕的位置
+
+- **GIVEN** 直向且尚未關閉提示橫幅
+- **WHEN** 進入專注模式，再退出
+- **THEN** 專注模式中橫幅仍存在，右側內距為 `pr-14`（56px，大於退出鈕佔用的 44px）；退出後橫幅沒有 `pr-14`
+- **驗收**：`nextjs-pickball/components/scoreboard/Scoreboard.focus-mode.test.tsx`，it 名稱「直向專注模式的提示橫幅右側讓出退出鈕的位置」
+
+#### Scenario: 直向專注模式可以關閉轉向提示
+
+- **GIVEN** 瀏覽器不支援全螢幕（`document.fullscreenEnabled === false`，同 iPhone Safari），專注模式只切換版面；viewport 分別為 375×667 與 320×568，尚未關閉提示橫幅
+- **WHEN** 進入專注模式後點「關閉提示」，再點「退出專注模式」
+- **THEN** 點擊前兩顆按鈕的 bounding box 不相交；點「關閉提示」後橫幅消失，且仍在專注模式；點「退出專注模式」後回到一般模式
+- **驗收**：`nextjs-pickball/tests/e2e/specs/scoreboard.spec.ts`，test 名稱「直向專注模式可以關閉轉向提示」（E2E 驗收，合併前 gate）
+
+### Requirement: 重置確認關閉後焦點回到重置按鈕
+
+計分板「重置比賽」的確認框關閉後，不論取消、按 Esc 或確認重置，鍵盤焦點 MUST 回到「重置比賽」按鈕，SHALL NOT 落到 `body`。一般與專注模式皆同。重置的行為與文案不變。
+
+#### Scenario: 取消或確認重置後的焦點
+
+- **WHEN** 按「重置比賽」後取消；再按一次後確認重置
+- **THEN** 兩次關閉後焦點都在「重置比賽」按鈕；`onReset` 只在確認時被呼叫一次
+- **驗收**：`nextjs-pickball/components/scoreboard/ActionBar.focus.test.tsx`，it 名稱「取消或確認重置後焦點回到重置按鈕」
