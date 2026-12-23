@@ -10,6 +10,16 @@
 //   0.72–0.86 「✕ 犯規」印章砸下定格
 // easeOut 讓 0.52 前的飛行在前 0.35s 內快速完成，其後近 1s 皆為慢動作揭示。
 
+/** 廚房地板色帶與其上文字的顏色；警戒紅另乘 kitchenFlashOpacity，疊上後文字仍須有 4.5:1（text-contrast.test.ts） */
+export const KITCHEN_BAND = {
+	base: "#fb923c",
+	baseOpacity: 0.3,
+	alert: "#ef4444",
+	alertOpacity: 0.85,
+	label: "#ffffff",
+	notBounced: "#d9f99d",
+} as const;
+
 export interface BallPose {
 	x: number;
 	y: number;

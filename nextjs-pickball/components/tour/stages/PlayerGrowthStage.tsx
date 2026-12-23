@@ -119,7 +119,7 @@ export function PlayerGrowthStage() {
 						{playerGrowth.map((d) => (
 							<div key={d.year} className="text-center">
 								<div>{d.year}</div>
-								<div className="text-xs text-white/40">
+								<div className="text-xs text-white/60">
 									{(d.players / 1000).toFixed(0)}k
 								</div>
 							</div>

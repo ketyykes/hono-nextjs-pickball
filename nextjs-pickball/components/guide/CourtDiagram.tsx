@@ -1,17 +1,18 @@
 import { useTranslations } from "next-intl";
 
 // 對應原型 .court-diagram：球場俯視 SVG，emerald 底色 + 廚房 lime 半透明區。
+// 場地底色夠深，白字疊在廚房區上仍有 4.5:1；字級以 375px 寬的手機仍有 11px 為準。
 export function CourtDiagram() {
 	const t = useTranslations("guide");
 
 	return (
 		<div
 			data-print="guide-figure"
-			className="relative my-10 overflow-hidden rounded-2xl bg-emerald-700 px-10 py-10"
+			className="relative my-10 overflow-hidden rounded-2xl bg-emerald-900 px-4 py-10 sm:px-10"
 		>
 			<div className="mx-auto max-w-[500px]">
 				<svg
-					viewBox="0 0 400 680"
+					viewBox="-6 -12 412 704"
 					xmlns="http://www.w3.org/2000/svg"
 					className="h-auto w-full"
 					role="img"
@@ -24,7 +25,7 @@ export function CourtDiagram() {
 						width="340"
 						height="640"
 						rx="4"
-						fill="#3A9B8A"
+						fill="#17635a"
 						stroke="white"
 						strokeWidth="3"
 					/>
@@ -38,9 +39,6 @@ export function CourtDiagram() {
 						strokeWidth="4"
 						strokeDasharray="8 4"
 					/>
-					<text x="380" y="344" fill="rgba(255,255,255,0.7)" fontSize="11">
-						{t("court.diagramNet")}
-					</text>
 					{/* 廚房 */}
 					<rect
 						x="30"
@@ -60,11 +58,15 @@ export function CourtDiagram() {
 						stroke="white"
 						strokeWidth="2"
 					/>
+					{/* 畫在廚房色塊之後，否則會被蓋上一層綠色 */}
+					<text x="42" y="330" fill="white" fontSize="17">
+						{t("court.diagramNet")}
+					</text>
 					<text
 						x="200"
-						y="295"
-						fill="rgba(255,255,255,0.85)"
-						fontSize="14"
+						y="287"
+						fill="white"
+						fontSize="20"
 						textAnchor="middle"
 						fontWeight="700"
 					>
@@ -72,18 +74,18 @@ export function CourtDiagram() {
 					</text>
 					<text
 						x="200"
-						y="315"
-						fill="rgba(255,255,255,0.55)"
-						fontSize="10"
+						y="318"
+						fill="white"
+						fontSize="17"
 						textAnchor="middle"
 					>
 						7 ft / 2.13m
 					</text>
 					<text
 						x="200"
-						y="395"
-						fill="rgba(255,255,255,0.85)"
-						fontSize="14"
+						y="387"
+						fill="white"
+						fontSize="20"
 						textAnchor="middle"
 						fontWeight="700"
 					>
@@ -91,9 +93,9 @@ export function CourtDiagram() {
 					</text>
 					<text
 						x="200"
-						y="415"
-						fill="rgba(255,255,255,0.55)"
-						fontSize="10"
+						y="418"
+						fill="white"
+						fontSize="17"
 						textAnchor="middle"
 					>
 						7 ft / 2.13m
@@ -105,8 +107,8 @@ export function CourtDiagram() {
 					<text
 						x="285"
 						y="140"
-						fill="rgba(255,255,255,0.65)"
-						fontSize="11"
+						fill="white"
+						fontSize="17"
 						textAnchor="middle"
 					>
 						{t("court.diagramLeftServiceCourt")}
@@ -114,8 +116,8 @@ export function CourtDiagram() {
 					<text
 						x="115"
 						y="140"
-						fill="rgba(255,255,255,0.65)"
-						fontSize="11"
+						fill="white"
+						fontSize="17"
 						textAnchor="middle"
 					>
 						{t("court.diagramRightServiceCourt")}
@@ -123,8 +125,8 @@ export function CourtDiagram() {
 					<text
 						x="285"
 						y="555"
-						fill="rgba(255,255,255,0.65)"
-						fontSize="11"
+						fill="white"
+						fontSize="17"
 						textAnchor="middle"
 					>
 						{t("court.diagramRightServiceCourt")}
@@ -132,8 +134,8 @@ export function CourtDiagram() {
 					<text
 						x="115"
 						y="555"
-						fill="rgba(255,255,255,0.65)"
-						fontSize="11"
+						fill="white"
+						fontSize="17"
 						textAnchor="middle"
 					>
 						{t("court.diagramLeftServiceCourt")}
@@ -142,8 +144,8 @@ export function CourtDiagram() {
 					<text
 						x="200"
 						y="12"
-						fill="rgba(255,255,255,0.55)"
-						fontSize="10"
+						fill="white"
+						fontSize="17"
 						textAnchor="middle"
 					>
 						20 ft (6.10m)
@@ -151,8 +153,8 @@ export function CourtDiagram() {
 					<text
 						x="18"
 						y="340"
-						fill="rgba(255,255,255,0.55)"
-						fontSize="10"
+						fill="white"
+						fontSize="17"
 						textAnchor="middle"
 						transform="rotate(-90,18,340)"
 					>
@@ -160,16 +162,16 @@ export function CourtDiagram() {
 					</text>
 					<text
 						x="200"
-						y="675"
-						fill="rgba(255,255,255,0.55)"
-						fontSize="10"
+						y="680"
+						fill="white"
+						fontSize="17"
 						textAnchor="middle"
 					>
 						{t("court.diagramBaseline")}
 					</text>
 				</svg>
 			</div>
-			<div className="mt-4 text-center text-xs text-white/70">
+			<div className="mt-4 text-center text-xs text-white">
 				{t("court.diagramCaption")}
 			</div>
 		</div>
