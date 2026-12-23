@@ -10,6 +10,7 @@ import { useSession } from "@/hooks/useSession";
 import { EmptyHistory } from "./EmptyHistory";
 import { HistoryRangeFilter } from "./HistoryRangeFilter";
 import { HistoryRecordCard } from "./HistoryRecordCard";
+import { SessionRecapDialog } from "./SessionRecapDialog";
 
 // 雲端模式的歷史頁內容：與本機的 HistoryView 分開，
 // 使訪客路徑的元件一行不動。區間篩選由後端依前端算好的界線完成，
@@ -46,11 +47,14 @@ export function RemoteHistoryView() {
 		content = <EmptyHistory range={selectedRange} />;
 	} else {
 		content = (
-			<div className="flex flex-col gap-3">
-				{items.map((item) => (
-					<HistoryRecordCard key={item.data.matchId} entry={item.data} />
-				))}
-			</div>
+			<>
+				{selectedRange === "today" && <SessionRecapDialog entries={items.map((item) => item.data)} />}
+				<div className="flex flex-col gap-3">
+					{items.map((item) => (
+						<HistoryRecordCard key={item.data.matchId} entry={item.data} />
+					))}
+				</div>
+			</>
 		);
 	}
 
