@@ -10,26 +10,26 @@
 ## 2. 純邏輯
 Depends on: §1
 
-- [ ] 2.1 RED（真紅燈）：新增 `lib/tournament/draw.test.ts`（3 個 it）、`draw-storage.test.ts`（1 個 it）。**預期兩檔載入失敗**
-- [ ] 2.2 GREEN：新增 `draw.ts`、`draw-storage.ts`。驗收：4 passed
+- [x] 2.1 RED（真紅燈）：新增 `lib/tournament/draw.test.ts`（3 個 it）、`draw-storage.test.ts`（1 個 it）。**預期兩檔載入失敗**（結果：兩檔載入失敗，符合預期）
+- [x] 2.2 GREEN：新增 `draw.ts`、`draw-storage.ts`。驗收：4 passed（結果：4 passed）
 
 ## 3. 元件與頁面
 Depends on: §2
 
-- [ ] 3.1 RED（真紅燈）：新增 `components/tournament/TeamDraw.test.tsx`（3 個 it）、`app/[locale]/tournament/draw/page.test.tsx`（1 個 it）。**預期兩檔載入失敗**
-- [ ] 3.2 GREEN：新增元件、頁面、文案與入口，登記 namespace、`PUBLIC_PATHS`、`PageNamespace`，更新三個清單測試。驗收：4 passed；`app`、`components`、`lib/tournament`、`messages`、`i18n` 全綠；`tsc` 0；ESLint 0
-- [ ] 3.3 REFACTOR：沒有壞味道就註記 skipped
+- [x] 3.1 RED（真紅燈）：新增 `components/tournament/TeamDraw.test.tsx`（3 個 it）、`app/[locale]/tournament/draw/page.test.tsx`（1 個 it）。**預期兩檔載入失敗**（結果：兩檔載入失敗，符合預期）
+- [x] 3.2 GREEN：新增元件、頁面、文案與入口，登記 namespace、`PUBLIC_PATHS`、`PageNamespace`，更新三個清單測試。驗收：4 passed；`app`、`components`、`lib/tournament`、`messages`、`i18n` 全綠；`tsc` 0；ESLint 0（結果：相關 299 passed；tsc、ESLint 0）
+- [x] 3.3 REFACTOR：沒有壞味道就註記 skipped（結果：skipped：沒有壞味道）
 
 ## 4. E2E 與文件
 Depends on: §3
 
 - [ ] 4.1 E2E：新增 `tests/e2e/i18n/tournament-draw.spec.ts`（1 個 test），`no-cjk.spec.ts` 加一個路由。驗收：以 `one.sh` 單獨執行通過，賽程表的列印 E2E 仍通過
-- [ ] 4.2 文件：前端 `CLAUDE.md` 的路由清單加一條
+- [x] 4.2 文件：前端 `CLAUDE.md` 的路由清單加一條（結果：已加）
 
 ## 5. 審查（coordinator）
 Depends on: §4
 
-- [ ] 5.1 文案：兩個翻譯檔與 design 的表逐字比對
+- [x] 5.1 文案：兩個翻譯檔與 design 的表逐字比對（結果：22 個 key 相符）
 - [ ] 5.2 Final Code Review：critical、warning、suggestion 全部處理，或在 design 記錄不處理的理由
 
 ## 6. 驗收、合併與封存（coordinator）
