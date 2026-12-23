@@ -20,7 +20,7 @@
 ## 2. 對話框的高度、層級與關閉鈕（A 組）
 Depends on: §1
 
-- [ ] 2.1 RED：新增 `components/ui/dialog.layout.test.tsx`，4 個 it：「對話框與確認框都有視窗高度上限並可在框內捲動」「對話框、確認框與下拉選單的層級高於導覽列與換發提示」「對話框關閉鈕的點擊範圍至少 44px」（真紅燈）「自訂高度上限的對話框維持自己的設定」（regression guard）。**預期 3 failed／1 passed**，原因依序為缺高度與捲動 class、取不到 `z-[n]`、缺偽元素 class
+- [x] 2.1 RED：新增 `components/ui/dialog.layout.test.tsx`，4 個 it：「對話框與確認框都有視窗高度上限並可在框內捲動」「對話框、確認框與下拉選單的層級高於導覽列與換發提示」「對話框關閉鈕的點擊範圍至少 44px」（真紅燈）「自訂高度上限的對話框維持自己的設定」（regression guard）。**預期 3 failed／1 passed**，原因依序為缺高度與捲動 class、取不到 `z-[n]`、缺偽元素 class（結果：3 failed／1 passed；依序為 class 清單沒有 max-h-[calc(100dvh-2rem)]、五個 z-[n] 皆為 null、關閉鈕缺 after:absolute 與 after:-inset-3.5）
 - [ ] 2.2 GREEN：依 design D1、D2、D3 修改 `components/ui/{dialog,alert-dialog,select}.tsx`；`dialog.tsx` 檔頭註解補一句「層級、高度上限與關閉鈕點擊範圍也是自訂的，由 dialog.layout.test.tsx 守住」。驗收：4 passed；`components/ui`、`components/matchmaker`、`components/scoreboard` 全綠且既有測試不改；tsc exit 0；ESLint 0 errors
 - [ ] 2.3 REFACTOR：確認五處 `z-[130]` 同值，沒有殘留 `z-50`
 
