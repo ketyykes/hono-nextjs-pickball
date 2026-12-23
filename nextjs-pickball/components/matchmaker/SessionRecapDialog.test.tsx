@@ -98,7 +98,8 @@ describe("SessionRecapDialog", () => {
 
 		openDialog();
 
-		expect(screen.getByRole("status").textContent).toBe(recapMessages.drawing);
+		const status = screen.getByRole("status");
+		expect(status.textContent).toBe(recapMessages.drawing);
 		expect(saveButton().disabled).toBe(true);
 		expect(vi.mocked(renderRecapPng).mock.calls[0][2]).toBe(false);
 		const describedBy = hideNamesCheckbox().getAttribute("aria-describedby") ?? "";
@@ -109,7 +110,9 @@ describe("SessionRecapDialog", () => {
 		const preview = screen.getByRole("img");
 		expect(preview.getAttribute("src")).toBe("blob:recap-1");
 		expect(preview.getAttribute("alt")).toBe("戰報圖片預覽：1 場、2 人、總得分 18");
-		expect(screen.queryByRole("status")).toBeNull();
+		// 狀態列常駐，內容改變時報讀器才會讀出「可以分享了」
+		expect(status.isConnected).toBe(true);
+		expect(status.textContent).toBe(recapMessages.ready);
 		expect(saveButton().disabled).toBe(false);
 	});
 
@@ -137,6 +140,27 @@ describe("SessionRecapDialog", () => {
 		expect(saveButton().disabled).toBe(false);
 	});
 
+	it("重新產圖期間保留圖片高度，隱藏姓名的文字也有 44px 觸控高度", async () => {
+		vi.mocked(renderRecapPng)
+			.mockResolvedValueOnce(pngBlob("named"))
+			.mockReturnValueOnce(new Promise(() => {}));
+		openDialog();
+		const frame = screen.getByTestId("recap-preview");
+		// 只有一場的圖片為 1080 × 1080，見 recap-scene.test.ts
+		expect(frame.style.aspectRatio).toBe("1080 / 1080");
+		expect((await screen.findByRole("img")).parentElement).toBe(frame);
+
+		fireEvent.click(hideNamesCheckbox());
+
+		expect(screen.queryByRole("img")).toBeNull();
+		expect(frame.isConnected).toBe(true);
+		expect(frame.style.aspectRatio).toBe("1080 / 1080");
+		// 捲動容器是 flex，不禁止收縮的話空框會被壓扁
+		expect([...frame.classList]).toContain("shrink-0");
+		// 觸控高度加在可點的標籤上，加在外層容器時點了沒有反應
+		expect([...screen.getByText(recapMessages.hideNames).classList]).toContain("max-md:min-h-11");
+	});
+
 	it("較晚完成的舊圖不會取代隱藏姓名的圖", async () => {
 		const named = createDeferred<Blob>();
 		const hidden = createDeferred<Blob>();
@@ -161,6 +185,7 @@ describe("SessionRecapDialog", () => {
 		openDialog();
 
 		expect((await screen.findByRole("alert")).textContent).toBe(recapMessages.failed);
+		expect(screen.getByRole("status").textContent).toBe("");
 		expect(screen.queryByRole("img")).toBeNull();
 		expect(saveButton().disabled).toBe(true);
 	});

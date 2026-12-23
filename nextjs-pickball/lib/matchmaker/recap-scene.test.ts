@@ -181,6 +181,31 @@ describe("buildRecapScene", () => {
 		expect(comparedPairs).toBe(11);
 	});
 
+	it("較短姓名用不到的寬度讓給另一人", () => {
+		// 假量測下，姓名列扣掉數字與分隔符號後放得下 13 個字，平分時每人 6 個字
+		const partnersText = (...names: readonly [string, string]): string => {
+			const pair = names.map((name): RecapPlayer => ({ id: name, name }));
+			const words = wordsOf(
+				build({
+					latestPlayedAt: playedAtOf(1),
+					matchCount: 3,
+					playerCount: 4,
+					pointCount: 60,
+					closestMatch: null,
+					longestWinStreak: null,
+					mostPlayed: null,
+					topPartners: { count: 3, holders: [pair] },
+				}),
+			);
+			return words[words.indexOf(text.topPartners) + 1];
+		};
+
+		expect(partnersText("Al", "Christopher")).toBe("Al+Christopher");
+		expect(partnersText("Christopher", "Al")).toBe("Christopher+Al");
+		expect(partnersText("Al", "Christopherson")).toBe("Al+Christophe…");
+		expect(partnersText("Alexandria", "Christopher")).toBe("Alexa…+Chris…");
+	});
+
 	it("並列超過兩人時只寫並列數量", () => {
 		const [amy, ben, cara, dan] = ["Amy", "Ben", "Cara", "Dan"].map((name): RecapPlayer => ({ id: name, name }));
 		const base: SessionRecap = {
