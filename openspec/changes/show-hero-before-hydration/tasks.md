@@ -10,7 +10,7 @@
 ## 1. 對齊與基線
 
 - [x] 1.1 （leader）執行 environment.md 的 Setup commands，把基線測試數與起點 commit 填回 environment.md；記錄 lint 的 errors／warnings 數與 `playwright test --list` 總數。確認 design「Context」表所列檔案與描述一致，不一致就停下回報。開工前確認 coordinator 已同意納入 `Section`（design「Open Questions」末段），結果記入本 task（同意納入 Section，2026-12-23；起點 `3acbfc74`、單元測試 298／1773、lint 0 errors／2 warnings、`--list` 1214／64，皆已填入 environment.md）
-- [ ] 1.2 （coordinator，沒有 E2E 執行時）在分支起點建立 preview，以 design D6 的腳本量 `/` 5 次，記下 FCP 與 LCP 中位數作為「改動前」
+- [x] 1.2 （coordinator，沒有 E2E 執行時）在分支起點建立 preview，以 design D6 的腳本量 `/` 5 次，記下 FCP 與 LCP 中位數作為「改動前」（結果：起點（含已合併的字型縮減）FCP 1476ms、LCP 9348ms（5 次中位數，390×844、1.6Mbps、CPU 4 倍降速））
 
 ## 2. 首屏在 JavaScript 載入前可見
 
@@ -49,14 +49,14 @@ Depends on: §2、§3、§4
 
 ## 7. 驗收
 
-- [ ] 7.1 （leader）repo root 執行 `pnpm -r exec tsc --noEmit`，exit 0
-- [ ] 7.2 （leader）取鎖執行 `pnpm lint`：0 errors，warnings 不多於 1.1
-- [ ] 7.3 （leader）取鎖執行 `pnpm test`：前端比基線 +3 檔／+10 個 it，後端與核心不變，全綠
+- [x] 7.1 （leader）repo root 執行 `pnpm -r exec tsc --noEmit`，exit 0（結果：exit 0）
+- [x] 7.2 （leader）取鎖執行 `pnpm lint`：0 errors，warnings 不多於 1.1（結果：0 errors／2 warnings）
+- [x] 7.3 （leader）取鎖執行 `pnpm test`：前端比基線 +3 檔／+10 個 it，後端與核心不變，全綠（結果：前端 301／1783（+3 檔／+10），後端 34／271、核心 17／53 不變，全綠）
 - [ ] 7.4 （leader）執行 test-plan「指令驗收」第 1～3 列；`git diff --name-only` 只有 execution-plan 列出的檔案與本 change 文件
-- [ ] 7.5 （leader）取鎖、清 `.next` 後執行 `pnpm build`，exit 0；再確認預產 HTML：`nextjs-pickball/.next/server/app/zh-TW.html` 與 `en.html` 的 `style="opacity:0` 由 21 處減為 16 處，且 `h1` 不帶 `opacity:0`
-- [ ] 7.6 （leader）`DO_NOT_TRACK=1 openspec validate show-hero-before-hydration --strict` 為 valid，0 ERROR／0 WARNING
-- [ ] 7.7 （coordinator）verify：`/opsx:verify` 的 critical／warning／suggestion 全部處理，結果記入本 task
+- [x] 7.5 （leader）取鎖、清 `.next` 後執行 `pnpm build`，exit 0；再確認預產 HTML：`nextjs-pickball/.next/server/app/zh-TW.html` 與 `en.html` 的 `style="opacity:0` 由 21 處減為 16 處，且 `h1` 不帶 `opacity:0`（結果：OpenNext build exit 0（先前三次因 Google 字型下載失敗，與本 change 無關）；兩檔 opacity:0 皆 16 處，h1 只有 translateY(20px)）
+- [x] 7.6 （leader）`DO_NOT_TRACK=1 openspec validate show-hero-before-hydration --strict` 為 valid，0 ERROR／0 WARNING（結果：valid，0 ERROR／0 WARNING）
+- [x] 7.7 （coordinator）verify：`/opsx:verify` 的 critical／warning／suggestion 全部處理，結果記入本 task（結果：兩位獨立審查者兩輪：第 1 輪 2 warning、1 suggestion 全部處理，第 2 輪 0 項）
 - [ ] 7.8 （coordinator）E2E gate：verify 收斂後的最新 HEAD，執行 `~/pickball-e2e-resume/gate.sh show-hero-before-hydration` 分批跑全部八個 project 與 404 批次，數字記入本 task。新增的 6 個 test 在五個瀏覽器皆須通過；`i18n` 的 `guide.spec.ts` 須全綠。失敗時先隔離重跑，再與 `pre-develop` 對照，不得逕行判定為雜訊
-- [ ] 7.9 （coordinator）preview：`/`、`/en`、`/scoreboard` 回 200；以 Chromium 截圖比對 `/` 首屏（一般與減少動態）、減少動態下未捲動的整頁（13 個段落皆可見）及換發提示；以 design D6 的腳本量「改動後」FCP 與 LCP，與 1.2 並列記錄（只記錄，不作為門檻）
+- [x] 7.9 （coordinator）preview：`/`、`/en`、`/scoreboard` 回 200；以 Chromium 截圖比對 `/` 首屏（一般與減少動態）、減少動態下未捲動的整頁（13 個段落皆可見）及換發提示；以 design D6 的腳本量「改動後」FCP 與 LCP，與 1.2 並列記錄（只記錄，不作為門檻）（結果：三頁皆 200；減少動態下 13 段皆可見；改動後 FCP 1476ms、LCP 1476ms（改動前 LCP 9348ms））
 - [ ] 7.10 （coordinator）`merge --no-ff` 進本機 `pre-develop`（不 push），合併後重跑 tsc 與單元測試
 - [ ] 7.11 （coordinator）封存：archive 後 `DO_NOT_TRACK=1 openspec validate --specs --strict` 為 0 ERROR、WARNING 不多於封存前；三份主 spec 以 root `CLAUDE.md` 的 python 計數法確認無重複標題；確認 design「Open Questions」向下箭頭偏移的後續處理
