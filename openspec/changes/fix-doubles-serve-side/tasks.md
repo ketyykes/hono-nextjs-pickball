@@ -41,7 +41,7 @@ Depends on: §2
 ## 5. 指南勘誤與球場圖（B 組）
 Depends on: §4
 
-- [ ] 5.1 RED（真紅燈）：`messages/guide-rules.test.ts` 新增 it「fouls.p1 發球與回發球落地後，從第四拍起才可以截擊」。**預期 1 failed、11 passed**，原因為中文仍是「從第三拍開始」
+- [x] 5.1 RED（真紅燈）：`messages/guide-rules.test.ts` 新增 it「fouls.p1 發球與回發球落地後，從第四拍起才可以截擊」。**預期 1 failed、11 passed**，原因為中文仍是「從第三拍開始」（結果：1 failed、11 passed；中文缺「接球方回發球、發球方打第三拍」，現文為「從第三拍開始」；英文片段加入前即成立）
 - [ ] 5.2 GREEN：依 design D5 修改 `messages/zh-TW.json`。先執行 `app/[locale]/page.zh-text.test.tsx`，預期 1 failed；核對差異只有 D5 的句子後，以 `-u` 更新該單一檔案，與文案同一個 commit。驗收：5.1 為 12 passed；快照 diff 恰為兩行，`emphasis` 與 `ariaLabels` 不變；`messages`、`i18n` 目錄全綠；共同驗收
 - [ ] 5.3 RED（真紅燈）：新增 `components/guide/CourtDiagram.test.tsx`，2 個 it：「下半場的右發球區在中線右側、左發球區在左側」「上半場面向球網時左右相反，同名發球區互為對角」。**預期 2 failed**，原因為標籤在另一側
 - [ ] 5.4 GREEN：依 design D4 修改 `components/guide/CourtDiagram.tsx` 的四個 `x` 與一行註解。驗收：2 passed；`components/guide` 目錄與 `app/[locale]/page` 開頭的測試不改即綠（快照不得再變）；共同驗收

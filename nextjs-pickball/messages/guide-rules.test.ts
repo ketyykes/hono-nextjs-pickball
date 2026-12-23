@@ -170,6 +170,18 @@ describe("指南規則勘誤", () => {
 		mustExclude("en", "serve.tip", ["bounce once", "swing requirements"]);
 	});
 
+	it("fouls.p1 發球與回發球落地後，從第四拍起才可以截擊", () => {
+		mustInclude("zh-TW", "fouls.p1", [
+			"接球方回發球、發球方打第三拍",
+			"從第四拍開始才可以選擇截擊",
+		]);
+		mustExclude("zh-TW", "fouls.p1", ["從第三拍開始"]);
+		// 英文本來就正確，這裡只守門不讓它被改壞
+		mustInclude("en", "fouls.p1", [
+			"the first two shots of every rally (the serve and the return) must bounce before they are hit",
+		]);
+	});
+
 	it("fouls.p2 發球方犯規時由發球員失去發球權", () => {
 		mustInclude("zh-TW", "fouls.p2", [
 			"發球方犯規時，發球員失去發球權",
