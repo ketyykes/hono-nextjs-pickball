@@ -549,7 +549,7 @@ export default async function SignupPostPage({ params }: SignupPostPageProps) {
 | `app/sitemap.test.ts` | 期望網址加兩筆，總數 40 改為 42 |
 | `app/[locale]/layout.metadata.test.ts` | `PAGE_GENERATORS` 加 `signupPost` 一筆 |
 | `tests/e2e/i18n/no-cjk.spec.ts` | `ROUTES` 加 `/en/signup-post` |
-| `tests/e2e/specs/appearance.spec.ts` | 外框顏色等過場播完再量（前一輪 E2E 在 mobile-safari 讀到過場中的顏色而偶發失敗；門檻不變，與本功能無關，一併修正） |
+| `tests/e2e/specs/appearance.spec.ts` | 移動焦點前不再按 Tab，並等過場播完再量外框顏色。WebKit 按 Tab 會略過連結、停在 `add-serve-rotation-demo` 新增的按鈕並把頁面捲離首屏，導覽列變成白底、外框正確換成深色，測試卻仍以深色底比對而失敗；產品與門檻不變，與本功能無關，一併修正 |
 
 其他既有測試轉紅時停下回報。
 
