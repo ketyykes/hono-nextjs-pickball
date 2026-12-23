@@ -29,7 +29,7 @@ test("8 隊循環賽與 16 隊單淘汰各印成一頁", async ({ page }) => {
 	for (const { path, text, rotation } of LOCALES) {
 		for (const [section, title, marks] of [
 			["#round-robin", text.roundRobin, ["tournament-standings", "tournament-score"]],
-			["#knockout", text.knockout, ["rotation-names"]],
+			["#knockout", text.knockout, ["rotation-names", "tournament-score"]],
 		] as const) {
 			await page.goto(path);
 			const table = page.locator(`${section} details`).last();
@@ -55,6 +55,20 @@ test("8 隊循環賽與 16 隊單淘汰各印成一頁", async ({ page }) => {
 			for (const format of ["A4", "Letter"]) {
 				expect(pageCount(await page.pdf({ format, margin: MARGIN })), `${path} ${title} ${format}`).toBe(1);
 			}
+		}
+	}
+});
+
+test("兩種賽制各展開一張時分成兩頁", async ({ page }) => {
+	for (const { path } of LOCALES) {
+		await page.goto(path);
+		for (const section of ["#round-robin", "#knockout"]) {
+			const table = page.locator(`${section} details`).last();
+			await table.locator("summary").click();
+			await expect(table.locator("[data-round]").last()).toBeVisible();
+		}
+		for (const format of ["A4", "Letter"]) {
+			expect(pageCount(await page.pdf({ format, margin: MARGIN })), `${path} ${format}`).toBe(2);
 		}
 	}
 });

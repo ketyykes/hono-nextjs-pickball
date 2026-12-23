@@ -61,6 +61,9 @@ describe("比賽賽程表頁", () => {
 				text.roundRobin,
 				text.knockout,
 			]);
+			for (const sentence of [text.intro, text.roundRobinIntro, text.knockoutIntro]) {
+				expect(screen.getByText(sentence), locale).not.toBeNull();
+			}
 			const jumpLinks = within(screen.getByRole("navigation", { name: text.jumpLabel })).getAllByRole("link");
 			expect(jumpLinks.map((link) => link.getAttribute("href")), locale).toEqual(["#round-robin", "#knockout"]);
 			for (const link of jumpLinks) {
@@ -98,7 +101,15 @@ describe("比賽賽程表頁", () => {
 			["決賽", "第 4 場", "第 2 場勝者", "第 3 場勝者"],
 		]);
 		expect(roundsOf(container, "knockout", 12).map(([title]) => title)).toEqual(["十六強賽", "八強賽", "四強賽", "決賽"]);
-		// 手寫欄位：名次表與隊名格線每隊一格，比分空格每場一個
+		// 首輪輪空的隊伍寫在表的上方；沒有輪空時不寫
+		const byes = Array.from(container.querySelectorAll("#knockout details"), (table) =>
+			table.querySelector("[data-byes]")?.textContent,
+		);
+		expect([byes[1], byes[8], byes[11]]).toEqual(["第一輪輪空：1、2、3", "第一輪輪空：1、2、3、4", "第一輪輪空：1"]);
+		expect([byes[0], byes[4], byes[12]]).toEqual([undefined, undefined, undefined]);
+		// 每一輪的清單以輪次為名稱，讀屏才分得出輪次
+		expect(within(container.querySelectorAll<HTMLElement>("#knockout details")[1]).getAllByRole("list", { hidden: true, name: "四強賽" })).toHaveLength(1);
+		// 手寫欄位：名次表與隊名格線每隊一格；比分空格在循環賽每場一個，在單淘汰每一方一個
 		const [roundRobinTable, knockoutTable] = [
 			container.querySelectorAll("#round-robin details")[2],
 			container.querySelectorAll("#knockout details")[1],
@@ -106,6 +117,7 @@ describe("比賽賽程表頁", () => {
 		expect(roundRobinTable.querySelectorAll('[data-print="tournament-standings"] tbody tr')).toHaveLength(5);
 		expect(roundRobinTable.querySelectorAll('[data-print="tournament-score"]')).toHaveLength(10);
 		expect(knockoutTable.querySelectorAll('[data-print="rotation-names"] > li')).toHaveLength(5);
+		expect(knockoutTable.querySelectorAll('[data-print="tournament-score"]')).toHaveLength(8);
 	});
 
 	it("英文賽程表不含中日韓字元", async () => {
