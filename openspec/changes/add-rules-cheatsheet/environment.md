@@ -21,7 +21,7 @@ pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball -r exec tsc --noEmit
 - **Baseline tests**: 前端單元測試 384 檔／2100 it（推算，全套執行於 accept）、後端 34／271、核心套件 17／53；lint 0 errors／2 warnings；E2E `--list` 1400 個／86 檔
 - **Initial commit hash**: `6a311421`
 - **Worktree path** (absolute): `/Users/m2_24gb/Desktop/project/nextjs-pickball`（主 repo，非 linked worktree）
-- **完成後預期**（相對 1.1）：前端單元測試 ＋5 檔／＋9 it；`--list` ＋1 檔／＋3
+- **完成後預期**（相對 1.1）：前端單元測試 ＋5 檔／＋10 it；`--list` ＋1 檔／＋3
 
 ## Teardown
 

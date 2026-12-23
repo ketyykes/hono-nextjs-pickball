@@ -10,7 +10,7 @@
 
 - 新增公開頁 `/cheatsheet`（中英各一）：球場、發球、計分與報分、雙彈跳規則、廚房、常見犯規、擊球術語七個區塊，手機單欄、桌機兩欄。
 - 每個區塊附「完整說明」連結，回到首頁指南的對應段落。
-- 「列印」按鈕；印出來是一張紙（A4 與 Letter），頁尾有本頁網址與 QR code，貼在場邊時掃描就能打開。
+- 「列印」按鈕；印出來是一張紙（A4 與 Letter），標題旁有本頁網址與 QR code，貼在場邊時掃描就能打開。
 - 首頁指南第一段之前加一個入口連結。
 
 內容全部濃縮自站內已查核的指南，不新增規則說法。沒有 **BREAKING** 變更，不新增相依。
@@ -33,7 +33,7 @@
 以下路徑皆在 `nextjs-pickball/` 下。
 
 - **新增**：`app/[locale]/cheatsheet/page.tsx`、`components/cheatsheet/{PrintButton,PageQrCode}.tsx`
-- **修改**：`app/[locale]/page.tsx`（入口）、`app/globals.css`（列印）、`i18n/{seo,page-metadata}.ts`、`messages/{zh-TW,en}.json`（`cheatsheet` 41 個 key）、`CLAUDE.md`
-- **測試**：新增 5 個單元測試檔（9 個 it）、1 個 E2E 檔；修改 4 個既有測試檔與首頁中文快照（逐項列在 design）
+- **修改**：`app/[locale]/page.tsx`（入口）、`app/globals.css`（列印）、`i18n/{seo,page-metadata}.ts`、`messages/{zh-TW,en}.json`（`cheatsheet` 42 個 key）、`CLAUDE.md`
+- **測試**：新增 5 個單元測試檔（10 個 it）、1 個 E2E 檔；修改 4 個既有測試檔與首頁中文快照（逐項列在 design）
 - **不動**：後端、核心套件、資料庫、`i18n/client-namespaces.ts`（文案由伺服器元件渲染）、`package.json`、部署設定
 - **順序**：排在 `add-score-call-drill` 之後（同樣修改公開頁清單、首頁快照與 i18n 路由清單）
