@@ -93,6 +93,8 @@ function RecapPreview({ entries }: SessionRecapProps) {
 	}
 
 	function save(file: File) {
+		// 分享進行中再按一次會讓 navigator.share 丟 InvalidStateError，接著被當成失敗而下載
+		if (saving) return;
 		setSaving(true);
 		void saveVideo(file, buildSaveVideoDeps()).finally(() => setSaving(false));
 	}
@@ -140,8 +142,10 @@ function RecapPreview({ entries }: SessionRecapProps) {
 			</div>
 			<DialogFooter>
 				<Button
-					className="max-md:min-h-11"
-					disabled={image.status !== "ready" || saving}
+					className="aria-disabled:cursor-default aria-disabled:bg-primary/50 max-md:min-h-11"
+					disabled={image.status !== "ready"}
+					// 不用 disabled：分享選單開啟期間按鈕會失去焦點。重複點擊由 save 擋下。
+					aria-disabled={saving}
 					onClick={() => {
 						if (image.status === "ready") save(image.file);
 					}}
