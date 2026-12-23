@@ -3,9 +3,13 @@
 import { Buffer } from "node:buffer";
 import { test, expect } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
+import { createTranslator } from "next-intl";
+
+import { SITE_ORIGIN } from "@/lib/site-origin";
+import zhTW from "@/messages/zh-TW.json";
 import { isBrowserNoise } from "../helpers/browser-noise";
 
-// 對戰頁（/matchmaker）匯出 JPG／列印 PDF 兩個入口的 E2E 驗收。
+// 對戰頁（/matchmaker）匯出 JPG／列印 PDF／分享對戰文字三個入口的 E2E 驗收。
 // 涵蓋：入口可見性、
 // 匯出 JPG 的下載行為與檔案本體（JPEG 位元組標記）。
 //
@@ -228,6 +232,26 @@ async function gotoMatchmakerWithRound(page: Page, count: number): Promise<void>
 	await seedRoster(page, count);
 	await page.goto("/matchmaker");
 	await page.getByRole("button", { name: "產生本輪對戰" }).click();
+}
+
+type ShareWindow = Window & { __shareCalls?: ShareData[] };
+
+/** 系統分享換成只記錄參數的替身：各瀏覽器的支援不一，真的叫出來也無法自動操作。須在開啟頁面前呼叫。 */
+async function stubShare(page: Page): Promise<void> {
+	await page.addInitScript(() => {
+		const calls: ShareData[] = [];
+		(window as ShareWindow).__shareCalls = calls;
+		Object.defineProperty(Navigator.prototype, "share", {
+			configurable: true,
+			value: async (data: ShareData) => {
+				calls.push(data);
+			},
+		});
+	});
+}
+
+function readShareCalls(page: Page): Promise<ShareData[]> {
+	return page.evaluate(() => (window as ShareWindow).__shareCalls ?? []);
 }
 
 // 以鍵盤 Tab 走訪，而非直接呼叫 locator.focus()——後者會繞過瀏覽器真實的
@@ -514,6 +538,7 @@ test.describe("/matchmaker 匯出功能", () => {
 	// 匯出 MUST 完全在瀏覽器本機完成，不得將參賽者資料送往後端或第三方服務
 	// （spec「匯出為純前端唯讀操作」；prd.md 12.4）。
 	test("匯出過程不發出任何網路請求", async ({ page }) => {
+		await stubShare(page);
 		// 列印用 stub，避免真的呼叫瀏覽器原生列印對話框卡住測試（沿用既有列印測試的做法）。
 		await page.addInitScript(() => {
 			window.print = () => {};
@@ -551,6 +576,9 @@ test.describe("/matchmaker 匯出功能", () => {
 
 		await page.getByRole("button", { name: "列印 PDF" }).click();
 
+		await page.getByRole("button", { name: zhTW.matchmakerExport.shareText }).click();
+		await expect.poll(async () => (await readShareCalls(page)).length).toBe(1);
+
 		// 留一段沉澱時間再斷言：fire-and-forget 的外洩（例如在 setTimeout 或
 		// Promise 尾巴才送出）在點擊當下還沒發生，立即斷言會讓它逃掉。
 		await page.waitForTimeout(1000);
@@ -561,7 +589,7 @@ test.describe("/matchmaker 匯出功能", () => {
 		).toEqual([]);
 	});
 
-	// 兩個匯出入口 MUST 具備可辨識的文字或 aria-label，且 MUST 可由鍵盤操作
+	// 三個匯出入口 MUST 具備可辨識的文字或 aria-label，且 MUST 可由鍵盤操作
 	// （spec「匯出入口的可用性與無障礙」；prd.md 12.3、12.5）。
 	test("匯出入口具備可存取名稱且可由鍵盤操作", async ({ page }) => {
 		await gotoMatchmakerWithRound(page, 2);
@@ -588,5 +616,77 @@ test.describe("/matchmaker 匯出功能", () => {
 		await tabUntilFocused(page, printPdfButton);
 		await expect(printPdfButton).toBeFocused();
 		await expect(printPdfButton).toHaveAccessibleName(/\S/);
+
+		const shareTextButton = page.getByRole("button", { name: zhTW.matchmakerExport.shareText });
+		await tabUntilFocused(page, shareTextButton);
+		await expect(shareTextButton).toBeFocused();
+		await expect(shareTextButton).toHaveAccessibleName(/\S/);
+	});
+
+	test("分享對戰文字把目前回合交給系統分享且不修改本機資料", async ({ page }) => {
+		const consoleIssues = trackConsoleIssues(page);
+		await stubShare(page);
+		await gotoMatchmakerWithRound(page, 3);
+		const shareTextButton = page.getByRole("button", { name: zhTW.matchmakerExport.shareText });
+		await expect(shareTextButton).toBeEnabled();
+		const storageBefore = await snapshotLocalStorage(page);
+
+		await shareTextButton.click();
+		await expect.poll(async () => (await readShareCalls(page)).length).toBe(1);
+
+		// 由實際存下的回合組出期望文字：誰上場、誰休息由分配結果決定
+		const { round } = JSON.parse(storageBefore[ROUND_STORAGE_KEY]) as {
+			round: { matches: { teams: { playerIds: string[] }[] }[]; restingPlayerIds: string[] };
+		};
+		const nameOf = (id: string): string => buildTestPlayer(Number(id.replace("e2e-player-", ""))).name;
+		const [teamA, teamB] = round.matches[0].teams.map((team) => nameOf(team.playerIds[0]));
+		expect(round.restingPlayerIds).toHaveLength(1);
+		const t = createTranslator({
+			locale: "zh-TW",
+			messages: zhTW,
+			namespace: "matchmakerExport",
+			onError: (error) => {
+				throw error;
+			},
+		});
+		const expectedText = [
+			t("scene.title", { round: 1, format: "singles" }),
+			t("roundText.court", { number: 1, teamA, teamB }),
+			t("roundText.resting", { names: nameOf(round.restingPlayerIds[0]) }),
+			"",
+			t("roundText.link", { url: `${SITE_ORIGIN}/matchmaker` }),
+		].join("\n");
+		expect(await readShareCalls(page)).toEqual([{ text: expectedText }]);
+		expect(await snapshotLocalStorage(page)).toEqual(storageBefore);
+		expect(consoleIssues).toEqual([]);
+	});
+
+	test("沒有系統分享時複製對戰文字並顯示已複製", async ({ page }) => {
+		const consoleIssues = trackConsoleIssues(page);
+		// 各瀏覽器讀剪貼簿的權限不一，換成把內容記下來的替身
+		await page.addInitScript(() => {
+			Reflect.deleteProperty(Navigator.prototype, "share");
+			const copied: string[] = [];
+			(window as unknown as { __copiedTexts: string[] }).__copiedTexts = copied;
+			Object.defineProperty(navigator, "clipboard", {
+				configurable: true,
+				value: {
+					writeText: async (text: string) => {
+						copied.push(text);
+					},
+				},
+			});
+		});
+		await gotoMatchmakerWithRound(page, 2);
+
+		await page.getByRole("button", { name: zhTW.matchmakerExport.shareText }).click();
+
+		await expect(
+			page.getByRole("main").getByRole("status").filter({ hasText: zhTW.matchmakerExport.shareCopied }),
+		).toBeVisible();
+		const copied = await page.evaluate(() => (window as unknown as { __copiedTexts: string[] }).__copiedTexts);
+		expect(copied).toHaveLength(1);
+		expect(copied[0].endsWith(`${SITE_ORIGIN}/matchmaker`)).toBe(true);
+		expect(consoleIssues).toEqual([]);
 	});
 });
