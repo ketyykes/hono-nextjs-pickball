@@ -6,7 +6,7 @@
 
 第 9 輪研究（2026-12-23）找到同樣用途的 [unorules.com](https://www.semrush.com/website/unorules.com/overview/)（Semrush 估算 2026 年 11 月約 14.8 萬次造訪，每次 1.58 頁）。沒有證據說明其中多少人是為了平息爭論，也查不到中文搜尋量，因此不預估本頁流量，價值放在球場當下與群組裡能直接用。
 
-[USA Pickleball 2027 年版規則書](https://usapickleball.org/wp-content/uploads/usa-pickleball-official-rulebook-2027.pdf)已公布；收錄的判定都與 2026、2027 兩版原文逐條核對，依較嚴格的 2027 版寫，條號也以 2027 版為準。
+[USA Pickleball 2027 年版規則書](https://usapickleball.org/wp-content/uploads/usa-pickleball-official-rulebook-2027.pdf)已公布；收錄的判定都與 2026、2027 兩版原文逐條核對，答案在兩版都成立；期限與條號以 2027 版為準。
 
 ## What Changes
 
@@ -27,6 +27,7 @@
 ### Modified Capabilities
 
 - `i18n`：MODIFIED「英文版各路由不含中日韓字元」（加入本頁）
+- `pickleball-guide-page`：MODIFIED「首頁的英文語系呈現」（中文首頁允許的差異加上本頁入口與「握拍的手除外」）
 
 ## Impact
 

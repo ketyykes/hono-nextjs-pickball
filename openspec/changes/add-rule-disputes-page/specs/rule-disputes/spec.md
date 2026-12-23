@@ -37,7 +37,7 @@
 
 - **GIVEN** 前後端 dev server 皆已啟動
 - **WHEN** 在 320 與 1280 寬開啟兩個語系的 `/rulings#stray-ball`，再複製該條
-- **THEN** 該條在視窗內且沒有被導覽列遮住，頁面沒有水平捲動，分享鈕至少 44px 高；剪貼簿含該條的答案與以 `#stray-ball` 結尾的網址
+- **THEN** 該條在視窗內且沒有被導覽列遮住，頁面沒有水平捲動，分享鈕至少 44px 高；剪貼簿恰為該條的問題、答案、版次與條號，以及該語系以 `#stray-ball` 結尾的正式站網址；結果訊息出現後按鈕位置不變
 - **驗收**：`nextjs-pickball/tests/e2e/i18n/rulings.spec.ts`，test 名稱「由錨點開啟單條爭議並複製」（E2E 驗收，合併前 gate）
 
 ### Requirement: 常見爭議頁的入口

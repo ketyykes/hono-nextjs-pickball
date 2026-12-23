@@ -6,7 +6,7 @@
 ## 1. 起點確認（coordinator）
 
 - [x] 1.1 驗收（指令）：分支正確、工作樹乾淨；起點記錄到 environment.md（結果：工作樹乾淨；起點見 environment.md）
-- [x] 1.2 下載 2026、2027 規則書，逐條核對 design「規則核對」的條號與差異（結果：11 條皆與兩版原文相符）
+- [x] 1.2 下載 2026、2027 規則書，逐條核對 design「規則核對」的條號與差異（結果：答案在兩版都成立；三條的期限以 2027 版為準，審查後修正）
 
 ## 2. 頁面與分享
 Depends on: §1
@@ -19,13 +19,13 @@ Depends on: §1
 Depends on: §2
 
 - [ ] 3.1 E2E：新增 `tests/e2e/i18n/rulings.spec.ts`（1 個 test），`no-cjk.spec.ts` 加一個路由。驗收：以 `one.sh` 單獨執行通過，速查表的列印 E2E 仍為一頁
-- [ ] 3.2 文件：前端 `CLAUDE.md` 的路由清單加一條
+- [x] 3.2 文件：前端 `CLAUDE.md` 的路由清單加一條（結果：已加）
 
 ## 4. 審查（coordinator）
 Depends on: §3
 
-- [ ] 4.1 文案：兩個翻譯檔與 design 的表逐字比對
-- [ ] 4.2 Final Code Review：critical、warning、suggestion 全部處理，或在 design 記錄不處理的理由
+- [x] 4.1 文案：兩個翻譯檔與 design 的表逐字比對（結果：50 個值逐字相符，條號一致）
+- [x] 4.2 Final Code Review：critical、warning、suggestion 全部處理，或在 design 記錄不處理的理由（結果：0 critical、5 warning、11 suggestion，全部處理，見 design「審查處置」）
 
 ## 5. 驗收、合併與封存（coordinator）
 Depends on: §4
