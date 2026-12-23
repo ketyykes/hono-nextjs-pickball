@@ -92,7 +92,7 @@ export function TwoBounceStage() {
 
 	return (
 		<TourStage id="two-bounce" ariaLabel={t("twoBounceLabel")} stageRef={ref}>
-			<div className="flex h-full w-full items-center justify-center bg-slate-900 text-white max-md:pb-14 max-[375px]:px-4 short:pr-6 short:pb-14 short:pl-10">
+			<div className="flex h-full w-full items-center justify-center bg-slate-900 text-white max-md:pb-14 max-[375px]:px-4 short:items-center-safe short:pt-2 short:pr-6 short:pb-14 short:pl-10">
 				<div className="flex flex-col items-center gap-8 max-md:gap-4 short:grid short:w-full short:max-w-[860px] short:grid-cols-[minmax(0,1fr)_auto] short:gap-x-6 short:gap-y-3">
 					<h2 className="text-center text-[clamp(2rem,5vw,4rem)] font-black compact:text-[1.75rem] compact:text-balance short:self-end short:text-xl">
 						{t.rich("twoBounceTitle", {
@@ -100,7 +100,7 @@ export function TwoBounceStage() {
 						})}
 					</h2>
 
-					<div className="flex max-w-full flex-col items-center gap-3 short:col-start-2 short:row-span-2 short:row-start-1">
+					<div className="flex max-w-full flex-col items-center gap-3 short:col-start-2 short:row-span-2 short:row-start-1 short:self-start">
 						{/* 規則由圖外的四拍文字與說明完整表達，圖對報讀器隱藏 */}
 						<svg
 							viewBox="0 0 460 236"
