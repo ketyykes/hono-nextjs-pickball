@@ -196,3 +196,4 @@ matchmaker 的儲存依登入態分流（引擎的分配、評分等純邏輯仍
 - TypeScript `strict`、`verbatimModuleSyntax` 皆開啟——匯入純型別時需使用 `import type`
 - 使用 window / IntersectionObserver / useState 的元件務必標 `"use client"`；純靜態內容可留在 server component
 - 新增字型時於 `app/fonts.ts` 透過 `next/font/google` 載入，並在 `app/globals.css` 的 `@theme inline` 註冊對應 `--font-*` 變數才能被 Tailwind `font-*` utility class 取用
+- 減少動態：伺服器輸出就要生效的進場動畫，用 `motion-reduce:transform-none!`／`motion-reduce:opacity-100!` 覆寫 motion 的行內樣式，不要只靠 `useReducedMotion` 切換 `initial`——`initial` 只在掛載時讀取一次，而該 hook 在 hydration 的第一次 render 固定為 `false`，整頁載入時內容會停在透明的起點（`Section` 曾因此讓減少動態的訪客看不到指南段落，它保留的 hook 只用來省去 client 端掛載時的動畫）；CSS 動畫的降級寫在 `app/globals.css` 的減少動態區塊

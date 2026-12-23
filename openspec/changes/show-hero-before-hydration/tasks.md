@@ -37,14 +37,14 @@
 ## 5. E2E（只撰寫，不執行）
 Depends on: §2、§3、§4
 
-- [ ] 5.1 依 design D4 修改 `tests/e2e/i18n/guide.spec.ts` 的 `waitForHydratedHero`（測試基礎建設，改動前後的產品都成立，不列為紅燈）
-- [ ] 5.2 新增 `tests/e2e/specs/home-motion.spec.ts`（**E2E 驗收（合併前 gate）**），依 design D5 寫 5 個 test：「關閉 JavaScript 時首頁首屏內容可見」「首頁首屏進場播完後內容可見且回到原位」「減少動態時首頁首屏不位移且裝飾動畫停止」「減少動態時章節分隔直接以終點狀態顯示」「減少動態時指南段落直接以終點狀態顯示」
-- [ ] 5.3 在 `tests/e2e/specs/scoreboard.spec.ts` 新增 test「減少動態時換發提示只淡入淡出且維持置中」（**E2E 驗收（合併前 gate）**），寫法照 design D5
-- [ ] 5.4 `playwright test --list` 比 1.1 多 30 個、多 1 檔；`grep -n waitForTimeout tests/e2e/specs/home-motion.spec.ts` 零命中；`git diff` 確認兩個既有 spec 只有授權的改動
+- [x] 5.1 依 design D4 修改 `tests/e2e/i18n/guide.spec.ts` 的 `waitForHydratedHero`（測試基礎建設，改動前後的產品都成立，不列為紅燈）（結果：測試基礎建設，不列紅燈；只改斷言與註解，`1610c609`）
+- [x] 5.2 新增 `tests/e2e/specs/home-motion.spec.ts`（**E2E 驗收（合併前 gate）**），依 design D5 寫 5 個 test：「關閉 JavaScript 時首頁首屏內容可見」「首頁首屏進場播完後內容可見且回到原位」「減少動態時首頁首屏不位移且裝飾動畫停止」「減少動態時章節分隔直接以終點狀態顯示」「減少動態時指南段落直接以終點狀態顯示」（結果：5 個 test 已撰寫、未執行，`0c8c7879`；tsc exit 0、eslint exit 0）
+- [x] 5.3 在 `tests/e2e/specs/scoreboard.spec.ts` 新增 test「減少動態時換發提示只淡入淡出且維持置中」（**E2E 驗收（合併前 gate）**），寫法照 design D5（結果：1 個 test 已撰寫、未執行，既有 test 不動，`0c8c7879`）
+- [x] 5.4 `playwright test --list` 比 1.1 多 30 個、多 1 檔；`grep -n waitForTimeout tests/e2e/specs/home-motion.spec.ts` 零命中；`git diff` 確認兩個既有 spec 只有授權的改動（結果：1214 tests／64 files → 1244 tests／65 files（+30、+1 檔），其中新增 test 恰 30 個；`waitForTimeout` 零命中；兩個既有 spec 的 diff 只有 D4 的斷言與註解、D5 新增的一個 test）
 
 ## 6. 文件
 
-- [ ] 6.1 `CLAUDE.md`「專案規範提醒」末尾加一條：「減少動態：伺服器輸出就要生效的進場動畫，用 `motion-reduce:transform-none!`／`motion-reduce:opacity-100!` 覆寫 motion 的行內樣式，不要只靠 `useReducedMotion` 切換 `initial`——`initial` 只在掛載時讀取一次，而該 hook 在 hydration 的第一次 render 固定為 `false`，整頁載入時內容會停在透明的起點（`Section` 曾因此讓減少動態的訪客看不到指南段落，它保留的 hook 只用來省去 client 端掛載時的動畫）；CSS 動畫的降級寫在 `app/globals.css` 的減少動態區塊」
+- [x] 6.1 `CLAUDE.md`「專案規範提醒」末尾加一條：「減少動態：伺服器輸出就要生效的進場動畫，用 `motion-reduce:transform-none!`／`motion-reduce:opacity-100!` 覆寫 motion 的行內樣式，不要只靠 `useReducedMotion` 切換 `initial`——`initial` 只在掛載時讀取一次，而該 hook 在 hydration 的第一次 render 固定為 `false`，整頁載入時內容會停在透明的起點（`Section` 曾因此讓減少動態的訪客看不到指南段落，它保留的 hook 只用來省去 client 端掛載時的動畫）；CSS 動畫的降級寫在 `app/globals.css` 的減少動態區塊」（結果：已加在「專案規範提醒」末尾，內容與本 task 相同）
 
 ## 7. 驗收
 
