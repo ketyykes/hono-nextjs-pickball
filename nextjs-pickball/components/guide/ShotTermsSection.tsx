@@ -1,10 +1,12 @@
 import { useLocale, useTranslations } from "next-intl";
 import { getGuideData } from "@/data/guide/guide-data";
+import { Link } from "@/i18n/navigation";
 import { Section } from "./shared/Section";
 import { cn } from "@/lib/utils";
 
 export function ShotTermsSection() {
 	const t = useTranslations("guide");
+	const tGlossary = useTranslations("glossary");
 	const { shotTerms } = getGuideData(useLocale());
 
 	return (
@@ -34,6 +36,15 @@ export function ShotTermsSection() {
 					</li>
 				))}
 			</ul>
+			<p data-print="hide">
+				<Link
+					href="/glossary"
+					transitionTypes={["nav-forward"]}
+					className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4"
+				>
+					{tGlossary("entryLink")}
+				</Link>
+			</p>
 		</Section>
 	);
 }

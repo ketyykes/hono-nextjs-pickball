@@ -21,6 +21,7 @@ export const PUBLIC_PATHS = [
 	"/rulings",
 	"/drills",
 	"/court-setup",
+	"/glossary",
 	"/rotation",
 	"/tournament",
 	"/tournament/draw",

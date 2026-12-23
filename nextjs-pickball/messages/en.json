@@ -707,6 +707,210 @@
     "diagramIgnore": "Badminton lines to ignore",
     "matchmakerLink": "Court ready? Set up your matches"
   },
+  "glossary": {
+    "metaTitle": "Pickleball Glossary: Terms in Plain English | Pickleball Guide",
+    "metaDescription": "What do dink, Erne, stacking, side out, and pickled mean? Common pickleball terms explained in a sentence or two, with search.",
+    "entryLink": "Look up more terms in the glossary",
+    "heading": "Pickleball glossary",
+    "intro": "Look up what other players are talking about. Rule definitions follow the 2027 USA Pickleball rulebook. Slang can vary from court to court.",
+    "searchLabel": "Search terms",
+    "resultLabel": "Matching terms: ",
+    "noResult": "No match. Try another word.",
+    "jumpLabel": "Choose a category",
+    "shotsTitle": "Shots",
+    "servingTitle": "Serving and doubles play",
+    "courtTitle": "Court and rules",
+    "scoringTitle": "Scoring and slang",
+    "quizLink": "Test yourself with the quiz",
+    "dink": {
+      "name": "Dink",
+      "text": "A soft shot hit near the Kitchen (Non-Volley Zone) line that lands in the opponent's Kitchen and is hard to attack."
+    },
+    "dropShot": {
+      "name": "Drop shot",
+      "text": "A soft shot from deep in the court that lands in the opponent's Kitchen and buys you time to move up."
+    },
+    "thirdShotDrop": {
+      "name": "Third shot drop",
+      "text": "A drop shot hit by the serving side on the third shot, after the serve and the return."
+    },
+    "drive": {
+      "name": "Drive",
+      "text": "A fast, flat, attacking shot, usually hit off the bounce from deep in the court."
+    },
+    "lob": {
+      "name": "Lob",
+      "text": "A high shot over the opponents that lands deep and sends them running back."
+    },
+    "smash": {
+      "name": "Smash (overhead)",
+      "text": "A hard downward hit from above your head when the opponent's ball comes back high."
+    },
+    "volley": {
+      "name": "Volley",
+      "text": "Hitting the ball before it bounces. Not allowed while you are in the Kitchen or touching its line."
+    },
+    "halfVolley": {
+      "name": "Half volley",
+      "text": "Hitting the ball right after it bounces. Because it has bounced, you can do this in the Kitchen."
+    },
+    "groundstroke": {
+      "name": "Groundstroke",
+      "text": "Any shot hit after the bounce, forehand or backhand."
+    },
+    "block": {
+      "name": "Block",
+      "text": "Holding the paddle in front of a hard shot with almost no swing, so the ball comes off it softly."
+    },
+    "reset": {
+      "name": "Reset",
+      "text": "A soft shot into the opponent's Kitchen while under attack, to bring the rally back to neutral."
+    },
+    "speedUp": {
+      "name": "Speed-up",
+      "text": "A sudden fast shot during a dinking exchange, meant to catch the opponent off guard."
+    },
+    "topspin": {
+      "name": "Topspin",
+      "text": "Forward spin that makes the ball dip faster and jump forward after the bounce."
+    },
+    "backspin": {
+      "name": "Backspin (slice)",
+      "text": "Backward spin that makes the ball float and stay low after the bounce."
+    },
+    "aroundThePost": {
+      "name": "Around the post (ATP)",
+      "text": "A shot that travels outside the net post and lands in the opponent's court. It is legal, and it does not have to clear the height of the net."
+    },
+    "erne": {
+      "name": "Erne",
+      "text": "A volley hit close to the net from outside the sideline, next to the Kitchen. If you step in the Kitchen on the way, both feet must touch the ground outside it before you hit, and your momentum can't carry you in afterward."
+    },
+    "bert": {
+      "name": "Bert",
+      "text": "An Erne hit on your partner's side of the court."
+    },
+    "volleyServe": {
+      "name": "Volley serve",
+      "text": "A serve hit out of the air after you release the ball. Swing upward, with the ball no higher than your waist and the paddle head no higher than your wrist."
+    },
+    "dropServe": {
+      "name": "Drop serve",
+      "text": "A serve hit after you let the ball drop and bounce. You may not throw it down or toss it up."
+    },
+    "return": {
+      "name": "Return of serve",
+      "text": "The shot that sends the serve back. The receiver must let the ball bounce first."
+    },
+    "twoBounceRule": {
+      "name": "Two-Bounce Rule",
+      "text": "The serve and the return must each bounce before being hit. Volleys are allowed from then on."
+    },
+    "serverNumber": {
+      "name": "Server number",
+      "text": "The third number in a doubles score call with side-out scoring. It tells you whether the first or second server is serving. Rally scoring doesn't use it."
+    },
+    "zeroZeroTwo": {
+      "name": "Zero-zero-two start (0-0-2)",
+      "text": "With side-out scoring, each doubles game opens at 0-0-2. The team that serves first gets only one server before a side out."
+    },
+    "sideOut": {
+      "name": "Side out",
+      "text": "The serve goes to the other side. In doubles, this usually takes both servers losing a rally."
+    },
+    "stacking": {
+      "name": "Stacking",
+      "text": "Partners line up on the same side, then move to the sides they prefer after the serve or return."
+    },
+    "poach": {
+      "name": "Poach",
+      "text": "Crossing to your partner's side to take a ball that was theirs to hit. You can't do this on the return of serve."
+    },
+    "switch": {
+      "name": "Switch",
+      "text": "Partners trade sides on a call, often when one of them chases a lob."
+    },
+    "shakeAndBake": {
+      "name": "Shake and bake",
+      "text": "One partner drives the third shot while the other rushes the net to put away a high reply."
+    },
+    "kitchen": {
+      "name": "Kitchen (Non-Volley Zone, NVZ)",
+      "text": "The area extending 7 ft (2.13 m) from the net on each side, including its lines. You may step in, but you may not volley there."
+    },
+    "transitionZone": {
+      "name": "Transition zone",
+      "text": "The area between the baseline and the Kitchen line. Balls land at your feet here, so try not to stay."
+    },
+    "serviceCourt": {
+      "name": "Service court",
+      "text": "One of the two boxes behind the Kitchen line, split by the centerline. A serve must land in the one diagonally across."
+    },
+    "fault": {
+      "name": "Fault",
+      "text": "A rule violation that ends the rally and gives it to the other side."
+    },
+    "footFault": {
+      "name": "Foot fault",
+      "text": "While hitting a serve, touching the baseline, the court, or the ground outside the extended sideline or centerline, or having both feet off the ground."
+    },
+    "momentum": {
+      "name": "Momentum rule",
+      "text": "Being carried into the Kitchen after a volley is a fault, even if the rally is already over."
+    },
+    "let": {
+      "name": "Let serve",
+      "text": "A serve that clips the net and still lands in the correct service court. It is no longer replayed; play on."
+    },
+    "deadBall": {
+      "name": "Dead ball",
+      "text": "A ball that is no longer in play. What happens next usually doesn't matter, except stepping into the Kitchen after a volley."
+    },
+    "hinder": {
+      "name": "Hinder",
+      "text": "Something not caused by a player that affects play, such as a ball from another court. Call it while the ball is live and the rally is replayed; once the rally is over, it's too late. Distracting an opponent is different: that's a fault."
+    },
+    "replay": {
+      "name": "Replay",
+      "text": "The rally doesn't count. The same player serves again and the score stays the same."
+    },
+    "rally": {
+      "name": "Rally",
+      "text": "Continuous play from the serve until the ball is dead."
+    },
+    "sideOutScoring": {
+      "name": "Side-out scoring",
+      "text": "Only the serving side can score. Also called traditional scoring."
+    },
+    "rallyScoring": {
+      "name": "Rally scoring",
+      "text": "Every rally earns a point, no matter who served."
+    },
+    "pickled": {
+      "name": "Pickled",
+      "text": "Losing a game without scoring a point, such as 0-11."
+    },
+    "banger": {
+      "name": "Banger",
+      "text": "A player who hits almost everything hard and rarely dinks."
+    },
+    "nastyNelson": {
+      "name": "Nasty Nelson",
+      "text": "Serving at the receiver's partner on purpose. If the ball hits them before it bounces, the serving side wins the rally, but many players find it rude."
+    },
+    "dupr": {
+      "name": "DUPR",
+      "text": "A player rating from 2.000 to 8.000, calculated from actual match results."
+    },
+    "openPlay": {
+      "name": "Open play",
+      "text": "Drop-in play with no fixed partner. Players usually rotate after each game."
+    },
+    "paddleQueue": {
+      "name": "Paddle queue",
+      "text": "Lining up paddles in order of arrival. You play when yours reaches the front."
+    }
+  },
   "rulings": {
     "metaTitle": "How to Call It: Common Pickleball Disputes | Pickleball Guide",
     "metaDescription": "Was it on the line? Did it hit your hand? Did they step in the Kitchen? One-line answers with rule numbers, ready to share with your group.",
