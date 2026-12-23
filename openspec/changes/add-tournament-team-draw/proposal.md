@@ -31,6 +31,6 @@
 以下路徑皆在 `nextjs-pickball/` 下。
 
 - **新增**：`app/[locale]/tournament/draw/{page,TeamDrawClient}.tsx`、`components/tournament/TeamDraw.tsx`、`lib/tournament/{draw,draw-storage}.ts`
-- **修改**：`app/[locale]/tournament/page.tsx`（入口；輪次名稱常數移到 `lib/tournament/schedule.ts`）、`i18n/{seo,page-metadata,client-namespaces}.ts`、`messages/{zh-TW,en}.json`（`tournamentDraw` 22 個 key）、`CLAUDE.md`
+- **修改**：`app/[locale]/tournament/page.tsx`（入口；輪次名稱常數移到 `lib/tournament/schedule.ts`）、`i18n/{seo,page-metadata,client-namespaces}.ts`、`messages/{zh-TW,en}.json`（`tournamentDraw` 24 個 key）、`CLAUDE.md`
 - **測試**：新增 4 個單元測試檔、1 個 E2E 檔；`canonical`、`layout.metadata`、`sitemap` 與 `no-cjk` 的清單各加一筆
 - **不動**：後端、核心套件、賽程演算法與列印、`package.json`

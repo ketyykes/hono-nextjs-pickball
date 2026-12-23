@@ -20,7 +20,7 @@ pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball -r exec tsc --noEmit
 - **Baseline tests**: 以 `change/add-practice-drills` 的驗收結果為準（其 tasks 4.1、4.4）
 - **Initial commit hash**: `d1a84e1b`
 - **Worktree path** (absolute): `/Users/m2_24gb/Desktop/project/nextjs-pickball`（主 repo，非 linked worktree）
-- **完成後預期**：前端單元測試 ＋4 檔／＋8 it（清單型測試另隨新頁增加）；E2E `--list` ＋1 檔／＋2
+- **完成後預期**：前端單元測試 ＋4 檔／＋10 it（清單型測試另隨新頁增加）；E2E `--list` ＋1 檔／＋2
 
 ## Teardown
 
