@@ -1042,3 +1042,19 @@ section 的捲入淡入不再由 hook 提供，改由 motion `whileInView` 負�
 - **WHEN** 以 `zh-TW` 與 `en` 各渲染一次首頁
 - **THEN** 恰有一個 `href` 為 `/cheatsheet` 的連結（單元測試替身不補語系前綴），名稱為該語系的 `cheatsheet.entryLink`，位置在 `guide.part01Title` 之後、`#court` 之前，並位於 `data-print="hide"` 的元素內
 - **驗收**：`nextjs-pickball/app/[locale]/page.cheatsheet-link.test.tsx`，it 名稱「首頁在球場段落之前提供速查表連結，列印時不顯示」
+
+### Requirement: 首頁列印時球場示意圖的大小
+
+列印首頁時，球場示意圖 SHALL 限制高度，讓它能與前後內容放在同一頁，SHALL NOT 獨佔一整張紙。螢幕上的大小 SHALL NOT 因此改變。
+
+#### Scenario: 列印規則限制球場圖高度
+
+- **WHEN** 讀取 `globals.css` 的 `@media print` 區塊
+- **THEN** `guide-figure` 內的 `svg` 宣告 `max-height: 150mm`，`guide-figure` 的 `margin-block` 與 `padding-block` 皆為 `1.5rem`
+- **驗收**：`nextjs-pickball/app/globals.guide-print.test.tsx`，it 名稱「球場圖列印時限制高度，不獨佔一頁」
+
+#### Scenario: 實際輸出
+
+- **WHEN** 以 A4 與 Letter、邊界 1cm 輸出 `/` 與 `/en` 的 PDF
+- **THEN** 球場示意圖所在的頁面同時有其他內容
+- **驗收**：tasks.md 目視紀錄

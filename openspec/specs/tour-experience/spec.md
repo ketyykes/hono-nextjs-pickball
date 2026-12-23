@@ -297,7 +297,7 @@
 #### Scenario: 375px 以上的版面不變
 
 - **WHEN** 檢查調整窄螢幕或矮視窗版面的 change 對 `nextjs-pickball/components/tour/` 的 diff，內容重做的兩跳規則 stage 除外
-- **THEN** 只有新增的 class token，且每個新增 token 都以 `max-[375px]:`、`compact:` 或 `short:` 開頭，例外只有讓標題避開左側進度條的 `min-[375px]:max-md:px-10` 與球場大小段落為「跳過」留空間的 `max-md:pb-14`；既有 token 除 `max-[375px]:` 改名為 `compact:` 外沒有刪除或改寫；既有 test「375px 寬時英文互動體驗的 stage 內容與圖中文字不超出範圍」照常通過
+- **THEN** 只有新增的 class token，且每個新增 token 都以 `max-[375px]:`、`compact:` 或 `short:` 開頭，例外只有讓標題避開左側進度條、讓廚房段落說明文字離開螢幕邊緣的 `min-[375px]:max-md:px-10`，與球場大小段落為「跳過」留空間的 `max-md:pb-14`；既有 token 除 `max-[375px]:` 改名為 `compact:` 外沒有刪除或改寫；既有 test「375px 寬時英文互動體驗的 stage 內容與圖中文字不超出範圍」照常通過
 - **驗收**：tasks.md 指令驗收紀錄（token 比對）與合併前 gate
 
 ### Requirement: 換頁過場依 transition type 播放方向性動畫
@@ -525,3 +525,14 @@
 - **WHEN** 開啟 `/en/tour`，等字型載入完成後逐一把六個 stage 捲到定位
 - **THEN** 標題每一行文字與兩跳規則四拍文字的外框，都不與進度條的外框相交
 - **驗收**：`nextjs-pickball/tests/e2e/i18n/tour.spec.ts`，test 名稱「375px 寬時英文互動體驗的 stage 內容與圖中文字不超出範圍」（在既有 test 末尾加上檢查；E2E 驗收，合併前 gate）
+
+### Requirement: 廚房段落的說明文字與螢幕邊緣保持距離
+
+`/tour` 與 `/en/tour` 在寬 360～430px 的直向手機視窗，廚房段落的說明文字 SHALL 距離螢幕左右緣至少 16px。
+
+#### Scenario: 常見手機寬度下說明文字不貼邊
+
+- **GIVEN** 視窗高 667px、寬依序為 360、375、390、412、430px，瀏覽器 `reducedMotion: "reduce"`
+- **WHEN** 開啟 `/tour` 與 `/en/tour`，等字型載入完成後量測廚房段落說明文字的每一行
+- **THEN** 每一行的左緣不小於 16px，右緣不大於視窗寬度減 16px
+- **驗收**：`nextjs-pickball/tests/e2e/i18n/tour.spec.ts`，test 名稱「手機直向時廚房段落的說明文字離螢幕兩側至少 16px」（E2E 驗收，合併前 gate）
