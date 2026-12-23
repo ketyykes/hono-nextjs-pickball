@@ -25,6 +25,17 @@ const guestSession = {
 	refresh: vi.fn(),
 } as const;
 
+const loggedInSession = {
+	status: "ready",
+	authEnabled: true,
+	user: { id: "u1", email: "a@example.com", name: "A" },
+	refresh: vi.fn(),
+} as const;
+
+const PLAYERS_PATH = "/api/matchmaker/players";
+const ROUND_PATH = "/api/matchmaker/round";
+const SLOTS_PATH = "/api/matchmaker/slots";
+
 function makePlayer(id: string, overrides: Partial<Player> = {}): Player {
 	return {
 		id,
@@ -58,6 +69,77 @@ function playerIdsOf(round: Round | null): string[] {
 	if (round === null) return [];
 	const onCourt = round.matches.flatMap((match) => match.teams.flatMap((team) => team.playerIds));
 	return [...onCourt, ...round.restingPlayerIds].sort();
+}
+
+interface CloudRow<T> {
+	data: T;
+	version: number;
+}
+
+/**
+ * 雲端夾具：以記憶體保存名單與回合，PUT 成功時存入並回 version + 1。
+ * holdPlayerPuts 時名單的 PUT 先不回應，由 releasePlayers() 一次放行。
+ */
+function stubCloud(options: { players?: Player[]; holdPlayerPuts?: boolean } = {}) {
+	const players = new Map<string, CloudRow<Player>>(
+		(options.players ?? []).map((player) => [player.id, { data: player, version: 1 }]),
+	);
+	let round: CloudRow<Round | null> = { data: null, version: 0 };
+	let isHolding = options.holdPlayerPuts ?? false;
+	const heldPuts: Array<() => void> = [];
+	const playerPutIds: string[] = [];
+	const unexpected: string[] = [];
+
+	function respond(body: unknown): Response {
+		return new Response(JSON.stringify(body), { status: 200, headers: { "Content-Type": "application/json" } });
+	}
+
+	vi.stubGlobal(
+		"fetch",
+		vi.fn<typeof fetch>((input, init) => {
+			const url = String(input);
+			const method = init?.method ?? "GET";
+			if (method === "GET" && url === PLAYERS_PATH) {
+				return Promise.resolve(respond({ items: [...players.values()] }));
+			}
+			if (method === "GET" && url === ROUND_PATH) return Promise.resolve(respond(round));
+			if (method === "GET" && url === SLOTS_PATH) return Promise.resolve(respond({ items: [] }));
+			if (method === "PUT" && url === ROUND_PATH) {
+				const body = JSON.parse(String(init?.body)) as CloudRow<Round>;
+				round = { data: body.data, version: body.version + 1 };
+				return Promise.resolve(respond(round));
+			}
+			if (method === "PUT" && url.startsWith(`${PLAYERS_PATH}/`)) {
+				const id = decodeURIComponent(url.slice(PLAYERS_PATH.length + 1));
+				const body = JSON.parse(String(init?.body)) as CloudRow<Player>;
+				playerPutIds.push(id);
+				const save = (): Response => {
+					const row = { data: body.data, version: body.version + 1 };
+					players.set(id, row);
+					return respond(row);
+				};
+				if (!isHolding) return Promise.resolve(save());
+				return new Promise((resolve) => heldPuts.push(() => resolve(save())));
+			}
+			unexpected.push(`${method} ${url}`);
+			return Promise.reject(new Error(`unexpected fetch: ${method} ${url}`));
+		}),
+	);
+
+	return {
+		playerPutIds,
+		unexpected,
+		round: () => round.data,
+		savedPlayerNames: () => [...players.values()].map((row) => row.data.name),
+		releasePlayers: () => {
+			isHolding = false;
+			for (const release of heldPuts.splice(0)) release();
+		},
+	};
+}
+
+async function waitForSynced(): Promise<void> {
+	await waitFor(() => expect(screen.getByRole("main").getAttribute("data-sync-status")).toBe("synced"));
 }
 
 async function openPreview(user: ReturnType<typeof userEvent.setup>, value: string): Promise<void> {
@@ -133,5 +215,40 @@ describe("對戰頁空白狀態的接龍點名", () => {
 		expect(storedPlayers()).toEqual([]);
 		expect(screen.getByRole("button", { name: rollCallText.trigger })).not.toBeNull();
 		expect(screen.getByRole("link", { name: stageText.addPlayers })).not.toBeNull();
+	});
+});
+
+describe("雲端模式在對戰頁點名", () => {
+	it("雲端模式點名後立刻建立第一輪，回合先送達時重新載入仍一致", async () => {
+		const user = userEvent.setup();
+		vi.mocked(useSession).mockReturnValue(loggedInSession);
+		const cloud = stubCloud({ holdPlayerPuts: true });
+		const { unmount } = render(<MatchmakerPage />);
+		await waitForSynced();
+
+		await rollCall(user, "1. 甲\n2. 乙\n3. 丙");
+		await user.click(await screen.findByRole("button", { name: stageText.createFirstRound }));
+
+		// 回合已存入雲端，名單的 PUT 都還沒回應
+		await waitFor(() => expect(cloud.round()).not.toBeNull());
+		expect(cloud.savedPlayerNames()).toEqual([]);
+		expect(cloud.playerPutIds).toHaveLength(3);
+		expect(playerIdsOf(cloud.round())).toEqual([...cloud.playerPutIds].sort());
+		const savedRound = cloud.round();
+
+		cloud.releasePlayers();
+		await waitFor(() => expect(cloud.savedPlayerNames().sort()).toEqual(["甲", "乙", "丙"].sort()));
+		await waitForSynced();
+		unmount();
+		render(<MatchmakerPage />);
+		await waitForSynced();
+
+		const main = screen.getByRole("main");
+		for (const name of ["甲", "乙", "丙"]) {
+			expect(main.textContent).toContain(name);
+		}
+		expect(screen.queryByTestId("empty-stage")).toBeNull();
+		expect(cloud.round()).toEqual(savedRound);
+		expect(cloud.unexpected).toEqual([]);
 	});
 });
