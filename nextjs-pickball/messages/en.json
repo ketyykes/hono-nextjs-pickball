@@ -954,7 +954,7 @@
       "title": "Share live board",
       "description": "Players can open the link on their phones to see this round. No sign-in needed.",
       "privacyTitle": "Before you create a link",
-      "privacyBody": "Anyone with the link can see player names and colors, this round's matches, the resting list, the next-round estimate, and scores of completed matches, but not ratings. The link expires after 12 hours, and you can stop sharing at any time.",
+      "privacyBody": "Anyone with the link can see player names and colors, this round's matches, the resting list, the next-round estimate, and scores of completed matches, but not ratings. Big-screen mode shows a QR code, so anyone at the venue can scan it to get the link. The link expires after 12 hours, and you can stop sharing at any time.",
       "create": "Create link",
       "loading": "Checking sharing status…",
       "linkLabel": "Board link",
@@ -1311,6 +1311,14 @@
       "missingOption": "{name} (not on the board)",
       "duplicate": "{count} players are named “{name}”, so we can't tell which one is you. Please check the lists below.",
       "leftPlayer": "a player who left"
+    },
+    "display": {
+      "open": "Big-screen mode",
+      "openNote": "For a TV or tablet beside the courts. It shows a QR code, so anyone there can scan it and see this board.",
+      "close": "Exit big-screen mode",
+      "nextUp": "Up next",
+      "qrLabel": "QR code for this live board",
+      "qrNote": "Scan to view on your phone"
     },
     "updatedAt": "Updated at {time}",
     "retrying": "Can't refresh right now. Retrying automatically.",

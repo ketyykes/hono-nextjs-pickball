@@ -10,6 +10,7 @@ import { findMyStatus } from "@/lib/live-board/my-status";
 import { cn } from "@/lib/utils";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
+import { LiveBoardDisplay } from "./LiveBoardDisplay";
 import { MyStatusPanel } from "./MyStatusPanel";
 
 /** 看板頁的畫面狀態；invalid（沒有或格式不符的分享碼）由容器對應成 unavailable。 */
@@ -282,6 +283,7 @@ export function LiveBoardView({ state }: LiveBoardViewProps) {
 						</p>
 						{state.status === "retrying" && <p role="status">{t("retrying")}</p>}
 					</div>
+					<LiveBoardDisplay board={state.board} retrying={state.status === "retrying"} />
 					<BoardContent board={state.board} />
 					<HostOwnLink />
 				</>

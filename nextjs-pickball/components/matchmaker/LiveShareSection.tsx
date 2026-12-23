@@ -327,7 +327,7 @@ export function LiveShareSection() {
 								</p>
 							</div>
 						)}
-						<LiveShareQr url={url} />
+						<LiveShareQr url={url} label={t("qrLabel")} />
 						<p className="text-sm text-muted-foreground">
 							{t("expiresAt", {
 								time: timeFormat.format(new Date(view.expiresAt)),
