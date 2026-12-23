@@ -4,7 +4,7 @@ import type { Browser, Page } from "@playwright/test";
 import en from "@/messages/en.json";
 import zhTw from "@/messages/zh-TW.json";
 import { CJK_PATTERN } from "@/tests/cjk";
-import { NARROW_VIEWPORT, expectTourFitsNarrowViewport } from "../helpers/tour-narrow-layout";
+import { LANDSCAPE_VIEWPORTS, NARROW_VIEWPORT, expectTourFitsNarrowViewport } from "../helpers/tour-narrow-layout";
 
 // 英文互動體驗（/en/tour）的瀏覽器驗收：stage 的區域名稱與標題、缺漏翻譯、入口與返回、
 // 關閉 JavaScript 的伺服器輸出，以及 375px 與 320px 窄螢幕下的版面。期望值取自翻譯檔，不寫死英文。
@@ -16,6 +16,8 @@ const KEY_PATH_FALLBACK_PATTERN = /\b(guide|home|tour)\.[a-zA-Z]/;
 const MOBILE_VIEWPORT = { width: 375, height: 667 } as const;
 // 子像素與描邊造成的誤差
 const TOLERANCE_PX = 1;
+// 常見的直向手機寬度
+const RAIL_CHECK_WIDTHS = [360, 375, 390, 412, 430] as const;
 
 type TourKey = keyof typeof en.tour;
 
@@ -254,6 +256,22 @@ function inspectStage(stage: Element, args: StageInspectionArgs): string[] {
 	return violations;
 }
 
+// 標題元素是整欄寬，要用 Range 量實際文字的位置；進度條固定在視窗左側
+function findRailOverlaps(stage: Element): string[] {
+	stage.closest("main")!.scrollTo({ top: (stage as HTMLElement).offsetTop, behavior: "instant" });
+	const rail = document.querySelector('[role="progressbar"]')!.getBoundingClientRect();
+	return Array.from(stage.querySelectorAll("h2, ol")).flatMap((element) => {
+		const range = document.createRange();
+		range.selectNodeContents(element);
+		return Array.from(range.getClientRects())
+			.filter(
+				(box) =>
+					box.left < rail.right && box.right > rail.left && box.top < rail.bottom && box.bottom > rail.top,
+			)
+			.map((box) => `${element.textContent} [${Math.round(box.left)}, ${Math.round(box.top)}]`);
+	});
+}
+
 test("英文互動體驗的六個 stage 區域名稱與標題為英文", async ({ browser }) => {
 	await withContext(browser, { reducedMotion: "reduce" }, async (page) => {
 		await page.goto("/en/tour");
@@ -380,6 +398,17 @@ test("375px 寬時英文互動體驗的 stage 內容與圖中文字不超出範�
 		expect(skipBox, "跳過按鈕應有外框").not.toBeNull();
 		expect(skipBox!.x).toBeGreaterThanOrEqual(-TOLERANCE_PX);
 		expect(skipBox!.x + skipBox!.width).toBeLessThanOrEqual(MOBILE_VIEWPORT.width + TOLERANCE_PX);
+
+		for (const width of RAIL_CHECK_WIDTHS) {
+			await page.setViewportSize({ width, height: MOBILE_VIEWPORT.height });
+			for (const stage of STAGES) {
+				await expect
+					.poll(() => stageLocator(page, stage.id).evaluate(findRailOverlaps), {
+						message: `${width}px 寬時 ${stage.id} 的文字不應壓到進度條`,
+					})
+					.toEqual([]);
+			}
+		}
 	});
 });
 
@@ -391,4 +420,17 @@ test("320px 寬時英文互動體驗不裁切且不與跳過按鈕重疊", async
 			backToGuideName: en.tour.backToGuide,
 		});
 	});
+});
+
+test("手機橫放時英文互動體驗不裁切且不與跳過按鈕重疊", async ({ browser }) => {
+	for (const viewport of LANDSCAPE_VIEWPORTS) {
+		await withContext(browser, { reducedMotion: "reduce", viewport }, async (page) => {
+			await page.goto("/en/tour");
+			await expectTourFitsNarrowViewport(
+				page,
+				{ skipName: en.tour.skip, backToGuideName: en.tour.backToGuide },
+				viewport,
+			);
+		});
+	}
 });
