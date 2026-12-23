@@ -22,8 +22,8 @@
 Depends on: §1
 
 - [x] 2.1 RED（真紅燈）：依 design D6 新增 `tests/helpers/play-rallies.ts`；在 `lib/scoreboard/rules.test.ts` 新增 describe「resolveServeSide」與站位追蹤器，7 個 it：「換發後第一發球員從右場先發，與該隊分數奇偶無關」「同一輪每得一分左右交替」「第一發球員失球後，第二發球員從另一側發球」「開局 0-0-2 從右場發，第一輪依分數奇偶交替」「單打與落地得分制雙打沿用分數奇偶」「得分歷史與狀態不符時退回分數奇偶且不拋錯」「十球以內的所有局面都與四人站位追蹤器一致」；並依授權清單改一個既有 it 的名稱。**預期 7 failed、21 passed**，原因皆為 `resolveServeSide` 不是函式（結果：rules.test.ts 7 failed、21 passed，7 個皆為 `TypeError: resolveServeSide is not a function`）
-- [ ] 2.2 GREEN：依 design D1、D2 在 `packages/pickball-core/src/scoreboard/rules.ts` 新增 `resolveServeSide` 並改 `getServeSide` 的註解。驗收：28 passed；`lib/scoreboard` 目錄全綠；共同驗收
-- [ ] 2.3 REFACTOR：檢查命名與註解；沒有壞味道就註記 skipped
+- [x] 2.2 GREEN：依 design D1、D2 在 `packages/pickball-core/src/scoreboard/rules.ts` 新增 `resolveServeSide` 並改 `getServeSide` 的註解。驗收：28 passed；`lib/scoreboard` 目錄全綠；共同驗收（結果：rules.test.ts 28 passed；`lib/scoreboard` 22 檔 167 passed；tsc 0；ESLint 0）
+- [x] 2.3 REFACTOR：檢查命名與註解；沒有壞味道就註記 skipped（結果：skipped，函式與註解依 design 定稿，沒有壞味道）
 
 ## 3. 計分板的發球指示（A 組）
 Depends on: §2
