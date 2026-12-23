@@ -39,7 +39,7 @@ export default async function HealthPage({ params }: HealthPageProps) {
 					<CardTitle className="flex items-center gap-2">
 						{t("title")}
 						{result.ok ? (
-							<Badge className="bg-green-600 text-white dark:bg-green-500">
+							<Badge className="bg-green-600 text-white">
 								ok
 							</Badge>
 						) : (

@@ -51,4 +51,18 @@ describe("Hero 伺服器輸出", () => {
 		expect(arrows).toHaveLength(1);
 		expect(arrows[0].classList).toContain("pointer-events-none");
 	});
+
+	it("首屏內容下方保留向下箭頭的空間", () => {
+		const layer = renderServerHtml().querySelector("h1")?.closest(".min-h-screen.flex");
+
+		expect(layer).toBeTruthy();
+		expect(layer?.classList).toContain("pb-20");
+	});
+
+	it("寬度小於 375px 時不顯示浮球", () => {
+		const balls = renderServerHtml().querySelectorAll(".animate-float-ball");
+
+		expect(balls).toHaveLength(1);
+		expect(balls[0].classList).toContain("max-[375px]:hidden");
+	});
 });

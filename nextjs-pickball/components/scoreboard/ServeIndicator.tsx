@@ -9,7 +9,7 @@ interface ServeIndicatorProps {
 	showServerNumber: boolean; // 由呼叫端決定：雙打且發球得分制才顯示
 }
 
-// 顯示 ● 與「Server #N · 左/右場」文字；展示用元件
+// 顯示 ● 與發球員編號、左右場；展示用元件
 export function ServeIndicator({
 	side,
 	serverNumber,

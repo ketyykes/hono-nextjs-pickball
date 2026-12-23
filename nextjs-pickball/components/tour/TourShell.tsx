@@ -32,7 +32,7 @@ export function TourShell({ children }: TourShellProps) {
 					height: "calc(100dvh - var(--site-nav-h))",
 					marginTop: "var(--site-nav-h)",
 				}}
-				className="relative snap-y snap-mandatory overflow-y-scroll bg-slate-900 text-white"
+				className="relative snap-y snap-mandatory overflow-y-scroll bg-slate-900 text-white focus-on-dark"
 			>
 				{children}
 			</main>

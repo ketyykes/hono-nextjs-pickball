@@ -23,7 +23,7 @@ export function TipCard({
 			? "border-l-orange-500"
 			: "border-l-lime-400";
 	const labelColor =
-		variant === "warn" ? "text-orange-500" : "text-emerald-700";
+		variant === "warn" ? "text-orange-700" : "text-emerald-700";
 
 	return (
 		<Card

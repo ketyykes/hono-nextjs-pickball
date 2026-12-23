@@ -38,7 +38,7 @@ describe("ServeIndicator 英文語系", () => {
 		const withServer = render(
 			<ServeIndicator side="left" serverNumber={2} showServerNumber />,
 		);
-		expect(withServer.container.textContent).toBe("Server #2 · 左場");
+		expect(withServer.container.textContent).toBe("發球員 #2 · 左場");
 		withServer.unmount();
 
 		const sideOnly = render(
@@ -51,7 +51,7 @@ describe("ServeIndicator 英文語系", () => {
 		const rightWithServer = render(
 			<ServeIndicator side="right" serverNumber={1} showServerNumber />,
 		);
-		expect(rightWithServer.container.textContent).toBe("Server #1 · 右場");
+		expect(rightWithServer.container.textContent).toBe("發球員 #1 · 右場");
 		rightWithServer.unmount();
 
 		const leftOnly = render(

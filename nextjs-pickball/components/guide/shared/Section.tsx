@@ -29,7 +29,7 @@ export function Section({ id, tag, title, children, className }: SectionProps) {
 			className={cn("py-16 scroll-mt-[70px] motion-reduce:transform-none! motion-reduce:opacity-100!", className)}
 		>
 			<div className="mb-8">
-				<div className="mb-1 font-outfit text-[0.7rem] font-bold uppercase tracking-[3px] text-orange-500">
+				<div className="mb-1 font-outfit text-[0.7rem] font-bold uppercase tracking-[3px] text-orange-700">
 					{tag}
 				</div>
 				<h3 className="text-[clamp(1.3rem,2.5vw,1.7rem)] leading-snug font-black text-foreground">

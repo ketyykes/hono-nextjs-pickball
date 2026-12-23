@@ -35,12 +35,13 @@ function getOptionStyle(
 		return "border-border bg-background hover:bg-muted hover:border-slate-400";
 	}
 	if (index === correctIndex) {
-		return "border-green-500 bg-green-50 text-green-800 dark:bg-green-950 dark:text-green-200";
+		return "border-green-500 bg-green-50 text-green-800";
 	}
 	if (index === selectedOption) {
-		return "border-red-500 bg-red-50 text-red-800 dark:bg-red-950 dark:text-red-200";
+		return "border-red-500 bg-red-50 text-red-800";
 	}
-	return "border-border bg-background opacity-50";
+	// 不用 opacity：選項揭曉後仍可取得焦點，焦點框會跟著變淡
+	return "border-border/50 bg-background text-foreground/50";
 }
 
 interface AnswerBadgeProps {
@@ -116,7 +117,7 @@ export function QuestionCard({
 				role="status"
 				className={
 					isRevealed
-						? "flex flex-col gap-1 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-800 dark:border-blue-800 dark:bg-blue-950 dark:text-blue-200"
+						? "flex flex-col gap-1 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-800"
 						: "sr-only"
 				}
 			>

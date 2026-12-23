@@ -41,7 +41,15 @@ export function TeamPanel({ team, label, state, disabled, onWinRally }: TeamPane
 		// 字級（md:text-[14rem] 會讓平板直向、橫向手機誤中大字而溢出）。
 		// 此節點本身只負責建立 size container 與參與外層 flex 版面，不直接排版
 		// 子項——排版與 gap/padding 交給下面的內層 wrapper（原因見其註解）。
-		<div className="@container-size min-h-0 min-w-0 flex-1 overflow-hidden">
+		<div
+			data-serving={isServing || undefined}
+			// 發球方以底色加內側外框標示。外框用 box-shadow 而非 border：面板高度吃緊，
+			// 且發球權轉移時內容不可位移。
+			className={cn(
+				"@container-size min-h-0 min-w-0 flex-1 overflow-hidden",
+				isServing && "bg-lime-50 inset-ring-4 inset-ring-lime-700",
+			)}
+		>
 			{/* gap/padding 改掛在這層而非 @container-size 容器自身：cq 單位在容器
 			「自己身上」查不到自己（規格：只會 fallback 回視口），必須降一層子孫元素
 			才查得到外層容器的實際高度。故用 cqh 而非 dvh——dvh 只反映整個視口高度，
@@ -104,7 +112,7 @@ export function TeamPanel({ team, label, state, disabled, onWinRally }: TeamPane
 							))}
 						</span>
 					)}
-					<span className="opacity-70"> · {targetScoreText}</span>
+					<span> · {targetScoreText}</span>
 				</div>
 				<div
 					aria-live="polite"
@@ -122,7 +130,7 @@ export function TeamPanel({ team, label, state, disabled, onWinRally }: TeamPane
 						// 面板長期餘量吃緊的根因。稽核同類問題時要找的是「leading-* 排在
 						// 任何 text-* 之前」，不要只找 arbitrary 值。
 						"font-bebas text-[clamp(2.5rem,min(37cqh,38cqw),14rem)] leading-none",
-						isServing ? "text-lime-400" : "text-foreground",
+						"text-foreground",
 					)}
 				>
 					{score}
