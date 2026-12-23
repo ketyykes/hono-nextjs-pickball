@@ -53,18 +53,18 @@ Depends on: §4
 ## 6. 頁面與入口（D 組）
 Depends on: §5
 
-- [ ] 6.1 RED（真紅燈）：新增 `app/[locale]/quiz/daily/page.test.tsx`（2 個 it：「每日挑戰頁以 main 包住標題、換題說明與紀錄保存說明」「每日挑戰頁的標題與描述依語系產生且開放索引」）；`canonical.test.ts` 的 `PUBLIC_CASES` 與 `app/sitemap.test.ts` 的期望網址加入新路由。**預期 `page.test.tsx`、`canonical.test.ts` 整檔載入失敗；`sitemap.test.ts` 1 failed／1 passed**
-- [ ] 6.2 GREEN：依 design D6 新增 `page.tsx`、`DailyQuizClient.tsx`，修改 `i18n/page-metadata.ts`、`i18n/seo.ts`；`layout.metadata.test.ts` 的 `PAGE_GENERATORS` 加一筆（regression guard）。驗收：6.1 三檔全綠（2＋4＋2）；`app/`、`i18n` 目錄全綠；tsc exit 0；ESLint 0 errors
-- [ ] 6.3 RED（真紅燈）：新增 `app/[locale]/quiz/daily-entry.test.tsx`，1 個 it：「測驗頁在標題說明之後提供前往每日挑戰的連結」。**預期 1 failed／0 passed**，原因為找不到連結
-- [ ] 6.4 GREEN：依 design D6 在 `app/[locale]/quiz/page.tsx` 加連結。驗收：1 passed；`app/[locale]/quiz/page.test.tsx` 不改即綠；tsc exit 0
-- [ ] 6.5 REFACTOR：檢查兩個 client wrapper 的載入中畫面是否一致；只有少量重複就保留
+- [x] 6.1 RED（真紅燈）：新增 `app/[locale]/quiz/daily/page.test.tsx`（2 個 it：「每日挑戰頁以 main 包住標題、換題說明與紀錄保存說明」「每日挑戰頁的標題與描述依語系產生且開放索引」）；`canonical.test.ts` 的 `PUBLIC_CASES` 與 `app/sitemap.test.ts` 的期望網址加入新路由。**預期 `page.test.tsx`、`canonical.test.ts` 整檔載入失敗；`sitemap.test.ts` 1 failed／1 passed**（結果：`page.test.tsx`、`canonical.test.ts` 皆整檔載入失敗（各 1 failed suite、0 個 it，匯入的頁面不存在）；`sitemap.test.ts` 1 failed／1 passed）
+- [x] 6.2 GREEN：依 design D6 新增 `page.tsx`、`DailyQuizClient.tsx`，修改 `i18n/page-metadata.ts`、`i18n/seo.ts`；`layout.metadata.test.ts` 的 `PAGE_GENERATORS` 加一筆（regression guard）。驗收：6.1 三檔全綠（2＋4＋2）；`app/`、`i18n` 目錄全綠；tsc exit 0；ESLint 0 errors（結果：三檔 2＋4＋2 共 8 passed；`app`、`i18n` 56 檔 130 passed；tsc、ESLint exit 0）
+- [x] 6.3 RED（真紅燈）：新增 `app/[locale]/quiz/daily-entry.test.tsx`，1 個 it：「測驗頁在標題說明之後提供前往每日挑戰的連結」。**預期 1 failed／0 passed**，原因為找不到連結（結果：1 failed／0 passed，找不到 `href` 為 `/quiz/daily` 的連結）
+- [x] 6.4 GREEN：依 design D6 在 `app/[locale]/quiz/page.tsx` 加連結。驗收：1 passed；`app/[locale]/quiz/page.test.tsx` 不改即綠；tsc exit 0（結果：`app/[locale]/quiz` 與 `components/quiz` 16 檔 43 passed（含新增 1 個），既有 `page.test.tsx` 不改；tsc、ESLint exit 0）
+- [x] 6.5 REFACTOR：檢查兩個 client wrapper 的載入中畫面是否一致；只有少量重複就保留（結果：兩個 wrapper 的載入中畫面相同、只有一行標記，沒有壞味道，skipped）
 
 ## 7. 守門、E2E 與文件（E 組）
 Depends on: §6
 
-- [ ] 7.1 regression guard：`components/quiz/question-bank-imports.test.ts` 的 `inspectedFiles()` 加入 `app/[locale]/quiz/daily/DailyQuizClient.tsx` 與 `lib/quiz/`，並斷言受檢檔案含 design 所列兩檔。預期加入即綠
-- [ ] 7.2 E2E 驗收（合併前 gate）：新增 `tests/e2e/specs/daily-quiz.spec.ts`（「完成每日挑戰後重新整理仍顯示當天成績，隔天為新題目並累積連續天數」）與 `tests/e2e/i18n/daily-quiz.spec.ts`（「英文每日挑戰的作答與結果皆為英文且手機寬度不溢出」），內容依 test-plan「E2E 內容」；`no-cjk.spec.ts` 的 `ROUTES` 加一筆；`seo.spec.ts` 不改。不執行；驗收：`--list` 比 1.1 多 7 個 test、2 個檔；tsc exit 0；ESLint 0 errors
-- [ ] 7.3 文件：依 design D8 修改 `CLAUDE.md`。commit `docs:`
+- [x] 7.1 regression guard：`components/quiz/question-bank-imports.test.ts` 的 `inspectedFiles()` 加入 `app/[locale]/quiz/daily/DailyQuizClient.tsx` 與 `lib/quiz/`，並斷言受檢檔案含 design 所列兩檔。預期加入即綠（結果：regression guard，加入即綠，該檔 2 passed）
+- [x] 7.2 E2E 驗收（合併前 gate）：新增 `tests/e2e/specs/daily-quiz.spec.ts`（「完成每日挑戰後重新整理仍顯示當天成績，隔天為新題目並累積連續天數」）與 `tests/e2e/i18n/daily-quiz.spec.ts`（「英文每日挑戰的作答與結果皆為英文且手機寬度不溢出」），內容依 test-plan「E2E 內容」；`no-cjk.spec.ts` 的 `ROUTES` 加一筆；`seo.spec.ts` 不改。不執行；驗收：`--list` 比 1.1 多 7 個 test、2 個檔；tsc exit 0；ESLint 0 errors（結果：只撰寫不執行；`--list` 由 1264 tests／68 files 增為 1271／70（＋7／＋2）；tsc、ESLint exit 0）
+- [x] 7.3 文件：依 design D8 修改 `CLAUDE.md`。commit `docs:`（結果：已在「目錄約定」的 `data/` 一條之後新增「每日挑戰」一條）
 
 ## 8. 驗收（coordinator）
 Depends on: §7
