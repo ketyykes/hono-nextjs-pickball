@@ -360,6 +360,10 @@ test.describe("英文語系的資料工具頁", () => {
 			await page.setViewportSize({ width, height: 800 });
 			await expectNoHorizontalScroll(page, `${width}px 對戰頁`);
 			expect(await findOverflowingControls(exportRow), `${width}px 匯出按鈕列溢出的控制項`).toEqual([]);
+			for (const button of await exportRow.getByRole("button").all()) {
+				const box = await button.boundingBox();
+				expect(box?.height ?? 0, `${width}px「${await button.innerText()}」的觸控高度`).toBeGreaterThanOrEqual(44);
+			}
 		}
 	});
 });
