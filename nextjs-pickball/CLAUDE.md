@@ -145,6 +145,7 @@ matchmaker 的儲存依登入態分流（引擎的分配、評分等純邏輯仍
 - **球友類型測驗**（`/quiz/type`、`/quiz/type/[slug]`）：`lib/quiz/player-type.ts` 放型別、網址代號、題目權重與計分；每題三個選項合計六型各一次、每型主要與次要各 4 次，改權重要維持這個平衡（`player-type.test.ts` 窮舉守住）。網址代號已被分享出去，**不可改名**；增減型別時同步 `i18n/seo.ts` 的 `PUBLIC_PATHS`。文案在翻譯檔的 `typeQuiz`（題目與頁面）與 `playerTypes`（型別說明），兩者只在 server 端使用、不登記 client namespace，client 用的短句在 `quiz.type`。只開打法的玩笑，不提年齡、體型、性別、初學者，每頁都要有「純屬趣味」說明。作答不保存
 - **報分練習**（`/quiz/score-call`）：`lib/quiz/score-call/question.ts` 用核心 reducer 打出合法局面再出題，正解就是 reducer 的下一個狀態，發球側取 `resolveServeSide`，**不要另寫規則或加入落地得分制**（左右場規則待使用者裁決）；題目順序只改 `SCORED_STAGES`。一輪的進度在 `session.ts`，最佳紀錄只存 `localStorage` 的 `quiz:score-call:best:v1`（`storage.ts`）。元件的 `random` prop 供測試傳入 `tests/helpers/seeded-random.ts` 的固定種子。數字鍵只在焦點位於練習區內時有效，不要改掛到 `window`
 - **規則速查表**（`/cheatsheet`）：伺服器渲染，文案在 `cheatsheet` namespace，擊球術語取自 `data/guide/shotTerms`。內容濃縮自首頁指南，**改指南的規則時要同步檢查這一頁**；列印要維持一張 A4／Letter（`tests/e2e/i18n/cheatsheet.spec.ts` 實際計算頁數），增加內容前先看還放不放得下
+- **雙打輪轉表**（`/rotation`）：伺服器渲染，文案在 `rotation` namespace；15 張表是固定資料（`data/rotation/tables.ts`），**改任何一個號碼都要讓 `tables.test.ts` 全綠**，頁面上的數字由 `lib/rotation/summary.ts` 算出，不手寫。與對戰分配的演算法無關。列印只印展開的 `<details>`
 
 ### 多語系（i18n）
 
