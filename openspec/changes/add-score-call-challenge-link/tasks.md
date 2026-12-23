@@ -1,0 +1,39 @@
+# Tasks: add-score-call-challenge-link
+
+> **commit**：RED `test:`、GREEN `feat:`、文件 `docs:`；繁體中文、不加 footer；只 `git add` 自己改的檔案。
+> 以下路徑除另註明外皆在 `nextjs-pickball/` 下。
+
+## 1. 起點確認（coordinator）
+
+- [ ] 1.1 驗收（指令）：分支正確、工作樹乾淨；起點記錄到 environment.md
+
+## 2. 種子與連結格式
+Depends on: §1
+
+- [ ] 2.1 RED（真紅燈）：新增 `lib/quiz/score-call/session.seed.test.ts`（1 個 it）與 `challenge.test.ts`（2 個 it）。**預期前者斷言失敗，後者載入失敗**
+- [ ] 2.2 GREEN：計分題改由種子與題號決定；新增 `challenge.ts`；固定種子的亂數移到 `lib/quiz/shuffle.ts`。驗收：新測試全綠；`session`、`question`、每日挑戰的既有測試零修改全綠
+
+## 3. 畫面
+Depends on: §2
+
+- [ ] 3.1 RED（真紅燈）：新增 `components/quiz/ScoreCallDrill.challenge.test.tsx`（3 個 it），更新 `ScoreCallResult.test.tsx` 的分享內容。**預期新 it 全部失敗**
+- [ ] 3.2 GREEN：接上練習與成績元件、文案，更新 `ScoreCallDrill.test.tsx` 寫死的答案與 E2E。驗收：練習相關測試全綠；`tsc` 0；ESLint 0
+- [ ] 3.3 REFACTOR：沒有壞味道就註記 skipped
+
+## 4. 文件與審查
+Depends on: §3
+
+- [ ] 4.1 文件：前端 `CLAUDE.md` 的報分練習一節寫明連結格式不可改、種子的用途
+- [ ] 4.2 文案：兩個翻譯檔與 design 的表逐字比對
+- [ ] 4.3 Final Code Review：critical、warning、suggestion 全部處理，或在 design 記錄不處理的理由
+
+## 5. 驗收、合併與封存（coordinator）
+Depends on: §4
+
+- [ ] 5.1 tsc、lint、單元、build（指令）：`~/pickball-e2e-resume/accept.sh add-score-call-challenge-link offline`
+- [ ] 5.2 validate（指令）：`DO_NOT_TRACK=1 openspec validate add-score-call-challenge-link --strict` 0 ERROR
+- [ ] 5.3 範圍（指令）：與起點的 diff 恰為 proposal Impact 的檔案與本 change 文件
+- [ ] 5.4 E2E gate：`~/pickball-e2e-resume/gate-copy.sh change/add-score-call-challenge-link add-score-call-challenge-link`（可與相疊的 change 共用）
+- [ ] 5.5 目視：320 與 1280 寬，中英各一；挑戰中、三種結果
+- [ ] 5.6 合併進 `pre-develop`：`~/pickball-e2e-resume/land.sh`；不 push
+- [ ] 5.7 封存檢查：`openspec validate --specs --strict` 0 ERROR；術語追加到術語表；再執行 `land.sh --finish`
