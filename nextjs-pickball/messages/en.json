@@ -365,6 +365,10 @@
     "explanationLabel": "Explanation: ",
     "nextQuestion": "Next question",
     "seeResults": "See results",
+    "correctAnswerBadge": "Correct answer",
+    "yourAnswerBadge": "Your answer",
+    "correctFeedback": "Correct",
+    "incorrectFeedback": "Incorrect",
     "result": {
       "scoreLabel": "{count, plural, one {correct answer} other {correct answers}}",
       "encouragementHigh": "Amazing! You're already a rules expert",
