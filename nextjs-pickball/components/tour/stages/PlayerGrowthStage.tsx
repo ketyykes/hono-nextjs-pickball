@@ -102,11 +102,12 @@ export function PlayerGrowthStage() {
 								<Person key={i} source={source} order={i} x={px} y={py} />
 							);
 						})}
+						{/* 中心放在 660：英文較長，再往右會超出圖的右緣 */}
 						<text
-							x="700"
-							y="270"
+							x="660"
+							y="272"
 							fill="#a3e635"
-							fontSize="14"
+							fontSize="28"
 							fontWeight="bold"
 							textAnchor="middle"
 							fontFamily="sans-serif"

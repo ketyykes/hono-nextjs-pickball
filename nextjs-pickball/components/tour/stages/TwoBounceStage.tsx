@@ -149,7 +149,7 @@ export function TwoBounceStage() {
 									<Player facing={-1} paddleY={-48} />
 								</motion.g>
 							</g>
-							<text x="4" y={GROUND_Y + 24} fill="#cbd5e1" fontSize="14" fontFamily="sans-serif">
+							<text x="4" y={GROUND_Y + 24} fill="#cbd5e1" fontSize="16" fontFamily="sans-serif">
 								{t("serverLabel")}
 							</text>
 							<text
@@ -157,7 +157,7 @@ export function TwoBounceStage() {
 								y={GROUND_Y + 24}
 								textAnchor="end"
 								fill="#cbd5e1"
-								fontSize="14"
+								fontSize="16"
 								fontFamily="sans-serif"
 							>
 								{t("receiverLabel")}
@@ -171,7 +171,7 @@ export function TwoBounceStage() {
 										y={mark.y + 5}
 										textAnchor="middle"
 										fill="#0f172a"
-										fontSize="15"
+										fontSize="16"
 										fontWeight="bold"
 										fontFamily="sans-serif"
 									>

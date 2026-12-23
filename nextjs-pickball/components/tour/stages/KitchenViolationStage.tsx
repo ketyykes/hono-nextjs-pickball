@@ -80,6 +80,10 @@ function ImpactRingView({
 	);
 }
 
+/** 廚房地板色帶的高度與其上文字的基線；廚房名稱靠左、「還沒落地！」靠右，放大後才不會相連 */
+const KITCHEN_BAND_HEIGHT = 24;
+const KITCHEN_BAND_TEXT_Y = GROUND_Y + 18;
+
 // stage 4：廚房違規。側視場景敘事：球員站在廚房警戒區內 → 來球快速平飛越網 →
 // 球拍在「球落地前」凌空攔截（撞擊震動 + 紅色衝擊波 + 廚房區閃紅）→
 // 慢動作揭示幽靈軌跡與「本來會落地」的空心落點 → 「✕ 犯規」印章砸下定格。
@@ -94,11 +98,6 @@ export function KitchenViolationStage() {
 		locale === "en"
 			? { x: 21, fontSize: 24, letterSpacing: 2 }
 			: { x: 14, fontSize: 32, letterSpacing: 4 };
-	// 英文「Kitchen (NVZ)」與右側「Not bounced yet!」幾乎在同一條 baseline，置中時只隔約 5px 會讀成同一句，英文左移 30 拉開距離
-	const kitchenZoneX =
-		locale === "en"
-			? (NET_X + KITCHEN_LINE_X) / 2 - 30
-			: (NET_X + KITCHEN_LINE_X) / 2;
 	const ref = useRef<HTMLElement>(null);
 	const progress = useStageProgress(ref);
 
@@ -199,7 +198,7 @@ export function KitchenViolationStage() {
 									x={NET_X}
 									y={GROUND_Y}
 									width={KITCHEN_LINE_X - NET_X}
-									height="20"
+									height={KITCHEN_BAND_HEIGHT}
 									fill={KITCHEN_BAND.base}
 									opacity={KITCHEN_BAND.baseOpacity}
 								/>
@@ -216,7 +215,7 @@ export function KitchenViolationStage() {
 									x={NET_X}
 									y={GROUND_Y}
 									width={KITCHEN_LINE_X - NET_X}
-									height="20"
+									height={KITCHEN_BAND_HEIGHT}
 									fill={KITCHEN_BAND.alert}
 									opacity={KITCHEN_BAND.alertOpacity}
 								/>
@@ -250,17 +249,16 @@ export function KitchenViolationStage() {
 									y="164"
 									textAnchor="middle"
 									fill="rgba(255,255,255,.7)"
-									fontSize="10"
+									fontSize="16"
 									fontFamily="sans-serif"
 								>
 									{t("kitchenLine")}
 								</text>
 								<text
-									x={kitchenZoneX}
-									y={GROUND_Y + 14.5}
-									textAnchor="middle"
+									x={NET_X + 10}
+									y={KITCHEN_BAND_TEXT_Y}
 									fill={KITCHEN_BAND.label}
-									fontSize="12"
+									fontSize="16"
 									fontWeight="bold"
 									fontFamily="sans-serif"
 								>
@@ -300,7 +298,7 @@ export function KitchenViolationStage() {
 									y="166"
 									textAnchor="middle"
 									fill="rgba(255,255,255,.7)"
-									fontSize="10"
+									fontSize="16"
 									fontFamily="sans-serif"
 								>
 									{t("net")}
@@ -328,10 +326,10 @@ export function KitchenViolationStage() {
 								/>
 								<text
 									x={KITCHEN_LINE_X - 4}
-									y={GROUND_Y + 15.5}
+									y={KITCHEN_BAND_TEXT_Y}
 									textAnchor="end"
 									fill={KITCHEN_BAND.notBounced}
-									fontSize="11"
+									fontSize="16"
 									fontWeight="bold"
 									fontFamily="sans-serif"
 								>
