@@ -12,10 +12,10 @@ const zh = zhMessages.quiz;
 const en = enMessages.quiz;
 
 // 寫死完整內容，翻譯或參數接錯時才抓得到
-const ZH_TEXT = "匹克球報分練習，我這一輪答對 4 題。換你報報看：";
-const ZH_URL = `${window.location.origin}/quiz/score-call`;
-const EN_TEXT = "Pickleball score-calling practice: I got 4 right this round. Your turn:";
-const EN_URL = `${window.location.origin}/en/quiz/score-call`;
+const ZH_TEXT = "匹克球報分練習，我這一輪答對 4 題。同一組題目，換你報報看：";
+const ZH_URL = `${window.location.origin}/quiz/score-call#c=20-4`;
+const EN_TEXT = "Pickleball score-calling practice: I got 4 right this round. Same questions, your turn:";
+const EN_URL = `${window.location.origin}/en/quiz/score-call#c=20-4`;
 
 type ShareFn = (data: ShareData) => Promise<void>;
 
@@ -39,9 +39,11 @@ function renderResult(
 ) {
 	return render(
 		<ScoreCallResult
+			seed={72}
 			correctCount={correctCount}
 			missedTopics={missedTopics}
 			previousBest={previousBest}
+			challengeScore={null}
 			onRetry={() => {}}
 		/>,
 	);

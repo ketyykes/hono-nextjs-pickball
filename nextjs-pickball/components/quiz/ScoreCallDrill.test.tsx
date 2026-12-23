@@ -13,19 +13,19 @@ const BEST_KEY = "quiz:score-call:best:v1";
 
 // 種子 2 從練習題開始時的題目，寫死在 test-plan 的表格
 const PRACTICE_CHOICES = ["1-3", "4-4-2", "0-2-2"];
-const FIRST_SCORED_ANSWER = "8-2";
-const SCORED_KEYS = ["1", "2", "3", "1", "2", "3", "1"];
+const FIRST_SCORED_ANSWER = "4-4";
+const SCORED_KEYS = ["1", "3", "2", "3", "1", "2", "2"];
 const SCORED_REASONS: Record<number, string> = {
 	4: zh.scoreCall.reasonSecondServer,
 	6: zh.scoreCall.reasonSideOut,
 };
 
-// 種子 29 從計分題開始時，前 12 題的正解；第 11、13 題為發球側題，第 11 題的正解是右側
-const ANSWERS_BEFORE_SIDE = ["7-0", "3-3", "1-4-1", "4-5-2", "7-2-2", "2-4-2", "0-2-1", "1-6-1", "0-0-1", "11-12-1"];
-const ANSWER_BETWEEN_SIDES = "5-4-2";
+// 種子 20 從計分題開始時，前 12 題的正解；第 11、13 題為發球側題，第 11 題的正解是右側
+const ANSWERS_BEFORE_SIDE = ["4-4", "4-0", "7-4-2", "8-3-1", "1-2-2", "5-5-2", "3-6-1", "0-4-1", "0-0-1", "10-11-1"];
+const ANSWER_BETWEEN_SIDES = "9-6-2";
 const SIDE_HEADINGS = {
-	"zh-TW": "雙打，現在報 3-0-1 這一球是從左側發的（以面向球網為準）。 發球方贏了這一球。 下一球從哪一側發？",
-	en: "Doubles: the score is 3-0-1 This serve came from the left, as the server faces the net. The serving side won this rally. Which side does the next serve come from?",
+	"zh-TW": "雙打，現在報 3-6-1 這一球是從左側發的（以面向球網為準）。 發球方贏了這一球。 下一球從哪一側發？",
+	en: "Doubles: the score is 3-6-1 This serve came from the left, as the server faces the net. The serving side won this rally. Which side does the next serve come from?",
 } as const;
 
 function renderDrill() {
@@ -162,7 +162,7 @@ describe("報分練習", () => {
 		expect(document.body.textContent).not.toContain("練習題");
 
 		// 分數較低時不可蓋掉原本的紀錄
-		fireEvent.click(button("1-2"));
+		fireEvent.click(button(FIRST_SCORED_ANSWER));
 		expect(screen.getByRole("status").textContent).toContain(zh.correctFeedback);
 		expect(localStorage.getItem(BEST_KEY)).toBe("5");
 	});
@@ -172,7 +172,7 @@ describe("報分練習", () => {
 			setTestLocale(locale);
 			localStorage.setItem(BEST_KEY, "5");
 			const text = messages.scoreCall;
-			const { container } = render(<ScoreCallDrill random={createSeededRandom(29)} />);
+			const { container } = render(<ScoreCallDrill random={createSeededRandom(20)} />);
 			for (const correct of ANSWERS_BEFORE_SIDE) answer(correct, messages.nextQuestion);
 
 			// 發球側寫在標題內，焦點移到題目時才讀得到
