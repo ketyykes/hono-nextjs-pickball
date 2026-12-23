@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 
 import { CJK_PATTERN } from "@/tests/cjk";
 import type { Locale } from "@/i18n/routing";
+import zh from "@/messages/zh-TW.json";
+import en from "@/messages/en.json";
 
 import { generateMetadata as generateLoginMetadata } from "./login/page";
 import { generateMetadata as generateScoreboardMetadata } from "./scoreboard/page";
@@ -26,7 +28,7 @@ interface PageCase {
 	enTitle: string;
 }
 
-// 中文期望值寫死為變更前的字面值，英文標題為 spec 列出的值
+// 中文期望值寫死為定稿值，英文標題為 spec 列出的值
 const PAGE_CASES: readonly PageCase[] = [
 	{
 		name: "login",
@@ -39,7 +41,7 @@ const PAGE_CASES: readonly PageCase[] = [
 		name: "scoreboard",
 		generate: generateScoreboardMetadata,
 		zhTitle: "計分板 | 匹克球指南",
-		zhDescription: "支援單打與雙打的匹克球 Traditional 計分器",
+		zhDescription: "匹克球計分板，支援單打與雙打、發球得分與落地得分，還能用手機錄影並把比分顯示在影片上。",
 		enTitle: "Scoreboard | Pickleball Guide",
 	},
 	{
@@ -76,40 +78,52 @@ interface MatchmakerPageCase {
 	name: string;
 	generate: GenerateMetadata;
 	zhTitle: string;
+	zhDescription: string;
 	enTitle: string;
+	enDescription: string;
 }
 
-// 對戰分配五頁的標題為新定稿值，中英文皆寫死
+// 對戰分配五頁的標題為新定稿值，中英文皆寫死；描述只寫死中文，英文取自翻譯檔
 const MATCHMAKER_PAGE_CASES: readonly MatchmakerPageCase[] = [
 	{
 		name: "matchmaker",
 		generate: generateMatchmakerMetadata,
 		zhTitle: "對戰分配 | 匹克球指南",
+		zhDescription: "安排匹克球球聚的場地與對戰：自動分配單打或雙打組合、記錄比分，登入後還能分享即時看板給球友。",
 		enTitle: "Matchmaker | Pickleball Guide",
+		enDescription: en.matchStage.metaDescription,
 	},
 	{
 		name: "matchmaker/players",
 		generate: generateMatchmakerPlayersMetadata,
 		zhTitle: "參賽者名單 | 匹克球指南",
+		zhDescription: "管理匹克球球聚的參賽者名單：新增球員、設定強度分數與出場狀態，也能貼上接龍文字點名。",
 		enTitle: "Player Roster | Pickleball Guide",
+		enDescription: en.players.metaDescription,
 	},
 	{
 		name: "matchmaker/history",
 		generate: generateMatchmakerHistoryMetadata,
 		zhTitle: "對戰歷史 | 匹克球指南",
+		zhDescription: "查看已完成的匹克球對戰紀錄，包含比分、勝負與強度分數變化。",
 		enTitle: "Match History | Pickleball Guide",
+		enDescription: en.matchmakerHistory.metaDescription,
 	},
 	{
 		name: "matchmaker/stats",
 		generate: generateMatchmakerStatsMetadata,
 		zhTitle: "球員統計 | 匹克球指南",
+		zhDescription: "依時間區間查看每位匹克球球員的出場數、勝負紀錄與強度分數變化。",
 		enTitle: "Player Stats | Pickleball Guide",
+		enDescription: en.matchmakerStats.metaDescription,
 	},
 	{
 		name: "matchmaker/data",
 		generate: generateMatchmakerDataMetadata,
 		zhTitle: "資料匯入匯出 | 匹克球指南",
+		zhDescription: "備份與還原匹克球對戰分配資料：匯出 JSON 或歷史賽果 CSV，也能從 CSV 匯入參賽者名單。",
 		enTitle: "Data Import & Export | Pickleball Guide",
+		enDescription: en.matchmakerData.metaDescription,
 	},
 ];
 
@@ -168,12 +182,27 @@ describe("各頁 generateMetadata", () => {
 		for (const pageCase of MATCHMAKER_PAGE_CASES) {
 			const zhMetadata = await pageCase.generate(paramsFor("zh-TW"));
 			expect(zhMetadata.title, pageCase.name).toBe(pageCase.zhTitle);
-			expect(Object.keys(zhMetadata), pageCase.name).toEqual(["title"]);
+			expect(Object.keys(zhMetadata).sort(), pageCase.name).toEqual(["description", "title"]);
 
 			const enMetadata = await pageCase.generate(paramsFor("en"));
 			expect(enMetadata.title, pageCase.name).toBe(pageCase.enTitle);
 			expect(String(enMetadata.title), pageCase.name).not.toMatch(CJK_PATTERN);
-			expect(Object.keys(enMetadata), pageCase.name).toEqual(["title"]);
+			expect(Object.keys(enMetadata).sort(), pageCase.name).toEqual(["description", "title"]);
 		}
+	});
+
+	it("對戰分配五頁的 generateMetadata 依語系回傳頁面描述", async () => {
+		const zhDescriptions = new Set<string>([zh.site.metaDescription]);
+		for (const pageCase of MATCHMAKER_PAGE_CASES) {
+			const zhMetadata = await pageCase.generate(paramsFor("zh-TW"));
+			expect(zhMetadata.description, pageCase.name).toBe(pageCase.zhDescription);
+			zhDescriptions.add(String(zhMetadata.description));
+
+			const enMetadata = await pageCase.generate(paramsFor("en"));
+			expect(enMetadata.description, pageCase.name).toBe(pageCase.enDescription);
+			expect(String(enMetadata.description), pageCase.name).not.toMatch(CJK_PATTERN);
+		}
+		// 五頁互不相同，也都不同於全站預設描述
+		expect(zhDescriptions.size).toBe(MATCHMAKER_PAGE_CASES.length + 1);
 	});
 });
