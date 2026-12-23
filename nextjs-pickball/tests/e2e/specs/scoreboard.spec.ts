@@ -535,6 +535,13 @@ test.describe("/scoreboard 計分器", () => {
 		await expect(combobox).toHaveText(setup.scoringRally);
 	}
 
+	// 帶發球標示的面板恰為一個，且屬於指定的隊伍
+	async function expectServingPanel(page: Page, team: string): Promise<void> {
+		const servingPanel = page.locator("[data-serving]");
+		await expect(servingPanel).toHaveCount(1);
+		await expect(servingPanel).toContainText(team);
+	}
+
 	test("落地得分制下接發方贏球直接得分並取得發球權", async ({ page }) => {
 		await page.goto("/scoreboard");
 		await selectRallyScoring(page);
@@ -542,13 +549,10 @@ test.describe("/scoreboard 計分器", () => {
 		// 我方先發；對方（接發方）贏球
 		await page.getByRole("button", { name: /對方贏這一球/ }).click();
 
-		// 對方直接得分，且發球指示（分數轉為 lime）移到對方面板
-		const themScore = page.getByLabel(/對方目前 1 分/);
-		await expect(themScore).toBeVisible();
-		await expect(themScore).toHaveClass(/text-lime-400/);
-		await expect(page.getByLabel(/我方目前 0 分/)).not.toHaveClass(
-			/text-lime-400/,
-		);
+		// 對方直接得分，且發球指示（面板標示）移到對方面板
+		await expect(page.getByLabel(/對方目前 1 分/)).toBeVisible();
+		await expect(page.getByLabel(/我方目前 0 分/)).toBeVisible();
+		await expectServingPanel(page, zh.scoreboard.teams.them);
 
 		// 落地得分制每球都改變分數，不顯示換發提示
 		const sideOutText = zh.scoreboard.feedback.sideOut.split(" · ")[0];
@@ -636,10 +640,9 @@ test.describe("/scoreboard 計分器", () => {
 		await expect(
 			page.getByRole("combobox", { name: setup.scoringModeLabel }),
 		).toHaveText(setup.scoringRally);
-		await expect(page.getByLabel(/我方目前 1 分/)).not.toHaveClass(
-			/text-lime-400/,
-		);
-		await expect(page.getByLabel(/對方目前 1 分/)).toHaveClass(/text-lime-400/);
+		await expect(page.getByLabel(/我方目前 1 分/)).toBeVisible();
+		await expect(page.getByLabel(/對方目前 1 分/)).toBeVisible();
+		await expectServingPanel(page, zh.scoreboard.teams.them);
 	});
 
 	test("專注模式下名稱行仍顯示落地得分制", async ({ page }) => {
