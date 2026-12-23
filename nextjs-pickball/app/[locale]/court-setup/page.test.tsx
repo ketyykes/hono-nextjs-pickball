@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, render, screen, within } from "@testing-library/react";
 import { CourtSection } from "@/components/guide/CourtSection";
+import { COURT_METERS } from "@/data/court-setup";
 import en from "@/messages/en.json";
 import zh from "@/messages/zh-TW.json";
 import { CJK_PATTERN } from "@/tests/cjk";
@@ -29,6 +30,37 @@ const renderPage = async (locale: "zh-TW" | "en") => {
 const FOOT = 0.3048;
 const INCH = 2.54;
 const meters = (feet: number) => (feet * FOOT).toFixed(2);
+const centimeters = (inches: number) => (inches * INCH).toFixed(1);
+const DIAGONAL_FEET = Math.hypot(20, 44);
+
+/** 英尺加英寸的寫法，四捨五入到整數英寸 */
+const feetAndInches = (feet: number) => {
+	const inches = Math.round(feet * 12);
+	return inches % 12 === 0 ? `${inches / 12} ft` : `${Math.floor(inches / 12)} ft ${inches % 12} in`;
+};
+
+/** 中文只寫公制，英文先寫英制再寫公制 */
+const length = (feet: number) => ({ "zh-TW": `${meters(feet)} 公尺`, en: `${feetAndInches(feet)} (${meters(feet)} m)` });
+const height = (inches: number) => ({ "zh-TW": `${centimeters(inches)} 公分`, en: `${inches} in (${centimeters(inches)} cm)` });
+const area = (width: number, long: number) => ({
+	"zh-TW": `${meters(width)} × ${meters(long)} 公尺`,
+	en: `${width} × ${long} ft (${meters(width)} × ${meters(long)} m)`,
+});
+const margin = (feet: number) => ({
+	"zh-TW": `${(feet * FOOT).toFixed(1)} 公尺`,
+	en: `${feet} ft (${(feet * FOOT).toFixed(1)} m)`,
+});
+
+/** 每段文字依序出現的尺寸。順序也要對，例如兩條捲尺的長度對調會貼出錯的場地。 */
+const MEASUREMENTS = [
+	["kitchenLines", [length(22 - 7), length(7), length(COURT_METERS.shortService / FOOT)]],
+	["baseline", [area(30, 60), length(20)]],
+	["corners", [length(44), length(DIAGONAL_FEET)]],
+	["square", [length(20)]],
+	["marks", [length(22 - 7), length(22), length(10)]],
+	["netHeight", [height(36), height(34), length(1.55 / FOOT)]],
+	["space", [area(30, 60), margin((30 - 20) / 2), margin((60 - 44) / 2), area(34, 64)]],
+] as const;
 
 describe("場地貼線教學頁", () => {
 	afterEach(() => {
@@ -64,30 +96,25 @@ describe("場地貼線教學頁", () => {
 	});
 
 	it("文案中的尺寸等於規則書英尺換算的結果", () => {
-		const diagonal = (Math.hypot(20, 44) * FOOT).toFixed(2);
 		for (const [locale, text] of LOCALES) {
-			for (const [key, values] of [
-				["kitchenLines", [meters(7)]],
-				["baseline", [meters(20)]],
-				["corners", [meters(44), diagonal]],
-				["square", [meters(20), diagonal]],
-				["marks", [meters(22 - 7), meters(22), meters(10)]],
-				["netHeight", [(36 * INCH).toFixed(1), (34 * INCH).toFixed(1)]],
-				[
-					"space",
-					[
-						`${meters(30)} × ${meters(60)}`,
-						`${meters(34)} × ${meters(64)}`,
-						(((30 - 20) / 2) * FOOT).toFixed(1),
-						(((60 - 44) / 2) * FOOT).toFixed(1),
-					],
-				],
-			] as const) {
-				for (const value of values) expect(text[key].text, `${locale} ${key}`).toContain(value);
+			for (const [key, values] of MEASUREMENTS) {
+				let from = 0;
+				for (const value of values) {
+					const index = text[key].text.indexOf(value[locale], from);
+					expect(index, `${locale} ${key} 應依序寫出「${value[locale]}」`).toBeGreaterThanOrEqual(0);
+					from = index + value[locale].length;
+				}
 			}
-			// 羽球場只要兩條廚房線；空地是外框、兩條廚房線與兩段 15 英尺的中線
-			expect(text.badmintonTape, locale).toContain((2 * 20 * FOOT).toFixed(1));
-			expect(text.blankTape, locale).toContain(((2 * (20 + 44) + 2 * 20 + 2 * 15) * FOOT).toFixed(1));
+			expect(text.diagramKitchenDistance).toBe(length(7)[locale]);
+			expect(text.diagramServiceDistance).toBe(length(COURT_METERS.shortService / FOOT)[locale]);
+		}
+		// 羽球場只要兩條廚房線；空地是外框、兩條廚房線與兩段 15 英尺的中線
+		for (const [key, feet] of [
+			["badmintonTape", 2 * 20],
+			["blankTape", 2 * (20 + 44) + 2 * 20 + 2 * 15],
+		] as const) {
+			expect(zh.courtSetup[key]).toContain(margin(feet)["zh-TW"]);
+			expect(en.courtSetup[key]).toContain(margin(feet).en);
 		}
 	});
 
@@ -104,14 +131,26 @@ describe("場地貼線教學頁", () => {
 				expect(line.getAttribute("stroke-dasharray")).toBeNull();
 			}
 
-			const yOf = (line: Element | null) => Number(line?.getAttribute("y1"));
-			const net = yOf(diagram.querySelector('[data-line="net"]'));
-			const fromNet = (selector: string) => yOf(diagram.querySelector(selector)) - net;
-			const baseline = fromNet('[data-name="baseline"]');
-			expect(fromNet('[data-line="tape"]') / baseline).toBeCloseTo(7 / 22, 3);
-			expect(fromNet('[data-name="short-service"]') / baseline).toBeCloseTo(1.98 / (22 * FOOT), 3);
+			const line = (name: string) => {
+				const element = diagram.querySelector(`[data-name="${name}"]`);
+				return (attribute: string) => Number(element?.getAttribute(attribute));
+			};
+			const left = line("left-sideline")("x1");
+			const width = line("right-sideline")("x1") - left;
+			const net = line("net")("y1");
+			const halfLength = line("baseline")("y1") - net;
+			expect(halfLength / width).toBeCloseTo(22 / 20, 3);
+			expect((line("kitchen")("y1") - net) / halfLength).toBeCloseTo(7 / 22, 3);
+			expect((line("short-service")("y1") - net) / halfLength).toBeCloseTo(1.98 / (22 * FOOT), 3);
+			expect((line("long-service")("y1") - net) / halfLength).toBeCloseTo(1 - 0.76 / (22 * FOOT), 3);
+			expect((line("singles-left")("x1") - left) / width).toBeCloseTo(0.46 / (20 * FOOT), 3);
+			expect((line("singles-right")("x1") - left) / width).toBeCloseTo(1 - 0.46 / (20 * FOOT), 3);
+			expect((line("center")("x1") - left) / width).toBeCloseTo(0.5, 3);
+			expect(line("center")("y1")).toBe(line("kitchen")("y1"));
+			expect(line("center")("y2")).toBe(line("baseline")("y1"));
+			expect(textsOf(diagram, "text")).toEqual([text.diagramNet, text.diagramServiceDistance, text.diagramKitchenDistance]);
 
-			const legend = screen.getByRole("list", { name: text.diagramCaption });
+			const legend = screen.getByRole("list", { name: text.diagramLegend });
 			expect(within(legend).getAllByRole("listitem").map((item) => item.textContent)).toEqual([
 				text.diagramTape,
 				text.diagramReuse,
