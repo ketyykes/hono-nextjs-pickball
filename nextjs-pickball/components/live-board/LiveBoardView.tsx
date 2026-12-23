@@ -1,11 +1,16 @@
 "use client";
 
+import { createContext, useContext, useEffect, useState } from "react";
 import type { CSSProperties } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { LiveBoard } from "@pickball/core/api/live-board";
 import { pickTextColor } from "@/lib/matchmaker/colors";
+import { loadMyName, saveMyName } from "@/lib/live-board/my-name-storage";
+import { findMyStatus } from "@/lib/live-board/my-status";
+import { cn } from "@/lib/utils";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
+import { MyStatusPanel } from "./MyStatusPanel";
 
 /** 看板頁的畫面狀態；invalid（沒有或格式不符的分享碼）由容器對應成 unavailable。 */
 export type LiveBoardViewState =
@@ -22,9 +27,12 @@ export interface LiveBoardViewProps {
 type BoardPlayer = LiveBoard["players"][number];
 type BoardMatch = NonNullable<LiveBoard["round"]>["matches"][number];
 
+// 使用者選出的自己在看板內的序號；名單隔了幾層元件，用 context 不必逐層傳遞
+const MyIndexContext = createContext<number | null>(null);
+
 // 公開頁沒有強度分數可顯示，也刻意不重用對戰頁帶強度分數或操作的元件；
 // 色塊只取姓名與漸層，已離開名單者用中性灰底。
-function PlayerChip({ player }: { player: BoardPlayer }) {
+function PlayerChip({ player, isMe }: { player: BoardPlayer; isMe: boolean }) {
 	const t = useTranslations("liveBoard");
 	const { name, colorFrom, colorTo } = player;
 	if (name === null || colorFrom === null || colorTo === null) {
@@ -39,19 +47,26 @@ function PlayerChip({ player }: { player: BoardPlayer }) {
 		color: pickTextColor(colorFrom, colorTo),
 	};
 	return (
-		<span className="rounded-md px-2 py-1 text-sm font-semibold" style={style}>
-			{name}
+		<span
+			className={cn(
+				"rounded-md px-2 py-1 text-sm font-semibold",
+				isMe && "ring-2 ring-foreground ring-offset-2 ring-offset-background",
+			)}
+			style={style}
+		>
+			{isMe ? t("my.me", { name }) : name}
 		</span>
 	);
 }
 
 function PlayerChips({ indices, players }: { indices: readonly number[]; players: LiveBoard["players"] }) {
+	const myIndex = useContext(MyIndexContext);
 	return (
 		<div className="flex flex-wrap gap-1.5">
 			{indices.map((index) => {
 				// 序號只由後端投影產生，不該越界；萬一資料損壞，略過該位置而不是讓整個看板崩潰
 				const player: BoardPlayer | undefined = players[index];
-				return player === undefined ? null : <PlayerChip key={index} player={player} />;
+				return player === undefined ? null : <PlayerChip key={index} player={player} isMe={index === myIndex} />;
 			})}
 		</div>
 	);
@@ -161,23 +176,53 @@ function NextUpSection({ board }: { board: LiveBoard }) {
 function BoardContent({ board }: { board: LiveBoard }) {
 	const t = useTranslations("liveBoard");
 	const { round } = board;
+	// 看板內容只在瀏覽器讀取成功後才渲染，初始化時讀 localStorage 不會與靜態產出的畫面不一致
+	const [myName, setMyName] = useState(loadMyName);
+	const myStatus = round === null || myName === "" ? null : findMyStatus(board, round, myName);
+
+	// 同名時分不出是哪一位；其中一位離開後，剩下的不一定是自己，所以清除選擇，也不記到下次
+	const isDuplicate = board.players.filter((player) => player.name === myName).length > 1;
+	const [wasDuplicate, setWasDuplicate] = useState(isDuplicate);
+	if (wasDuplicate !== isDuplicate) {
+		setWasDuplicate(isDuplicate);
+		if (wasDuplicate) setMyName("");
+	}
+	useEffect(() => {
+		if (isDuplicate) saveMyName("");
+	}, [isDuplicate, myName]);
+
+	function changeMyName(name: string): void {
+		setMyName(name);
+		setWasDuplicate(false);
+		saveMyName(name);
+	}
+
 	return (
-		<div className="flex flex-col gap-8">
-			{round === null ? (
-				<p className="rounded-xl border p-4 text-sm text-muted-foreground">{t("noRound")}</p>
-			) : (
-				<>
-					<h2 className="font-outfit text-2xl font-bold">{t("roundTitle", { roundNumber: round.roundNumber })}</h2>
-					<div className="flex flex-col gap-4">
-						{round.matches.map((match) => (
-							<CourtSection key={match.courtNumber} match={match} players={board.players} />
-						))}
-					</div>
-					<RestingSection resting={round.resting} players={board.players} />
-				</>
-			)}
-			<NextUpSection board={board} />
-		</div>
+		<MyIndexContext.Provider value={myStatus?.kind === "found" ? myStatus.index : null}>
+			<div className="flex flex-col gap-8">
+				<MyStatusPanel
+					board={board}
+					roundNumber={round?.roundNumber ?? null}
+					name={myName}
+					status={myStatus}
+					onNameChange={changeMyName}
+				/>
+				{round === null ? (
+					<p className="rounded-xl border p-4 text-sm text-muted-foreground">{t("noRound")}</p>
+				) : (
+					<>
+						<h2 className="font-outfit text-2xl font-bold">{t("roundTitle", { roundNumber: round.roundNumber })}</h2>
+						<div className="flex flex-col gap-4">
+							{round.matches.map((match) => (
+								<CourtSection key={match.courtNumber} match={match} players={board.players} />
+							))}
+						</div>
+						<RestingSection resting={round.resting} players={board.players} />
+					</>
+				)}
+				<NextUpSection board={board} />
+			</div>
+		</MyIndexContext.Provider>
 	);
 }
 

@@ -1198,6 +1198,22 @@
       "rest": "可能繼續休息",
       "unknown": "主持人產生本輪對戰後才能預估"
     },
+    "my": {
+      "label": "你是哪一位？",
+      "placeholder": "選擇你的名字",
+      "note": "選好後會標出你在哪個場地。名字只記在這台裝置，不會傳出去。",
+      "me": "{name}（你）",
+      "doubles": "第 {roundNumber} 輪：你在第 {courtNumber} 場地，搭檔是{partners}，對手是{opponents}。",
+      "singles": "第 {roundNumber} 輪：你在第 {courtNumber} 場地，對手是{opponents}。",
+      "completed": "第 {roundNumber} 輪：你在第 {courtNumber} 場地的比賽已完成。",
+      "resting": "第 {roundNumber} 輪：你這輪休息。",
+      "notInRound": "第 {roundNumber} 輪：你還沒排進這一輪。",
+      "next": "下一輪預估：{outlook}",
+      "missing": "看板上找不到「{name}」。如果名字改了，請重新選擇；如果是暫停出場或已移出名單，回到看板後會自動顯示。",
+      "missingOption": "{name}（不在看板上）",
+      "duplicate": "有 {count} 位都叫「{name}」，分不出哪一位是你，請直接看下方名單。",
+      "leftPlayer": "一位已離開的球友"
+    },
     "updatedAt": "更新於 {time}",
     "retrying": "暫時無法更新，稍後自動重試",
     "unavailableTitle": "這個看板連結無法使用",

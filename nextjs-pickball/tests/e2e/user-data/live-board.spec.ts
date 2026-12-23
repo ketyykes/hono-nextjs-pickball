@@ -229,6 +229,64 @@ test.describe("即時看板（登入的主持人與未登入的看板）", () =>
 		}
 	});
 
+	test("在看板選出自己後顯示本輪狀況，重新整理仍保留且不送出名字", async ({ page, browser }) => {
+		await seedCloudPlayers(page, ZH_NAMES);
+		await generateRound(page, { navigate: true });
+		const { url } = await createShare(page);
+
+		const guest = await browser.newContext({
+			storageState: { cookies: [], origins: [] },
+			viewport: { width: 320, height: 640 },
+		});
+		try {
+			const guestPage = await guest.newPage();
+			const requests: Request[] = [];
+			guestPage.on("request", (request) => requests.push(request));
+			await guestPage.goto(url);
+
+			const [myName] = ZH_NAMES;
+			const picker = guestPage.getByRole("combobox", { name: zhTW.liveBoard.my.label });
+			await picker.selectOption(myName, { timeout: POLL_TIMEOUT });
+			const status = guestPage
+				.locator("main")
+				.getByRole("status")
+				.filter({ hasNotText: zhTW.liveBoard.retrying });
+			// 結論要與自己被標示的位置一致：四人一面場地時不是在場上就是在休息
+			const myLabel = fill(zhTW.liveBoard.my.me, { name: myName });
+			const resting = guestPage.getByRole("region", { name: zhTW.liveBoard.restingTitle });
+			await expect(courtRegion(guestPage, 1).or(resting).getByText(myLabel, { exact: true })).toBeVisible();
+			// 自動分配可能排出單打或雙打，以場上人數決定預期的句型
+			const courtText = await courtRegion(guestPage, 1).innerText();
+			const onCourtCount = ZH_NAMES.filter((name) => courtText.includes(name)).length;
+			let template = zhTW.liveBoard.my.resting;
+			if (courtText.includes(myLabel)) {
+				expect([2, 4]).toContain(onCourtCount);
+				template =
+					onCourtCount === 2
+						? zhTW.liveBoard.my.singles.split("{opponents}")[0]
+						: zhTW.liveBoard.my.doubles.split("{partners}")[0];
+			}
+			await expect(status).toContainText(fill(template, { roundNumber: 1, courtNumber: 1 }));
+			const statusText = await status.innerText();
+
+			await guestPage.reload();
+			await expect(picker).toHaveValue(myName, { timeout: POLL_TIMEOUT });
+			await expect(status).toHaveText(statusText, { useInnerText: true });
+
+			const width = await guestPage.evaluate(() => ({
+				scroll: document.documentElement.scrollWidth,
+				client: document.documentElement.clientWidth,
+			}));
+			expect(width.scroll).toBeLessThanOrEqual(width.client);
+			expect(requests.filter((request) => new URL(request.url()).pathname === BOARD_API).length).toBeGreaterThanOrEqual(2);
+			for (const request of requests) {
+				expect(`${decodeURIComponent(request.url())} ${request.postData() ?? ""}`).not.toContain(myName);
+			}
+		} finally {
+			await guest.close();
+		}
+	});
+
 	test("撤銷分享後看板顯示連結無法使用", async ({ page, browser }) => {
 		test.setTimeout(90_000);
 		await seedCloudPlayers(page, ZH_NAMES);
