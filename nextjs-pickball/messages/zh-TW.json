@@ -398,7 +398,7 @@
   },
   "quiz": {
     "metaTitle": "規則隨堂測驗 | 匹克球指南",
-    "metaDescription": "從 25 道題庫中隨機抽 10 題，測驗你對匹克球規則的掌握程度",
+    "metaDescription": "從題庫中隨機抽 10 題，測驗你對匹克球規則的掌握程度",
     "heading": "規則隨堂測驗",
     "intro": "隨機抽取 10 題，測驗你對匹克球規則的掌握程度",
     "progress": "第 {current} 題，共 {total} 題",
