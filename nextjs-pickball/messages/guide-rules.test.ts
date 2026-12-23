@@ -4,6 +4,8 @@ import zhMessages from "@/messages/zh-TW.json";
 import enMessages from "@/messages/en.json";
 import { brands, type BrandCardData } from "@/data/guide/brands";
 import { brandsEn } from "@/data/guide/brands.en";
+import { kitchenMyths } from "@/data/guide/kitchenMyths";
+import { kitchenMythsEn } from "@/data/guide/kitchenMyths.en";
 
 type Lang = "zh-TW" | "en";
 
@@ -93,16 +95,16 @@ describe("指南規則勘誤", () => {
 		mustExclude("en", "scoring.p1", ["wins back the serve"]);
 	});
 
-	it("scoring.tip 拉力計分的決勝分不限發球方且屬暫行規則", () => {
-		mustInclude("zh-TW", "scoring.tip", ["決勝分也不例外", "暫行規則", "主辦單位決定", "USA Pickleball 全國錦標賽"]);
-		mustExclude("zh-TW", "scoring.tip", ["決勝分仍須由發球方取得", "僅限部分錦標賽"]);
+	it("scoring.tip 拉力計分的決勝分不限發球方且屬選擇性規則", () => {
+		mustInclude("zh-TW", "scoring.tip", ["選擇性規則", "決勝分也不例外", "主辦單位決定", "USA Pickleball 全國錦標賽"]);
+		mustExclude("zh-TW", "scoring.tip", ["暫行規則", "決勝分仍須由發球方取得", "僅限部分錦標賽"]);
 		mustInclude("en", "scoring.tip", [
 			"including the game-winning point",
-			"provisional rule",
+			"optional rule",
 			"tournament directors decide",
 			"USA Pickleball National Championships",
 		]);
-		mustExclude("en", "scoring.tip", ["must still be won by the serving side", "only in some tournaments"]);
+		mustExclude("en", "scoring.tip", ["provisional", "must still be won by the serving side", "only in some tournaments"]);
 	});
 
 	it("scoring.tip 拉力計分只報兩個數字且雙打換邊前只有一位發球員", () => {
@@ -220,22 +222,53 @@ describe("指南規則勘誤", () => {
 		mustInclude("zh-TW", "scoring.calloutRule", [
 			"邊報分邊發球是犯規",
 			"完全沒有報分就發球不算犯規",
-			"對方回發球前",
+			"對方回發球前，任何球員都可以喊停",
 			"報分後重打",
-			"沒有人喊停，這一球的結果照算",
+			"沒有人喊停，或這一球已經結束，結果照算",
 		]);
 		mustExclude("zh-TW", "scoring.calloutRule", ["未唱報"]);
 		mustInclude("en", "scoring.calloutRule", [
 			"serving while the score is still being called is a fault",
 			"Serving without calling it at all is not a fault",
-			"before the return is hit",
+			"any player can stop play before the return is hit",
 			"replayed after the score is called",
-			"If no one stops play, the result stands",
+			"If no one stops play, or the rally is already over, the result stands",
 		]);
 		mustExclude("en", "scoring.calloutRule", ["without calling it is a fault"]);
 		mustInclude("zh-TW", "fouls.serveFaults", ["邊報分邊發球"]);
 		mustExclude("zh-TW", "fouls.serveFaults", ["未唱報"]);
 		mustInclude("en", "fouls.serveFaults", ["serving while the score is still being called"]);
 		mustExclude("en", "fouls.serveFaults", ["failing to call"]);
+	});
+
+	it("爭議頁的沒有報分條目與指南一致", () => {
+		const zh = zhMessages.rulings.noScoreCall;
+		const en = enMessages.rulings.noScoreCall;
+		expect(zh.answer).toBe("不算。對方回發球前，任何球員都可以喊停，報分後重打。");
+		expect(en.answer).toBe("No. Any player can stop play before the return is hit; then call the score and replay the rally.");
+		for (const part of [
+			"沒有人喊停，或發球已經出界、沒過網，結果都照算",
+			"對方回發球之後才為了沒報分喊停，是喊停的人犯規",
+			"報分報到一半就發球，則是發球方犯規",
+		]) {
+			expect(zh.reason).toContain(part);
+		}
+		for (const part of [
+			"The result stands if no one stops play, or if the serve is already out or did not clear the net",
+			"after the return is a fault on the player who stopped",
+			"while the score is still being called is a fault on the server",
+		]) {
+			expect(en.reason).toContain(part);
+		}
+	});
+
+	it("廚房上空可以截擊的條件包含身上與手上的東西，英文以 distracting 稱呼干擾對手", () => {
+		expect(kitchenMyths[2].fact).toBe("球拍可以伸入上空截擊，只要你和身上、手上的東西都沒碰到廚房");
+		expect(kitchenMythsEn[2].fact).toBe(
+			"Your paddle can reach over it to volley, as long as neither you nor anything you wear or carry touches it",
+		);
+		// 規則書的 hinder 指場外的干擾（重打），球員干擾對手是 distraction（犯規）
+		mustInclude("en", "fouls.otherFaults", ["distracting an opponent"]);
+		mustExclude("en", "fouls.otherFaults", ["hinder"]);
 	});
 });

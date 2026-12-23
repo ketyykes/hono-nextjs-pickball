@@ -72,7 +72,7 @@ function collectAllEnStrings() {
 const EXPECTED_KITCHEN_MYTH_HINTS = [
 	{ myth: "never step into", fact: "enter it any time" },
 	{ myth: "must bounce in the Kitchen", fact: "whether or not the ball has bounced" },
-	{ myth: "can't reach over", fact: "as long as your feet stay out" },
+	{ myth: "can't reach over", fact: "as long as neither you nor anything you wear or carry touches it" },
 	{ myth: "no longer counts", fact: "can still be called" },
 ] as const;
 

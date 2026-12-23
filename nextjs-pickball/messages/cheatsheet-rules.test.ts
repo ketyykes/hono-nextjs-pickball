@@ -37,8 +37,8 @@ describe("規則速查表的文案", () => {
 
 	it("速查表依 2027 年版規則書，沒有報分就發球不算犯規", () => {
 		for (const [text, faultParts] of [
-			[zhMessages.cheatsheet, ["邊報分邊發球", "完全沒報不算犯規", "回發球前喊停就重打"]],
-			[enMessages.cheatsheet, ["while the score is still being called", "not a fault", "before the return and replay"]],
+			[zhMessages.cheatsheet, ["邊報分邊發球", "完全沒報不算犯規", "對方回發球前，任何球員都可喊停重打"]],
+			[enMessages.cheatsheet, ["while the score is still being called", "not a fault", "before the return, any player can stop play for a replay"]],
 		] as const) {
 			expect(text.intro).toContain("2027");
 			expect(text.intro).not.toContain("2026");
