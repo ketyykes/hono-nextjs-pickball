@@ -36,6 +36,8 @@
 | 選擇後直接到下一題並更新題號與進度 | 選擇後到下一題 | 題號、題目、三個選項、`aria-valuenow` 與 `aria-valuemax`、「上一題」出現 | 真紅燈（golden path） | integration |
 | 按上一題後可重新選擇，先前的選擇不計入結果 | 回上一題重新選擇 | 回到第 1 題且進度 0；最後 `push` 的網址為 `/quiz/type/head-chef` | 真紅燈 | integration |
 | 選完最後一題後只導向一次對應的結果頁且不保存作答 | 選完導向結果頁 | `push` 恰 1 次，參數為網址與 `{ transitionTypes: ["nav-forward"] }`；狀態區文字；選項 `aria-disabled="true"` 且沒有 `opacity` class；沒有「上一題」；兩種 storage 的 `length` 為 0 | 真紅燈 | integration |
+| 換題後立即再點不會選到下一題 | 連點兩下 | 第 7 題點完立即點第 8 題：仍在第 8 題、`push` 未呼叫、選項 `aria-disabled`；300ms 後點擊才導向 | 真紅燈：立即導向 | integration |
+| 瀏覽器由快取還原已完成的測驗時從第一題重新開始 | 由快取還原 | `pageshow` 的 `persisted` 為 `false` 時不變，為 `true` 時回到第 1 題且可作答 | 真紅燈：停在第 8 題 | integration |
 | 首次載入不移動焦點，換題後焦點移到題目標題 | 焦點 | `StrictMode` 渲染後 `document.activeElement` 不在容器內；選擇與「上一題」後為 level 2 標題 | 真紅燈 | integration |
 | E2E：從測驗頁進入球友類型測驗，完成後看結果、分享並前往搭檔型別（`nextjs-pickball/tests/e2e/specs/player-type-quiz.spec.ts`） | E2E 完整流程 | 見下方「E2E 內容」 | E2E 驗收 | e2e |
 

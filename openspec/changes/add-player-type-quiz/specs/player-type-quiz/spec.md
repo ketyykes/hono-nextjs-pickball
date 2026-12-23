@@ -44,7 +44,7 @@
 
 ### Requirement: 球友類型測驗的作答流程
 
-`/quiz/type` SHALL 一次顯示一題，選擇後立即到下一題，並提供「上一題」回到前一題重新選擇；第一題時 SHALL NOT 顯示「上一題」。選完第 8 題 MUST 以前進過場導向該型別的結果頁，且只導向一次。換題後焦點 MUST 移到新題目的標題，首次載入時 SHALL NOT 移動焦點。作答 SHALL 只留在記憶體，SHALL NOT 寫入瀏覽器儲存、網址或送往伺服器。
+`/quiz/type` SHALL 一次顯示一題，選擇後立即到下一題，並提供「上一題」回到前一題重新選擇；第一題時 SHALL NOT 顯示「上一題」。選完第 8 題 MUST 以前進過場導向該型別的結果頁，且只導向一次。換題後焦點 MUST 移到新題目的標題，首次載入時 SHALL NOT 移動焦點。選擇後 300ms 內 MUST NOT 接受下一次選擇；瀏覽器由快取還原頁面時 MUST 從第 1 題重新開始。作答 SHALL 只留在記憶體，SHALL NOT 寫入瀏覽器儲存、網址或送往伺服器。
 
 #### Scenario: 選擇後到下一題
 
@@ -63,6 +63,18 @@
 - **WHEN** 8 題都選第一個選項，再點一次第 8 題的選項
 - **THEN** 只導向一次 `/quiz/type/pizza-tosser`，過場類型為 `nav-forward`；`role="status"` 顯示 `quiz.type.loadingResult`；選項以 `aria-disabled` 標示停用且不以 `opacity` 淡化，沒有「上一題」；`localStorage` 與 `sessionStorage` 沒有任何資料
 - **驗收**：`nextjs-pickball/components/quiz/PlayerTypeQuiz.test.tsx`，it 名稱「選完最後一題後只導向一次對應的結果頁且不保存作答」
+
+#### Scenario: 連點兩下
+
+- **WHEN** 在第 7 題的同一位置連點兩下
+- **THEN** 停在第 8 題，沒有導向結果頁，選項為 `aria-disabled`；300ms 後可以選擇
+- **驗收**：`nextjs-pickball/components/quiz/PlayerTypeQuiz.test.tsx`，it 名稱「換題後立即再點不會選到下一題」
+
+#### Scenario: 由快取還原
+
+- **WHEN** 選完 8 題後，瀏覽器由往返快取還原頁面
+- **THEN** 回到第 1 題且可以作答；不是由快取還原時不受影響
+- **驗收**：`nextjs-pickball/components/quiz/PlayerTypeQuiz.test.tsx`，it 名稱「瀏覽器由快取還原已完成的測驗時從第一題重新開始」
 
 #### Scenario: 焦點
 
