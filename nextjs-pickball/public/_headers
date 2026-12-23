@@ -1,0 +1,5 @@
+# Workers 靜態資源預設為 max-age=0, must-revalidate，回訪時每個檔都要重新驗證。
+# /_next/static/ 的路徑帶內容雜湊或 build ID，同一網址的內容不會變，可以長效快取。
+# 這裡不適用 next.config.ts 的 headers：靜態資源在 Worker 之前就回應了。
+/_next/static/*
+  Cache-Control: public,max-age=31536000,immutable
