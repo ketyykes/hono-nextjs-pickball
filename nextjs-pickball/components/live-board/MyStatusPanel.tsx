@@ -7,9 +7,10 @@ import { selectableNames, type MyStatus } from "@/lib/live-board/my-status";
 
 interface MyStatusPanelProps {
 	board: LiveBoard;
-	roundNumber: number;
+	/** 尚未產生本輪時為 null：不顯示選單，只留下空的狀態區。 */
+	roundNumber: number | null;
 	name: string;
-	/** 還沒選名字時為 null。 */
+	/** 還沒選名字或尚未產生本輪時為 null。 */
 	status: MyStatus | null;
 	onNameChange: (name: string) => void;
 }
@@ -26,7 +27,7 @@ export function MyStatusPanel({ board, roundNumber, name, status, onNameChange }
 		return new Intl.ListFormat(locale, { type: "conjunction" }).format(names);
 	}
 
-	function describeRound(found: Extract<MyStatus, { kind: "found" }>): string {
+	function describeRound(found: Extract<MyStatus, { kind: "found" }>, roundNumber: number): string {
 		const { round } = found;
 		if (round.kind === "resting") return t("my.resting", { roundNumber });
 		if (round.kind === "none") return t("my.notInRound", { roundNumber });
@@ -44,35 +45,40 @@ export function MyStatusPanel({ board, roundNumber, name, status, onNameChange }
 	}
 
 	return (
-		<div className="flex flex-col gap-2 rounded-xl border p-4">
-			<label htmlFor={selectId} className="font-semibold">
-				{t("my.label")}
-			</label>
-			<select
-				id={selectId}
-				aria-describedby={noteId}
-				// 記住的名字不在看板上時回到「選擇你的名字」，下方狀態會說明原因
-				value={status?.kind === "missing" ? "" : name}
-				onChange={(event) => onNameChange(event.target.value)}
-				className="min-h-11 w-full min-w-0 rounded-md border border-input bg-background px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring"
-			>
-				<option value="">{t("my.placeholder")}</option>
-				{selectableNames(board).map((option) => (
-					<option key={option} value={option}>
-						{option}
-					</option>
-				))}
-			</select>
-			<p id={noteId} className="text-sm text-muted-foreground">
-				{t("my.note")}
-			</p>
-			{/* 一直存在，內容改變才會播報；輪詢得到相同結論時文字不變，不會重複播報 */}
+		<div className={roundNumber === null ? "sr-only" : "flex flex-col gap-2 rounded-xl border p-4"}>
+			{roundNumber !== null && (
+				<>
+					<label htmlFor={selectId} className="font-semibold">
+						{t("my.label")}
+					</label>
+					<select
+						id={selectId}
+						aria-describedby={noteId}
+						value={name}
+						onChange={(event) => onNameChange(event.target.value)}
+						className="min-h-11 w-full min-w-0 rounded-md border border-input bg-background px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring"
+					>
+						<option value="">{t("my.placeholder")}</option>
+						{/* 記住的名字不在看板上時仍列出來，使用者才能改選或取消 */}
+						{status?.kind === "missing" && <option value={name}>{t("my.missingOption", { name })}</option>}
+						{selectableNames(board).map((option) => (
+							<option key={option} value={option}>
+								{option}
+							</option>
+						))}
+					</select>
+					<p id={noteId} className="text-sm text-muted-foreground">
+						{t("my.note")}
+					</p>
+				</>
+			)}
+			{/* 尚未產生本輪時就存在，內容改變才會播報；輪詢得到相同結論時文字不變，不會重複播報 */}
 			<div role="status" className="flex flex-col gap-1 wrap-anywhere">
 				{status?.kind === "missing" && <p>{t("my.missing", { name })}</p>}
 				{status?.kind === "duplicate" && <p>{t("my.duplicate", { name, count: status.count })}</p>}
-				{status?.kind === "found" && (
+				{status?.kind === "found" && roundNumber !== null && (
 					<>
-						<p className="text-lg font-semibold">{describeRound(status)}</p>
+						<p className="text-lg font-semibold">{describeRound(status, roundNumber)}</p>
 						{status.outlook !== null && status.outlook !== "unknown" && (
 							<p className="text-sm">{t("my.next", { outlook: t(`nextUp.${status.outlook}`) })}</p>
 						)}

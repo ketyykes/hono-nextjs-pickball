@@ -240,15 +240,24 @@ test.describe("即時看板（登入的主持人與未登入的看板）", () =>
 		});
 		try {
 			const guestPage = await guest.newPage();
-			const boardRequests = trackBoardRequests(guestPage);
+			const requests: Request[] = [];
+			guestPage.on("request", (request) => requests.push(request));
 			await guestPage.goto(url);
 
 			const [myName] = ZH_NAMES;
 			const picker = guestPage.getByRole("combobox", { name: zhTW.liveBoard.my.label });
 			await picker.selectOption(myName, { timeout: POLL_TIMEOUT });
-			const status = guestPage.locator("main").getByRole("status");
-			await expect(status).toContainText("第 1 輪：");
-			await expect(guestPage.getByText(fill(zhTW.liveBoard.my.me, { name: myName })).first()).toBeVisible();
+			const status = guestPage
+				.locator("main")
+				.getByRole("status")
+				.filter({ hasNotText: zhTW.liveBoard.retrying });
+			// 結論要與自己被標示的位置一致：四人一面場地時不是在場上就是在休息
+			const myLabel = fill(zhTW.liveBoard.my.me, { name: myName });
+			const resting = guestPage.getByRole("region", { name: zhTW.liveBoard.restingTitle });
+			await expect(courtRegion(guestPage, 1).or(resting).getByText(myLabel, { exact: true })).toBeVisible();
+			const isOnCourt = (await courtRegion(guestPage, 1).getByText(myLabel, { exact: true }).count()) === 1;
+			const template = isOnCourt ? zhTW.liveBoard.my.doubles.split("{partners}")[0] : zhTW.liveBoard.my.resting;
+			await expect(status).toContainText(fill(template, { roundNumber: 1, courtNumber: 1 }));
 			const statusText = await status.innerText();
 
 			await guestPage.reload();
@@ -260,9 +269,9 @@ test.describe("即時看板（登入的主持人與未登入的看板）", () =>
 				client: document.documentElement.clientWidth,
 			}));
 			expect(width.scroll).toBeLessThanOrEqual(width.client);
-			expect(boardRequests.length).toBeGreaterThanOrEqual(2);
-			for (const request of boardRequests) {
-				expect(request.postData() ?? "").not.toContain(myName);
+			expect(requests.filter((request) => new URL(request.url()).pathname === BOARD_API).length).toBeGreaterThanOrEqual(2);
+			for (const request of requests) {
+				expect(`${decodeURIComponent(request.url())} ${request.postData() ?? ""}`).not.toContain(myName);
 			}
 		} finally {
 			await guest.close();

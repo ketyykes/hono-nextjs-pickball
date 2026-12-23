@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import type { CSSProperties } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { LiveBoard } from "@pickball/core/api/live-board";
@@ -180,25 +180,37 @@ function BoardContent({ board }: { board: LiveBoard }) {
 	const [myName, setMyName] = useState(loadMyName);
 	const myStatus = round === null || myName === "" ? null : findMyStatus(board, round, myName);
 
+	// 同名時分不出是哪一位；其中一位離開後，剩下的不一定是自己，所以清除選擇，也不記到下次
+	const isDuplicate = board.players.filter((player) => player.name === myName).length > 1;
+	const [wasDuplicate, setWasDuplicate] = useState(isDuplicate);
+	if (wasDuplicate !== isDuplicate) {
+		setWasDuplicate(isDuplicate);
+		if (wasDuplicate) setMyName("");
+	}
+	useEffect(() => {
+		if (isDuplicate) saveMyName("");
+	}, [isDuplicate, myName]);
+
 	function changeMyName(name: string): void {
 		setMyName(name);
+		setWasDuplicate(false);
 		saveMyName(name);
 	}
 
 	return (
 		<MyIndexContext.Provider value={myStatus?.kind === "found" ? myStatus.index : null}>
 			<div className="flex flex-col gap-8">
+				<MyStatusPanel
+					board={board}
+					roundNumber={round?.roundNumber ?? null}
+					name={myName}
+					status={myStatus}
+					onNameChange={changeMyName}
+				/>
 				{round === null ? (
 					<p className="rounded-xl border p-4 text-sm text-muted-foreground">{t("noRound")}</p>
 				) : (
 					<>
-						<MyStatusPanel
-							board={board}
-							roundNumber={round.roundNumber}
-							name={myName}
-							status={myStatus}
-							onNameChange={changeMyName}
-						/>
 						<h2 className="font-outfit text-2xl font-bold">{t("roundTitle", { roundNumber: round.roundNumber })}</h2>
 						<div className="flex flex-col gap-4">
 							{round.matches.map((match) => (

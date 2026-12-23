@@ -1209,7 +1209,8 @@
       "resting": "第 {roundNumber} 輪：你這輪休息。",
       "notInRound": "第 {roundNumber} 輪：你還沒排進這一輪。",
       "next": "下一輪預估：{outlook}",
-      "missing": "看板上找不到「{name}」，可能是名字改了，或主持人先讓你暫停出場。請重新選擇。",
+      "missing": "看板上找不到「{name}」。如果名字改了，請重新選擇；如果是暫停出場或已移出名單，回到看板後會自動顯示。",
+      "missingOption": "{name}（不在看板上）",
       "duplicate": "有 {count} 位都叫「{name}」，分不出哪一位是你，請直接看下方名單。",
       "leftPlayer": "一位已離開的球友"
     },
