@@ -4,7 +4,7 @@
 
 ### Requirement: 題庫資料結構
 
-系統 SHALL 提供位於 `nextjs-pickball/data/quiz/questions.ts` 的 readonly 題庫，以 named export `QUESTION_BANK` 匯出，包含至少 40 題、混合 `multiple-choice` 與 `true-false` 兩種題型。每題 MUST 具備唯一 `id`、非空 `text`（題目文字）、非空 `explanation`（解說），並依題型提供 `options`+`correctIndex`（單選）或 `correct`（是非）。是非題中答案為「正確」的題目 MUST NOT 超過六成。
+系統 SHALL 提供位於 `nextjs-pickball/data/quiz/questions.ts` 的 readonly 題庫，以 named export `QUESTION_BANK` 匯出，包含至少 40 題、混合 `multiple-choice` 與 `true-false` 兩種題型。每題 MUST 具備唯一 `id`、非空 `text`（題目文字）、非空 `explanation`（解說），並依題型提供 `options`+`correctIndex`（單選）或 `correct`（是非）。是非題中答案為「正確」的題目 SHALL 佔四成到六成。
 
 題庫的不變量 MUST 有直接的自動化驗收，SHALL NOT 只倚賴 `useQuiz` 抽題測試的間接觸及 —— 後者驗的是抽出的 10 題，不等於題庫本身的完整性。
 
@@ -35,8 +35,8 @@
 #### Scenario: 是非題的答案不偏向一邊
 
 - **WHEN** 統計 `QUESTION_BANK` 所有是非題的 `correct`
-- **THEN** 值為 `true` 的題數不超過是非題總數的 60%
-- **驗收**：`nextjs-pickball/data/quiz/questions.test.ts`，it 名稱「是非題答案為正確的不超過六成」
+- **THEN** 值為 `true` 的題數佔是非題總數的 40%～60%
+- **驗收**：`nextjs-pickball/data/quiz/questions.test.ts`，it 名稱「是非題答案為正確的佔四成到六成」
 
 ### Requirement: 題庫依語系分為資料模組
 
@@ -97,5 +97,5 @@
 #### Scenario: 情境判斷題的正解與規則
 
 - **WHEN** 讀取兩語系題庫的上述 15 題
-- **THEN** 是非題只有 `kitchen-03`（球拍伸到廚房上方截擊且沒有碰到廚房）為 `true`，`kitchen-01`、`serve-08`、`line-01`、`line-03`、`play-01`、`play-02` 皆為 `false`；單選題的正解為：`kitchen-02` 雙腳都踩到廚房外的地面、`kitchen-04` 你犯規、`serve-06` 把球往地上丟、`serve-07` 左側、`serve-09` 你們這一隊犯規、`line-02` 界內、`play-03` 你犯規、`play-04` 你犯規，英文為對應的說法
+- **THEN** 是非題只有 `kitchen-03`（球拍伸到廚房上方截擊且沒有碰到廚房）為 `true`，`kitchen-01`、`serve-08`、`line-01`、`line-03`、`play-01`、`play-02` 皆為 `false`；單選題的正解為：`kitchen-02` 雙腳都踩到廚房外的地面、`kitchen-04` 你犯規、`serve-06` 把球用力往地上丟、`serve-07` 左側、`serve-09` 你們這一隊犯規、`line-02` 界內、`play-03` 你犯規、`play-04` 你贏了這一球，英文為對應的說法
 - **驗收**：`nextjs-pickball/data/quiz/questions.rules.test.ts`，it 名稱「情境判斷題的正解與兩版規則書一致」
