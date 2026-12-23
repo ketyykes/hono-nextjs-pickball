@@ -83,7 +83,10 @@ describe("字型載入設定", () => {
 	});
 
 	it("三套字型的 CSS 變數名稱、字集與顯示方式不變", () => {
-		const variables = [...readFontsCss().matchAll(/(--font-[\w-]+):\s*([^;]+);/g)].map(([, name, value]) => [name, value]);
+		// 少了這行匯入或變數不在 :root，<html> 就沒有這三個變數，全站會失去網頁字型
+		expect(readFileSync(join(APP_DIR, "fonts.ts"), "utf-8")).toMatch(/^import "\.\/fonts\.css";$/m);
+		const rootBlock = /:root\s*\{([^}]*)\}/.exec(readFontsCss())?.[1] ?? "";
+		const variables = [...rootBlock.matchAll(/(--font-[\w-]+):\s*([^;]+);/g)].map(([, name, value]) => [name, value]);
 		expect(Object.fromEntries(variables)).toEqual({
 			"--font-noto-sans-tc": '"Noto Sans TC Variable", "Noto Sans TC Fallback"',
 			"--font-bebas-neue": '"Bebas Neue", "Bebas Neue Fallback"',
