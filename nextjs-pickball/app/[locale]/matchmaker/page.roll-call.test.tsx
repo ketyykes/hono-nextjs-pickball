@@ -1,11 +1,13 @@
 // app/[locale]/matchmaker/page.roll-call.test.tsx
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { Round } from "@pickball/core/matchmaker/round-types";
 import type { Player } from "@pickball/core/matchmaker/types";
 import { useSession } from "@/hooks/useSession";
-import { ROSTER_STORAGE_KEY, ROUND_STORAGE_KEY } from "@/lib/matchmaker/storage-keys";
+import { LOCAL_IMPORT_HREF } from "@/components/matchmaker/local-import-view";
+import { HISTORY_STORAGE_KEY, ROSTER_STORAGE_KEY, ROUND_STORAGE_KEY } from "@/lib/matchmaker/storage-keys";
+import { hasImportableLocalData } from "@/lib/sync/local-import";
 import zhTW from "@/messages/zh-TW.json";
 import MatchmakerPage from "./page";
 
@@ -54,6 +56,26 @@ function makePlayer(id: string, overrides: Partial<Player> = {}): Player {
 
 function seedRoster(players: Player[]): void {
 	localStorage.setItem(ROSTER_STORAGE_KEY, JSON.stringify({ version: 1, players }));
+}
+
+/** 只有一場歷史、沒有名單的本機資料 */
+function seedHistory(): void {
+	const side = (id: string) => ({
+		players: [{ id, name: id, ratingBefore: 3, ratingAfter: 3 }],
+		rating: 3,
+	});
+	const entry = {
+		matchId: "m1",
+		courtNumber: 1,
+		playedAt: "2026-12-23T00:00:00.000Z",
+		format: "singles",
+		teamA: side("A"),
+		teamB: side("B"),
+		scoreA: 11,
+		scoreB: 7,
+		winner: "teamA",
+	};
+	localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify({ version: 1, entries: [entry] }));
 }
 
 function storedPlayers(): Player[] {
@@ -250,5 +272,45 @@ describe("雲端模式在對戰頁點名", () => {
 		expect(screen.queryByTestId("empty-stage")).toBeNull();
 		expect(cloud.round()).toEqual(savedRound);
 		expect(cloud.unexpected).toEqual([]);
+	});
+});
+
+describe("對戰頁的本機資料匯入提示", () => {
+	it("雲端名單為空且本機有資料時對戰頁顯示匯入提示", async () => {
+		vi.mocked(useSession).mockReturnValue(loggedInSession);
+		seedRoster([makePlayer("訪客時期")]);
+		stubCloud();
+		render(<MatchmakerPage />);
+		await waitForSynced();
+
+		const notice = await screen.findByTestId("local-import-notice");
+		const stage = screen.getByTestId("empty-stage");
+		expect(notice.compareDocumentPosition(stage) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+		expect(within(notice).getByRole("link").getAttribute("href")).toBe(LOCAL_IMPORT_HREF);
+		expect(screen.getByRole<HTMLButtonElement>("button", { name: rollCallText.trigger }).disabled).toBe(false);
+	});
+
+	it("訪客、雲端名單非空或本機無資料時對戰頁不顯示匯入提示", async () => {
+		async function expectNoNotice(label: string, isCloud: boolean): Promise<void> {
+			const { unmount } = render(<MatchmakerPage />);
+			if (isCloud) await waitForSynced();
+			await screen.findByTestId("empty-stage");
+			expect(screen.queryByTestId("local-import-notice"), label).toBeNull();
+			unmount();
+		}
+
+		// 訪客只有歷史：有可匯入的資料，但沒有登入
+		seedHistory();
+		expect(hasImportableLocalData()).toBe(true);
+		await expectNoNotice("訪客", false);
+
+		vi.mocked(useSession).mockReturnValue(loggedInSession);
+		stubCloud({ players: [makePlayer("雲端球員", { isActive: false })] });
+		expect(hasImportableLocalData()).toBe(true);
+		await expectNoNotice("雲端名單非空", true);
+
+		localStorage.clear();
+		stubCloud();
+		await expectNoNotice("本機無資料", true);
 	});
 });
