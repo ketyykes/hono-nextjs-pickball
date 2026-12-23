@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { ShotTermsSection } from "@/components/guide/ShotTermsSection";
 import en from "@/messages/en.json";
 import zh from "@/messages/zh-TW.json";
@@ -54,6 +54,20 @@ describe("術語表頁", () => {
 			}
 			if (locale === "en") expect(container.textContent).not.toMatch(CJK_PATTERN);
 			cleanup();
+		}
+	});
+
+	it("用站上其他頁面的說法也搜尋得到", async () => {
+		const { container } = render(await GlossaryPage({ params: Promise.resolve({ locale: "zh-TW" }) }));
+		for (const [query, id] of [
+			["0-0-2", "zero-zero-two"],
+			["雙彈跳", "two-bounce-rule"],
+			["回合", "rally"],
+			["讓球", "let"],
+			["殺球", "smash"],
+		]) {
+			fireEvent.change(screen.getByRole("searchbox"), { target: { value: query } });
+			expect(Array.from(container.querySelectorAll("section [id]"), (term) => term.id), query).toEqual([id]);
 		}
 	});
 

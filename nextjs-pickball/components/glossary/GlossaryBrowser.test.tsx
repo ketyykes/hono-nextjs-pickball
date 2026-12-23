@@ -37,6 +37,7 @@ describe("GlossaryBrowser", () => {
 			["speedup", ["speed-up"], ["擊球"]],
 			["speed up", ["speed-up"], ["擊球"]],
 			["nvz", ["kitchen"], ["場地"]],
+			["ＮＶＺ", ["kitchen"], ["場地"]],
 		] as const) {
 			search(query);
 			expect(shown(), query).toEqual(ids);
@@ -44,6 +45,9 @@ describe("GlossaryBrowser", () => {
 			expect(status.textContent, query).toBe("符合的詞：1");
 			expect(screen.queryByRole("navigation"), query).toBeNull();
 		}
+
+		// 複製文字時中英名稱才不會黏在一起
+		expect(container.querySelector("dt")?.textContent).toBe("廚房（非截擊區） Kitchen (Non-Volley Zone, NVZ)");
 
 		search("排球");
 		expect(shown()).toEqual([]);
@@ -55,5 +59,21 @@ describe("GlossaryBrowser", () => {
 			expect(status.textContent).toBe("");
 			expect(screen.getByRole("navigation", { name: LABELS.jump })).not.toBeNull();
 		}
+	});
+
+	it("注音組字中不篩選，選好字才篩選", () => {
+		const { container } = render(<GlossaryBrowser groups={GROUPS} labels={LABELS} />);
+		const input = screen.getByRole<HTMLInputElement>("searchbox", { name: LABELS.search });
+		const shown = () => Array.from(container.querySelectorAll("section [id]"), ({ id }) => id);
+
+		fireEvent.compositionStart(input);
+		fireEvent.input(input, { target: { value: "ㄉㄧㄥ" }, isComposing: true });
+		expect(input.value).toBe("ㄉㄧㄥ");
+		expect(shown()).toHaveLength(3);
+		expect(screen.getByRole("status").textContent).toBe("");
+
+		fireEvent.input(input, { target: { value: "丁克" }, isComposing: true });
+		fireEvent.compositionEnd(input);
+		expect(shown()).toEqual(["dink"]);
 	});
 });
