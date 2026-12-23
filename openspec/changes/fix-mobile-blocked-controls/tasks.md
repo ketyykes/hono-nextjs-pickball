@@ -36,7 +36,7 @@ Depends on: §2
 ## 4. 重置確認的焦點還原（A 組）
 Depends on: §3
 
-- [ ] 4.1 RED（真紅燈）：新增 `components/scoreboard/ActionBar.focus.test.tsx`，1 個 it：「取消或確認重置後焦點回到重置按鈕」。**預期 1 failed**，原因為取消後焦點在 `body`
+- [x] 4.1 RED（真紅燈）：新增 `components/scoreboard/ActionBar.focus.test.tsx`，1 個 it：「取消或確認重置後焦點回到重置按鈕」。**預期 1 failed**，原因為取消後焦點在 `body`（結果：1 failed；取消後 document.activeElement 為 body，不是重置按鈕）
 - [ ] 4.2 GREEN：依 design D5 修改 `ActionBar.tsx`。驗收：1 passed；`ActionBar.en.test.tsx` 不改即綠；`components/scoreboard` 全綠；tsc exit 0；ESLint 0 errors
 - [ ] 4.3 REFACTOR：確認沒有殘留 `confirmOpen` 與未使用的 `useState` 匯入
 
