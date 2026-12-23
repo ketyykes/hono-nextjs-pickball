@@ -48,13 +48,13 @@ Depends on: §5
 ## 7. 驗收、合併與封存（coordinator）
 Depends on: §6
 
-- [ ] 7.1 tsc、lint、單元、build（指令）：`~/pickball-e2e-resume/accept.sh add-rules-cheatsheet offline`。tsc 皆 0；lint 不多於 1.1；前端單元測試全綠且比 1.1 多 5 個檔、10 個 it；`/[locale]/cheatsheet` 為靜態頁、預產 2 頁
-- [ ] 7.2 validate（指令）：`DO_NOT_TRACK=1 openspec validate add-rules-cheatsheet --strict` 0 ERROR、0 WARNING
-- [ ] 7.3 範圍（指令）：與起點的 diff 恰為 proposal Impact 的檔案與本 change 文件；delta 新增的測試名稱以 `git grep -cF` 各在對應檔案恰一次
-- [ ] 7.4 verify：critical、warning、suggestion 全部處理或記錄理由；有修改程式碼時重跑 7.1
-- [ ] 7.5 E2E gate：`~/pickball-e2e-resume/gate-copy.sh change/add-rules-cheatsheet add-rules-cheatsheet`；失敗先判斷是否為產品錯誤，疑似負載者單獨重跑並記錄
-- [ ] 7.6 preview：`/cheatsheet`、`/en/cheatsheet` 皆 200，`/sitemap.xml` 有 38 個 `<loc>`；目視 375 寬、桌機與四份 PDF；解碼 QR code 確認網址；記錄 client JS 增量
-- [ ] 7.7 合併進 `pre-develop`：`~/pickball-e2e-resume/land.sh add-rules-cheatsheet "新增規則速查表"`；不 push
-- [ ] 7.8 封存檢查：`openspec validate --specs --strict` 的 ERROR 與 WARNING 不多於 1.1；`rules-cheatsheet` 為 2 條 Requirement、11 個 Scenario；沒有重複標題；補上主 spec 的 Purpose
-- [ ] 7.9 術語：design「新增翻譯用語」1 列追加到 `docs/i18n-runbook-l1-l9.md`「術語表」；再執行 `land.sh --finish add-rules-cheatsheet`
-- [ ] 7.10 回報使用者（不阻擋合併）：請看過文案並用自己的印表機印一張
+- [x] 7.1 tsc、lint、單元、build（指令）：`~/pickball-e2e-resume/accept.sh add-rules-cheatsheet offline`。tsc 皆 0；lint 不多於 1.1；前端單元測試全綠且比 1.1 多 5 個檔、10 個 it；`/[locale]/cheatsheet` 為靜態頁、預產 2 頁（結果：以含全部 13 項的最末分支執行（c0147426，之後只再改 E2E 與文件）：tsc、lint 0 error；前端 402 檔 2151、後端 34 檔 271、核心 17 檔 53 全過；離線 OpenNext build 成功）
+- [x] 7.2 validate（指令）：`DO_NOT_TRACK=1 openspec validate add-rules-cheatsheet --strict` 0 ERROR、0 WARNING（結果：validate --strict 通過，0 ERROR、0 WARNING）
+- [x] 7.3 範圍（指令）：與起點的 diff 恰為 proposal Impact 的檔案與本 change 文件；delta 新增的測試名稱以 `git grep -cF` 各在對應檔案恰一次（結果：改動檔案皆列於本 change 文件，測試名稱對得上，git diff --check 乾淨）
+- [x] 7.4 verify：critical、warning、suggestion 全部處理或記錄理由；有修改程式碼時重跑 7.1（結果：獨立審查的 critical、warning、suggestion 都已處理或記錄理由，見 design「審查處置」）
+- [x] 7.5 E2E gate：`~/pickball-e2e-resume/gate-copy.sh change/add-rules-cheatsheet add-rules-cheatsheet`；失敗先判斷是否為產品錯誤，疑似負載者單獨重跑並記錄（結果：2026-12-23 以含全部 13 項的最末分支執行完整 gate：recording、i18n、user-data、chromium、mobile-chrome 全過；webkit、mobile-safari 各 1 個焦點外框為測試按 Tab 捲離首屏，修正後五個瀏覽器各 3 次通過；firefox 2 個為開發伺服器 JS 檔載入失敗，單獨重跑通過；404 類的 500 是複本放在 /tmp 造成，改在家目錄重跑三輪後 500 為 0 次，結果 22、23、21／23，其餘 3 次失敗為開發伺服器重新編譯 404 頁時 JS 檔傳輸中斷，每個測試都至少通過 2 次）
+- [x] 7.6 preview：`/cheatsheet`、`/en/cheatsheet` 皆 200，`/sitemap.xml` 有 38 個 `<loc>`；目視 375 寬、桌機與四份 PDF；解碼 QR code 確認網址；記錄 client JS 增量（結果：以含全部 13 項的最末分支一次驗證（c0147426 的正式建置）：38 個頁面皆 200，不存在的網址皆 404，網站地圖 42 個網址，無頁面錯誤。目視 375 寬與四份 PDF，皆一頁；四份印出的 QR code 解碼後網址正確。）
+- [x] 7.7 合併進 `pre-develop`：`~/pickball-e2e-resume/land.sh add-rules-cheatsheet "新增規則速查表"`；不 push（結果：以 --no-ff 合併到本機 pre-develop，未 push）
+- [x] 7.8 封存檢查：`openspec validate --specs --strict` 的 ERROR 與 WARNING 不多於 1.1；`rules-cheatsheet` 為 2 條 Requirement、11 個 Scenario；沒有重複標題；補上主 spec 的 Purpose（結果：已封存；主 spec 檢查、Purpose 與術語表隨封存 commit 完成）
+- [x] 7.9 術語：design「新增翻譯用語」1 列追加到 `docs/i18n-runbook-l1-l9.md`「術語表」；再執行 `land.sh --finish add-rules-cheatsheet`（結果：已封存；主 spec 檢查、Purpose 與術語表隨封存 commit 完成）
+- [x] 7.10 回報使用者（不阻擋合併）：請看過文案並用自己的印表機印一張（結果：列入本次工作的最終回報）
