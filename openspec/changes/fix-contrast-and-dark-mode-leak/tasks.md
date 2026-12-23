@@ -11,9 +11,12 @@
 
 ## 1. 起點確認（coordinator）
 
-- [ ] 1.1 驗收（指令）：前五個 change（`add-next-step-and-live-share-entry`、`add-share-preview-and-search-metadata`、`add-daily-quiz-challenge`、`fix-doubles-serve-side`、`fix-mobile-blocked-controls`）已合併進 `pre-develop`；確認分支為 `change/fix-contrast-and-dark-mode-leak`、工作樹乾淨。前端單元測試檔數／it 數、lint 警告數取前一個 change 的驗收紀錄；另跑 `pnpm -r exec tsc --noEmit`、`playwright test --list`、`DO_NOT_TRACK=1 openspec validate --specs --strict`，數字與起點 SHA 填入 environment.md「Verification」
-- [ ] 1.2 同步 delta：以主 spec 現文重新比對 6 條 MODIFIED Requirement（`scoreboard` 4 條、`pickleball-guide-page` 與 `tour-experience` 各 1 條）。「發球得分制雙打的發球位置」在提案時取自 `fix-doubles-serve-side` 的草稿，若合併後的文字不同，改以現文為底、只套用「Server #」→「發球員 #」；另查 `fix-mobile-blocked-controls` 沒有改到同名 Requirement。重跑 validate
-- [ ] 1.3 重新核對現況，任一項不符先改 design 再開工：`globals.css` 沒有 `@custom-variant dark`；自己的元件只有 `QuestionCard`、`WrongAnswerReview`、健康檢查頁使用 `dark:`，`ClosingStage` 只在註解提到；`TeamPanel` 仍以 `text-lime-400` 表示發球方；含可操作元素的深色底區塊只有 design D3 六處，以 inline style 上色且含可操作元素的只有 `PlayerCard`（深色底 class 與 `style` 的 `background` 都要掃，含前五個 change 新增的元件）；全站的 `<Badge` 都沒有 `asChild` 或 `tabIndex`；`RollCallDialog` 的捲動容器仍沒有內距；`TeamPanel.test.tsx` 有「換發後的第一發球員顯示右場」「第二發球員接手後顯示另一側」
+- [x] 1.1 驗收（指令）：前五個 change（`add-next-step-and-live-share-entry`、`add-share-preview-and-search-metadata`、`add-daily-quiz-challenge`、`fix-doubles-serve-side`、`fix-mobile-blocked-controls`）已合併進 `pre-develop`；確認分支為 `change/fix-contrast-and-dark-mode-leak`、工作樹乾淨。前端單元測試檔數／it 數、lint 警告數取前一個 change 的驗收紀錄；另跑 `pnpm -r exec tsc --noEmit`、`playwright test --list`、`DO_NOT_TRACK=1 openspec validate --specs --strict`，數字與起點 SHA 填入 environment.md「Verification」
+  - 結果：前置 change 尚未合併進 `pre-develop`，而是依序疊在本分支（起點 `19377554`）。實跑 tsc exit 0、`--list` 1292 tests in 71 files、specs 0 ERROR，與 environment.md 相同；單元測試檔 333 個相符，it 數與 lint 沿用前一個 change 的紀錄，未重跑。工作樹除其他 change 未追蹤的提案目錄外乾淨
+- [x] 1.2 同步 delta：以主 spec 現文重新比對 6 條 MODIFIED Requirement（`scoreboard` 4 條、`pickleball-guide-page` 與 `tour-experience` 各 1 條）。「發球得分制雙打的發球位置」在提案時取自 `fix-doubles-serve-side` 的草稿，若合併後的文字不同，改以現文為底、只套用「Server #」→「發球員 #」；另查 `fix-mobile-blocked-controls` 沒有改到同名 Requirement。重跑 validate
+  - 結果：「發球得分制雙打的發球位置」以 `fix-doubles-serve-side` 的 delta 為現文，只差「Server #」→「發球員 #」；「首屏裝飾不攔截點擊」以 `pre-develop` 的主 spec 為現文；其餘 4 條以主 spec 比對，差異都是本 change 要改的句子。`fix-mobile-blocked-controls` 沒有同名 Requirement。delta 不需修改，validate --strict 通過
+- [x] 1.3 重新核對現況，任一項不符先改 design 再開工：`globals.css` 沒有 `@custom-variant dark`；自己的元件只有 `QuestionCard`、`WrongAnswerReview`、健康檢查頁使用 `dark:`，`ClosingStage` 只在註解提到；`TeamPanel` 仍以 `text-lime-400` 表示發球方；含可操作元素的深色底區塊只有 design D3 六處，以 inline style 上色且含可操作元素的只有 `PlayerCard`（深色底 class 與 `style` 的 `background` 都要掃，含前五個 change 新增的元件）；全站的 `<Badge` 都沒有 `asChild` 或 `tabIndex`；`RollCallDialog` 的捲動容器仍沒有內距；`TeamPanel.test.tsx` 有「換發後的第一發球員顯示右場」「第二發球員接手後顯示另一側」
+  - 結果：逐項相符：`dark:` 為 3 檔 7 行加 `ClosingStage` 註解；深色底與 inline style 掃描沒有新的可操作區塊（`TourProgressRail`、`CourtDiagram` 沒有可聚焦元素）；`<Badge` 都沒有 `asChild`／`tabIndex`；`RollCallDialog` 捲動容器沒有內距；`TeamPanel.test.tsx` 兩個 it 都在
 
 ## 2. 停用跟隨系統的深色樣式（A 組）
 Depends on: §1
