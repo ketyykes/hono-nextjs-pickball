@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { render } from "@testing-library/react";
 import { createInitialState } from "@pickball/core/scoreboard/reducer";
 import type { ScoreboardState } from "@pickball/core/scoreboard/types";
+import { playRallies } from "@/tests/helpers/play-rallies";
 import { TeamPanel } from "./TeamPanel";
 
 function buildState(overrides: Partial<ScoreboardState> = {}): ScoreboardState {
@@ -44,5 +45,18 @@ describe("TeamPanel 計分方式", () => {
 		const text = view.container.querySelector(".font-outfit")?.textContent ?? "";
 		expect(text).toContain("15 分制");
 		expect(text).not.toContain("落地");
+	});
+});
+
+describe("TeamPanel 雙打發球得分制的發球位置", () => {
+	it("換發後的第一發球員顯示右場", () => {
+		// 我方連得 3 分後失去發球權，再以 3 分拿回：總分是奇數，但換發後一律由右場先發
+		const view = renderPanel(playRallies(["us", "us", "us", "them", "us", "us"]));
+		expect(view.container.textContent).toContain("Server #1 · 右場");
+	});
+
+	it("第二發球員接手後顯示另一側", () => {
+		const view = renderPanel(playRallies(["us", "them"], { firstServer: "them" }));
+		expect(view.container.textContent).toContain("Server #2 · 左場");
 	});
 });
