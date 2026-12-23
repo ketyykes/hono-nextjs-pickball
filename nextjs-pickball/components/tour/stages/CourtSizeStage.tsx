@@ -78,11 +78,11 @@ export function CourtSizeStage() {
 					<div className="flex items-center gap-3 font-bebas text-4xl max-md:flex-col max-md:gap-1 max-md:text-3xl short:flex-col short:gap-1 short:self-start short:text-2xl">
 						<span className="flex items-baseline gap-2">
 							<span className="text-white/50">{t("tennisCourt")}</span>
-							<span className="text-2xl text-white/40 max-md:text-xl">
+							<span className="text-2xl text-white/60 max-md:text-xl">
 								260 {areaUnit}
 							</span>
 						</span>
-						<span className="text-white/40 max-md:rotate-90 short:rotate-90">→</span>
+						<span className="text-white/60 max-md:rotate-90 short:rotate-90">→</span>
 						<span className="flex items-baseline gap-2">
 							<span className="text-white/50">{t("pickleballCourt")}</span>
 							<Counter value={counter} />

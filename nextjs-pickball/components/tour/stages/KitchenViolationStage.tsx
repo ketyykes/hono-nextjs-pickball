@@ -15,6 +15,7 @@ import {
 	CONTACT_POINT,
 	GHOST_LANDING,
 	GROUND_Y,
+	KITCHEN_BAND,
 	KITCHEN_LINE_X,
 	NET_TOP_Y,
 	NET_X,
@@ -199,8 +200,8 @@ export function KitchenViolationStage() {
 									y={GROUND_Y}
 									width={KITCHEN_LINE_X - NET_X}
 									height="20"
-									fill="#fb923c"
-									opacity="0.3"
+									fill={KITCHEN_BAND.base}
+									opacity={KITCHEN_BAND.baseOpacity}
 								/>
 							</motion.g>
 							<motion.g style={{ opacity: flashOpacity }}>
@@ -216,8 +217,8 @@ export function KitchenViolationStage() {
 									y={GROUND_Y}
 									width={KITCHEN_LINE_X - NET_X}
 									height="20"
-									fill="#ef4444"
-									opacity="0.85"
+									fill={KITCHEN_BAND.alert}
+									opacity={KITCHEN_BAND.alertOpacity}
 								/>
 							</motion.g>
 
@@ -248,7 +249,7 @@ export function KitchenViolationStage() {
 									x={KITCHEN_LINE_X}
 									y="164"
 									textAnchor="middle"
-									fill="rgba(255,255,255,.45)"
+									fill="rgba(255,255,255,.7)"
 									fontSize="10"
 									fontFamily="sans-serif"
 								>
@@ -258,7 +259,7 @@ export function KitchenViolationStage() {
 									x={kitchenZoneX}
 									y={GROUND_Y + 14.5}
 									textAnchor="middle"
-									fill="rgba(255,255,255,.85)"
+									fill={KITCHEN_BAND.label}
 									fontSize="12"
 									fontWeight="bold"
 									fontFamily="sans-serif"
@@ -298,7 +299,7 @@ export function KitchenViolationStage() {
 									x={NET_X}
 									y="166"
 									textAnchor="middle"
-									fill="rgba(255,255,255,.5)"
+									fill="rgba(255,255,255,.7)"
 									fontSize="10"
 									fontFamily="sans-serif"
 								>
@@ -329,7 +330,7 @@ export function KitchenViolationStage() {
 									x={KITCHEN_LINE_X - 4}
 									y={GROUND_Y + 15.5}
 									textAnchor="end"
-									fill="#a3e635"
+									fill={KITCHEN_BAND.notBounced}
 									fontSize="11"
 									fontWeight="bold"
 									fontFamily="sans-serif"
@@ -516,7 +517,7 @@ export function KitchenViolationStage() {
 							accent: (chunks) => <span className="text-orange-400">{chunks}</span>,
 						})}
 						<br />
-						<span className="text-white/40">{t("volleyDefinition")}</span>
+						<span className="text-white/60">{t("volleyDefinition")}</span>
 					</motion.p>
 				</div>
 			</div>

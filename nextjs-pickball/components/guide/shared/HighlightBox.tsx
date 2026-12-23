@@ -22,7 +22,8 @@ export function HighlightBox({ title, children, className }: HighlightBoxProps) 
 		>
 			<div className="pointer-events-none absolute -top-5 -right-5 h-24 w-24 rounded-full bg-lime-400/15" />
 			<h4 className="text-lg font-bold text-lime-400">{title}</h4>
-			<div className="space-y-2 text-[0.95rem] leading-relaxed text-white/90">
+			{/* Section 把粗體設成深色，這裡改回卡片的文字色；用繼承而不是白色，列印改為深色字時才會跟著變 */}
+			<div className="space-y-2 text-[0.95rem] leading-relaxed text-white/90 [&_strong]:text-inherit!">
 				{children}
 			</div>
 		</Card>
