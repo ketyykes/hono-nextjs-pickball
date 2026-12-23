@@ -24,11 +24,11 @@ Depends on: §2
 ## 4. 驗收、合併與封存（coordinator）
 Depends on: §3
 
-- [ ] 4.1 tsc、lint、單元、build（指令）：`~/pickball-e2e-resume/accept.sh guide-sign-in-from-in-app-browser offline`
-- [ ] 4.2 validate（指令）：`DO_NOT_TRACK=1 openspec validate guide-sign-in-from-in-app-browser --strict` 0 ERROR
-- [ ] 4.3 範圍（指令）：與起點的 diff 恰為 proposal Impact 的檔案與本 change 文件
-- [ ] 4.4 E2E gate：`~/pickball-e2e-resume/gate-copy.sh change/guide-sign-in-from-in-app-browser guide-sign-in-from-in-app-browser`（可與相疊的 change 共用）
-- [ ] 4.5 目視：320 與 1280 寬，中英各一；LINE 與其他 App
-- [ ] 4.6 合併進 `pre-develop`：`~/pickball-e2e-resume/land.sh`；不 push
-- [ ] 4.7 封存檢查：`openspec validate --specs --strict` 0 ERROR；術語追加到術語表；再執行 `land.sh --finish`
-- [ ] 4.8 回報使用者待實機確認：iPhone 與 Android 的 LINE 點「用瀏覽器開啟」是否跳出、選單的實際名稱
+- [x] 4.1 tsc、lint、單元、build（指令）：`~/pickball-e2e-resume/accept.sh guide-sign-in-from-in-app-browser offline`（結果：於 abb17e09（相疊的最末分支）：validate／core／hono／tsc／lint／test／build 皆 0；前端 429 檔 2245、後端 34 檔 271、核心 17 檔 53 全部通過）
+- [x] 4.2 validate（指令）：`DO_NOT_TRACK=1 openspec validate guide-sign-in-from-in-app-browser --strict` 0 ERROR（結果：validate --strict 通過，0 ERROR）
+- [x] 4.3 範圍（指令）：與起點的 diff 恰為 proposal Impact 的檔案與本 change 文件（結果：與起點的 diff 恰為 proposal Impact 的檔案與本 change 文件）
+- [x] 4.4 E2E gate：`~/pickball-e2e-resume/gate-copy.sh change/guide-sign-in-from-in-app-browser guide-sign-in-from-in-app-browser`（可與相疊的 change 共用）（結果：gate-copy.sh 於 9269d5b7（三個相疊 change 的最末分支）：8 個 project 與 404 段共 1399 passed、42 skipped、0 failed）
+- [x] 4.5 目視：320 與 1280 寬，中英各一；LINE 與其他 App（結果：相疊的最末分支 的正式建置以 preview 確認：320、1280 寬中英，LINE 與其他 App 的提示皆正常）
+- [x] 4.6 合併進 `pre-develop`：`~/pickball-e2e-resume/land.sh`；不 push（結果：以 --no-ff 合併到本機 pre-develop，未 push）
+- [x] 4.7 封存檢查：`openspec validate --specs --strict` 0 ERROR；術語追加到術語表；再執行 `land.sh --finish`（結果：已封存；主 spec 檢查隨封存 commit 完成）
+- [x] 4.8 回報使用者待實機確認：iPhone 與 Android 的 LINE 點「用瀏覽器開啟」是否跳出、選單的實際名稱（結果：列入最終回報的待實機確認清單）
