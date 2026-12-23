@@ -11,9 +11,9 @@
 ## 2. 頁面與分享
 Depends on: §1
 
-- [ ] 2.1 RED（真紅燈）：新增 `app/[locale]/rulings/page.test.tsx`（2 個 it）、`components/rulings/ShareRulingButton.test.tsx`（2 個 it）、`app/[locale]/rulings/entry-links.test.tsx`（1 個 it）。**預期前兩檔載入失敗、第三檔 1 failed**
-- [ ] 2.2 GREEN：依 design 新增頁面、按鈕、資料與文案，加入 `PUBLIC_PATHS`、`PageNamespace` 與兩個入口；更新三個清單測試與首頁快照。驗收：新測試 5 passed；`app`、`components/guide`、`messages`、`i18n` 全綠；`tsc` 0；ESLint 0
-- [ ] 2.3 REFACTOR：沒有壞味道就註記 skipped
+- [x] 2.1 RED（真紅燈）：新增 `app/[locale]/rulings/page.test.tsx`（2 個 it）、`components/rulings/ShareRulingButton.test.tsx`（2 個 it）、`app/[locale]/rulings/entry-links.test.tsx`（1 個 it）。**預期前兩檔載入失敗、第三檔 1 failed**（結果：兩檔載入失敗、1 failed，符合預期）
+- [x] 2.2 GREEN：依 design 新增頁面、按鈕、資料與文案，加入 `PUBLIC_PATHS`、`PageNamespace` 與兩個入口；更新三個清單測試與首頁快照。驗收：新測試 5 passed；`app`、`components/guide`、`messages`、`i18n` 全綠；`tsc` 0；ESLint 0（結果：相關 343 passed；tsc、ESLint 0；快照差異只有兩處「（握拍的手除外）」與入口文字）
+- [x] 2.3 REFACTOR：沒有壞味道就註記 skipped（結果：skipped：沒有壞味道）
 
 ## 3. E2E 與文件
 Depends on: §2

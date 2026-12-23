@@ -54,7 +54,7 @@
 
 ## 文案
 
-`rulings` namespace，`items` 為 `items.<id 的 camelCase>`：
+`rulings` namespace；各條為 `<id 的 camelCase>.{question,answer,reason}`（翻譯檔規定最多三層）：
 
 | key | zh-TW | en |
 |---|---|---|
@@ -122,6 +122,7 @@
 ## 既有測試
 
 - `canonical.test.ts`、`layout.metadata.test.ts`、`sitemap.test.ts` 的清單各加本頁；首頁中文快照加上入口文字與「（握拍的手除外）」。
+- `cheatsheet/page.test.tsx` 檢查「各區塊連回指南」時略過前往本頁的連結。
 - 不修改其他斷言。
 
 ## Risks

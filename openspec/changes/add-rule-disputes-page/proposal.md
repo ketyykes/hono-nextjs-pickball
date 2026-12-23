@@ -34,5 +34,5 @@
 
 - **新增**：`app/[locale]/rulings/page.tsx`、`components/rulings/ShareRulingButton.tsx`、`data/rulings.ts`
 - **修改**：`components/guide/FoulsSection.tsx`、`app/[locale]/cheatsheet/page.tsx`、`i18n/{seo,page-metadata}.ts`、`messages/{zh-TW,en}.json`（`rulings` 50 個 key，另改 2 個 key）、`CLAUDE.md`
-- **測試**：新增 3 個單元測試檔、1 個 E2E 檔；`canonical`、`layout.metadata`、`sitemap` 與 `no-cjk` 的清單各加一筆；首頁中文快照更新
+- **測試**：新增 3 個單元測試檔、1 個 E2E 檔；`canonical`、`layout.metadata`、`sitemap` 與 `no-cjk` 的清單各加一筆；`cheatsheet/page.test.tsx` 的連結檢查略過新入口；首頁中文快照更新
 - **不動**：後端、核心套件、測驗題庫、`i18n/client-namespaces.ts`、`package.json`

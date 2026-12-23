@@ -147,6 +147,7 @@ matchmaker 的儲存依登入態分流（引擎的分配、評分等純邏輯仍
 - **報分練習**（`/quiz/score-call`）：`lib/quiz/score-call/question.ts` 用核心 reducer 打出合法局面再出題，正解就是 reducer 的下一個狀態，發球側取 `resolveServeSide`，**不要另寫規則或加入落地得分制**（左右場規則待使用者裁決）；題目順序只改 `SCORED_STAGES`。一輪的進度在 `session.ts`，最佳紀錄只存 `localStorage` 的 `quiz:score-call:best:v1`（`storage.ts`）。元件的 `random` prop 供測試傳入 `tests/helpers/seeded-random.ts` 的固定種子。數字鍵只在焦點位於練習區內時有效，不要改掛到 `window`
 - **規則速查表**（`/cheatsheet`）：伺服器渲染，文案在 `cheatsheet` namespace，擊球術語取自 `data/guide/shotTerms`。內容濃縮自首頁指南，**改指南的規則時要同步檢查這一頁**；列印要維持一張 A4／Letter（`tests/e2e/i18n/cheatsheet.spec.ts` 實際計算頁數），增加內容前先看還放不放得下
 - **雙打輪轉表**（`/rotation`）：伺服器渲染，文案在 `rotation` namespace；15 張表是固定資料（`data/rotation/tables.ts`），**改任何一個號碼都要讓 `tables.test.ts` 全綠**，頁面上的數字由 `lib/rotation/summary.ts` 算出，不手寫。與對戰分配的演算法無關。列印只印展開的 `<details>`
+- **常見爭議頁**（`/rulings`）：伺服器渲染，每條爭議的錨點與規則書條號在 `data/rulings.ts`，文字在 `rulings` namespace。判定都對照過 USA Pickleball 2027 年版規則書原文；**規則書每年改版且條號會移動**，換版時逐條重新核對，並一起改條號、`intro`、`rulebookLink` 與 `shareText` 的年份。錨點會被貼到群組，不可改名。與首頁指南、速查表的說法不得矛盾
 - **比賽賽程表**（`/tournament`）：伺服器渲染，文案在 `tournament` namespace（列印相關短句共用 `rotation`）；循環賽與單淘汰由 `lib/tournament/schedule.ts` 算出，號碼代表隊伍、搭檔固定，與輪轉表是不同用途。列印沿用 `data-print="rotation*"` 標記，**改 `globals.css` 那一段時兩頁的列印 E2E 都要跑**
 - **開團文產生器**（`/signup-post`）：表單以 `ssr: false` 載入，內容只存在 `localStorage`（`signup-post:draft:v1`）。產生的文字必須能原樣貼回 `parseRollCall`，**改文字格式或文案時不得出現以數字開頭的說明行**（`components/signup-post/SignupPostForm.test.tsx` 以兩個語系的實際文案驗證）；翻譯檔不得出現金額，範例也一樣
 
