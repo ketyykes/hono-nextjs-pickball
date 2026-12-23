@@ -13,11 +13,12 @@ const WORKSPACE_ROOT = process.cwd();
 // shadcn 元件內建 dark: 樣式，由自訂變體統一停用，不列入掃描
 const SHADCN_DIR = "components/ui/";
 
-function collectComponentFiles(dir: string): string[] {
+// 含 .ts：共用的 class 字串可能放在非元件檔（例如 navItemStyles.ts）
+function collectSourceFiles(dir: string): string[] {
 	return readdirSync(join(WORKSPACE_ROOT, dir), { recursive: true, withFileTypes: true })
 		.filter((entry) => entry.isFile())
 		.map((entry) => relative(WORKSPACE_ROOT, join(entry.parentPath, entry.name)).split(sep).join("/"))
-		.filter((path) => path.endsWith(".tsx") && !path.endsWith(".test.tsx"))
+		.filter((path) => /\.tsx?$/.test(path) && !/\.test\.tsx?$/.test(path))
 		.filter((path) => !path.startsWith(SHADCN_DIR));
 }
 
@@ -32,7 +33,7 @@ describe("全站只有淺色外觀", () => {
 	});
 
 	it("components/ui 以外的元件不使用 dark 樣式", () => {
-		const files = ["app", "components"].flatMap(collectComponentFiles);
+		const files = ["app", "components"].flatMap(collectSourceFiles);
 		expect(files.length).toBeGreaterThan(50);
 
 		const filesWithDark = files.filter((path) =>

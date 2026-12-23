@@ -40,7 +40,8 @@ function getOptionStyle(
 	if (index === selectedOption) {
 		return "border-red-500 bg-red-50 text-red-800";
 	}
-	return "border-border bg-background opacity-50";
+	// 不用 opacity：選項揭曉後仍可取得焦點，焦點框會跟著變淡
+	return "border-border/50 bg-background text-foreground/50";
 }
 
 interface AnswerBadgeProps {

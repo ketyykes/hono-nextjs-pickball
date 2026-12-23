@@ -22,7 +22,8 @@ export function MatchmakerTabs() {
 					href={tab.href}
 					aria-current={tab.active ? "page" : undefined}
 					className={cn(
-						"border-b-2 px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors",
+						// 分頁列緊貼固定導覽列下緣，焦點框畫在內側才不會被蓋住
+						"border-b-2 px-3 py-2 text-sm font-medium whitespace-nowrap -outline-offset-2 transition-colors",
 						tab.active
 							? "border-primary text-foreground"
 							: "border-transparent text-muted-foreground hover:text-foreground",

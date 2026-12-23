@@ -6,7 +6,7 @@
 
 單檔指令：`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball test --run <path>`（`--run` 前不加 `--`）。
 
-合計：新增 19 個 it（全部真紅燈）、修改 5 個既有 it（全部轉紅）、4 個 E2E test，並改 2 個既有 E2E test 的斷言。
+合計：新增 24 個 it（全部真紅燈）、修改 5 個既有 it（全部轉紅）、4 個 E2E test，並改 2 個既有 E2E test 的斷言。
 
 共同規則：
 - 樣式一律檢查 `compileGlobals`（design D8）編譯後的結果，不比對原始碼文字；找不到選擇器時拋錯。
@@ -35,6 +35,11 @@
 | 導覽列與目錄列只在首屏範圍內使用白色焦點框（同檔） | 深色底的區塊改用白色 | mock `useScrolledPast` 為 `false`／`true`：前者 `header`（路徑 `/`）與目錄 `nav` 帶 `focus-on-dark`，後者不帶；目錄的每個連結帶 `-outline-offset-2` | 真紅燈；反向斷言防止捲離首屏後白框配白底 | unit |
 | 參賽者卡片按鈕的焦點框與卡片底色之間有白色間隔（`components/matchmaker/focus-visibility.test.tsx`） | 參賽者卡片的按鈕 | 以深色（`#0E6B63`／`#134E4A`）與淺色（`#FDE68A`／`#FEF3C7`）配色各渲染一張卡片，先斷言各有 3 顆按鈕；每顆都帶 `focus-visible:ring-offset-2`、`focus-visible:ring-offset-background`、`focus-visible:ring-[3px]`；`ring` 對 `background` 的色值 ≥ 3 | 真紅燈：沒有間隔，光環直接壓在卡片底色上 | unit |
 | 貼上接龍對話框的捲動區保留焦點框的空間（同檔） | 貼上接龍對話框不裁切焦點框 | 開啟對話框，輸入框最近的 `overflow-y-auto` 容器（不是 `dialog` 本身）帶 `-m-1` 與 `p-1` | 真紅燈：容器沒有內距 | unit |
+| 對話框關閉鈕取得焦點時不淡化焦點框（`components/ui/focus-ring.test.tsx`） | 淡化的控制項取得焦點 | 關閉鈕帶 `focus:opacity-100`、`focus:ring-ring`、`focus:ring-[3px]` | 真紅燈：沒有 `focus:opacity-100` | unit |
+| 揭曉後的選項不淡化焦點框（`components/quiz/focus-visibility.test.tsx`） | 淡化的控制項取得焦點 | 四個選項都沒有 `opacity-*` | 真紅燈：未選的選項有 `opacity-50` | unit |
+| 分享進行中的按鈕不淡化焦點框（同檔） | 淡化的控制項取得焦點 | 分享選單保持開啟：按鈕 `aria-disabled` 為 `true` 且沒有 `opacity-*`（`disabled:` 除外） | 真紅燈：有 `aria-disabled:opacity-50` | unit |
+| 分頁列的焦點框畫在連結內側，不被導覽列蓋住（`components/matchmaker/focus-visibility.test.tsx`） | 對戰分配的分頁列 | 五個連結都帶 `-outline-offset-2` | 真紅燈 | unit |
+| 可捲動的比較表焦點框畫在外框內側（`components/guide/shared/ComparisonTable.focus.test.tsx`） | 可捲動的比較表 | 外框帶 `*:-outline-offset-2`，捲動容器是它的直接子元素；編譯後外框距離為 -2px | 真紅燈 | unit |
 | 鍵盤焦點框在淺色底與深色底都清楚可見（`tests/e2e/specs/appearance.spec.ts`） | 瀏覽器中的焦點框 | 「E2E 內容」第 2 項 | E2E 驗收：樣式分層的最終結果只有瀏覽器算得出來 | e2e |
 
 mock 寫法沿用 `components/guide/TocBar.test.tsx` 與 `components/layout/SiteNavbar.test.tsx`。參賽者卡片不列入 E2E：間隔讓結果與卡片配色無關，單元測試即可守住，實際畫面由 tasks 7.5 目視確認。

@@ -8,7 +8,7 @@
 
 ### Requirement: 全站只有淺色外觀
 
-本站沒有深色主題，畫面顏色 SHALL NOT 隨系統的深色模式設定改變。`nextjs-pickball/app/globals.css` SHALL 自訂 `dark` 變體，使 `dark:` 樣式只在帶有 `.dark` class 的範圍內生效，SHALL NOT 依 `prefers-color-scheme` 生效；全站 SHALL NOT 有任何元素帶 `.dark`。shadcn 元件（`components/ui/`）內建的 `dark:` 樣式 MAY 保留，其他元件 SHALL NOT 使用 `dark:` 樣式。
+本站沒有深色主題，畫面顏色 SHALL NOT 隨系統的深色模式設定改變。`nextjs-pickball/app/globals.css` SHALL 自訂 `dark` 變體，使 `dark:` 樣式只在帶有 `.dark` class 的範圍內生效，SHALL NOT 依 `prefers-color-scheme` 生效；全站 SHALL NOT 有任何元素帶 `.dark`。shadcn 元件（`components/ui/`）內建的 `dark:` 樣式 MAY 保留，其他原始碼 SHALL NOT 使用 `dark:` 樣式。
 
 #### Scenario: dark 樣式不看系統設定
 
@@ -18,7 +18,7 @@
 
 #### Scenario: 自己的元件不寫 dark 樣式
 
-- **WHEN** 掃描 `app/` 與 `components/`（不含 `components/ui/` 與測試檔）的元件
+- **WHEN** 掃描 `app/` 與 `components/`（不含 `components/ui/` 與測試檔）的 `.ts` 與 `.tsx`
 - **THEN** 沒有任何 `dark:` 樣式
 - **驗收**：`nextjs-pickball/app/globals.appearance.test.ts`，it 名稱「components/ui 以外的元件不使用 dark 樣式」
 
@@ -31,7 +31,7 @@
 
 ### Requirement: 鍵盤焦點框清楚可見
 
-以鍵盤移到可操作的元素時，焦點框 SHALL 為不透明的顏色，與相鄰底色的對比 MUST ≥ 3:1（WCAG 2.2 1.4.11）。顏色 SHALL 取自 `--ring`：淺色底為 slate-600，深色底的區塊（首屏、結語、互動體驗，以及首屏範圍內的導覽列與目錄列）為白色。底色由使用者自選的參賽者卡片，焦點框內側 SHALL 另留 2px 白色間隔。沒有自訂焦點樣式的元素 SHALL 顯示 2px 實線外框；共用控制項（按鈕、輸入框、下拉）SHALL 顯示 3px 光環，SHALL NOT 使用半透明的光環顏色，欄位錯誤與刪除類按鈕亦同。焦點框 SHALL NOT 被捲動容器裁掉。下拉選單展開後以底色標示的選項不在此限。
+以鍵盤移到可操作的元素時，焦點框 SHALL 為不透明的顏色，與相鄰底色的對比 MUST ≥ 3:1（WCAG 2.2 1.4.11）。顏色 SHALL 取自 `--ring`：淺色底為 slate-600，深色底的區塊（首屏、結語、互動體驗，以及首屏範圍內的導覽列與目錄列）為白色。底色由使用者自選的參賽者卡片，焦點框內側 SHALL 另留 2px 白色間隔。沒有自訂焦點樣式的元素 SHALL 顯示 2px 實線外框；共用控制項（按鈕、輸入框、下拉、對話框關閉鈕）SHALL 顯示 3px 光環，SHALL NOT 使用半透明的光環顏色，欄位錯誤與刪除類按鈕亦同。元素平時或停用中的淡化（`opacity`）SHALL NOT 使焦點框變淡。焦點框 SHALL NOT 被捲動容器裁掉或被固定的導覽列蓋住。下拉選單展開後以底色標示的選項不在此限。
 
 #### Scenario: 焦點框顏色的對比
 
@@ -51,6 +51,18 @@
 - **THEN** 每一個的焦點光環都是 3px、顏色為 `--ring`，且沒有任何半透明的光環顏色
 - **驗收**：`nextjs-pickball/components/ui/focus-ring.test.tsx`，it 名稱「共用控制項的焦點框都是不透明的同一個顏色」
 
+#### Scenario: 淡化的控制項取得焦點
+
+- **WHEN** 渲染對話框的關閉鈕（平時 70% 不透明）、揭曉後的測驗選項，以及分享進行中的「分享成績」按鈕
+- **THEN** 關閉鈕取得焦點時恢復完全不透明，光環為 3px、顏色為 `--ring`；測驗選項與分享按鈕以淡化的文字色或底色表示狀態，整顆按鈕沒有 `opacity`
+- **驗收**：`nextjs-pickball/components/ui/focus-ring.test.tsx`，it 名稱「對話框關閉鈕取得焦點時不淡化焦點框」；`nextjs-pickball/components/quiz/focus-visibility.test.tsx`，it 名稱「揭曉後的選項不淡化焦點框」與「分享進行中的按鈕不淡化焦點框」
+
+#### Scenario: 對戰分配的分頁列
+
+- **WHEN** 渲染對戰分配的分頁列
+- **THEN** 五個連結的焦點框都畫在連結內側，不被固定導覽列蓋住
+- **驗收**：`nextjs-pickball/components/matchmaker/focus-visibility.test.tsx`，it 名稱「分頁列的焦點框畫在連結內側，不被導覽列蓋住」
+
 #### Scenario: 深色底的區塊改用白色
 
 - **WHEN** 渲染首屏、結語、互動體驗外殼與「跳過」按鈕；另在首屏範圍內與捲離首屏後渲染導覽列與目錄列
@@ -63,6 +75,12 @@
 - **WHEN** 渲染兩張參賽者卡片
 - **THEN** 兩張卡片的暫停、編輯、刪除三顆按鈕在鍵盤焦點時，光環內側都有 2px 白色間隔；`--ring` 對間隔的顏色 ≥ 3:1
 - **驗收**：`nextjs-pickball/components/matchmaker/focus-visibility.test.tsx`，it 名稱「參賽者卡片按鈕的焦點框與卡片底色之間有白色間隔」
+
+#### Scenario: 可捲動的比較表
+
+- **WHEN** 渲染指南的比較表
+- **THEN** 橫向捲動容器的焦點框畫在內側，不被圓角外框裁掉
+- **驗收**：`nextjs-pickball/components/guide/shared/ComparisonTable.focus.test.tsx`，it 名稱「可捲動的比較表焦點框畫在外框內側」
 
 #### Scenario: 貼上接龍對話框不裁切焦點框
 
