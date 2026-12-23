@@ -14,25 +14,25 @@
 
 ## 2. 首屏在 JavaScript 載入前可見
 
-- [ ] 2.1 RED（**真紅燈** 1 個，另含 regression guard 1 個）：新增 `components/guide/Hero.test.tsx`，寫 it「伺服器輸出的首屏內容不帶 opacity 0」與「首屏五個項目以短距位移為進場起點」。預期 **1 failed／1 passed**，失敗原因為 5 個元素帶 `opacity:0`
-- [ ] 2.2 GREEN：依 design D1 修改 `components/guide/Hero.tsx` 的 `heroItemVariants` 與其註解。預期 2 passed；`Hero.en.test.tsx` 仍綠
-- [ ] 2.3 RED（**真紅燈** 1 個）：同檔新增 it「首屏五個進場項目在減少動態時固定於終點位置」。預期 **1 failed／2 passed**，失敗原因為元素沒有 `motion-reduce:transform-none!`
-- [ ] 2.4 GREEN：依 design D2 在五個進場元素加上 `motion-reduce:transform-none!`，並補註解。預期 3 passed
-- [ ] 2.5 REFACTOR：檢查 `Hero.tsx` 註解是否仍提到淡入或 fadeUp，更正過時敘述；沒有就註記 skipped
+- [x] 2.1 RED（**真紅燈** 1 個，另含 regression guard 1 個）：新增 `components/guide/Hero.test.tsx`，寫 it「伺服器輸出的首屏內容不帶 opacity 0」與「首屏五個項目以短距位移為進場起點」。預期 **1 failed／1 passed**，失敗原因為 5 個元素帶 `opacity:0`（結果：RED 實際結果 1 failed／1 passed（5 個元素帶 opacity:0），`3effe981`）
+- [x] 2.2 GREEN：依 design D1 修改 `components/guide/Hero.tsx` 的 `heroItemVariants` 與其註解。預期 2 passed；`Hero.en.test.tsx` 仍綠（結果：2 passed，`Hero.en.test.tsx` 綠，`569568df`）
+- [x] 2.3 RED（**真紅燈** 1 個）：同檔新增 it「首屏五個進場項目在減少動態時固定於終點位置」。預期 **1 failed／2 passed**，失敗原因為元素沒有 `motion-reduce:transform-none!`（結果：RED 實際結果 1 failed／2 passed（缺 `motion-reduce:transform-none!`），`f08c5def`）
+- [x] 2.4 GREEN：依 design D2 在五個進場元素加上 `motion-reduce:transform-none!`，並補註解。預期 3 passed（結果：`Hero.test.tsx` 3 passed（連同 `Hero.en.test.tsx` 共 4 passed），`1f4e3b0a`）
+- [x] 2.5 REFACTOR：檢查 `Hero.tsx` 註解是否仍提到淡入或 fadeUp，更正過時敘述；沒有就註記 skipped（結果：skipped：GREEN 時已改寫 fadeUp 註解，無其他過時敘述）
 
 ## 3. 章節分隔與指南段落尊重減少動態
 
-- [ ] 3.1 RED（**真紅燈** 1 個，另含 regression guard 1 個）：新增 `components/guide/PartDivider.test.tsx`，寫 it「減少動態時章節分隔固定於終點狀態」與「一般情況下章節分隔以透明與位移為淡入起點」。預期 **1 failed／1 passed**，失敗原因為外層元素沒有兩個 `motion-reduce:` class
-- [ ] 3.2 GREEN：依 design D2 修改 `components/guide/PartDivider.tsx`，只改 `className` 與註解。預期 2 passed
-- [ ] 3.3 RED（**真紅燈** 1 個）：在 `components/guide/shared/Section.test.tsx` 新增 it「減少動態時段落以 CSS 固定於終點狀態」，寫法見 design D5，既有三個 it 與 mock 不動。預期 **1 failed／3 passed**，失敗原因為元素沒有兩個 `motion-reduce:` class
-- [ ] 3.4 GREEN：依 design D2 修改 `components/guide/shared/Section.tsx`，只加兩個 class 與改寫註解。預期 4 passed；以檔頭的單檔指令執行 `components/guide` 整個目錄，全綠
-- [ ] 3.5 REFACTOR：無壞味道則註記 skipped
+- [x] 3.1 RED（**真紅燈** 1 個，另含 regression guard 1 個）：新增 `components/guide/PartDivider.test.tsx`，寫 it「減少動態時章節分隔固定於終點狀態」與「一般情況下章節分隔以透明與位移為淡入起點」。預期 **1 failed／1 passed**，失敗原因為外層元素沒有兩個 `motion-reduce:` class（結果：RED 實際結果 1 failed／1 passed（缺 `motion-reduce:` class），`06867730`）
+- [x] 3.2 GREEN：依 design D2 修改 `components/guide/PartDivider.tsx`，只改 `className` 與註解。預期 2 passed（結果：2 passed，`b8cd1475`）
+- [x] 3.3 RED（**真紅燈** 1 個）：在 `components/guide/shared/Section.test.tsx` 新增 it「減少動態時段落以 CSS 固定於終點狀態」，寫法見 design D5，既有三個 it 與 mock 不動。預期 **1 failed／3 passed**，失敗原因為元素沒有兩個 `motion-reduce:` class（結果：RED 實際結果 1 failed／3 passed（缺 `motion-reduce:` class），`595dbf80`）
+- [x] 3.4 GREEN：依 design D2 修改 `components/guide/shared/Section.tsx`，只加兩個 class 與改寫註解。預期 4 passed；以檔頭的單檔指令執行 `components/guide` 整個目錄，全綠（結果：4 passed；`components/guide` 目錄 13 檔／33 測試全綠，`11fa5433`）
+- [x] 3.5 REFACTOR：無壞味道則註記 skipped（結果：skipped：無壞味道）
 
 ## 4. 裝飾動畫與換發提示尊重減少動態
 
-- [ ] 4.1 RED（**真紅燈** 2 個，另含 regression guard 1 個）：新增 `app/globals.reduced-motion.test.ts`，寫 it「減少動態時浮球與向下箭頭停止動畫」「減少動態時計分板提示只淡入淡出並保留置中」「未啟用減少動態時三個動畫維持原設定」，區塊擷取用 design D5 的 `readBlock`。預期 **2 failed／1 passed**，失敗原因為減少動態區塊內沒有對應規則
-- [ ] 4.2 GREEN：依 design D3 修改 `app/globals.css`（減少動態區塊、新 keyframes、兩處註解）。預期 3 passed；`app/globals.print.test.ts` 仍綠
-- [ ] 4.3 REFACTOR：無壞味道則註記 skipped
+- [x] 4.1 RED（**真紅燈** 2 個，另含 regression guard 1 個）：新增 `app/globals.reduced-motion.test.ts`，寫 it「減少動態時浮球與向下箭頭停止動畫」「減少動態時計分板提示只淡入淡出並保留置中」「未啟用減少動態時三個動畫維持原設定」，區塊擷取用 design D5 的 `readBlock`。預期 **2 failed／1 passed**，失敗原因為減少動態區塊內沒有對應規則（結果：RED 實際結果 2 failed／1 passed（減少動態區塊沒有對應規則），`33d935a5`）
+- [x] 4.2 GREEN：依 design D3 修改 `app/globals.css`（減少動態區塊、新 keyframes、兩處註解）。預期 3 passed；`app/globals.print.test.ts` 仍綠（結果：3 passed，`app/globals.print.test.ts` 綠；另跑 tsc exit 0、改動檔案 eslint exit 0）
+- [x] 4.3 REFACTOR：無壞味道則註記 skipped（結果：skipped：無壞味道）
 
 ## 5. E2E（只撰寫，不執行）
 Depends on: §2、§3、§4
