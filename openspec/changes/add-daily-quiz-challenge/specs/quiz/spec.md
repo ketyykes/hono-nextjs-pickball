@@ -14,7 +14,7 @@
 
 ### Requirement: `useQuiz` 可由呼叫端提供出題函式
 
-`useQuiz` SHALL 接受選用的第二個參數 `createQuestions(bank)`。提供時，初始化與 `restart()` MUST 以它回傳的題組作答，不另抽題或洗牌，題數以題組為準；未提供時的行為 MUST 與「抽題與洗牌」相同。hook 另 SHALL 回傳 `choices`（每題所選的選項索引，與 `answers` 平行）。
+`useQuiz` SHALL 接受選用的第二個參數 `createQuestions(bank)`。提供時，初始化與 `restart()` MUST 以它回傳的題組作答，不另抽題或洗牌，題數以題組為準；未提供時的行為 MUST 與「抽題與洗牌」相同。選用的第三個參數 `initialChoices` 為已選的索引，提供時 MUST 從下一題接續，`restart()` 不沿用。hook 另 SHALL 回傳 `choices`（每題所選的選項索引，與 `answers` 平行）。
 
 #### Scenario: 由呼叫端提供出題函式
 
@@ -22,3 +22,10 @@
 - **WHEN** 呼叫 `useQuiz(bank, createQuestions)`，答完 3 題（第 2 題選錯）後呼叫 `restart()`
 - **THEN** 初始化與 `restart()` 後的 `questions` 皆為該題組，`createQuestions` 收到的就是傳入的 `bank`；第 3 題 `nextQuestion()` 後 `phase` 為 `finished`，`choices` 為 3 題所選的索引；`restart()` 後 `choices` 為空
 - **驗收**：`nextjs-pickball/hooks/useQuiz.custom-questions.test.ts`，it 名稱「提供出題函式時以其題組出題，重新開始時再次使用」
+
+#### Scenario: 由已選的索引接續
+
+- **GIVEN** 3 題題組，`initialChoices` 為前 2 題所選的索引，第 2 題選錯
+- **WHEN** 呼叫 `useQuiz(bank, createQuestions, initialChoices)`，再呼叫 `restart()`
+- **THEN** 初始為第 3 題的 `answering`，`answers` 為對、錯；`restart()` 後為第 1 題且 `answers`、`choices` 為空
+- **驗收**：`nextjs-pickball/hooks/useQuiz.custom-questions.test.ts`，it 名稱「提供已選的索引時從下一題接續，重新開始時不沿用」

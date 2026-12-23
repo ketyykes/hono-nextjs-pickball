@@ -69,4 +69,19 @@ describe("useQuiz 由呼叫端提供出題函式", () => {
 		expect(result.current.phase).toBe("answering");
 		expect(result.current.choices).toEqual([]);
 	});
+
+	it("提供已選的索引時從下一題接續，重新開始時不沿用", () => {
+		const { result } = renderHook(() => useQuiz(BANK, () => CUSTOM_QUESTIONS, [2, 1]));
+
+		expect(result.current.currentIndex).toBe(2);
+		expect(result.current.phase).toBe("answering");
+		expect(result.current.answers).toEqual([true, false]);
+		expect(result.current.choices).toEqual([2, 1]);
+
+		act(() => result.current.restart());
+
+		expect(result.current.currentIndex).toBe(0);
+		expect(result.current.answers).toEqual([]);
+		expect(result.current.choices).toEqual([]);
+	});
 });

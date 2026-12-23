@@ -44,7 +44,7 @@ pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball exec o
 - **Baseline tests**: 前端 319 檔（`089e8b3b` 的檔數，已核對）／1840（前置 change 的預定新增數累加，屬推算值；全套單元測試未在起點實跑）、後端 34／271、核心 17／53；lint 0 errors／2 warnings；`--list` 1264 tests／68 files；`validate --specs --strict` 0 ERROR／147 WARNING
 - **Initial commit hash**: `089e8b3b`
 - **Worktree path** (absolute): `/Users/m2_24gb/Desktop/project/nextjs-pickball`（主 repo，非 linked worktree）
-- **完成後預期**（相對 1.1）：前端單元測試 ＋8 檔／＋31 it（單獨執行新增的 8 檔為 31 passed）；全套總數以前置 change 驗收後的實測值為基準；`--list` ＋2 檔／＋7；lint 與 spec 警告不增加
+- **完成後預期**（相對 1.1）：前端單元測試 ＋8 檔／＋33 it（單獨執行新增的 8 檔為 33 passed）；全套總數以前置 change 驗收後的實測值為基準；`--list` ＋2 檔／＋7；lint 與 spec 警告不增加
 
 ## Teardown
 

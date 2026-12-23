@@ -230,3 +230,9 @@ export function playRallies(
    - 規則書 14.A.4（暫行規則）："After each side out, service begins with the player correctly positioned on the right side according to the team's score. The server will alternate serving areas after each point is won, until a rally is lost."
    - 差別：依 14.A.4，換發後第一球一律由右場發；現況在取得發球權後為奇數分時顯示左場。
    - 若要改：另開 change，修改 `resolveServeSide` 的落地得分制分支與「計分規則 — 落地得分制」Requirement，呼叫端不必動。
+
+## 審查處置
+
+### 第 1 輪（2026-12-23；0 項）
+
+審查者依規則書 5.A.1、5.B.2、5.B.3、5.B.5、5.B.6 原文另寫四人站位追蹤器：隨機 300 局逐球相符，其中 60 局逐球 Undo 亦相符；文件的 4,094 種局面、2,206 種不符重算相同；單打與落地得分制雙打結果不變。沒有需要修改的項目。
