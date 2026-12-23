@@ -60,7 +60,12 @@ describe("看板頁的個人狀態", () => {
 	it("選出自己後顯示場地、搭檔與對手，並在各區塊標出自己", () => {
 		render(view(boardOf(ZH_NAMES)));
 
-		expect(screen.getByRole("combobox", { name: "你是哪一位？" })).toBe(picker());
+		expect(
+			screen.getByRole("combobox", {
+				name: "你是哪一位？",
+				description: "選好後會標出你在哪個場地。名字只記在這台裝置，不會傳出去。",
+			}),
+		).toBe(picker());
 		expect(Array.from(picker().options, (option) => option.text)).toEqual([
 			"選擇你的名字",
 			...ZH_NAMES.filter((name) => name !== null),
@@ -88,6 +93,10 @@ describe("看板頁的個人狀態", () => {
 
 		const observer = new MutationObserver(() => {});
 		observer.observe(screen.getByRole("status"), { childList: true, characterData: true, subtree: true });
+		rerender(view(boardOf(ZH_NAMES)));
+		expect(observer.takeRecords()).toEqual([]);
+		// 讀取失敗又恢復也一樣
+		rerender(<LiveBoardView state={{ status: "retrying", board: boardOf(ZH_NAMES), updatedAt: UPDATED_AT }} />);
 		rerender(view(boardOf(ZH_NAMES)));
 		expect(observer.takeRecords()).toEqual([]);
 
@@ -123,22 +132,66 @@ describe("看板頁的個人狀態", () => {
 		localStorage.setItem(MY_NAME_KEY, "上週的人");
 		render(view(boardOf(["王小明", "王小明", "李大雄", "黃靜香", "吳胖虎", null, "鄭哆啦", "周小夫", "蔡杉杉", "陳阿美"])));
 
-		expect(picker().value).toBe("");
+		expect(picker().selectedOptions[0].text).toBe("上週的人（不在看板上）");
 		expect(screen.getByRole("status").textContent).toBe(
-			"看板上找不到「上週的人」，可能是名字改了，或主持人先讓你暫停出場。請重新選擇。",
+			"看板上找不到「上週的人」。如果名字改了，請重新選擇；如果是暫停出場或已移出名單，回到看板後會自動顯示。",
 		);
 		expect(screen.queryByText(/（你）/)).toBeNull();
+		expect(choose("")).toBe("");
+		expect(localStorage.getItem(MY_NAME_KEY)).toBeNull();
 
 		expect(choose("王小明")).toBe("有 2 位都叫「王小明」，分不出哪一位是你，請直接看下方名單。");
 		expect(picker().value).toBe("王小明");
 		expect(screen.queryByText(/（你）/)).toBeNull();
 	});
 
+	it("同名者離開後不把剩下的人當成自己，要重新選擇", () => {
+		const twins = ["王小明", "王小明", ...ZH_NAMES.slice(2)];
+		const oneLeft = boardOf([null, "王小明", ...ZH_NAMES.slice(2)]);
+		const { rerender, unmount } = render(view(boardOf(twins)));
+		choose("王小明");
+		expect(localStorage.getItem(MY_NAME_KEY)).toBeNull();
+
+		rerender(view(oneLeft));
+		expect(picker().value).toBe("");
+		expect(screen.getByRole("status").textContent).toBe("");
+		expect(screen.queryByText(/（你）/)).toBeNull();
+		// 使用者自己再選一次，就是確認
+		expect(choose("王小明")).toBe("第 3 輪：你在第 1 場地的比賽已完成。下一輪預估：可能上場");
+		unmount();
+
+		// 同名時改選別人，新的選擇要留下
+		render(view(boardOf(twins)));
+		choose("王小明");
+		expect(choose("鄭哆啦")).toContain("你這輪休息");
+		expect(localStorage.getItem(MY_NAME_KEY)).toBe("鄭哆啦");
+	});
+
+	it("下一輪無法預估時只顯示本輪狀況，對手資料對不上時不中斷", () => {
+		const board = boardOf(ZH_NAMES, {
+			round: {
+				roundNumber: 3,
+				matches: [{ courtNumber: 1, status: "pending", teams: [[0], [99]], score: null, winner: null }],
+				resting: [],
+			},
+			nextUp: [{ players: [0], outlook: "unknown" }],
+		});
+		render(view(board));
+
+		expect(choose("王小明")).toBe("第 3 輪：你在第 1 場地，對手是一位已離開的球友。");
+	});
+
 	it("產生本輪後才顯示選單，位於本輪內容之前", () => {
+		localStorage.setItem(MY_NAME_KEY, "鄭哆啦");
 		const { rerender } = render(view(boardOf(ZH_NAMES, { round: null, nextUp: [] })));
 		expect(screen.queryByRole("combobox")).toBeNull();
+		// 狀態區先存在，產生本輪時才會播報
+		const status = screen.getByRole("status");
+		expect(status.textContent).toBe("");
 
 		rerender(view(boardOf(ZH_NAMES)));
+		expect(screen.getByRole("status")).toBe(status);
+		expect(status.textContent).toContain("第 3 輪：你這輪休息。");
 		const heading = screen.getByRole("heading", { level: 2, name: "第 3 輪" });
 		expect(picker().compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 	});
