@@ -938,6 +938,13 @@ change/<change-id> 分支上，依 /opsx:apply 流程與該 change 的 execution
 | 連勝 | win streak；`N wins` | 對戰連勝；每日挑戰的連續天數仍用「連續 N 天」 |
 | 隱藏姓名 | Hide player names | |
 | 並列 | tied | |
+| 你是哪一型球友？ | What's Your Pickleball Type? | 測驗名稱；內文用 pickleball type（來源 change `add-player-type-quiz`） |
+| 小火慢燉型／大火快炒型／甩餅師傅型 | The Slow Cooker／The Blowtorch／The Pizza Tosser | 型別名稱，不直譯（來源 change `add-player-type-quiz`） |
+| 獨門醬汁型／洗碗機型／主廚型 | The Secret Sauce／The Dishwasher／The Head Chef | 同上（來源 change `add-player-type-quiz`） |
+| 場上的你／招牌菜／還差一點鹽／最佳搭檔（結果頁段落） | You on the court／Signature dish／Needs a pinch of salt／Pairs well with | 廚房主題的段落標題；統計頁的「最常搭檔」仍為 Top partner（來源 change `add-player-type-quiz`） |
+| 我也要測 | Find my type | 按鈕（來源 change `add-player-type-quiz`） |
+| 分享給球友 | Share with friends | 按鈕（來源 change `add-player-type-quiz`） |
+| 交換（雙打互換左右位置時的喊聲） | Switch! | 不寫「換邊」，與換邊發球（side out）區隔（來源 change `add-player-type-quiz`） |
 
 **Kitchen 全稱規則（術語整合裁定，補充既有「首次出現寫全稱」）**：「首次」以**使用者可能直接進入的閱讀單位**計——
 指南首頁與互動體驗各為一頁、測驗為每一題、實力分級說明（`skillLevelsEn`，可經 `/#levels` 錨點直接抵達）為一個單位。
