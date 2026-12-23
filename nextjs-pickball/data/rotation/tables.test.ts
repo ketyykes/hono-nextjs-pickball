@@ -65,6 +65,13 @@ describe("雙打輪轉表", () => {
 		}
 	});
 
+	it("同樣四個人不會再次同場", () => {
+		for (const { label, rounds } of TABLES) {
+			const groups = rounds.flat().map((match) => [...match].sort((left, right) => left - right).join());
+			expect(groups.filter((group, index) => groups.indexOf(group) !== index), label).toEqual([]);
+		}
+	});
+
 	it("沒有人連續休息，8 人 1 面場地最多連續兩輪", () => {
 		for (const { label, players, courts, rounds } of TABLES) {
 			const limit = players === 8 && courts === 1 ? 2 : 1;

@@ -9,25 +9,62 @@ const LOCALES = [
 	{ home: "/en/matchmaker", path: "/en/rotation", text: en.rotation, entry: en.matchStage.emptyStage.rotationLink },
 ] as const;
 
-test("只印出展開的輪轉表，13 人的表印成一頁", async ({ page }) => {
-	const title = zh.rotation.players.replace("{players}", "13");
-	await page.goto("/rotation");
-	await page.getByRole("navigation", { name: zh.rotation.jumpLabel }).getByRole("link", { name: title, exact: true }).click();
-	const section = page.locator("#p13");
-	await expect(section).toBeInViewport();
-	await section.locator("summary").click();
-	const names = section.locator('[data-print="rotation-names"]');
-	await expect(section.locator('[data-print="rotation-rounds"] > li').last()).toBeVisible();
-	await expect(names).toBeHidden();
+const MARGIN = { top: "1cm", right: "1cm", bottom: "1cm", left: "1cm" };
 
-	await page.emulateMedia({ media: "print" });
-	await expect(page.locator("h2:visible")).toHaveText([title]);
-	await expect(page.locator("details:visible")).toHaveCount(1);
-	await expect(names).toBeVisible();
-	await expect(page.locator("body > header")).toBeHidden();
-	const pdf = await page.pdf({ format: "A4", margin: { top: "1cm", right: "1cm", bottom: "1cm", left: "1cm" } });
-	// 每一頁各有一個 /Type /Page 物件；/Type /Pages 是頁面樹，不算
-	expect(pdf.toString("latin1").match(/\/Type\s*\/Page\b/g)).toHaveLength(1);
+/** 每一頁各有一個 /Type /Page 物件；/Type /Pages 是頁面樹，不算。 */
+function pageCount(pdf: Buffer): number {
+	return pdf.toString("latin1").match(/\/Type\s*\/Page\b/g)?.length ?? 0;
+}
+
+test("只印出展開的輪轉表，13 人的表印成一頁", async ({ page }) => {
+	for (const { path, text } of LOCALES) {
+		const title = text.players.replace("{players}", "13");
+		await page.emulateMedia({ media: "screen" });
+		await page.goto(path);
+		const jump = page.getByRole("navigation", { name: text.jumpLabel });
+		const hint = page.getByText(text.printHint, { exact: true });
+		await jump.getByRole("link", { name: title, exact: true }).click();
+		const section = page.locator("#p13");
+		await expect(section).toBeInViewport();
+
+		// 還沒展開就列印：紙上留下提示，不會只有標題
+		await page.emulateMedia({ media: "print" });
+		await expect(hint).toBeVisible();
+		await page.emulateMedia({ media: "screen" });
+
+		await section.locator("summary").click();
+		const names = section.locator('[data-print="rotation-names"]');
+		await expect(section.locator('[data-print="rotation-rounds"] > li').last()).toBeVisible();
+		await expect(names).toBeHidden();
+
+		await page.emulateMedia({ media: "print" });
+		await expect(page.locator("h2:visible")).toHaveText([title]);
+		await expect(page.locator("details:visible")).toHaveCount(1);
+		await expect(names).toBeVisible();
+		for (const hidden of [
+			page.locator("body > header"),
+			jump,
+			hint,
+			page.getByRole("button", { name: text.print, exact: true }),
+			page.getByRole("link", { name: text.nextStepLink, exact: true }),
+		]) {
+			await expect(hidden).toBeHidden();
+		}
+		for (const format of ["A4", "Letter"]) {
+			expect(pageCount(await page.pdf({ format, margin: MARGIN })), `${path} ${format}`).toBe(1);
+		}
+	}
+});
+
+test("展開兩張表時各印一頁", async ({ page }) => {
+	for (const { path } of LOCALES) {
+		await page.goto(path);
+		const tables = page.locator("#p8 details");
+		await tables.nth(0).locator("summary").click();
+		await tables.nth(1).locator("summary").click();
+		await expect(tables.nth(1).locator('[data-print="rotation-rounds"]')).toBeVisible();
+		expect(pageCount(await page.pdf({ format: "A4", margin: MARGIN })), path).toBe(2);
+	}
 });
 
 test("從對戰頁進入輪轉表，手機寬度展開後不溢出", async ({ page }) => {

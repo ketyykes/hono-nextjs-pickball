@@ -6,6 +6,8 @@ export interface RotationSummary {
 	/** 同一對球員最多當幾次對手。 */
 	maxOpponentMeetings: number;
 	maxConsecutiveRests: number;
+	/** 整張表都沒有同場過（不論搭檔或對手）的球員對數。 */
+	pairsNeverTogether: number;
 }
 
 /** 這一輪沒上場的號碼，由小到大。 */
@@ -14,14 +16,21 @@ export function restingPlayers(players: number, round: readonly (readonly number
 	return Array.from({ length: players }, (_, index) => index + 1).filter((player) => !playing.has(player));
 }
 
+/** 兩個號碼不論先後都得到同一個 key。 */
+function pairKey(left: number, right: number): string {
+	return left < right ? `${left}-${right}` : `${right}-${left}`;
+}
+
 export function summarizeRotation({ players, rounds }: RotationTable): RotationSummary {
 	const meetings = new Map<string, number>();
+	const pairsTogether = new Set<string>();
 	const restStreaks = new Array<number>(players + 1).fill(0);
 	let maxConsecutiveRests = 0;
 	for (const round of rounds) {
 		for (const [a1, a2, b1, b2] of round) {
-			for (const pair of [[a1, b1], [a1, b2], [a2, b1], [a2, b2]]) {
-				const key = pair.sort((left, right) => left - right).join("-");
+			pairsTogether.add(pairKey(a1, a2)).add(pairKey(b1, b2));
+			for (const key of [pairKey(a1, b1), pairKey(a1, b2), pairKey(a2, b1), pairKey(a2, b2)]) {
+				pairsTogether.add(key);
 				meetings.set(key, (meetings.get(key) ?? 0) + 1);
 			}
 		}
@@ -35,5 +44,6 @@ export function summarizeRotation({ players, rounds }: RotationTable): RotationS
 		gamesPerPlayer: rounds.flat(2).filter((player) => player === 1).length,
 		maxOpponentMeetings: Math.max(...meetings.values()),
 		maxConsecutiveRests,
+		pairsNeverTogether: (players * (players - 1)) / 2 - pairsTogether.size,
 	};
 }

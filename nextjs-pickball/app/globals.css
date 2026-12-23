@@ -457,17 +457,46 @@
   }
   [data-print="rotation-names"] {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(5, 1fr);
     gap: 0.75rem 1rem;
     margin-top: 0.75rem;
   }
   [data-print="rotation-names"] > li {
     border-bottom: 1px solid;
   }
+  /* 說明的字級與以下間距，以 13 人的表在 A4 與 Letter 都印成一頁為準 */
+  [data-print="rotation-body"] > p {
+    margin-top: 0.25rem;
+    font-size: 0.875rem;
+    line-height: 1.4;
+  }
+  [data-print="rotation-section"] {
+    margin-top: 0.75rem;
+  }
+  [data-print="rotation-section"] details {
+    margin-top: 0;
+    border: 0;
+  }
+  [data-print="rotation-section"] details > * {
+    min-height: 0;
+    border: 0;
+    padding: 0.25rem 0 0;
+  }
   [data-print="rotation-rounds"] {
     grid-template-columns: repeat(3, 1fr);
+    row-gap: 0.5rem;
+    margin-top: 0.5rem;
+    line-height: 1.35;
   }
   [data-print="rotation-rounds"] > li {
     break-inside: avoid;
+  }
+  /* 展開多張表時各自從新的一頁開始 */
+  [data-print="rotation-section"]:has(details[open]) ~ [data-print="rotation-section"],
+  [data-print="rotation-section"] details[open] ~ details[open] {
+    break-before: page;
+  }
+  [data-print="rotation"]:has(details[open]) [data-print="rotation-hint"] {
+    display: none;
   }
 }

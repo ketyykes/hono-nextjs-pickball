@@ -19,5 +19,15 @@ describe("雙打輪轉表的列印樣式", () => {
 		].join(", ");
 		expect(cssBlock(printCss, hidden)).toContain("display: none !important;");
 		expect(cssBlock(printCss, '[data-print="rotation-rounds"] > li')).toContain("break-inside: avoid;");
+		// 展開多張表時各自從新的一頁開始，才能分給不同場地
+		const nextTable = [
+			'[data-print="rotation-section"]:has(details[open]) ~ [data-print="rotation-section"]',
+			'[data-print="rotation-section"] details[open] ~ details[open]',
+		].join(", ");
+		expect(cssBlock(printCss, nextTable)).toContain("break-before: page;");
+		// 展開後就不必印出「先展開再列印」的提示
+		expect(cssBlock(printCss, '[data-print="rotation"]:has(details[open]) [data-print="rotation-hint"]')).toContain(
+			"display: none;",
+		);
 	});
 });

@@ -32,6 +32,10 @@ export default async function RotationPage({ params }: RotationPageProps) {
 				<p className="mt-2">{t("intro")}</p>
 				<p className="mt-2 text-muted-foreground">{t("fairness")}</p>
 
+				<p data-print="rotation-hint" className="mt-2 text-muted-foreground">
+					{t("printHint")}
+				</p>
+
 				<div data-print="hide" className="mt-6">
 					<nav aria-label={t("jumpLabel")}>
 						<ul className="flex flex-wrap gap-2">
@@ -47,7 +51,6 @@ export default async function RotationPage({ params }: RotationPageProps) {
 							))}
 						</ul>
 					</nav>
-					<p className="mt-6 text-sm text-muted-foreground">{t("printHint")}</p>
 					<PrintButton label={t("print")} blockedMessage={t("printBlocked")} />
 				</div>
 
@@ -66,8 +69,9 @@ export default async function RotationPage({ params }: RotationPageProps) {
 										})}
 									</summary>
 									<div className="border-t px-4 py-3">
-										<p className="text-sm text-muted-foreground">
+										<p data-print="rotation-note" className="text-sm text-muted-foreground">
 											{t("opponents", { count: summary.maxOpponentMeetings })}
+											{summary.pairsNeverTogether > 0 && t("neverTogether", { count: summary.pairsNeverTogether })}
 											{summary.maxConsecutiveRests > 1 && t("rests", { count: summary.maxConsecutiveRests })}
 										</p>
 										{/* 印出來後用手寫上名字 */}
@@ -83,8 +87,16 @@ export default async function RotationPage({ params }: RotationPageProps) {
 													<li key={roundIndex}>
 														<p className="font-semibold">{t("round", { round: roundIndex + 1 })}</p>
 														{round.map(([a1, a2, b1, b2], courtIndex) => (
-															<p key={courtIndex} className="tabular-nums">
-																{t("match", { court: courtIndex + 1, a1, a2, b1, b2 })}
+															<p key={courtIndex} className="font-medium tabular-nums">
+																{t.rich("match", {
+																	court: courtIndex + 1,
+																	a1,
+																	a2,
+																	b1,
+																	b2,
+																	// 場地號碼與球員號碼連在一起，以顏色和字重分開
+																	label: (chunks) => <span className="font-normal text-muted-foreground">{chunks}</span>,
+																})}
 															</p>
 														))}
 														{resting.length > 0 && (
