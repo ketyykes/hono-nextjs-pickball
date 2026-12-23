@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Scoreboard } from "@/components/scoreboard/Scoreboard";
 import { NextIntlClientProvider } from "next-intl";
-import { getMessages, setRequestLocale } from "next-intl/server";
+import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
 import { CLIENT_NAMESPACES } from "@/i18n/client-namespaces";
 import { pickMessages } from "@/i18n/pick-messages";
@@ -25,16 +25,21 @@ export default async function ScoreboardPage({ searchParams, params }: Scoreboar
 	const { locale } = await params;
 	setRequestLocale(locale);
 	const messages = await getMessages();
+	const t = await getTranslations("navbar");
 	const query = await searchParams;
 	const rawMatch = query.match;
 	const matchId = Array.isArray(rawMatch) ? (rawMatch[0] ?? null) : (rawMatch ?? null);
 
 	return (
 		<NextIntlClientProvider messages={pickMessages(messages, CLIENT_NAMESPACES.scoreboard)}>
-			{/* key 綁 matchId：「改用獨立計分板」出口若走 soft navigation（同頁 URL 只是
-			    拿掉 query），Scoreboard 元件不會因此重新 mount，useScoreboardStore 的
-			    read effect（依賴陣列為 []）不會重跑，會卡在原本的綁定狀態。 */}
-			<Scoreboard key={matchId ?? "standalone"} matchId={matchId} />
+			{/* main 不設高度與內距：Scoreboard 自己鎖高，任何額外高度都會產生捲軸。 */}
+			<main>
+				<h1 className="sr-only">{t("links.scoreboard")}</h1>
+				{/* key 綁 matchId：「改用獨立計分板」出口若走 soft navigation（同頁 URL 只是
+				    拿掉 query），Scoreboard 元件不會因此重新 mount，useScoreboardStore 的
+				    read effect（依賴陣列為 []）不會重跑，會卡在原本的綁定狀態。 */}
+				<Scoreboard key={matchId ?? "standalone"} matchId={matchId} />
+			</main>
 		</NextIntlClientProvider>
 	);
 }

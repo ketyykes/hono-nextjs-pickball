@@ -11,6 +11,12 @@
     "backHome": "Back to home",
     "goMatchmaker": "Go to Matchmaker"
   },
+  "errorPage": {
+    "title": "Something went wrong",
+    "description": "This page didn't load. Try again, or go back to the home page if it keeps happening.",
+    "retry": "Try again",
+    "backHome": "Back to home"
+  },
   "health": {
     "metaTitle": "API Connection Status | Pickleball Guide",
     "title": "API connection status",
@@ -186,6 +192,7 @@
   "tour": {
     "metaTitle": "Pickleball for Beginners · Interactive Tour | Pickleball Guide",
     "metaDescription": "Scroll through the key pickleball rules and gear in 6 interactive scenes and get started in 5 minutes",
+    "heading": "Interactive pickleball tour",
     "progressLabel": "Tour progress",
     "skip": "Skip →",
     "courtSizeLabel": "Smaller than tennis, just as intense",
@@ -544,6 +551,7 @@
   },
   "navbar": {
     "brand": "Pickleball Guide",
+    "skipToContent": "Skip to main content",
     "links": {
       "home": "Home",
       "tour": "Tour",

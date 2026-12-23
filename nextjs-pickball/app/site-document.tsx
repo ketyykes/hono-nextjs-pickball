@@ -3,6 +3,8 @@ import { ViewTransition } from "react";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages } from "next-intl/server";
 import { SiteNavbar } from "@/components/layout/SiteNavbar";
+import { SkipToContentLink } from "@/components/layout/SkipToContentLink";
+import { CONTENT_ANCHOR_ID } from "@/components/layout/content-anchor";
 import { LocalFallbackBanner } from "@/components/sync/LocalFallbackBanner";
 import { CLIENT_NAMESPACES } from "@/i18n/client-namespaces";
 import { htmlLangOf } from "@/i18n/html-lang";
@@ -28,8 +30,10 @@ export async function SiteDocument({ locale, children }: SiteDocumentProps) {
         <NextIntlClientProvider
           messages={pickMessages(messages, CLIENT_NAMESPACES.shell)}
         >
+          <SkipToContentLink />
           <SiteNavbar />
           <LocalFallbackBanner />
+          <div id={CONTENT_ANCHOR_ID} />
           {/*
             以 React 19 <ViewTransition> 包住路由內容。外殼跨導覽保留，換頁對它是 update；
             enter / exit 保留給邊界本身掛載或卸載的情況。三者都依 transition type

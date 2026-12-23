@@ -61,4 +61,14 @@ describe("SiteNavbar 語系", () => {
 			}
 		}
 	});
+
+	it("英文語系的標誌連結以英文品牌名稱作為無障礙名稱", () => {
+		setTestLocale("en");
+		render(<SiteNavbar />);
+
+		const nav = screen.getByRole("navigation");
+		const logo = screen.getAllByRole("link").find((link) => !nav.contains(link));
+
+		expect(logo?.getAttribute("aria-label")).toBe("Pickleball Guide");
+	});
 });

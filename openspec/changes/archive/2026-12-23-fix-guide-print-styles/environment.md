@@ -77,7 +77,7 @@ JS
 
 ## Verification
 
-- **Baseline tests**: 前端 363 檔／2010 it（由前一 change 起點 359／1996 加上它新增的 4 檔、14 個 it 推算，全套執行於 5.1）、`--list` 1355 tests／79 檔（實測）；lint 0 errors／2 warnings；`validate --specs --strict` 0 ERROR／147 WARNING
+- **Baseline tests**: 前端 363 檔／2012 it（由前一 change 起點 359／1997 加上它新增的 4 檔、15 個 it 推算，全套執行於 5.1）、`--list` 1355 tests／79 檔（實測）；lint 0 errors／2 warnings；`validate --specs --strict` 0 ERROR／147 WARNING
 - **Initial commit hash**: `ec79331e`（`change/add-roll-call-to-empty-stage`）
 - **Worktree path** (absolute): `/Users/m2_24gb/Desktop/project/nextjs-pickball`（主 repo，非 linked worktree）
 - **完成後預期**（相對 1.1）：前端單元測試 ＋2 檔／＋9 it；`--list` ＋2 檔／＋11；lint 與 spec 警告不增加
