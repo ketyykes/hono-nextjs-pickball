@@ -21,9 +21,12 @@
 ## 2. 停用跟隨系統的深色樣式（A 組）
 Depends on: §1
 
-- [ ] 2.1 RED（真紅燈）：新增 helper `tests/helpers/compile-globals.ts`（簽章見 design D8）與 `app/globals.appearance.test.ts`，2 個 it：「dark 樣式只在有 .dark 時生效，不看系統設定」「components/ui 以外的元件不使用 dark 樣式」。**預期 2 failed**：前者因編成 `prefers-color-scheme`，後者列出 4 個檔案
-- [ ] 2.2 GREEN：依 design D1 加入 `@custom-variant`，刪除 7 行 `dark:` class 與 `ClosingStage.tsx` 的註解，更新 `ClosingStage.test.tsx` 的註解（斷言不變）。驗收：2.1 為 2 passed；`components/quiz`、`components/tour/stages/ClosingStage` 開頭的測試為綠；共同驗收
-- [ ] 2.3 REFACTOR：沒有壞味道就註記 skipped
+- [x] 2.1 RED（真紅燈）：新增 helper `tests/helpers/compile-globals.ts`（簽章見 design D8）與 `app/globals.appearance.test.ts`，2 個 it：「dark 樣式只在有 .dark 時生效，不看系統設定」「components/ui 以外的元件不使用 dark 樣式」。**預期 2 failed**：前者因編成 `prefers-color-scheme`，後者列出 4 個檔案
+  - 結果：實跑 2 failed（真紅燈）：`dark:bg-red-950` 編成 `@media (prefers-color-scheme: dark)`；清單列出健康檢查頁、`QuestionCard`、`WrongAnswerReview`、`ClosingStage` 4 檔
+- [x] 2.2 GREEN：依 design D1 加入 `@custom-variant`，刪除 7 行 `dark:` class 與 `ClosingStage.tsx` 的註解，更新 `ClosingStage.test.tsx` 的註解（斷言不變）。驗收：2.1 為 2 passed；`components/quiz`、`components/tour/stages/ClosingStage` 開頭的測試為綠；共同驗收
+  - 結果：2.1 為 2 passed；`app/globals`、`components/quiz`、`ClosingStage` 開頭共 17 檔 56 passed；tsc exit 0、ESLint 0 errors。刪除 7 行內的 15 個 `dark:` class
+- [x] 2.3 REFACTOR：沒有壞味道就註記 skipped
+  - 結果：skipped，沒有壞味道
 
 ## 3. 鍵盤焦點框（A 組）
 Depends on: §2
