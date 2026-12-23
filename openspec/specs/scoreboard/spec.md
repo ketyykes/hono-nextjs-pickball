@@ -437,7 +437,7 @@ UNDO 同樣 MUST 保留 `targetScore` 與 `matchId`：`UNDO` 以「重建初始 
 
 ### Requirement: `/scoreboard` 之 metadata
 
-系統 SHALL 為 `nextjs-pickball/app/[locale]/scoreboard/page.tsx` 以依語系的 `generateMetadata` 提供獨立 metadata（經 `nextjs-pickball/i18n/page-metadata.ts` 取翻譯檔 `scoreboard.metaTitle`、`scoreboard.metaDescription`；英文值見 `i18n`「各頁 metadata 依語系產生」）。中文 title 為「計分板 | 匹克球指南」、description 為「支援單打與雙打的匹克球 Traditional 計分器」。
+系統 SHALL 為 `nextjs-pickball/app/[locale]/scoreboard/page.tsx` 以依語系的 `generateMetadata` 提供獨立 metadata（經 `nextjs-pickball/i18n/page-metadata.ts` 取翻譯檔 `scoreboard.metaTitle`、`scoreboard.metaDescription`；英文值見 `messages/en.json`）。中文 title 為「計分板 | 匹克球指南」、description 為「匹克球計分板，支援單打與雙打、發球得分與落地得分，還能用手機錄影並把比分顯示在影片上。」。
 
 `/scoreboard` 為公開內容頁，SHALL 對搜尋引擎開放索引，SHALL NOT 設定 `robots.index: false` —— noindex 只適用於 `/health` 這類內部診斷路由（見 `api-connectivity` capability）。
 

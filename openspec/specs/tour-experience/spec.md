@@ -195,26 +195,6 @@
 - **THEN** 網址依序變為 `/en/tour`、`/en/#court`（或等價的 `/en#court`），過場方向與中文版相同（前進由右滑入、返回由左滑入）
 - **驗收**：`nextjs-pickball/tests/e2e/i18n/route-view-transition.spec.ts`，test 名稱「英文首頁 CTA 與跳過按鈕播放與中文相同方向的過場」（E2E 驗收，合併前 gate）；轉傳契約另由既有 `nextjs-pickball/i18n/navigation.test.tsx`，it 名稱「Link 在英文語系帶 /en 前綴並原樣轉傳 transitionTypes」與「useRouter().push 在英文語系帶 /en 前綴並原樣轉傳 transitionTypes」守住（既有，不改）
 
-### Requirement: `/tour` 之 metadata
-
-系統 SHALL 為 `nextjs-pickball/app/[locale]/tour/page.tsx` 提供獨立 metadata：title 為「匹克球新手完全入門 · 互動體驗 | 匹克球指南」、description 為「用捲動的方式快速看完匹克球規則與器材重點，6 個互動場景帶你 5 分鐘上手」。`/tour` 為公開內容頁，SHALL 對搜尋引擎開放索引，SHALL NOT 設定 `robots.index: false`（兩個語系皆同，layout 亦不設定 robots，見 `i18n`；本頁 SHALL NOT 自行設定 robots）。
-
-本站目前不提供 `sitemap.xml`（`nextjs-pickball/app/` 下無 `sitemap.ts` 亦無 `robots.ts`）。若日後新增，`/tour` 不給高 priority。
-
-> 先前版本寫「sitemap 不給高 priority」，描述了一個不存在的產物。規格不得描述未實作的東西 ——
-> 那會讓讀者以為 sitemap 已存在而去找設定。
-
-#### Scenario: `/tour` head 中 title 與 description 設定正確
-
-- **GIVEN** 完成實作
-- **WHEN** 訪問 `/tour` 並檢查 document head
-- **THEN** title 含「匹克球新手完全入門 · 互動體驗」、meta description 為上述定義之文字
-
-#### Scenario: 目前不提供 sitemap
-
-- **WHEN** 列出 `nextjs-pickball/app/` 下的檔案
-- **THEN** 不存在 `sitemap.ts` 與 `robots.ts`；規格中關於 sitemap priority 的敘述為條件式（「若日後新增」）而非現況描述
-
 ### Requirement: stage 2 玩家成長資料純資料化
 
 系統 SHALL 將 PlayerGrowthStage 折線圖所需之台灣匹克球玩家年度資料抽出為 `nextjs-pickball/data/tour/playerGrowth.ts`：資料 SHALL 為 `readonly` 陣列，每筆含 `year`（西元年）、`players`（人數）兩欄；至少包含 6 筆年度（2020–2025），年份遞增不重複，人數遞增。
@@ -389,3 +369,22 @@
 - **WHEN** 開啟 `/tour` 與 `/en/tour` 並捲到最後一個 stage
 - **THEN** 測驗入口完整在 stage 可視範圍內，且不與「跳過」按鈕重疊（既有測試掃描 stage 內所有含直接文字的元素，自動涵蓋新入口）
 - **驗收**：`nextjs-pickball/tests/e2e/specs/tour.spec.ts`，test 名稱「320px 寬時互動體驗不裁切且不與跳過按鈕重疊」；`nextjs-pickball/tests/e2e/i18n/tour.spec.ts`，test 名稱「320px 寬時英文互動體驗不裁切且不與跳過按鈕重疊」（皆為既有測試，不改；E2E 驗收，合併前 gate）
+
+### Requirement: `/tour` 的標題、描述與搜尋收錄
+
+系統 SHALL 為 `nextjs-pickball/app/[locale]/tour/page.tsx` 提供獨立 metadata：title 為「匹克球新手完全入門 · 互動體驗 | 匹克球指南」、description 為「用捲動的方式快速看完匹克球規則與器材重點，6 個互動場景帶你 5 分鐘上手」。`/tour` 為公開內容頁，SHALL 對搜尋引擎開放索引，SHALL NOT 設定 `robots.index: false`（兩個語系皆同，layout 亦不設定 robots，見 `i18n`；本頁 SHALL NOT 自行設定 robots）。
+
+`/tour` 與 `/en/tour` SHALL 列入網站地圖，SHALL NOT 標示 priority；主要網址見 `i18n`「公開頁宣告自己語系的主要網址」。
+
+#### Scenario: `/tour` head 中 title 與 description 設定正確
+
+- **GIVEN** 完成實作
+- **WHEN** 訪問 `/tour` 並檢查 document head
+- **THEN** title 含「匹克球新手完全入門 · 互動體驗」、meta description 為上述定義之文字
+- **驗收**：`nextjs-pickball/app/[locale]/metadata.test.ts`，it 名稱「各頁 generateMetadata 在中文語系回傳原有的標題與描述」
+
+#### Scenario: `/tour` 列入網站地圖且不標示優先度
+
+- **WHEN** 呼叫 `nextjs-pickball/app/sitemap.ts` 的預設匯出
+- **THEN** 結果含 `/tour` 與 `/en/tour` 的正式站絕對網址，且兩個項目都只有 `url` 欄位
+- **驗收**：`nextjs-pickball/app/sitemap.test.ts`，it 名稱「網站地圖恰為兩語系的公開頁」

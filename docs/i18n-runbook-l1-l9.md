@@ -925,6 +925,8 @@ change/<change-id> 分支上，依 /opsx:apply 流程與該 change 的 execution
 | 安排（球聚）對戰 | arrange matches | 沿用站內既有譯法，入口文字與說明句相同；頁面名稱仍為 Matchmaker（來源 change `add-next-step-and-live-share-entry`） |
 | 測驗看看學會多少 | Quiz yourself | 互動體驗結尾的測驗入口（來源 change `add-next-step-and-live-share-entry`） |
 | 分享（系統分享鈕） | Share | 叫出系統分享選單；入口按鈕仍為 Share live board（來源 change `add-next-step-and-live-share-entry`） |
+| 勝負紀錄（敘述用） | win-loss record | 頁面描述用；統計表頭仍為 W-L-D（add-share-preview-and-search-metadata） |
+| 備份與還原 | back up and restore | 動詞；名詞備份仍為 backup（add-share-preview-and-search-metadata） |
 
 **Kitchen 全稱規則（術語整合裁定，補充既有「首次出現寫全稱」）**：「首次」以**使用者可能直接進入的閱讀單位**計——
 指南首頁與互動體驗各為一頁、測驗為每一題、實力分級說明（`skillLevelsEn`，可經 `/#levels` 錨點直接抵達）為一個單位。
