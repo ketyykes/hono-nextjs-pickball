@@ -467,7 +467,7 @@ section 的捲入淡入不再由 hook 提供，改由 motion `whileInView` 負�
 
 ### Requirement: 首頁的英文語系呈現
 
-`/en` 首頁 SHALL 以英文呈現 Hero（標章、標題、副標、三項統計、互動體驗 CTA）、目錄列、三個 Part 標題、13 個段落（標籤、標題、散文、表格、提示卡）、結論與頁尾，以及所有無障礙名稱（球場示意圖、價位星級）；英文譯名依 runbook 術語表。段落散文取自 `guide` namespace、Hero 與目錄標籤取自 `home` namespace、列表與表格內容取自英文資料模組。英文版擊球術語卡片只顯示英文名稱與說明，SHALL NOT 顯示中文名稱列。中文首頁除「指南的規則敘述與 2026 USA Pickleball 規則書一致」的勘誤、「結語的下一步入口」、「雙打發球輪轉互動」與「計分段落的報分練習入口」外，SHALL 與變更前逐字相同（含空白、全形標點、強調範圍與無障礙名稱）。其他 Requirement 寫明的中文文案（如 `PriceStars` 的 `aria-label`、擊球術語「畫面上三者皆可見」、Part 03 標題與好習慣段的標語）指 `zh-TW` 語系，英文依本 Requirement。
+`/en` 首頁 SHALL 以英文呈現 Hero（標章、標題、副標、三項統計、互動體驗 CTA）、目錄列、三個 Part 標題、13 個段落（標籤、標題、散文、表格、提示卡）、結論與頁尾，以及所有無障礙名稱（球場示意圖、價位星級）；英文譯名依 runbook 術語表。段落散文取自 `guide` namespace、Hero 與目錄標籤取自 `home` namespace、列表與表格內容取自英文資料模組。英文版擊球術語卡片只顯示英文名稱與說明，SHALL NOT 顯示中文名稱列。中文首頁除「指南的規則敘述與 2026 USA Pickleball 規則書一致」的勘誤、「結語的下一步入口」、「雙打發球輪轉互動」、「計分段落的報分練習入口」與「首頁前往規則速查表的入口」外，SHALL 與變更前逐字相同（含空白、全形標點、強調範圍與無障礙名稱）。其他 Requirement 寫明的中文文案（如 `PriceStars` 的 `aria-label`、擊球術語「畫面上三者皆可見」、Part 03 標題與好習慣段的標語）指 `zh-TW` 語系，英文依本 Requirement。
 
 #### Scenario: 英文首頁不含中日韓字元
 
@@ -494,7 +494,7 @@ section 的捲入淡入不再由 hook 提供，改由 motion `whileInView` 負�
 
 - **GIVEN** 測試語系為 `zh-TW`
 - **WHEN** 渲染首頁元件，取出 `textContent`、所有 `aria-label` 與強調片段（`strong` 及標題、段落內 accent `span` 的文字）
-- **THEN** 與快照完全相同；快照只隨「指南的規則敘述與 2026 USA Pickleball 規則書一致」的勘誤、「結語的下一步入口」、「雙打發球輪轉互動」與「計分段落的報分練習入口」更新，差異限於勘誤內容、四個入口的文字，以及互動區的文字與球場圖的無障礙名稱；強調片段不變
+- **THEN** 與快照完全相同；快照只隨「指南的規則敘述與 2026 USA Pickleball 規則書一致」的勘誤、「結語的下一步入口」、「雙打發球輪轉互動」、「計分段落的報分練習入口」與「首頁前往規則速查表的入口」更新，差異限於勘誤內容、五個入口的文字，以及互動區的文字與球場圖的無障礙名稱；強調片段不變
 - **驗收**：`nextjs-pickball/app/[locale]/page.zh-text.test.tsx`，it 名稱「中文首頁的文字與無障礙名稱與變更前逐字相同」（regression guard；快照只在勘誤、入口或互動區實作的同一 commit 以 `-u` 更新）
 
 #### Scenario: 英文首頁在瀏覽器中沒有中文與缺漏翻譯
@@ -1032,3 +1032,13 @@ section 的捲入淡入不再由 hook 提供，改由 motion `whileInView` 負�
 - **WHEN** 以 `zh-TW` 與 `en` 各渲染一次計分段落
 - **THEN** 段落內恰有一個連結，`href` 為 `/quiz/score-call`（單元測試替身不補語系前綴），名稱為該語系的 `guide.scoring.drillLink`，位置在唱報說明框之後、`guide.scoring.p2` 之前，並位於 `data-print="hide"` 的元素內
 - **驗收**：`nextjs-pickball/components/guide/ScoringSection.drill-link.test.tsx`，it 名稱「計分段落在唱報說明之後提供報分練習的連結，列印時不顯示」
+
+### Requirement: 首頁前往規則速查表的入口
+
+首頁 SHALL 在第一個 Part 標題之後、球場段落之前提供一個前往 `/cheatsheet` 的連結，文字取自 `cheatsheet.entryLink`，點擊範圍高度至少 44px，列印時 SHALL NOT 出現。
+
+#### Scenario: 首頁的速查表連結
+
+- **WHEN** 以 `zh-TW` 與 `en` 各渲染一次首頁
+- **THEN** 恰有一個 `href` 為 `/cheatsheet` 的連結（單元測試替身不補語系前綴），名稱為該語系的 `cheatsheet.entryLink`，位置在 `guide.part01Title` 之後、`#court` 之前，並位於 `data-print="hide"` 的元素內
+- **驗收**：`nextjs-pickball/app/[locale]/page.cheatsheet-link.test.tsx`，it 名稱「首頁在球場段落之前提供速查表連結，列印時不顯示」
