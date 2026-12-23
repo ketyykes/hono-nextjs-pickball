@@ -26,7 +26,7 @@
 
 ### Modified Capabilities
 
-- `live-board`：ADDED「看板頁的個人狀態」
+- `live-board`：ADDED「看板頁的個人狀態」「看板頁以名字對應本人」
 
 ## Impact
 

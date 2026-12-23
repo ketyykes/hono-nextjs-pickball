@@ -4,7 +4,7 @@
 
 ## live-board
 
-### Requirement: 看板頁的個人狀態
+### Requirement: 看板頁的個人狀態、看板頁以名字對應本人
 
 | Test name | Scenario | Assertion | Why first | Tier |
 |-----------|----------|-----------|-----------|------|
