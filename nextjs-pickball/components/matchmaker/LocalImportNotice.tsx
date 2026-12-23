@@ -7,7 +7,7 @@ import { useEffect, useReducer } from "react";
 import { LOCAL_IMPORT_HREF } from "@/components/matchmaker/local-import-view";
 import { hasImportableLocalData } from "@/lib/sync/local-import";
 
-// 參賽者頁的非阻斷提示：雲端名單是空的、而這台裝置的本機還有訪客時期的資料時，
+// 參賽者頁與對戰頁空白狀態的非阻斷提示：雲端名單是空的、而這台裝置的本機還有訪客時期的資料時，
 // 引導使用者到資料頁匯入。是否渲染「雲端名單 synced 且為空」由頁面判斷，
 // 本元件只負責「本機有沒有可匯入的資料」，且 localStorage 只在 effect 內讀（hydration 安全）。
 export function LocalImportNotice() {

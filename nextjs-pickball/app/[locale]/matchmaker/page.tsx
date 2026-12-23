@@ -8,6 +8,7 @@ import { absoluteUrlFor } from "@/i18n/seo";
 import { EmptyStage } from "@/components/matchmaker/EmptyStage";
 import { ExportActions } from "@/components/matchmaker/ExportActions";
 import { LiveShareSection } from "@/components/matchmaker/LiveShareSection";
+import { LocalImportNotice } from "@/components/matchmaker/LocalImportNotice";
 import { MatchStage } from "@/components/matchmaker/MatchStage";
 import { NewSessionDialog } from "@/components/matchmaker/NewSessionDialog";
 import type { MatchStageSubmitError, MatchStageSwapError } from "@/components/matchmaker/MatchStage";
@@ -376,12 +377,16 @@ export default function MatchmakerPage() {
 			    取代，故隱藏。 */}
 			<div data-testid="match-stage-region" data-print="hide">
 				{round === null ? (
-					<EmptyStage
-						players={players}
-						hasActivePlayers={hasActivePlayers}
-						onRollCallApply={handleRollCallApply}
-						onGenerate={() => handleGenerate(settings)}
-					/>
+					<div className="flex flex-col gap-4">
+						{/* 貼上接龍會讓雲端名單不再是空的，之後就不能直接匯入訪客時期的資料，所以先提示 */}
+						{rosterSyncStatus === "synced" && players.length === 0 && <LocalImportNotice />}
+						<EmptyStage
+							players={players}
+							hasActivePlayers={hasActivePlayers}
+							onRollCallApply={handleRollCallApply}
+							onGenerate={() => handleGenerate(settings)}
+						/>
+					</div>
 				) : (
 					<MatchStage
 						round={round}
