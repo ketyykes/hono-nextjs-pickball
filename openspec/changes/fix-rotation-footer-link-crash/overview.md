@@ -15,7 +15,7 @@
 ## What Changes
 
 - 輪轉表頁尾按鈕改由 client 元件渲染
-- 守門測試擋下伺服器頁面檔的 `asChild`
+- 守門測試要求使用 `asChild` 的檔案都宣告為 client 元件
 
 ---
 

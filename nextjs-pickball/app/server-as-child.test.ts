@@ -4,18 +4,25 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join, sep } from "node:path";
 import { describe, expect, it } from "vitest";
 
-const APP_DIR = join(process.cwd(), "app");
+/** 去掉註解，避免說明文字提到 asChild 時誤報；網址的 // 不算註解 */
+function stripComments(source: string): string {
+	return source.replace(/\/\*[\s\S]*?\*\/|(?<!:)\/\/.*$/gm, "");
+}
 
 describe("server 元件的寫法", () => {
-	it("server 元件的頁面檔不使用 asChild", () => {
-		const serverFiles = readdirSync(APP_DIR, { recursive: true, encoding: "utf-8" })
-			.filter((file) => file.endsWith(".tsx") && !file.endsWith(".test.tsx"))
-			.map((file) => ({ file: file.split(sep).join("/"), source: readFileSync(join(APP_DIR, file), "utf-8") }))
-			// 指示詞之前只允許註解
-			.filter(({ source }) => !/^(?:\s|\/\/.*\n|\/\*[\s\S]*?\*\/)*["']use client["']/.test(source));
+	it("使用 asChild 的檔案都宣告為 client 元件", () => {
+		const files = ["app", "components"].flatMap((root) =>
+			readdirSync(join(process.cwd(), root), { recursive: true, encoding: "utf-8" })
+				.filter((file) => file.endsWith(".tsx") && !file.endsWith(".test.tsx"))
+				.map((file) => ({
+					file: `${root}/${file.split(sep).join("/")}`,
+					source: stripComments(readFileSync(join(process.cwd(), root, file), "utf-8")),
+				})),
+		);
+		const usingAsChild = files.filter(({ source }) => /\basChild\b/.test(source));
 
 		// 掃描範圍出錯時會是空清單，下面的斷言就沒有意義
-		expect(serverFiles.length).toBeGreaterThanOrEqual(15);
-		expect(serverFiles.filter(({ source }) => source.includes("asChild")).map(({ file }) => file)).toEqual([]);
+		expect(usingAsChild.length).toBeGreaterThanOrEqual(15);
+		expect(usingAsChild.filter(({ source }) => !/^\s*["']use client["']/.test(source)).map(({ file }) => file)).toEqual([]);
 	});
 });

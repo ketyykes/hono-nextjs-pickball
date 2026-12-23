@@ -2,6 +2,7 @@ import { test, expect } from "@playwright/test";
 import type { APIRequestContext, Locator, Page } from "@playwright/test";
 import en from "@/messages/en.json";
 import zh from "@/messages/zh-TW.json";
+import { waitForHydration } from "../helpers/hydration";
 
 // 公開頁的 main、h1、跳到主要內容與標誌連結。
 
@@ -18,14 +19,6 @@ async function readPagePaths(request: APIRequestContext): Promise<string[]> {
 	};
 	// 不在網站地圖內的公開頁
 	return [...paths.filter((path) => !isRepeatedResult(path)), "/login", "/en/login", "/live", "/en/live"];
-}
-
-/** 等 React 接管頁面：React 處理到元素時會在上面掛自己的屬性。 */
-async function waitForHydration(page: Page, element: Locator): Promise<void> {
-	await expect(element).toHaveCount(1);
-	await expect
-		.poll(() => element.evaluate((node) => Object.keys(node).some((key) => key.startsWith("__reactProps"))))
-		.toBe(true);
 }
 
 /** 指定座標最上層的元素是否屬於 link */
@@ -51,7 +44,7 @@ test("每個公開頁恰有一個 main 與一個 h1", async ({ page, request }) 
 	for (const path of paths) {
 		await page.goto(path);
 		// 伺服器輸出已有 main 與 h1，接管後的畫面可能不同，所以先等接管再檢查
-		await waitForHydration(page, page.locator("body > a").first());
+		await waitForHydration(page.locator("body > a").first());
 		if (path.endsWith("/live")) {
 			const { unavailableTitle } = (path.startsWith("/en") ? en : zh).liveBoard;
 			await expect(page.getByRole("heading", { level: 1, name: unavailableTitle, exact: true })).toBeVisible();
@@ -67,7 +60,7 @@ async function openAndPressTab(page: Page, path: string, linkName: string): Prom
 	await page.goto(path);
 	const link = page.getByRole("link", { name: linkName, exact: true });
 	// 事件接上之前按 Enter，瀏覽器會照一般錨點處理而改掉網址
-	await waitForHydration(page, link);
+	await waitForHydration(link);
 	await page.keyboard.press("Tab");
 	await expect(link).toBeFocused();
 	return link;

@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import en from "@/messages/en.json";
 import zh from "@/messages/zh-TW.json";
+import { waitForHydration } from "../helpers/hydration";
 
 // 雙打輪轉表：展開哪張印哪張，以及手機寬度的版面。只在 i18n project（Chromium）執行，因為只有 Chromium 能輸出 PDF。
 
@@ -62,8 +63,15 @@ test("連續開啟輪轉表頁都正常顯示，頁尾按鈕前往對戰分配",
 			const page = await context.newPage();
 			const errors: string[] = [];
 			page.on("pageerror", (error) => errors.push(error.message));
+			// 被錯誤頁接住的錯誤只會寫到 console，不會觸發 pageerror
+			page.on("console", (message) => {
+				if (message.type() === "error" && message.text().includes("Slot failed")) errors.push(message.text());
+			});
 			await page.goto(path);
 			const nextStep = page.getByRole("link", { name: text.nextStepLink, exact: true });
+			// 接管前點擊會以一般連結換頁，檢查不到 hydration 的錯誤
+			await waitForHydration(nextStep);
+			await expect(page.getByRole("heading", { level: 1 }), `${path} 第 ${visit} 次`).toHaveText(text.heading);
 			await nextStep.click();
 			await expect(page, `${path} 第 ${visit} 次`).toHaveURL((url) => url.pathname === home);
 			expect(errors, `${path} 第 ${visit} 次`).toEqual([]);

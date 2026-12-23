@@ -19,7 +19,8 @@ Depends on: §1
 ## 3. 審查（coordinator）
 Depends on: §2
 
-- [ ] 3.1 Final Code Review：critical、warning、suggestion 全部處理，或在 design 記錄不處理的理由
+- [x] 2.5 審查後追加（真紅燈）：守門擴大到 `components/`、忽略註解，it 改名；`HeroTourCta.tsx` 補宣告；E2E 改為等 React 接管並檢查標題與 console（結果：1 failed，恰列出 `components/guide/HeroTourCta.tsx`；補宣告後通過）
+- [x] 3.1 Final Code Review：critical、warning、suggestion 全部處理，或在 design 記錄不處理的理由（結果：0 critical、1 warning、3 suggestion，全部處理，見 design「審查處置」）
 
 ## 4. 驗收、合併與封存（coordinator）
 Depends on: §3
