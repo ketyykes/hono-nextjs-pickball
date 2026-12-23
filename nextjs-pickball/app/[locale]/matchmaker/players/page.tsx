@@ -21,7 +21,7 @@ import {
 import { SyncStatusNotice } from "@/components/sync/SyncStatusNotice";
 import { useRosterStore } from "@/hooks/useRosterStore";
 import { returnFocusOnClose } from "@/lib/dialogFocus";
-import type { RollCallChanges } from "@/lib/matchmaker/roll-call";
+import { applyRollCallChanges, type RollCallChanges } from "@/lib/matchmaker/roll-call";
 import { nextAutoGradient } from "@/lib/matchmaker/roster";
 import { isContentBlocked } from "@/lib/sync/sync-status";
 import type { Player } from "@pickball/core/matchmaker/types";
@@ -72,12 +72,8 @@ export default function PlayersPage() {
 		setEditingPlayer(null);
 	}
 
-	// 先套用全部狀態變更再新增：新名字的休息次數取新增當下出場中者的最小值，
-	// 要等恢復出場與暫停都落定後算，才與預覽時的基準一致。
-	// 全在同一個 handler 內：本機只寫入一次，雲端每筆各走一個佇列。
-	function handleRollCallApply({ updates, additions }: RollCallChanges) {
-		for (const { id, patch } of updates) updatePlayer(id, patch);
-		for (const input of additions) addPlayer(input);
+	function handleRollCallApply(changes: RollCallChanges) {
+		applyRollCallChanges(changes, { updatePlayer, addPlayer });
 	}
 
 	// 資料等待中、雲端名單載入中或失敗時沒有可信的名單；顯示空名單會誤導使用者重新建立，

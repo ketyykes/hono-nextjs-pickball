@@ -31,6 +31,8 @@ import type { RollCallChanges, RollCallMessageKey, RollCallPreview } from "@/lib
 interface RollCallDialogProps {
 	players: Player[];
 	onApply: (changes: RollCallChanges) => void;
+	/** 觸發按鈕的樣式；空白球場以它為主要動作時用 default。 */
+	triggerVariant?: "default" | "outline";
 }
 
 type ErrorMessage = MessageDescriptor<RollCallMessageKey | "rollCall.noNames">;
@@ -223,7 +225,7 @@ function PreviewView({ draft, hasPossibleChanges, onToggleName, onPauseAbsentCha
 
 // 貼上 LINE 接龍後先預覽比對結果，使用者按「確認點名」才把變更交給 onApply；
 // 關閉、取消與返回修改都不改名單。
-export function RollCallDialog({ players, onApply }: RollCallDialogProps) {
+export function RollCallDialog({ players, onApply, triggerVariant = "outline" }: RollCallDialogProps) {
 	const t = useTranslations("players");
 	const textId = useId();
 	const [open, setOpen] = useState(false);
@@ -301,7 +303,7 @@ export function RollCallDialog({ players, onApply }: RollCallDialogProps) {
 	return (
 		<Dialog open={open} onOpenChange={handleOpenChange}>
 			<DialogTrigger asChild>
-				<Button variant="outline">{t("rollCall.trigger")}</Button>
+				<Button variant={triggerVariant}>{t("rollCall.trigger")}</Button>
 			</DialogTrigger>
 			<DialogContent className="flex max-h-[90dvh] flex-col">
 				<DialogHeader>

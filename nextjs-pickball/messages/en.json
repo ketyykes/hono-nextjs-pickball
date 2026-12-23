@@ -708,7 +708,7 @@
     },
     "emptyStage": {
       "noPlayersTitle": "No players available",
-      "noPlayersDescription": "Add players or bring sitting-out players back on the Players page before arranging matches.",
+      "noPlayersDescription": "Paste the sign-up list from your group chat to add players or bring sitting-out players back all at once, or do it one by one on the Players page.",
       "readyTitle": "No rounds yet",
       "readyDescription": "Press \"Create first round\" to generate matches with the current settings.",
       "createFirstRound": "Create first round",
@@ -972,7 +972,7 @@
       "confirm": "Clear"
     },
     "notice": {
-      "message": "The cloud has no players yet, but this device has data from when you were a guest that you can import.",
+      "message": "The cloud has no players yet, but this device has data from when you were a guest that you can import. Import it first, then add players or paste a sign-up list.",
       "link": "Go to the Data page to import"
     },
     "localImport": {
