@@ -880,6 +880,7 @@
     "updatedAt": "更新於 {time}",
     "retrying": "暫時無法更新，稍後自動重試",
     "unavailableTitle": "這個看板連結無法使用",
-    "unavailableBody": "連結可能已過期、主持人已停止分享，或網址不完整。請向主持人索取新的連結。"
+    "unavailableBody": "連結可能已過期、主持人已停止分享，或網址不完整。請向主持人索取新的連結。",
+    "hostOwn": "我也要安排球聚對戰"
   }
 }

@@ -4,6 +4,8 @@ import type { CSSProperties } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { LiveBoard } from "@pickball/core/api/live-board";
 import { pickTextColor } from "@/lib/matchmaker/colors";
+import { Link } from "@/i18n/navigation";
+import { Button } from "@/components/ui/button";
 
 /** 看板頁的畫面狀態；invalid（沒有或格式不符的分享碼）由容器對應成 unavailable。 */
 export type LiveBoardViewState =
@@ -179,6 +181,18 @@ function BoardContent({ board }: { board: LiveBoard }) {
 	);
 }
 
+// 看板是主持人傳給整群球友的頁面，看的人可能就是下一個開場的主持人。
+function HostOwnLink() {
+	const t = useTranslations("liveBoard");
+	return (
+		<Button asChild variant="outline" className="h-auto min-h-11 max-w-full self-start whitespace-normal">
+			<Link href="/matchmaker" transitionTypes={["nav-forward"]}>
+				{t("hostOwn")}
+			</Link>
+		</Button>
+	);
+}
+
 export function LiveBoardView({ state }: LiveBoardViewProps) {
 	const t = useTranslations("liveBoard");
 	const locale = useLocale();
@@ -188,6 +202,7 @@ export function LiveBoardView({ state }: LiveBoardViewProps) {
 			<div className="mx-auto flex max-w-[640px] flex-col gap-3 px-6 py-12">
 				<h1 className="font-outfit text-3xl font-bold tracking-tight">{t("unavailableTitle")}</h1>
 				<p className="text-muted-foreground">{t("unavailableBody")}</p>
+				<HostOwnLink />
 			</div>
 		);
 	}
@@ -223,6 +238,7 @@ export function LiveBoardView({ state }: LiveBoardViewProps) {
 						{state.status === "retrying" && <p role="status">{t("retrying")}</p>}
 					</div>
 					<BoardContent board={state.board} />
+					<HostOwnLink />
 				</>
 			)}
 		</div>

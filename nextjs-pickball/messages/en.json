@@ -880,6 +880,7 @@
     "updatedAt": "Updated at {time}",
     "retrying": "Can't refresh right now. Retrying automatically.",
     "unavailableTitle": "This board link isn't available",
-    "unavailableBody": "The link may have expired, the host may have stopped sharing, or the address may be incomplete. Ask the host for a new link."
+    "unavailableBody": "The link may have expired, the host may have stopped sharing, or the address may be incomplete. Ask the host for a new link.",
+    "hostOwn": "Arrange matches for my session"
   }
 }
