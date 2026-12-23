@@ -43,7 +43,7 @@
   - 新增 `lib/matchmaker/round-text.ts`、`components/matchmaker/round-text-labels.ts`
   - 修改 `components/matchmaker/ExportActions.tsx`、`app/[locale]/matchmaker/page.tsx`、`messages/zh-TW.json`、`messages/en.json`
 - **測試**
-  - 新增單元測試 4 檔、17 個 it：`lib/matchmaker/round-text.test.ts`、`components/matchmaker/round-text-labels.test.ts`、`components/matchmaker/ExportActions.share.test.tsx`、`app/[locale]/matchmaker/page.round-text.test.tsx`
+  - 新增單元測試 4 檔、18 個 it：`lib/matchmaker/round-text.test.ts`、`components/matchmaker/round-text-labels.test.ts`、`components/matchmaker/ExportActions.share.test.tsx`、`app/[locale]/matchmaker/page.round-text.test.tsx`
   - 修改 E2E 2 檔：`tests/e2e/specs/visual-export.spec.ts`（新增 2 個 test、補強 2 個）、`tests/e2e/i18n/matchmaker-data.spec.ts`（新增 1 個 test、補強 1 個）。既有單元測試不修改
 - **文件**：`CLAUDE.md` 對戰頁一節；封存時追加術語表
 - **相依的 change**：`add-next-step-and-live-share-entry`（`lib/share/share-text.ts`）、`add-share-preview-and-search-metadata`（`lib/site-origin.ts`、`i18n/seo.ts` 的 `absoluteUrlFor`）。與 `add-session-recap-image`（整場的圖片）不重疊
