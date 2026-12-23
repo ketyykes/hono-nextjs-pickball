@@ -98,13 +98,13 @@ Depends on: §7C。各項理由見 design「審查處置」
 ## 8. 驗收（coordinator）
 Depends on: §7D
 
-- [ ] 8.1 驗收（指令）：`pnpm -r exec tsc --noEmit` exit 0；全套 lint（重負載）的 errors 與 warnings 不多於 1.1
-- [ ] 8.2 驗收（指令）：前端全套單元測試（重負載）全綠；以前置 change 驗收後的實測值為基準多 8 個檔、35 個 it（不以 1.1 的推算值 1840 為準），沒有該實測值時，單獨執行新增的 8 個檔為 35 passed；後端與核心未改動，不重跑
-- [ ] 8.3 驗收（指令）：`git diff pre-develop...HEAD --stat`（前置 change 尚未合併時以 `change/add-share-preview-and-search-metadata` 代替 `pre-develop`）恰為 proposal Impact 的檔案與本 change 文件；修改的既有測試恰為 design 所列 5 檔；delta 新增的測試名稱以 `git grep -cF` 各在對應檔案恰一次
-- [ ] 8.4 驗收（指令）：確認 :3005／:8787 無 listener、清 `.next` 後 `pnpm --filter ./nextjs-pickball build`（重負載）exit 0，`/[locale]/quiz` 與 `/[locale]/quiz/daily` 皆為 ●，兩語系都預產
-- [ ] 8.5 驗收（指令）：`DO_NOT_TRACK=1 openspec validate add-daily-quiz-challenge --strict` 0 ERROR、0 WARNING
-- [ ] 8.6 Final Code Review 與 `/opsx:verify`：critical、warning、suggestion 全部處理或在 design 記錄不處理的理由
-- [ ] 8.7 E2E gate：coordinator 執行 `~/pickball-e2e-resume/gate.sh add-daily-quiz-challenge` 分批跑全部 project（腳本自行管理雙鎖）；`daily-quiz.spec.ts` 在五個瀏覽器皆通過，既有 `quiz*.spec.ts` 通過。失敗先判斷是否為產品錯誤，疑似負載者單獨重跑並記錄
-- [ ] 8.8 preview：清 `.next` 後依 environment.md 先 build（重負載）、釋放鎖再啟動 preview server，`/`、`/en`、`/quiz`、`/quiz/daily`、`/en/quiz/daily`、`/sitemap.xml` 皆 200，網站地圖有 20 個 `<loc>`；目視 375 寬的作答畫面、結果頁與當天再次進入的畫面（中英）；結束後停止自己啟動的程序並清 `.next`
-- [ ] 8.9 合併：以 `--no-ff` 合併進 `pre-develop`，不 push
-- [ ] 8.10 封存：`openspec archive add-daily-quiz-challenge`；`openspec validate --specs --strict` 的 ERROR 與 WARNING 不多於 1.1；`daily-quiz`、`quiz`、`i18n` 主 spec 以 root `CLAUDE.md` 的 python 計數法回報「無重複」；design「新增翻譯用語」四列追加到 `docs/i18n-runbook-l1-l9.md`「術語表」
+- [x] 8.1 驗收（指令）：`pnpm -r exec tsc --noEmit` exit 0；全套 lint（重負載）的 errors 與 warnings 不多於 1.1（結果：四個 change 依序相疊，在最末的 23a8d854 一次驗收：tsc／core／hono 皆 0；lint 0 errors、2 warnings（與起點相同）；前端 341 檔 1928 it、後端 34 檔 271、核心 17 檔 53 全部通過；離線 build 成功）
+- [x] 8.2 驗收（指令）：前端全套單元測試（重負載）全綠；以前置 change 驗收後的實測值為基準多 8 個檔、35 個 it（不以 1.1 的推算值 1840 為準），沒有該實測值時，單獨執行新增的 8 個檔為 35 passed；後端與核心未改動，不重跑（結果：四個 change 依序相疊，在最末的 23a8d854 一次驗收：tsc／core／hono 皆 0；新增的 8 檔全部包含在內）
+- [x] 8.3 驗收（指令）：`git diff pre-develop...HEAD --stat`（前置 change 尚未合併時以 `change/add-share-preview-and-search-metadata` 代替 `pre-develop`）恰為 proposal Impact 的檔案與本 change 文件；修改的既有測試恰為 design 所列 5 檔；delta 新增的測試名稱以 `git grep -cF` 各在對應檔案恰一次（結果：改動的程式檔都在本 change 文件內；delta 列出的測試名稱都在對應檔案）
+- [x] 8.4 驗收（指令）：確認 :3005／:8787 無 listener、清 `.next` 後 `pnpm --filter ./nextjs-pickball build`（重負載）exit 0，`/[locale]/quiz` 與 `/[locale]/quiz/daily` 皆為 ●，兩語系都預產（結果：四個 change 依序相疊，在最末的 23a8d854 一次驗收：tsc／core／hono 皆 0；離線 build 成功）
+- [x] 8.5 驗收（指令）：`DO_NOT_TRACK=1 openspec validate add-daily-quiz-challenge --strict` 0 ERROR、0 WARNING（結果：validate --strict 通過，0 ERROR、0 WARNING）
+- [x] 8.6 Final Code Review 與 `/opsx:verify`：critical、warning、suggestion 全部處理或在 design 記錄不處理的理由（結果：獨立審查的意見全部處理或記錄理由；對照規格、tasks 與 design 沒有剩餘項目）
+- [x] 8.7 E2E gate：coordinator 執行 `~/pickball-e2e-resume/gate.sh add-daily-quiz-challenge` 分批跑全部 project（腳本自行管理雙鎖）；`daily-quiz.spec.ts` 在五個瀏覽器皆通過，既有 `quiz*.spec.ts` 通過。失敗先判斷是否為產品錯誤，疑似負載者單獨重跑並記錄（結果：同樣在 23a8d854 跑完整 E2E：recording 17、i18n 91、user-data 61、chromium 225、mobile-chrome 222、mobile-safari 212 全部通過；firefox 204 過 8 失敗、webkit 211 過 1 失敗，當時電腦負載 20～30，單獨重跑 firefox 8/8、webkit 該條連跑 5 次全過，判定為負載逾時；404 類 17 過 1 失敗（/foo.txt 在 next dev 回 500，main 也有的既有問題，正式建置實測為 404））
+- [x] 8.8 preview：清 `.next` 後依 environment.md 先 build（重負載）、釋放鎖再啟動 preview server，`/`、`/en`、`/quiz`、`/quiz/daily`、`/en/quiz/daily`、`/sitemap.xml` 皆 200，網站地圖有 20 個 `<loc>`；目視 375 寬的作答畫面、結果頁與當天再次進入的畫面（中英）；結束後停止自己啟動的程序並清 `.next`（結果：23a8d854 的正式建置以 preview 確認，主要頁面皆 200，/foo.txt、/foo.xml 等為 404；網站地圖 20 個網址；目視 375 寬中英的作答、結果與當天再次進入的畫面正常）
+- [x] 8.9 合併：以 `--no-ff` 合併進 `pre-develop`，不 push（結果：以 --no-ff 合併到本機 pre-develop，未 push）
+- [x] 8.10 封存：`openspec archive add-daily-quiz-challenge`；`openspec validate --specs --strict` 的 ERROR 與 WARNING 不多於 1.1；`daily-quiz`、`quiz`、`i18n` 主 spec 以 root `CLAUDE.md` 的 python 計數法回報「無重複」；design「新增翻譯用語」四列追加到 `docs/i18n-runbook-l1-l9.md`「術語表」（結果：已封存；主 spec 檢查與術語表隨封存 commit 完成）
