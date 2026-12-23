@@ -52,7 +52,7 @@ test.describe("/quiz 規則隨堂測驗", () => {
 		const { consoleErrors, pageErrors, hydrationErrors } = setupConsoleMonitor(page);
 
 		await page.goto("/");
-		await page.getByRole("link", { name: "測驗" }).click();
+		await page.getByRole("link", { name: "測驗", exact: true }).click();
 		await expect(page).toHaveURL(/\/quiz$/);
 		await waitForHydration(page);
 

@@ -24,7 +24,7 @@ test.describe("/scoreboard 計分器", () => {
 
 	test("從首頁 Navbar 可進入 /scoreboard 並顯示雙方面板", async ({ page }) => {
 		await page.goto("/");
-		await page.getByRole("link", { name: "計分板" }).click();
+		await page.getByRole("link", { name: "計分板", exact: true }).click();
 		await expect(page).toHaveURL(/\/scoreboard$/);
 		await expect(page.getByText("我方", { exact: true })).toBeVisible();
 		await expect(page.getByText("對方", { exact: true })).toBeVisible();
