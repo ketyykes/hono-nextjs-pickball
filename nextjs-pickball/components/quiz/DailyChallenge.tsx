@@ -20,6 +20,7 @@ import {
 	type DailyResult,
 } from "@/lib/quiz/daily/record";
 import {
+	clearDailyProgress,
 	loadDailyProgress,
 	loadDailyRecord,
 	saveDailyProgress,
@@ -79,6 +80,8 @@ export function DailyChallenge({ questionBank }: DailyChallengeProps) {
 		// 重新讀取而不用 state：另一個分頁可能已經完成今天的挑戰，先完成的那次才算。
 		const next = recordResult(loadUsableRecord(questions, challengeNumber), result, today);
 		saveDailyRecord(next);
+		// 題庫變動使當天的結果被撤回時，殘留的前 4 題會被當成有效進度。
+		clearDailyProgress(challengeNumber);
 		setRecord(next);
 	}
 

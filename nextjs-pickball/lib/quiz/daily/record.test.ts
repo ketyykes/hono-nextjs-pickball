@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { currentStreak, EMPTY_DAILY_RECORD, recordResult, type DailyRecord, type DailyResult } from "./record";
+import {
+	canReplaceProgress,
+	currentStreak,
+	EMPTY_DAILY_RECORD,
+	recordResult,
+	type DailyRecord,
+	type DailyResult,
+} from "./record";
 
 function resultOf(number: number, choices: number[] = [0, 1, 2, 3, 0]): DailyResult {
 	return { number, choices };
@@ -32,6 +39,15 @@ describe("每日挑戰的紀錄與連續天數", () => {
 		expect(recordResult(record, resultOf(16), 17)).toBe(record);
 		// 今天才 16 號，17 號的紀錄來自調快過的裝置時鐘
 		expect(recordResult(record, resultOf(16), 16)).toEqual({ last: resultOf(16), streak: 1, bestStreak: 5 });
+	});
+
+	it("較舊的進度不覆蓋較新的進度，晚於今天的進度除外", () => {
+		const newer = resultOf(17, [0, 1]);
+		const older = resultOf(16, [0]);
+
+		expect(canReplaceProgress(newer, older, 17)).toBe(false);
+		// 今天才 16 號，17 號的進度來自調快過的裝置時鐘
+		expect(canReplaceProgress(newer, older, 16)).toBe(true);
 	});
 
 	it("今天與昨天都沒完成時目前連續天數為 0", () => {
