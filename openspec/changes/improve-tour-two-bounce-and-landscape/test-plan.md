@@ -21,7 +21,7 @@
 | 軌跡點都在球實際經過的位置上 | 軌跡與球的路線相同 | 每個 `TRAIL_DOTS` 的 `[x, y]` `toEqual` `ballPosition(appearAt)`；至少 40 點 | 修正現行不重合 | unit |
 | 終點畫面看得到四拍編號、兩次落地與完整軌跡 | 終點畫面的標記完整 | `SHOT_MARKS`（4）、`BOUNCE_MARKS`（2）、`TRAIL_DOTS` 的 `markOpacity(1, appearAt)` 都為 1 | 減少動態的內容 | unit |
 | 圖外依序列出四拍並顯示一行說明 | 不必操作就看得到規則 | `ol > li` 的文字為四項；正常說明沒有 `invisible`、犯規說明有；畫面沒有「犯規」 | golden path | unit |
-| 減少動態時直接顯示四拍編號與兩次落地 | 減少動態 | `vi.mock("@/hooks/useReducedMotion", …)` 回 `true`；`[data-mark="shot"]` 4 個、`[data-mark="bounce"]` 2 個，`style.opacity` 都為 `"1"` | 現行終點畫面沒有資訊 | unit |
+| 減少動態時直接顯示四拍編號與兩次落地 | 減少動態 | `vi.mock("@/hooks/useReducedMotion", …)` 回 `true`；`[data-mark="shot"]` 4 個、`[data-mark="bounce"]` 2 個，`opacity` 屬性都為 `"1"`（motion 對 SVG 元素輸出屬性，不是 style） | 現行終點畫面沒有資訊 | unit |
 | 英文語系的兩跳規則與犯規對照為英文 | 英文語系 | `li` 文字等於 `en` 的四個值；切換前後的 `textContent` 都不符合 `CJK_PATTERN`；切換後含 `en.fault` | 雙語 | unit |
 | stage 可自訂進場動畫的秒數與速度（`components/tour/shared/ScrollTimelineProvider.test.tsx`） | 演出時間 | `useStageProgress(ref, { duration: 4.8, ease: "linear" })` → `useEnterAnimationProgress` 的第二個參數 `toEqual` `{ duration: 4.8, ease: "linear", root: undefined }` | 接線 | unit |
 | 以自訂的秒數與速度啟動動畫（`hooks/useEnterAnimationProgress.test.ts`） | 演出時間 | 傳入同樣設定並進入視窗 → `animate` 的第三個參數 `toEqual` `{ duration: 4.8, ease: "linear" }`；不傳設定 → `{ duration: 1.5, ease: "easeOut" }` | 預設值不可改變 | unit |

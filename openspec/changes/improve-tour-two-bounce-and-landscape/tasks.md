@@ -20,30 +20,30 @@
 ## 2. 矮視窗變體與動畫設定（A 組）
 Depends on: §1
 
-- [ ] 2.1 RED（真紅燈）：新增 `app/globals.short-viewport.test.ts`（1 個 it「矮視窗樣式只在橫放的矮視窗生效，並蓋過寬度斷點」）；`hooks/useEnterAnimationProgress.test.ts` 新增 it「以自訂的秒數與速度啟動動畫」；`components/tour/shared/ScrollTimelineProvider.test.tsx` 新增 it「stage 可自訂進場動畫的秒數與速度」。**預期三檔各 1 failed，既有 it 全過**；原因依序為找不到 `short:` 的規則、`ease` 仍為 `easeOut`、只收到 `root`
-- [ ] 2.2 GREEN：依 design D4 在 `app/globals.css` 加 `@custom-variant short`，依 D2 修改兩個檔案。驗收：三檔全綠；`app/globals*.test.ts` 不改即綠；共同驗收
-- [ ] 2.3 REFACTOR：沒有壞味道就註記 skipped
+- [x] 2.1 RED（真紅燈）：新增 `app/globals.short-viewport.test.ts`（1 個 it「矮視窗樣式只在橫放的矮視窗生效，並蓋過寬度斷點」）；`hooks/useEnterAnimationProgress.test.ts` 新增 it「以自訂的秒數與速度啟動動畫」；`components/tour/shared/ScrollTimelineProvider.test.tsx` 新增 it「stage 可自訂進場動畫的秒數與速度」。**預期三檔各 1 failed，既有 it 全過**；原因依序為找不到 `short:` 的規則、`ease` 仍為 `easeOut`、只收到 `root`（結果：三檔各 1 failed，既有 8 passed；第一次的 hook 測試漏匯入 `animate`，補上後重看紅燈為 `ease` 仍是 `easeOut`）
+- [x] 2.2 GREEN：依 design D4 在 `app/globals.css` 加 `@custom-variant short`，依 D2 修改兩個檔案。驗收：三檔全綠；`app/globals*.test.ts` 不改即綠；共同驗收（結果：7 檔 30 passed）
+- [x] 2.3 REFACTOR：沒有壞味道就註記 skipped（結果：skipped）
 
 ## 3. 場景純函式（A 組）
 Depends on: §2
 
-- [ ] 3.1 RED（真紅燈）：依 test-plan 新增 `components/tour/stages/twoBounceScene.test.ts`，7 個 it：「發球與回發球都先落地，才被下一拍擊出」「第四拍在廚房外凌空截擊，之前沒有第三次落地」「三次過網都高於網頂」「球的移動連續且不會穿過地面」「軌跡點都在球實際經過的位置上」「終點畫面看得到四拍編號、兩次落地與完整軌跡」「犯規對照停在回發球落地之前，擊球點在廚房外」。**預期整檔失敗，原因為 `./twoBounceScene` 不存在**
-- [ ] 3.2 GREEN：依 design D1 新增 `components/tour/stages/twoBounceScene.ts`。驗收：7 passed；共同驗收
-- [ ] 3.3 REFACTOR：沒有壞味道就註記 skipped
+- [x] 3.1 RED（真紅燈）：依 test-plan 新增 `components/tour/stages/twoBounceScene.test.ts`，7 個 it：「發球與回發球都先落地，才被下一拍擊出」「第四拍在廚房外凌空截擊，之前沒有第三次落地」「三次過網都高於網頂」「球的移動連續且不會穿過地面」「軌跡點都在球實際經過的位置上」「終點畫面看得到四拍編號、兩次落地與完整軌跡」「犯規對照停在回發球落地之前，擊球點在廚房外」。**預期整檔失敗，原因為 `./twoBounceScene` 不存在**（結果：整檔失敗，`./twoBounceScene` 不存在）
+- [x] 3.2 GREEN：依 design D1 新增 `components/tour/stages/twoBounceScene.ts`。驗收：7 passed；共同驗收（結果：7 passed；tsc exit 0；ESLint 0 errors）
+- [x] 3.3 REFACTOR：沒有壞味道就註記 skipped（結果：skipped）
 
 ## 4. 兩跳規則 stage（A 組）
 Depends on: §3
 
-- [ ] 4.1 RED（真紅燈）：依 test-plan 新增 `components/tour/stages/TwoBounceStage.test.tsx`，4 個 it：「圖外依序列出四拍並顯示一行說明」「減少動態時直接顯示四拍編號與兩次落地」「英文語系的兩跳規則與犯規對照為英文」「按下後顯示犯規與原因，再按一次恢復」。**預期 4 failed**，原因為找不到四拍文字、標記或按鈕
-- [ ] 4.2 GREEN：依 design D5 新增 11 個 key，依 D3 重寫 `components/tour/stages/TwoBounceStage.tsx`。先執行 `app/[locale]/tour/page.zh-text.test.tsx`，預期 1 failed；核對差異只在兩跳規則段落標題之後，且 `emphasis`、`ariaLabels` 不變，再以 `-u` 更新該單一檔案，與產品程式碼同一個 commit。驗收：4 passed；`components/tour`、`app/[locale]/tour`、`messages`、`i18n` 目錄全綠；共同驗收
-- [ ] 4.3 REFACTOR：沒有壞味道就註記 skipped
+- [x] 4.1 RED（真紅燈）：依 test-plan 新增 `components/tour/stages/TwoBounceStage.test.tsx`，4 個 it：「圖外依序列出四拍並顯示一行說明」「減少動態時直接顯示四拍編號與兩次落地」「英文語系的兩跳規則與犯規對照為英文」「按下後顯示犯規與原因，再按一次恢復」。**預期 4 failed**，原因為找不到四拍文字、標記或按鈕（結果：4 failed，找不到列表項目、標記或按鈕）
+- [x] 4.2 GREEN：依 design D5 新增 11 個 key，依 D3 重寫 `components/tour/stages/TwoBounceStage.tsx`。先執行 `app/[locale]/tour/page.zh-text.test.tsx`，預期 1 failed；核對差異只在兩跳規則段落標題之後，且 `emphasis`、`ariaLabels` 不變，再以 `-u` 更新該單一檔案，與產品程式碼同一個 commit。驗收：4 passed；`components/tour`、`app/[locale]/tour`、`messages`、`i18n` 目錄全綠；共同驗收（結果：4 passed；快照差異只有兩跳規則段落標題之後；`motion` 對 SVG 元素以 `opacity` 屬性輸出，測試改讀屬性，斷言值不變）
+- [x] 4.3 REFACTOR：沒有壞味道就註記 skipped（結果：skipped）
 
 ## 5. 其他五段的橫放版面、標題內距、E2E 與文件（B 組）
 Depends on: §4
 
-- [ ] 5.1 樣式（TDD 例外層，由 E2E 驗收）：依 design D4 的表（含 D7 的標題內距）在五個 stage 與 `components/tour/TourSkipButton.tsx` 的 class 結尾新增 token，共 26 處。驗收：`components/tour` 目錄不改即綠；共同驗收；commit `fix:`
-- [ ] 5.2 E2E（不執行）：依 design D6 修改 `tests/e2e/helpers/tour-narrow-layout.ts`；`tests/e2e/specs/tour.spec.ts` 新增 test「手機橫放時互動體驗不裁切且不與跳過按鈕重疊」，`tests/e2e/i18n/tour.spec.ts` 新增 test「手機橫放時英文互動體驗不裁切且不與跳過按鈕重疊」，並在既有的 375px test 末尾加上進度條檢查（名稱與既有斷言不變）。驗收：tsc exit 0、ESLint 0 errors；commit `test:`
-- [ ] 5.3 依 design D6 修改 `nextjs-pickball/CLAUDE.md` 一處；commit `docs:`
+- [x] 5.1 樣式（TDD 例外層，由 E2E 驗收）：依 design D4 的表（含 D7 的標題內距）在五個 stage 與 `components/tour/TourSkipButton.tsx` 的 class 結尾新增 token，共 26 處。驗收：`components/tour` 目錄不改即綠；共同驗收；commit `fix:`（結果：26 處；`components/tour` 不改即綠）
+- [x] 5.2 E2E（不執行）：依 design D6 修改 `tests/e2e/helpers/tour-narrow-layout.ts`；`tests/e2e/specs/tour.spec.ts` 新增 test「手機橫放時互動體驗不裁切且不與跳過按鈕重疊」，`tests/e2e/i18n/tour.spec.ts` 新增 test「手機橫放時英文互動體驗不裁切且不與跳過按鈕重疊」，並在既有的 375px test 末尾加上進度條檢查（名稱與既有斷言不變）。驗收：tsc exit 0、ESLint 0 errors；commit `test:`（結果：未執行，由 6.7 驗收；`--list` 1377 個／83 檔，多 6 個）
+- [x] 5.3 依 design D6 修改 `nextjs-pickball/CLAUDE.md` 一處；commit `docs:`（結果：一處）
 
 ## 6. 驗收（coordinator）
 Depends on: §5
