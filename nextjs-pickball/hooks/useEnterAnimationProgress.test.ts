@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { renderHook, act } from "@testing-library/react";
 import { useRef } from "react";
+import { animate } from "motion/react";
 import { useEnterAnimationProgress } from "./useEnterAnimationProgress";
 
 vi.mock("motion/react", () => {
@@ -140,5 +141,22 @@ describe("useEnterAnimationProgress", () => {
 		const observer = MockIntersectionObserver.instances.at(-1);
 		unmount();
 		expect(observer?.disconnected).toBe(true);
+	});
+
+	it("以自訂的秒數與速度啟動動畫", async () => {
+		const enterWith = async (options?: Parameters<typeof useEnterAnimationProgress>[1]) => {
+			const target = { current: document.createElement("div") };
+			const { unmount } = renderHook(() => useEnterAnimationProgress(target, options));
+			await act(async () => {
+				MockIntersectionObserver.instances.at(-1)?.callback([
+					{ isIntersecting: true, intersectionRatio: 0.6 } as IntersectionObserverEntry,
+				]);
+			});
+			unmount();
+			return vi.mocked(animate).mock.lastCall?.[2];
+		};
+
+		expect(await enterWith({ duration: 4.8, ease: "linear" })).toEqual({ duration: 4.8, ease: "linear" });
+		expect(await enterWith()).toEqual({ duration: 1.5, ease: "easeOut" });
 	});
 });
