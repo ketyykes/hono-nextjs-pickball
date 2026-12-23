@@ -165,7 +165,7 @@ export function getDailyQuestions(bank: readonly Question[], challengeNumber: nu
 
 洗牌順序、種子與演算法都是全站題目的定義，改任何一處都會改變所有日期的題目，因此以寫死期望值的測試釘住。
 
-**題庫變動的生效方式**：增減題目或調整題目順序，部署後立即改變當天與之後的題組；只改文字不影響。部署前後的使用者當天題目會不同，且當天已完成者重看成績時，分數與錯題會以新題組重算而可能不符；所選索引超出新題目的選項範圍時視為當天尚未完成，可重做一次，連續天數保留。日後擴充題庫的 change MUST 在 design 說明此影響，並建議接近台北時間午夜時部署。不為此保存題目 id 或題庫版本：題庫至今很少變動，影響限於部署當天。
+**題庫變動的生效方式**：增減題目或調整題目順序，部署後立即改變當天與之後的題組；只改文字不影響。部署前後的使用者當天題目會不同，且當天已完成者重看成績時，分數與錯題會以新題組重算而可能不符；所選索引超出新題目的選項範圍時視為當天尚未完成，可重做一次，連續天數保留；作答到一半者，已選的索引會套用到新題組並照樣計分，超出範圍時從第 1 題重來。日後擴充題庫的 change MUST 在 design 說明此影響，並建議接近台北時間午夜時部署。不為此保存題目 id 或題庫版本：題庫至今很少變動，影響限於部署當天。
 
 **Alternatives considered**：
 - 直接以編號洗牌取前 5 題：不需要輪次，但會有題目連續幾天出現、有題目長期不出現。不選。
@@ -280,7 +280,7 @@ export function saveDailyRecord(record: DailyRecord): void; // 失敗時靜默�
 
 `storage.ts` 的檢查寫法比照 `lib/live-board/share-cache.ts`（型別守衛＋整段 `try/catch`，不印 console）：`last` 為 `null`，或 `number` 為 ≥ 1 的整數且 `choices` 為長度 `DAILY_QUESTION_COUNT` 的非負整數陣列；`streak`、`bestStreak` 為非負整數，`last` 不為 `null` 時 `streak` ≥ 1。
 
-作答進度另存 `quiz:daily:progress:v1`（`loadDailyProgress`／`saveDailyProgress`），格式同 `DailyResult`，`choices` 為 1～4 個；與紀錄分開，連續天數的規則不必處理未完成的狀態。改寫前以 `canReplaceProgress(stored, next, today)` 判斷：同編號時已存的索引須為新進度的開頭，且不以舊題蓋掉較新的進度（晚於今天者除外）。兩個分頁各自作答時，畫面照各自所選，先完成的那次算數。完成後不清除：當天有紀錄時不讀進度，隔天編號不符即失效。
+作答進度另存 `quiz:daily:progress:v1`（`loadDailyProgress`／`saveDailyProgress`），格式同 `DailyResult`，`choices` 為 1～4 個；與紀錄分開，連續天數的規則不必處理未完成的狀態。改寫前以 `canReplaceProgress(stored, next, today)` 判斷：同編號時已存的索引須為新進度的開頭，且不以舊題蓋掉較新的進度（晚於今天者除外）。兩個分頁各自作答時，畫面照各自所選，先完成的那次算數。完成後以 `clearDailyProgress(challengeNumber)` 清除當天的進度：留著的話，題庫變動而撤回當天結果時，前 4 題會被當成有效進度。進度屬於其他編號時不動。
 
 只存所選索引，不存對錯與分數：題組可由編號重算，單一來源不會互相矛盾，重看成績時也能列出錯題回顧。
 
@@ -298,15 +298,17 @@ const [savedChoices] = useState(() => (record.last?.number === challengeNumber ?
 const streak = currentStreak(record, challengeNumber);
 
 function handleAnswer(choices: number[]) {
+	const today = getChallengeNumber(Date.now());
+	const result: DailyResult = { number: challengeNumber, choices };
 	if (choices.length < DAILY_QUESTION_COUNT) {
 		// 重新讀取再比對：另一個分頁可能已有進度，蓋掉它會讓看過正解的題目在重新載入後能重選。
 		if (canReplaceProgress(loadUsableProgress(questions, challengeNumber), result, today)) saveDailyProgress(result);
 		return;
 	}
 	// 重新讀取而不用 state：另一個分頁可能已經完成今天的挑戰，先完成的那次才算。
-	const today = getChallengeNumber(Date.now());
-	const next = recordResult(loadUsableRecord(questions, challengeNumber), { number: challengeNumber, choices }, today);
+	const next = recordResult(loadUsableRecord(questions, challengeNumber), result, today);
 	saveDailyRecord(next);
+	clearDailyProgress(challengeNumber);
 	setRecord(next);
 }
 ```
@@ -390,15 +392,15 @@ async function handleShare() {
 | 檔案 | it 數 | 寫入時的預期 | 失敗原因 |
 |---|---|---|---|
 | `lib/quiz/daily/challenge.test.ts` | 4 | 整檔載入失敗 | 模組不存在 |
-| `lib/quiz/daily/record.test.ts` | 5 | 整檔載入失敗 | 模組不存在 |
-| `lib/quiz/daily/storage.test.ts` | 3 | 整檔載入失敗 | 模組不存在 |
-| `hooks/useQuiz.custom-questions.test.ts` | 1 | 1 failed | 第二個參數被忽略，仍抽 10 題 |
+| `lib/quiz/daily/record.test.ts` | 6（第 4 輪審查補 1 個 regression guard） | 整檔載入失敗 | 模組不存在 |
+| `lib/quiz/daily/storage.test.ts` | 4 | 整檔載入失敗 | 模組不存在 |
+| `hooks/useQuiz.custom-questions.test.ts` | 2 | 1 failed | 第二個參數被忽略，仍抽 10 題 |
 | `components/quiz/DailyResultSummary.test.tsx` | 4 | 整檔載入失敗 | 模組不存在 |
-| `components/quiz/DailyChallenge.test.tsx` | 7 | 6 個為整檔載入失敗；審查第 1 輪補的 1 個為 1 failed | 模組不存在；結果頁宣稱今天已完成 |
+| `components/quiz/DailyChallenge.test.tsx` | 12 | 6 個為整檔載入失敗；審查第 1 輪補的 1 個為 1 failed | 模組不存在；結果頁宣稱今天已完成 |
 | `app/[locale]/quiz/daily/page.test.tsx` | 2 | 整檔載入失敗 | 模組不存在 |
 | `app/[locale]/quiz/daily-entry.test.tsx` | 1 | 1 failed | 找不到連結 |
 
-合計 8 檔、33 個 it；第 3 輪審查補的「提供已選的索引時從下一題接續，重新開始時不沿用」為 regression guard，其餘寫入時全部是真紅燈；審查第 1 輪另修改 `DailyResultSummary.test.tsx` 與 `daily-entry.test.tsx` 的斷言，it 名稱與數量不變（見「審查處置」）；「整檔載入失敗」時 vitest 顯示 1 個 failed suite、0 個 it，照實記錄。`canonical.test.ts` 與 `sitemap.test.ts` 加入新路由後同樣先紅（前者整檔載入失敗、後者 1 failed），隨頁面實作轉綠。擴大題庫匯入守門範圍、`layout.metadata.test.ts` 加一筆皆為加入即綠的 regression guard。洗牌函式搬移是重構，由既有 `useQuiz*.test.ts` 守住。E2E 由合併前 gate 驗收，不宣稱紅燈。
+合計 8 檔、35 個 it；第 3 輪審查補的「提供已選的索引時從下一題接續，重新開始時不沿用」為 regression guard，其餘寫入時全部是真紅燈；審查第 1 輪另修改 `DailyResultSummary.test.tsx` 與 `daily-entry.test.tsx` 的斷言，it 名稱與數量不變（見「審查處置」）；「整檔載入失敗」時 vitest 顯示 1 個 failed suite、0 個 it，照實記錄。`canonical.test.ts` 與 `sitemap.test.ts` 加入新路由後同樣先紅（前者整檔載入失敗、後者 1 failed），隨頁面實作轉綠。擴大題庫匯入守門範圍、`layout.metadata.test.ts` 加一筆皆為加入即綠的 regression guard。洗牌函式搬移是重構，由既有 `useQuiz*.test.ts` 守住。E2E 由合併前 gate 驗收，不宣稱紅燈。
 
 ## Risks / Trade-offs
 
@@ -441,3 +443,9 @@ async function handleShare() {
 - **題庫變動當天連續天數歸零**（suggestion）：成立，改為只撤回當天的結果（`withdrawResult`）。
 - **是非題的選項上限沒有被測到**（suggestion）：進度案例改為是非題的索引 2。
 - **`CLAUDE.md` 與 `useQuiz` 規格沒有跟上**（suggestion）：已補，並加接續作答的 hook 測試。
+
+### 第 4 輪（2026-12-23；SUGGESTION 3，全部採納）
+
+- **題庫變動當天只有第 5 題對不上時從第 5 題接續**：成立，完成後清除當天的進度。沒有改成「紀錄對不上就忽略進度」：撤回只在記憶體，重做到一半再重新整理會回到第 1 題而能重選。
+- **題庫變動時未完成的進度會套到新題目**：D2 補充說明，行為不變。
+- **`canReplaceProgress` 的「晚於今天」分支沒有測試、本文件兩處沒同步**：已補 regression guard 與更正。
