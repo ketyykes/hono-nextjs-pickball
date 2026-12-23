@@ -40,7 +40,8 @@ function heroSection(page: Page): Locator {
 	return page.getByRole("heading", { level: 1 }).locator("xpath=ancestor::section[1]");
 }
 
-// h1 的進場位移由 motion 在 hydration 後才播放，播完 transform 為 none，用它確認頁面已 hydrate 且版面靜止；
+// h1 的進場位移由 motion 在 hydration 後才播放，播完 transform 為 none，用它確認頁面已 hydrate、h1 已回到原位；
+// 後面的副標、統計、CTA 依序延後進場，此時可能仍在位移，不可接著量垂直位置。
 // 不能用可見性或 opacity，伺服器輸出的首屏本來就可見
 async function waitForHydratedHero(page: Page): Promise<void> {
 	// gate 以多個 worker 同時打 dev server，首次編譯與 hydration 可能超過預設 5 秒
