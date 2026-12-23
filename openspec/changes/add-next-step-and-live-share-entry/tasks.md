@@ -60,11 +60,11 @@ Depends on: §6
 ## 8. E2E 與文件（C 組，只撰寫不執行）
 Depends on: §7
 
-- [ ] 8.1 授權修改：`tests/e2e/specs/scoreboard.spec.ts`、`tests/e2e/specs/quiz.spec.ts` 各一處連結定位加 `exact: true`。驗收：`git diff` 各只有一行。commit `test:`
-- [ ] 8.2 E2E 驗收（合併前 gate）：新增 `tests/e2e/specs/next-step.spec.ts`（2 個 test：「首頁結語的三個入口導向測驗、計分板與對戰分配」「互動體驗結尾、測驗結果頁與失效看板的入口導向對應頁面」）與 `tests/e2e/i18n/next-step.spec.ts`（1 個 test：「英文版各頁的下一步入口導向英文頁面」），內容依 test-plan「E2E 內容」第 1～3 項
-- [ ] 8.3 E2E 驗收（合併前 gate）：`tests/e2e/user-data/live-board.spec.ts` 檔尾新增 test「主持人在手機尺寸按分享會送出看板連結，且對話框可捲到停止分享」，內容依「E2E 內容」第 4 項；既有 test 不動
-- [ ] 8.4 驗收（指令）：`--list` 比 1.2 多 12 個、2 個檔；三個檔都沒有 `waitForTimeout`；除 test 名稱與註解外沒有中文字面量；tsc exit 0；ESLint 0 errors
-- [ ] 8.5 文件：`CLAUDE.md`「目錄約定」的 `lib/` 一項，在 `live-board/` 之後加「`share/`（`share-text`：文字與網址的系統分享，不支援或失敗時改為複製，使用者取消不複製；`browserShareDeps` 取瀏覽器實際提供的功能。分享檔案仍用 `scoreboard/recording/save-video`）」。commit `docs:`
+- [x] 8.1 授權修改：`tests/e2e/specs/scoreboard.spec.ts`、`tests/e2e/specs/quiz.spec.ts` 各一處連結定位加 `exact: true`。驗收：`git diff` 各只有一行。commit `test:`（結果：兩檔各只改一行；tsc exit 0；ESLint 0 errors）
+- [x] 8.2 E2E 驗收（合併前 gate）：新增 `tests/e2e/specs/next-step.spec.ts`（2 個 test：「首頁結語的三個入口導向測驗、計分板與對戰分配」「互動體驗結尾、測驗結果頁與失效看板的入口導向對應頁面」）與 `tests/e2e/i18n/next-step.spec.ts`（1 個 test：「英文版各頁的下一步入口導向英文頁面」），內容依 test-plan「E2E 內容」第 1～3 項（結果：兩檔共 3 個 test，`--list` 由 1249 增為 1260／68 files；未執行，由 9.7 驗收。內容只依 test-plan，沒有收集 console，因此未用 `browser-noise`）
+- [x] 8.3 E2E 驗收（合併前 gate）：`tests/e2e/user-data/live-board.spec.ts` 檔尾新增 test「主持人在手機尺寸按分享會送出看板連結，且對話框可捲到停止分享」，內容依「E2E 內容」第 4 項；既有 test 不動（結果：檔尾新增 1 個 test，`--list` 1261；既有 test 未動；未執行，由 9.7 驗收）
+- [x] 8.4 驗收（指令）：`--list` 比 1.2 多 12 個、2 個檔；三個檔都沒有 `waitForTimeout`；除 test 名稱與註解外沒有中文字面量；tsc exit 0；ESLint 0 errors（結果：`--list` 1261 tests／68 files，比 1.2 的 1249／66 多 12 個、2 個檔；三個檔 `waitForTimeout` 皆 0 次；逐行掃描，漢字只在 test／describe 名稱與註解；tsc exit 0；ESLint 0 errors）
+- [x] 8.5 文件：`CLAUDE.md`「目錄約定」的 `lib/` 一項，在 `live-board/` 之後加「`share/`（`share-text`：文字與網址的系統分享，不支援或失敗時改為複製，使用者取消不複製；`browserShareDeps` 取瀏覽器實際提供的功能。分享檔案仍用 `scoreboard/recording/save-video`）」。commit `docs:`（結果：已加在 `live-board/` 之後，只改一行）
 
 ## 9. 驗收（coordinator）
 Depends on: §8
