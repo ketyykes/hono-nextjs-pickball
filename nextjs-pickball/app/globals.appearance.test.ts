@@ -68,3 +68,21 @@ describe("鍵盤焦點框", () => {
 		expect(cssBlock(css, ".focus-on-dark")).toContain("--ring: white;");
 	});
 });
+
+describe("標題與首屏動畫", () => {
+	it("h1 到 h3 的標題平衡斷行", async () => {
+		// Tailwind 預設樣式另有 h1～h6 的規則，這裡只取選擇器恰為 h1, h2, h3 的那條
+		const rule = cssBlock(await compileGlobals([]), "h1, h2, h3");
+
+		expect(rule).toContain("text-wrap: balance;");
+	});
+
+	it("向下箭頭的動畫只移動垂直位置", async () => {
+		// 水平置中由元素的 -translate-x-1/2 負責，動畫再位移一次就會偏左
+		const keyframes = cssBlock(await compileGlobals(["animate-bounce-down"]), "@keyframes bounceDown");
+
+		expect(keyframes).toContain("translateY(10px)");
+		expect(keyframes).not.toContain("translateX");
+		expect(keyframes).not.toContain("%)");
+	});
+});
