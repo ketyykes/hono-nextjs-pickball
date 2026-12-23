@@ -982,7 +982,29 @@ change/<change-id> 分支上，依 /opsx:apply 流程與該 change 的 execution
 | 前發球線（羽球） | short service line |
 | 雙打後發球線（羽球） | doubles long service line |
 | 單打邊線（羽球） | singles sideline |
-
+| 半截擊 | half volley |
+| 擋球 | block |
+| 化解 | reset |
+| 突然加速 | speed-up |
+| 繞柱球 | around the post (ATP) |
+| 場外截擊 | Erne |
+| 疊位 | stacking |
+| 搶打 | poach |
+| 換位 | switch |
+| 過渡區 | transition zone |
+| 腳步犯規 | foot fault |
+| 死球 | dead ball |
+| 干擾 | hinder |
+| 被剃光頭 | pickled |
+| 重砲型球員 | banger |
+| 臨打 | open play |
+| 排拍 | paddle queue |
+| 跨區場外截擊 | Bert |
+| 一抽一撲 | shake and bake |
+| 故意發球打人 | Nasty Nelson |
+| 零零二開局 | zero-zero-two start |
+| 回發球 | return of serve |
+| 術語表 | glossary |
 
 **Kitchen 全稱規則（術語整合裁定，補充既有「首次出現寫全稱」）**：「首次」以**使用者可能直接進入的閱讀單位**計——
 指南首頁與互動體驗各為一頁、測驗為每一題、實力分級說明（`skillLevelsEn`，可經 `/#levels` 錨點直接抵達）為一個單位。
