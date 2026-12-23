@@ -39,7 +39,7 @@ Depends on: §2
 ## 4. 戰報視窗（C 組）
 Depends on: §3
 
-- [ ] 4.1 REFACTOR（先整理再加功能）：依 design D6 把 `buildSaveVideoDeps` 連同 iPhone 手勢註解搬到 `components/scoreboard/recording/build-save-video-deps.ts`，`RecordingPanel.tsx` 改為匯入並移除不再使用的匯入。驗收：`components/scoreboard/recording`、`lib/scoreboard/recording` 的既有測試不改即綠；tsc exit 0。commit `refactor:`
+- [x] 4.1 REFACTOR（先整理再加功能）：依 design D6 把 `buildSaveVideoDeps` 連同 iPhone 手勢註解搬到 `components/scoreboard/recording/build-save-video-deps.ts`，`RecordingPanel.tsx` 改為匯入並移除不再使用的匯入。驗收：`components/scoreboard/recording`、`lib/scoreboard/recording` 的既有測試不改即綠；tsc exit 0。commit `refactor:`（結果：既有測試未改，18 檔 76 passed；tsc exit 0；ESLint 0 errors、0 warnings；`RecordingPanel.tsx` 只移除函式並換匯入）
 - [ ] 4.2 RED（真紅燈）：新增 `components/matchmaker/SessionRecapDialog.test.tsx`，7 個 it：「開啟後產生預覽並提示圖片包含球員姓名」「勾選隱藏姓名後收起舊圖並重新產圖，完成前不能分享」「較晚完成的舊圖不會取代隱藏姓名的圖」「產圖失敗時顯示說明且不能分享」「關閉後釋放預覽圖，重新開啟時恢復顯示姓名」「支援分享檔案時在點擊當下開啟系統分享，取消時不下載」「不支援分享檔案時下載圖片」；新增 `SessionRecapDialog.en.test.tsx`，1 個 it：「英文語系的戰報視窗文字皆為英文」。**預期兩檔皆整檔載入失敗**
 - [ ] 4.3 GREEN：依 design D5 新增 `components/matchmaker/SessionRecapDialog.tsx`。驗收：7＋1 passed；tsc exit 0；ESLint 0 errors、0 warnings
 - [ ] 4.4 REFACTOR：檢查狀態是否都有必要、effect 的清除是否涵蓋切換與關閉
