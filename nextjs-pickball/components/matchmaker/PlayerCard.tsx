@@ -17,6 +17,10 @@ interface PlayerCardProps {
 	onDeleteRequest: (opener: HTMLElement) => void;
 }
 
+// 卡片底色由使用者自選，單一顏色的焦點框總有配色看不清楚；
+// 光環內側留 2px 白色間隔，不論底色為何都有清楚的邊界。
+const CARD_BUTTON_FOCUS = "focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+
 // 單筆參賽者卡片：背景為使用者自訂的雙色漸層（colorFrom → colorTo），屬動態值
 // 必須用 inline style——Tailwind class 只能表達預先定義好的固定色階，無法涵蓋
 // 使用者任意選取的 hex 組合。前景色由 pickTextColor 依 WCAG 對比度公式計算，
@@ -65,15 +69,26 @@ export function PlayerCard({ player, onEdit, onToggleActive, onDeleteRequest }: 
 					)}
 				</div>
 				<div className="flex flex-wrap gap-2">
-					<Button variant="secondary" size="sm" onClick={onToggleActive}>
+					<Button
+						variant="secondary"
+						size="sm"
+						className={CARD_BUTTON_FOCUS}
+						onClick={onToggleActive}
+					>
 						{player.isActive ? t("sitOut") : t("bringBack")}
 					</Button>
-					<Button variant="secondary" size="sm" onClick={(event) => onEdit(event.currentTarget)}>
+					<Button
+						variant="secondary"
+						size="sm"
+						className={CARD_BUTTON_FOCUS}
+						onClick={(event) => onEdit(event.currentTarget)}
+					>
 						{t("edit")}
 					</Button>
 					<Button
 						variant="destructive"
 						size="sm"
+						className={CARD_BUTTON_FOCUS}
 						onClick={(event) => onDeleteRequest(event.currentTarget)}
 					>
 						{t("delete")}

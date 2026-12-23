@@ -19,7 +19,8 @@ export function TourSkipButton() {
 		<Button
 			type="button"
 			onClick={onSkip}
-			className="fixed right-6 bottom-6 z-50 h-auto min-h-9 max-w-[calc(100vw-3rem)] whitespace-normal bg-white/10 text-white backdrop-blur hover:bg-white/20 max-[375px]:right-3 max-[375px]:bottom-3"
+			// 按鈕疊在深色的 main 上，但不是它的子元素，focus-on-dark 要自己帶
+			className="fixed right-6 bottom-6 z-50 h-auto min-h-9 max-w-[calc(100vw-3rem)] whitespace-normal bg-white/10 text-white backdrop-blur hover:bg-white/20 max-[375px]:right-3 max-[375px]:bottom-3 focus-on-dark"
 		>
 			{t("skip")}
 		</Button>

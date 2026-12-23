@@ -8,6 +8,11 @@
 */
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* 深色底的區塊加上這個 class，鍵盤焦點框改用白色；預設的 --ring 在深底上只有約 2.4:1。 */
+@utility focus-on-dark {
+  --ring: white;
+}
+
 @theme inline {
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -70,7 +75,7 @@
   --destructive: oklch(0.577 0.245 27.325);
   --border: oklch(0.929 0.013 255.508);
   --input: oklch(0.929 0.013 255.508);
-  --ring: oklch(0.704 0.04 256.788);
+  --ring: oklch(0.446 0.043 257.281);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -88,7 +93,12 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring;
+  }
+  /* 沒有自訂焦點樣式的元素（多為連結）；共用控制項以 outline-none 改用光環，不受影響。 */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
   }
   body {
     @apply bg-background text-foreground;

@@ -33,7 +33,7 @@ export function Hero() {
 	const t = useTranslations("home");
 
 	return (
-		<section className="relative min-h-screen overflow-hidden bg-slate-900">
+		<section className="relative min-h-screen overflow-hidden bg-slate-900 focus-on-dark">
 			{/* 背景光暈：鋪滿整個 section（含 nav 區），不受偏移層影響 */}
 			<div
 				aria-hidden

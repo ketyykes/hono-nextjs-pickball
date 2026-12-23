@@ -32,7 +32,7 @@ export function TocBar() {
 				"fixed top-14 right-0 left-0 z-[100] transition-[background-color,box-shadow,backdrop-filter] duration-300",
 				pastHero
 					? "bg-background/90 shadow-sm backdrop-blur-md"
-					: "bg-slate-900/30 backdrop-blur-sm",
+					: "bg-slate-900/30 backdrop-blur-sm focus-on-dark",
 			)}
 		>
 			<div className="mx-auto flex max-w-[1200px] items-center gap-2 overflow-x-auto px-8 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -53,7 +53,8 @@ export function TocBar() {
 							key={item.id}
 							href={`#${item.id}`}
 							className={cn(
-								"border-b-2 border-transparent px-4 py-4 text-[0.82rem] font-medium whitespace-nowrap transition-colors duration-300",
+								// 焦點框畫在連結內側，外側會被橫向捲動容器裁掉
+								"border-b-2 border-transparent px-4 py-4 text-[0.82rem] font-medium whitespace-nowrap -outline-offset-2 transition-colors duration-300",
 								pastHero
 									? "text-muted-foreground hover:border-b-lime-400 hover:text-slate-900"
 									: "text-white/70 hover:border-b-lime-400 hover:text-white",

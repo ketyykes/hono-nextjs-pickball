@@ -51,7 +51,7 @@ export function SiteNavbar() {
 				"fixed top-0 right-0 left-0 z-[110] h-14 border-b transition-[background-color,box-shadow,backdrop-filter,border-color] duration-300 [.sb-focus_&]:hidden",
 				solid
 					? "border-border bg-background/85 shadow-sm backdrop-blur-md"
-					: "border-white/5 bg-slate-900/20 backdrop-blur-sm",
+					: "border-white/5 bg-slate-900/20 backdrop-blur-sm focus-on-dark",
 			)}
 		>
 			{/* 窄螢幕：收合 logo 文字並縮小間距，讓 5 個連結、帳號入口與語系切換鈕維持單行。

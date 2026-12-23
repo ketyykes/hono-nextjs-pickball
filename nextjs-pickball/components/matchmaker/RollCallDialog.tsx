@@ -309,7 +309,8 @@ export function RollCallDialog({ players, onApply }: RollCallDialogProps) {
 					<DialogDescription>{t("rollCall.description")}</DialogDescription>
 				</DialogHeader>
 
-				<div className="min-h-0 flex-1 overflow-y-auto">
+				{/* 捲動容器會裁掉超出邊界的內容，留 4px 給 checkbox 與輸入框的焦點框；負邊界讓位置不變 */}
+				<div className="-m-1 min-h-0 flex-1 overflow-y-auto p-1">
 					{draft === null ? (
 						<div className="flex flex-col gap-2">
 							<Label htmlFor={textId}>{t("rollCall.textLabel")}</Label>
