@@ -541,6 +541,28 @@
     "faultsResult": "發球方犯規，發球員失去發球權；接球方犯規，發球方得 1 分",
     "shotsTitle": "擊球術語"
   },
+  "rotation": {
+    "metaTitle": "匹克球雙打輪轉表：5～16 人輪流換搭檔 | 匹克球指南",
+    "metaDescription": "5 到 16 人的匹克球雙打輪轉表，免輸入名字。搭檔不重複、上場數公平，選好人數與場地數照表打，也可以印出來。",
+    "heading": "雙打輪轉表",
+    "intro": "人數固定、不想輸入名字時，照表輪流換搭檔。每人選一個號碼，從第 1 輪依序往下打。「1、2 對 3、4」是 1 號和 2 號一隊；同一輪的場地同時開打，都打完再換下一輪。",
+    "fairness": "每張表的搭檔都不重複，不管打到第幾輪結束，每個人的上場數最多差 1 場。打完還想繼續，就從第 1 輪再打一次；這時搭檔會開始重複，也可能有人連休兩輪。",
+    "jumpLabel": "選擇人數",
+    "players": "{players} 人",
+    "printHint": "要印出來時，先展開要用的表再按列印，只會印出展開的表。",
+    "print": "列印",
+    "printBlocked": "無法開啟列印，請改用瀏覽器選單的「列印」。",
+    "tableTitle": "{courts} 面場地：共 {rounds} 輪，每人上場 {games} 場",
+    "opponents": "同一位對手最多遇到 {count} 次。",
+    "rests": "人多場地少，最多會連續休息 {count} 輪。",
+    "neverTogether": "有 {count} 對球友整張表都不會同場。",
+    "round": "第 {round} 輪",
+    "match": "<label>場地 {court}：</label>{a1}、{a2} 對 {b1}、{b2}",
+    "resting": "休息：{players}",
+    "separator": "、",
+    "nextStep": "想記名字、記比分，表上沒有你們的場地數，或中途有人加入、離開？",
+    "nextStepLink": "改用對戰分配"
+  },
   "typeQuiz": {
     "metaTitle": "你是哪一型球友？ | 匹克球指南",
     "metaDescription": "8 題球場情境，看看你的打法是小火慢燉還是大火快炒。趣味測驗，不用登入，做完就能傳給球友。",
@@ -837,7 +859,8 @@
       "readyTitle": "尚未產生任何回合",
       "readyDescription": "按下「建立第一輪」即可依目前設定產生本輪對戰。",
       "createFirstRound": "建立第一輪",
-      "addPlayers": "加入參賽者"
+      "addPlayers": "加入參賽者",
+      "rotationLink": "不想輸入名字？看雙打輪轉表"
     },
     "emptyMatches": {
       "title": "本輪目前沒有任何場次",

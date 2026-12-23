@@ -248,6 +248,12 @@ const ROUTES: RouteCase[] = [
 		},
 	},
 	{
+		route: "/en/rotation",
+		waitReady: async (page) => {
+			await expect(page.getByRole("heading", { level: 1, name: en.rotation.heading, exact: true })).toBeVisible();
+		},
+	},
+	{
 		route: "/en/scoreboard",
 		waitReady: async (page) => {
 			await expect(page.getByRole("button", { name: /^Rally to Us/ }).first()).toBeVisible();

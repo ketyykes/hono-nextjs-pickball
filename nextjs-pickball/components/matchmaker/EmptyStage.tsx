@@ -69,6 +69,15 @@ export function EmptyStage({ players, hasActivePlayers, onRollCallApply, onGener
 					</>
 				)}
 			</div>
+			{!hasActivePlayers && (
+				<Link
+					href="/rotation"
+					transitionTypes={["nav-forward"]}
+					className="inline-flex min-h-11 items-center text-sm underline underline-offset-4"
+				>
+					{t("rotationLink")}
+				</Link>
+			)}
 		</div>
 	);
 }
