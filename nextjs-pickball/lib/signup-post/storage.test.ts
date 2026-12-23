@@ -6,7 +6,7 @@ const SAVED = { ...EMPTY_SIGNUP_POST, date: "2026-12-26", place: "運動中心",
 
 describe("開團內容的保存", () => {
 	afterEach(() => {
-		vi.restoreAllMocks();
+		vi.unstubAllGlobals();
 		localStorage.clear();
 	});
 
@@ -25,12 +25,10 @@ describe("開團內容的保存", () => {
 		localStorage.setItem(SIGNUP_POST_KEY, JSON.stringify({ place: "運動中心", fee: 150, capacity: 999, date: "明天" }));
 		expect(loadSignupPost("2026-12-26")).toEqual({ ...EMPTY_SIGNUP_POST, place: "運動中心" });
 
-		vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+		const blocked = () => {
 			throw new Error("blocked");
-		});
-		vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
-			throw new Error("blocked");
-		});
+		};
+		vi.stubGlobal("localStorage", { getItem: blocked, setItem: blocked });
 		expect(loadSignupPost("2026-12-26")).toEqual(EMPTY_SIGNUP_POST);
 		expect(() => saveSignupPost(SAVED)).not.toThrow();
 	});
