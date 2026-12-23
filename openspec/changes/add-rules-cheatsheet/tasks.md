@@ -1,0 +1,60 @@
+# Tasks: add-rules-cheatsheet
+
+> **標註**：真紅燈＝寫入當下執行必定失敗；「整檔載入失敗」＝模組不存在，0 個 it 執行；regression guard＝加入即綠，照實記錄。
+> **commit**：RED `test:`、GREEN `feat:`、REFACTOR `refactor:`（沒有壞味道註記 skipped）、文件 `docs:`；繁體中文、不加 footer；只 `git add` 自己改的檔案。
+> **GREEN 共同驗收**：該組測試全綠、`pnpm -r exec tsc --noEmit` exit 0、改動的前端檔 ESLint 0 errors。
+> 實作期間不執行 E2E，只允許 `--list`。既有測試只能依 design「授權修改的既有測試」修改。以下路徑除另註明外皆在 `nextjs-pickball/` 下。
+
+## 1. 起點確認（coordinator）
+
+- [x] 1.1 驗收（指令）：分支為 `change/add-rules-cheatsheet`、工作樹乾淨；起點 SHA 與測試數、`--list`、lint、spec 警告記錄到 environment.md（結果：工作樹乾淨；數字見 environment.md，全套由前一個 change 的 accept 執行）
+- [x] 1.2 比對前提，不符時先改文件：兩條 MODIFIED 與前一個 change 的現文只差速查表；`app/sitemap.test.ts` 為 36 個網址；`requestPrint`、`qrMatrix`、`absoluteUrlFor`、`pageMetadata` 與 design 相符（結果：四項皆相符）
+
+## 2. 文案與列印按鈕
+Depends on: §1
+
+- [ ] 2.1 RED（真紅燈）：新增 `messages/cheatsheet-rules.test.ts`，1 個 it：「速查表的關鍵規則敘述正確」。**預期 1 failed**
+- [ ] 2.2 GREEN：兩個翻譯檔依 design 加入 `cheatsheet` 41 個 key。驗收：1 passed；`messages`、`i18n` 目錄全綠；共同驗收
+- [ ] 2.3 RED（真紅燈）：新增 `components/cheatsheet/PrintButton.test.tsx`，2 個 it：「按下後呼叫列印，成功時沒有提示」「無法列印時提示改用瀏覽器選單，之後成功則清除」。**預期整檔載入失敗**
+- [ ] 2.4 GREEN：依 design D1 新增 `components/cheatsheet/PrintButton.tsx`。驗收：2 passed；共同驗收
+
+## 3. 頁面與列印
+Depends on: §2
+
+- [ ] 3.1 RED（真紅燈）：新增 `app/[locale]/cheatsheet/page.test.tsx`，4 個 it：「速查表依序列出七個區塊，並各連回指南的對應段落」「英文速查表不含中日韓字元」「速查表的標題、描述與主要網址依語系產生且開放索引」「紙本頁尾有本頁的正式站網址與 QR code」；`canonical.test.ts`、`sitemap.test.ts` 依授權範圍加入新路由。**預期 `page.test.tsx`、`canonical.test.ts` 整檔載入失敗；`sitemap.test.ts` 1 failed**
+- [ ] 3.2 GREEN：依 design D1、D2、D4 新增 `PageQrCode.tsx`、`page.tsx`，修改 `i18n/seo.ts`、`i18n/page-metadata.ts`；`layout.metadata.test.ts` 加一筆（regression guard）。驗收：3.1 三檔全綠；`app`、`i18n` 目錄全綠；共同驗收
+- [ ] 3.3 RED（真紅燈）：新增 `app/globals.cheatsheet-print.test.ts`，1 個 it：「速查表列印時固定兩欄、顯示頁尾並隱藏導覽列」。**預期 1 failed**
+- [ ] 3.4 GREEN：依 design D3 修改 `app/globals.css`。驗收：1 passed；既有列印守門測試不改即綠
+- [ ] 3.5 REFACTOR：檢查三個新檔；沒有壞味道就註記 skipped
+
+## 4. 首頁入口
+Depends on: §3
+
+- [ ] 4.1 RED（真紅燈）：新增 `app/[locale]/page.cheatsheet-link.test.tsx`，1 個 it：「首頁在球場段落之前提供速查表連結，列印時不顯示」。**預期 1 failed**
+- [ ] 4.2 GREEN：依 design D4 修改 `app/[locale]/page.tsx`。首頁中文快照先執行確認差異只有入口文字，再以 `-u` 更新該單一檔案，同一個 commit。驗收：1 passed；`app`、`components/guide` 目錄全綠；共同驗收
+
+## 5. E2E 與文件
+Depends on: §4
+
+- [ ] 5.1 E2E 驗收（合併前 gate）：新增 `tests/e2e/i18n/cheatsheet.spec.ts`（「中英文速查表以 A4 與 Letter 都印成一頁」「從首頁進入速查表，手機寬度不溢出」）；`no-cjk.spec.ts` 的 `ROUTES` 加 `/en/cheatsheet`。驗收：`--list` 比 1.1 多 3 個 test、1 個檔
+- [ ] 5.2 文件：依 design D5 修改 `CLAUDE.md`
+
+## 6. 審查（coordinator）
+Depends on: §5
+
+- [ ] 6.1 文案：兩個翻譯檔的 41 個 key 以腳本與 design 逐字比對；每一句對照首頁指南與 2026 規則書，濃縮後意思不變
+- [ ] 6.2 Final Code Review：critical、warning、suggestion 全部處理，或在 design 記錄不處理的理由
+
+## 7. 驗收、合併與封存（coordinator）
+Depends on: §6
+
+- [ ] 7.1 tsc、lint、單元、build（指令）：`~/pickball-e2e-resume/accept.sh add-rules-cheatsheet offline`。tsc 皆 0；lint 不多於 1.1；前端單元測試全綠且比 1.1 多 5 個檔、9 個 it；`/[locale]/cheatsheet` 為靜態頁、預產 2 頁
+- [ ] 7.2 validate（指令）：`DO_NOT_TRACK=1 openspec validate add-rules-cheatsheet --strict` 0 ERROR、0 WARNING
+- [ ] 7.3 範圍（指令）：與起點的 diff 恰為 proposal Impact 的檔案與本 change 文件；delta 新增的測試名稱以 `git grep -cF` 各在對應檔案恰一次
+- [ ] 7.4 verify：critical、warning、suggestion 全部處理或記錄理由；有修改程式碼時重跑 7.1
+- [ ] 7.5 E2E gate：`~/pickball-e2e-resume/gate-copy.sh change/add-rules-cheatsheet add-rules-cheatsheet`；失敗先判斷是否為產品錯誤，疑似負載者單獨重跑並記錄
+- [ ] 7.6 preview：`/cheatsheet`、`/en/cheatsheet` 皆 200，`/sitemap.xml` 有 38 個 `<loc>`；目視 375 寬、桌機與四份 PDF；解碼 QR code 確認網址；記錄 client JS 增量
+- [ ] 7.7 合併進 `pre-develop`：`~/pickball-e2e-resume/land.sh add-rules-cheatsheet "新增規則速查表"`；不 push
+- [ ] 7.8 封存檢查：`openspec validate --specs --strict` 的 ERROR 與 WARNING 不多於 1.1；`rules-cheatsheet` 為 2 條 Requirement、10 個 Scenario；沒有重複標題；補上主 spec 的 Purpose
+- [ ] 7.9 術語：design「新增翻譯用語」2 列追加到 `docs/i18n-runbook-l1-l9.md`「術語表」；再執行 `land.sh --finish add-rules-cheatsheet`
+- [ ] 7.10 回報使用者（不阻擋合併）：請看過文案並用自己的印表機印一張
