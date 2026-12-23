@@ -380,6 +380,7 @@ nextjs-pickball/
 ## Verify 處置紀錄
 
 - **第 1 輪（2026-12-18，`c8f7f25e`）**：CRITICAL 4（tasks 7.7～7.10 未完成，依計畫排在 verify 之後，非缺陷）、WARNING 0、SUGGESTION 0。8 個 Requirement 皆有實作；ADDED 的 35 個 Scenario「驗收」名稱都存在於對應測試檔；overview、proposal、execution-plan、environment 與最終程式碼一致；`validate --strict` 0 ERROR。無需修改，進行 7.7 E2E gate。
+- **第 2 輪（2026-12-23，`97134304`，E2E 與 preview 之後）**：CRITICAL 1（task 7.10 合併封存，本輪之後執行，非缺陷）、WARNING 0、SUGGESTION 0。第 1 輪之後只改 `design.md` 與 `tasks.md`，程式碼零變動；8 個 Requirement、43 個 Scenario 的「驗收」名稱全部存在；`validate --strict` 0 ERROR、恰 1 個既有 WARNING。無需修改。
 
 ## Risks / Trade-offs
 

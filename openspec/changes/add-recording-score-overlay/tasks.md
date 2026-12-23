@@ -154,8 +154,10 @@ Depends on: §6
     ④ 續跑（2026-12-23，`57951573`，與 `d44c9709` 只差本檔）：分批執行、每批重啟 dev server 並清 `.next`、`--workers=2`，結果以 JSON 報告計數：chromium 21、recording 4、user-data 7、i18n 11、webkit 162、mobile-chrome 54、mobile-safari 165，加上單獨重跑的 i18n `routing.spec.ts:165` 1 個，共 425 passed／0 failed。load 最高 14.3、`next-server` 最高 3.7 GB、swap 未增加。
     ⑤ 結論：572 個失敗全數隔離重跑通過（④ 425 個；③ 的 firefox 144 個與 404 類 3 個），判定為 dev server 記憶體膨脹造成的逾時，無須對照 `main`。③ 於 254／568 中止時，chromium 21 與 firefox 144 皆已跑完且 0 failed。
     ⑥ 環境發現（與本 change 無關）：macOS 27.3 上 Playwright 1.60.0 的 Firefox 無法啟動，因此 firefox 採用升級前的結果；Google Fonts 偶爾回傳含 `&` 的 `/l/font?kit=` 網址，Turbopack 無法解析而首頁 500，重啟即恢復
-- [ ] 7.8 preview（coordinator）：最終 HEAD 清 `.next` 後以 workerd preview 檢查 `/scoreboard`、`/en/scoreboard` 為 200；以 Chromium 假攝影機走查：開啟錄影 → 開啟「比分」→ 預覽出現比分條 → 錄影並得分數次 → 停止、下載影片，以 ffprobe 確認為含影像與聲音的可播放檔，並抽一格目視比分條的版面（冒號置中、黃點、底線）。結果記入本 task
-- [ ] 7.9 verify（coordinator）：`/opsx:verify` 的 critical／warning／suggestion 全部處理後才封存（重跑最多四輪），各輪數字記入本 task，處置記入 design「Verify 處置紀錄」
+- [x] 7.8 preview（coordinator）：最終 HEAD 清 `.next` 後以 workerd preview 檢查 `/scoreboard`、`/en/scoreboard` 為 200；以 Chromium 假攝影機走查：開啟錄影 → 開啟「比分」→ 預覽出現比分條 → 錄影並得分數次 → 停止、下載影片，以 ffprobe 確認為含影像與聲音的可播放檔，並抽一格目視比分條的版面（冒號置中、黃點、底線）。結果記入本 task
+  - 紀錄：2026-12-23，`97134304`（程式碼同 `690b9120`）：OpenNext build exit 0；workerd preview 的 `/`、`/en`、`/scoreboard`、`/en/scoreboard`、`/api/health` 皆 200。Chromium 假攝影機以中英文各走查一次（開啟比分 → 錄影 → 計 5 球 → 停止 → 下載影片與字幕），console 無 error／warning。ffprobe：1280×720 h264＋aac，約 6.3 秒、29～30 fps，完整解碼 0 錯誤、時間戳無倒退。目視畫格：冒號置中、發球方分數與圓點為黃色、兩側底線顏色正確，比分與字幕、計分板一致。
+- [x] 7.9 verify（coordinator）：`/opsx:verify` 的 critical／warning／suggestion 全部處理後才封存（重跑最多四輪），各輪數字記入本 task，處置記入 design「Verify 處置紀錄」
+  - 紀錄：第 1 輪（2026-12-18）與第 2 輪（2026-12-23）皆為 WARNING 0、SUGGESTION 0；CRITICAL 只有當時尚未執行的驗收 task，非缺陷。
 - [ ] 7.10 合併封存（coordinator）：合併後複驗 tsc 與單元測試；archive；封存後 `DO_NOT_TRACK=1 openspec validate --specs --strict` 0 ERROR、WARNING 不多於封存前；`scoreboard-recording` 以 root `CLAUDE.md` 的 python 計數法確認無重複標題；把 design「新增翻譯用語」追加到 `docs/i18n-runbook-l1-l9.md` 的術語表；proposal「已知限制」與下方真機清單告知使用者
 
 ## 8. 真機清單（使用者，不阻擋合併）
