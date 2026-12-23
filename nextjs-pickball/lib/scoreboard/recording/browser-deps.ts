@@ -10,6 +10,8 @@
 // Cloudflare Workers（OpenNext）部署注意：本檔所有瀏覽器 API 呼叫 MUST 只在函式內部觸發，
 // 模組層級零觸碰，否則 SSR／prerender 階段會在 workerd 內炸掉。
 
+import { createOverlayCompositor } from "./overlay-compositor";
+import { readOverlayEnabled, writeOverlayEnabled } from "./overlay-storage";
 import { readRecordingQuality, writeRecordingQuality } from "./quality-storage";
 import { createRecordingSession } from "./session-store";
 import type { RecordingSession, RecordingSessionDeps } from "./session-store";
@@ -34,6 +36,12 @@ export function createBrowserDeps(): RecordingSessionDeps {
 		clearTimeout: (handle) => window.clearTimeout(handle as number),
 		addBeforeUnloadListener: (listener) => window.addEventListener("beforeunload", listener),
 		removeBeforeUnloadListener: (listener) => window.removeEventListener("beforeunload", listener),
+		readOverlayEnabled,
+		writeOverlayEnabled,
+		canComposite: () =>
+			typeof HTMLCanvasElement !== "undefined" &&
+			typeof HTMLCanvasElement.prototype.captureStream === "function",
+		createCompositor: createOverlayCompositor,
 	};
 }
 

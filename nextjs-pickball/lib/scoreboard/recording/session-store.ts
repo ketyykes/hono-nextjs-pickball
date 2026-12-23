@@ -13,6 +13,7 @@ import {
 	resolveQualityTier,
 	type RecordingQuality,
 } from "./quality";
+import type { ScoreOverlayContent } from "./score-overlay";
 import type { RecordingSupport } from "./support";
 
 /** 每秒切一次片段：中斷時已錄的部分不會全在最後一刻才產生。 */
@@ -69,7 +70,14 @@ export interface RecordingSnapshot {
 	warned: boolean;
 	collapsed: boolean;
 	result: RecordingResult | null;
+	/** 相機串流：媒體軌道的釋放與中斷偵測都以它為準 */
 	stream: MediaStream | null;
+	/** 使用者的「影片顯示比分」偏好；無法合成時不改寫，畫面須與 overlayAvailable 一起判斷 */
+	overlayEnabled: boolean;
+	/** 這個瀏覽器能否把比分合成進影片；false 時錄製原始畫面 */
+	overlayAvailable: boolean;
+	/** 預覽與錄影共用的輸出串流；未合成時與 stream 為同一物件 */
+	outputStream: MediaStream | null;
 }
 
 /** MediaRecorder 中本 store 用到的部分。 */
@@ -79,6 +87,14 @@ export interface RecorderLike {
 	stop(): void;
 	addEventListener(type: string, listener: (event: Event) => void): void;
 	removeEventListener(type: string, listener: (event: Event) => void): void;
+}
+
+/** 把相機畫面與比分條合成為一個串流的合成器。 */
+export interface CompositorLike {
+	readonly stream: MediaStream;
+	setContent(content: ScoreOverlayContent | null): void;
+	setSizeLocked(locked: boolean): void;
+	dispose(): void;
 }
 
 export interface RecordingSessionDeps {
@@ -99,6 +115,10 @@ export interface RecordingSessionDeps {
 	clearTimeout(handle: unknown): void;
 	addBeforeUnloadListener(listener: (event: Event) => void): void;
 	removeBeforeUnloadListener(listener: (event: Event) => void): void;
+	readOverlayEnabled(): boolean;
+	writeOverlayEnabled(enabled: boolean): void;
+	canComposite(): boolean;
+	createCompositor(cameraStream: MediaStream): CompositorLike;
 }
 
 export interface RecordingSession {
@@ -109,6 +129,8 @@ export interface RecordingSession {
 	openPanel(): Promise<void>;
 	closeCamera(): void;
 	setQuality(quality: RecordingQuality): Promise<void>;
+	setOverlayEnabled(enabled: boolean): void;
+	setOverlayContent(content: ScoreOverlayContent | null): void;
 	start(caption: string): Promise<void>;
 	recordCaption(caption: string): void;
 	stop(reason: RecordingStopReason): Promise<void>;
@@ -143,6 +165,11 @@ export function isProtectedPhase(snapshot: RecordingSnapshot): boolean {
 	return snapshot.result !== null && !snapshot.result.videoSaved;
 }
 
+/** 比分是否真的會進影片：使用者有開啟，而且這個瀏覽器能合成。 */
+export function isOverlayOn(snapshot: RecordingSnapshot): boolean {
+	return snapshot.overlayEnabled && snapshot.overlayAvailable;
+}
+
 function classifyCameraError(error: unknown): RecordingErrorKind {
 	const name =
 		typeof error === "object" && error !== null && "name" in error
@@ -173,11 +200,17 @@ export function createRecordingSession(deps: RecordingSessionDeps): RecordingSes
 		collapsed: false,
 		result: null,
 		stream: null,
+		overlayEnabled: false,
+		overlayAvailable: true,
+		outputStream: null,
 	};
 	const listeners = new Set<() => void>();
 	let active: ActiveRecording | null = null;
 	// 每次重開或關閉相機就遞增，晚到的 getUserMedia 結果以此判斷是否已過期
 	let cameraGeneration = 0;
+	let compositor: CompositorLike | null = null;
+	// 比分條內容不進快照：畫面不需要它，放進去會讓每次得分都多通知一次訂閱者
+	let overlayContent: ScoreOverlayContent | null = null;
 	let unloadGuardRegistered = false;
 
 	const onBeforeUnload = (event: Event): void => {
@@ -213,8 +246,36 @@ export function createRecordingSession(deps: RecordingSessionDeps): RecordingSes
 		for (const track of stream.getTracks()) track.stop();
 	}
 
+	function releaseCompositor(): void {
+		compositor?.dispose();
+		compositor = null;
+	}
+
+	/** 合成器以相機串流為來源，兩者一起釋放才不會留下沒有來源的合成器在背景重畫。 */
 	function releaseStream(): void {
+		releaseCompositor();
 		stopTracks(snapshot.stream);
+	}
+
+	/**
+	 * 依目前的偏好決定輸出串流，需要時建立合成器。
+	 * 合成失敗時退回相機串流，錄影仍可用；不改寫偏好，因為失敗可能只是暫時的，
+	 * 改寫了使用者下次（或換瀏覽器後）還得再開一次。
+	 */
+	function attachOutput(
+		cameraStream: MediaStream,
+	): Pick<RecordingSnapshot, "outputStream" | "overlayAvailable"> {
+		if (!isOverlayOn(snapshot)) {
+			return { outputStream: cameraStream, overlayAvailable: snapshot.overlayAvailable };
+		}
+		try {
+			compositor = deps.createCompositor(cameraStream);
+			compositor.setContent(overlayContent);
+			return { outputStream: compositor.stream, overlayAvailable: true };
+		} catch {
+			releaseCompositor();
+			return { outputStream: cameraStream, overlayAvailable: false };
+		}
 	}
 
 	function clearTimers(recording: ActiveRecording): void {
@@ -227,7 +288,14 @@ export function createRecordingSession(deps: RecordingSessionDeps): RecordingSes
 		const generation = cameraGeneration;
 		releaseStream();
 		// extraPatch 與進入 opening 合成一次寫入，避免出現 phase 為 result 但 result 為 null 的中間態
-		commit({ ...extraPatch, phase: "opening", errorKind: null, stream: null, actual: null });
+		commit({
+			...extraPatch,
+			phase: "opening",
+			errorKind: null,
+			stream: null,
+			outputStream: null,
+			actual: null,
+		});
 
 		try {
 			const stream = await deps.getUserMedia(buildCameraConstraints(snapshot.quality));
@@ -240,6 +308,7 @@ export function createRecordingSession(deps: RecordingSessionDeps): RecordingSes
 			commit({
 				phase: "preview",
 				stream,
+				...attachOutput(stream),
 				actual,
 				tier,
 				limitMs: QUALITY_PRESETS[tier].limitMs,
@@ -283,6 +352,7 @@ export function createRecordingSession(deps: RecordingSessionDeps): RecordingSes
 			phase: "result",
 			result,
 			stream: null,
+			outputStream: null,
 			actual: null,
 			startedAt: null,
 			warned: false,
@@ -324,8 +394,8 @@ export function createRecordingSession(deps: RecordingSessionDeps): RecordingSes
 	}
 
 	function beginRecording(caption: string): void {
-		const stream = snapshot.stream;
-		if (!stream) return;
+		const { stream, outputStream } = snapshot;
+		if (!stream || !outputStream) return;
 
 		const tier = resolveQualityTier(snapshot.actual, snapshot.quality);
 		const preset = QUALITY_PRESETS[tier];
@@ -333,13 +403,13 @@ export function createRecordingSession(deps: RecordingSessionDeps): RecordingSes
 
 		let recorder: RecorderLike;
 		try {
-			recorder = deps.createRecorder(stream, {
+			recorder = deps.createRecorder(outputStream, {
 				...(mimeType ? { mimeType } : {}),
 				videoBitsPerSecond: preset.videoBitsPerSecond,
 			});
 		} catch {
 			releaseStream();
-			commit({ phase: "error", errorKind: "unknown", stream: null, actual: null });
+			commit({ phase: "error", errorKind: "unknown", stream: null, outputStream: null, actual: null });
 			return;
 		}
 
@@ -376,6 +446,8 @@ export function createRecordingSession(deps: RecordingSessionDeps): RecordingSes
 		recorder.addEventListener("dataavailable", onData);
 		recorder.addEventListener("stop", onStop);
 		recorder.addEventListener("error", onRecorderError);
+		// 監聽相機串流而不是輸出串流：相機被系統收走時，合成器的 canvas 影像軌不會結束，
+		// 只聽輸出串流會一直錄到凍結的畫面
 		const tracks = stream.getTracks();
 		for (const track of tracks) track.addEventListener("ended", onTrackEnded);
 
@@ -389,13 +461,14 @@ export function createRecordingSession(deps: RecordingSessionDeps): RecordingSes
 			recorder.removeEventListener("error", onRecorderError);
 		};
 
+		compositor?.setSizeLocked(true);
 		try {
 			recorder.start(RECORDER_TIMESLICE_MS);
 		} catch {
 			recording.detachTrackListeners();
 			recording.detachRecorderListeners();
 			releaseStream();
-			commit({ phase: "error", errorKind: "unknown", stream: null, actual: null });
+			commit({ phase: "error", errorKind: "unknown", stream: null, outputStream: null, actual: null });
 			return;
 		}
 
@@ -424,6 +497,7 @@ export function createRecordingSession(deps: RecordingSessionDeps): RecordingSes
 		commit({
 			phase: "closed",
 			stream: null,
+			outputStream: null,
 			actual: null,
 			errorKind: null,
 			collapsed: false,
@@ -461,7 +535,12 @@ export function createRecordingSession(deps: RecordingSessionDeps): RecordingSes
 				commit({ support, phase: "unsupported" });
 				return;
 			}
-			commit({ support, quality: deps.readQuality() });
+			commit({
+				support,
+				quality: deps.readQuality(),
+				overlayEnabled: deps.readOverlayEnabled(),
+				overlayAvailable: deps.canComposite(),
+			});
 			await openCamera();
 		},
 
@@ -475,6 +554,22 @@ export function createRecordingSession(deps: RecordingSessionDeps): RecordingSes
 			const cameraWanted =
 				snapshot.phase === "preview" || snapshot.phase === "opening" || snapshot.phase === "error";
 			if (cameraWanted) await openCamera();
+		},
+
+		setOverlayEnabled(enabled) {
+			if (snapshot.phase === "recording" || snapshot.phase === "stopping") return;
+			if (enabled === snapshot.overlayEnabled) return;
+			deps.writeOverlayEnabled(enabled);
+			commit({ overlayEnabled: enabled });
+			if (snapshot.phase !== "preview" || !snapshot.stream) return;
+			// 就地換輸出串流、不重開相機：重開會閃爍，iPhone 還會再問一次權限
+			releaseCompositor();
+			commit(attachOutput(snapshot.stream));
+		},
+
+		setOverlayContent(content) {
+			overlayContent = content;
+			compositor?.setContent(content);
 		},
 
 		async start(caption) {

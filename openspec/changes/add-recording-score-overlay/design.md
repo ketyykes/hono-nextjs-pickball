@@ -95,8 +95,8 @@ export interface CompositorLike {
 `overlay-compositor.ts` 列為**例外層**（比照 `scene-canvas.ts`、`browser-deps.ts`）：happy-dom 沒有 2D context 與 `captureStream`，硬測只會驗證「我呼叫了我寫的呼叫」。它 SHALL NOT 含版面或內容判斷——尺寸、縮放、節流、版面全部呼叫 D5、D6 的純函式；檔內只允許「純函式回傳 `null`／`false` 就略過」這種轉接分支。以 `recording` project 的 E2E 驗收（像素取樣，見 D10）。
 
 合成器行為（定稿）：
-- 建立時：建 video 並 `play()`（`play()` 的 rejection 以 `.catch(() => {})` 吞掉，畫格未就緒時 `fitContain` 回 `null` 即不畫影像）；建 canvas，初始尺寸取相機影像軌 `getSettings()` 的寬高，讀不到用 1280×720；啟動 rAF 迴圈
-- 每個 rAF：`isOverlayFrameDue` 為否即略過；否則以 `resolveCanvasSize` 決定尺寸（有變才寫入 canvas）、整張塗黑、以 `fitContain` 的結果 `drawImage`、內容不為 `null` 時畫 `buildOverlayScene` 的清單
+- 建立時：建 video 並 `play()`（`play()` 的 rejection 以 `.catch(() => {})` 吞掉，畫格未就緒時 `resolveCanvasSize` 回 `null` 即整格不畫）；建 canvas，2D context 以 `{ alpha: false }` 取得（每格都整張塗黑，不需要透明；宣告不透明可免去擷取時的 alpha 處理），初始尺寸取相機影像軌 `getSettings()` 的寬高，讀不到用 1280×720；啟動 rAF 迴圈
+- 每個 rAF：`isOverlayFrameDue` 為否即略過；否則以 `resolveCanvasSize` 決定尺寸（`current` 為上次採用的影像尺寸，還沒採用過為 `null`；回傳 `null` 即略過這一格；有變才寫入 canvas）、整張塗黑、以 `fitContain` 的結果 `drawImage`、內容不為 `null` 時畫 `buildOverlayScene` 的清單
 - scene 以「內容物件參考＋畫布寬高」為快取鍵，內容與尺寸沒變就不重算（`measureText` 不必每格呼叫）
 - 文字字型固定為 `` `${weight} ${sizePx}px sans-serif` ``，`textBaseline = "middle"`
 - `dispose()`：`cancelAnimationFrame`、停止 canvas 影像軌、`video.srcObject = null`。**不停相機的音軌**（屬於相機串流，由 store 的 `releaseStream` 負責）
@@ -119,9 +119,9 @@ export interface CompositorLike {
 - `setOverlayContent(content)`：存成 store 內的 `overlayContent`，有合成器就 `setContent`。不 `commit`（內容不屬於快照，避免每次得分都通知訂閱者）
 - `beginRecording`：錄影器以 `snapshot.outputStream` 建立；有合成器則 `setSizeLocked(true)`。軌道 `ended` 監聽**仍掛在相機串流（`snapshot.stream`）的軌道**上
 - 釋放：`releaseStream()` 內先 `compositor?.dispose()` 再停相機軌道，並清掉 `compositor`；所有既有的 `commit({ stream: null, … })` 同步帶 `outputStream: null`。`finalizeRecording` 的順序不變（組好成果後才 `releaseStream()`），所以合成器必在錄影器 `stop` 事件之後才釋放
-- `overlayAvailable` 為 `false` 時，偏好（`overlayEnabled` 與 localStorage）不改寫；面板以 `overlayEnabled && overlayAvailable` 決定開關的顯示狀態
+- `overlayAvailable` 為 `false` 時，偏好（`overlayEnabled` 與 localStorage）不改寫；「比分是否真的會進影片」一律以 `session-store.ts` 的 `isOverlayOn(snapshot)`（`overlayEnabled && overlayAvailable`）判斷，store、hook 與面板共用
 
-**Rationale**：合成器與相機串流同生共死，釋放點只有 `releaseStream` 一處，不會漏。預覽中切換不重開相機，避免 iPhone 重複詢問權限。內容不進快照，計分頻繁時不造成多餘的 React render。
+**Rationale**：`dispose()` 集中在 `releaseCompositor()`：相機與合成器一起釋放的路徑都經 `releaseStream()`；另有兩處相機不能停，直接呼叫 `releaseCompositor()`——`attachOutput` 建立失敗、預覽中切換開關。預覽中切換不重開相機，避免 iPhone 重複詢問權限。內容不進快照，計分頻繁時不造成多餘的 React render。
 
 **Alternatives considered**：
 - 只在開始錄影時才建立合成器：預覽看不到比分條，違反所見即所錄
@@ -222,12 +222,12 @@ export const OVERLAY_FRAME_TOLERANCE_MS = 4;
 
 export interface FrameSize { width: number; height: number }
 
-export function resolveCanvasSize(locked: boolean, current: FrameSize, source: FrameSize): FrameSize;
+export function resolveCanvasSize(locked: boolean, current: FrameSize | null, source: FrameSize): FrameSize | null;
 export function fitContain(source: FrameSize, target: FrameSize): { x: number; y: number; width: number; height: number } | null;
 export function isOverlayFrameDue(now: number, lastDrawnAt: number | null): boolean;
 ```
 
-- `resolveCanvasSize`：`locked` 或 `source` 任一邊為 0 → `current`；否則 `source`
+- `resolveCanvasSize`：`source` 任一邊為 0 → `current`；`locked` 且 `current` 不為 `null` → `current`；否則 `source`。`current` 為 `null` 表示還沒採用過影像的實際尺寸
 - `fitContain`：`source` 任一邊為 0 → `null`；否則以 `Math.min(target.width / source.width, target.height / source.height)` 等比例縮放，寬高與位移皆 `Math.round`
 - `isOverlayFrameDue`：`lastDrawnAt === null` → `true`；否則 `now - lastDrawnAt >= OVERLAY_FRAME_INTERVAL_MS - OVERLAY_FRAME_TOLERANCE_MS`
 
@@ -236,6 +236,7 @@ export function isOverlayFrameDue(now: number, lastDrawnAt: number | null): bool
 **Rationale**：
 - 鎖定尺寸：錄影途中旋轉手機會讓影像軌寬高對調，canvas 若跟著改，`MediaRecorder` 的輸入解析度中途改變，mp4 容器很可能失效。鎖定後畫面以黑邊呈現，影片仍可用
 - 預覽時不鎖定：使用者在開始錄影前轉向，畫布要跟著變，否則一開始就錄出黑邊
+- 還沒採用過實際尺寸時鎖定不生效（B 組 Stage 2 審查補入）：Android 直拿時，Chromium 在第一個畫格送達前的 `getSettings()` 是感光元件的橫向尺寸；使用者若在那之前按下開始，直接鎖定會讓整段影片變成直向畫面夾在橫向黑底中
 - 節流：120Hz 的手機若每個顯示畫格都重畫 1080p，耗電是必要量的四倍；擷取端本來就只取 30fps
 
 **Alternatives considered**：
@@ -264,14 +265,14 @@ export function isOverlayFrameDue(now: number, lastDrawnAt: number | null): bool
 
 **Choice**（`RecordingPanel.tsx`）：
 
-- 把既有的畫質 `radiogroup` 與新開關包進同一個容器：`<div className="flex flex-wrap items-center gap-1 portrait:col-start-2">`（原本掛在 radiogroup 上的 `self-start`、`portrait:col-start-2` 移到這個容器，radiogroup 其餘 class 不變）
-- 開關：`<Button type="button" role="switch" aria-checked={overlayOn} aria-label={t("overlay.toggleLabel")} disabled={isLive || !snapshot.overlayAvailable} variant={overlayOn ? "default" : "outline"} size="sm" className="portrait:h-7" onClick={() => actions.setOverlayEnabled(!overlayOn)}>{t("overlay.toggle")}</Button>`，其中 `overlayOn = snapshot.overlayEnabled && snapshot.overlayAvailable`
-- `!snapshot.overlayAvailable` 時在提示區加一行 `<p className={PORTRAIT_HINT_CLASS}>{t("overlay.unavailable")}</p>`
+- 把既有的畫質 `radiogroup` 與新開關包進同一個容器：`<div className="flex flex-wrap items-center gap-1 portrait:col-start-2">`（原本掛在 radiogroup 上的 `self-start`、`portrait:col-start-2` 移到這個容器）。畫質鈕與開關都用 `className="px-2 portrait:h-7"`，縮小左右內距才放得進同一列（見 Rationale）
+- 開關：`<Button type="button" role="switch" aria-checked={overlayOn} aria-label={t("overlay.toggleLabel")} disabled={isLive || !snapshot.overlayAvailable} variant={overlayOn ? "default" : "outline"} size="sm" className="px-2 portrait:h-7" onClick={() => actions.setOverlayEnabled(!overlayOn)}>{t("overlay.toggle")}</Button>`，其中 `overlayOn = snapshot.overlayEnabled && snapshot.overlayAvailable`
+- `!snapshot.overlayAvailable` 時在提示區加一行 `<p id={overlayHintId} className={PORTRAIT_HINT_CLASS}>{t("overlay.unavailable")}</p>`（`useId()`），開關同時以 `aria-describedby` 指向它（比照 `NewSessionDialog.tsx`）
 - 開關與說明都在既有的 `!collapsed` 區塊內，顯示時機與畫質群組相同（`preview`、`opening`、錄影中）
 - 預覽 `<video>` 的 effect 改為 `video.srcObject = snapshot.outputStream`，依賴陣列的 `stream` 同步改為 `outputStream`；`showsVideo` 仍以 `stream !== null` 判斷
 - `RecordingPanelActions` 的 `Pick` 加入 `"setOverlayEnabled"`
 
-**Rationale**：直向精簡版面的高度已經貼近上限（前一個 change 為此改過版面並由使用者裁定），新增一整列的風險高。與畫質同列在直向（右欄約 210px：畫質群組約 122px＋開關約 52～62px）放得下；橫向懸浮框內寬 192px，中文放得下、英文接近上限，所以容器允許 `flex-wrap`（橫向懸浮框貼右下角，往上長高不會碰到贏球鈕）。開關每次都渲染，因此既有的「不遮住贏球鈕」「英文不溢出」E2E 會直接涵蓋新版面。開啟後預覽立刻出現比分條，可見文字用短詞「比分」即可理解，完整語意放 `aria-label`（包含可見文字，符合 label-in-name）。
+**Rationale**：直向精簡版面的高度已經貼近上限（前一個 change 為此改過版面並由使用者裁定），新增一整列的風險高。與畫質同列不增加高度，但必須真的放得下：C 組 Stage 2 以 headless Chromium 量測，`size="sm"` 預設的 `px-3` 會讓橫向（可用寬 190px，需要中文 193.5px／英文 202.9px）與 360 寬直向（右欄 178px）換行，懸浮框多 32～36px，在 360 寬蓋到贏球鈕、在 844×390 把收合與關閉鈕推出畫面。改為 `px-2` 後，13 種尺寸 × 中英文 × 各狀態共 416 組全部不換行。容器保留 `flex-wrap` 只作為字型異常放大時的退路。開關每次都渲染，因此既有的「不遮住贏球鈕」「英文不溢出」E2E 會直接涵蓋新版面。開啟後預覽立刻出現比分條，可見文字用短詞「比分」即可理解，完整語意放 `aria-label`（包含可見文字，符合 label-in-name）。
 
 **Alternatives considered**：
 - 獨立一列「影片顯示比分」＋開關：直向多約 32px，可能重現前一個 change 遮住贏球鈕的問題
@@ -363,7 +364,7 @@ nextjs-pickball/
 | `nextjs-pickball/hooks/useRecordingSession.en.test.tsx` | 假 deps 補同上四個欄位；新增 2 個 it | 同上 |
 | `nextjs-pickball/components/scoreboard/recording/RecordingPanel.test.tsx` | 快照工廠補 `overlayEnabled: false`、`overlayAvailable: true`、`outputStream`（與 `stream` 同值）；假 actions 補 `setOverlayEnabled`；新增 4 個 it | `RecordingSnapshot` 與 `RecordingPanelActions` 多了欄位 |
 | `nextjs-pickball/components/scoreboard/recording/RecordingPanel.en.test.tsx` | 同上的工廠補欄位；新增 1 個 it | 同上 |
-| `nextjs-pickball/tests/e2e/recording/scoreboard-recording.spec.ts` | 新增 3 個 test 與取樣輔助函式 | 新行為的 E2E 驗收 |
+| `nextjs-pickball/tests/e2e/recording/scoreboard-recording.spec.ts` | 新增 4 個 test 與取樣輔助函式 | 新行為的 E2E 驗收 |
 | `nextjs-pickball/tests/e2e/recording/i18n-scoreboard-recording.spec.ts` | 新增 1 個 test | 英文版面的 E2E 驗收 |
 
 其他以整份 `RecordingSnapshot` 或 `RecordingSessionDeps` 建立替身的既有測試檔（例如 `components/scoreboard/Scoreboard*.test.tsx`、`GameOverDialog*.test.tsx`），若因新增必填欄位而 tsc 失敗，只允許在其替身補上述欄位的預設值；apply 1.2 以 `git grep` 列出實際清單並補記於本節，清單之外需要改動時停下回報。
@@ -376,12 +377,19 @@ nextjs-pickball/
 
 **決定：沿用，不拆分。** 拆分要搬動權限、拖曳、收合、疊放等與本 change 無關的規則與 8 個 Scenario；只精簡 delta 則會在封存時默默刪掉既有規範。驗收標準為 0 ERROR 且 WARNING 恰為此 1 個；七條 ADDED 仍須 ≤ 500 字。
 
+## Verify 處置紀錄
+
+- **第 1 輪（2026-12-18，`c8f7f25e`）**：CRITICAL 4（tasks 7.7～7.10 未完成，依計畫排在 verify 之後，非缺陷）、WARNING 0、SUGGESTION 0。8 個 Requirement 皆有實作；ADDED 的 35 個 Scenario「驗收」名稱都存在於對應測試檔；overview、proposal、execution-plan、environment 與最終程式碼一致；`validate --strict` 0 ERROR。無需修改，進行 7.7 E2E gate。
+- **第 2 輪（2026-12-23，`97134304`，E2E 與 preview 之後）**：CRITICAL 1（task 7.10 合併封存，本輪之後執行，非缺陷）、WARNING 0、SUGGESTION 0。第 1 輪之後只改 `design.md` 與 `tasks.md`，程式碼零變動；8 個 Requirement、43 個 Scenario 的「驗收」名稱全部存在；`validate --strict` 0 ERROR、恰 1 個既有 WARNING。無需修改。
+
 ## Risks / Trade-offs
 
 - [Risk] iPhone Safari 的 canvas 錄影失敗、畫面凍結或脫離 DOM 的 video 停格 → Mitigation：開關預設關閉；`canComposite` 與建立失敗都退回原始錄法；真機清單列入。若只有「脫離 DOM 停格」，後續 change 可改為把 video 以透明、1px 大小掛到 `document.body`（合成器內部改動，不影響其他模組）
 - [Risk] 合成畫面比原始錄法耗電、發熱，長時間錄影可能掉格 → Mitigation：重畫上限 30fps；scene 快取；1080p 的既有提示已說明較易中斷；真機清單列入 20 分鐘錄影
 - [Risk] 錄影中旋轉手機 → Mitigation：錄影中鎖定畫布尺寸、等比例縮放置中，影片出現黑邊但不損壞；真機清單列入
-- [Risk] 開關讓懸浮框在某些寬度換行變高而遮住贏球鈕 → Mitigation：D8 與畫質同列；既有 E2E「開啟錄影後懸浮框預設不遮住兩顆贏這球按鈕」「英文錄影懸浮框在直向與橫向皆完整可見…」會直接檢查到新開關，另新增英文開啟狀態的 test；合併前 gate 失敗時以版面修正處理，不得放寬驗收
+- [Risk] 第一個畫格到達前就開始錄影，錄影器若先收到 `captureStream` 初始畫布的一格、再收到新尺寸，mp4 可能損壞（編碼參數只在檔頭寫一次）→ Mitigation：首格前不重畫，且鎖定等採用實際尺寸後才生效（D6）。依 Chromium main 原始碼判斷不會發生（擷取要等 canvas 有繪製才送出），Safari 與舊版 Chromium 未查證，真機清單列入。**首格前不可改回先畫黑底**
+- [Risk] 開關讓懸浮框在某些寬度換行變高而遮住贏球鈕 → Mitigation：D8 與畫質同列並縮小內距；新增 360 寬的 E2E「窄螢幕開啟錄影後比分開關與畫質同列且不遮住贏球鈕」；既有 E2E「開啟錄影後懸浮框預設不遮住兩顆贏這球按鈕」「英文錄影懸浮框在直向與橫向皆完整可見…」會直接檢查到新開關，另新增英文開啟狀態的 test；合併前 gate 失敗時以版面修正處理，不得放寬驗收
+- [Risk] 320 寬的手機開關仍會換行（多 32px，量測 144 組中有 14 組多遮住贏球鈕）；不支援合成的瀏覽器多一行說明，在 360×660 英文專注模式也可能碰到贏球鈕 → Mitigation：無程式緩解，懸浮框可拖曳或收合；列為已知限制
 - [Risk] 實作期間不跑 E2E，例外層（合成器）的錯誤要到合併前 gate 才會發現 → Mitigation：合成器不含決策、每個步驟對應 spike 已驗證的呼叫；coordinator 在 gate 前先單獨跑 `--project=recording`；spike 頁保留在 `/tmp/pickball-burnin-spike/` 可對照
 - [Risk] 頁面切到背景時 rAF 停止，合成畫面凍結 → Mitigation：既有行為在 `visibilitychange`（hidden）即停止錄影並保留成果，不會錄到凍結畫面
 - [Risk] 假攝影機畫面日後改版，像素取樣的前提（上方中央為亮色背景）不成立 → Mitigation：斷言為「比分條內比下方暗」的相對比較，並以「關閉開關後差異消失」對照，不寫死顏色值
@@ -399,3 +407,14 @@ nextjs-pickball/
 - iPhone Safari 真機是否可用（含脫離 DOM 的 video、存進「照片」後能否播放與拖動）：待使用者實測；不可用時是否在 iOS 上隱藏開關，另開 change 決定
 - 20 分鐘合成錄影在中階 Android 的發熱與掉格情形：待實測後決定是否需要再降重畫頻率或限制 1080p
 - 比分條位置是否需要可調（例如改放下方）：目前不做，視使用回饋
+
+### apply 1.2 現況查證（2026-12-17，分支起點 `deef4c0a`）
+
+- ① Context 現況表逐列核對相符：`openCamera`、`beginRecording`、`finalizeRecording`、預覽 effect 的依賴（`[stream, showsVideo]`）、`translatorRef`／`latestTranslatorRef` 皆如表列，`RecordingSessionDeps` 12 個欄位。
+- ② 以整份快照、deps 或 actions 建立替身者與「既有測試檔變動清單」相符；四個 `Scoreboard*.test.tsx` 以 `as unknown as RecordingSnapshot` 轉型，新增欄位不會造成 tsc 失敗，預期不需修改。
+- ③ MODIFIED「相機預覽懸浮框」與主 spec 同為 76 行、恰 1 行不同。
+- ④ 既有守門不受影響：`recording.overlay.*` 深度 3、camelCase、兩語系參數一致、無 rich text 標籤；新模組不含網路 API。
+- ⑤ 三個沿用的翻譯 key 存在；`CLIENT_NAMESPACES.scoreboard` 含 `scoreboard` 與 `recording`。
+- ⑥ 沒有列舉全部 storage key 的清單或測試需要同步。
+- ⑦ 0 ERROR、WARNING 恰為「沿用的 spec 警告」所列的 1 個；ADDED 標題無重複、本文皆 ≤ 500。
+- proposal Impact 的新增檔案清單原漏列 `overlay-frame.ts` 與 `overlay-frame.test.ts`（design D6 與 tasks 2.7 有列），已補上。

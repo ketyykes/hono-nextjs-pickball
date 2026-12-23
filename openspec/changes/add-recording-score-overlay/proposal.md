@@ -37,6 +37,7 @@
 - 新增檔案（`nextjs-pickball/lib/scoreboard/recording/`）：
   - `score-overlay.ts`（比分條內容與版面的純函式）、`score-overlay.test.ts`
   - `overlay-storage.ts`（開關偏好讀寫）、`overlay-storage.test.ts`
+  - `overlay-frame.ts`（畫布尺寸、縮放與重畫節奏的純函式）、`overlay-frame.test.ts`
   - `overlay-compositor.ts`（canvas 合成，**新的 TDD 例外層**，以 `recording` project 的 E2E 驗收）
 - 修改檔案：
   - `nextjs-pickball/lib/scoreboard/storage-keys.ts`（新 key `scoreboard:recording-overlay:v1`）
@@ -54,4 +55,6 @@
 
 - **iPhone Safari 尚未真機驗證**（spike 只涵蓋 Chromium 與 macOS 的 Playwright WebKit）。開關預設關閉即為退路；iPhone 真機檢查列在 tasks 的真機清單，不阻擋合併。
 - 合成畫面每格重畫，比原始錄法耗電、易發熱；長時間錄影（20 分鐘）的實際表現待真機確認。
+- 320 寬的手機上開關會換行，懸浮框多 32px，部分狀態會多遮住贏球鈕；不支援合成的瀏覽器多一行說明，360 寬英文專注模式也可能碰到贏球鈕。兩者都可拖曳或收合懸浮框。
+- 從對戰分配的場次進入時，比分條會顯示球員姓名並燒進影片，分享前須自行留意（SRT 字幕不含姓名）；介面沒有另外提示。
 - 比分一旦燒進影片就無法移除；需要乾淨畫面的使用者應維持開關關閉並使用 SRT。

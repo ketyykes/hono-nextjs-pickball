@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { RecordingQuality } from "./quality";
+import type { ScoreOverlayContent } from "./score-overlay";
 import { STOP_EVENT_TIMEOUT_MS, createRecordingSession } from "./session-store";
-import type { RecordingSessionDeps } from "./session-store";
+import type { CompositorLike, RecordingSessionDeps } from "./session-store";
 
 const MINUTE = 60 * 1000;
 
@@ -102,12 +103,39 @@ class FakeRecorder extends FakeTarget {
 	}
 }
 
+/** 假合成器：輸出串流與相機串流為不同物件，才分得出預覽與錄影用的是哪一個。 */
+interface FakeCompositor {
+	stream: MediaStream;
+	setContent: ReturnType<typeof vi.fn<CompositorLike["setContent"]>>;
+	setSizeLocked: ReturnType<typeof vi.fn<CompositorLike["setSizeLocked"]>>;
+	dispose: ReturnType<typeof vi.fn<CompositorLike["dispose"]>>;
+}
+
+function createFakeCompositor(callLog: string[]): FakeCompositor {
+	return {
+		stream: new FakeStream({ width: 1280, height: 720 }, callLog) as unknown as MediaStream,
+		setContent: vi.fn<CompositorLike["setContent"]>(),
+		setSizeLocked: vi.fn<CompositorLike["setSizeLocked"]>(),
+		dispose: vi.fn<CompositorLike["dispose"]>(),
+	};
+}
+
+function overlayContent(usScore: number, themScore: number): ScoreOverlayContent {
+	return {
+		us: { label: "我方", score: usScore, marker: "serve1", highlighted: true },
+		them: { label: "對方", score: themScore, marker: "none", highlighted: false },
+		winnerText: "勝",
+	};
+}
+
 interface Harness {
 	session: ReturnType<typeof createRecordingSession>;
 	deps: RecordingSessionDeps;
 	getUserMedia: ReturnType<typeof vi.fn>;
 	streams: FakeStream[];
 	recorders: FakeRecorder[];
+	createCompositor: ReturnType<typeof vi.fn<RecordingSessionDeps["createCompositor"]>>;
+	compositors: FakeCompositor[];
 	unloadTarget: FakeTarget;
 	callLog: string[];
 	/** 派發 beforeunload，回傳是否被 preventDefault */
@@ -118,12 +146,16 @@ interface HarnessOptions {
 	/** getUserMedia 取得的影像軌實際解析度 */
 	actual?: { width?: number; height?: number };
 	storedQuality?: RecordingQuality;
+	/** 已存的「影片顯示比分」偏好 */
+	storedOverlay?: boolean;
+	canComposite?: boolean;
 }
 
 function createHarness(options: HarnessOptions = {}): Harness {
 	const callLog: string[] = [];
 	const streams: FakeStream[] = [];
 	const recorders: FakeRecorder[] = [];
+	const compositors: FakeCompositor[] = [];
 	const unloadTarget = new FakeTarget();
 	const actual = options.actual ?? { width: 1280, height: 720 };
 
@@ -131,6 +163,12 @@ function createHarness(options: HarnessOptions = {}): Harness {
 		const stream = new FakeStream(actual, callLog);
 		streams.push(stream);
 		return stream as unknown as MediaStream;
+	});
+
+	const createCompositor = vi.fn<RecordingSessionDeps["createCompositor"]>(() => {
+		const compositor = createFakeCompositor(callLog);
+		compositors.push(compositor);
+		return compositor;
 	});
 
 	const deps: RecordingSessionDeps = {
@@ -155,6 +193,10 @@ function createHarness(options: HarnessOptions = {}): Harness {
 		addBeforeUnloadListener: (listener) => unloadTarget.addEventListener("beforeunload", listener),
 		removeBeforeUnloadListener: (listener) =>
 			unloadTarget.removeEventListener("beforeunload", listener),
+		readOverlayEnabled: () => options.storedOverlay ?? false,
+		writeOverlayEnabled: vi.fn(),
+		canComposite: () => options.canComposite ?? true,
+		createCompositor,
 	};
 
 	const fireBeforeUnload = (): boolean => {
@@ -169,6 +211,8 @@ function createHarness(options: HarnessOptions = {}): Harness {
 		getUserMedia,
 		streams,
 		recorders,
+		createCompositor,
+		compositors,
 		unloadTarget,
 		callLog,
 		fireBeforeUnload,
@@ -554,5 +598,215 @@ describe("session-store", () => {
 		expect(silentStream.audio.stop).toHaveBeenCalledTimes(1);
 		expect(silent.listenerCount("stop")).toBe(0);
 		expect(vi.getTimerCount()).toBe(0);
+	});
+
+	it("影片顯示比分關閉時預覽與錄影都使用相機串流", async () => {
+		const harness = createHarness({ storedOverlay: false });
+
+		await harness.session.openPanel();
+
+		const snapshot = harness.session.getSnapshot();
+		expect(snapshot.overlayEnabled).toBe(false);
+		expect(snapshot.stream).toBe(harness.streams[0]);
+		expect(snapshot.outputStream).toBe(snapshot.stream);
+
+		await harness.session.start("我方 0 : 0 對方");
+
+		expect(harness.recorders[0].stream).toBe(harness.streams[0]);
+		expect(harness.createCompositor).not.toHaveBeenCalled();
+	});
+
+	it("影片顯示比分開啟時以合成串流預覽與錄影並帶入最新比分", async () => {
+		const harness = createHarness({ storedOverlay: true });
+		const first = overlayContent(0, 0);
+		const second = overlayContent(1, 0);
+		harness.session.setOverlayContent(first);
+
+		await harness.session.openPanel();
+
+		expect(harness.createCompositor).toHaveBeenCalledTimes(1);
+		expect(harness.createCompositor).toHaveBeenCalledWith(harness.streams[0]);
+		const compositor = harness.compositors[0];
+		expect(compositor.setContent).toHaveBeenLastCalledWith(first);
+		const preview = harness.session.getSnapshot();
+		expect(preview.phase).toBe("preview");
+		expect(preview.overlayEnabled).toBe(true);
+		expect(preview.stream).toBe(harness.streams[0]);
+		expect(preview.outputStream).toBe(compositor.stream);
+		// 預覽時畫布要跟著手機轉向，開始錄影才鎖定
+		expect(compositor.setSizeLocked).not.toHaveBeenCalled();
+
+		await harness.session.start("我方 0 : 0 對方");
+
+		expect(harness.recorders[0].stream).toBe(compositor.stream);
+		expect(compositor.setSizeLocked).toHaveBeenCalledWith(true);
+
+		// 比分條內容不屬於快照：得分時不該通知訂閱者
+		const beforeUpdate = harness.session.getSnapshot();
+		harness.session.setOverlayContent(second);
+		expect(compositor.setContent).toHaveBeenLastCalledWith(second);
+		expect(harness.session.getSnapshot()).toBe(beforeUpdate);
+	});
+
+	it("以合成串流錄影時相機影像軌結束仍會中斷錄影", async () => {
+		const harness = createHarness({ storedOverlay: true });
+		const recorder = await openAndStart(harness);
+		expect(harness.createCompositor).toHaveBeenCalledTimes(1);
+		expect(recorder.stream).toBe(harness.compositors[0].stream);
+
+		harness.streams[0].video.emit("ended");
+
+		expect(recorder.stopCalls).toBe(1);
+		recorder.finishStop();
+		const snapshot = harness.session.getSnapshot();
+		expect(snapshot.phase).toBe("result");
+		expect(snapshot.result?.stopReason).toBe("interrupted");
+	});
+
+	it("停止錄影、關閉相機或切換畫質時釋放合成器", async () => {
+		// 停止錄影：錄影器吐完最後一段資料（stop 事件）之前不可釋放
+		const stopping = createHarness({ storedOverlay: true });
+		const recorder = await openAndStart(stopping);
+		expect(stopping.createCompositor).toHaveBeenCalledTimes(1);
+		const stopped = stopping.session.stop("manual");
+		expect(stopping.compositors[0].dispose).not.toHaveBeenCalled();
+		recorder.finishStop();
+		await stopped;
+		expect(stopping.compositors[0].dispose).toHaveBeenCalledTimes(1);
+		expect(stopping.session.getSnapshot().outputStream).toBeNull();
+
+		// 預覽中關閉相機
+		const closing = createHarness({ storedOverlay: true });
+		await closing.session.openPanel();
+		closing.session.closeCamera();
+		expect(closing.compositors[0].dispose).toHaveBeenCalledTimes(1);
+		expect(closing.session.getSnapshot().outputStream).toBeNull();
+
+		// 預覽中切換畫質
+		const switching = createHarness({ storedOverlay: true });
+		await switching.session.openPanel();
+		await switching.session.setQuality("1080p");
+		expect(switching.compositors[0].dispose).toHaveBeenCalledTimes(1);
+		expect(switching.createCompositor).toHaveBeenCalledTimes(2);
+		expect(switching.streams[1]).not.toBe(switching.streams[0]);
+		expect(switching.createCompositor).toHaveBeenLastCalledWith(switching.streams[1]);
+		expect(switching.compositors[1].dispose).not.toHaveBeenCalled();
+		expect(switching.session.getSnapshot().outputStream).toBe(switching.compositors[1].stream);
+		// 等待新相機的期間不可留著已釋放的輸出串流
+		const reopening = switching.session.setQuality("720p");
+		expect(switching.session.getSnapshot().outputStream).toBeNull();
+		await reopening;
+		expect(switching.session.getSnapshot().outputStream).toBe(switching.compositors[2].stream);
+
+		// 開始錄影失敗：錄影器建立不了，或建立了卻無法啟動
+		const expectReleasedOnStartFailure = async (harness: Harness): Promise<void> => {
+			await harness.session.openPanel();
+			await harness.session.start("我方 0 : 0 對方");
+			expect(harness.session.getSnapshot().phase).toBe("error");
+			expect(harness.session.getSnapshot().outputStream).toBeNull();
+			expect(harness.compositors[0].dispose).toHaveBeenCalledTimes(1);
+			expect(harness.streams[0].video.stop).toHaveBeenCalledTimes(1);
+		};
+		const recorderUnavailable = createHarness({ storedOverlay: true });
+		recorderUnavailable.deps.createRecorder = () => {
+			throw new Error("createRecorder failed");
+		};
+		await expectReleasedOnStartFailure(recorderUnavailable);
+
+		const recorderNotStarting = createHarness({ storedOverlay: true });
+		const createWorkingRecorder = recorderNotStarting.deps.createRecorder;
+		recorderNotStarting.deps.createRecorder = (stream, options) => {
+			const brokenRecorder = createWorkingRecorder(stream, options);
+			brokenRecorder.start = () => {
+				throw new Error("start failed");
+			};
+			return brokenRecorder;
+		};
+		await expectReleasedOnStartFailure(recorderNotStarting);
+		expect(recorderNotStarting.recorders).toHaveLength(1);
+
+		// 相機還沒開好就關閉：晚到的串流不可再建立合成器
+		const closedEarly = createHarness({ storedOverlay: true });
+		const opening = closedEarly.session.openPanel();
+		closedEarly.session.closeCamera();
+		await opening;
+		expect(closedEarly.createCompositor).not.toHaveBeenCalled();
+	});
+
+	it("預覽中切換影片顯示比分會寫入偏好且不重新開啟相機", async () => {
+		const harness = createHarness({ storedOverlay: false });
+		await harness.session.openPanel();
+
+		harness.session.setOverlayEnabled(true);
+
+		expect(harness.deps.writeOverlayEnabled).toHaveBeenCalledTimes(1);
+		expect(harness.deps.writeOverlayEnabled).toHaveBeenLastCalledWith(true);
+		expect(harness.createCompositor).toHaveBeenCalledTimes(1);
+		const compositor = harness.compositors[0];
+		expect(harness.session.getSnapshot().overlayEnabled).toBe(true);
+		expect(harness.session.getSnapshot().outputStream).toBe(compositor.stream);
+
+		harness.session.setOverlayEnabled(false);
+
+		expect(harness.deps.writeOverlayEnabled).toHaveBeenCalledTimes(2);
+		expect(harness.deps.writeOverlayEnabled).toHaveBeenLastCalledWith(false);
+		expect(compositor.dispose).toHaveBeenCalledTimes(1);
+		const snapshot = harness.session.getSnapshot();
+		expect(snapshot.overlayEnabled).toBe(false);
+		expect(snapshot.stream).toBe(harness.streams[0]);
+		expect(snapshot.outputStream).toBe(snapshot.stream);
+		expect(harness.getUserMedia).toHaveBeenCalledTimes(1);
+		expect(harness.streams[0].video.stop).not.toHaveBeenCalled();
+	});
+
+	it("不支援合成或建立合成器失敗時以相機串流錄影", async () => {
+		const expectCameraFallback = async (harness: Harness): Promise<void> => {
+			await harness.session.openPanel();
+			const preview = harness.session.getSnapshot();
+			expect(preview.phase).toBe("preview");
+			expect(preview.overlayAvailable).toBe(false);
+			expect(preview.stream).toBe(harness.streams[0]);
+			expect(preview.outputStream).toBe(preview.stream);
+
+			await harness.session.start("我方 0 : 0 對方");
+			expect(harness.session.getSnapshot().phase).toBe("recording");
+			expect(harness.recorders[0].stream).toBe(harness.streams[0]);
+			// 失敗可能只是暫時的，已存的偏好不可被改寫
+			expect(harness.session.getSnapshot().overlayEnabled).toBe(true);
+			expect(harness.deps.writeOverlayEnabled).not.toHaveBeenCalled();
+		};
+
+		const unsupported = createHarness({ storedOverlay: true, canComposite: false });
+		await expectCameraFallback(unsupported);
+		expect(unsupported.createCompositor).not.toHaveBeenCalled();
+
+		const failing = createHarness({ storedOverlay: true });
+		failing.createCompositor.mockImplementation(() => {
+			throw new Error("no 2d context");
+		});
+		await expectCameraFallback(failing);
+
+		// 合成器建好了才失敗：不可留著它在背景繼續重畫
+		const halfway = createHarness({ storedOverlay: true });
+		const broken = createFakeCompositor(halfway.callLog);
+		broken.setContent.mockImplementation(() => {
+			throw new Error("setContent failed");
+		});
+		halfway.createCompositor.mockImplementation(() => broken);
+		await expectCameraFallback(halfway);
+		expect(broken.dispose).toHaveBeenCalledTimes(1);
+		expect(broken.setSizeLocked).not.toHaveBeenCalled();
+	});
+
+	it("錄影中不接受影片顯示比分切換", async () => {
+		const harness = createHarness({ storedOverlay: false });
+		await openAndStart(harness);
+		expect(harness.session.getSnapshot().phase).toBe("recording");
+
+		harness.session.setOverlayEnabled(true);
+
+		expect(harness.session.getSnapshot().overlayEnabled).toBe(false);
+		expect(harness.deps.writeOverlayEnabled).not.toHaveBeenCalled();
+		expect(harness.createCompositor).not.toHaveBeenCalled();
 	});
 });

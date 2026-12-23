@@ -164,6 +164,13 @@
       "stay": "Stay on this page",
       "leave": "Leave anyway"
     },
+    "overlay": {
+      "toggle": "Score",
+      "toggleLabel": "Show score in video",
+      "unavailable": "This browser can't show the score in the video. The camera view will be recorded as is.",
+      "winner": "WIN",
+      "pair": "{first} / {second}"
+    },
     "gameOver": {
       "stillRecording": "Recording is still in progress",
       "stopAndSave": "Stop recording and save"

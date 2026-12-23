@@ -164,6 +164,13 @@
       "stay": "留在此頁",
       "leave": "仍要離開"
     },
+    "overlay": {
+      "toggle": "比分",
+      "toggleLabel": "影片顯示比分",
+      "unavailable": "此瀏覽器無法在影片顯示比分，將錄製原始畫面",
+      "winner": "勝",
+      "pair": "{first}／{second}"
+    },
     "gameOver": {
       "stillRecording": "錄影仍在進行中",
       "stopAndSave": "停止錄影並存檔"

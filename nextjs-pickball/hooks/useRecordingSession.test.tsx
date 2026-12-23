@@ -1,10 +1,10 @@
 import { act, configure, renderHook } from "@testing-library/react";
 import { createInitialState } from "@pickball/core/scoreboard/reducer";
 import type { ScoreboardState } from "@pickball/core/scoreboard/types";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import { describeScoreCaption } from "@/tests/zh-text/captions";
 import { createRecordingSession } from "@/lib/scoreboard/recording/session-store";
-import type { RecordingSessionDeps } from "@/lib/scoreboard/recording/session-store";
+import type { CompositorLike, RecordingSessionDeps } from "@/lib/scoreboard/recording/session-store";
 import { useRecordingSession } from "./useRecordingSession";
 
 // ---- 假媒體軌道、串流與錄影器（happy-dom 沒有 MediaRecorder 與相機） ----
@@ -65,15 +65,23 @@ class FakeRecorder extends FakeTarget {
 	}
 }
 
+interface FakeCompositor extends CompositorLike {
+	setContent: Mock<CompositorLike["setContent"]>;
+	setSizeLocked: Mock<CompositorLike["setSizeLocked"]>;
+	dispose: Mock<CompositorLike["dispose"]>;
+}
+
 interface Harness {
 	session: ReturnType<typeof createRecordingSession>;
 	streams: FakeStream[];
 	recorders: FakeRecorder[];
+	compositors: FakeCompositor[];
 }
 
-function createHarness(): Harness {
+function createHarness(overlayEnabled = false): Harness {
 	const streams: FakeStream[] = [];
 	const recorders: FakeRecorder[] = [];
+	const compositors: FakeCompositor[] = [];
 	const deps: RecordingSessionDeps = {
 		getSupport: () => "supported",
 		readQuality: () => "720p",
@@ -95,9 +103,24 @@ function createHarness(): Harness {
 		clearTimeout: (handle) => clearTimeout(handle as ReturnType<typeof setTimeout>),
 		addBeforeUnloadListener: () => {},
 		removeBeforeUnloadListener: () => {},
+		readOverlayEnabled: () => overlayEnabled,
+		writeOverlayEnabled: vi.fn(),
+		canComposite: () => true,
+		createCompositor: () => {
+			const compositor: FakeCompositor = {
+				stream: new FakeStream() as unknown as MediaStream,
+				setContent: vi.fn(),
+				setSizeLocked: vi.fn(),
+				dispose: vi.fn(),
+			};
+			compositors.push(compositor);
+			return compositor;
+		},
 	};
-	return { session: createRecordingSession(deps), streams, recorders };
+	return { session: createRecordingSession(deps), streams, recorders, compositors };
 }
+
+const PLAYER_COLORS = { colorFrom: "#10b981", colorTo: "#047857", foreground: "#ffffff" };
 
 function playingState(us: number, them: number): ScoreboardState {
 	return { ...createInitialState(), status: "playing", scores: { us, them } };
@@ -327,5 +350,60 @@ describe("useRecordingSession", () => {
 		});
 		await flush();
 		expect(lateSentinel.release).toHaveBeenCalledTimes(1);
+	});
+
+	it("影片顯示比分開啟時計分狀態改變會更新比分條", async () => {
+		const { session, compositors } = createHarness(true);
+		await session.openPanel();
+		const { rerender } = renderHook(
+			({ state }: { state: ScoreboardState }) => useRecordingSession(state, session),
+			{ initialProps: { state: playingState(0, 0) } },
+		);
+
+		expect(compositors).toHaveLength(1);
+		const setContent = compositors[0].setContent;
+		const firstContent = setContent.mock.calls.at(-1)?.[0];
+		expect(firstContent?.us.score).toBe(0);
+		expect(firstContent?.us.label).toBe("我方");
+		expect(firstContent?.them.label).toBe("對方");
+
+		rerender({ state: playingState(1, 0) });
+		expect(setContent.mock.calls.at(-1)?.[0]?.us.score).toBe(1);
+
+		// 雙打且有球員姓名：查無此人的佔位值要換成計分板既有的文字
+		const withPlayers: ScoreboardState = {
+			...playingState(2, 0),
+			mode: "doubles",
+			teamPlayers: {
+				us: [
+					{ name: "小明", ...PLAYER_COLORS },
+					{ name: "已離開名單", ...PLAYER_COLORS },
+				],
+				them: [
+					{ name: "小華", ...PLAYER_COLORS },
+					{ name: "小美", ...PLAYER_COLORS },
+				],
+			},
+		};
+		rerender({ state: withPlayers });
+		const named = setContent.mock.calls.at(-1)?.[0];
+		expect(named?.us.label).toBe("小明／已離開名單");
+		expect(named?.them.label).toBe("小華／小美");
+	});
+
+	it("影片顯示比分關閉時不產生比分條內容", async () => {
+		const { session, compositors } = createHarness(false);
+		await session.openPanel();
+		const setOverlayContent = vi.spyOn(session, "setOverlayContent");
+		const { rerender } = renderHook(
+			({ state }: { state: ScoreboardState }) => useRecordingSession(state, session),
+			{ initialProps: { state: playingState(0, 0) } },
+		);
+
+		rerender({ state: playingState(1, 0) });
+		rerender({ state: playingState(2, 1) });
+
+		expect(setOverlayContent).not.toHaveBeenCalled();
+		expect(compositors).toHaveLength(0);
 	});
 });

@@ -91,7 +91,7 @@ m. 派出 subagent 之後 leader 不可結束回合；脈絡將盡就在派下�
   - [ ] A：三個模組不匯入 next-intl、不碰瀏覽器全域；版面常數為具名常數
   - [ ] B：合成器只在 `releaseStream` 釋放；`stream` 為 `null` 的每個 `commit` 都帶 `outputStream: null`；`overlay-compositor.ts` 內沒有版面、尺寸或節流的自行判斷
   - [ ] C：兩個翻譯檔的 `recording.overlay` key 集合與 ICU 參數一致；開關與畫質在同一個容器；預覽 effect 的依賴陣列已改為 `outputStream`
-  - [ ] D：只跑 `--list`，總數為 1.1 的值 ＋4；新 test 沒有固定等待與寫死的文案
+  - [ ] D：只跑 `--list`，總數為 1.1 的值 ＋5；新 test 沒有固定等待與寫死的文案
 
 ### Spec Reviewer（Stage 1）
 
@@ -126,7 +126,7 @@ m. 派出 subagent 之後 leader 不可結束回合；脈絡將盡就在派下�
 - **review checklist**：
   - [ ] `git -C /Users/m2_24gb/Desktop/project/nextjs-pickball diff main...HEAD --stat` ⊆ proposal Impact＋design「既有測試檔變動清單」＋本 change 的 openspec 目錄；`hono-pickball`、`packages`、主 spec、schemas、`docs/`、lockfile、`playwright.config.ts`、`nextjs-pickball/i18n` 無改動
   - [ ] 版面與內容的判斷只在 `score-overlay.ts`、尺寸與節流只在 `overlay-frame.ts`；合成器、store、hook、元件之間沒有重複的判斷
-  - [ ] 單元測試檔數／測試數與 environment.md「完成後預期值」相同；`--list` ＋4
+  - [ ] 單元測試檔數／測試數與 environment.md「完成後預期值」相同；`--list` ＋5
   - [ ] delta spec 與實作一致；`nextjs-pickball/CLAUDE.md` 的三處更新與實作一致；tasks 對真紅燈與 regression guard 的標註與紀錄一致
 - **SHALL NOT**：重審單一 task 細節。
 

@@ -1,10 +1,10 @@
 import { act, renderHook } from "@testing-library/react";
 import { createInitialState } from "@pickball/core/scoreboard/reducer";
 import type { ScoreboardState } from "@pickball/core/scoreboard/types";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import en from "@/messages/en.json";
 import { createRecordingSession } from "@/lib/scoreboard/recording/session-store";
-import type { RecordingSessionDeps } from "@/lib/scoreboard/recording/session-store";
+import type { CompositorLike, RecordingSessionDeps } from "@/lib/scoreboard/recording/session-store";
 import { CJK_PATTERN } from "@/tests/cjk";
 import { setTestLocale } from "@/tests/i18n-mock";
 import { useRecordingSession } from "./useRecordingSession";
@@ -64,8 +64,15 @@ class FakeRecorder extends FakeTarget {
 	}
 }
 
-function createHarness() {
+interface FakeCompositor extends CompositorLike {
+	setContent: Mock<CompositorLike["setContent"]>;
+	setSizeLocked: Mock<CompositorLike["setSizeLocked"]>;
+	dispose: Mock<CompositorLike["dispose"]>;
+}
+
+function createHarness(overlayEnabled = false) {
 	const recorders: FakeRecorder[] = [];
+	const compositors: FakeCompositor[] = [];
 	const deps: RecordingSessionDeps = {
 		getSupport: () => "supported",
 		readQuality: () => "720p",
@@ -83,8 +90,21 @@ function createHarness() {
 		clearTimeout: (handle) => clearTimeout(handle as ReturnType<typeof setTimeout>),
 		addBeforeUnloadListener: () => {},
 		removeBeforeUnloadListener: () => {},
+		readOverlayEnabled: () => overlayEnabled,
+		writeOverlayEnabled: vi.fn(),
+		canComposite: () => true,
+		createCompositor: () => {
+			const compositor: FakeCompositor = {
+				stream: new FakeStream() as unknown as MediaStream,
+				setContent: vi.fn(),
+				setSizeLocked: vi.fn(),
+				dispose: vi.fn(),
+			};
+			compositors.push(compositor);
+			return compositor;
+		},
 	};
-	return { session: createRecordingSession(deps), recorders };
+	return { session: createRecordingSession(deps), recorders, compositors };
 }
 
 function singlesState(us: number, them: number): ScoreboardState {
@@ -164,5 +184,68 @@ describe("useRecordingSession 英文字幕", () => {
 		const srt = session.getSnapshot().result?.srt ?? "";
 		expect(srt).not.toMatch(CJK_PATTERN);
 		expect(srt).toContain("2\n00:00:02,000 --> 00:00:03,000\nUs 4 : 2 Them\nOur serve · Right court");
+	});
+});
+
+describe("useRecordingSession 英文比分條", () => {
+	it("英文語系的比分條以 Us 與 Them 為隊名", async () => {
+		setTestLocale("en");
+		const { session, compositors } = createHarness(true);
+		await session.openPanel();
+		const finished: ScoreboardState = {
+			...singlesState(11, 5),
+			status: "finished",
+			winner: "us",
+		};
+		renderHook(() => useRecordingSession(finished, session));
+
+		const content = compositors[0].setContent.mock.calls.at(-1)?.[0];
+		expect(content?.us.label).toBe("Us");
+		expect(content?.them.label).toBe("Them");
+		expect(content?.winnerText).toBe("WIN");
+		expect(content?.us.marker).toBe("winner");
+	});
+
+	it("錄影途中切換語系時比分條維持開始錄影時的語系", async () => {
+		setTestLocale("en");
+		const { session, compositors } = createHarness(true);
+		await session.openPanel();
+		const { result, rerender } = renderHook(
+			({ state }: { state: ScoreboardState }) => useRecordingSession(state, session),
+			{ initialProps: { state: singlesState(3, 2) } },
+		);
+
+		// 預覽中換語系並換比分：內容跟著最新語系
+		setTestLocale("zh-TW");
+		rerender({ state: singlesState(3, 3) });
+		expect(compositors[0].setContent.mock.calls.at(-1)?.[0]?.us.label).toBe("我方");
+
+		// 換回英文換比分後，再換成中文但沿用同一個 state 物件：內容 effect 不會重跑，
+		// 合成器裡仍是英文，必須靠開始錄影前的補送才會是中文
+		setTestLocale("en");
+		const sameState = singlesState(4, 3);
+		rerender({ state: sameState });
+		expect(compositors[0].setContent.mock.calls.at(-1)?.[0]?.us.label).toBe("Us");
+		setTestLocale("zh-TW");
+		rerender({ state: sameState });
+
+		await act(async () => {
+			await result.current.start();
+		});
+		const { setContent, setSizeLocked } = compositors[0];
+		const lockedAt = setSizeLocked.mock.invocationCallOrder[0];
+		const beforeLock = setContent.mock.calls.filter(
+			(_call, index) => setContent.mock.invocationCallOrder[index] < lockedAt,
+		);
+		expect(beforeLock.at(-1)?.[0]?.us.label).toBe("我方");
+		expect(beforeLock.at(-1)?.[0]?.them.label).toBe("對方");
+
+		setTestLocale("en");
+		rerender({ state: singlesState(4, 2) });
+
+		const content = compositors[0].setContent.mock.calls.at(-1)?.[0];
+		expect(content?.us.score).toBe(4);
+		expect(content?.us.label).toBe("我方");
+		expect(content?.them.label).toBe("對方");
 	});
 });
