@@ -29,8 +29,8 @@ Depends on: §1
 Depends on: §2
 
 - [x] 3.1 RED（真紅燈）：`components/scoreboard/ServeIndicator.en.test.tsx` 依授權清單把 `servingTeamScore` 改為 `side`；`components/scoreboard/TeamPanel.test.tsx` 新增 2 個 it「換發後的第一發球員顯示右場」「第二發球員接手後顯示另一側」。**預期 `ServeIndicator.en.test.tsx` 2 failed（右場顯示成左場）、`TeamPanel.test.tsx` 2 failed、4 passed（左右相反）**（結果：ServeIndicator.en.test.tsx 2 failed（應為右場、顯示左場）；TeamPanel.test.tsx 2 failed、4 passed（3 分顯示左場、0 分第二發球員顯示右場））
-- [ ] 3.2 GREEN：依 design D3 修改 `components/scoreboard/ServeIndicator.tsx`、`components/scoreboard/TeamPanel.tsx`。驗收：兩檔全綠；`components/scoreboard` 目錄其餘測試不改即綠；共同驗收
-- [ ] 3.3 REFACTOR：確認呼叫端沒有殘留左右場計算；沒有壞味道就註記 skipped
+- [x] 3.2 GREEN：依 design D3 修改 `components/scoreboard/ServeIndicator.tsx`、`components/scoreboard/TeamPanel.tsx`。驗收：兩檔全綠；`components/scoreboard` 目錄其餘測試不改即綠；共同驗收（結果：兩檔 8 passed；`components/scoreboard` 19 檔 67 passed，其餘測試未改；tsc 0；ESLint 0）
+- [x] 3.3 REFACTOR：確認呼叫端沒有殘留左右場計算；沒有壞味道就註記 skipped（結果：skipped，呼叫端沒有殘留 `getServeSide` 或 `servingTeamScore`）
 
 ## 4. 錄影字幕（A 組）
 Depends on: §2
