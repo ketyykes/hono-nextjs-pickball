@@ -32,30 +32,30 @@ Depends on: §2
 ## 4. 首頁結語（B 組）
 Depends on: §3
 
-- [ ] 4.1 RED（真紅燈）：新增 `components/guide/Conclusion.next-step.test.tsx`，2 個 it：「結語在三張卡之後依序提供測驗、計分板與對戰分配的入口」「英文語系的結語入口為英文」。**預期 2 failed**，原因為沒有任何連結
-- [ ] 4.2 GREEN：依 design D3 修改 `components/guide/Conclusion.tsx`；兩個翻譯檔加 `guide.conclusion.quizLink`、`scoreboardLink`、`matchmakerLink`。執行 `app/[locale]/page.zh-text.test.tsx`，預期 1 failed；核對 diff 只有 design 授權的文字後，以 `test --run "app/[locale]/page.zh-text.test.tsx" -u` 更新，與實作同一個 commit。驗收：4.1 為 2 passed；`Conclusion.test.tsx`、`page.en.test.tsx`、`components/guide` 目錄全綠；快照 diff 不含 `ariaLabels`、`emphasis`；共同驗收
-- [ ] 4.3 REFACTOR：確認檔案沒有 `"use client"`、更新元件上方「對應原型」的註解，註明入口為本站新增
+- [x] 4.1 RED（真紅燈）：新增 `components/guide/Conclusion.next-step.test.tsx`，2 個 it：「結語在三張卡之後依序提供測驗、計分板與對戰分配的入口」「英文語系的結語入口為英文」。**預期 2 failed**，原因為沒有任何連結（結果：2 failed，皆因沒有任何連結）
+- [x] 4.2 GREEN：依 design D3 修改 `components/guide/Conclusion.tsx`；兩個翻譯檔加 `guide.conclusion.quizLink`、`scoreboardLink`、`matchmakerLink`。執行 `app/[locale]/page.zh-text.test.tsx`，預期 1 failed；核對 diff 只有 design 授權的文字後，以 `test --run "app/[locale]/page.zh-text.test.tsx" -u` 更新，與實作同一個 commit。驗收：4.1 為 2 passed；`Conclusion.test.tsx`、`page.en.test.tsx`、`components/guide` 目錄全綠；快照 diff 不含 `ariaLabels`、`emphasis`；共同驗收（結果：2 passed；`page.zh-text` 先 1 failed，`-u` 後快照 diff 只在 `text` 與 `blocks` 多出三個入口文字；`components/guide`、`app/[locale]/page*`、`messages`、`i18n` 共 47 檔 117 passed；tsc exit 0；ESLint 0 errors）
+- [x] 4.3 REFACTOR：確認檔案沒有 `"use client"`、更新元件上方「對應原型」的註解，註明入口為本站新增（結果：skipped，檔案沒有 `"use client"`，元件上方註解已在 GREEN 註明入口為本站新增，沒有壞味道）
 
 ## 5. 測驗結果頁（B 組）
 Depends on: §4
 
-- [ ] 5.1 RED（真紅燈）：新增 `components/quiz/ResultScreen.next-step.test.tsx`，2 個 it：「結果頁在回到指南之前提供開計分板入口」「英文語系的開計分板入口為英文」。**預期 2 failed**，原因為只有「回到指南」一個連結
-- [ ] 5.2 GREEN：依 design D4 修改 `components/quiz/ResultScreen.tsx`；兩個翻譯檔加 `quiz.result.openScoreboard`。驗收：5.1 為 2 passed；`components/quiz` 目錄全綠，既有測試不改；共同驗收
-- [ ] 5.3 REFACTOR：沒有壞味道就註記 skipped
+- [x] 5.1 RED（真紅燈）：新增 `components/quiz/ResultScreen.next-step.test.tsx`，2 個 it：「結果頁在回到指南之前提供開計分板入口」「英文語系的開計分板入口為英文」。**預期 2 failed**，原因為只有「回到指南」一個連結（結果：2 failed，皆因只有「回到指南」一個連結）
+- [x] 5.2 GREEN：依 design D4 修改 `components/quiz/ResultScreen.tsx`；兩個翻譯檔加 `quiz.result.openScoreboard`。驗收：5.1 為 2 passed；`components/quiz` 目錄全綠，既有測試不改；共同驗收（結果：2 passed；`components/quiz`、`messages`、`i18n` 共 42 檔 106 passed，既有測試未改；tsc exit 0；ESLint 0 errors）
+- [x] 5.3 REFACTOR：沒有壞味道就註記 skipped（結果：skipped，沒有壞味道）
 
 ## 6. 互動體驗結尾（B 組）
 Depends on: §5
 
-- [ ] 6.1 RED（2 個真紅燈＋1 個 regression guard）：新增 `components/tour/stages/ClosingStage.test.tsx`，3 個 it。真紅燈：「結尾在返回按鈕之後提供測驗入口」「英文語系的測驗入口為英文」；regression guard：「返回按鈕仍以返回過場回到首頁」。**預期 2 failed／1 passed**，失敗原因為沒有連結
-- [ ] 6.2 GREEN：依 design D4 修改 `components/tour/stages/ClosingStage.tsx`；兩個翻譯檔加 `tour.quizLink`。執行 `app/[locale]/tour/page.zh-text.test.tsx`，預期 1 failed；核對 diff 只有 design 授權的文字後以 `-u` 更新，與實作同一個 commit。驗收：6.1 為 3 passed；`app/[locale]/tour`、`components/tour` 目錄全綠；`git diff` 顯示既有 `Button` 只有縮排改變；共同驗收
-- [ ] 6.3 REFACTOR：更新檔內「收束 CTA」註解，補上測驗入口與兩者同列的原因
+- [x] 6.1 RED（2 個真紅燈＋1 個 regression guard）：新增 `components/tour/stages/ClosingStage.test.tsx`，3 個 it。真紅燈：「結尾在返回按鈕之後提供測驗入口」「英文語系的測驗入口為英文」；regression guard：「返回按鈕仍以返回過場回到首頁」。**預期 2 failed／1 passed**，失敗原因為沒有連結（結果：2 failed／1 passed；兩個失敗皆為找不到 `link`）
+- [x] 6.2 GREEN：依 design D4 修改 `components/tour/stages/ClosingStage.tsx`；兩個翻譯檔加 `tour.quizLink`。執行 `app/[locale]/tour/page.zh-text.test.tsx`，預期 1 failed；核對 diff 只有 design 授權的文字後以 `-u` 更新，與實作同一個 commit。驗收：6.1 為 3 passed；`app/[locale]/tour`、`components/tour` 目錄全綠；`git diff` 顯示既有 `Button` 只有縮排改變；共同驗收（結果：3 passed；`tour/page.zh-text` 先 1 failed，`-u` 後快照 diff 只在 `text` 與最後一個 `blocks` 多出入口文字；`components/tour`、`app/[locale]/tour`、`messages`、`i18n` 共 37 檔 124 passed；既有 `Button` 只有縮排改變；tsc exit 0；ESLint 0 errors）
+- [x] 6.3 REFACTOR：更新檔內「收束 CTA」註解，補上測驗入口與兩者同列的原因（結果：skipped（不另開 commit），「收束 CTA」註解已在 GREEN 補上測驗入口與並列原因）
 
 ## 7. 即時看板（B 組）
 Depends on: §6
 
-- [ ] 7.1 RED（真紅燈）：新增 `components/live-board/LiveBoardView.next-step.test.tsx`，2 個 it：「看板有內容與連結失效時底部提供開場入口，載入中不顯示」「英文語系的開場入口為英文」。**預期 2 failed**，原因為沒有連結
-- [ ] 7.2 GREEN：依 design D5 修改 `components/live-board/LiveBoardView.tsx`；兩個翻譯檔加 `liveBoard.hostOwn`。驗收：7.1 為 2 passed；`components/live-board` 目錄全綠，既有測試不改；共同驗收
-- [ ] 7.3 REFACTOR：檢查兩個分支是否共用同一個 `HostOwnLink`，沒有壞味道就註記 skipped
+- [x] 7.1 RED（真紅燈）：新增 `components/live-board/LiveBoardView.next-step.test.tsx`，2 個 it：「看板有內容與連結失效時底部提供開場入口，載入中不顯示」「英文語系的開場入口為英文」。**預期 2 failed**，原因為沒有連結（結果：2 failed，皆為找不到 `link`）
+- [x] 7.2 GREEN：依 design D5 修改 `components/live-board/LiveBoardView.tsx`；兩個翻譯檔加 `liveBoard.hostOwn`。驗收：7.1 為 2 passed；`components/live-board` 目錄全綠，既有測試不改；共同驗收（結果：2 passed；`components/live-board`、`messages`、`i18n` 共 35 檔 87 passed，既有測試未改；tsc exit 0；ESLint 0 errors）
+- [x] 7.3 REFACTOR：檢查兩個分支是否共用同一個 `HostOwnLink`，沒有壞味道就註記 skipped（結果：skipped，兩個分支共用同一個 `HostOwnLink`，沒有壞味道）
 
 ## 8. E2E 與文件（C 組，只撰寫不執行）
 Depends on: §7
