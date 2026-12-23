@@ -214,6 +214,14 @@ const ROUTES: RouteCase[] = [
 		},
 	},
 	{
+		route: "/en/quiz/daily",
+		waitReady: async (page) => {
+			await expect(page.getByText("Question 1 of 5", { exact: true })).toBeVisible({
+				timeout: SESSION_TIMEOUT,
+			});
+		},
+	},
+	{
 		route: "/en/scoreboard",
 		waitReady: async (page) => {
 			await expect(page.getByRole("button", { name: /^Rally to Us/ }).first()).toBeVisible();
