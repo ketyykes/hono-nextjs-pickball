@@ -296,7 +296,7 @@
 
 #### Scenario: 375px 以上的版面不變
 
-- **WHEN** 檢查調整窄螢幕或矮視窗版面的 change 對 `nextjs-pickball/components/tour/` 的 diff，內容重做的兩跳規則 stage 除外
+- **WHEN** 檢查調整窄螢幕或矮視窗版面的 change 對 `nextjs-pickball/components/tour/` 的 diff，內容重做的兩跳規則 stage 與放大圖中文字的 change 除外
 - **THEN** 只有新增的 class token，且每個新增 token 都以 `max-[375px]:`、`compact:` 或 `short:` 開頭，例外只有讓標題避開左側進度條、讓廚房段落說明文字離開螢幕邊緣的 `min-[375px]:max-md:px-10`，與球場大小段落為「跳過」留空間的 `max-md:pb-14`；既有 token 除 `max-[375px]:` 改名為 `compact:` 外沒有刪除或改寫；既有 test「375px 寬時英文互動體驗的 stage 內容與圖中文字不超出範圍」照常通過
 - **驗收**：tasks.md 指令驗收紀錄（token 比對）與合併前 gate
 
@@ -552,3 +552,20 @@
 - **WHEN** 依動畫進度 0.5～1 計算警戒紅色帶疊在深色底上的實際顏色
 - **THEN** 「廚房」與「還沒落地！」的文字色對它的對比皆 ≥ 4.5:1
 - **驗收**：`nextjs-pickball/components/tour/text-contrast.test.ts`，it 名稱「廚房色帶上的文字對警戒紅至少 4.5:1」
+
+### Requirement: 互動體驗的圖中文字在手機上可讀
+
+`/tour` 與 `/en/tour` 的 SVG 圖中文字，在直放 320×568 以上與橫放 640×290 以上的視窗，實際顯示大小 SHALL 至少 10px，包含切到犯規對照時才出現的文字。文字 MUST 完整落在圖內，彼此 MUST NOT 重疊。
+
+#### Scenario: 圖中文字的最小字級
+
+- **WHEN** 分別以中文與英文渲染互動體驗頁，切到犯規對照，依每張圖的 `viewBox` 與小螢幕、橫放（視窗高 290px）兩組版面的寬高換算字級，倍率取寬、高兩者較小的
+- **THEN** 每個 `<text>` 都至少 10px
+- **驗收**：`nextjs-pickball/components/tour/diagram-text-size.test.tsx`，it 名稱「中文的圖中文字在最窄版面至少 10px」與「英文的圖中文字在最窄版面至少 10px」
+
+#### Scenario: 瀏覽器中的字級與範圍
+
+- **GIVEN** 視窗依序為 320×568、375×553、430×660、375×661，以及橫放的 667×375、844×390、640×360、802×293、640×290，瀏覽器 `reducedMotion: "reduce"`
+- **WHEN** 開啟 `/tour` 與 `/en/tour`，逐一把六個 stage 捲進視窗
+- **THEN** 每個 `<text>` 的實際字級至少 10px、外框在所屬的圖內，同一張圖的文字外框互不重疊
+- **驗收**：`nextjs-pickball/tests/e2e/specs/tour.spec.ts` 與 `nextjs-pickball/tests/e2e/i18n/tour.spec.ts` 既有的窄螢幕、較矮直放與橫放 test（共用 `tests/e2e/helpers/tour-narrow-layout.ts`；E2E 驗收，合併前 gate）
