@@ -1,4 +1,5 @@
 import { useTranslations } from "next-intl";
+import { ServeRotationDemo } from "./ServeRotationDemo";
 import { strong } from "./shared/rich-text";
 import { Section } from "./shared/Section";
 import { TipCard } from "./shared/TipCard";
@@ -14,6 +15,7 @@ export function ServeSection() {
 			<TipCard label={t("serve.tipLabel")}>{t.rich("serve.tip", { strong })}</TipCard>
 
 			<p>{t.rich("serve.p3", { strong })}</p>
+			<ServeRotationDemo />
 			<p>{t.rich("serve.p4", { strong })}</p>
 		</Section>
 	);

@@ -250,7 +250,25 @@
     "statPointsLabel": "points to win a game",
     "tourCtaPrompt": "Want the quick, animated version?",
     "tourCta": "Start the Tour →",
-    "tocLabel": "Contents"
+    "tocLabel": "Contents",
+    "rotation": {
+      "title": "Try it: how the doubles serve rotates",
+      "intro": "Choose who wins each rally and see who serves next. The three numbers are the serving team's score, receiving team's score, and server number. Left and right are as you face the net.",
+      "scoreCaption": "Call this score next",
+      "finalCaption": "Final score",
+      "start": "A1, on the right, serves first. Only A1 serves in Team A's opening turn, counting as the second server, so the last number is 2.",
+      "point": "Team {team} won the rally on its own serve and scores 1 point. {team}1 and {team}2 swap sides, and {server} keeps serving.",
+      "secondServer": "Team {team} lost the rally, and no one scores. {server} is now the second server, serving from the {side, select, right {right} other {left}}. No one moves.",
+      "sideOut": "Team {from} lost the rally: side out, and no one scores. {server}, on Team {to}'s right, is the first server.",
+      "finished": "Team {team} wins the game, with at least 11 points and a lead of 2 or more.",
+      "serving": "Server",
+      "receiving": "Receiver",
+      "courtLabel": "Court positions: Team A has {aRight} on the right and {aLeft} on the left; Team B has {bRight} on the right and {bLeft} on the left.",
+      "serveLabel": "{server} serves to {receiver}.",
+      "teamWins": "Team {team} won the rally",
+      "undo": "Undo",
+      "reset": "Start over"
+    }
   },
   "guide": {
     "part01Title": "The Rules, Explained",

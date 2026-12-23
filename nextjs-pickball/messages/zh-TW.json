@@ -250,7 +250,25 @@
     "statPointsLabel": "分即可拿下一局",
     "tourCtaPrompt": "想用「動」的方式快速看完？",
     "tourCta": "進入完整體驗 →",
-    "tocLabel": "目錄"
+    "tocLabel": "目錄",
+    "rotation": {
+      "title": "按按看：雙打發球怎麼輪",
+      "intro": "選這一球誰贏，看四個人怎麼站、下一球誰發。報分的三個數字依序是：發球隊分數、接球隊分數、第幾位發球員。左右以面向球網為準。",
+      "scoreCaption": "下一球這樣報分",
+      "finalCaption": "終場比分",
+      "start": "開局由站右側的 A1 發球。A 隊這一輪只有 A1 能發，直接算第二發球員，所以最後報 2。",
+      "point": "{team} 隊發球又贏球，得 1 分。{team}1 和 {team}2 互換左右，{server} 繼續發。",
+      "secondServer": "{team} 隊輸球，兩隊都不加分。換第二發球員 {server} 從{side, select, right {右側} other {左側}}發，大家站的位置不變。",
+      "sideOut": "{from} 隊輸球，換邊發球，兩隊都不加分。{to} 隊由站右側的 {server} 先發，是第一發球員。",
+      "finished": "{team} 隊贏得這一局：達到 11 分，而且至少領先 2 分。",
+      "serving": "發球",
+      "receiving": "接球",
+      "courtLabel": "球場站位：A 隊右側 {aRight}、左側 {aLeft}；B 隊右側 {bRight}、左側 {bLeft}。",
+      "serveLabel": "{server} 發球給 {receiver}。",
+      "teamWins": "{team} 隊贏這球",
+      "undo": "上一步",
+      "reset": "重來"
+    }
   },
   "guide": {
     "part01Title": "比賽規則完整說明",
