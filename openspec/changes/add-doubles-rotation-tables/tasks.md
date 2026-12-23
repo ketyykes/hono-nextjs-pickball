@@ -1,0 +1,49 @@
+# Tasks: add-doubles-rotation-tables
+
+> **標註**：真紅燈＝寫入當下執行必定失敗；「整檔載入失敗」＝模組不存在，0 個 it 執行；regression guard＝加入即綠，照實記錄。
+> **commit**：RED `test:`、GREEN `feat:`、REFACTOR `refactor:`（沒有壞味道註記 skipped）、文件 `docs:`；繁體中文、不加 footer；只 `git add` 自己改的檔案。
+> **GREEN 共同驗收**：該組測試全綠、`pnpm -r exec tsc --noEmit` exit 0、改動的前端檔 ESLint 0 errors。
+> 實作期間不執行 E2E，只允許 `--list`。既有測試只能依 design「授權修改的既有測試」修改。以下路徑除另註明外皆在 `nextjs-pickball/` 下。
+
+## 1. 起點確認（coordinator）
+
+- [x] 1.1 驗收（指令）：分支為 `change/add-doubles-rotation-tables`、工作樹乾淨；起點 SHA、測試數與 `--list` 記錄到 environment.md（結果：工作樹乾淨；數字見 environment.md）
+- [x] 1.2 比對前提，不符時先改文件：i18n 的 MODIFIED 與前一個版本只差雙打輪轉表；`app/sitemap.test.ts` 為 38 個網址；`PrintButton`、`pageMetadata`、`EmptyStage` 與 design 相符（結果：四項皆相符）
+
+## 2. 資料與統計
+Depends on: §1
+
+- [ ] 2.1 RED（真紅燈）：新增 `data/rotation/tables.test.ts`（4 個 it）與 `lib/rotation/summary.test.ts`（1 個 it）。**預期兩檔整檔載入失敗**
+- [ ] 2.2 GREEN：新增 `data/rotation/tables.ts` 與 `lib/rotation/summary.ts`。驗收：5 passed；共同驗收
+
+## 3. 頁面、列印與入口
+Depends on: §2
+
+- [ ] 3.1 RED（真紅燈）：新增 `app/[locale]/rotation/page.test.tsx`（4 個 it）、`app/globals.rotation-print.test.ts`（1 個 it）、`components/matchmaker/EmptyStage.rotation.test.tsx`（1 個 it）；`canonical.test.ts`、`sitemap.test.ts` 依授權範圍加入新路由。**預期 `page.test.tsx`、`canonical.test.ts` 整檔載入失敗；其餘三檔各 1 failed**
+- [ ] 3.2 GREEN：依 design D3～D5 與文案表實作；`layout.metadata.test.ts` 加一筆（regression guard）。驗收：3.1 全綠；`app`、`i18n`、`messages`、`components/matchmaker` 目錄全綠；共同驗收
+- [ ] 3.3 REFACTOR：檢查新檔；沒有壞味道就註記 skipped
+
+## 4. E2E 與文件
+Depends on: §3
+
+- [ ] 4.1 E2E 驗收（合併前 gate）：新增 `tests/e2e/i18n/rotation.spec.ts`（2 個 test）；`no-cjk.spec.ts` 加 `/en/rotation`。驗收：`--list` 比 1.1 多 3 個 test、1 個檔
+- [ ] 4.2 文件：依 design D5 修改 `CLAUDE.md`
+
+## 5. 審查（coordinator）
+Depends on: §4
+
+- [ ] 5.1 文案與資料：20 個 key 以腳本與 design 逐字比對；另以獨立的 Python 腳本統計 15 張表，數字與 design D1 相同
+- [ ] 5.2 Final Code Review：critical、warning、suggestion 全部處理，或在 design 記錄不處理的理由
+
+## 6. 驗收、合併與封存（coordinator）
+Depends on: §5
+
+- [ ] 6.1 tsc、lint、單元、build（指令）：`~/pickball-e2e-resume/accept.sh add-doubles-rotation-tables offline`。tsc 皆 0；lint 不多於起點；前端單元測試比起點多 5 個檔、11 個 it；`/[locale]/rotation` 為靜態頁、預產 2 頁
+- [ ] 6.2 validate（指令）：`DO_NOT_TRACK=1 openspec validate add-doubles-rotation-tables --strict` 0 ERROR、0 WARNING
+- [ ] 6.3 範圍（指令）：與起點的 diff 恰為 proposal Impact 的檔案與本 change 文件；delta 新增的測試名稱以 `git grep -cF` 各在對應檔案恰一次
+- [ ] 6.4 verify：critical、warning、suggestion 全部處理或記錄理由；有修改程式碼時重跑 6.1
+- [ ] 6.5 E2E gate：`~/pickball-e2e-resume/gate-copy.sh change/add-doubles-rotation-tables add-doubles-rotation-tables`；失敗先判斷是否為產品錯誤，疑似負載者單獨重跑並記錄
+- [ ] 6.6 preview：中英頁皆 200，`/sitemap.xml` 有 40 個 `<loc>`；目視 375 寬、桌機與 8 人、13 人的 PDF；記錄 HTML 壓縮後大小
+- [ ] 6.7 合併進 `pre-develop`：`~/pickball-e2e-resume/land.sh add-doubles-rotation-tables "新增雙打輪轉表"`；不 push
+- [ ] 6.8 封存檢查：`openspec validate --specs --strict` 0 ERROR；沒有重複標題；補上主 spec 的 Purpose；design「新增翻譯用語」1 列追加到術語表；再執行 `land.sh --finish add-doubles-rotation-tables`
+- [ ] 6.9 回報使用者（不阻擋合併）：請下次打球時試用一張表
