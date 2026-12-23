@@ -1033,7 +1033,7 @@ D1 的「每次 Worker 呼叫的 query 數」把一次 `db.batch()` 計為一個
 
 `nextjs-pickball/lib/matchmaker/roll-call.ts` 的 `parseRollCall(text)` SHALL 為純函式，回傳姓名（含行號與同行者數）、重複的名字、空號數與未採用的行；未採用的原因與失敗訊息 MUST 為 `players` namespace 的翻譯 key（`MessageDescriptor`）。
 
-任一行帶編號時只取編號行，否則逐行取。編號格式、附註剝除、截斷與「不是名字」的判定 MUST 依 design D2 的規則表，且 MUST NOT 比對任何中文關鍵字。`+N` 只計入同行者數，SHALL NOT 產生姓名。去除重複後的姓名超過 `MAX_PLAYERS_PER_IMPORT`（500）個時 MUST 回傳失敗。
+任一行帶編號時只取編號行，否則逐行取。編號格式、附註剝除、截斷與「不是名字」的判定 MUST 依 design D2 的規則表（名字最後的數字例外，依「接龍姓名最後的數字」），且 MUST NOT 比對任何中文關鍵字。`+N` 只計入同行者數，SHALL NOT 產生姓名。去除重複後的姓名超過 `MAX_PLAYERS_PER_IMPORT`（500）個時 MUST 回傳失敗。
 
 #### Scenario: 編號接龍取出姓名並略過標題、說明與空號
 
@@ -1116,8 +1116,6 @@ D1 的「每次 Worker 呼叫的 query 數」把一次 `db.batch()` 計為一個
 - **WHEN** 收集 S1、S7、S10 結果中的所有翻譯 key
 - **THEN** 每個 key 都存在於 `messages/zh-TW.json` 與 `messages/en.json` 的 `players` namespace
 - **驗收**：`nextjs-pickball/lib/matchmaker/roll-call.test.ts`，it 名稱「解析結果的翻譯 key 在兩個翻譯檔的 players namespace 皆存在」
-
----
 
 ### Requirement: 接龍姓名與名單的比對
 
@@ -1551,3 +1549,21 @@ D1 的「每次 Worker 呼叫的 query 數」把一次 `db.batch()` 計為一個
 - **WHEN** 以兩個語系開啟對話框，貼上文字後按預覽
 - **THEN** 貼上步驟有指向 `/signup-post` 的連結，預覽步驟沒有
 - **驗收**：`nextjs-pickball/components/matchmaker/RollCallDialog.signup-post.test.tsx`，it 名稱「貼上文字的步驟提供開團文連結，預覽時不顯示」
+
+### Requirement: 接龍姓名最後的數字
+
+`parseRollCall` 取出的名字最後若有一或兩位數字（半形或全形），且緊接在字母或漢字之後，SHALL 視為姓名的一部分並原樣保留。判定 MUST 以剝除附註並依空白截斷後的文字進行；此時數字在其他位置、超過兩位或前面有空白者，SHALL 維持不像姓名的判定。編號與逐行兩種模式 MUST 使用同一條規則。
+
+#### Scenario: 名字最後的一或兩位數字視為姓名
+
+- **GIVEN** 編號接龍依序為 `Amy2`、`小明02`、`小華２`、`Bob3 +1`、`Amy Chen2`、`7號`、`小明2號`、`費用200`、`時間7-9`、`Amy 3.5`、`0912345678`、`Amy 2`、`小強2（晚到）`、`小美3 晚到`、`@Bob2`，以及沒有編號的 `Amy2` 與 `費用200` 兩行
+- **WHEN** 分別呼叫 `parseRollCall`
+- **THEN** 編號接龍的姓名為前五個（`Bob3` 的同行者 1）與 `小強2`、`小美3`、`Bob2`，其餘七行未採用，原因為 `rollCall.reasonNotName`；沒有編號時姓名只有 `Amy2`
+- **驗收**：`nextjs-pickball/lib/matchmaker/roll-call.test.ts`，it 名稱「名字最後緊接的一或兩位數字視為姓名，其他含數字的行仍略過」
+
+#### Scenario: 名字帶數字的參賽者不再誤列為未到
+
+- **GIVEN** 名單有出場中的 `Amy` 與 `Amy2`，接龍為 `1. Amy2` 與 `2. 小明2`
+- **WHEN** 解析後呼叫 `previewRollCall`
+- **THEN** 到場為 `Amy2`，未到為 `Amy`，新名字為 `小明2` 且預設勾選，沒有需要確認的項目
+- **驗收**：`nextjs-pickball/lib/matchmaker/roll-call.preview.test.ts`，it 名稱「名字最後帶數字的參賽者列為到場，不與沒有數字的同名者混淆」
