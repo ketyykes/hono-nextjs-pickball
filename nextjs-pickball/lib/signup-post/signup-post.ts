@@ -31,7 +31,8 @@ export const EMPTY_SIGNUP_POST: SignupPostFields = {
 	note: "",
 	host: "",
 	capacity: 8,
-	includeCheatsheet: true,
+	// 接龍時每個人都會重貼整則訊息，連結也跟著重貼，所以預設不加
+	includeCheatsheet: false,
 };
 
 /** 會各自輸出成一行的項目，依輸出順序。 */
@@ -46,8 +47,17 @@ export interface SignupPostWording {
 	readonly date: (date: string) => string;
 	readonly time: (start: string, end: string) => string;
 	readonly capacity: (count: number) => string;
+	/** 第 1 號的主揪；附註須放在括號內，貼回點名時才不會變成名字的一部分 */
+	readonly host: (name: string) => string;
 	readonly howTo: string;
 	readonly cheatsheet: string;
+}
+
+/** 是否為真的存在的日期（YYYY-MM-DD）；瀏覽器的日期欄位可以打出五位數的年份。 */
+export function isCalendarDate(value: string): boolean {
+	if (!/^\d{4}-\d{2}-\d{2}$/u.test(value)) return false;
+	const date = new Date(`${value}T00:00:00Z`);
+	return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value);
 }
 
 function singleLine(value: string): string {
@@ -58,7 +68,7 @@ function singleLine(value: string): string {
 export function buildSignupPost(fields: SignupPostFields, wording: SignupPostWording): string {
 	const { startTime, endTime } = fields;
 	const values: readonly (readonly [SignupPostLine, string])[] = [
-		["date", fields.date === "" ? "" : wording.date(fields.date)],
+		["date", isCalendarDate(fields.date) ? wording.date(fields.date) : ""],
 		["time", startTime === "" && endTime === "" ? "" : wording.time(startTime, endTime)],
 		["place", singleLine(fields.place)],
 		["fee", singleLine(fields.fee)],
@@ -67,9 +77,8 @@ export function buildSignupPost(fields: SignupPostFields, wording: SignupPostWor
 	];
 	const details = values.filter(([, value]) => value !== "").map(([name, value]) => wording.line(name, value));
 	const host = singleLine(fields.host);
-	const slots = Array.from({ length: fields.capacity }, (_, index) =>
-		`${index + 1}. ${index === 0 ? host : ""}`.trimEnd(),
-	);
+	const slots = Array.from({ length: fields.capacity }, (_, index) => `${index + 1}.`);
+	if (host !== "") slots[0] += ` ${wording.host(host)}`;
 
 	return [
 		wording.title(singleLine(fields.title) || wording.defaultTitle),

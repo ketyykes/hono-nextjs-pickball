@@ -1,5 +1,5 @@
 // 上次填的開團內容：只存在這台裝置，下次開團只要改日期。
-import { EMPTY_SIGNUP_POST, MAX_CAPACITY, MIN_CAPACITY, type SignupPostFields } from "./signup-post";
+import { EMPTY_SIGNUP_POST, isCalendarDate, MAX_CAPACITY, MIN_CAPACITY, type SignupPostFields } from "./signup-post";
 
 export const SIGNUP_POST_KEY = "signup-post:draft:v1";
 
@@ -13,6 +13,7 @@ export function loadSignupPost(today: string): SignupPostFields {
 			const value = saved[key];
 			return typeof value === "string" ? value : "";
 		};
+		const time = (key: "startTime" | "endTime") => (/^\d{2}:\d{2}$/u.test(text(key)) ? text(key) : "");
 		const { capacity } = saved;
 		const isCapacityValid =
 			typeof capacity === "number" &&
@@ -23,16 +24,16 @@ export function loadSignupPost(today: string): SignupPostFields {
 		return {
 			title: text("title"),
 			// 同為 YYYY-MM-DD，字串順序即日期順序
-			date: /^\d{4}-\d{2}-\d{2}$/u.test(date) && date >= today ? date : "",
-			startTime: text("startTime"),
-			endTime: text("endTime"),
+			date: isCalendarDate(date) && date >= today ? date : "",
+			startTime: time("startTime"),
+			endTime: time("endTime"),
 			place: text("place"),
 			fee: text("fee"),
 			level: text("level"),
 			note: text("note"),
 			host: text("host"),
 			capacity: isCapacityValid ? capacity : EMPTY_SIGNUP_POST.capacity,
-			includeCheatsheet: saved.includeCheatsheet !== false,
+			includeCheatsheet: saved.includeCheatsheet === true,
 		};
 	} catch {
 		return EMPTY_SIGNUP_POST;

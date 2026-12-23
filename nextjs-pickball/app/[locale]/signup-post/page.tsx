@@ -35,7 +35,7 @@ export default async function SignupPostPage({ params }: SignupPostPageProps) {
 				<div className="mt-10 border-t pt-6">
 					<p>{t("nextStep")}</p>
 					<Link
-						href="/matchmaker"
+						href="/matchmaker/players"
 						transitionTypes={["nav-forward"]}
 						className="inline-flex min-h-11 items-center font-medium underline underline-offset-4"
 					>

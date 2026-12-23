@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import type { ComponentProps } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
@@ -11,6 +11,7 @@ import { absoluteUrlFor } from "@/i18n/seo";
 import { browserShareDeps, shareText, type ShareTextResult } from "@/lib/share/share-text";
 import {
 	buildSignupPost,
+	isCalendarDate,
 	MAX_CAPACITY,
 	MIN_CAPACITY,
 	type SignupPostFields,
@@ -29,19 +30,34 @@ function todayValue(): string {
 	return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 }
 
-interface TextInputProps extends Pick<ComponentProps<"input">, "type" | "placeholder"> {
+interface TextInputProps extends Pick<ComponentProps<"input">, "type" | "placeholder" | "min" | "max"> {
 	label: string;
 	value: string;
 	onChange: (value: string) => void;
+	/** 欄位下方的提示；沒有時不顯示。 */
+	hint?: string;
 	className?: string;
 }
 
-function TextInput({ label, value, onChange, className, ...inputProps }: TextInputProps) {
+function TextInput({ label, value, onChange, hint, className, ...inputProps }: TextInputProps) {
 	const id = useId();
+	const hintId = useId();
 	return (
 		<div className={`flex min-w-0 flex-col gap-1.5 ${className ?? ""}`}>
 			<Label htmlFor={id}>{label}</Label>
-			<Input id={id} value={value} onChange={(event) => onChange(event.target.value)} className="h-11" {...inputProps} />
+			<Input
+				id={id}
+				value={value}
+				onChange={(event) => onChange(event.target.value)}
+				aria-describedby={hint ? hintId : undefined}
+				className="h-11"
+				{...inputProps}
+			/>
+			{hint && (
+				<p id={hintId} className="text-sm text-muted-foreground">
+					{hint}
+				</p>
+			)}
 		</div>
 	);
 }
@@ -52,7 +68,11 @@ export function SignupPostForm() {
 	const locale = useLocale();
 	const capacityId = useId();
 	const previewId = useId();
-	const [fields, setFields] = useState(() => loadSignupPost(todayValue()));
+	const previewRef = useRef<HTMLTextAreaElement>(null);
+	// 每次修改加 1：複製或分享完成時，內容若已改過就不顯示結果
+	const revisionRef = useRef(0);
+	const [today] = useState(todayValue);
+	const [fields, setFields] = useState(() => loadSignupPost(today));
 	const [deps] = useState(browserShareDeps);
 	const [isSharing, setIsSharing] = useState(false);
 	const [result, setResult] = useState<ShareTextResult | null>(null);
@@ -71,6 +91,7 @@ export function SignupPostForm() {
 			return t("timeRange", { start, end });
 		},
 		capacity: (count) => t("capacityLine", { count }),
+		host: (name) => t("hostSlot", { name }),
 		howTo: t("howTo"),
 		cheatsheet: t("cheatsheetLine", { url: absoluteUrlFor(locale, "/cheatsheet") }),
 	});
@@ -79,6 +100,7 @@ export function SignupPostForm() {
 		const next = { ...fields, ...patch };
 		setFields(next);
 		saveSignupPost(next);
+		revisionRef.current += 1;
 		// 內容改了，先前的「已複製」就不是目前這份
 		setResult(null);
 	}
@@ -89,8 +111,15 @@ export function SignupPostForm() {
 		setIsSharing(true);
 		// 先清空，再次複製時讀屏才會重新讀出結果
 		setResult(null);
-		setResult(await shareText({ text }, mode === "share" ? deps : { writeText: deps.writeText }));
+		const revision = revisionRef.current;
+		const outcome = await shareText({ text }, mode === "share" ? deps : { writeText: deps.writeText });
 		setIsSharing(false);
+		if (revision !== revisionRef.current) return;
+		setResult(outcome);
+		if (outcome === "failed") {
+			previewRef.current?.focus();
+			previewRef.current?.select();
+		}
 	}
 
 	const textInput = (name: TextField, props: Partial<TextInputProps> = {}) => (
@@ -105,7 +134,13 @@ export function SignupPostForm() {
 		<div className="grid gap-8 md:grid-cols-2">
 			<div className="grid grid-cols-2 content-start gap-4">
 				{textInput("title", { placeholder: t("defaultTitle"), className: "col-span-2" })}
-				{textInput("date", { type: "date", className: "col-span-2" })}
+				{textInput("date", {
+					type: "date",
+					min: today,
+					max: "9999-12-31",
+					hint: isCalendarDate(fields.date) ? undefined : t("dateMissing"),
+					className: "col-span-2",
+				})}
 				{textInput("startTime", { type: "time" })}
 				{textInput("endTime", { type: "time" })}
 				{textInput("place", { placeholder: t("placeExample"), className: "col-span-2" })}
@@ -127,7 +162,7 @@ export function SignupPostForm() {
 				</div>
 				{textInput("level", { placeholder: t("levelExample"), className: "col-span-2" })}
 				{textInput("note", { placeholder: t("noteExample"), className: "col-span-2" })}
-				{textInput("host", { className: "col-span-2" })}
+				{textInput("host", { hint: t("hostHint"), className: "col-span-2" })}
 				<label className="col-span-2 flex min-h-11 items-center gap-2 text-sm">
 					<input
 						type="checkbox"
@@ -142,7 +177,7 @@ export function SignupPostForm() {
 			<div className="flex min-w-0 flex-col gap-3">
 				<Label htmlFor={previewId}>{t("preview")}</Label>
 				{/* 唯讀但可選取：內建瀏覽器不支援複製時，使用者仍能手動複製 */}
-				<Textarea id={previewId} readOnly value={text} className="min-h-64 break-words md:text-base" />
+				<Textarea ref={previewRef} id={previewId} readOnly value={text} className="min-h-64 break-words md:text-base" />
 				<div className="flex flex-wrap gap-3">
 					<Button
 						size="lg"
