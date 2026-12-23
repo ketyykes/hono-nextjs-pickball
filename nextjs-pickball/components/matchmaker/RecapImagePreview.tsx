@@ -8,12 +8,16 @@ import { DialogFooter } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { saveVideo } from "@/lib/scoreboard/recording/save-video";
 
-type RecapImage =
-	| { status: "drawing" }
-	| { status: "failed" }
-	| { status: "ready"; file: File; url: string };
+type RecapImage = { status: "failed" } | { status: "ready"; file: File; url: string };
 
-/** 一張可產生的戰報圖片。內容在元件掛載期間不得改變：改變會重新產圖，換內容時以 key 重新掛載。 */
+/** 一次產圖的結果，連同它對應的來源與選項；與目前的不符就視為還在產圖 */
+interface DrawnImage {
+	readonly source: RecapImageSource;
+	readonly hideNames: boolean;
+	readonly image: RecapImage;
+}
+
+/** 一張可產生的戰報圖片。物件本身改變即重新產圖，呼叫端須保持參照穩定。 */
 export interface RecapImageSource {
 	render(hideNames: boolean): Promise<Blob>;
 	readonly fileName: string;
@@ -30,28 +34,30 @@ interface RecapImagePreviewProps {
 }
 
 // 今日戰報與個人戰績共用：產圖、隱藏姓名、分享與下載。
-// 視窗關閉即卸載，重新開啟時選項與圖片都從頭開始。
+// 視窗關閉即卸載，重新開啟時選項與圖片都從頭開始。更換 source 不需要重新掛載：
+// 隱藏姓名的選擇與「分享進行中」都要保留，否則會分享到有姓名的圖片，或重複呼叫系統分享。
 export function RecapImagePreview({ source, hiddenNotice }: RecapImagePreviewProps) {
 	const t = useTranslations("matchmakerHistory.recap");
 	const hideNamesId = useId();
 	const noticeId = useId();
 	const [hideNames, setHideNames] = useState(false);
-	const [image, setImage] = useState<RecapImage>({ status: "drawing" });
+	const [drawn, setDrawn] = useState<DrawnImage | null>(null);
 	const [saving, setSaving] = useState(false);
 
 	// 圖片在按下分享前就準備好：iPhone 要求在點擊當下呼叫系統分享，點擊後才產圖會被拒絕
 	useEffect(() => {
 		let active = true;
 		let url: string | null = null;
+		const finish = (image: RecapImage) => setDrawn({ source, hideNames, image });
 		source.render(hideNames).then(
 			(blob) => {
 				if (!active) return;
 				url = URL.createObjectURL(blob);
 				const file = new File([blob], source.fileName, { type: "image/png" });
-				setImage({ status: "ready", file, url });
+				finish({ status: "ready", file, url });
 			},
 			() => {
-				if (active) setImage({ status: "failed" });
+				if (active) finish({ status: "failed" });
 			},
 		);
 		return () => {
@@ -60,11 +66,8 @@ export function RecapImagePreview({ source, hiddenNotice }: RecapImagePreviewPro
 		};
 	}, [source, hideNames]);
 
-	function changeHideNames(next: boolean) {
-		// 先收起舊圖，避免重畫期間分享到仍有姓名的圖片
-		setImage({ status: "drawing" });
-		setHideNames(next);
-	}
+	// 換了來源或選項就立刻收起舊圖，避免重畫期間分享到舊圖
+	const image = drawn !== null && drawn.source === source && drawn.hideNames === hideNames ? drawn.image : null;
 
 	function save(file: File) {
 		// 分享進行中再按一次會讓 navigator.share 丟 InvalidStateError，接著被當成失敗而下載
@@ -74,8 +77,8 @@ export function RecapImagePreview({ source, hiddenNotice }: RecapImagePreviewPro
 	}
 
 	let statusMessage = "";
-	if (image.status === "drawing") statusMessage = t("drawing");
-	if (image.status === "ready") statusMessage = t("ready");
+	if (image === null) statusMessage = t("drawing");
+	if (image?.status === "ready") statusMessage = t("ready");
 
 	return (
 		<>
@@ -86,7 +89,7 @@ export function RecapImagePreview({ source, hiddenNotice }: RecapImagePreviewPro
 						type="checkbox"
 						checked={hideNames}
 						disabled={saving}
-						onChange={(event) => changeHideNames(event.target.checked)}
+						onChange={(event) => setHideNames(event.target.checked)}
 						aria-describedby={noticeId}
 						className="size-4 shrink-0 accent-primary"
 					/>
@@ -106,12 +109,12 @@ export function RecapImagePreview({ source, hiddenNotice }: RecapImagePreviewPro
 					className="w-full shrink-0 overflow-hidden rounded-md border"
 					style={{ aspectRatio: `${source.size.width} / ${source.size.height}` }}
 				>
-					{image.status === "failed" && (
+					{image?.status === "failed" && (
 						<p role="alert" className="p-4 text-sm text-destructive">
 							{t("failed")}
 						</p>
 					)}
-					{image.status === "ready" && (
+					{image?.status === "ready" && (
 						// eslint-disable-next-line @next/next/no-img-element -- 瀏覽器內產生的 blob 圖片，不經圖片最佳化服務
 						<img
 							src={image.url}
@@ -124,11 +127,11 @@ export function RecapImagePreview({ source, hiddenNotice }: RecapImagePreviewPro
 			<DialogFooter>
 				<Button
 					className="aria-disabled:cursor-default aria-disabled:bg-primary/50 max-md:min-h-11"
-					disabled={image.status !== "ready"}
+					disabled={image?.status !== "ready"}
 					// 不用 disabled：分享選單開啟期間按鈕會失去焦點。重複點擊由 save 擋下。
 					aria-disabled={saving}
 					onClick={() => {
-						if (image.status === "ready") save(image.file);
+						if (image?.status === "ready") save(image.file);
 					}}
 				>
 					{t("save")}

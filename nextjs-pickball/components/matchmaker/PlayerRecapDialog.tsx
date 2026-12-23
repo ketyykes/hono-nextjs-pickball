@@ -15,14 +15,12 @@ import {
 import { Label } from "@/components/ui/label";
 import { computePlayerRecap } from "@/lib/matchmaker/player-recap";
 import { buildPlayerRecapScene } from "@/lib/matchmaker/player-recap-scene";
-import type { PlayerRecapText } from "@/lib/matchmaker/player-recap-scene";
 import type { PlayerStat } from "@/lib/matchmaker/player-stats";
 import { renderPlayerRecapPng } from "@/lib/matchmaker/recap-canvas";
 import { recapFileName } from "@/lib/matchmaker/session-recap";
-import type { RecapPlayer } from "@/lib/matchmaker/session-recap";
+import { createPlayerRecapText } from "./player-recap-text";
 import { RecapImagePreview } from "./RecapImagePreview";
 import type { RecapImageSource } from "./RecapImagePreview";
-import { createRecapText } from "./recap-text";
 
 interface PlayerRecapDialogProps {
 	/** 統計表目前區間的紀錄 */
@@ -55,60 +53,58 @@ export function PlayerRecapDialog({ entries, stats }: PlayerRecapDialogProps) {
 	);
 }
 
+interface PlayerRecapFormProps {
+	entries: readonly MatchHistoryEntry[];
+	players: readonly PlayerStat[];
+}
+
 // 視窗關閉即卸載，重新開啟時要重新選擇球員
-function PlayerRecapForm({ entries, players }: { entries: readonly MatchHistoryEntry[]; players: readonly RecapPlayer[] }) {
+function PlayerRecapForm({ entries, players }: PlayerRecapFormProps) {
 	const t = useTranslations("matchmakerStats.playerRecap");
+	const tRecap = useTranslations("matchmakerHistory.recap");
+	const locale = useLocale();
 	const selectId = useId();
-	const [playerId, setPlayerId] = useState("");
-	const player = players.find(({ id }) => id === playerId);
+	// 統計與文字在選擇時取一次，之後只有隱藏姓名會觸發重畫
+	const [selection, setSelection] = useState<{ playerId: string; source: RecapImageSource } | null>(null);
+
+	function selectPlayer(playerId: string) {
+		const player = players.find(({ id }) => id === playerId);
+		if (player === undefined) return;
+		const recap = computePlayerRecap(entries, { id: player.id, name: player.name });
+		const text = createPlayerRecapText(t, tRecap, locale);
+		setSelection({
+			playerId,
+			source: {
+				render: (hideNames) => renderPlayerRecapPng(recap, text, hideNames),
+				fileName: recapFileName(recap.latestPlayedAt),
+				alt: t("previewAlt", { matches: recap.matchCount, wins: recap.winCount, points: recap.pointCount }),
+				size: buildPlayerRecapScene(recap, { text, hideNames: false, measure: () => 0 }),
+			},
+		});
+	}
+
 	return (
 		<>
 			<div className="flex flex-col gap-1.5">
 				<Label htmlFor={selectId}>{t("playerLabel")}</Label>
 				<select
 					id={selectId}
-					value={playerId}
-					onChange={(event) => setPlayerId(event.target.value)}
+					value={selection?.playerId ?? ""}
+					onChange={(event) => selectPlayer(event.target.value)}
 					className="h-11 w-full min-w-0 rounded-md border border-input bg-background px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring md:text-sm"
 				>
 					<option value="" disabled>
 						{t("playerPlaceholder")}
 					</option>
-					{players.map(({ id, name }) => (
+					{players.map(({ id, name, onRoster }) => (
+						// 刪除後重新加入的人會有兩筆同名統計，靠標示分辨
 						<option key={id} value={id}>
-							{name}
+							{onRoster ? name : t("offRosterPlayer", { name })}
 						</option>
 					))}
 				</select>
 			</div>
-			{player && <PlayerRecapPreview key={player.id} entries={entries} player={player} />}
+			{selection && <RecapImagePreview source={selection.source} hiddenNotice={t("hiddenNotice")} />}
 		</>
 	);
-}
-
-function PlayerRecapPreview({ entries, player }: { entries: readonly MatchHistoryEntry[]; player: RecapPlayer }) {
-	const t = useTranslations("matchmakerStats.playerRecap");
-	const tRecap = useTranslations("matchmakerHistory.recap");
-	const locale = useLocale();
-	const [source] = useState((): RecapImageSource => {
-		const recap = computePlayerRecap(entries, { id: player.id, name: player.name });
-		const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: "long" });
-		const text: PlayerRecapText = {
-			...createRecapText(tRecap, locale),
-			title: t("title"),
-			matchesLabel: t("matchesLabel"),
-			winsLabel: t("winsLabel"),
-			pointsLabel: t("pointsLabel"),
-			closestWin: t("closestWin"),
-			topPartner: t("topPartner"),
-			dateRange: (first, latest) => dateFormat.formatRange(new Date(first), new Date(latest)),
-		};
-		return {
-			render: (hideNames) => renderPlayerRecapPng(recap, text, hideNames),
-			fileName: recapFileName(recap.latestPlayedAt),
-			alt: t("previewAlt", { matches: recap.matchCount, wins: recap.winCount, points: recap.pointCount }),
-			size: buildPlayerRecapScene(recap, { text, hideNames: false, measure: () => 0 }),
-		};
-	});
-	return <RecapImagePreview source={source} hiddenNotice={t("hiddenNotice")} />;
 }

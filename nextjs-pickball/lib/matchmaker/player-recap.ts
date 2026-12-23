@@ -27,15 +27,22 @@ function sideOf(entry: MatchHistoryEntry, playerId: string): "teamA" | "teamB" |
 }
 
 export function computePlayerRecap(entries: readonly MatchHistoryEntry[], player: RecapPlayer): PlayerRecap {
-	const matches = sortByPlayedAt(entries).filter((entry) => sideOf(entry, player.id) !== null);
+	const sorted = sortByPlayedAt(entries);
+	const matches = sorted.filter((entry) => sideOf(entry, player.id) !== null);
 	const first = matches.at(0);
 	const latest = matches.at(-1);
 	if (first === undefined || latest === undefined) {
 		throw new Error("Player recap needs at least one match");
 	}
 
-	// 由舊到新覆寫，留下最後一次的姓名；所選球員用呼叫端給的姓名，與統計表一致
+	// 由舊到新覆寫，留下最後一次的姓名；看全部紀錄而不只所選球員的場次，才會與統計表一致
 	const names = new Map<string, string>();
+	for (const { teamA, teamB } of sorted) {
+		for (const { id, name } of [...teamA.players, ...teamB.players]) names.set(id, name);
+	}
+	// 所選球員用呼叫端給的姓名：名單內的人在統計表上是目前的姓名
+	names.set(player.id, player.name);
+
 	const partnerCounts = new Map<string, number>();
 	let winCount = 0;
 	let pointCount = 0;
@@ -48,12 +55,10 @@ export function computePlayerRecap(entries: readonly MatchHistoryEntry[], player
 			winCount += 1;
 			if (isCloser(match, closest)) closest = match;
 		}
-		for (const { id, name } of [...match.teamA.players, ...match.teamB.players]) names.set(id, name);
 		for (const { id } of match[side].players) {
 			if (id !== player.id) partnerCounts.set(id, (partnerCounts.get(id) ?? 0) + 1);
 		}
 	}
-	names.set(player.id, player.name);
 
 	const toPlayer = ({ id }: { id: string }): RecapPlayer => ({ id, name: names.get(id) ?? "" });
 	const toPlayers = (players: readonly HistoryPlayer[]): RecapPlayer[] => players.map(toPlayer);

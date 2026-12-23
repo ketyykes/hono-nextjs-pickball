@@ -9,8 +9,9 @@ export interface PlayerRecapText
 	extends RecapFrameText,
 		Pick<RecapText, "title" | "matchesLabel" | "pointsLabel" | "longestWinStreak" | "wins" | "matches" | "tiedPlayers"> {
 	readonly winsLabel: string;
-	readonly closestWin: string;
 	readonly topPartner: string;
+	/** 只贏一場時不寫「最驚險」 */
+	closestWin(winCount: number): string;
 	/** 同一天只寫一個日期 */
 	dateRange(firstPlayedAt: string, latestPlayedAt: string): string;
 }
@@ -27,7 +28,7 @@ export function buildPlayerRecapScene(
 ): RecapScene {
 	const { closestWin, longestWinStreak, topPartners } = recap;
 	const items: RecapItem[] = [];
-	if (closestWin) items.push({ kind: "match", label: text.closestWin, match: closestWin });
+	if (closestWin) items.push({ kind: "match", label: text.closestWin(recap.winCount), match: closestWin });
 	if (longestWinStreak !== null) {
 		items.push({ kind: "text", label: text.longestWinStreak, value: text.wins(longestWinStreak) });
 	}

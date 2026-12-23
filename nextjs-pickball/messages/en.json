@@ -1628,12 +1628,13 @@
       "title": "Player Recap",
       "playerLabel": "Player",
       "playerPlaceholder": "Choose a player",
-      "hiddenNotice": "The chosen player's name is left out, and other names are replaced with Player 1, Player 2, and so on.",
+      "offRosterPlayer": "{name} (no longer on roster)",
+      "hiddenNotice": "No names appear in the image. Players in the match and partner sections, including the chosen player, are shown as Player 1, Player 2, and so on.",
       "previewAlt": "Player recap image preview. Matches: {matches}, wins: {wins}, team points: {points}",
       "matchesLabel": "Matches",
       "winsLabel": "Wins",
       "pointsLabel": "Team points",
-      "closestWin": "Closest win",
+      "closestWin": "{count, plural, =1 {Match won} other {Closest win}}",
       "topPartner": "Top partner"
     }
   },

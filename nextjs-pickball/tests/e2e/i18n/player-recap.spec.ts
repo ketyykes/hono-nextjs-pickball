@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { test, expect } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
+import { createTranslator } from "next-intl";
 
 import { HISTORY_STORAGE_KEY } from "@/lib/matchmaker/storage-keys";
 import en from "@/messages/en.json";
@@ -106,12 +107,15 @@ test("個人戰績圖可選擇球員並下載", async ({ page }) => {
 	await page.setViewportSize({ width: 375, height: 667 });
 	await preparePage(page);
 
-	for (const { path, messages } of [
-		{ path: "/matchmaker/stats", messages: zh },
-		{ path: "/en/matchmaker/stats", messages: en },
-	]) {
+	for (const { path, locale, messages } of [
+		{ path: "/matchmaker/stats", locale: "zh-TW", messages: zh },
+		{ path: "/en/matchmaker/stats", locale: "en", messages: en },
+	] as const) {
 		const text = messages.matchmakerStats.playerRecap;
 		const shared = messages.matchmakerHistory.recap;
+		const closestWin = createTranslator({ locale, messages, namespace: "matchmakerStats.playerRecap" })("closestWin", {
+			count: 4,
+		});
 		await page.goto(path);
 		const trigger = page.getByRole("main").getByRole("button", { name: text.trigger, exact: true });
 		// 視窗開啟後背景對輔助技術隱藏，以角色查不到這顆按鈕，所以先量
@@ -131,14 +135,14 @@ test("個人戰績圖可選擇球員並下載", async ({ page }) => {
 		const select = dialog.getByRole("combobox", { name: text.playerLabel, exact: true });
 		expect(await layoutHeight(select), "選單高度").toBeGreaterThanOrEqual(44);
 		await expect(dialog.getByRole("img")).toHaveCount(0);
-		await select.selectOption({ label: PLAYER_NAMES.a });
+		await select.selectOption("a");
 		await expect(dialog.getByRole("img")).toBeVisible();
 
 		const log = await page.evaluate(
 			() => (window as unknown as { __fillTextLog: FillTextLogEntry[] }).__fillTextLog,
 		);
 		expect(log.map((entry) => entry.text)).toEqual(
-			expect.arrayContaining([text.closestWin, shared.longestWinStreak, text.topPartner]),
+			expect.arrayContaining([closestWin, shared.longestWinStreak, text.topPartner]),
 		);
 		expect(log[1].text, "標題為截斷後的姓名").toMatch(/^Alexandria.*…$/);
 		for (const entry of log) {
@@ -154,6 +158,22 @@ test("個人戰績圖可選擇球員並下載", async ({ page }) => {
 		const bytes = await readFile(await download.path());
 		// IHDR 固定是第一個區塊，寬為第 16～19 位元組（big-endian）
 		expect(bytes.readUInt32BE(16)).toBe(1080);
+
+		// 重新產圖時清空記錄，之後記到的都是隱藏姓名的圖
+		await page.evaluate(() => {
+			(window as unknown as { __fillTextLog: FillTextLogEntry[] }).__fillTextLog.length = 0;
+		});
+		await dialog.getByRole("checkbox", { name: shared.hideNames }).check();
+		await expect(dialog.getByText(text.hiddenNotice, { exact: true })).toBeVisible();
+		await expect(dialog.getByRole("img")).toBeVisible();
+		const hiddenWords = await page.evaluate(() =>
+			(window as unknown as { __fillTextLog: FillTextLogEntry[] }).__fillTextLog.map((entry) => entry.text),
+		);
+		expect(hiddenWords).toContain(text.title);
+		// 截斷後的姓名也不得出現，只比對前 4 個字
+		for (const name of Object.values(PLAYER_NAMES)) {
+			expect(hiddenWords.filter((word) => word.startsWith(name.slice(0, 4)))).toEqual([]);
+		}
 
 		const widths = await page.evaluate(() => ({
 			scroll: document.documentElement.scrollWidth,
