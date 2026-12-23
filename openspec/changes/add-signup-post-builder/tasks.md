@@ -1,0 +1,49 @@
+# Tasks: add-signup-post-builder
+
+> **標註**：真紅燈＝寫入當下執行必定失敗；「整檔載入失敗」＝模組不存在，0 個 it 執行；regression guard＝加入即綠，照實記錄。
+> **commit**：RED `test:`、GREEN `feat:`、REFACTOR `refactor:`（沒有壞味道註記 skipped）、文件 `docs:`；繁體中文、不加 footer；只 `git add` 自己改的檔案。
+> **GREEN 共同驗收**：該組測試全綠、`pnpm -r exec tsc --noEmit` exit 0、改動的前端檔 ESLint 0 errors。
+> 實作期間不執行 E2E，只允許 `--list`。既有測試只能依 design「授權修改的既有測試」修改。以下路徑除另註明外皆在 `nextjs-pickball/` 下。
+
+## 1. 起點確認（coordinator）
+
+- [x] 1.1 驗收（指令）：分支為 `change/add-signup-post-builder`、工作樹乾淨；起點 SHA、測試數與 `--list` 記錄到 environment.md（結果：工作樹乾淨；數字見 environment.md）
+- [x] 1.2 比對前提，不符時先改文件：i18n 的 MODIFIED 與前一個版本只差開團文產生器；`app/sitemap.test.ts` 為 40 個網址；`parseRollCall`、`shareText`、`RollCallDialog` 與 design 相符（結果：皆相符）
+
+## 2. 文字與保存
+Depends on: §1
+
+- [ ] 2.1 RED（真紅燈）：新增 `lib/signup-post/signup-post.test.ts`（3 個 it）與 `storage.test.ts`（2 個 it）。**預期兩檔整檔載入失敗**
+- [ ] 2.2 GREEN：新增 `lib/signup-post/{signup-post,storage}.ts`。驗收：5 passed；共同驗收
+
+## 3. 表單、頁面與入口
+Depends on: §2
+
+- [ ] 3.1 RED（真紅燈）：新增 `SignupPostForm.test.tsx`（4 個 it）、`app/[locale]/signup-post/page.test.tsx`（2 個 it）、`RollCallDialog.signup-post.test.tsx`（1 個 it）；`canonical.test.ts`、`sitemap.test.ts` 依授權範圍加入新路由。**預期 `SignupPostForm.test.tsx`、`page.test.tsx`、`canonical.test.ts` 整檔載入失敗；其餘兩檔各 1 failed**
+- [ ] 3.2 GREEN：依 design D3、D4 與文案表實作；`layout.metadata.test.ts` 加一筆（regression guard）。驗收：3.1 全綠；`app`、`i18n`、`messages`、`components/matchmaker` 目錄全綠；共同驗收
+- [ ] 3.3 REFACTOR：檢查新檔；沒有壞味道就註記 skipped
+
+## 4. E2E 與文件
+Depends on: §3
+
+- [ ] 4.1 E2E 驗收（合併前 gate）：新增 `tests/e2e/i18n/signup-post.spec.ts`（2 個 test）；`no-cjk.spec.ts` 加 `/en/signup-post`。驗收：`--list` 比 1.1 多 3 個 test、1 個檔
+- [ ] 4.2 文件：依 design D4 修改 `CLAUDE.md`
+
+## 5. 審查（coordinator）
+Depends on: §4
+
+- [ ] 5.1 文案：以腳本與 design 逐字比對
+- [ ] 5.2 Final Code Review：critical、warning、suggestion 全部處理，或在 design 記錄不處理的理由
+
+## 6. 驗收、合併與封存（coordinator）
+Depends on: §5
+
+- [ ] 6.1 tsc、lint、單元、build（指令）：`~/pickball-e2e-resume/accept.sh add-signup-post-builder offline`。tsc 皆 0；lint 不多於起點；前端單元測試比起點多 5 個檔、12 個 it；`/[locale]/signup-post` 為靜態頁、預產 2 頁
+- [ ] 6.2 validate（指令）：`DO_NOT_TRACK=1 openspec validate add-signup-post-builder --strict` 0 ERROR、0 WARNING
+- [ ] 6.3 範圍（指令）：與起點的 diff 恰為 proposal Impact 的檔案與本 change 文件；delta 新增的測試名稱以 `git grep -cF` 各在對應檔案恰一次
+- [ ] 6.4 verify：critical、warning、suggestion 全部處理或記錄理由；有修改程式碼時重跑 6.1
+- [ ] 6.5 E2E gate：`~/pickball-e2e-resume/gate-copy.sh change/add-signup-post-builder add-signup-post-builder`；失敗先判斷是否為產品錯誤，疑似負載者單獨重跑並記錄
+- [ ] 6.6 preview：中英頁皆 200，`/sitemap.xml` 有 42 個 `<loc>`；目視 375 寬與桌機的填寫、複製
+- [ ] 6.7 合併進 `pre-develop`：`~/pickball-e2e-resume/land.sh add-signup-post-builder "新增開團文產生器"`；不 push
+- [ ] 6.8 封存檢查：`openspec validate --specs --strict` 0 ERROR；沒有重複標題；補上主 spec 的 Purpose；design「新增翻譯用語」2 列追加到術語表；再執行 `land.sh --finish add-signup-post-builder`
+- [ ] 6.9 回報使用者（不阻擋合併）：請用手機在 LINE 開啟本頁試一次複製與貼上
