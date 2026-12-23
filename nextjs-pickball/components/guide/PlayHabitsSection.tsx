@@ -1,11 +1,13 @@
 import { Check, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { getGuideData } from "@/data/guide/guide-data";
+import { Link } from "@/i18n/navigation";
 import { HighlightBox } from "./shared/HighlightBox";
 import { Section } from "./shared/Section";
 
 export function PlayHabitsSection() {
 	const t = useTranslations("guide");
+	const tDrills = useTranslations("drills");
 	const { playHabits } = getGuideData(useLocale());
 
 	return (
@@ -40,6 +42,16 @@ export function PlayHabitsSection() {
 					</ul>
 				</div>
 			</div>
+
+			<p data-print="hide">
+				<Link
+					href="/drills"
+					transitionTypes={["nav-forward"]}
+					className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4"
+				>
+					{tDrills("entryLink")}
+				</Link>
+			</p>
 
 			<HighlightBox title={t("habits.calloutTitle")}>
 				<p>{t("habits.calloutText")}</p>

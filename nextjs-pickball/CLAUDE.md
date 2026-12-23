@@ -148,6 +148,7 @@ matchmaker 的儲存依登入態分流（引擎的分配、評分等純邏輯仍
 - **規則速查表**（`/cheatsheet`）：伺服器渲染，文案在 `cheatsheet` namespace，擊球術語取自 `data/guide/shotTerms`。內容濃縮自首頁指南，**改指南的規則時要同步檢查這一頁**；列印要維持一張 A4／Letter（`tests/e2e/i18n/cheatsheet.spec.ts` 實際計算頁數），增加內容前先看還放不放得下
 - **雙打輪轉表**（`/rotation`）：伺服器渲染，文案在 `rotation` namespace；15 張表是固定資料（`data/rotation/tables.ts`），**改任何一個號碼都要讓 `tables.test.ts` 全綠**，頁面上的數字由 `lib/rotation/summary.ts` 算出，不手寫。與對戰分配的演算法無關。列印只印展開的 `<details>`
 - **常見爭議頁**（`/rulings`）：伺服器渲染，每條爭議的錨點與規則書條號在 `data/rulings.ts`，文字在 `rulings` namespace。判定都對照過 USA Pickleball 2027 年版規則書原文；**規則書每年改版且條號會移動**，換版時逐條重新核對，並一起改條號、`intro`、`rulebookLink` 與 `shareText` 的年份。錨點會被貼到群組，不可改名。與首頁指南、速查表的說法不得矛盾
+- **練習菜單頁**（`/drills`）：伺服器渲染，順序與分鐘數在 `data/drills.ts`（每份菜單合計須為 30 分鐘），文字在 `drills` namespace。過關標準是本站訂的建議值，不可寫成教練或協會的標準；做法不得違反指南的規則
 - **比賽賽程表**（`/tournament`）：伺服器渲染，文案在 `tournament` namespace（列印相關短句共用 `rotation`）；循環賽與單淘汰由 `lib/tournament/schedule.ts` 算出，號碼代表隊伍、搭檔固定，與輪轉表是不同用途。列印沿用 `data-print="rotation*"` 標記，**改 `globals.css` 那一段時兩頁的列印 E2E 都要跑**
 - **開團文產生器**（`/signup-post`）：表單以 `ssr: false` 載入，內容只存在 `localStorage`（`signup-post:draft:v1`）。產生的文字必須能原樣貼回 `parseRollCall`，**改文字格式或文案時不得出現以數字開頭的說明行**（`components/signup-post/SignupPostForm.test.tsx` 以兩個語系的實際文案驗證）；翻譯檔不得出現金額，範例也一樣
 
