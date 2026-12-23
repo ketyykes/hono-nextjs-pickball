@@ -1,0 +1,33 @@
+# Tasks: add-player-recap-card
+
+> **commit**：RED `test:`、GREEN `feat:`、文件 `docs:`；繁體中文、不加 footer；只 `git add` 自己改的檔案。
+> 以下路徑除另註明外皆在 `nextjs-pickball/` 下。
+
+## 1. 起點確認（coordinator）
+
+- [ ] 1.1 驗收（指令）：分支正確、工作樹乾淨；起點記錄到 environment.md
+
+## 2. 統計、圖片與視窗
+Depends on: §1
+
+- [ ] 2.1 RED（真紅燈）：新增 `lib/matchmaker/player-recap.test.ts`、`lib/matchmaker/player-recap-scene.test.ts`、`components/matchmaker/PlayerRecapDialog.test.tsx`（各 3 個 it）。**預期三檔都載入失敗**
+- [ ] 2.2 GREEN：抽出 `layoutRecap` 與 `RecapImagePreview`，依 design 新增統計、版面、視窗與文案，接到本機與雲端統計頁，新增 `tests/e2e/i18n/player-recap.spec.ts`。驗收：新測試 9 passed；今日戰報與統計頁的既有測試零修改全綠；`tsc` 0；ESLint 0
+- [ ] 2.3 REFACTOR：沒有壞味道就註記 skipped
+
+## 3. 文件與審查
+Depends on: §2
+
+- [ ] 3.1 文件：前端 `CLAUDE.md` 的今日戰報圖片一節補上個人戰績
+- [ ] 3.2 文案：兩個翻譯檔與 design 的表逐字比對
+- [ ] 3.3 Final Code Review：critical、warning、suggestion 全部處理，或在 design 記錄不處理的理由
+
+## 4. 驗收、合併與封存（coordinator）
+Depends on: §3
+
+- [ ] 4.1 tsc、lint、單元、build（指令）：`~/pickball-e2e-resume/accept.sh add-player-recap-card offline`
+- [ ] 4.2 validate（指令）：`DO_NOT_TRACK=1 openspec validate add-player-recap-card --strict` 0 ERROR
+- [ ] 4.3 範圍（指令）：與起點的 diff 恰為 proposal Impact 的檔案與本 change 文件
+- [ ] 4.4 E2E gate：`~/pickball-e2e-resume/gate-copy.sh change/add-player-recap-card add-player-recap-card`（可與相疊的 change 共用）
+- [ ] 4.5 目視：375 與 1280 寬，中英各一；顯示與隱藏姓名；一場都沒贏的球員
+- [ ] 4.6 合併進 `pre-develop`：`~/pickball-e2e-resume/land.sh`；不 push
+- [ ] 4.7 封存檢查：`openspec validate --specs --strict` 0 ERROR；Purpose 不是 TBD；再執行 `land.sh --finish`
