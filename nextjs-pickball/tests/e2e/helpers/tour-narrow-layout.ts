@@ -98,9 +98,12 @@ function inspectNarrowStage(stage: Element, args: NarrowStageArgs): string[] {
 		}
 	}
 
+	let diagramTextCount = 0;
 	for (const svg of outermostSvgs) {
+		if (!svg.checkVisibility()) continue;
 		const svgBox = svg.getBoundingClientRect();
 		const texts = Array.from(svg.querySelectorAll("text"), (text) => ({ text, box: text.getBoundingClientRect() }));
+		diagramTextCount += texts.length;
 		for (const [index, { text, box }] of texts.entries()) {
 			// 印章等有旋轉的文字，以矩陣的長度取縮放倍率
 			const matrix = text.getScreenCTM()!;
@@ -125,6 +128,9 @@ function inspectNarrowStage(stage: Element, args: NarrowStageArgs): string[] {
 			}
 		}
 	}
+	// 前四個 stage 的圖都有文字；量不到就代表檢查失效
+	const hasDiagramText = stageId !== "materials-spectrum" && stageId !== "closing";
+	if (hasDiagramText && diagramTextCount === 0) violations.push(`${stageId}：沒有量到圖中文字`);
 
 	return violations;
 }

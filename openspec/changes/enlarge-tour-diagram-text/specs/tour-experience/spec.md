@@ -2,17 +2,17 @@
 
 ### Requirement: 互動體驗的圖中文字在手機上可讀
 
-`/tour` 與 `/en/tour` 的 SVG 圖中文字，在最窄版面（圖寬 288px）的實際顯示大小 SHALL 至少 10px。文字 MUST 完整落在圖內，彼此 MUST NOT 重疊。
+`/tour` 與 `/en/tour` 的 SVG 圖中文字，在直放 320×568 以上與橫放 640×290 以上的視窗，實際顯示大小 SHALL 至少 10px，包含切到犯規對照時才出現的文字。文字 MUST 完整落在圖內，彼此 MUST NOT 重疊。
 
 #### Scenario: 圖中文字的最小字級
 
-- **WHEN** 分別以中文與英文渲染互動體驗頁，依每張圖的 `viewBox` 與最窄版面的寬度換算字級
+- **WHEN** 分別以中文與英文渲染互動體驗頁，切到犯規對照，依每張圖的 `viewBox` 與小螢幕、橫放（視窗高 290px）兩組版面的寬高換算字級，倍率取寬、高兩者較小的
 - **THEN** 每個 `<text>` 都至少 10px
 - **驗收**：`nextjs-pickball/components/tour/diagram-text-size.test.tsx`，it 名稱「中文的圖中文字在最窄版面至少 10px」與「英文的圖中文字在最窄版面至少 10px」
 
 #### Scenario: 瀏覽器中的字級與範圍
 
-- **GIVEN** 視窗為 320×568、手機橫放與較矮的直放，瀏覽器 `reducedMotion: "reduce"`
+- **GIVEN** 視窗依序為 320×568、375×553、430×660、375×661，以及橫放的 667×375、844×390、640×360、802×293、640×290，瀏覽器 `reducedMotion: "reduce"`
 - **WHEN** 開啟 `/tour` 與 `/en/tour`，逐一把六個 stage 捲進視窗
 - **THEN** 每個 `<text>` 的實際字級至少 10px、外框在所屬的圖內，同一張圖的文字外框互不重疊
 - **驗收**：`nextjs-pickball/tests/e2e/specs/tour.spec.ts` 與 `nextjs-pickball/tests/e2e/i18n/tour.spec.ts` 既有的窄螢幕、較矮直放與橫放 test（共用 `tests/e2e/helpers/tour-narrow-layout.ts`；E2E 驗收，合併前 gate）

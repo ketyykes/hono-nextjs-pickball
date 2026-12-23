@@ -82,7 +82,7 @@ function ImpactRingView({
 
 /** 廚房地板色帶的高度與其上文字的基線；廚房名稱靠左、「還沒落地！」靠右，放大後才不會相連 */
 const KITCHEN_BAND_HEIGHT = 24;
-const KITCHEN_BAND_TEXT_Y = GROUND_Y + 18;
+const KITCHEN_BAND_TEXT_Y = GROUND_Y + 19;
 
 // stage 4：廚房違規。側視場景敘事：球員站在廚房警戒區內 → 來球快速平飛越網 →
 // 球拍在「球落地前」凌空攔截（撞擊震動 + 紅色衝擊波 + 廚房區閃紅）→
