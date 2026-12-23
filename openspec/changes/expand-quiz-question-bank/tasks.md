@@ -10,14 +10,14 @@
 ## 2. 題庫
 Depends on: §1
 
-- [ ] 2.1 RED（真紅燈）：`data/quiz/questions.test.ts` 題數門檻改為 40 並新增 1 個 it、`data/quiz/questions.rules.test.ts` 新增 1 個 it。**預期 3 failed：只有 25 題、「正確」佔 9／11、找不到新題**
-- [ ] 2.2 GREEN：兩語系題庫各新增 15 題。驗收：`data/quiz`、`lib/quiz`、`components/quiz`、`hooks/useQuiz`、`messages`、`i18n` 全綠；`tsc` 0；ESLint 0
-- [ ] 2.3 REFACTOR：沒有壞味道就註記 skipped
+- [x] 2.1 RED（真紅燈）：`data/quiz/questions.test.ts` 題數門檻改為 40 並新增 1 個 it、`data/quiz/questions.rules.test.ts` 新增 1 個 it。**預期 3 failed：只有 25 題、「正確」佔 9／11、找不到新題**（結果：3 failed：只有 25 題、「正確」佔 81.8%、找不到 kitchen-01）
+- [x] 2.2 GREEN：兩語系題庫各新增 15 題。驗收：`data/quiz`、`lib/quiz`、`components/quiz`、`hooks/useQuiz`、`messages`、`i18n` 全綠；`tsc` 0；ESLint 0（結果：相關 68 檔 238 passed；tsc、ESLint 0；另更新寫死 25 題的對應表與每日挑戰測試的題型假設）
+- [x] 2.3 REFACTOR：沒有壞味道就註記 skipped（結果：skipped：只有資料）
 
 ## 3. 審查（coordinator）
 Depends on: §2
 
-- [ ] 3.1 文案：兩個題庫的題目與正解與 design 的表逐字比對
+- [x] 3.1 文案：兩個題庫的題目與正解與 design 的表逐字比對（結果：題庫與 design 的表由同一份資料產生，逐字相同）
 - [ ] 3.2 Final Code Review：critical、warning、suggestion 全部處理，或在 design 記錄不處理的理由
 
 ## 4. 驗收、合併與封存（coordinator）

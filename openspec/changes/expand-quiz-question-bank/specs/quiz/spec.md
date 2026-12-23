@@ -66,6 +66,28 @@
 - **THEN** 指向 `data/quiz/` 的宣告皆為整句 `import type`；違規者以「檔案: 宣告原文」列出並失敗
 - **驗收**：`nextjs-pickball/components/quiz/question-bank-imports.test.ts`，it 名稱「英文題庫只以型別匯入中文題庫」
 
+### Requirement: 每題標記對應的指南段落
+
+中文題庫 `QUESTION_BANK` 與英文題庫 `QUESTION_BANK_EN` 的每一題 SHALL 帶必填欄位 `guideAnchor`：結果頁「看規則」要前往的指南首頁段落錨點。其值 MUST 同時是 `nextjs-pickball/data/guide/tocItems.ts` 的 `tocItems` 與 `nextjs-pickball/data/guide/tocItems.en.ts` 的 `tocItemsEn` 中的 `id`；英文題庫同一題的 `guideAnchor` MUST 與中文題庫相同。對應依題目實際考的規則決定，SHALL NOT 由題目 `id` 的前綴推導。資料守門測試 MUST 同時驗證兩個語系的題庫與目錄。
+
+#### Scenario: 每題的指南錨點都存在於兩語系的指南目錄
+
+- **WHEN** 走訪 `QUESTION_BANK` 與 `QUESTION_BANK_EN` 的每一題
+- **THEN** 每題的 `guideAnchor` 為非空字串，且同時出現在 `tocItems` 與 `tocItemsEn` 的 `id` 集合中；不符者以「語系 題目 id: 值」列出並失敗
+- **驗收**：`nextjs-pickball/data/quiz/guide-anchors.test.ts`，it 名稱「每一題的指南錨點都存在於兩語系的指南目錄」
+
+#### Scenario: 英文題庫的指南錨點與中文題庫逐題相同
+
+- **WHEN** 以題目 `id` 逐題比對兩個題庫
+- **THEN** 中文題庫每題的 `guideAnchor` 為非空字串，英文題庫同 `id` 題目的 `guideAnchor` 與其相同
+- **驗收**：`nextjs-pickball/data/quiz/guide-anchors.test.ts`，it 名稱「英文題庫每一題的指南錨點與中文題庫相同」
+
+#### Scenario: 題目依考的規則對應到指南段落
+
+- **WHEN** 讀取中文題庫每一題的 `guideAnchor`
+- **THEN** 恰為：`court-01`、`court-03`、`court-04`、`foul-01` → `court`；`court-02`、`foul-02`、`foul-05`、`kitchen-01`～`kitchen-04` → `kitchen`；`serve-01`～`serve-08`、`foul-04` → `serve`；`score-01`～`score-04` → `scoring`；`foul-03`、`two-bounce-01`～`two-bounce-03`、`serve-09`、`line-01`～`line-03`、`play-01`～`play-04` → `fouls`；`equip-01` → `materials`；`equip-03` → `specs`；`equip-02`、`equip-04` → `starter`
+- **驗收**：`nextjs-pickball/data/quiz/guide-anchors.test.ts`，it 名稱「每一題的指南錨點符合題目與指南段落的對應表」
+
 ## ADDED Requirements
 
 ### Requirement: 情境判斷題的答案與規則書一致
