@@ -400,7 +400,7 @@ async function handleShare() {
 | `app/[locale]/quiz/daily/page.test.tsx` | 2 | 整檔載入失敗 | 模組不存在 |
 | `app/[locale]/quiz/daily-entry.test.tsx` | 1 | 1 failed | 找不到連結 |
 
-合計 8 檔、27 個 it，寫入時全部是真紅燈；審查第 1 輪另修改 `DailyResultSummary.test.tsx` 與 `daily-entry.test.tsx` 的斷言，it 名稱與數量不變（見「審查處置」）；「整檔載入失敗」時 vitest 顯示 1 個 failed suite、0 個 it，照實記錄。`canonical.test.ts` 與 `sitemap.test.ts` 加入新路由後同樣先紅（前者整檔載入失敗、後者 1 failed），隨頁面實作轉綠。擴大題庫匯入守門範圍、`layout.metadata.test.ts` 加一筆皆為加入即綠的 regression guard。洗牌函式搬移是重構，由既有 `useQuiz*.test.ts` 守住。E2E 由合併前 gate 驗收，不宣稱紅燈。
+合計 8 檔、31 個 it；第 2 輪審查補的「另一個分頁已答得更多時不覆蓋進度」為 regression guard，其餘寫入時全部是真紅燈；審查第 1 輪另修改 `DailyResultSummary.test.tsx` 與 `daily-entry.test.tsx` 的斷言，it 名稱與數量不變（見「審查處置」）；「整檔載入失敗」時 vitest 顯示 1 個 failed suite、0 個 it，照實記錄。`canonical.test.ts` 與 `sitemap.test.ts` 加入新路由後同樣先紅（前者整檔載入失敗、後者 1 failed），隨頁面實作轉綠。擴大題庫匯入守門範圍、`layout.metadata.test.ts` 加一筆皆為加入即綠的 regression guard。洗牌函式搬移是重構，由既有 `useQuiz*.test.ts` 守住。E2E 由合併前 gate 驗收，不宣稱紅燈。
 
 ## Risks / Trade-offs
 
