@@ -29,6 +29,22 @@ export function recordResult(record: DailyRecord, result: DailyResult, today: nu
 	return { last: result, streak, bestStreak: Math.max(record.bestStreak, streak) };
 }
 
+/** 撤回最近一次結果，回到前一天完成時的連續天數；最佳紀錄保留。 */
+export function withdrawResult(record: DailyRecord): DailyRecord {
+	if (record.last === null) return record;
+	return { ...record, last: { ...record.last, number: record.last.number - 1 }, streak: record.streak - 1 };
+}
+
+/** 作答進度能否由 `stored` 改為 `next`：不改寫已選的答案，也不以舊題蓋掉較新的進度。 */
+export function canReplaceProgress(stored: DailyResult | null, next: DailyResult, today: number): boolean {
+	if (stored === null) return true;
+	if (stored.number === next.number) {
+		return stored.choices.length < next.choices.length && stored.choices.every((choice, i) => choice === next.choices[i]);
+	}
+	// 晚於今天的進度來自調快過的時鐘，不受保護，理由同 `recordResult`。
+	return stored.number < next.number || stored.number > today;
+}
+
 /** 今天或昨天有完成才算還在連續中。 */
 export function currentStreak(record: DailyRecord, challengeNumber: number): number {
 	const lastNumber = record.last?.number;

@@ -165,7 +165,7 @@ export function getDailyQuestions(bank: readonly Question[], challengeNumber: nu
 
 洗牌順序、種子與演算法都是全站題目的定義，改任何一處都會改變所有日期的題目，因此以寫死期望值的測試釘住。
 
-**題庫變動的生效方式**：增減題目或調整題目順序，部署後立即改變當天與之後的題組；只改文字不影響。部署前後的使用者當天題目會不同，且當天已完成者重看成績時，分數與錯題會以新題組重算而可能不符。日後擴充題庫的 change MUST 在 design 說明此影響，並建議接近台北時間午夜時部署。不為此保存題目 id 或題庫版本：題庫至今很少變動，影響限於部署當天。
+**題庫變動的生效方式**：增減題目或調整題目順序，部署後立即改變當天與之後的題組；只改文字不影響。部署前後的使用者當天題目會不同，且當天已完成者重看成績時，分數與錯題會以新題組重算而可能不符；所選索引超出新題目的選項範圍時視為當天尚未完成，可重做一次，連續天數保留。日後擴充題庫的 change MUST 在 design 說明此影響，並建議接近台北時間午夜時部署。不為此保存題目 id 或題庫版本：題庫至今很少變動，影響限於部署當天。
 
 **Alternatives considered**：
 - 直接以編號洗牌取前 5 題：不需要輪次，但會有題目連續幾天出現、有題目長期不出現。不選。
@@ -280,7 +280,7 @@ export function saveDailyRecord(record: DailyRecord): void; // 失敗時靜默�
 
 `storage.ts` 的檢查寫法比照 `lib/live-board/share-cache.ts`（型別守衛＋整段 `try/catch`，不印 console）：`last` 為 `null`，或 `number` 為 ≥ 1 的整數且 `choices` 為長度 `DAILY_QUESTION_COUNT` 的非負整數陣列；`streak`、`bestStreak` 為非負整數，`last` 不為 `null` 時 `streak` ≥ 1。
 
-作答進度另存 `quiz:daily:progress:v1`（`loadDailyProgress`／`saveDailyProgress`），格式同 `DailyResult`，`choices` 為 1～4 個；與紀錄分開，連續天數的規則不必處理未完成的狀態。完成後不清除：當天有紀錄時不讀進度，隔天編號不符即失效。
+作答進度另存 `quiz:daily:progress:v1`（`loadDailyProgress`／`saveDailyProgress`），格式同 `DailyResult`，`choices` 為 1～4 個；與紀錄分開，連續天數的規則不必處理未完成的狀態。改寫前以 `canReplaceProgress(stored, next, today)` 判斷：同編號時已存的索引須為新進度的開頭，且不以舊題蓋掉較新的進度（晚於今天者除外）。兩個分頁各自作答時，畫面照各自所選，先完成的那次算數。完成後不清除：當天有紀錄時不讀進度，隔天編號不符即失效。
 
 只存所選索引，不存對錯與分數：題組可由編號重算，單一來源不會互相矛盾，重看成績時也能列出錯題回顧。
 
@@ -290,19 +290,17 @@ export function saveDailyRecord(record: DailyRecord): void; // 失敗時靜默�
 // 編號在載入時決定後就不再變：作答中跨過午夜，仍算開始的那一天。
 const [challengeNumber] = useState(() => getChallengeNumber(Date.now()));
 const [questions] = useState(() => getDailyQuestions(questionBank, challengeNumber));
-// 當天所選索引超出題目的選項範圍時，紀錄與進度都視為損壞。
+// 當天所選索引超出題目的選項範圍時，紀錄以 withdrawResult 撤回當天，進度當作沒有。
 const [record, setRecord] = useState(() => loadUsableRecord(questions, challengeNumber));
-const [initialChoices] = useState(() => loadUsableProgress(questions, challengeNumber));
+const [initialChoices] = useState(() => { /* 進度的編號等於 challengeNumber 時為其 choices，否則為 [] */ });
 // 只看載入當下：完成後 record 也會變成今天，但畫面要留在 QuizShell，讓使用者看完最後一題的解說。
 const [savedChoices] = useState(() => (record.last?.number === challengeNumber ? record.last.choices : null));
 const streak = currentStreak(record, challengeNumber);
 
 function handleAnswer(choices: number[]) {
 	if (choices.length < DAILY_QUESTION_COUNT) {
-		// 另一個分頁可能已答得更多，較短的進度不可蓋掉它，否則重新載入後能重選看過正解的題目。
-		if (loadUsableProgress(questions, challengeNumber).length < choices.length) {
-			saveDailyProgress({ number: challengeNumber, choices });
-		}
+		// 重新讀取再比對：另一個分頁可能已有進度，蓋掉它會讓看過正解的題目在重新載入後能重選。
+		if (canReplaceProgress(loadUsableProgress(questions, challengeNumber), result, today)) saveDailyProgress(result);
 		return;
 	}
 	// 重新讀取而不用 state：另一個分頁可能已經完成今天的挑戰，先完成的那次才算。
@@ -400,7 +398,7 @@ async function handleShare() {
 | `app/[locale]/quiz/daily/page.test.tsx` | 2 | 整檔載入失敗 | 模組不存在 |
 | `app/[locale]/quiz/daily-entry.test.tsx` | 1 | 1 failed | 找不到連結 |
 
-合計 8 檔、31 個 it；第 2 輪審查補的「另一個分頁已答得更多時不覆蓋進度」為 regression guard，其餘寫入時全部是真紅燈；審查第 1 輪另修改 `DailyResultSummary.test.tsx` 與 `daily-entry.test.tsx` 的斷言，it 名稱與數量不變（見「審查處置」）；「整檔載入失敗」時 vitest 顯示 1 個 failed suite、0 個 it，照實記錄。`canonical.test.ts` 與 `sitemap.test.ts` 加入新路由後同樣先紅（前者整檔載入失敗、後者 1 failed），隨頁面實作轉綠。擴大題庫匯入守門範圍、`layout.metadata.test.ts` 加一筆皆為加入即綠的 regression guard。洗牌函式搬移是重構，由既有 `useQuiz*.test.ts` 守住。E2E 由合併前 gate 驗收，不宣稱紅燈。
+合計 8 檔、33 個 it；第 3 輪審查補的「提供已選的索引時從下一題接續，重新開始時不沿用」為 regression guard，其餘寫入時全部是真紅燈；審查第 1 輪另修改 `DailyResultSummary.test.tsx` 與 `daily-entry.test.tsx` 的斷言，it 名稱與數量不變（見「審查處置」）；「整檔載入失敗」時 vitest 顯示 1 個 failed suite、0 個 it，照實記錄。`canonical.test.ts` 與 `sitemap.test.ts` 加入新路由後同樣先紅（前者整檔載入失敗、後者 1 failed），隨頁面實作轉綠。擴大題庫匯入守門範圍、`layout.metadata.test.ts` 加一筆皆為加入即綠的 regression guard。洗牌函式搬移是重構，由既有 `useQuiz*.test.ts` 守住。E2E 由合併前 gate 驗收，不宣稱紅燈。
 
 ## Risks / Trade-offs
 
@@ -436,3 +434,10 @@ async function handleShare() {
 - **答完前 4 題後重新整理就能重選**（warning）：成立，題組與選項順序每次相同，看過正解後可以重做拿滿分；不小心重新整理也會遺失進度。改為每選一題即保存進度、重新載入從下一題接續。沒有採用「列為已知限制」：分享成績的可信度依賴這一點，而修正只多一個 `localStorage` key。清除瀏覽器資料後仍可重玩，屬既有已知限制。
 - **所選索引超出選項範圍時顯示空白答案**（suggestion）：成立，改為視為沒有紀錄；`last` 存在但連續天數為 0 同樣視為損壞。
 - **舊分頁隔兩天以上才做完時的連續天數**（suggestion）：採用建議，規格寫明結果頁顯示完成當時的連續天數，行為不變。
+
+### 第 3 輪（2026-12-23；WARNING 1／SUGGESTION 4，全部採納）
+
+- **停在前一天的分頁會蓋掉今天的進度**（warning）與**同一天兩個分頁能改掉已選的答案**（suggestion）：成立。判斷移到純函式 `canReplaceProgress`，規則與 `recordResult` 一致。
+- **題庫變動當天連續天數歸零**（suggestion）：成立，改為只撤回當天的結果（`withdrawResult`）。
+- **是非題的選項上限沒有被測到**（suggestion）：進度案例改為是非題的索引 2。
+- **`CLAUDE.md` 與 `useQuiz` 規格沒有跟上**（suggestion）：已補，並加接續作答的 hook 測試。
