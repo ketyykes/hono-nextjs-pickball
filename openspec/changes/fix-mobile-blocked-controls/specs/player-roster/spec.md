@@ -6,7 +6,7 @@
 
 新增、編輯與刪除參賽者的對話框 MUST 完整位於視窗內：高度上限為視窗可視高度減 2rem，內容超過時在框內捲動，使送出、取消與關閉都捲得到、點得到。此上限與捲動 SHALL 由共用的 `DialogContent` 與 `AlertDialogContent` 提供；已自訂高度上限的對話框（貼上接龍、分享看板）MUST 維持自己的上限與固定標題。
 
-右上角關閉鈕的可點擊範圍 MUST 至少 44×44px，圖示的大小與位置 SHALL NOT 改變。表單欄位、驗證與送出流程不變。
+右上角關閉鈕的可點擊範圍 MUST 至少 44×44px，圖示的大小與位置 SHALL NOT 改變。送出後驗證失敗時，焦點 MUST 移到表單最上方的錯誤訊息，使它捲入可視範圍；表單欄位、驗證規則與送出流程不變。
 
 #### Scenario: 高度上限與框內捲動
 
@@ -26,11 +26,17 @@
 - **THEN** 右上角關閉鈕以偽元素向四邊各外擴 14px（`after:absolute after:-inset-3.5`），加上 16px 圖示共 44px；圖示仍為 `size-4`、位置仍為 `top-4 right-4`
 - **驗收**：`nextjs-pickball/components/ui/dialog.layout.test.tsx`，it 名稱「對話框關閉鈕的點擊範圍至少 44px」
 
+#### Scenario: 驗證失敗時看得到錯誤訊息
+
+- **WHEN** 新增參賽者表單空白送出兩次
+- **THEN** 每次送出後焦點都在 `role="alert"` 的錯誤訊息，`onSubmit` 沒有被呼叫
+- **驗收**：`nextjs-pickball/components/matchmaker/PlayerForm.test.tsx`，it 名稱「送出後驗證失敗時焦點移到錯誤訊息，再次送出亦同」
+
 #### Scenario: E2E 手機橫放時新增參賽者
 
 - **GIVEN** viewport 分別為 667×375 與 844×390，名單為空
-- **WHEN** 開啟新增參賽者對話框，填姓名、選性別「女」、選強度後點送出
-- **THEN** 對話框的 bounding box 完整位於視窗內；性別選項點得到；送出後該參賽者出現在名單，焦點在頁首的「新增參賽者」
+- **WHEN** 開啟新增參賽者對話框，先空白送出，再填姓名、選性別「女」、選強度後點送出
+- **THEN** 對話框的 bounding box 完整位於視窗內；空白送出後錯誤訊息完整在可視範圍內；性別選項點得到；送出後該參賽者出現在名單，焦點在頁首的「新增參賽者」
 - **驗收**：`nextjs-pickball/tests/e2e/specs/dialog-small-viewport.spec.ts`，test 名稱「手機橫放時可捲動新增參賽者對話框並送出」（E2E 驗收，合併前 gate）
 
 #### Scenario: E2E 點關閉圖示旁邊也能關閉

@@ -1,7 +1,7 @@
 // components/matchmaker/PlayerForm.tsx
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import type { z } from "zod";
@@ -126,6 +126,13 @@ export function PlayerForm({
 	// 兩個欄位同進同出，呼應 roster.ts AddPlayerInput 的 JSDoc 約定。
 	const [colorCustomized, setColorCustomized] = useState(mode === "edit");
 	const [errors, setErrors] = useState<ErrorKey[]>([]);
+	const errorRef = useRef<HTMLDivElement>(null);
+
+	// 錯誤訊息在表單最上方；矮視窗要捲到底才按得到送出，不移焦點就看不到錯誤，像沒反應。
+	// 每次驗證失敗都會設定新的陣列，所以錯誤內容相同時也會再移一次。
+	useEffect(() => {
+		if (errors.length > 0) errorRef.current?.focus();
+	}, [errors]);
 
 	function handleColorFromChange(value: string) {
 		setColorFrom(value);
@@ -184,6 +191,8 @@ export function PlayerForm({
 		<form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
 			{errors.length > 0 && (
 				<div
+					ref={errorRef}
+					tabIndex={-1}
 					role="alert"
 					className="rounded-md border border-destructive/50 bg-destructive/10 p-3 text-sm text-destructive"
 				>

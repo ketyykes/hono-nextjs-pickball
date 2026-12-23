@@ -74,6 +74,10 @@ test.describe("矮視窗與小螢幕的參賽者對話框", () => {
 			expect(box.y, `${tag} 對話框上緣`).toBeGreaterThanOrEqual(0);
 			expect(box.y + box.height, `${tag} 對話框下緣`).toBeLessThanOrEqual(viewport.height);
 
+			// 送出鈕在框內最下方：空白送出後要捲回最上方的錯誤訊息
+			await dialog.getByRole("button", { name: text.form.submitAdd, exact: true }).click();
+			await expect(dialog.getByRole("alert")).toBeInViewport({ ratio: 1 });
+
 			await dialog.getByLabel(text.form.name).fill(playerName);
 			const gender = dialog.getByRole("combobox", { name: text.form.gender });
 			await gender.click();

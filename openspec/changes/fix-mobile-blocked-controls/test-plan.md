@@ -6,7 +6,7 @@
 
 單檔指令：`pnpm --dir /Users/m2_24gb/Desktop/project/nextjs-pickball/nextjs-pickball test --run <path>`（`--run` 前不加 `--`）。
 
-單元測試新增 5 檔 14 個 it：13 個真紅燈（其中 3 個以整檔載入失敗呈現）、1 個 regression guard。
+單元測試新增 5 檔，共 15 個新 it（1 個在既有的 `PlayerForm.test.tsx`）：14 個真紅燈（其中 3 個以整檔載入失敗呈現）、1 個 regression guard。
 
 測試資料與替身：
 
@@ -37,6 +37,7 @@
 |-----------|----------|-----------|-----------|------|
 | 對話框與確認框都有視窗高度上限並可在框內捲動 | 高度上限與框內捲動 | `role="dialog"` 與 `role="alertdialog"` 的 `classList` 都含 `max-h-[calc(100dvh-2rem)]`、`overflow-y-auto` | 真紅燈：沒有這兩個 class | unit |
 | 自訂高度上限的對話框維持自己的設定 | 已自訂高度的對話框不受影響 | 含 `max-h-[90dvh]`、`flex`；不含 `max-h-[calc(100dvh-2rem)]`、`grid` | regression guard：守住 class 合併的結果 | unit |
+| 送出後驗證失敗時焦點移到錯誤訊息，再次送出亦同（`components/matchmaker/PlayerForm.test.tsx`） | 驗證失敗時看得到錯誤訊息 | 空白送出兩次，`document.activeElement` 皆為 `role="alert"` | 真紅燈（審查第 1 輪補）：焦點仍在送出鈕 | unit |
 | 對話框關閉鈕的點擊範圍至少 44px | 關閉鈕的點擊範圍 | `data-slot="dialog-close"` 含 `after:absolute`、`after:-inset-3.5`、`top-4`、`right-4` 與 `[&_svg:not([class*='size-'])]:size-4` | 真紅燈：沒有偽元素 | unit |
 | 手機橫放時可捲動新增參賽者對話框並送出（`tests/e2e/specs/dialog-small-viewport.spec.ts`） | E2E 手機橫放時新增參賽者 | 見「E2E 內容」1 | E2E 驗收：版面只能在真實瀏覽器判定 | e2e |
 | 直向小螢幕的對話框疊在導覽列之上且關閉鈕容易點中（同檔） | E2E 點關閉圖示旁邊也能關閉 | 見「E2E 內容」2 | E2E 驗收 | e2e |

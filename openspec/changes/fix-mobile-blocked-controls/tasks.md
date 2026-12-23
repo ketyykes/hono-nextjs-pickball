@@ -60,10 +60,15 @@ Depends on: §5
 - [x] 6.3 文件：依 design D7 修改 `CLAUDE.md` 兩處。commit `docs:`（結果：依 design D7 改兩處）
 - [x] 6.4 驗收（指令）：以 1.2 的 `git grep` 重查，只剩 `components/tour/` 的 2 行（導覽動畫自己的元素，與對話框無關）（結果：只剩 TourProgressRail.tsx:55、TourSkipButton.tsx:22 兩行）
 
+## 6A. 第 1 輪審查意見
+
+- [x] 6A.1 RED：`PlayerForm.test.tsx` 新增「送出後驗證失敗時焦點移到錯誤訊息，再次送出亦同」（結果：1 failed／9 passed，焦點仍在送出鈕）
+- [x] 6A.2 GREEN：`PlayerForm.tsx` 驗證失敗後把焦點移到錯誤訊息；橫放 E2E 補空白送出後看得到錯誤（結果：10 passed；tsc、ESLint exit 0）
+
 ## 7. 驗收（coordinator）
 Depends on: §6
 
-- [ ] 7.1 驗收（指令）：`~/pickball-e2e-resume/accept.sh fix-mobile-blocked-controls offline`（在複本跑 tsc、lint、單元、離線 build 與本 change 的 validate；腳本自行管理鎖）。tsc 三段皆 0；lint 的 errors 與 warnings 不多於 1.1；前端單元測試全綠，比 1.1 多 5 個檔、14 個 it；build 成功；`openspec validate fix-mobile-blocked-controls --strict` 0 ERROR，WARNING 恰為三個 MODIFIED 沿用原文的「Requirement 過長」（指令因此 exit 1，屬預期）
+- [ ] 7.1 驗收（指令）：`~/pickball-e2e-resume/accept.sh fix-mobile-blocked-controls offline`（在複本跑 tsc、lint、單元、離線 build 與本 change 的 validate；腳本自行管理鎖）。tsc 三段皆 0；lint 的 errors 與 warnings 不多於 1.1；前端單元測試全綠，比 1.1 多 5 個檔、15 個 it；build 成功；`openspec validate fix-mobile-blocked-controls --strict` 0 ERROR，WARNING 恰為三個 MODIFIED 沿用原文的「Requirement 過長」（指令因此 exit 1，屬預期）
 - [ ] 7.2 驗收（指令）：`git diff pre-develop --stat` 恰為 proposal Impact 的檔案與本 change 文件；delta 中新增的測試名稱以 `git grep -cF` 各在對應檔案恰一次
 - [ ] 7.3 Final Code Review 與 `/opsx:verify`：critical、warning、suggestion 全部處理，或在 design 記錄不處理的理由
 - [ ] 7.4 E2E gate：coordinator 執行 `~/pickball-e2e-resume/gate-copy.sh change/fix-mobile-blocked-controls fix-mobile-blocked-controls`（在複本以 `gate.sh` 分批跑全部 project）。新增的 test 在各自的 project 通過；共用元件影響全站，`player-roster`、`roll-call`、`scoreboard`、`scoreboard-binding`、`new-session`、`match-stage`、`dialog-close`、`live-board`、`recording` 的既有 spec 都要通過。失敗先判斷是否為產品錯誤，疑似負載者單獨重跑並記錄
