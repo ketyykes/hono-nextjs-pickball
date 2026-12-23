@@ -352,7 +352,15 @@ Set up matches, no sign-in needed: https://nextjs-pickball.wedsatcoming.workers.
 | `components/matchmaker/ExportActions.share.test.tsx` | 6 | 6 failed | 找不到按鈕 |
 | `app/[locale]/matchmaker/page.round-text.test.tsx` | 2 | 2 failed | 頁面沒有傳 `roundText`，按鈕停用 |
 
-合計 4 檔、17 個 it，全部是真紅燈。E2E 由合併前 gate 驗收，不宣稱紅燈。
+合計 4 檔、17 個 it，全部是真紅燈；審查後另加 1 個 regression guard，共 18 個。E2E 由合併前 gate 驗收，不宣稱紅燈。
+
+### Decision D5：審查處置
+
+2026-12-23 獨立審查：warning 0、suggestion 3，全部採納。
+
+- 手機上匯出區的按鈕高度只有 36px → 按鈕列加 `max-md:[&>button]:min-h-11`，三顆一起放大才會等高；英文 E2E 量高度。
+- `ExportActions` 檔頭註解仍寫字串全在 `ExportScene` 內完成 → 改為分別說明兩個來源。
+- 「再次複製時先清空訊息」沒有測試守住 → 補 regression guard「再次複製時先清空先前的結果」（加入即綠）。
 
 ## Risks / Trade-offs
 

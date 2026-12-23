@@ -27,8 +27,8 @@ export interface ExportActionsProps {
 // 對戰頁的匯出入口（spec「對戰頁的匯出入口與可用狀態」）：三顆按鈕、觸發匯出、被擋提示。
 // 分享文字由 roundText 傳入，本元件只負責送出與顯示結果。
 // 資料與注入點一律走 props，本元件不 import 任何 store（沿用對戰頁「store 只在 page 層」
-// 的分層），也不做任何比分／勝方／姓名的字串組裝——那些全在 ExportScene 內完成
-// （ExportScene 是唯一的內容真相來源）。
+// 的分層），也不做任何比分／勝方／姓名的字串組裝：JPG 與列印的內容來自 ExportScene，
+// 分享文字來自 buildRoundText。
 export function ExportActions({ scene, fileName, exportJpg, printer, roundText = null }: ExportActionsProps) {
 	const t = useTranslations("matchmakerExport");
 	// 列印被阻擋時的提示訊息 key；null 代表目前沒有提示，MUST 在每次點擊列印時重新判定
@@ -98,7 +98,7 @@ export function ExportActions({ scene, fileName, exportJpg, printer, roundText =
 
 	return (
 		<div className="flex flex-col gap-2">
-			<div className="flex flex-wrap gap-2">
+			<div className="flex flex-wrap gap-2 max-md:[&>button]:min-h-11">
 				<Button type="button" disabled={hasNoRound || isExportingJpg} onClick={handleExportJpg}>
 					{t("exportJpg")}
 				</Button>
