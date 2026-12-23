@@ -35,7 +35,12 @@
     "googleSignIn": "使用 Google 登入",
     "backHome": "回首頁",
     "email": "電子郵件",
-    "password": "密碼"
+    "password": "密碼",
+    "inAppLine": "LINE 內建的瀏覽器不能使用 Google 登入，請改用手機的瀏覽器開啟這一頁。",
+    "inAppOther": "這個 App 內建的瀏覽器可能無法使用 Google 登入，請從 App 的選單選擇用瀏覽器開啟，再登入。",
+    "openInBrowser": "用瀏覽器開啟",
+    "openInBrowserFallback": "沒有跳出瀏覽器時，請從 LINE 的選單選擇用瀏覽器開啟。",
+    "inAppDataNotice": "改用手機的瀏覽器後，看不到在這個 App 裡建立的名單與紀錄，但它們不會因此被刪除。"
   },
   "scoreboard": {
     "metaTitle": "計分板 | 匹克球指南",

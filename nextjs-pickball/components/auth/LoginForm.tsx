@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { Link, getPathname, useRouter } from "@/i18n/navigation";
-import { useState, type FormEvent } from "react";
+import { useEffect, useId, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -13,6 +13,8 @@ import {
 	startGoogleSignIn,
 	type SignInMethods,
 } from "@/lib/auth/session-client";
+import { detectInAppBrowser } from "@/lib/in-app-browser";
+import { InAppBrowserNotice } from "./InAppBrowserNotice";
 
 // 快照不含 signInMethods 代表 Google 登入上線前的後端，當時只有測試帳號登入。
 const LEGACY_SIGN_IN_METHODS: SignInMethods = {
@@ -31,6 +33,16 @@ export function LoginForm() {
 	const [errorMessage, setErrorMessage] = useState<string | null>(null);
 	const [pending, setPending] = useState(false);
 	const [googlePending, setGooglePending] = useState(false);
+	const inAppNoticeId = useId();
+
+	// 導向 Google 後按鈕維持停用；從 Google 按上一頁由快取還原時，要讓使用者能再試一次
+	useEffect(() => {
+		function handlePageShow({ persisted }: PageTransitionEvent) {
+			if (persisted) setGooglePending(false);
+		}
+		window.addEventListener("pageshow", handlePageShow);
+		return () => window.removeEventListener("pageshow", handlePageShow);
+	}, []);
 
 	// 載入中不渲染任何內容，避免閃現表單或未開放訊息。
 	if (session.status === "loading") {
@@ -114,15 +126,21 @@ export function LoginForm() {
 		</p>
 	);
 
+	// 載入中不會走到這裡，所以只在瀏覽器執行，沒有 hydration 不一致的問題
+	const inAppBrowser = detectInAppBrowser(navigator.userAgent);
 	const googleButton = (
-		<Button
-			type="button"
-			variant="outline"
-			disabled={googlePending}
-			onClick={handleGoogleSignIn}
-		>
-			{t("googleSignIn")}
-		</Button>
+		<>
+			{inAppBrowser !== null && <InAppBrowserNotice browser={inAppBrowser} descriptionId={inAppNoticeId} />}
+			<Button
+				type="button"
+				variant="outline"
+				disabled={googlePending}
+				aria-describedby={inAppBrowser === null ? undefined : inAppNoticeId}
+				onClick={handleGoogleSignIn}
+			>
+				{t("googleSignIn")}
+			</Button>
+		</>
 	);
 
 	if (!showEmailPassword) {
