@@ -140,26 +140,40 @@ describe("每日挑戰", () => {
 		expect(screen.getByText("第 1 題，共 5 題")).toBeTruthy();
 	});
 
-	it("另一個分頁已答得更多時不覆蓋進度", () => {
+	it("另一個分頁已保存的進度不會被改寫", () => {
 		render(<DailyChallenge questionBank={QUESTION_BANK} />);
 		const further = JSON.stringify({ number: 16, choices: ONE_WRONG_CHOICES.slice(0, 3) });
 		localStorage.setItem(PROGRESS_KEY, further);
 
-		answer(CORRECT_CHOICES.slice(0, 1));
+		// 第 3 題所選不同；答到第 4 題時題數已較多，仍不可改寫已選的答案
+		answer(CORRECT_CHOICES.slice(0, 4));
 
 		expect(localStorage.getItem(PROGRESS_KEY)).toBe(further);
 	});
 
-	it("保存的選項超出題目範圍時視為沒有紀錄與進度", () => {
-		writeRecord({ last: { number: 16, choices: [99, 99, 99, 99, 99] }, streak: 3, bestStreak: 3 });
-		localStorage.setItem(PROGRESS_KEY, JSON.stringify({ number: 16, choices: [99] }));
+	it("停在前一天的分頁不覆蓋今天的進度", () => {
+		render(<DailyChallenge questionBank={QUESTION_BANK} />);
+		setTime("2027-01-06T10:00:00+08:00");
+		const today = JSON.stringify({ number: 17, choices: [0, 0, 0] });
+		localStorage.setItem(PROGRESS_KEY, today);
+
+		answer(CORRECT_CHOICES.slice(0, 1));
+
+		expect(localStorage.getItem(PROGRESS_KEY)).toBe(today);
+	});
+
+	it("當天所選索引對不上題目時重新出題，連續天數不歸零", () => {
+		writeRecord({ last: { number: 16, choices: [99, 99, 99, 99, 99] }, streak: 3, bestStreak: 7 });
+		// #16 第 1 題是是非題，只有索引 0 與 1
+		localStorage.setItem(PROGRESS_KEY, JSON.stringify({ number: 16, choices: [2] }));
 		render(<DailyChallenge questionBank={QUESTION_BANK} />);
 
+		expect(QUESTIONS[0].type).toBe("true-false");
 		expect(screen.getByText("第 1 題，共 5 題")).toBeTruthy();
+		expect(screen.getByText("連續 2 天")).toBeTruthy();
 		answer(CORRECT_CHOICES);
 
-		// 損壞的紀錄不能擋住這次的結果
-		expect(readRecord()).toEqual({ last: { number: 16, choices: CORRECT_CHOICES }, streak: 1, bestStreak: 1 });
+		expect(readRecord()).toEqual({ last: { number: 16, choices: CORRECT_CHOICES }, streak: 3, bestStreak: 7 });
 	});
 
 	it("作答中跨過午夜仍記為開始時的那一天", () => {
