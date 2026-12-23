@@ -1,6 +1,6 @@
 import { StrictMode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import zh from "@/messages/zh-TW.json";
 import { PlayerTypeQuiz, type PlayerTypeQuestionText } from "./PlayerTypeQuiz";
 
@@ -17,8 +17,14 @@ const QUESTIONS: PlayerTypeQuestionText[] = Array.from({ length: QUESTION_COUNT 
 	options: OPTION_LETTERS.map((letter) => `${index + 1}-${letter}`),
 }));
 
-function choose(questionNumber: number, letter: (typeof OPTION_LETTERS)[number]): void {
+function clickOption(questionNumber: number, letter: (typeof OPTION_LETTERS)[number]): void {
 	fireEvent.click(screen.getByRole("button", { name: `${questionNumber}-${letter}` }));
+}
+
+/** 選擇後等到可以再選：換題後有一小段時間不接受點擊 */
+function choose(questionNumber: number, letter: (typeof OPTION_LETTERS)[number]): void {
+	clickOption(questionNumber, letter);
+	act(() => vi.advanceTimersByTime(1000));
 }
 
 function chooseAll(letter: (typeof OPTION_LETTERS)[number]): void {
@@ -50,11 +56,14 @@ function expectHeadingFocused(text: string): void {
 
 describe("球友類型測驗的作答", () => {
 	beforeEach(() => {
+		vi.useFakeTimers();
 		window.localStorage.clear();
 		window.sessionStorage.clear();
 	});
 
 	afterEach(() => {
+		cleanup();
+		vi.useRealTimers();
 		push.mockReset();
 	});
 
@@ -81,6 +90,41 @@ describe("球友類型測驗的作答", () => {
 		chooseAll("b");
 		expect(push).toHaveBeenCalledOnce();
 		expect(push.mock.calls[0][0]).toBe("/quiz/type/head-chef");
+	});
+
+	it("換題後立即再點不會選到下一題", () => {
+		render(<PlayerTypeQuiz questions={QUESTIONS} />);
+		for (let number = 1; number < QUESTION_COUNT - 1; number++) choose(number, "a");
+
+		// 最後一題選完就沒有「上一題」，連點兩下誤選後無法補救
+		clickOption(QUESTION_COUNT - 1, "a");
+		clickOption(QUESTION_COUNT, "a");
+		expectQuestion(QUESTION_COUNT);
+		expect(push).not.toHaveBeenCalled();
+		expect(screen.getByRole("button", { name: `${QUESTION_COUNT}-a` }).getAttribute("aria-disabled")).toBe("true");
+
+		act(() => vi.advanceTimersByTime(300));
+		clickOption(QUESTION_COUNT, "a");
+		expect(push).toHaveBeenCalledOnce();
+	});
+
+	it("瀏覽器由快取還原已完成的測驗時從第一題重新開始", () => {
+		render(<PlayerTypeQuiz questions={QUESTIONS} />);
+		const restorePage = (persisted: boolean) => {
+			const event = Object.assign(new Event("pageshow"), { persisted });
+			act(() => void window.dispatchEvent(event));
+		};
+		choose(1, "a");
+		restorePage(false);
+		expectQuestion(2);
+
+		for (let number = 2; number <= QUESTION_COUNT; number++) choose(number, "a");
+		restorePage(true);
+
+		expectQuestion(1);
+		expect(screen.getByRole("status").textContent).toBe("");
+		choose(1, "b");
+		expectQuestion(2);
 	});
 
 	it("選完最後一題後只導向一次對應的結果頁且不保存作答", () => {
