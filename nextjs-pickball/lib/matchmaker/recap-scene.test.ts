@@ -19,16 +19,16 @@ const text: RecapText = {
 	longestWinStreak: "STREAK",
 	mostPlayed: "PLAYED",
 	topPartners: "PARTNERS",
-	date: (playedAt) => `DATE ${playedAt}`,
+	date: (playedAt) => `DATE ${playedAt.slice(11, 16)}`,
 	closestMatch: (count) => `CLOSEST of ${count}`,
-	wins: (count) => `${count} wins`,
-	matches: (count) => `${count} matches`,
-	tiedPlayers: (count) => `${count} players tied`,
-	tiedPairs: (count) => `${count} pairs tied`,
+	wins: (count) => `${count}W`,
+	matches: (count) => `${count}M`,
+	tiedPlayers: (count) => `TIE${count}`,
+	tiedPairs: (count) => `PAIRS${count}`,
 	hiddenPlayer: (number) => `P${number}`,
 };
 
-/** 字數 × 字級，不依賴字型 */
+/** 字數 × 字級，不依賴字型。比真實字型寬很多，未要求截斷的固定文字因此都取得很短 */
 const measure: MeasureText = (value, sizePx) => Array.from(value).length * sizePx;
 
 type Team = readonly [string, string];
@@ -42,7 +42,7 @@ const FIVE_MATCHES: readonly (readonly [Team, Team, number, number])[] = [
 	[["a", "d"], ["b", "c"], 6, 11],
 ];
 
-const defaultName = (id: string): string => `名-${id}`;
+const defaultName = (id: string): string => `名${id}`;
 
 function buildEntries(nameOf: (id: string) => string = defaultName): MatchHistoryEntry[] {
 	const toTeam = (ids: Team) => ({
@@ -90,7 +90,7 @@ describe("buildRecapScene", () => {
 		expect(wordsOf(scene)).toEqual([
 			"SITE",
 			"TITLE",
-			`DATE ${playedAtOf(5)}`,
+			"DATE 02:05",
 			"5",
 			"MATCHES",
 			"5",
@@ -98,20 +98,20 @@ describe("buildRecapScene", () => {
 			"94",
 			"POINTS",
 			"CLOSEST of 5",
-			"名-a",
-			"名-b",
+			"名a",
+			"名b",
 			"13 : 11",
-			"名-c",
-			"名-e",
+			"名c",
+			"名e",
 			"STREAK",
-			"名-a",
-			"4 wins",
+			"名a",
+			"4W",
 			"PLAYED",
-			"3 players tied",
-			"5 matches",
+			"TIE3",
+			"5M",
 			"PARTNERS",
-			"名-a+名-b",
-			"3 matches",
+			"名a+名b",
+			"3M",
 			"site.example",
 		]);
 		expect({ width: scene.width, height: scene.height }).toEqual({ width: IMAGE_WIDTH, height: 1520 });
@@ -196,14 +196,14 @@ describe("buildRecapScene", () => {
 
 		const twoPlayers = wordsOf(build({ ...base, mostPlayed: { count: 2, holders: [[amy], [ben]] } }));
 		expect(twoPlayers).toContain("Amy+Ben");
-		expect(twoPlayers).not.toContain("2 players tied");
+		expect(twoPlayers).not.toContain("TIE2");
 
 		const threePlayers = wordsOf(build({ ...base, mostPlayed: { count: 2, holders: [[amy], [ben], [cara]] } }));
-		expect(threePlayers).toContain("3 players tied");
+		expect(threePlayers).toContain("TIE3");
 		expect(threePlayers.join()).not.toMatch(/Amy|Ben|Cara/);
 
 		const twoPairs = wordsOf(build({ ...base, topPartners: { count: 2, holders: [[amy, ben], [cara, dan]] } }));
-		expect(twoPairs).toContain("2 pairs tied");
+		expect(twoPairs).toContain("PAIRS2");
 		expect(twoPairs.join()).not.toMatch(/Amy|Ben|Cara|Dan/);
 	});
 

@@ -25,8 +25,8 @@ Depends on: §1
 - [x] 2.2 GREEN：依 design D1 新增 `lib/matchmaker/session-recap.ts`。驗收：6 passed；tsc exit 0；ESLint 0 errors（結果：6 passed；tsc exit 0；ESLint 0 errors、0 warnings；程式碼與 design D1 逐字相同）
 - [x] 2.3 REFACTOR：檢查命名與註解；期望值不得為遷就實作而改（結果：skipped：沒有壞味道；期望值未改）
 - [x] 2.4 RED（真紅燈）：新增 `lib/matchmaker/recap-scene.test.ts`，5 個 it：「依序排出站名、標題、日期、總計與各項目，頁尾為網址」「只有一場時標示為本場比分，沒有結果的項目不佔版面」「過長姓名截斷加刪節號，文字不超出畫布也不互相重疊」「並列超過兩人時只寫並列數量」「隱藏姓名時同一人編號相同且文字不含任何原姓名」。**預期整檔載入失敗**（結果：1 failed suite、0 個 it，`Failed to resolve import "./recap-scene"`）
-- [ ] 2.5 GREEN：依 design D2 新增 `lib/matchmaker/recap-scene.ts`。驗收：5 passed；tsc exit 0；ESLint 0 errors
-- [ ] 2.6 REFACTOR：檢查版面常數是否都有用到、沒有散落的數字需要命名
+- [x] 2.5 GREEN：依 design D2 新增 `lib/matchmaker/recap-scene.ts`。驗收：5 passed；tsc exit 0；ESLint 0 errors（結果：5 passed；tsc exit 0；ESLint 0 errors、0 warnings；程式碼與 design D2 逐字相同。首跑 2 failed／3 passed：本測試自訂的固定值（姓名、日期、並列文字）在「字數 × 字級」的假量測下過寬，只縮短固定值，規則、尺寸與五場範例的期望值未改）
+- [x] 2.6 REFACTOR：檢查版面常數是否都有用到、沒有散落的數字需要命名（結果：skipped：版面常數都有用到（ESLint 無未使用警告），卡片內的列位置各只用一次）
 
 ## 3. 文案、文字物件與繪製（B 組）
 Depends on: §2
