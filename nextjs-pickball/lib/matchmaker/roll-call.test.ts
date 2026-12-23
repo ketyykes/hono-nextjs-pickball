@@ -187,6 +187,48 @@ describe("parseRollCall", () => {
 		expect(result.emptySlots).toBe(1);
 	});
 
+	it("名字最後緊接的一或兩位數字視為姓名，其他含數字的行仍略過", () => {
+		const result = parseOk(
+			[
+				"1. Amy2",
+				"2. 小明02",
+				"3. 小華２",
+				"4. Bob3 +1",
+				"5. Amy Chen2",
+				"6. 7號",
+				"7. 小明2號",
+				"8. 費用200",
+				"9. 時間7-9",
+				"10. Amy 3.5",
+				"11. 0912345678",
+				"12. Amy 2",
+				"13. 小強2（晚到）",
+				"14. 小美3 晚到",
+				"15. @Bob2",
+			].join("\n"),
+		);
+
+		expect(result.names.map(({ name, companions }) => [name, companions])).toEqual([
+			["Amy2", 0],
+			["小明02", 0],
+			["小華２", 0],
+			["Bob3", 1],
+			["Amy Chen2", 0],
+			["小強2", 0],
+			["小美3", 0],
+			["Bob2", 0],
+		]);
+		expect(result.ignored.map((item) => item.line)).toEqual([6, 7, 8, 9, 10, 11, 12]);
+		expect(new Set(result.ignored.map((item) => item.reason.key))).toEqual(new Set(["rollCall.reasonNotName"]));
+
+		// 分解形式的 é 以組合符號結尾
+		expect(parseOk("1. Jose\u03012").names).toHaveLength(1);
+
+		const lines = parseOk("Amy2\n費用200");
+		expect(lines.mode).toBe("lines");
+		expect(lines.names.map((item) => item.name)).toEqual(["Amy2"]);
+	});
+
 	it("樣本 S8：全形空白、行尾空白與 CRLF 不影響解析", () => {
 		const text = "1.　王小明　\r\n2. 李大華  \r\n\r\n";
 

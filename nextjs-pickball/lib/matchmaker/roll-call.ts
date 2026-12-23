@@ -160,9 +160,12 @@ const NOT_NAME_PATTERNS: readonly RegExp[] = [
 	/^[#＃]/u,
 ];
 const HAS_LETTER = /\p{L}/u;
+// 以數字區分同名者（小明2、Amy2）：只認緊接在字後、位於最後的一或兩位，多數時間、費用與電話才不會變成名字
+const TRAILING_NAME_NUMBER = new RegExp(`([\\p{L}\\p{M}])${DIGIT}{1,2}$`, "u");
 
 function looksLikeName(name: string): boolean {
-	if (NOT_NAME_PATTERNS.some((pattern) => pattern.test(name))) return false;
+	const withoutNumber = name.replace(TRAILING_NAME_NUMBER, "$1");
+	if (NOT_NAME_PATTERNS.some((pattern) => pattern.test(withoutNumber))) return false;
 	if (!HAS_LETTER.test(name)) return false;
 	return [...name].length <= MAX_ROLL_CALL_NAME_LENGTH;
 }

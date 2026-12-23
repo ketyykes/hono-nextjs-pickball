@@ -622,7 +622,7 @@
     "note": "Notes",
     "noteExample": "e.g. Loaner paddles available",
     "host": "Organizer's name (optional)",
-    "hostHint": "Takes spot 1. Use letters only, no digits or punctuation, so roll call can recognize it.",
+    "hostHint": "Takes spot 1. Use the name only, no punctuation. If you need a number, put it right at the end with no space (like Amy2) so roll call can recognize it.",
     "hostSlot": "{name} (organizer)",
     "includeCheatsheet": "Add a link to the rules cheat sheet for first-timers",
     "cheatsheetLine": "First time? Read the rules: {url}",
@@ -634,7 +634,7 @@
     "copied": "Copied. Paste it into your group chat.",
     "failed": "Could not copy. Select the preview text and copy it yourself.",
     "raceNote": "If two people reply at the same time, the later message may be missing a name. Check the list before you close sign-ups.",
-    "nextStep": "When sign-ups close, paste the last message into “Roll call from sign-up list” on the Players page to add everyone. Names followed directly by digits or punctuation are not added, so check “Lines not used” before you confirm.",
+    "nextStep": "When sign-ups close, paste the last message into “Roll call from sign-up list” on the Players page to add everyone. Names followed directly by punctuation or by more than two digits are not added, so check “Lines not used” before you confirm.",
     "nextStepLink": "Go to Players"
   },
   "typeQuiz": {
@@ -1039,7 +1039,7 @@
     },
     "rollCall": {
       "reasonUnnumbered": "No number, so treated as a heading or note",
-      "reasonNotName": "Doesn't look like a name (has digits, a colon, or punctuation, or is over {max} characters)",
+      "reasonNotName": "Doesn't look like a name (has a colon or punctuation, has digits other than one or two directly after the name, or is over {max} characters)",
       "tooManyNames": "The list has more than {max} names. Paste it in smaller parts.",
       "trigger": "Roll call from sign-up list",
       "title": "Roll call from a sign-up list",
