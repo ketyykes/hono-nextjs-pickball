@@ -199,6 +199,8 @@ export default function GlobalError({ unstable_retry }: GlobalErrorProps) {
 
 **Rationale**：`sr-only` 是絕對定位、1×1px，不占計分板的高度，也不影響 `/tour` 的停靠捲動。計分板與登入重用既有文字，和導覽列的說法一致。
 
+首頁頁尾移進 `main` 後不再是獨立的地標：它只有一行免責說明，屬於頁面內容，刻意接受。
+
 **Alternatives considered**：把六段的第一個 `h2` 升成 `h1`——它是第一段的標題，不是整頁的標題。
 
 ### D5：跳到主要內容
@@ -240,6 +242,8 @@ export function SkipToContentLink() {
 	);
 }
 ```
+
+審查後把 `CONTENT_ANCHOR_ID` 移到 `components/layout/content-anchor.ts`（沒有 `"use client"`）：由伺服器元件匯入 client 模組的常數，拿到的是參照而不是字串。
 
 `app/site-document.tsx`：`<SkipToContentLink />` 放在 `<SiteNavbar />` 之前；`<LocalFallbackBanner />` 之後、`<ViewTransition>` 之前放 `<div id={CONTENT_ANCHOR_ID} />`。
 
@@ -299,7 +303,7 @@ export function SkipToContentLink() {
 `nextjs-pickball/CLAUDE.md` 改兩處：
 
 - 「client namespace」一條的 `shell` 成員加入 `errorPage`。
-- 「架構總覽」的路由清單之後加一條：「**頁面結構與錯誤頁**：每個公開頁恰有一個 `main` 與一個 `h1`，沒有可見大標題時用 `sr-only` 的 `h1`；新增公開頁時加進 `tests/e2e/i18n/page-structure.spec.ts` 的清單。頁面出錯由 `app/[locale]/error.tsx` 處理，文件外殼出錯由 `app/global-error.tsx` 處理；後者的文案在 `app/global-error-messages.json`，改 `errorPage` 時兩邊一起改（單元測試會比對），不得在該檔匯入 `messages/*.json`。」
+- 「架構總覽」的路由清單之後加一條：「**頁面結構與錯誤頁**：每個公開頁恰有一個 `main` 與一個 `h1`，沒有可見大標題時用 `sr-only` 的 `h1`；由 `tests/e2e/i18n/page-structure.spec.ts` 對網站地圖的每一頁檢查，新增公開頁會自動納入。頁面出錯由 `app/[locale]/error.tsx` 處理，文件外殼出錯由 `app/global-error.tsx` 處理；後者的文案在 `app/global-error-messages.json`，改 `errorPage` 時兩邊一起改（單元測試會比對），不得在該檔匯入 `messages/*.json`。」
 
 ### D9：E2E 如何製造錯誤
 
@@ -384,6 +388,19 @@ async function breakRootComputedStyle(page: Page): Promise<void> {
 | `components/layout/SiteNavbar.en.test.tsx` | 1 | 1 failed，既有全過 |
 
 共 18 個新 it，全部是真紅燈。`app/globals.css` 的規則與 class 屬樣式，由 E2E 驗收；E2E 不走紅燈流程（專案慣例），檔案在實作期間寫好、合併前才執行。
+
+### D11：審查處置
+
+2026-12-23 獨立審查：warning 2、suggestion 6，除 S6 外全部採納。
+
+- W1：「回首頁」整頁載入沒有測試守住 → E2E 實際點擊並檢查 `window` 標記已消失，delta 補一個 Scenario。
+- W2：E2E 可能只驗到伺服器輸出 → 先等 React 接管，`/live` 等「連結無法使用」，`main` 最後才數。
+- S1：單元測試抓不到漏設 `tabindex` → 補斷言。
+- S2：錨點常數放在 client 模組 → 移到 `content-anchor.ts`，E2E 另查伺服器 HTML 含 `id="main-content"`。
+- S4：`main` 的焦點框與捲動位置沒有測試 → E2E 加 `/matchmaker/data` 先捲到底的情形，並檢查 `outline-style`。
+- S5：E2E 網址手抄 → 改由 `/sitemap.xml` 取得，新增公開頁自動納入。
+- S7：首頁頁尾不再是地標 → 刻意接受，見 D4。
+- S6（不改）：開發模式若剛好在恢復與重試之間收到熱更新，全站錯誤頁的 E2E 會誤判失敗。機率低、只會假失敗；gate 遇到時單獨重跑，真的不穩再把狀態改記在 `sessionStorage`。
 
 ## Risks / Trade-offs
 
