@@ -117,6 +117,8 @@ export default async function RotationPage({ params }: RotationPageProps) {
 				<div data-print="hide" className="mt-12 border-t pt-6">
 					<p>{t("nextStep")}</p>
 					<NextStepButton href="/matchmaker" label={t("nextStepLink")} />
+					<p className="mt-6">{t("tournamentPrompt")}</p>
+					<NextStepButton href="/tournament" label={t("tournamentLink")} />
 				</div>
 			</div>
 		</main>
