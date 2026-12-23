@@ -12,7 +12,7 @@
 ## 1. 起點確認（coordinator）
 
 - [x] 1.1 驗收（指令）：前面六個 change 都已合併進 `pre-develop` 並封存；確認分支為 `change/add-session-recap-image`、工作樹乾淨；依檔頭「重負載」跑前端全套單元測試與全套 lint，另跑 `pnpm -r exec tsc --noEmit`、`playwright test --list`、`openspec validate --specs --strict`；數字與起點 SHA 填入 environment.md「Verification」（結果：見 environment.md；疊在前一個 change 之上，前置 change 尚未全部合併，基線為累加值）
-- [ ] 1.2 重新比對主 spec 現文與程式碼：
+- [x] 1.2 重新比對主 spec 現文與程式碼：（結果：三項皆與 design 相符，不需修改；`playwright test --list` 為 1312 tests in 72 files。前置 change 的影響：字型改為自帶、body 字型清單仍以 `local("Arial")` 為後備，D3 不變；對話框基底的高度上限改為 `calc(100dvh-2rem)`，D5 的 `max-h-[90dvh]` 由 `dialog.layout.test.tsx` 確認會覆寫；焦點框改為 2px 加 2px 間距，D5 捲動容器的 4px 內距剛好足夠）
   - `match-history` 主 spec 沒有與「歷史頁提供今日戰報入口」同名或衝突的 Requirement，也沒有名為 `session-recap` 的 capability（本 change 只有 ADDED，沒有要合併的舊文字）
   - `lib/site-origin.ts` 匯出 `SITE_ORIGIN`；`saveVideo`、`SaveVideoDeps`、`RecordingPanel` 內的 `buildSaveVideoDeps`、`downloadBlob` 與 design Context 相符
   - `HistoryView`、`RemoteHistoryView`「有紀錄」分支的結構，以及 `CLIENT_NAMESPACES.matchmaker` 仍含 `matchmakerHistory`、`ui`
@@ -21,7 +21,7 @@
 ## 2. 統計與版面（A 組）
 Depends on: §1
 
-- [ ] 2.1 RED（真紅燈）：新增 `lib/matchmaker/session-recap.test.ts`，6 個 it：「統計總場次、上場人數與總得分，且結果與傳入順序無關」「最接近的一場取分差最小者，同分差取總分較高者，再相同取較晚者」「最長連勝以平手與落敗中斷，未滿 5 場的球員不列入」「出場最多與最常搭檔列出所有並列者，最高只有 1 次時不列」「同一人當天改名時採最後一場的姓名，結果不含強度分數」「檔名日期採裝置時區」。**預期整檔載入失敗**
+- [x] 2.1 RED（真紅燈）：新增 `lib/matchmaker/session-recap.test.ts`，6 個 it：「統計總場次、上場人數與總得分，且結果與傳入順序無關」「最接近的一場取分差最小者，同分差取總分較高者，再相同取較晚者」「最長連勝以平手與落敗中斷，未滿 5 場的球員不列入」「出場最多與最常搭檔列出所有並列者，最高只有 1 次時不列」「同一人當天改名時採最後一場的姓名，結果不含強度分數」「檔名日期採裝置時區」。**預期整檔載入失敗**（結果：1 failed suite、0 個 it，`Failed to resolve import "./session-recap"`）
 - [ ] 2.2 GREEN：依 design D1 新增 `lib/matchmaker/session-recap.ts`。驗收：6 passed；tsc exit 0；ESLint 0 errors
 - [ ] 2.3 REFACTOR：檢查命名與註解；期望值不得為遷就實作而改
 - [ ] 2.4 RED（真紅燈）：新增 `lib/matchmaker/recap-scene.test.ts`，5 個 it：「依序排出站名、標題、日期、總計與各項目，頁尾為網址」「只有一場時標示為本場比分，沒有結果的項目不佔版面」「過長姓名截斷加刪節號，文字不超出畫布也不互相重疊」「並列超過兩人時只寫並列數量」「隱藏姓名時同一人編號相同且文字不含任何原姓名」。**預期整檔載入失敗**
