@@ -18,16 +18,16 @@
 ## 2. 分享 helper（A 組）
 Depends on: §1
 
-- [ ] 2.1 RED（真紅燈）：新增 `lib/share/share-text.test.ts`，5 個 it：「有系統分享時立即呼叫並回傳 shared，不寫入剪貼簿」「使用者取消時回傳 cancelled 且不改為複製」「沒有系統分享或分享失敗時複製文字與網址並回傳 copied」「剪貼簿不存在或寫入失敗時回傳 failed」「browserShareDeps 只帶入瀏覽器提供的功能」。**預期整檔載入失敗：1 個檔案 failed、0 個 it 執行**，原因為 `./share-text` 不存在
-- [ ] 2.2 GREEN：依 design D1 新增 `lib/share/share-text.ts`。驗收：2.1 為 5 passed；tsc exit 0；ESLint 0 errors
-- [ ] 2.3 REFACTOR：檢查註解是否說明「不可 await」與「取消不複製」的原因；沒有壞味道就註記 skipped
+- [x] 2.1 RED（真紅燈）：新增 `lib/share/share-text.test.ts`，5 個 it：「有系統分享時立即呼叫並回傳 shared，不寫入剪貼簿」「使用者取消時回傳 cancelled 且不改為複製」「沒有系統分享或分享失敗時複製文字與網址並回傳 copied」「剪貼簿不存在或寫入失敗時回傳 failed」「browserShareDeps 只帶入瀏覽器提供的功能」。**預期整檔載入失敗：1 個檔案 failed、0 個 it 執行**，原因為 `./share-text` 不存在（結果：1 個檔案 failed、0 個 it 執行，`Failed to resolve import "./share-text"`）
+- [x] 2.2 GREEN：依 design D1 新增 `lib/share/share-text.ts`。驗收：2.1 為 5 passed；tsc exit 0；ESLint 0 errors（結果：5 passed；tsc exit 0；ESLint 0 errors）
+- [x] 2.3 REFACTOR：檢查註解是否說明「不可 await」與「取消不複製」的原因；沒有壞味道就註記 skipped（結果：skipped，兩個原因的註解都在，沒有壞味道）
 
 ## 3. 分享對話框的分享鈕（A 組）
 Depends on: §2
 
-- [ ] 3.1 RED（5 個真紅燈＋1 個 regression guard）：新增 `components/matchmaker/LiveShareSection.share.test.tsx`，6 個 it。真紅燈：「支援系統分享時顯示分享鈕與公開範圍提醒，按下即以看板連結分享」「分享進行中按鈕停用，使用者取消後不顯示任何結果」「系統分享失敗時改為複製連結，連複製也失敗時顯示無法複製」「分享途中關閉再重開對話框，晚到的結果不影響新畫面」「英文語系的分享鈕與公開範圍提醒為英文」；regression guard：「不支援系統分享時對話框的按鈕與變更前相同」。**預期 5 failed／1 passed**，失敗原因為沒有分享鈕（翻譯 key 尚不存在，查詢名稱為 `undefined`，會以找不到或找到多個按鈕失敗）
-- [ ] 3.2 GREEN：依 design D2 修改 `components/matchmaker/LiveShareSection.tsx`（狀態、`shareLink`、分享列、`DialogContent` 的高度上限與只捲動內文的容器）；兩個翻譯檔加 `matchStage.liveShare.share`、`shareNote`。驗收：3.1 為 6 passed；既有 `LiveShareSection.test.tsx` 不改即綠；共同驗收
-- [ ] 3.3 REFACTOR：檢查 `copyLink` 與 `shareLink` 的狀態更新是否一致易讀，不改 `copyLink` 的行為
+- [x] 3.1 RED（5 個真紅燈＋1 個 regression guard）：新增 `components/matchmaker/LiveShareSection.share.test.tsx`，6 個 it。真紅燈：「支援系統分享時顯示分享鈕與公開範圍提醒，按下即以看板連結分享」「分享進行中按鈕停用，使用者取消後不顯示任何結果」「系統分享失敗時改為複製連結，連複製也失敗時顯示無法複製」「分享途中關閉再重開對話框，晚到的結果不影響新畫面」「英文語系的分享鈕與公開範圍提醒為英文」；regression guard：「不支援系統分享時對話框的按鈕與變更前相同」。**預期 5 failed／1 passed**，失敗原因為沒有分享鈕（翻譯 key 尚不存在，查詢名稱為 `undefined`，會以找不到或找到多個按鈕失敗）（結果：5 failed／1 passed；5 個皆為 `Found multiple elements with the role "button"`（翻譯 key 不存在，查詢名稱為 `undefined`）。regression guard 另斷言提醒文字不顯示）
+- [x] 3.2 GREEN：依 design D2 修改 `components/matchmaker/LiveShareSection.tsx`（狀態、`shareLink`、分享列、`DialogContent` 的高度上限與只捲動內文的容器）；兩個翻譯檔加 `matchStage.liveShare.share`、`shareNote`。驗收：3.1 為 6 passed；既有 `LiveShareSection.test.tsx` 不改即綠；共同驗收（結果：6 passed；既有 `LiveShareSection.test.tsx`、`LiveShareSection.en.test.tsx` 未改即綠；`components/matchmaker` 目錄 51 檔 285 passed、`messages` 與 `i18n` 目錄全綠；tsc exit 0；ESLint 0 errors。高度與捲動待 9.7 的 E2E 驗收）
+- [x] 3.3 REFACTOR：檢查 `copyLink` 與 `shareLink` 的狀態更新是否一致易讀，不改 `copyLink` 的行為（結果：skipped，兩個函式各自以 dispatch 更新狀態，沒有壞味道；`copyLink` 未改）
 
 ## 4. 首頁結語（B 組）
 Depends on: §3

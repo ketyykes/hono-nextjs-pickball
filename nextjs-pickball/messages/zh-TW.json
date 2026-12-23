@@ -581,6 +581,8 @@
       "copy": "複製連結",
       "copied": "已複製",
       "copyFailed": "無法複製，請長按連結自行複製",
+      "share": "分享",
+      "shareNote": "拿到連結的人不需登入就能看到看板，請只傳給參加的球友。",
       "qrLabel": "看板連結的 QR code",
       "expiresAt": "有效至 {time}（約剩 {hours} 小時 {minutes} 分）",
       "hiddenLink": "已有分享連結，有效至 {time}。連結只顯示在建立它的分頁；要在這裡顯示，請重新產生（舊連結會失效）。",
