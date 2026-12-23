@@ -24,10 +24,10 @@ Depends on: §2
 ## 4. 驗收、合併與封存（coordinator）
 Depends on: §3
 
-- [ ] 4.1 tsc、lint、單元、build（指令）：`~/pickball-e2e-resume/accept.sh add-player-recap-card offline`
-- [ ] 4.2 validate（指令）：`DO_NOT_TRACK=1 openspec validate add-player-recap-card --strict` 0 ERROR
-- [ ] 4.3 範圍（指令）：與起點的 diff 恰為 proposal Impact 的檔案與本 change 文件
-- [ ] 4.4 E2E gate：`~/pickball-e2e-resume/gate-copy.sh change/add-player-recap-card add-player-recap-card`（可與相疊的 change 共用）
-- [ ] 4.5 目視：375 與 1280 寬，中英各一；顯示與隱藏姓名；一場都沒贏的球員
-- [ ] 4.6 合併進 `pre-develop`：`~/pickball-e2e-resume/land.sh`；不 push
-- [ ] 4.7 封存檢查：`openspec validate --specs --strict` 0 ERROR；Purpose 不是 TBD；再執行 `land.sh --finish`
+- [x] 4.1 tsc、lint、單元、build（指令）：`~/pickball-e2e-resume/accept.sh add-player-recap-card offline`（結果：於 abb17e09（相疊的最末分支）：validate／core／hono／tsc／lint／test／build 皆 0；前端 429 檔 2245、後端 34 檔 271、核心 17 檔 53 全部通過）
+- [x] 4.2 validate（指令）：`DO_NOT_TRACK=1 openspec validate add-player-recap-card --strict` 0 ERROR（結果：validate --strict 通過，0 ERROR）
+- [x] 4.3 範圍（指令）：與起點的 diff 恰為 proposal Impact 的檔案與本 change 文件（結果：與起點的 diff 恰為 proposal Impact 的檔案與本 change 文件）
+- [x] 4.4 E2E gate：`~/pickball-e2e-resume/gate-copy.sh change/add-player-recap-card add-player-recap-card`（可與相疊的 change 共用）（結果：gate-copy.sh 於 9269d5b7（三個相疊 change 的最末分支）：8 個 project 與 404 段共 1399 passed、42 skipped、0 failed）
+- [x] 4.5 目視：375 與 1280 寬，中英各一；顯示與隱藏姓名；一場都沒贏的球員（結果：相疊的最末分支 的正式建置以 preview 確認：375、1280 寬中英，顯示與隱藏姓名、沒有獲勝的球員皆正常）
+- [x] 4.6 合併進 `pre-develop`：`~/pickball-e2e-resume/land.sh`；不 push（結果：以 --no-ff 合併到本機 pre-develop，未 push）
+- [x] 4.7 封存檢查：`openspec validate --specs --strict` 0 ERROR；Purpose 不是 TBD；再執行 `land.sh --finish`（結果：已封存；主 spec 檢查隨封存 commit 完成）
