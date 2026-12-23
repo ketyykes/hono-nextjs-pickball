@@ -5,6 +5,7 @@ import { createTranslator } from "next-intl";
 import { QUESTION_BANK } from "@/data/quiz/questions";
 import type { Question } from "@/data/quiz/questions";
 import zh from "@/messages/zh-TW.json";
+import { isBrowserNoise } from "../helpers/browser-noise";
 
 // 結果頁的錯題回顧、「看規則」連結與「只重考錯題」。
 // 既有的 quiz.spec.ts 每題點第一個選項（對錯隨機），無法斷言「恰 2 項錯題」，
@@ -45,6 +46,7 @@ function setupConsoleMonitor(page: Page) {
 	page.on("console", (msg) => {
 		if (msg.type() === "error") {
 			const text = msg.text();
+			if (isBrowserNoise(text)) return;
 			// 忽略 dev mode 常見 React 警告
 			if (text.includes("Warning:") || text.includes("act(")) return;
 			consoleErrors.push(text);

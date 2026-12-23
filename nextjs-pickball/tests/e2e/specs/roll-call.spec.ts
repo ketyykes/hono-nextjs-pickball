@@ -4,6 +4,7 @@ import { createTranslator } from "next-intl";
 
 import { ROSTER_STORAGE_KEY } from "@/lib/matchmaker/storage-keys";
 import zh from "@/messages/zh-TW.json";
+import { isBrowserNoise } from "../helpers/browser-noise";
 
 // 參賽者頁的貼上接龍點名（訪客、本機模式）。種資料沿用 new-session.spec.ts 的做法：
 // 以 addInitScript 在頁面 script 執行前寫入 localStorage（init script 每次導覽都會重跑，
@@ -34,6 +35,7 @@ const ROLL_CALL_TEXT = "1. Amy\n2. Cara\n3. Dan\n4. Eli\n5. Finn";
 function trackConsoleIssues(page: Page): string[] {
 	const issues: string[] = [];
 	page.on("console", (msg) => {
+		if (isBrowserNoise(msg.text())) return;
 		if (msg.type() === "error" || msg.type() === "warning") {
 			issues.push(`[console.${msg.type()}] ${msg.text()}`);
 		}

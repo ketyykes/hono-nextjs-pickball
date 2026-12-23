@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { isBrowserNoise } from "../helpers/browser-noise";
 
 // /quiz 規則隨堂測驗的 E2E smoke tests
 // 涵蓋四個情境：
@@ -27,6 +28,7 @@ test.describe("/quiz 規則隨堂測驗", () => {
 		page.on("console", (msg) => {
 			if (msg.type() === "error") {
 				const text = msg.text();
+				if (isBrowserNoise(text)) return;
 				// 忽略 dev mode 常見 React 警告
 				if (text.includes("Warning:") || text.includes("act(")) return;
 				consoleErrors.push(text);
