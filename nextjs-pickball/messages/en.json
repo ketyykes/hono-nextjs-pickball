@@ -637,7 +637,7 @@
     "entryLink": "Set up a pickleball court on a badminton court: steps and measurements",
     "heading": "How to set up a pickleball court",
     "intro": "A doubles badminton court is the same size as a pickleball court. Add two Kitchen lines and a pickleball net, and you can play. You can also lay out a court from scratch.",
-    "source": "Pickleball measurements follow the 2027 USA Pickleball rulebook, converted from feet.",
+    "source": "Pickleball measurements follow the 2027 USA Pickleball rulebook, converted from feet. Badminton measurements follow the BWF Laws of Badminton.",
     "jumpLabel": "Choose your surface",
     "badmintonTitle": "On a badminton court",
     "badmintonTape": "About 40 ft (12.2 m) of tape",
@@ -646,7 +646,7 @@
     "finishTitle": "Net, space, and cleanup",
     "ask": {
       "name": "Ask the venue first",
-      "text": "Check that you may put down tape and take down the badminton net. Bring a tape measure, tape, and a pickleball net."
+      "text": "Check that you may put down tape and move the badminton net and posts. Test a small piece of tape in a corner to see if it leaves residue. Bring a tape measure, tape, and a pickleball net."
     },
     "outline": {
       "name": "Use the outermost lines",
@@ -654,11 +654,11 @@
     },
     "kitchenLines": {
       "name": "Tape two Kitchen lines",
-      "text": "From directly under the net, measure 7 ft (2.13 m) toward each end and mark both sidelines. Tape straight across, with the edge farther from the net on the marks. The badminton short service line is only 1.98 m (6 ft 6 in) from the net, so it can't be your Kitchen line."
+      "text": "Along both sidelines, measure 15 ft (4.57 m) from the outside edge of the baseline toward the net and make a mark. Tape straight across on the net side of the marks, then do the same on the other half. This line is 7 ft (2.13 m) from the net. The badminton short service line is only 6 ft 6 in (1.98 m) from the net, so it can't be your Kitchen line."
     },
     "centerLine": {
-      "name": "Use the center line",
-      "text": "The badminton center line works as is, from the Kitchen line to the baseline. Ignore the short piece inside the Kitchen."
+      "name": "Use the centerline",
+      "text": "The badminton centerline works as is, from the Kitchen line to the baseline. Ignore the short piece inside the Kitchen."
     },
     "ignoreLines": {
       "name": "Agree on which lines to ignore",
@@ -666,7 +666,7 @@
     },
     "baseline": {
       "name": "Measure the first baseline",
-      "text": "Stretch a straight line 20 ft (6.10 m) long. Mark the ends A and B."
+      "text": "Make sure you have at least 30 × 60 ft (9.14 × 18.29 m) of open space and two tape measures that reach 50 ft (15 m) or more. Stretch a straight line 20 ft (6.10 m) long for the baseline. Mark the ends A and B."
     },
     "corners": {
       "name": "Find the other two corners",
@@ -674,19 +674,19 @@
     },
     "square": {
       "name": "Check that it is square",
-      "text": "The two new corners should be 20 ft (6.10 m) apart, and both diagonals should be 48 ft 4 in (14.73 m). If not, measure again."
+      "text": "The two new corners should be 20 ft (6.10 m) apart, and the two diagonals should match. Within about 1 in (2 cm) is close enough (our suggestion). If you are off by more, measure again."
     },
     "marks": {
-      "name": "Mark the Kitchen lines, net, and center line",
-      "text": "Along both sidelines, measure from each baseline toward the net: 15 ft (4.57 m) is the Kitchen line and 22 ft (6.71 m) is the net. The center line runs between the midpoints of the baseline and the Kitchen line, 10 ft (3.05 m) from each sideline."
+      "name": "Mark the Kitchen lines, net, and centerline",
+      "text": "Along both sidelines, measure from the baseline toward the net: 15 ft (4.57 m) is the Kitchen line and 22 ft (6.71 m) is the net. Then find the point 10 ft (3.05 m) from both sidelines on the baseline and on the Kitchen line. The centerline connects those two points. Do the same on the other half."
     },
     "tapeDown": {
       "name": "Put down the tape",
-      "text": "Use tape about 2 in (5 cm) wide in a color that stands out from the floor. Measurements go to the outside edge of the lines, so lay the baselines and sidelines just inside your marks and the Kitchen lines on the net side of theirs. Stop the center line at the Kitchen line."
+      "text": "Use tape about 2 in (5 cm) wide in a color that stands out from the floor. Measurements go to the outside edge of the lines, so lay the baselines and sidelines just inside your marks and the Kitchen lines on the net side of theirs. Center the centerline on its marks and stop at the Kitchen line."
     },
     "netHeight": {
       "name": "Net height",
-      "text": "36 in (91.4 cm) at the sidelines and 34 in (86.4 cm) at the center. Check with a tape measure once it is up. A badminton net stands 5 ft 1 in (1.55 m) at the posts, so you can't use it as is."
+      "text": "Set the net halfway between the baselines. It should be 36 in (91.4 cm) high at the sidelines and 34 in (86.4 cm) at the center. Check with a tape measure once it is up. A badminton net is 5 ft 1 in (1.55 m) high at the sidelines, so you can't use it as is."
     },
     "space": {
       "name": "Space around the court",
@@ -694,11 +694,14 @@
     },
     "cleanUp": {
       "name": "Take the tape up afterward",
-      "text": "Tape can leave residue. Test a small piece in a corner first, and remove it the same day."
+      "text": "Tape can leave residue, so remove it the same day."
     },
-    "diagramLabel": "Half-court diagram: the Kitchen line is 2.13 m from the net, closer to the baseline than the badminton short service line at 1.98 m",
-    "diagramCaption": "Half of the court. The other half is the same.",
+    "diagramLabel": "Half-court diagram: the Kitchen line is 7 ft (2.13 m) from the net, closer to the baseline than the badminton short service line at 6 ft 6 in (1.98 m)",
+    "diagramCaption": "Half of the court, with distances from the net. The other half is the same.",
     "diagramNet": "Net",
+    "diagramKitchenDistance": "7 ft (2.13 m)",
+    "diagramServiceDistance": "6 ft 6 in (1.98 m)",
+    "diagramLegend": "Legend",
     "diagramTape": "Kitchen line to tape",
     "diagramReuse": "Badminton lines to use",
     "diagramIgnore": "Badminton lines to ignore",

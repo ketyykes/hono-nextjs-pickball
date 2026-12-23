@@ -2,8 +2,8 @@ import { useTranslations } from "next-intl";
 import { COURT_METERS } from "@/data/court-setup";
 
 const UNITS_PER_METER = 50;
-const LEFT = 50;
-const TOP = 34;
+const LEFT = 14;
+const TOP = 32;
 
 const x = (metersFromLeft: number) => LEFT + metersFromLeft * UNITS_PER_METER;
 const y = (metersFromNet: number) => TOP + metersFromNet * UNITS_PER_METER;
@@ -58,23 +58,24 @@ export function BadmintonCourtDiagram() {
 				{COURT_LINES.map(([name, kind, x1, y1, x2, y2]) => (
 					<line key={name} data-name={name} data-line={kind} x1={x(x1)} y1={y(y1)} x2={x(x2)} y2={y(y2)} {...LINE_STYLES[kind]} />
 				))}
-				<line data-line="net" x1={x(0) - 12} y1={y(0)} x2={x(width) + 12} y2={y(0)} className="stroke-foreground" strokeWidth="5" />
-				<g className="fill-foreground text-[15px]">
-					<text x={x(width / 2)} y={TOP - 12} textAnchor="middle">
+				<line data-name="net" data-line="net" x1={x(0) - 12} y1={y(0)} x2={x(width) + 12} y2={y(0)} className="stroke-foreground" strokeWidth="5" />
+				{/* 距離寫在場內，左右不留空白，窄螢幕的字才夠大 */}
+				<g className="fill-foreground text-[18px]">
+					<text x={x(width / 2)} y={TOP - 11} textAnchor="middle">
 						{t("diagramNet")}
 					</text>
-					<text x={x(0) - 6} y={y(shortService) - 4} textAnchor="end">
-						1.98
+					<text x={x(singlesInset) + 8} y={y(shortService) - 9}>
+						{t("diagramServiceDistance")}
 					</text>
-					<text x={x(width) + 6} y={y(kitchen) + 5} className="font-bold">
-						2.13
+					<text x={x(width / 2) + 8} y={y(kitchen) + 24} className="font-bold">
+						{t("diagramKitchenDistance")}
 					</text>
 				</g>
 			</svg>
-			<figcaption id="court-setup-diagram-caption" className="mt-3 text-center text-sm text-muted-foreground">
+			<figcaption className="mt-3 text-center text-sm text-muted-foreground">
 				{t("diagramCaption")}
 			</figcaption>
-			<ul aria-labelledby="court-setup-diagram-caption" className="mt-2 flex flex-wrap justify-center gap-x-5 gap-y-1 text-sm">
+			<ul aria-label={t("diagramLegend")} className="mt-2 flex flex-wrap justify-center gap-x-5 gap-y-1 text-sm">
 				{LEGEND.map(({ kind, label }) => (
 					<li key={kind} className="inline-flex items-center gap-2">
 						<svg viewBox="0 0 32 8" aria-hidden="true" className="h-2 w-8 shrink-0">
