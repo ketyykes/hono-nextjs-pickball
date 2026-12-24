@@ -17,8 +17,25 @@ const MAC_PATTERN = /\bMacintosh\b/;
 /** macOS 的 Chrome、Edge 與 Firefox 都不帶 `Version/` */
 const SAFARI_PATTERN = /\bVersion\/\S+ Safari\//;
 
-export function deletesIdleStorage({ userAgent, maxTouchPoints, isHomeScreenApp }: BrowserTraits): boolean {
-	if (isHomeScreenApp) return false;
+function isAppleWebKit({ userAgent, maxTouchPoints }: BrowserTraits): boolean {
 	if (IOS_PATTERN.test(userAgent)) return true;
 	return MAC_PATTERN.test(userAgent) && (maxTouchPoints > 1 || SAFARI_PATTERN.test(userAgent));
+}
+
+export function deletesIdleStorage(traits: BrowserTraits): boolean {
+	return !traits.isHomeScreenApp && isAppleWebKit(traits);
+}
+
+/** 目前由主畫面開啟，而且資料與瀏覽器分開保存（Android 的主畫面與瀏覽器共用資料）。 */
+export function hasSeparateHomeScreenStorage(traits: BrowserTraits): boolean {
+	return traits.isHomeScreenApp && isAppleWebKit(traits);
+}
+
+/** 只能在瀏覽器呼叫。 */
+export function currentBrowserTraits(): BrowserTraits {
+	return {
+		userAgent: navigator.userAgent,
+		maxTouchPoints: navigator.maxTouchPoints,
+		isHomeScreenApp: window.matchMedia("(display-mode: standalone)").matches,
+	};
 }

@@ -1720,6 +1720,11 @@
       "message": "Your roster and history are saved only in this browser. On iPhone or iPad, or in Safari, the browser may delete them after 7 days without a tap, click, or typing on this site.",
       "backup": "Export a backup",
       "signIn": "Sign in, then import"
+    },
+    "homeScreen": {
+      "message": "When opened from the Home Screen, this site keeps its data separate from your browser. If you made a roster before, it is still in that browser. Export a backup there, then import it here.",
+      "restore": "Import a backup",
+      "signIn": "Sign in for your cloud roster"
     }
   },
   "matchmakerHistory": {

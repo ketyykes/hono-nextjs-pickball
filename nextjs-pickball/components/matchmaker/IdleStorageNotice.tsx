@@ -4,10 +4,11 @@ import { useTranslations } from "next-intl";
 import { useSession } from "@/hooks/useSession";
 import { Link, usePathname } from "@/i18n/navigation";
 import { loginHref } from "@/lib/auth/login-return";
-import { deletesIdleStorage } from "@/lib/idle-storage-deletion";
+import { currentBrowserTraits, deletesIdleStorage } from "@/lib/idle-storage-deletion";
 import { detectInAppBrowser } from "@/lib/in-app-browser";
 
-const LINK_CLASS = "inline-flex min-h-11 items-center font-medium underline underline-offset-4";
+/** 與 HomeScreenRosterNotice 共用 */
+export const NOTICE_LINK_CLASS = "inline-flex min-h-11 items-center font-medium underline underline-offset-4";
 
 /**
  * 訪客的名單可能被瀏覽器清掉的提示。由頁面在本機名單讀入後才渲染，所以只在瀏覽器執行，
@@ -20,12 +21,7 @@ export function IdleStorageNotice() {
 	// 本機備援由畫面底部的常駐提示說明
 	if (session.status === "loading" && session.localFallback === true) return null;
 
-	const isAffected = deletesIdleStorage({
-		userAgent: navigator.userAgent,
-		maxTouchPoints: navigator.maxTouchPoints,
-		isHomeScreenApp: window.matchMedia("(display-mode: standalone)").matches,
-	});
-	if (!isAffected) return null;
+	if (!deletesIdleStorage(currentBrowserTraits())) return null;
 	// App 內建的瀏覽器不能用 Google 登入，改到手機瀏覽器登入又看不到這份名單
 	const canSignInHere =
 		session.status === "ready" && session.authEnabled && detectInAppBrowser(navigator.userAgent) === null;
@@ -35,11 +31,11 @@ export function IdleStorageNotice() {
 			<p>{t("message")}</p>
 			<div className="flex flex-wrap gap-x-6">
 				{/* 備份在前：登入連結等 session 回應才出現，不能推動已經顯示的連結 */}
-				<Link href="/matchmaker/data" className={LINK_CLASS}>
+				<Link href="/matchmaker/data" className={NOTICE_LINK_CLASS}>
 					{t("backup")}
 				</Link>
 				{canSignInHere && (
-					<Link href={loginHref(pathname)} className={LINK_CLASS}>
+					<Link href={loginHref(pathname)} className={NOTICE_LINK_CLASS}>
 						{t("signIn")}
 					</Link>
 				)}
