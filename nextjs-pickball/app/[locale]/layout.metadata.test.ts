@@ -104,7 +104,21 @@ describe("全站預設 metadata", () => {
 			);
 			expect(metadata.title, locale).toBe(expectedSite[locale].metaTitle);
 			expect(metadata.description, locale).toBe(expectedSite[locale].metaDescription);
-			expect(metadata.icons, locale).toEqual({ icon: "/icon.svg" });
+			expect(metadata.icons, locale).toMatchObject({ icon: "/icon.svg" });
+		}
+	});
+
+	it("全站預設 metadata 提供主畫面圖示與名稱", async () => {
+		for (const [locale, name] of [
+			["zh-TW", messagesZh.site.homeScreenName],
+			["en", messagesEn.site.homeScreenName],
+		] as const) {
+			const metadata = await generateMetadata(paramsFor(locale));
+			expect(metadata.icons, locale).toEqual({ icon: "/icon.svg", apple: "/apple-touch-icon.png" });
+			// Android 取 application-name，iPhone 取 appleWebApp.title
+			expect(metadata.applicationName, locale).toBe(name);
+			// 省略 capable 時 Next 預設為 true，會要求以網頁 App 開啟
+			expect(metadata.appleWebApp, locale).toEqual({ title: name, capable: false });
 		}
 	});
 
