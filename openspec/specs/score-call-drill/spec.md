@@ -112,7 +112,7 @@
 
 #### Scenario: 發球側題
 
-- **GIVEN** 已有最佳紀錄，亂數種子為 29，兩個語系各一次
+- **GIVEN** 已有最佳紀錄，亂數種子為 20，兩個語系各一次
 - **WHEN** 答對前 10 題後看第 11 題，按 3 再按 2；接著答對第 12 題，第 13 題選「右側」
 - **THEN** 第 11 題的標題依序為報分、「這一球是從左側發的」、輸贏與「下一球從哪一側發？」，焦點在標題；按 3 沒有作用，按 2 答對「右側」並顯示得分後換側的原因；第 13 題正解為「左側」，顯示換第二發球員的原因；英文不含中日韓字元
 - **驗收**：`nextjs-pickball/components/quiz/ScoreCallDrill.test.tsx`，it 名稱「發球側題顯示這一球從哪一側發，選項與原因依語系顯示」
@@ -128,7 +128,7 @@
 
 - **GIVEN** 前後端 dev server 皆已啟動，沒有最佳紀錄，系統分享不可用
 - **WHEN** 從 `/quiz` 點入，做完三題練習題、答對兩題計分題、再答錯三題後看成績並分享，然後再試一次與重新整理
-- **THEN** 成績為答對 2 題；複製的內容含題數與 `/quiz/score-call` 網址；再試一次與重新整理後都直接從計分題開始；console 沒有錯誤
+- **THEN** 成績為答對 2 題；複製的內容含題數與 `/quiz/score-call` 的同題挑戰網址；再試一次與重新整理後都直接從計分題開始；console 沒有錯誤
 - **驗收**：`nextjs-pickball/tests/e2e/specs/score-call.spec.ts`，test 名稱「從測驗頁進入報分練習，答錯三題後看成績、分享並再玩一輪」（E2E 驗收，合併前 gate）
 
 ### Requirement: 報分練習的成績與最佳紀錄
@@ -138,7 +138,7 @@
 #### Scenario: 三次答錯後的成績
 
 - **GIVEN** 亂數種子為 2、沒有最佳紀錄
-- **WHEN** 依序按數字鍵 1、2、3 循環作答到結束
+- **WHEN** 做完練習題後，計分題答對 4 題、答錯 3 題（發球方得分、換第二發球員、換邊發球各錯一題）
 - **THEN** 標題為「這一輪答對 4 題」並取得焦點；顯示「這是這台裝置的最佳紀錄」；最常錯的類別為「雙打換邊發球」
 - **驗收**：`nextjs-pickball/components/quiz/ScoreCallDrill.test.tsx`，it 名稱「答錯三題後顯示答對題數、最佳紀錄與最常錯的類別」
 
@@ -180,13 +180,13 @@
 
 ### Requirement: 報分練習的成績分享
 
-成績頁 SHALL 以 `nextjs-pickball/lib/share/share-text.ts` 分享題數與本頁在目前語系的網址，畫面上 SHALL 顯示與實際送出相同、可選取的內容。分享內容 SHALL NOT 含名次、百分位或實力級距。
+成績頁 SHALL 以 `nextjs-pickball/lib/share/share-text.ts` 分享題數與本頁在目前語系的同題挑戰連結，畫面上 SHALL 顯示與實際送出相同、可選取的內容。分享內容 SHALL NOT 含名次、百分位或實力級距。
 
 #### Scenario: 系統分享
 
-- **GIVEN** 答對 4 題，瀏覽器支援系統分享
+- **GIVEN** 這一輪的種子為 72、答對 4 題，瀏覽器支援系統分享
 - **WHEN** 按「分享成績」
-- **THEN** 送出文字「匹克球報分練習，我這一輪答對 4 題。換你報報看：」與網址 `<origin>/quiz/score-call`；剪貼簿未被寫入；畫面顯示相同內容
+- **THEN** 送出文字「匹克球報分練習，我這一輪答對 4 題。同一組題目，換你報報看：」與網址 `<origin>/quiz/score-call#c=20-4`；剪貼簿未被寫入；畫面顯示相同內容
 - **驗收**：`nextjs-pickball/components/quiz/ScoreCallResult.test.tsx`，it 名稱「系統分享送出題數與練習頁網址」
 
 #### Scenario: 複製與失敗
@@ -198,9 +198,9 @@
 
 #### Scenario: 英文語系的分享
 
-- **GIVEN** 測試語系為 `en`，答對 4 題
+- **GIVEN** 測試語系為 `en`，這一輪的種子為 72、答對 4 題
 - **WHEN** 渲染成績並按分享
-- **THEN** 文字為「Pickleball score-calling practice: I got 4 right this round. Your turn:」，網址以 `/en/quiz/score-call` 結尾；整個區塊不含中日韓字元
+- **THEN** 文字為「Pickleball score-calling practice: I got 4 right this round. Same questions, your turn:」，網址以 `/en/quiz/score-call#c=20-4` 結尾；整個區塊不含中日韓字元
 - **驗收**：`nextjs-pickball/components/quiz/ScoreCallResult.test.tsx`，it 名稱「英文語系的分享內容為英文且網址帶語系前綴」
 
 ### Requirement: 報分練習頁
@@ -231,3 +231,53 @@
 - **WHEN** 開啟 `/en/quiz/score-call` 並作答到看見成績
 - **THEN** 每一題與成績都不水平溢出，可見文字不含中日韓字元；每題作答後「下一題」完整位於畫面內；選項與按鈕高度至少 44px；console 沒有錯誤
 - **驗收**：`nextjs-pickball/tests/e2e/i18n/score-call.spec.ts`，test 名稱「英文報分練習在手機寬度不溢出且全程為英文」（E2E 驗收，合併前 gate）
+
+### Requirement: 報分練習的同題挑戰
+
+每一輪 SHALL 有一個種子，計分題只由種子與題號決定，與作答對錯、有沒有先做練習題無關。成績的分享連結 SHALL 以網址的 `#c=<種子>-<答對題數>`（種子為 36 進位）帶上這兩個值；開啟連結的人 SHALL 做同一組計分題，開始時看到對方的題數，結束時看到勝負與差距。格式不符的連結 SHALL 當作一般練習。題數寫在網址裡、可以被改，畫面 SHALL NOT 宣稱成績經過驗證。
+
+再試一次 SHALL 換一組新題目、不再比較，並移除網址上的挑戰資料，保留查詢字串。第一次使用的人接受挑戰時 SHALL 仍先做練習題。停留在頁面時改開另一個挑戰連結 SHALL 立即換成該組題目，練習題還沒做完時 SHALL 從練習題重新開始；之後離開再按上一頁 SHALL 回到練習頁。提示在題目之外，SHALL 在一輪開頭由題目標題的說明帶出，讀屏才讀得到。
+
+#### Scenario: 相同種子得到相同計分題
+
+- **WHEN** 以相同種子開始兩輪，一輪先做練習題且全部答對，另一輪跳過練習題且前兩題答錯
+- **THEN** 前三題計分題完全相同；不同種子的題目不同；沒有指定種子時由亂數產生
+- **驗收**：`nextjs-pickball/lib/quiz/score-call/session.seed.test.ts`，it 名稱「計分題只由種子與題號決定」
+
+#### Scenario: 讀寫挑戰連結
+
+- **WHEN** 把種子（含 0 與 4294967295）與題數寫成網址片段再讀回；另外讀取空字串、缺題數、種子過大、題數為負或非數字的片段
+- **THEN** 前者與原值相同；後者皆為 `null`
+- **驗收**：`nextjs-pickball/lib/quiz/score-call/challenge.test.ts`，it 名稱「種子與題數寫成網址片段後可以讀回」與「格式不符時當作沒有挑戰」
+
+#### Scenario: 接受挑戰並比較
+
+- **GIVEN** 網址帶有對方答對 2 題的挑戰
+- **WHEN** 分別以中文與英文答對 3 題、2 題、1 題後結束
+- **THEN** 作答時顯示對方的題數；成績分別顯示贏、平手、落後與差距，說明連到成績標題；英文不含中日韓字元
+- **驗收**：`nextjs-pickball/components/quiz/ScoreCallDrill.challenge.test.tsx`，it 名稱「依挑戰的題數顯示贏、平手或落後」
+
+#### Scenario: 分享自己的成績
+
+- **WHEN** 接受挑戰後結束這一輪；另一次為一般練習
+- **THEN** 前者的分享連結為同一個種子與自己的題數；後者的連結可讓別人做同一組題目
+- **驗收**：`nextjs-pickball/components/quiz/ScoreCallDrill.challenge.test.tsx`，it 名稱「分享連結帶上這一輪的種子與自己的題數」
+
+#### Scenario: 再試一次與改開其他挑戰
+
+- **WHEN** 挑戰結束後按「再試一次」；之後網址換成另一個挑戰，再換成格式不符的片段
+- **THEN** 前者換成一般練習且網址不再帶挑戰資料；再換成該挑戰的題目；格式不符時維持目前這一輪；第一題的標題說明含挑戰提示，作答後不含
+- **驗收**：`nextjs-pickball/components/quiz/ScoreCallDrill.challenge.test.tsx`，it 名稱「再試一次離開挑戰，改開其他挑戰連結時換成新題目」
+
+#### Scenario: 第一次使用就接受挑戰
+
+- **GIVEN** 沒有最佳紀錄
+- **WHEN** 由挑戰連結開啟並做完練習題；答對 0 題就結束，再按「再試一次」；另一次為練習題做到一半改開挑戰
+- **THEN** 提示與練習題同時出現，之後第一題計分題與對方相同；再試一次不再出練習題；改開挑戰時從第一題練習題開始
+- **驗收**：`nextjs-pickball/components/quiz/ScoreCallDrill.challenge.test.tsx`，it 名稱「第一次使用的人先做練習題，再做與對方相同的計分題」
+
+#### Scenario: 瀏覽器中的挑戰
+
+- **WHEN** 開啟挑戰連結，結束後再試一次，再於同一頁開啟同一個連結，結束後點複習連結離開，按上一頁
+- **THEN** 第一次與最後一次的第一題相同並顯示對方的題數；再試一次後網址不帶挑戰資料；按上一頁後看得到練習；沒有水平捲動
+- **驗收**：`nextjs-pickball/tests/e2e/specs/score-call.spec.ts`，test 名稱「挑戰連結做同一組題目並比較題數」（E2E 驗收，合併前 gate）
