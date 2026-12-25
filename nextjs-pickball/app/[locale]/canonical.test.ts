@@ -24,6 +24,7 @@ import { generateMetadata as generateRotationMetadata } from "./rotation/page";
 import { generateMetadata as generateDrillsMetadata } from "./drills/page";
 import { generateMetadata as generateCourtSetupMetadata } from "./court-setup/page";
 import { generateMetadata as generateGlossaryMetadata } from "./glossary/page";
+import { generateMetadata as generateToolsMetadata } from "./tools/page";
 import { generateMetadata as generateRulingsMetadata } from "./rulings/page";
 import { generateMetadata as generateTournamentDrawMetadata } from "./tournament/draw/page";
 import { generateMetadata as generateTournamentMetadata } from "./tournament/page";
@@ -143,6 +144,11 @@ const PUBLIC_CASES: Record<PublicPath, PublicCase> = {
 		generate: generateGlossaryMetadata,
 		zh: "https://nextjs-pickball.wedsatcoming.workers.dev/glossary",
 		en: "https://nextjs-pickball.wedsatcoming.workers.dev/en/glossary",
+	},
+	"/tools": {
+		generate: generateToolsMetadata,
+		zh: "https://nextjs-pickball.wedsatcoming.workers.dev/tools",
+		en: "https://nextjs-pickball.wedsatcoming.workers.dev/en/tools",
 	},
 	"/rotation": {
 		generate: generateRotationMetadata,

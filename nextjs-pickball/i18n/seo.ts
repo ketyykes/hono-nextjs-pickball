@@ -5,6 +5,7 @@ import { SITE_ORIGIN } from "@/lib/site-origin";
 /** 公開頁的唯一清單（不含語系前綴）。網站地圖與主要網址都由此產生；新增公開頁時加在這裡。 */
 export const PUBLIC_PATHS = [
 	"/",
+	"/tools",
 	"/tour",
 	"/scoreboard",
 	"/quiz",

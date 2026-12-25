@@ -1,0 +1,41 @@
+// 工具總覽頁的分類與順序；文字在 messages 的 `tools` namespace。新增公開頁時要加進來，由 app/[locale]/tools/page.test.tsx 守住。
+
+/** key 為 `tools` namespace 下的名稱。 */
+export const TOOL_GROUPS = [
+	{
+		title: "playDayTitle",
+		tools: [
+			{ href: "/signup-post", key: "signupPost" },
+			{ href: "/matchmaker", key: "matchmaker" },
+			{ href: "/rotation", key: "rotation" },
+			{ href: "/scoreboard", key: "scoreboard" },
+			{ href: "/court-setup", key: "courtSetup" },
+		],
+	},
+	{
+		title: "tournamentTitle",
+		tools: [
+			{ href: "/tournament", key: "schedules" },
+			{ href: "/tournament/draw", key: "teamDraw" },
+		],
+	},
+	{
+		title: "rulesTitle",
+		tools: [
+			{ href: "/cheatsheet", key: "cheatsheet" },
+			{ href: "/rulings", key: "rulings" },
+			{ href: "/glossary", key: "glossary" },
+		],
+	},
+	{
+		title: "learnTitle",
+		tools: [
+			{ href: "/tour", key: "tour" },
+			{ href: "/drills", key: "drills" },
+			{ href: "/quiz/score-call", key: "scoreCall" },
+			{ href: "/quiz", key: "quiz" },
+			{ href: "/quiz/daily", key: "daily" },
+			{ href: "/quiz/type", key: "playerType" },
+		],
+	},
+] as const;

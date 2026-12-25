@@ -32,17 +32,18 @@ const conclusionCards: readonly ConclusionCard[] = [
 	},
 ] as const;
 
-const nextStepLinks = [
-	{ href: "/quiz", labelKey: "conclusion.quizLink" },
-	{ href: "/scoreboard", labelKey: "conclusion.scoreboardLink" },
-	{ href: "/matchmaker", labelKey: "conclusion.matchmakerLink" },
-] as const;
-
 // 對應原型 .conclusion：深色漸層 + 結語 + 三張總結卡。
 // 卡片下方的下一步入口是本站新增，原型沒有。
 // 維持 server component：直接用 Link，不經 Button asChild 的 Slot。
 export function Conclusion() {
 	const t = useTranslations("guide");
+	const tTools = useTranslations("tools");
+	const nextStepLinks = [
+		{ href: "/quiz", label: t("conclusion.quizLink") },
+		{ href: "/scoreboard", label: t("conclusion.scoreboardLink") },
+		{ href: "/matchmaker", label: t("conclusion.matchmakerLink") },
+		{ href: "/tools", label: tTools("conclusionLink") },
+	];
 
 	return (
 		<section
@@ -89,7 +90,7 @@ export function Conclusion() {
 							transitionTypes={["nav-forward"]}
 							className="inline-flex min-h-11 items-center justify-center rounded-md border border-lime-400 px-5 py-2 text-sm font-semibold text-lime-400 transition-colors hover:bg-lime-400/10"
 						>
-							{t(link.labelKey)}
+							{link.label}
 						</Link>
 					))}
 				</div>
