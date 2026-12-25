@@ -5,6 +5,17 @@ import type { Question, ShuffledQuestion } from "@/data/quiz/questions";
 /** 亂數來源，回傳值範圍與 `Math.random` 相同（0 以上、小於 1）。 */
 export type RandomSource = () => number;
 
+/** mulberry32：同一個種子在任何瀏覽器都得到相同的亂數序列。每日挑戰與報分練習的題目依賴它，不可改。 */
+export function createSeededRandom(seed: number): RandomSource {
+	let state = seed | 0;
+	return () => {
+		state = (state + 0x6d2b79f5) | 0;
+		let t = Math.imul(state ^ (state >>> 15), 1 | state);
+		t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+		return ((t ^ (t >>> 14)) >>> 0) / 2 ** 32;
+	};
+}
+
 /** Fisher-Yates 洗牌，不改動傳入的陣列。 */
 export function shuffleArray<T>(items: readonly T[], random: RandomSource = Math.random): T[] {
 	const result = [...items];

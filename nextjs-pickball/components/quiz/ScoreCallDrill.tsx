@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useEffectEvent, useId, useRef, useState, type KeyboardEvent } from "react";
 import { useTranslations } from "next-intl";
 import { Check, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { parseChallenge, type ScoreCallChallenge } from "@/lib/quiz/score-call/challenge";
 import {
 	answerQuestion,
 	finishSession,
@@ -52,23 +53,32 @@ interface ScoreCallDrillProps {
 	random?: RandomSource;
 }
 
-/** 報分練習本體。會讀 localStorage 與亂數，只能在 `ssr: false` 之下渲染。 */
+/** 報分練習本體。會讀 localStorage、網址片段與亂數，只能在 `ssr: false` 之下渲染。 */
 export function ScoreCallDrill({ random = Math.random }: ScoreCallDrillProps) {
 	const t = useTranslations("quiz.scoreCall");
 	const tQuiz = useTranslations("quiz");
 	// 這一輪開始前的最佳紀錄；同時留在記憶體，儲存不可用時同一次造訪內仍能比較
 	const [previousBest, setPreviousBest] = useState(loadBestScore);
+	const [challenge, setChallenge] = useState(() => parseChallenge(window.location.hash));
 	// 有紀錄代表玩過，直接從計分題開始
-	const [session, setSession] = useState<DrillSession>(() => startSession(random, { withPractice: previousBest === 0 }));
+	const [session, setSession] = useState<DrillSession>(() =>
+		startSession(random, { withPractice: previousBest === 0, seed: challenge?.seed }),
+	);
 	const headingRef = useRef<HTMLHeadingElement>(null);
 	const nextButtonRef = useRef<HTMLButtonElement>(null);
 	const hintId = useId();
+	const noticeId = useId();
 	const focusedSession = useRef(session);
 
 	const { question, selected, isFinished } = session;
 	const isAnswered = selected !== null;
 	const isPractice = session.practiceLeft > 0;
 	const missesLeft = MAX_MISSES - session.missedTopics.length;
+	const isOpeningQuestion = isPractice
+		? session.practiceLeft === PRACTICE_STAGES.length
+		: session.correctCount + session.missedTopics.length === 0;
+	// 換題後焦點直接到標題，標題外的說明要連過來才聽得到；挑戰提示只在開頭讀，不必每題重複
+	const headingNotes = [challenge !== null && isOpeningQuestion ? noticeId : "", isPractice ? hintId : ""].filter(Boolean);
 
 	// 作答後焦點移到「下一題」、換題後移到題目，鍵盤與讀屏才能連續作答；剛載入時不搶焦點
 	useEffect(() => {
@@ -94,9 +104,34 @@ export function ScoreCallDrill({ random = Math.random }: ScoreCallDrillProps) {
 		setSession(answered);
 	}
 
+	function startRound(nextChallenge: ScoreCallChallenge | null) {
+		const best = Math.max(previousBest, session.correctCount);
+		setPreviousBest(best);
+		setChallenge(nextChallenge);
+		// 還在做練習題就改開挑戰連結的人，仍要看得到欄位說明
+		setSession(startSession(random, { withPractice: isPractice && best === 0, seed: nextChallenge?.seed }));
+	}
+
+	// 停留在頁面時貼上另一個挑戰連結，只會改變網址片段、不會重新載入
+	const handleHashChange = useEffectEvent(() => {
+		const nextChallenge = parseChallenge(window.location.hash);
+		if (nextChallenge === null) return;
+		// 改變網址片段產生的歷史紀錄沒有 Next.js 的狀態，不補上的話，離開後按上一頁只會換網址、不換畫面
+		window.history.replaceState(null, "", window.location.href);
+		startRound(nextChallenge);
+	});
+	useEffect(() => {
+		const listener = () => handleHashChange();
+		window.addEventListener("hashchange", listener);
+		return () => window.removeEventListener("hashchange", listener);
+	}, []);
+
 	function handleRetry() {
-		setPreviousBest(Math.max(previousBest, session.correctCount));
-		setSession(startSession(random, { withPractice: false }));
+		// 同一組題目已經看過答案，再試一次就換題；網址不清掉的話，重新整理會回到挑戰
+		if (challenge !== null) {
+			window.history.replaceState(null, "", window.location.pathname + window.location.search);
+		}
+		startRound(null);
 	}
 
 	// 只在焦點位於練習區內時有效（WCAG 2.1.4），不會搶走頁面其他地方的按鍵
@@ -108,9 +143,11 @@ export function ScoreCallDrill({ random = Math.random }: ScoreCallDrillProps) {
 	if (isFinished) {
 		return (
 			<ScoreCallResult
+				seed={session.seed}
 				correctCount={session.correctCount}
 				missedTopics={session.missedTopics}
 				previousBest={previousBest}
+				challengeScore={challenge?.score ?? null}
 				onRetry={handleRetry}
 			/>
 		);
@@ -137,6 +174,11 @@ export function ScoreCallDrill({ random = Math.random }: ScoreCallDrillProps) {
 			className="flex flex-col gap-5 outline-none"
 			onKeyDown={handleKeyDown}
 		>
+			{challenge !== null && (
+				<p id={noticeId} className="rounded-lg border bg-muted px-4 py-3 text-sm">
+					{t("challengeNotice", { count: challenge.score })}
+				</p>
+			)}
 			{/* 「結束這一輪」放在這裡而不是「下一題」旁邊：換題後版面高度會變，連點「下一題」才不會誤按 */}
 			<div className="flex min-h-11 items-center justify-between gap-3">
 				<p className="text-sm font-medium text-muted-foreground">
@@ -157,7 +199,7 @@ export function ScoreCallDrill({ random = Math.random }: ScoreCallDrillProps) {
 			<h2
 				ref={headingRef}
 				tabIndex={-1}
-				aria-describedby={isPractice ? hintId : undefined}
+				aria-describedby={headingNotes.join(" ") || undefined}
 				className="scroll-mt-24 text-center text-lg leading-snug font-semibold"
 			>
 				{/* 每段結尾留空白，讀屏與可及名稱才不會把各段黏在一起 */}

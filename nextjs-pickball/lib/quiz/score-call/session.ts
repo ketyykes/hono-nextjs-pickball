@@ -1,5 +1,5 @@
 // 報分練習一輪的進度：前幾題可為不計分的練習題，之後答錯三題就結束。
-import type { RandomSource } from "@/lib/quiz/shuffle";
+import { createSeededRandom, type RandomSource } from "@/lib/quiz/shuffle";
 import {
 	createQuestion,
 	PRACTICE_STAGES,
@@ -12,6 +12,8 @@ import {
 export const MAX_MISSES = 3;
 
 export interface DrillSession {
+	/** 決定這一輪的計分題；相同種子得到同一組題目。 */
+	seed: number;
 	/** 剩下幾題練習題，含目前這題；0 代表目前是計分題。 */
 	practiceLeft: number;
 	question: DrillQuestion;
@@ -23,11 +25,18 @@ export interface DrillSession {
 	isFinished: boolean;
 }
 
-export function startSession(random: RandomSource, options: { withPractice: boolean }): DrillSession {
-	const practiceLeft = options.withPractice ? PRACTICE_STAGES.length : 0;
+/** 第幾題計分題（從 0 起算）；每題各自起算亂數，所以不受練習題與作答結果影響。 */
+function createScoredQuestion(seed: number, scoredIndex: number): DrillQuestion {
+	return createQuestion(stageAt(scoredIndex), createSeededRandom(seed ^ Math.imul(scoredIndex + 1, 0x9e3779b1)));
+}
+
+/** 開始一輪。`random` 只用在練習題，以及沒有指定 `seed` 時產生種子。 */
+export function startSession(random: RandomSource, options: { withPractice: boolean; seed?: number }): DrillSession {
+	const seed = options.seed ?? Math.floor(random() * 2 ** 32);
 	return {
-		practiceLeft,
-		question: createQuestion(options.withPractice ? PRACTICE_STAGES[0] : stageAt(0), random),
+		seed,
+		practiceLeft: options.withPractice ? PRACTICE_STAGES.length : 0,
+		question: options.withPractice ? createQuestion(PRACTICE_STAGES[0], random) : createScoredQuestion(seed, 0),
 		selected: null,
 		correctCount: 0,
 		missedTopics: [],
@@ -52,11 +61,11 @@ export function nextQuestion(session: DrillSession, random: RandomSource): Drill
 	if (session.missedTopics.length >= MAX_MISSES) return finishSession(session);
 
 	const practiceLeft = Math.max(session.practiceLeft - 1, 0);
-	const stage =
+	const question =
 		practiceLeft > 0
-			? PRACTICE_STAGES[PRACTICE_STAGES.length - practiceLeft]
-			: stageAt(session.correctCount + session.missedTopics.length);
-	return { ...session, practiceLeft, question: createQuestion(stage, random), selected: null };
+			? createQuestion(PRACTICE_STAGES[PRACTICE_STAGES.length - practiceLeft], random)
+			: createScoredQuestion(session.seed, session.correctCount + session.missedTopics.length);
+	return { ...session, practiceLeft, question, selected: null };
 }
 
 export function finishSession(session: DrillSession): DrillSession {
