@@ -132,6 +132,10 @@ describe("訪客名單可能被瀏覽器清掉的提示", () => {
 		);
 		await expectHidden("主畫面 App", rosterShown);
 		vi.unstubAllGlobals();
+		// 沒有 manifest 時 display-mode 仍是 browser，只有 navigator.standalone 為 true
+		Object.defineProperty(navigator, "standalone", { value: true, configurable: true });
+		await expectHidden("沒有 manifest 的主畫面 App", rosterShown);
+		Reflect.deleteProperty(navigator, "standalone");
 
 		seedRoster([]);
 		await expectHidden("名單為空", () => screen.findByText(zh.players.empty.title));

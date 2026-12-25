@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { deletesIdleStorage } from "./idle-storage-deletion";
+import { deletesIdleStorage, hasSeparateHomeScreenStorage } from "./idle-storage-deletion";
 
 const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko)";
 const MAC = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit";
@@ -53,6 +53,19 @@ describe("deletesIdleStorage", () => {
 	it("由主畫面開啟時不會刪除", () => {
 		for (const [name, userAgent, maxTouchPoints] of DELETING) {
 			expect(deletesIdleStorage({ userAgent, maxTouchPoints, isHomeScreenApp: true }), name).toBe(false);
+		}
+	});
+});
+
+describe("hasSeparateHomeScreenStorage", () => {
+	it("iPhone 與 iPad 由主畫面開啟時資料分開保存", () => {
+		const onPhoneOrTablet = DELETING.filter(([name]) => name !== "macOS Safari");
+		for (const [name, userAgent, maxTouchPoints] of onPhoneOrTablet) {
+			expect(hasSeparateHomeScreenStorage({ userAgent, maxTouchPoints, isHomeScreenApp: true }), name).toBe(true);
+			expect(hasSeparateHomeScreenStorage({ userAgent, maxTouchPoints, isHomeScreenApp: false }), name).toBe(false);
+		}
+		for (const [name, userAgent, maxTouchPoints] of [...KEEPING, ["macOS Safari", MAC_SAFARI, 0] as const]) {
+			expect(hasSeparateHomeScreenStorage({ userAgent, maxTouchPoints, isHomeScreenApp: true }), name).toBe(false);
 		}
 	});
 });
