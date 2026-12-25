@@ -34,13 +34,10 @@ const PLAYER: Player = {
 };
 
 const guest = { status: "ready", authEnabled: true, user: null, refresh: vi.fn() } as const;
-const browserMatchMedia = window.matchMedia;
 
+/** 本站沒有 manifest，由主畫面開啟時 display-mode 仍是 browser，只有 navigator.standalone 為 true */
 function openFrom(place: "homeScreen" | "browser") {
-	vi.stubGlobal("matchMedia", (query: string) => ({
-		...browserMatchMedia(query),
-		matches: place === "homeScreen" && query === "(display-mode: standalone)",
-	}));
+	Object.defineProperty(navigator, "standalone", { value: place === "homeScreen", configurable: true });
 }
 
 function linkHrefs(names: string[]) {
@@ -57,6 +54,7 @@ beforeEach(() => {
 afterEach(() => {
 	vi.restoreAllMocks();
 	vi.unstubAllGlobals();
+	Reflect.deleteProperty(navigator, "standalone");
 	localStorage.clear();
 });
 
@@ -88,7 +86,7 @@ describe("由主畫面開啟而名單為空時的說明", () => {
 		]);
 	});
 
-	it("名單不為空、以瀏覽器開啟、Android、等待資料、本機備援或已登入時不顯示", async () => {
+	it("名單不為空、以瀏覽器開啟、Android、登入狀態未確認、本機備援或已登入時不顯示", async () => {
 		const expectHidden = async (label: string, readyText: string) => {
 			render(<PlayersPage />);
 			await screen.findByText(readyText);
@@ -105,6 +103,9 @@ describe("由主畫面開啟而名單為空時的說明", () => {
 		await expectHidden("Android", emptyTitle);
 		vi.spyOn(navigator, "userAgent", "get").mockReturnValue(IPHONE);
 
+		// 加到主畫面時會複製登入狀態但沒有提示：先當成訪客，確認後才切成雲端名單
+		vi.mocked(useSession).mockReturnValue({ status: "loading", refresh: vi.fn() });
+		await expectHidden("登入狀態讀取中", emptyTitle);
 		vi.mocked(useSession).mockReturnValue({ status: "loading", signedInHint: true, refresh: vi.fn() });
 		await expectHidden("等待資料", zh.sync.dataPending);
 		vi.mocked(useSession).mockReturnValue({ status: "loading", localFallback: true, refresh: vi.fn() });

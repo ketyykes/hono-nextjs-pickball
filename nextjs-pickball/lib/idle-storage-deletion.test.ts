@@ -58,12 +58,13 @@ describe("deletesIdleStorage", () => {
 });
 
 describe("hasSeparateHomeScreenStorage", () => {
-	it("iPhone、iPad 與 macOS 的 Safari 由主畫面開啟時資料分開保存", () => {
-		for (const [name, userAgent, maxTouchPoints] of DELETING) {
+	it("iPhone 與 iPad 由主畫面開啟時資料分開保存", () => {
+		const onPhoneOrTablet = DELETING.filter(([name]) => name !== "macOS Safari");
+		for (const [name, userAgent, maxTouchPoints] of onPhoneOrTablet) {
 			expect(hasSeparateHomeScreenStorage({ userAgent, maxTouchPoints, isHomeScreenApp: true }), name).toBe(true);
 			expect(hasSeparateHomeScreenStorage({ userAgent, maxTouchPoints, isHomeScreenApp: false }), name).toBe(false);
 		}
-		for (const [name, userAgent, maxTouchPoints] of KEEPING) {
+		for (const [name, userAgent, maxTouchPoints] of [...KEEPING, ["macOS Safari", MAC_SAFARI, 0] as const]) {
 			expect(hasSeparateHomeScreenStorage({ userAgent, maxTouchPoints, isHomeScreenApp: true }), name).toBe(false);
 		}
 	});
