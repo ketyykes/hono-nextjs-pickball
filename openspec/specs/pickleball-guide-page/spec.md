@@ -494,7 +494,7 @@ section 的捲入淡入不再由 hook 提供，改由 motion `whileInView` 負�
 
 - **GIVEN** 測試語系為 `zh-TW`
 - **WHEN** 渲染首頁元件，取出 `textContent`、所有 `aria-label` 與強調片段（`strong` 及標題、段落內 accent `span` 的文字）
-- **THEN** 與快照完全相同；快照只隨「指南的規則敘述與 USA Pickleball 規則書一致」的勘誤、「結語的下一步入口」、「雙打發球輪轉互動」、「計分段落的報分練習入口」、「首頁前往規則速查表的入口」、犯規段落前往常見爭議頁的入口、好習慣段落前往練習菜單的入口、場地段落前往貼線教學的入口與擊球術語段落前往術語表的入口更新，差異限於勘誤內容（含「球擊中身體」加註「握拍的手除外」）、九個入口的文字，以及互動區的文字與球場圖的無障礙名稱；強調片段不變
+- **THEN** 與快照完全相同；快照只隨「指南的規則敘述與 USA Pickleball 規則書一致」的勘誤、「結語的下一步入口」、「雙打發球輪轉互動」、「計分段落的報分練習入口」、「首頁前往規則速查表的入口」、犯規段落前往常見爭議頁的入口、好習慣段落前往練習菜單的入口、場地段落前往貼線教學的入口、擊球術語段落前往術語表的入口與前往工具總覽頁的兩個入口更新，差異限於勘誤內容（含「球擊中身體」加註「握拍的手除外」）、十一個入口的文字，以及互動區的文字與球場圖的無障礙名稱；強調片段不變
 - **驗收**：`nextjs-pickball/app/[locale]/page.zh-text.test.tsx`，it 名稱「中文首頁的文字與無障礙名稱與變更前逐字相同」（regression guard；快照只在勘誤、入口或互動區實作的同一 commit 以 `-u` 更新）
 
 #### Scenario: 英文首頁在瀏覽器中沒有中文與缺漏翻譯
@@ -775,19 +775,19 @@ section 的捲入淡入不再由 hook 提供，改由 motion `whileInView` 負�
 
 ### Requirement: 結語的下一步入口
 
-首頁結語 SHALL 在三張結論卡之後，依序提供三個連結：「做規則測驗」（`/quiz`）、「開計分板」（`/scoreboard`）、「安排球聚對戰」（`/matchmaker`），導向目前語系的頁面並使用前進過場（`nav-forward`）。文案取自 `guide.conclusion`，`Conclusion` SHALL 維持 server component。入口為本站新增、原型無對應內容，是「首頁顯示含 Part 01～03 的完整匹克球指南」所定 Conclusion 與原型結構一致的例外；三張卡的內容與順序 SHALL NOT 改變。
+首頁結語 SHALL 在三張結論卡之後，依序提供四個連結：「做規則測驗」（`/quiz`）、「開計分板」（`/scoreboard`）、「安排球聚對戰」（`/matchmaker`）、「看全部工具」（`/tools`，文字取自 `tools.conclusionLink`），導向目前語系的頁面並使用前進過場（`nav-forward`）。其餘文案取自 `guide.conclusion`，`Conclusion` SHALL 維持 server component。入口為本站新增、原型無對應內容，是「首頁顯示含 Part 01～03 的完整匹克球指南」所定 Conclusion 與原型結構一致的例外；三張卡的內容與順序 SHALL NOT 改變。
 
 #### Scenario: 結語提供三個入口
 
 - **WHEN** 渲染 `Conclusion`
-- **THEN** 連結恰為 3 個，文字與 `href` 依序為「做規則測驗」`/quiz`、「開計分板」`/scoreboard`、「安排球聚對戰」`/matchmaker`，過場類型皆為 `nav-forward`，且都位於第三張卡的標題之後
-- **驗收**：`nextjs-pickball/components/guide/Conclusion.next-step.test.tsx`，it 名稱「結語在三張卡之後依序提供測驗、計分板與對戰分配的入口」
+- **THEN** 連結恰為 4 個，文字與 `href` 依序為「做規則測驗」`/quiz`、「開計分板」`/scoreboard`、「安排球聚對戰」`/matchmaker`、「看全部工具」`/tools`，過場類型皆為 `nav-forward`，且都位於第三張卡的標題之後
+- **驗收**：`nextjs-pickball/components/guide/Conclusion.next-step.test.tsx`，it 名稱「結語在三張卡之後依序提供測驗、計分板、對戰分配與工具總覽的入口」
 
 #### Scenario: 英文語系的結語入口
 
 - **GIVEN** 測試語系為 `en`
 - **WHEN** 渲染 `Conclusion`
-- **THEN** 三個連結的文字依序等於 `en.json` 的 `guide.conclusion.quizLink`、`scoreboardLink`、`matchmakerLink`，且不含中日韓字元
+- **THEN** 四個連結的文字依序等於 `en.json` 的 `guide.conclusion.quizLink`、`scoreboardLink`、`matchmakerLink` 與 `tools.conclusionLink`，且不含中日韓字元
 - **驗收**：`nextjs-pickball/components/guide/Conclusion.next-step.test.tsx`，it 名稱「英文語系的結語入口為英文」
 
 #### Scenario: E2E 結語入口導向對應頁面
@@ -868,7 +868,7 @@ section 的捲入淡入不再由 hook 提供，改由 motion `whileInView` 負�
 #### Scenario: 導覽、裝飾與操作入口標為不印
 
 - **WHEN** 渲染首頁
-- **THEN** 目錄列、首屏每個 `aria-hidden` 裝飾、通往 `/tour` 的入口與結語三個下一步連結，都位於 `data-print="hide"` 的元素之內；首屏主標題與結語標題則不在其內
+- **THEN** 目錄列、首屏每個 `aria-hidden` 裝飾、通往 `/tour` 的入口與結語四個下一步連結，都位於 `data-print="hide"` 的元素之內；首屏主標題與結語標題則不在其內
 - **驗收**：`nextjs-pickball/app/[locale]/page.print.test.tsx`，it 名稱「目錄列、首屏裝飾與操作入口標為列印時隱藏」
 
 #### Scenario: 列印規則覆寫進場動畫的行內樣式
@@ -901,7 +901,7 @@ section 的捲入淡入不再由 hook 提供，改由 motion `whileInView` 負�
 
 - **GIVEN** 開啟 `/` 且未捲動，最後一段指南在螢幕上仍為透明
 - **WHEN** 模擬列印媒體
-- **THEN** 13 段指南與三個章節分隔連同祖先的不透明度皆為 1、`transform` 為 `none`；全站導覽列、目錄列、互動體驗入口與三個下一步入口皆不可見
+- **THEN** 13 段指南與三個章節分隔連同祖先的不透明度皆為 1、`transform` 為 `none`；全站導覽列、目錄列、互動體驗入口與四個下一步入口皆不可見
 - **AND** 切回螢幕媒體後，導覽列與目錄列恢復可見，最後一段指南仍為透明
 - **驗收**：`nextjs-pickball/tests/e2e/specs/guide-print.spec.ts`，test 名稱「不捲動直接列印首頁時指南全部可見且不印導覽列」（E2E 驗收，合併前 gate）
 
