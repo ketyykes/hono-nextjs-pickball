@@ -14,6 +14,7 @@ type PageNamespace =
 	| "cheatsheet"
 	| "rulings"
 	| "drills"
+	| "openPlay"
 	| "courtSetup"
 	| "glossary"
 	| "tools"
