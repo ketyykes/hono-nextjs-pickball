@@ -2,7 +2,8 @@
 
 import { useTranslations } from "next-intl";
 import { useSession } from "@/hooks/useSession";
-import { Link } from "@/i18n/navigation";
+import { Link, usePathname } from "@/i18n/navigation";
+import { loginHref } from "@/lib/auth/login-return";
 import { deletesIdleStorage } from "@/lib/idle-storage-deletion";
 import { detectInAppBrowser } from "@/lib/in-app-browser";
 
@@ -15,6 +16,7 @@ const LINK_CLASS = "inline-flex min-h-11 items-center font-medium underline unde
 export function IdleStorageNotice() {
 	const t = useTranslations("players.idleStorage");
 	const session = useSession();
+	const pathname = usePathname();
 	// 本機備援由畫面底部的常駐提示說明
 	if (session.status === "loading" && session.localFallback === true) return null;
 
@@ -37,7 +39,7 @@ export function IdleStorageNotice() {
 					{t("backup")}
 				</Link>
 				{canSignInHere && (
-					<Link href="/login" className={LINK_CLASS}>
+					<Link href={loginHref(pathname)} className={LINK_CLASS}>
 						{t("signIn")}
 					</Link>
 				)}

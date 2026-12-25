@@ -10,6 +10,10 @@ import { setTestLocale } from "@/tests/i18n-mock";
 import PlayersPage from "./page";
 
 vi.mock("@/hooks/useSession", () => ({ useSession: vi.fn() }));
+vi.mock("next/navigation", async (importOriginal) => ({
+	...(await importOriginal<typeof import("next/navigation")>()),
+	usePathname: () => "/matchmaker/players",
+}));
 
 const IPHONE =
 	"Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1";
@@ -68,7 +72,7 @@ describe("訪客名單可能被瀏覽器清掉的提示", () => {
 			expect(await screen.findByText(text.message), locale).not.toBeNull();
 			// 備份在前：登入連結等 session 回應才出現，不能推動已經顯示的連結
 			const links = [text.backup, text.signIn].map((name) => screen.getByRole("link", { name }));
-			expect(links.map((link) => link.getAttribute("href")), locale).toEqual(["/matchmaker/data", "/login"]);
+			expect(links.map((link) => link.getAttribute("href")), locale).toEqual(["/matchmaker/data", "/login?from=/matchmaker/players"]);
 			expect(links[0].compareDocumentPosition(links[1]), locale).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
 			cleanup();
 		}

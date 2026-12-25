@@ -2,9 +2,10 @@
 
 import { LogIn, LogOut } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { Link } from "@/i18n/navigation";
+import { Link, usePathname } from "@/i18n/navigation";
 import { NAV_ITEM_BASE, navItemTone } from "@/components/layout/navItemStyles";
 import { useSession } from "@/hooks/useSession";
+import { loginHref } from "@/lib/auth/login-return";
 import { signOut } from "@/lib/auth/session-client";
 import { cn } from "@/lib/utils";
 
@@ -28,6 +29,7 @@ function entryLayoutClass(solid: boolean): string {
 export function AccountEntry({ solid }: AccountEntryProps) {
 	const t = useTranslations("account");
 	const session = useSession();
+	const pathname = usePathname();
 	const className = entryLayoutClass(solid);
 
 	// 是否啟用要等 /api/session 回應才知道；<nav> 靠 ml-auto 貼右，入口從無到有會把
@@ -47,7 +49,7 @@ export function AccountEntry({ solid }: AccountEntryProps) {
 	if (session.user === null) {
 		return (
 			<Link
-				href="/login"
+				href={loginHref(pathname)}
 				transitionTypes={["nav-forward"]}
 				aria-label={t("signIn")}
 				className={className}

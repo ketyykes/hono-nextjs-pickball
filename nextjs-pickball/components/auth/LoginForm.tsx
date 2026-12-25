@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useSession } from "@/hooks/useSession";
+import { loginHref, loginReturnPath } from "@/lib/auth/login-return";
 import {
 	signInWithEmail,
 	signOut,
@@ -83,7 +84,7 @@ export function LoginForm() {
 		if (result.ok) {
 			await session.refresh();
 			// replace 而非 push：返回鍵不該回到登入表單。
-			router.replace("/");
+			router.replace(loginReturnPath(window.location.search));
 			return;
 		}
 		if (result.reason === "invalid-credentials") {
@@ -101,9 +102,11 @@ export function LoginForm() {
 		setGooglePending(true);
 		setErrorMessage(null);
 		// 導回網址由這裡依目前語系算好，session-client 不讀語系
+		const returnPath = loginReturnPath(window.location.search);
 		const result = await startGoogleSignIn(undefined, {
-			callbackURL: getPathname({ href: "/", locale }),
-			errorCallbackURL: getPathname({ href: "/login", locale }),
+			callbackURL: getPathname({ href: returnPath, locale }),
+			// 失敗後再試一次也要回到原頁
+			errorCallbackURL: getPathname({ href: loginHref(returnPath), locale }),
 		});
 		// ok 時頁面即將導向 Google，按鈕維持 disabled，避免重複送出。
 		if (!result.ok) {
