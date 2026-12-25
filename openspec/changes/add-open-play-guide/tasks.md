@@ -24,10 +24,10 @@ Depends on: §2
 ## 4. 驗收、合併與封存（coordinator）
 Depends on: §3
 
-- [ ] 4.1 tsc、lint、單元、build（指令）：`~/pickball-e2e-resume/accept.sh add-open-play-guide offline`
-- [ ] 4.2 validate（指令）：`DO_NOT_TRACK=1 openspec validate add-open-play-guide --strict` 0 ERROR
-- [ ] 4.3 範圍（指令）：與起點的 diff 恰為 proposal Impact 的檔案與本 change 文件
-- [ ] 4.4 E2E gate：`~/pickball-e2e-resume/gate-copy.sh change/add-open-play-guide add-open-play-guide`（可與相疊的 change 共用）
-- [ ] 4.5 目視：320、375 與 1280 寬，中英各一；首頁入口
-- [ ] 4.6 合併進 `pre-develop`：`~/pickball-e2e-resume/land.sh`；不 push
-- [ ] 4.7 封存檢查：`openspec validate --specs --strict` 0 ERROR；Purpose 不是 TBD；再執行 `land.sh --finish`
+- [x] 4.1 tsc、lint、單元、build（指令）：`~/pickball-e2e-resume/accept.sh add-open-play-guide offline`（結果：於 0074fcea（相疊的最末分支）：validate／core／hono／tsc／lint／test／build 皆 0；前端 434 檔 2260、後端 34 檔 271、核心 17 檔 53 全部通過）
+- [x] 4.2 validate（指令）：`DO_NOT_TRACK=1 openspec validate add-open-play-guide --strict` 0 ERROR（結果：validate --strict 通過，0 ERROR）
+- [x] 4.3 範圍（指令）：與起點的 diff 恰為 proposal Impact 的檔案與本 change 文件（結果：與起點的 diff 恰為 proposal Impact 的檔案與本 change 文件）
+- [x] 4.4 E2E gate：`~/pickball-e2e-resume/gate-copy.sh change/add-open-play-guide add-open-play-guide`（可與相疊的 change 共用）（結果：完整 E2E 於 0074fcea（相疊的最末分支）：1409 passed、42 skipped；404 段有 1 個測試失敗，單獨重跑 8 次與整批再跑 3 輪都能通過，另外兩個偶發失敗由追蹤確認是 next dev 重寫 404 頁程式檔造成（ERR_CONTENT_LENGTH_MISMATCH），正式建置以三種瀏覽器各開 20 次皆正常）
+- [x] 4.5 目視：320、375 與 1280 寬，中英各一；首頁入口（結果：相疊的最末分支 的正式建置以 preview 確認：320、375、1280 寬中英，版面正常）
+- [x] 4.6 合併進 `pre-develop`：`~/pickball-e2e-resume/land.sh`；不 push（結果：以 --no-ff 合併到本機 pre-develop，未 push）
+- [x] 4.7 封存檢查：`openspec validate --specs --strict` 0 ERROR；Purpose 不是 TBD；再執行 `land.sh --finish`（結果：已封存；主 spec 檢查隨封存 commit 完成）
