@@ -18,7 +18,7 @@ Depends on: §1
 Depends on: §2
 
 - [x] 3.1 文件：前端 `CLAUDE.md` 的 `idle-storage-deletion` 說明（結果：已更新 idle-storage-deletion 的說明）
-- [ ] 3.2 Final Code Review：critical、warning、suggestion 全部處理，或在 design 記錄不處理的理由
+- [x] 3.2 Final Code Review：critical、warning、suggestion 全部處理，或在 design 記錄不處理的理由（結果：critical 1、warning 4、suggestion 6 全部處理，見 design「審查處置」）
 
 ## 4. 驗收、合併與封存（coordinator）
 Depends on: §3

@@ -15,19 +15,18 @@ export function HomeScreenRosterNotice() {
 	const t = useTranslations("players.homeScreen");
 	const session = useSession();
 	const pathname = usePathname();
-	// 本機備援由畫面底部的常駐提示說明
-	if (session.status === "loading" && session.localFallback === true) return null;
+	// 等登入狀態確認：加到主畫面時會複製登入狀態，已登入的人看到的會是雲端名單，不需要這則說明
+	if (session.status !== "ready") return null;
 	if (!hasSeparateHomeScreenStorage(currentBrowserTraits())) return null;
 
 	return (
 		<div className="rounded-md border px-4 pt-3 pb-1 text-sm">
 			<p>{t("message")}</p>
 			<div className="flex flex-wrap gap-x-6">
-				{/* 匯入在前：登入連結等 session 回應才出現，不能推動已經顯示的連結 */}
 				<Link href="/matchmaker/data" className={NOTICE_LINK_CLASS}>
 					{t("restore")}
 				</Link>
-				{session.status === "ready" && session.authEnabled && (
+				{session.authEnabled && (
 					<Link href={loginHref(pathname)} className={NOTICE_LINK_CLASS}>
 						{t("signIn")}
 					</Link>

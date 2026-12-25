@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 import en from "@/messages/en.json";
 import zh from "@/messages/zh-TW.json";
 
-// iPhone 由主畫面開啟而名單為空時的說明。Playwright 不能模擬 display-mode，以替換 matchMedia 代替。
+// iPhone 由主畫面開啟而名單為空時的說明。Playwright 不能模擬由主畫面開啟，以設定 WebKit 的 navigator.standalone 代替。
 
 const NAVIGATION_TIMEOUT = 15_000;
 test.use({
@@ -20,8 +20,7 @@ test("由主畫面開啟的說明不溢出，匯入連結可到達資料頁", as
 		}),
 	);
 	await page.addInitScript(() => {
-		const matchMedia = window.matchMedia.bind(window);
-		window.matchMedia = (query) => matchMedia(query === "(display-mode: standalone)" ? "all" : query);
+		Object.defineProperty(navigator, "standalone", { value: true, configurable: true });
 	});
 
 	for (const { prefix, text, dataTitle } of [

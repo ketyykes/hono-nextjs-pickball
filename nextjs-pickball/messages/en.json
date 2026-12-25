@@ -1722,9 +1722,9 @@
       "signIn": "Sign in, then import"
     },
     "homeScreen": {
-      "message": "When opened from the Home Screen, this site keeps its data separate from your browser. If you made a roster before, it is still in that browser. Export a backup there, then import it here.",
+      "message": "When opened from the Home Screen, this site keeps its data separate from your browser. If you made a roster in your browser before, export a JSON backup there soon, then import it here.",
       "restore": "Import a backup",
-      "signIn": "Sign in for your cloud roster"
+      "signIn": "Have an account? Sign in"
     }
   },
   "matchmakerHistory": {
