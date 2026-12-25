@@ -45,7 +45,7 @@ critical 0、warning 4、suggestion 6，全部處理：登入連結的文字、�
 |---|---|---|
 | `players.idleStorage.message` | 名單和歷史只存在這個瀏覽器。在 iPhone、iPad 或 Safari 上，超過 7 天沒有點按或輸入，瀏覽器可能會把它們清掉。 | Your roster and history are saved only in this browser. On iPhone or iPad, or in Safari, the browser may delete them after 7 days without a tap, click, or typing on this site. |
 | `players.idleStorage.backup` | 匯出備份 | Export a backup |
-| `players.idleStorage.signIn` | 登入後匯入雲端 | Sign in, then import |
+| `players.idleStorage.signIn` | 登入後匯入雲端 | Sign in to import |
 
 沒有新術語。
 
