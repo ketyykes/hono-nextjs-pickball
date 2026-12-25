@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { EmptyRoster } from "@/components/matchmaker/EmptyRoster";
+import { IdleStorageNotice } from "@/components/matchmaker/IdleStorageNotice";
 import { LocalImportNotice } from "@/components/matchmaker/LocalImportNotice";
 import { PlayerForm } from "@/components/matchmaker/PlayerForm";
 import type { PlayerFormSubmitValues } from "@/components/matchmaker/PlayerForm";
@@ -124,6 +125,8 @@ export default function PlayersPage() {
 					{tPage("droppedNotice", { count: droppedCount })}
 				</div>
 			)}
+
+			{syncStatus === "local" && players.length > 0 && <IdleStorageNotice />}
 
 			{players.length === 0 ? (
 				<EmptyRoster onAddPlayer={openAddDialog} />
