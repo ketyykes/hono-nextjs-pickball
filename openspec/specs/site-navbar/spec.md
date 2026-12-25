@@ -236,7 +236,7 @@ SHALL NOT 列入。
 - `status === "loading"` 或 `authEnabled === false`：一個**隱形佔位元素**（`<span>`），class MUST 為登入連結的 class 再加上 `invisible`，
   MUST 帶 `aria-hidden="true"`，內含一個與圖示同尺寸（`size-4`）的空元素；SHALL NOT 含任何連結、按鈕或可聚焦元素。
   `data-account-entry` 屬性分別為 `loading` 與 `disabled`（供 E2E 判斷 session 已回應）。
-- 啟用且未登入：一個指向 `/login` 的連結，內容為 `lucide-react` 的 `LogIn` 圖示，可及名稱為「登入」，`transitionTypes={["nav-forward"]}`。
+- 啟用且未登入：一個指向 `/login` 的連結（在對戰分配區段的頁面另帶 `from` 參數，見 `auth`「登入後回到原本的對戰分配頁」），內容為 `lucide-react` 的 `LogIn` 圖示，可及名稱為「登入」，`transitionTypes={["nav-forward"]}`。
 - 已登入：一個按鈕，內容為 `lucide-react` 的 `LogOut` 圖示，可及名稱為「登出」，`title` 為「已登入：<name>」。
   點擊後呼叫 `signOut()`，再呼叫 store 的 `refresh()`（`signOut` 失敗時亦同）；停留在目前頁面。
 
@@ -283,6 +283,13 @@ SHALL NOT 列入。
 - **WHEN** 渲染 `AccountEntry`
 - **THEN** 存在名稱為「登入」的連結，`href === "/login"`，class 含 `whitespace-nowrap`，內含一個 `aria-hidden="true"` 的 `svg`
 - **驗收**：`nextjs-pickball/components/layout/AccountEntry.test.tsx`，it 名稱「啟用且未登入時顯示指向 /login 的登入連結」
+
+#### Scenario: 對戰分配頁的登入連結帶上來源頁
+
+- **GIVEN** `useSession` 回傳啟用且未登入，目前頁面為 `/matchmaker/players`
+- **WHEN** 渲染 `AccountEntry`
+- **THEN** 登入連結為 `/login?from=/matchmaker/players`；目前頁面為 `/quiz` 時為 `/login`
+- **驗收**：`nextjs-pickball/components/layout/AccountEntry.return.test.tsx`，it 名稱「只有對戰分配頁的登入連結帶上來源頁」
 
 #### Scenario: 已登入時顯示登出按鈕
 

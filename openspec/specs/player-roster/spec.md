@@ -1584,7 +1584,7 @@ D1 的「每次 Worker 呼叫的 query 數」把一次 `db.batch()` 計為一個
 
 - **GIVEN** iPhone 的 Safari；訪客的本機名單有一位參賽者
 - **WHEN** 分別以 `zh-TW` 與 `en` 渲染參賽者頁
-- **THEN** 顯示該語系的說明，並依序有前往 `/matchmaker/data` 與 `/login` 的連結；以電腦版網站顯示的 iPad 同樣顯示
+- **THEN** 顯示該語系的說明，並依序有前往 `/matchmaker/data` 與 `/login?from=/matchmaker/players` 的連結（登入後回到本頁）；以電腦版網站顯示的 iPad 同樣顯示
 - **驗收**：`nextjs-pickball/app/[locale]/matchmaker/players/page.idle-notice.test.tsx`，it 名稱「訪客在 iPhone 上看到資料可能被清掉的提示」、「以電腦版網站顯示的 iPad 也看到提示」
 
 #### Scenario: 只提供匯出備份的情況

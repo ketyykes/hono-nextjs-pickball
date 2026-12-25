@@ -517,7 +517,7 @@ hydration 完成後 React 依 client 快照重新 render，此時才反映提示
     點擊後按鈕 MUST 為 disabled 並呼叫 `startGoogleSignIn`，導回網址帶目前語系（見「前端 Google 登入的請求契約」）：結果為 `{ ok: true }` 時按鈕維持 disabled（頁面即將導向 Google）；
     結果為 `{ ok: false }` 時以 `role="alert"` 顯示「Google 登入失敗，請稍後再試」並恢復按鈕。
   - `signInMethods.emailPassword` 為 `true` 時顯示「電子郵件」「密碼」兩個欄位與「登入」按鈕；為 `false` 時 SHALL NOT 顯示任何輸入欄位。送出期間按鈕 MUST 為 disabled。
-    - 成功 → 呼叫 store 的 `refresh()` 後以 `@/i18n/navigation` 之 `useRouter()` 的 `router.replace("/")` 導向目前語系的首頁（中文 `/`、英文 `/en`）；
+    - 成功 → 呼叫 store 的 `refresh()` 後以 `@/i18n/navigation` 之 `useRouter()` 的 `router.replace()` 導向目前語系的登入後頁面：由對戰分配區段的頁面進入時為該頁，其餘為首頁（中文 `/`、英文 `/en`），見「登入後回到原本的對戰分配頁」；
     - `invalid-credentials` → 顯示「帳號或密碼錯誤」，保留 email、清空密碼；
     - `unavailable` → 顯示「此環境未開放登入」；
     - `failed` → 顯示「登入失敗，請稍後再試」。
@@ -745,7 +745,7 @@ Google 首次登入會建立 `user` 與 `account`（better-auth 預設的社群�
 - 回應為 200 且 JSON 的 `url` 為可解析、協定為 `https:` 的網址時，以該網址呼叫 `navigate` 一次並回傳 `{ ok: true }`；
 - 其他情況（非 200、JSON 解析失敗、缺 `url`、`url` 不是 `https:`、`fetch` 拋出例外）MUST 回傳 `{ ok: false }` 且 SHALL NOT 呼叫 `navigate`、SHALL NOT throw。
 
-`nextjs-pickball/components/auth/LoginForm.tsx` 呼叫時 MUST 以 `useLocale()` 取得目前語系，並以 `@/i18n/navigation` 的 `getPathname` 算出 `/` 與 `/login` 在該語系的網址作為 `redirects`（中文為 `/`、`/login`，英文為 `/en`、`/en/login`），SHALL NOT 自行拼接語系前綴。
+`nextjs-pickball/components/auth/LoginForm.tsx` 呼叫時 MUST 以 `useLocale()` 取得目前語系，並以 `@/i18n/navigation` 的 `getPathname` 算出登入後頁面與登入頁在該語系的網址作為 `redirects`（不是由對戰分配區段進入時，中文為 `/`、`/login`，英文為 `/en`、`/en/login`；由對戰分配區段進入時見「登入後回到原本的對戰分配頁」），SHALL NOT 自行拼接語系前綴。
 
 Google 授權完成後由 better-auth 的 callback 設定 session cookie 並導向 `callbackURL`；授權失敗或使用者取消時導向 `errorCallbackURL`，不顯示失敗原因。後端不需變更：兩者皆為同源相對路徑。
 頁面導回後 session store 於該次載入第一次被訂閱時重新取得 session，不需另行 `refresh()`。
@@ -789,10 +789,11 @@ Google 授權完成後由 better-auth 的 callback 設定 session cookie 並導�
     被丟棄的過時回應（已有更新的請求，或使用者已選擇本機備援）SHALL NOT 寫入或清除提示。
   - 採用到 `null`（請求失敗）、帶提示等待逾時、呼叫 `chooseLocalFallback()` 三種情況 SHALL NOT 寫入或清除提示：登入狀態只是這次無法確認，下一次重新整理仍應先等待 session，而不是直接顯示本機資料
     （逐一由「全頁共用的 session store 與 useSession」的無法確認、逾時與本機備援 Scenario 斷言提示仍在）。
+  - `startGoogleSignIn()` 取得合法的授權網址後、導向 Google 之前 MUST `writeSignedInHint()`；失敗時 SHALL NOT 寫入。登入後是整頁載入，沒有提示時會在 session 回應前先顯示訪客時期的本機資料。取消或失敗而回到本站時，由 session store 確認未登入後清除。
   - `signOut()`（`lib/auth/session-client.ts`）在登出請求回 2xx 時 MUST 立即 `clearSignedInHint()`，不等之後的 `refresh()`——使用者在 refresh 完成前重新整理也不會進入等待中；登出失敗時 SHALL NOT 清除（使用者仍為登入狀態）。
 - 提示的生命週期跟隨 session，不屬於使用者資料：`data-transfer`「清除本機資料與其確認流程」SHALL NOT 清除它，JSON 備份與本機資料匯入雲端皆不讀取它。
 
-已知取捨：登出以外的方式結束 session（cookie 過期、在其他裝置撤銷）時提示會殘留，該瀏覽器下一次重新整理會先短暫顯示等待中，session 回應後回到本機畫面並清除提示。
+已知取捨：登出以外的方式結束 session（cookie 過期、在其他裝置撤銷），或導向 Google 後中途放棄時，提示會殘留，該瀏覽器下一次重新整理會先短暫顯示等待中，session 回應後回到本機畫面並清除提示。
 請求失敗不清除提示：後端或網路長時間異常時，帶提示的瀏覽器每次重新整理都會先等待、再顯示無法確認畫面（可選擇先用這台裝置的資料），直到 session 能夠確認為止。
 
 #### Scenario: 提示只以固定值寫入並可清除
@@ -821,6 +822,13 @@ Google 授權完成後由 better-auth 的 callback 設定 session cookie 並導�
 - **WHEN** B 先回應已登入使用者，A 之後才回應 `{ authEnabled: true, user: null }`
 - **THEN** 提示維持存在（A 被丟棄），快照的 `user` 為 B 的使用者
 - **驗收**：`nextjs-pickball/lib/auth/session-store.test.ts`，it 名稱「被丟棄的過時 session 回應不改變提示」
+
+#### Scenario: 導向 Google 前寫入提示
+
+- **GIVEN** localStorage 沒有上次登入提示
+- **WHEN** `startGoogleSignIn()` 的請求分別回 500 與合法的授權網址
+- **THEN** 回 500 時沒有提示；取得授權網址時，`navigate` 被呼叫的當下提示已存在
+- **驗收**：`nextjs-pickball/lib/auth/session-client.redirects.test.ts`，it 名稱「startGoogleSignIn 導向前寫入上次登入提示，失敗時不寫入」
 
 #### Scenario: 登出成功時立即清除提示
 
@@ -895,3 +903,36 @@ Google 授權完成後由 better-auth 的 callback 設定 session cookie 並導�
 - **WHEN** 開啟 `/login` 與 `/en/login`，再點擊開啟連結
 - **THEN** 連結高度至少 44px 且沒有水平捲動；點擊後以整頁導覽到達帶 `openExternalBrowser=1` 的同一頁
 - **驗收**：`nextjs-pickball/tests/e2e/i18n/login-in-app.spec.ts`，test 名稱「LINE 內的登入頁提示改用瀏覽器且不溢出」（E2E 驗收，合併前 gate）
+
+### Requirement: 登入後回到原本的對戰分配頁
+
+由對戰分配區段的五個頁面（`/matchmaker`、`/matchmaker/players`、`/matchmaker/history`、`/matchmaker/data`、`/matchmaker/stats`）進入登入頁時，登入成功後 SHALL 回到該頁。來源頁以登入頁網址的 `from` 參數帶上，值為不含語系前綴的路徑，由 `nextjs-pickball/lib/auth/login-return.ts` 統一產生與解析。
+
+`from` MUST 與上列五個路徑之一完全相同才採用；其他值（含站外網址、`//` 開頭、帶查詢字串或語系前綴）MUST 視為沒有帶，登入後回首頁。由其他頁面進入時網址 MUST NOT 帶 `from`。Google 登入失敗或取消而回到登入頁時，SHALL 保留 `from`，再試一次仍會回到原頁。
+
+#### Scenario: 產生與解析來源頁
+
+- **WHEN** 以五個對戰分配頁與其他路徑產生登入頁網址，並解析各種 `from`
+- **THEN** 只有五個對戰分配頁帶 `from` 且能還原；站外網址、`//` 開頭、帶語系前綴、不存在的子頁與沒有帶 `from` 時皆為 `/`
+- **驗收**：`nextjs-pickball/lib/auth/login-return.test.ts`，it 名稱「對戰分配頁的登入網址可還原成原頁」、「不在清單內的來源一律回首頁」
+
+#### Scenario: 測試帳號登入後回到原頁
+
+- **GIVEN** 登入頁網址帶 `from=/matchmaker/players`
+- **WHEN** 以正確帳密登入
+- **THEN** 導向 `/matchmaker/players`
+- **驗收**：`nextjs-pickball/components/auth/LoginForm.return.test.tsx`，it 名稱「帳密登入後回到來源頁」
+
+#### Scenario: Google 登入帶上來源頁
+
+- **GIVEN** 登入頁網址帶 `from=/matchmaker/players`
+- **WHEN** 分別在中文與英文語系點擊 Google 按鈕
+- **THEN** 成功的導回網址為該語系的參賽者頁，失敗的導回網址為該語系的登入頁且保留 `from`
+- **驗收**：`nextjs-pickball/components/auth/LoginForm.return.test.tsx`，it 名稱「Google 登入的導回網址依語系帶上來源頁」
+
+#### Scenario: 訪客登入後看到匯入名單的提示
+
+- **GIVEN** 訪客在參賽者頁有本機名單，雲端沒有資料
+- **WHEN** 由導覽列的登入入口登入
+- **THEN** 回到參賽者頁，並看到匯入本機資料的提示
+- **驗收**：`nextjs-pickball/tests/e2e/user-data/login-return.spec.ts`，test 名稱「訪客由參賽者頁登入後回到原頁並看到匯入提示」（E2E 驗收，合併前 gate）
