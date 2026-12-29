@@ -1463,7 +1463,7 @@
     "shareFailed": "Couldn't share or copy. Copy the address from your browser instead.",
     "items": {
       "forgotScore": "Someone forgets the score",
-      "askServer": "Someone asks “Who’s serving?”",
+      "askServer": "Someone asks “Who's serving?”",
       "strayBall": "A ball rolls onto the next court",
       "kitchenCall": "Someone shouts Kitchen!",
       "netCord": "Net clip, into the Kitchen",
@@ -1471,7 +1471,7 @@
       "nobodyGoes": "Both partners leave a ball",
       "longDinks": "Over five dinks in a row",
       "lastGame": "Someone says “Last game!”",
-      "oneMore": "“Last game” wasn’t the last",
+      "oneMore": "“Last game” wasn't the last",
       "newFace": "A new player joins",
       "newPartner": "You get a brand-new partner",
       "lobOver": "A lob sails overhead",
