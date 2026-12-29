@@ -216,7 +216,7 @@
 #### Scenario: 標題、描述與主要網址
 
 - **WHEN** 以兩個語系產生 metadata
-- **THEN** 標題為「報分練習 | 匹克球指南」與「Score-Calling Practice | Pickleball Guide」；主要網址為該語系的正式網址；不設定 `robots` 與 `openGraph`
+- **THEN** 標題為「報分練習 | 匹克球指南」與「Score-Calling Practice | Pickleball Guide」；主要網址為該語系的正式網址；不設定 `robots`
 - **驗收**：`nextjs-pickball/app/[locale]/quiz/score-call/page.test.tsx`，it 名稱「報分練習頁的標題、描述與主要網址依語系產生且開放索引」
 
 #### Scenario: 列入公開頁與網站地圖

@@ -338,13 +338,13 @@
 
 ### Requirement: 各頁 metadata 依語系產生
 
-`nextjs-pickball/app/[locale]/` 下有自有 metadata 的頁面（例如 `login`、`scoreboard`、`tour`、`quiz`、`health`）與 `not-found.tsx` SHALL 匯出 `generateMetadata`，以 `params` 的語系（not-found 拿不到時改用 `getLocale()`）呼叫 `nextjs-pickball/i18n/page-metadata.ts` 的 `pageMetadata(locale, namespace, extra)`：`title` 取該 namespace 的 `metaTitle`；namespace 有 `metaDescription` 時才輸出 `description`；`extra`（`robots`、`alternates`）原樣併入；沒有值的欄位 SHALL NOT 以 `undefined` 出現。首頁的標題與描述沿用 layout，只回傳 `alternates`。SHALL NOT 匯入整份翻譯檔取靜態 metadata。
+`nextjs-pickball/app/[locale]/` 下有自有 metadata 的頁面與 `not-found.tsx` SHALL 匯出 `generateMetadata`，以 `params` 的語系（not-found 拿不到時改用 `getLocale()`）呼叫 `nextjs-pickball/i18n/page-metadata.ts` 的 `pageMetadata(locale, namespace, extra)`：`title` 取該 namespace 的 `metaTitle`；namespace 有 `metaDescription` 時才輸出 `description`；`extra`（`robots`、`alternates`）原樣併入；有自己預覽圖的 namespace 另輸出 `openGraph`；沒有值的欄位 SHALL NOT 以 `undefined` 出現。首頁的標題與描述沿用 layout，只回傳 `alternates`。SHALL NOT 匯入整份翻譯檔取靜態 metadata。
 
 #### Scenario: helper 依語系取標題與描述
 
 - **GIVEN** 測試語系替身提供真實翻譯檔
-- **WHEN** 以 `("en", "scoreboard")` 與 `("zh-TW", "login", { robots: { index: false, follow: false } })` 呼叫 `pageMetadata`
-- **THEN** 前者回傳 `{ title: "Scoreboard | Pickleball Guide", description: <en 的 scoreboard.metaDescription> }` 且沒有其他 key；後者回傳 `{ title: "登入 | 匹克球指南", robots: { index: false, follow: false } }`，不含 `description` key
+- **WHEN** 以 `("en", "players")` 與 `("zh-TW", "login", { robots: { index: false, follow: false } })` 呼叫 `pageMetadata`
+- **THEN** 前者回傳 `{ title: <en 的 players.metaTitle>, description: <en 的 players.metaDescription> }` 且沒有其他 key；後者回傳 `{ title: "登入 | 匹克球指南", robots: { index: false, follow: false } }`，不含 `description` key
 - **驗收**：`nextjs-pickball/i18n/page-metadata.test.ts`，it 名稱「依語系回傳 namespace 的 metaTitle 與 metaDescription」與「namespace 沒有 metaDescription 時不輸出 description，額外欄位原樣併入」
 
 #### Scenario: 各頁 generateMetadata 依語系回傳
@@ -650,7 +650,7 @@ CSV 詞彙模組 SHALL 只含資料、不匯入 next-intl；兩語系詞彙欄�
 
 ### Requirement: 兩個語系的公開頁開放搜尋索引並宣告語系對應
 
-兩個語系的公開頁 SHALL 都可被搜尋引擎索引：`app/[locale]/layout.tsx` 的 `generateMetadata` SHALL NOT 輸出 `robots`；`/login`、`/health`、`/live` 兩語系照常 noindex。layout MUST 以 `nextjs-pickball/i18n/seo.ts` 的 `openGraphFor(locale, text)` 輸出 `openGraph`，語系欄位為 `zh_TW`／`en_US` 並把另一語系列為 `alternateLocale`，其餘欄位見「分享預覽圖與網站資訊由 layout 統一提供」；各頁 `generateMetadata` SHALL NOT 回傳 `openGraph`（淺層合併會整個蓋掉）。hreflang 由 next-intl 中間件的 `Link` 回應標頭提供，`routing` SHALL NOT 設 `alternateLinks: false`。
+兩個語系的公開頁 SHALL 都可被搜尋引擎索引：`app/[locale]/layout.tsx` 的 `generateMetadata` SHALL NOT 輸出 `robots`；`/login`、`/health`、`/live` 兩語系照常 noindex。layout MUST 以 `nextjs-pickball/i18n/seo.ts` 的 `openGraphFor(locale, text)` 輸出 `openGraph`，語系欄位為 `zh_TW`／`en_US` 並把另一語系列為 `alternateLocale`，其餘欄位見「分享預覽圖與網站資訊由 layout 統一提供」；各頁的 `openGraph` SHALL 只有預覽圖不同（見「各頁自己的分享預覽圖」）。hreflang 由 next-intl 中間件的 `Link` 回應標頭提供，`routing` SHALL NOT 設 `alternateLinks: false`。
 
 #### Scenario: Open Graph 語系對照
 
@@ -667,8 +667,8 @@ CSV 詞彙模組 SHALL 只含資料、不匯入 next-intl；兩語系詞彙欄�
 #### Scenario: 各頁不覆蓋 Open Graph
 
 - **WHEN** 以兩個語系呼叫 `app/[locale]/` 下每個匯出 `generateMetadata` 的頁面（含首頁）與 `not-found.tsx`
-- **THEN** 回傳值皆不含 `openGraph` 鍵
-- **驗收**：`nextjs-pickball/app/[locale]/layout.metadata.test.ts`，it 名稱「各頁 generateMetadata 不回傳 openGraph」
+- **THEN** 有自己預覽圖的頁面回傳完整的 `openGraph`，除 `images` 外與 layout 的相同；首頁、登入、健康檢查、404、即時看板與對戰分配的四個子頁不含 `openGraph` 鍵
+- **驗收**：`nextjs-pickball/app/[locale]/layout.metadata.test.ts`，it 名稱「各頁的 openGraph 只有預覽圖與 layout 不同」
 
 #### Scenario: 中間件回應帶 hreflang
 
@@ -685,7 +685,7 @@ CSV 詞彙模組 SHALL 只含資料、不匯入 next-intl；兩語系詞彙欄�
 
 ### Requirement: 英文版各路由不含中日韓字元
 
-`/en` 下每個路由在初始渲染完成後，`<body>` 的可見文字與可見元素的 `aria-label`、`title`、`placeholder`、`alt` SHALL NOT 含中日韓字元（`tests/cjk.ts` 的 `CJK_PATTERN`），`document.title` 亦同。檢查前只移除 `[data-locale-switcher]`、`script`、`style`、`noscript`，header 與 navbar 仍在檢查範圍內；使用者資料以英文字母種入，因此不需排除。路由清單 MUST 涵蓋首頁、互動體驗、測驗、每日規則挑戰、球友類型測驗與其結果頁（一型）、報分練習、規則速查表、常見爭議頁、練習菜單頁、暖身頁、賓果頁、第一次去臨打頁、從其他球類轉打匹克球頁、場地貼線教學頁、術語表頁、工具總覽頁、隊伍抽籤頁、隊名靈感頁、雙打輪轉表、比賽賽程表、開團文產生器、計分板（獨立與綁定場次）、對戰分配五個子頁（帶本機名單、回合與歷史）、登入、健康檢查與 404。
+`/en` 下每個路由在初始渲染完成後，`<body>` 的可見文字與可見元素的 `aria-label`、`title`、`placeholder`、`alt` SHALL NOT 含中日韓字元（`tests/cjk.ts` 的 `CJK_PATTERN`），`document.title` 亦同。檢查前只移除 `[data-locale-switcher]`、`script`、`style`、`noscript`，header 與 navbar 仍在檢查範圍內；使用者資料以英文字母種入，因此不需排除。路由清單 MUST 涵蓋 `i18n/seo.ts` 的 `PUBLIC_PATHS` 每一頁（球友類型測驗的結果頁取一型），以及計分板（獨立與綁定場次）、對戰分配五個子頁（帶本機名單、回合與歷史）、登入、健康檢查與 404。
 
 #### Scenario: 英文版每個路由不含中日韓字元
 
@@ -771,12 +771,12 @@ CSV 詞彙模組 SHALL 只含資料、不匯入 next-intl；兩語系詞彙欄�
 
 ### Requirement: 對戰分配五頁各有依語系的頁面標題
 
-對戰分配的 `/matchmaker`、`/matchmaker/players`、`/matchmaker/history`、`/matchmaker/stats`、`/matchmaker/data` SHALL 依語系輸出自己的 `<title>` 與描述，取 `matchStage`、`players`、`matchmakerHistory`、`matchmakerStats`、`matchmakerData` 的 `metaTitle`、`metaDescription`，標題格式同既有頁（`<頁名> | 匹克球指南`）。`generateMetadata` MUST 位於 server component：client page 由該區段的 `layout.tsx` 匯出（`/matchmaker` 用 `app/[locale]/matchmaker/layout.tsx`），並經 `pageMetadata` 取值；回傳值恰含 `title`、`description`、`alternates`。五頁兩語系 MUST 維持靜態產出。
+對戰分配的 `/matchmaker`、`/matchmaker/players`、`/matchmaker/history`、`/matchmaker/stats`、`/matchmaker/data` SHALL 依語系輸出自己的 `<title>` 與描述，取 `matchStage`、`players`、`matchmakerHistory`、`matchmakerStats`、`matchmakerData` 的 `metaTitle`、`metaDescription`，標題格式同既有頁（`<頁名> | 匹克球指南`）。`generateMetadata` MUST 位於 server component：client page 由該區段的 `layout.tsx` 匯出（`/matchmaker` 用 `app/[locale]/matchmaker/layout.tsx`），並經 `pageMetadata` 取值；回傳值恰含這兩者與 `alternates`，`/matchmaker` 另含 `openGraph`。五頁兩語系 MUST 維持靜態產出。
 
 #### Scenario: 五頁 generateMetadata 依語系回傳標題
 
 - **WHEN** 以 `zh-TW` 與 `en` 呼叫 `app/[locale]/matchmaker/layout.tsx`、`players/layout.tsx`、`history/page.tsx`、`stats/layout.tsx`、`data/page.tsx` 的 `generateMetadata`
-- **THEN** 中文依序為「對戰分配 | 匹克球指南」「參賽者名單 | 匹克球指南」「對戰歷史 | 匹克球指南」「球員統計 | 匹克球指南」「資料匯入匯出 | 匹克球指南」；英文依序為「Matchmaker | Pickleball Guide」「Player Roster | Pickleball Guide」「Match History | Pickleball Guide」「Player Stats | Pickleball Guide」「Data Import & Export | Pickleball Guide」且不含中日韓字元；回傳物件的 key 恰為 `title`、`description`、`alternates`
+- **THEN** 中文依序為「對戰分配 | 匹克球指南」「參賽者名單 | 匹克球指南」「對戰歷史 | 匹克球指南」「球員統計 | 匹克球指南」「資料匯入匯出 | 匹克球指南」；英文依序為「Matchmaker | Pickleball Guide」「Player Roster | Pickleball Guide」「Match History | Pickleball Guide」「Player Stats | Pickleball Guide」「Data Import & Export | Pickleball Guide」且不含中日韓字元；回傳物件的 key 恰為 `title`、`description`、`alternates`，`matchmaker/layout.tsx` 另有 `openGraph`
 - **驗收**：`nextjs-pickball/app/[locale]/metadata.test.ts`，it 名稱「對戰分配五頁的 generateMetadata 依語系回傳頁面標題」
 
 #### Scenario: 五頁 generateMetadata 依語系回傳描述
@@ -850,7 +850,7 @@ change `i18n-matchmaker-play` 完成後，`HARDCODED_HAN_ALLOWLIST` SHALL NOT �
 
 ### Requirement: 分享預覽圖與網站資訊由 layout 統一提供
 
-每個經過 `app/[locale]/layout.tsx` 的頁面分享到社群時 SHALL 有對應語系的預覽圖、網站名稱與頁面自己的標題和描述。圖片為 `nextjs-pickball/public/share-preview-<語系>.png`，MUST 為 1200×630 的 PNG 且不超過 300 KB；網站名稱取 `navbar.brand`，替代文字取 `site.shareImageAlt`。
+每個經過 `app/[locale]/layout.tsx` 的頁面分享到社群時 SHALL 有對應語系的預覽圖、網站名稱與頁面自己的標題和描述。沒有自己預覽圖的頁面，圖片為 `nextjs-pickball/public/share-preview-<語系>.png`，MUST 為 1200×630 的 PNG 且不超過 300 KB；網站名稱取 `navbar.brand`，替代文字取 `site.shareImageAlt`。
 
 正式站網址的唯一來源 SHALL 是 `nextjs-pickball/lib/site-origin.ts` 的 `SITE_ORIGIN`，layout MUST 以它設定 `metadataBase`。預覽圖 SHALL 能以 `nextjs-pickball/scripts/build-share-images.mjs` 重新產生，圖上文字取自翻譯檔，任一語系的字型沒有載入時 MUST 以錯誤結束，兩張圖都不輸出。
 
@@ -881,14 +881,14 @@ change `i18n-matchmaker-play` 完成後，`HARDCODED_HAN_ALLOWLIST` SHALL NOT �
 #### Scenario: 預覽圖可重新產生且文字正確
 
 - **WHEN** 在 `nextjs-pickball/` 執行 `node scripts/build-share-images.mjs`
-- **THEN** exit 0 並輸出兩張圖；目視兩張圖的站名與說明文字完整、使用 Noto Sans TC（中文）與 Outfit（英文），沒有缺字、截斷或與球重疊
+- **THEN** exit 0 並輸出全站的兩張圖與各頁的圖；目視全站的兩張圖的站名與說明文字完整、使用 Noto Sans TC（中文）與 Outfit（英文），沒有缺字、截斷或與球重疊
 - **驗收**：tasks.md 指令驗收 C1 紀錄
 
 #### Scenario: 社群爬蟲取得完整的分享標籤
 
 - **GIVEN** 前後端 dev server 皆已啟動
-- **WHEN** 以社群爬蟲的 User-Agent 且關閉 JavaScript 開啟 `/`、`/en`、`/scoreboard`、`/en/live`
-- **THEN** 每頁 `head` 內的 `og:image`、`twitter:image` 為正式站網址下的該語系預覽圖，`twitter:card` 為 `summary_large_image`，`og:site_name`、`og:type`、`og:title`、`og:description` 皆為該頁該語系的值；圖片路徑回應 200 且為 `image/png`
+- **WHEN** 以社群爬蟲的 User-Agent 且關閉 JavaScript 開啟 `/`、`/en`、`/scoreboard`、`/en/bingo`、`/quiz/type/head-chef`、`/en/matchmaker/players`、`/en/live`
+- **THEN** 每頁 `head` 內的 `og:image`、`twitter:image` 為正式站網址下該頁該語系的預覽圖（沒有自己的圖時為全站的，對戰分配的子頁為對戰分配的），`twitter:card` 為 `summary_large_image`，`og:site_name`、`og:type`、`og:title`、`og:description` 皆為該頁該語系的值；圖片路徑回應 200，全站的為 `image/png`、各頁的為 `image/jpeg`
 - **驗收**：`nextjs-pickball/tests/e2e/i18n/seo.spec.ts`，test 名稱「社群爬蟲取得的 head 含完整的分享預覽標籤且圖片可下載」（E2E 驗收，合併前 gate）
 
 ### Requirement: 公開頁宣告自己語系的主要網址
@@ -965,3 +965,49 @@ layout SHALL NOT 設定主要網址，否則沒有自行宣告的頁面會繼承
 - **WHEN** 以 `curl` 取得 `/sitemap.xml`、`/robots.txt`、兩張預覽圖，以社群爬蟲的 User-Agent 取得 `/` 與 `/scoreboard`，並以 Googlebot 的 User-Agent 取得 `/en/scoreboard?match=m1`
 - **THEN** 皆為 200；網站地圖的 `<loc>` 數等於 `PUBLIC_PATHS` 筆數乘以語系數；圖片為 `image/png`；`/` 與 `/scoreboard` 的 `og:image` 都在 `</head>` 之前；`/en/scoreboard?match=m1` 在 `</head>` 之前恰有一個主要網址，指向正式站的 `/en/scoreboard`
 - **驗收**：tasks.md 指令驗收 C3 紀錄
+
+### Requirement: 各頁自己的分享預覽圖
+
+工具總覽頁、它列出的每一頁與每一種球友類型，SHALL 各有中英文的預覽圖 `nextjs-pickball/public/share/<頁面>-<語系>.jpg`，MUST 為 1200×630 的 JPEG 且不超過 120 KB。圖上 SHALL 有該頁的名稱、一句說明與網站名稱，文字取自翻譯檔；球友類型的圖另 SHALL 標明是測驗的結果，六種的底色各不相同。頁面的 `openGraph` SHALL 由 `pageMetadata` 產生，除預覽圖外 MUST 與 layout 的完全相同。圖片由腳本產生並 commit，圖上的文字與翻譯檔不同時，單元測試 MUST 失敗。
+
+#### Scenario: 清單完整
+
+- **WHEN** 比對預覽圖的清單與工具總覽、球友類型
+- **THEN** 每一頁與每一型恰有一筆，檔名不重複
+- **驗收**：`nextjs-pickball/i18n/share-images.test.ts`，it 名稱「工具總覽列出的每一頁與每一種球友類型都有」
+
+#### Scenario: 站名與底色
+
+- **WHEN** 讀取一頁的圖上文字與六種球友類型的底色
+- **THEN** 文字含網站名稱；六種底色各不相同
+- **驗收**：`nextjs-pickball/i18n/share-images.test.ts`，it 名稱「圖上有網站名稱，六種球友類型的底色各不相同」
+
+#### Scenario: 檔案的格式與數量
+
+- **WHEN** 讀取 `public/share/`
+- **THEN** 恰為清單中每一頁兩個語系的檔案，皆為 1200×630 的 JPEG 且不超過 120 KB
+- **驗收**：`nextjs-pickball/i18n/share-images.test.ts`，it 名稱「每一張都是 1200×630 的 JPEG，沒有多餘或缺少的檔案」
+
+#### Scenario: 圖文相符
+
+- **WHEN** 比對產生時記下的文字與目前的翻譯檔
+- **THEN** 完全相同；不同時訊息列出重新產生的指令
+- **驗收**：`nextjs-pickball/i18n/share-images.test.ts`，it 名稱「圖上的文字與目前的翻譯檔相同」
+
+#### Scenario: 翻譯 key 不存在
+
+- **WHEN** 清單指向不存在的 key
+- **THEN** 丟出含該 key 的錯誤，不產生空白的圖
+- **驗收**：`nextjs-pickball/i18n/share-images.test.ts`，it 名稱「讀不到的翻譯 key 會丟出錯誤」
+
+#### Scenario: 頁面的 openGraph
+
+- **WHEN** 以 `en` 產生小火慢燉型的 metadata
+- **THEN** `openGraph` 含網站名稱、語系、替代語系，圖片為該型英文版的檔案，替代文字為圖上的名稱與標語
+- **驗收**：`nextjs-pickball/i18n/page-metadata.test.ts`，it 名稱「有自己預覽圖的頁面回傳完整的 openGraph，替代文字為圖上的文字」
+
+#### Scenario: 圖片可重新產生
+
+- **WHEN** 在 `nextjs-pickball/` 執行 `node scripts/build-share-images.mjs`
+- **THEN** exit 0；目視每一張的文字完整，沒有缺字、截斷或與球重疊
+- **驗收**：tasks.md 指令驗收 4.5 紀錄
