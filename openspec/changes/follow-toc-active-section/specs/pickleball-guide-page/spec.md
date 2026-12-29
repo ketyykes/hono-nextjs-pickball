@@ -58,7 +58,7 @@
 - **THEN** hook 回傳值為 `true`
 - **驗收**：`nextjs-pickball/hooks/useScrollShadow.test.ts`，it 名稱「應在 scrollY 超過 threshold 時回傳 true」
 
-#### Scenario: useScrollSpy 回傳目前段落的 id
+#### Scenario: useScrollSpy 回傳目前可視 section 的 id
 - **GIVEN** 測試 mock 了 IntersectionObserver 並呼叫 `useScrollSpy(['court', 'serve'])`
 - **WHEN** 模擬 `serve` section 的開頭越過判定線（callback 觸發 entry.isIntersecting=true）
 - **THEN** hook 回傳值為 `'serve'`
