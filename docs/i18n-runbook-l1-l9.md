@@ -1011,6 +1011,14 @@ change/<change-id> 分支上，依 /opsx:apply 流程與該 change 的 execution
 | 四上四下 | four on, four off |
 | 贏的留場 | winners stay |
 | 碰拍 | tap paddles |
+| 羽球 | badminton |
+| 桌球 | table tennis |
+| 甩腕 | wrist flick |
+| 暖身 | warm-up（動詞 warm up） |
+| 弓步 | lunge |
+| 賓果 | bingo |
+| 連成一線 | line（get a line） |
+| 隊名 | team name |
 
 **Kitchen 全稱規則（術語整合裁定，補充既有「首次出現寫全稱」）**：「首次」以**使用者可能直接進入的閱讀單位**計——
 指南首頁與互動體驗各為一頁、測驗為每一題、實力分級說明（`skillLevelsEn`，可經 `/#levels` 錨點直接抵達）為一個單位。
