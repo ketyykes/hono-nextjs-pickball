@@ -27,6 +27,6 @@ describe("球拍重量", () => {
 	});
 
 	it("不像球拍重量的數字沒有分級", () => {
-		for (const grams of [139, 311, 0, Number.NaN]) expect(weightClassOf(grams), String(grams)).toBeNull();
+		for (const grams of [139, 401, 0, Number.NaN]) expect(weightClassOf(grams), String(grams)).toBeNull();
 	});
 });

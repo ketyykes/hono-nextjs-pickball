@@ -309,6 +309,12 @@ const ROUTES: RouteCase[] = [
 		},
 	},
 	{
+		route: "/en/paddle-size",
+		waitReady: async (page) => {
+			await expect(page.getByRole("heading", { level: 1, name: en.paddleSize.heading, exact: true })).toBeVisible();
+		},
+	},
+	{
 		route: "/en/tools",
 		waitReady: async (page) => {
 			await expect(page.getByRole("heading", { level: 1, name: en.tools.heading, exact: true })).toBeVisible();

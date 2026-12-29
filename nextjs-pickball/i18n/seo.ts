@@ -29,6 +29,7 @@ export const PUBLIC_PATHS = [
 	"/court-setup",
 	"/court-sign",
 	"/glossary",
+	"/paddle-size",
 	"/rotation",
 	"/tournament",
 	"/tournament/draw",

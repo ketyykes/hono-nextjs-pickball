@@ -37,6 +37,7 @@ export const SHARE_PAGES = {
 	faq: tool("faq", "faq"),
 	openPlay: tool("open-play", "openPlay"),
 	racketSwitch: tool("from-other-sports", "racketSwitch"),
+	paddleSize: tool("paddle-size", "paddleSize"),
 	tour: tool("tour", "tour"),
 	warmup: tool("warmup", "warmup"),
 	drills: tool("drills", "drills"),

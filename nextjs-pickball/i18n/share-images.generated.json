@@ -84,6 +84,11 @@
     "title": "從其他球類轉過來",
     "subtitle": "打過羽球、網球或桌球？看哪些底子用得上、哪些習慣要改。"
   },
+  "/share/paddle-size-zh-TW.jpg": {
+    "brand": "匹克球指南",
+    "title": "握把與重量換算",
+    "subtitle": "量手掌換算握把尺寸，盎司和公克也能互換。"
+  },
   "/share/tour-zh-TW.jpg": {
     "brand": "匹克球指南",
     "title": "互動體驗",
@@ -239,6 +244,11 @@
     "brand": "Pickleball Guide",
     "title": "Coming from another sport",
     "subtitle": "Played badminton, tennis, or table tennis? See what carries over and what to change."
+  },
+  "/share/paddle-size-en.jpg": {
+    "brand": "Pickleball Guide",
+    "title": "Paddle size converter",
+    "subtitle": "Find your grip size, and convert ounces and grams."
   },
   "/share/tour-en.jpg": {
     "brand": "Pickleball Guide",

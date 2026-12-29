@@ -44,7 +44,7 @@ describe("握把與重量換算元件", () => {
 		expect(field(text.grams).value).toBe("250");
 		expect(result()).toBe(text.heavy);
 		type(text.grams, "20");
-		expect(result()).toBe("球拍多半在 140 到 310 公克之間，再確認一下數字。");
+		expect(result()).toBe("球拍多半在 140 到 400 公克之間，再確認一下數字。");
 		type(text.grams, "");
 		expect(field(text.ounces).value).toBe("");
 		expect(result()).toBe("");

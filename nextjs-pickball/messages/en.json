@@ -1251,6 +1251,41 @@
       "text": "Lining up paddles in order of arrival. You play when yours reaches the front."
     }
   },
+  "paddleSize": {
+    "metaTitle": "Pickleball Grip Size and Paddle Weight Converter | Pickleball Guide",
+    "metaDescription": "Measure your hand to find your grip size: 4, 4.25, or 4.5 inches. Convert ounces and grams to see if a paddle is light or heavy.",
+    "heading": "Grip Size and Paddle Weight",
+    "intro": "Find the grip that fits your hand, and see where a paddle's weight falls.",
+    "entryLink": "Measure your hand and convert paddle weight",
+    "gripTitle": "Grip size",
+    "gripHow": "Open your dominant hand. Measure from the middle crease of your palm to the tip of your ring finger.",
+    "handLength": "Length in cm",
+    "gripResult": "Get a {inches}-inch grip ({cm} cm)",
+    "gripBetween": "Between sizes, go smaller. You can always build it up with an overgrip.",
+    "gripSmallest": "That's under the smallest common size, so go with the smallest.",
+    "gripInvalid": "Most hands measure {min} to {max} cm. Try measuring again.",
+    "gripTable": "Common grip sizes",
+    "sizeHeader": "Size",
+    "handHeader": "Hand length",
+    "heightHeader": "No ruler? Use your height",
+    "inchValue": "{inches} in",
+    "handUnder": "Under {to} cm",
+    "handRange": "{from} to {to} cm",
+    "handOver": "{from} cm or more",
+    "heightSmall": "Up to 158 cm (5 ft 2 in)",
+    "heightMedium": "159 to 174 cm",
+    "heightLarge": "175 cm (5 ft 9 in) or more",
+    "heightNote": "Height is only a rough guide. Your hand measurement is more reliable.",
+    "weightTitle": "Paddle weight",
+    "weightHow": "Fill in either box and the other one updates.",
+    "ounces": "Ounces (oz)",
+    "grams": "Grams (g)",
+    "light": "Light: quick and easy to control, with less power.",
+    "medium": "Midweight: a balance of power and control. Start here if you're new.",
+    "heavy": "Heavy: more power, but slower to react and harder on your elbow.",
+    "weightInvalid": "Most paddles weigh {min} to {max} g. Check the number.",
+    "specsLink": "How to choose weight, grip, and shape"
+  },
   "tools": {
     "metaTitle": "Pickleball Tools and Guides | Pickleball Guide",
     "metaDescription": "Free pickleball tools for sign-ups, matchmaking, scoring, tournaments, rules, and practice. No sign-in needed.",
@@ -1353,6 +1388,10 @@
     "courtSign": {
       "name": "Open play sign",
       "text": "Choose the rotation and score, then print one page to post courtside."
+    },
+    "paddleSize": {
+      "name": "Paddle size converter",
+      "text": "Find your grip size, and convert ounces and grams."
     }
   },
   "rulings": {

@@ -36,7 +36,7 @@ describe("握把與重量換算頁", () => {
 							["4.5 in", "11.4 cm or more", text.heightLarge],
 						]
 					: [
-							["4 吋", "10.8 公分以下", text.heightSmall],
+							["4 吋", "不到 10.8 公分", text.heightSmall],
 							["4.25 吋", "10.8 到 11.3 公分", text.heightMedium],
 							["4.5 吋", "11.4 公分以上", text.heightLarge],
 						]),

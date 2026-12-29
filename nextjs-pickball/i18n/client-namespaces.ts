@@ -44,6 +44,8 @@ export const CLIENT_NAMESPACES = {
 	bingo: ["bingo"],
 	// 臨打告示頁：選項與告示的文字
 	courtSign: ["courtSign"],
+	// 握把與重量換算頁：欄位名稱與結果
+	paddleSize: ["paddleSize"],
 	// 即時看板頁：公開唯讀，不需要同步提示與核心錯誤訊息，只收看板自己的翻譯
 	live: ["liveBoard"],
 	// 開團文產生器頁：表單的欄位名稱、輸出文字與狀態訊息
