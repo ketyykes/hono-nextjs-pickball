@@ -1293,10 +1293,12 @@
     "intro": "全部免費，不用登入就能使用。",
     "entryLink": "看全部工具：揪團、計分、賽程與練習",
     "conclusionLink": "看全部工具",
+    "jumpLabel": "選擇分類",
     "playDayTitle": "揪團與打球",
     "tournamentTitle": "辦比賽",
     "rulesTitle": "查規則",
-    "learnTitle": "學習與練習",
+    "beginnerTitle": "新手入門",
+    "practiceTitle": "練習與測驗",
     "signupPost": {
       "name": "開團文產生器",
       "text": "填好日期、地點與人數，產生可以貼進群組的接龍報名文字。"

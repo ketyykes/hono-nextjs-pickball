@@ -1293,10 +1293,12 @@
     "intro": "Everything is free, and you don't need to sign in.",
     "entryLink": "All tools: sign-ups, scoring, schedules, and practice",
     "conclusionLink": "See all tools",
+    "jumpLabel": "Choose a category",
     "playDayTitle": "Set up and play",
     "tournamentTitle": "Run a tournament",
     "rulesTitle": "Look up the rules",
-    "learnTitle": "Learn and practice",
+    "beginnerTitle": "New to pickleball",
+    "practiceTitle": "Practice and quizzes",
     "signupPost": {
       "name": "Sign-up post maker",
       "text": "Fill in the date, place, and spots to get a sign-up list for your group chat."

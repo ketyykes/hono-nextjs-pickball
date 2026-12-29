@@ -33,7 +33,7 @@ test("總覽頁的每個連結都能開啟", async ({ page }) => {
 		}
 
 		const hrefs = await page
-			.locator("main a")
+			.locator("main section a")
 			.evaluateAll((anchors) => anchors.map((anchor) => anchor.getAttribute("href") ?? ""));
 		expect(hrefs.length).toBeGreaterThan(10);
 		for (const href of hrefs) {
@@ -57,5 +57,24 @@ test("首頁的兩個入口都能到達總覽頁", async ({ page }) => {
 			await expect(page).toHaveURL(`${prefix}/tools`, { timeout: NAVIGATION_TIMEOUT });
 			await expect(page.getByRole("heading", { level: 1, name: messages.tools.heading, exact: true })).toBeVisible();
 		}
+	}
+});
+
+test("點分類連結會捲到該分類，標題不被導覽列蓋住", async ({ page }) => {
+	test.setTimeout(60_000);
+	await page.setViewportSize({ width: 375, height: 800 });
+	for (const { prefix, messages } of LOCALES) {
+		await page.goto(`${prefix}/tools`);
+		const jumps = page.getByRole("navigation", { name: messages.tools.jumpLabel, exact: true });
+		await jumps.getByRole("link", { name: messages.tools.beginnerTitle, exact: true }).click();
+		const heading = page.getByRole("heading", { level: 2, name: messages.tools.beginnerTitle, exact: true });
+		await expect(heading).toBeInViewport();
+		const navbarBottom = await page
+			.locator("header")
+			.first()
+			.evaluate((header) => header.getBoundingClientRect().bottom);
+		await expect
+			.poll(async () => (await heading.boundingBox())?.y ?? 0, { message: prefix })
+			.toBeGreaterThanOrEqual(navbarBottom);
 	}
 });

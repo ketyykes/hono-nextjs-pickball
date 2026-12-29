@@ -26,8 +26,20 @@ export default async function ToolsPage({ params }: ToolsPageProps) {
 				<h1 className="font-outfit text-3xl font-bold tracking-tight">{t("heading")}</h1>
 				<p className="mt-2 text-muted-foreground">{t("intro")}</p>
 
-				{TOOL_GROUPS.map(({ title, tools }) => (
-					<section key={title} className="mt-10">
+				<nav aria-label={t("jumpLabel")} className="mt-6">
+					<ul className="flex flex-wrap gap-2">
+						{TOOL_GROUPS.map(({ id, title }) => (
+							<li key={id}>
+								<a href={`#${id}`} className="inline-flex min-h-11 items-center rounded-md border px-3 font-medium">
+									{t(title)}
+								</a>
+							</li>
+						))}
+					</ul>
+				</nav>
+
+				{TOOL_GROUPS.map(({ id, title, tools }) => (
+					<section key={id} id={id} className="mt-10 scroll-mt-20">
 						<h2 className="text-xl font-bold">{t(title)}</h2>
 						<ul className="mt-3 grid gap-3 sm:grid-cols-2">
 							{tools.map(({ href, key }) => (
