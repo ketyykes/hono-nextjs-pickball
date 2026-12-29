@@ -17,7 +17,7 @@ git -C /Users/m2_24gb/Desktop/project/nextjs-pickball switch -c change/fix-toc-r
 ## Verification
 
 - **Baseline tests**: 前端以前一個 change 的 accept 結果為準
-- **Initial commit hash**: `007f6e7c`
+- **Initial commit hash**: `fd389dc3`
 - **Worktree path** (absolute): `/Users/m2_24gb/Desktop/project/nextjs-pickball`（主 repo，非 linked worktree）
 - **完成後預期**：前端 ＋1 it；`--list` 檔數不變
 

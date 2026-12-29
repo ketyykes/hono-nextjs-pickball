@@ -36,18 +36,17 @@ export function TocBar() {
 		const list = listRef.current;
 		const link = activeLinkRef.current;
 		if (list === null) return;
-		const behavior = prefersReducedMotion ? "instant" : "smooth";
 		if (link === null) {
-			// 回到首屏時沒有目前段落，目錄列也回到開頭。不能先看 scrollLeft：
-			// 平滑捲動剛開始時它還是 0，略過就不會取消，目錄列會繼續捲到右邊
-			list.scrollTo({ left: 0, behavior });
+			// 回到首屏時沒有目前段落，目錄列也回到開頭。一律直接到位：
+			// 平滑捲動剛開始時位置還是 0，以平滑捲動回到 0 不會完全取消它
+			list.scrollTo({ left: 0, behavior: "instant" });
 			return;
 		}
 		const listRect = list.getBoundingClientRect();
 		const linkRect = link.getBoundingClientRect();
 		const offset = linkRect.left + linkRect.width / 2 - (listRect.left + listRect.width / 2);
 		// 不用 scrollIntoView：它會連頁面一起捲動，打斷正在進行的閱讀
-		list.scrollTo({ left: list.scrollLeft + offset, behavior });
+		list.scrollTo({ left: list.scrollLeft + offset, behavior: prefersReducedMotion ? "instant" : "smooth" });
 	}, [activeId, prefersReducedMotion]);
 
 	return (
