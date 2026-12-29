@@ -44,6 +44,11 @@ test("由開團文產生器頁進入，內容最多時也印成一頁", async ({
 		await page.getByLabel(text.note, { exact: true }).fill("W".repeat(NOTE_MAX_LENGTH));
 		for (const format of PAPER_FORMATS) expect(await countPdfPages(page, format), `${path} ${format} W`).toBe(1);
 
+		// 升降場的步驟少一條，但每一條都比較長
+		await page.getByLabel(text.rotation, { exact: true }).selectOption("kingCourt");
+		for (const format of PAPER_FORMATS) expect(await countPdfPages(page, format), `${path} ${format} 升降場`).toBe(1);
+		await page.getByLabel(text.rotation, { exact: true }).selectOption("winnersStay");
+
 		await page.emulateMedia({ media: "print" });
 		const sign = page.getByRole("region", { name: text.previewLabel, exact: true });
 		await expect(sign.getByRole("listitem")).toHaveCount(6);

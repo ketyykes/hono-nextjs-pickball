@@ -1053,7 +1053,18 @@
     "stepAgain": "還想打，就把球拍放到隊伍最後面。",
     "stepNoWait": "沒有人在等，就可以繼續打。",
     "scan": "第一次來？掃這裡看怎麼排隊和輪替",
-    "qrLabel": "第一次去臨打頁的 QR code"
+    "qrLabel": "第一次去臨打頁的 QR code",
+    "kingCourt": "升降場（King of the Court）",
+    "minutes": "一輪幾分鐘",
+    "minutesOption": "{count} 分鐘",
+    "kingTitle": "升降場（King of the Court）",
+    "stepKingTime": "每面場 4 個人，一起開始。{minutes} 分鐘到就停，分數高的贏；同分再打一球，贏這球的算贏。",
+    "stepKingUp": "贏的往上一面場；已經在最高的場，就留下來。",
+    "stepKingDown": "輸的往下一面場；已經在最低的場，就留下來。",
+    "stepKingSplit": "每面場重新分邊，上一輪的搭檔拆開。",
+    "stepKingWait": "有人在等時，最低的場輸的兩個人下場排隊，換下兩個人上場。",
+    "kingScan": "第一次玩？掃這裡看怎麼打",
+    "kingQrLabel": "升降場玩法頁的 QR code"
   },
   "glossary": {
     "metaTitle": "匹克球術語表：中英對照與白話解釋 | 匹克球指南",

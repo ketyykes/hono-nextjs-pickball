@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { qrMatrix } from "@/lib/live-board/qr";
 import en from "@/messages/en.json";
@@ -33,6 +33,19 @@ describe("臨打告示頁", () => {
 			const expected = qrMatrix(openPlayUrl).flatMap((row, y) => row.flatMap((dark, x) => (dark ? [`${x},${y}`] : [])));
 			expect(drawn, locale).toEqual(expected);
 			if (locale === "en") expect(container.textContent).not.toMatch(CJK_PATTERN);
+			cleanup();
+		}
+	});
+
+	it("選升降場時網址與 QR code 改指向該語系的升降場玩法頁", async () => {
+		for (const [locale, { courtSign: text }, , openPlayUrl] of LOCALES) {
+			setTestLocale(locale);
+			render(await CourtSignPage({ params: Promise.resolve({ locale }) }));
+			fireEvent.change(screen.getByLabelText(text.rotation), { target: { value: "kingCourt" } });
+			const kingCourtUrl = openPlayUrl.replace("open-play", "king-of-the-court");
+			expect(screen.getByText(kingCourtUrl.replace("https://", "")), locale).not.toBeNull();
+			const path = screen.getByRole("img", { name: text.kingQrLabel }).querySelector("path")?.getAttribute("d") ?? "";
+			expect(path.match(/h1v1h-1z/g)?.length, locale).toBe(qrMatrix(kingCourtUrl).flat().filter(Boolean).length);
 			cleanup();
 		}
 	});
