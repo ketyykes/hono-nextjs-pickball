@@ -17,7 +17,7 @@ git -C /Users/m2_24gb/Desktop/project/nextjs-pickball switch -c change/add-king-
 ## Verification
 
 - **Baseline tests**: 前端以前一個 change 的 accept 結果為準
-- **Initial commit hash**: `b862ec38`
+- **Initial commit hash**: `4d3fa1ad`
 - **Worktree path** (absolute): `/Users/m2_24gb/Desktop/project/nextjs-pickball`（主 repo，非 linked worktree）
 - **完成後預期**：前端 ＋1 檔 ＋3 it（另有逐頁的既有測試增加）；`--list` ＋1 檔 ＋2 test
 

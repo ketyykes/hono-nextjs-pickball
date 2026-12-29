@@ -2,7 +2,7 @@
 
 ### Requirement: 升降場玩法頁的內容
 
-`/king-of-the-court` 與 `/en/king-of-the-court` SHALL 說明贏的往上一面場、輸的往下一面場的打法：依序的六個步驟、最高／中間／最低的場贏的與輸的各往哪裡走的對照表，以及人數不是 4 的倍數、固定搭檔、與贏的留場的差別。換場地的方向 MUST 讓每面場換完仍是 4 個人。頁面 SHALL 寫明沒有官方規則、開打前先講好。頁尾 SHALL 連到 `/rotation` 與 `/tournament`。頁面 SHALL 由伺服器渲染並可被搜尋引擎索引，英文頁 SHALL NOT 出現中文。
+`/king-of-the-court` 與 `/en/king-of-the-court` SHALL 說明贏的往上一面場、輸的往下一面場的打法：依序的六個步驟、最高／中間／最低的場贏的與輸的各往哪裡走的對照表，以及人數超過場地能容納的、固定搭檔、與贏的留場的差別。換場地的方向 MUST 讓每面場換完仍是 4 個人。頁面 SHALL 寫明沒有官方規則、開打前先講好。頁尾 SHALL 連到 `/rotation` 與 `/tournament`。頁面 SHALL 由伺服器渲染並可被搜尋引擎索引，英文頁 SHALL NOT 出現中文。
 
 #### Scenario: 步驟、對照表與常見狀況
 
