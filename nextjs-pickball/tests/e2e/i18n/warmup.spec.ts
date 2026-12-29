@@ -24,8 +24,8 @@ test("跟著倒數做完全部動作，換動作時按鈕不移動", async ({ pa
 			await page.goto(path);
 			const start = page.getByRole("button", { name: text.start, exact: true });
 			await waitForHydration(start);
-			// 停住時鐘，只由 runFor 前進，剩幾秒才會固定
-			await page.clock.pauseAt(Date.now() + 60_000);
+			// 停住時鐘，只由 runFor 前進，剩幾秒才會固定；頁面的時間比真實時間快，要以頁面的為準
+			await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000);
 			await start.click();
 
 			const pause = page.getByRole("button", { name: text.pause, exact: true });
