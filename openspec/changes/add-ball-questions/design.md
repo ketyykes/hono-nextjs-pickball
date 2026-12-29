@@ -23,6 +23,13 @@
 
 題數寫在四個 key 與兩張圖上，加一題就要全部改。題數不是讀者需要的資訊，拿掉。
 
+### 審查處置（2026-12-29）
+
+critical 0、warning 2、suggestion 2，全部處理：
+
+- warning：分享只帶問題與答案，群組看不到何時重打 → 寫進答案；`faq-page` 要先有主規格 → 依序封存。
+- suggestion：重複的術語拿掉；英文問句改寫。
+
 ## 文案
 
 | key | zh-TW | en |
@@ -33,15 +40,16 @@
 | `tools.faq.text` | 一局多久、要幾個人、第一次要帶什麼，每題幾句話講完。 | Game length, players, and what to bring, in short answers. |
 | `faq.balls.question` | 室內球和室外球差在哪？ | What's the difference between indoor and outdoor balls? |
 | `faq.balls.answer` | 室外球的孔比較小、比較多，球身較硬，比較不怕風。室內球的孔比較大、比較少，球身較軟。先問你要去的球場用哪一種，買一樣的就好。 | Outdoor balls have more, smaller holes and are harder, so wind affects them less. Indoor balls have fewer, larger holes and are softer. Ask which kind your court uses and buy the same. |
-| `rulings.crackedBall.question` | 打到一半發現球裂了？ | You notice the ball is cracked mid-rally? |
-| `rulings.crackedBall.answer` | 先把這一球打完。 | Finish the rally. |
-| `rulings.crackedBall.reason` | 打完後，場上的人都同意裂開影響了這一球，才重打；有人不同意，結果照算。球只是變軟或變舊，不能重打。要換球，也要大家都同意。 | After the rally, replay it only if everyone agrees the crack affected the result. If anyone disagrees, the result stands. A ball that's just soft or worn doesn't get a replay. You can swap the ball if everyone agrees. |
+| `rulings.crackedBall.question` | 打到一半發現球裂了？ | Notice mid-rally that the ball is cracked? |
+| `rulings.crackedBall.answer` | 先打完。大家都同意裂開影響了這一球，才重打。 | Finish the rally. Replay it only if everyone agrees the crack affected it. |
+| `rulings.crackedBall.reason` | 有人不同意，結果就照算。球只是變軟或變舊，不能重打。要換球，也要大家都同意。 | If anyone disagrees, the result stands. A ball that's just soft or worn doesn't get a replay. You can swap the ball if everyone agrees. |
 
 ## 新增翻譯用語（合併時追加到 `docs/i18n-runbook-l1-l9.md`「術語表」）
 
 | 中文 | English |
 |---|---|
-| 室內球／室外球 | indoor ball／outdoor ball |
+
+（無，室內球／室外球已在術語表）
 
 ## Risks
 

@@ -1477,9 +1477,9 @@
       "reason": "Any player can call it. If you wait until the rally is over, the result stands."
     },
     "crackedBall": {
-      "question": "You notice the ball is cracked mid-rally?",
-      "answer": "Finish the rally.",
-      "reason": "After the rally, replay it only if everyone agrees the crack affected the result. If anyone disagrees, the result stands. A ball that's just soft or worn doesn't get a replay. You can swap the ball if everyone agrees."
+      "question": "Notice mid-rally that the ball is cracked?",
+      "answer": "Finish the rally. Replay it only if everyone agrees the crack affected it.",
+      "reason": "If anyone disagrees, the result stands. A ball that's just soft or worn doesn't get a replay. You can swap the ball if everyone agrees."
     },
     "noScoreCall": {
       "question": "Is it a fault to serve without calling the score?",
