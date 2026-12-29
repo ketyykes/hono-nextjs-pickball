@@ -33,6 +33,7 @@ import { generateMetadata as generateGlossaryMetadata } from "./glossary/page";
 import { generateMetadata as generatePaddleSizeMetadata } from "./paddle-size/page";
 import { generateMetadata as generateToolsMetadata } from "./tools/page";
 import { generateMetadata as generateRulingsMetadata } from "./rulings/page";
+import { generateMetadata as generateRuleChangesMetadata } from "./rule-changes/page";
 import { generateMetadata as generateTournamentDrawMetadata } from "./tournament/draw/page";
 import { generateMetadata as generateTeamNamesMetadata } from "./team-names/page";
 import { generateMetadata as generateAwardMetadata } from "./award/page";
@@ -138,6 +139,11 @@ const PUBLIC_CASES: Record<PublicPath, PublicCase> = {
 		generate: generateRulingsMetadata,
 		zh: "https://nextjs-pickball.wedsatcoming.workers.dev/rulings",
 		en: "https://nextjs-pickball.wedsatcoming.workers.dev/en/rulings",
+	},
+	"/rule-changes": {
+		generate: generateRuleChangesMetadata,
+		zh: "https://nextjs-pickball.wedsatcoming.workers.dev/rule-changes",
+		en: "https://nextjs-pickball.wedsatcoming.workers.dev/en/rule-changes",
 	},
 	"/drills": {
 		generate: generateDrillsMetadata,
