@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import en from "@/messages/en.json";
 import zh from "@/messages/zh-TW.json";
+import { waitForHydration } from "../helpers/hydration";
 
 // 比賽賽程表：各印一頁與單淘汰的版面。只在 i18n project（Chromium）執行，因為只有 Chromium 能輸出 PDF。
 
@@ -47,6 +48,7 @@ test("8 隊循環賽與 16 隊單淘汰各印成一頁", async ({ page }) => {
 				page.getByRole("navigation", { name: text.jumpLabel }),
 				page.getByText(rotation.printHint, { exact: true }),
 				page.getByRole("button", { name: rotation.print, exact: true }),
+				page.getByRole("status"),
 				page.getByRole("link", { name: text.nextStepLink, exact: true }),
 			]) {
 				await expect(hidden).toBeHidden();
@@ -111,6 +113,36 @@ test("單淘汰在寬螢幕各輪並排、手機由上往下排且不溢出", as
 				const middle = (centers[first] + centers[first + 1]) / 2;
 				expect(Math.abs(centers[match - 1] - middle), `${path} 第 ${match} 場置中`).toBeLessThanOrEqual(1);
 			}
+		}
+	}
+});
+
+test("估算要打多久，兩種寬度都不溢出", async ({ page }) => {
+	for (const { path, duration, result } of [
+		{ path: "/tournament", duration: zh.tournamentDuration, result: "共 7 場，大約要 1 小時 40 分鐘。" },
+		{ path: "/en/tournament", duration: en.tournamentDuration, result: "7 matches, about 1 hour 40 minutes." },
+	]) {
+		for (const width of [320, 1280]) {
+			await page.setViewportSize({ width, height: 800 });
+			await page.goto(path);
+			const format = page.getByLabel(duration.format, { exact: true });
+			await waitForHydration(format);
+			await format.selectOption("knockout");
+			await page.getByLabel(duration.teams, { exact: true }).selectOption("8");
+			await expect(page.getByRole("status").filter({ hasText: result })).toBeVisible();
+			await expectNoHorizontalScroll(page, `${path} ${width}`);
+			// 選單放不下時文字會被截斷，不會撐開版面，所以另外量文字寬度
+			const clipped = await page.locator("main select").evaluateAll((selects) =>
+				(selects as HTMLSelectElement[]).flatMap((select) => {
+					const style = getComputedStyle(select);
+					const context = document.createElement("canvas").getContext("2d")!;
+					context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+					const arrow = 20;
+					const room = select.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - arrow;
+					return [...select.options].map(({ text }) => text).filter((text) => context.measureText(text).width > room);
+				}),
+			);
+			expect(clipped, `${path} ${width}`).toEqual([]);
 		}
 	}
 });

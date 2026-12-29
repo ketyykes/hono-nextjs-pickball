@@ -85,6 +85,20 @@ describe("比賽賽程表頁", () => {
 		}
 	});
 
+	it("頁首可以估算要打多久，列印時不顯示", async () => {
+		for (const { locale } of LOCALES) {
+			const { container } = await renderPage(locale);
+			const { title } = (locale === "en" ? en : zh).tournamentDuration;
+			const estimator = screen.getByRole("group", { name: title });
+			expect(within(estimator).getAllByRole("combobox"), locale).toHaveLength(4);
+			expect(estimator.closest('[data-print="hide"]'), locale).not.toBeNull();
+			const isBeforeTables =
+				estimator.compareDocumentPosition(container.querySelector("#round-robin")!) & Node.DOCUMENT_POSITION_FOLLOWING;
+			expect(isBeforeTables, locale).toBeTruthy();
+			cleanup();
+		}
+	});
+
 	it("寫出每一輪的對戰、輪空與晉級來源", async () => {
 		const { container } = await renderPage("zh-TW");
 

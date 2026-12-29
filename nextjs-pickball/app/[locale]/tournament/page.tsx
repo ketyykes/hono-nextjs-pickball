@@ -1,20 +1,23 @@
 import type { Metadata } from "next";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { NextIntlClientProvider } from "next-intl";
+import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { PrintButton } from "@/components/cheatsheet/PrintButton";
 import { NextStepButton } from "@/components/layout/NextStepButton";
+import { DurationEstimator } from "@/components/tournament/DurationEstimator";
+import { CLIENT_NAMESPACES } from "@/i18n/client-namespaces";
 import { pageMetadata } from "@/i18n/page-metadata";
 import { Link } from "@/i18n/navigation";
+import { pickMessages } from "@/i18n/pick-messages";
 import type { Locale } from "@/i18n/routing";
 import { canonicalFor } from "@/i18n/seo";
 import { restingPlayers } from "@/lib/rotation/summary";
+import { TEAM_COUNTS } from "@/lib/tournament/duration";
 import { KNOCKOUT_ROUNDS, knockout, roundRobin } from "@/lib/tournament/schedule";
 
 interface TournamentPageProps {
 	params: Promise<{ locale: Locale }>;
 }
 
-const ROUND_ROBIN_TEAMS = [3, 4, 5, 6, 7, 8];
-const KNOCKOUT_TEAMS = [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
 const DETAILS_CLASS = "mt-3 rounded-lg border";
 const SUMMARY_CLASS = "min-h-11 cursor-pointer px-4 py-2.5 font-semibold";
 
@@ -30,6 +33,7 @@ export default async function TournamentPage({ params }: TournamentPageProps) {
 	const tDraw = await getTranslations({ locale, namespace: "tournamentDraw" });
 	const tAward = await getTranslations({ locale, namespace: "award" });
 	const tRotation = await getTranslations({ locale, namespace: "rotation" });
+	const messages = await getMessages();
 	const formats = [
 		{ id: "round-robin", title: t("roundRobin") },
 		{ id: "knockout", title: t("knockout") },
@@ -70,6 +74,9 @@ export default async function TournamentPage({ params }: TournamentPageProps) {
 						</Link>
 					</p>
 					<PrintButton label={tRotation("print")} blockedMessage={tRotation("printBlocked")} />
+					<NextIntlClientProvider messages={pickMessages(messages, CLIENT_NAMESPACES.tournament)}>
+						<DurationEstimator />
+					</NextIntlClientProvider>
 				</div>
 
 				<section id="round-robin" data-print="rotation-section" className="mt-8 scroll-mt-20">
@@ -77,7 +84,7 @@ export default async function TournamentPage({ params }: TournamentPageProps) {
 					<p data-print="rotation-note" className="mt-2 text-muted-foreground">
 						{t("roundRobinIntro")}
 					</p>
-					{ROUND_ROBIN_TEAMS.map((teams) => {
+					{TEAM_COUNTS.roundRobin.map((teams) => {
 						const rounds = roundRobin(teams);
 						return (
 							<details key={teams} className={DETAILS_CLASS}>
@@ -144,7 +151,7 @@ export default async function TournamentPage({ params }: TournamentPageProps) {
 					<p data-print="rotation-note" className="mt-2 text-muted-foreground">
 						{t("knockoutIntro")}
 					</p>
-					{KNOCKOUT_TEAMS.map((teams) => {
+					{TEAM_COUNTS.knockout.map((teams) => {
 						const rounds = knockout(teams);
 						const rows = 2 ** (rounds.length - 1);
 						const byes = restingPlayers(
