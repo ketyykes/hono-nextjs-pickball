@@ -1019,6 +1019,34 @@
     "diagramIgnore": "Badminton lines to ignore",
     "matchmakerLink": "Court ready? Set up your matches"
   },
+  "courtSign": {
+    "metaTitle": "Printable Pickleball Open Play Sign | Pickleball Guide",
+    "metaDescription": "Pick how players rotate and how many points you play to, then print a one-page sign for your courts. A QR code shows first-timers how the line works. Free, with no sign-in.",
+    "heading": "Open Play Sign",
+    "intro": "Choose how your courts run, then print one page and post it courtside. No more explaining it every time.",
+    "entryLink": "Managing a paddle queue? Print an open play sign",
+    "rotation": "After each game",
+    "fourOff": "Four on, four off",
+    "winnersStay": "Winners stay",
+    "maxGames": "Most games in a row",
+    "points": "Points per game",
+    "pointsOption": "{count} points",
+    "note": "Extra line (optional)",
+    "noteExample": "e.g. Wednesday nights are for beginners",
+    "print": "Print",
+    "printBlocked": "Couldn't open the print window. Use Print in your browser's menu instead.",
+    "previewLabel": "Sign preview",
+    "signTitle": "How Open Play Works",
+    "stepQueue": "Put your paddle in the rack or line it up courtside. One paddle per person.",
+    "stepEnter": "When a spot opens, the next in line plays.",
+    "stepGame": "Play one game to {points}, win by 2.",
+    "stepFourOff": "All four players come off, and the next four go on.",
+    "stepWinnersStay": "The losing pair comes off, and the next two go on. The winners stay but split up. After {count} games in a row, come off too.",
+    "stepAgain": "Want to play again? Put your paddle at the back of the line.",
+    "stepNoWait": "If no one is waiting, keep playing.",
+    "scan": "First time here? Scan to see how the line works",
+    "qrLabel": "QR code for the first open play page"
+  },
   "glossary": {
     "metaTitle": "Pickleball Glossary: Terms in Plain English | Pickleball Guide",
     "metaDescription": "What do dink, Erne, stacking, side out, and pickled mean? Common pickleball terms explained in a sentence or two, with search.",
@@ -1321,6 +1349,10 @@
     "faq": {
       "name": "Beginner FAQ",
       "text": "Game length, players, what to bring: 14 short answers."
+    },
+    "courtSign": {
+      "name": "Open play sign",
+      "text": "Choose the rotation and score, then print one page to post courtside."
     }
   },
   "rulings": {

@@ -30,6 +30,7 @@ import { generateMetadata as generateOpenPlayMetadata } from "./open-play/page";
 import { generateMetadata as generateFaqMetadata } from "./faq/page";
 import { generateMetadata as generateFromOtherSportsMetadata } from "./from-other-sports/page";
 import { generateMetadata as generateCourtSetupMetadata } from "./court-setup/page";
+import { generateMetadata as generateCourtSignMetadata } from "./court-sign/page";
 import { generateMetadata as generateGlossaryMetadata } from "./glossary/page";
 import { generateMetadata as generateToolsMetadata } from "./tools/page";
 import { generateMetadata as generateRulingsMetadata } from "./rulings/page";
@@ -72,6 +73,7 @@ const PAGE_GENERATORS: ReadonlyArray<readonly [string, PageGenerateMetadata]> = 
 	["faq", generateFaqMetadata],
 	["racketSwitch", generateFromOtherSportsMetadata],
 	["courtSetup", generateCourtSetupMetadata],
+	["courtSign", generateCourtSignMetadata],
 	["glossary", generateGlossaryMetadata],
 	["tools", generateToolsMetadata],
 	["rotation", generateRotationMetadata],

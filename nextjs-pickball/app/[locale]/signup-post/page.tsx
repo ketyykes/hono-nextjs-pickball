@@ -22,6 +22,7 @@ export default async function SignupPostPage({ params }: SignupPostPageProps) {
 	const { locale } = await params;
 	setRequestLocale(locale);
 	const t = await getTranslations({ locale, namespace: "signupPost" });
+	const tCourtSign = await getTranslations({ locale, namespace: "courtSign" });
 	const messages = await getMessages();
 	return (
 		<main className="min-h-screen bg-background pt-14">
@@ -40,6 +41,13 @@ export default async function SignupPostPage({ params }: SignupPostPageProps) {
 						className="inline-flex min-h-11 items-center font-medium underline underline-offset-4"
 					>
 						{t("nextStepLink")}
+					</Link>
+					<Link
+						href="/court-sign"
+						transitionTypes={["nav-forward"]}
+						className="flex min-h-11 w-fit items-center font-medium underline underline-offset-4"
+					>
+						{tCourtSign("entryLink")}
 					</Link>
 				</div>
 			</div>
