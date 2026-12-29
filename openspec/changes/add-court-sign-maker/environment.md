@@ -17,7 +17,7 @@ git -C /Users/m2_24gb/Desktop/project/nextjs-pickball switch -c change/add-court
 ## Verification
 
 - **Baseline tests**: 前端以前一個 change 的 accept 結果為準
-- **Initial commit hash**: `7820d2b1`
+- **Initial commit hash**: `0ce67940`
 - **Worktree path** (absolute): `/Users/m2_24gb/Desktop/project/nextjs-pickball`（主 repo，非 linked worktree）
 - **完成後預期**：前端 ＋2 檔／＋8 it；`--list` ＋1 檔
 

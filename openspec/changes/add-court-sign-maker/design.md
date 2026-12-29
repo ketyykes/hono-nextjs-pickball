@@ -34,6 +34,13 @@
 
 三種分數都是要贏 2 分才結束，與指南一致。有時間限制的球場可以寫在補充。
 
+### 審查處置（2026-12-29）
+
+critical 0、warning 3、suggestion 5，全部處理：
+
+- warning：贏的留場補上換下兩個人與連打滿之後要下場；QR code 的指向以逐格比對測試；字級放大，條列為 30px、標題 56px、QR code 11rem，仍印成一頁。
+- suggestion：英文入口文字改寫；更新列印樣式的註解；E2E 補查選項已隱藏，並加測 60 個不可斷行的寬字元。tasks 於驗收時勾選。
+
 ## 文案
 
 | key | zh-TW | en |
@@ -42,7 +49,7 @@
 | `courtSign.metaDescription` | 選四上四下或贏的留場、一局打幾分，印成一張 A4 貼在球場。附 QR code，第一次來的人掃了就知道怎麼排隊。免費，不用登入。 | Pick how players rotate and how many points you play to, then print a one-page sign for your courts. A QR code shows first-timers how the line works. Free, with no sign-in. |
 | `courtSign.heading` | 臨打告示 | Open Play Sign |
 | `courtSign.intro` | 選好你們球場的做法，印成一張紙貼在場邊，就不用每次重講。 | Choose how your courts run, then print one page and post it courtside. No more explaining it every time. |
-| `courtSign.entryLink` | 現場要排隊？印一張臨打告示 | Running a line? Print an open play sign |
+| `courtSign.entryLink` | 現場要排隊？印一張臨打告示 | Managing a paddle queue? Print an open play sign |
 | `courtSign.rotation` | 打完怎麼換人 | After each game |
 | `courtSign.fourOff` | 四上四下 | Four on, four off |
 | `courtSign.winnersStay` | 贏的留場 | Winners stay |
@@ -59,7 +66,7 @@
 | `courtSign.stepEnter` | 有空位時，從排最前面的人開始上場。 | When a spot opens, the next in line plays. |
 | `courtSign.stepGame` | 一局打到 {points} 分，要贏 2 分。 | Play one game to {points}, win by 2. |
 | `courtSign.stepFourOff` | 打完四個人都下場，換下四個人。 | All four players come off, and the next four go on. |
-| `courtSign.stepWinnersStay` | 輸的兩個人下場。贏的留下來，拆開搭檔，最多連打 {count} 局。 | The losing pair comes off. The winners stay and split up, for {count} games in a row at most. |
+| `courtSign.stepWinnersStay` | 輸的兩個人下場，換下兩個人。贏的留下來，拆開搭檔；連打滿 {count} 局也要下場。 | The losing pair comes off, and the next two go on. The winners stay but split up. After {count} games in a row, come off too. |
 | `courtSign.stepAgain` | 還想打，就把球拍放到隊伍最後面。 | Want to play again? Put your paddle at the back of the line. |
 | `courtSign.stepNoWait` | 沒有人在等，就可以繼續打。 | If no one is waiting, keep playing. |
 | `courtSign.scan` | 第一次來？掃這裡看怎麼排隊和輪替 | First time here? Scan to see how the line works |

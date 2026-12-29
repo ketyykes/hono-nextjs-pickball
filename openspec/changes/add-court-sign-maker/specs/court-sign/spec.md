@@ -31,7 +31,7 @@
 #### Scenario: 告示上的網址
 
 - **WHEN** 分別以 `zh-TW` 與 `en` 渲染頁面
-- **THEN** 告示的網址為該語系的第一次去臨打頁，不含 `https://`，並有 QR code
+- **THEN** 告示的網址為該語系的第一次去臨打頁，不含 `https://`；QR code 編碼的是同一頁的完整網址
 - **驗收**：`nextjs-pickball/app/[locale]/court-sign/page.test.tsx`，it 名稱「告示上的網址與 QR code 指向該語系的第一次去臨打頁」
 
 #### Scenario: 頁面的標題與主要網址

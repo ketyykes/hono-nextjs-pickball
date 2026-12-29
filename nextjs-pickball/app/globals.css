@@ -283,7 +283,7 @@
 }
 
 /*
-  列印樣式：對戰分配頁的列印版、首頁指南、規則速查表、雙打輪轉表與比賽賽程表。
+  列印樣式：對戰分配頁的列印版、首頁指南、規則速查表、雙打輪轉表、比賽賽程表與臨打告示。
   規則集中於此、一律以 data-print 屬性選取，SHALL NOT 散落於各元件的 utility class——
   列印要關掉的東西橫跨全站導覽（app/layout.tsx）與對戰頁控制項（app/matchmaker/page.tsx）
   兩個不同擁有者，集中一處才追得動。
@@ -535,23 +535,23 @@
     margin: 0;
     border: 0;
     padding: 0;
-    font-size: 1.5rem;
-    line-height: 1.4;
+    font-size: 1.75rem;
+    line-height: 1.35;
     break-inside: avoid;
   }
   [data-print="court-sign-sheet"] > h2 {
-    font-size: 3rem;
+    font-size: 3.5rem;
   }
   [data-print="court-sign-sheet"] > :is(ol, p) {
-    font-size: 1.625rem;
-    line-height: 1.4;
+    font-size: 1.875rem;
+    line-height: 1.35;
   }
   [data-print="court-sign-sheet"] > ol {
     padding-left: 2.5rem;
   }
   [data-print="court-sign-scan"] svg {
-    width: 9rem;
-    height: 9rem;
+    width: 11rem;
+    height: 11rem;
   }
   [data-print="court-sign-scan"] p + p {
     font-size: 1rem;

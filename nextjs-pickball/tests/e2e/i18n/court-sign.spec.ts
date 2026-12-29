@@ -40,6 +40,9 @@ test("由開團文產生器頁進入，內容最多時也印成一頁", async ({
 		expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), path).toBe(true);
 		await page.evaluate(() => document.fonts.ready);
 		for (const format of PAPER_FORMATS) expect(await countPdfPages(page, format), `${path} ${format}`).toBe(1);
+		// 沒有空格可斷行、每個字又最寬的補充
+		await page.getByLabel(text.note, { exact: true }).fill("W".repeat(NOTE_MAX_LENGTH));
+		for (const format of PAPER_FORMATS) expect(await countPdfPages(page, format), `${path} ${format} W`).toBe(1);
 
 		await page.emulateMedia({ media: "print" });
 		const sign = page.getByRole("region", { name: text.previewLabel, exact: true });
@@ -48,6 +51,7 @@ test("由開團文產生器頁進入，內容最多時也印成一頁", async ({
 		await expect(page.locator("body > header")).toBeHidden();
 		await expect(page.getByRole("heading", { level: 1 })).toBeHidden();
 		await expect(page.getByRole("button", { name: text.print, exact: true })).toBeHidden();
+		await expect(page.getByLabel(text.rotation, { exact: true })).toBeHidden();
 		// 還原成 null 而不是 screen：指定 screen 後，page.pdf() 會改用螢幕樣式輸出
 		await page.emulateMedia({ media: null });
 	}

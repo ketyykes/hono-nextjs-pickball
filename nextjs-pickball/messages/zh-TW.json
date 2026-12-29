@@ -1041,7 +1041,7 @@
     "stepEnter": "有空位時，從排最前面的人開始上場。",
     "stepGame": "一局打到 {points} 分，要贏 2 分。",
     "stepFourOff": "打完四個人都下場，換下四個人。",
-    "stepWinnersStay": "輸的兩個人下場。贏的留下來，拆開搭檔，最多連打 {count} 局。",
+    "stepWinnersStay": "輸的兩個人下場，換下兩個人。贏的留下來，拆開搭檔；連打滿 {count} 局也要下場。",
     "stepAgain": "還想打，就把球拍放到隊伍最後面。",
     "stepNoWait": "沒有人在等，就可以繼續打。",
     "scan": "第一次來？掃這裡看怎麼排隊和輪替",

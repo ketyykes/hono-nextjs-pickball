@@ -1,5 +1,6 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
+import { qrMatrix } from "@/lib/live-board/qr";
 import en from "@/messages/en.json";
 import zh from "@/messages/zh-TW.json";
 import { CJK_PATTERN } from "@/tests/cjk";
@@ -27,7 +28,10 @@ describe("臨打告示頁", () => {
 			expect(screen.getByText(text.intro)).not.toBeNull();
 			// 紙上的網址要手打，不印 https://
 			expect(screen.getByText(openPlayUrl.replace("https://", ""))).not.toBeNull();
-			expect(screen.getByRole("img", { name: text.qrLabel })).not.toBeNull();
+			const path = screen.getByRole("img", { name: text.qrLabel }).querySelector("path")?.getAttribute("d") ?? "";
+			const drawn = Array.from(path.matchAll(/M(\d+) (\d+)h1v1h-1z/g), ([, x, y]) => `${x},${y}`);
+			const expected = qrMatrix(openPlayUrl).flatMap((row, y) => row.flatMap((dark, x) => (dark ? [`${x},${y}`] : [])));
+			expect(drawn, locale).toEqual(expected);
 			if (locale === "en") expect(container.textContent).not.toMatch(CJK_PATTERN);
 			cleanup();
 		}
