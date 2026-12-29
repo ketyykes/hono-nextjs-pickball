@@ -9,6 +9,7 @@ export const TOOL_GROUPS = [
 			{ href: "/signup-post", key: "signupPost" },
 			{ href: "/matchmaker", key: "matchmaker" },
 			{ href: "/rotation", key: "rotation" },
+			{ href: "/king-of-the-court", key: "kingCourt" },
 			{ href: "/scoreboard", key: "scoreboard" },
 			{ href: "/court-setup", key: "courtSetup" },
 			{ href: "/court-sign", key: "courtSign" },

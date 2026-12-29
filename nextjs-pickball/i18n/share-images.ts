@@ -24,6 +24,7 @@ export const SHARE_PAGES = {
 	signupPost: tool("signup-post", "signupPost"),
 	matchStage: tool("matchmaker", "matchmaker"),
 	rotation: tool("rotation", "rotation"),
+	kingCourt: tool("king-of-the-court", "kingCourt"),
 	scoreboard: tool("scoreboard", "scoreboard"),
 	courtSetup: tool("court-setup", "courtSetup"),
 	courtSign: tool("court-sign", "courtSign"),

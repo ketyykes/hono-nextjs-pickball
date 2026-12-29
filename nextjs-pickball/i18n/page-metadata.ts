@@ -28,6 +28,7 @@ type PageNamespace =
 	| "paddleSize"
 	| "tools"
 	| "rotation"
+	| "kingCourt"
 	| "tournament"
 	| "tournamentDraw"
 	| "teamNames"
