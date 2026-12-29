@@ -6,7 +6,7 @@ import { CJK_PATTERN } from "@/tests/cjk";
 import { resetTestLocale, setTestLocale } from "@/tests/i18n-mock";
 import { DurationEstimator } from "./DurationEstimator";
 
-const text = zh.tournament.duration;
+const text = zh.tournamentDuration;
 const field = (label: string) => screen.getByLabelText<HTMLSelectElement>(label);
 const select = (label: string, value: string) => fireEvent.change(field(label), { target: { value } });
 const result = () => screen.getByRole("status").textContent;
@@ -51,7 +51,7 @@ describe("比賽時間估算元件", () => {
 		setTestLocale("en");
 		const { container } = render(<DurationEstimator />);
 		expect(result()).toBe("15 matches, about 3 hours 20 minutes.");
-		fireEvent.change(screen.getByLabelText(en.tournament.duration.teams), { target: { value: "3" } });
+		fireEvent.change(screen.getByLabelText(en.tournamentDuration.teams), { target: { value: "3" } });
 		expect(result()).toBe("3 matches, about 1 hour.");
 		expect(container.textContent).not.toMatch(CJK_PATTERN);
 	});

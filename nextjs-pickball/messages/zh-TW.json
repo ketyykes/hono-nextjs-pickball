@@ -1766,6 +1766,17 @@
     "nextStep": "不分名次，只想輪流換搭檔？",
     "nextStepLink": "看雙打輪轉表"
   },
+  "tournamentDuration": {
+    "title": "要打多久？",
+    "format": "賽制",
+    "roundRobin": "循環賽",
+    "knockout": "單淘汰",
+    "teams": "隊數",
+    "courts": "場地數",
+    "minutes": "每場幾分鐘",
+    "result": "共 {matches} 場，大約要{hours, plural, =0 {} other { # 小時}}{minutes, plural, =0 {} other { # 分鐘}}。",
+    "note": "打到 11 分，一場大約 15 到 25 分鐘，換場的時間也要算進去。這裡以同一輪全部打完才換下一輪計算，不含暖身和頒獎。"
+  },
   "signupPost": {
     "metaTitle": "匹克球開團文產生器：接龍報名文字 | 匹克球指南",
     "metaDescription": "填好日期、地點與人數，產生可以貼進 LINE 群組的匹克球接龍報名文字。收單後整則貼回，就能直接點名、排對戰。",

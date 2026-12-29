@@ -86,9 +86,10 @@ describe("比賽賽程表頁", () => {
 	});
 
 	it("頁首可以估算要打多久，列印時不顯示", async () => {
-		for (const { locale, text } of LOCALES) {
+		for (const { locale } of LOCALES) {
 			const { container } = await renderPage(locale);
-			const estimator = screen.getByRole("group", { name: text.duration.title });
+			const { title } = (locale === "en" ? en : zh).tournamentDuration;
+			const estimator = screen.getByRole("group", { name: title });
 			expect(within(estimator).getAllByRole("combobox"), locale).toHaveLength(4);
 			expect(estimator.closest('[data-print="hide"]'), locale).not.toBeNull();
 			const isBeforeTables =

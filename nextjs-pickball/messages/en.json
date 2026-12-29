@@ -1766,6 +1766,17 @@
     "nextStep": "Just want to rotate partners, without picking a winner?",
     "nextStepLink": "See the rotating-partner tables"
   },
+  "tournamentDuration": {
+    "title": "How long will it take?",
+    "format": "Format",
+    "roundRobin": "Round Robin",
+    "knockout": "Single Elimination",
+    "teams": "Teams",
+    "courts": "Courts",
+    "minutes": "Minutes per match",
+    "result": "{matches} matches, about{hours, plural, =0 {} one { # hour} other { # hours}}{minutes, plural, =0 {} other { # minutes}}.",
+    "note": "A game to 11 takes about 15 to 25 minutes, plus time to change over. This assumes every match in a round finishes before the next round starts. Warm-up and awards aren't included."
+  },
   "signupPost": {
     "metaTitle": "Pickleball Sign-Up Post Maker | Pickleball Guide",
     "metaDescription": "Fill in the date, place, and number of spots to get a pickleball sign-up list for your group chat. Paste it back later to take roll call and set up matches.",
