@@ -806,15 +806,16 @@
       "doubles": "Hitting in doubles"
     },
     "ours": {
-      "serve": "Underhand, or drop the ball and hit it after it bounces. One attempt.",
+      "serve": "Underhand from behind the baseline, or drop the ball and hit it after it bounces. One attempt.",
       "bounce": "The serve and the return must each bounce. After that, you can volley.",
-      "kitchen": "No volleys while standing in the Kitchen (Non-Volley Zone)",
+      "kitchen": "No volleys while in the Kitchen (Non-Volley Zone) or touching its line",
       "net": "86 cm",
       "scoring": "In traditional scoring, only the serving side can score",
-      "doubles": "Either partner can hit any ball after the return"
+      "doubles": "After the return, either partner can hit the ball"
     },
     "badminton": {
       "name": "Badminton",
+      "ruleServe": "Underhand from inside the service court. One attempt.",
       "ruleBounce": "The shuttle can't touch the floor",
       "ruleKitchen": "No area where volleys are banned",
       "ruleNet": "152 cm",
@@ -827,7 +828,7 @@
       "lobName": "Lob less often",
       "lobText": "A lob that lands short gives your opponent an easy smash. Practice dinks that land in the Kitchen first.",
       "serveName": "Serve from behind the baseline",
-      "serveText": "Don't stand up front and serve short. Serve crosscourt from behind the baseline and past the Kitchen line. A deep serve is harder to attack."
+      "serveText": "Don't stand up front and serve short. Serve crosscourt from behind the baseline, past the Kitchen line, and keep it deep."
     },
     "tennis": {
       "name": "Tennis",
@@ -836,13 +837,13 @@
       "ruleKitchen": "No area where volleys are banned",
       "ruleNet": "91 cm",
       "ruleScoring": "Someone scores on every rally",
-      "keep": "Your forehand, backhand, and volley all help. Most tennis players can rally in their first session.",
+      "keep": "Your ball tracking and footwork carry over. Most tennis players can rally in their first session.",
       "serveName": "Switch to an underhand serve",
       "serveText": "There's no second serve, so a miss ends your turn. Aim for in and deep, not fast.",
       "swingName": "Shorten your swing",
       "swingText": "Take a shorter backswing and a shorter finish. The court is small and the ball comes back fast, so a big swing leaves you late for the next shot.",
       "positionName": "Don't rush the net after serving",
-      "positionText": "The return has to bounce before you can hit it, so running in leaves you stuck. When you're returning, do the opposite: hit the return and move up to the Kitchen line.",
+      "positionText": "The return has to bounce before you can hit it, so running in leaves you stuck. When you're returning, do the opposite: hit the return and move up to just behind the Kitchen line.",
       "kitchenName": "Don't step in on your volley",
       "kitchenText": "Volleying with a foot in the Kitchen or on its line is a fault, and so is stepping in on your follow-through. Stay balanced and reach with your arm.",
       "powerName": "Don't hit everything hard",
@@ -855,13 +856,13 @@
       "ruleNet": "15 cm above the table",
       "ruleScoring": "Someone scores on every rally",
       "ruleDoubles": "Partners take turns",
-      "keep": "Quick reactions and compact strokes are a big help at the net. Your backspin and topspin work on dinks, too.",
+      "keep": "Quick reactions and compact strokes are a big help at the net. Your spin works on dinks, too.",
       "volleyName": "You can volley, but not in the Kitchen",
       "volleyText": "Once the first two shots have bounced, you don't have to wait for the bounce. When you volley, keep your feet out of the Kitchen and off its line.",
       "outBallName": "Let out balls go",
-      "outBallText": "Hitting everything is a table tennis habit. In pickleball, it often saves a ball that was going out. If it's coming in high and fast, take a look and let it go.",
+      "outBallText": "In table tennis you wait for the bounce, so you never judge a ball in the air. In pickleball you can volley, and it's easy to save a ball that was going out. If it's high and fast, let it go if you think it's going out.",
       "overheadName": "Practice overheads",
-      "overheadText": "Table tennis players rarely hit overheads. Ask a friend to feed you lobs, and practice moving back and hitting down.",
+      "overheadText": "Table tennis players rarely hit overheads. Ask a friend to feed you lobs, and practice turning, moving back, and hitting down.",
       "moveName": "Cover more ground",
       "moveText": "You have much more court to cover from side to side. Partners don't take turns either, so agree on who takes balls down the middle."
     }
