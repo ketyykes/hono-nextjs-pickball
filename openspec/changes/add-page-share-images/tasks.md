@@ -10,7 +10,7 @@
 ## 2. 實作
 Depends on: §1
 
-- [ ] 2.1 RED（真紅燈）：新增 `i18n/share-images.test.ts`（4 個 it），更新 `i18n/page-metadata.test.ts` 與 `app/[locale]/layout.metadata.test.ts`。**預期前者載入失敗，後兩者斷言失敗**
+- [ ] 2.1 RED（真紅燈）：新增 `i18n/share-images.test.ts`（5 個 it），更新 `i18n/page-metadata.test.ts` 與 `app/[locale]/layout.metadata.test.ts`。**預期前者載入失敗，後兩者斷言失敗**
 - [ ] 2.2 GREEN：依 design 新增清單、擴充腳本並產生圖片，由 `pageMetadata` 帶入；更新相關測試與 E2E。驗收：`app`、`i18n` 全綠；`tsc` 0；ESLint 0
 - [ ] 2.3 REFACTOR：沒有壞味道就註記 skipped
 

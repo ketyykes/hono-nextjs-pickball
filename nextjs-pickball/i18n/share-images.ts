@@ -4,13 +4,15 @@
 /** 工具總覽已有每一頁的名稱與一句說明，圖上沿用。 */
 const tool = <Slug extends string, Key extends string>(slug: Slug, key: Key) =>
 	({ slug, title: `tools.${key}.name`, subtitle: `tools.${key}.text` }) as const;
-const playerType = <Slug extends string, Key extends string>(slug: Slug, key: Key) =>
+const playerType = <Slug extends string, Key extends string>(slug: Slug, key: Key, background: string) =>
 	({
 		slug: `quiz-type-${slug}`,
 		title: `playerTypes.${key}.name`,
 		subtitle: `playerTypes.${key}.tagline`,
 		// 只看圖也知道是測驗結果
 		eyebrow: "typeQuiz.heading",
+		// 六型各用一種底色，貼在同一個群組裡才分得出來
+		background,
 	}) as const;
 
 /**
@@ -42,19 +44,25 @@ export const SHARE_PAGES = {
 	quiz: tool("quiz", "quiz"),
 	"quiz.daily": tool("quiz-daily", "daily"),
 	typeQuiz: tool("quiz-type", "playerType"),
-	"playerTypes.slowCooker": playerType("slow-cooker", "slowCooker"),
-	"playerTypes.blowtorch": playerType("blowtorch", "blowtorch"),
-	"playerTypes.pizzaTosser": playerType("pizza-tosser", "pizzaTosser"),
-	"playerTypes.secretSauce": playerType("secret-sauce", "secretSauce"),
-	"playerTypes.dishwasher": playerType("dishwasher", "dishwasher"),
-	"playerTypes.headChef": playerType("head-chef", "headChef"),
+	"playerTypes.slowCooker": playerType("slow-cooker", "slowCooker", "#7c2d12"),
+	"playerTypes.blowtorch": playerType("blowtorch", "blowtorch", "#881337"),
+	"playerTypes.pizzaTosser": playerType("pizza-tosser", "pizzaTosser", "#1e3a8a"),
+	"playerTypes.secretSauce": playerType("secret-sauce", "secretSauce", "#4c1d95"),
+	"playerTypes.dishwasher": playerType("dishwasher", "dishwasher", "#134e4a"),
+	"playerTypes.headChef": playerType("head-chef", "headChef", "#3f3f46"),
 } as const;
 
-export interface ShareImageText {
+/** 清單中一頁的文字來源，值為翻譯檔的 key */
+interface SharePageKeys {
 	title: string;
 	subtitle: string;
 	/** 標題上方的小字；沒有就不顯示 */
 	eyebrow?: string;
+}
+
+/** 圖上實際的文字 */
+export interface ShareImageText extends SharePageKeys {
+	brand: string;
 }
 
 /** public/ 下的路徑，也是網址。 */
@@ -72,8 +80,9 @@ export function readMessage(messages: unknown, key: string): string {
 	return value;
 }
 
-export function shareImageText(messages: unknown, page: ShareImageText): ShareImageText {
+export function shareImageText(messages: unknown, page: SharePageKeys): ShareImageText {
 	return {
+		brand: readMessage(messages, "navbar.brand"),
 		title: readMessage(messages, page.title),
 		subtitle: readMessage(messages, page.subtitle),
 		...(page.eyebrow === undefined ? {} : { eyebrow: readMessage(messages, page.eyebrow) }),

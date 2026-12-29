@@ -25,7 +25,7 @@
 
 ### Modified Capabilities
 
-- `i18n`：ADDED「各頁自己的分享預覽圖」；MODIFIED「兩個語系的公開頁開放搜尋索引並宣告語系對應」「分享預覽圖與網站資訊由 layout 統一提供」「對戰分配五頁各有依語系的頁面標題」
+- `i18n`：ADDED「各頁自己的分享預覽圖」；MODIFIED「兩個語系的公開頁開放搜尋索引並宣告語系對應」「分享預覽圖與網站資訊由 layout 統一提供」「對戰分配五頁各有依語系的頁面標題」「各頁 metadata 依語系產生」
 - `daily-quiz`：MODIFIED「每日挑戰頁面」（可帶 `openGraph`）
 - `score-call-drill`：MODIFIED「報分練習頁」（同上）
 - `player-type-quiz`：MODIFIED「球友類型頁開放搜尋並各有標題與描述」（同上）
