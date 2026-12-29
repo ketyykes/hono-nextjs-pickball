@@ -27,12 +27,12 @@ const GROUPS = [
 			["blow-ball", "blowBall", "10.C.6"],
 			["hidden-release", "hiddenRelease", "7.B.3.a"],
 			["hinder", "hinder", "9.C"],
-			["starting-server", "startingServer", "21.F.3, 24.A"],
 		],
 	],
 	[
-		"officiatedTitle",
+		"tournamentTitle",
 		[
+			["starting-server", "startingServer", "21.F.3, 24.A"],
 			["coaching", "coaching", "20.G"],
 			["opponent-fault", "opponentFault", "9.B.3, 17.D.8"],
 		],
