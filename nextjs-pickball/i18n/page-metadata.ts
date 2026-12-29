@@ -20,6 +20,7 @@ type PageNamespace =
 	| "faq"
 	| "racketSwitch"
 	| "courtSetup"
+	| "courtSign"
 	| "glossary"
 	| "tools"
 	| "rotation"

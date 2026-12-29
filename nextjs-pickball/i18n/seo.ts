@@ -27,6 +27,7 @@ export const PUBLIC_PATHS = [
 	"/faq",
 	"/from-other-sports",
 	"/court-setup",
+	"/court-sign",
 	"/glossary",
 	"/rotation",
 	"/tournament",

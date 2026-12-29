@@ -520,6 +520,43 @@
     display: none;
   }
 
+  /* 臨打告示：整張紙只有告示，字放大到站在場邊看得清楚。
+     字級以英文版、贏的留場加上最長的補充，在 A4 與 Letter 都印成一頁為準。 */
+  body:has([data-print="court-sign"]) > header {
+    display: none !important;
+  }
+  [data-print="court-sign"],
+  [data-print="court-sign-body"] {
+    min-height: 0;
+    max-width: none;
+    padding: 0;
+  }
+  [data-print="court-sign-sheet"] {
+    margin: 0;
+    border: 0;
+    padding: 0;
+    font-size: 1.5rem;
+    line-height: 1.4;
+    break-inside: avoid;
+  }
+  [data-print="court-sign-sheet"] > h2 {
+    font-size: 3rem;
+  }
+  [data-print="court-sign-sheet"] > :is(ol, p) {
+    font-size: 1.625rem;
+    line-height: 1.4;
+  }
+  [data-print="court-sign-sheet"] > ol {
+    padding-left: 2.5rem;
+  }
+  [data-print="court-sign-scan"] svg {
+    width: 9rem;
+    height: 9rem;
+  }
+  [data-print="court-sign-scan"] p + p {
+    font-size: 1rem;
+  }
+
   /* 比賽賽程表自己的部分：循環賽的名次表與比分空格、單淘汰各輪並排。 */
   [data-print="tournament-standings"] {
     display: table;

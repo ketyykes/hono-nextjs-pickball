@@ -1019,6 +1019,34 @@
     "diagramIgnore": "不算的羽球線",
     "matchmakerLink": "場地好了，安排誰跟誰打"
   },
+  "courtSign": {
+    "metaTitle": "匹克球臨打告示：選好規則就能列印 | 匹克球指南",
+    "metaDescription": "選四上四下或贏的留場、一局打幾分，印成一張 A4 貼在球場。附 QR code，第一次來的人掃了就知道怎麼排隊。免費，不用登入。",
+    "heading": "臨打告示",
+    "intro": "選好你們球場的做法，印成一張紙貼在場邊，就不用每次重講。",
+    "entryLink": "現場要排隊？印一張臨打告示",
+    "rotation": "打完怎麼換人",
+    "fourOff": "四上四下",
+    "winnersStay": "贏的留場",
+    "maxGames": "最多連打幾局",
+    "points": "一局幾分",
+    "pointsOption": "{count} 分",
+    "note": "補充一行（可不填）",
+    "noteExample": "例如：週三晚上是新手場",
+    "print": "列印",
+    "printBlocked": "無法開啟列印，請改用瀏覽器選單的「列印」。",
+    "previewLabel": "告示預覽",
+    "signTitle": "臨打排隊方式",
+    "stepQueue": "把球拍放進球拍架，或照順序排在場邊。一人放一支。",
+    "stepEnter": "有空位時，從排最前面的人開始上場。",
+    "stepGame": "一局打到 {points} 分，要贏 2 分。",
+    "stepFourOff": "打完四個人都下場，換下四個人。",
+    "stepWinnersStay": "輸的兩個人下場。贏的留下來，拆開搭檔，最多連打 {count} 局。",
+    "stepAgain": "還想打，就把球拍放到隊伍最後面。",
+    "stepNoWait": "沒有人在等，就可以繼續打。",
+    "scan": "第一次來？掃這裡看怎麼排隊和輪替",
+    "qrLabel": "第一次去臨打頁的 QR code"
+  },
   "glossary": {
     "metaTitle": "匹克球術語表：中英對照與白話解釋 | 匹克球指南",
     "metaDescription": "丁克、第三拍放短、Erne、疊位、side out 是什麼？匹克球常用術語中英對照，每個詞一兩句話講完，可以直接搜尋。",
@@ -1321,6 +1349,10 @@
     "faq": {
       "name": "新手常見問題",
       "text": "一局多久、要幾個人、第一次要帶什麼，14 題短答。"
+    },
+    "courtSign": {
+      "name": "臨打告示",
+      "text": "選好換人方式和分數，印成一張貼在場邊。"
     }
   },
   "rulings": {
