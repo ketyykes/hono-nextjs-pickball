@@ -2,9 +2,9 @@
 
 export const BINGO_ITEMS = [
 	"forgotScore",
-	"wrongServer",
+	"askServer",
 	"strayBall",
-	"kitchenStep",
+	"kitchenCall",
 	"netCord",
 	"bothCall",
 	"nobodyGoes",
@@ -19,11 +19,11 @@ export const BINGO_ITEMS = [
 	"paddleTap",
 	"snacks",
 	"newPaddle",
-	"crackedBall",
+	"checkBall",
 	"serveNet",
 	"twoWins",
 	"niceShot",
-	"late",
+	"nextTime",
 	"stillChatting",
 ] as const;
 

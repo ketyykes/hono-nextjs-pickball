@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import en from "@/messages/en.json";
 import zh from "@/messages/zh-TW.json";
@@ -17,18 +17,25 @@ const LOCALES = [
 describe("賓果頁", () => {
 	afterEach(() => {
 		cleanup();
+		// 刪掉實例上的替身，露出原型上的原本屬性
+		Reflect.deleteProperty(navigator, "share");
 		resetTestLocale();
 	});
 
-	it("說明玩法並提供分享按鈕", async () => {
-		for (const [locale, { bingo: text }] of LOCALES) {
+	it("說明玩法，分享的是邀請文字與固定網址", async () => {
+		for (const [locale, { bingo: text }, url] of LOCALES) {
+			const share = vi.fn(async () => {});
+			Object.defineProperty(navigator, "share", { configurable: true, value: share });
 			setTestLocale(locale);
 			const { container } = render(await BingoPage({ params: Promise.resolve({ locale }) }));
 			expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(text.heading);
 			expect(screen.getByText(text.intro)).not.toBeNull();
 			expect(screen.getByText(text.howTo)).not.toBeNull();
 			expect(screen.getByTestId("bingo-card")).not.toBeNull();
-			expect(screen.getByRole("button", { name: text.shareLabel })).not.toBeNull();
+			await act(async () => {
+				fireEvent.click(screen.getByRole("button", { name: text.shareLabel }));
+			});
+			expect(share.mock.calls).toEqual([[{ text: text.shareText, url }]]);
 			if (locale === "en") expect(container.textContent).not.toMatch(CJK_PATTERN);
 			cleanup();
 		}
