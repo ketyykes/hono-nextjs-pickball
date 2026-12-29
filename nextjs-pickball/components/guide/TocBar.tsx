@@ -38,8 +38,9 @@ export function TocBar() {
 		if (list === null) return;
 		const behavior = prefersReducedMotion ? "instant" : "smooth";
 		if (link === null) {
-			// 回到首屏時沒有目前段落，目錄列也回到開頭
-			if (list.scrollLeft > 0) list.scrollTo({ left: 0, behavior });
+			// 回到首屏時沒有目前段落，目錄列也回到開頭。不能先看 scrollLeft：
+			// 平滑捲動剛開始時它還是 0，略過就不會取消，目錄列會繼續捲到右邊
+			list.scrollTo({ left: 0, behavior });
 			return;
 		}
 		const listRect = list.getBoundingClientRect();
