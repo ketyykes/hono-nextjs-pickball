@@ -89,7 +89,7 @@ const MATCHMAKER_PAGE_CASES: readonly MatchmakerPageCase[] = [
 		name: "matchmaker",
 		generate: generateMatchmakerMetadata,
 		zhTitle: "對戰分配 | 匹克球指南",
-		zhDescription: "安排匹克球球聚的場地與對戰：自動分配單打或雙打組合、記錄比分，登入後還能分享即時看板給球友。",
+		zhDescription: "安排匹克球球聚的場地與對戰：依程度自動分配單打或雙打、輪流休息，有人晚到或先走也能接著排。能記錄比分，登入後還能分享即時看板給球友。",
 		enTitle: "Matchmaker | Pickleball Guide",
 		enDescription: en.matchStage.metaDescription,
 	},
