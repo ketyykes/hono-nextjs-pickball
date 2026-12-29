@@ -98,14 +98,15 @@ describe("第一次去臨打頁", () => {
 		}
 	});
 
-	it("頁尾連到速查表、報分練習與常見爭議", async () => {
-		for (const [locale, { cheatsheet, quiz, rulings }] of LOCALES) {
+	it("頁尾連到速查表、報分練習、常見爭議與賓果", async () => {
+		for (const [locale, { cheatsheet, quiz, rulings, bingo }] of LOCALES) {
 			const { container } = await renderPage(locale);
 			const links = Array.from(container.querySelectorAll('a[href^="/"]'));
 			expect(links.map((link) => [link.getAttribute("href"), link.textContent])).toEqual([
 				["/cheatsheet", cheatsheet.entryLink],
 				["/quiz/score-call", quiz.scoreCall.entryLink],
 				["/rulings", rulings.entryLink],
+				["/bingo", bingo.entryLink],
 			]);
 			cleanup();
 		}

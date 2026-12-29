@@ -38,7 +38,7 @@ test("由錨點開啟，兩種寬度都不溢出", async ({ page }) => {
 			const heights = await page
 				.locator("main a")
 				.evaluateAll((links) => links.map((link) => link.getBoundingClientRect().height));
-			expect(heights, label).toHaveLength(7);
+			expect(heights, label).toHaveLength(8);
 			expect(Math.min(...heights), label).toBeGreaterThanOrEqual(MIN_TARGET_HEIGHT);
 		}
 	}

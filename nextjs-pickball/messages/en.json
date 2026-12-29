@@ -1233,6 +1233,10 @@
     "warmup": {
       "name": "5-minute warm-up",
       "text": "Follow the timer through 10 moves before you play. No equipment."
+    },
+    "bingo": {
+      "name": "Pickleball bingo",
+      "text": "Play while you wait. Everyone gets a different card."
     }
   },
   "rulings": {
@@ -1435,6 +1439,54 @@
     "raceNote": "If two people reply at the same time, the later message may be missing a name. Check the list before you close sign-ups.",
     "nextStep": "When sign-ups close, paste the last message into “Roll call from sign-up list” on the Players page to add everyone. Names followed directly by punctuation or by more than two digits are not added, so check “Lines not used” before you confirm.",
     "nextStepLink": "Go to Players"
+  },
+  "bingo": {
+    "metaTitle": "Pickleball Bingo for Open Play | Pickleball Guide",
+    "metaDescription": "Everyone gets a different card. Tap a square when someone forgets the score or a ball rolls away. First to get a line wins. Free, with no sign-in.",
+    "heading": "Pickleball Bingo",
+    "intro": "While you wait to play, tap a square when you see it happen. The first to fill a row, column, or diagonal wins.",
+    "howTo": "Send this page to your group, and everyone gets a different card. Your card and marks stay on your phone.",
+    "entryLink": "Play pickleball bingo while you wait",
+    "cardLabel": "Bingo card",
+    "lines": "{count, plural, one {# line!} other {# lines!}}",
+    "noLines": "No lines yet",
+    "onLine": " (on a line)",
+    "cleared": "Marks cleared",
+    "newCardReady": "Here's your new card",
+    "undo": "Undo",
+    "clear": "Clear marks",
+    "newCard": "New card",
+    "share": "Send to friends",
+    "shareLabel": "Send to friends: pickleball bingo",
+    "shareText": "Let's play pickleball bingo! Everyone gets a different card, and the first line wins.",
+    "shareCopied": "Copied. Paste it into your group chat.",
+    "shareFailed": "Couldn't share or copy. Copy the address from your browser instead.",
+    "items": {
+      "forgotScore": "Someone forgets the score",
+      "askServer": "Someone asks “Who's serving?”",
+      "strayBall": "A ball rolls onto the next court",
+      "kitchenCall": "Someone shouts Kitchen!",
+      "netCord": "Net clip, into the Kitchen",
+      "bothCall": "Both partners yell “Mine!”",
+      "nobodyGoes": "Both partners leave a ball",
+      "longDinks": "Over five dinks in a row",
+      "lastGame": "Someone says “Last game!”",
+      "oneMore": "“Last game” wasn't the last",
+      "newFace": "A new player joins",
+      "newPartner": "You get a brand-new partner",
+      "lobOver": "A lob sails overhead",
+      "tenAll": "A game hits 10–10",
+      "lineTalk": "A line call gets debated",
+      "paddleTap": "All four players tap paddles",
+      "snacks": "Someone brings snacks",
+      "newPaddle": "Someone has a new paddle",
+      "checkBall": "Someone checks a ball for cracks",
+      "serveNet": "A serve goes into the net",
+      "twoWins": "A team wins two in a row",
+      "niceShot": "Someone yells “Nice shot!”",
+      "nextTime": "Someone plans the next session",
+      "stillChatting": "People stay to chat after"
+    }
   },
   "typeQuiz": {
     "metaTitle": "What's Your Pickleball Type? | Pickleball Guide",
