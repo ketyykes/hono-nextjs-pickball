@@ -1398,6 +1398,10 @@
     "award": {
       "name": "Award maker",
       "text": "Pick from 12 awards, add a name, and print."
+    },
+    "ruleChanges": {
+      "name": "2027 rule changes",
+      "text": "Side by side with 2026: the changes you'll run into."
     }
   },
   "rulings": {
@@ -1478,6 +1482,78 @@
       "answer": "No. If it lands in the correct service court, play on.",
       "reason": "If it clips the net and lands in the Kitchen, on the Kitchen line, or anywhere else, it's a fault."
     }
+  },
+  "ruleChanges": {
+    "metaTitle": "2027 Pickleball Rule Changes, Side by Side with 2026 | Pickleball Guide",
+    "metaDescription": "What changed on January 1, 2027: slow serves, missing score calls, dropped paddles, and more. Each change sits next to the 2026 rule, with rule numbers.",
+    "heading": "What Changed in the 2027 Rules",
+    "intro": "We compared the 2026 and 2027 USA Pickleball rulebooks and picked the changes you'll run into. The new rules start January 1, 2027. For tournaments, check which version the organizer uses.",
+    "entryLink": "What changed in the 2027 rules",
+    "playTitle": "In everyday games",
+    "officiatedTitle": "In officiated matches",
+    "before": "2026",
+    "after": "2027",
+    "slowServe": {
+      "name": "Taking more than 10 seconds to serve",
+      "before": "A fault. You lose the rally.",
+      "after": "No longer a fault, but you still have to serve within 10 seconds of the score call. With a referee, the first time is a verbal warning, then technical warnings."
+    },
+    "noScore": {
+      "name": "Serving without calling the score",
+      "before": "The rulebook didn't say what to do.",
+      "after": "Anyone can stop play before the return is hit; call the score and replay. Stopping after the return is a fault on the player who stopped."
+    },
+    "wrongPosition": {
+      "name": "Wrong server, receiver, or position",
+      "before": "You could stop the rally at any point.",
+      "after": "You have to stop it before the return is hit. Stopping after the return is a fault on the player who stopped."
+    },
+    "deadline": {
+      "name": "The deadline for calling a fault",
+      "before": "Before the next serve is hit.",
+      "after": "Before the next score call starts. The same goes for asking your opponents about a line call."
+    },
+    "ownFault": {
+      "name": "Faults by you or your partner",
+      "before": "You were expected to call them.",
+      "after": "You're required to call them."
+    },
+    "partnerPaddle": {
+      "name": "Your partner drops their paddle",
+      "before": "Picking it up meant carrying two paddles, which was a fault.",
+      "after": "You can pick it up and hand it back. You still can't hit the ball while holding two paddles, or switch paddles mid-rally."
+    },
+    "blowBall": {
+      "name": "Blowing or waving at the ball at the net",
+      "before": "The rulebook didn't mention it.",
+      "after": "If you're in the Kitchen or the area that extends from its sides, trying to change the ball's path by blowing or by waving a paddle or hat is a fault, even if it doesn't work."
+    },
+    "hiddenRelease": {
+      "name": "You can't see the server release the ball",
+      "before": "If you didn't see it, you could ask for a replay before the return.",
+      "after": "Only if the server or their partner blocked your view; your own partner doesn't count. You still have to ask before the return."
+    },
+    "hinder": {
+      "name": "A ball rolls in from another court",
+      "before": "You could call it and replay, with no stated deadline.",
+      "after": "You have to call it while the ball is still live. After the rally is too late."
+    },
+    "startingServer": {
+      "name": "Changing your starting server between games",
+      "before": "You were expected to tell your opponents.",
+      "after": "If you don't tell your opponents before the next game's score call, you can't change. With a referee, tell the referee."
+    },
+    "coaching": {
+      "name": "Coaching",
+      "before": "Only during time-outs and between games.",
+      "after": "Also allowed after each rally until the next score call, as long as it doesn't delay play and the coach stays off the court."
+    },
+    "opponentFault": {
+      "name": "Calling faults on your opponents",
+      "before": "You could call Kitchen faults and service foot faults on them.",
+      "after": "With a referee, only the referee calls them. Without one, you can still call those two."
+    },
+    "rulingsLink": "Can't agree on a call? See how to call it"
   },
   "rotation": {
     "metaTitle": "Pickleball Round-Robin Tables for 5–16 Players | Pickleball Guide",

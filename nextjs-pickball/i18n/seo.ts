@@ -20,6 +20,7 @@ export const PUBLIC_PATHS = [
 	"/quiz/score-call",
 	"/cheatsheet",
 	"/rulings",
+	"/rule-changes",
 	"/drills",
 	"/warmup",
 	"/bingo",

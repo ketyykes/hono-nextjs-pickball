@@ -34,6 +34,7 @@ export const SHARE_PAGES = {
 	award: tool("award", "award"),
 	cheatsheet: tool("cheatsheet", "cheatsheet"),
 	rulings: tool("rulings", "rulings"),
+	ruleChanges: tool("rule-changes", "ruleChanges"),
 	glossary: tool("glossary", "glossary"),
 	faq: tool("faq", "faq"),
 	openPlay: tool("open-play", "openPlay"),

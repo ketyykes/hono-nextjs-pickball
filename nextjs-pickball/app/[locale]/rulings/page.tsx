@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { NextStepButton } from "@/components/layout/NextStepButton";
 import { ShareRulingButton } from "@/components/rulings/ShareRulingButton";
 import { RULEBOOK_URL, RULING_GROUPS } from "@/data/rulings";
+import { Link } from "@/i18n/navigation";
 import { pageMetadata } from "@/i18n/page-metadata";
 import type { Locale } from "@/i18n/routing";
 import { absoluteUrlFor, canonicalFor } from "@/i18n/seo";
@@ -20,6 +21,7 @@ export default async function RulingsPage({ params }: RulingsPageProps) {
 	const { locale } = await params;
 	setRequestLocale(locale);
 	const t = await getTranslations({ locale, namespace: "rulings" });
+	const tRuleChanges = await getTranslations({ locale, namespace: "ruleChanges" });
 	const pageUrl = absoluteUrlFor(locale, "/rulings");
 
 	return (
@@ -27,14 +29,23 @@ export default async function RulingsPage({ params }: RulingsPageProps) {
 			<div className="mx-auto max-w-[720px] px-6 py-12">
 				<h1 className="font-outfit text-3xl font-bold tracking-tight">{t("heading")}</h1>
 				<p className="mt-2 text-muted-foreground">{t("intro")}</p>
-				<a
-					href={RULEBOOK_URL}
-					target="_blank"
-					rel="noopener noreferrer"
-					className="inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4"
-				>
-					{t.rich("rulebookLink", { srOnly: (chunks) => <span className="sr-only">{chunks}</span> })}
-				</a>
+				<div className="flex flex-wrap gap-x-6">
+					<a
+						href={RULEBOOK_URL}
+						target="_blank"
+						rel="noopener noreferrer"
+						className="inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4"
+					>
+						{t.rich("rulebookLink", { srOnly: (chunks) => <span className="sr-only">{chunks}</span> })}
+					</a>
+					<Link
+						href="/rule-changes"
+						transitionTypes={["nav-forward"]}
+						className="inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4"
+					>
+						{tRuleChanges("entryLink")}
+					</Link>
+				</div>
 
 				<nav aria-label={t("jumpLabel")} className="mt-4">
 					<ul className="flex flex-wrap gap-2">
