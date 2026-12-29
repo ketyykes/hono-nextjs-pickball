@@ -55,7 +55,7 @@ critical 0、warning 5、suggestion 10，全部處理：
 |---|---|---|
 | `racketSwitch.metaTitle` | 羽球、網球、桌球轉打匹克球：規則差異與要改的習慣 \| 匹克球指南 | From Badminton, Tennis, or Table Tennis to Pickleball \| Pickleball Guide |
 | `racketSwitch.metaDescription` | 打過羽球、網球或桌球，第一次打匹克球該注意什麼？規則差在哪裡、哪些底子用得上、哪些習慣要改，一次看懂。 | Coming to pickleball from badminton, tennis, or table tennis? See which rules differ, which skills carry over, and which habits to change. |
-| `racketSwitch.heading` | 打過其他球，怎麼轉打匹克球 | Coming from Another Racket Sport |
+| `racketSwitch.heading` | 從其他球類轉過來 | Coming from Another Racket Sport |
 | `racketSwitch.intro` | 選你打過的球，看規則差在哪裡、哪些底子用得上、哪些習慣要改。規則依各項目的規則書；打法整理自國外教練與球友的文章，當作參考就好。 | Pick your sport to see which rules differ, which skills carry over, and which habits to change. The rules come from each sport's rulebook. The playing tips are collected from coaches and players, so treat them as suggestions. |
 | `racketSwitch.jumpLabel` | 選你打過的球 | Pick your sport |
 | `racketSwitch.entryLink` | 打過羽球、網球或桌球？看要改哪些習慣 | Played badminton, tennis, or table tennis? See what to change |
