@@ -1,9 +1,11 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createInitialState, scoreboardReducer } from "@pickball/core/scoreboard/reducer";
 import type { ScoreboardState, Team } from "@pickball/core/scoreboard/types";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { ScoreboardBindingStatus } from "@/hooks/useScoreboardStore";
 import type { RecordingSnapshot } from "@/lib/scoreboard/recording/session-store";
+import type { DataStatus } from "@/lib/sync/sync-status";
 import en from "@/messages/en.json";
 import zh from "@/messages/zh-TW.json";
 import { resetTestLocale, setTestLocale } from "@/tests/i18n-mock";
@@ -13,8 +15,10 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
 // 測試在 rerender 前替換
 let state: ScoreboardState = createInitialState();
+let binding: ScoreboardBindingStatus = "standalone";
+let syncStatus: DataStatus = "local";
 vi.mock("@/hooks/useScoreboardStore", () => ({
-	useScoreboardStore: () => [state, vi.fn(), "standalone", "local"],
+	useScoreboardStore: () => [state, vi.fn(), binding, syncStatus],
 }));
 const closedSnapshot = { phase: "closed", result: null, stream: null } as unknown as RecordingSnapshot;
 vi.mock("@/hooks/useRecordingSession", () => ({
@@ -41,6 +45,8 @@ function win(...winners: Team[]) {
 describe("計分板的語音報分", () => {
 	beforeEach(() => {
 		state = createInitialState();
+		binding = "standalone";
+		syncStatus = "local";
 		speak.mockReset();
 		cancel.mockReset();
 		isSpeaking = false;
@@ -50,6 +56,7 @@ describe("計分板的語音報分", () => {
 			get speaking() {
 				return isSpeaking;
 			},
+			pending: false,
 		});
 		vi.stubGlobal("SpeechSynthesisUtterance", FakeUtterance);
 	});
@@ -118,6 +125,52 @@ describe("計分板的語音報分", () => {
 		win("us");
 		rerender(<Scoreboard />);
 		expect(speak).toHaveBeenCalledTimes(1);
+	});
+
+	it("撤銷後念回上一次的報分", async () => {
+		const user = userEvent.setup();
+		const { rerender } = render(<Scoreboard />);
+		await user.click(toggle());
+		win("us");
+		rerender(<Scoreboard />);
+		state = scoreboardReducer(state, { type: "UNDO" });
+		rerender(<Scoreboard />);
+		expect(spoken().map(([, text]) => text)).toEqual(["0, 0, 2", "1, 0, 2", "0, 0, 2"]);
+	});
+
+	it("念到一半就進入下一球時，停掉舊的再念新的", async () => {
+		const user = userEvent.setup();
+		const { rerender } = render(<Scoreboard />);
+		await user.click(toggle());
+		isSpeaking = true;
+		win("us");
+		rerender(<Scoreboard />);
+		expect(cancel).toHaveBeenCalledTimes(1);
+		// 取消後立刻發聲，有些瀏覽器會漏掉，所以稍等一下
+		expect(speak).toHaveBeenCalledTimes(1);
+		await waitFor(() => expect(spoken().at(-1)).toEqual(["zh-TW", "1, 0, 2"]));
+		expect(speak).toHaveBeenCalledTimes(2);
+	});
+
+	it("場次失效或資料未就緒時停止出聲", async () => {
+		for (const block of [() => (binding = "missing"), () => (syncStatus = "loading")]) {
+			const user = userEvent.setup();
+			const { rerender } = render(<Scoreboard />);
+			await user.click(toggle());
+			isSpeaking = true;
+			cancel.mockReset();
+			speak.mockReset();
+			block();
+			win("us");
+			rerender(<Scoreboard />);
+			expect(cancel).toHaveBeenCalledTimes(1);
+			expect(speak).not.toHaveBeenCalled();
+			cleanup();
+			state = createInitialState();
+			binding = "standalone";
+			syncStatus = "local";
+			isSpeaking = false;
+		}
 	});
 
 	it("英文語系以英文念", async () => {
