@@ -93,7 +93,7 @@
 #### Scenario: 工具總覽頁列出本頁
 
 - **WHEN** 渲染工具總覽頁
-- **THEN** 「學習與練習」分類在練習菜單之前列出本頁
+- **THEN** 「練習與測驗」分類在練習菜單之前列出本頁
 - **驗收**：`nextjs-pickball/app/[locale]/tools/page.test.tsx`，it 名稱「依分類列出每一項工具的名稱、說明與連結」
 
 #### Scenario: 由練習菜單頁到達
