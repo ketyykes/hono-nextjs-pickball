@@ -2,9 +2,9 @@
 
 ## Scope
 
-手機上目錄列跟著目前段落捲動。
+修正目前段落的判定，並讓手機上的目錄列跟著捲動。
 
-**Size**: small — 一個元件
+**Size**: small — 一個元件與一支 hook
 **Frontend involved**: yes
 **DB schema touched**: no
 **Data migration**: no
@@ -14,7 +14,7 @@
 
 ## What Changes
 
-- 目錄列自動捲動與 `aria-current`
+- 目前段落的判定、目錄列自動捲動與 `aria-current`
 
 ---
 

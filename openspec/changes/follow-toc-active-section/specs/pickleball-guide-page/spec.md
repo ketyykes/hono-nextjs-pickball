@@ -2,7 +2,13 @@
 
 ### Requirement: 目錄列跟著目前的段落捲動
 
-目前段落改變時，目錄列 SHALL 把該段落的連結捲到目錄列中間（受頭尾限制時盡量靠近），SHALL NOT 捲動頁面。使用者要求減少動態時 SHALL 直接到位，不做平滑捲動。目前段落的連結 SHALL 帶有 `aria-current="location"`，其餘連結 SHALL NOT 帶有。
+目前段落 SHALL 以視窗高度 40% 處的一條線判定，MUST 與段落的長度無關，手機上比視窗高很多的段落也要標示得出來。目前段落改變時，目錄列 SHALL 把該段落的連結捲到目錄列中間（受頭尾限制時盡量靠近），SHALL NOT 捲動頁面。使用者要求減少動態時 SHALL 直接到位，不做平滑捲動。目前段落的連結 SHALL 帶有 `aria-current="location"`，其餘連結 SHALL NOT 帶有。
+
+#### Scenario: 判定的位置
+
+- **WHEN** 開始觀察段落
+- **THEN** 判定區為視窗高度 40% 處的一條線，且不要求段落露出一定比例
+- **驗收**：`nextjs-pickball/hooks/useScrollSpy.test.ts`，it 名稱「以視窗內的一條線判定，不要求段落露出一定比例」
 
 #### Scenario: 目前段落改變
 
@@ -22,8 +28,8 @@
 - **THEN** 只有廚房的連結帶有 `aria-current="location"`
 - **驗收**：`nextjs-pickball/components/guide/TocBar.test.tsx`，it 名稱「TOC link 在對應 section 進入視窗時高亮」
 
-#### Scenario: 在手機上往下讀
+#### Scenario: 讀過每一段
 
-- **WHEN** 以 375 寬開啟首頁，捲到最後一段，再捲回第一段
-- **THEN** 兩次目前段落的連結都完整落在畫面內，頁面的捲動位置不變
-- **驗收**：`nextjs-pickball/tests/e2e/specs/guide-skills.spec.ts`，test 名稱「手機上往下讀時，目錄列把目前段落的連結帶回畫面內」（E2E 驗收，合併前 gate）
+- **WHEN** 以 375 與 1280 寬開啟首頁，由第一段讀到最後一段，再往回讀
+- **THEN** 每一段都被標示為目前段落，連結完整落在畫面內，頁面的捲動位置不變
+- **驗收**：`nextjs-pickball/tests/e2e/specs/guide-skills.spec.ts`，test 名稱「<寬度> 寬時讀到每一段，目錄列都標出該段並把連結帶到畫面內」（E2E 驗收，合併前 gate）

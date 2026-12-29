@@ -13,7 +13,7 @@ inline（coordinator 直接實作）；完成後由獨立 subagent 審查。不�
 ### Implementer
 
 - **執行者**：coordinator
-- **rationale**：只改一個元件
+- **rationale**：只改一個元件與一支 hook 的預設值
 
 ### Spec Reviewer 與 Code-Quality Reviewer（合併為一次）
 
@@ -25,4 +25,4 @@ inline（coordinator 直接實作）；完成後由獨立 subagent 審查。不�
 
 ## Escalation
 
-- 需要改動 `useScrollSpy` 的判定 → 停下來重新評估
+- 判定改變後影響到目錄列以外的地方 → 停下來重新評估
