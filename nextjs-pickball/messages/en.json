@@ -1029,7 +1029,7 @@
   },
   "courtSign": {
     "metaTitle": "Printable Pickleball Open Play Sign | Pickleball Guide",
-    "metaDescription": "Pick how players rotate and how many points you play to, then print a one-page sign for your courts. A QR code shows first-timers how the line works. Free, with no sign-in.",
+    "metaDescription": "Pick four on, four off, winners stay, or King of the Court, then print a one-page sign for your courts. A QR code shows first-timers how it works. Free, with no sign-in.",
     "heading": "Open Play Sign",
     "intro": "Choose how your courts run, then print one page and post it courtside. No more explaining it every time.",
     "entryLink": "Managing a paddle queue? Print an open play sign",
@@ -1062,7 +1062,7 @@
     "stepKingUp": "Winners move up one court. On the top court, stay.",
     "stepKingDown": "Losers move down one court. On the bottom court, stay.",
     "stepKingSplit": "On every court, last round's partners split up.",
-    "stepKingWait": "If people are waiting, the losing pair on the bottom court joins the line and the next two go on.",
+    "stepKingWait": "If people are waiting, the losing pair on the bottom court goes to the back of the line and the next two go on.",
     "kingScan": "First time? Scan to see how it works",
     "kingQrLabel": "QR code for the King of the Court page"
   },

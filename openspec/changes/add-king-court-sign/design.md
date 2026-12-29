@@ -20,16 +20,24 @@
 
 ### D2：以時間代替分數
 
-各場要同時結束才能一起換場地，所以選升降場時隱藏「一局幾分」，改選 10、12、15 分鐘，預設 12，落在玩法頁建議的 10 到 12 分鐘內。
+各場要同時結束才能一起換場地，所以選升降場時隱藏「一局幾分」，改選 10 或 12 分鐘，預設 12，與玩法頁建議的 10 到 12 分鐘一致。
 
 ### D3：QR code 指向玩法頁
 
 兩張 QR code 都由伺服器產生後傳入，瀏覽器不必下載產生程式。
 
+### 審查處置（2026-12-29）
+
+critical 0、warning 2、suggestion 3，全部處理：
+
+- warning：頁面描述沒有提到升降場 → 改寫；15 分鐘超出玩法頁的建議 → 拿掉。
+- suggestion：排隊寫明排到最後面；英文情境補上升降場。總覽的說明「選好換人方式和分數」仍適用，不改。
+
 ## 文案
 
 | key | zh-TW | en |
 |---|---|---|
+| `courtSign.metaDescription` | 選四上四下、贏的留場或升降場，印成一張 A4 貼在球場。附 QR code，第一次來的人掃了就知道怎麼打、怎麼排隊。免費，不用登入。 | Pick four on, four off, winners stay, or King of the Court, then print a one-page sign for your courts. A QR code shows first-timers how it works. Free, with no sign-in. |
 | `courtSign.kingCourt` | 升降場（King of the Court） | King of the Court |
 | `courtSign.minutes` | 一輪幾分鐘 | Minutes per round |
 | `courtSign.minutesOption` | {count} 分鐘 | {count} minutes |
@@ -38,7 +46,7 @@
 | `courtSign.stepKingUp` | 贏的往上一面場；已經在最高的場，就留下來。 | Winners move up one court. On the top court, stay. |
 | `courtSign.stepKingDown` | 輸的往下一面場；已經在最低的場，就留下來。 | Losers move down one court. On the bottom court, stay. |
 | `courtSign.stepKingSplit` | 每面場重新分邊，上一輪的搭檔拆開。 | On every court, last round's partners split up. |
-| `courtSign.stepKingWait` | 有人在等時，最低的場輸的兩個人下場排隊，換下兩個人上場。 | If people are waiting, the losing pair on the bottom court joins the line and the next two go on. |
+| `courtSign.stepKingWait` | 有人在等時，最低的場輸的兩個人下場排到最後面，換下兩個人上場。 | If people are waiting, the losing pair on the bottom court goes to the back of the line and the next two go on. |
 | `courtSign.kingScan` | 第一次玩？掃這裡看怎麼打 | First time? Scan to see how it works |
 | `courtSign.kingQrLabel` | 升降場玩法頁的 QR code | QR code for the King of the Court page |
 

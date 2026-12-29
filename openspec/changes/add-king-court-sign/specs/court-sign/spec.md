@@ -2,7 +2,7 @@
 
 ### Requirement: 升降場的告示
 
-選升降場時，告示 SHALL 換成升降場的標題與五個步驟：時間到就停、贏的往上、輸的往下、拆開搭檔、有人等時怎麼換；說法 MUST 與升降場玩法頁一致。每輪 SHALL 可選 10、12 或 15 分鐘，預設 12，並隱藏一局的分數與連打上限。網址與 QR code SHALL 指向該語系的 `/king-of-the-court`。內容最多時 MUST 仍印成一頁。
+選升降場時，告示 SHALL 換成升降場的標題與五個步驟：時間到就停、贏的往上、輸的往下、拆開搭檔、有人等時怎麼換；說法 MUST 與升降場玩法頁一致。每輪 SHALL 可選 10 或 12 分鐘，預設 12，並隱藏一局的分數與連打上限。網址與 QR code SHALL 指向該語系的 `/king-of-the-court`。內容最多時 MUST 仍印成一頁。
 
 #### Scenario: 選升降場
 
@@ -48,7 +48,7 @@
 
 #### Scenario: 英文版
 
-- **WHEN** 以 `en` 渲染並選贏的留場
+- **WHEN** 以 `en` 渲染，依序選贏的留場與升降場
 - **THEN** 告示為英文，不含中日韓字元
 - **驗收**：`nextjs-pickball/components/court-sign/CourtSign.test.tsx`，it 名稱「英文語系沒有中文」
 
