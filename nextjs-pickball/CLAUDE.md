@@ -113,7 +113,7 @@ matchmaker 的儲存依登入態分流（引擎的分配、評分等純邏輯仍
 - `hooks/` — 依 capability 分組。跨 capability 歸屬清單的**單一來源**是 `openspec/specs/pickleball-guide-page/spec.md` 的「互動行為由三支 hooks 提供且各有 smoke test」Requirement——**任何** capability 新增 hook 時，其 change 須一併更新該清單（歷史上曾漏更新導致規格失真）：
   - pickleball-guide-page：`useScrollShadow`、`useScrollSpy`、`useScrolledPast`
   - quiz：`useQuiz`；player-roster：`useRosterStore`；round-lifecycle：`useRoundStore`、`useRoundTimer`
-  - scoreboard：`useScoreboardStore`、`useFullscreen`、`useOrientation`、`useFocusMode`
+  - scoreboard：`useScoreboardStore`、`useFullscreen`、`useOrientation`、`useFocusMode`、`useScoreVoice`
   - tour-experience：`useEnterAnimationProgress`、`useReducedMotion`
     - `/tour` 的版面有兩組特例，都定義在 `globals.css`：`compact:`（寬度小於 375px，或直放但可視高度不超過 660px）與 `short:`（手機橫放）。窄螢幕的標題另以左右內距避開左側進度條。調整 stage 內容時兩組都要能放下，由 `tests/e2e/helpers/tour-narrow-layout.ts` 驗收；場景動畫的座標與時間軸寫在 `*Scene.ts` 純函式並附單元測試
   - scoreboard-recording：`useRecordingSession`（訂閱錄影 store、錄影中依比分變化記錄字幕、切到背景停止、螢幕常亮、卸載時以微任務確認真的卸載才停止，避開 Strict Mode 雙掛載）、`useLeaveConfirm`（document 捕獲階段攔截站內連結，判定交給 `lib/scoreboard/recording/navigation-guard.ts`）、`useDraggablePosition`（Pointer Events 拖曳，邊界交給 `drag-bounds.ts`）
@@ -154,6 +154,7 @@ matchmaker 的儲存依登入態分流（引擎的分配、評分等純邏輯仍
 - **新手常見問題頁**（`/faq`）：伺服器渲染，分類、錨點（不可改名）與詳細說明的連結在 `data/faq.ts`，文字在 `faq` namespace。每題幾句話答完，細節連到既有頁面；規則的說法要與指南、常見爭議頁一致
 - **第一次去臨打頁**（`/open-play`）：伺服器渲染，階段與錨點在 `data/open-play.ts`（錨點不可改名），文字在 `openPlay` namespace。寫的是常見習慣，不可寫成規定；報分與界線判定的說法要與常見爭議頁一致
 - **從其他球類轉打匹克球頁**（`/from-other-sports`）：伺服器渲染，球類、錨點（不可改名）與內容順序在 `data/racket-switch.ts`，文字在 `racketSwitch` namespace。規則以各項目的規則書為準，匹克球規則書換版時一併核對；打法建議要有來源，寫成建議而不是規定
+- **計分板的語音報分**：念的數字由 `lib/scoreboard/score-call.ts` 算出，`hooks/useScoreVoice.ts` 交給瀏覽器的 `speechSynthesis`；每次載入預設關閉（iOS 第一次出聲必須來自點擊）。按鈕以 `absolute` 疊在第一個面板左側，不佔高度，改面板內容時要跑 `tests/e2e/i18n/scoreboard-voice.spec.ts` 確認沒有重疊
 - **暖身頁**（`/warmup`）：說明與動作清單由伺服器渲染，倒數在 `components/warmup/WarmupTimer.tsx`，時間計算在 `lib/warmup/clock.ts`（由時間點相減，不逐秒累加）；動作與秒數在 `data/warmup.ts`，文字在 `warmup` namespace。計時中沿用計分板的螢幕常亮
 - **臨打告示頁**（`/court-sign`）：告示就是預覽，`components/court-sign/CourtSign.tsx`；列印樣式在 `globals.css` 的 `court-sign`，改字級或文案後要確認中英文在 A4 與 Letter 都印成一頁（`tests/e2e/i18n/court-sign.spec.ts`）。排隊與換人的說法要與第一次去臨打頁一致
 - **獎狀產生器頁**（`/award`）：獎狀就是預覽，`components/award/AwardMaker.tsx`；獎項清單在 `data/awards.ts`，要善意、不取笑得獎人。輸入的名字不儲存也不送出。列印樣式在 `globals.css` 的 `award`，橫式與直式都要印成一頁（`tests/e2e/i18n/award.spec.ts`）

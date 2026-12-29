@@ -72,6 +72,10 @@
       "resetLabel": "重置比賽",
       "reset": "重置"
     },
+    "voice": {
+      "toggle": "語音報分",
+      "finished": "{winner, select, us {我方} other {對方}}獲勝，{winnerScore} 比 {loserScore}"
+    },
     "resetDialog": {
       "title": "確定要重置比賽？",
       "description": "目前的分數與發球紀錄將會清空，比賽回到 0-0 起手。",
@@ -1317,7 +1321,7 @@
     },
     "scoreboard": {
       "name": "計分板",
-      "text": "用手機計分，也能錄影並把比分顯示在影片上。"
+      "text": "用手機計分，能念出比分，也能錄影並把比分顯示在影片上。"
     },
     "courtSetup": {
       "name": "場地貼線教學",

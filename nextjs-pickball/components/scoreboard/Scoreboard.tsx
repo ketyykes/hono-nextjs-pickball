@@ -11,10 +11,12 @@ import { useFullscreen } from "@/hooks/useFullscreen";
 import { useFocusMode } from "@/hooks/useFocusMode";
 import { useRecordingSession } from "@/hooks/useRecordingSession";
 import { useLeaveConfirm } from "@/hooks/useLeaveConfirm";
+import { useScoreVoice } from "@/hooks/useScoreVoice";
 import { isProtectedPhase } from "@/lib/scoreboard/recording/session-store";
+import { scoreCallNumbers } from "@/lib/scoreboard/score-call";
 import { holdScreenWakeLock } from "@/lib/scoreboard/screen-wake-lock";
 import { Button } from "@/components/ui/button";
-import { Minimize } from "lucide-react";
+import { Minimize, Volume2, VolumeX } from "lucide-react";
 import { ScoreboardSetup } from "@/components/scoreboard/ScoreboardSetup";
 import { TeamPanel } from "@/components/scoreboard/TeamPanel";
 import { ActionBar } from "@/components/scoreboard/ActionBar";
@@ -115,6 +117,24 @@ export function Scoreboard({ matchId = null }: ScoreboardProps) {
 		if (!keepScreenAwake) return;
 		return holdScreenWakeLock();
 	}, [keepScreenAwake]);
+
+	// 語音報分：每次載入都預設關閉。iOS 第一次出聲必須來自點擊，記住「開啟」反而會變成開著卻沒有聲音
+	const [isVoiceOn, setIsVoiceOn] = useState(false);
+	const hasScore = bindingStatus !== "missing" && !isContentBlocked(syncStatus);
+	const { winner } = state;
+	const isVoiceSupported = useScoreVoice({
+		enabled: isVoiceOn && hasScore,
+		text:
+			winner === null
+				? scoreCallNumbers(state).join(", ")
+				: t("voice.finished", {
+						winner,
+						winnerScore: state.scores[winner],
+						loserScore: state.scores[winner === "us" ? "them" : "us"],
+					}),
+		lang: locale === "en" ? "en-US" : "zh-TW",
+		rallyKey: String(state.history.length),
+	});
 
 	// 提示畫面取代計分板時 capture 階段的連結攔截仍在，確認框也必須在，
 	// 否則連結被攔下卻沒有任何回應；懸浮框則維持不渲染
@@ -253,6 +273,22 @@ export function Scoreboard({ matchId = null }: ScoreboardProps) {
 					"divide-border",
 				)}
 			>
+				{/* 語音報分：absolute 不佔高度，位在第一個面板左側、分數旁的空白處（直式第一個面板的中央在 1/4 高）。
+				    放在面板之前，divide 的分隔線才不會多畫在第二個面板上 */}
+				{isVoiceSupported && (
+					<Button
+						variant={isVoiceOn ? "default" : "outline"}
+						onClick={() => setIsVoiceOn(!isVoiceOn)}
+						aria-pressed={isVoiceOn}
+						className={cn(
+							"absolute left-2 z-10 h-auto min-h-11 w-14 -translate-y-1/2 flex-col gap-0.5 border px-1 py-1.5 text-[0.7rem] leading-tight whitespace-normal has-[>svg]:px-1",
+							isLandscape ? "top-1/2" : "top-1/4",
+						)}
+					>
+						{isVoiceOn ? <Volume2 className="size-4" /> : <VolumeX className="size-4" />}
+						{t("voice.toggle")}
+					</Button>
+				)}
 				<TeamPanel
 					team="us"
 					label={t("teams.us")}
