@@ -691,7 +691,9 @@ test.describe("/matchmaker 對戰頁的計分板接線", () => {
 			{ rosterKey: ROSTER_STORAGE_KEY, roundKey: ROUND_STORAGE_KEY, matchId: matchIds[0] },
 		);
 
-		await page.goto("/matchmaker/players");
+		// 只用站內連結換頁：整頁載入會讓 seedRoster 把被刪除的人種回來
+		const sectionNav = page.getByRole("navigation", { name: zhTW.matchmakerNav.ariaLabel });
+		await sectionNav.getByRole("link", { name: zhTW.matchmakerNav.tabs.players, exact: true }).click();
 		const deleteButtons = page.getByRole("button", { name: zhTW.players.card.delete, exact: true });
 		await expect(deleteButtons).toHaveCount(total);
 		await deleteButtons.nth(index).click();
@@ -701,7 +703,7 @@ test.describe("/matchmaker 對戰頁的計分板接線", () => {
 		await expect(deleteButtons).toHaveCount(total - 1);
 
 		// 缺人的場次先打完，排在待回填的前面；修正前它會擋住另一個場地
-		await page.goto("/matchmaker");
+		await sectionNav.getByRole("link", { name: zhTW.matchmakerNav.tabs.play, exact: true }).click();
 		for (const [order, court] of [brokenCourt, otherCourt].entries()) {
 			await court.getByRole("link", { name: "進入計分板" }).click();
 			await expect(page).toHaveURL(new RegExp(`/scoreboard\\?match=${matchIds[order]}$`));
@@ -717,6 +719,7 @@ test.describe("/matchmaker 對戰頁的計分板接線", () => {
 		await brokenCourt.getByRole("button", { name: "送出比分" }).click();
 		await expect(page.getByText(zhTW.errors.score.scoringFailed, { exact: true })).toBeVisible();
 		await expect(brokenCourt.getByRole("button", { name: "送出比分" })).toBeEnabled();
+		await expect(brokenCourt.getByTestId(`court-${matchIds[0]}-score`)).toHaveCount(0);
 	});
 
 	test("綁定場次比賽結束時對話框以返回對戰取代再來一局且返回後比分已回填", async ({ page }) => {
