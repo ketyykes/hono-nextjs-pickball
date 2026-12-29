@@ -33,6 +33,7 @@ const GROUPS = [
 			["gear", null],
 			["shoes", null],
 			["paddle", "/#starter"],
+			["balls", null],
 			["age", "/warmup"],
 		],
 	],
