@@ -675,6 +675,50 @@ test.describe("/matchmaker 對戰頁的計分板接線", () => {
 		expect(parsedSlots[otherMatchId].scores).toEqual(otherScores);
 	});
 
+	test("刪除場上球員後該場說明原因，其他場地的比分照常回填", async ({ page }) => {
+		await seedRoster(page, 4);
+		await generateRound(page, 2);
+		const matchIds = [await courtMatchId(page, 0), await courtMatchId(page, 1)];
+		const [brokenCourt, otherCourt] = matchIds.map((matchId) => page.getByTestId(`court-${matchId}`));
+		const { index, total } = await page.evaluate(
+			({ rosterKey, roundKey, matchId }) => {
+				const { players } = JSON.parse(window.localStorage.getItem(rosterKey)!);
+				const { round } = JSON.parse(window.localStorage.getItem(roundKey)!);
+				const match = round.matches.find((item: { id: string }) => item.id === matchId);
+				const deletedId = match.teams[0].playerIds[0];
+				return { index: players.findIndex((player: { id: string }) => player.id === deletedId), total: players.length };
+			},
+			{ rosterKey: ROSTER_STORAGE_KEY, roundKey: ROUND_STORAGE_KEY, matchId: matchIds[0] },
+		);
+
+		await page.goto("/matchmaker/players");
+		const deleteButtons = page.getByRole("button", { name: zhTW.players.card.delete, exact: true });
+		await expect(deleteButtons).toHaveCount(total);
+		await deleteButtons.nth(index).click();
+		const alert = page.getByRole("alertdialog", { name: zhTW.players.list.deleteTitle });
+		await expect(alert.getByText(zhTW.players.list.deleteMatchHint, { exact: true })).toBeVisible();
+		await alert.getByRole("button", { name: zhTW.players.list.confirmDelete, exact: true }).click();
+		await expect(deleteButtons).toHaveCount(total - 1);
+
+		// 缺人的場次先打完，排在待回填的前面；修正前它會擋住另一個場地
+		await page.goto("/matchmaker");
+		for (const [order, court] of [brokenCourt, otherCourt].entries()) {
+			await court.getByRole("link", { name: "進入計分板" }).click();
+			await expect(page).toHaveURL(new RegExp(`/scoreboard\\?match=${matchIds[order]}$`));
+			await clickWin(page, "us", 11);
+			await page.getByRole("dialog").getByRole("link", { name: "返回對戰" }).click();
+			await expect(page).toHaveURL(/\/matchmaker$/);
+		}
+		await expect(otherCourt.getByTestId(`court-${matchIds[1]}-score`)).toHaveText("11:0");
+
+		// 缺人的場次維持未完成，手動送出時說明原因
+		await brokenCourt.getByLabel("第一隊比分").fill("11");
+		await brokenCourt.getByLabel("第二隊比分").fill("7");
+		await brokenCourt.getByRole("button", { name: "送出比分" }).click();
+		await expect(page.getByText(zhTW.errors.score.scoringFailed, { exact: true })).toBeVisible();
+		await expect(brokenCourt.getByRole("button", { name: "送出比分" })).toBeEnabled();
+	});
+
 	test("綁定場次比賽結束時對話框以返回對戰取代再來一局且返回後比分已回填", async ({ page }) => {
 		await seedRoster(page, 4);
 		await generateRound(page);
