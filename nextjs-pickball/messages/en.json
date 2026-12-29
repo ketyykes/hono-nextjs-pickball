@@ -722,6 +722,87 @@
       "text": "Put your paddle at the back of the line. If you're taking a break or leaving, take it out."
     }
   },
+  "racketSwitch": {
+    "metaTitle": "From Badminton, Tennis, or Table Tennis to Pickleball | Pickleball Guide",
+    "metaDescription": "Coming to pickleball from badminton, tennis, or table tennis? See which rules differ, which skills carry over, and which habits to change.",
+    "heading": "Coming from Another Racket Sport",
+    "intro": "Pick your sport to see which rules differ, which skills carry over, and which habits to change. The rules come from each sport's rulebook. The playing tips are collected from coaches and players, so treat them as suggestions.",
+    "jumpLabel": "Pick your sport",
+    "entryLink": "Played badminton, tennis, or table tennis? See what to change",
+    "rulesCaption": "How the rules differ: {sport} and pickleball",
+    "ruleHeader": "Rule",
+    "pickleball": "Pickleball",
+    "keepTitle": "What carries over",
+    "changeTitle": "What to change",
+    "rules": {
+      "serve": "Serve",
+      "bounce": "Bounce",
+      "kitchen": "At the net",
+      "net": "Net height at the center",
+      "scoring": "Scoring",
+      "doubles": "Hitting in doubles"
+    },
+    "ours": {
+      "serve": "Underhand, or drop the ball and hit it after it bounces. One attempt.",
+      "bounce": "The serve and the return must each bounce. After that, you can volley.",
+      "kitchen": "No volleys while standing in the Kitchen (Non-Volley Zone)",
+      "net": "86 cm",
+      "scoring": "In traditional scoring, only the serving side can score",
+      "doubles": "Either partner can hit any ball after the return"
+    },
+    "badminton": {
+      "name": "Badminton",
+      "ruleBounce": "The shuttle can't touch the floor",
+      "ruleKitchen": "No area where volleys are banned",
+      "ruleNet": "152 cm",
+      "ruleScoring": "Someone scores on every rally",
+      "keep": "The court is the same size as a badminton doubles court, so your feel for distance and your footwork carry over. Fast hands at the net help, too.",
+      "bounceName": "Let the first two shots bounce",
+      "bounceText": "In badminton you take everything in the air. Here, the serve and the return must each bounce first. When your side serves, stay near the baseline until the third shot has been hit.",
+      "wristName": "Flick less with your wrist",
+      "wristText": "The wrist flick doesn't work as well here, especially against spin. Keep the motion short and push the ball over the net.",
+      "lobName": "Lob less often",
+      "lobText": "A lob that lands short gives your opponent an easy smash. Practice dinks that land in the Kitchen first.",
+      "serveName": "Serve from behind the baseline",
+      "serveText": "Don't stand up front and serve short. Serve crosscourt from behind the baseline and past the Kitchen line. A deep serve is harder to attack."
+    },
+    "tennis": {
+      "name": "Tennis",
+      "ruleServe": "Overhand is allowed, with two attempts",
+      "ruleBounce": "The serve must bounce. After that, you can volley.",
+      "ruleKitchen": "No area where volleys are banned",
+      "ruleNet": "91 cm",
+      "ruleScoring": "Someone scores on every rally",
+      "keep": "Your forehand, backhand, and volley all help. Most tennis players can rally in their first session.",
+      "serveName": "Switch to an underhand serve",
+      "serveText": "There's no second serve, so a miss ends your turn. Aim for in and deep, not fast.",
+      "swingName": "Shorten your swing",
+      "swingText": "Take a shorter backswing and a shorter finish. The court is small and the ball comes back fast, so a big swing leaves you late for the next shot.",
+      "positionName": "Don't rush the net after serving",
+      "positionText": "The return has to bounce before you can hit it, so running in leaves you stuck. When you're returning, do the opposite: hit the return and move up to the Kitchen line.",
+      "kitchenName": "Don't step in on your volley",
+      "kitchenText": "Volleying with a foot in the Kitchen or on its line is a fault, and so is stepping in on your follow-through. Stay balanced and reach with your arm.",
+      "powerName": "Don't hit everything hard",
+      "powerText": "Hard shots often come right back. Learn drops and dinks, then attack when your opponent leaves one high."
+    },
+    "tableTennis": {
+      "name": "Table tennis",
+      "ruleServe": "Bounces on your side of the table, then on the other",
+      "ruleBounce": "The ball must always bounce on your side before you hit it",
+      "ruleNet": "15 cm above the table",
+      "ruleScoring": "Someone scores on every rally",
+      "ruleDoubles": "Partners take turns",
+      "keep": "Quick reactions and compact strokes are a big help at the net. Your backspin and topspin work on dinks, too.",
+      "volleyName": "You can volley, but not in the Kitchen",
+      "volleyText": "Once the first two shots have bounced, you don't have to wait for the bounce. When you volley, keep your feet out of the Kitchen and off its line.",
+      "outBallName": "Let out balls go",
+      "outBallText": "Hitting everything is a table tennis habit. In pickleball, it often saves a ball that was going out. If it's coming in high and fast, take a look and let it go.",
+      "overheadName": "Practice overheads",
+      "overheadText": "Table tennis players rarely hit overheads. Ask a friend to feed you lobs, and practice moving back and hitting down.",
+      "moveName": "Cover more ground",
+      "moveText": "You have much more court to cover from side to side. Partners don't take turns either, so agree on who takes balls down the middle."
+    }
+  },
   "courtSetup": {
     "metaTitle": "Badminton to Pickleball Court: Lines and Measurements | Pickleball Guide",
     "metaDescription": "Add two lines and a pickleball net to a badminton court and you can play. Steps, a diagram, tape lengths, and net heights, plus how to lay out a full court from scratch",
@@ -1080,6 +1161,10 @@
     "openPlay": {
       "name": "Your first open play",
       "text": "How waiting and rotation work, and what to do on the court."
+    },
+    "racketSwitch": {
+      "name": "Coming from another sport",
+      "text": "Played badminton, tennis, or table tennis? See what carries over and what to change."
     }
   },
   "rulings": {

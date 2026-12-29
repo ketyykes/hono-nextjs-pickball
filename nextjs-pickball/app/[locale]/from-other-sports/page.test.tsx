@@ -31,6 +31,8 @@ const SPORTS = [
 
 type Dictionary = Record<string, string>;
 
+const capitalize = (word: string) => word[0].toUpperCase() + word.slice(1);
+
 async function renderPage(locale: "zh-TW" | "en") {
 	setTestLocale(locale);
 	return render(await FromOtherSportsPage({ params: Promise.resolve({ locale }) }));
@@ -57,7 +59,7 @@ describe("從其他球類轉打匹克球頁", () => {
 			expect(sections.map(({ id }) => id)).toEqual(SPORTS.map(([id]) => id));
 			for (const [index, [, key, rules, habits]] of SPORTS.entries()) {
 				const section = within(sections[index]);
-				const sport = text[key];
+				const sport: Dictionary = text[key];
 				expect(section.getByRole("heading", { level: 2 }).textContent).toBe(sport.name);
 
 				const table = section.getByRole("table", { name: text.rulesCaption.replace("{sport}", sport.name) });
@@ -68,7 +70,7 @@ describe("從其他球類轉打匹克球頁", () => {
 					[text.ruleHeader, sport.name, text.pickleball],
 					...rules.map((rule) => [
 						text.rules[rule],
-						(sport.rules as Dictionary)[rule],
+						sport[`rule${capitalize(rule)}`],
 						(text.ours as Dictionary)[rule],
 					]),
 				]);
@@ -78,13 +80,12 @@ describe("從其他球類轉打匹克球頁", () => {
 					text.changeTitle,
 				]);
 				expect(section.getByText(sport.keep)).not.toBeNull();
-				const changes = sport.change as Record<string, { name: string; text: string }>;
 				expect(
 					Array.from(sections[index].querySelectorAll("dl > div"), (entry) => [
 						entry.querySelector("dt")?.textContent,
 						entry.querySelector("dd")?.textContent,
 					]),
-				).toEqual(habits.map((habit) => [changes[habit].name, changes[habit].text]));
+				).toEqual(habits.map((habit) => [sport[`${habit}Name`], sport[`${habit}Text`]]));
 			}
 			if (locale === "en") expect(container.textContent).not.toMatch(CJK_PATTERN);
 			cleanup();

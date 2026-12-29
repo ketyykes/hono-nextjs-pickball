@@ -15,6 +15,7 @@ type PageNamespace =
 	| "rulings"
 	| "drills"
 	| "openPlay"
+	| "racketSwitch"
 	| "courtSetup"
 	| "glossary"
 	| "tools"
