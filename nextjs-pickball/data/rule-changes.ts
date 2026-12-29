@@ -15,12 +15,12 @@ export const RULE_CHANGE_GROUPS = [
 			{ id: "blow-ball", key: "blowBall", rule: "10.C.6" },
 			{ id: "hidden-release", key: "hiddenRelease", rule: "7.B.3.a" },
 			{ id: "hinder", key: "hinder", rule: "9.C" },
-			{ id: "starting-server", key: "startingServer", rule: "21.F.3, 24.A" },
 		],
 	},
 	{
-		title: "officiatedTitle",
+		title: "tournamentTitle",
 		items: [
+			{ id: "starting-server", key: "startingServer", rule: "21.F.3, 24.A" },
 			{ id: "coaching", key: "coaching", rule: "20.G" },
 			{ id: "opponent-fault", key: "opponentFault", rule: "9.B.3, 17.D.8" },
 		],

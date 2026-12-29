@@ -547,9 +547,6 @@ describe("scoreboard-binding", () => {
 		]);
 	});
 
-	// spec 的回填條件不含任何比分條件，但既有測試的
-	// finished 槽比分恆為一勝一負，因此「誤加平手排除」這類多餘的條件會存活。同時補上
-	// slots 為空物件的路徑（迴圈零次），既有 it 均未涵蓋。
 	it("球員已從名單刪除的場次略過，不擋住其他場次", () => {
 		const round = makeRound({
 			matches: [
@@ -575,6 +572,9 @@ describe("scoreboard-binding", () => {
 		]);
 	});
 
+	// spec 的回填條件不含任何比分條件，但既有測試的
+	// finished 槽比分恆為一勝一負，因此「誤加平手排除」這類多餘的條件會存活。同時補上
+	// slots 為空物件的路徑（迴圈零次），既有 it 均未涵蓋。
 	it("槽為 0-0 卻已 finished 仍列入，slots 為空時回傳空清單", () => {
 		const round = makeRound({ matches: [makeMatch({ id: "m1" })] });
 		const tiedSlots: MatchSlots = {
