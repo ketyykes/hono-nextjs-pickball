@@ -17,7 +17,7 @@
 | 別場的球 | 9.C：沒有寫期限 | 9.C：must be called before the ball becomes dead |
 | 更換先發球的人 | 21.F.3、24.A：should notify | 21.F.3、24.A：must notify before the score call，否則不能換；喊停重打，打完照算（兩條都屬只適用比賽的部分） |
 | 場外指導 | 20.G：Except during time-outs and between games | 20.G：每一球結束到下一次報分之前也可以 |
-| 喊對手犯規 | 17.D.8 只寫裁判要喊犯規 | 17.D.8：In an officiated match, players must not call faults on their opponent |
+| 喊對手犯規 | 17.D.8、19.A.1 只寫由裁判負責喊，沒有禁止球員 | 17.D.8：In an officiated match, players must not call faults on their opponent |
 
 ## Goals
 
@@ -52,6 +52,7 @@ critical 1、warning 4、suggestion 4，另列出 3 個可能遺漏的變更：
 - critical：i18n 的路由清單有重複 → 已改為 D3 的寫法。
 - warning：站位錯誤漏掉「由不該接的人回發球」的例外、更換先發漏掉已經換了的處理、沒報分在去年的說法不準確 → 補上；更換先發與場外指導只適用比賽 → 改分組。
 - suggestion：自己犯規在去年沒有期限、任何球員都可以喊停、條號為 2027 年版 → 補上；喊對手犯規的說法確認無誤。
+- 第二輪（critical 0、warning 1、suggestion 3，全部處理）：喊對手犯規在去年已由裁判負責 → 改寫；補上及時喊停就重打；總覽的說明與預覽圖改為涵蓋比賽。
 - 沒有列入：落地得分制的「暫行」標示（規則書前言仍稱暫行核准，說法不一致）、觀眾不得參與判定的條文移除（沒有找到取代的條文）、合法越網時的阻擋（少見）。
 
 ## 文案
@@ -72,10 +73,10 @@ critical 1、warning 4、suggestion 4，另列出 3 個可能遺漏的變更：
 | `ruleChanges.slowServe.after` | 不再算犯規，但報完分仍要在 10 秒內發球。有裁判時，第一次口頭警告，之後是技術警告。 | No longer a fault, but you still have to serve within 10 seconds of the score call. With a referee, the first time is a verbal warning, then technical warnings. |
 | `ruleChanges.noScore.name` | 沒報分就發球 | Serving without calling the score |
 | `ruleChanges.noScore.before` | 規定要先報完分，但沒有寫沒報時可以喊停重打。 | You had to call the score first, but no rule let you stop and replay if it wasn't called. |
-| `ruleChanges.noScore.after` | 對方回發球前，任何球員都可以喊停，報分後重打。回發球之後才喊停，是喊停的人犯規。 | Anyone can stop play before the return is hit; call the score and replay. Stopping after the return is a fault on the player who stopped. |
+| `ruleChanges.noScore.after` | 對方回發球前，任何球員都可以喊停，報分後重打。回發球之後才喊停，是喊停的人犯規。 | Any player can stop play before the return is hit; call the score and replay. Stopping after the return is a fault on the player who stopped. |
 | `ruleChanges.wrongPosition.name` | 發球、接球的人或站位錯了 | Wrong server, receiver, or position |
 | `ruleChanges.wrongPosition.before` | 這一球打到一半，隨時可以喊停。 | You could stop the rally at any point. |
-| `ruleChanges.wrongPosition.after` | 對方回發球前才能喊停，之後才喊停，是喊停的人犯規。例外：大家都站對，卻由不該接的人回發球，是他犯規，打完後、下一球開始報分前都能提出。 | You have to stop it before the return is hit. Stopping later is a fault on the player who stopped. One exception: if everyone was in position but the wrong player returned the serve, that's their fault. You can raise it after the rally, until the next score call starts. |
+| `ruleChanges.wrongPosition.after` | 對方回發球前喊停，說對了就重打；之後才喊停，是喊停的人犯規。例外：大家都站對，卻由不該接的人回發球，是他犯規，打完後、下一球開始報分前都能提出。 | Stop it before the return is hit and, if you're right, replay the rally. Stopping later is a fault on the player who stopped. One exception: if everyone was in position but the wrong player returned the serve, that's their fault. You can raise it after the rally, until the next score call starts. |
 | `ruleChanges.deadline.name` | 最晚什麼時候可以喊犯規 | The deadline for calling a fault |
 | `ruleChanges.deadline.before` | 喊對手犯規，要在下一球發出去之前。自己犯規沒有寫期限。 | For an opponent's fault, before the next serve is hit. Your own faults had no stated deadline. |
 | `ruleChanges.deadline.after` | 不論是誰犯規，都要在下一球開始報分之前喊。請對手幫忙看界內還是界外，也是這個期限。 | Before the next score call starts, whoever committed it. The same goes for asking your opponents about a line call. |
@@ -101,11 +102,11 @@ critical 1、warning 4、suggestion 4，另列出 3 個可能遺漏的變更：
 | `ruleChanges.coaching.before` | 只有暫停時和局間可以。 | Only during time-outs and between games. |
 | `ruleChanges.coaching.after` | 每一球結束到下一次報分之前也可以，但不能拖延比賽，教練也不能進場。 | Also allowed after each rally until the next score call, as long as it doesn't delay play and the coach stays off the court. |
 | `ruleChanges.opponentFault.name` | 喊對手犯規 | Calling faults on your opponents |
-| `ruleChanges.opponentFault.before` | 可以喊對手的廚房犯規和發球腳步犯規。 | You could call Kitchen faults and service foot faults on them. |
-| `ruleChanges.opponentFault.after` | 有裁判就由裁判喊，球員不能喊。沒有裁判時照舊，仍可喊這兩種。 | With a referee, only the referee calls them. Without one, you can still call those two. |
+| `ruleChanges.opponentFault.before` | 有裁判時由裁判負責喊，但沒有寫球員不能喊。 | With a referee, calling them was the referee's job, but no rule said players couldn't. |
+| `ruleChanges.opponentFault.after` | 有裁判時，球員不能喊對手犯規。沒有裁判時照舊，仍可喊對手的廚房犯規和發球腳步犯規。 | With a referee, players can't call faults on their opponents. Without one, you can still call Kitchen faults and service foot faults on them. |
 | `ruleChanges.rulingsLink` | 打球時有爭議？看這球怎麼判 | Can't agree on a call? See how to call it |
 | `tools.ruleChanges.name` | 2027 規則改了什麼 | 2027 rule changes |
-| `tools.ruleChanges.text` | 和 2026 年逐條對照，只列平常會遇到的。 | Side by side with 2026: the changes you'll run into. |
+| `tools.ruleChanges.text` | 和 2026 年逐條對照，平常打球和比賽都有。 | Side by side with 2026, for everyday games and tournaments. |
 
 ## 新增翻譯用語（合併時追加到 `docs/i18n-runbook-l1-l9.md`「術語表」）
 

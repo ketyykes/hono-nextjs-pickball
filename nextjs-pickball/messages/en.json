@@ -1401,7 +1401,7 @@
     },
     "ruleChanges": {
       "name": "2027 rule changes",
-      "text": "Side by side with 2026: the changes you'll run into."
+      "text": "Side by side with 2026, for everyday games and tournaments."
     }
   },
   "rulings": {
@@ -1501,12 +1501,12 @@
     "noScore": {
       "name": "Serving without calling the score",
       "before": "You had to call the score first, but no rule let you stop and replay if it wasn't called.",
-      "after": "Anyone can stop play before the return is hit; call the score and replay. Stopping after the return is a fault on the player who stopped."
+      "after": "Any player can stop play before the return is hit; call the score and replay. Stopping after the return is a fault on the player who stopped."
     },
     "wrongPosition": {
       "name": "Wrong server, receiver, or position",
       "before": "You could stop the rally at any point.",
-      "after": "You have to stop it before the return is hit. Stopping later is a fault on the player who stopped. One exception: if everyone was in position but the wrong player returned the serve, that's their fault. You can raise it after the rally, until the next score call starts."
+      "after": "Stop it before the return is hit and, if you're right, replay the rally. Stopping later is a fault on the player who stopped. One exception: if everyone was in position but the wrong player returned the serve, that's their fault. You can raise it after the rally, until the next score call starts."
     },
     "deadline": {
       "name": "The deadline for calling a fault",
@@ -1550,8 +1550,8 @@
     },
     "opponentFault": {
       "name": "Calling faults on your opponents",
-      "before": "You could call Kitchen faults and service foot faults on them.",
-      "after": "With a referee, only the referee calls them. Without one, you can still call those two."
+      "before": "With a referee, calling them was the referee's job, but no rule said players couldn't.",
+      "after": "With a referee, players can't call faults on their opponents. Without one, you can still call Kitchen faults and service foot faults on them."
     },
     "rulingsLink": "Can't agree on a call? See how to call it"
   },
