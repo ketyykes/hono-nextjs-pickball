@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { NextStepButton } from "@/components/layout/NextStepButton";
 import { DRILL_PLANS } from "@/data/drills";
+import { Link } from "@/i18n/navigation";
 import { pageMetadata } from "@/i18n/page-metadata";
 import type { Locale } from "@/i18n/routing";
 import { canonicalFor } from "@/i18n/seo";
@@ -26,12 +27,20 @@ export default async function DrillsPage({ params }: DrillsPageProps) {
 	const { locale } = await params;
 	setRequestLocale(locale);
 	const t = await getTranslations({ locale, namespace: "drills" });
+	const tWarmup = await getTranslations({ locale, namespace: "warmup" });
 
 	return (
 		<main className="min-h-screen bg-background pt-14">
 			<div className="mx-auto max-w-[720px] px-6 py-12">
 				<h1 className="font-outfit text-3xl font-bold tracking-tight">{t("heading")}</h1>
 				<p className="mt-2 text-muted-foreground">{t("intro")}</p>
+				<Link
+					href="/warmup"
+					transitionTypes={["nav-forward"]}
+					className="mt-2 inline-flex min-h-11 items-center font-semibold underline underline-offset-4"
+				>
+					{tWarmup("entryLink")}
+				</Link>
 
 				<nav aria-label={t("jumpLabel")} className="mt-4">
 					<ul className="flex flex-wrap gap-2">

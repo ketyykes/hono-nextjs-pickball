@@ -641,6 +641,69 @@
       "harder": "Switch to regular doubles scoring and serve rotation. If the third shot hits the net or lands outside the far Kitchen, the serving team loses the rally. If the other team volleys it, play on."
     }
   },
+  "warmup": {
+    "metaTitle": "5-Minute Pickleball Warm-Up Timer | Pickleball Guide",
+    "metaDescription": "Ten moves, 30 seconds each. The timer moves you to the next one automatically. No equipment needed, so you can do it courtside.",
+    "heading": "5-Minute Warm-Up",
+    "intro": "Press start, prop up your phone, and follow along. There are 10 moves of 30 seconds each, and the timer switches for you.",
+    "caution": "Keep it easy, and stop if anything hurts. If you have an old injury or a heart condition, or haven't exercised in a while, check with your doctor first.",
+    "source": "The moves come from the routine below. The 30-second timing is ours.",
+    "sourceLink": "Pickleball.com: a warm-up routine from a physical therapist<srOnly> (opens in a new tab)</srOnly>",
+    "entryLink": "Warm up first: a 5-minute follow-along",
+    "timerLabel": "Warm-up timer",
+    "start": "Start",
+    "pause": "Pause",
+    "resume": "Resume",
+    "again": "Do it again",
+    "skip": "Skip this move",
+    "progress": "Move {current} of {total}",
+    "seconds": "{count, plural, one {# second} other {# seconds}}",
+    "next": "Next: {name}",
+    "last": "Last one",
+    "doneTitle": "You're warmed up",
+    "doneText": "Trade easy dinks at the Kitchen line for a few minutes before you play. Save long stretches for after the game.",
+    "listTitle": "The 10 moves",
+    "jog": {
+      "name": "Jog in place",
+      "text": "Keep it light, just enough to warm up."
+    },
+    "highKnees": {
+      "name": "High knees",
+      "text": "Hold your arms straight out in front and lift one knee at a time. March or hop."
+    },
+    "buttKicks": {
+      "name": "Butt kicks",
+      "text": "Kick your heels up toward your backside. Don't let your knees drift forward."
+    },
+    "straightKicks": {
+      "name": "Straight-leg kicks",
+      "text": "Hold your arms straight out in front and kick one straight leg up at a time. Go only as high as is comfortable."
+    },
+    "sideBends": {
+      "name": "Side bends",
+      "text": "Reach both arms overhead and lean slowly to the left, then to the right."
+    },
+    "heelRaises": {
+      "name": "Heel raises",
+      "text": "Rise onto your toes, then lower slowly. Hold on to a wall if you need to."
+    },
+    "sideLunges": {
+      "name": "Side lunges",
+      "text": "Take a wide step to the side and bend that knee, keeping the other leg straight. Switch sides each time."
+    },
+    "lunges": {
+      "name": "Front and back lunges",
+      "text": "Step forward into a lunge, stand up, then step back into one. Switch legs after a few."
+    },
+    "armCircles": {
+      "name": "Arm circles",
+      "text": "Hold your arms out to the sides. Circle forward, then backward."
+    },
+    "wrists": {
+      "name": "Wrist stretch",
+      "text": "Hold one arm out and use your other hand to ease the palm back, then down. Switch hands."
+    }
+  },
   "openPlay": {
     "metaTitle": "Your First Pickleball Open Play: Paddle Queues, Rotation, and Etiquette | Pickleball Guide",
     "metaDescription": "Going to pickleball open play on your own? What to bring, how paddle queues and rotation work, and what to do on the court.",
@@ -1165,6 +1228,10 @@
     "racketSwitch": {
       "name": "Coming from another sport",
       "text": "Played badminton, tennis, or table tennis? See what carries over and what to change."
+    },
+    "warmup": {
+      "name": "5-minute warm-up",
+      "text": "Follow the timer through 10 moves before you play. No equipment."
     }
   },
   "rulings": {
