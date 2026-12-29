@@ -37,6 +37,13 @@ describe("各頁的分享預覽圖", () => {
 		expect([...slugs].sort()).toEqual(["tools", ...toolSlugs, ...typeSlugs].sort());
 	});
 
+	it("圖上有網站名稱，六種球友類型的底色各不相同", () => {
+		expect(shareImageText(zh, SHARE_PAGES.faq).brand).toBe(zh.navbar.brand);
+		const backgrounds = pages.flatMap((page) => ("background" in page ? [page.background] : []));
+		expect(backgrounds).toHaveLength(Object.keys(PLAYER_TYPE_SLUGS).length);
+		expect(new Set(backgrounds).size).toBe(backgrounds.length);
+	});
+
 	it("每一張都是 1200×630 的 JPEG，沒有多餘或缺少的檔案", () => {
 		const expected = pages.flatMap(({ slug }) => LOCALES.map((locale) => shareImageFile(slug, locale)));
 		expect(readdirSync(join(PUBLIC_DIR, "share")).map((file) => `/share/${file}`).sort()).toEqual([...expected].sort());
