@@ -8,7 +8,7 @@
 
 ### Requirement: 臨打告示的內容
 
-`/court-sign` 與 `/en/court-sign` SHALL 顯示一張告示，依序列出排拍、上場、一局的分數、打完怎麼換人、重新排隊、沒人等時繼續打六條。使用者 SHALL 能選擇四上四下或贏的留場、一局 11／15／21 分；選贏的留場時 SHALL 另能選最多連打 2 或 3 局。告示 SHALL 隨選項立即更新，並可加上最多 60 字的補充，只有空白時不顯示。排隊與換人的說法 MUST 與第一次去臨打頁一致。英文頁 SHALL NOT 出現中文。
+`/court-sign` 與 `/en/court-sign` SHALL 顯示一張告示。選四上四下或贏的留場時，依序列出排拍、上場、一局的分數、打完怎麼換人、重新排隊、沒人等時繼續打六條。使用者 SHALL 能選擇四上四下、贏的留場或升降場（見「升降場的告示」）；前兩者可選一局 11／15／21 分；選贏的留場時 SHALL 另能選最多連打 2 或 3 局。告示 SHALL 隨選項立即更新，並可加上最多 60 字的補充，只有空白時不顯示。排隊與換人的說法 MUST 與第一次去臨打頁一致。英文頁 SHALL NOT 出現中文。
 
 #### Scenario: 預設內容
 
@@ -30,7 +30,7 @@
 
 #### Scenario: 英文版
 
-- **WHEN** 以 `en` 渲染並選贏的留場
+- **WHEN** 以 `en` 渲染，依序選贏的留場與升降場
 - **THEN** 告示為英文，不含中日韓字元
 - **驗收**：`nextjs-pickball/components/court-sign/CourtSign.test.tsx`，it 名稱「英文語系沒有中文」
 
@@ -71,3 +71,25 @@
 - **WHEN** 分別以 `zh-TW` 與 `en` 渲染兩頁
 - **THEN** 前者恰有一個前往 `/court-sign` 的連結，後者列出本頁
 - **驗收**：`nextjs-pickball/app/[locale]/court-sign/page.test.tsx`，it 名稱「開團文產生器頁有前往這一頁的連結」；`nextjs-pickball/app/[locale]/tools/page.test.tsx`，it 名稱「依分類列出每一項工具的名稱、說明與連結」
+
+### Requirement: 升降場的告示
+
+選升降場時，告示 SHALL 換成升降場的標題與五個步驟：時間到就停、贏的往上、輸的往下、拆開搭檔、有人等時怎麼換；說法 MUST 與升降場玩法頁一致。每輪 SHALL 可選 10 或 12 分鐘，預設 12，並隱藏一局的分數與連打上限。網址與 QR code SHALL 指向該語系的 `/king-of-the-court`。內容最多時 MUST 仍印成一頁。
+
+#### Scenario: 選升降場
+
+- **WHEN** 選升降場、改為 10 分鐘，再改回四上四下
+- **THEN** 標題、五個步驟、分鐘數與 QR code 為升降場的內容，沒有分數與連打上限的選項；改回後恢復原本的告示
+- **驗收**：`nextjs-pickball/components/court-sign/CourtSign.test.tsx`，it 名稱「選升降場時換成升降場的標題、步驟與 QR code，以時間取代分數」
+
+#### Scenario: 升降場的網址
+
+- **WHEN** 分別以 `zh-TW` 與 `en` 渲染頁面並選升降場
+- **THEN** 告示的網址與 QR code 為該語系的升降場玩法頁
+- **驗收**：`nextjs-pickball/app/[locale]/court-sign/page.test.tsx`，it 名稱「選升降場時網址與 QR code 改指向該語系的升降場玩法頁」
+
+#### Scenario: 升降場印成一頁
+
+- **WHEN** 選升降場並填滿補充，兩語系以 A4 與 Letter 輸出
+- **THEN** 每份都是一頁
+- **驗收**：`nextjs-pickball/tests/e2e/i18n/court-sign.spec.ts`，test 名稱「由開團文產生器頁進入，內容最多時也印成一頁」（E2E 驗收，合併前 gate）
