@@ -39,6 +39,13 @@ const SCORING_MODE_GROUP_NAME = zhTW.matchStage.controls.scoringMode;
 const RALLY_OPTION_NAME = zhTW.matchStage.controls.scoringRally;
 const SCORING_MODE_LOCKED_TEXT = zhTW.matchStage.controls.scoringModeLocked;
 
+/** 「第一隊比分」等欄位名稱，由 ICU 樣板取出該隊的用語。 */
+function teamScoreLabel(team: "teamA" | "teamB"): string {
+	const template = zhTW.matchStage.scoreEntry.teamScore;
+	const words = /teamA \{([^}]*)\} other \{([^}]*)\}/.exec(template) ?? [];
+	return template.replace(/\{team, select,.*?\}\}/, words[team === "teamA" ? 1 : 2] ?? "");
+}
+
 function withTargetScore(template: string, targetScore: number): string {
 	return template.replace("{targetScore}", String(targetScore));
 }
@@ -676,6 +683,9 @@ test.describe("/matchmaker 對戰頁的計分板接線", () => {
 	});
 
 	test("刪除場上球員後該場說明原因，其他場地的比分照常回填", async ({ page }) => {
+		// 換頁多，第一次請求的頁面還要編譯
+		test.setTimeout(90_000);
+		const stage = zhTW.matchStage;
 		await seedRoster(page, 4);
 		await generateRound(page, 2);
 		const matchIds = [await courtMatchId(page, 0), await courtMatchId(page, 1)];
@@ -705,20 +715,20 @@ test.describe("/matchmaker 對戰頁的計分板接線", () => {
 		// 缺人的場次先打完，排在待回填的前面；修正前它會擋住另一個場地
 		await sectionNav.getByRole("link", { name: zhTW.matchmakerNav.tabs.play, exact: true }).click();
 		for (const [order, court] of [brokenCourt, otherCourt].entries()) {
-			await court.getByRole("link", { name: "進入計分板" }).click();
+			await court.getByRole("link", { name: stage.court.openScoreboard }).click();
 			await expect(page).toHaveURL(new RegExp(`/scoreboard\\?match=${matchIds[order]}$`));
 			await clickWin(page, "us", 11);
-			await page.getByRole("dialog").getByRole("link", { name: "返回對戰" }).click();
+			await page.getByRole("dialog").getByRole("link", { name: zhTW.scoreboard.gameOver.backToMatchmaker }).click();
 			await expect(page).toHaveURL(/\/matchmaker$/);
 		}
 		await expect(otherCourt.getByTestId(`court-${matchIds[1]}-score`)).toHaveText("11:0");
 
 		// 缺人的場次維持未完成，手動送出時說明原因
-		await brokenCourt.getByLabel("第一隊比分").fill("11");
-		await brokenCourt.getByLabel("第二隊比分").fill("7");
-		await brokenCourt.getByRole("button", { name: "送出比分" }).click();
+		await brokenCourt.getByLabel(teamScoreLabel("teamA")).fill("11");
+		await brokenCourt.getByLabel(teamScoreLabel("teamB")).fill("7");
+		await brokenCourt.getByRole("button", { name: stage.scoreEntry.submit }).click();
 		await expect(page.getByText(zhTW.errors.score.scoringFailed, { exact: true })).toBeVisible();
-		await expect(brokenCourt.getByRole("button", { name: "送出比分" })).toBeEnabled();
+		await expect(brokenCourt.getByRole("button", { name: stage.scoreEntry.submit })).toBeEnabled();
 		await expect(brokenCourt.getByTestId(`court-${matchIds[0]}-score`)).toHaveCount(0);
 	});
 
