@@ -45,7 +45,7 @@
 
 ### Requirement: 字型保留三套並由 nextjs-pickball/app/fonts.ts 以套件內的字型檔載入
 
-系統 SHALL 在 `nextjs-pickball/app/fonts.ts` 匯入 Noto Sans TC、Bebas Neue、Outfit 三個字型套件的樣式表與 `app/fonts.css`，（中文另有本站用字的檔案，見「中文版以本站用字的單一字型檔顯示」），並在 `app/fonts.css` 的 `:root` 定義 `--font-noto-sans-tc`、`--font-bebas-neue`、`--font-outfit`。`app/site-document.tsx`（`app/[locale]/layout.tsx` 與 `app/global-not-found.tsx` 共用的文件外殼）SHALL 匯入 `fonts.ts`，兩邊字型一致。元件 SHALL 透過 Tailwind utility class（如 `font-bebas`、`font-outfit`）套用。`<html lang>` 依語系決定（中文為 `zh-Hant`，見 `i18n`）；全站預設 metadata 由 `app/[locale]/layout.tsx` 的 `generateMetadata` 產生，中文值與變更前逐字相同。
+系統 SHALL 在 `nextjs-pickball/app/fonts.ts` 匯入 Noto Sans TC、Bebas Neue、Outfit 三個字型套件的樣式表、`site-fonts/site-fonts.css` 與 `app/fonts.css`，並在後者的 `:root` 定義 `--font-noto-sans-tc`、`--font-bebas-neue`、`--font-outfit`。`app/site-document.tsx`（`app/[locale]/layout.tsx` 與 `app/global-not-found.tsx` 共用的文件外殼）SHALL 匯入 `fonts.ts`，兩邊字型一致。元件 SHALL 透過 Tailwind utility class（如 `font-bebas`、`font-outfit`）套用。`<html lang>` 依語系決定（中文為 `zh-Hant`，見 `i18n`）；全站預設 metadata 由 `app/[locale]/layout.tsx` 的 `generateMetadata` 產生，中文值與變更前逐字相同。
 
 #### Scenario: nextjs-pickball/app/fonts.ts 匯入三個字型套件
 
