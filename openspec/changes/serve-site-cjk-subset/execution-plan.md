@@ -20,7 +20,7 @@ inline（coordinator 直接實作）；完成後由獨立 subagent 審查。不�
 - **default_model**: `opus`
 - **rationale**：與其他 change 一致；不使用 haiku。
 - **Review checklist**:
-  - [ ] 範圍重疊時的優先順序在三種瀏覽器都成立
+  - [ ] 範圍重疊時的優先順序成立
   - [ ] 字形、度量與排版特性和套件相同
   - [ ] 腳本可重現，來源有釘住版本與雜湊
 
