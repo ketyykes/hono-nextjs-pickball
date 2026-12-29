@@ -22,7 +22,7 @@
 
 - 羽球：[BWF 羽球規則](https://extranet.bwf.sport/docs/document-system/81/1466/1470/Section%204.1%20-%20Laws%20of%20Badminton.pdf)。網高中央 1.524 公尺；贏一球得一分（7.3）。
 - 桌球：[ITTF 規則](https://cdn.megaspin.net/rules/pdf/2025/ittf-rules-2.pdf)。網高 15.25 公分；發球先觸自己的檯面（2.6.3）；球未落檯就碰球為阻擋（2.5.8）；雙打輪流擊球（2.8.2）。
-- 網球：[ITF 網球規則](https://www.itftennis.com/media/7221/2026-rules-of-tennis-english.pdf)。2026 年版的檔案無法讀出文字，改以 [2007 年版全文](https://thetennisclub.github.io/gtc/tennis_rules_ITF_2007.pdf)核對網高（規則 1）、第二發球與接發球不得截擊；這幾條是長年不變的基本規則。
+- 網球：[ITF 網球規則](https://www.itftennis.com/media/7221/2026-rules-of-tennis-english.pdf)。2026 年版的檔案無法讀出文字，改以 [2007 年版全文](https://thetennisclub.github.io/gtc/tennis_rules_ITF_2007.pdf)核對網高（規則 1）、第二發球（規則 20）與接發球不得截擊（規則 24(e)）；這幾條是長年不變的基本規則。
 - 匹克球：[2027 年版規則書](https://usapickleball.org/wp-content/uploads/usa-pickleball-official-rulebook-2027.pdf)。凌空發球與落地發球（7.C、7.D）、兩跳規則（10.A）、非截擊區（11.A）。
 
 ### D3：打法建議只寫有來源的

@@ -8,6 +8,7 @@
 | racket-switch-guide | 頁尾連到第一次去臨打、速查表與練習菜單 | 頁尾的連結 | 連結 | 導覽 | unit |
 | racket-switch-guide | 頁面有自己的標題、描述與主要網址 | 頁面的標題與主要網址 | metadata | 搜尋 | unit |
 | racket-switch-guide | 首頁場地段落有前往這一頁的連結，列印時不顯示 | 首頁段落的入口 | 連結 | 入口 | unit |
+| racket-switch-guide | 依分類列出每一項工具的名稱、說明與連結 | 工具總覽頁列出本頁 | 清單 | 入口 | unit |
 | racket-switch-guide | 由錨點開啟，兩種寬度的表格都不溢出 | 由錨點開啟 | 位置、寬度、高度 | 版面 | e2e |
 | racket-switch-guide | 首頁入口夠大且能到達 | 由首頁到達 | 網址、高度 | 過場與語系 | e2e |
 
