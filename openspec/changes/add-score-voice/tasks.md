@@ -10,7 +10,7 @@
 ## 2. 實作
 Depends on: §1
 
-- [ ] 2.1 RED（真紅燈）：新增 `lib/scoreboard/score-call.test.ts`、`components/scoreboard/Scoreboard.voice.test.tsx`。**預期前者載入失敗、後者 6 項失敗**
+- [ ] 2.1 RED（真紅燈）：新增 `lib/scoreboard/score-call.test.ts`、`components/scoreboard/Scoreboard.voice.test.tsx`。**預期前者載入失敗、後者 6 項失敗**；審查後兩輪各補 1 個失敗測試
 - [ ] 2.2 GREEN：新增純函式與 hook，計分板加入按鈕。驗收：`components/scoreboard`、`lib/scoreboard`、`messages`、`i18n` 全綠；`tsc` 0；ESLint 0
 - [ ] 2.3 REFACTOR：沒有壞味道就註記 skipped
 

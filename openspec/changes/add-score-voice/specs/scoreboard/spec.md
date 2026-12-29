@@ -52,6 +52,12 @@
 - **THEN** 停掉舊的，稍後念出新的報分一次
 - **驗收**：`nextjs-pickball/components/scoreboard/Scoreboard.voice.test.tsx`，it 名稱「念到一半就進入下一球時，停掉舊的再念新的」
 
+#### Scenario: 連續打斷
+
+- **WHEN** 停掉舊的、還沒念新的時又過一球；之後再次打斷並在等待時關閉
+- **THEN** 只念最新的一次；關閉後不再補念
+- **驗收**：`nextjs-pickball/components/scoreboard/Scoreboard.voice.test.tsx`，it 名稱「等待重念時又過一球只念最新的，關閉後不再補念」
+
 #### Scenario: 場次失效或資料未就緒
 
 - **WHEN** 念到一半時綁定的場次失效，或雲端資料重新載入
