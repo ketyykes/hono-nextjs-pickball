@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { PUBLIC_PATHS } from "@/i18n/seo";
 import en from "@/messages/en.json";
@@ -45,13 +45,18 @@ const GROUPS = [
 		],
 	],
 	[
-		"learnTitle",
+		"beginnerTitle",
 		[
 			["/faq", "faq"],
 			["/open-play", "openPlay"],
 			["/from-other-sports", "racketSwitch"],
 			["/paddle-size", "paddleSize"],
 			["/tour", "tour"],
+		],
+	],
+	[
+		"practiceTitle",
+		[
 			["/warmup", "warmup"],
 			["/drills", "drills"],
 			["/quiz/score-call", "scoreCall"],
@@ -98,9 +103,22 @@ describe("工具總覽頁", () => {
 		}
 	});
 
+	it("頁首的分類連結依序指向每一個分類", async () => {
+		for (const [locale, text] of LOCALES) {
+			const { container } = await renderTools(locale);
+			const jumps = within(screen.getByRole("navigation", { name: text.jumpLabel })).getAllByRole("link");
+			const sections = Array.from(container.querySelectorAll("section"));
+			expect(jumps.map((link) => [link.getAttribute("href"), link.textContent])).toEqual(
+				sections.map((section) => [`#${section.id}`, section.querySelector("h2")?.textContent]),
+			);
+			expect(new Set(sections.map((section) => section.id)).size).toBe(GROUPS.length);
+			cleanup();
+		}
+	});
+
 	it("每個公開頁都列在總覽，例外只有首頁、本頁、類型結果與對戰分配子頁", async () => {
 		const { container } = await renderTools("zh-TW");
-		const listed = Array.from(container.querySelectorAll("a"), (link) => link.getAttribute("href"));
+		const listed = Array.from(container.querySelectorAll("section a"), (link) => link.getAttribute("href"));
 		const expected = PUBLIC_PATHS.filter(
 			(path) => path !== "/" && path !== "/tools" && !/^\/(quiz\/type|matchmaker)\//.test(path),
 		);
