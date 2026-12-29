@@ -40,7 +40,9 @@ describe("useScrollSpy", () => {
 		});
 		document.body.append(...sections);
 		const [court, serve, scoring] = sections;
-		const { result } = renderHook(() => useScrollSpy(["court", "serve", "scoring"]));
+		// 清單的參考改變會重新觀察，所以和 TocBar 一樣用固定的陣列
+		const ids = sections.map(({ id }) => id);
+		const { result } = renderHook(() => useScrollSpy(ids));
 		const trigger = (section: Element, passed: boolean) => act(() => mock.triggerIntersect(section, passed));
 
 		trigger(court, true);
