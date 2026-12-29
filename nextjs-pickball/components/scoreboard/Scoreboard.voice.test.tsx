@@ -16,7 +16,7 @@ let state: ScoreboardState = createInitialState();
 vi.mock("@/hooks/useScoreboardStore", () => ({
 	useScoreboardStore: () => [state, vi.fn(), "standalone", "local"],
 }));
-const closedSnapshot = { phase: "closed" } as unknown as RecordingSnapshot;
+const closedSnapshot = { phase: "closed", result: null, stream: null } as unknown as RecordingSnapshot;
 vi.mock("@/hooks/useRecordingSession", () => ({
 	useRecordingSession: () => ({ snapshot: closedSnapshot, session: {}, start: vi.fn(), wakeLockUnavailable: false }),
 }));
@@ -24,6 +24,7 @@ vi.mock("@/lib/scoreboard/screen-wake-lock", () => ({ holdScreenWakeLock: () => 
 
 const speak = vi.fn();
 const cancel = vi.fn();
+let isSpeaking = false;
 
 class FakeUtterance {
 	lang = "";
@@ -42,7 +43,14 @@ describe("計分板的語音報分", () => {
 		state = createInitialState();
 		speak.mockReset();
 		cancel.mockReset();
-		vi.stubGlobal("speechSynthesis", { speak, cancel });
+		isSpeaking = false;
+		vi.stubGlobal("speechSynthesis", {
+			speak,
+			cancel,
+			get speaking() {
+				return isSpeaking;
+			},
+		});
 		vi.stubGlobal("SpeechSynthesisUtterance", FakeUtterance);
 	});
 	afterEach(() => {
@@ -94,18 +102,19 @@ describe("計分板的語音報分", () => {
 		rerender(<Scoreboard />);
 		expect(spoken().at(-1)).toEqual(["zh-TW", "我方獲勝，11 比 0"]);
 
-		cancel.mockReset();
+		expect(cancel).not.toHaveBeenCalled();
+		isSpeaking = true;
 		unmount();
-		expect(cancel).toHaveBeenCalled();
+		expect(cancel).toHaveBeenCalledTimes(1);
 	});
 
 	it("關閉後不再出聲", async () => {
 		const user = userEvent.setup();
 		const { rerender } = render(<Scoreboard />);
 		await user.click(toggle());
-		cancel.mockReset();
+		isSpeaking = true;
 		await user.click(toggle());
-		expect(cancel).toHaveBeenCalled();
+		expect(cancel).toHaveBeenCalledTimes(1);
 		win("us");
 		rerender(<Scoreboard />);
 		expect(speak).toHaveBeenCalledTimes(1);
@@ -114,10 +123,15 @@ describe("計分板的語音報分", () => {
 	it("英文語系以英文念", async () => {
 		setTestLocale("en");
 		const user = userEvent.setup();
-		win(...Array.from({ length: 11 }, () => "us" as const));
-		render(<Scoreboard />);
+		win(...Array.from({ length: 10 }, () => "us" as const));
+		const { rerender } = render(<Scoreboard />);
 		await user.click(toggle(en.scoreboard.voice.toggle));
-		expect(spoken()).toEqual([["en-US", "We win, 11 to 0"]]);
+		win("us");
+		rerender(<Scoreboard />);
+		expect(spoken()).toEqual([
+			["en-US", "10, 0, 2"],
+			["en-US", "We win, 11 to 0"],
+		]);
 	});
 
 	it("瀏覽器不支援語音時不顯示按鈕", () => {

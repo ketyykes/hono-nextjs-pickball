@@ -22,7 +22,7 @@
   "/share/scoreboard-zh-TW.jpg": {
     "brand": "匹克球指南",
     "title": "計分板",
-    "subtitle": "用手機計分，也能錄影並把比分顯示在影片上。"
+    "subtitle": "用手機計分，能念出比分，也能錄影並把比分顯示在影片上。"
   },
   "/share/court-setup-zh-TW.jpg": {
     "brand": "匹克球指南",
@@ -193,7 +193,7 @@
   "/share/scoreboard-en.jpg": {
     "brand": "Pickleball Guide",
     "title": "Scoreboard",
-    "subtitle": "Keep score on your phone, or record the match with the score in the video."
+    "subtitle": "Keep score on your phone. It can call the score aloud, or record the match with the score in the video."
   },
   "/share/court-setup-en.jpg": {
     "brand": "Pickleball Guide",

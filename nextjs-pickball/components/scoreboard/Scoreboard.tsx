@@ -11,10 +11,12 @@ import { useFullscreen } from "@/hooks/useFullscreen";
 import { useFocusMode } from "@/hooks/useFocusMode";
 import { useRecordingSession } from "@/hooks/useRecordingSession";
 import { useLeaveConfirm } from "@/hooks/useLeaveConfirm";
+import { useScoreVoice } from "@/hooks/useScoreVoice";
 import { isProtectedPhase } from "@/lib/scoreboard/recording/session-store";
+import { scoreCallNumbers } from "@/lib/scoreboard/score-call";
 import { holdScreenWakeLock } from "@/lib/scoreboard/screen-wake-lock";
 import { Button } from "@/components/ui/button";
-import { Minimize } from "lucide-react";
+import { Minimize, Volume2, VolumeX } from "lucide-react";
 import { ScoreboardSetup } from "@/components/scoreboard/ScoreboardSetup";
 import { TeamPanel } from "@/components/scoreboard/TeamPanel";
 import { ActionBar } from "@/components/scoreboard/ActionBar";
@@ -115,6 +117,24 @@ export function Scoreboard({ matchId = null }: ScoreboardProps) {
 		if (!keepScreenAwake) return;
 		return holdScreenWakeLock();
 	}, [keepScreenAwake]);
+
+	// 語音報分：每次載入都預設關閉。iOS 第一次出聲必須來自點擊，記住「開啟」反而會變成開著卻沒有聲音
+	const [isVoiceOn, setIsVoiceOn] = useState(false);
+	const hasScore = bindingStatus !== "missing" && !isContentBlocked(syncStatus);
+	const { winner } = state;
+	const isVoiceSupported = useScoreVoice({
+		enabled: isVoiceOn && hasScore,
+		text:
+			winner === null
+				? scoreCallNumbers(state).join(", ")
+				: t("voice.finished", {
+						winner,
+						winnerScore: state.scores[winner],
+						loserScore: state.scores[winner === "us" ? "them" : "us"],
+					}),
+		lang: locale === "en" ? "en-US" : "zh-TW",
+		rallyKey: String(state.history.length),
+	});
 
 	// 提示畫面取代計分板時 capture 階段的連結攔截仍在，確認框也必須在，
 	// 否則連結被攔下卻沒有任何回應；懸浮框則維持不渲染
@@ -267,6 +287,18 @@ export function Scoreboard({ matchId = null }: ScoreboardProps) {
 					disabled={buttonsDisabled}
 					onWinRally={() => dispatch({ type: "RALLY_WON", winner: "them" })}
 				/>
+				{/* absolute 不佔高度；位在第一個面板左側、分數旁的空白處，直式與橫式、一般與專注模式都在同一處 */}
+				{isVoiceSupported && (
+					<Button
+						variant={isVoiceOn ? "default" : "outline"}
+						onClick={() => setIsVoiceOn(!isVoiceOn)}
+						aria-pressed={isVoiceOn}
+						className="absolute top-1/4 left-2 z-10 h-auto min-h-11 w-14 -translate-y-1/2 flex-col gap-0.5 px-1 py-1.5 text-[0.7rem] leading-tight whitespace-normal"
+					>
+						{isVoiceOn ? <Volume2 className="size-4" /> : <VolumeX className="size-4" />}
+						{t("voice.toggle")}
+					</Button>
+				)}
 				{/* absolute 不佔 flex 高度，不會擠壓鎖高容器內的計分按鈕；pointer-events-none
 				    讓提示不攔截點擊。貼面板區頂端：面板容器在直式提示橫幅與設定列之下，
 				    且窄螢幕（320×568）下分隔帶中央會蓋到贏球鈕；縮成單行小字貼頂端，只壓到小字標籤。

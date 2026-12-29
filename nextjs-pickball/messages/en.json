@@ -72,6 +72,10 @@
       "resetLabel": "Reset match",
       "reset": "Reset"
     },
+    "voice": {
+      "toggle": "Call score",
+      "finished": "{winner, select, us {We win} other {They win}}, {winnerScore} to {loserScore}"
+    },
     "resetDialog": {
       "title": "Reset the match?",
       "description": "The current score and serve history will be cleared, and the match will restart from 0-0.",
@@ -1317,7 +1321,7 @@
     },
     "scoreboard": {
       "name": "Scoreboard",
-      "text": "Keep score on your phone, or record the match with the score in the video."
+      "text": "Keep score on your phone. It can call the score aloud, or record the match with the score in the video."
     },
     "courtSetup": {
       "name": "Court setup guide",
