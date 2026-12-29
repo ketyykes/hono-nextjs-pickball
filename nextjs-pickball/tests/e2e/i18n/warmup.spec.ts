@@ -19,25 +19,36 @@ test("跟著倒數做完全部動作，換動作時按鈕不移動", async ({ pa
 	test.setTimeout(120_000);
 	await page.clock.install();
 	for (const { path, text } of LOCALES) {
-		await page.setViewportSize({ width: 320, height: 640 });
-		await page.goto(path);
-		const start = page.getByRole("button", { name: text.start, exact: true });
-		await waitForHydration(start);
-		await start.click();
+		for (const width of [320, 375]) {
+			await page.setViewportSize({ width, height: 640 });
+			await page.goto(path);
+			const start = page.getByRole("button", { name: text.start, exact: true });
+			await waitForHydration(start);
+			// 停住時鐘，只由 runFor 前進，剩幾秒才會固定
+			await page.clock.pauseAt(Date.now() + 60_000);
+			await start.click();
 
-		const pause = page.getByRole("button", { name: text.pause, exact: true });
-		const top = async () => (await pause.boundingBox())!.y;
-		await expect(page.getByRole("heading", { level: 2, name: text[WARMUP_MOVES[0]].name, exact: true })).toBeVisible();
-		const firstTop = await top();
-		for (const move of WARMUP_MOVES.slice(1)) {
-			await page.clock.runFor(MOVE_SECONDS * 1000);
-			await expect(page.getByRole("heading", { level: 2, name: text[move].name, exact: true })).toBeVisible();
-			expect(await top(), `${path} ${move}`).toBe(firstTop);
-			expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), move).toBe(true);
+			const pause = page.getByRole("button", { name: text.pause, exact: true });
+			const top = async () => Math.round((await pause.boundingBox())!.y + (await page.evaluate(() => window.scrollY)));
+			const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+			await expect(pause).toBeVisible();
+			const firstTop = await top();
+			for (const move of WARMUP_MOVES) {
+				const label = `${path} ${width} ${move}`;
+				await expect(page.getByRole("heading", { level: 2, name: text[move].name, exact: true })).toBeVisible();
+				expect(await top(), label).toBe(firstTop);
+				expect(await fits(), label).toBe(true);
+				// 剩一秒時字數不同，也不能讓按鈕移動
+				await page.clock.runFor((MOVE_SECONDS - 1) * 1000);
+				await expect(page.getByRole("timer")).toHaveText(/^1\D/);
+				expect(await top(), `${label} 剩一秒`).toBe(firstTop);
+				await page.clock.runFor(1000);
+			}
+			await expect(page.getByRole("heading", { level: 2, name: text.doneTitle, exact: true })).toBeVisible();
+			await expect(page.getByRole("button", { name: text.again, exact: true })).toBeVisible();
+			expect(await fits(), `${path} ${width} 完成`).toBe(true);
+			await page.clock.resume();
 		}
-		await page.clock.runFor(MOVE_SECONDS * 1000);
-		await expect(page.getByRole("heading", { level: 2, name: text.doneTitle, exact: true })).toBeVisible();
-		await expect(page.getByRole("button", { name: text.again, exact: true })).toBeVisible();
 	}
 });
 

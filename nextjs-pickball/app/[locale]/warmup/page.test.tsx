@@ -37,6 +37,7 @@ describe("暖身頁", () => {
 			const { container } = render(await WarmupPage({ params: Promise.resolve({ locale }) }));
 			expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(text.heading);
 			expect(screen.getByText(text.caution)).not.toBeNull();
+			expect(screen.getByText(text.source)).not.toBeNull();
 			expect(
 				Array.from(container.querySelectorAll("ol > li"), (item) => [
 					item.querySelector("h3")?.textContent,

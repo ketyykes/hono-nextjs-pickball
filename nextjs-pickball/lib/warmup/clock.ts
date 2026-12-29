@@ -21,7 +21,9 @@ export interface WarmupPosition {
 export const STOPPED_CLOCK: WarmupClock = { accumulatedMs: 0, startedAt: null };
 
 export function elapsedAt({ accumulatedMs, startedAt }: WarmupClock, now: number): number {
-	return startedAt === null ? accumulatedMs : accumulatedMs + (now - startedAt);
+	if (startedAt === null) return accumulatedMs;
+	// 系統時間可能被往回調，不能算出負的時間
+	return accumulatedMs + Math.max(0, now - startedAt);
 }
 
 export function startClock(clock: WarmupClock, now: number): WarmupClock {
@@ -32,10 +34,9 @@ export function pauseClock(clock: WarmupClock, now: number): WarmupClock {
 	return { accumulatedMs: elapsedAt(clock, now), startedAt: null };
 }
 
-/** 直接到下一個動作的開頭；計時中或暫停的狀態不變。 */
-export function skipMove(clock: WarmupClock, now: number): WarmupClock {
-	const nextIndex = Math.floor(elapsedAt(clock, now) / MOVE_MS) + 1;
-	return { accumulatedMs: nextIndex * MOVE_MS, startedAt: clock.startedAt === null ? null : now };
+/** 直接到指定動作的開頭；計時中或暫停的狀態不變。 */
+export function goToMove(clock: WarmupClock, index: number, now: number): WarmupClock {
+	return { accumulatedMs: index * MOVE_MS, startedAt: clock.startedAt === null ? null : now };
 }
 
 /** 目前的動作與剩餘秒數；全部做完時為 null。 */
