@@ -35,20 +35,19 @@ describe("本站用字的字型", () => {
 		}
 	});
 
-	it("語言名稱獨立一檔，與本站用字不重疊", () => {
+	it("英文頁用得到的字獨立一檔，與本站用字不重疊", () => {
 		expect(LOCALE_NAME_CHARS).toBe(LOCALE_NATIVE_NAMES["zh-TW"]);
-		const [site, localeName] = parseFontFaceRanges(readSiteCss());
-		expect(toText([...localeName.codePoints].sort((a, b) => a - b))).toBe(
-			toText([...LOCALE_NAME_CHARS].map((char) => char.codePointAt(0)!).sort((a, b) => a - b)),
-		);
-		expect([...localeName.codePoints].filter((code) => site.codePoints.has(code))).toEqual([]);
-		// 英文頁只需要語言名稱，這個檔必須很小
-		expect(statSync(join(SITE_FONTS_DIR, localeName.file)).size).toBeLessThan(5 * 1024);
+		const [site, shared] = parseFontFaceRanges(readSiteCss());
+		// 少一個字，英文頁就會為它下載整份中文字型，所以必須完全相符
+		expect(toText([...shared.codePoints])).toBe(toText(collectSiteCodePoints().shared));
+		expect(toText([...shared.codePoints])).toContain("→");
+		expect([...shared.codePoints].filter((code) => site.codePoints.has(code))).toEqual([]);
+		expect(statSync(join(SITE_FONTS_DIR, shared.file)).size).toBeLessThan(10 * 1024);
 	});
 
 	it("涵蓋中文版幾乎所有的字", () => {
 		const [site] = parseFontFaceRanges(readSiteCss());
-		const missing = collectSiteCodePoints().filter((code) => !site.codePoints.has(code));
+		const missing = collectSiteCodePoints().site.filter((code) => !site.codePoints.has(code));
 		expect(
 			missing.length,
 			`缺 ${toText(missing)}；在 nextjs-pickball/ 執行 node scripts/build-site-fonts.mjs 重新產生`,
