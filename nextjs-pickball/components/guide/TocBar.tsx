@@ -35,12 +35,18 @@ export function TocBar() {
 	useEffect(() => {
 		const list = listRef.current;
 		const link = activeLinkRef.current;
-		if (activeId === null || list === null || link === null) return;
+		if (list === null) return;
+		const behavior = prefersReducedMotion ? "instant" : "smooth";
+		if (link === null) {
+			// 回到首屏時沒有目前段落，目錄列也回到開頭
+			if (list.scrollLeft > 0) list.scrollTo({ left: 0, behavior });
+			return;
+		}
 		const listRect = list.getBoundingClientRect();
 		const linkRect = link.getBoundingClientRect();
 		const offset = linkRect.left + linkRect.width / 2 - (listRect.left + listRect.width / 2);
 		// 不用 scrollIntoView：它會連頁面一起捲動，打斷正在進行的閱讀
-		list.scrollTo({ left: list.scrollLeft + offset, behavior: prefersReducedMotion ? "instant" : "smooth" });
+		list.scrollTo({ left: list.scrollLeft + offset, behavior });
 	}, [activeId, prefersReducedMotion]);
 
 	return (

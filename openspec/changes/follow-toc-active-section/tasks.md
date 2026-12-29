@@ -10,7 +10,7 @@
 ## 2. 實作
 Depends on: §1
 
-- [ ] 2.1 RED（真紅燈）：更新 `components/guide/TocBar.test.tsx`（2 個新 it、1 個加斷言）與 `hooks/useScrollSpy.test.ts`（1 個新 it）。**預期 4 個斷言失敗**
+- [ ] 2.1 RED（真紅燈）：更新 `components/guide/TocBar.test.tsx`（3 個新 it、1 個加斷言）與 `hooks/useScrollSpy.test.ts`（1 個新 it）。**預期皆為斷言失敗**
 - [ ] 2.2 GREEN：修改 `components/guide/TocBar.tsx` 與 `hooks/useScrollSpy.ts`，加 E2E。驗收：新測試與 `components/guide`、`app` 全綠；`tsc` 0；ESLint 0
 - [ ] 2.3 REFACTOR：沒有壞味道就註記 skipped
 
