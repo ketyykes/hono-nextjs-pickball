@@ -7,6 +7,7 @@ import { SelectField } from "@/components/form/SelectField";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { AWARDS, type Award } from "@/data/awards";
+import { isCalendarDate } from "@/lib/signup-post/signup-post";
 
 /** 文字太長會讓獎狀印到第二張紙；上限以橫式與直式都印成一頁為準。 */
 const TEXT_MAX_LENGTH = 40;
@@ -58,10 +59,10 @@ export function AwardMaker() {
 	const isCustom = award === "custom";
 	const title = isCustom ? customTitle.trim() : t(`${award}Title`);
 	const eventName = event.trim();
-	const dateText =
-		date === ""
-			? ""
-			: new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${date}T00:00:00Z`));
+	// 日期欄可以打出五位數的年份，格式化時會丟出錯誤
+	const dateText = isCalendarDate(date)
+		? new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${date}T00:00:00Z`))
+		: "";
 
 	return (
 		<>
@@ -98,10 +99,15 @@ export function AwardMaker() {
 				className="mt-6 border-8 border-double border-foreground px-5 py-10 text-center"
 			>
 				<p className="text-sm font-bold tracking-widest text-muted-foreground">{t("certificate")}</p>
-				<h2 className="mt-3 text-4xl font-bold break-words">{title}</h2>
+				{title === "" ? (
+					<div data-testid="award-title-line" className="mx-auto mt-3 h-12 w-3/5 border-b-2 border-foreground" />
+				) : (
+					<h2 className="mt-3 text-4xl font-bold break-words">{title}</h2>
+				)}
 				<p className="mt-8 text-sm text-muted-foreground">{t("presentedTo")}</p>
 				<p
 					data-testid="award-recipient"
+					data-print="award-recipient"
 					className="mx-auto mt-2 min-h-12 max-w-md border-b-2 border-foreground pb-1 text-3xl font-bold break-words"
 				>
 					{recipient.trim()}

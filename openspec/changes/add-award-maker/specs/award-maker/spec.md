@@ -2,7 +2,7 @@
 
 ### Requirement: 獎狀的內容
 
-`/award` 與 `/en/award` SHALL 提供 12 種獎項與「自己寫」，並即時顯示獎狀：獎項名稱、得獎人、賀詞，以及有填時才出現的活動名稱與日期。得獎人留空時 SHALL 保留可手寫的底線。自己寫的獎項 SHALL 用輸入的名稱，不顯示賀詞。日期 SHALL 依語系的格式顯示。輸入的內容 SHALL NOT 儲存或送出，頁面 SHALL 寫明這一點。獎項與賀詞 SHALL NOT 取笑得獎人。英文頁 SHALL NOT 出現中文。
+`/award` 與 `/en/award` SHALL 提供 12 種獎項與「自己寫」，並即時顯示獎狀：獎項名稱、得獎人、賀詞，以及有填時才出現的活動名稱與日期。得獎人留空時 SHALL 保留可手寫的底線。自己寫的獎項 SHALL 用輸入的名稱，不顯示賀詞，名稱留空時同樣保留底線。不是真實日期時 SHALL NOT 顯示日期。日期 SHALL 依語系的格式顯示。輸入的內容 SHALL NOT 儲存或送出，頁面 SHALL 寫明這一點。獎項與賀詞 SHALL NOT 取笑得獎人。英文頁 SHALL NOT 出現中文。
 
 #### Scenario: 選擇獎項
 
@@ -16,10 +16,16 @@
 - **THEN** 不填時得獎人為空白底線、沒有活動區；填寫後依序顯示，得獎人去掉前後空白
 - **驗收**：`nextjs-pickball/components/award/AwardMaker.test.tsx`，it 名稱「填得獎人、活動與日期後顯示在獎狀上，留空時不佔位」
 
+#### Scenario: 不是真實日期
+
+- **WHEN** 日期欄的年份有五位數
+- **THEN** 不顯示日期，其他內容照常
+- **驗收**：`nextjs-pickball/components/award/AwardMaker.test.tsx`，it 名稱「日期不完整或年份多打一位時不顯示日期」
+
 #### Scenario: 自己寫獎項
 
-- **WHEN** 選「自己寫」並輸入名稱
-- **THEN** 獎狀用輸入的名稱，沒有賀詞；三個文字欄的上限皆為 40 字
+- **WHEN** 選「自己寫」，先留空再輸入名稱
+- **THEN** 留空時是底線、沒有標題元素；輸入後用輸入的名稱，沒有賀詞；三個文字欄的上限皆為 40 字
 - **驗收**：`nextjs-pickball/components/award/AwardMaker.test.tsx`，it 名稱「自己寫獎項時用輸入的名稱，沒有賀詞」
 
 #### Scenario: 英文版
@@ -42,7 +48,7 @@
 
 ### Requirement: 獎狀的列印
 
-列印時 SHALL 只印出獎狀，不印導覽列、標題、選項與按鈕。支援具名頁面的瀏覽器 SHALL 自動採用橫式，且 SHALL NOT 影響其他頁面的列印方向。三個文字欄都填滿時，中英文在 A4 與 Letter 的橫式與直式 MUST 都印成一頁。
+列印時 SHALL 只印出獎狀，不印導覽列、標題、選項與按鈕。支援具名頁面的瀏覽器 SHALL 自動採用橫式，且 SHALL NOT 影響其他頁面的列印方向。三個文字欄都填滿時，中英文在 A4 與 Letter 以 1 公分邊界印橫式與直式，MUST 都是一頁。
 
 #### Scenario: 列印的範圍
 
@@ -55,6 +61,12 @@
 - **WHEN** 由兩語系的賽程表頁進入，把三個文字欄填滿 40 個寬字元並填日期，以 A4 與 Letter 輸出橫式與直式
 - **THEN** 都是一頁，橫式的紙張寬大於高；列印時只看得到獎狀；320 寬的螢幕沒有水平捲動
 - **驗收**：`nextjs-pickball/tests/e2e/i18n/award.spec.ts`，test 名稱「由賽程表頁進入，內容最多時橫式與直式都印成一頁」（E2E 驗收，合併前 gate）
+
+#### Scenario: 其他頁面的方向
+
+- **WHEN** 輸出臨打告示頁
+- **THEN** 維持直式的一頁
+- **驗收**：`nextjs-pickball/tests/e2e/i18n/award.spec.ts`，test 名稱「其他頁面的列印方向不受影響」（E2E 驗收，合併前 gate）
 
 ### Requirement: 獎狀產生器頁的入口
 

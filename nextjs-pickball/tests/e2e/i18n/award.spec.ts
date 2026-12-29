@@ -16,10 +16,9 @@ const MIN_TARGET_HEIGHT = 44;
 // 第一次請求這一頁時，開發伺服器要先編譯，換頁會比預設的 5 秒久
 const NAVIGATION_TIMEOUT = 15_000;
 
-/** preferCSSPageSize 為 true 時採用樣式指定的橫式，否則為直式。 */
-async function pdfPages(page: Page, format: (typeof PAPER_FORMATS)[number], preferCSSPageSize: boolean) {
+async function pdfPages(page: Page, format: (typeof PAPER_FORMATS)[number]) {
 	const margin = { top: "1cm", right: "1cm", bottom: "1cm", left: "1cm" };
-	const pdf = (await page.pdf({ format, margin, preferCSSPageSize })).toString("latin1");
+	const pdf = (await page.pdf({ format, margin })).toString("latin1");
 	const [, width, height] = /\/MediaBox\s*\[\s*0\s+0\s+([\d.]+)\s+([\d.]+)/.exec(pdf) ?? [];
 	// 每一頁各有一個 /Type /Page 物件；/Type /Pages 是頁面樹，不算
 	return { count: pdf.match(/\/Type\s*\/Page\b/g)?.length ?? 0, isLandscape: Number(width) > Number(height) };
@@ -46,8 +45,12 @@ test("由賽程表頁進入，內容最多時橫式與直式都印成一頁", as
 		expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), path).toBe(true);
 		await page.evaluate(() => document.fonts.ready);
 		for (const format of PAPER_FORMATS) {
-			expect(await pdfPages(page, format, true), `${path} ${format} 橫式`).toEqual({ count: 1, isLandscape: true });
-			expect(await pdfPages(page, format, false), `${path} ${format} 直式`).toEqual({ count: 1, isLandscape: false });
+			expect(await pdfPages(page, format), `${path} ${format} 橫式`).toEqual({ count: 1, isLandscape: true });
+		}
+		// 不支援具名頁面的瀏覽器會用直式，以樣式取消橫式來模擬
+		await page.addStyleTag({ content: "@page award { size: auto; }" });
+		for (const format of PAPER_FORMATS) {
+			expect(await pdfPages(page, format), `${path} ${format} 直式`).toEqual({ count: 1, isLandscape: false });
 		}
 
 		await page.emulateMedia({ media: "print" });
@@ -58,4 +61,10 @@ test("由賽程表頁進入，內容最多時橫式與直式都印成一頁", as
 		// 還原成 null 而不是 screen：指定 screen 後，page.pdf() 會改用螢幕樣式輸出
 		await page.emulateMedia({ media: null });
 	}
+});
+
+test("其他頁面的列印方向不受影響", async ({ page }) => {
+	await page.goto("/court-sign");
+	await expect(page.getByRole("heading", { level: 1, name: zh.courtSign.heading, exact: true })).toBeVisible();
+	expect(await pdfPages(page, "A4")).toEqual({ count: 1, isLandscape: false });
 });
