@@ -787,11 +787,11 @@
   },
   "faq": {
     "metaTitle": "Pickleball FAQ: Game Length, Players, and Getting Started | Pickleball Guide",
-    "metaDescription": "What is pickleball, and why the name? How long is a game? What should you bring? Short answers to 14 questions beginners ask most.",
+    "metaDescription": "What is pickleball, and why the name? How long is a game? What should you bring? Short answers to the questions beginners ask most.",
     "heading": "Pickleball FAQ",
-    "intro": "New to pickleball, or thinking about it? Start with these 14 short answers. The rules follow the 2027 USA Pickleball rulebook.",
+    "intro": "New to pickleball, or thinking about it? Start with these short answers. The rules follow the 2027 USA Pickleball rulebook.",
     "jumpLabel": "Question topics",
-    "entryLink": "New to pickleball? Start with 14 common questions",
+    "entryLink": "New to pickleball? Start with the common questions",
     "aboutTitle": "The basics",
     "startTitle": "Getting started",
     "rulesTitle": "Rules",
@@ -835,6 +835,10 @@
       "question": "How do I pick my first paddle?",
       "answer": "Go for a midweight paddle with a wide face. It's easier to control. To save money, look at starter sets, which usually come with two paddles and a few balls.",
       "more": "How to choose a starter set"
+    },
+    "balls": {
+      "question": "What's the difference between indoor and outdoor balls?",
+      "answer": "Outdoor balls have more, smaller holes and are harder, so wind affects them less. Indoor balls have fewer, larger holes and are softer. Ask which kind your court uses and buy the same."
     },
     "age": {
       "question": "Is it good for kids and older adults?",
@@ -1385,7 +1389,7 @@
     },
     "faq": {
       "name": "Beginner FAQ",
-      "text": "Game length, players, what to bring: 14 short answers."
+      "text": "Game length, players, and what to bring, in short answers."
     },
     "courtSign": {
       "name": "Open play sign",
@@ -1471,6 +1475,11 @@
       "question": "A ball rolls in from the next court?",
       "answer": "If it interferes with play and you call it while the ball is live, replay the rally.",
       "reason": "Any player can call it. If you wait until the rally is over, the result stands."
+    },
+    "crackedBall": {
+      "question": "Notice mid-rally that the ball is cracked?",
+      "answer": "Finish the rally. Replay it only if everyone agrees the crack affected it.",
+      "reason": "If anyone disagrees, the result stands. A ball that's just soft or worn doesn't get a replay. You can swap the ball if everyone agrees."
     },
     "noScoreCall": {
       "question": "Is it a fault to serve without calling the score?",

@@ -21,6 +21,7 @@ export const FAQ_GROUPS = [
 			{ id: "gear", question: "gear.question", answer: "gear.answer", more: null },
 			{ id: "shoes", question: "shoes.question", answer: "shoes.answer", more: null },
 			{ id: "paddle", question: "paddle.question", answer: "paddle.answer", more: { href: "/#starter", label: "paddle.more" } },
+			{ id: "balls", question: "balls.question", answer: "balls.answer", more: null },
 			{ id: "age", question: "age.question", answer: "age.answer", more: { href: "/warmup", label: "age.more" } },
 		],
 	},
