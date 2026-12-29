@@ -23,6 +23,7 @@ const GROUPS = [
 			["/rotation", "rotation"],
 			["/scoreboard", "scoreboard"],
 			["/court-setup", "courtSetup"],
+			["/court-sign", "courtSign"],
 			["/bingo", "bingo"],
 		],
 	],
