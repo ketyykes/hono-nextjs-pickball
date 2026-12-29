@@ -39,6 +39,13 @@ const SCORING_MODE_GROUP_NAME = zhTW.matchStage.controls.scoringMode;
 const RALLY_OPTION_NAME = zhTW.matchStage.controls.scoringRally;
 const SCORING_MODE_LOCKED_TEXT = zhTW.matchStage.controls.scoringModeLocked;
 
+/** 「第一隊比分」等欄位名稱，由 ICU 樣板取出該隊的用語。 */
+function teamScoreLabel(team: "teamA" | "teamB"): string {
+	const template = zhTW.matchStage.scoreEntry.teamScore;
+	const words = /teamA \{([^}]*)\} other \{([^}]*)\}/.exec(template) ?? [];
+	return template.replace(/\{team, select,.*?\}\}/, words[team === "teamA" ? 1 : 2] ?? "");
+}
+
 function withTargetScore(template: string, targetScore: number): string {
 	return template.replace("{targetScore}", String(targetScore));
 }
@@ -673,6 +680,56 @@ test.describe("/matchmaker 對戰頁的計分板接線", () => {
 		expect(Object.prototype.hasOwnProperty.call(parsedSlots, matchId)).toBe(false);
 		expect(Object.prototype.hasOwnProperty.call(parsedSlots, otherMatchId)).toBe(true);
 		expect(parsedSlots[otherMatchId].scores).toEqual(otherScores);
+	});
+
+	test("刪除場上球員後該場說明原因，其他場地的比分照常回填", async ({ page }) => {
+		// 換頁多，第一次請求的頁面還要編譯
+		test.setTimeout(90_000);
+		const stage = zhTW.matchStage;
+		await seedRoster(page, 4);
+		await generateRound(page, 2);
+		const matchIds = [await courtMatchId(page, 0), await courtMatchId(page, 1)];
+		const [brokenCourt, otherCourt] = matchIds.map((matchId) => page.getByTestId(`court-${matchId}`));
+		const { index, total } = await page.evaluate(
+			({ rosterKey, roundKey, matchId }) => {
+				const { players } = JSON.parse(window.localStorage.getItem(rosterKey)!);
+				const { round } = JSON.parse(window.localStorage.getItem(roundKey)!);
+				const match = round.matches.find((item: { id: string }) => item.id === matchId);
+				const deletedId = match.teams[0].playerIds[0];
+				return { index: players.findIndex((player: { id: string }) => player.id === deletedId), total: players.length };
+			},
+			{ rosterKey: ROSTER_STORAGE_KEY, roundKey: ROUND_STORAGE_KEY, matchId: matchIds[0] },
+		);
+
+		// 只用站內連結換頁：整頁載入會讓 seedRoster 把被刪除的人種回來
+		const sectionNav = page.getByRole("navigation", { name: zhTW.matchmakerNav.ariaLabel });
+		await sectionNav.getByRole("link", { name: zhTW.matchmakerNav.tabs.players, exact: true }).click();
+		const deleteButtons = page.getByRole("button", { name: zhTW.players.card.delete, exact: true });
+		await expect(deleteButtons).toHaveCount(total);
+		await deleteButtons.nth(index).click();
+		const alert = page.getByRole("alertdialog", { name: zhTW.players.list.deleteTitle });
+		await expect(alert.getByText(zhTW.players.list.deleteMatchHint, { exact: true })).toBeVisible();
+		await alert.getByRole("button", { name: zhTW.players.list.confirmDelete, exact: true }).click();
+		await expect(deleteButtons).toHaveCount(total - 1);
+
+		// 缺人的場次先打完，排在待回填的前面；修正前它會擋住另一個場地
+		await sectionNav.getByRole("link", { name: zhTW.matchmakerNav.tabs.play, exact: true }).click();
+		for (const [order, court] of [brokenCourt, otherCourt].entries()) {
+			await court.getByRole("link", { name: stage.court.openScoreboard }).click();
+			await expect(page).toHaveURL(new RegExp(`/scoreboard\\?match=${matchIds[order]}$`));
+			await clickWin(page, "us", 11);
+			await page.getByRole("dialog").getByRole("link", { name: zhTW.scoreboard.gameOver.backToMatchmaker }).click();
+			await expect(page).toHaveURL(/\/matchmaker$/);
+		}
+		await expect(otherCourt.getByTestId(`court-${matchIds[1]}-score`)).toHaveText("11:0");
+
+		// 缺人的場次維持未完成，手動送出時說明原因
+		await brokenCourt.getByLabel(teamScoreLabel("teamA")).fill("11");
+		await brokenCourt.getByLabel(teamScoreLabel("teamB")).fill("7");
+		await brokenCourt.getByRole("button", { name: stage.scoreEntry.submit }).click();
+		await expect(page.getByText(zhTW.errors.score.scoringFailed, { exact: true })).toBeVisible();
+		await expect(brokenCourt.getByRole("button", { name: stage.scoreEntry.submit })).toBeEnabled();
+		await expect(brokenCourt.getByTestId(`court-${matchIds[0]}-score`)).toHaveCount(0);
 	});
 
 	test("綁定場次比賽結束時對話框以返回對戰取代再來一局且返回後比分已回填", async ({ page }) => {
