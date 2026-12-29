@@ -23,6 +23,7 @@ export default async function RotationPage({ params }: RotationPageProps) {
 	const { locale } = await params;
 	setRequestLocale(locale);
 	const t = await getTranslations({ locale, namespace: "rotation" });
+	const tKingCourt = await getTranslations({ locale, namespace: "kingCourt" });
 
 	return (
 		<main data-print="rotation" className="min-h-screen bg-background pt-14">
@@ -119,6 +120,8 @@ export default async function RotationPage({ params }: RotationPageProps) {
 					<NextStepButton href="/matchmaker" label={t("nextStepLink")} />
 					<p className="mt-6">{t("tournamentPrompt")}</p>
 					<NextStepButton href="/tournament" label={t("tournamentLink")} />
+					<p className="mt-6">{tKingCourt("entryPrompt")}</p>
+					<NextStepButton href="/king-of-the-court" label={tKingCourt("entryLink")} />
 				</div>
 			</div>
 		</main>

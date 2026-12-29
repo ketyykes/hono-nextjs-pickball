@@ -21,6 +21,7 @@ const GROUPS = [
 			["/signup-post", "signupPost"],
 			["/matchmaker", "matchmaker"],
 			["/rotation", "rotation"],
+			["/king-of-the-court", "kingCourt"],
 			["/scoreboard", "scoreboard"],
 			["/court-setup", "courtSetup"],
 			["/court-sign", "courtSign"],

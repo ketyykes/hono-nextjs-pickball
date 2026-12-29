@@ -21,6 +21,7 @@ import { generateMetadata as generatePlayerTypeQuizMetadata } from "./quiz/type/
 import { generateMetadata as generatePlayerTypeMetadata, generateStaticParams as playerTypeParams } from "./quiz/type/[slug]/page";
 import { generateMetadata as generateCheatsheetMetadata } from "./cheatsheet/page";
 import { generateMetadata as generateRotationMetadata } from "./rotation/page";
+import { generateMetadata as generateKingOfTheCourtMetadata } from "./king-of-the-court/page";
 import { generateMetadata as generateDrillsMetadata } from "./drills/page";
 import { generateMetadata as generateWarmupMetadata } from "./warmup/page";
 import { generateMetadata as generateBingoMetadata } from "./bingo/page";
@@ -204,6 +205,11 @@ const PUBLIC_CASES: Record<PublicPath, PublicCase> = {
 		generate: generateRotationMetadata,
 		zh: "https://nextjs-pickball.wedsatcoming.workers.dev/rotation",
 		en: "https://nextjs-pickball.wedsatcoming.workers.dev/en/rotation",
+	},
+	"/king-of-the-court": {
+		generate: generateKingOfTheCourtMetadata,
+		zh: "https://nextjs-pickball.wedsatcoming.workers.dev/king-of-the-court",
+		en: "https://nextjs-pickball.wedsatcoming.workers.dev/en/king-of-the-court",
 	},
 	"/tournament/draw": {
 		generate: generateTournamentDrawMetadata,

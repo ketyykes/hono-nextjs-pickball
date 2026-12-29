@@ -19,6 +19,11 @@
     "title": "雙打輪轉表",
     "subtitle": "5 到 16 人照表輪流換搭檔，不用輸入名字，可以印出來。"
   },
+  "/share/king-of-the-court-zh-TW.jpg": {
+    "brand": "匹克球指南",
+    "title": "升降場玩法",
+    "subtitle": "King of the Court：贏的往上、輸的往下，打幾輪就遇到程度差不多的人。"
+  },
   "/share/scoreboard-zh-TW.jpg": {
     "brand": "匹克球指南",
     "title": "計分板",
@@ -189,6 +194,11 @@
     "brand": "Pickleball Guide",
     "title": "Doubles round-robin tables",
     "subtitle": "Rotate partners with 5 to 16 players. No names to enter, and the tables are printable."
+  },
+  "/share/king-of-the-court-en.jpg": {
+    "brand": "Pickleball Guide",
+    "title": "King of the Court",
+    "subtitle": "Winners move up, losers move down, and everyone finds their level."
   },
   "/share/scoreboard-en.jpg": {
     "brand": "Pickleball Guide",

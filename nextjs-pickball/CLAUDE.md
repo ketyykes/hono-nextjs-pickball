@@ -165,6 +165,7 @@ matchmaker 的儲存依登入態分流（引擎的分配、評分等純邏輯仍
 - **工具總覽頁**（`/tools`）：伺服器渲染，分類與順序在 `data/tools.ts`，文字在 `tools` namespace（每項一句，另外寫、不沿用各頁的 `intro`）。**新增公開頁時要加進 `data/tools.ts`**，`app/[locale]/tools/page.test.tsx` 會比對 `PUBLIC_PATHS`；改了某頁的功能或數字時，這裡的說明一併檢查
 - **術語表頁**（`/glossary`）：伺服器渲染，分類與錨點在 `data/glossary.ts`（錨點不可改名），文字在 `glossary` namespace，中文頁的英文名稱直接讀英文翻譯檔。搜尋只比對名稱。規則類的解釋對照 2027 年版規則書，換版時一併核對並改 `intro` 的年份；說法不得與首頁指南、速查表、爭議頁矛盾
 - **隊伍抽籤頁**（`/tournament/draw`）：純前端，邏輯在 `lib/tournament/draw.ts`（賽程仍由 `schedule.ts` 產生），隊名與最近一次結果存在 localStorage `tournament-draw:v1`。畫面與分享文字共用同一份內容並寫出第幾次抽籤；不可宣稱防作弊。改隊名不會清掉已抽出的結果
+- **升降場玩法頁**（`/king-of-the-court`）：伺服器渲染，文字在 `kingCourt` namespace。這種打法沒有官方規則，內容是常見的做法；改換場地的方向時，確認每面場換完仍是 4 個人
 - **比賽賽程表**（`/tournament`）：伺服器渲染，文案在 `tournament` namespace（列印相關短句共用 `rotation`）；循環賽與單淘汰由 `lib/tournament/schedule.ts` 算出，號碼代表隊伍、搭檔固定，與輪轉表是不同用途。頁首的時間估算在 `lib/tournament/duration.ts`，以同一輪打完才換下一輪計算；隊數的範圍 `TEAM_COUNTS` 與賽程表共用，每場時間的說法要與 `faq` 一致。列印沿用 `data-print="rotation*"` 標記，**改 `globals.css` 那一段時兩頁的列印 E2E 都要跑**
 - **開團文產生器**（`/signup-post`）：表單以 `ssr: false` 載入，內容只存在 `localStorage`（`signup-post:draft:v1`）。產生的文字必須能原樣貼回 `parseRollCall`，**改文字格式或文案時不得出現以數字開頭的說明行**（`components/signup-post/SignupPostForm.test.tsx` 以兩個語系的實際文案驗證）；翻譯檔不得出現金額，範例也一樣
 
