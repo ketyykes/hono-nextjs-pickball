@@ -1,9 +1,11 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { tocItems, type TocItem } from "@/data/guide/tocItems";
 import { tocItemsEn } from "@/data/guide/tocItems.en";
 import type { Locale } from "@/i18n/routing";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useScrolledPast } from "@/hooks/useScrolledPast";
 import { useScrollSpy } from "@/hooks/useScrollSpy";
 import { getNavHeightPx } from "@/lib/navHeight";
@@ -25,6 +27,27 @@ export function TocBar() {
 	// 與 SiteNavbar 共用 --site-nav-h，避免高度數值散落各處。
 	const pastHero = useScrolledPast(() => window.innerHeight - getNavHeightPx());
 	const activeId = useScrollSpy(tocIds);
+	const prefersReducedMotion = useReducedMotion();
+	const listRef = useRef<HTMLDivElement>(null);
+	const activeLinkRef = useRef<HTMLAnchorElement>(null);
+
+	// 窄螢幕放不下全部段落，讀到後面時把目前的連結帶回畫面中間
+	useEffect(() => {
+		const list = listRef.current;
+		const link = activeLinkRef.current;
+		if (list === null) return;
+		const behavior = prefersReducedMotion ? "instant" : "smooth";
+		if (link === null) {
+			// 回到首屏時沒有目前段落，目錄列也回到開頭
+			if (list.scrollLeft > 0) list.scrollTo({ left: 0, behavior });
+			return;
+		}
+		const listRect = list.getBoundingClientRect();
+		const linkRect = link.getBoundingClientRect();
+		const offset = linkRect.left + linkRect.width / 2 - (listRect.left + listRect.width / 2);
+		// 不用 scrollIntoView：它會連頁面一起捲動，打斷正在進行的閱讀
+		list.scrollTo({ left: list.scrollLeft + offset, behavior });
+	}, [activeId, prefersReducedMotion]);
 
 	return (
 		<nav
@@ -36,7 +59,10 @@ export function TocBar() {
 					: "bg-slate-900/30 backdrop-blur-sm focus-on-dark",
 			)}
 		>
-			<div className="mx-auto flex max-w-[1200px] items-center gap-2 overflow-x-auto px-8 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+			<div
+				ref={listRef}
+				className="mx-auto flex max-w-[1200px] items-center gap-2 overflow-x-auto px-8 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+			>
 				<span
 					className={cn(
 						"mr-2 border-r-2 py-4 pr-3 font-outfit text-[0.7rem] font-extrabold tracking-[2px] whitespace-nowrap transition-colors duration-300",
@@ -52,6 +78,8 @@ export function TocBar() {
 					return (
 						<a
 							key={item.id}
+							ref={isActive ? activeLinkRef : undefined}
+							aria-current={isActive ? "location" : undefined}
 							href={`#${item.id}`}
 							className={cn(
 								// 焦點框畫在連結內側，外側會被橫向捲動容器裁掉

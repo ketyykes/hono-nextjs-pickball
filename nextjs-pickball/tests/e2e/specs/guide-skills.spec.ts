@@ -155,4 +155,43 @@ test.describe("首頁 Part 03 技術與實力進階", () => {
 		await expect(links.nth(11)).toHaveAttribute("href", "#habits");
 		await expect(links.nth(12)).toHaveAttribute("href", "#levels");
 	});
+
+	for (const width of [375, 1280]) {
+		test(`${width} 寬時讀到每一段，目錄列都標出該段並把連結帶到畫面內`, async ({ page }) => {
+			await page.setViewportSize({ width, height: 760 });
+			await page.goto("/");
+			const toc = page.getByRole("navigation").filter({ hasText: "目錄" });
+			const current = toc.locator('[aria-current="location"]');
+			const ids = await toc
+				.getByRole("link")
+				.evaluateAll((links) => links.map((link) => link.getAttribute("href")!.slice(1)));
+			expect(ids).toHaveLength(13);
+
+			// 往下讀完再往回讀；每段都比視窗高，只露出一部分也要認得出來
+			for (const id of [...ids, ...ids.toReversed()]) {
+				// 直接改變捲動位置，模擬讀者滑到這一段；不點目錄，避免瀏覽器自己把連結捲進來
+				const scrollY = await page.evaluate((sectionId) => {
+					const { top, height } = document.getElementById(sectionId)!.getBoundingClientRect();
+					window.scrollTo({ top: window.scrollY + top + height / 2 - window.innerHeight * 0.4, behavior: "instant" });
+					return window.scrollY;
+				}, id);
+				await expect(current).toHaveAttribute("href", `#${id}`);
+				await expect
+					.poll(async () => {
+						const box = (await current.boundingBox())!;
+						return box.x >= 0 && box.x + box.width <= width;
+					}, id)
+					.toBe(true);
+				// 只捲目錄列，不能動到頁面
+				expect(await page.evaluate(() => window.scrollY), id).toBe(scrollY);
+			}
+
+			// 直接跳到頁尾時標示最後一段；回到首屏時不標示，目錄列也回到開頭
+			await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
+			await expect(current).toHaveAttribute("href", `#${ids.at(-1)}`);
+			await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+			await expect(current).toHaveCount(0);
+			await expect.poll(() => toc.locator("> div").evaluate((list) => list.scrollLeft)).toBe(0);
+		});
+	}
 });
