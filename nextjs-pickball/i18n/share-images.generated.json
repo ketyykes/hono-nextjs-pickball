@@ -82,7 +82,7 @@
   "/share/faq-zh-TW.jpg": {
     "brand": "匹克球指南",
     "title": "新手常見問題",
-    "subtitle": "一局多久、要幾個人、第一次要帶什麼，14 題短答。"
+    "subtitle": "一局多久、要幾個人、第一次要帶什麼，每題幾句話講完。"
   },
   "/share/open-play-zh-TW.jpg": {
     "brand": "匹克球指南",
@@ -253,7 +253,7 @@
   "/share/faq-en.jpg": {
     "brand": "Pickleball Guide",
     "title": "Beginner FAQ",
-    "subtitle": "Game length, players, what to bring: 14 short answers."
+    "subtitle": "Game length, players, and what to bring, in short answers."
   },
   "/share/open-play-en.jpg": {
     "brand": "Pickleball Guide",
