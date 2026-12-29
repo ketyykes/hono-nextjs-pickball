@@ -11,7 +11,7 @@ const ROTATIONS = ["fourOff", "winnersStay", "kingCourt"] as const;
 const MAX_GAMES = [2, 3] as const;
 const POINTS = [11, 15, 21] as const;
 /** 升降場各場要同時結束，以時間代替分數 */
-const ROUND_MINUTES = [10, 12, 15] as const;
+const ROUND_MINUTES = [10, 12] as const;
 /** 補充太長會讓告示印到第二張紙；上限以英文版在 Letter 印成一頁為準。 */
 const NOTE_MAX_LENGTH = 60;
 
