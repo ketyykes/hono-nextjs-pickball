@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, it, expect, vi } from "vitest";
+import { afterEach, beforeEach, describe, it, expect } from "vitest";
 import { renderHook, act } from "@testing-library/react";
 import { setupIntersectionObserverMock } from "@/tests/helpers/intersectionObserver";
 import { useScrollSpy } from "./useScrollSpy";
@@ -32,15 +32,29 @@ describe("useScrollSpy", () => {
 		document.body.replaceChildren();
 	});
 
-	it("以視窗內的一條線判定，不要求段落露出一定比例", () => {
-		const observe = vi.spyOn(globalThis, "IntersectionObserver");
-		const section = document.createElement("section");
-		section.id = "court";
-		document.body.append(section);
+	it("回傳開頭已越過判定線的最後一段，都還沒越過時為 null", () => {
+		const sections = ["court", "serve", "scoring"].map((id) => {
+			const section = document.createElement("section");
+			section.id = id;
+			return section;
+		});
+		document.body.append(...sections);
+		const [court, serve, scoring] = sections;
+		const { result } = renderHook(() => useScrollSpy(["court", "serve", "scoring"]));
+		const trigger = (section: Element, passed: boolean) => act(() => mock.triggerIntersect(section, passed));
 
-		renderHook(() => useScrollSpy(["court"]));
-		// 上下邊界合計 100%，判定區是一條線；比例為 0，比視窗高很多的段落碰到線就算
-		expect(observe.mock.calls[0][1]).toEqual({ rootMargin: "-40% 0px -60% 0px", threshold: 0 });
+		trigger(court, true);
+		// 跳到後面時，瀏覽器回報的順序不固定，以段落順序為準
+		trigger(scoring, true);
+		trigger(serve, true);
+		expect(result.current).toBe("scoring");
+		// 往回讀
+		trigger(scoring, false);
+		expect(result.current).toBe("serve");
+		// 回到首屏
+		trigger(serve, false);
+		trigger(court, false);
+		expect(result.current).toBeNull();
 
 		document.body.replaceChildren();
 	});
