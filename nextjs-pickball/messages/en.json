@@ -1373,7 +1373,7 @@
     "entryLink": "Not seeding teams? Draw random numbers"
   },
   "teamNames": {
-    "metaTitle": "Pickleball Team Name Ideas: Punny, Bold, and Cute | Pickleball Guide",
+    "metaTitle": "Pickleball Team Name Ideas: Funny, Bold, and Cute | Pickleball Guide",
     "metaDescription": "Need a team name for a tournament or club night? Draw one at random or pick from 48 pickleball names. Copy the one you like, with no sign-in.",
     "heading": "Pickleball Team Names",
     "intro": "Stuck for a name? Draw one, or browse the list below.",
@@ -1387,23 +1387,23 @@
     "jumpLabel": "Name styles",
     "drawLink": "Got your names? Draw the matchups",
     "entryLink": "No team name yet? Get ideas",
-    "funTitle": "Punny",
+    "funTitle": "Funny",
     "boldTitle": "Bold",
     "cuteTitle": "Cute",
     "pairTitle": "For two",
     "fun": {
-      "n1": "Dink Different",
+      "n1": "I Dink, Therefore I Am",
       "n2": "Dill With It",
-      "n3": "Kitchen Nightmares",
+      "n3": "Kitchen Closed",
       "n4": "Too Hot for the Kitchen",
       "n5": "Mine, Yours, Oops",
       "n6": "Net Gains",
-      "n7": "Dinking Problem",
+      "n7": "Dink Twice",
       "n8": "Out by an Inch",
       "n9": "Zero Zero Who",
       "n10": "One More Game",
       "n11": "Third Shot Flop",
-      "n12": "Lob and Order"
+      "n12": "Lob at First Sight"
     },
     "bold": {
       "n1": "Kitchen Kings",
@@ -1422,7 +1422,7 @@
     "cute": {
       "n1": "The Little Gherkins",
       "n2": "Sour Pickle Club",
-      "n3": "The Holey Rollers",
+      "n3": "Full of Holes",
       "n4": "Soft Dinks Only",
       "n5": "The Bouncy Bunch",
       "n6": "Tiny Taps",
@@ -1430,22 +1430,22 @@
       "n8": "Dilly Dalliers",
       "n9": "Early Bird Paddles",
       "n10": "Slow and Steady",
-      "n11": "Smiles and Strays",
+      "n11": "Smile and Chase",
       "n12": "Snack Break"
     },
     "pair": {
       "n1": "Left and Right",
-      "n2": "You Serve, I Return",
+      "n2": "You Save, I Score",
       "n3": "Two Peas in a Paddle",
       "n4": "Double Dills",
       "n5": "You Take Middle",
       "n6": "In Sync",
       "n7": "Just Two Paddles",
-      "n8": "Old Partners",
+      "n8": "The Usual Pair",
       "n9": "Two Cooks",
       "n10": "Pair of Pickles",
       "n11": "You Lob, I Smash",
-      "n12": "You're All I Need"
+      "n12": "Plus One"
     }
   },
   "tournament": {
