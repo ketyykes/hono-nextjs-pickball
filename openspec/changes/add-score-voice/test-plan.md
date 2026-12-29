@@ -15,3 +15,4 @@
 ## 既有測試涵蓋（regression guard）
 
 - `tests/e2e/specs/scoreboard.spec.ts`、`scoreboard-binding.spec.ts` 的零捲動與面板餘量
+- `hooks/hooksInventory.test.ts`：新 hook 要列入規格的歸屬清單

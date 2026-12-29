@@ -113,7 +113,7 @@ matchmaker 的儲存依登入態分流（引擎的分配、評分等純邏輯仍
 - `hooks/` — 依 capability 分組。跨 capability 歸屬清單的**單一來源**是 `openspec/specs/pickleball-guide-page/spec.md` 的「互動行為由三支 hooks 提供且各有 smoke test」Requirement——**任何** capability 新增 hook 時，其 change 須一併更新該清單（歷史上曾漏更新導致規格失真）：
   - pickleball-guide-page：`useScrollShadow`、`useScrollSpy`、`useScrolledPast`
   - quiz：`useQuiz`；player-roster：`useRosterStore`；round-lifecycle：`useRoundStore`、`useRoundTimer`
-  - scoreboard：`useScoreboardStore`、`useFullscreen`、`useOrientation`、`useFocusMode`
+  - scoreboard：`useScoreboardStore`、`useFullscreen`、`useOrientation`、`useFocusMode`、`useScoreVoice`
   - tour-experience：`useEnterAnimationProgress`、`useReducedMotion`
     - `/tour` 的版面有兩組特例，都定義在 `globals.css`：`compact:`（寬度小於 375px，或直放但可視高度不超過 660px）與 `short:`（手機橫放）。窄螢幕的標題另以左右內距避開左側進度條。調整 stage 內容時兩組都要能放下，由 `tests/e2e/helpers/tour-narrow-layout.ts` 驗收；場景動畫的座標與時間軸寫在 `*Scene.ts` 純函式並附單元測試
   - scoreboard-recording：`useRecordingSession`（訂閱錄影 store、錄影中依比分變化記錄字幕、切到背景停止、螢幕常亮、卸載時以微任務確認真的卸載才停止，避開 Strict Mode 雙掛載）、`useLeaveConfirm`（document 捕獲階段攔截站內連結，判定交給 `lib/scoreboard/recording/navigation-guard.ts`）、`useDraggablePosition`（Pointer Events 拖曳，邊界交給 `drag-bounds.ts`）
