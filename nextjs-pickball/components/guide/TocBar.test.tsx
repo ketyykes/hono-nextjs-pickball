@@ -63,6 +63,12 @@ describe("TocBar", () => {
 		expect(className).toContain("backdrop-blur-md");
 	});
 
+	it("目錄列有自己的名稱，讀屏分得出它與網站導覽列", async () => {
+		await setScrolledPast(false);
+		render(<TocBar />);
+		expect(screen.getByRole("navigation", { name: "目錄" }).tagName).toBe("NAV");
+	});
+
 	it("TOC link 在對應 section 進入視窗時高亮", async () => {
 		await setScrolledPast(false);
 		await setActiveSection("kitchen");
