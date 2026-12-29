@@ -26,7 +26,7 @@
 ### Modified Capabilities
 
 - `player-roster`：ADDED「刪除前建議改為暫停」
-- `round-lifecycle`：ADDED「球員已刪除而無法送出比分時的訊息」；MODIFIED「計分板結果的自動回填共用送出 pipeline」（增加一個條件）
+- `round-lifecycle`：ADDED「球員已刪除而無法送出比分時的訊息」、「缺人的場次不列入自動回填」
 
 ## Impact
 
