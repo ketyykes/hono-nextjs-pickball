@@ -27,6 +27,11 @@ describe("握把與重量換算元件", () => {
 		expect(result()).toBe(`選 4.25 吋（10.8 公分）${text.gripBetween}`);
 		type(text.handLength, "9");
 		expect(result()).toBe(`選 4 吋（10.2 公分）${text.gripSmallest}`);
+		// 打到一半的「1」還不知道對不對，離開欄位才提醒；太大則一定是錯的
+		type(text.handLength, "1");
+		expect(result()).toBe("");
+		fireEvent.blur(field(text.handLength));
+		expect(result()).toBe("手掌長度多半在 7 到 15 公分之間，再量一次看看。");
 		type(text.handLength, "110");
 		expect(result()).toBe("手掌長度多半在 7 到 15 公分之間，再量一次看看。");
 		type(text.handLength, "");
@@ -43,7 +48,9 @@ describe("握把與重量換算元件", () => {
 		// 正在輸入的那一格保留原樣，不被換算結果蓋掉
 		expect(field(text.grams).value).toBe("250");
 		expect(result()).toBe(text.heavy);
-		type(text.grams, "20");
+		type(text.grams, "2");
+		expect(result()).toBe("");
+		fireEvent.blur(field(text.grams));
 		expect(result()).toBe("球拍多半在 140 到 400 公克之間，再確認一下數字。");
 		type(text.grams, "");
 		expect(field(text.ounces).value).toBe("");
