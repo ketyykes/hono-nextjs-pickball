@@ -23,7 +23,7 @@ USA Pickleball 2027 年版規則書自 [2027 年 1 月 1 日生效](https://usap
 
 ### Modified Capabilities
 
-- `i18n`：MODIFIED「英文版各路由不含中日韓字元」（路由清單）
+- `i18n`：MODIFIED「英文版各路由不含中日韓字元」（路由清單改為涵蓋每個公開頁，不再逐頁列名）
 
 ## Impact
 
