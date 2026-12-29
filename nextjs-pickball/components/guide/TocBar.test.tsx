@@ -75,7 +75,7 @@ describe("TocBar", () => {
 		expect(inactiveLink.className).toContain("border-transparent");
 		// 高亮只有顏色，讀屏要靠 aria-current 才知道目前在哪一段
 		expect(activeLink.getAttribute("aria-current")).toBe("location");
-		expect(inactiveLink.hasAttribute("aria-current")).toBe(false);
+		expect(document.querySelectorAll("[aria-current]")).toHaveLength(1);
 	});
 
 	describe("跟著目前的段落捲動", () => {

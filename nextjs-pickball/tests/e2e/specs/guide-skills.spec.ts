@@ -191,7 +191,7 @@ test.describe("首頁 Part 03 技術與實力進階", () => {
 			await expect(current).toHaveAttribute("href", `#${ids.at(-1)}`);
 			await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
 			await expect(current).toHaveCount(0);
-			await expect.poll(async () => (await toc.getByRole("link").first().boundingBox())!.x).toBeGreaterThanOrEqual(0);
+			await expect.poll(() => toc.locator("> div").evaluate((list) => list.scrollLeft)).toBe(0);
 		});
 	}
 });
