@@ -1,6 +1,6 @@
 // components/matchmaker/PlayerList.en.test.tsx
 import { describe, it, expect, vi } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createTranslator } from "next-intl";
 import type { Player } from "@pickball/core/matchmaker/types";
@@ -54,5 +54,40 @@ describe("PlayerList 英文語系", () => {
 		// 確定刪除仍把該位參賽者的 id 交給 onRemove
 		await user.click(within(dialog).getByRole("button", { name: en.players.list.confirmDelete }));
 		expect(onRemove).toHaveBeenCalledWith("p1");
+	});
+
+	it("刪除確認提醒未打完的場次，並可改為暫停而不刪除", async () => {
+		setTestLocale("en");
+		const user = userEvent.setup();
+		const onRemove = vi.fn();
+		const onToggleActive = vi.fn();
+		const { rerender } = render(
+			<PlayerList players={[ALEX]} onEdit={vi.fn()} onRemove={onRemove} onToggleActive={onToggleActive} />,
+		);
+
+		await user.click(screen.getByRole("button", { name: en.players.card.delete }));
+		const dialog = await screen.findByRole("alertdialog");
+		const describedBy = document.getElementById(dialog.getAttribute("aria-describedby") ?? "");
+		expect(describedBy?.textContent).toContain(en.players.list.deletePauseHint);
+		expect(describedBy?.textContent).toContain(en.players.list.deleteMatchHint);
+		await user.click(within(dialog).getByRole("button", { name: en.players.card.sitOut }));
+		expect(onToggleActive.mock.calls).toEqual([["p1"]]);
+		expect(onRemove).not.toHaveBeenCalled();
+		await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+
+		// 已經暫停的人不再建議暫停，但仍提醒未打完的場次
+		rerender(
+			<PlayerList
+				players={[{ ...ALEX, isActive: false }]}
+				onEdit={vi.fn()}
+				onRemove={onRemove}
+				onToggleActive={onToggleActive}
+			/>,
+		);
+		await user.click(screen.getByRole("button", { name: en.players.card.delete }));
+		const pausedDialog = await screen.findByRole("alertdialog");
+		expect(within(pausedDialog).queryByRole("button", { name: en.players.card.sitOut })).toBeNull();
+		expect(pausedDialog.textContent).not.toContain(en.players.list.deletePauseHint);
+		expect(pausedDialog.textContent).toContain(en.players.list.deleteMatchHint);
 	});
 });
