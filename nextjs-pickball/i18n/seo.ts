@@ -53,7 +53,7 @@ export interface ShareImage {
 	width: number;
 	height: number;
 	alt: string;
-	type: "image/png";
+	type: "image/png" | "image/jpeg";
 }
 
 export interface LocaleOpenGraph {
@@ -70,8 +70,15 @@ const OPEN_GRAPH_LOCALES: Record<Locale, string> = {
 	en: "en_US",
 };
 
+/** 圖片的網址與格式；省略時用全站的預覽圖。 */
+type ShareImageSource = Pick<ShareImage, "url" | "type">;
+
 /** 各語系共用的 Open Graph：網站名稱、語系與分享預覽圖。標題與描述由 Next 取各頁自己的值。 */
-export function openGraphFor(locale: Locale, text: OpenGraphText): LocaleOpenGraph {
+export function openGraphFor(
+	locale: Locale,
+	text: OpenGraphText,
+	image: ShareImageSource = { url: `/share-preview-${locale}.png`, type: "image/png" },
+): LocaleOpenGraph {
 	const alternateLocale = Object.entries(OPEN_GRAPH_LOCALES)
 		.filter(([key]) => key !== locale)
 		.map(([, value]) => value);
@@ -81,13 +88,7 @@ export function openGraphFor(locale: Locale, text: OpenGraphText): LocaleOpenGra
 		locale: OPEN_GRAPH_LOCALES[locale],
 		alternateLocale,
 		images: [
-			{
-				url: `/share-preview-${locale}.png`,
-				width: 1200,
-				height: 630,
-				alt: text.imageAlt,
-				type: "image/png",
-			},
+			{ ...image, width: 1200, height: 630, alt: text.imageAlt },
 		],
 	};
 }

@@ -179,15 +179,18 @@ describe("各頁 generateMetadata", () => {
 	});
 
 	it("對戰分配五頁的 generateMetadata 依語系回傳頁面標題", async () => {
+		// 預覽圖由對戰分配的 layout 提供，子頁沿用
+		const keysOf = (name: string) =>
+			name === "matchmaker" ? ["alternates", "description", "openGraph", "title"] : ["alternates", "description", "title"];
 		for (const pageCase of MATCHMAKER_PAGE_CASES) {
 			const zhMetadata = await pageCase.generate(paramsFor("zh-TW"));
 			expect(zhMetadata.title, pageCase.name).toBe(pageCase.zhTitle);
-			expect(Object.keys(zhMetadata).sort(), pageCase.name).toEqual(["alternates", "description", "title"]);
+			expect(Object.keys(zhMetadata).sort(), pageCase.name).toEqual(keysOf(pageCase.name));
 
 			const enMetadata = await pageCase.generate(paramsFor("en"));
 			expect(enMetadata.title, pageCase.name).toBe(pageCase.enTitle);
 			expect(String(enMetadata.title), pageCase.name).not.toMatch(CJK_PATTERN);
-			expect(Object.keys(enMetadata).sort(), pageCase.name).toEqual(["alternates", "description", "title"]);
+			expect(Object.keys(enMetadata).sort(), pageCase.name).toEqual(keysOf(pageCase.name));
 		}
 	});
 
