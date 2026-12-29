@@ -1,4 +1,4 @@
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 
 interface ScoreVoiceOptions {
 	enabled: boolean;
@@ -30,6 +30,8 @@ export function useScoreVoice({ enabled, text, lang, rallyKey }: ScoreVoiceOptio
 		() => false,
 	);
 	const isActive = enabled && isSupported;
+	/** 停掉舊的之後，新的還沒念出來 */
+	const isRestartingRef = useRef(false);
 
 	// 由點擊引發的 effect 會在該次點擊內執行，符合 iOS 第一次出聲必須來自使用者操作的限制，
 	// 所以沒有舊內容要停時必須立刻發聲，不能一律延後
@@ -37,11 +39,16 @@ export function useScoreVoice({ enabled, text, lang, rallyKey }: ScoreVoiceOptio
 		if (!isActive) return;
 		const utterance = new SpeechSynthesisUtterance(text);
 		utterance.lang = lang;
-		if (!stopSpeaking()) {
+		const hasStopped = stopSpeaking();
+		if (!hasStopped && !isRestartingRef.current) {
 			window.speechSynthesis.speak(utterance);
 			return;
 		}
-		const timer = setTimeout(() => window.speechSynthesis.speak(utterance), RESTART_DELAY_MS);
+		isRestartingRef.current = true;
+		const timer = setTimeout(() => {
+			isRestartingRef.current = false;
+			window.speechSynthesis.speak(utterance);
+		}, RESTART_DELAY_MS);
 		return () => clearTimeout(timer);
 	}, [isActive, text, lang, rallyKey]);
 
@@ -49,6 +56,7 @@ export function useScoreVoice({ enabled, text, lang, rallyKey }: ScoreVoiceOptio
 	useEffect(() => {
 		if (!isActive) return;
 		return () => {
+			isRestartingRef.current = false;
 			stopSpeaking();
 		};
 	}, [isActive]);
