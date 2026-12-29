@@ -68,3 +68,17 @@ test("其他頁面的列印方向不受影響", async ({ page }) => {
 	await expect(page.getByRole("heading", { level: 1, name: zh.courtSign.heading, exact: true })).toBeVisible();
 	expect(await pdfPages(page, "A4")).toEqual({ count: 1, isLandscape: false });
 });
+
+test("年份多打一位時頁面照常，不顯示日期", async ({ page }) => {
+	await page.goto("/award");
+	const event = page.getByLabel(zh.award.event, { exact: true });
+	await waitForHydration(event);
+	await event.fill("年終賽");
+	// fill() 只接受四位數的年份；直接設值，等同使用者在日期欄多打一位
+	await page.getByLabel(zh.award.date, { exact: true }).evaluate((input: HTMLInputElement) => {
+		Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, "20261-12-30");
+		input.dispatchEvent(new Event("input", { bubbles: true }));
+	});
+	await expect(page.getByLabel(zh.award.date, { exact: true })).toHaveValue("20261-12-30");
+	await expect(page.getByTestId("award-event")).toHaveText("年終賽");
+});

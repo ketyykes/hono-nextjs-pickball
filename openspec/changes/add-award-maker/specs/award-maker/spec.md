@@ -20,7 +20,7 @@
 
 - **WHEN** 日期欄的年份有五位數
 - **THEN** 不顯示日期，其他內容照常
-- **驗收**：`nextjs-pickball/components/award/AwardMaker.test.tsx`，it 名稱「日期不完整或年份多打一位時不顯示日期」
+- **驗收**：`nextjs-pickball/components/award/AwardMaker.test.tsx`，it 名稱「日期不完整或年份多打一位時不顯示日期」；`nextjs-pickball/tests/e2e/i18n/award.spec.ts`，test 名稱「年份多打一位時頁面照常，不顯示日期」（E2E 驗收，合併前 gate）
 
 #### Scenario: 自己寫獎項
 
