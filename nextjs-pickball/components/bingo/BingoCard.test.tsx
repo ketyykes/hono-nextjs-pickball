@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { CARD_CELLS, drawCard } from "@/lib/bingo/card";
 import { saveBingo } from "@/lib/bingo/storage";
 import en from "@/messages/en.json";
@@ -21,6 +21,7 @@ const sequence = (...values: number[]) => {
 describe("賓果卡元件", () => {
 	afterEach(() => {
 		cleanup();
+		vi.restoreAllMocks();
 		localStorage.clear();
 		resetTestLocale();
 	});
@@ -37,6 +38,10 @@ describe("賓果卡元件", () => {
 		expect(pressed()).toEqual([0, 1, 2, 3]);
 		expect(status.textContent).toBe("連成 1 條線！");
 		expect(cells().flatMap((cell, index) => (cell.dataset.line === "true" ? [index] : []))).toEqual([0, 1, 2, 3]);
+		// 不能只靠顏色：有記號的格子有打勾圖示，連成一線的格子讀屏也聽得到
+		expect(cells().flatMap((cell, index) => (cell.querySelector("svg") ? [index] : []))).toEqual([0, 1, 2, 3]);
+		expect(cells()[0].textContent).toContain(text.onLine);
+		expect(cells()[4].textContent).not.toContain(text.onLine);
 
 		fireEvent.click(cells()[2]);
 		expect(pressed()).toEqual([0, 1, 3]);
@@ -66,6 +71,47 @@ describe("賓果卡元件", () => {
 		fireEvent.click(button(text.newCard));
 		expect(pressed()).toEqual([]);
 		expect(cells().map((cell) => cell.textContent)).toEqual(drawCard(2 ** 31).map((item) => text.items[item]));
+	});
+
+	it("清除記號或換卡後會告知，並可以復原", () => {
+		render(<BingoCard random={sequence(0, 0.5)} />);
+		const status = screen.getByRole("status");
+		const first = cells().map((cell) => cell.textContent);
+		const undo = button(text.undo);
+		expect(undo.getAttribute("aria-disabled")).toBe("true");
+		fireEvent.click(undo);
+		expect(cells().map((cell) => cell.textContent)).toEqual(first);
+
+		fireEvent.click(cells()[2]);
+		fireEvent.click(button(text.clear));
+		expect(status.textContent).toBe(text.cleared);
+		fireEvent.click(undo);
+		expect(pressed()).toEqual([2]);
+		expect(status.textContent).toBe(text.noLines);
+
+		fireEvent.click(button(text.newCard));
+		expect(status.textContent).toBe(text.newCardReady);
+		expect(pressed()).toEqual([]);
+		fireEvent.click(undo);
+		expect(pressed()).toEqual([2]);
+		expect(undo.getAttribute("aria-disabled")).toBe("true");
+
+		// 換卡後已經開始玩新的，就不能再復原
+		fireEvent.click(button(text.newCard));
+		fireEvent.click(cells()[0]);
+		expect(undo.getAttribute("aria-disabled")).toBe("true");
+	});
+
+	it("儲存空間不可用時仍可玩", () => {
+		vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+			throw new Error("blocked");
+		});
+		vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+			throw new Error("blocked");
+		});
+		render(<BingoCard random={() => 0} />);
+		fireEvent.click(cells()[6]);
+		expect(pressed()).toEqual([6]);
 	});
 
 	it("英文語系沒有中文", () => {
