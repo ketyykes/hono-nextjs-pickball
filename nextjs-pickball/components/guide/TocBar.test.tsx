@@ -9,11 +9,6 @@ vi.mock("@/hooks/useScrollSpy", () => ({
 	useScrollSpy: vi.fn(),
 }));
 
-const reducedMotion = vi.hoisted(() => ({ current: false }));
-vi.mock("@/hooks/useReducedMotion", () => ({
-	useReducedMotion: () => reducedMotion.current,
-}));
-
 import { TocBar } from "./TocBar";
 
 async function setScrolledPast(value: boolean) {
@@ -86,17 +81,14 @@ describe("TocBar", () => {
 
 	describe("跟著目前的段落捲動", () => {
 		const scrollTo = vi.fn();
-		let scrollLeft = 0;
 
 		beforeEach(async () => {
 			await setScrolledPast(true);
-			reducedMotion.current = false;
-			scrollLeft = 50;
 			// 目錄列寬 300、已捲動 50；目前段落的連結在右側畫面外，寬 100
 			vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
 				return this.tagName === "A" ? new DOMRect(700, 0, 100, 48) : new DOMRect(0, 0, 300, 48);
 			});
-			vi.spyOn(HTMLElement.prototype, "scrollLeft", "get").mockImplementation(() => scrollLeft);
+			vi.spyOn(HTMLElement.prototype, "scrollLeft", "get").mockReturnValue(50);
 			vi.spyOn(HTMLElement.prototype, "scrollTo").mockImplementation(scrollTo);
 		});
 
@@ -106,45 +98,27 @@ describe("TocBar", () => {
 			scrollTo.mockClear();
 		});
 
-		it("目前段落改變時，把它的連結捲到目錄列中間", async () => {
+		it("目前段落改變時，把它的連結帶到目錄列中間", async () => {
 			const { rerender } = render(<TocBar />);
 			scrollTo.mockClear();
 
-
 			await setActiveSection("kitchen");
 			rerender(<TocBar />);
-			// 連結中心 750 加上已捲動的 50，減去目錄列的一半 150
-			expect(scrollTo.mock.calls).toEqual([[{ left: 650, behavior: "smooth" }]]);
+			// 連結中心 750 加上已捲動的 50，減去目錄列的一半 150；
+			// 不用平滑捲動：快速滑過好幾段時，被打斷的平滑捲動會停在錯誤的位置
+			expect(scrollTo.mock.calls).toEqual([[{ left: 650, behavior: "instant" }]]);
 
 			rerender(<TocBar />);
 			expect(scrollTo).toHaveBeenCalledTimes(1);
 		});
 
-		it("回到首屏時捲回開頭", async () => {
+		it("回到首屏時目錄列回到開頭", async () => {
 			await setActiveSection("kitchen");
 			const { rerender } = render(<TocBar />);
 			scrollTo.mockClear();
 			await setActiveSection(null);
 			rerender(<TocBar />);
 			expect(scrollTo.mock.calls).toEqual([[{ left: 0, behavior: "instant" }]]);
-		});
-
-		it("平滑捲動還沒離開開頭就回到首屏時，也要取消捲動", async () => {
-			scrollLeft = 0;
-			await setActiveSection("kitchen");
-			const { rerender } = render(<TocBar />);
-			scrollTo.mockClear();
-			// 捲動已開始但位置還是 0，不取消的話會繼續捲到廚房
-			await setActiveSection(null);
-			rerender(<TocBar />);
-			expect(scrollTo.mock.calls).toEqual([[{ left: 0, behavior: "instant" }]]);
-		});
-
-		it("使用者要求減少動態時直接到位", async () => {
-			reducedMotion.current = true;
-			await setActiveSection("kitchen");
-			render(<TocBar />);
-			expect(scrollTo.mock.calls).toEqual([[{ left: 650, behavior: "instant" }]]);
 		});
 	});
 });
