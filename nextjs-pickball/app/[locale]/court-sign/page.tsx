@@ -7,7 +7,7 @@ import { CLIENT_NAMESPACES } from "@/i18n/client-namespaces";
 import { pageMetadata } from "@/i18n/page-metadata";
 import { pickMessages } from "@/i18n/pick-messages";
 import type { Locale } from "@/i18n/routing";
-import { absoluteUrlFor, canonicalFor } from "@/i18n/seo";
+import { absoluteUrlFor, canonicalFor, type PublicPath } from "@/i18n/seo";
 
 interface CourtSignPageProps {
 	params: Promise<{ locale: Locale }>;
@@ -23,7 +23,10 @@ export default async function CourtSignPage({ params }: CourtSignPageProps) {
 	setRequestLocale(locale);
 	const t = await getTranslations({ locale, namespace: "courtSign" });
 	const messages = await getMessages();
-	const url = absoluteUrlFor(locale, "/open-play");
+	const guideFor = (path: PublicPath, label: string) => {
+		const url = absoluteUrlFor(locale, path);
+		return { url: url.replace(/^https:\/\//, ""), qrCode: <PageQrCode url={url} label={label} /> };
+	};
 
 	return (
 		<main data-print="court-sign" className="min-h-screen bg-background pt-14">
@@ -33,7 +36,10 @@ export default async function CourtSignPage({ params }: CourtSignPageProps) {
 					<p className="mt-2 text-muted-foreground">{t("intro")}</p>
 				</div>
 				<NextIntlClientProvider messages={pickMessages(messages, CLIENT_NAMESPACES.courtSign)}>
-					<CourtSign url={url.replace(/^https:\/\//, "")} qrCode={<PageQrCode url={url} label={t("qrLabel")} />} />
+					<CourtSign
+						openPlayGuide={guideFor("/open-play", t("qrLabel"))}
+						kingCourtGuide={guideFor("/king-of-the-court", t("kingQrLabel"))}
+					/>
 				</NextIntlClientProvider>
 			</div>
 		</main>

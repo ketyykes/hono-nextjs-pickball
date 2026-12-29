@@ -7,39 +7,57 @@ import { SelectField } from "@/components/form/SelectField";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-const ROTATIONS = ["fourOff", "winnersStay"] as const;
+const ROTATIONS = ["fourOff", "winnersStay", "kingCourt"] as const;
 const MAX_GAMES = [2, 3] as const;
 const POINTS = [11, 15, 21] as const;
+/** 升降場各場要同時結束，以時間代替分數 */
+const ROUND_MINUTES = [10, 12] as const;
 /** 補充太長會讓告示印到第二張紙；上限以英文版在 Letter 印成一頁為準。 */
 const NOTE_MAX_LENGTH = 60;
 
 type Rotation = (typeof ROTATIONS)[number];
 
-interface CourtSignProps {
+interface SignGuide {
 	/** 印在紙上的網址，不含通訊協定 */
 	url: string;
 	/** 由 server 元件產生，瀏覽器不必下載 QR code 的程式 */
 	qrCode: ReactNode;
 }
 
+interface CourtSignProps {
+	openPlayGuide: SignGuide;
+	kingCourtGuide: SignGuide;
+}
+
 /** 選項與告示。告示就是預覽，列印時隱藏其他部分，樣式在 globals.css 的 `court-sign`。 */
-export function CourtSign({ url, qrCode }: CourtSignProps) {
+export function CourtSign({ openPlayGuide, kingCourtGuide }: CourtSignProps) {
 	const t = useTranslations("courtSign");
 	const noteId = useId();
 	const [rotation, setRotation] = useState<Rotation>("fourOff");
 	const [maxGames, setMaxGames] = useState<number>(MAX_GAMES[0]);
 	const [points, setPoints] = useState<number>(POINTS[0]);
+	const [minutes, setMinutes] = useState<number>(12);
 	const [note, setNote] = useState("");
 	const trimmedNote = note.trim();
 
-	const steps = [
-		t("stepQueue"),
-		t("stepEnter"),
-		t("stepGame", { points }),
-		rotation === "fourOff" ? t("stepFourOff") : t("stepWinnersStay", { count: maxGames }),
-		t("stepAgain"),
-		t("stepNoWait"),
-	];
+	const isKingCourt = rotation === "kingCourt";
+	const guide = isKingCourt ? kingCourtGuide : openPlayGuide;
+	const steps = isKingCourt
+		? [
+				t("stepKingTime", { minutes }),
+				t("stepKingUp"),
+				t("stepKingDown"),
+				t("stepKingSplit"),
+				t("stepKingWait"),
+			]
+		: [
+				t("stepQueue"),
+				t("stepEnter"),
+				t("stepGame", { points }),
+				rotation === "fourOff" ? t("stepFourOff") : t("stepWinnersStay", { count: maxGames }),
+				t("stepAgain"),
+				t("stepNoWait"),
+			];
 
 	return (
 		<>
@@ -59,12 +77,21 @@ export function CourtSign({ url, qrCode }: CourtSignProps) {
 							onChange={(value) => setMaxGames(Number(value))}
 						/>
 					)}
-					<SelectField
-						label={t("points")}
-						value={points}
-						options={POINTS.map((value) => ({ value, label: t("pointsOption", { count: value }) }))}
-						onChange={(value) => setPoints(Number(value))}
-					/>
+					{isKingCourt ? (
+						<SelectField
+							label={t("minutes")}
+							value={minutes}
+							options={ROUND_MINUTES.map((value) => ({ value, label: t("minutesOption", { count: value }) }))}
+							onChange={(value) => setMinutes(Number(value))}
+						/>
+					) : (
+						<SelectField
+							label={t("points")}
+							value={points}
+							options={POINTS.map((value) => ({ value, label: t("pointsOption", { count: value }) }))}
+							onChange={(value) => setPoints(Number(value))}
+						/>
+					)}
 					<div className="flex min-w-0 flex-col gap-1.5 sm:col-span-2">
 						<Label htmlFor={noteId}>{t("note")}</Label>
 						<Input
@@ -81,7 +108,7 @@ export function CourtSign({ url, qrCode }: CourtSignProps) {
 			</div>
 
 			<section aria-label={t("previewLabel")} data-print="court-sign-sheet" className="mt-4 rounded-lg border-2 border-foreground p-6">
-				<h2 className="text-3xl font-bold">{t("signTitle")}</h2>
+				<h2 className="text-3xl font-bold">{t(isKingCourt ? "kingTitle" : "signTitle")}</h2>
 				<ol className="mt-4 list-decimal space-y-3 pl-7 text-lg font-medium">
 					{steps.map((step) => (
 						<li key={step}>{step}</li>
@@ -93,10 +120,10 @@ export function CourtSign({ url, qrCode }: CourtSignProps) {
 					</p>
 				)}
 				<div data-print="court-sign-scan" className="mt-6 flex items-center gap-4">
-					{qrCode}
+					{guide.qrCode}
 					<div className="min-w-0">
-						<p className="font-bold">{t("scan")}</p>
-						<p className="text-sm break-all">{url}</p>
+						<p className="font-bold">{t(isKingCourt ? "kingScan" : "scan")}</p>
+						<p className="text-sm break-all">{guide.url}</p>
 					</div>
 				</div>
 			</section>
