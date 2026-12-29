@@ -27,13 +27,28 @@
 
 「設為暫停」與參賽者卡片上的按鈕同名、同效果，使用者下次可以直接按卡片上的。
 
+### D4：缺人的場次不列入自動回填
+
+對戰頁一次只送出清單的第一筆，成功後才輪到下一筆。缺人的場次送出必定失敗，留在清單會擋住後面的場地。略過後，主揪手動輸入該場比分時會看到原因。
+
+### D5：建議先送完其他場地，再產生下一輪
+
+「重設／再排」與產生下一輪都會捨棄未打完的場次。計分中的場次在站上仍是未開始的狀態，直接重排會丟掉其他場地的進度，所以請主揪先送出其他場地的比分。
+
+### 審查處置（2026-12-29）
+
+critical 0、warning 2、suggestion 5，全部處理：
+
+- warning：原本建議重新配對，會丟掉其他場地的進度 → D5；缺人的場次會無聲擋住其他場地 → D4。
+- suggestion：更正核心套件過時的註解；測試暫停後焦點回到「刪除」；視窗開著時名單已在別處改成暫停，不再切換成恢復出場；關閉時內容維持到淡出結束；矮視窗的說法改正。
+
 ## 文案
 
 | key | zh-TW | en |
 |---|---|---|
 | `players.list.deletePauseHint` | 只是先走或想休息的話，設為暫停就好，下一輪就不會排到這位球友。 | If they're only leaving early or taking a break, choose "Sit out" instead. The next round will skip them. |
 | `players.list.deleteMatchHint` | 這一輪還有這位球友沒打完的比賽時，刪除後那一場會送不出比分。 | If they're still in an unfinished match this round, you won't be able to submit that match's score after deleting them. |
-| `errors.score.scoringFailed` | 這一場的比分無法送出。如果有球員已從名單刪除，請重新配對本輪，或產生下一輪。 | This match's score couldn't be submitted. If a player in it was deleted from the roster, reshuffle this round or generate the next one. |
+| `errors.score.scoringFailed` | 這一場的比分無法送出。如果有球員已從名單刪除，請先送出其他場地的比分，再產生下一輪。 | This match's score couldn't be submitted. If a player in it was deleted from the roster, submit the other courts' scores first, then generate the next round. |
 
 核心套件 `SCORING_FAILED_MESSAGE` 與 `errors.score.scoringFailed` 的中文相同。
 
@@ -46,4 +61,4 @@
 
 ## Risks
 
-- [Risk] 確認視窗變長，矮的手機放不下 → 目視 320×568，並由既有的矮視窗 E2E 守住。
+- [Risk] 確認視窗變長，矮的手機放不下 → 目視 320×568；既有的矮視窗 E2E 只確認 375×667 時按得到「確定刪除」。

@@ -17,9 +17,9 @@ git -C /Users/m2_24gb/Desktop/project/nextjs-pickball switch -c change/suggest-p
 ## Verification
 
 - **Baseline tests**: 前端以前一個 change 的 accept 結果為準
-- **Initial commit hash**: `9616497d`
+- **Initial commit hash**: `7ab850a1`
 - **Worktree path** (absolute): `/Users/m2_24gb/Desktop/project/nextjs-pickball`（主 repo，非 linked worktree）
-- **完成後預期**：前端 ＋1 it；核心套件、後端不變
+- **完成後預期**：前端 ＋2 it；核心套件、後端不變
 
 ## Teardown
 

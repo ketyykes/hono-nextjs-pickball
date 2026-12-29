@@ -10,8 +10,8 @@
 ## 2. 實作
 Depends on: §1
 
-- [ ] 2.1 RED（真紅燈）：更新兩個測試檔。**預期各 1 項失敗**
-- [ ] 2.2 GREEN：修改 `components/matchmaker/PlayerList.tsx`、兩個翻譯檔與核心套件的訊息。驗收：`components/matchmaker`、`messages`、核心套件全綠；`tsc` 0；ESLint 0
+- [ ] 2.1 RED（真紅燈）：更新三個測試檔。**預期各 1 項失敗**
+- [ ] 2.2 GREEN：修改 `components/matchmaker/PlayerList.tsx`、`lib/matchmaker/scoreboard-binding.ts`、對戰頁、兩個翻譯檔與核心套件的訊息。驗收：`components/matchmaker`、`messages`、核心套件全綠；`tsc` 0；ESLint 0
 - [ ] 2.3 REFACTOR：沒有壞味道就註記 skipped
 
 ## 3. 文件與審查
