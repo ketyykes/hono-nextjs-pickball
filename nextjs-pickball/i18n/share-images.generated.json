@@ -69,6 +69,11 @@
     "title": "這球怎麼判？",
     "subtitle": "常見爭議的一句話答案，附規則書條號。"
   },
+  "/share/rule-changes-zh-TW.jpg": {
+    "brand": "匹克球指南",
+    "title": "2027 規則改了什麼",
+    "subtitle": "和 2026 年逐條對照，平常打球和比賽都有。"
+  },
   "/share/glossary-zh-TW.jpg": {
     "brand": "匹克球指南",
     "title": "術語表",
@@ -234,6 +239,11 @@
     "brand": "Pickleball Guide",
     "title": "How to call it",
     "subtitle": "One-line answers to common disputes, with rule numbers."
+  },
+  "/share/rule-changes-en.jpg": {
+    "brand": "Pickleball Guide",
+    "title": "2027 rule changes",
+    "subtitle": "Side by side with 2026, for everyday games and tournaments."
   },
   "/share/glossary-en.jpg": {
     "brand": "Pickleball Guide",

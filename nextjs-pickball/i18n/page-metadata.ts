@@ -15,6 +15,7 @@ type PageNamespace =
 	| "quiz.scoreCall"
 	| "cheatsheet"
 	| "rulings"
+	| "ruleChanges"
 	| "drills"
 	| "warmup"
 	| "bingo"

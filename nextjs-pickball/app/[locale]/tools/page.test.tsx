@@ -41,6 +41,7 @@ const GROUPS = [
 		[
 			["/cheatsheet", "cheatsheet"],
 			["/rulings", "rulings"],
+			["/rule-changes", "ruleChanges"],
 			["/glossary", "glossary"],
 		],
 	],

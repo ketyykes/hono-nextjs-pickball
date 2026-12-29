@@ -31,6 +31,7 @@ export const TOOL_GROUPS = [
 		tools: [
 			{ href: "/cheatsheet", key: "cheatsheet" },
 			{ href: "/rulings", key: "rulings" },
+			{ href: "/rule-changes", key: "ruleChanges" },
 			{ href: "/glossary", key: "glossary" },
 		],
 	},
