@@ -24,6 +24,8 @@
 ### Modified Capabilities
 
 - `tools-page`：REMOVED「工具總覽頁的內容」；ADDED「工具總覽頁的分類與內容」（取代前者，改為五類並加入分類連結）
+- `warmup-timer`：MODIFIED「暖身頁的入口」（只改分類名稱）
+- `racket-switch-guide`：MODIFIED「從其他球類轉打匹克球頁的入口」（只改分類名稱）
 
 ## Impact
 

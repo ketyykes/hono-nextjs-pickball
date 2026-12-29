@@ -17,7 +17,7 @@ git -C /Users/m2_24gb/Desktop/project/nextjs-pickball switch -c change/split-too
 ## Verification
 
 - **Baseline tests**: 前端以前一個 change 的 accept 結果為準
-- **Initial commit hash**: `62a6e4ef`
+- **Initial commit hash**: `9f6206f9`
 - **Worktree path** (absolute): `/Users/m2_24gb/Desktop/project/nextjs-pickball`（主 repo，非 linked worktree）
 - **完成後預期**：前端 ＋1 it；`--list` ＋1 test
 
