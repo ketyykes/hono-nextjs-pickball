@@ -58,7 +58,7 @@
 #### Scenario: 標題與描述依語系
 
 - **WHEN** 以兩個語系呼叫該頁的 `generateMetadata`
-- **THEN** `title` 依序為「每日規則挑戰 | 匹克球指南」「Daily Rules Challenge | Pickleball Guide」，`description` 為 `quiz.daily.metaDescription`；英文值不命中 `CJK_PATTERN`；回傳值不含 `robots` 與 `openGraph`；`alternates.canonical` 為該語系 `/quiz/daily` 的正式網址
+- **THEN** `title` 依序為「每日規則挑戰 | 匹克球指南」「Daily Rules Challenge | Pickleball Guide」，`description` 為 `quiz.daily.metaDescription`；英文值不命中 `CJK_PATTERN`；回傳值不含 `robots`；`alternates.canonical` 為該語系 `/quiz/daily` 的正式網址
 - **驗收**：`nextjs-pickball/app/[locale]/quiz/daily/page.test.tsx`，it 名稱「每日挑戰頁的標題與描述依語系產生且開放索引」
 
 #### Scenario: 列入公開頁清單與網站地圖
