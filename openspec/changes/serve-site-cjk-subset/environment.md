@@ -33,4 +33,4 @@ git -C /Users/m2_24gb/Desktop/project/nextjs-pickball branch -d change/serve-sit
 ## 注意事項
 
 - 型別以 `tsc --noEmit` 的 exit code 為準。只停止自己啟動的程序，禁止 `pkill -f`。
-- 禁止任何遠端 Cloudflare 操作；本 change 不碰資料庫，也不新增相依。
+- 禁止任何遠端 Cloudflare 操作；本 change 不碰資料庫；新增開發相依 `subset-font`，切換分支後要 `pnpm install`。
