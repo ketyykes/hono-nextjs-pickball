@@ -1487,10 +1487,10 @@
     "metaTitle": "2027 Pickleball Rule Changes, Side by Side with 2026 | Pickleball Guide",
     "metaDescription": "What changed on January 1, 2027: slow serves, missing score calls, dropped paddles, and more. Each change sits next to the 2026 rule, with rule numbers.",
     "heading": "What Changed in the 2027 Rules",
-    "intro": "We compared the 2026 and 2027 USA Pickleball rulebooks and picked the changes you'll run into. The new rules start January 1, 2027. For tournaments, check which version the organizer uses.",
+    "intro": "We compared the 2026 and 2027 USA Pickleball rulebooks and picked the changes you'll run into. Rule numbers are from the 2027 edition. The new rules start January 1, 2027. For tournaments, check which version the organizer uses.",
     "entryLink": "What changed in the 2027 rules",
     "playTitle": "In everyday games",
-    "officiatedTitle": "In officiated matches",
+    "tournamentTitle": "In tournaments",
     "before": "2026",
     "after": "2027",
     "slowServe": {
@@ -1500,18 +1500,18 @@
     },
     "noScore": {
       "name": "Serving without calling the score",
-      "before": "The rulebook didn't say what to do.",
+      "before": "You had to call the score first, but no rule let you stop and replay if it wasn't called.",
       "after": "Anyone can stop play before the return is hit; call the score and replay. Stopping after the return is a fault on the player who stopped."
     },
     "wrongPosition": {
       "name": "Wrong server, receiver, or position",
       "before": "You could stop the rally at any point.",
-      "after": "You have to stop it before the return is hit. Stopping after the return is a fault on the player who stopped."
+      "after": "You have to stop it before the return is hit. Stopping later is a fault on the player who stopped. One exception: if everyone was in position but the wrong player returned the serve, that's their fault. You can raise it after the rally, until the next score call starts."
     },
     "deadline": {
       "name": "The deadline for calling a fault",
-      "before": "Before the next serve is hit.",
-      "after": "Before the next score call starts. The same goes for asking your opponents about a line call."
+      "before": "For an opponent's fault, before the next serve is hit. Your own faults had no stated deadline.",
+      "after": "Before the next score call starts, whoever committed it. The same goes for asking your opponents about a line call."
     },
     "ownFault": {
       "name": "Faults by you or your partner",
@@ -1541,7 +1541,7 @@
     "startingServer": {
       "name": "Changing your starting server between games",
       "before": "You were expected to tell your opponents.",
-      "after": "If you don't tell your opponents before the next game's score call, you can't change. With a referee, tell the referee."
+      "after": "If you don't tell your opponents before the next game's score call, you can't change. If you change anyway, a rally stopped for it is replayed, and a finished one stands. With a referee, tell the referee."
     },
     "coaching": {
       "name": "Coaching",

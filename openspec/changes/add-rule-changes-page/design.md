@@ -7,15 +7,15 @@
 | 條目 | 2026 年版 | 2027 年版 |
 |---|---|---|
 | 發球超過 10 秒 | 6.D.1：it is a fault against the server | 6.D 仍要求 10 秒內發球，罰則移到 22.B.10（裁判先口頭警告，之後技術警告） |
-| 沒報分就發球 | 第 6 節沒有這種情況 | 新增 6.G：回發球前可喊停重打，之後喊停犯規 |
-| 發球、接球的人或站位錯了 | 5.C.1：Any player may stop a rally | 5.C.1 加上 before the return of serve is hit；5.C.1.d 之後喊停犯規 |
-| 喊犯規的期限 | 9.B.3.a：before the serve is hit；8.I：until the next serve is hit | 9.B.2、9.B.3.a、8.J：before the score call starts |
+| 沒報分就發球 | 6.C：發球前要報完分；9.A.1 列出可以喊停的理由，沒有這一項 | 新增 6.G：回發球前可喊停重打，之後喊停犯規 |
+| 發球、接球的人或站位錯了 | 5.C.1：Any player may stop a rally | 5.C.1 加上 before the return of serve is hit；5.C.1.d 之後喊停犯規；5.C.1.c 由不該接的人回發球仍是犯規，期限改為 before the score call starts |
+| 喊犯規的期限 | 9.B.3.a：before the serve is hit；8.I：until the next serve is hit；9.B.2 自己的犯規沒有期限 | 9.B.2、9.B.3.a、8.J：before the score call starts |
 | 自己或搭檔犯規 | 9.B.2：expected to call | 9.B.2：required to call |
 | 搭檔的球拍 | 12.A：must not use or carry more than one paddle | 12.A：may retrieve and return a partner's dropped paddle |
 | 對球吹氣、揮東西 | 沒有提到 | 10.C.6：while the player is within the non-volley zone or its imaginary extension |
 | 看不到放球 | 7.B.3.a：cannot see the release | 7.B.3.a：the server or the server's partner obscures the view；自己的搭檔擋住不算 |
 | 別場的球 | 9.C：沒有寫期限 | 9.C：must be called before the ball becomes dead |
-| 更換先發球的人 | 21.F.3、24.A：should notify | 21.F.3、24.A：must notify before the score call，否則不能換 |
+| 更換先發球的人 | 21.F.3、24.A：should notify | 21.F.3、24.A：must notify before the score call，否則不能換；喊停重打，打完照算（兩條都屬只適用比賽的部分） |
 | 場外指導 | 20.G：Except during time-outs and between games | 20.G：每一球結束到下一次報分之前也可以 |
 | 喊對手犯規 | 17.D.8 只寫裁判要喊犯規 | 17.D.8：In an officiated match, players must not call faults on their opponent |
 
@@ -45,6 +45,15 @@
 
 兩年並列時，讀者要一眼看出哪一個是現在的。以年份標示，不只靠顏色。
 
+### 審查處置（2026-12-29）
+
+critical 1、warning 4、suggestion 4，另列出 3 個可能遺漏的變更：
+
+- critical：i18n 的路由清單有重複 → 已改為 D3 的寫法。
+- warning：站位錯誤漏掉「由不該接的人回發球」的例外、更換先發漏掉已經換了的處理、沒報分在去年的說法不準確 → 補上；更換先發與場外指導只適用比賽 → 改分組。
+- suggestion：自己犯規在去年沒有期限、任何球員都可以喊停、條號為 2027 年版 → 補上；喊對手犯規的說法確認無誤。
+- 沒有列入：落地得分制的「暫行」標示（規則書前言仍稱暫行核准，說法不一致）、觀眾不得參與判定的條文移除（沒有找到取代的條文）、合法越網時的阻擋（少見）。
+
 ## 文案
 
 | key | zh-TW | en |
@@ -52,24 +61,24 @@
 | `ruleChanges.metaTitle` | 2027 匹克球規則改了什麼？和 2026 年逐條對照 \| 匹克球指南 | 2027 Pickleball Rule Changes, Side by Side with 2026 \| Pickleball Guide |
 | `ruleChanges.metaDescription` | 2027 年 1 月 1 日起的新規則：發球超過 10 秒、沒報分就發球、搭檔的球拍掉了怎麼算。每條附去年的規定和條號。 | What changed on January 1, 2027: slow serves, missing score calls, dropped paddles, and more. Each change sits next to the 2026 rule, with rule numbers. |
 | `ruleChanges.heading` | 2027 規則改了什麼 | What Changed in the 2027 Rules |
-| `ruleChanges.intro` | 比對 USA Pickleball 2026 和 2027 年版規則書，只列平常打球和一般比賽會遇到的。新規則從 2027 年 1 月 1 日開始；比賽用哪一版，以主辦單位公告為準。 | We compared the 2026 and 2027 USA Pickleball rulebooks and picked the changes you'll run into. The new rules start January 1, 2027. For tournaments, check which version the organizer uses. |
+| `ruleChanges.intro` | 比對 USA Pickleball 2026 和 2027 年版規則書，只列平常打球和一般比賽會遇到的，條號以 2027 年版為準。新規則從 2027 年 1 月 1 日開始；比賽用哪一版，以主辦單位公告為準。 | We compared the 2026 and 2027 USA Pickleball rulebooks and picked the changes you'll run into. Rule numbers are from the 2027 edition. The new rules start January 1, 2027. For tournaments, check which version the organizer uses. |
 | `ruleChanges.entryLink` | 2027 規則改了什麼 | What changed in the 2027 rules |
 | `ruleChanges.playTitle` | 平常打球就會遇到 | In everyday games |
-| `ruleChanges.officiatedTitle` | 有裁判的比賽 | In officiated matches |
+| `ruleChanges.tournamentTitle` | 比賽才有的規定 | In tournaments |
 | `ruleChanges.before` | 2026 年 | 2026 |
 | `ruleChanges.after` | 2027 年 | 2027 |
 | `ruleChanges.slowServe.name` | 發球超過 10 秒 | Taking more than 10 seconds to serve |
 | `ruleChanges.slowServe.before` | 算犯規，輸掉這一球。 | A fault. You lose the rally. |
 | `ruleChanges.slowServe.after` | 不再算犯規，但報完分仍要在 10 秒內發球。有裁判時，第一次口頭警告，之後是技術警告。 | No longer a fault, but you still have to serve within 10 seconds of the score call. With a referee, the first time is a verbal warning, then technical warnings. |
 | `ruleChanges.noScore.name` | 沒報分就發球 | Serving without calling the score |
-| `ruleChanges.noScore.before` | 規則書沒有寫怎麼處理。 | The rulebook didn't say what to do. |
-| `ruleChanges.noScore.after` | 對方回發球前可以喊停，報分後重打。回發球之後才喊停，是喊停的人犯規。 | Anyone can stop play before the return is hit; call the score and replay. Stopping after the return is a fault on the player who stopped. |
+| `ruleChanges.noScore.before` | 規定要先報完分，但沒有寫沒報時可以喊停重打。 | You had to call the score first, but no rule let you stop and replay if it wasn't called. |
+| `ruleChanges.noScore.after` | 對方回發球前，任何球員都可以喊停，報分後重打。回發球之後才喊停，是喊停的人犯規。 | Anyone can stop play before the return is hit; call the score and replay. Stopping after the return is a fault on the player who stopped. |
 | `ruleChanges.wrongPosition.name` | 發球、接球的人或站位錯了 | Wrong server, receiver, or position |
 | `ruleChanges.wrongPosition.before` | 這一球打到一半，隨時可以喊停。 | You could stop the rally at any point. |
-| `ruleChanges.wrongPosition.after` | 對方回發球前才能喊停。回發球之後才喊停，是喊停的人犯規。 | You have to stop it before the return is hit. Stopping after the return is a fault on the player who stopped. |
+| `ruleChanges.wrongPosition.after` | 對方回發球前才能喊停，之後才喊停，是喊停的人犯規。例外：大家都站對，卻由不該接的人回發球，是他犯規，打完後、下一球開始報分前都能提出。 | You have to stop it before the return is hit. Stopping later is a fault on the player who stopped. One exception: if everyone was in position but the wrong player returned the serve, that's their fault. You can raise it after the rally, until the next score call starts. |
 | `ruleChanges.deadline.name` | 最晚什麼時候可以喊犯規 | The deadline for calling a fault |
-| `ruleChanges.deadline.before` | 下一球發出去之前。 | Before the next serve is hit. |
-| `ruleChanges.deadline.after` | 下一球開始報分之前。請對手幫忙看界內還是界外，也是這個期限。 | Before the next score call starts. The same goes for asking your opponents about a line call. |
+| `ruleChanges.deadline.before` | 喊對手犯規，要在下一球發出去之前。自己犯規沒有寫期限。 | For an opponent's fault, before the next serve is hit. Your own faults had no stated deadline. |
+| `ruleChanges.deadline.after` | 不論是誰犯規，都要在下一球開始報分之前喊。請對手幫忙看界內還是界外，也是這個期限。 | Before the next score call starts, whoever committed it. The same goes for asking your opponents about a line call. |
 | `ruleChanges.ownFault.name` | 自己或搭檔犯規 | Faults by you or your partner |
 | `ruleChanges.ownFault.before` | 應該主動喊。 | You were expected to call them. |
 | `ruleChanges.ownFault.after` | 一定要主動喊。 | You're required to call them. |
@@ -87,7 +96,7 @@
 | `ruleChanges.hinder.after` | 這一球還在進行時就要喊，打完才喊不算。 | You have to call it while the ball is still live. After the rally is too late. |
 | `ruleChanges.startingServer.name` | 局間更換先發球的人 | Changing your starting server between games |
 | `ruleChanges.startingServer.before` | 應該先告訴對手。 | You were expected to tell your opponents. |
-| `ruleChanges.startingServer.after` | 下一局開始報分前沒有告訴對手，就不能換。有裁判時是告訴裁判。 | If you don't tell your opponents before the next game's score call, you can't change. With a referee, tell the referee. |
+| `ruleChanges.startingServer.after` | 下一局開始報分前沒有告訴對手，就不能換。沒說就換了，打到一半喊停要重打，打完則照算。有裁判時是告訴裁判。 | If you don't tell your opponents before the next game's score call, you can't change. If you change anyway, a rally stopped for it is replayed, and a finished one stands. With a referee, tell the referee. |
 | `ruleChanges.coaching.name` | 場外指導 | Coaching |
 | `ruleChanges.coaching.before` | 只有暫停時和局間可以。 | Only during time-outs and between games. |
 | `ruleChanges.coaching.after` | 每一球結束到下一次報分之前也可以，但不能拖延比賽，教練也不能進場。 | Also allowed after each rally until the next score call, as long as it doesn't delay play and the coach stays off the court. |

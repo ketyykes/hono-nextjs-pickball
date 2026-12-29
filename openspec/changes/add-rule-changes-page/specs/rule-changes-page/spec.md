@@ -2,12 +2,12 @@
 
 ### Requirement: 規則變更頁的內容
 
-`/rule-changes` 與 `/en/rule-changes` SHALL 分「平常打球就會遇到」與「有裁判的比賽」兩組，列出 USA Pickleball 規則書 2027 年版相對於 2026 年版的 12 條變更；每一條 SHALL 有名稱、去年的規定、今年的規定與 2027 年版條號，並有自己的錨點。內容 MUST 與兩版規則書原文一致，SHALL NOT 列入尚未定案的提案。頁面 SHALL 寫明生效日與比賽以主辦單位公告為準，並連到官方規則書。頁面 SHALL 由伺服器渲染並可被搜尋引擎索引，英文頁 SHALL NOT 出現中文。
+`/rule-changes` 與 `/en/rule-changes` SHALL 分「平常打球就會遇到」與「比賽才有的規定」兩組，列出 USA Pickleball 規則書 2027 年版相對於 2026 年版的 12 條變更；每一條 SHALL 有名稱、去年的規定、今年的規定與 2027 年版條號，並有自己的錨點。內容 MUST 與兩版規則書原文一致，SHALL NOT 列入尚未定案的提案。頁面 SHALL 寫明生效日與比賽以主辦單位公告為準，並連到官方規則書。頁面 SHALL 由伺服器渲染並可被搜尋引擎索引，英文頁 SHALL NOT 出現中文。
 
 #### Scenario: 兩年對照
 
 - **WHEN** 分別以 `zh-TW` 與 `en` 渲染頁面
-- **THEN** 兩組依序有 10 條與 2 條，每條的錨點、名稱、兩年的規定與條號正確；英文頁不含中日韓字元
+- **THEN** 兩組依序有 9 條與 3 條，每條的錨點、名稱、兩年的規定與條號正確；英文頁不含中日韓字元
 - **驗收**：`nextjs-pickball/app/[locale]/rule-changes/page.test.tsx`，it 名稱「每一條都並列去年與今年的規定，附條號」
 
 #### Scenario: 頁面的標題與主要網址
