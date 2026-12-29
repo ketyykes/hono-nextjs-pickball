@@ -815,12 +815,12 @@
     },
     "difference": {
       "question": "How is it different from badminton, tennis, or table tennis?",
-      "answer": "Three things stand out: you usually serve underhand, the first two shots must bounce, and there's an area by the net, the Kitchen, where you can't volley.",
+      "answer": "Three things stand out: the serve and the return must both bounce; you can't hit the ball out of the air in the Kitchen, the area by the net; and in traditional scoring, only the serving side scores.",
       "more": "What to change when you switch"
     },
     "hard": {
       "question": "Can I learn without a sports background?",
-      "answer": "Yes. The court is small and the ball isn't very fast, so many people can rally on their first day. Learn to serve and call the score, and pick up the rest as you play.",
+      "answer": "Yes. The court is small, so there's less ground to cover, and many people can rally on their first day. Learn how to serve and call the score, the Two-Bounce Rule, and the Kitchen, and pick up the rest as you play.",
       "more": "What to expect at your first open play"
     },
     "gear": {
@@ -847,12 +847,12 @@
     },
     "kitchen": {
       "question": "What is the Kitchen?",
-      "answer": "It's the area within 2.13 m (7 feet) of the net on each side, officially the Non-Volley Zone. You can walk in any time and hit balls that have bounced. You just can't hit the ball out of the air while you're in it or touching its line.",
+      "answer": "It's the area within 2.13 m (7 feet) of the net on each side, officially the Non-Volley Zone. You can walk in any time and hit balls that have bounced. You just can't hit the ball out of the air while you're in it or touching its line, and stepping in on your follow-through is a fault, too.",
       "more": "See the rules cheat sheet"
     },
     "score": {
-      "question": "Why are there three numbers in the score?",
-      "answer": "In doubles you call the serving team's score, the receiving team's score, and the server number. “3-5-2” means the serving team has 3, the other team has 5, and the second server is serving.",
+      "question": "What do the three numbers in the score mean?",
+      "answer": "In doubles you call the serving team's score, the receiving team's score, and the server number. “3-5-2” means the serving team has 3, the other team has 5, and the second server is serving. In singles you call just the two scores.",
       "more": "Practice calling the score"
     },
     "line": {
