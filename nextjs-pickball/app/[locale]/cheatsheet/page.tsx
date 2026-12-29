@@ -44,6 +44,7 @@ export default async function CheatsheetPage({ params }: CheatsheetPageProps) {
 	setRequestLocale(locale);
 	const t = await getTranslations({ locale, namespace: "cheatsheet" });
 	const tRulings = await getTranslations({ locale, namespace: "rulings" });
+	const tRuleChanges = await getTranslations({ locale, namespace: "ruleChanges" });
 	const { shotTerms } = getGuideData(locale);
 	const url = absoluteUrlFor(locale, "/cheatsheet");
 
@@ -85,13 +86,20 @@ export default async function CheatsheetPage({ params }: CheatsheetPageProps) {
 							</ul>
 							{moreLink(anchor, t(title))}
 							{title === "faultsTitle" && (
-								<p data-print="hide">
+								<p data-print="hide" className="flex flex-wrap gap-x-6">
 									<Link
 										href="/rulings"
 										transitionTypes={["nav-forward"]}
 										className="inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4"
 									>
 										{tRulings("entryLink")}
+									</Link>
+									<Link
+										href="/rule-changes"
+										transitionTypes={["nav-forward"]}
+										className="inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4"
+									>
+										{tRuleChanges("entryLink")}
 									</Link>
 								</p>
 							)}

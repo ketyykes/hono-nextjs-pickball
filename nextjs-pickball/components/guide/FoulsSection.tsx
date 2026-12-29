@@ -7,6 +7,7 @@ import { TipCard } from "./shared/TipCard";
 export function FoulsSection() {
 	const t = useTranslations("guide");
 	const tRulings = useTranslations("rulings");
+	const tRuleChanges = useTranslations("ruleChanges");
 
 	return (
 		<Section id="fouls" tag={t("fouls.tag")} title={t("fouls.title")}>
@@ -22,13 +23,20 @@ export function FoulsSection() {
 				</p>
 			</TipCard>
 
-			<p data-print="hide">
+			<p data-print="hide" className="flex flex-wrap gap-x-6">
 				<Link
 					href="/rulings"
 					transitionTypes={["nav-forward"]}
 					className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4"
 				>
 					{tRulings("entryLink")}
+				</Link>
+				<Link
+					href="/rule-changes"
+					transitionTypes={["nav-forward"]}
+					className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4"
+				>
+					{tRuleChanges("entryLink")}
 				</Link>
 			</p>
 
