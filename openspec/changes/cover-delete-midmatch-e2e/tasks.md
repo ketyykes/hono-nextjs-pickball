@@ -11,7 +11,7 @@
 Depends on: §1
 
 - [ ] 2.1 RED（真紅燈）：不適用：行為已存在，加入即綠，屬 regression guard
-- [ ] 2.2 GREEN：新增 E2E。驗收：四個瀏覽器 project 全過；`tsc` 0；ESLint 0
+- [ ] 2.2 GREEN：新增 E2E。驗收：五個瀏覽器 project 全過；`tsc` 0；ESLint 0
 - [ ] 2.3 REFACTOR：沒有壞味道就註記 skipped
 
 ## 3. 文件與審查

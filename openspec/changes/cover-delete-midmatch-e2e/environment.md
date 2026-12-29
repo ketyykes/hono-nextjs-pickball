@@ -19,7 +19,7 @@ git -C /Users/m2_24gb/Desktop/project/nextjs-pickball switch -c change/cover-del
 - **Baseline tests**: 以前一個 change 的 accept 結果為準
 - **Initial commit hash**: `e881c659`
 - **Worktree path** (absolute): `/Users/m2_24gb/Desktop/project/nextjs-pickball`（主 repo，非 linked worktree）
-- **完成後預期**：單元測試數不變；`--list` 在四個瀏覽器 project 各 ＋1 test
+- **完成後預期**：單元測試數不變；`--list` 在瀏覽器 project 各 ＋1 test（共五個 project）
 
 ## Teardown
 
