@@ -646,7 +646,7 @@
     "metaDescription": "Ten moves, 30 seconds each. The timer moves you to the next one automatically. No equipment needed, so you can do it courtside.",
     "heading": "5-Minute Warm-Up",
     "intro": "Press start, prop up your phone, and follow along. There are 10 moves of 30 seconds each, and the timer switches for you.",
-    "caution": "Keep it easy, and stop if anything hurts. If you have an old injury or a heart condition, or haven't exercised in a while, check with your doctor first.",
+    "caution": "Keep it easy. Stop if anything hurts, or if you feel dizzy or tight in the chest. If you have an old injury or a heart condition, or haven't exercised in a while, check with your doctor first.",
     "source": "The moves come from the routine below. The 30-second timing is ours.",
     "sourceLink": "Pickleball.com: a warm-up routine from a physical therapist<srOnly> (opens in a new tab)</srOnly>",
     "entryLink": "Warm up first: a 5-minute follow-along",
@@ -657,7 +657,7 @@
     "again": "Do it again",
     "skip": "Skip this move",
     "progress": "Move {current} of {total}",
-    "seconds": "{count, plural, one {# second} other {# seconds}}",
+    "seconds": "<big>{count}</big> {count, plural, one {second} other {seconds}}",
     "next": "Next: {name}",
     "last": "Last one",
     "doneTitle": "You're warmed up",
@@ -685,15 +685,15 @@
     },
     "heelRaises": {
       "name": "Heel raises",
-      "text": "Rise onto your toes, then lower slowly. Hold on to a wall if you need to."
+      "text": "Rise onto your toes, then lower slowly. Hold on to a wall or fence if you need to."
     },
     "sideLunges": {
       "name": "Side lunges",
-      "text": "Take a wide step to the side and bend that knee, keeping the other leg straight. Switch sides each time."
+      "text": "Take a wide step to the side and bend that knee, only as low as is comfortable. Keep the other leg straight. Switch sides each time."
     },
     "lunges": {
       "name": "Front and back lunges",
-      "text": "Step forward into a lunge, stand up, then step back into one. Switch legs after a few."
+      "text": "Step forward and bend both knees, only as low as is comfortable. Stand up, then step the same leg back and repeat. Switch legs after a few."
     },
     "armCircles": {
       "name": "Arm circles",

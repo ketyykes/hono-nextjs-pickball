@@ -4,10 +4,12 @@
 
 | Capability | Test name | Scenario | Assertion | Why first | Tier |
 |---|-----------|----------|-----------|-----------|------|
-| warmup-timer | `clock.test.ts` 的 5 個 it | 時間的計算 | 位置與秒數 | 其他行為的基礎 | unit |
+| warmup-timer | `clock.test.ts` 的 6 個 it | 時間的計算 | 位置與秒數 | 其他行為的基礎 | unit |
 | warmup-timer | 開始後倒數，時間到換下一個動作並念出名稱與做法 | 開始後自動換動作 | 文字、狀態訊息 | 主要流程 | component |
 | warmup-timer | 暫停時停住，繼續後接著倒數 | 暫停與繼續 | 秒數 | 控制 | component |
 | warmup-timer | 跳過最後一個動作就完成，焦點移到再做一次，按了從頭開始 | 跳過最後一個與再做一次 | 焦點 | 邊界 | component |
+| warmup-timer | 焦點在跳過鈕時自然做完，焦點移到再做一次 | 焦點在跳過鈕時自然做完 | 焦點 | 邊界 | component |
+| warmup-timer | 跳過的是畫面上的動作，畫面還沒更新時不會多跳一個 | 換動作的瞬間按跳過 | 動作、秒數 | 邊界 | component |
 | warmup-timer | 只有計時中保持螢幕常亮 | 螢幕常亮的期間 | 申請與放開次數 | 資源 | component |
 | warmup-timer | 英文語系沒有中文 | 動作清單與注意事項 | 文字 | 語系 | component |
 | warmup-timer | 列出每個動作的名稱與做法、注意事項與來源 | 動作清單與注意事項 | 文字 | 內容 | unit |
