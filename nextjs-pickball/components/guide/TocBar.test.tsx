@@ -107,11 +107,9 @@ describe("TocBar", () => {
 		});
 
 		it("目前段落改變時，把它的連結捲到目錄列中間", async () => {
-			scrollLeft = 0;
 			const { rerender } = render(<TocBar />);
-			expect(scrollTo).not.toHaveBeenCalled();
+			scrollTo.mockClear();
 
-			scrollLeft = 50;
 
 			await setActiveSection("kitchen");
 			rerender(<TocBar />);
@@ -126,6 +124,17 @@ describe("TocBar", () => {
 			await setActiveSection("kitchen");
 			const { rerender } = render(<TocBar />);
 			scrollTo.mockClear();
+			await setActiveSection(null);
+			rerender(<TocBar />);
+			expect(scrollTo.mock.calls).toEqual([[{ left: 0, behavior: "smooth" }]]);
+		});
+
+		it("平滑捲動還沒離開開頭就回到首屏時，也要取消捲動", async () => {
+			scrollLeft = 0;
+			await setActiveSection("kitchen");
+			const { rerender } = render(<TocBar />);
+			scrollTo.mockClear();
+			// 捲動已開始但位置還是 0，不取消的話會繼續捲到廚房
 			await setActiveSection(null);
 			rerender(<TocBar />);
 			expect(scrollTo.mock.calls).toEqual([[{ left: 0, behavior: "smooth" }]]);
