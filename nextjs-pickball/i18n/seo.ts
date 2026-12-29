@@ -30,6 +30,7 @@ export const PUBLIC_PATHS = [
 	"/rotation",
 	"/tournament",
 	"/tournament/draw",
+	"/team-names",
 	"/signup-post",
 	"/matchmaker",
 	"/matchmaker/players",

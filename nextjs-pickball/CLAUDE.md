@@ -154,6 +154,7 @@ matchmaker 的儲存依登入態分流（引擎的分配、評分等純邏輯仍
 - **從其他球類轉打匹克球頁**（`/from-other-sports`）：伺服器渲染，球類、錨點（不可改名）與內容順序在 `data/racket-switch.ts`，文字在 `racketSwitch` namespace。規則以各項目的規則書為準，匹克球規則書換版時一併核對；打法建議要有來源，寫成建議而不是規定
 - **暖身頁**（`/warmup`）：說明與動作清單由伺服器渲染，倒數在 `components/warmup/WarmupTimer.tsx`，時間計算在 `lib/warmup/clock.ts`（由時間點相減，不逐秒累加）；動作與秒數在 `data/warmup.ts`，文字在 `warmup` namespace。計時中沿用計分板的螢幕常亮
 - **賓果頁**（`/bingo`）：抽卡與連線判斷在 `lib/bingo/card.ts`，卡片（種子）與記號只存 localStorage `bingo:card:v1`；題目清單在 `data/bingo.ts`，增減或調換順序會讓已存的卡換內容。題目要善意，不針對個人的球技
+- **隊名靈感頁**（`/team-names`）：分類與數量在 `data/team-names.ts`，隊名在 `teamNames` namespace，中英各自取名、不互相翻譯；不用真實球隊、品牌或商標，也不取笑特定的人。文案由 server 元件傳給 `components/team-names/TeamNamePicker.tsx`
 - **場地貼線教學頁**（`/court-setup`）：伺服器渲染，步驟順序與示意圖的公尺數在 `data/court-setup.ts`，文字在 `courtSetup` namespace。文案直接寫數字，`page.test.tsx` 由規則書的英尺重算後比對；規則書換版時一併核對 3.A、3.B 並改 `source` 的年份
 - **工具總覽頁**（`/tools`）：伺服器渲染，分類與順序在 `data/tools.ts`，文字在 `tools` namespace（每項一句，另外寫、不沿用各頁的 `intro`）。**新增公開頁時要加進 `data/tools.ts`**，`app/[locale]/tools/page.test.tsx` 會比對 `PUBLIC_PATHS`；改了某頁的功能或數字時，這裡的說明一併檢查
 - **術語表頁**（`/glossary`）：伺服器渲染，分類與錨點在 `data/glossary.ts`（錨點不可改名），文字在 `glossary` namespace，中文頁的英文名稱直接讀英文翻譯檔。搜尋只比對名稱。規則類的解釋對照 2027 年版規則書，換版時一併核對並改 `intro` 的年份；說法不得與首頁指南、速查表、爭議頁矛盾

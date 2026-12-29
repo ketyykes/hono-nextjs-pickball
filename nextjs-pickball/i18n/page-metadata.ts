@@ -24,6 +24,7 @@ type PageNamespace =
 	| "rotation"
 	| "tournament"
 	| "tournamentDraw"
+	| "teamNames"
 	| "signupPost"
 	| "typeQuiz"
 	| `playerTypes.${PlayerType}`
