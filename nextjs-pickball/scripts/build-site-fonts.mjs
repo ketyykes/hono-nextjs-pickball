@@ -5,15 +5,17 @@ import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import subsetFont from "subset-font";
-import { collectSiteCodePoints, LOCALE_NAME_CHARS } from "./site-font-chars.ts";
+import { collectSiteCodePoints } from "./site-font-chars.ts";
 
 // 與套件同一版（2.004-H2），字形與度量相同，換檔不會改變版面。升級套件時要一起換。
 const SOURCE_URL =
 	"https://raw.githubusercontent.com/google/fonts/3be1884c48c3e45b52ecc725676a08f87776373e/ofl/notosanstc/NotoSansTC%5Bwght%5D.ttf";
 const SOURCE_SHA256 = "864727d210d54f2537bbe23b3a839436c3992af72de9322af5270897246bd44f";
 const OUTPUT_DIR = path.resolve(import.meta.dirname, "../app/site-fonts");
-// 只留套件分片有的排版特性；多留 halt 等特性，Chromium 會壓縮相鄰的全形標點，斷行就會改變
-const KEEP_FEATURES = ["kern", "locl"];
+// 與套件分片相同的排版特性。少了 halt，Chromium 就不會壓縮相鄰的全形標點，斷行會改變
+const KEEP_FEATURES = ["kern", "locl", "halt", "vhal"];
+// 授權說明與網址，套件的字型檔也保留
+const LICENSE_NAME_IDS = [13, 14];
 
 async function readSource(localFile) {
 	let source;
@@ -42,17 +44,18 @@ function toUnicodeRange(codePoints) {
 }
 
 const source = await readSource(process.argv[2]);
-const localeNameCodes = [...LOCALE_NAME_CHARS].map((char) => char.codePointAt(0)).sort((a, b) => a - b);
+const { shared, site } = collectSiteCodePoints();
 await mkdir(OUTPUT_DIR, { recursive: true });
 
 const rules = [];
 for (const [file, codePoints] of [
-	["noto-sans-tc-site.woff2", collectSiteCodePoints()],
-	["noto-sans-tc-locale-name.woff2", localeNameCodes],
+	["noto-sans-tc-site.woff2", site],
+	["noto-sans-tc-shared.woff2", shared],
 ]) {
 	const font = await subsetFont(source, String.fromCodePoint(...codePoints), {
 		targetFormat: "woff2",
 		keepFeatures: KEEP_FEATURES,
+		preserveNameIds: LICENSE_NAME_IDS,
 	});
 	await writeFile(path.join(OUTPUT_DIR, file), font);
 	rules.push(`@font-face {
