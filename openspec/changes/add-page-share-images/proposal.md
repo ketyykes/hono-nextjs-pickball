@@ -35,6 +35,7 @@
 以下路徑皆在 `nextjs-pickball/` 下。
 
 - **新增**：`i18n/share-images.ts`、`i18n/share-images.generated.json`、`public/share/*.jpg`（60 張，共約 3 MB）
+- **重新產生**：`app/site-fonts/{noto-sans-tc-site.woff2,site-fonts.css}`（納入同批新頁面的用字，內容產生方式不變）
 - **修改**：`i18n/{seo,page-metadata}.ts`、`scripts/build-share-images.mjs`、`CLAUDE.md`
 - **測試**：新增 `i18n/share-images.test.ts`；更新 `i18n/page-metadata.test.ts`、`app/[locale]/{layout.metadata,metadata}.test.ts`、`tests/e2e/i18n/seo.spec.ts`，以及 8 個頁面測試（`tournament`、`quiz/score-call`、`quiz/daily`、`quiz/type`、`quiz/type/[slug]`、`signup-post`、`rotation`、`cheatsheet` 的 `page.test.tsx`，移除「不含 openGraph」的斷言）
 - **不動**：後端、核心套件、`package.json`、全站的兩張預覽圖
