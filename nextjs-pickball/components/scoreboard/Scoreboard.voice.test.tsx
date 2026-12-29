@@ -152,6 +152,29 @@ describe("計分板的語音報分", () => {
 		expect(speak).toHaveBeenCalledTimes(2);
 	});
 
+	it("等待重念時又過一球只念最新的，關閉後不再補念", async () => {
+		const user = userEvent.setup();
+		const { rerender } = render(<Scoreboard />);
+		await user.click(toggle());
+		isSpeaking = true;
+		win("us");
+		rerender(<Scoreboard />);
+		// 已經停掉舊的，但還沒念新的
+		isSpeaking = false;
+		win("us");
+		rerender(<Scoreboard />);
+		expect(speak).toHaveBeenCalledTimes(1);
+		await waitFor(() => expect(speak).toHaveBeenCalledTimes(2));
+		expect(spoken().at(-1)).toEqual(["zh-TW", "2, 0, 2"]);
+
+		isSpeaking = true;
+		win("us");
+		rerender(<Scoreboard />);
+		await user.click(toggle());
+		await new Promise((resolve) => setTimeout(resolve, 150));
+		expect(speak).toHaveBeenCalledTimes(2);
+	});
+
 	it("場次失效或資料未就緒時停止出聲", async () => {
 		for (const block of [() => (binding = "missing"), () => (syncStatus = "loading")]) {
 			const user = userEvent.setup();
