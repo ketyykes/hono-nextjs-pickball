@@ -5,7 +5,6 @@ import { useLocale, useTranslations } from "next-intl";
 import { tocItems, type TocItem } from "@/data/guide/tocItems";
 import { tocItemsEn } from "@/data/guide/tocItems.en";
 import type { Locale } from "@/i18n/routing";
-import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useScrolledPast } from "@/hooks/useScrolledPast";
 import { useScrollSpy } from "@/hooks/useScrollSpy";
 import { getNavHeightPx } from "@/lib/navHeight";
@@ -27,27 +26,24 @@ export function TocBar() {
 	// 與 SiteNavbar 共用 --site-nav-h，避免高度數值散落各處。
 	const pastHero = useScrolledPast(() => window.innerHeight - getNavHeightPx());
 	const activeId = useScrollSpy(tocIds);
-	const prefersReducedMotion = useReducedMotion();
 	const listRef = useRef<HTMLDivElement>(null);
 	const activeLinkRef = useRef<HTMLAnchorElement>(null);
 
-	// 窄螢幕放不下全部段落，讀到後面時把目前的連結帶回畫面中間
+	// 窄螢幕放不下全部段落，讀到後面時把目前的連結帶回畫面中間；回到首屏時回到開頭。
+	// 一律直接到位：快速滑過好幾段時，被打斷的平滑捲動在 Chromium 會殘留幾個像素，在 Safari 會整個漏掉
 	useEffect(() => {
 		const list = listRef.current;
-		const link = activeLinkRef.current;
 		if (list === null) return;
-		if (link === null) {
-			// 回到首屏時沒有目前段落，目錄列也回到開頭。一律直接到位：
-			// 平滑捲動剛開始時位置還是 0，以平滑捲動回到 0 不會完全取消它
-			list.scrollTo({ left: 0, behavior: "instant" });
-			return;
+		const link = activeLinkRef.current;
+		let left = 0;
+		if (link !== null) {
+			const listRect = list.getBoundingClientRect();
+			const linkRect = link.getBoundingClientRect();
+			left = list.scrollLeft + linkRect.left + linkRect.width / 2 - (listRect.left + listRect.width / 2);
 		}
-		const listRect = list.getBoundingClientRect();
-		const linkRect = link.getBoundingClientRect();
-		const offset = linkRect.left + linkRect.width / 2 - (listRect.left + listRect.width / 2);
 		// 不用 scrollIntoView：它會連頁面一起捲動，打斷正在進行的閱讀
-		list.scrollTo({ left: list.scrollLeft + offset, behavior: prefersReducedMotion ? "instant" : "smooth" });
-	}, [activeId, prefersReducedMotion]);
+		list.scrollTo({ left, behavior: "instant" });
+	}, [activeId]);
 
 	return (
 		<nav
