@@ -68,7 +68,7 @@ export function BingoCard({ random = Math.random }: BingoCardProps) {
 							data-line={isOnLine}
 							onClick={() => toggle(cell)}
 							className={cn(
-								"relative flex aspect-square min-w-0 items-center justify-center rounded-md border p-1 text-center text-xs leading-tight font-medium sm:text-base",
+								"relative flex aspect-square min-w-0 items-center justify-center rounded-md border px-1 text-center text-xs leading-tight font-medium sm:text-base",
 								isMarked && "border-lime-700 bg-lime-200 text-lime-950",
 								isOnLine && "border-lime-950 bg-lime-400 ring-2 ring-lime-950",
 							)}

@@ -10,6 +10,7 @@
 | warmup-timer | 跳過最後一個動作就完成，焦點移到再做一次，按了從頭開始 | 跳過最後一個與再做一次 | 焦點 | 邊界 | component |
 | warmup-timer | 焦點在跳過鈕時自然做完，焦點移到再做一次 | 焦點在跳過鈕時自然做完 | 焦點 | 邊界 | component |
 | warmup-timer | 跳過的是畫面上的動作，畫面還沒更新時不會多跳一個 | 換動作的瞬間按跳過 | 動作、秒數 | 邊界 | component |
+| warmup-timer | 由頭開始時把計時區捲到畫面內，暫停與繼續不捲動 | 開始時帶到畫面內 | 捲動次數 | 手機立著看 | component |
 | warmup-timer | 只有計時中保持螢幕常亮 | 螢幕常亮的期間 | 申請與放開次數 | 資源 | component |
 | warmup-timer | 英文語系沒有中文 | 動作清單與注意事項 | 文字 | 語系 | component |
 | warmup-timer | 列出每個動作的名稱與做法、注意事項與來源 | 動作清單與注意事項 | 文字 | 內容 | unit |

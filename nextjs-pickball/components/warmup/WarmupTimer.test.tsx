@@ -100,6 +100,22 @@ describe("暖身計時元件", () => {
 		expect(screen.getByRole("timer").textContent).toBe(`${MOVE_SECONDS} 秒`);
 	});
 
+	it("由頭開始時把計時區捲到畫面內，暫停與繼續不捲動", () => {
+		const scrollIntoView = vi.spyOn(HTMLElement.prototype, "scrollIntoView").mockImplementation(() => {});
+		render(<WarmupTimer />);
+		fireEvent.click(button(text.start));
+		expect(scrollIntoView.mock.contexts).toEqual([screen.getByRole("region", { name: text.timerLabel })]);
+		advance(1);
+		fireEvent.click(button(text.pause));
+		fireEvent.click(button(text.resume));
+		expect(scrollIntoView).toHaveBeenCalledTimes(1);
+
+		advance(WARMUP_MOVES.length * MOVE_SECONDS);
+		fireEvent.click(button(text.again));
+		expect(scrollIntoView).toHaveBeenCalledTimes(2);
+		scrollIntoView.mockRestore();
+	});
+
 	it("只有計時中保持螢幕常亮", () => {
 		const { unmount } = render(<WarmupTimer />);
 		expect(holdScreenWakeLock).not.toHaveBeenCalled();

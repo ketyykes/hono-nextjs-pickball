@@ -74,7 +74,7 @@ critical 0、warning 5、suggestion 10，全部處理：
 | `bingo.shareCopied` | 已複製，可以貼到群組了。 | Copied. Paste it into your group chat. |
 | `bingo.shareFailed` | 無法分享或複製，請直接複製網址列的網址。 | Couldn't share or copy. Copy the address from your browser instead. |
 | `bingo.items.forgotScore` | 有人忘記比分 | Someone forgets the score |
-| `bingo.items.askServer` | 有人問「現在第幾發？」 | Someone asks “Who’s serving?” |
+| `bingo.items.askServer` | 有人問「現在第幾發？」 | Someone asks “Who's serving?” |
 | `bingo.items.strayBall` | 球滾到隔壁場 | A ball rolls onto the next court |
 | `bingo.items.kitchenCall` | 有人喊「廚房！」提醒 | Someone shouts Kitchen! |
 | `bingo.items.netCord` | 球擦網後掉進廚房 | Net clip, into the Kitchen |
@@ -82,7 +82,7 @@ critical 0、warning 5、suggestion 10，全部處理：
 | `bingo.items.nobodyGoes` | 兩個人都以為對方會接 | Both partners leave a ball |
 | `bingo.items.longDinks` | 短吊球來回超過五下 | Over five dinks in a row |
 | `bingo.items.lastGame` | 有人說「最後一局」 | Someone says “Last game!” |
-| `bingo.items.oneMore` | 說好最後一局，又打一局 | “Last game” wasn’t the last |
+| `bingo.items.oneMore` | 說好最後一局，又打一局 | “Last game” wasn't the last |
 | `bingo.items.newFace` | 有新球友加入 | A new player joins |
 | `bingo.items.newPartner` | 跟沒搭檔過的人一隊 | You get a brand-new partner |
 | `bingo.items.lobOver` | 高吊球飛過頭頂 | A lob sails overhead |
