@@ -55,12 +55,24 @@ describe("隨機隊名", () => {
 		fireEvent.click(button(LABELS.draw));
 		await copy();
 		expect(writeText.mock.calls).toEqual([["甲隊"]]);
-		expect(screen.getByText(LABELS.copied)).not.toBeNull();
+		expect(screen.getByText(LABELS.copied).getAttribute("role")).toBe("status");
 		fireEvent.click(button(LABELS.again));
 		expect(screen.queryByText(LABELS.copied)).toBeNull();
 
 		setClipboard();
 		await copy();
 		expect(screen.getByText(LABELS.copyFailed)).not.toBeNull();
+	});
+
+	it("複製還沒完成就再抽一個，不會把舊結果顯示在新隊名下", async () => {
+		let finish = () => {};
+		setClipboard(() => new Promise<void>((resolve) => (finish = resolve)));
+		render(<TeamNamePicker names={NAMES} labels={LABELS} random={() => 0} />);
+		fireEvent.click(button(LABELS.draw));
+		fireEvent.click(button(LABELS.copy));
+		fireEvent.click(button(LABELS.again));
+		await act(async () => finish());
+		expect(drawn()).toBe("乙隊");
+		expect(screen.queryByText(LABELS.copied)).toBeNull();
 	});
 });

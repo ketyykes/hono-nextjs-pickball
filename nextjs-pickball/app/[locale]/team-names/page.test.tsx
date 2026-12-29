@@ -34,6 +34,7 @@ describe("隊名靈感頁", () => {
 				GROUPS.map(([id, title]) => [`#${id}`, text[title]]),
 			);
 
+			expect(Array.from(container.querySelectorAll("section[id]"), ({ id }) => id)).toEqual(GROUPS.map(([id]) => id));
 			const names = GROUPS.flatMap(([id, title]) => {
 				const section = container.querySelector(`section#${id}`)!;
 				expect(section.querySelector("h2")?.textContent).toBe(text[title]);
