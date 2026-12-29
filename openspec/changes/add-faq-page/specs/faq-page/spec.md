@@ -29,7 +29,7 @@
 #### Scenario: 首頁與工具總覽頁的入口
 
 - **WHEN** 分別以 `zh-TW` 與 `en` 渲染首頁與工具總覽頁
-- **THEN** 首頁恰有一個前往 `/faq` 的連結，位於 `data-print="hide"` 的元素內；工具總覽頁列出本頁
+- **THEN** 首頁恰有一個前往 `/faq` 的連結，排在規則速查表之前，位於 `data-print="hide"` 的元素內；工具總覽頁列出本頁
 - **驗收**：`nextjs-pickball/app/[locale]/faq/page.test.tsx`，it 名稱「首頁指南開頭有前往這一頁的連結，列印時不顯示」；`nextjs-pickball/app/[locale]/tools/page.test.tsx`，it 名稱「依分類列出每一項工具的名稱、說明與連結」
 
 #### Scenario: 由首頁到達並前往詳細說明

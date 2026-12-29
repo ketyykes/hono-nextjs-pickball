@@ -70,7 +70,9 @@ describe("新手常見問題頁", () => {
 			for (const [index, [, title, questions]] of GROUPS.entries()) {
 				expect(sections[index].querySelector("h2")?.textContent).toBe(text[title]);
 				const articles = Array.from(sections[index].querySelectorAll("article"), (article) => {
-					const link = article.querySelector("a");
+					const [link, ...extraLinks] = article.querySelectorAll("a");
+					// 每題最多一個連結
+					expect(extraLinks).toEqual([]);
 					return [
 						article.id,
 						article.querySelector("h3")?.textContent,
@@ -109,6 +111,7 @@ describe("新手常見問題頁", () => {
 			expect(links, locale).toHaveLength(1);
 			expect(links[0].textContent, locale).toBe(text.entryLink);
 			expect(links[0].closest('[data-print="hide"]'), locale).not.toBeNull();
+			expect(links[0].nextElementSibling?.getAttribute("href"), locale).toBe("/cheatsheet");
 			cleanup();
 		}
 	});
