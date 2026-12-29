@@ -13,14 +13,15 @@ inline（coordinator 直接實作）；完成後由獨立 subagent 審查。不�
 ### Implementer
 
 - **執行者**：coordinator
-- **rationale**：只有一個條件
+- **rationale**：只改一個元件
 
 ### Spec Reviewer 與 Code-Quality Reviewer（合併為一次）
 
 - **default_model**: `opus`
 - **rationale**：與其他 change 一致；不使用 haiku。
 - **Review checklist**:
-  - [ ] 首次載入與減少動態的行為不變
+  - [ ] 沒有其他地方依賴平滑捲動
+  - [ ] 規格的取代關係正確
 
 ## Escalation
 

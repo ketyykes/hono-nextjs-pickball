@@ -2,9 +2,9 @@
 
 ## Scope
 
-修正目錄列捲動途中回到首屏時停在錯誤位置。
+目錄列換段時直接到位，修正快速滑動時停在錯誤位置。
 
-**Size**: small — 一個條件
+**Size**: small — 一個元件
 **Frontend involved**: yes
 **DB schema touched**: no
 **Data migration**: no
@@ -14,12 +14,12 @@
 
 ## What Changes
 
-- 目錄列回到開頭的時機
+- 目錄列不再使用平滑捲動
 
 ---
 
 ## Architecture
 
 ```
-useScrollSpy 為 null -> TocBar -> scrollTo(0)
+useScrollSpy -> TocBar -> scrollTo（instant，只捲目錄列）
 ```
