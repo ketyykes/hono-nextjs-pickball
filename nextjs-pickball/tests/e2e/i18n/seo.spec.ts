@@ -160,7 +160,11 @@ test.describe("社群爬蟲", () => {
 		const cases = [
 			{ path: "/", ...zhBase, meta: zh.site },
 			{ path: "/en", ...enBase, meta: en.site },
-			{ path: "/scoreboard", ...zhBase, meta: zh.scoreboard },
+			{ path: "/scoreboard", ...zhBase, image: "/share/scoreboard-zh-TW.jpg", meta: zh.scoreboard },
+			{ path: "/en/bingo", ...enBase, image: "/share/bingo-en.jpg", meta: en.bingo },
+			{ path: "/quiz/type/head-chef", ...zhBase, image: "/share/quiz-type-head-chef-zh-TW.jpg", meta: zh.playerTypes.headChef },
+			// 子頁沿用對戰分配的圖
+			{ path: "/en/matchmaker/players", ...enBase, image: "/share/matchmaker-en.jpg", meta: en.players },
 			{ path: "/en/live", ...enBase, meta: en.liveBoard },
 		];
 		for (const { path, siteName, image, meta } of cases) {
@@ -180,7 +184,7 @@ test.describe("社群爬蟲", () => {
 			}
 			const file = await request.get(image, { maxRedirects: 0 });
 			expect(file.status(), image).toBe(200);
-			expect(file.headers()["content-type"], image).toContain("image/png");
+			expect(file.headers()["content-type"], image).toContain(image.endsWith(".png") ? "image/png" : "image/jpeg");
 		}
 	});
 });

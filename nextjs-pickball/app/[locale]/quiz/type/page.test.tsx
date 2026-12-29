@@ -56,7 +56,6 @@ describe("球友類型測驗頁", () => {
 			expect(metadata.description, locale).toBe(expected[locale].description);
 			expect(metadata.alternates, locale).toEqual({ canonical: expected[locale].canonical });
 			expect("robots" in metadata, locale).toBe(false);
-			expect("openGraph" in metadata, locale).toBe(false);
 		}
 	});
 });

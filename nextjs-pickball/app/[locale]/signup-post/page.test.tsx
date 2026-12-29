@@ -54,7 +54,6 @@ describe("開團文產生器頁", () => {
 			expect(metadata.description, locale).toBe(text.metaDescription);
 			expect(metadata.alternates, locale).toEqual({ canonical: url });
 			expect("robots" in metadata, locale).toBe(false);
-			expect("openGraph" in metadata, locale).toBe(false);
 		}
 	});
 });
