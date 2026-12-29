@@ -25,6 +25,7 @@ import { generateMetadata as generateCheatsheetMetadata } from "./cheatsheet/pag
 import { generateMetadata as generateRotationMetadata } from "./rotation/page";
 import { generateMetadata as generateDrillsMetadata } from "./drills/page";
 import { generateMetadata as generateOpenPlayMetadata } from "./open-play/page";
+import { generateMetadata as generateFromOtherSportsMetadata } from "./from-other-sports/page";
 import { generateMetadata as generateCourtSetupMetadata } from "./court-setup/page";
 import { generateMetadata as generateGlossaryMetadata } from "./glossary/page";
 import { generateMetadata as generateToolsMetadata } from "./tools/page";
@@ -62,6 +63,7 @@ const PAGE_GENERATORS: ReadonlyArray<readonly [string, PageGenerateMetadata]> = 
 	["rulings", generateRulingsMetadata],
 	["drills", generateDrillsMetadata],
 	["openPlay", generateOpenPlayMetadata],
+	["racketSwitch", generateFromOtherSportsMetadata],
 	["courtSetup", generateCourtSetupMetadata],
 	["glossary", generateGlossaryMetadata],
 	["tools", generateToolsMetadata],

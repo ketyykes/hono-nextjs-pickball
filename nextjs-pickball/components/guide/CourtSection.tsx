@@ -9,6 +9,7 @@ import { CourtDiagram } from "./CourtDiagram";
 export function CourtSection() {
 	const t = useTranslations("guide");
 	const tSetup = useTranslations("courtSetup");
+	const tRacketSwitch = useTranslations("racketSwitch");
 	const { courtComparison } = getGuideData(useLocale());
 
 	return (
@@ -33,6 +34,16 @@ export function CourtSection() {
 				headers={courtComparison.headers}
 				rows={courtComparison.rows.map((row) => [row.label, ...row.values])}
 			/>
+
+			<p data-print="hide">
+				<Link
+					href="/from-other-sports"
+					transitionTypes={["nav-forward"]}
+					className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4"
+				>
+					{tRacketSwitch("entryLink")}
+				</Link>
+			</p>
 		</Section>
 	);
 }

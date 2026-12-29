@@ -266,6 +266,12 @@ const ROUTES: RouteCase[] = [
 		},
 	},
 	{
+		route: "/en/from-other-sports",
+		waitReady: async (page) => {
+			await expect(page.getByRole("heading", { level: 1, name: en.racketSwitch.heading, exact: true })).toBeVisible();
+		},
+	},
+	{
 		route: "/en/court-setup",
 		waitReady: async (page) => {
 			await expect(page.getByRole("heading", { level: 1, name: en.courtSetup.heading, exact: true })).toBeVisible();
