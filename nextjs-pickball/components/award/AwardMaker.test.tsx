@@ -45,10 +45,21 @@ describe("獎狀產生器", () => {
 		expect(within(sheet()).getByTestId("award-event").textContent).toBe("週三夜間團年終賽2026年12月30日");
 	});
 
+	it("日期不完整或年份多打一位時不顯示日期", () => {
+		render(<AwardMaker />);
+		type(text.event, "年終賽");
+		// Chromium 的日期欄可以打出五位數的年份
+		type(text.date, "20261-12-30");
+		expect(within(sheet()).getByTestId("award-event").textContent).toBe("年終賽");
+	});
+
 	it("自己寫獎項時用輸入的名稱，沒有賀詞", () => {
 		render(<AwardMaker />);
 		expect(screen.queryByLabelText(text.customTitle)).toBeNull();
 		type(text.award, "custom");
+		// 還沒寫名稱時不能留下空的標題，改成可手寫的底線
+		expect(within(sheet()).queryByRole("heading")).toBeNull();
+		expect(within(sheet()).getByTestId("award-title-line")).not.toBeNull();
 		type(text.customTitle, "最佳開球獎");
 		expect(within(sheet()).getByRole("heading", { level: 2 }).textContent).toBe("最佳開球獎");
 		expect(within(sheet()).queryByTestId("award-line")).toBeNull();
