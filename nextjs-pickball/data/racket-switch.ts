@@ -6,6 +6,7 @@ export const RACKET_SPORTS = [
 		name: "badminton.name",
 		keep: "badminton.keep",
 		rules: [
+			{ label: "rules.serve", theirs: "badminton.ruleServe", ours: "ours.serve" },
 			{ label: "rules.bounce", theirs: "badminton.ruleBounce", ours: "ours.bounce" },
 			{ label: "rules.kitchen", theirs: "badminton.ruleKitchen", ours: "ours.kitchen" },
 			{ label: "rules.net", theirs: "badminton.ruleNet", ours: "ours.net" },

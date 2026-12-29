@@ -14,7 +14,12 @@ const LOCALES = [
 
 /** 每種球依序為 [錨點, key, 列出的規則, 要改的習慣] */
 const SPORTS = [
-	["badminton", "badminton", ["bounce", "kitchen", "net", "scoring"], ["bounce", "wrist", "lob", "serve"]],
+	[
+		"badminton",
+		"badminton",
+		["serve", "bounce", "kitchen", "net", "scoring"],
+		["bounce", "wrist", "lob", "serve"],
+	],
 	[
 		"tennis",
 		"tennis",

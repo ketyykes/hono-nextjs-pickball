@@ -29,5 +29,5 @@ Depends on: §3
 - [ ] 4.3 範圍（指令）：與起點的 diff 恰為 proposal Impact 的檔案與本 change 文件
 - [ ] 4.4 E2E gate：`~/pickball-e2e-resume/gate-copy.sh change/add-racket-switch-guide add-racket-switch-guide`（可與相疊的 change 共用）
 - [ ] 4.5 目視：320、375 與 1280 寬，中英各一；首頁入口
-- [ ] 4.6 合併進 `pre-develop`：`~/pickball-e2e-resume/land.sh`；不 push
+- [ ] 4.6 合併進 `pre-develop`：`~/pickball-e2e-resume/land.sh`，再以 `terms.py` 把新用語追加到術語表；不 push
 - [ ] 4.7 封存檢查：`openspec validate --specs --strict` 0 ERROR；Purpose 不是 TBD；再執行 `land.sh --finish`
