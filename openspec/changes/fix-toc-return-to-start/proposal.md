@@ -18,7 +18,7 @@
 
 ### Modified Capabilities
 
-- `pickleball-guide-page`：REMOVED「目錄列跟著目前的段落捲動」；ADDED「目錄列標出目前段落並保持在畫面內」（取代前者，拿掉平滑捲動）
+- `pickleball-guide-page`：REMOVED「目錄列跟著目前的段落捲動」；ADDED「目錄列標出目前段落並保持在畫面內」（取代前者，拿掉平滑捲動）；MODIFIED「沿用 hooks 控制 sticky shadow / 主動 TOC link / scroll fade-in」（只更新參照的名稱）
 
 ## Impact
 

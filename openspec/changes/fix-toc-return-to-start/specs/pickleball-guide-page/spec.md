@@ -32,6 +32,39 @@
 
 - **WHEN** 以 375 與 1280 寬開啟首頁，由第一段讀到最後一段再往回讀，然後跳到頁尾、再跳回頂端
 - **THEN** 每一段都被標示為目前段落，連結完整落在畫面內，頁面的捲動位置不變；頁尾標示最後一段，頂端不標示且目錄列回到開頭
+- **驗收**：`nextjs-pickball/tests/e2e/specs/guide-skills.spec.ts`，test 名稱「<寬度> 寬時讀到每一段，目錄列都標出該段並把連結帶到畫面內」（E2E 驗收，合併前 gate）
+
+## MODIFIED Requirements
+
+### Requirement: 沿用 hooks 控制 sticky shadow / 主動 TOC link / scroll fade-in
+
+`HomePage`、`TocBar` 與 section 元件 SHALL 透過 `useScrollShadow`、`useScrollSpy`、`useScrolledPast` 三支 hooks 提供等同於原型的互動體驗。TocBar SHALL 以 `useScrolledPast(() => window.innerHeight - navHeight)` 判定是否已捲離 Hero，並以此切換兩種視覺狀態：Hero 範圍內為透明底 + 極輕 backdrop-blur + 白色/半透明白文字；捲離 Hero 後為白底 + `shadow-sm` + 深色文字。`useScrollShadow` 保留供「單純 scrollY 超過固定門檻即加陰影」情境使用，TocBar 不直接依賴此 hook。
+
+section 的捲入淡入不再由 hook 提供，改由 motion `whileInView` 負責，見「section 捲入視窗時以 motion whileInView 淡入」Requirement。
+
+#### Scenario: TocBar 在 Hero 範圍內顯示為透明底 + 極輕 backdrop-blur
+- **GIVEN** 使用者位於首頁且 `window.scrollY` 未超過 `window.innerHeight - navHeight`
+- **WHEN** 渲染 TocBar
+- **THEN** TocBar 根元素 className 含 `bg-slate-900/30` 與 `backdrop-blur-sm`，不含任何 `shadow-*`
+- **驗收**：`nextjs-pickball/components/guide/TocBar.test.tsx`，it 名稱「TocBar 在 Hero 範圍內為透明底且不帶 shadow」
+
+#### Scenario: TocBar 在捲離 Hero 後切換為白底 + shadow-sm
+- **GIVEN** 使用者位於首頁
+- **WHEN** `window.scrollY > window.innerHeight - navHeight` 並 dispatch `scroll` 事件
+- **THEN** TocBar 根元素 className 含 `bg-background/90`、`shadow-sm` 與 `backdrop-blur-md`
+- **驗收**：`nextjs-pickball/components/guide/TocBar.test.tsx`，it 名稱「TocBar 在捲離 Hero 後為白底加 shadow-sm」
+
+#### Scenario: TOC link 在對應 section 進入視窗時高亮
+- **GIVEN** 使用者捲動到 `#kitchen` section
+- **WHEN** `useScrollSpy` 判定 `#kitchen` 為目前段落（見「目錄列標出目前段落並保持在畫面內」）
+- **THEN** TocBar 中 `href="#kitchen"` 的連結具有 active style（由 `useScrollSpy` 回傳值控制）
+- **驗收**：`nextjs-pickball/components/guide/TocBar.test.tsx`，it 名稱「TOC link 在對應 section 進入視窗時高亮」
+
+#### Scenario: TOC 項目與 section 錨點一一對應
+- **GIVEN** `nextjs-pickball/data/guide/tocItems.ts` 定義 10 個 TOC 項目
+- **WHEN** 比對每個 item 的 `id` 與 `nextjs-pickball/components/guide/` 下 section 元件實際渲染的 `id` 屬性
+- **THEN** 每個 TOC id 都能找到對應的 section id（改單邊即靜默失效的跨檔耦合，需有測試守住）
+- **驗收**：`nextjs-pickball/data/guide/tocItems.test.ts`，it 名稱「每個 TOC item 的 id 都能在 guide section 元件中找到對應 id 屬性」
 
 ## REMOVED Requirements
 

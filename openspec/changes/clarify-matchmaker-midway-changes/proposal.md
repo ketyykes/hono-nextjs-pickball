@@ -4,7 +4,7 @@
 
 2026-12-29 查看同類排場 App 的使用者評論（[Dink!](https://apps.apple.com/us/app/dink-pickleball-round-robins/id6444626743)、[Pickleball Pro](https://play.google.com/store/apps/details?id=com.andrewrotert.pickleballpro)、[Round Robin Assistant](https://play.google.com/store/apps/details?id=se.perkodar.roundrobin&hl=en_US)），抱怨集中在三件事：有人晚到、早退或受傷時無法重排；關掉後進度不見；人數不整除時有人一直輪空。評論數量不多，只當方向參考。
 
-本站的對戰分配本來就處理這三件事，但工具總覽、搜尋結果的描述與第一次使用的畫面都沒有提到，主揪不試就不知道。
+本站的對戰分配本來就處理這三件事，但工具總覽、搜尋結果的描述與建立第一輪前的畫面都沒有提到，主揪不試就不知道。
 
 ## What Changes
 
