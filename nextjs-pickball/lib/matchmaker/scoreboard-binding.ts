@@ -237,14 +237,15 @@ export interface FinishedSubmission {
 }
 
 /**
- * 回填條件的具名 predicate（refactor 5.11）：spec「回填條件」的三者需同時成立才列入，
- * 抽成具名函式讓三個條件各自可讀，也讓日後補測試時能單獨鎖定這個判斷，而不必重新
+ * 回填條件的具名 predicate（refactor 5.11）：spec「回填條件」的四者需同時成立才列入，
+ * 抽成具名函式讓各條件各自可讀，也讓日後補測試時能單獨鎖定這個判斷，而不必重新
  * 展開整個 collectFinishedSubmissions 的迴圈。`match is RoundMatch` 收斂型別，
  * 呼叫端不需要再對 `match` 做一次非空檢查。
  */
 function isEligibleForBackfill(
 	match: RoundMatch | undefined,
 	slot: ScoreboardState,
+	playerIds: ReadonlySet<string>,
 ): match is RoundMatch {
 	// 條件一：槽已判定勝負。
 	if (slot.status !== "finished") return false;
@@ -257,18 +258,25 @@ function isEligibleForBackfill(
 	// （例如 LocalStorage 寫入被配額擋下）時的最後防線，避免評分被重複雙倍更新。
 	if (match.status === "completed") return false;
 
-	return true;
+	// 條件四：球員都還在名單上。缺人的場次送出一定失敗，呼叫端又一次只送第一筆，
+	// 留在清單裡會讓後面的場次永遠輪不到。
+	return match.teams.every((team) => team.playerIds.every((id) => playerIds.has(id)));
 }
 
 /**
- * 計算目前回合中「應回填」的待送出清單：純函式，輸入為目前回合與計分板槽集合，
+ * 計算目前回合中「應回填」的待送出清單：純函式，輸入為目前回合、計分板槽集合與名單，
  * 不觸碰 localStorage（spec「回填條件」）。
  */
-export function collectFinishedSubmissions(round: Round, slots: MatchSlots): FinishedSubmission[] {
+export function collectFinishedSubmissions(
+	round: Round,
+	slots: MatchSlots,
+	players: readonly Player[],
+): FinishedSubmission[] {
+	const playerIds = new Set(players.map((player) => player.id));
 	const result: FinishedSubmission[] = [];
 	for (const [matchId, slot] of Object.entries(slots)) {
 		const match = round.matches.find((m) => m.id === matchId);
-		if (!isEligibleForBackfill(match, slot)) continue;
+		if (!isEligibleForBackfill(match, slot, playerIds)) continue;
 
 		result.push({ matchId, scores: mapTeamScores(slot.scores, "round") });
 	}

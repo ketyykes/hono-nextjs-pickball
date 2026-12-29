@@ -1944,7 +1944,7 @@
       "tie": "Ties cannot be submitted in an untimed round because equal scores have no winner. Check the scores and try again.",
       "alreadyCompleted": "This match is already completed. Its score cannot be submitted again.",
       "matchNotFound": "This match could not be found. The page may be out of date; refresh it and try again.",
-      "scoringFailed": "This match's score couldn't be submitted. If a player in it was deleted from the roster, reshuffle this round or generate the next one."
+      "scoringFailed": "This match's score couldn't be submitted. If a player in it was deleted from the roster, submit the other courts' scores first, then generate the next round."
     },
     "swap": {
       "matchNotFound": "This match could not be found. The page may be out of date; refresh it and try again.",
