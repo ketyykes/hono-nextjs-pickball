@@ -655,7 +655,7 @@
     "pause": "Pause",
     "resume": "Resume",
     "again": "Do it again",
-    "skip": "Skip this move",
+    "skip": "Skip",
     "progress": "Move {current} of {total}",
     "seconds": "<big>{count}</big> {count, plural, one {second} other {seconds}}",
     "next": "Next: {name}",

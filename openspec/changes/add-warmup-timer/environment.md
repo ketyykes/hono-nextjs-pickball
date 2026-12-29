@@ -17,9 +17,9 @@ git -C /Users/m2_24gb/Desktop/project/nextjs-pickball switch -c change/add-warmu
 ## Verification
 
 - **Baseline tests**: 前端以前一個 change 的 accept 結果為準
-- **Initial commit hash**: `b18fd818`
+- **Initial commit hash**: `cae6941e`
 - **Worktree path** (absolute): `/Users/m2_24gb/Desktop/project/nextjs-pickball`（主 repo，非 linked worktree）
-- **完成後預期**：前端 ＋3 檔／＋16 it；`--list` ＋1 檔
+- **完成後預期**：前端 ＋3 檔／＋17 it；`--list` ＋1 檔
 
 ## Teardown
 

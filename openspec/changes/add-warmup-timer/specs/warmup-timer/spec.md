@@ -56,6 +56,12 @@
 - **THEN** 顯示第二個動作的完整秒數，不會跳到第三個
 - **驗收**：`nextjs-pickball/components/warmup/WarmupTimer.test.tsx`，it 名稱「跳過的是畫面上的動作，畫面還沒更新時不會多跳一個」
 
+#### Scenario: 開始時帶到畫面內
+
+- **WHEN** 按下開始或再做一次，以及暫停與繼續
+- **THEN** 前兩者把計時區捲到畫面內，後兩者不捲動
+- **驗收**：`nextjs-pickball/components/warmup/WarmupTimer.test.tsx`，it 名稱「由頭開始時把計時區捲到畫面內，暫停與繼續不捲動」
+
 #### Scenario: 螢幕常亮的期間
 
 - **WHEN** 開始、暫停、繼續到完成，再做一次後離開頁面
