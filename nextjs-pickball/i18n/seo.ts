@@ -24,6 +24,7 @@ export const PUBLIC_PATHS = [
 	"/warmup",
 	"/bingo",
 	"/open-play",
+	"/faq",
 	"/from-other-sports",
 	"/court-setup",
 	"/glossary",

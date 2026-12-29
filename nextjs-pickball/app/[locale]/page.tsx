@@ -42,6 +42,7 @@ export default async function HomePage({ params }: HomePageProps) {
   const t = await getTranslations("guide");
   const tCheatsheet = await getTranslations("cheatsheet");
   const tTools = await getTranslations("tools");
+  const tFaq = await getTranslations("faq");
   return (
     <main data-print="guide" className="min-h-screen bg-background text-foreground">
       {/* 巢狀 provider 整包取代上層，只傳 home 範圍，指南散文由 server 元件渲染 */}
@@ -53,6 +54,13 @@ export default async function HomePage({ params }: HomePageProps) {
 
         <div className="mx-auto max-w-[860px] px-8">
           <div data-print="hide" className="flex flex-col items-start gap-2 pt-10">
+            <Link
+              href="/faq"
+              transitionTypes={["nav-forward"]}
+              className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4"
+            >
+              {tFaq("entryLink")}
+            </Link>
             <Link
               href="/cheatsheet"
               transitionTypes={["nav-forward"]}
