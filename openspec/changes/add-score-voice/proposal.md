@@ -22,6 +22,7 @@
 ### Modified Capabilities
 
 - `scoreboard`：ADDED「語音報分」、「語音報分按鈕的位置」
+- `pickleball-guide-page`：MODIFIED「互動行為由三支 hooks 提供且各有 smoke test」（只在歸屬清單加上 `useScoreVoice`；守門測試讀主規格，所以本 change 內一併同步主規格的清單）
 
 ## Impact
 
