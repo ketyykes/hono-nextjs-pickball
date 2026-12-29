@@ -1,0 +1,65 @@
+## ADDED Requirements
+
+### Requirement: 升降場的告示
+
+選升降場時，告示 SHALL 換成升降場的標題與五個步驟：時間到就停、贏的往上、輸的往下、拆開搭檔、有人等時怎麼換；說法 MUST 與升降場玩法頁一致。每輪 SHALL 可選 10、12 或 15 分鐘，預設 12，並隱藏一局的分數與連打上限。網址與 QR code SHALL 指向該語系的 `/king-of-the-court`。內容最多時 MUST 仍印成一頁。
+
+#### Scenario: 選升降場
+
+- **WHEN** 選升降場、改為 10 分鐘，再改回四上四下
+- **THEN** 標題、五個步驟、分鐘數與 QR code 為升降場的內容，沒有分數與連打上限的選項；改回後恢復原本的告示
+- **驗收**：`nextjs-pickball/components/court-sign/CourtSign.test.tsx`，it 名稱「選升降場時換成升降場的標題、步驟與 QR code，以時間取代分數」
+
+#### Scenario: 升降場的網址
+
+- **WHEN** 分別以 `zh-TW` 與 `en` 渲染頁面並選升降場
+- **THEN** 告示的網址與 QR code 為該語系的升降場玩法頁
+- **驗收**：`nextjs-pickball/app/[locale]/court-sign/page.test.tsx`，it 名稱「選升降場時網址與 QR code 改指向該語系的升降場玩法頁」
+
+#### Scenario: 升降場印成一頁
+
+- **WHEN** 選升降場並填滿補充，兩語系以 A4 與 Letter 輸出
+- **THEN** 每份都是一頁
+- **驗收**：`nextjs-pickball/tests/e2e/i18n/court-sign.spec.ts`，test 名稱「由開團文產生器頁進入，內容最多時也印成一頁」（E2E 驗收，合併前 gate）
+
+## MODIFIED Requirements
+
+### Requirement: 臨打告示的內容
+
+`/court-sign` 與 `/en/court-sign` SHALL 顯示一張告示。選四上四下或贏的留場時，依序列出排拍、上場、一局的分數、打完怎麼換人、重新排隊、沒人等時繼續打六條。使用者 SHALL 能選擇四上四下、贏的留場或升降場（見「升降場的告示」）；前兩者可選一局 11／15／21 分；選贏的留場時 SHALL 另能選最多連打 2 或 3 局。告示 SHALL 隨選項立即更新，並可加上最多 60 字的補充，只有空白時不顯示。排隊與換人的說法 MUST 與第一次去臨打頁一致。英文頁 SHALL NOT 出現中文。
+
+#### Scenario: 預設內容
+
+- **WHEN** 開啟頁面，未改任何選項
+- **THEN** 告示為四上四下、打到 11 分的六條，並有網址與 QR code；沒有連打上限的選項
+- **驗收**：`nextjs-pickball/components/court-sign/CourtSign.test.tsx`，it 名稱「預設為四上四下、打到 11 分，附網址與 QR code」
+
+#### Scenario: 改變選項
+
+- **WHEN** 改選贏的留場、最多 3 局、15 分
+- **THEN** 對應的兩條跟著改
+- **驗收**：`nextjs-pickball/components/court-sign/CourtSign.test.tsx`，it 名稱「改選贏的留場、局數與分數時，告示跟著改」
+
+#### Scenario: 補充
+
+- **WHEN** 填入前後有空白的補充，再改成只有空白
+- **THEN** 前者去掉前後空白後顯示，後者不顯示；欄位上限 60 字
+- **驗收**：`nextjs-pickball/components/court-sign/CourtSign.test.tsx`，it 名稱「有填補充時顯示在告示上，只有空白時不顯示」
+
+#### Scenario: 英文版
+
+- **WHEN** 以 `en` 渲染並選贏的留場
+- **THEN** 告示為英文，不含中日韓字元
+- **驗收**：`nextjs-pickball/components/court-sign/CourtSign.test.tsx`，it 名稱「英文語系沒有中文」
+
+#### Scenario: 告示上的網址
+
+- **WHEN** 分別以 `zh-TW` 與 `en` 渲染頁面
+- **THEN** 告示的網址為該語系的第一次去臨打頁，不含 `https://`；QR code 編碼的是同一頁的完整網址
+- **驗收**：`nextjs-pickball/app/[locale]/court-sign/page.test.tsx`，it 名稱「告示上的網址與 QR code 指向該語系的第一次去臨打頁」
+
+#### Scenario: 頁面的標題與主要網址
+
+- **WHEN** 分別以 `zh-TW` 與 `en` 產生 metadata
+- **THEN** 標題與描述為該語系的文案，主要網址為該語系的 `/court-sign`
+- **驗收**：`nextjs-pickball/app/[locale]/court-sign/page.test.tsx`，it 名稱「頁面有自己的標題、描述與主要網址」
