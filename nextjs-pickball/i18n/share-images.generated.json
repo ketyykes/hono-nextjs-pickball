@@ -12,7 +12,7 @@
   "/share/matchmaker-zh-TW.jpg": {
     "brand": "匹克球指南",
     "title": "對戰分配",
-    "subtitle": "輸入球友名單，依程度排出每一場的搭檔與對手。"
+    "subtitle": "輸入球友名單，依程度排搭檔與對手。有人晚到或先走，下一輪接著排。"
   },
   "/share/rotation-zh-TW.jpg": {
     "brand": "匹克球指南",
@@ -178,7 +178,7 @@
   "/share/matchmaker-en.jpg": {
     "brand": "Pickleball Guide",
     "title": "Matchmaker",
-    "subtitle": "Add your players and get balanced partners and opponents for every court."
+    "subtitle": "Add your players and get balanced matches for every court. If someone comes or goes, the next round adjusts."
   },
   "/share/rotation-en.jpg": {
     "brand": "Pickleball Guide",
