@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MOVE_SECONDS, WARMUP_MOVES } from "@/data/warmup";
-import { elapsedAt, pauseClock, positionAt, skipMove, startClock, STOPPED_CLOCK } from "./clock";
+import { elapsedAt, goToMove, pauseClock, positionAt, startClock, STOPPED_CLOCK } from "./clock";
 
 const MOVE_MS = MOVE_SECONDS * 1000;
 const T0 = 1_000_000;
@@ -25,13 +25,17 @@ describe("暖身計時", () => {
 		expect(elapsedAt(resumed, T0 + 62_000)).toBe(7_000);
 	});
 
-	it("跳過時從下一個動作的開頭算起，並保留計時或暫停的狀態", () => {
-		const running = skipMove(startClock(STOPPED_CLOCK, T0), T0 + 12_000);
+	it("跳過時從指定動作的開頭算起，並保留計時或暫停的狀態", () => {
+		const running = goToMove(startClock(STOPPED_CLOCK, T0), 1, T0 + 12_000);
 		expect(elapsedAt(running, T0 + 12_000)).toBe(MOVE_MS);
 		expect(elapsedAt(running, T0 + 13_000)).toBe(MOVE_MS + 1_000);
 
-		const paused = skipMove(pauseClock(startClock(STOPPED_CLOCK, T0), T0 + 12_000), T0 + 20_000);
+		const paused = goToMove(pauseClock(startClock(STOPPED_CLOCK, T0), T0 + 12_000), 1, T0 + 20_000);
 		expect(elapsedAt(paused, T0 + 99_000)).toBe(MOVE_MS);
+	});
+
+	it("系統時間被往回調時不會倒退", () => {
+		expect(elapsedAt(startClock(STOPPED_CLOCK, T0), T0 - 60_000)).toBe(0);
 	});
 
 	it("全部做完後沒有目前的動作", () => {

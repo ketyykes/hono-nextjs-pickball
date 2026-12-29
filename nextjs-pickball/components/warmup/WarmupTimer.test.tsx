@@ -43,6 +43,8 @@ describe("暖身計時元件", () => {
 
 		advance(10);
 		expect(screen.getByRole("timer").textContent).toBe(`${MOVE_SECONDS - 10} 秒`);
+		// 秒數改變時不念，狀態訊息只在換動作時改
+		expect(status.textContent).toBe(`${nameOf(0)} ${text[WARMUP_MOVES[0]].text}`);
 		advance(MOVE_SECONDS - 10);
 		expect(screen.getByRole("heading", { name: nameOf(1) })).not.toBeNull();
 		expect(status.textContent).toBe(`${nameOf(1)} ${text[WARMUP_MOVES[1]].text}`);
@@ -77,6 +79,24 @@ describe("暖身計時元件", () => {
 
 		fireEvent.click(button(text.again));
 		expect(screen.getByRole("heading", { name: nameOf(0) })).not.toBeNull();
+		expect(screen.getByRole("timer").textContent).toBe(`${MOVE_SECONDS} 秒`);
+	});
+
+	it("焦點在跳過鈕時自然做完，焦點移到再做一次", () => {
+		render(<WarmupTimer />);
+		fireEvent.click(button(text.start));
+		button(text.skip).focus();
+		advance(WARMUP_MOVES.length * MOVE_SECONDS);
+		expect(document.activeElement).toBe(button(text.again));
+	});
+
+	it("跳過的是畫面上的動作，畫面還沒更新時不會多跳一個", () => {
+		render(<WarmupTimer />);
+		fireEvent.click(button(text.start));
+		// 時間已到第二個動作，但計時器還沒觸發，畫面仍是第一個
+		vi.setSystemTime(Date.now() + MOVE_SECONDS * 1000 + 50);
+		fireEvent.click(button(text.skip));
+		expect(screen.getByRole("heading", { name: nameOf(1) })).not.toBeNull();
 		expect(screen.getByRole("timer").textContent).toBe(`${MOVE_SECONDS} 秒`);
 	});
 
