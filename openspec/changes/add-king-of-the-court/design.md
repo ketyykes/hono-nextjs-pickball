@@ -75,8 +75,8 @@ critical 0、warning 3、suggestion 4，全部處理：
 | `kingCourt.rotationPrompt` | 不想分高下，只想輪流換搭檔？ | Just want to rotate partners, with no winners? |
 | `kingCourt.rotationLink` | 看雙打輪轉表 | See the round-robin tables |
 | `kingCourt.tournamentPrompt` | 想正式比出名次？ | Want final standings? |
-| `tools.kingCourt.name` | 升降場（King of the Court） | King of the Court |
-| `tools.kingCourt.text` | 贏的往上、輸的往下，打幾輪就遇到程度差不多的人。 | Winners move up, losers move down, and everyone finds their level. |
+| `tools.kingCourt.name` | 升降場玩法 | King of the Court |
+| `tools.kingCourt.text` | King of the Court：贏的往上、輸的往下，打幾輪就遇到程度差不多的人。 | Winners move up, losers move down, and everyone finds their level. |
 
 ## 新增翻譯用語（合併時追加到 `docs/i18n-runbook-l1-l9.md`「術語表」）
 
