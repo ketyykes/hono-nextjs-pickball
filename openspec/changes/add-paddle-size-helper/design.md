@@ -34,6 +34,17 @@
 
 手掌 7～15 公分、球拍 140～400 公克以外，請使用者再量一次或確認單位。400 公克是指南中木質拍的上限。
 
+### D6：太小的數字等離開欄位才提醒
+
+輸入「10.8」會先經過「1」。立刻提醒會讓畫面閃一下，讀屏也會念出錯誤。超過上限時再打也不會變對，所以立刻提醒。
+
+### 審查處置（2026-12-29）
+
+critical 0、warning 3、suggestion 6，全部處理：
+
+- warning：結果區預留的高度不足，介於兩個尺寸時表格會移動 → 加高並在 E2E 檢查；輸入途中出現錯誤 → D6；用語與術語表既有條目衝突 → 改用 Lightweight／Heavyweight，不新增條目。
+- suggestion：說明改寫、用「纏繞把皮」、欄位名稱與英文身高補清楚，並測試身高的提醒。tasks 於驗收時勾選。
+
 ## 文案
 
 | key | zh-TW | en |
@@ -41,13 +52,13 @@
 | `paddleSize.metaTitle` | 匹克球拍握把尺寸與重量換算：公分、公克 \| 匹克球指南 | Pickleball Grip Size and Paddle Weight Converter \| Pickleball Guide |
 | `paddleSize.metaDescription` | 量一下手掌，就知道該買 4 吋、4.25 吋還是 4.5 吋的握把。盎司和公克也能互換，看出是輕拍還是重拍。 | Measure your hand to find your grip size: 4, 4.25, or 4.5 inches. Convert ounces and grams to see if a paddle is light or heavy. |
 | `paddleSize.heading` | 握把與重量換算 | Grip Size and Paddle Weight |
-| `paddleSize.intro` | 球拍規格多半寫英吋和盎司。在這裡輸入公分和公克，就看得懂。 | Find the grip that fits your hand, and see where a paddle's weight falls. |
+| `paddleSize.intro` | 量手掌就知道選哪個握把，也能把盎司換成公克。 | Find the grip that fits your hand, and see where a paddle's weight falls. |
 | `paddleSize.entryLink` | 量手掌，換算握把尺寸和球拍重量 | Measure your hand and convert paddle weight |
 | `paddleSize.gripTitle` | 握把尺寸 | Grip size |
 | `paddleSize.gripHow` | 張開慣用手，從掌心中間那條橫紋，量到無名指指尖。 | Open your dominant hand. Measure from the middle crease of your palm to the tip of your ring finger. |
-| `paddleSize.handLength` | 量到幾公分 | Length in cm |
+| `paddleSize.handLength` | 手掌長度（公分） | Hand length (cm) |
 | `paddleSize.gripResult` | 選 {inches} 吋（{cm} 公分） | Get a {inches}-inch grip ({cm} cm) |
-| `paddleSize.gripBetween` | 介於兩個尺寸之間時選小的，不夠粗再纏握把皮。 | Between sizes, go smaller. You can always build it up with an overgrip. |
+| `paddleSize.gripBetween` | 介於兩個尺寸之間時選小的，不夠粗再加纏繞把皮。 | Between sizes, go smaller. You can always build it up with an overgrip. |
 | `paddleSize.gripSmallest` | 比最小的常見尺寸還小，選最小的就好。 | That's under the smallest common size, so go with the smallest. |
 | `paddleSize.gripInvalid` | 手掌長度多半在 {min} 到 {max} 公分之間，再量一次看看。 | Most hands measure {min} to {max} cm. Try measuring again. |
 | `paddleSize.gripTable` | 常見握把尺寸 | Common grip sizes |
@@ -59,16 +70,16 @@
 | `paddleSize.handRange` | {from} 到 {to} 公分 | {from} to {to} cm |
 | `paddleSize.handOver` | {from} 公分以上 | {from} cm or more |
 | `paddleSize.heightSmall` | 158 公分以下 | Up to 158 cm (5 ft 2 in) |
-| `paddleSize.heightMedium` | 159 到 174 公分 | 159 to 174 cm |
+| `paddleSize.heightMedium` | 159 到 174 公分 | 159 to 174 cm (5 ft 3 in to 5 ft 8 in) |
 | `paddleSize.heightLarge` | 175 公分以上 | 175 cm (5 ft 9 in) or more |
 | `paddleSize.heightNote` | 身高只是粗略的參考，還是以量手為準。 | Height is only a rough guide. Your hand measurement is more reliable. |
 | `paddleSize.weightTitle` | 球拍重量 | Paddle weight |
 | `paddleSize.weightHow` | 填其中一格，另一格會自動換算。 | Fill in either box and the other one updates. |
 | `paddleSize.ounces` | 盎司（oz） | Ounces (oz) |
 | `paddleSize.grams` | 公克（g） | Grams (g) |
-| `paddleSize.light` | 輕拍：揮起來快、好控制，力量比較小。 | Light: quick and easy to control, with less power. |
+| `paddleSize.light` | 輕拍：揮起來快、好控制，力量比較小。 | Lightweight: quick and easy to control, with less power. |
 | `paddleSize.medium` | 中等重量：力量和控制都有，新手先從這裡選。 | Midweight: a balance of power and control. Start here if you're new. |
-| `paddleSize.heavy` | 重拍：力量大，反應比較慢，手肘的負擔也比較大。 | Heavy: more power, but slower to react and harder on your elbow. |
+| `paddleSize.heavy` | 重拍：力量大，反應比較慢，手肘的負擔也比較大。 | Heavyweight: more power, but slower to react and harder on your elbow. |
 | `paddleSize.weightInvalid` | 球拍多半在 {min} 到 {max} 公克之間，再確認一下數字。 | Most paddles weigh {min} to {max} g. Check the number. |
 | `paddleSize.specsLink` | 看重量、握把和拍面怎麼選 | How to choose weight, grip, and shape |
 | `tools.paddleSize.name` | 握把與重量換算 | Paddle size converter |
@@ -79,7 +90,6 @@
 | 中文 | English |
 |---|---|
 | 盎司／公克 | ounce (oz)／gram (g) |
-| 輕拍／中等重量／重拍 | light／midweight／heavy |
 
 ## Risks
 
