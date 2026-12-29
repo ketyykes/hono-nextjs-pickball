@@ -18,7 +18,7 @@
 
 #### Scenario: 畫面上的結果
 
-- **WHEN** 開啟後改變場地數、每場時間與隊數
+- **WHEN** 開啟後（每場預設 25 分鐘）改變場地數、每場時間與隊數，每場時間最長選到 75 分鐘
 - **THEN** 結果依序更新，以小時與分鐘表示，剛好整點時不顯示 0 分鐘
 - **驗收**：`nextjs-pickball/components/tournament/DurationEstimator.test.tsx`，it 名稱「選賽制、隊數、場地與每場時間，算出總時數」
 
@@ -43,5 +43,5 @@
 #### Scenario: 在手機與電腦上使用
 
 - **WHEN** 以 320 與 1280 寬開啟兩語系的賽程表頁，選單淘汰與 8 隊
-- **THEN** 顯示 7 場、1 小時 20 分鐘，沒有水平捲動
+- **THEN** 顯示 7 場、1 小時 40 分鐘，選單文字沒有被截斷，沒有水平捲動
 - **驗收**：`nextjs-pickball/tests/e2e/i18n/tournament.spec.ts`，test 名稱「估算要打多久，兩種寬度都不溢出」（E2E 驗收，合併前 gate）

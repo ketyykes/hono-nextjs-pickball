@@ -6,7 +6,8 @@ import { SelectField } from "@/components/form/SelectField";
 import { estimateDuration, TEAM_COUNTS, type TournamentFormat } from "@/lib/tournament/duration";
 
 const COURTS = [1, 2, 3, 4, 5, 6];
-const MINUTES_PER_MATCH = [15, 20, 25, 30, 40];
+// 較長的選項給三戰兩勝用
+const MINUTES_PER_MATCH = [15, 20, 25, 30, 45, 60, 75];
 
 const asOptions = (values: readonly number[]) => values.map((value) => ({ value, label: String(value) }));
 
@@ -16,7 +17,7 @@ export function DurationEstimator() {
 	const [format, setFormat] = useState<TournamentFormat>("roundRobin");
 	const [teams, setTeams] = useState(6);
 	const [courts, setCourts] = useState(2);
-	const [minutesPerMatch, setMinutesPerMatch] = useState(20);
+	const [minutesPerMatch, setMinutesPerMatch] = useState(25);
 	const { matches, minutes } = estimateDuration({ format, teams, courts, minutesPerMatch });
 
 	function handleFormatChange(next: TournamentFormat) {
@@ -28,7 +29,7 @@ export function DurationEstimator() {
 	return (
 		<fieldset className="mt-6 rounded-lg border p-4">
 			<legend className="px-1 font-bold">{t("title")}</legend>
-			<div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+			<div className="grid gap-4 sm:grid-cols-2 md:grid-cols-4">
 				<SelectField
 					label={t("format")}
 					value={format}

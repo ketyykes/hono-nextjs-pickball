@@ -1325,7 +1325,7 @@
     },
     "schedules": {
       "name": "Tournament schedules",
-      "text": "Round robin for 3 to 8 teams, single elimination for 4 to 16. Printable."
+      "text": "Round robin for 3 to 8 teams, single elimination for 4 to 16. Estimate how long it takes, too."
     },
     "teamDraw": {
       "name": "Team draw",
@@ -1775,7 +1775,7 @@
     "courts": "Courts",
     "minutes": "Minutes per match",
     "result": "{matches} matches, about{hours, plural, =0 {} one { # hour} other { # hours}}{minutes, plural, =0 {} other { # minutes}}.",
-    "note": "A game to 11 takes about 15 to 25 minutes, plus time to change over. This assumes every match in a round finishes before the next round starts. Warm-up and awards aren't included."
+    "note": "One game to 11 takes about 15 to 25 minutes, plus time between matches. For best of three, pick a longer time. This assumes every match in a round finishes before the next round starts, so more courts won't always be faster. A third-place match, warm-up, and awards aren't included."
   },
   "signupPost": {
     "metaTitle": "Pickleball Sign-Up Post Maker | Pickleball Guide",
