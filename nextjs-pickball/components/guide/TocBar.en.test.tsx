@@ -44,6 +44,7 @@ describe("TocBar（英文語系）", () => {
 		render(<TocBar />);
 
 		expect(screen.getByText(home.tocLabel)).toBeTruthy();
+		expect(screen.getByRole("navigation", { name: home.tocLabel })).toBeTruthy();
 
 		const links = screen.getAllByRole("link");
 		expect(links).toHaveLength(13);

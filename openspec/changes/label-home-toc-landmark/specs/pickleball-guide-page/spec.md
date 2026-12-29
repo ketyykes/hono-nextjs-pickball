@@ -6,9 +6,9 @@
 
 #### Scenario: 目錄列的名稱
 
-- **WHEN** 以 `zh-TW` 渲染目錄列
-- **THEN** 有名稱為「目錄」的導覽區
-- **驗收**：`nextjs-pickball/components/guide/TocBar.test.tsx`，it 名稱「目錄列有自己的名稱，讀屏分得出它與網站導覽列」
+- **WHEN** 分別以 `zh-TW` 與 `en` 渲染目錄列
+- **THEN** 依序有名稱為「目錄」與「Contents」的導覽區
+- **驗收**：`nextjs-pickball/components/guide/TocBar.test.tsx`，it 名稱「目錄列有自己的名稱，讀屏分得出它與網站導覽列」；`nextjs-pickball/components/guide/TocBar.en.test.tsx`，it 名稱「英文語系的目錄列出 13 個英文錨點連結且 href 不變」
 
 ## MODIFIED Requirements
 
