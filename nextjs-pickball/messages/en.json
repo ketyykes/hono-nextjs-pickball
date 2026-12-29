@@ -785,6 +785,82 @@
       "text": "Put your paddle at the back of the line. If you're taking a break or leaving, take it out."
     }
   },
+  "faq": {
+    "metaTitle": "Pickleball FAQ: Game Length, Players, and Getting Started | Pickleball Guide",
+    "metaDescription": "What is pickleball, and why the name? How long is a game? What should you bring? Short answers to 14 questions beginners ask most.",
+    "heading": "Pickleball FAQ",
+    "intro": "New to pickleball, or thinking about it? Start with these 14 short answers. The rules follow the 2027 USA Pickleball rulebook.",
+    "jumpLabel": "Question topics",
+    "entryLink": "New to pickleball? Start with 14 common questions",
+    "aboutTitle": "The basics",
+    "startTitle": "Getting started",
+    "rulesTitle": "Rules",
+    "what": {
+      "question": "What is pickleball?",
+      "answer": "You hit a plastic ball with holes using a solid paddle. The court is the size of a badminton doubles court, the net is a little lower than in tennis, and most people play doubles.",
+      "more": "Take the 5-minute tour"
+    },
+    "name": {
+      "question": "Why is it called pickleball?",
+      "answer": "It started in 1965 on Bainbridge Island, Washington. One of the inventors' wives said the mix of sports reminded her of a “pickle boat,” a rowing crew made up of leftover rowers. Others say it was named after the family dog, Pickles, but USA Pickleball's research found the dog was born after the game got its name."
+    },
+    "players": {
+      "question": "How many people do you need?",
+      "answer": "Four for doubles, which is the most common. Two can play singles on the same court. With more people, you rotate in.",
+      "more": "Doubles tables for 5 to 16 players"
+    },
+    "length": {
+      "question": "How long does a game take?",
+      "answer": "About 15 to 25 minutes. Most games go to 11, and you have to win by 2, so close games run longer."
+    },
+    "difference": {
+      "question": "How is it different from badminton, tennis, or table tennis?",
+      "answer": "Three things stand out: you usually serve underhand, the first two shots must bounce, and there's an area by the net, the Kitchen, where you can't volley.",
+      "more": "What to change when you switch"
+    },
+    "hard": {
+      "question": "Can I learn without a sports background?",
+      "answer": "Yes. The court is small and the ball isn't very fast, so many people can rally on their first day. Learn to serve and call the score, and pick up the rest as you play.",
+      "more": "What to expect at your first open play"
+    },
+    "gear": {
+      "question": "What should I bring the first time?",
+      "answer": "A paddle, water, a towel, and court shoes. If you don't have a paddle, ask the organizer about borrowing one, and play a few times before you buy."
+    },
+    "shoes": {
+      "question": "Can I wear running shoes?",
+      "answer": "Better not. Running shoes are made for moving forward and give less support when you stop or cut sideways, so it's easier to roll an ankle. Badminton or tennis shoes work better."
+    },
+    "paddle": {
+      "question": "How do I pick my first paddle?",
+      "answer": "Go for a midweight paddle with a wide face. It's easier to control. To save money, look at starter sets, which usually come with two paddles and a few balls.",
+      "more": "How to choose a starter set"
+    },
+    "age": {
+      "question": "Is it good for kids and older adults?",
+      "answer": "Yes, and many families play together. Anyone with an old injury or a health condition should check with a doctor first. Warm up before you play, and don't run backward for a lob. That's an easy way to fall.",
+      "more": "Follow the 5-minute warm-up"
+    },
+    "bounce": {
+      "question": "What is the Two-Bounce Rule?",
+      "answer": "The serve has to bounce before the other side hits it, and their return has to bounce before the serving side hits it. After those two bounces, you can hit the ball out of the air."
+    },
+    "kitchen": {
+      "question": "What is the Kitchen?",
+      "answer": "It's the area within 2.13 m (7 feet) of the net on each side, officially the Non-Volley Zone. You can walk in any time and hit balls that have bounced. You just can't hit the ball out of the air while you're in it or touching its line.",
+      "more": "See the rules cheat sheet"
+    },
+    "score": {
+      "question": "Why are there three numbers in the score?",
+      "answer": "In doubles you call the serving team's score, the receiving team's score, and the server number. “3-5-2” means the serving team has 3, the other team has 5, and the second server is serving.",
+      "more": "Practice calling the score"
+    },
+    "line": {
+      "question": "Who calls the lines without a referee?",
+      "answer": "The side where the ball lands makes the call. If you can't tell, it's in.",
+      "more": "See other common disputes"
+    }
+  },
   "racketSwitch": {
     "metaTitle": "From Badminton, Tennis, or Table Tennis to Pickleball | Pickleball Guide",
     "metaDescription": "Coming to pickleball from badminton, tennis, or table tennis? See which rules differ, which skills carry over, and which habits to change.",
@@ -1241,6 +1317,10 @@
     "teamNames": {
       "name": "Team name ideas",
       "text": "Draw one at random, or pick from 48 pickleball names."
+    },
+    "faq": {
+      "name": "Beginner FAQ",
+      "text": "Game length, players, what to bring: 14 short answers."
     }
   },
   "rulings": {

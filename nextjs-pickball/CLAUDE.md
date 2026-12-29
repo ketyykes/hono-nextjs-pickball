@@ -150,6 +150,7 @@ matchmaker 的儲存依登入態分流（引擎的分配、評分等純邏輯仍
 - **雙打輪轉表**（`/rotation`）：伺服器渲染，文案在 `rotation` namespace；15 張表是固定資料（`data/rotation/tables.ts`），**改任何一個號碼都要讓 `tables.test.ts` 全綠**，頁面上的數字由 `lib/rotation/summary.ts` 算出，不手寫。與對戰分配的演算法無關。列印只印展開的 `<details>`
 - **常見爭議頁**（`/rulings`）：伺服器渲染，每條爭議的錨點與規則書條號在 `data/rulings.ts`，文字在 `rulings` namespace。判定都對照過 USA Pickleball 2027 年版規則書原文；**規則書每年改版且條號會移動**，換版時逐條重新核對，並一起改條號、`intro`、`rulebookLink` 與 `shareText` 的年份，以及速查表 `cheatsheet.intro` 的年份；首頁指南與測驗題庫也要重新核對（官方變更清單不一定列出所有改動，要比對原文）。錨點會被貼到群組，不可改名。與首頁指南、速查表的說法不得矛盾
 - **練習菜單頁**（`/drills`）：伺服器渲染，順序與分鐘數在 `data/drills.ts`（每份菜單合計須為 30 分鐘），文字在 `drills` namespace。過關標準是本站訂的建議值，不可寫成教練或協會的標準；做法不得違反指南的規則
+- **新手常見問題頁**（`/faq`）：伺服器渲染，分類、錨點（不可改名）與詳細說明的連結在 `data/faq.ts`，文字在 `faq` namespace。每題幾句話答完，細節連到既有頁面；規則的說法要與指南、常見爭議頁一致，增減題數時標題、描述與入口的「14」要一起改
 - **第一次去臨打頁**（`/open-play`）：伺服器渲染，階段與錨點在 `data/open-play.ts`（錨點不可改名），文字在 `openPlay` namespace。寫的是常見習慣，不可寫成規定；報分與界線判定的說法要與常見爭議頁一致
 - **從其他球類轉打匹克球頁**（`/from-other-sports`）：伺服器渲染，球類、錨點（不可改名）與內容順序在 `data/racket-switch.ts`，文字在 `racketSwitch` namespace。規則以各項目的規則書為準，匹克球規則書換版時一併核對；打法建議要有來源，寫成建議而不是規定
 - **暖身頁**（`/warmup`）：說明與動作清單由伺服器渲染，倒數在 `components/warmup/WarmupTimer.tsx`，時間計算在 `lib/warmup/clock.ts`（由時間點相減，不逐秒累加）；動作與秒數在 `data/warmup.ts`，文字在 `warmup` namespace。計時中沿用計分板的螢幕常亮

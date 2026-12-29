@@ -25,6 +25,7 @@ import { generateMetadata as generateDrillsMetadata } from "./drills/page";
 import { generateMetadata as generateWarmupMetadata } from "./warmup/page";
 import { generateMetadata as generateBingoMetadata } from "./bingo/page";
 import { generateMetadata as generateOpenPlayMetadata } from "./open-play/page";
+import { generateMetadata as generateFaqMetadata } from "./faq/page";
 import { generateMetadata as generateFromOtherSportsMetadata } from "./from-other-sports/page";
 import { generateMetadata as generateCourtSetupMetadata } from "./court-setup/page";
 import { generateMetadata as generateGlossaryMetadata } from "./glossary/page";
@@ -154,6 +155,11 @@ const PUBLIC_CASES: Record<PublicPath, PublicCase> = {
 		generate: generateOpenPlayMetadata,
 		zh: "https://nextjs-pickball.wedsatcoming.workers.dev/open-play",
 		en: "https://nextjs-pickball.wedsatcoming.workers.dev/en/open-play",
+	},
+	"/faq": {
+		generate: generateFaqMetadata,
+		zh: "https://nextjs-pickball.wedsatcoming.workers.dev/faq",
+		en: "https://nextjs-pickball.wedsatcoming.workers.dev/en/faq",
 	},
 	"/from-other-sports": {
 		generate: generateFromOtherSportsMetadata,

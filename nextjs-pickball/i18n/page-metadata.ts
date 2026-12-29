@@ -17,6 +17,7 @@ type PageNamespace =
 	| "warmup"
 	| "bingo"
 	| "openPlay"
+	| "faq"
 	| "racketSwitch"
 	| "courtSetup"
 	| "glossary"

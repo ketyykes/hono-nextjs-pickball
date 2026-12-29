@@ -1,13 +1,11 @@
 import { cleanup, render, screen, within } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import en from "@/messages/en.json";
 import zh from "@/messages/zh-TW.json";
 import { CJK_PATTERN } from "@/tests/cjk";
 import { resetTestLocale, setTestLocale } from "@/tests/i18n-mock";
 import HomePage from "../page";
 import FaqPage, { generateMetadata } from "./page";
-
-vi.mock("@/components/guide/TocBar", () => ({ TocBar: () => null }));
 
 const LOCALES = [
 	["zh-TW", zh, "https://nextjs-pickball.wedsatcoming.workers.dev/faq"],
