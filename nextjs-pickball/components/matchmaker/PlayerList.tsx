@@ -40,6 +40,7 @@ export function PlayerList({
 	fallbackFocusRef,
 }: PlayerListProps) {
 	const t = useTranslations("players.list");
+	const tCard = useTranslations("players.card");
 	const [pendingDelete, setPendingDelete] = useState<Player | null>(null);
 	// 開啟刪除確認的按鈕，關閉後把焦點還給它；每次開啟都會覆寫，不需要清除
 	const deleteOpenerRef = useRef<HTMLElement | null>(null);
@@ -76,12 +77,27 @@ export function PlayerList({
 				>
 					<AlertDialogHeader>
 						<AlertDialogTitle>{t("deleteTitle")}</AlertDialogTitle>
-						<AlertDialogDescription>
-							{t("deleteConfirm", { name: pendingDelete?.name ?? "" })}
+						<AlertDialogDescription asChild>
+							<div className="space-y-2">
+								<p>{t("deleteConfirm", { name: pendingDelete?.name ?? "" })}</p>
+								{pendingDelete?.isActive && <p>{t("deletePauseHint")}</p>}
+								<p>{t("deleteMatchHint")}</p>
+							</div>
 						</AlertDialogDescription>
 					</AlertDialogHeader>
 					<AlertDialogFooter>
 						<AlertDialogCancel>{t("cancel")}</AlertDialogCancel>
+						{pendingDelete?.isActive && (
+							<AlertDialogAction
+								variant="outline"
+								onClick={() => {
+									onToggleActive(pendingDelete.id);
+									setPendingDelete(null);
+								}}
+							>
+								{tCard("sitOut")}
+							</AlertDialogAction>
+						)}
 						<AlertDialogAction
 							variant="destructive"
 							onClick={() => {

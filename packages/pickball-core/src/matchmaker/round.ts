@@ -888,7 +888,7 @@ const MATCH_NOT_FOUND_MESSAGE = "找不到指定的場次，畫面可能已過�
 // 送進 updateRatings 的資料已由上面的 validateScoreInput 與 resolveTeamPlayers
 // 的球員存在性間接把關過，正常路徑不會觸發這四類例外；但這裡仍以 try/catch 接住，
 // 轉為同一種失敗結果而非讓例外穿透到 UI，是防禦措施而非本函式預期的正常分支。
-const SCORING_FAILED_MESSAGE = "評分計算發生非預期錯誤，請重新整理頁面後再試一次。";
+const SCORING_FAILED_MESSAGE = "這一場的比分無法送出。如果有球員已從名單刪除，請重新配對本輪，或產生下一輪。";
 
 /** submitScore 的輸入。純函式——時間一律由呼叫端注入（design：不呼叫 Date.now()）。 */
 export interface SubmitScoreInput {
