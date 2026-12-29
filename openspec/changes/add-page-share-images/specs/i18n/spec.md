@@ -128,7 +128,7 @@
 
 ### Requirement: 對戰分配五頁各有依語系的頁面標題
 
-對戰分配的 `/matchmaker`、`/matchmaker/players`、`/matchmaker/history`、`/matchmaker/stats`、`/matchmaker/data` SHALL 依語系輸出自己的 `<title>` 與描述，取 `matchStage`、`players`、`matchmakerHistory`、`matchmakerStats`、`matchmakerData` 的 `metaTitle`、`metaDescription`，標題格式同既有頁（`<頁名> | 匹克球指南`）。`generateMetadata` MUST 位於 server component：client page 由該區段的 `layout.tsx` 匯出（`/matchmaker` 用 `app/[locale]/matchmaker/layout.tsx`），並經 `pageMetadata` 取值；回傳值恰含 `title`、`description`、`alternates`，`/matchmaker` 另含 `openGraph`，子頁沿用它的預覽圖。五頁兩語系 MUST 維持靜態產出。
+對戰分配的 `/matchmaker`、`/matchmaker/players`、`/matchmaker/history`、`/matchmaker/stats`、`/matchmaker/data` SHALL 依語系輸出自己的 `<title>` 與描述，取 `matchStage`、`players`、`matchmakerHistory`、`matchmakerStats`、`matchmakerData` 的 `metaTitle`、`metaDescription`，標題格式同既有頁（`<頁名> | 匹克球指南`）。`generateMetadata` MUST 位於 server component：client page 由該區段的 `layout.tsx` 匯出（`/matchmaker` 用 `app/[locale]/matchmaker/layout.tsx`），並經 `pageMetadata` 取值；回傳值恰含 `title`、`description`、`alternates`，`/matchmaker` 另含 `openGraph`。五頁兩語系 MUST 維持靜態產出。
 
 #### Scenario: 五頁 generateMetadata 依語系回傳標題
 
@@ -157,7 +157,7 @@
 
 ### Requirement: 各頁 metadata 依語系產生
 
-`nextjs-pickball/app/[locale]/` 下有自有 metadata 的頁面（例如 `login`、`scoreboard`、`tour`、`quiz`、`health`）與 `not-found.tsx` SHALL 匯出 `generateMetadata`，以 `params` 的語系（not-found 拿不到時改用 `getLocale()`）呼叫 `nextjs-pickball/i18n/page-metadata.ts` 的 `pageMetadata(locale, namespace, extra)`：`title` 取該 namespace 的 `metaTitle`；namespace 有 `metaDescription` 時才輸出 `description`；`extra`（`robots`、`alternates`）原樣併入；有自己預覽圖的 namespace 另輸出 `openGraph`；沒有值的欄位 SHALL NOT 以 `undefined` 出現。首頁的標題與描述沿用 layout，只回傳 `alternates`。SHALL NOT 匯入整份翻譯檔取靜態 metadata。
+`nextjs-pickball/app/[locale]/` 下有自有 metadata 的頁面與 `not-found.tsx` SHALL 匯出 `generateMetadata`，以 `params` 的語系（not-found 拿不到時改用 `getLocale()`）呼叫 `nextjs-pickball/i18n/page-metadata.ts` 的 `pageMetadata(locale, namespace, extra)`：`title` 取該 namespace 的 `metaTitle`；namespace 有 `metaDescription` 時才輸出 `description`；`extra`（`robots`、`alternates`）原樣併入；有自己預覽圖的 namespace 另輸出 `openGraph`；沒有值的欄位 SHALL NOT 以 `undefined` 出現。首頁的標題與描述沿用 layout，只回傳 `alternates`。SHALL NOT 匯入整份翻譯檔取靜態 metadata。
 
 #### Scenario: helper 依語系取標題與描述
 
