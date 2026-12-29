@@ -38,6 +38,8 @@ export const CLIENT_NAMESPACES = {
 	tour: ["tour"],
 	// 測驗頁：metaTitle、metaDescription、heading、intro 只有 server 用，但本來就以 title、meta、h1、p 出現在同一份 HTML，多送一次的量可忽略，不值得為此拆第二個 namespace
 	quiz: ["quiz"],
+	// 暖身頁：計時元件的動作名稱、做法與按鈕
+	warmup: ["warmup"],
 	// 即時看板頁：公開唯讀，不需要同步提示與核心錯誤訊息，只收看板自己的翻譯
 	live: ["liveBoard"],
 	// 開團文產生器頁：表單的欄位名稱、輸出文字與狀態訊息

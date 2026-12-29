@@ -33,6 +33,7 @@ export const TOOL_GROUPS = [
 			{ href: "/open-play", key: "openPlay" },
 			{ href: "/from-other-sports", key: "racketSwitch" },
 			{ href: "/tour", key: "tour" },
+			{ href: "/warmup", key: "warmup" },
 			{ href: "/drills", key: "drills" },
 			{ href: "/quiz/score-call", key: "scoreCall" },
 			{ href: "/quiz", key: "quiz" },
