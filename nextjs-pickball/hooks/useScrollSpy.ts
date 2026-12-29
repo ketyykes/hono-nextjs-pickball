@@ -5,13 +5,14 @@ interface ScrollSpyOptions {
 	threshold?: number | number[];
 }
 
-// 觀察一組 section id，回傳目前可視中最後一個 active 的 id。
+// 觀察一組 section id，回傳最後一個碰到判定線的 id。
+// 判定線在視窗高度 40% 處：不要求露出比例，否則比視窗高很多的段落（手機上常見）永遠達不到。
 // 用於 sticky TOC 的 active link 切換。
 export function useScrollSpy(
 	ids: string[],
 	options: ScrollSpyOptions = {},
 ): string | null {
-	const { rootMargin = "-80px 0px -60% 0px", threshold = 0.2 } = options;
+	const { rootMargin = "-40% 0px -60% 0px", threshold = 0 } = options;
 	const [activeId, setActiveId] = useState<string | null>(null);
 
 	useEffect(() => {

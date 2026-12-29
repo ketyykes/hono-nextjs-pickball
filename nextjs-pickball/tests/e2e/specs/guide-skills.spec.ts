@@ -156,27 +156,35 @@ test.describe("首頁 Part 03 技術與實力進階", () => {
 		await expect(links.nth(12)).toHaveAttribute("href", "#levels");
 	});
 
-	test("手機上往下讀時，目錄列把目前段落的連結帶回畫面內", async ({ page }) => {
-		await page.setViewportSize({ width: 375, height: 760 });
-		await page.goto("/");
-		const toc = page.getByRole("navigation").filter({ hasText: "目錄" });
-		const current = toc.locator('[aria-current="location"]');
+	for (const width of [375, 1280]) {
+		test(`${width} 寬時讀到每一段，目錄列都標出該段並把連結帶到畫面內`, async ({ page }) => {
+			await page.setViewportSize({ width, height: 760 });
+			await page.goto("/");
+			const toc = page.getByRole("navigation").filter({ hasText: "目錄" });
+			const current = toc.locator('[aria-current="location"]');
+			const ids = await toc
+				.getByRole("link")
+				.evaluateAll((links) => links.map((link) => link.getAttribute("href")!.slice(1)));
+			expect(ids).toHaveLength(13);
 
-		for (const id of ["levels", "court"]) {
-			const section = page.locator(`#${id}`);
-			await section.scrollIntoViewIfNeeded();
-			// 直接改變捲動位置，模擬讀者滑到這一段；不點目錄，避免瀏覽器自己把連結捲進來
-			await section.evaluate((element) => window.scrollTo({ top: element.offsetTop - 150, behavior: "instant" }));
-			await expect(current).toHaveAttribute("href", `#${id}`);
-			const scrollY = await page.evaluate(() => window.scrollY);
-			await expect
-				.poll(async () => {
-					const box = (await current.boundingBox())!;
-					return box.x >= 0 && box.x + box.width <= 375;
-				}, id)
-				.toBe(true);
-			// 只捲目錄列，不能動到頁面
-			expect(await page.evaluate(() => window.scrollY), id).toBe(scrollY);
-		}
-	});
+			// 往下讀完再往回讀；每段都比視窗高，只露出一部分也要認得出來
+			for (const id of [...ids, ...ids.toReversed()]) {
+				// 直接改變捲動位置，模擬讀者滑到這一段；不點目錄，避免瀏覽器自己把連結捲進來
+				const scrollY = await page.evaluate((sectionId) => {
+					const { top, height } = document.getElementById(sectionId)!.getBoundingClientRect();
+					window.scrollTo({ top: window.scrollY + top + height / 2 - window.innerHeight * 0.4, behavior: "instant" });
+					return window.scrollY;
+				}, id);
+				await expect(current).toHaveAttribute("href", `#${id}`);
+				await expect
+					.poll(async () => {
+						const box = (await current.boundingBox())!;
+						return box.x >= 0 && box.x + box.width <= width;
+					}, id)
+					.toBe(true);
+				// 只捲目錄列，不能動到頁面
+				expect(await page.evaluate(() => window.scrollY), id).toBe(scrollY);
+			}
+		});
+	}
 });
