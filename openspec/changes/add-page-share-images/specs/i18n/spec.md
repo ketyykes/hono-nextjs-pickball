@@ -128,7 +128,7 @@
 
 ### Requirement: 對戰分配五頁各有依語系的頁面標題
 
-對戰分配的 `/matchmaker`、`/matchmaker/players`、`/matchmaker/history`、`/matchmaker/stats`、`/matchmaker/data` SHALL 依語系輸出自己的 `<title>` 與描述，取 `matchStage`、`players`、`matchmakerHistory`、`matchmakerStats`、`matchmakerData` 的 `metaTitle`、`metaDescription`，標題格式同既有頁（`<頁名> | 匹克球指南`）。`generateMetadata` MUST 位於 server component：client page 由該區段的 `layout.tsx` 匯出（`/matchmaker` 用 `app/[locale]/matchmaker/layout.tsx`），並經 `pageMetadata` 取值；回傳值恰含 `title`、`description`、`alternates`，`/matchmaker` 另含 `openGraph`。五頁兩語系 MUST 維持靜態產出。
+對戰分配的 `/matchmaker`、`/matchmaker/players`、`/matchmaker/history`、`/matchmaker/stats`、`/matchmaker/data` SHALL 依語系輸出自己的 `<title>` 與描述，取 `matchStage`、`players`、`matchmakerHistory`、`matchmakerStats`、`matchmakerData` 的 `metaTitle`、`metaDescription`，標題格式同既有頁（`<頁名> | 匹克球指南`）。`generateMetadata` MUST 位於 server component：client page 由該區段的 `layout.tsx` 匯出（`/matchmaker` 用 `app/[locale]/matchmaker/layout.tsx`），並經 `pageMetadata` 取值；回傳值恰含這兩者與 `alternates`，`/matchmaker` 另含 `openGraph`。五頁兩語系 MUST 維持靜態產出。
 
 #### Scenario: 五頁 generateMetadata 依語系回傳標題
 
