@@ -76,7 +76,7 @@ critical 0、warning 5、suggestion 10，全部處理：
 | `bingo.items.forgotScore` | 有人忘記比分 | Someone forgets the score |
 | `bingo.items.askServer` | 有人問「現在第幾發？」 | Someone asks “Who’s serving?” |
 | `bingo.items.strayBall` | 球滾到隔壁場 | A ball rolls onto the next court |
-| `bingo.items.kitchenCall` | 有人喊「廚房！」提醒 | Someone calls “Kitchen!” |
+| `bingo.items.kitchenCall` | 有人喊「廚房！」提醒 | Someone shouts Kitchen! |
 | `bingo.items.netCord` | 球擦網後掉進廚房 | Net clip, into the Kitchen |
 | `bingo.items.bothCall` | 兩個人同時喊「我的」 | Both partners yell “Mine!” |
 | `bingo.items.nobodyGoes` | 兩個人都以為對方會接 | Both partners leave a ball |
