@@ -26,6 +26,7 @@
 ### Modified Capabilities
 
 - `pickleball-guide-page`：ADDED「中文版以本站用字的單一字型檔顯示」
+- `dev-workflow`：MODIFIED「建置與開發不連線到字型服務」（字型檔也可以 commit 在 repo 內）
 
 ## Impact
 
