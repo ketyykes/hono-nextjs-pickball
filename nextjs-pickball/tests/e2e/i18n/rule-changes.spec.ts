@@ -47,3 +47,19 @@ test("由錨點開啟時，那一條的標題不被導覽列蓋住", async ({ pa
 	const navbarBottom = await page.locator("header").first().evaluate((header) => header.getBoundingClientRect().bottom);
 	await expect.poll(async () => (await heading.boundingBox())!.y).toBeGreaterThanOrEqual(navbarBottom);
 });
+
+test("首頁與速查表的入口夠大且能到達", async ({ page }) => {
+	test.setTimeout(120_000);
+	await page.setViewportSize({ width: 320, height: 700 });
+	for (const { prefix, text } of LOCALES) {
+		for (const from of [prefix || "/", `${prefix}/cheatsheet`]) {
+			await page.goto(from);
+			const entry = page.getByRole("link", { name: text.entryLink, exact: true });
+			await waitForHydration(entry);
+			await entry.scrollIntoViewIfNeeded();
+			expect((await entry.boundingBox())!.height, from).toBeGreaterThanOrEqual(MIN_TARGET_HEIGHT);
+			await entry.click();
+			await expect(page).toHaveURL(`${prefix}/rule-changes`, { timeout: NAVIGATION_TIMEOUT });
+		}
+	}
+});
