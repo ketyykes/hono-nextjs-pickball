@@ -20,6 +20,7 @@ export const TOOL_GROUPS = [
 			{ href: "/tournament", key: "schedules" },
 			{ href: "/tournament/draw", key: "teamDraw" },
 			{ href: "/team-names", key: "teamNames" },
+			{ href: "/award", key: "award" },
 		],
 	},
 	{

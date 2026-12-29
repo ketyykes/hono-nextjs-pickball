@@ -1392,6 +1392,10 @@
     "paddleSize": {
       "name": "握把與重量換算",
       "text": "量手掌換算握把尺寸，盎司和公克也能互換。"
+    },
+    "award": {
+      "name": "獎狀產生器",
+      "text": "12 種獎項任選，填上名字就能印。"
     }
   },
   "rulings": {
@@ -1598,6 +1602,52 @@
       "n11": "你高吊我扣殺",
       "n12": "有你就夠"
     }
+  },
+  "award": {
+    "metaTitle": "匹克球獎狀產生器：填名字就能列印 | 匹克球指南",
+    "metaDescription": "冠軍、最佳搭檔、廚房守護者、撿球王，12 種獎項任選，也能自己寫。填上名字印成一張，球團活動就能頒獎。免費，不用登入。",
+    "heading": "獎狀產生器",
+    "intro": "選獎項、填名字，印成一張就能頒獎。名字只留在你的裝置上，不會傳出去。",
+    "entryLink": "打完要頒獎？印一張獎狀",
+    "award": "獎項",
+    "custom": "自己寫",
+    "customTitle": "獎項名稱",
+    "customExample": "例如：最佳開球獎",
+    "recipient": "得獎人",
+    "recipientHint": "留空就印出底線，可以手寫。",
+    "event": "活動名稱（可不填）",
+    "eventExample": "例如：週三夜間團年終賽",
+    "date": "日期（可不填）",
+    "print": "列印",
+    "printBlocked": "無法開啟列印，請改用瀏覽器選單的「列印」。",
+    "printHint": "橫式比較好看。如果印成直的，在列印視窗把方向改成橫向。",
+    "previewLabel": "獎狀預覽",
+    "certificate": "獎狀",
+    "presentedTo": "頒給",
+    "championTitle": "冠軍",
+    "championLine": "今天的最後一分，由你拿下。",
+    "runnerUpTitle": "亞軍",
+    "runnerUpLine": "只差一步，下次再戰。",
+    "thirdTitle": "季軍",
+    "thirdLine": "站上頒獎台，實至名歸。",
+    "partnersTitle": "最佳搭檔",
+    "partnersLine": "中間的球，從來不用喊。",
+    "kitchenTitle": "廚房守護者",
+    "kitchenLine": "短吊球再多，你都接得回來。",
+    "sportTitle": "運動精神獎",
+    "sportLine": "贏得漂亮，輸得也漂亮。",
+    "rallyTitle": "最長來回獎",
+    "rallyLine": "全場都停下來看你們打。",
+    "saveTitle": "最佳救球",
+    "saveLine": "大家都以為那球沒了。",
+    "improvedTitle": "進步最多",
+    "improvedLine": "和第一次上場完全不一樣了。",
+    "scoreTitle": "報分最大聲",
+    "scoreLine": "隔壁場都知道現在幾比幾。",
+    "ballFinderTitle": "撿球王",
+    "ballFinderLine": "跑最遠的，永遠是你。",
+    "laughsTitle": "笑聲最多",
+    "laughsLine": "有你在，輸球也開心。"
   },
   "tournament": {
     "metaTitle": "匹克球比賽賽程表：循環賽與單淘汰 | 匹克球指南",

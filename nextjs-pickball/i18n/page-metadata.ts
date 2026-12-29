@@ -30,6 +30,7 @@ type PageNamespace =
 	| "tournament"
 	| "tournamentDraw"
 	| "teamNames"
+	| "award"
 	| "signupPost"
 	| "typeQuiz"
 	| `playerTypes.${PlayerType}`

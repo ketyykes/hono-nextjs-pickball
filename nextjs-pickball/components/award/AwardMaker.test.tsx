@@ -21,15 +21,15 @@ describe("獎狀產生器", () => {
 		render(<AwardMaker />);
 		const options = within(screen.getByLabelText(text.award)).getAllByRole("option");
 		expect(options.map((option) => option.textContent)).toEqual([
-			...AWARDS.map((award) => text.awards[award].title),
+			...AWARDS.map((award) => text[`${award}Title`]),
 			text.custom,
 		]);
-		expect(within(sheet()).getByRole("heading", { level: 2 }).textContent).toBe(text.awards.champion.title);
-		expect(within(sheet()).getByText(text.awards.champion.line)).not.toBeNull();
+		expect(within(sheet()).getByRole("heading", { level: 2 }).textContent).toBe(text.championTitle);
+		expect(within(sheet()).getByText(text.championLine)).not.toBeNull();
 
 		type(text.award, "ballFinder");
-		expect(within(sheet()).getByRole("heading", { level: 2 }).textContent).toBe(text.awards.ballFinder.title);
-		expect(within(sheet()).getByText(text.awards.ballFinder.line)).not.toBeNull();
+		expect(within(sheet()).getByRole("heading", { level: 2 }).textContent).toBe(text.ballFinderTitle);
+		expect(within(sheet()).getByText(text.ballFinderLine)).not.toBeNull();
 	});
 
 	it("填得獎人、活動與日期後顯示在獎狀上，留空時不佔位", () => {

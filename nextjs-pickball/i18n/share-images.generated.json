@@ -54,6 +54,11 @@
     "title": "隊名靈感",
     "subtitle": "隨機抽一個，或從 48 個匹克球隊名裡挑。"
   },
+  "/share/award-zh-TW.jpg": {
+    "brand": "匹克球指南",
+    "title": "獎狀產生器",
+    "subtitle": "12 種獎項任選，填上名字就能印。"
+  },
   "/share/cheatsheet-zh-TW.jpg": {
     "brand": "匹克球指南",
     "title": "規則速查表",
@@ -214,6 +219,11 @@
     "brand": "Pickleball Guide",
     "title": "Team name ideas",
     "subtitle": "Draw one at random, or pick from 48 pickleball names."
+  },
+  "/share/award-en.jpg": {
+    "brand": "Pickleball Guide",
+    "title": "Award maker",
+    "subtitle": "Pick from 12 awards, add a name, and print."
   },
   "/share/cheatsheet-en.jpg": {
     "brand": "Pickleball Guide",

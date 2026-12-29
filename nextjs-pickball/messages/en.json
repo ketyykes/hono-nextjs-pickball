@@ -1392,6 +1392,10 @@
     "paddleSize": {
       "name": "Paddle size converter",
       "text": "Find your grip size, and convert ounces and grams."
+    },
+    "award": {
+      "name": "Award maker",
+      "text": "Pick from 12 awards, add a name, and print."
     }
   },
   "rulings": {
@@ -1598,6 +1602,52 @@
       "n11": "You Lob, I Smash",
       "n12": "Plus One"
     }
+  },
+  "award": {
+    "metaTitle": "Printable Pickleball Award Certificates | Pickleball Guide",
+    "metaDescription": "Champions, Best Partners, Kitchen Guardian, and more. Pick from 12 awards or write your own, add a name, and print. Free, with no sign-in.",
+    "heading": "Award Maker",
+    "intro": "Pick an award, add a name, and print. Names stay on your device.",
+    "entryLink": "Handing out awards? Print a certificate",
+    "award": "Award",
+    "custom": "Write your own",
+    "customTitle": "Award name",
+    "customExample": "e.g. Best First Serve",
+    "recipient": "Recipient",
+    "recipientHint": "Leave it blank to print a line you can write on.",
+    "event": "Event (optional)",
+    "eventExample": "e.g. Wednesday Night Year-End Cup",
+    "date": "Date (optional)",
+    "print": "Print",
+    "printBlocked": "Couldn't open the print window. Use Print in your browser's menu instead.",
+    "printHint": "It looks best in landscape. If it comes out upright, switch the layout in the print window.",
+    "previewLabel": "Certificate preview",
+    "certificate": "Certificate",
+    "presentedTo": "Presented to",
+    "championTitle": "Champions",
+    "championLine": "You won the last point of the day.",
+    "runnerUpTitle": "Runners-Up",
+    "runnerUpLine": "One step away. See you next time.",
+    "thirdTitle": "Third Place",
+    "thirdLine": "A well-earned spot on the podium.",
+    "partnersTitle": "Best Partners",
+    "partnersLine": "No one ever had to call the middle ball.",
+    "kitchenTitle": "Kitchen Guardian",
+    "kitchenLine": "No dink was too many to send back.",
+    "sportTitle": "Best Sport",
+    "sportLine": "Gracious in every win and every loss.",
+    "rallyTitle": "Longest Rally",
+    "rallyLine": "The other courts stopped to watch.",
+    "saveTitle": "Best Save",
+    "saveLine": "Everyone thought that ball was gone.",
+    "improvedTitle": "Most Improved",
+    "improvedLine": "A different player from day one.",
+    "scoreTitle": "Loudest Score Call",
+    "scoreLine": "Even the next court knew the score.",
+    "ballFinderTitle": "Ball Retriever",
+    "ballFinderLine": "Always the one to chase it down.",
+    "laughsTitle": "Most Laughs",
+    "laughsLine": "Losing is still fun when you're around."
   },
   "tournament": {
     "metaTitle": "Pickleball Tournament Schedules: Round Robin and Brackets | Pickleball Guide",
