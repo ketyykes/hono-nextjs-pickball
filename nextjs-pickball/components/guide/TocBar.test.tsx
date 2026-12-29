@@ -126,7 +126,7 @@ describe("TocBar", () => {
 			scrollTo.mockClear();
 			await setActiveSection(null);
 			rerender(<TocBar />);
-			expect(scrollTo.mock.calls).toEqual([[{ left: 0, behavior: "smooth" }]]);
+			expect(scrollTo.mock.calls).toEqual([[{ left: 0, behavior: "instant" }]]);
 		});
 
 		it("平滑捲動還沒離開開頭就回到首屏時，也要取消捲動", async () => {
@@ -137,7 +137,7 @@ describe("TocBar", () => {
 			// 捲動已開始但位置還是 0，不取消的話會繼續捲到廚房
 			await setActiveSection(null);
 			rerender(<TocBar />);
-			expect(scrollTo.mock.calls).toEqual([[{ left: 0, behavior: "smooth" }]]);
+			expect(scrollTo.mock.calls).toEqual([[{ left: 0, behavior: "instant" }]]);
 		});
 
 		it("使用者要求減少動態時直接到位", async () => {
