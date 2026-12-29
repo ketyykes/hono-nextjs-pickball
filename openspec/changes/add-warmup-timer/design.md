@@ -35,6 +35,8 @@
 
 每個動作的說明長短不同，英文在 320 寬最多五行。按鈕放在文字下面會隨動作上下跳；放在上面位置就固定，不必猜要保留多少高度。秒數只有數字用大字，單位用小字，才不會因為「seconds」折行而改變高度。
 
+由頭開始時把計時區捲到導覽列下方，手機立好後不必再伸手滑；暫停與繼續不捲動。
+
 ### D6：動作與來源
 
 動作取自 [Pickleball.com 訪問物理治療師 Mark Hamm 的暖身教學](https://pickleball.com/learn/a-step-by-step-warmup-routine-for-your-next-pickleball-match)（2024-08-31，13 個動作，多為 10～20 下，全長約 5 分鐘）。選其中 10 個；每個 30 秒是本站的安排，頁面上會寫明。不收：軀幹後仰、滑雪步、相撲深蹲（文字難說明，或與其他動作重複）。
@@ -70,7 +72,7 @@ critical 1、warning 5、suggestion 9：
 | `warmup.pause` | 暫停 | Pause |
 | `warmup.resume` | 繼續 | Resume |
 | `warmup.again` | 再做一次 | Do it again |
-| `warmup.skip` | 跳過這個 | Skip this move |
+| `warmup.skip` | 跳過這個 | Skip |
 | `warmup.progress` | 第 {current}／{total} 個 | Move {current} of {total} |
 | `warmup.seconds` | <big>{count}</big> 秒 | <big>{count}</big> {count, plural, one {second} other {seconds}} |
 | `warmup.next` | 下一個：{name} | Next: {name} |

@@ -23,6 +23,7 @@ export function WarmupTimer() {
 	const t = useTranslations("warmup");
 	const [clock, setClock] = useState(STOPPED_CLOCK);
 	const [now, setNow] = useState(0);
+	const sectionRef = useRef<HTMLElement>(null);
 	const mainButtonRef = useRef<HTMLButtonElement>(null);
 	const skipButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -54,6 +55,8 @@ export function WarmupTimer() {
 
 	function handleMain() {
 		const at = Date.now();
+		// 開始後手機會立在旁邊，先把整個計時區帶到畫面內，不必再伸手滑
+		if (isIdle || isDone) sectionRef.current?.scrollIntoView({ block: "start" });
 		if (isDone) show(startClock(STOPPED_CLOCK, at), at);
 		else if (isRunning) show(pauseClock(clock, at), at);
 		else show(startClock(clock, at), at);
@@ -79,7 +82,7 @@ export function WarmupTimer() {
 
 	// 秒數與按鈕放在說明文字之上：每個動作的文字長短不同，放在下面按鈕會跟著跳動
 	return (
-		<section aria-label={t("timerLabel")} className="mt-6 rounded-lg border p-6 text-center">
+		<section ref={sectionRef} aria-label={t("timerLabel")} className="mt-6 scroll-mt-18 rounded-lg border p-6 text-center">
 			<p role="status" className="sr-only">
 				{announcement}
 			</p>
