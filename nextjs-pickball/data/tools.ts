@@ -10,6 +10,7 @@ export const TOOL_GROUPS = [
 			{ href: "/rotation", key: "rotation" },
 			{ href: "/scoreboard", key: "scoreboard" },
 			{ href: "/court-setup", key: "courtSetup" },
+			{ href: "/bingo", key: "bingo" },
 		],
 	},
 	{

@@ -22,10 +22,12 @@ export default async function OpenPlayPage({ params }: OpenPlayPageProps) {
 	const tCheatsheet = await getTranslations({ locale, namespace: "cheatsheet" });
 	const tScoreCall = await getTranslations({ locale, namespace: "quiz.scoreCall" });
 	const tRulings = await getTranslations({ locale, namespace: "rulings" });
+	const tBingo = await getTranslations({ locale, namespace: "bingo" });
 	const nextLinks = [
 		{ href: "/cheatsheet", label: tCheatsheet("entryLink") },
 		{ href: "/quiz/score-call", label: tScoreCall("entryLink") },
 		{ href: "/rulings", label: tRulings("entryLink") },
+		{ href: "/bingo", label: tBingo("entryLink") },
 	];
 
 	return (
