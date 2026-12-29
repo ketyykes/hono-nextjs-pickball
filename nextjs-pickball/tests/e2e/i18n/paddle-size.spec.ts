@@ -32,6 +32,10 @@ test("由首頁規格段落進入，換算握把與重量時版面不移動", as
 		await page.getByLabel(text.handLength, { exact: true }).pressSequentially("10.8");
 		await expect(page.getByText(grip, { exact: true })).toBeVisible();
 		expect(await tableTop(), path).toBe(before);
+		// 介於兩個尺寸之間時多一段說明，是最長的結果
+		await page.getByLabel(text.handLength, { exact: true }).fill("11");
+		await expect(page.getByText(text.gripBetween, { exact: true })).toBeVisible();
+		expect(await tableTop(), `${path} 介於兩者之間`).toBe(before);
 
 		await page.getByLabel(text.ounces, { exact: true }).pressSequentially("8.5");
 		await expect(page.getByLabel(text.grams, { exact: true })).toHaveValue("241");

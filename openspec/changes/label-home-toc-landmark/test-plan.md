@@ -5,6 +5,7 @@
 | Capability | Test name | Scenario | Assertion | Why first | Tier |
 |---|-----------|----------|-----------|-----------|------|
 | pickleball-guide-page | 目錄列有自己的名稱，讀屏分得出它與網站導覽列 | 目錄列的名稱 | 名稱 | 唯一的行為 | component |
+| pickleball-guide-page | 英文語系的目錄列出 13 個英文錨點連結且 href 不變 | 目錄列的名稱 | 名稱 | 語系 | component |
 
 ## 既有測試涵蓋（regression guard）
 

@@ -24,6 +24,7 @@ describe("握把與重量換算頁", () => {
 			const { container } = render(await PaddleSizePage({ params: Promise.resolve({ locale }) }));
 			expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(text.heading);
 			expect(screen.getByText(text.gripHow)).not.toBeNull();
+			expect(screen.getByText(text.heightNote)).not.toBeNull();
 			const rows = within(screen.getByRole("table", { name: text.gripTable }))
 				.getAllByRole("row")
 				.map((row) => Array.from(row.children, (cell) => cell.textContent));

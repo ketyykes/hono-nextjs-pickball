@@ -11,10 +11,18 @@ type Unit = "ounces" | "grams";
 export function WeightConverter() {
 	const t = useTranslations("paddleSize");
 	const [entry, setEntry] = useState<{ unit: Unit; value: string }>({ unit: "ounces", value: "" });
+	const [isEditing, setIsEditing] = useState(false);
 	const { unit, value } = entry;
 	const isEmpty = value === "";
 	const grams = unit === "grams" ? Number(value) : ouncesToGrams(Number(value));
 	const weightClass = weightClassOf(grams);
+	// 太小的數字可能只是還沒打完，離開欄位才提醒
+	const isIncomplete = isEditing && grams < PADDLE_WEIGHT_RANGE.min;
+
+	function handleChange(changedUnit: Unit, next: string) {
+		setEntry({ unit: changedUnit, value: next });
+		setIsEditing(true);
+	}
 
 	const valueOf = (field: Unit) => {
 		if (field === unit || isEmpty) return value;
@@ -22,13 +30,21 @@ export function WeightConverter() {
 	};
 
 	let message = "";
-	if (!isEmpty) message = weightClass === null ? t("weightInvalid", PADDLE_WEIGHT_RANGE) : t(weightClass);
+	if (!isEmpty && !isIncomplete) message = weightClass === null ? t("weightInvalid", PADDLE_WEIGHT_RANGE) : t(weightClass);
 
 	return (
 		<div className="mt-4">
 			<div className="grid max-w-md grid-cols-2 gap-4">
-				<NumberField label={t("ounces")} value={valueOf("ounces")} step={0.1} onChange={(next) => setEntry({ unit: "ounces", value: next })} />
-				<NumberField label={t("grams")} value={valueOf("grams")} step={1} onChange={(next) => setEntry({ unit: "grams", value: next })} />
+				{(["ounces", "grams"] as const).map((field) => (
+					<NumberField
+						key={field}
+						label={t(field)}
+						value={valueOf(field)}
+						step={field === "ounces" ? 0.1 : 1}
+						onChange={(next) => handleChange(field, next)}
+						onBlur={() => setIsEditing(false)}
+					/>
+				))}
 			</div>
 			<p role="status" className="mt-3 min-h-12">
 				{message}

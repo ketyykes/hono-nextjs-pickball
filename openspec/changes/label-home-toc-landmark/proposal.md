@@ -32,5 +32,5 @@
 以下路徑皆在 `nextjs-pickball/` 下。
 
 - **修改**：`components/guide/TocBar.tsx`
-- **測試**：更新 `components/guide/TocBar.test.tsx`、首頁快照
+- **測試**：更新 `components/guide/{TocBar,TocBar.en}.test.tsx`、首頁快照
 - **不動**：其餘全部
