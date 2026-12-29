@@ -1251,6 +1251,41 @@
       "text": "把球拍依到場順序排好，輪到自己的球拍就上場。"
     }
   },
+  "paddleSize": {
+    "metaTitle": "匹克球拍握把尺寸與重量換算：公分、公克 | 匹克球指南",
+    "metaDescription": "量一下手掌，就知道該買 4 吋、4.25 吋還是 4.5 吋的握把。盎司和公克也能互換，看出是輕拍還是重拍。",
+    "heading": "握把與重量換算",
+    "intro": "量手掌就知道選哪個握把，也能把盎司換成公克。",
+    "entryLink": "量手掌，換算握把尺寸和球拍重量",
+    "gripTitle": "握把尺寸",
+    "gripHow": "張開慣用手，從掌心中間那條橫紋，量到無名指指尖。",
+    "handLength": "手掌長度（公分）",
+    "gripResult": "選 {inches} 吋（{cm} 公分）",
+    "gripBetween": "介於兩個尺寸之間時選小的，不夠粗再加纏繞把皮。",
+    "gripSmallest": "比最小的常見尺寸還小，選最小的就好。",
+    "gripInvalid": "手掌長度多半在 {min} 到 {max} 公分之間，再量一次看看。",
+    "gripTable": "常見握把尺寸",
+    "sizeHeader": "尺寸",
+    "handHeader": "量到的長度",
+    "heightHeader": "沒有尺時看身高",
+    "inchValue": "{inches} 吋",
+    "handUnder": "不到 {to} 公分",
+    "handRange": "{from} 到 {to} 公分",
+    "handOver": "{from} 公分以上",
+    "heightSmall": "158 公分以下",
+    "heightMedium": "159 到 174 公分",
+    "heightLarge": "175 公分以上",
+    "heightNote": "身高只是粗略的參考，還是以量手為準。",
+    "weightTitle": "球拍重量",
+    "weightHow": "填其中一格，另一格會自動換算。",
+    "ounces": "盎司（oz）",
+    "grams": "公克（g）",
+    "light": "輕拍：揮起來快、好控制，力量比較小。",
+    "medium": "中等重量：力量和控制都有，新手先從這裡選。",
+    "heavy": "重拍：力量大，反應比較慢，手肘的負擔也比較大。",
+    "weightInvalid": "球拍多半在 {min} 到 {max} 公克之間，再確認一下數字。",
+    "specsLink": "看重量、握把和拍面怎麼選"
+  },
   "tools": {
     "metaTitle": "匹克球工具與教學總覽 | 匹克球指南",
     "metaDescription": "匹克球揪團、對戰分配、計分、比賽賽程、規則查詢與練習，全部免費，不用登入就能使用。",
@@ -1353,6 +1388,10 @@
     "courtSign": {
       "name": "臨打告示",
       "text": "選好換人方式和分數，印成一張貼在場邊。"
+    },
+    "paddleSize": {
+      "name": "握把與重量換算",
+      "text": "量手掌換算握把尺寸，盎司和公克也能互換。"
     }
   },
   "rulings": {

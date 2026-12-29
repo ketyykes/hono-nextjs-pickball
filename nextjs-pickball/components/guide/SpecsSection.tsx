@@ -2,12 +2,14 @@ import { Fragment } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { getGuideData } from "@/data/guide/guide-data";
+import { Link } from "@/i18n/navigation";
 import { ComparisonTable } from "./shared/ComparisonTable";
 import { strong } from "./shared/rich-text";
 import { Section } from "./shared/Section";
 
 export function SpecsSection() {
 	const t = useTranslations("guide");
+	const tPaddleSize = useTranslations("paddleSize");
 	const { paddleWeights } = getGuideData(useLocale());
 
 	return (
@@ -31,6 +33,15 @@ export function SpecsSection() {
 			/>
 
 			<p>{t.rich("specs.p1", { strong })}</p>
+			<p data-print="hide">
+				<Link
+					href="/paddle-size"
+					transitionTypes={["nav-forward"]}
+					className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4"
+				>
+					{tPaddleSize("entryLink")}
+				</Link>
+			</p>
 			<p>{t.rich("specs.p2", { strong })}</p>
 		</Section>
 	);

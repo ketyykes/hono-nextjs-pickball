@@ -30,6 +30,7 @@ import { generateMetadata as generateFromOtherSportsMetadata } from "./from-othe
 import { generateMetadata as generateCourtSetupMetadata } from "./court-setup/page";
 import { generateMetadata as generateCourtSignMetadata } from "./court-sign/page";
 import { generateMetadata as generateGlossaryMetadata } from "./glossary/page";
+import { generateMetadata as generatePaddleSizeMetadata } from "./paddle-size/page";
 import { generateMetadata as generateToolsMetadata } from "./tools/page";
 import { generateMetadata as generateRulingsMetadata } from "./rulings/page";
 import { generateMetadata as generateTournamentDrawMetadata } from "./tournament/draw/page";
@@ -181,6 +182,11 @@ const PUBLIC_CASES: Record<PublicPath, PublicCase> = {
 		generate: generateGlossaryMetadata,
 		zh: "https://nextjs-pickball.wedsatcoming.workers.dev/glossary",
 		en: "https://nextjs-pickball.wedsatcoming.workers.dev/en/glossary",
+	},
+	"/paddle-size": {
+		generate: generatePaddleSizeMetadata,
+		zh: "https://nextjs-pickball.wedsatcoming.workers.dev/paddle-size",
+		en: "https://nextjs-pickball.wedsatcoming.workers.dev/en/paddle-size",
 	},
 	"/tools": {
 		generate: generateToolsMetadata,

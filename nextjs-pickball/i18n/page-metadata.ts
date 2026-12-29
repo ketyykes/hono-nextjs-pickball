@@ -24,6 +24,7 @@ type PageNamespace =
 	| "courtSetup"
 	| "courtSign"
 	| "glossary"
+	| "paddleSize"
 	| "tools"
 	| "rotation"
 	| "tournament"
