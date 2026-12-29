@@ -28,7 +28,7 @@ interface PlayerListProps {
 }
 
 // 列表容器：組合 PlayerCard，並在此層集中管理「刪除確認」的本地 UI 狀態
-// （pendingDelete 記錄目前待確認刪除的對象）。刪除 MUST 二次確認（prd.md 第 10 節），
+// （pendingDelete 記錄目前待確認刪除的對象，關閉後保留到下次開啟，淡出時內容才不會改變）。刪除 MUST 二次確認（prd.md 第 10 節），
 // 故點擊卡片上的刪除鈕不會直接呼叫 onRemove，而是先開這裡的 AlertDialog。
 // 編輯則不在此層開 Dialog——交由父層（app/matchmaker/players/page.tsx）統一管理
 // 單一個編輯 Dialog，避免每筆卡片各自持有一份重複的編輯狀態與表單元件。
@@ -40,13 +40,22 @@ export function PlayerList({
 	fallbackFocusRef,
 }: PlayerListProps) {
 	const t = useTranslations("players.list");
+	const tCard = useTranslations("players.card");
 	const [pendingDelete, setPendingDelete] = useState<Player | null>(null);
+	const [isDeleteOpen, setIsDeleteOpen] = useState(false);
 	// 開啟刪除確認的按鈕，關閉後把焦點還給它；每次開啟都會覆寫，不需要清除
 	const deleteOpenerRef = useRef<HTMLElement | null>(null);
 
 	function requestDelete(player: Player, opener: HTMLElement) {
 		deleteOpenerRef.current = opener;
 		setPendingDelete(player);
+		setIsDeleteOpen(true);
+	}
+
+	function pausePendingPlayer() {
+		// 視窗開著時名單可能已在其他裝置改變，已經暫停的人再切換一次會變成恢復出場
+		const current = players.find((player) => player.id === pendingDelete?.id);
+		if (current?.isActive) onToggleActive(current.id);
 	}
 
 	return (
@@ -64,10 +73,8 @@ export function PlayerList({
 			</div>
 
 			<AlertDialog
-				open={pendingDelete !== null}
-				onOpenChange={(open) => {
-					if (!open) setPendingDelete(null);
-				}}
+				open={isDeleteOpen}
+				onOpenChange={setIsDeleteOpen}
 			>
 				<AlertDialogContent
 					onCloseAutoFocus={(event) =>
@@ -76,17 +83,25 @@ export function PlayerList({
 				>
 					<AlertDialogHeader>
 						<AlertDialogTitle>{t("deleteTitle")}</AlertDialogTitle>
-						<AlertDialogDescription>
-							{t("deleteConfirm", { name: pendingDelete?.name ?? "" })}
+						<AlertDialogDescription asChild>
+							<div className="space-y-2">
+								<p>{t("deleteConfirm", { name: pendingDelete?.name ?? "" })}</p>
+								{pendingDelete?.isActive && <p>{t("deletePauseHint")}</p>}
+								<p>{t("deleteMatchHint")}</p>
+							</div>
 						</AlertDialogDescription>
 					</AlertDialogHeader>
 					<AlertDialogFooter>
 						<AlertDialogCancel>{t("cancel")}</AlertDialogCancel>
+						{pendingDelete?.isActive && (
+							<AlertDialogAction variant="outline" onClick={pausePendingPlayer}>
+								{tCard("sitOut")}
+							</AlertDialogAction>
+						)}
 						<AlertDialogAction
 							variant="destructive"
 							onClick={() => {
 								if (pendingDelete) onRemove(pendingDelete.id);
-								setPendingDelete(null);
 							}}
 						>
 							{t("confirmDelete")}

@@ -1944,7 +1944,7 @@
       "tie": "Ties cannot be submitted in an untimed round because equal scores have no winner. Check the scores and try again.",
       "alreadyCompleted": "This match is already completed. Its score cannot be submitted again.",
       "matchNotFound": "This match could not be found. The page may be out of date; refresh it and try again.",
-      "scoringFailed": "An unexpected error occurred during rating calculation. Refresh the page and try again."
+      "scoringFailed": "This match's score couldn't be submitted. If a player in it was deleted from the roster, submit the other courts' scores first, then generate the next round."
     },
     "swap": {
       "matchNotFound": "This match could not be found. The page may be out of date; refresh it and try again.",
@@ -2149,6 +2149,8 @@
     "list": {
       "deleteTitle": "Delete player",
       "deleteConfirm": "Delete \"{name}\"? This can't be undone.",
+      "deletePauseHint": "If they're only leaving early or taking a break, choose \"Sit out\" instead. The next round will skip them.",
+      "deleteMatchHint": "If they're still in an unfinished match this round, you won't be able to submit that match's score after deleting them.",
       "cancel": "Cancel",
       "confirmDelete": "Delete"
     },

@@ -275,7 +275,7 @@ const CASES: readonly ErrorCodeCase[] = [
       }),
     code: SUBMIT_SCORE_FAILURE_CODE.SCORING_FAILED,
     errorCode: "score.scoringFailed",
-    message: "評分計算發生非預期錯誤，請重新整理頁面後再試一次。",
+    message: "這一場的比分無法送出。如果有球員已從名單刪除，請先送出其他場地的比分，再產生下一輪。",
   },
   {
     name: "swapMatchPlayer 找不到場次",

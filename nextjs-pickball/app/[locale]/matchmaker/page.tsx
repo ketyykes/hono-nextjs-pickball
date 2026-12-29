@@ -144,7 +144,7 @@ export default function MatchmakerPage() {
 		// 下一次 round／remoteMatchSlots／名單就緒變動時本 effect 會重跑。
 		if (remoteMatchSlots !== null) {
 			if (!isRosterReady) return;
-			const [firstRemote] = collectFinishedSubmissions(round, remoteMatchSlots);
+			const [firstRemote] = collectFinishedSubmissions(round, remoteMatchSlots, players);
 			if (firstRemote === undefined) return;
 			const remoteInput = toSubmitScoreInput(firstRemote, { round, players, now: new Date().toISOString() });
 			submitScore(remoteInput.matchId, remoteInput.rawScoreA, remoteInput.rawScoreB);
@@ -152,7 +152,7 @@ export default function MatchmakerPage() {
 		}
 
 		const { slots } = readMatchSlots();
-		const finished = collectFinishedSubmissions(round, slots);
+		const finished = collectFinishedSubmissions(round, slots, players);
 		if (finished.length === 0) {
 			setMatchSlots(slots);
 			return;

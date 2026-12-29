@@ -872,8 +872,8 @@ export function validateScoreInput(
 /**
  * submitScore 的失敗代碼：驗證失敗直接沿用 validateScoreInput 的代碼（同一組原因、
  * 同一句訊息），另兩者是本函式獨有——MATCH_NOT_FOUND 代表呼叫端持有過期的 matchId
- * （例如場次已被重排移除），與比分欄位是否合法無關；SCORING_FAILED 是 6.6 的
- * defence-in-depth：評分 API 呼叫失敗時的統一回報代碼，spec 無對應 Scenario。
+ * （例如場次已被重排移除），與比分欄位是否合法無關；SCORING_FAILED 代表評分計算
+ * 失敗，實際會發生的情況是該場有球員已從名單刪除（round-lifecycle「球員已刪除而無法送出比分時的訊息」）。
  */
 export const SUBMIT_SCORE_FAILURE_CODE = {
 	MATCH_NOT_FOUND: "match-not-found",
@@ -883,12 +883,10 @@ export const SUBMIT_SCORE_FAILURE_CODE = {
 export type SubmitScoreFailureCode = ValidateScoreFailureCode | (typeof SUBMIT_SCORE_FAILURE_CODE)[keyof typeof SUBMIT_SCORE_FAILURE_CODE];
 
 const MATCH_NOT_FOUND_MESSAGE = "找不到指定的場次，畫面可能已過期，請重新整理頁面後再試一次。";
-// defence-in-depth（spec 無對應 Scenario）：rating.ts 的 updateRatings 對四類不合法
-// 輸入會 throw（隊伍人數不符、rating 超出 1～8、gamesPlayed 非非負整數、同場重複 id）。
-// 送進 updateRatings 的資料已由上面的 validateScoreInput 與 resolveTeamPlayers
-// 的球員存在性間接把關過，正常路徑不會觸發這四類例外；但這裡仍以 try/catch 接住，
-// 轉為同一種失敗結果而非讓例外穿透到 UI，是防禦措施而非本函式預期的正常分支。
-const SCORING_FAILED_MESSAGE = "評分計算發生非預期錯誤，請重新整理頁面後再試一次。";
+// rating.ts 的 updateRatings 對四類不合法輸入會 throw（隊伍人數不符、rating 超出 1～8、
+// gamesPlayed 非非負整數、同場重複 id）。刪除還在場上的球員就會造成人數不符，其餘三類
+// 正常使用不會發生；一律轉為同一種失敗結果，不讓例外穿透到 UI。
+const SCORING_FAILED_MESSAGE = "這一場的比分無法送出。如果有球員已從名單刪除，請先送出其他場地的比分，再產生下一輪。";
 
 /** submitScore 的輸入。純函式——時間一律由呼叫端注入（design：不呼叫 Date.now()）。 */
 export interface SubmitScoreInput {
@@ -1066,9 +1064,7 @@ export function submitScore(input: SubmitScoreInput): SubmitScoreResult {
 
 	let ratingResult: RatingUpdateResult;
 	try {
-		// 見上方 SCORING_FAILED_MESSAGE 的註解：本 try/catch 是防禦性的
-		// defence-in-depth，正常路徑（validateScoreInput 已驗證的合法輸入、球員確實存在
-		// 於名單）不會讓 updateRatings 拋出例外。
+		// 名單缺少該場球員時 updateRatings 會拋出例外，見上方 SCORING_FAILED_MESSAGE 的註解。
 		ratingResult = updateRatings({
 			format: match.format,
 			teams: [teamAPlayers.map(toRatingInput), teamBPlayers.map(toRatingInput)],
