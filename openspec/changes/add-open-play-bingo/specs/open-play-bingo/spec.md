@@ -2,7 +2,7 @@
 
 ### Requirement: 賓果卡
 
-`/bingo` 與 `/en/bingo` SHALL 顯示一張四乘四的賓果卡，16 格不重複，抽自臨打常見的事。點格子 SHALL 切換記號，橫、直、斜任一線的四格都有記號時 SHALL 標示該線並以 `role="status"` 告知共幾條。有記號與連成一線的格子 MUST 有顏色以外的提示。題目 SHALL NOT 指出個人的失誤，也 SHALL NOT 取決於使用者自己的球技。英文頁 SHALL NOT 出現中文。
+`/bingo` 與 `/en/bingo` SHALL 顯示一張四乘四的賓果卡，16 格不重複，抽自臨打常見的事。點格子 SHALL 切換記號，橫、直、斜任一線的四格都有記號時 SHALL 標示該線並以 `role="status"` 告知共幾條。有記號與連成一線的格子 MUST 有顏色以外的提示。題目 SHALL NOT 指名或嘲笑個人，也 SHALL NOT 取決於使用者自己的球技。英文頁 SHALL NOT 出現中文。
 
 #### Scenario: 抽卡
 
@@ -58,8 +58,8 @@
 
 #### Scenario: 告知與復原
 
-- **WHEN** 清除記號或換卡後按復原；或換卡後先點一格
-- **THEN** 前者回到原本的卡與記號，後者不能再復原；清除與換卡各有告知，沒有可復原的內容時按鈕為 `aria-disabled`
+- **WHEN** 清除記號或換卡後按復原；連續清除再換卡後按復原；或換卡後先點一格
+- **THEN** 前兩者都回到最早更動之前的卡與記號，最後一種不能再復原；清除與換卡各有告知，沒有可復原的內容時按鈕為 `aria-disabled`
 - **驗收**：`nextjs-pickball/components/bingo/BingoCard.test.tsx`，it 名稱「清除記號或換卡後會告知，並可以復原」
 
 #### Scenario: 儲存空間不可用

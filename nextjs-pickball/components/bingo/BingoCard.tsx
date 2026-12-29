@@ -16,7 +16,7 @@ interface BingoCardProps {
 	random?: RandomSource;
 }
 
-/** 清除或換卡之前的卡，與要告知的結果；再點格子後就不能復原 */
+/** 更動之前的卡，與要告知的結果；連續清除或換卡時保留最早的一張，再點格子後就不能復原 */
 interface Replaced {
 	previous: BingoState;
 	notice: "cleared" | "newCardReady";
@@ -41,7 +41,7 @@ export function BingoCard({ random = Math.random }: BingoCardProps) {
 
 	function replace(next: BingoState, notice: Replaced["notice"]) {
 		setState(next);
-		setReplaced({ previous: state, notice });
+		setReplaced({ previous: replaced?.previous ?? state, notice });
 	}
 
 	function undo() {
@@ -70,11 +70,12 @@ export function BingoCard({ random = Math.random }: BingoCardProps) {
 							className={cn(
 								"relative flex aspect-square min-w-0 items-center justify-center rounded-md border px-1 text-center text-xs leading-tight font-medium sm:text-base",
 								isMarked && "border-lime-700 bg-lime-200 text-lime-950",
-								isOnLine && "border-lime-950 bg-lime-400 ring-2 ring-lime-950",
+								isOnLine && "border-lime-950 bg-lime-400",
 							)}
 						>
-							{/* 顏色在強制高對比模式會消失，記號另以圖示表示 */}
+							{/* 底色與陰影在強制高對比模式會消失，記號另以圖示、連線另以粗框表示 */}
 							{isMarked && <Check aria-hidden="true" className="absolute top-0.5 right-0.5 size-3 sm:size-5" />}
+							{isOnLine && <span aria-hidden="true" className="absolute inset-0 rounded-[5px] border-2 border-lime-950" />}
 							{t(`items.${item}`)}
 							{isOnLine && <span className="sr-only">{t("onLine")}</span>}
 						</button>
@@ -85,10 +86,10 @@ export function BingoCard({ random = Math.random }: BingoCardProps) {
 				{message}
 			</p>
 			<div className="mt-4 flex flex-wrap justify-center gap-2">
-				<Button type="button" variant="outline" className="h-11" onClick={() => replace({ seed, marked: [] }, "cleared")}>
+				<Button type="button" variant="outline" className="h-11 px-3" onClick={() => replace({ seed, marked: [] }, "cleared")}>
 					{t("clear")}
 				</Button>
-				<Button type="button" variant="outline" className="h-11" onClick={() => replace(newCard(random), "newCardReady")}>
+				<Button type="button" variant="outline" className="h-11 px-3" onClick={() => replace(newCard(random), "newCardReady")}>
 					{t("newCard")}
 				</Button>
 				<Button
@@ -96,7 +97,7 @@ export function BingoCard({ random = Math.random }: BingoCardProps) {
 					variant="ghost"
 					// 不用 disabled：按下復原後按鈕會失去焦點
 					aria-disabled={replaced === null}
-					className="h-11 aria-disabled:cursor-default aria-disabled:text-muted-foreground"
+					className="h-11 px-3 aria-disabled:cursor-default aria-disabled:text-muted-foreground"
 					onClick={undo}
 				>
 					{t("undo")}
