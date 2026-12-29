@@ -2,7 +2,7 @@
 
 ### Requirement: 賓果卡
 
-`/bingo` 與 `/en/bingo` SHALL 顯示一張四乘四的賓果卡，16 格不重複，抽自臨打常見的事。點格子 SHALL 切換記號，橫、直、斜任一線的四格都有記號時 SHALL 標示該線並以 `role="status"` 告知共幾條。題目 SHALL NOT 針對個人的球技。英文頁 SHALL NOT 出現中文。
+`/bingo` 與 `/en/bingo` SHALL 顯示一張四乘四的賓果卡，16 格不重複，抽自臨打常見的事。點格子 SHALL 切換記號，橫、直、斜任一線的四格都有記號時 SHALL 標示該線並以 `role="status"` 告知共幾條。有記號與連成一線的格子 MUST 有顏色以外的提示。題目 SHALL NOT 指出個人的失誤，也 SHALL NOT 取決於使用者自己的球技。英文頁 SHALL NOT 出現中文。
 
 #### Scenario: 抽卡
 
@@ -19,7 +19,7 @@
 #### Scenario: 做記號與取消
 
 - **WHEN** 依序點第一列的四格，再點其中一格
-- **THEN** 第四格點下後該列標示為一線並告知一條；取消一格後回到還沒連成一線
+- **THEN** 第四格點下後該列標示為一線並告知一條，有記號的格子有圖示，一線的格子有讀屏文字；取消一格後回到還沒連成一線
 - **驗收**：`nextjs-pickball/components/bingo/BingoCard.test.tsx`，it 名稱「點格子做記號，再點一次取消，連成一線時告知」
 
 #### Scenario: 英文版
@@ -31,12 +31,12 @@
 #### Scenario: 最窄的手機
 
 - **WHEN** 以 320 寬開啟兩語系的頁面，反覆換卡直到每一題都出現過
-- **THEN** 每一題的文字都在格子內，沒有水平捲動
+- **THEN** 每一題的文字都在格子內，同一張卡的格子等高，沒有水平捲動
 - **驗收**：`nextjs-pickball/tests/e2e/i18n/bingo.spec.ts`，test 名稱「最窄的手機上每一題都放得進格子」（E2E 驗收，合併前 gate）
 
 ### Requirement: 賓果卡的保存
 
-卡片與記號 SHALL 只存在這台裝置，重新開啟時 SHALL 為同一張卡與記號。使用者 SHALL 能清除記號，或換一張新的卡並清空記號。內容不正確或儲存空間不可用時 SHALL 仍可玩，SHALL NOT 顯示錯誤。
+卡片與記號 SHALL 只存在這台裝置，重新開啟時 SHALL 為同一張卡與記號。使用者 SHALL 能清除記號，或換一張新的卡並清空記號；兩者 SHALL 告知結果，並在再點格子之前可以復原。內容不正確或儲存空間不可用時 SHALL 仍可玩，SHALL NOT 顯示錯誤。
 
 #### Scenario: 讀寫
 
@@ -56,10 +56,22 @@
 - **THEN** 前者保留同一張卡並清空記號，後者換成新的卡並清空記號
 - **驗收**：`nextjs-pickball/components/bingo/BingoCard.test.tsx`，it 名稱「清除記號保留同一張卡，換一張卡會換內容並清空記號」
 
+#### Scenario: 告知與復原
+
+- **WHEN** 清除記號或換卡後按復原；或換卡後先點一格
+- **THEN** 前者回到原本的卡與記號，後者不能再復原；清除與換卡各有告知，沒有可復原的內容時按鈕為 `aria-disabled`
+- **驗收**：`nextjs-pickball/components/bingo/BingoCard.test.tsx`，it 名稱「清除記號或換卡後會告知，並可以復原」
+
+#### Scenario: 儲存空間不可用
+
+- **WHEN** 讀寫 localStorage 都拋出錯誤
+- **THEN** 仍能點格子做記號
+- **驗收**：`nextjs-pickball/components/bingo/BingoCard.test.tsx`，it 名稱「儲存空間不可用時仍可玩」
+
 #### Scenario: 由第一次去臨打頁進入後重新整理
 
 - **WHEN** 由兩語系的第一次去臨打頁點入口進入，連成一線後重新整理
-- **THEN** 入口高度至少 44px，重新整理後內容與四個記號都在
+- **THEN** 入口高度至少 44px，重新整理後內容、四個記號的位置與連線都在
 - **驗收**：`nextjs-pickball/tests/e2e/i18n/bingo.spec.ts`，test 名稱「由第一次去臨打頁進入，重新整理後記號還在」（E2E 驗收，合併前 gate）
 
 ### Requirement: 賓果頁的說明、分享與入口
@@ -69,8 +81,8 @@
 #### Scenario: 說明與分享
 
 - **WHEN** 分別以 `zh-TW` 與 `en` 渲染頁面
-- **THEN** 有標題、玩法、傳給群組的說明與分享按鈕；英文頁不含中日韓字元
-- **驗收**：`nextjs-pickball/app/[locale]/bingo/page.test.tsx`，it 名稱「說明玩法並提供分享按鈕」
+- **THEN** 有標題、玩法與傳給群組的說明；按下分享時送出邀請文字與該語系的固定網址；英文頁不含中日韓字元
+- **驗收**：`nextjs-pickball/app/[locale]/bingo/page.test.tsx`，it 名稱「說明玩法，分享的是邀請文字與固定網址」
 
 #### Scenario: 頁面的標題與主要網址
 

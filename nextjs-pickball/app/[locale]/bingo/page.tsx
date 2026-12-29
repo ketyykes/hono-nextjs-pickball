@@ -38,7 +38,7 @@ export default async function BingoPage({ params }: BingoPageProps) {
 
 				<div className="mt-10">
 					<p>{t("howTo")}</p>
-					<div className="mt-3">
+					<div className="mt-3 flex flex-wrap justify-end">
 						<ShareRulingButton
 							text={t("shareText")}
 							url={absoluteUrlFor(locale, "/bingo")}

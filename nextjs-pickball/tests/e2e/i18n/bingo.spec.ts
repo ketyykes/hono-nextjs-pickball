@@ -32,6 +32,11 @@ test("最窄的手機上每一題都放得進格子", async ({ page }) => {
 					.map((cell) => cell.textContent),
 			);
 			expect(overflowing, path).toEqual([]);
+			// 字太多時格子會被撐高，同一張卡的格子必須等高
+			const heights = await cells.evaluateAll((buttons) =>
+				buttons.map((cell) => Math.round(cell.getBoundingClientRect().height)),
+			);
+			expect(new Set(heights).size, `${path} ${heights.join(",")}`).toBe(1);
 			await page.getByRole("button", { name: text.newCard, exact: true }).click();
 		}
 		expect(seen.size, path).toBe(Object.keys(text.items).length);
@@ -60,6 +65,8 @@ test("由第一次去臨打頁進入，重新整理後記號還在", async ({ pa
 		await page.reload();
 		await expect(cells).toHaveCount(CARD_CELLS, { timeout: NAVIGATION_TIMEOUT });
 		expect(await cells.allTextContents()).toEqual(contents);
+		for (const index of [0, 5, 10, 15]) await expect(cells.nth(index)).toHaveAttribute("aria-pressed", "true");
 		await expect(page.locator('[aria-pressed="true"]')).toHaveCount(4);
+		await expect(page.getByRole("status").filter({ hasText: oneLine })).toBeVisible();
 	}
 });

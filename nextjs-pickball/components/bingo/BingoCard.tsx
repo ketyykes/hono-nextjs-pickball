@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
+import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { completedLines, drawCard } from "@/lib/bingo/card";
 import { loadBingo, saveBingo, type BingoState } from "@/lib/bingo/storage";
@@ -15,10 +16,17 @@ interface BingoCardProps {
 	random?: RandomSource;
 }
 
+/** 清除或換卡之前的卡，與要告知的結果；再點格子後就不能復原 */
+interface Replaced {
+	previous: BingoState;
+	notice: "cleared" | "newCardReady";
+}
+
 /** 賓果卡本體。會讀 localStorage 與亂數，只能在 `ssr: false` 之下渲染。 */
 export function BingoCard({ random = Math.random }: BingoCardProps) {
 	const t = useTranslations("bingo");
 	const [state, setState] = useState<BingoState>(() => loadBingo() ?? newCard(random));
+	const [replaced, setReplaced] = useState<Replaced | null>(null);
 	const { seed, marked } = state;
 	const lines = completedLines(marked);
 	const lineCells = new Set(lines.flat());
@@ -28,40 +36,70 @@ export function BingoCard({ random = Math.random }: BingoCardProps) {
 
 	function toggle(cell: number) {
 		setState({ seed, marked: marked.includes(cell) ? marked.filter((other) => other !== cell) : [...marked, cell] });
+		setReplaced(null);
 	}
+
+	function replace(next: BingoState, notice: Replaced["notice"]) {
+		setState(next);
+		setReplaced({ previous: state, notice });
+	}
+
+	function undo() {
+		if (replaced === null) return;
+		setState(replaced.previous);
+		setReplaced(null);
+	}
+
+	let message = t("noLines");
+	if (lines.length > 0) message = t("lines", { count: lines.length });
+	else if (replaced !== null) message = t(replaced.notice);
 
 	return (
 		<div>
 			<div role="group" aria-label={t("cardLabel")} className="grid grid-cols-4 gap-1 sm:gap-2">
 				{drawCard(seed).map((item, cell) => {
 					const isMarked = marked.includes(cell);
+					const isOnLine = lineCells.has(cell);
 					return (
 						<button
 							key={item}
 							type="button"
 							aria-pressed={isMarked}
-							data-line={lineCells.has(cell)}
+							data-line={isOnLine}
 							onClick={() => toggle(cell)}
 							className={cn(
-								"flex aspect-square min-w-0 items-center justify-center rounded-md border p-1 text-center text-xs leading-tight font-medium sm:text-base",
+								"relative flex aspect-square min-w-0 items-center justify-center rounded-md border p-1 text-center text-xs leading-tight font-medium sm:text-base",
 								isMarked && "border-lime-700 bg-lime-200 text-lime-950",
-								lineCells.has(cell) && "border-lime-950 bg-lime-400",
+								isOnLine && "border-lime-950 bg-lime-400 ring-2 ring-lime-950",
 							)}
 						>
+							{/* 顏色在強制高對比模式會消失，記號另以圖示表示 */}
+							{isMarked && <Check aria-hidden="true" className="absolute top-0.5 right-0.5 size-3 sm:size-5" />}
 							{t(`items.${item}`)}
+							{isOnLine && <span className="sr-only">{t("onLine")}</span>}
 						</button>
 					);
 				})}
 			</div>
 			<p role="status" className="mt-4 text-center text-xl font-bold">
-				{lines.length === 0 ? t("noLines") : t("lines", { count: lines.length })}
+				{message}
 			</p>
-			<div className="mt-4 flex flex-wrap justify-center gap-3">
-				<Button type="button" variant="outline" className="h-11" onClick={() => setState({ seed, marked: [] })}>
+			<div className="mt-4 flex flex-wrap justify-center gap-2">
+				<Button type="button" variant="outline" className="h-11" onClick={() => replace({ seed, marked: [] }, "cleared")}>
 					{t("clear")}
 				</Button>
-				<Button type="button" variant="outline" className="h-11" onClick={() => setState(newCard(random))}>
+				<Button type="button" variant="outline" className="h-11" onClick={() => replace(newCard(random), "newCardReady")}>
 					{t("newCard")}
+				</Button>
+				<Button
+					type="button"
+					variant="ghost"
+					// 不用 disabled：按下復原後按鈕會失去焦點
+					aria-disabled={replaced === null}
+					className="h-11 aria-disabled:cursor-default aria-disabled:text-muted-foreground"
+					onClick={undo}
+				>
+					{t("undo")}
 				</Button>
 			</div>
 		</div>

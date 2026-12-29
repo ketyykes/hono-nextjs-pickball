@@ -268,7 +268,8 @@ const ROUTES: RouteCase[] = [
 	{
 		route: "/en/bingo",
 		waitReady: async (page) => {
-			await expect(page.getByRole("heading", { level: 1, name: en.bingo.heading, exact: true })).toBeVisible();
+			// 卡片在瀏覽器才抽出，只等標題會漏掉它
+			await expect(page.getByRole("group", { name: en.bingo.cardLabel })).toBeVisible({ timeout: 15_000 });
 		},
 	},
 	{

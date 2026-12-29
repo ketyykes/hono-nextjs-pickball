@@ -28,11 +28,26 @@
 
 ### D4：題目要善意
 
-只收看到會笑的事，不收「有人一直失誤」這類針對個人的題目。題目由本站撰寫，沒有外部來源。
+只收等上場時看得到、會讓人笑的事；不收指出某個人犯錯、遲到的題目，也不收要自己打得好才點得到的題目。題目由本站撰寫，沒有外部來源。
 
 ### D5：沿用既有元件
 
 分享按鈕直接使用常見爭議頁的元件，沒有改名或搬移，避免更動無關的檔案。
+
+### D6：記號不只靠顏色
+
+有記號的格子右上角有打勾圖示；連成一線的格子有粗框，並附讀屏文字。底色在強制高對比模式會消失，圖示與框線不會。
+
+### D7：清除與換卡可以復原
+
+兩顆按鈕相鄰，換卡會丟掉進度。不用確認視窗，改放一顆「復原」；再點任何格子後就不能復原。沒有可復原的內容時用 `aria-disabled`，按下後焦點才不會不見。
+
+### 審查處置（2026-12-29）
+
+critical 0、warning 5、suggestion 10，全部處理：
+
+- warning：加上非顏色的提示（D6）；不含中文的 E2E 等卡片出現才檢查；補分享內容的測試；換掉指名犯錯與要靠球技的題目（D4）；擦網球的中英意思對齊。
+- suggestion：縮短英文題目並在 E2E 檢查格子等高；加復原（D7）與告知；分享鈕與訊息靠右對齊；E2E 確認四個記號的位置；補儲存不可用時仍可玩的測試與 test-plan 兩列；換掉少見的題目；載入時預留下方高度。
 
 ## 文案
 
@@ -47,6 +62,10 @@
 | `bingo.cardLabel` | 賓果卡 | Bingo card |
 | `bingo.lines` | 連成 {count} 條線！ | {count, plural, one {# line!} other {# lines!}} |
 | `bingo.noLines` | 還沒連成一線 | No lines yet |
+| `bingo.onLine` | （已連成一線） |  (on a line) |
+| `bingo.cleared` | 記號已清除 | Marks cleared |
+| `bingo.newCardReady` | 換好新的卡了 | Here's your new card |
+| `bingo.undo` | 復原 | Undo |
 | `bingo.clear` | 清除記號 | Clear marks |
 | `bingo.newCard` | 換一張卡 | New card |
 | `bingo.share` | 傳給球友 | Send to friends |
@@ -55,29 +74,29 @@
 | `bingo.shareCopied` | 已複製，可以貼到群組了。 | Copied. Paste it into your group chat. |
 | `bingo.shareFailed` | 無法分享或複製，請直接複製網址列的網址。 | Couldn't share or copy. Copy the address from your browser instead. |
 | `bingo.items.forgotScore` | 有人忘記比分 | Someone forgets the score |
-| `bingo.items.wrongServer` | 有人報錯第幾發球員 | Someone calls the wrong server number |
+| `bingo.items.askServer` | 有人問「現在第幾發？」 | Someone asks “Who’s serving?” |
 | `bingo.items.strayBall` | 球滾到隔壁場 | A ball rolls onto the next court |
-| `bingo.items.kitchenStep` | 有人截擊踩到廚房 | Someone volleys in the Kitchen |
-| `bingo.items.netCord` | 球擦網後掉進廚房 | A ball clips the net and drops in |
+| `bingo.items.kitchenCall` | 有人喊「廚房！」提醒 | Someone calls “Kitchen!” |
+| `bingo.items.netCord` | 球擦網後掉進廚房 | Net clip, into the Kitchen |
 | `bingo.items.bothCall` | 兩個人同時喊「我的」 | Both partners yell “Mine!” |
-| `bingo.items.nobodyGoes` | 兩個人都以為對方會接 | Both partners leave the same ball |
-| `bingo.items.longDinks` | 短吊球來回超過十下 | A rally with over ten dinks |
+| `bingo.items.nobodyGoes` | 兩個人都以為對方會接 | Both partners leave a ball |
+| `bingo.items.longDinks` | 短吊球來回超過五下 | Over five dinks in a row |
 | `bingo.items.lastGame` | 有人說「最後一局」 | Someone says “Last game!” |
-| `bingo.items.oneMore` | 說完最後一局又再打 | “Last game” wasn't the last |
+| `bingo.items.oneMore` | 說好最後一局，又打一局 | “Last game” wasn’t the last |
 | `bingo.items.newFace` | 有新球友加入 | A new player joins |
 | `bingo.items.newPartner` | 跟沒搭檔過的人一隊 | You get a brand-new partner |
-| `bingo.items.lobOver` | 高吊球飛過頭頂 | A lob sails over someone's head |
-| `bingo.items.tenAll` | 打到 10 比 10 | A game gets to 10–10 |
-| `bingo.items.lineTalk` | 討論有沒有壓線 | A debate over a line call |
+| `bingo.items.lobOver` | 高吊球飛過頭頂 | A lob sails overhead |
+| `bingo.items.tenAll` | 打到 10 比 10 | A game hits 10–10 |
+| `bingo.items.lineTalk` | 討論有沒有壓線 | A line call gets debated |
 | `bingo.items.paddleTap` | 打完四個人碰拍 | All four players tap paddles |
 | `bingo.items.snacks` | 有人帶點心來 | Someone brings snacks |
 | `bingo.items.newPaddle` | 有人換了新球拍 | Someone has a new paddle |
-| `bingo.items.crackedBall` | 球打裂了 | A ball cracks |
+| `bingo.items.checkBall` | 有人檢查球有沒有裂 | Someone checks a ball for cracks |
 | `bingo.items.serveNet` | 發球掛網 | A serve goes into the net |
-| `bingo.items.twoWins` | 你連贏兩局 | You win two in a row |
-| `bingo.items.niceShot` | 有人說你這球漂亮 | Someone says “Nice shot!” to you |
-| `bingo.items.late` | 有人遲到 | Someone shows up late |
-| `bingo.items.stillChatting` | 打完還在場邊聊天 | Games are over, still chatting |
+| `bingo.items.twoWins` | 有人連贏兩局 | A team wins two in a row |
+| `bingo.items.niceShot` | 有人喊「好球！」 | Someone yells “Nice shot!” |
+| `bingo.items.nextTime` | 有人揪下次打球 | Someone plans the next session |
+| `bingo.items.stillChatting` | 打完還在場邊聊天 | People stay to chat after |
 | `tools.bingo.name` | 匹克球賓果 | Pickleball bingo |
 | `tools.bingo.text` | 等上場時一起玩，每個人的卡都不一樣。 | Play while you wait. Everyone gets a different card. |
 
