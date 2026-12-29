@@ -571,7 +571,8 @@
     max-width: none;
     padding: 0;
   }
-  [data-print="award"] {
+  /* 設在 body：只設在 main 時，前面的跳轉錨點屬於另一種頁面，會先多印一張空白的直式紙 */
+  body:has([data-print="award"]) {
     page: award;
   }
   [data-print="award-sheet"] {
@@ -585,13 +586,13 @@
     break-inside: avoid;
   }
   [data-print="award-sheet"] > h2 {
-    font-size: 3.5rem;
+    font-size: 3.25rem;
     line-height: 1.2;
   }
-  [data-print="award-sheet"] > [data-testid="award-recipient"] {
+  [data-print="award-recipient"] {
     min-width: 60%;
     max-width: 85%;
-    font-size: 2.75rem;
+    font-size: 2.5rem;
     line-height: 1.3;
   }
 
