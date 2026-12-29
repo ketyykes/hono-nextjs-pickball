@@ -1,10 +1,11 @@
 // 本站用字的字型要收哪些字。產生腳本與單元測試共用，兩邊的定義才會一致。
-// 由 Node 直接執行，不能使用路徑別名。
+// 由 Node 直接執行，不能使用路徑別名；E2E 以 CommonJS 轉譯，也不能使用 import.meta。
 import { readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 
-const WEB_ROOT = path.resolve(import.meta.dirname, "..");
+/** 腳本、單元測試與 E2E 都在 nextjs-pickball/ 執行 */
+const WEB_ROOT = process.cwd();
 
 /** 語言切換鈕上的中文，也會出現在英文頁。 */
 export const LOCALE_NAME_CHARS = "繁體中文";
