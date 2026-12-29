@@ -66,6 +66,9 @@ function makeMatch(overrides: Partial<RoundMatch> = {}): RoundMatch {
 }
 
 describe("scoreboard-binding", () => {
+	// 對應 makeMatch 預設的四位球員
+	const FOUR_PLAYERS = ["p1", "p2", "p3", "p4"].map((id) => makePlayer({ id }));
+
 	beforeEach(() => {
 		localStorage.clear();
 	});
@@ -469,7 +472,7 @@ describe("scoreboard-binding", () => {
 			// m3：刻意無槽
 		};
 
-		const result = collectFinishedSubmissions(round, slots);
+		const result = collectFinishedSubmissions(round, slots, FOUR_PLAYERS);
 
 		expect(result).toEqual([{ matchId: "m1", scores: { first: 11, second: 7 } }]);
 	});
@@ -490,8 +493,8 @@ describe("scoreboard-binding", () => {
 			m1: makeSlot({ matchId: "m1", status: "finished", scores: { us: 11, them: 7 } }),
 		};
 
-		const first = collectFinishedSubmissions(round, slots);
-		const second = collectFinishedSubmissions(round, slots);
+		const first = collectFinishedSubmissions(round, slots, FOUR_PLAYERS);
+		const second = collectFinishedSubmissions(round, slots, FOUR_PLAYERS);
 
 		expect(first).toEqual([]);
 		expect(second).toEqual([]);
@@ -506,7 +509,7 @@ describe("scoreboard-binding", () => {
 
 		let result: ReturnType<typeof collectFinishedSubmissions> = [];
 		expect(() => {
-			result = collectFinishedSubmissions(round, slots);
+			result = collectFinishedSubmissions(round, slots, FOUR_PLAYERS);
 		}).not.toThrow();
 
 		expect(result).toEqual([{ matchId: "m1", scores: { first: 11, second: 7 } }]);
@@ -524,7 +527,7 @@ describe("scoreboard-binding", () => {
 			m3: makeSlot({ matchId: "m3", status: "playing", scores: { us: 3, them: 2 } }),
 		};
 
-		expect(collectFinishedSubmissions(round, slots)).toEqual([
+		expect(collectFinishedSubmissions(round, slots, FOUR_PLAYERS)).toEqual([
 			{ matchId: "m1", scores: { first: 11, second: 7 } },
 			{ matchId: "m2", scores: { first: 6, second: 11 } },
 		]);
@@ -539,24 +542,49 @@ describe("scoreboard-binding", () => {
 			m1: makeSlot({ matchId: "stale-id", status: "finished", scores: { us: 11, them: 9 } }),
 		};
 
-		expect(collectFinishedSubmissions(round, slots)).toEqual([
+		expect(collectFinishedSubmissions(round, slots, FOUR_PLAYERS)).toEqual([
 			{ matchId: "m1", scores: { first: 11, second: 9 } },
 		]);
 	});
 
-	// spec 的三個回填條件不含任何比分條件，但既有測試的
-	// finished 槽比分恆為一勝一負，因此「誤加平手排除」這類第四條件會存活。同時補上
+	// spec 的回填條件不含任何比分條件，但既有測試的
+	// finished 槽比分恆為一勝一負，因此「誤加平手排除」這類多餘的條件會存活。同時補上
 	// slots 為空物件的路徑（迴圈零次），既有 it 均未涵蓋。
+	it("球員已從名單刪除的場次略過，不擋住其他場次", () => {
+		const round = makeRound({
+			matches: [
+				makeMatch({ id: "m1" }),
+				makeMatch({
+					id: "m2",
+					teams: [
+						{ playerIds: ["p5", "p6"], rating: 1000 },
+						{ playerIds: ["p7", "p8"], rating: 1000 },
+					],
+				}),
+			],
+		});
+		const slots: MatchSlots = {
+			m1: makeSlot({ matchId: "m1", status: "finished", scores: { us: 11, them: 7 } }),
+			m2: makeSlot({ matchId: "m2", status: "finished", scores: { us: 11, them: 7 } }),
+		};
+		const others = ["p5", "p6", "p7", "p8"].map((id) => makePlayer({ id }));
+
+		// p1 已刪除：m1 送出一定失敗，排在前面會讓 m2 永遠輪不到
+		expect(collectFinishedSubmissions(round, slots, [...FOUR_PLAYERS.slice(1), ...others])).toEqual([
+			{ matchId: "m2", scores: { first: 11, second: 7 } },
+		]);
+	});
+
 	it("槽為 0-0 卻已 finished 仍列入，slots 為空時回傳空清單", () => {
 		const round = makeRound({ matches: [makeMatch({ id: "m1" })] });
 		const tiedSlots: MatchSlots = {
 			m1: makeSlot({ matchId: "m1", status: "finished", scores: { us: 0, them: 0 } }),
 		};
 
-		expect(collectFinishedSubmissions(round, tiedSlots)).toEqual([
+		expect(collectFinishedSubmissions(round, tiedSlots, FOUR_PLAYERS)).toEqual([
 			{ matchId: "m1", scores: { first: 0, second: 0 } },
 		]);
-		expect(collectFinishedSubmissions(round, {})).toEqual([]);
+		expect(collectFinishedSubmissions(round, {}, FOUR_PLAYERS)).toEqual([]);
 	});
 
 	// 條件三是「尚未完成」，不是「必須為 pending」。既有測試
@@ -568,7 +596,7 @@ describe("scoreboard-binding", () => {
 			m1: makeSlot({ matchId: "m1", status: "finished", scores: { us: 11, them: 4 } }),
 		};
 
-		expect(collectFinishedSubmissions(round, slots)).toEqual([
+		expect(collectFinishedSubmissions(round, slots, FOUR_PLAYERS)).toEqual([
 			{ matchId: "m1", scores: { first: 11, second: 4 } },
 		]);
 	});
@@ -624,7 +652,7 @@ describe("scoreboard-binding", () => {
 		const slots: MatchSlots = {
 			m1: { ...createInitialState({ matchId: "m1" }), status: "finished", scores: { us: 11, them: 7 } },
 		};
-		const submissions = collectFinishedSubmissions(round, slots);
+		const submissions = collectFinishedSubmissions(round, slots, FOUR_PLAYERS);
 		expect(submissions).toEqual([{ matchId: "m1", scores: { first: 11, second: 7 } }]);
 
 		const backfillInput = toSubmitScoreInput(submissions[0], {

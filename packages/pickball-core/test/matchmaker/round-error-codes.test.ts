@@ -275,7 +275,7 @@ const CASES: readonly ErrorCodeCase[] = [
       }),
     code: SUBMIT_SCORE_FAILURE_CODE.SCORING_FAILED,
     errorCode: "score.scoringFailed",
-    message: "這一場的比分無法送出。如果有球員已從名單刪除，請重新配對本輪，或產生下一輪。",
+    message: "這一場的比分無法送出。如果有球員已從名單刪除，請先送出其他場地的比分，再產生下一輪。",
   },
   {
     name: "swapMatchPlayer 找不到場次",

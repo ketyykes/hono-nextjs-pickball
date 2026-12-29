@@ -74,6 +74,22 @@ describe("PlayerList 英文語系", () => {
 		expect(onToggleActive.mock.calls).toEqual([["p1"]]);
 		expect(onRemove).not.toHaveBeenCalled();
 		await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+		await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("button", { name: en.players.card.delete })));
+
+		// 視窗開著時名單在別處被改成暫停：再切換一次會變成恢復出場
+		await user.click(screen.getByRole("button", { name: en.players.card.delete }));
+		const staleDialog = await screen.findByRole("alertdialog");
+		rerender(
+			<PlayerList
+				players={[{ ...ALEX, isActive: false }]}
+				onEdit={vi.fn()}
+				onRemove={onRemove}
+				onToggleActive={onToggleActive}
+			/>,
+		);
+		await user.click(within(staleDialog).getByRole("button", { name: en.players.card.sitOut }));
+		expect(onToggleActive).toHaveBeenCalledTimes(1);
+		await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
 
 		// 已經暫停的人不再建議暫停，但仍提醒未打完的場次
 		rerender(
