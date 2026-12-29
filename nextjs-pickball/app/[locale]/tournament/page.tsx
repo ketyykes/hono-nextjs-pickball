@@ -28,6 +28,7 @@ export default async function TournamentPage({ params }: TournamentPageProps) {
 	setRequestLocale(locale);
 	const t = await getTranslations({ locale, namespace: "tournament" });
 	const tDraw = await getTranslations({ locale, namespace: "tournamentDraw" });
+	const tAward = await getTranslations({ locale, namespace: "award" });
 	const tRotation = await getTranslations({ locale, namespace: "rotation" });
 	const formats = [
 		{ id: "round-robin", title: t("roundRobin") },
@@ -218,6 +219,15 @@ export default async function TournamentPage({ params }: TournamentPageProps) {
 				<div data-print="hide" className="mt-12 border-t pt-6">
 					<p>{t("nextStep")}</p>
 					<NextStepButton href="/rotation" label={t("nextStepLink")} />
+					<p className="mt-3">
+						<Link
+							href="/award"
+							transitionTypes={["nav-forward"]}
+							className="inline-flex min-h-11 items-center font-medium underline underline-offset-4"
+						>
+							{tAward("entryLink")}
+						</Link>
+					</p>
 				</div>
 			</div>
 		</main>

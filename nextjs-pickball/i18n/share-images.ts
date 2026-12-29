@@ -31,6 +31,7 @@ export const SHARE_PAGES = {
 	tournament: tool("tournament", "schedules"),
 	tournamentDraw: tool("tournament-draw", "teamDraw"),
 	teamNames: tool("team-names", "teamNames"),
+	award: tool("award", "award"),
 	cheatsheet: tool("cheatsheet", "cheatsheet"),
 	rulings: tool("rulings", "rulings"),
 	glossary: tool("glossary", "glossary"),

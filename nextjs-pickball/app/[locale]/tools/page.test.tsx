@@ -33,6 +33,7 @@ const GROUPS = [
 			["/tournament", "schedules"],
 			["/tournament/draw", "teamDraw"],
 			["/team-names", "teamNames"],
+			["/award", "award"],
 		],
 	],
 	[

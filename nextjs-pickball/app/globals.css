@@ -283,7 +283,7 @@
 }
 
 /*
-  列印樣式：對戰分配頁的列印版、首頁指南、規則速查表、雙打輪轉表、比賽賽程表與臨打告示。
+  列印樣式：對戰分配頁的列印版、首頁指南、規則速查表、雙打輪轉表、比賽賽程表、臨打告示與獎狀。
   規則集中於此、一律以 data-print 屬性選取，SHALL NOT 散落於各元件的 utility class——
   列印要關掉的東西橫跨全站導覽（app/layout.tsx）與對戰頁控制項（app/matchmaker/page.tsx）
   兩個不同擁有者，集中一處才追得動。
@@ -318,6 +318,10 @@
 }
 [data-print="tournament-score"] {
   display: none;
+}
+
+@page award {
+  size: landscape;
 }
 
 @media print {
@@ -555,6 +559,41 @@
   }
   [data-print="court-sign-scan"] p + p {
     font-size: 1rem;
+  }
+
+  /* 獎狀：一張紙只有獎狀，框線撐滿紙張。支援具名頁面的瀏覽器會自動用橫式，其他瀏覽器由使用者改方向，直式也要印成一頁。 */
+  body:has([data-print="award"]) > header {
+    display: none !important;
+  }
+  [data-print="award"],
+  [data-print="award-body"] {
+    min-height: 0;
+    max-width: none;
+    padding: 0;
+  }
+  /* 設在 body：只設在 main 時，前面的跳轉錨點屬於另一種頁面，會先多印一張空白的直式紙 */
+  body:has([data-print="award"]) {
+    page: award;
+  }
+  [data-print="award-sheet"] {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    /* 比紙張矮一點，避免各瀏覽器邊界不同時多出一張空白頁 */
+    min-height: 88vh;
+    margin: 0;
+    font-size: 1.25rem;
+    break-inside: avoid;
+  }
+  [data-print="award-sheet"] > h2 {
+    font-size: 3.25rem;
+    line-height: 1.2;
+  }
+  [data-print="award-recipient"] {
+    min-width: 60%;
+    max-width: 85%;
+    font-size: 2.5rem;
+    line-height: 1.3;
   }
 
   /* 比賽賽程表自己的部分：循環賽的名次表與比分空格、單淘汰各輪並排。 */

@@ -3,6 +3,7 @@
 import { useId, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { PrintButton } from "@/components/cheatsheet/PrintButton";
+import { SelectField } from "@/components/form/SelectField";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
@@ -13,34 +14,6 @@ const POINTS = [11, 15, 21] as const;
 const NOTE_MAX_LENGTH = 60;
 
 type Rotation = (typeof ROTATIONS)[number];
-
-interface SelectFieldProps {
-	label: string;
-	value: string | number;
-	options: readonly { value: string | number; label: string }[];
-	onChange: (value: string) => void;
-}
-
-function SelectField({ label, value, options, onChange }: SelectFieldProps) {
-	const id = useId();
-	return (
-		<div className="flex min-w-0 flex-col gap-1.5">
-			<Label htmlFor={id}>{label}</Label>
-			<select
-				id={id}
-				value={value}
-				onChange={(event) => onChange(event.target.value)}
-				className="h-11 w-full min-w-0 rounded-md border border-input bg-background px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring md:text-sm"
-			>
-				{options.map((option) => (
-					<option key={option.value} value={option.value}>
-						{option.label}
-					</option>
-				))}
-			</select>
-		</div>
-	);
-}
 
 interface CourtSignProps {
 	/** 印在紙上的網址，不含通訊協定 */
