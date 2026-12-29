@@ -1321,7 +1321,7 @@
     },
     "scoreboard": {
       "name": "Scoreboard",
-      "text": "Keep score on your phone. It can call the score aloud, or record the match with the score in the video."
+      "text": "Keep score on your phone. It can call the score aloud and record the match with the score in the video."
     },
     "courtSetup": {
       "name": "Court setup guide",

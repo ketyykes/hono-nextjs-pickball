@@ -2,7 +2,7 @@
 
 ### Requirement: 語音報分
 
-計分板 SHALL 提供語音報分的開關，每次載入 MUST 預設關閉。開啟時 SHALL 先念目前的比分，之後每一球（含撤銷）SHALL 念下一球的報分：依序為發球方、接球方的分數，發球得分制雙打再加第幾位發球員。比賽結束時 SHALL 念出勝方與比分。語音 SHALL 使用畫面的語系。關閉、離開或念到一半就進入下一球時，MUST 停止還沒念完的內容。瀏覽器不支援時 SHALL NOT 顯示開關。
+計分板 SHALL 提供語音報分的開關，每次載入 MUST 預設關閉。開啟時 SHALL 先念目前的比分，之後每一球（含撤銷）SHALL 念下一球的報分；開賽前改變單雙打或計分方式時，SHALL 念更新後的報分。報分依序為發球方、接球方的分數，發球得分制雙打再加第幾位發球員。比賽結束時 SHALL 念出勝方與比分。語音 SHALL 使用畫面的語系。關閉、離開、場次失效、資料未就緒或念到一半就進入下一球時，MUST 停止還沒念完的內容。瀏覽器不支援時 SHALL NOT 顯示開關。
 
 #### Scenario: 雙打的報分
 
@@ -40,6 +40,24 @@
 - **THEN** 立即停止，之後沒有聲音
 - **驗收**：`nextjs-pickball/components/scoreboard/Scoreboard.voice.test.tsx`，it 名稱「關閉後不再出聲」
 
+#### Scenario: 撤銷
+
+- **WHEN** 開啟後得一分再撤銷
+- **THEN** 依序念 0、0、2；1、0、2；0、0、2
+- **驗收**：`nextjs-pickball/components/scoreboard/Scoreboard.voice.test.tsx`，it 名稱「撤銷後念回上一次的報分」
+
+#### Scenario: 被下一球打斷
+
+- **WHEN** 還沒念完時又得一分
+- **THEN** 停掉舊的，稍後念出新的報分一次
+- **驗收**：`nextjs-pickball/components/scoreboard/Scoreboard.voice.test.tsx`，it 名稱「念到一半就進入下一球時，停掉舊的再念新的」
+
+#### Scenario: 場次失效或資料未就緒
+
+- **WHEN** 念到一半時綁定的場次失效，或雲端資料重新載入
+- **THEN** 立即停止，不念新的報分
+- **驗收**：`nextjs-pickball/components/scoreboard/Scoreboard.voice.test.tsx`，it 名稱「場次失效或資料未就緒時停止出聲」
+
 #### Scenario: 英文語音
 
 - **WHEN** 以 `en` 開啟並打完比賽
@@ -64,6 +82,6 @@
 
 #### Scenario: 不蓋到其他內容
 
-- **WHEN** 以 320×568、390×664、667×375、768×1024、1280×720 開啟兩語系的獨立計分板，以及綁定場次、比分兩位數且每隊兩位球員的計分板，並進入專注模式
+- **WHEN** 以 320×568、390×664、667×375、844×390、768×1024、1280×720 開啟兩語系的獨立計分板，以及綁定場次、比分兩位數且每隊兩位球員的計分板，並進入專注模式
 - **THEN** 按鈕完整在畫面內，寬高至少 44px，沒有與其他文字或按鈕重疊
 - **驗收**：`nextjs-pickball/tests/e2e/i18n/scoreboard-voice.spec.ts`，test 名稱「按鈕夠大，一般與專注模式都不蓋到面板的內容」（E2E 驗收，合併前 gate）

@@ -273,6 +273,22 @@ export function Scoreboard({ matchId = null }: ScoreboardProps) {
 					"divide-border",
 				)}
 			>
+				{/* 語音報分：absolute 不佔高度，位在第一個面板左側、分數旁的空白處（直式第一個面板的中央在 1/4 高）。
+				    放在面板之前，divide 的分隔線才不會多畫在第二個面板上 */}
+				{isVoiceSupported && (
+					<Button
+						variant={isVoiceOn ? "default" : "outline"}
+						onClick={() => setIsVoiceOn(!isVoiceOn)}
+						aria-pressed={isVoiceOn}
+						className={cn(
+							"absolute left-2 z-10 h-auto min-h-11 w-14 -translate-y-1/2 flex-col gap-0.5 border px-1 py-1.5 text-[0.7rem] leading-tight whitespace-normal has-[>svg]:px-1",
+							isLandscape ? "top-1/2" : "top-1/4",
+						)}
+					>
+						{isVoiceOn ? <Volume2 className="size-4" /> : <VolumeX className="size-4" />}
+						{t("voice.toggle")}
+					</Button>
+				)}
 				<TeamPanel
 					team="us"
 					label={t("teams.us")}
@@ -287,18 +303,6 @@ export function Scoreboard({ matchId = null }: ScoreboardProps) {
 					disabled={buttonsDisabled}
 					onWinRally={() => dispatch({ type: "RALLY_WON", winner: "them" })}
 				/>
-				{/* absolute 不佔高度；位在第一個面板左側、分數旁的空白處，直式與橫式、一般與專注模式都在同一處 */}
-				{isVoiceSupported && (
-					<Button
-						variant={isVoiceOn ? "default" : "outline"}
-						onClick={() => setIsVoiceOn(!isVoiceOn)}
-						aria-pressed={isVoiceOn}
-						className="absolute top-1/4 left-2 z-10 h-auto min-h-11 w-14 -translate-y-1/2 flex-col gap-0.5 px-1 py-1.5 text-[0.7rem] leading-tight whitespace-normal"
-					>
-						{isVoiceOn ? <Volume2 className="size-4" /> : <VolumeX className="size-4" />}
-						{t("voice.toggle")}
-					</Button>
-				)}
 				{/* absolute 不佔 flex 高度，不會擠壓鎖高容器內的計分按鈕；pointer-events-none
 				    讓提示不攔截點擊。貼面板區頂端：面板容器在直式提示橫幅與設定列之下，
 				    且窄螢幕（320×568）下分隔帶中央會蓋到贏球鈕；縮成單行小字貼頂端，只壓到小字標籤。

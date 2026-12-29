@@ -15,6 +15,7 @@ const VIEWPORTS = [
 	{ width: 320, height: 568 },
 	{ width: 390, height: 664 },
 	{ width: 667, height: 375 },
+	{ width: 844, height: 390 },
 	{ width: 768, height: 1024 },
 	{ width: 1280, height: 720 },
 ];
@@ -25,7 +26,7 @@ const BOUND_MATCH: ScoreboardState = {
 	...createInitialState({ matchId: "voice", courtNumber: 3, targetScore: 21 }),
 	status: "playing",
 	scores: { us: 20, them: 19 },
-	teamPlayers: { us: [badge("Alexandra"), badge("Benjamin")], them: [badge("Catherine"), badge("Daniella")] },
+	teamPlayers: { us: [badge("Alexandra Longname"), badge("Benjamin Longname")], them: [badge("Catherine Longname"), badge("Daniella Longname")] },
 };
 
 declare global {
@@ -73,7 +74,7 @@ test("按鈕夠大，一般與專注模式都不蓋到面板的內容", async ({
 			await page.goto(path);
 			const toggle = page.getByRole("button", { name: text.voice.toggle, exact: true });
 			await waitForHydration(toggle);
-			if (path.includes("match=")) await expect(page.getByText("Alexandra", { exact: true })).toBeVisible();
+			if (path.includes("match=")) await expect(page.getByText("Alexandra Longname", { exact: true })).toBeVisible();
 			for (const mode of ["一般", "專注"]) {
 				if (mode === "專注") await page.getByRole("button", { name: text.focus.enter, exact: true }).click();
 				const label = `${path} ${viewport.width}×${viewport.height} ${mode}`;
@@ -81,10 +82,10 @@ test("按鈕夠大，一般與專注模式都不蓋到面板的內容", async ({
 				const box = (await toggle.boundingBox())!;
 				expect(Math.min(box.width, box.height), label).toBeGreaterThanOrEqual(44);
 				// 量實際的文字與按鈕，不量置中排版的整列容器
-				const covered = await page.evaluate(
-					({ left, top, right, bottom }) =>
+				const covered = await toggle.evaluate(
+					(button, { left, top, right, bottom }) =>
 						Array.from(document.querySelectorAll("header *, button, [aria-live], [role=status], span"))
-							.filter((element) => !element.closest('[aria-pressed][class*="top-1/4"]') && element.textContent?.trim())
+							.filter((element) => !button.contains(element) && element.textContent?.trim())
 							.filter((element) => {
 								const range = document.createRange();
 								range.selectNodeContents(element);
@@ -96,6 +97,9 @@ test("按鈕夠大，一般與專注模式都不蓋到面板的內容", async ({
 				);
 				expect(covered, label).toEqual([]);
 			}
+			// 專注模式同時進入全螢幕，離開後才能改視窗大小
+			await page.getByRole("button", { name: text.focus.exit, exact: true }).click();
+			await expect(page.getByRole("button", { name: text.focus.enter, exact: true })).toBeVisible();
 		}
 	}
 });

@@ -9,7 +9,18 @@ interface ScoreVoiceOptions {
 	rallyKey: string;
 }
 
+/** 停掉舊的之後隔多久再念新的；有些瀏覽器在 cancel 之後立刻 speak 會漏掉那一句 */
+const RESTART_DELAY_MS = 100;
+
 const subscribe = () => () => {};
+
+/** 停掉還沒念完或排隊中的內容，回傳是否真的有東西要停。 */
+function stopSpeaking(): boolean {
+	const { speechSynthesis } = window;
+	if (!speechSynthesis.speaking && !speechSynthesis.pending) return false;
+	speechSynthesis.cancel();
+	return true;
+}
 
 /** 開啟時把比分念出來，並回傳瀏覽器是否支援。伺服器端一律視為不支援，載入後才更新。 */
 export function useScoreVoice({ enabled, text, lang, rallyKey }: ScoreVoiceOptions): boolean {
@@ -18,19 +29,29 @@ export function useScoreVoice({ enabled, text, lang, rallyKey }: ScoreVoiceOptio
 		() => typeof window.speechSynthesis === "object",
 		() => false,
 	);
+	const isActive = enabled && isSupported;
 
-	// 由點擊引發的 effect 會在該次點擊內執行，符合 iOS 第一次出聲必須來自使用者操作的限制
+	// 由點擊引發的 effect 會在該次點擊內執行，符合 iOS 第一次出聲必須來自使用者操作的限制，
+	// 所以沒有舊內容要停時必須立刻發聲，不能一律延後
 	useEffect(() => {
-		if (!enabled || !isSupported) return;
+		if (!isActive) return;
 		const utterance = new SpeechSynthesisUtterance(text);
 		utterance.lang = lang;
-		window.speechSynthesis.speak(utterance);
-		// 下一球、關閉或離開時，還沒念完的舊比分就不必再念。
-		// 沒在念時不呼叫：有些瀏覽器在 cancel 之後立刻 speak 會漏掉那一句
+		if (!stopSpeaking()) {
+			window.speechSynthesis.speak(utterance);
+			return;
+		}
+		const timer = setTimeout(() => window.speechSynthesis.speak(utterance), RESTART_DELAY_MS);
+		return () => clearTimeout(timer);
+	}, [isActive, text, lang, rallyKey]);
+
+	// 關閉、離開或畫面被提示取代時停止
+	useEffect(() => {
+		if (!isActive) return;
 		return () => {
-			if (window.speechSynthesis.speaking) window.speechSynthesis.cancel();
+			stopSpeaking();
 		};
-	}, [enabled, isSupported, text, lang, rallyKey]);
+	}, [isActive]);
 
 	return isSupported;
 }
