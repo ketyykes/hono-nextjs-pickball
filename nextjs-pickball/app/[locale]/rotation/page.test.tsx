@@ -135,7 +135,6 @@ describe("雙打輪轉表頁", () => {
 			expect(metadata.description, locale).toBe(text.metaDescription);
 			expect(metadata.alternates, locale).toEqual({ canonical: url });
 			expect("robots" in metadata, locale).toBe(false);
-			expect("openGraph" in metadata, locale).toBe(false);
 		}
 	});
 });

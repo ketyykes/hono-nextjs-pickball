@@ -48,7 +48,6 @@ describe("報分練習頁", () => {
 			expect(metadata.description, locale).toBe(expected[locale].description);
 			expect(metadata.alternates, locale).toEqual({ canonical: expected[locale].canonical });
 			expect("robots" in metadata, locale).toBe(false);
-			expect("openGraph" in metadata, locale).toBe(false);
 			if (locale === "en") {
 				expect(`${metadata.title as string} ${metadata.description ?? ""}`).not.toMatch(CJK_PATTERN);
 			}

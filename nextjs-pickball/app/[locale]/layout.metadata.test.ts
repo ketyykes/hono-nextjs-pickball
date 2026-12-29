@@ -141,13 +141,27 @@ describe("全站預設 metadata", () => {
 		}
 	});
 
-	// Next 的 metadata 淺層合併：頁面一回傳 openGraph 就會整個取代 layout 的，og:locale 會消失
-	it("各頁 generateMetadata 不回傳 openGraph", async () => {
-		for (const [name, generate] of PAGE_GENERATORS) {
-			for (const locale of ["zh-TW", "en"] as const) {
-				const metadata = await generate(paramsFor(locale));
-				expect("openGraph" in metadata, `${name} ${locale}`).toBe(false);
+	// Next 的 metadata 淺層合併：頁面一回傳 openGraph 就會整個取代 layout 的，
+	// 所以要換預覽圖的頁面必須把 og:locale、網站名稱等欄位一起帶上
+	it("各頁的 openGraph 只有預覽圖與 layout 不同", async () => {
+		const pagesWithoutImage = new Set<string>();
+		for (const locale of ["zh-TW", "en"] as const) {
+			const { openGraph: siteOpenGraph } = await generateMetadata(paramsFor(locale));
+			for (const [name, generate] of PAGE_GENERATORS) {
+				const { openGraph } = await generate(paramsFor(locale));
+				if (openGraph === undefined || openGraph === null) {
+					pagesWithoutImage.add(name);
+					continue;
+				}
+				const { images, ...rest } = openGraph;
+				const { images: siteImages, ...siteRest } = siteOpenGraph!;
+				expect(rest, `${name} ${locale}`).toEqual(siteRest);
+				expect(images, `${name} ${locale}`).not.toEqual(siteImages);
 			}
 		}
+		// 首頁用全站的圖；對戰分配的子頁沿用對戰分配的圖；其餘不開放索引
+		expect([...pagesWithoutImage].sort()).toEqual(
+			["home", "login", "health", "not-found", "matchmaker/players", "matchmaker/history", "matchmaker/stats", "matchmaker/data", "live"].sort(),
+		);
 	});
 });

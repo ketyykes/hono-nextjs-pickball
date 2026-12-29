@@ -91,7 +91,6 @@ describe("球友類型結果頁", () => {
 				expect(description.startsWith(playerTypes[type].tagline), `${label}：${description}`).toBe(true);
 				expect(metadata.alternates, label).toEqual({ canonical: `${ORIGIN}${prefix}/quiz/type/${slug}` });
 				expect("robots" in metadata, label).toBe(false);
-				expect("openGraph" in metadata, label).toBe(false);
 				if (locale === "en") {
 					expect(`${title} ${description}`, label).not.toMatch(CJK_PATTERN);
 				}

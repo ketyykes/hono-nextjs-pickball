@@ -1,0 +1,314 @@
+{
+  "/share/tools-zh-TW.jpg": {
+    "brand": "匹克球指南",
+    "title": "工具與教學",
+    "subtitle": "全部免費，不用登入就能使用。"
+  },
+  "/share/signup-post-zh-TW.jpg": {
+    "brand": "匹克球指南",
+    "title": "開團文產生器",
+    "subtitle": "填好日期、地點與人數，產生可以貼進群組的接龍報名文字。"
+  },
+  "/share/matchmaker-zh-TW.jpg": {
+    "brand": "匹克球指南",
+    "title": "對戰分配",
+    "subtitle": "輸入球友名單，依程度排出每一場的搭檔與對手。"
+  },
+  "/share/rotation-zh-TW.jpg": {
+    "brand": "匹克球指南",
+    "title": "雙打輪轉表",
+    "subtitle": "5 到 16 人照表輪流換搭檔，不用輸入名字，可以印出來。"
+  },
+  "/share/scoreboard-zh-TW.jpg": {
+    "brand": "匹克球指南",
+    "title": "計分板",
+    "subtitle": "用手機計分，也能錄影並把比分顯示在影片上。"
+  },
+  "/share/court-setup-zh-TW.jpg": {
+    "brand": "匹克球指南",
+    "title": "場地貼線教學",
+    "subtitle": "羽球場多貼兩條線、換上匹克球網就能打，附步驟與尺寸。"
+  },
+  "/share/court-sign-zh-TW.jpg": {
+    "brand": "匹克球指南",
+    "title": "臨打告示",
+    "subtitle": "選好換人方式和分數，印成一張貼在場邊。"
+  },
+  "/share/bingo-zh-TW.jpg": {
+    "brand": "匹克球指南",
+    "title": "匹克球賓果",
+    "subtitle": "等上場時一起玩，每個人的卡都不一樣。"
+  },
+  "/share/tournament-zh-TW.jpg": {
+    "brand": "匹克球指南",
+    "title": "比賽賽程表",
+    "subtitle": "循環賽 3 到 8 隊、單淘汰 4 到 16 隊，照表打，也可以印出來。"
+  },
+  "/share/tournament-draw-zh-TW.jpg": {
+    "brand": "匹克球指南",
+    "title": "隊伍抽籤",
+    "subtitle": "輸入隊名，隨機抽號碼並排好對戰。"
+  },
+  "/share/team-names-zh-TW.jpg": {
+    "brand": "匹克球指南",
+    "title": "隊名靈感",
+    "subtitle": "隨機抽一個，或從 48 個匹克球隊名裡挑。"
+  },
+  "/share/cheatsheet-zh-TW.jpg": {
+    "brand": "匹克球指南",
+    "title": "規則速查表",
+    "subtitle": "上場前快速複習，可以印成一張。"
+  },
+  "/share/rulings-zh-TW.jpg": {
+    "brand": "匹克球指南",
+    "title": "這球怎麼判？",
+    "subtitle": "常見爭議的一句話答案，附規則書條號。"
+  },
+  "/share/glossary-zh-TW.jpg": {
+    "brand": "匹克球指南",
+    "title": "術語表",
+    "subtitle": "聽不懂球友說的詞，用中文或英文都查得到。"
+  },
+  "/share/faq-zh-TW.jpg": {
+    "brand": "匹克球指南",
+    "title": "新手常見問題",
+    "subtitle": "一局多久、要幾個人、第一次要帶什麼，14 題短答。"
+  },
+  "/share/open-play-zh-TW.jpg": {
+    "brand": "匹克球指南",
+    "title": "第一次去臨打",
+    "subtitle": "怎麼排隊、怎麼輪替，還有上場後要注意的事。"
+  },
+  "/share/from-other-sports-zh-TW.jpg": {
+    "brand": "匹克球指南",
+    "title": "從其他球類轉過來",
+    "subtitle": "打過羽球、網球或桌球？看哪些底子用得上、哪些習慣要改。"
+  },
+  "/share/tour-zh-TW.jpg": {
+    "brand": "匹克球指南",
+    "title": "互動體驗",
+    "subtitle": "往下捲動，5 分鐘看完規則與器材重點。"
+  },
+  "/share/warmup-zh-TW.jpg": {
+    "brand": "匹克球指南",
+    "title": "5 分鐘暖身",
+    "subtitle": "上場前跟著倒數做 10 個動作，不用器材。"
+  },
+  "/share/drills-zh-TW.jpg": {
+    "brand": "匹克球指南",
+    "title": "練習菜單",
+    "subtitle": "一個人、兩個人或四個人都能練，每份大約 30 分鐘。"
+  },
+  "/share/quiz-score-call-zh-TW.jpg": {
+    "brand": "匹克球指南",
+    "title": "報分練習",
+    "subtitle": "看這球誰贏，選出下一球怎麼報。"
+  },
+  "/share/quiz-zh-TW.jpg": {
+    "brand": "匹克球指南",
+    "title": "規則測驗",
+    "subtitle": "隨機 10 題，每答一題就看說明。"
+  },
+  "/share/quiz-daily-zh-TW.jpg": {
+    "brand": "匹克球指南",
+    "title": "每日規則挑戰",
+    "subtitle": "每天 5 題，所有人的題目都一樣。"
+  },
+  "/share/quiz-type-zh-TW.jpg": {
+    "brand": "匹克球指南",
+    "title": "球友類型測驗",
+    "subtitle": "看看你是哪一型球友，純屬趣味。"
+  },
+  "/share/quiz-type-slow-cooker-zh-TW.jpg": {
+    "brand": "匹克球指南",
+    "title": "小火慢燉型",
+    "subtitle": "不急。這一分，我還可以再燉十拍。",
+    "eyebrow": "你是哪一型球友？"
+  },
+  "/share/quiz-type-blowtorch-zh-TW.jpg": {
+    "brand": "匹克球指南",
+    "title": "大火快炒型",
+    "subtitle": "大火開下去，三拍之內上菜。",
+    "eyebrow": "你是哪一型球友？"
+  },
+  "/share/quiz-type-pizza-tosser-zh-TW.jpg": {
+    "brand": "匹克球指南",
+    "title": "甩餅師傅型",
+    "subtitle": "沒有什麼是往上甩一顆不能解決的。",
+    "eyebrow": "你是哪一型球友？"
+  },
+  "/share/quiz-type-secret-sauce-zh-TW.jpg": {
+    "brand": "匹克球指南",
+    "title": "獨門醬汁型",
+    "subtitle": "配方不能說。老實說，我自己也不太確定。",
+    "eyebrow": "你是哪一型球友？"
+  },
+  "/share/quiz-type-dishwasher-zh-TW.jpg": {
+    "brand": "匹克球指南",
+    "title": "洗碗機型",
+    "subtitle": "再油的球，我都洗乾淨還給你。",
+    "eyebrow": "你是哪一型球友？"
+  },
+  "/share/quiz-type-head-chef-zh-TW.jpg": {
+    "brand": "匹克球指南",
+    "title": "主廚型",
+    "subtitle": "「我的！」「你的！」「上菜！」",
+    "eyebrow": "你是哪一型球友？"
+  },
+  "/share/tools-en.jpg": {
+    "brand": "Pickleball Guide",
+    "title": "Tools and guides",
+    "subtitle": "Everything is free, and you don't need to sign in."
+  },
+  "/share/signup-post-en.jpg": {
+    "brand": "Pickleball Guide",
+    "title": "Sign-up post maker",
+    "subtitle": "Fill in the date, place, and spots to get a sign-up list for your group chat."
+  },
+  "/share/matchmaker-en.jpg": {
+    "brand": "Pickleball Guide",
+    "title": "Matchmaker",
+    "subtitle": "Add your players and get balanced partners and opponents for every court."
+  },
+  "/share/rotation-en.jpg": {
+    "brand": "Pickleball Guide",
+    "title": "Doubles round-robin tables",
+    "subtitle": "Rotate partners with 5 to 16 players. No names to enter, and the tables are printable."
+  },
+  "/share/scoreboard-en.jpg": {
+    "brand": "Pickleball Guide",
+    "title": "Scoreboard",
+    "subtitle": "Keep score on your phone, or record the match with the score in the video."
+  },
+  "/share/court-setup-en.jpg": {
+    "brand": "Pickleball Guide",
+    "title": "Court setup guide",
+    "subtitle": "Turn a badminton court into a pickleball court with two lines of tape and a pickleball net."
+  },
+  "/share/court-sign-en.jpg": {
+    "brand": "Pickleball Guide",
+    "title": "Open play sign",
+    "subtitle": "Choose the rotation and score, then print one page to post courtside."
+  },
+  "/share/bingo-en.jpg": {
+    "brand": "Pickleball Guide",
+    "title": "Pickleball bingo",
+    "subtitle": "Play while you wait. Everyone gets a different card."
+  },
+  "/share/tournament-en.jpg": {
+    "brand": "Pickleball Guide",
+    "title": "Tournament schedules",
+    "subtitle": "Round robin for 3 to 8 teams, single elimination for 4 to 16. Printable."
+  },
+  "/share/tournament-draw-en.jpg": {
+    "brand": "Pickleball Guide",
+    "title": "Team draw",
+    "subtitle": "Enter team names to draw numbers and set the matchups."
+  },
+  "/share/team-names-en.jpg": {
+    "brand": "Pickleball Guide",
+    "title": "Team name ideas",
+    "subtitle": "Draw one at random, or pick from 48 pickleball names."
+  },
+  "/share/cheatsheet-en.jpg": {
+    "brand": "Pickleball Guide",
+    "title": "Rules cheat sheet",
+    "subtitle": "A quick review before you play. Prints on one page."
+  },
+  "/share/rulings-en.jpg": {
+    "brand": "Pickleball Guide",
+    "title": "How to call it",
+    "subtitle": "One-line answers to common disputes, with rule numbers."
+  },
+  "/share/glossary-en.jpg": {
+    "brand": "Pickleball Guide",
+    "title": "Glossary",
+    "subtitle": "Search for a term you heard on the court."
+  },
+  "/share/faq-en.jpg": {
+    "brand": "Pickleball Guide",
+    "title": "Beginner FAQ",
+    "subtitle": "Game length, players, what to bring: 14 short answers."
+  },
+  "/share/open-play-en.jpg": {
+    "brand": "Pickleball Guide",
+    "title": "Your first open play",
+    "subtitle": "How waiting and rotation work, and what to do on the court."
+  },
+  "/share/from-other-sports-en.jpg": {
+    "brand": "Pickleball Guide",
+    "title": "Coming from another sport",
+    "subtitle": "Played badminton, tennis, or table tennis? See what carries over and what to change."
+  },
+  "/share/tour-en.jpg": {
+    "brand": "Pickleball Guide",
+    "title": "Interactive tour",
+    "subtitle": "Scroll through the key rules and gear in 5 minutes."
+  },
+  "/share/warmup-en.jpg": {
+    "brand": "Pickleball Guide",
+    "title": "5-minute warm-up",
+    "subtitle": "Follow the timer through 10 moves before you play. No equipment."
+  },
+  "/share/drills-en.jpg": {
+    "brand": "Pickleball Guide",
+    "title": "Practice plans",
+    "subtitle": "About 30 minutes each, for one, two, or four players."
+  },
+  "/share/quiz-score-call-en.jpg": {
+    "brand": "Pickleball Guide",
+    "title": "Score-calling practice",
+    "subtitle": "See who won the rally, then pick the next call."
+  },
+  "/share/quiz-en.jpg": {
+    "brand": "Pickleball Guide",
+    "title": "Rules quiz",
+    "subtitle": "Ten random questions with an explanation for each."
+  },
+  "/share/quiz-daily-en.jpg": {
+    "brand": "Pickleball Guide",
+    "title": "Daily rules challenge",
+    "subtitle": "Five questions a day, the same for everyone."
+  },
+  "/share/quiz-type-en.jpg": {
+    "brand": "Pickleball Guide",
+    "title": "Player type quiz",
+    "subtitle": "Find out what kind of player you are, just for fun."
+  },
+  "/share/quiz-type-slow-cooker-en.jpg": {
+    "brand": "Pickleball Guide",
+    "title": "The Slow Cooker",
+    "subtitle": "No rush. I can let this point simmer for ten more dinks.",
+    "eyebrow": "What's Your Pickleball Type?"
+  },
+  "/share/quiz-type-blowtorch-en.jpg": {
+    "brand": "Pickleball Guide",
+    "title": "The Blowtorch",
+    "subtitle": "Dinner is served in three shots or less.",
+    "eyebrow": "What's Your Pickleball Type?"
+  },
+  "/share/quiz-type-pizza-tosser-en.jpg": {
+    "brand": "Pickleball Guide",
+    "title": "The Pizza Tosser",
+    "subtitle": "There's no problem a good high toss can't fix.",
+    "eyebrow": "What's Your Pickleball Type?"
+  },
+  "/share/quiz-type-secret-sauce-en.jpg": {
+    "brand": "Pickleball Guide",
+    "title": "The Secret Sauce",
+    "subtitle": "The recipe is a secret. Honestly, even I'm not sure what's in it.",
+    "eyebrow": "What's Your Pickleball Type?"
+  },
+  "/share/quiz-type-dishwasher-en.jpg": {
+    "brand": "Pickleball Guide",
+    "title": "The Dishwasher",
+    "subtitle": "Send me your worst. It's coming back spotless.",
+    "eyebrow": "What's Your Pickleball Type?"
+  },
+  "/share/quiz-type-head-chef-en.jpg": {
+    "brand": "Pickleball Guide",
+    "title": "The Head Chef",
+    "subtitle": "\"Mine!\" \"Yours!\" \"Order up!\"",
+    "eyebrow": "What's Your Pickleball Type?"
+  }
+}
