@@ -96,6 +96,14 @@ describe("賓果卡元件", () => {
 		expect(pressed()).toEqual([2]);
 		expect(undo.getAttribute("aria-disabled")).toBe("true");
 
+		// 連續清除、換卡，復原的仍是開始更動之前的卡
+		fireEvent.click(button(text.clear));
+		fireEvent.click(button(text.clear));
+		fireEvent.click(button(text.newCard));
+		fireEvent.click(undo);
+		expect(cells().map((cell) => cell.textContent)).toEqual(first);
+		expect(pressed()).toEqual([2]);
+
 		// 換卡後已經開始玩新的，就不能再復原
 		fireEvent.click(button(text.newCard));
 		fireEvent.click(cells()[0]);

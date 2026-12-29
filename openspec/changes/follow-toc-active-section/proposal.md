@@ -27,7 +27,7 @@
 
 ### Modified Capabilities
 
-- `pickleball-guide-page`：ADDED「目錄列跟著目前的段落捲動」
+- `pickleball-guide-page`：ADDED「目錄列跟著目前的段落捲動」；MODIFIED「互動行為由三支 hooks 提供且各有 smoke test」「沿用 hooks 控制 sticky shadow / 主動 TOC link / scroll fade-in」（只改目前段落的說法）
 
 ## Impact
 

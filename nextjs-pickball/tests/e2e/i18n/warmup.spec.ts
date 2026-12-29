@@ -32,6 +32,15 @@ test("跟著倒數做完全部動作，換動作時按鈕不移動", async ({ pa
 			const top = async () => Math.round((await pause.boundingBox())!.y + (await page.evaluate(() => window.scrollY)));
 			const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
 			await expect(pause).toBeVisible();
+			// 計時區被帶到導覽列下方
+			const navbarBottom = await page.locator("header").first().evaluate((header) => header.getBoundingClientRect().bottom);
+			const timer = page.getByRole("region", { name: text.timerLabel, exact: true });
+			await expect
+				.poll(async () => {
+					const { y } = (await timer.boundingBox())!;
+					return y >= navbarBottom && y < navbarBottom + 40;
+				}, `${path} ${width}`)
+				.toBe(true);
 			const firstTop = await top();
 			for (const move of WARMUP_MOVES) {
 				const label = `${path} ${width} ${move}`;

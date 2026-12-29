@@ -34,7 +34,7 @@ describe("暖身計時", () => {
 		expect(elapsedAt(paused, T0 + 99_000)).toBe(MOVE_MS);
 	});
 
-	it("系統時間被往回調時不會倒退", () => {
+	it("系統時間調到開始之前時，不會算出負的時間", () => {
 		expect(elapsedAt(startClock(STOPPED_CLOCK, T0), T0 - 60_000)).toBe(0);
 	});
 
