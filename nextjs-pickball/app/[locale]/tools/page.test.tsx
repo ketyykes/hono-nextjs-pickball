@@ -49,6 +49,7 @@ const GROUPS = [
 			["/faq", "faq"],
 			["/open-play", "openPlay"],
 			["/from-other-sports", "racketSwitch"],
+			["/paddle-size", "paddleSize"],
 			["/tour", "tour"],
 			["/warmup", "warmup"],
 			["/drills", "drills"],
