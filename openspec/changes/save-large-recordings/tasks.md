@@ -24,7 +24,7 @@ Depends on: §2
 ## 4. 瀏覽器驗證
 Depends on: §3
 
-- [ ] 4.1 E2E：`tests/e2e/recording/scoreboard-recording.spec.ts` 加 2 個 test（實作後撰寫，不宣稱紅燈）；`recording` project 全過
+- [x] 4.1 E2E：`tests/e2e/recording/scoreboard-recording.spec.ts` 加 2 個 test（實作後撰寫，不宣稱紅燈）；`recording` project 全過（結果：`recording` project 19 passed（於 86577aa7））
 - [x] 4.2 目視：402×700、320×568、740×330、667×320，中英文，存檔前後（結果：四種尺寸、兩種語系以截圖確認；740×330 與 667×320 的五顆按鈕都在導覽列下方）
 - [x] 4.3 WebKit 27.3 實測：以 `WKWebView` 測試程式操作本機頁面，194 MB 與 355 MB 都能存下完整檔案；網路 process 重啟後顯示無法存檔（結果：五種情境都符合設計：194 MB（一般）與 355 MB（私密瀏覽）完整存下、短影片分享成功、取消分享、資料遺失；另錄 6 秒真影片下載後可播放，有影像與聲音）
 
@@ -43,9 +43,13 @@ Depends on: §4
 ## 6. 驗收、合併與封存（coordinator）
 Depends on: §5
 
-- [ ] 6.1 tsc、lint、單元、build（指令）：`~/pickball-e2e-resume/accept.sh save-large-recordings offline`
-- [ ] 6.2 validate（指令）：`DO_NOT_TRACK=1 openspec validate save-large-recordings --strict` 0 ERROR
-- [ ] 6.3 範圍（指令）：與起點的 diff 恰為 proposal Impact 的檔案、`nextjs-pickball/CLAUDE.md` 與本 change 文件
+- [x] 6.1 tsc、lint、單元、build（指令）：`~/pickball-e2e-resume/accept.sh save-large-recordings offline`（結果：於 86577aa7：core／hono／tsc／lint／test／build 皆 0；前端 470 檔 2409、後端 34 檔 272、核心 17 檔 53 全部通過；validate 因既有長段落的 WARNING 回 1，0 ERROR）
+- [x] 6.2 validate（指令）：`DO_NOT_TRACK=1 openspec validate save-large-recordings --strict` 0 ERROR（結果：0 ERROR，2 個「本文過長」WARNING，理由見 design）
+- [x] 6.3 範圍（指令）：與起點的 diff 恰為 proposal Impact 的檔案、`nextjs-pickball/CLAUDE.md` 與本 change 文件（結果：與 proposal Impact 相符，另有 `nextjs-pickball/CLAUDE.md`）
 - [ ] 6.4 E2E gate：完整 E2E 全過
+  > **2026-12-30 23:08 因關機中斷，尚未完成。** 於 86577aa7：recording 19、i18n 185、user-data 65、chromium 244 全部通過；firefox 跑到一半，85 通過、1 失敗。
+  > 失敗的是 `guide-skills.spec.ts:160`「1280 寬時讀到每一段，目錄列都標出該段並把連結帶到畫面內」，首頁目錄列，本次沒有改到；尚未重跑，不能當成已排除。
+  > 待跑：firefox、webkit、mobile-chrome、mobile-safari 與 404 類。
 - [ ] 6.5 合併進 `pre-develop`，並把新用語追加到術語表；不 push（由使用者決定）
+  > 使用者 2026-12-30 被問到是否合併並推送上線，還沒回答就先關機；下次要再問。
 - [ ] 6.6 封存檢查：`openspec validate --specs --strict` 0 ERROR
