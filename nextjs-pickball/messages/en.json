@@ -148,10 +148,14 @@
     "result": {
       "summary": "Length {duration} · about {sizeMb} MB",
       "saveVideo": "Save video",
+      "downloadVideo": "Download video",
       "downloadSrt": "Download captions (SRT)",
       "saved": "Video saved",
       "done": "Done",
       "saveFirst": "Save or discard this video before recording another",
+      "notSaved": "Not saved yet. Tap “Save video” again, or use “Download video” instead.",
+      "downloaded": "Download started. On iPhone, open it in Files and tap Share to add it to Photos. Tap “Done” once saved.",
+      "lost": "The browser has cleared this video, so it can't be saved. Next time, save it before switching apps.",
       "discard": "Discard video"
     },
     "discardDialog": {

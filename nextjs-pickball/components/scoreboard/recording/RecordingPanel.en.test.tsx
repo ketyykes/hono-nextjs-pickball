@@ -218,7 +218,7 @@ describe("RecordingPanel 英文語系", () => {
 		const messages = [
 			["cancelled", false, "Not saved yet. Tap “Save video” again, or use “Download video” instead."],
 			["lost", false, "The browser has cleared this video, so it can't be saved. Next time, save it before switching apps."],
-			["downloaded", true, "Download started. On iPhone, open the video in Files and tap Share to add it to Photos. Tap “Done” once it's saved."],
+			["downloaded", true, "Download started. On iPhone, open it in Files and tap Share to add it to Photos. Tap “Done” once saved."],
 		] as const;
 
 		for (const [outcome, videoSaved, message] of messages) {

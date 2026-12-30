@@ -70,7 +70,7 @@
 |---|---|---|
 | `recording.result.downloadVideo` | 下載影片 | Download video |
 | `recording.result.notSaved` | 還沒存檔。再按一次「存影片」，或改按「下載影片」。 | Not saved yet. Tap “Save video” again, or use “Download video” instead. |
-| `recording.result.downloaded` | 已開始下載。iPhone 到「檔案」打開影片，按分享可存到「照片」。存好再按「完成」。 | Download started. On iPhone, open the video in Files and tap Share to add it to Photos. Tap “Done” once it's saved. |
+| `recording.result.downloaded` | 已開始下載。iPhone 到「檔案」打開影片，按分享可存到「照片」。存好再按「完成」。 | Download started. On iPhone, open it in Files and tap Share to add it to Photos. Tap “Done” once saved. |
 | `recording.result.lost` | 瀏覽器已清掉這段影片，無法存檔。下次停止錄影後請先存檔，再切換 App。 | The browser has cleared this video, so it can't be saved. Next time, save it before switching apps. |
 
 ## 新增翻譯用語（合併時追加到 `docs/i18n-runbook-l1-l9.md`「術語表」）
