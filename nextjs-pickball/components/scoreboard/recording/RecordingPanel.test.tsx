@@ -108,6 +108,9 @@ function renderResult(actions: RecordingPanelActions, initial: RecordingResult =
 	};
 }
 
+const LOST_MESSAGE =
+	"讀不到這段影片，無法存檔，可能是切到其他 App 時被瀏覽器清掉了。請重新整理頁面再錄，錄完先存檔。";
+
 function buttonIn(region: HTMLElement, name: string): HTMLButtonElement {
 	return within(region).getByRole<HTMLButtonElement>("button", { name });
 }
@@ -339,6 +342,11 @@ describe("RecordingPanel", () => {
 		expect(await within(region).findByText("影片已存檔")).toBeTruthy();
 		expect(within(region).queryByRole("button", { name: "下載影片" })).toBeNull();
 		expect(buttonIn(region, "關閉相機")).toBeTruthy();
+
+		// 已經存好了，再叫出一次分享也不必提供下載
+		vi.mocked(saveVideo).mockReturnValueOnce(new Promise(() => {}));
+		await user.click(buttonIn(region, "存影片"));
+		expect(within(region).queryByRole("button", { name: "下載影片" })).toBeNull();
 		cleanup();
 
 		// 桌機不支援分享檔案，「存影片」本來就是下載：維持原本的說明，也不需要第二顆按鈕
@@ -352,10 +360,26 @@ describe("RecordingPanel", () => {
 		expect(within(desktop.region).queryByRole("button", { name: "下載影片" })).toBeNull();
 	});
 
+	it("分享途中影片資料才遺失時不下載空檔案", async () => {
+		supportFileSharing();
+		const user = userEvent.setup();
+		const { region, getResult } = renderResult(buildActions());
+		// 按下時影片還在，分享讀到一半才被清掉，接著改為下載
+		vi.mocked(saveVideo).mockImplementationOnce(async (file, deps) => {
+			vi.spyOn(Blob.prototype, "size", "get").mockReturnValue(0);
+			deps.download(file, file.name);
+			return "downloaded";
+		});
+
+		await user.click(buttonIn(region, "存影片"));
+
+		expect(await within(region).findByText(LOST_MESSAGE)).toBeTruthy();
+		expect(downloadBlob).not.toHaveBeenCalled();
+		expect(getResult().savedBy).toBeNull();
+	});
+
 	it("影片資料已遺失時說明無法存檔", async () => {
 		supportFileSharing();
-		const lost =
-			"讀不到這段影片，無法存檔，可能是切到其他 App 時被瀏覽器清掉了。請重新整理頁面再錄，錄完先存檔。";
 		const cases = [
 			{ press: "存影片", initial: buildResult({ stopReason: "interrupted" }), canFinish: false },
 			// 下載後切到「檔案」再回來才被清掉：不可說成已存檔
@@ -368,7 +392,7 @@ describe("RecordingPanel", () => {
 
 			// Safari 清掉影片的同時，非同步的畫面更新可能不再重畫，所以不等待就要看得到說明
 			fireEvent.click(buttonIn(region, press));
-			expect(within(region).getByText(lost)).toBeTruthy();
+			expect(within(region).getByText(LOST_MESSAGE)).toBeTruthy();
 			expect(getResult().saveStatus).toBe("lost");
 			expect(region.textContent).not.toContain("影片已存檔");
 			// 「已錄到的部分仍可存檔」不再成立

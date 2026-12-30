@@ -225,7 +225,7 @@ describe("RecordingPanel 英文語系", () => {
 			],
 			[
 				{ saveStatus: "lost" },
-				"This video can't be read or saved. The browser may have cleared it while you used another app. Reload the page before recording again.",
+				"This video can't be read or saved. The browser may have cleared it while you used another app. Reload the page before recording again, and save right after you stop.",
 			],
 		] as const;
 

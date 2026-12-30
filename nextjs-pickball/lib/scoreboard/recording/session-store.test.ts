@@ -498,6 +498,8 @@ describe("session-store", () => {
 		expect(harness.recorders).toHaveLength(1);
 
 		const unsavedResult = harness.session.getSnapshot().result;
+		await harness.session.finishResult();
+		expect(harness.session.getSnapshot().result).toBe(unsavedResult);
 		await harness.session.start("我方 0 : 0 對方");
 		expect(harness.recorders).toHaveLength(1);
 		expect(harness.session.getSnapshot().result).toBe(unsavedResult);
@@ -539,6 +541,8 @@ describe("session-store", () => {
 		await stopAndFinish(harness);
 		const { blob } = currentResult(harness);
 
+		// 分享不成而自動下載：要回到可以再存一次的狀態
+		harness.session.reportSave(blob, "sharing");
 		harness.session.reportSave(blob, "downloaded");
 		expect(currentResult(harness)).toMatchObject({ savedBy: "download", saveStatus: "idle" });
 
@@ -551,6 +555,24 @@ describe("session-store", () => {
 		// 分享完成比下載確定，之後再下載也不改回來
 		harness.session.reportSave(blob, "shared");
 		harness.session.reportSave(blob, "downloaded");
+		expect(currentResult(harness)).toMatchObject({ savedBy: "share", saveStatus: "idle" });
+	});
+
+	it("得知影片遺失後只有分享完成能改變結果", async () => {
+		const harness = createHarness();
+		await openAndStart(harness);
+		await stopAndFinish(harness);
+		const { blob } = currentResult(harness);
+		harness.session.reportSave(blob, "sharing");
+		harness.session.reportSave(blob, "lost");
+
+		// 晚到的取消不可改口成「還沒存檔，再按一次」，下載的也只會是空檔案
+		for (const late of ["cancelled", "downloaded"] as const) {
+			harness.session.reportSave(blob, late);
+			expect(currentResult(harness)).toMatchObject({ savedBy: null, saveStatus: "lost" });
+		}
+
+		harness.session.reportSave(blob, "shared");
 		expect(currentResult(harness)).toMatchObject({ savedBy: "share", saveStatus: "idle" });
 	});
 
