@@ -49,4 +49,4 @@ Depends on: §5
 - [x] 6.4 E2E gate：完整 E2E 全過（結果：1470 passed、42 skipped、0 failed。recording 19、i18n 185、user-data 65、chromium 244 於 86577aa7；firefox 231、webkit 231、mobile-chrome 241、mobile-safari 231、404 類 23 於 3b06f519，兩者只差文件；verify 補了 E2E 後，recording 19 於 d1aa464f 再次全過。首次執行因關機中斷，當時 firefox 有 1 個失敗（首頁目錄列），重跑通過）
 - [ ] 6.5 合併進 `pre-develop`，並把新用語追加到術語表；不 push（由使用者決定）
   > 使用者 2026-12-30 被問到是否合併並推送上線，還沒回答就先關機；下次要再問。
-- [ ] 6.6 封存檢查：`openspec validate --specs --strict` 0 ERROR
+- [x] 6.6 封存檢查：`openspec validate --specs --strict` 0 ERROR（結果：0 ERROR；WARNING 149，與封存前相同；標題無重複、原有標題無遺漏，前端 470 檔 2409 個單元測試全過）
