@@ -5,33 +5,33 @@
 
 ## 1. 起點確認（coordinator）
 
-- [ ] 1.1 驗收（指令）：分支正確；起點記錄到 environment.md
+- [x] 1.1 驗收（指令）：分支正確；起點記錄到 environment.md（結果：分支 `change/save-large-recordings`，起點 955576bd）
 
 ## 2. 存檔的判斷
 Depends on: §1
 
-- [ ] 2.1 RED（真紅燈）：更新 `lib/scoreboard/recording/save-video.test.ts`（3 個新 it、3 個既有 it 改結果名稱）。**預期皆為斷言失敗**
-- [ ] 2.2 GREEN：修改 `lib/scoreboard/recording/save-video.ts`。驗收：該檔全綠
-- [ ] 2.3 REFACTOR：沒有壞味道就註記 skipped
+- [x] 2.1 RED（真紅燈）：更新 `lib/scoreboard/recording/save-video.test.ts`（3 個新 it、3 個既有 it 改結果名稱）。**預期皆為斷言失敗**（結果：5 個斷言失敗的真紅燈（3 個新 it、2 個改結果名稱）；資料遺失的判斷後來改了兩次，各自重新看過紅燈）
+- [x] 2.2 GREEN：修改 `lib/scoreboard/recording/save-video.ts`。驗收：該檔全綠（結果：6 個 it 全綠）
+- [x] 2.3 REFACTOR：沒有壞味道就註記 skipped（結果：skipped，沒有壞味道）
 
 ## 3. 存檔畫面
 Depends on: §2
 
-- [ ] 3.1 RED（真紅燈）：更新 `components/scoreboard/recording/RecordingPanel.test.tsx`（4 個新 it）與 `RecordingPanel.en.test.tsx`（1 個新 it）。**預期皆為斷言失敗**
-- [ ] 3.2 GREEN：修改 `RecordingPanel.tsx` 與兩份翻譯檔。驗收：`components/scoreboard`、`lib/scoreboard`、`components/matchmaker`、`i18n` 全綠；`tsc` 0；ESLint 0
-- [ ] 3.3 REFACTOR：沒有壞味道就註記 skipped
+- [x] 3.1 RED（真紅燈）：更新 `components/scoreboard/recording/RecordingPanel.test.tsx`（4 個新 it）與 `RecordingPanel.en.test.tsx`（1 個新 it）。**預期皆為斷言失敗**（結果：5 個真紅燈，皆為找不到文字或按鈕）
+- [x] 3.2 GREEN：修改 `RecordingPanel.tsx` 與兩份翻譯檔。驗收：`components/scoreboard`、`lib/scoreboard`、`components/matchmaker`、`i18n` 全綠；`tsc` 0；ESLint 0（結果：相關單元測試全綠；tsc 0；ESLint 0）
+- [x] 3.3 REFACTOR：沒有壞味道就註記 skipped（結果：skipped，沒有壞味道）
 
 ## 4. 瀏覽器驗證
 Depends on: §3
 
 - [ ] 4.1 E2E：`tests/e2e/recording/scoreboard-recording.spec.ts` 加 2 個 test（實作後撰寫，不宣稱紅燈）；`recording` project 全過
-- [ ] 4.2 目視：402×700、320×568、740×330、667×320，中英文，存檔前後
-- [ ] 4.3 WebKit 27.3 實測：以 `WKWebView` 測試程式操作本機頁面，194 MB 與 355 MB 都能存下完整檔案；網路 process 重啟後顯示無法存檔
+- [x] 4.2 目視：402×700、320×568、740×330、667×320，中英文，存檔前後（結果：四種尺寸、兩種語系以截圖確認；740×330 與 667×320 的五顆按鈕都在導覽列下方）
+- [x] 4.3 WebKit 27.3 實測：以 `WKWebView` 測試程式操作本機頁面，194 MB 與 355 MB 都能存下完整檔案；網路 process 重啟後顯示無法存檔（結果：五種情境都符合設計：194 MB（一般）與 355 MB（私密瀏覽）完整存下、短影片分享成功、取消分享、資料遺失；另錄 6 秒真影片下載後可播放，有影像與聲音）
 
 ## 5. 文件與審查
 Depends on: §4
 
-- [ ] 5.1 文件：`nextjs-pickball/CLAUDE.md` 的錄影段落補上大檔案的限制與存檔方式
+- [x] 5.1 文件：`nextjs-pickball/CLAUDE.md` 的錄影段落補上大檔案的限制與存檔方式（結果：`nextjs-pickball/CLAUDE.md` 新增「存影片」一條）
 - [ ] 5.2 Final Code Review：critical、warning、suggestion 全部處理，或在 design 記錄不處理的理由
 
 ## 6. 驗收、合併與封存（coordinator）
