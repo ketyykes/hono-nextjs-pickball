@@ -18,7 +18,7 @@ import { RecordingPanel, type RecordingPanelActions } from "./RecordingPanel";
 vi.mock("./downloadBlob", () => ({ downloadBlob: vi.fn() }));
 vi.mock("@/lib/scoreboard/recording/save-video", () => ({
 	saveVideo: vi.fn().mockResolvedValue("shared"),
-	downloadVideo: vi.fn().mockResolvedValue("downloaded"),
+	downloadVideo: vi.fn().mockReturnValue("downloaded"),
 }));
 
 function buildSnapshot(patch: Partial<RecordingSnapshot> = {}): RecordingSnapshot {

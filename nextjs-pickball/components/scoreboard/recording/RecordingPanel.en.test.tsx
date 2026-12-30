@@ -15,7 +15,7 @@ import { RecordingPanel, type RecordingPanelActions } from "./RecordingPanel";
 vi.mock("./downloadBlob", () => ({ downloadBlob: vi.fn() }));
 vi.mock("@/lib/scoreboard/recording/save-video", () => ({
 	saveVideo: vi.fn().mockResolvedValue("shared"),
-	downloadVideo: vi.fn().mockResolvedValue("downloaded"),
+	downloadVideo: vi.fn().mockReturnValue("downloaded"),
 }));
 
 // 中文比對不可合併空白也不可修剪，才抓得到「多一個空白」這類變異

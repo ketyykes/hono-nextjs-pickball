@@ -230,7 +230,7 @@ export function RecordingPanel({
 	};
 
 	const downloadResultVideo = (finished: RecordingResult): void => {
-		void downloadVideo(buildVideoFile(finished), buildSaveVideoDeps()).then(finishAttempt);
+		finishAttempt(downloadVideo(buildVideoFile(finished), buildSaveVideoDeps()));
 	};
 
 	const downloadCaptions = (finished: RecordingResult): void => {

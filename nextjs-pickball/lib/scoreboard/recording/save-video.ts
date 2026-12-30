@@ -10,8 +10,8 @@ export interface SaveVideoDeps {
 }
 
 /**
- * `downloaded`：已開始下載，影片資料也還在（網頁無從得知檔案是否真的寫完）。
- * `lost`：瀏覽器已清掉影片資料，分享與下載都存不了。
+ * `downloaded`：已開始下載（網頁無從得知檔案是否真的寫完）。
+ * `lost`：瀏覽器已清掉影片資料，存不了。
  */
 export type DownloadVideoResult = "downloaded" | "lost";
 
@@ -35,22 +35,18 @@ function isShareCancelled(error: unknown): boolean {
 }
 
 /**
- * 下載失敗時網頁不會知道，所以下載後確認影片資料還在：
- * Safari 在背景時可能清掉它，此時下載會無聲失敗。
+ * Safari 在背景時可能清掉影片資料，此時以它組成的檔案是空的，
+ * 分享與下載卻都會成功，使用者會以為存好了。
  */
-export async function downloadVideo(
-	file: File,
-	deps: Pick<SaveVideoDeps, "download">,
-): Promise<DownloadVideoResult> {
-	// 先下載再確認，下載才會在使用者點擊當下發生
+function isLost(file: File): boolean {
+	return file.size === 0;
+}
+
+/** 不經分享，直接下載。 */
+export function downloadVideo(file: File, deps: Pick<SaveVideoDeps, "download">): DownloadVideoResult {
+	if (isLost(file)) return "lost";
 	deps.download(file, file.name);
-	try {
-		// 只讀 1 byte：讀整個檔案會遇到上述的 100 MiB 限制，與資料是否還在無關
-		await file.slice(0, 1).arrayBuffer();
-		return "downloaded";
-	} catch {
-		return "lost";
-	}
+	return "downloaded";
 }
 
 /**
@@ -58,6 +54,7 @@ export async function downloadVideo(
  * 使用者取消不可改為下載，否則會讓人誤以為已存好；其他失敗才退回下載。
  */
 export async function saveVideo(file: File, deps: SaveVideoDeps): Promise<SaveVideoResult> {
+	if (isLost(file)) return "lost";
 	const data = { files: [file] };
 
 	if (file.size <= MAX_SHARE_BYTES && deps.canShare && deps.share && deps.canShare(data)) {
