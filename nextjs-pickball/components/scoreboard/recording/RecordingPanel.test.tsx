@@ -249,6 +249,10 @@ describe("RecordingPanel", () => {
 		const [savedFile] = vi.mocked(saveVideo).mock.calls[0];
 		expect(savedFile.name).toBe("pickleball-20260305-0907.webm");
 		expect(savedFile.type).toBe("video/webm");
+		// 分享不成而改為下載時，同樣要用一般檔案的型別（理由見 downloadVideoFile）
+		vi.mocked(saveVideo).mock.calls[0][1].download(savedFile, savedFile.name);
+		expect(vi.mocked(downloadBlob).mock.calls[0][0].type).toBe("application/octet-stream");
+		vi.mocked(downloadBlob).mockClear();
 
 		await user.click(within(region).getByRole("button", { name: "下載字幕檔（SRT）" }));
 		expect(downloadBlob).toHaveBeenCalledTimes(1);
@@ -291,6 +295,7 @@ describe("RecordingPanel", () => {
 		expect(downloadBlob).toHaveBeenCalledTimes(1);
 		const [file, fileName] = vi.mocked(downloadBlob).mock.calls[0];
 		expect(fileName).toBe("pickleball-20260305-0907.webm");
+		expect(file.type).toBe("application/octet-stream");
 		expect(await file.text()).toBe("video");
 		expect(getResult().savedBy).toBe("download");
 	});

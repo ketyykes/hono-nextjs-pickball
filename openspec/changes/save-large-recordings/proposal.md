@@ -12,7 +12,9 @@
 - 影片超過 300 MB 時不嘗試分享，直接下載。
 - 取消分享後說明還沒存檔，並多一顆「下載影片」按鈕；分享選單沒有出現時也能用。
 - 在手機以下載存檔後，說明影片在哪裡、怎麼放進「照片」。
-- 影片資料已被瀏覽器清掉時據實說明，不再顯示已存檔。
+- 下載的影片標成一般檔案，避免 iPhone 直接在目前分頁打開而把計分板換掉。
+- 影片資料已被瀏覽器清掉時據實說明，不再存下空檔案。
+- 存檔結果隨影片記在工作階段：離開計分板再回來仍看得到，也不會套用到下一段影片。
 - 存檔畫面的按鈕改為並排，手機橫放時不會被導覽列蓋住。
 
 沒有 **BREAKING** 變更，不新增相依，不改後端。
@@ -27,13 +29,13 @@
 
 ### Modified Capabilities
 
-- `scoreboard-recording`：ADDED「存影片後說明結果」「存影片後提供下載影片」；MODIFIED「停止後存檔」
+- `scoreboard-recording`：ADDED「存影片後說明結果」「存影片後提供下載影片」；MODIFIED「停止後存檔」「防止跳離與中斷處理」（後者只補上資料遺失的例外）
 
 ## Impact
 
 以下路徑皆在 `nextjs-pickball/` 下。
 
-- **修改**：`lib/scoreboard/recording/save-video.ts`、`components/scoreboard/recording/RecordingPanel.tsx`、`messages/zh-TW.json`、`messages/en.json`
-- **測試**：更新 `lib/scoreboard/recording/save-video.test.ts`、`components/scoreboard/recording/RecordingPanel.test.tsx`、`components/scoreboard/recording/RecordingPanel.en.test.tsx`、`tests/e2e/recording/scoreboard-recording.spec.ts`
+- **修改**：`lib/scoreboard/recording/save-video.ts`、`lib/scoreboard/recording/session-store.ts`、`components/scoreboard/recording/RecordingPanel.tsx`、`components/scoreboard/recording/build-save-video-deps.ts`、`messages/zh-TW.json`、`messages/en.json`
+- **測試**：新增 `components/scoreboard/recording/build-save-video-deps.test.ts`；更新 `lib/scoreboard/recording/save-video.test.ts`、`lib/scoreboard/recording/session-store.test.ts`、`components/scoreboard/Scoreboard.test.tsx`、`components/scoreboard/Scoreboard.locale-switch.test.tsx`、`components/scoreboard/recording/RecordingPanel.test.tsx`、`components/scoreboard/recording/RecordingPanel.en.test.tsx`、`tests/e2e/recording/scoreboard-recording.spec.ts`
 - **連帶**：今日戰報與個人戰績的圖片也用 `saveVideo`，圖片很小，行為不變
 - **不動**：後端、核心套件、錄影與字幕的流程

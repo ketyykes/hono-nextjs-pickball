@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { buildSaveVideoDeps, canShareFile } from "./build-save-video-deps";
+import { canShareFile, downloadVideoFile } from "./build-save-video-deps";
 import { downloadBlob } from "./downloadBlob";
 
 vi.mock("./downloadBlob", () => ({ downloadBlob: vi.fn() }));
@@ -13,11 +13,11 @@ afterEach(() => {
 	Reflect.deleteProperty(navigator, "share");
 });
 
-describe("buildSaveVideoDeps", () => {
-	it("下載時使用一般檔案的型別，內容與檔名不變", async () => {
+describe("downloadVideoFile", () => {
+	it("下載影片時使用一般檔案的型別，內容與檔名不變", async () => {
 		const file = new File(["video"], "pickleball-20260305-0907.mp4", { type: "video/mp4" });
 
-		buildSaveVideoDeps().download(file, file.name);
+		downloadVideoFile(file);
 
 		expect(downloadBlob).toHaveBeenCalledTimes(1);
 		const [blob, fileName] = vi.mocked(downloadBlob).mock.calls[0];

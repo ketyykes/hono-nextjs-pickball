@@ -16,3 +16,18 @@ export function buildSaveVideoDeps(): SaveVideoDeps {
 	}
 	return deps;
 }
+
+/**
+ * 下載影片檔。iPhone 的 Safari 遇到看得懂的型別（圖片、PDF、影片）可能在目前分頁直接打開
+ * 而不下載（WebKit bug 263608），計分板會被換掉、影片也跟著消失；標成一般檔案就會下載。
+ * 檔案種類由檔名的副檔名決定，不受影響。
+ */
+export function downloadVideoFile(file: File): void {
+	downloadBlob(new Blob([file], { type: "application/octet-stream" }), file.name);
+}
+
+/** 這個瀏覽器能不能用系統分享選單分享這種檔案。只看檔名與型別，不必先準備好檔案。 */
+export function canShareFile(fileName: string, type: string): boolean {
+	const { canShare, share } = buildSaveVideoDeps();
+	return share !== undefined && canShare?.({ files: [new File([], fileName, { type })] }) === true;
+}

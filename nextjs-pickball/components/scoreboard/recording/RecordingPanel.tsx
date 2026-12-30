@@ -36,14 +36,14 @@ import {
 } from "@/lib/scoreboard/recording/session-store";
 import { RECORDING_SUPPORT_MESSAGE_KEYS } from "@/lib/scoreboard/recording/support";
 import { cn } from "@/lib/utils";
-import { buildSaveVideoDeps } from "./build-save-video-deps";
+import { buildSaveVideoDeps, canShareFile, downloadVideoFile } from "./build-save-video-deps";
 import { downloadBlob } from "./downloadBlob";
 
 /** 懸浮框會呼叫的動作；整個 RecordingSession 可直接傳入，測試則只需提供這幾個 */
 export type RecordingPanelActions = Pick<
 	RecordingSession,
 	| "stop"
-	| "markVideoSaved"
+	| "reportSave"
 	| "discard"
 	| "finishResult"
 	| "setQuality"
@@ -97,23 +97,16 @@ const CAMERA_ERROR_KEYS = {
 	unknown: "unknown",
 } as const satisfies Record<RecordingErrorKind, string>;
 
-/** 最近一次存影片的結果。`blob` 與目前成果不同代表已是下一段錄影，不沿用。 */
-interface SaveAttempt {
-	blob: Blob;
-	/** `lost`：影片資料已被瀏覽器清掉；null：分享選單還開著，或一直沒有回應 */
-	outcome: SaveVideoResult | "lost" | null;
-	/** 瀏覽器能分享這支影片；不能時「存影片」本來就是下載，不必再提供「下載影片」 */
-	shareable: boolean;
-}
-
-/** 存檔畫面的說明：還沒按過存檔時提醒先存檔，按過之後說明結果 */
-function resultMessageKey(videoSaved: boolean, attempt: SaveAttempt | null) {
-	if (videoSaved) {
-		return attempt?.outcome === "downloaded" && attempt.shareable ? "downloaded" : "saved";
-	}
-	if (attempt?.outcome === "cancelled") return "notSaved";
-	if (attempt?.outcome === "lost") return "lost";
-	return "saveFirst";
+/**
+ * 存檔畫面的說明。
+ * @param shareable 瀏覽器能分享影片檔；不能時「存影片」就是下載，維持原本的說明
+ */
+function resultMessageKey(result: RecordingResult, shareable: boolean) {
+	// 遺失要最先判斷：下載後才被清掉的影片不可說成已存檔
+	if (result.saveStatus === "lost") return "lost";
+	if (result.savedBy === "download" && shareable) return "downloaded";
+	if (result.savedBy !== null) return "saved";
+	return result.saveStatus === "cancelled" ? "notSaved" : "saveFirst";
 }
 
 const RESULT_MESSAGE_CLASS: Record<ReturnType<typeof resultMessageKey>, string> = {
@@ -143,10 +136,11 @@ export function RecordingPanel({
 	const videoRef = useRef<HTMLVideoElement | null>(null);
 	const radioRefs = useRef<(HTMLButtonElement | null)[]>([]);
 	const [discardOpen, setDiscardOpen] = useState(false);
-	const [lastAttempt, setLastAttempt] = useState<SaveAttempt | null>(null);
 	const { position, dragHandlers } = useDraggablePosition({ boxRef });
 
-	const attempt = lastAttempt?.blob === result?.blob ? lastAttempt : null;
+	const shareable =
+		result !== null && canShareFile(`${result.baseName}.${result.extension}`, result.mimeType);
+	const messageKey = result === null ? null : resultMessageKey(result, shareable);
 	const isLive = phase === "recording" || phase === "stopping";
 	const overlayHintId = useId();
 	// 無法合成時偏好仍保留，但畫面要顯示為關閉，與實際錄下的內容一致
@@ -158,7 +152,8 @@ export function RecordingPanel({
 		phase === "opening" ||
 		phase === "preview" ||
 		phase === "error" ||
-		(phase === "result" && result?.videoSaved === true);
+		// 關閉會連影片一起清掉，所以要確定已存檔；下載後還不確定時只提供「完成」
+		(phase === "result" && messageKey === "saved");
 
 	// 經過時間由工作階段計算，這裡只負責每秒重畫
 	const [, refreshElapsed] = useReducer((count: number) => count + 1, 0);
@@ -199,52 +194,36 @@ export function RecordingPanel({
 		radioRefs.current[nextIndex]?.focus();
 	};
 
-	/**
-	 * 組成要存的檔案；影片資料已被清掉時改為說明，回傳 null。
-	 * 要在點擊當下判斷：Safari 清掉資料的同時，React 排程用的 MessageChannel 也會失效，
-	 * 之後只有點擊當下的更新會重畫，等到非同步結果才說明就看不到了。
-	 */
+	// 存檔結果回報給工作階段，不放元件狀態：Safari 清掉影片資料的同時，React 排程用的
+	// MessageChannel 也會失效，元件狀態的非同步更新不會重畫，經由 useSyncExternalStore 的才會
+
+	/** 組成要存的檔案；影片資料已被清掉時回報遺失並回傳 null */
 	const prepareVideoFile = (finished: RecordingResult): File | null => {
 		const file = new File([finished.blob], `${finished.baseName}.${finished.extension}`, {
 			type: finished.mimeType,
 		});
 		if (!isVideoLost(file)) return file;
-		setLastAttempt({ blob: finished.blob, outcome: "lost", shareable: false });
+		actions.reportSave(finished.blob, "lost");
 		return null;
-	};
-
-	const finishAttempt = (outcome: SaveVideoResult): void => {
-		setLastAttempt((current) => {
-			if (current === null) return null;
-			// 影片已經下載後，分享選單才以取消結束：不可改回還沒存檔
-			if (outcome === "cancelled" && current.outcome === "downloaded") return current;
-			return { ...current, outcome };
-		});
-		if (outcome === "shared" || outcome === "downloaded") actions.markVideoSaved();
 	};
 
 	const saveResultVideo = (finished: RecordingResult): void => {
 		const file = prepareVideoFile(finished);
 		if (file === null) return;
-		const deps = buildSaveVideoDeps();
 		// 分享進行中再按一次會讓 navigator.share 丟 InvalidStateError，所以有結果之前停用「存影片」
-		setLastAttempt({
-			blob: finished.blob,
-			outcome: null,
-			shareable: deps.share !== undefined && deps.canShare?.({ files: [file] }) === true,
-		});
+		actions.reportSave(finished.blob, "sharing");
 		// 前面不可有 await：要讓分享在這次點擊的使用者手勢內發生
-		void saveVideo(file, deps)
+		void saveVideo(file, { ...buildSaveVideoDeps(), download: downloadVideoFile })
 			// 意料之外的錯誤也要有回饋，不能停在沒有結果的狀態
 			.catch((): SaveVideoResult => "cancelled")
-			.then(finishAttempt);
+			.then((outcome) => actions.reportSave(finished.blob, outcome));
 	};
 
 	const downloadResultVideo = (finished: RecordingResult): void => {
 		const file = prepareVideoFile(finished);
 		if (file === null) return;
-		buildSaveVideoDeps().download(file, file.name);
-		finishAttempt("downloaded");
+		downloadVideoFile(file);
+		actions.reportSave(finished.blob, "downloaded");
 	};
 
 	const downloadCaptions = (finished: RecordingResult): void => {
@@ -255,7 +234,13 @@ export function RecordingPanel({
 	};
 
 	const downgraded = quality === "1080p" && snapshot.tier === "720p";
-	const messageKey = resultMessageKey(result?.videoSaved === true, attempt);
+	// 按過「存影片」而未以分享存檔時才提供；不能分享的瀏覽器「存影片」本來就是下載
+	const offersDownload =
+		shareable &&
+		result !== null &&
+		result.savedBy !== "share" &&
+		result.saveStatus !== "lost" &&
+		(result.savedBy === "download" || result.saveStatus !== "idle");
 
 	return (
 		<section
@@ -453,10 +438,11 @@ export function RecordingPanel({
 				</div>
 			)}
 
-			{phase === "result" && result && (
+			{phase === "result" && result && messageKey && (
 				<>
 					<div className={cn("flex flex-col gap-2 portrait:gap-1", canClose && "pr-8")}>
-						{result.stopReason !== "manual" && <p>{t(`stopReason.${STOP_REASON_KEYS[result.stopReason]}`)}</p>}
+						{/* 停止原因會說「已錄到的部分仍可存檔」，資料遺失後就不成立 */}
+						{result.stopReason !== "manual" && messageKey !== "lost" && <p>{t(`stopReason.${STOP_REASON_KEYS[result.stopReason]}`)}</p>}
 						<p>
 							{t("result.summary", {
 								duration: formatClock(result.durationMs),
@@ -471,13 +457,13 @@ export function RecordingPanel({
 						<Button
 							size="sm"
 							className="flex-1"
-							disabled={attempt !== null && attempt.outcome === null}
+							disabled={result.saveStatus === "sharing" || result.saveStatus === "lost"}
 							onClick={() => saveResultVideo(result)}
 						>
 							{t("result.saveVideo")}
 						</Button>
 						{/* 分享選單可能沒出現，或沒有能存檔的項目；分享進行中也要能按 */}
-						{attempt?.shareable && attempt.outcome !== "shared" && (
+						{offersDownload && (
 							<Button size="sm" variant="outline" className="flex-1" onClick={() => downloadResultVideo(result)}>
 								{t("result.downloadVideo")}
 							</Button>
@@ -491,7 +477,7 @@ export function RecordingPanel({
 						<p className={RESULT_MESSAGE_CLASS[messageKey]}>{t(`result.${messageKey}`)}</p>
 					</div>
 					<div className={RESULT_BUTTON_ROW_CLASS}>
-						{result.videoSaved && (
+						{result.savedBy !== null && (
 							<Button size="sm" className="flex-1" onClick={() => void actions.finishResult()}>
 								{t("result.done")}
 							</Button>

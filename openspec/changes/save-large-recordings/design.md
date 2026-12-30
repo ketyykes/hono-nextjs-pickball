@@ -20,6 +20,7 @@
 | `<a download>` 194、355、545 MB，一般與私密瀏覽 | 都完整存下，網頁 process 約 19 MB |
 | 立即釋放 object URL，並模擬詢問「要下載嗎」停留 5 秒 | 仍完整 |
 | 分享失敗後（使用者手勢已用掉）才下載 | 可以下載 |
+| 以 `application/octet-stream` 型別下載 194 MB，一般與私密瀏覽 | 檔名不變，內容逐段雜湊相同 |
 | 分享 355 MB（檔案在磁碟上，不受 100 MiB 限制） | 網頁 process 最高 1,051 MB，約為檔案的三倍 |
 | 網路 process 重啟後（影片資料遺失） | 以原本的 Blob 重組的檔案大小為 0；分享與下載都「成功」，得到 0 byte 的空檔。既有的 `MessageChannel` 也失效 |
 
@@ -50,7 +51,8 @@
 按下存檔時才以影片 Blob 組成檔案。資料已被瀏覽器清掉時，組出來的檔案是空的，而分享與下載空檔都會成功，所以先看大小，為 0 就直接說明，不分享也不下載。
 
 - 原本打算下載後讀 1 byte 確認。實測空檔讀得到（0 byte），擋不住，不採用。
-- 判斷放在元件的點擊處理內同步完成，不放在 `saveVideo` 的非同步結果裡。Safari 的 `MessageChannel` 經過網路 process，它重啟後既有的通道全部失效（實測），React 的排程器正是用它，之後只有點擊當下的更新會重畫；放在非同步結果裡，畫面就會停在沒有反應。
+- 判斷在點擊當下同步完成。Safari 的 `MessageChannel` 經過網路 process，它重啟後既有的通道全部失效（實測），React 的排程器正是用它；第一版把判斷放在非同步結果裡、結果存在元件狀態，畫面就停在沒有反應。結果改記在工作階段後（D6），經由 `useSyncExternalStore` 的更新即使是非同步也會重畫（實測）。
+- 說明請使用者重新整理頁面：排程器失效後，同一頁的錄影計時不會再更新。
 
 ### D4：「下載影片」按過「存影片」才出現
 
@@ -60,12 +62,36 @@
 
 把影片寫進瀏覽器的私有磁碟空間（OPFS）後，新版 Safari 就能分享超過 100 MiB 的檔案（實測 194、355 MB 成功）。但私密瀏覽不能用，還要處理寫入失敗、殘留檔案與三倍記憶體，超出這次修正的範圍。下載已能存下影片，需要時另開 change。
 
-### D6：存檔畫面的版面
+### D6：存檔結果記在工作階段的成果上
+
+`RecordingResult` 的 `videoSaved` 改為 `savedBy`（`share`／`download`／未存檔），另加 `saveStatus` 記最近一次的狀況，由 `reportSave(blob, report)` 更新。
+
+- 分享與下載分開記：下載有沒有真的寫完，網頁無從得知，說明與可用的按鈕因此不同。
+- 回報時帶影片的 Blob，不是目前的成果就忽略。
+- 結果跟著成果一起清除。第一版記在元件狀態裡，會在錄下一段時仍持有前一段影片，離開再回來也會變成「影片已存檔」。
+
+### D7：影片以一般檔案的型別下載
+
+iPhone 的 Safari 遇到看得懂的型別（文字、PDF、圖片），即使有 `download` 屬性也可能在目前分頁直接打開（WebKit bug 263608，尚未修正）。影片若也如此，計分板會被換掉，還沒存好的影片就沒了。標成 `application/octet-stream` 是該 bug 留言中的繞法；檔案種類由副檔名決定，不受影響。
+
+只用在影片。戰報圖片平常走分享，下載只是備援，維持原樣。
+
+### D8：存檔畫面的版面
 
 - 「存影片」與「下載影片」並排，「完成」與「放棄影片」並排；放不下時換行。
 - 關閉鈕與錄影長度同一列，不再自成一列。
 
 手機橫放時懸浮框的底緣固定，內容變多會往上長到導覽列底下。改版前在 740×330 存檔後，「存影片」就已有一部分被蓋住。
+
+### 審查處置（2026-12-30）
+
+critical 1、warning 6、suggestion 5，全部處理：
+
+- critical：下載後資料才遺失時會顯示「影片已存檔」→ 遺失最先判斷，並補測試。
+- warning：晚到的分享結果誤標下一段、前一段影片釋放不掉、「已開始下載」變回「影片已存檔」→ 結果移到工作階段（D6）。
+- warning：遺失後的說明互相矛盾、沒說下一步 → 不顯示停止原因，請使用者重新整理；不再攔截離開。
+- warning：spec 三處牴觸、橫放 E2E 沒等錄到資料就停止 → 已修正。
+- suggestion：下載型別（D7）、下載後不提供「關閉相機」、從頭沒錄到資料時的說法（文案改為「讀不到這段影片」，兩種情況都成立）、三處測試缺口、多餘空行 → 已修正。
 
 ## 文案
 
@@ -74,7 +100,7 @@
 | `recording.result.downloadVideo` | 下載影片 | Download video |
 | `recording.result.notSaved` | 還沒存檔。再按一次「存影片」，或改按「下載影片」。 | Not saved yet. Tap “Save video” again, or use “Download video” instead. |
 | `recording.result.downloaded` | 已開始下載。iPhone 到「檔案」打開影片，按分享可存到「照片」。存好再按「完成」。 | Download started. On iPhone, open it in Files and tap Share to add it to Photos. Tap “Done” once saved. |
-| `recording.result.lost` | 瀏覽器已清掉這段影片，無法存檔。下次停止錄影後請先存檔，再切換 App。 | The browser has cleared this video, so it can't be saved. Next time, save it before switching apps. |
+| `recording.result.lost` | 讀不到這段影片，無法存檔，可能是切到其他 App 時被瀏覽器清掉了。請重新整理頁面再錄，錄完先存檔。 | This video can't be read or saved. The browser may have cleared it while you used another app. Reload the page before recording again. |
 
 ## 新增翻譯用語（合併時追加到 `docs/i18n-runbook-l1-l9.md`「術語表」）
 
@@ -86,13 +112,14 @@
 
 - [Risk] 沒有 iPhone 實機可測，結論來自 macOS 上同版本的 WebKit → 上線後由使用者的朋友依下方清單確認。
 - [Risk] iPhone 若擋下分享失敗後的自動下載 → 「下載影片」同時出現，可在點擊當下重新下載。
-- [Risk] 私密瀏覽時影片整段放在記憶體，切到其他 App 時較可能被清掉 → 本次只做到據實說明；要避免得改變存放方式，另開 change。
+- [Risk] 私密瀏覽時影片整段放在記憶體，切到其他 App 時較可能被清掉 → 本次只做到據實說明；要避免得改變存放方式，另開 change。使用者已知悉，會請朋友以一般分頁錄影、停止後馬上存檔。
+- [Risk] 長影片存在「檔案」而不是「照片」 → 使用者 2026-12-30 確認可以存下就好，不限方式。
 - 「停止後存檔」的「本文過長」WARNING 來自照抄既有段落，本次新增的行為已拆成獨立的 Requirement，不再另外處理。
 - [Risk] 按「完成」後影片就會清除，若使用者在詢問下載時按了取消 → 文案要求存好再按「完成」，且按鈕都還在，可以重新下載。
 
 ## iPhone 確認清單（使用者的朋友執行，不阻擋合併）
 
-- 錄超過 4 分鐘，停止後按「存影片」：是否出現下載詢問，下載後能否在「檔案」App 播放
+- 錄超過 4 分鐘，停止後按「存影片」：是否出現下載詢問、是否仍留在計分板，下載後能否在「檔案」App 播放
 - 在「檔案」打開影片，按分享選「儲存影片」：是否出現在「照片」
 - 錄 10 秒，按「存影片」：是否照舊出現分享選單
 - 出現分享選單時取消：是否顯示「還沒存檔」與「下載影片」

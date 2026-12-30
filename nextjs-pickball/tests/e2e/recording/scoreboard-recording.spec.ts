@@ -451,6 +451,8 @@ test.describe("/scoreboard 錄影", () => {
 			const region = page.getByRole("region", { name: text.panel.region });
 			await page.getByRole("button", { name: text.entry.label }).click();
 			await region.getByRole("button", { name: text.panel.start }).click();
+			// 等計時前進再停止：錄影器還沒送出資料時影片是空的，會被當成資料遺失
+			await expect(region.getByText(/ 00:0[1-9] ?[／/]/)).toBeVisible();
 			await region.getByRole("button", { name: text.panel.stop }).click();
 			await region.getByRole("button", { name: text.result.saveVideo }).click();
 			await expect(region.getByText(text.result.downloaded)).toBeVisible();

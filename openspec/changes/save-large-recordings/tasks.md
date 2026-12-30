@@ -32,7 +32,11 @@ Depends on: §3
 Depends on: §4
 
 - [x] 5.1 文件：`nextjs-pickball/CLAUDE.md` 的錄影段落補上大檔案的限制與存檔方式（結果：`nextjs-pickball/CLAUDE.md` 新增「存影片」一條）
-- [ ] 5.2 Final Code Review：critical、warning、suggestion 全部處理，或在 design 記錄不處理的理由
+- [x] 5.2 Final Code Review：critical、warning、suggestion 全部處理，或在 design 記錄不處理的理由（結果：critical 1、warning 6、suggestion 5，全部處理，見 design「審查處置」）
+
+- [x] 5.3 RED（真紅燈）：依審查結果更新 `session-store.test.ts`（3 個新 it）、`RecordingPanel.test.tsx`、`RecordingPanel.en.test.tsx`，新增 `build-save-video-deps.test.ts`（2 個 it）（結果：17 個失敗，為斷言失敗或函式尚不存在）
+- [x] 5.4 GREEN：存檔結果移到 `session-store.ts` 的成果，影片以一般檔案型別下載（結果：相關單元測試全綠；tsc 0；ESLint 0）
+- [x] 5.5 重跑 4.3 的 WebKit 27.3 實測，加上下載後才遺失、離開再回來、遺失後同一頁重錄（結果：七種情境都符合設計）
 
 ## 6. 驗收、合併與封存（coordinator）
 Depends on: §5
