@@ -172,7 +172,7 @@ export function RecordingPanel({
 		setSaving(true);
 		void saveVideo(file, buildSaveVideoDeps())
 			.then((outcome) => {
-				if (outcome === "saved") actions.markVideoSaved();
+				if (outcome === "shared" || outcome === "downloaded") actions.markVideoSaved();
 			})
 			.finally(() => setSaving(false));
 	};

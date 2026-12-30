@@ -5,7 +5,7 @@ import type {
 	RecordingResult,
 	RecordingSnapshot,
 } from "@/lib/scoreboard/recording/session-store";
-import { saveVideo } from "@/lib/scoreboard/recording/save-video";
+import { saveVideo, type SaveVideoResult } from "@/lib/scoreboard/recording/save-video";
 import zhMessages from "@/messages/zh-TW.json";
 import { downloadBlob } from "./downloadBlob";
 import { RecordingPanel, type RecordingPanelActions } from "./RecordingPanel";
@@ -13,7 +13,7 @@ import { RecordingPanel, type RecordingPanelActions } from "./RecordingPanel";
 // 存影片與下載字幕走瀏覽器 I/O，元件測試只確認有被以正確檔名呼叫
 vi.mock("./downloadBlob", () => ({ downloadBlob: vi.fn() }));
 vi.mock("@/lib/scoreboard/recording/save-video", () => ({
-	saveVideo: vi.fn().mockResolvedValue("saved"),
+	saveVideo: vi.fn().mockResolvedValue("shared"),
 }));
 
 function buildSnapshot(patch: Partial<RecordingSnapshot> = {}): RecordingSnapshot {
@@ -193,7 +193,7 @@ describe("RecordingPanel", () => {
 		vi.mocked(actions.markVideoSaved).mockClear();
 
 		// 分享進行中按鈕停用（避免連點讓 navigator.share 丟 InvalidStateError），結束後恢復
-		let finishSharing: (outcome: "saved" | "cancelled") => void = () => {};
+		let finishSharing: (outcome: SaveVideoResult) => void = () => {};
 		vi.mocked(saveVideo).mockReturnValueOnce(
 			new Promise((resolve) => {
 				finishSharing = resolve;

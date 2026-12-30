@@ -13,7 +13,7 @@ import { RecordingPanel, type RecordingPanelActions } from "./RecordingPanel";
 // 存影片與下載字幕走瀏覽器 I/O，這裡只關心畫面文字
 vi.mock("./downloadBlob", () => ({ downloadBlob: vi.fn() }));
 vi.mock("@/lib/scoreboard/recording/save-video", () => ({
-	saveVideo: vi.fn().mockResolvedValue("saved"),
+	saveVideo: vi.fn().mockResolvedValue("shared"),
 }));
 
 // 中文比對不可合併空白也不可修剪，才抓得到「多一個空白」這類變異
