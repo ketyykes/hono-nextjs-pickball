@@ -22,7 +22,7 @@ import {
 	type RecordingQuality,
 } from "@/lib/scoreboard/recording/quality";
 import {
-	downloadVideo,
+	isVideoLost,
 	saveVideo,
 	type SaveVideoResult,
 } from "@/lib/scoreboard/recording/save-video";
@@ -100,8 +100,8 @@ const CAMERA_ERROR_KEYS = {
 /** 最近一次存影片的結果。`blob` 與目前成果不同代表已是下一段錄影，不沿用。 */
 interface SaveAttempt {
 	blob: Blob;
-	/** null：分享選單還開著，或一直沒有回應 */
-	outcome: SaveVideoResult | null;
+	/** `lost`：影片資料已被瀏覽器清掉；null：分享選單還開著，或一直沒有回應 */
+	outcome: SaveVideoResult | "lost" | null;
 	/** 瀏覽器能分享這支影片；不能時「存影片」本來就是下載，不必再提供「下載影片」 */
 	shareable: boolean;
 }
@@ -123,10 +123,6 @@ const RESULT_MESSAGE_CLASS: Record<ReturnType<typeof resultMessageKey>, string> 
 	saved: "font-medium",
 	downloaded: "text-xs",
 };
-
-function buildVideoFile(result: RecordingResult): File {
-	return new File([result.blob], `${result.baseName}.${result.extension}`, { type: result.mimeType });
-}
 
 function formatClock(ms: number): string {
 	const totalSeconds = Math.max(0, Math.floor(ms / 1000));
@@ -203,6 +199,20 @@ export function RecordingPanel({
 		radioRefs.current[nextIndex]?.focus();
 	};
 
+	/**
+	 * 組成要存的檔案；影片資料已被清掉時改為說明，回傳 null。
+	 * 要在點擊當下判斷：Safari 清掉資料的同時，React 排程用的 MessageChannel 也會失效，
+	 * 之後只有點擊當下的更新會重畫，等到非同步結果才說明就看不到了。
+	 */
+	const prepareVideoFile = (finished: RecordingResult): File | null => {
+		const file = new File([finished.blob], `${finished.baseName}.${finished.extension}`, {
+			type: finished.mimeType,
+		});
+		if (!isVideoLost(file)) return file;
+		setLastAttempt({ blob: finished.blob, outcome: "lost", shareable: false });
+		return null;
+	};
+
 	const finishAttempt = (outcome: SaveVideoResult): void => {
 		setLastAttempt((current) => {
 			if (current === null) return null;
@@ -214,7 +224,8 @@ export function RecordingPanel({
 	};
 
 	const saveResultVideo = (finished: RecordingResult): void => {
-		const file = buildVideoFile(finished);
+		const file = prepareVideoFile(finished);
+		if (file === null) return;
 		const deps = buildSaveVideoDeps();
 		// 分享進行中再按一次會讓 navigator.share 丟 InvalidStateError，所以有結果之前停用「存影片」
 		setLastAttempt({
@@ -230,7 +241,10 @@ export function RecordingPanel({
 	};
 
 	const downloadResultVideo = (finished: RecordingResult): void => {
-		finishAttempt(downloadVideo(buildVideoFile(finished), buildSaveVideoDeps()));
+		const file = prepareVideoFile(finished);
+		if (file === null) return;
+		buildSaveVideoDeps().download(file, file.name);
+		finishAttempt("downloaded");
 	};
 
 	const downloadCaptions = (finished: RecordingResult): void => {
