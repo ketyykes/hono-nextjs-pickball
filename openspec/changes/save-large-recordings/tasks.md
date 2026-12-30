@@ -1,0 +1,45 @@
+# Tasks: save-large-recordings
+
+> **commit**：RED `test:`、GREEN `fix:`、文件 `docs:`；繁體中文、不加 footer；只 `git add` 自己改的檔案。
+> 以下路徑除另註明外皆在 `nextjs-pickball/` 下。
+
+## 1. 起點確認（coordinator）
+
+- [ ] 1.1 驗收（指令）：分支正確；起點記錄到 environment.md
+
+## 2. 存檔的判斷
+Depends on: §1
+
+- [ ] 2.1 RED（真紅燈）：更新 `lib/scoreboard/recording/save-video.test.ts`（3 個新 it、3 個既有 it 改結果名稱）。**預期皆為斷言失敗**
+- [ ] 2.2 GREEN：修改 `lib/scoreboard/recording/save-video.ts`。驗收：該檔全綠
+- [ ] 2.3 REFACTOR：沒有壞味道就註記 skipped
+
+## 3. 存檔畫面
+Depends on: §2
+
+- [ ] 3.1 RED（真紅燈）：更新 `components/scoreboard/recording/RecordingPanel.test.tsx`（4 個新 it）與 `RecordingPanel.en.test.tsx`（1 個新 it）。**預期皆為斷言失敗**
+- [ ] 3.2 GREEN：修改 `RecordingPanel.tsx` 與兩份翻譯檔。驗收：`components/scoreboard`、`lib/scoreboard`、`components/matchmaker`、`i18n` 全綠；`tsc` 0；ESLint 0
+- [ ] 3.3 REFACTOR：沒有壞味道就註記 skipped
+
+## 4. 瀏覽器驗證
+Depends on: §3
+
+- [ ] 4.1 E2E：`tests/e2e/recording/scoreboard-recording.spec.ts` 加 2 個 test（實作後撰寫，不宣稱紅燈）；`recording` project 全過
+- [ ] 4.2 目視：402×700、320×568、740×330、667×320，中英文，存檔前後
+- [ ] 4.3 WebKit 27.3 實測：以 `WKWebView` 測試程式操作本機頁面，194 MB 與 355 MB 都能存下完整檔案；網路 process 重啟後顯示無法存檔
+
+## 5. 文件與審查
+Depends on: §4
+
+- [ ] 5.1 文件：`nextjs-pickball/CLAUDE.md` 的錄影段落補上大檔案的限制與存檔方式
+- [ ] 5.2 Final Code Review：critical、warning、suggestion 全部處理，或在 design 記錄不處理的理由
+
+## 6. 驗收、合併與封存（coordinator）
+Depends on: §5
+
+- [ ] 6.1 tsc、lint、單元、build（指令）：`~/pickball-e2e-resume/accept.sh save-large-recordings offline`
+- [ ] 6.2 validate（指令）：`DO_NOT_TRACK=1 openspec validate save-large-recordings --strict` 0 ERROR
+- [ ] 6.3 範圍（指令）：與起點的 diff 恰為 proposal Impact 的檔案、`nextjs-pickball/CLAUDE.md` 與本 change 文件
+- [ ] 6.4 E2E gate：完整 E2E 全過
+- [ ] 6.5 合併進 `pre-develop`，並把新用語追加到術語表；不 push（由使用者決定）
+- [ ] 6.6 封存檢查：`openspec validate --specs --strict` 0 ERROR
