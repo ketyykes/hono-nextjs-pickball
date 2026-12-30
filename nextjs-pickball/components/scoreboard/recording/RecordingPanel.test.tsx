@@ -5,20 +5,16 @@ import type {
 	RecordingResult,
 	RecordingSnapshot,
 } from "@/lib/scoreboard/recording/session-store";
-import {
-	downloadVideo,
-	saveVideo,
-	type SaveVideoResult,
-} from "@/lib/scoreboard/recording/save-video";
+import { saveVideo, type SaveVideoResult } from "@/lib/scoreboard/recording/save-video";
 import zhMessages from "@/messages/zh-TW.json";
 import { downloadBlob } from "./downloadBlob";
 import { RecordingPanel, type RecordingPanelActions } from "./RecordingPanel";
 
 // 存影片與下載字幕走瀏覽器 I/O，元件測試只確認有被以正確檔名呼叫
 vi.mock("./downloadBlob", () => ({ downloadBlob: vi.fn() }));
-vi.mock("@/lib/scoreboard/recording/save-video", () => ({
+vi.mock("@/lib/scoreboard/recording/save-video", async (importOriginal) => ({
+	...(await importOriginal<typeof import("@/lib/scoreboard/recording/save-video")>()),
 	saveVideo: vi.fn().mockResolvedValue("shared"),
-	downloadVideo: vi.fn().mockReturnValue("downloaded"),
 }));
 
 function buildSnapshot(patch: Partial<RecordingSnapshot> = {}): RecordingSnapshot {
@@ -115,10 +111,10 @@ function renderResult(actions: RecordingPanelActions, result: RecordingResult = 
 beforeEach(() => {
 	vi.mocked(downloadBlob).mockClear();
 	vi.mocked(saveVideo).mockClear();
-	vi.mocked(downloadVideo).mockClear();
 });
 
 afterEach(() => {
+	vi.restoreAllMocks();
 	Reflect.deleteProperty(navigator, "canShare");
 	Reflect.deleteProperty(navigator, "share");
 });
@@ -292,9 +288,9 @@ describe("RecordingPanel", () => {
 		expect(actions.markVideoSaved).not.toHaveBeenCalled();
 
 		await user.click(within(region).getByRole("button", { name: "下載影片" }));
-		expect(downloadVideo).toHaveBeenCalledTimes(1);
-		const [file] = vi.mocked(downloadVideo).mock.calls[0];
-		expect(file.name).toBe("pickleball-20260305-0907.webm");
+		expect(downloadBlob).toHaveBeenCalledTimes(1);
+		const [file, fileName] = vi.mocked(downloadBlob).mock.calls[0];
+		expect(fileName).toBe("pickleball-20260305-0907.webm");
 		expect(file.type).toBe("video/webm");
 		await waitFor(() => expect(actions.markVideoSaved).toHaveBeenCalledTimes(1));
 	});
@@ -365,18 +361,28 @@ describe("RecordingPanel", () => {
 	});
 
 	it("影片資料已遺失時說明無法存檔", async () => {
+		supportFileSharing();
 		const user = userEvent.setup();
 		const actions = buildActions();
 		const { region } = renderResult(actions);
+		const lost = "瀏覽器已清掉這段影片，無法存檔。下次停止錄影後請先存檔，再切換 App。";
 
-		vi.mocked(saveVideo).mockResolvedValueOnce("lost");
+		// 先取消分享，切到別的 App 再回來時影片已被清掉
+		vi.mocked(saveVideo).mockResolvedValueOnce("cancelled");
 		await user.click(within(region).getByRole("button", { name: "存影片" }));
+		const download = await within(region).findByRole("button", { name: "下載影片" });
+		vi.spyOn(Blob.prototype, "size", "get").mockReturnValue(0);
+		vi.mocked(saveVideo).mockClear();
 
-		expect(
-			await within(region).findByText(
-				"瀏覽器已清掉這段影片，無法存檔。下次停止錄影後請先存檔，再切換 App。",
-			),
-		).toBeTruthy();
+		// Safari 清掉影片的同時，React 只剩點擊當下的更新會重畫，所以不等待就要看得到說明
+		fireEvent.click(download);
+		expect(within(region).getByText(lost)).toBeTruthy();
+		expect(within(region).queryByRole("button", { name: "下載影片" })).toBeNull();
+		fireEvent.click(within(region).getByRole("button", { name: "存影片" }));
+		expect(within(region).getByText(lost)).toBeTruthy();
+
+		expect(saveVideo).not.toHaveBeenCalled();
+		expect(downloadBlob).not.toHaveBeenCalled();
 		expect(actions.markVideoSaved).not.toHaveBeenCalled();
 		expect(within(region).queryByRole("button", { name: "完成" })).toBeNull();
 	});

@@ -13,9 +13,9 @@ import { RecordingPanel, type RecordingPanelActions } from "./RecordingPanel";
 
 // 存影片與下載字幕走瀏覽器 I/O，這裡只關心畫面文字
 vi.mock("./downloadBlob", () => ({ downloadBlob: vi.fn() }));
-vi.mock("@/lib/scoreboard/recording/save-video", () => ({
+vi.mock("@/lib/scoreboard/recording/save-video", async (importOriginal) => ({
+	...(await importOriginal<typeof import("@/lib/scoreboard/recording/save-video")>()),
 	saveVideo: vi.fn().mockResolvedValue("shared"),
-	downloadVideo: vi.fn().mockReturnValue("downloaded"),
 }));
 
 // 中文比對不可合併空白也不可修剪，才抓得到「多一個空白」這類變異
@@ -217,7 +217,6 @@ describe("RecordingPanel 英文語系", () => {
 		const user = userEvent.setup();
 		const messages = [
 			["cancelled", false, "Not saved yet. Tap “Save video” again, or use “Download video” instead."],
-			["lost", false, "The browser has cleared this video, so it can't be saved. Next time, save it before switching apps."],
 			["downloaded", true, "Download started. On iPhone, open it in Files and tap Share to add it to Photos. Tap “Done” once saved."],
 		] as const;
 
@@ -232,6 +231,17 @@ describe("RecordingPanel 英文語系", () => {
 			expect(container.textContent).not.toMatch(CJK_PATTERN);
 			unmount();
 		}
+
+		const lost = renderPanel(
+			buildSnapshot({ phase: "result", result: buildResult({ blob: new Blob([]) }) }),
+		);
+		await user.click(screen.getByRole("button", { name: "Save video" }));
+		expect(
+			screen.getByText(
+				"The browser has cleared this video, so it can't be saved. Next time, save it before switching apps.",
+			),
+		).toBeTruthy();
+		expect(lost.container.textContent).not.toMatch(CJK_PATTERN);
 	});
 
 	it("中文語系的停止原因、相機錯誤與懸浮框提示與變更前逐字相同", () => {

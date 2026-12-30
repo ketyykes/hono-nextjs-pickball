@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { MAX_SHARE_BYTES, downloadVideo, saveVideo } from "./save-video";
+import { MAX_SHARE_BYTES, isVideoLost, saveVideo } from "./save-video";
 
 function makeFile(): File {
 	return new File(["video"], "pickleball-20260305-0907.mp4", { type: "video/mp4" });
@@ -104,20 +104,12 @@ describe("saveVideo", () => {
 		expect(download).toHaveBeenCalledTimes(1);
 	});
 
-	it("影片資料已遺失時回報遺失而不是已下載", async () => {
-		// 瀏覽器清掉影片後，以它重組的檔案是空的；分享與下載空檔案都會「成功」
-		const lostFile = new File([], "pickleball-20260305-0907.mp4", { type: "video/mp4" });
-		const share = vi.fn(async () => {});
-		const download = vi.fn();
-		const deps = { canShare: () => true, share, download };
+});
 
-		expect(await saveVideo(lostFile, deps)).toBe("lost");
-		expect(downloadVideo(lostFile, deps)).toBe("lost");
-		expect(share).not.toHaveBeenCalled();
-		expect(download).not.toHaveBeenCalled();
-
-		// 對照：資料還在時照常下載
-		expect(downloadVideo(makeFile(), deps)).toBe("downloaded");
-		expect(download).toHaveBeenCalledTimes(1);
+describe("isVideoLost", () => {
+	it("影片資料被清掉後組成的檔案視為已遺失", () => {
+		// 瀏覽器清掉影片後，以它組成的檔案是空的；分享與下載空檔案都會「成功」
+		expect(isVideoLost(new File([], "pickleball-20260305-0907.mp4", { type: "video/mp4" }))).toBe(true);
+		expect(isVideoLost(makeFile())).toBe(false);
 	});
 });
