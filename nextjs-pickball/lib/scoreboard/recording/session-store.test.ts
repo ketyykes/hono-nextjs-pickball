@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { RecordingQuality } from "./quality";
 import type { ScoreOverlayContent } from "./score-overlay";
-import { STOP_EVENT_TIMEOUT_MS, createRecordingSession } from "./session-store";
-import type { CompositorLike, RecordingSessionDeps } from "./session-store";
+import { STOP_EVENT_TIMEOUT_MS, createRecordingSession, isProtectedPhase } from "./session-store";
+import type { CompositorLike, RecordingResult, RecordingSessionDeps } from "./session-store";
 
 const MINUTE = 60 * 1000;
 
@@ -237,6 +237,17 @@ async function stopAndFinish(
 	await stopped;
 }
 
+function currentResult(harness: Harness): RecordingResult {
+	const { result } = harness.session.getSnapshot();
+	if (!result) throw new Error("目前沒有錄影成果");
+	return result;
+}
+
+/** 把目前這段影片標記為以分享存檔 */
+function markSaved(harness: Harness): void {
+	harness.session.reportSave(currentResult(harness).blob, "shared");
+}
+
 describe("session-store", () => {
 	beforeEach(() => {
 		vi.useFakeTimers();
@@ -465,7 +476,8 @@ describe("session-store", () => {
 		expect(result?.mimeType).toBe("video/webm");
 		expect(result?.extension).toBe("webm");
 		expect(result?.stopReason).toBe("manual");
-		expect(result?.videoSaved).toBe(false);
+		expect(result?.savedBy).toBeNull();
+		expect(result?.saveStatus).toBe("idle");
 		expect(result?.durationMs).toBe(70_000);
 		expect(result?.sizeBytes).toBe(8);
 		expect(result?.baseName).toBe("pickleball-20261128-0905");
@@ -490,13 +502,75 @@ describe("session-store", () => {
 		expect(harness.recorders).toHaveLength(1);
 		expect(harness.session.getSnapshot().result).toBe(unsavedResult);
 
-		harness.session.markVideoSaved();
+		markSaved(harness);
 		await harness.session.start("我方 0 : 0 對方");
 
 		expect(harness.recorders).toHaveLength(2);
 		const snapshot = harness.session.getSnapshot();
 		expect(snapshot.result).toBeNull();
 		expect(snapshot.phase).toBe("recording");
+	});
+
+	it("晚到的存檔結果不影響下一段影片", async () => {
+		const harness = createHarness();
+		await openAndStart(harness);
+		await stopAndFinish(harness);
+		const first = currentResult(harness).blob;
+
+		// 分享選單沒有回應，改用下載後結束這一段，接著錄下一段
+		harness.session.reportSave(first, "sharing");
+		harness.session.reportSave(first, "downloaded");
+		await harness.session.finishResult();
+		await harness.session.start("我方 0 : 0 對方");
+		await stopAndFinish(harness);
+		const second = currentResult(harness);
+		expect(second.blob).not.toBe(first);
+
+		harness.session.reportSave(first, "shared");
+
+		expect(currentResult(harness)).toBe(second);
+		expect(second.savedBy).toBeNull();
+		expect(harness.fireBeforeUnload()).toBe(true);
+	});
+
+	it("以下載存檔後取消分享仍算已存檔", async () => {
+		const harness = createHarness();
+		await openAndStart(harness);
+		await stopAndFinish(harness);
+		const { blob } = currentResult(harness);
+
+		harness.session.reportSave(blob, "downloaded");
+		expect(currentResult(harness)).toMatchObject({ savedBy: "download", saveStatus: "idle" });
+
+		harness.session.reportSave(blob, "sharing");
+		expect(currentResult(harness)).toMatchObject({ savedBy: "download", saveStatus: "sharing" });
+		harness.session.reportSave(blob, "cancelled");
+		expect(currentResult(harness)).toMatchObject({ savedBy: "download", saveStatus: "cancelled" });
+		expect(harness.fireBeforeUnload()).toBe(false);
+
+		// 分享完成比下載確定，之後再下載也不改回來
+		harness.session.reportSave(blob, "shared");
+		harness.session.reportSave(blob, "downloaded");
+		expect(currentResult(harness)).toMatchObject({ savedBy: "share", saveStatus: "idle" });
+	});
+
+	it("影片資料已遺失時不再攔截離開，放棄後才能錄下一段", async () => {
+		const harness = createHarness();
+		await openAndStart(harness);
+		await stopAndFinish(harness);
+		expect(isProtectedPhase(harness.session.getSnapshot())).toBe(true);
+
+		harness.session.reportSave(currentResult(harness).blob, "lost");
+
+		// 沒有東西可以保護了；確認框說的「回到計分板就能存檔」也不成立
+		expect(currentResult(harness)).toMatchObject({ savedBy: null, saveStatus: "lost" });
+		expect(isProtectedPhase(harness.session.getSnapshot())).toBe(false);
+		expect(harness.fireBeforeUnload()).toBe(false);
+
+		await harness.session.start("我方 0 : 0 對方");
+		expect(harness.recorders).toHaveLength(1);
+		await harness.session.discard();
+		expect(harness.session.getSnapshot().phase).toBe("preview");
 	});
 
 	it("放棄影片後清除成果", async () => {
@@ -537,7 +611,7 @@ describe("session-store", () => {
 		harness.session.setCollapsed(false);
 		expect(harness.unloadTarget.listenerCount("beforeunload")).toBe(1);
 
-		harness.session.markVideoSaved();
+		markSaved(harness);
 		expect(harness.fireBeforeUnload()).toBe(false);
 		expect(harness.unloadTarget.listenerCount("beforeunload")).toBe(0);
 
@@ -569,7 +643,7 @@ describe("session-store", () => {
 		expect(harness.streams[0].video.listenerCount("ended")).toBe(0);
 
 		// 瀏覽器因所有軌道結束而自行停止錄影器：沒經過 stop()、也沒有 ended 事件
-		harness.session.markVideoSaved();
+		markSaved(harness);
 		await harness.session.start("我方 2 : 0 對方");
 		const selfStopped = harness.recorders[harness.recorders.length - 1];
 		vi.advanceTimersByTime(5000);
@@ -583,7 +657,7 @@ describe("session-store", () => {
 		expect(vi.getTimerCount()).toBe(0);
 
 		// 停止請求後錄影器遲遲不送 stop 事件：逾時就以現有片段結案並釋放相機
-		harness.session.markVideoSaved();
+		markSaved(harness);
 		await harness.session.start("我方 3 : 0 對方");
 		const silent = harness.recorders[harness.recorders.length - 1];
 		const silentStream = harness.streams[harness.streams.length - 1];

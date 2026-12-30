@@ -7,7 +7,6 @@ import type {
 } from "@/lib/scoreboard/recording/session-store";
 import { CJK_PATTERN } from "@/tests/cjk";
 import { setTestLocale } from "@/tests/i18n-mock";
-import { saveVideo } from "@/lib/scoreboard/recording/save-video";
 import en from "@/messages/en.json";
 import { RecordingPanel, type RecordingPanelActions } from "./RecordingPanel";
 
@@ -54,7 +53,8 @@ function buildResult(patch: Partial<RecordingResult> = {}): RecordingResult {
 		actual: null,
 		srt: "1\n00:00:00,000 --> 00:00:01,000\nUs 0 : 0 Them\n",
 		stopReason: "manual",
-		videoSaved: false,
+		savedBy: null,
+		saveStatus: "idle",
 		...patch,
 	};
 }
@@ -62,7 +62,7 @@ function buildResult(patch: Partial<RecordingResult> = {}): RecordingResult {
 function buildActions(elapsedMs = 0): RecordingPanelActions {
 	return {
 		stop: vi.fn().mockResolvedValue(undefined),
-		markVideoSaved: vi.fn(),
+		reportSave: vi.fn(),
 		discard: vi.fn().mockResolvedValue(undefined),
 		finishResult: vi.fn().mockResolvedValue(undefined),
 		setQuality: vi.fn().mockResolvedValue(undefined),
@@ -194,7 +194,7 @@ describe("RecordingPanel 英文語系", () => {
 		const left = renderPanel(
 			buildSnapshot({
 				phase: "result",
-				result: buildResult({ stopReason: "left-page", videoSaved: true }),
+				result: buildResult({ stopReason: "left-page", savedBy: "share" }),
 			}),
 		);
 		expect(screen.getByText(en.recording.stopReason.leftPage)).toBeTruthy();
@@ -210,38 +210,36 @@ describe("RecordingPanel 英文語系", () => {
 		expect(limit.container.textContent).not.toMatch(CJK_PATTERN);
 	});
 
-	it("英文介面的存檔結果說明不含中文", async () => {
+	it("英文介面的存檔結果說明不含中文", () => {
 		setTestLocale("en");
 		Object.defineProperty(navigator, "canShare", { configurable: true, value: () => true });
 		Object.defineProperty(navigator, "share", { configurable: true, value: async () => {} });
-		const user = userEvent.setup();
 		const messages = [
-			["cancelled", false, "Not saved yet. Tap “Save video” again, or use “Download video” instead."],
-			["downloaded", true, "Download started. On iPhone, open it in Files and tap Share to add it to Photos. Tap “Done” once saved."],
+			[
+				{ saveStatus: "cancelled" },
+				"Not saved yet. Tap “Save video” again, or use “Download video” instead.",
+			],
+			[
+				{ savedBy: "download" },
+				"Download started. On iPhone, open it in Files and tap Share to add it to Photos. Tap “Done” once saved.",
+			],
+			[
+				{ saveStatus: "lost" },
+				"This video can't be read or saved. The browser may have cleared it while you used another app. Reload the page before recording again.",
+			],
 		] as const;
 
-		for (const [outcome, videoSaved, message] of messages) {
-			vi.mocked(saveVideo).mockResolvedValueOnce(outcome);
+		for (const [patch, message] of messages) {
 			const { container, unmount } = renderPanel(
-				buildSnapshot({ phase: "result", result: buildResult({ videoSaved }) }),
+				buildSnapshot({ phase: "result", result: buildResult(patch) }),
 			);
-			await user.click(screen.getByRole("button", { name: "Save video" }));
-			expect(await screen.findByText(message)).toBeTruthy();
-			expect(screen.getByRole("button", { name: "Download video" })).toBeTruthy();
+			expect(screen.getByText(message)).toBeTruthy();
+			expect(screen.queryByRole("button", { name: "Download video" }) !== null).toBe(
+				!("saveStatus" in patch && patch.saveStatus === "lost"),
+			);
 			expect(container.textContent).not.toMatch(CJK_PATTERN);
 			unmount();
 		}
-
-		const lost = renderPanel(
-			buildSnapshot({ phase: "result", result: buildResult({ blob: new Blob([]) }) }),
-		);
-		await user.click(screen.getByRole("button", { name: "Save video" }));
-		expect(
-			screen.getByText(
-				"The browser has cleared this video, so it can't be saved. Next time, save it before switching apps.",
-			),
-		).toBeTruthy();
-		expect(lost.container.textContent).not.toMatch(CJK_PATTERN);
 	});
 
 	it("中文語系的停止原因、相機錯誤與懸浮框提示與變更前逐字相同", () => {
@@ -279,7 +277,7 @@ describe("RecordingPanel 英文語系", () => {
 		collapsed.unmount();
 
 		renderPanel(
-			buildSnapshot({ phase: "result", result: buildResult({ videoSaved: true }) }),
+			buildSnapshot({ phase: "result", result: buildResult({ savedBy: "share" }) }),
 		);
 		expect(screen.getByText("影片已存檔", EXACT_TEXT)).toBeTruthy();
 	});

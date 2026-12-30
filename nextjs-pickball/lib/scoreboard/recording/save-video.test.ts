@@ -103,7 +103,6 @@ describe("saveVideo", () => {
 		expect(share).toHaveBeenCalledTimes(1);
 		expect(download).toHaveBeenCalledTimes(1);
 	});
-
 });
 
 describe("isVideoLost", () => {
