@@ -12,15 +12,6 @@ function makeFileOfSize(size: number): File {
 	return file;
 }
 
-/** 瀏覽器已清掉資料的影片：物件還在，內容讀不到 */
-function makeLostFile(): File {
-	const file = makeFile();
-	const lost = () => Promise.reject(new DOMException("The object can not be found here.", "NotFoundError"));
-	file.slice = () => Object.assign(new Blob(), { arrayBuffer: lost });
-	file.arrayBuffer = lost;
-	return file;
-}
-
 // Safari 讀不到檔案時丟的錯誤：名稱與使用者取消相同，只有訊息不同
 function rejectAsUnreadable(): Promise<void> {
 	return Promise.reject(new DOMException("Abort due to error while reading files.", "AbortError"));
@@ -114,11 +105,19 @@ describe("saveVideo", () => {
 	});
 
 	it("影片資料已遺失時回報遺失而不是已下載", async () => {
-		const deps = { canShare: () => true, share: rejectAsUnreadable, download: vi.fn() };
+		// 瀏覽器清掉影片後，以它重組的檔案是空的；分享與下載空檔案都會「成功」
+		const lostFile = new File([], "pickleball-20260305-0907.mp4", { type: "video/mp4" });
+		const share = vi.fn(async () => {});
+		const download = vi.fn();
+		const deps = { canShare: () => true, share, download };
 
-		expect(await saveVideo(makeLostFile(), deps)).toBe("lost");
-		expect(await downloadVideo(makeLostFile(), deps)).toBe("lost");
-		// 對照：資料還在時不會誤報
-		expect(await downloadVideo(makeFile(), deps)).toBe("downloaded");
+		expect(await saveVideo(lostFile, deps)).toBe("lost");
+		expect(downloadVideo(lostFile, deps)).toBe("lost");
+		expect(share).not.toHaveBeenCalled();
+		expect(download).not.toHaveBeenCalled();
+
+		// 對照：資料還在時照常下載
+		expect(downloadVideo(makeFile(), deps)).toBe("downloaded");
+		expect(download).toHaveBeenCalledTimes(1);
 	});
 });
