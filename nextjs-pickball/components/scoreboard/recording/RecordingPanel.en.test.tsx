@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { getDefaultNormalizer, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type {
@@ -7,6 +7,7 @@ import type {
 } from "@/lib/scoreboard/recording/session-store";
 import { CJK_PATTERN } from "@/tests/cjk";
 import { setTestLocale } from "@/tests/i18n-mock";
+import { saveVideo } from "@/lib/scoreboard/recording/save-video";
 import en from "@/messages/en.json";
 import { RecordingPanel, type RecordingPanelActions } from "./RecordingPanel";
 
@@ -14,6 +15,7 @@ import { RecordingPanel, type RecordingPanelActions } from "./RecordingPanel";
 vi.mock("./downloadBlob", () => ({ downloadBlob: vi.fn() }));
 vi.mock("@/lib/scoreboard/recording/save-video", () => ({
 	saveVideo: vi.fn().mockResolvedValue("shared"),
+	downloadVideo: vi.fn().mockResolvedValue("downloaded"),
 }));
 
 // 中文比對不可合併空白也不可修剪，才抓得到「多一個空白」這類變異
@@ -86,6 +88,11 @@ function renderPanel(
 		/>,
 	);
 }
+
+afterEach(() => {
+	Reflect.deleteProperty(navigator, "canShare");
+	Reflect.deleteProperty(navigator, "share");
+});
 
 describe("RecordingPanel 英文語系", () => {
 	it("英文語系的不支援說明與相機錯誤為英文", () => {
@@ -201,6 +208,30 @@ describe("RecordingPanel 英文語系", () => {
 		);
 		expect(screen.getByText(en.recording.stopReason.limit)).toBeTruthy();
 		expect(limit.container.textContent).not.toMatch(CJK_PATTERN);
+	});
+
+	it("英文介面的存檔結果說明不含中文", async () => {
+		setTestLocale("en");
+		Object.defineProperty(navigator, "canShare", { configurable: true, value: () => true });
+		Object.defineProperty(navigator, "share", { configurable: true, value: async () => {} });
+		const user = userEvent.setup();
+		const messages = [
+			["cancelled", false, "Not saved yet. Tap “Save video” again, or use “Download video” instead."],
+			["lost", false, "The browser has cleared this video, so it can't be saved. Next time, save it before switching apps."],
+			["downloaded", true, "Download started. On iPhone, open the video in Files and tap Share to add it to Photos. Tap “Done” once it's saved."],
+		] as const;
+
+		for (const [outcome, videoSaved, message] of messages) {
+			vi.mocked(saveVideo).mockResolvedValueOnce(outcome);
+			const { container, unmount } = renderPanel(
+				buildSnapshot({ phase: "result", result: buildResult({ videoSaved }) }),
+			);
+			await user.click(screen.getByRole("button", { name: "Save video" }));
+			expect(await screen.findByText(message)).toBeTruthy();
+			expect(screen.getByRole("button", { name: "Download video" })).toBeTruthy();
+			expect(container.textContent).not.toMatch(CJK_PATTERN);
+			unmount();
+		}
 	});
 
 	it("中文語系的停止原因、相機錯誤與懸浮框提示與變更前逐字相同", () => {

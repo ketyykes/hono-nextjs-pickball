@@ -1,11 +1,15 @@
-import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type {
 	RecordingResult,
 	RecordingSnapshot,
 } from "@/lib/scoreboard/recording/session-store";
-import { saveVideo, type SaveVideoResult } from "@/lib/scoreboard/recording/save-video";
+import {
+	downloadVideo,
+	saveVideo,
+	type SaveVideoResult,
+} from "@/lib/scoreboard/recording/save-video";
 import zhMessages from "@/messages/zh-TW.json";
 import { downloadBlob } from "./downloadBlob";
 import { RecordingPanel, type RecordingPanelActions } from "./RecordingPanel";
@@ -14,6 +18,7 @@ import { RecordingPanel, type RecordingPanelActions } from "./RecordingPanel";
 vi.mock("./downloadBlob", () => ({ downloadBlob: vi.fn() }));
 vi.mock("@/lib/scoreboard/recording/save-video", () => ({
 	saveVideo: vi.fn().mockResolvedValue("shared"),
+	downloadVideo: vi.fn().mockResolvedValue("downloaded"),
 }));
 
 function buildSnapshot(patch: Partial<RecordingSnapshot> = {}): RecordingSnapshot {
@@ -77,9 +82,45 @@ function renderPanel(
 	return render(<RecordingPanel snapshot={snapshot} actions={actions} onStart={onStart} />);
 }
 
+/** 手機瀏覽器：支援以系統分享選單分享檔案（happy-dom 沒有這兩個方法） */
+function supportFileSharing(): void {
+	Object.defineProperty(navigator, "canShare", { configurable: true, value: () => true });
+	Object.defineProperty(navigator, "share", { configurable: true, value: async () => {} });
+}
+
+function renderResult(actions: RecordingPanelActions, result: RecordingResult = buildResult()) {
+	const view = renderPanel(buildSnapshot({ phase: "result", result }), actions);
+	return {
+		region: screen.getByRole("region", { name: "錄影" }),
+		// 工作階段收到 markVideoSaved 後換成新的成果物件，影片 Blob 不變
+		showSaved: () =>
+			view.rerender(
+				<RecordingPanel
+					snapshot={buildSnapshot({ phase: "result", result: { ...result, videoSaved: true } })}
+					actions={actions}
+					onStart={vi.fn()}
+				/>,
+			),
+		showNextResult: () =>
+			view.rerender(
+				<RecordingPanel
+					snapshot={buildSnapshot({ phase: "result", result: buildResult() })}
+					actions={actions}
+					onStart={vi.fn()}
+				/>,
+			),
+	};
+}
+
 beforeEach(() => {
 	vi.mocked(downloadBlob).mockClear();
 	vi.mocked(saveVideo).mockClear();
+	vi.mocked(downloadVideo).mockClear();
+});
+
+afterEach(() => {
+	Reflect.deleteProperty(navigator, "canShare");
+	Reflect.deleteProperty(navigator, "share");
 });
 
 describe("RecordingPanel", () => {
@@ -233,6 +274,111 @@ describe("RecordingPanel", () => {
 		expect(actions.discard).not.toHaveBeenCalled();
 		await user.click(within(confirm).getByRole("button", { name: "放棄影片" }));
 		expect(actions.discard).toHaveBeenCalledTimes(1);
+	});
+
+	it("取消分享後說明還沒存檔並提供下載影片", async () => {
+		supportFileSharing();
+		const user = userEvent.setup();
+		const actions = buildActions();
+		const { region } = renderResult(actions);
+		expect(within(region).queryByRole("button", { name: "下載影片" })).toBeNull();
+
+		vi.mocked(saveVideo).mockResolvedValueOnce("cancelled");
+		await user.click(within(region).getByRole("button", { name: "存影片" }));
+
+		const message = await within(region).findByText("還沒存檔。再按一次「存影片」，或改按「下載影片」。");
+		// 畫面上沒有別的變化，讀屏要能得知結果
+		expect(message.closest('[aria-live="polite"]')).not.toBeNull();
+		expect(actions.markVideoSaved).not.toHaveBeenCalled();
+
+		await user.click(within(region).getByRole("button", { name: "下載影片" }));
+		expect(downloadVideo).toHaveBeenCalledTimes(1);
+		const [file] = vi.mocked(downloadVideo).mock.calls[0];
+		expect(file.name).toBe("pickleball-20260305-0907.webm");
+		expect(file.type).toBe("video/webm");
+		await waitFor(() => expect(actions.markVideoSaved).toHaveBeenCalledTimes(1));
+	});
+
+	it("分享選單沒有回應時仍可下載影片", async () => {
+		supportFileSharing();
+		const user = userEvent.setup();
+		const actions = buildActions();
+		const { region } = renderResult(actions);
+		let finishSharing: (outcome: SaveVideoResult) => void = () => {};
+		vi.mocked(saveVideo).mockReturnValueOnce(
+			new Promise((resolve) => {
+				finishSharing = resolve;
+			}),
+		);
+
+		await user.click(within(region).getByRole("button", { name: "存影片" }));
+		expect((within(region).getByRole("button", { name: "存影片" }) as HTMLButtonElement).disabled).toBe(true);
+		const download = within(region).getByRole("button", { name: "下載影片" }) as HTMLButtonElement;
+		expect(download.disabled).toBe(false);
+
+		await user.click(download);
+		await waitFor(() => expect(actions.markVideoSaved).toHaveBeenCalledTimes(1));
+
+		// 影片已經下載，晚到的取消不可改回「還沒存檔」
+		await act(async () => {
+			finishSharing("cancelled");
+		});
+		expect(region.textContent).not.toContain("還沒存檔");
+		expect(actions.markVideoSaved).toHaveBeenCalledTimes(1);
+	});
+
+	it("以下載存檔後說明影片位置", async () => {
+		const user = userEvent.setup();
+		const location =
+			"已開始下載。iPhone 到「檔案」打開影片，按分享可存到「照片」。存好再按「完成」。";
+
+		supportFileSharing();
+		const phoneActions = buildActions();
+		const phone = renderResult(phoneActions);
+		vi.mocked(saveVideo).mockResolvedValueOnce("downloaded");
+		await user.click(within(phone.region).getByRole("button", { name: "存影片" }));
+		await waitFor(() => expect(phoneActions.markVideoSaved).toHaveBeenCalledTimes(1));
+		phone.showSaved();
+		expect(within(phone.region).getByText(location)).toBeTruthy();
+		expect(within(phone.region).getByRole("button", { name: "下載影片" })).toBeTruthy();
+		expect(within(phone.region).getByRole("button", { name: "完成" })).toBeTruthy();
+
+		// 下一段影片不可沿用上一段的結果
+		phone.showNextResult();
+		expect(within(phone.region).queryByText(location)).toBeNull();
+		expect(within(phone.region).queryByRole("button", { name: "下載影片" })).toBeNull();
+		expect(within(phone.region).getByText("請先存檔或放棄這段影片，才能開始下一段")).toBeTruthy();
+		cleanup();
+
+		// 桌機不支援分享檔案，「存影片」本來就是下載：維持原本的說明，也不需要第二顆按鈕
+		Reflect.deleteProperty(navigator, "canShare");
+		Reflect.deleteProperty(navigator, "share");
+		const desktopActions = buildActions();
+		const desktop = renderResult(desktopActions);
+		vi.mocked(saveVideo).mockResolvedValueOnce("downloaded");
+		await user.click(within(desktop.region).getByRole("button", { name: "存影片" }));
+		await waitFor(() => expect(desktopActions.markVideoSaved).toHaveBeenCalledTimes(1));
+		desktop.showSaved();
+		expect(within(desktop.region).getByText("影片已存檔")).toBeTruthy();
+		expect(within(desktop.region).getByRole("button", { name: "完成" })).toBeTruthy();
+		expect(within(desktop.region).queryByRole("button", { name: "下載影片" })).toBeNull();
+	});
+
+	it("影片資料已遺失時說明無法存檔", async () => {
+		const user = userEvent.setup();
+		const actions = buildActions();
+		const { region } = renderResult(actions);
+
+		vi.mocked(saveVideo).mockResolvedValueOnce("lost");
+		await user.click(within(region).getByRole("button", { name: "存影片" }));
+
+		expect(
+			await within(region).findByText(
+				"瀏覽器已清掉這段影片，無法存檔。下次停止錄影後請先存檔，再切換 App。",
+			),
+		).toBeTruthy();
+		expect(actions.markVideoSaved).not.toHaveBeenCalled();
+		expect(within(region).queryByRole("button", { name: "完成" })).toBeNull();
 	});
 
 	it("中斷或離開後的存檔畫面說明停止原因", () => {
