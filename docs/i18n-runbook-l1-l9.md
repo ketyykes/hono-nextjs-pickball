@@ -1027,6 +1027,7 @@ change/<change-id> 分支上，依 /opsx:apply 流程與該 change 的 execution
 | 口頭警告／技術警告 | verbal warning／technical warning |
 | 語音報分（計分板） | call score（按鈕）／call the score aloud（說明） |
 | 升降場 | King of the Court |
+| 下載影片 | Download video |
 
 **Kitchen 全稱規則（術語整合裁定，補充既有「首次出現寫全稱」）**：「首次」以**使用者可能直接進入的閱讀單位**計——
 指南首頁與互動體驗各為一頁、測驗為每一題、實力分級說明（`skillLevelsEn`，可經 `/#levels` 錨點直接抵達）為一個單位。

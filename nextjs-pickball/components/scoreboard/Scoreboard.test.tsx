@@ -29,7 +29,7 @@ const protectedSnapshot = {
 	limitMs: 1_200_000,
 	warned: false,
 	collapsed: false,
-	result: { videoSaved: false },
+	result: { savedBy: null, saveStatus: "idle" },
 	stream: null,
 } as unknown as RecordingSnapshot;
 vi.mock("@/hooks/useRecordingSession", () => ({

@@ -13,6 +13,7 @@ import {
 	resolveQualityTier,
 	type RecordingQuality,
 } from "./quality";
+import type { SaveVideoResult } from "./save-video";
 import type { ScoreOverlayContent } from "./score-overlay";
 import type { RecordingSupport } from "./support";
 
@@ -39,6 +40,11 @@ export type RecordingErrorKind = "permission-denied" | "not-found" | "unknown";
 
 export type RecordingStopReason = "manual" | "limit" | "interrupted" | "left-page";
 
+/**
+ * 存檔過程的回報。`sharing`：已叫出分享選單、還沒有結果；`lost`：影片資料已被瀏覽器清掉。
+ */
+export type VideoSaveReport = SaveVideoResult | "sharing" | "lost";
+
 export interface RecordingResult {
 	blob: Blob;
 	mimeType: string;
@@ -50,7 +56,10 @@ export interface RecordingResult {
 	actual: { width: number; height: number } | null;
 	srt: string;
 	stopReason: RecordingStopReason;
-	videoSaved: boolean;
+	/** 已存檔的方式，尚未存檔為 null。下載有沒有真的寫完，網頁無從得知，所以與分享分開記 */
+	savedBy: "share" | "download" | null;
+	/** 最近一次存檔的狀況；存檔成功後回到 idle */
+	saveStatus: "idle" | "sharing" | "cancelled" | "lost";
 }
 
 export interface RecordingSnapshot {
@@ -135,7 +144,8 @@ export interface RecordingSession {
 	recordCaption(caption: string): void;
 	stop(reason: RecordingStopReason): Promise<void>;
 	leavePage(): Promise<void>;
-	markVideoSaved(): void;
+	/** `blob` 為存檔的那段影片，不是目前的成果就忽略 */
+	reportSave(blob: Blob, report: VideoSaveReport): void;
 	discard(): Promise<void>;
 	finishResult(): Promise<void>;
 	setCollapsed(collapsed: boolean): void;
@@ -162,7 +172,21 @@ interface ActiveRecording {
 
 export function isProtectedPhase(snapshot: RecordingSnapshot): boolean {
 	if (snapshot.phase === "recording" || snapshot.phase === "stopping") return true;
-	return snapshot.result !== null && !snapshot.result.videoSaved;
+	const { result } = snapshot;
+	// 資料已遺失時沒有東西可以保護
+	return result !== null && result.savedBy === null && result.saveStatus !== "lost";
+}
+
+/** 依存檔過程的回報更新成果。 */
+export function applySaveReport(result: RecordingResult, report: VideoSaveReport): RecordingResult {
+	if (report === "shared") return { ...result, savedBy: "share", saveStatus: "idle" };
+	// 已得知影片遺失：晚到的取消不可改口成還沒存檔，下載的也只會是空檔案
+	if (result.saveStatus === "lost") return result;
+	if (report === "downloaded") {
+		// 分享完成比下載確定，不改回較不確定的下載
+		return { ...result, savedBy: result.savedBy ?? "download", saveStatus: "idle" };
+	}
+	return { ...result, saveStatus: report };
 }
 
 /** 比分是否真的會進影片：使用者有開啟，而且這個瀏覽器能合成。 */
@@ -343,7 +367,8 @@ export function createRecordingSession(deps: RecordingSessionDeps): RecordingSes
 			actual: snapshot.actual,
 			srt: serializeSrt(cues),
 			stopReason: recording.stopReason,
-			videoSaved: false,
+			savedBy: null,
+			saveStatus: "idle",
 		};
 
 		releaseStream();
@@ -575,7 +600,7 @@ export function createRecordingSession(deps: RecordingSessionDeps): RecordingSes
 		async start(caption) {
 			if (snapshot.phase === "recording" || snapshot.phase === "stopping") return;
 			if (snapshot.phase === "opening") return;
-			if (snapshot.result && !snapshot.result.videoSaved) return;
+			if (snapshot.result && snapshot.result.savedBy === null) return;
 
 			if (snapshot.phase === "result") {
 				await openCamera({ result: null });
@@ -603,9 +628,11 @@ export function createRecordingSession(deps: RecordingSessionDeps): RecordingSes
 			}
 		},
 
-		markVideoSaved() {
-			if (!snapshot.result || snapshot.result.videoSaved) return;
-			commit({ result: { ...snapshot.result, videoSaved: true } });
+		reportSave(blob, report) {
+			const { result } = snapshot;
+			// 分享選單可能很久以後才結束，那時已經是下一段影片
+			if (!result || result.blob !== blob) return;
+			commit({ result: applySaveReport(result, report) });
 		},
 
 		async discard() {
@@ -614,7 +641,7 @@ export function createRecordingSession(deps: RecordingSessionDeps): RecordingSes
 		},
 
 		async finishResult() {
-			if (snapshot.phase !== "result" || !snapshot.result?.videoSaved) return;
+			if (snapshot.phase !== "result" || !snapshot.result?.savedBy) return;
 			await clearResultAndReopen();
 		},
 

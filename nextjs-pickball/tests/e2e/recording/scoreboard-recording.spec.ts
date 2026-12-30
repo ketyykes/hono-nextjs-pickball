@@ -3,6 +3,7 @@ import { test, expect } from "@playwright/test";
 import type { Download, Locator, Page } from "@playwright/test";
 
 import { overlayBarBox } from "@/lib/scoreboard/recording/score-overlay";
+import en from "@/messages/en.json";
 import zhTW from "@/messages/zh-TW.json";
 
 // /scoreboard 錄影功能的 E2E 驗收。
@@ -37,6 +38,19 @@ async function removeWebShare(page: Page): Promise<void> {
 		const proto = Navigator.prototype as unknown as Record<string, unknown>;
 		delete proto.canShare;
 		delete proto.share;
+	});
+}
+
+// 支援分享檔案、但讀不到影片的手機瀏覽器。Safari 27 讀取超過 100 MiB 的檔案時就是這個錯誤；
+// 假攝影機只能用 Chromium，也錄不出那麼大的檔案，所以直接以同樣的錯誤拒絕。
+async function rejectShareAsUnreadable(page: Page): Promise<void> {
+	await page.addInitScript(() => {
+		const reject = () =>
+			Promise.reject(new DOMException("Abort due to error while reading files.", "AbortError"));
+		Object.defineProperties(Navigator.prototype, {
+			canShare: { configurable: true, value: () => true },
+			share: { configurable: true, value: reject },
+		});
 	});
 }
 
@@ -389,6 +403,88 @@ test.describe("/scoreboard 錄影", () => {
 
 		await region.getByRole("button", { name: "展開錄影視窗" }).click();
 		await expect(region.locator("video")).toBeVisible();
+	});
+
+	test("分享讀不到影片時自動下載並說明影片位置", async ({ page }) => {
+		const consoleIssues = trackConsoleIssues(page);
+		await rejectShareAsUnreadable(page);
+		await page.goto("/scoreboard");
+		await startRecording(page);
+		const region = recordingRegion(page);
+		await region.getByRole("button", { name: "停止錄影" }).click();
+
+		const { saveVideo, downloadVideo, downloaded, done } = zhTW.recording.result;
+		await expect(region.getByRole("button", { name: saveVideo })).toBeVisible();
+		await expect(region.getByRole("button", { name: downloadVideo })).toHaveCount(0);
+
+		for (const name of [saveVideo, downloadVideo]) {
+			const [download] = await Promise.all([
+				page.waitForEvent("download"),
+				region.getByRole("button", { name }).click(),
+			]);
+			expect(download.suggestedFilename()).toMatch(/^pickleball-\d{8}-\d{4}\.(mp4|webm)$/);
+			expect((await stat(await download.path())).size, `${name} 的檔案不應是空的`).toBeGreaterThan(0);
+			await expect(region.getByText(downloaded)).toBeVisible();
+		}
+		await expect(region.getByRole("button", { name: done })).toBeVisible();
+
+		// 照說明去找檔案、再回到計分板時，說明與「下載影片」都還要在
+		const { links } = zhTW.navbar;
+		await page.getByRole("link", { name: links.quiz }).click();
+		await expect(page).toHaveURL(/\/quiz$/);
+		await page.getByRole("link", { name: links.scoreboard }).click();
+		await expect(page).toHaveURL(/\/scoreboard$/);
+		await expect(region.getByText(downloaded)).toBeVisible();
+		await expect(region.getByRole("button", { name: downloadVideo })).toBeVisible();
+
+		expect(
+			consoleIssues,
+			`不應有 console error/warning：\n${consoleIssues.join("\n")}`,
+		).toEqual([]);
+	});
+
+	test("手機橫放時存檔後的按鈕都不會被導覽列蓋住", async ({ page }) => {
+		await rejectShareAsUnreadable(page);
+		const viewports = [
+			{ width: 740, height: 330 },
+			{ width: 667, height: 320 },
+		];
+		const locales = [
+			{ path: "/scoreboard", text: zhTW.recording },
+			{ path: "/en/scoreboard", text: en.recording },
+		];
+
+		for (const { path, text } of locales) {
+			await page.setViewportSize(viewports[0]);
+			await page.goto(path);
+			const region = page.getByRole("region", { name: text.panel.region });
+			await page.getByRole("button", { name: text.entry.label }).click();
+			await region.getByRole("button", { name: text.panel.start }).click();
+			// 等計時前進再停止：錄影器還沒送出資料時影片是空的，會被當成資料遺失
+			await expect(region.getByText(/ 00:0[1-9] ?[／/]/)).toBeVisible();
+			await region.getByRole("button", { name: text.panel.stop }).click();
+			await region.getByRole("button", { name: text.result.saveVideo }).click();
+			await expect(region.getByText(text.result.downloaded)).toBeVisible();
+
+			for (const viewport of viewports) {
+				await page.setViewportSize(viewport);
+				const navbar = await page.getByRole("banner").boundingBox();
+				expect(navbar).not.toBeNull();
+				if (!navbar) continue;
+
+				const { saveVideo, downloadVideo, downloadSrt, done, discard } = text.result;
+				for (const name of [saveVideo, downloadVideo, downloadSrt, done, discard]) {
+					const tag = `${path} ${viewport.width}x${viewport.height} ${name}`;
+					const box = await region.getByRole("button", { name }).boundingBox();
+					expect(box, `${tag} 應可見`).not.toBeNull();
+					if (!box) continue;
+					expect(box.y, `${tag} 不應被導覽列蓋住`).toBeGreaterThanOrEqual(navbar.y + navbar.height);
+					expect(box.y + box.height, `${tag} 不應超出下緣`).toBeLessThanOrEqual(viewport.height);
+					expect(box.x, `${tag} 不應超出左緣`).toBeGreaterThanOrEqual(0);
+					expect(box.x + box.width, `${tag} 不應超出右緣`).toBeLessThanOrEqual(viewport.width);
+				}
+			}
+		}
 	});
 
 	test("錄影、計分、停止後可下載影片與 SRT 字幕且字幕依序記錄比分", async ({ page }) => {

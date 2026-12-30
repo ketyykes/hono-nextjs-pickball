@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { getDefaultNormalizer, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type {
@@ -12,8 +12,9 @@ import { RecordingPanel, type RecordingPanelActions } from "./RecordingPanel";
 
 // 存影片與下載字幕走瀏覽器 I/O，這裡只關心畫面文字
 vi.mock("./downloadBlob", () => ({ downloadBlob: vi.fn() }));
-vi.mock("@/lib/scoreboard/recording/save-video", () => ({
-	saveVideo: vi.fn().mockResolvedValue("saved"),
+vi.mock("@/lib/scoreboard/recording/save-video", async (importOriginal) => ({
+	...(await importOriginal<typeof import("@/lib/scoreboard/recording/save-video")>()),
+	saveVideo: vi.fn().mockResolvedValue("shared"),
 }));
 
 // 中文比對不可合併空白也不可修剪，才抓得到「多一個空白」這類變異
@@ -52,7 +53,8 @@ function buildResult(patch: Partial<RecordingResult> = {}): RecordingResult {
 		actual: null,
 		srt: "1\n00:00:00,000 --> 00:00:01,000\nUs 0 : 0 Them\n",
 		stopReason: "manual",
-		videoSaved: false,
+		savedBy: null,
+		saveStatus: "idle",
 		...patch,
 	};
 }
@@ -60,7 +62,7 @@ function buildResult(patch: Partial<RecordingResult> = {}): RecordingResult {
 function buildActions(elapsedMs = 0): RecordingPanelActions {
 	return {
 		stop: vi.fn().mockResolvedValue(undefined),
-		markVideoSaved: vi.fn(),
+		reportSave: vi.fn(),
 		discard: vi.fn().mockResolvedValue(undefined),
 		finishResult: vi.fn().mockResolvedValue(undefined),
 		setQuality: vi.fn().mockResolvedValue(undefined),
@@ -86,6 +88,11 @@ function renderPanel(
 		/>,
 	);
 }
+
+afterEach(() => {
+	Reflect.deleteProperty(navigator, "canShare");
+	Reflect.deleteProperty(navigator, "share");
+});
 
 describe("RecordingPanel 英文語系", () => {
 	it("英文語系的不支援說明與相機錯誤為英文", () => {
@@ -187,7 +194,7 @@ describe("RecordingPanel 英文語系", () => {
 		const left = renderPanel(
 			buildSnapshot({
 				phase: "result",
-				result: buildResult({ stopReason: "left-page", videoSaved: true }),
+				result: buildResult({ stopReason: "left-page", savedBy: "share" }),
 			}),
 		);
 		expect(screen.getByText(en.recording.stopReason.leftPage)).toBeTruthy();
@@ -201,6 +208,38 @@ describe("RecordingPanel 英文語系", () => {
 		);
 		expect(screen.getByText(en.recording.stopReason.limit)).toBeTruthy();
 		expect(limit.container.textContent).not.toMatch(CJK_PATTERN);
+	});
+
+	it("英文介面的存檔結果說明不含中文", () => {
+		setTestLocale("en");
+		Object.defineProperty(navigator, "canShare", { configurable: true, value: () => true });
+		Object.defineProperty(navigator, "share", { configurable: true, value: async () => {} });
+		const messages = [
+			[
+				{ saveStatus: "cancelled" },
+				"Not saved yet. Tap “Save video” again, or use “Download video” instead.",
+			],
+			[
+				{ savedBy: "download" },
+				"Download started. On iPhone, open it in Files and tap Share to add it to Photos. Tap “Done” once saved.",
+			],
+			[
+				{ saveStatus: "lost" },
+				"This video can't be read or saved. The browser may have cleared it while you used another app. Reload the page before recording again, and save right after you stop.",
+			],
+		] as const;
+
+		for (const [patch, message] of messages) {
+			const { container, unmount } = renderPanel(
+				buildSnapshot({ phase: "result", result: buildResult(patch) }),
+			);
+			expect(screen.getByText(message)).toBeTruthy();
+			expect(screen.queryByRole("button", { name: "Download video" }) !== null).toBe(
+				!("saveStatus" in patch && patch.saveStatus === "lost"),
+			);
+			expect(container.textContent).not.toMatch(CJK_PATTERN);
+			unmount();
+		}
 	});
 
 	it("中文語系的停止原因、相機錯誤與懸浮框提示與變更前逐字相同", () => {
@@ -238,7 +277,7 @@ describe("RecordingPanel 英文語系", () => {
 		collapsed.unmount();
 
 		renderPanel(
-			buildSnapshot({ phase: "result", result: buildResult({ videoSaved: true }) }),
+			buildSnapshot({ phase: "result", result: buildResult({ savedBy: "share" }) }),
 		);
 		expect(screen.getByText("影片已存檔", EXACT_TEXT)).toBeTruthy();
 	});

@@ -21,7 +21,11 @@ import {
 	RECORDING_QUALITIES,
 	type RecordingQuality,
 } from "@/lib/scoreboard/recording/quality";
-import { saveVideo } from "@/lib/scoreboard/recording/save-video";
+import {
+	isVideoLost,
+	saveVideo,
+	type SaveVideoResult,
+} from "@/lib/scoreboard/recording/save-video";
 import {
 	isOverlayOn,
 	type RecordingErrorKind,
@@ -32,14 +36,14 @@ import {
 } from "@/lib/scoreboard/recording/session-store";
 import { RECORDING_SUPPORT_MESSAGE_KEYS } from "@/lib/scoreboard/recording/support";
 import { cn } from "@/lib/utils";
-import { buildSaveVideoDeps } from "./build-save-video-deps";
+import { buildSaveVideoDeps, canShareFile, downloadVideoFile } from "./build-save-video-deps";
 import { downloadBlob } from "./downloadBlob";
 
 /** 懸浮框會呼叫的動作；整個 RecordingSession 可直接傳入，測試則只需提供這幾個 */
 export type RecordingPanelActions = Pick<
 	RecordingSession,
 	| "stop"
-	| "markVideoSaved"
+	| "reportSave"
 	| "discard"
 	| "finishResult"
 	| "setQuality"
@@ -73,6 +77,10 @@ const DEFAULT_PLACEMENT = "right-2 bottom-24 portrait:top-16 portrait:right-auto
 const PORTRAIT_HINT_CLASS =
 	"text-xs text-muted-foreground portrait:order-last portrait:col-span-2 portrait:text-[11px] portrait:leading-[14px]";
 
+// 橫向時懸浮框的底緣固定，內容變多會往上長到導覽列底下，所以存檔畫面的按鈕兩兩並排；
+// 放不下時（英文、窄螢幕）才換行
+const RESULT_BUTTON_ROW_CLASS = "flex flex-wrap gap-2 portrait:gap-1";
+
 const ELAPSED_REFRESH_MS = 1000;
 const BYTES_PER_MB = 1_000_000;
 
@@ -88,6 +96,26 @@ const CAMERA_ERROR_KEYS = {
 	"not-found": "notFound",
 	unknown: "unknown",
 } as const satisfies Record<RecordingErrorKind, string>;
+
+/**
+ * 存檔畫面的說明。
+ * @param shareable 瀏覽器能分享影片檔；不能時「存影片」就是下載，維持原本的說明
+ */
+function resultMessageKey(result: RecordingResult, shareable: boolean) {
+	// 遺失要最先判斷：下載後才被清掉的影片不可說成已存檔
+	if (result.saveStatus === "lost") return "lost";
+	if (result.savedBy === "download" && shareable) return "downloaded";
+	if (result.savedBy !== null) return "saved";
+	return result.saveStatus === "cancelled" ? "notSaved" : "saveFirst";
+}
+
+const RESULT_MESSAGE_CLASS: Record<ReturnType<typeof resultMessageKey>, string> = {
+	saveFirst: "text-xs text-muted-foreground",
+	notSaved: "text-xs",
+	lost: "text-xs text-destructive",
+	saved: "font-medium",
+	downloaded: "text-xs",
+};
 
 function formatClock(ms: number): string {
 	const totalSeconds = Math.max(0, Math.floor(ms / 1000));
@@ -108,9 +136,11 @@ export function RecordingPanel({
 	const videoRef = useRef<HTMLVideoElement | null>(null);
 	const radioRefs = useRef<(HTMLButtonElement | null)[]>([]);
 	const [discardOpen, setDiscardOpen] = useState(false);
-	const [saving, setSaving] = useState(false);
 	const { position, dragHandlers } = useDraggablePosition({ boxRef });
 
+	const shareable =
+		result !== null && canShareFile(`${result.baseName}.${result.extension}`, result.mimeType);
+	const messageKey = result === null ? null : resultMessageKey(result, shareable);
 	const isLive = phase === "recording" || phase === "stopping";
 	const overlayHintId = useId();
 	// 無法合成時偏好仍保留，但畫面要顯示為關閉，與實際錄下的內容一致
@@ -122,7 +152,8 @@ export function RecordingPanel({
 		phase === "opening" ||
 		phase === "preview" ||
 		phase === "error" ||
-		(phase === "result" && result?.videoSaved === true);
+		// 關閉會連影片一起清掉，所以要確定已存檔；下載後還不確定時只提供「完成」
+		(phase === "result" && messageKey === "saved");
 
 	// 經過時間由工作階段計算，這裡只負責每秒重畫
 	const [, refreshElapsed] = useReducer((count: number) => count + 1, 0);
@@ -163,18 +194,40 @@ export function RecordingPanel({
 		radioRefs.current[nextIndex]?.focus();
 	};
 
-	const saveResultVideo = (finished: RecordingResult): void => {
+	// 存檔結果回報給工作階段，不放元件狀態：Safari 清掉影片資料的同時，React 排程用的
+	// MessageChannel 也會失效，元件狀態的非同步更新不會重畫，經由 useSyncExternalStore 的才會
+
+	/** 組成要存的檔案；影片資料已被清掉時回報遺失並回傳 null */
+	const prepareVideoFile = (finished: RecordingResult): File | null => {
 		const file = new File([finished.blob], `${finished.baseName}.${finished.extension}`, {
 			type: finished.mimeType,
 		});
+		if (!isVideoLost(file)) return file;
+		actions.reportSave(finished.blob, "lost");
+		return null;
+	};
+
+	const downloadResultVideo = (finished: RecordingResult): void => {
+		const file = prepareVideoFile(finished);
+		if (file === null) return;
+		downloadVideoFile(file);
+		actions.reportSave(finished.blob, "downloaded");
+	};
+
+	const saveResultVideo = (finished: RecordingResult): void => {
+		const file = prepareVideoFile(finished);
+		if (file === null) return;
+		// 分享進行中再按一次會讓 navigator.share 丟 InvalidStateError，所以有結果之前停用「存影片」
+		actions.reportSave(finished.blob, "sharing");
 		// 前面不可有 await：要讓分享在這次點擊的使用者手勢內發生
-		// 分享進行中再按一次會讓 navigator.share 丟 InvalidStateError，所以暫時停用按鈕
-		setSaving(true);
-		void saveVideo(file, buildSaveVideoDeps())
-			.then((outcome) => {
-				if (outcome === "saved") actions.markVideoSaved();
-			})
-			.finally(() => setSaving(false));
+		void saveVideo(file, {
+			...buildSaveVideoDeps(),
+			// 分享讀到一半影片也可能被清掉，所以改為下載時要重新組成檔案、再確認一次
+			download: () => downloadResultVideo(finished),
+		})
+			// 意料之外的錯誤也要有回饋，不能停在沒有結果的狀態
+			.catch((): SaveVideoResult => "cancelled")
+			.then((outcome) => actions.reportSave(finished.blob, outcome));
 	};
 
 	const downloadCaptions = (finished: RecordingResult): void => {
@@ -185,6 +238,13 @@ export function RecordingPanel({
 	};
 
 	const downgraded = quality === "1080p" && snapshot.tier === "720p";
+	// 按過「存影片」而未以分享存檔時才提供；不能分享的瀏覽器「存影片」本來就是下載
+	const offersDownload =
+		shareable &&
+		result !== null &&
+		result.savedBy !== "share" &&
+		result.saveStatus !== "lost" &&
+		(result.savedBy === "download" || result.saveStatus !== "idle");
 
 	return (
 		<section
@@ -193,12 +253,20 @@ export function RecordingPanel({
 			{...dragHandlers}
 			style={position ? { left: position.x, top: position.y } : undefined}
 			className={cn(
-				"fixed z-30 flex w-52 touch-none flex-col gap-2 rounded-lg border border-border bg-background p-2 text-sm shadow-lg select-none portrait:w-[calc(100vw-1rem)] portrait:max-w-sm portrait:gap-1 portrait:p-1.5",
+				"fixed z-30 flex touch-none flex-col gap-2 rounded-lg border border-border bg-background p-2 text-sm shadow-lg select-none portrait:w-[calc(100vw-1rem)] portrait:max-w-sm portrait:gap-1 portrait:p-1.5",
+				// 存檔畫面的說明較長，加寬才不會讓高度超出橫放的手機
+				phase === "result" ? "w-80" : "w-52",
 				position === null && DEFAULT_PLACEMENT,
 			)}
 		>
 			{(isLive || canCollapse || canClose) && (
-				<div className="flex min-h-8 items-center justify-between gap-1 portrait:min-h-7">
+				<div
+					className={cn(
+						"flex min-h-8 items-center justify-between gap-1 portrait:min-h-7",
+						// 存檔畫面只有關閉鈕，放在錄影長度右邊，不另佔一列
+						phase === "result" && "absolute top-1 right-1",
+					)}
+				>
 					{isLive ? (
 						<p className="flex items-center gap-1.5 font-medium">
 							<span aria-hidden="true" className="size-2.5 shrink-0 rounded-full bg-red-500" />
@@ -374,39 +442,54 @@ export function RecordingPanel({
 				</div>
 			)}
 
-			{phase === "result" && result && (
+			{phase === "result" && result && messageKey && (
 				<>
-					{result.stopReason !== "manual" && <p>{t(`stopReason.${STOP_REASON_KEYS[result.stopReason]}`)}</p>}
-					<p>
-						{t("result.summary", {
-							duration: formatClock(result.durationMs),
-							sizeMb: Math.round(result.sizeBytes / BYTES_PER_MB),
-						})}
-					</p>
-					{result.actual && (
-						<p className="text-xs text-muted-foreground">{t("quality.actual", { width: result.actual.width, height: result.actual.height })}</p>
-					)}
-					<Button size="sm" disabled={saving} onClick={() => saveResultVideo(result)}>
-						{t("result.saveVideo")}
-					</Button>
+					<div className={cn("flex flex-col gap-2 portrait:gap-1", canClose && "pr-8")}>
+						{/* 停止原因會說「已錄到的部分仍可存檔」，資料遺失後就不成立 */}
+						{result.stopReason !== "manual" && messageKey !== "lost" && <p>{t(`stopReason.${STOP_REASON_KEYS[result.stopReason]}`)}</p>}
+						<p>
+							{t("result.summary", {
+								duration: formatClock(result.durationMs),
+								sizeMb: Math.round(result.sizeBytes / BYTES_PER_MB),
+							})}
+						</p>
+						{result.actual && (
+							<p className="text-xs text-muted-foreground">{t("quality.actual", { width: result.actual.width, height: result.actual.height })}</p>
+						)}
+					</div>
+					<div className={RESULT_BUTTON_ROW_CLASS}>
+						<Button
+							size="sm"
+							className="flex-1"
+							disabled={result.saveStatus === "sharing" || result.saveStatus === "lost"}
+							onClick={() => saveResultVideo(result)}
+						>
+							{t("result.saveVideo")}
+						</Button>
+						{/* 分享選單可能沒出現，或沒有能存檔的項目；分享進行中也要能按 */}
+						{offersDownload && (
+							<Button size="sm" variant="outline" className="flex-1" onClick={() => downloadResultVideo(result)}>
+								{t("result.downloadVideo")}
+							</Button>
+						)}
+					</div>
 					<Button size="sm" variant="outline" onClick={() => downloadCaptions(result)}>
 						{t("result.downloadSrt")}
 					</Button>
-					{result.videoSaved ? (
-						<>
-							<p className="font-medium">{t("result.saved")}</p>
-							<Button size="sm" onClick={() => void actions.finishResult()}>
+					{/* 容器一直都在，說明換掉時讀屏才會唸出來 */}
+					<div aria-live="polite">
+						<p className={RESULT_MESSAGE_CLASS[messageKey]}>{t(`result.${messageKey}`)}</p>
+					</div>
+					<div className={RESULT_BUTTON_ROW_CLASS}>
+						{result.savedBy !== null && (
+							<Button size="sm" className="flex-1" onClick={() => void actions.finishResult()}>
 								{t("result.done")}
 							</Button>
-						</>
-					) : (
-						<p className="text-xs text-muted-foreground">
-							{t("result.saveFirst")}
-						</p>
-					)}
-					<Button size="sm" variant="outline" onClick={() => setDiscardOpen(true)}>
-						{t("result.discard")}
-					</Button>
+						)}
+						<Button size="sm" variant="outline" className="flex-1" onClick={() => setDiscardOpen(true)}>
+							{t("result.discard")}
+						</Button>
+					</div>
 					<AlertDialog open={discardOpen} onOpenChange={setDiscardOpen}>
 						<AlertDialogContent>
 							<AlertDialogHeader>
