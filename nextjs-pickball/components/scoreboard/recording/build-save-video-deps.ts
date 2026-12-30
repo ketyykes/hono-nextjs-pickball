@@ -18,9 +18,9 @@ export function buildSaveVideoDeps(): SaveVideoDeps {
 }
 
 /**
- * 下載影片檔。iPhone 的 Safari 遇到看得懂的型別（圖片、PDF、影片）可能在目前分頁直接打開
- * 而不下載（WebKit bug 263608），計分板會被換掉、影片也跟著消失；標成一般檔案就會下載。
- * 檔案種類由檔名的副檔名決定，不受影響。
+ * 下載影片檔。iPhone 的 Safari 遇到看得懂的型別（已有回報的是文字、PDF 與圖片）可能在目前分頁
+ * 直接打開而不下載（WebKit bug 263608）；影片若也如此，計分板會被換掉、影片也跟著消失，
+ * 所以依該 bug 的繞法標成一般檔案。檔案種類由檔名的副檔名決定，不受影響。
  */
 export function downloadVideoFile(file: File): void {
 	downloadBlob(new Blob([file], { type: "application/octet-stream" }), file.name);

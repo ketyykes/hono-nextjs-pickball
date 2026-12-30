@@ -207,23 +207,27 @@ export function RecordingPanel({
 		return null;
 	};
 
+	const downloadResultVideo = (finished: RecordingResult): void => {
+		const file = prepareVideoFile(finished);
+		if (file === null) return;
+		downloadVideoFile(file);
+		actions.reportSave(finished.blob, "downloaded");
+	};
+
 	const saveResultVideo = (finished: RecordingResult): void => {
 		const file = prepareVideoFile(finished);
 		if (file === null) return;
 		// 分享進行中再按一次會讓 navigator.share 丟 InvalidStateError，所以有結果之前停用「存影片」
 		actions.reportSave(finished.blob, "sharing");
 		// 前面不可有 await：要讓分享在這次點擊的使用者手勢內發生
-		void saveVideo(file, { ...buildSaveVideoDeps(), download: downloadVideoFile })
+		void saveVideo(file, {
+			...buildSaveVideoDeps(),
+			// 分享讀到一半影片也可能被清掉，所以改為下載時要重新組成檔案、再確認一次
+			download: () => downloadResultVideo(finished),
+		})
 			// 意料之外的錯誤也要有回饋，不能停在沒有結果的狀態
 			.catch((): SaveVideoResult => "cancelled")
 			.then((outcome) => actions.reportSave(finished.blob, outcome));
-	};
-
-	const downloadResultVideo = (finished: RecordingResult): void => {
-		const file = prepareVideoFile(finished);
-		if (file === null) return;
-		downloadVideoFile(file);
-		actions.reportSave(finished.blob, "downloaded");
 	};
 
 	const downloadCaptions = (finished: RecordingResult): void => {

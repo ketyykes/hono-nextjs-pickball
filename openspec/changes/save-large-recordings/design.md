@@ -93,6 +93,13 @@ critical 1、warning 6、suggestion 5，全部處理：
 - warning：spec 三處牴觸、橫放 E2E 沒等錄到資料就停止 → 已修正。
 - suggestion：下載型別（D7）、下載後不提供「關閉相機」、從頭沒錄到資料時的說法（文案改為「讀不到這段影片」，兩種情況都成立）、三處測試缺口、多餘空行 → 已修正。
 
+複查（同日）：前 12 項都已解決；新增 critical 0、warning 2、suggestion 4，也全部處理：
+
+- warning：分享途中影片才被清掉時會存下空檔並說成已下載 → 改為下載前重新組成檔案再確認；得知遺失後只有分享完成能改變結果。
+- warning：spec 的停止原因沒有資料遺失的例外 → 已補上。
+- suggestion：晚到的取消會改口、「存影片」恢復可按的時機、三處測試缺口、英文說明與文件的出入 → 已修正。
+- 不處理：前一段的分享很晚才以其他錯誤結束時，會自動下載一次前一段影片。機率極低，也不會影響目前這段。
+
 ## 文案
 
 | key | 中文 | English |
@@ -100,7 +107,7 @@ critical 1、warning 6、suggestion 5，全部處理：
 | `recording.result.downloadVideo` | 下載影片 | Download video |
 | `recording.result.notSaved` | 還沒存檔。再按一次「存影片」，或改按「下載影片」。 | Not saved yet. Tap “Save video” again, or use “Download video” instead. |
 | `recording.result.downloaded` | 已開始下載。iPhone 到「檔案」打開影片，按分享可存到「照片」。存好再按「完成」。 | Download started. On iPhone, open it in Files and tap Share to add it to Photos. Tap “Done” once saved. |
-| `recording.result.lost` | 讀不到這段影片，無法存檔，可能是切到其他 App 時被瀏覽器清掉了。請重新整理頁面再錄，錄完先存檔。 | This video can't be read or saved. The browser may have cleared it while you used another app. Reload the page before recording again. |
+| `recording.result.lost` | 讀不到這段影片，無法存檔，可能是切到其他 App 時被瀏覽器清掉了。請重新整理頁面再錄，錄完先存檔。 | This video can't be read or saved. The browser may have cleared it while you used another app. Reload the page before recording again, and save right after you stop. |
 
 ## 新增翻譯用語（合併時追加到 `docs/i18n-runbook-l1-l9.md`「術語表」）
 
@@ -114,7 +121,7 @@ critical 1、warning 6、suggestion 5，全部處理：
 - [Risk] iPhone 若擋下分享失敗後的自動下載 → 「下載影片」同時出現，可在點擊當下重新下載。
 - [Risk] 私密瀏覽時影片整段放在記憶體，切到其他 App 時較可能被清掉 → 本次只做到據實說明；要避免得改變存放方式，另開 change。使用者已知悉，會請朋友以一般分頁錄影、停止後馬上存檔。
 - [Risk] 長影片存在「檔案」而不是「照片」 → 使用者 2026-12-30 確認可以存下就好，不限方式。
-- 「停止後存檔」的「本文過長」WARNING 來自照抄既有段落，本次新增的行為已拆成獨立的 Requirement，不再另外處理。
+- 「停止後存檔」與「防止跳離與中斷處理」的「本文過長」WARNING 來自照抄既有段落，本次新增的行為已拆成獨立的 Requirement，不再另外處理。
 - [Risk] 按「完成」後影片就會清除，若使用者在詢問下載時按了取消 → 文案要求存好再按「完成」，且按鈕都還在，可以重新下載。
 
 ## iPhone 確認清單（使用者的朋友執行，不阻擋合併）

@@ -155,7 +155,7 @@
       "saveFirst": "Save or discard this video before recording another",
       "notSaved": "Not saved yet. Tap “Save video” again, or use “Download video” instead.",
       "downloaded": "Download started. On iPhone, open it in Files and tap Share to add it to Photos. Tap “Done” once saved.",
-      "lost": "This video can't be read or saved. The browser may have cleared it while you used another app. Reload the page before recording again.",
+      "lost": "This video can't be read or saved. The browser may have cleared it while you used another app. Reload the page before recording again, and save right after you stop.",
       "discard": "Discard video"
     },
     "discardDialog": {

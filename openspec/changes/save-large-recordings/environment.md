@@ -19,7 +19,7 @@ git -C /Users/m2_24gb/Desktop/project/nextjs-pickball switch -c change/save-larg
 - **Baseline tests**: 前端以 `lib/scoreboard`、`components/scoreboard` 為準（見 tasks 1.1）
 - **Initial commit hash**: `955576bd`
 - **Worktree path** (absolute): `/Users/m2_24gb/Desktop/project/nextjs-pickball`（主 repo，非 linked worktree）
-- **完成後預期**：前端單元 ＋14 it；E2E ＋2 test
+- **完成後預期**：前端單元 ＋15 it；E2E ＋2 test
 
 ## Teardown
 

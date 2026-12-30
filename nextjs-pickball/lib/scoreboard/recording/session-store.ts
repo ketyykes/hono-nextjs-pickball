@@ -180,6 +180,8 @@ export function isProtectedPhase(snapshot: RecordingSnapshot): boolean {
 /** 依存檔過程的回報更新成果。 */
 export function applySaveReport(result: RecordingResult, report: VideoSaveReport): RecordingResult {
 	if (report === "shared") return { ...result, savedBy: "share", saveStatus: "idle" };
+	// 已得知影片遺失：晚到的取消不可改口成還沒存檔，下載的也只會是空檔案
+	if (result.saveStatus === "lost") return result;
 	if (report === "downloaded") {
 		// 分享完成比下載確定，不改回較不確定的下載
 		return { ...result, savedBy: result.savedBy ?? "download", saveStatus: "idle" };
