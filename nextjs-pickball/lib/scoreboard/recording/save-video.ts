@@ -17,7 +17,7 @@ export type SaveVideoResult = "shared" | "downloaded" | "cancelled";
 
 /**
  * 超過這個大小就不分享。分享時 Safari 會在網頁 process 內用掉約三倍的記憶體，
- * iPhone 的分頁超過上限（約 1.5 GB）會整頁重新載入，影片就沒了。
+ * iPhone 的分頁超過上限（依機型約 1.5～2 GB）會整頁重新載入，影片就沒了。
  */
 export const MAX_SHARE_BYTES = 300_000_000;
 

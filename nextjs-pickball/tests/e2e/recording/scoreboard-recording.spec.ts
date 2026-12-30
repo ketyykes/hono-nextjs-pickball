@@ -428,6 +428,15 @@ test.describe("/scoreboard 錄影", () => {
 		}
 		await expect(region.getByRole("button", { name: done })).toBeVisible();
 
+		// 照說明去找檔案、再回到計分板時，說明與「下載影片」都還要在
+		const { links } = zhTW.navbar;
+		await page.getByRole("link", { name: links.quiz }).click();
+		await expect(page).toHaveURL(/\/quiz$/);
+		await page.getByRole("link", { name: links.scoreboard }).click();
+		await expect(page).toHaveURL(/\/scoreboard$/);
+		await expect(region.getByText(downloaded)).toBeVisible();
+		await expect(region.getByRole("button", { name: downloadVideo })).toBeVisible();
+
 		expect(
 			consoleIssues,
 			`不應有 console error/warning：\n${consoleIssues.join("\n")}`,

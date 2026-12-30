@@ -4,7 +4,7 @@
 
 iPhone 錄影超過 100 MiB 時，「存影片」會自動改為下載；不論結果如何，畫面都會說明。
 
-**Size**: small — 一個 capability，一支純函式與一個元件
+**Size**: small — 一個 capability，改到存檔的判斷、錄影狀態與一個元件
 **Frontend involved**: yes — 存檔畫面多一顆按鈕與三種說明，並調整排列
 **DB schema touched**: no — 只有瀏覽器內的行為
 **Data migration**: no — 沒有儲存資料

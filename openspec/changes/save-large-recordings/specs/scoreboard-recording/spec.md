@@ -65,8 +65,8 @@
 #### Scenario: 分享讀不到影片時自動下載並說明影片位置
 
 - **GIVEN** 以 Desktop Chrome 與假攝影機開啟 `/scoreboard`，`navigator.share` 以「Abort due to error while reading files.」拒絕
-- **WHEN** 錄影、停止後按「存影片」，再按「下載影片」
-- **THEN** 兩次都下載到大小大於 0 的影片，檔名以 `pickleball-` 開頭；畫面出現「已開始下載」的說明與「完成」
+- **WHEN** 錄影、停止後按「存影片」，再按「下載影片」；之後以站內連結離開計分板再回來
+- **THEN** 兩次都下載到大小大於 0 的影片，檔名以 `pickleball-` 開頭；畫面出現「已開始下載」的說明與「完成」；離開時不需確認，回來後說明與「下載影片」仍在
 - **驗收**：`nextjs-pickball/tests/e2e/recording/scoreboard-recording.spec.ts`，test 名稱「分享讀不到影片時自動下載並說明影片位置」
 
 ### Requirement: 存影片後提供下載影片

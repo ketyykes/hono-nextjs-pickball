@@ -13,7 +13,7 @@ inline（coordinator 直接實作）；完成後由獨立 subagent 審查。不�
 ### Implementer
 
 - **執行者**：coordinator
-- **rationale**：只改一支純函式與一個元件
+- **rationale**：只改存檔的判斷、錄影狀態與一個元件，彼此相依，拆開派工反而要重複交代背景
 
 ### Spec Reviewer 與 Code-Quality Reviewer（合併為一次）
 

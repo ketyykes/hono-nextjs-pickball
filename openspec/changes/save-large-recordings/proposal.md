@@ -38,4 +38,5 @@
 - **修改**：`lib/scoreboard/recording/save-video.ts`、`lib/scoreboard/recording/session-store.ts`、`components/scoreboard/recording/RecordingPanel.tsx`、`components/scoreboard/recording/build-save-video-deps.ts`、`messages/zh-TW.json`、`messages/en.json`
 - **測試**：新增 `components/scoreboard/recording/build-save-video-deps.test.ts`；更新 `lib/scoreboard/recording/save-video.test.ts`、`lib/scoreboard/recording/session-store.test.ts`、`components/scoreboard/Scoreboard.test.tsx`、`components/scoreboard/Scoreboard.locale-switch.test.tsx`、`components/scoreboard/recording/RecordingPanel.test.tsx`、`components/scoreboard/recording/RecordingPanel.en.test.tsx`、`tests/e2e/recording/scoreboard-recording.spec.ts`
 - **連帶**：今日戰報與個人戰績的圖片也用 `saveVideo`，圖片很小，行為不變
+- **文件**：`CLAUDE.md` 的錄影段落
 - **不動**：後端、核心套件、錄影與字幕的流程
